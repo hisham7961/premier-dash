@@ -41,6 +41,7 @@ class SanctionsPotentialMatch extends Model
             'matched_on' => 'array',
             'similarity' => 'decimal:4',
             'decided_at' => 'datetime',
+            'lifted_at' => 'datetime',
         ];
     }
 
@@ -52,6 +53,24 @@ class SanctionsPotentialMatch extends Model
     public function decider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by')->withTrashed();
+    }
+
+    /** The risk a confirmation led to. Closed there, and never from here. */
+    public function risk(): BelongsTo
+    {
+        return $this->belongsTo(LegalRisk::class, 'legal_risk_id');
+    }
+
+    /** Who took the mark off again. */
+    public function lifter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'lifted_by')->withTrashed();
+    }
+
+    /** Whether the party stands marked: somebody confirmed it is the listed one and nobody took that off. */
+    public function isMarked(): bool
+    {
+        return (string) $this->adjudication === SanctionsVocabulary::CONFIRMED && $this->lifted_at === null;
     }
 
     /** Whether a named person has decided this match either way. */
@@ -75,5 +94,16 @@ class SanctionsPotentialMatch extends Model
     public function scopePending(Builder $query): Builder
     {
         return $query->where('adjudication', SanctionsVocabulary::PENDING);
+    }
+
+    /**
+     * The parties that stand marked.
+     *
+     * @param  Builder<SanctionsPotentialMatch>  $query
+     * @return Builder<SanctionsPotentialMatch>
+     */
+    public function scopeMarked(Builder $query): Builder
+    {
+        return $query->where('adjudication', SanctionsVocabulary::CONFIRMED)->whereNull('lifted_at');
     }
 }

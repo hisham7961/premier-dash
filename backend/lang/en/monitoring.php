@@ -828,6 +828,7 @@ return [
         'integrity:no_original' => 'That document has no file, so it can prove nothing.',
         'integrity' => 'The stored file does not match what was filed, so it can prove nothing. Tell whoever runs the platform.',
         'quarantined' => 'The virus check set this file aside, so it can prove nothing.',
+        'waiting:scan' => 'This file is still waiting for the virus check. It can be put forward once that is done.',
         'transaction_not_found' => 'That payment or invoice is not in the books of this entity, or you may not open it.',
         'only_a_transaction_names_an_entry' => 'A payment or an invoice is named by evidence of the kind "Transaction". Choose that kind.',
         'the_version_it_replaces_was_not_found' => 'The evidence it corrects is not on this duty.',

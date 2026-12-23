@@ -772,6 +772,8 @@ export const compliance = {
     screenings: (entity, signal) => api.get(`${entityAt(entity)}/sanctions-runs`, { signal }),
     screen: (entity, payload) => api.post(`${entityAt(entity)}/sanctions-runs`, payload),
     decideMatch: (entity, match, payload) => api.patch(`${entityAt(entity)}/sanctions-matches/${match}`, payload),
+    riskOfMatch: (entity, match, payload) => api.post(`${entityAt(entity)}/sanctions-matches/${match}/risk`, payload),
+    liftMatch: (entity, match, payload) => api.post(`${entityAt(entity)}/sanctions-matches/${match}/lifting`, payload),
 
     controls: (entity, signal) => api.get(`${entityAt(entity)}/internal-controls`, { signal }),
     addControl: (entity, payload) => api.post(`${entityAt(entity)}/internal-controls`, payload),

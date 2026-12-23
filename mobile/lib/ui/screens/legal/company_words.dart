@@ -297,7 +297,10 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
   return RecordRow(
     record: fact,
     name: name,
-    standing: standingOf(strings, fact, today: today),
+    // Somebody confirmed the party to be on a sanctions list: said before anything else about it.
+    standing: fact['listed'] != null && fact['state'] == 'in_force'
+        ? (label: strings('legal.compliance.listed.is'), mark: Mark.bad)
+        : standingOf(strings, fact, today: today),
     about: ends != null && fact['state'] == 'in_force'
         ? strings('legal.record.goodUntil', {'on': dayIn(strings, ends)})
         : heldFor(strings, fact),

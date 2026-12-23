@@ -28,6 +28,7 @@ import 'compliance_pieces.dart';
 import 'compliance_reports.dart';
 import 'compliance_workflows.dart';
 import 'legal_modules.dart';
+import 'listed_mark.dart';
 import 'paper_pieces.dart' show Desk, Panel;
 import 'source_pieces.dart';
 import 'source_screen.dart';
@@ -42,7 +43,7 @@ Widget? compliancePanel(
 }) => switch (name) {
   'regime' => _Regime(desk, area),
   'registrations' => _Registrations(area),
-  'parties' => _Parties(area),
+  'parties' => _Parties(desk, area),
   'required_and_held' => _Held(desk, area, rowsOf(meta['held_states'])),
   'markets' => _Markets(area, rowsOf(meta['requirement_statuses'])),
   'screening' => ScreeningPanel(desk),
@@ -174,8 +175,9 @@ class _Registrations extends StatelessWidget {
 
 /// Whom the entity's file names as owner, director or bank, and whether somebody verified them.
 class _Parties extends StatelessWidget {
-  const _Parties(this.area);
+  const _Parties(this.desk, this.area);
 
+  final ComplianceDesk desk;
   final Json area;
 
   @override
@@ -214,6 +216,10 @@ class _Parties extends StatelessWidget {
                   if (row['since'] case final String since)
                     '${strings('legal.compliance.party.since')} ${formats.date(since)}',
                   if (row['verified'] == true) verified(row),
+                ],
+                children: [
+                  if (mapOrNull(row['listed']) case final mark?)
+                    ListedMark(mark, entity: desk.entityId, auth: desk.auth, filters: desk.filters),
                 ],
               ),
           ],

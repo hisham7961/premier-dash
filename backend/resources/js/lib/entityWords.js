@@ -148,7 +148,10 @@ export function factRow(fact, kind, words) {
         return field ? valueText(field, value[key], { value, names: fact.names, locale, t: words.t }) : null;
     };
     const [first] = kind.fields;
-    const { label, tone } = standingOf(fact, words);
+    // Somebody confirmed the party to be on a sanctions list: said before anything else about it.
+    const { label, tone } = fact.listed && fact.state === 'in_force'
+        ? { label: words.t('legal.compliance.listed.is'), tone: 'danger' }
+        : standingOf(fact, words);
     const name = fact.masked && isWithheld(value[first.key])
         ? words.t(first.type === 'text' ? 'legal.record.nameWithheld' : 'legal.shared.withheld')
         : nameOfFact(kind, value, said, words) ?? '';
@@ -166,6 +169,7 @@ export function factRow(fact, kind, words) {
         aside: fact.masked && isWithheld(beside) ? null : beside,
         state: label,
         tone,
+        open: Boolean(fact.listed) && fact.state === 'in_force',
         record: fact,
         facts: [
             // The row is already called by its first field, or says that it is withheld.
