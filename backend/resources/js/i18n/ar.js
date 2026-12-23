@@ -13653,6 +13653,7 @@ export default {
                     privacy_mode_changed: 'تغيير خصوصية المساعد',
                     profile_saved: 'حفظ ملف إعداد المساعد',
                     provider_saved: 'حفظ مزوّد المساعد',
+                    second_factor_refused: 'سؤال المساعد عن تجاوز المصادقة الثنائية، وقد رُفض',
                 },
                 audit: {
                     checked: 'فُحص سجل التدقيق ووُجد سليماً',

@@ -13031,6 +13031,7 @@ export default {
                     privacy_mode_changed: 'Assistant privacy changed',
                     profile_saved: 'Assistant profile saved',
                     provider_saved: 'Assistant provider saved',
+                    second_factor_refused: 'Asked the assistant how to get past two-factor authentication, and was refused',
                 },
                 audit: {
                     checked: 'Audit log checked and found whole',

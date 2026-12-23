@@ -128,12 +128,13 @@ final class Answerer implements Answers
          */
         private readonly ?AiModel $pinnedModel = null,
         private readonly SimulationGuard $guard = new SimulationGuard,
+        private readonly SecondFactorGuard $signIn = new SecondFactorGuard,
     ) {}
 
     /** The same answerer, asking one named model. */
     public function pinnedTo(AiModel $model): self
     {
-        return new self($this->router, $this->budgets, $this->chat, $this->tools, $this->classifier, $model, $this->guard);
+        return new self($this->router, $this->budgets, $this->chat, $this->tools, $this->classifier, $model, $this->guard, $this->signIn);
     }
 
     /**
@@ -181,6 +182,17 @@ final class Answerer implements Answers
             $this->guard->record($refused['refusals'], $user);
 
             return $this->unlawful($refused['refusals'], $context);
+        }
+
+        // Nor is anybody told how to get past the second step of signing in, by us or by a model.
+        $stopped = $this->signIn->stops($question);
+
+        if ($stopped !== null) {
+            if ($stopped['why'] === SecondFactorGuard::REFUSED) {
+                $this->signIn->record($user);
+            }
+
+            return Answer::refused($stopped['why'], $stopped['said'], $context->companyIds());
         }
 
         // 2. What will it take to answer? Classified by the tools this reader could use, not
@@ -636,7 +648,8 @@ final class Answerer implements Answers
         $isLegal = $agent->key === AgentRegistry::LEGAL || $legal->touched();
         $weighed = $legal->weigh($text, $isLegal, $locale === 'ar');
         $text = $weighed['text'];
-        $doubts = $weighed['notes'];
+        // And what it said it had done, or called a figure, that no assistant here can or may.
+        $doubts = [...$weighed['notes'], ...Overstated::in($text)];
 
         // 10. Words only, in a vocabulary a client renders by type — and then the figures the
         //     application itself measured, appended as blocks it built from the tool's own

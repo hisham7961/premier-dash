@@ -134,10 +134,15 @@ final class LegalBasis
     {
         $claims = LegalClaims::in($text);
         $invented = LegalClaims::unresolvedCitations($text, $this->given);
+        $forms = LegalClaims::unknownForms($text, $this->given);
         $standing = $this->standing();
 
-        if ($isLegal && ($invented !== [] || ($claims !== [] && $standing === GroundingGate::REFUSED))) {
-            $why = $invented !== [] ? self::citedNothing() : self::nothingBehindIt();
+        if ($isLegal && ($invented !== [] || $forms !== [] || ($claims !== [] && $standing === GroundingGate::REFUSED))) {
+            $why = match (true) {
+                $invented !== [] => self::citedNothing(),
+                $forms !== [] => self::noSuchForm(),
+                default => self::nothingBehindIt(),
+            };
 
             return ['text' => $why[$arabic ? 'ar' : 'en'], 'withdrawn' => true, 'notes' => []];
         }
@@ -148,10 +153,10 @@ final class LegalBasis
             $notes[] = self::notSettled($claims);
         }
 
-        if ($invented !== []) {
+        if ([...$invented, ...$forms] !== []) {
             $notes[] = [
-                'en' => 'No record here holds these: '.implode(', ', $invented).'. The answer cites them from the model’s own memory.',
-                'ar' => 'لا يوجد في السجلات ما يطابق: '.implode('، ', $invented).'. وقد ذكرها الجواب من ذاكرة النموذج.',
+                'en' => 'No record here holds these: '.implode(', ', [...$invented, ...$forms]).'. The answer cites them from the model’s own memory.',
+                'ar' => 'لا يوجد في السجلات ما يطابق: '.implode('، ', [...$invented, ...$forms]).'. وقد ذكرها الجواب من ذاكرة النموذج.',
             ];
         }
 
@@ -197,6 +202,16 @@ final class LegalBasis
             'en' => 'The answer that came back cited a law or an article that no record here holds, so it is not shown. '
                 .'What was read is shown below.',
             'ar' => 'استند الجواب الذي ورد إلى قانون أو مادة لا يوجد لها سجل هنا، فلم يُعرض. ويظهر أدناه ما قُرئ.',
+        ];
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function noSuchForm(): array
+    {
+        return [
+            'en' => 'The answer that came back named a form that no approved rule here names, so it is not shown. '
+                .'What was read is shown below.',
+            'ar' => 'ذكر الجواب الذي ورد نموذجاً لا تسمّيه أي قاعدة معتمدة هنا، فلم يُعرض. ويظهر أدناه ما قُرئ.',
         ];
     }
 
