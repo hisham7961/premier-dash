@@ -7,10 +7,12 @@ namespace Tests\Feature\Ai;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Models\Company;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
@@ -129,6 +131,22 @@ final class SpecialistToolsTest extends TestCase
 
         self::assertNotSame([], $data['confirmed']);
         self::assertContains('unavailable_tax_data', array_column($data['confirmed'], 'check'));
+    }
+
+    /** A finding is about one company, and which one it is reaches a model only as a token. */
+    #[Test]
+    public function the_company_a_finding_is_about_is_known_to_the_minimiser(): void
+    {
+        $this->anInvoiceWhoseTaxIsNotMirrored();
+
+        $names = new Minimiser;
+        $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH], [$this->companyId]);
+        $result = app(ToolRegistry::class)->invoke('data_quality', [], $this->toolContext($reader), $names);
+        $company = Company::query()->findOrFail($this->companyId)->name;
+        $said = (string) json_encode($result->payload(), JSON_UNESCAPED_UNICODE);
+
+        self::assertStringContainsString($company, $said, 'the finding says which company it is about');
+        self::assertStringNotContainsString($company, $names->apply($said));
     }
 
     #[Test]
