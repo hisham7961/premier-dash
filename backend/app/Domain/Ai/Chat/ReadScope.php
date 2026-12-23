@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Models\AiAttachment;
 use App\Models\AiMessage;
 use App\Models\Company;
 use App\Models\LegalDocument;
@@ -143,6 +144,18 @@ final readonly class ReadScope
             ?? ($entities === null && $message->restsOnLegalRecords() ? self::LEGAL_ENTITY : null)
             ?? $this->refuses($companies, [], $entities ?? [], $message->requiredPermissions())
             ?? (self::opens($message->legalPapers()) ? null : self::PAPER);
+    }
+
+    /**
+     * May this reader still have a file they put on a conversation?
+     *
+     * It was brought in under companies and closes with them. Once it has been put to a question it
+     * closes with the question too, and one put to several stays while any of them can be read.
+     */
+    public function permitsFile(AiAttachment $file): bool
+    {
+        return $file->stillReadableBy($this->companyIds)
+            && ($file->messages->isEmpty() || $file->messages->contains($this->permits(...)));
     }
 
     /**

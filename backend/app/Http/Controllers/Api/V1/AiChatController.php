@@ -106,7 +106,7 @@ class AiChatController extends Controller
         $readScope = ReadScope::for($request->user(), $companies);
         $messages = $this->conversations->readable($conversation, $readScope, $locale === 'ar');
 
-        $files = $this->attachments->listFor($conversation, $allowed);
+        $files = $this->attachments->listFor($conversation, $readScope);
 
         return response()->json([
             'data' => [
@@ -231,7 +231,7 @@ class AiChatController extends Controller
                 $conversation,
                 $user,
                 array_map(intval(...), $validated['attachment_ids'] ?? []),
-                $companies->ids(),
+                ReadScope::for($user, $companies),
             );
         } catch (AttachmentRefused $refused) {
             throw $refused->asValidation($locale);
@@ -480,7 +480,7 @@ class AiChatController extends Controller
     private function myFile(Request $request, AiAttachment $attachment): AiAttachment
     {
         abort_unless($attachment->ai_conversation_id !== null && $attachment->user_id === $request->user()->id, 404);
-        abort_unless($attachment->stillReadableBy($this->scope($request)->ids()), 403);
+        abort_unless(ReadScope::for($request->user(), $this->scope($request))->permitsFile($attachment), 403);
 
         return $attachment;
     }
