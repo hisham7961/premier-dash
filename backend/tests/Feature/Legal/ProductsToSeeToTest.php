@@ -18,6 +18,7 @@ use App\Http\Middleware\CapabilityIsOn;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\Product;
+use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,6 +131,27 @@ final class ProductsToSeeToTest extends TestCase
         self::assertSame([$best->id, $ordered->id, $quiet->id], array_column($account['on_file']['rows'], 'id'));
         self::assertSame([null, []], [$account['on_file']['rows'][0]['running_low'], $account['on_file']['rows'][0]['outlook']]);
         self::assertSame([$unopened->id], array_column($account['without_a_file']['rows'], 'id'));
+    }
+
+    #[Test]
+    public function books_nobody_has_read_are_not_books_in_which_every_product_has_its_file(): void
+    {
+        $account = fn (): array => $this->ask($this->buyer, 'GET', 'product-priorities')->assertOk()->json('data.0');
+
+        ['sales' => $sales, 'purchases' => $purchases, 'without_a_file' => $unopened] = $account();
+        self::assertStringContainsString('have not been read from Odoo yet', $sales['withheld']['en']);
+        self::assertStringContainsString('has not been read from Odoo yet', $purchases['withheld']['en']);
+        self::assertNull($unopened);
+
+        // Once they were read, nothing sold and nothing on the shelf are an answer.
+        foreach (['sales_orders', 'quants'] as $step) {
+            SyncCheckpoint::query()->create([
+                'odoo_connection_id' => $this->company->odoo_connection_id, 'step_key' => $step, 'model' => $step, 'last_success_at' => now(), 'backfill_complete' => true,
+            ]);
+        }
+
+        ['sales' => $sales, 'purchases' => $purchases, 'without_a_file' => $unopened] = $account();
+        self::assertSame([null, null, ['total' => 0, 'rows' => []]], [$sales['withheld'], $purchases['withheld'], $unopened]);
     }
 
     #[Test]
