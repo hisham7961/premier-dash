@@ -727,7 +727,8 @@ const Map<String, String> _en = {
   'legal.everybody.withSomebodyGone': 'With {name}, whose account is closed',
   'legal.everybody.none': 'There is no work to do',
   'legal.everybody.noneBody': 'Work given to anybody about the companies you may open is listed here, and so is work nobody has yet.',
-  'legal.everybody.latestOnly': 'The latest {n} are listed. Older work is on the page of what it was about.',
+  'legal.everybody.latestOnly':
+      'The latest {n} are listed. Older work is on the page of what it was about.',
   'legal.handOver.act': 'Give to somebody else',
   'legal.handOver.title': 'Who does this work?',
   'legal.handOver.body': 'It goes on their list of work.',
@@ -3715,8 +3716,7 @@ const Map<String, String> _en = {
   'legal.tax.workedIn':
       'Worked out in {law}, the currency the rule names. The books are kept in {books}.',
   'legal.tax.abroad.title': 'Registered in other countries',
-  'legal.tax.abroad.body':
-      'Each by its own approved rules and in its own currency. Nothing here is in the figures of this entity\u2019s own country, or added to another place.',
+  'legal.tax.abroad.body': 'Each by its own approved rules and in its own currency. Nothing here is in the figures of this entity\u2019s own country, or added to another place.',
   'legal.tax.abroad.in': '{tax} in {place}',
   'legal.tax.abroad.registered': 'Registered there in this period',
   'legal.tax.abroad.there': 'Falls under it',
@@ -10675,7 +10675,8 @@ const Map<String, String> _en = {
   'legal.crossBorder.dealing.unknownCustomers': 'For {n} documents Odoo does not say whether the customer is a business, so they are on neither side. Once the customers are complete in Odoo they move to the right one.',
   'legal.crossBorder.dealing.unknownCustomersOne': 'For {n} document Odoo does not say whether the customer is a business, so it is on neither side. Once the customer is complete in Odoo it moves to the right one.',
   'legal.crossBorder.dealing.byState': 'Sales by state',
-  'legal.crossBorder.dealing.byStateNote': 'The state is the one on the customer’s address in Odoo.',
+  'legal.crossBorder.dealing.byStateNote':
+      'The state is the one on the customer’s address in Odoo.',
   'legal.crossBorder.dealing.noState': 'No state in Odoo',
   'legal.crossBorder.dealing.noStates': 'No customer sold to in this period has a state in Odoo.',
   'legal.crossBorder.dealing.nothing': 'These books hold no sale and no payment in this period.',
@@ -13130,7 +13131,8 @@ const Map<String, String> _ar = {
   'legal.everybody.with': 'لدى {name}',
   'legal.everybody.withSomebodyGone': 'لدى {name}، وحسابه مغلق',
   'legal.everybody.none': 'لا توجد أعمال مطلوبة',
-  'legal.everybody.noneBody': 'يُعرض هنا ما أُسند إلى أي شخص من أعمال الشركات التي يمكنك فتحها، وما لم يتولَّه أحد بعد.',
+  'legal.everybody.noneBody':
+      'يُعرض هنا ما أُسند إلى أي شخص من أعمال الشركات التي يمكنك فتحها، وما لم يتولَّه أحد بعد.',
   'legal.everybody.latestOnly': 'المعروض أحدث {n}. وما هو أقدم تجده على صفحة ما يتعلق به.',
   'legal.handOver.act': 'إسناده إلى شخص آخر',
   'legal.handOver.title': 'من يتولى هذا العمل؟',
@@ -16290,8 +16292,7 @@ const Map<String, String> _ar = {
   'legal.tax.inYours.body': 'عملتك بسعر صرف {on}، للاطلاع فقط.',
   'legal.tax.workedIn': 'محتسبة بعملة {law} التي تنص عليها القاعدة. أما الدفاتر فبعملة {books}.',
   'legal.tax.abroad.title': 'التسجيل في دول أخرى',
-  'legal.tax.abroad.body':
-      'كل مكان بقواعده المعتمدة وبعملته. ولا يدخل شيء مما هنا في أرقام دولة هذا الكيان، ولا يُضاف إلى مكان آخر.',
+  'legal.tax.abroad.body': 'كل مكان بقواعده المعتمدة وبعملته. ولا يدخل شيء مما هنا في أرقام دولة هذا الكيان، ولا يُضاف إلى مكان آخر.',
   'legal.tax.abroad.in': '{tax} في {place}',
   'legal.tax.abroad.registered': 'أيام التسجيل هناك في هذه الفترة',
   'legal.tax.abroad.there': 'ما يخضع له',
@@ -23511,7 +23512,8 @@ const Map<String, String> _ar = {
   'legal.crossBorder.dealing.unknownCustomersTwo': 'لا يبيّن أودو في مستندين هل العميل منشأة، فلم يُحتسبا في أي من الجهتين. وحين تكتمل بيانات العميلين في أودو ينتقلان إلى جهتهما.',
   'legal.crossBorder.dealing.unknownCustomersFew': 'لا يبيّن أودو في {n} مستندات هل العميل منشأة، فلم تُحتسب في أي من الجهتين. وحين تكتمل بيانات العملاء في أودو تنتقل إلى جهتها.',
   'legal.crossBorder.dealing.byState': 'المبيعات حسب الولاية أو المحافظة',
-  'legal.crossBorder.dealing.byStateNote': 'الولاية أو المحافظة هي المسجَّلة في عنوان العميل في أودو.',
+  'legal.crossBorder.dealing.byStateNote':
+      'الولاية أو المحافظة هي المسجَّلة في عنوان العميل في أودو.',
   'legal.crossBorder.dealing.noState': 'بلا ولاية في أودو',
   'legal.crossBorder.dealing.noStates': 'لا ولاية مسجَّلة في أودو لأي عميل بيع له في هذه الفترة.',
   'legal.crossBorder.dealing.nothing': 'لا تحتوي هذه الدفاتر على أي بيع أو دفعة في هذه الفترة.',

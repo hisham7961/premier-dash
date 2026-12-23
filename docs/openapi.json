@@ -19325,7 +19325,7 @@
         "/api/v1/legal/changes/{change}": {
             "get": {
                 "operationId": "legalChangesShow",
-                "summary": "One difference: the two texts, what changed article by article and word by word, what somebody said it is, what could be done about it, and the passes over the reader's entities that followed a decision.",
+                "summary": "One difference: the two texts, what changed article by article and word by word, what somebody said it is, what could be done about it, and the passes over the reader's entities that followed a decision. `work` is what somebody was given to do about it: who has it, by when, whether it was done, and `hand_on` where this reader may give it to somebody else.",
                 "tags": [
                     "Analytics"
                 ],
@@ -23597,7 +23597,7 @@
         "/api/v1/legal/entities/{entity}/activities": {
             "get": {
                 "operationId": "legalEntitiesActivitiesIndex",
-                "summary": "What a legal entity does and where it deals on a date, and what each activity brings with it. `activities` keeps the licence and the practice apart, each fact with its provenance and its dates. `requirements` are the obligations of the period, each with every rule that asks for it, the version that says so and the activities it names; `group` says whether one of the entity's activities brought it, whether it is owed whatever the business does, or whether its rules ask about an activity this entity is not confirmed to have. `coverage` says for each country whether any approved rule names the activity at all. `dashboard` lists what the dashboard profile of its companies names and the record does not, and it decides nothing.",
+                "summary": "What a legal entity does and where it deals on a date, and what each activity brings with it. `activities` keeps the licence and the practice apart, each fact with its provenance and its dates. `requirements` are the obligations of the period, each with every rule that asks for it, the version that says so and the activities it names; `group` says whether one of the entity's activities brought it, whether it is owed whatever the business does, or whether its rules ask about an activity this entity is not confirmed to have. `coverage` says for each country whether any approved rule names the activity at all. `topics` are the subjects of law worth researching for an activity, named under `meta.topics`; none of them is said to apply. `pages` are the pages of the center that deal with it. `dashboard` lists what the dashboard profile of its companies names and the record does not, and it decides nothing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -28199,7 +28199,7 @@
         "/api/v1/legal/entities/{entity}/compliance-records/{record}": {
             "get": {
                 "operationId": "legalEntitiesComplianceRecordsShow",
-                "summary": "One register entry with its fields as the register declares them, its dates and clocks, what is worth looking at, its documents, requirements, notices, decision and versions.",
+                "summary": "One register entry with its fields as the register declares them, its dates and clocks, what is worth looking at, its documents, requirements, notices, decision and versions. `work` is what somebody was asked to do about it, the open first: who has it, who asked, by when, whether it was done and by whom, with `hand_on` for a reader who may give it to somebody else.",
                 "tags": [
                     "Analytics"
                 ],
@@ -28749,7 +28749,7 @@
         "/api/v1/legal/entities/{entity}/compliance-records/{record}/review-task": {
             "post": {
                 "operationId": "legalEntitiesComplianceRecordsReviewTask",
-                "summary": "Put the review of an entry on somebody's task list, or hand back the one already open.",
+                "summary": "Put the review of an entry on somebody's task list, or hand back the one already open. Asked of a second person while the first has not finished, it is refused as a_review_is_open: the open one is given to somebody else instead.",
                 "tags": [
                     "Analytics"
                 ],
@@ -29520,7 +29520,7 @@
         "/api/v1/legal/entities/{entity}/compliance-requirements/{requirement}": {
             "get": {
                 "operationId": "legalEntitiesComplianceRequirementsShow",
-                "summary": "One requirement with its source, whether it applies, its assessments, the documents behind them and the controls that answer it.",
+                "summary": "One requirement with its source, whether it applies, its assessments, the documents behind them and the controls that answer it. `work` is what somebody was asked to do about it, the open first: who has it, who asked, by when, whether it was done and by whom, with `hand_on` for a reader who may give it to somebody else.",
                 "tags": [
                     "Analytics"
                 ],
@@ -29994,7 +29994,7 @@
         "/api/v1/legal/entities/{entity}/compliance-requirements/{requirement}/review-task": {
             "post": {
                 "operationId": "legalEntitiesComplianceRequirementsReviewTask",
-                "summary": "Put the review of a requirement on somebody's task list, or hand back the one already open.",
+                "summary": "Put the review of a requirement on somebody's task list, or hand back the one already open. Asked of a second person while the first has not finished, it is refused as a_review_is_open: the open one is given to somebody else instead.",
                 "tags": [
                     "Analytics"
                 ],
@@ -33407,7 +33407,7 @@
         "/api/v1/legal/entities/{entity}/dealings": {
             "get": {
                 "operationId": "legalEntitiesDealingsIndex",
-                "summary": "Whom a legal entity dealt with over a period, one line a country and one for each of the owner's other entities: customer invoices less credit notes before tax, payments received and payments made. The country is the contact's own in Odoo, and a party without one is a line whose `country` is null. `parts` says of each part whether the reader may see it, what it is read from, why it says nothing, what of it was abroad, and with `at_least` that there may be more than the amount. Transfers between a company's own accounts are left out, and `unsorted` counts the payments Odoo does not class either way. Books in more than one Odoo account are never added: `company` asks for one company's. Another of the owner's entities is listed only to somebody who can open it.",
+                "summary": "Whom a legal entity dealt with over a period, one line a country and one for each of the owner's other entities: customer invoices less credit notes before tax, payments received and payments made. The country is the contact's own in Odoo, and a party without one is a line whose `country` is null. Sales are split by `customers` into `business`, `individual` and `not_known`, each with its amount, its `documents` and its `invoices`, which is the number of sales: a customer marked as a company is a business, a person with a country and no tax number an individual, and of the rest Odoo does not say. `states` lists the same by the state on the customer's address, and those of a country without one as a line whose `state` is null. `parts` says of each part whether the reader may see it, what it is read from, why it says nothing, what of it was abroad, and with `at_least` that there may be more than the amount. Transfers between a company's own accounts are left out, and `unsorted` counts the payments Odoo does not class either way. Books in more than one Odoo account are never added: `company` asks for one company's. Another of the owner's entities is listed only to somebody who can open it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -33465,7 +33465,7 @@
         "/api/v1/legal/entities/{entity}/dealings/records": {
             "get": {
                 "operationId": "legalEntitiesDealingsRecords",
-                "summary": "The documents or payments behind one of those lines, newest first. `of` is `sales`, `payments` or `own_entities`; `side` is `received`, `paid`, `sold` or `bought`; `country` is two letters, or `none` for a party with no country; `other` is the other legal entity. Refused with 403 where the reader may not see that part of the books.",
+                "summary": "The documents or payments behind one of those lines, newest first. `of` is `sales`, `payments` or `own_entities`; `side` is `received`, `paid`, `sold` or `bought`; `country` is two letters, or `none` for a party with no country; `state` is a state as Odoo names it, or `none`; `customer` is `business`, `individual` or `not_known`; `other` is the other legal entity. Refused with 403 where the reader may not see that part of the books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -35250,7 +35250,7 @@
         "/api/v1/legal/entities/{entity}/engagements/{engagement}": {
             "get": {
                 "operationId": "legalEntitiesEngagementsShow",
-                "summary": "One engagement whole: its terms, what the adviser was asked and said, what they asked for, the notes this reader is given and the papers they brought. A note marked as privileged is not listed for a reader without that permission, and nothing says that there is one.",
+                "summary": "One engagement whole: its terms, what the adviser was asked and said, what they asked for, the notes this reader is given and the papers they brought. A note marked as privileged is not listed for a reader without that permission, and nothing says that there is one. Each question of the adviser carries `work`: who here has it now.",
                 "tags": [
                     "Analytics"
                 ],
@@ -40447,7 +40447,7 @@
         "/api/v1/legal/entities/{entity}/outward": {
             "get": {
                 "operationId": "legalEntitiesOutwardIndex",
-                "summary": "Everything of one entity's that has to do with the outside: what somebody was allowed to do or has asked for, what was done with the paper that shows it, and what was tried from here with every reason it was stopped. The fifty newest of each, and more says where there are others. meta.operations lists the acts that reach outside; connected is false for each until a connector is authorised, and none is shipped.",
+                "summary": "Everything of one entity's that has to do with the outside: what somebody was allowed to do or has asked for, what was done with the paper that shows it, and what was tried from here with every reason it was stopped. The fifty newest of each, and more says where there are others. meta.operations lists the acts that reach outside; connected is false for each until a connector is authorised, and none is shipped. An attempt nobody has heard back about carries `work`: who is finding out what became of it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46005,9 +46005,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "legal.view"
+                    "legal.view",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -47603,7 +47604,7 @@
         "/api/v1/legal/filing-forms/vocabulary": {
             "get": {
                 "operationId": "legalFilingFormsVocabulary",
-                "summary": "What a field of a form may be filled from, and so what a taxonomy can have a name for: the figures this platform works out, the facts recorded about an entity, the kinds of registration whose number may be asked for as registration.{kind}, and, for the authority_id named, the fields its forms leave for a person to answer. Names only and no figures. legal.view.",
+                "summary": "What a field of a form may be filled from, and so what a taxonomy can have a name for: the figures this platform works out, among them every line of the balance sheet, the profit and loss and the cash flow with the same line of the year before, each with whether it is of one day or of a period where that is known, the facts recorded about an entity, the kinds of registration whose number may be asked for as registration.{kind}, and, for the authority_id named, the fields its forms leave for a person to answer and the type each asks for. Names only and no figures. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -48649,7 +48650,7 @@
         "/api/v1/legal/filings/{filing}/documents": {
             "post": {
                 "operationId": "legalFilingsDocumentsStore",
-                "summary": "Make the document from the figures as they are now: csv, xlsx, pdf, xml, json, or xbrl and ixbrl on a taxonomy approved here. It is a draft and says so on every page and sheet, whatever happens to the filing. A figure the form requires that is not available stops it and is named; any other field without a figure is shown as missing and never as nought. The document is checked at once and the outcome stored with the name of what checked it. 503 where the server cannot make a PDF. tax.prepare_returns and tax.export, and the figures it holds.",
+                "summary": "Make the document from the figures as they are now: csv, xlsx, pdf, xml, json, or xbrl and ixbrl on a taxonomy approved here. It is a draft and says so on every page and sheet, whatever happens to the filing. A figure the form requires that is not available stops it and is named; any other field without a figure is shown as missing and never as nought. On a taxonomy an amount without a concept stops it as well, and a line without a figure, or words without a concept, are left out of the document and named in its notes and in validation.left_out with the reason. The document is checked at once and the outcome stored with the name of what checked it. 503 where the server cannot make a PDF. tax.prepare_returns and tax.export, and the figures it holds.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49283,7 +49284,7 @@
         "/api/v1/legal/guardrails/decisions/{decision}": {
             "get": {
                 "operationId": "legalGuardrailsDecisionsShow",
-                "summary": "One decision with the trace that was stored when it was made: the policy version and rule version that governed then, whatever they say today, the records that were weighed by id and kind and never by their words, what could not be determined, and every approval, override, correction or emergency release that followed.",
+                "summary": "One decision with the trace that was stored when it was made: the policy version and rule version that governed then, whatever they say today, the records that were weighed by id and kind and never by their words, what could not be determined, and every approval, override, correction or emergency release that followed. `work` is what somebody was asked to do about it, the open first: who has it, who asked, by when, whether it was done and by whom, with `hand_on` for a reader who may give it to somebody else.",
                 "tags": [
                     "Analytics"
                 ],
@@ -50266,6 +50267,53 @@
             "get": {
                 "operationId": "legalInbox",
                 "summary": "What waits for the person asking: live tasks given to them, requests they may decide, and duties they were asked to step in on, by the date that matters and then by how long each has waited. Narrowed by entity, company, kind, due state or state; the counts are taken before the last three. `elsewhere` counts their work in entities they reach and are not looking at, so choosing a company never reads as having nothing to do. `may_hand_on` says whether the reader may give a row to somebody else, and `deadline_absence` names why the law's day is not there, in the codes of the work board.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/inbox/everybody": {
+            "get": {
+                "operationId": "legalInboxEverybody",
+                "summary": "Everybody's work, in pages: who has each piece and by when, and what nobody has. The rows are those of legal/inbox, with `holder`, `hand_on` and, once it is done, `finished`. Narrowed by entity, company, jurisdiction_id, assigned_to, unassigned, work (the kind), due or state; the counts, the people and the kinds are of what is still to do for the entity, the company and the place alone. Asked for done or cancelled work it lists the latest of it. Decisions and requests to step in are not on it, because each is one person's to answer.",
                 "tags": [
                     "Analytics"
                 ],
@@ -55693,7 +55741,7 @@
         "/api/v1/legal/packs/{pack}/rules/{rule}/versions/{version}/status": {
             "post": {
                 "operationId": "legalPacksRulesVersionsStatus",
-                "summary": "Move a version through its review states. Everything except `active`, which needs an approval and is refused here by name.",
+                "summary": "Move a version through its review states. Everything except `active`, which needs an approval and is refused here by name. For `unavailable` and `unsupported`, `note` says what was looked for and where, and is asked for.",
                 "tags": [
                     "Analytics"
                 ],
@@ -56381,7 +56429,7 @@
         "/api/v1/legal/packs/{pack}/versions/{version}/status": {
             "post": {
                 "operationId": "legalPacksVersionsStatus",
-                "summary": "Move a version through its review states. Everything except `active`, which needs an approval and is refused here by name. `unavailable` and `unsupported` are reachable on purpose: recording that a country's law could not be obtained is a finding, and the alternative is a gap that reads as nothing to research. A published version cannot be demoted — taking one back is a withdrawal, which records a reason, because demoting it would leave the figures already computed from it with nothing behind them and nothing saying why.",
+                "summary": "Move a version through its review states. Everything except `active`, which needs an approval and is refused here by name. `unavailable` and `unsupported` are reachable on purpose: recording that a country's law could not be obtained is a finding, and the alternative is a gap that reads as nothing to research. For those two `note` says what was looked for and where, and is asked for. A published version cannot be demoted — taking one back is a withdrawal, which records a reason, because demoting it would leave the figures already computed from it with nothing behind them and nothing saying why.",
                 "tags": [
                     "Analytics"
                 ],
@@ -59071,7 +59119,7 @@
         "/api/v1/legal/product-recalls/{recall}": {
             "get": {
                 "operationId": "legalProductRecallsShow",
-                "summary": "One case: why it was opened, every step with who took it and their note, who has what to do, and the drafts written for people outside. `transmission` is `blocked`: nothing in this platform sends any of them.",
+                "summary": "One case: why it was opened, every step with who took it and their note, who has what to do (with `hand_on` where this reader may give a task to somebody else), and the drafts written for people outside. `transmission` is `blocked`: nothing in this platform sends any of them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -62917,7 +62965,7 @@
         "/api/v1/legal/standing-tasks": {
             "get": {
                 "operationId": "legalStandingTasksIndex",
-                "summary": "The legal work that comes round again: how often and at what hour where the entity is, who set it, who gets it, the day of its next turn and how the last one went. A refused turn says why.",
+                "summary": "The legal work that comes round again: how often and at what hour where the entity is, who set it, who gets it, the day of its next turn and how the last one went. A refused turn says why. `work` is the turn that is still open and who has it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -65756,10 +65804,68 @@
                 }
             }
         },
+        "/api/v1/legal/taxonomies/{taxonomy}/breakdown": {
+            "get": {
+                "operationId": "legalTaxonomiesBreakdown",
+                "summary": "What one concept is broken down by, as the definition links of this version state it: each axis with its members, the member that is meant where none is named, whether one has to be named, and whether the axis takes a typed value in place of a member, which no document made here can carry. legal.view.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "taxonomy",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/taxonomies/{taxonomy}/concepts": {
             "get": {
                 "operationId": "legalTaxonomiesConcepts",
-                "summary": "The concepts of one version whose name holds the words in search, 100 of them at most with the total beside them: what kind of value each takes, whether it is for a day or for a period, and its unit. legal.view.",
+                "summary": "The concepts of one version whose name holds the words in search, 100 of them at most with the total beside them: what kind of value each takes, whether it is for a day or for a period, and its unit. With figure, only those that take a value like the one that goes by that name: an amount, a number, words or a day, and of one day or of a period. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -65817,7 +65923,7 @@
         "/api/v1/legal/taxonomies/{taxonomy}/mappings": {
             "put": {
                 "operationId": "legalTaxonomiesMappingsSet",
-                "summary": "Say which concept a figure is reported as, with its decimals, its sign and the scheme and identifier of the entity. The concept has to exist in this version, to hold a value of that kind and for that kind of period. A mapping belongs to one version and is not carried into the next. legal.manage_jurisdictions.",
+                "summary": "Say which concept a figure is reported as, with its decimals, its sign and the scheme and identifier of the entity. The concept has to exist in this version, to hold a value of that kind and for that kind of period. members names the part of a breakdown the figure is for, one member of each axis, and has to be a combination the taxonomy allows; a figure can have a name for each part, and one said again for the same part takes the place of the old one. replaces is the number of a mapping of this version that this one takes the place of. A mapping belongs to one version and is not carried into the next. legal.manage_jurisdictions.",
                 "tags": [
                     "Analytics"
                 ],
