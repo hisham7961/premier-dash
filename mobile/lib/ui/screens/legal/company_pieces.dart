@@ -51,7 +51,8 @@ class CompanyDesk {
   late final record = CompanyRepository(auth.api, id);
 
   bool get isPlanned => company['kind'] == 'planned';
-  bool get mayWrite => auth.user?.can('legal.manage_entities') ?? false;
+  bool may(String permission) => auth.user?.can(permission) ?? false;
+  bool get mayWrite => may('legal.manage_entities');
 
   /// The number a tax authority gave it, and its registrations for a tax.
   bool get mayWriteTaxNumber => auth.user?.can('tax.manage_registrations') ?? false;
@@ -167,6 +168,7 @@ class RecordPanel extends StatelessWidget {
     this.note,
     this.acts,
     this.foot,
+    this.more = const [],
     this.onWritten,
   });
 
@@ -183,19 +185,22 @@ class RecordPanel extends StatelessWidget {
 
   /// What this reader may add.
   final RecordAct? foot;
+
+  /// What this reader may do with the records that stand, taken together.
+  final List<RecordAct?> more;
   final Future<void> Function()? onWritten;
 
   @override
   Widget build(BuildContext context) {
     // The button says no more than "Add", so whoever does not see the card is told whose it is.
-    final add = switch (foot) {
-      final act? => Semantics(
-        container: true,
-        label: title,
-        child: ActRow([act], done: (_) async => onWritten?.call()),
-      ),
-      null => null,
-    };
+    final offered = [foot, if (rows.isNotEmpty) ...more].nonNulls.toList();
+    final add = offered.isEmpty
+        ? null
+        : Semantics(
+            container: true,
+            label: title,
+            child: ActRow(offered, done: (_) async => onWritten?.call()),
+          );
 
     return Panel(
       title: title,
