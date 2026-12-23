@@ -4170,6 +4170,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // What waits for the person asking. Whoever holds a task says how far along it is, on
                 // `legal.view` alone, because work can be given to somebody who may only read.
                 Route::get('inbox', [LegalInboxController::class, 'index'])->name('inbox');
+                Route::get('inbox/everybody', [LegalInboxController::class, 'everybodys'])->name('inbox.everybody');
                 Route::post('inbox/tasks/{task}/progress', [LegalInboxController::class, 'progress'])
                     ->whereNumber('task')->name('inbox.tasks.progress');
 

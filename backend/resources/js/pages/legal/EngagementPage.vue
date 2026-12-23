@@ -192,7 +192,7 @@ const looking = ref(false);
       </StandingLead>
 
       <PageSection v-if="held.requests.length > 0" :title="t('legal.adviser.requests')" :subtitle="t('legal.adviser.requestsBody')">
-        <RequestRows v-if="requests.live.length > 0" :requests="requests.live" :entity="entity">
+        <RequestRows v-if="requests.live.length > 0" :requests="requests.live" :entity="entity" @changed="record.load()">
           <template #acts="{ request }">
             <UiButton v-if="request.state === 'open' && stands" size="sm" variant="secondary" @click="dialog.ask(() => answer(request))">{{ t('legal.adviser.answer.act') }}</UiButton>
           </template>

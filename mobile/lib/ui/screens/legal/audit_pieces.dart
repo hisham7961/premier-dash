@@ -27,7 +27,8 @@ import '../record_detail_screens.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
 import 'finish_work.dart';
-import 'paper_pieces.dart' show Desk;
+import 'paper_pieces.dart' show ActRow, Desk;
+import 'work_pieces.dart';
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
 
@@ -1117,6 +1118,14 @@ class RequestList extends StatelessWidget {
                 onPressed: () => _finish(context, strings, task),
               ),
             ],
+            ActRow([
+              handOn(
+                strings,
+                books.desk.auth,
+                task['hand_on'],
+                title: request['withheld'] == true ? null : request['note'] as String?,
+              ),
+            ], done: (answer) => workDone(context, answer)),
           ],
         ],
       ),

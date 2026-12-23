@@ -22,6 +22,7 @@ import RequirementGroups from '../../components/legal/compliance/RequirementGrou
 import RecordState from '../../components/legal/RecordState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
+import WorkOn from '../../components/legal/work/WorkOn.vue';
 import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
@@ -29,6 +30,7 @@ import { useI18n } from '../../i18n/index.js';
 import { entryName, quoted, recordPlace, referenceOf, said, toneOf, wordFor } from '../../lib/compliance.js';
 import { decisionFields, entryFields, entryHeld, entryPayload, evidenceFields, reviewFields } from '../../lib/complianceForms.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
+import { isOpenReview } from '../../lib/legalWork.js';
 
 const props = defineProps({ workspace: { type: String, required: true } });
 
@@ -113,6 +115,8 @@ const askDecision = () => actions.ask({
     save: (values) => api.askForDecision(entityId.value, id.value, values),
     saveLabel: t('legal.compliance.decision.ask'),
 });
+/** Somebody was asked to review it and has not finished. That one is given on, and no second is asked for. */
+const isAsked = computed(() => record.value.work.some(isOpenReview));
 const askReview = () => actions.ask({
     title: t('legal.compliance.review.ask'),
     fields: reviewFields(t),
@@ -158,12 +162,16 @@ const addUnder = (child) => actions.ask({
           <UiButton v-if="record.may.ask_for_decision" size="sm" variant="primary" @click="askDecision">{{ t('legal.compliance.decision.ask') }}</UiButton>
           <UiButton v-if="record.may.revise" size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
           <UiButton v-if="record.may.supersede" size="sm" @click="replace()">{{ t('legal.compliance.entry.newVersion') }}</UiButton>
-          <UiButton size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
+          <UiButton v-if="!isAsked" size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
           <UiButton v-for="status in record.may.move_to" :key="status" size="sm" variant="ghost" :loading="busy === `move-${status}`" @click="move(status)">
             {{ t('legal.compliance.entry.markAs', { status: wordFor(kind.statuses, status, locale) }) }}
           </UiButton>
         </p>
       </section>
+
+      <PageSection v-if="record.work.length > 0" :title="t('legal.workOn.title')">
+        <WorkOn :work="record.work" @changed="answer.load()" />
+      </PageSection>
 
       <PageSection v-if="record.deadlines.length > 0" :title="t('legal.compliance.deadline.title')">
         <RecordDeadlines :deadlines="record.deadlines" :settled="record.standing === 'ended'" />

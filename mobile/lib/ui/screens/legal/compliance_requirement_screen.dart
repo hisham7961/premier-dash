@@ -11,11 +11,13 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
+import '../../../models/work.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_evidence.dart';
 import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
+import 'work_pieces.dart';
 
 class ComplianceRequirementScreen extends StatelessWidget {
   const ComplianceRequirementScreen({super.key, required this.desk, required this.id, this.area});
@@ -45,6 +47,7 @@ class ComplianceRequirementScreen extends StatelessWidget {
             lines: [said(strings, asked, 'source_label'), desk.entityName(strings)],
           ),
           _Stands(desk, asked, words),
+          WorkOn(rowsOf(asked['work']), auth: desk.auth),
           _WhereItSays(desk, asked, words),
           _Assessments(desk, asked),
           _Controls(desk, asked),
@@ -168,7 +171,9 @@ class _Stands extends StatelessWidget {
             save: (sent) => repository.reviseRequirement(_id, sent),
           ),
         ),
-        reviewAct(desk, strings, 'compliance-requirements/$_id'),
+        // One review at a time. The one that is open is given to somebody else beneath.
+        if (!rowsOf(asked['work']).any(isOpenReview))
+          reviewAct(desk, strings, 'compliance-requirements/$_id'),
         if (asked['status'] == 'blocked')
           move('unblock', const {'status': 'unknown'})
         else if (applies)

@@ -623,7 +623,6 @@ export const legal = {
     authoriseMailbox: (payload) => api.post('/legal/mailboxes', payload),
     withdrawMailbox: (mailbox) => api.post(`/legal/mailboxes/${mailbox}/withdrawal`, {}),
 
-    tasks: (params) => api.get('/legal/tasks', { params }),
     updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
     openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
@@ -964,6 +963,8 @@ export const legalCalendar = {
 /** What waits for the person signed in, and the work that comes round by itself. */
 export const legalWork = {
     inbox: (params, signal) => api.get('/legal/inbox', { params, signal }),
+    /** Who has each piece of work: `{ entity, company, jurisdiction_id, assigned_to, unassigned, work, due, state, page, per_page }`. */
+    everybodys: (params, signal) => api.get('/legal/inbox/everybody', { params, signal }),
     /** How far along its holder is: in_progress, blocked with a reason, or done. */
     progress: (task, body) => api.post(`/legal/inbox/tasks/${task}/progress`, body),
     /** Who work of one kind can be given to: `{ kind, entity, company }`. Every form that names somebody asks here. */

@@ -19,6 +19,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
+import WorkOn from '../../components/legal/work/WorkOn.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalOutside as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -122,6 +123,7 @@ const tried = computed(() => lists.value.tried.map((row) => ({
         ...row.reasons.map((reason) => said(reason, locale.value)),
     ],
     approval: row.approval,
+    work: row.work,
 })));
 
 /* ── The acts themselves ───────────────────────────────────────────────────────────────── */
@@ -198,6 +200,7 @@ async function carryOut() {
         <RowList v-if="tried.length > 0" :rows="tried">
           <template #within="{ row }">
             <p v-if="row.approval" class="links"><router-link :to="row.approval.to">{{ words('openRequest') }}</router-link></p>
+            <WorkOn v-if="row.work" :work="[row.work]" @changed="outside.load()" />
           </template>
         </RowList>
         <ListNotes :notes="notesOf('tried')" />

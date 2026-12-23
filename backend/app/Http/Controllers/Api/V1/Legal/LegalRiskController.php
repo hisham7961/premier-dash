@@ -357,7 +357,7 @@ final class LegalRiskController extends Controller
                     ->all(),
 
                 // R21.11's second clause: the open actions and who is doing each of them.
-                'corrective_actions' => $this->actionsOn($risk, $disclosure),
+                'corrective_actions' => $this->actionsOn($risk, $disclosure, $this->user($request)),
 
                 // What is being said about it to an authority or a court, and by whom it was started.
                 'cases' => array_map(static fn (array $case): array => [
@@ -569,7 +569,7 @@ final class LegalRiskController extends Controller
         $task->setRelation('subject', $risk);
 
         return response()->json(
-            ['data' => $this->presentAction($task, $this->disclosure($request))],
+            ['data' => $this->presentAction($task, $this->disclosure($request), $this->user($request))],
             201,
         );
     }
@@ -623,7 +623,7 @@ final class LegalRiskController extends Controller
         $fresh->setRelation('subject', $risk);
 
         return response()->json([
-            'data' => $this->presentAction($fresh, $this->disclosure($request)),
+            'data' => $this->presentAction($fresh, $this->disclosure($request), $this->user($request)),
         ]);
     }
 
@@ -1137,7 +1137,7 @@ final class LegalRiskController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function actionsOn(LegalRisk $risk, RiskDisclosure $disclosure): array
+    private function actionsOn(LegalRisk $risk, RiskDisclosure $disclosure, User $reader): array
     {
         return Task::query()
             ->forSubject($risk)
@@ -1146,13 +1146,13 @@ final class LegalRiskController extends Controller
             ->orderByRaw("case when state in ('open', 'in_progress', 'blocked') then 0 else 1 end")
             ->orderBy('id')
             ->get()
-            ->map(function (Task $task) use ($risk, $disclosure): array {
+            ->map(function (Task $task) use ($risk, $disclosure, $reader): array {
                 // The subject is the risk we already hold. Set rather than eager-loaded, which
                 // saves a polymorphic query per page and — more to the point — makes the date the
                 // action reports provably the date on the risk in front of the reader.
                 $task->setRelation('subject', $risk);
 
-                return $this->presentAction($task, $disclosure);
+                return $this->presentAction($task, $disclosure, $reader);
             })
             ->all();
     }
@@ -1168,7 +1168,7 @@ final class LegalRiskController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function presentAction(Task $task, RiskDisclosure $disclosure): array
+    private function presentAction(Task $task, RiskDisclosure $disclosure, User $reader): array
     {
         return [
             'id' => (int) $task->id,
@@ -1195,6 +1195,7 @@ final class LegalRiskController extends Controller
             'blocked_reason' => $disclosure->parties ? $task->blocked_reason : null,
             'progress_note' => $disclosure->parties ? $task->progress_note : null,
             'completed_at' => $task->completed_at?->toJSON(),
+            'hand_on' => WorkHolder::handOn($task, $reader),
         ];
     }
 
