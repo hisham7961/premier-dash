@@ -15,7 +15,8 @@ import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 
-export function useEntityBooks() {
+/** `onOdoo` leaves the entity's own books out: for what only Odoo can answer. */
+export function useEntityBooks({ onOdoo = false } = {}) {
     const { entity, entityId } = useLegalEntity();
     const auth = useAuthStore();
     const filters = useFilterStore();
@@ -33,7 +34,7 @@ export function useEntityBooks() {
         name: entity.value.own_books.are_read ? entity.value.display_name || entity.value.name : t('legal.frame.ownBooksBefore'),
         currency: entity.value.functional_currency ?? null,
     }] : []));
-    const books = computed(() => [...ofCompanies.value, ...own.value]);
+    const books = computed(() => [...ofCompanies.value, ...(onOdoo ? [] : own.value)]);
     // The same choice the audit pages keep, so somebody who picked a set of books stays with it.
     const book = computed(() => books.value.find(({ id }) => bookKey(id) === filters.booksCompany) ?? books.value[0] ?? null);
 

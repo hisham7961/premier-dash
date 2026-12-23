@@ -1811,8 +1811,10 @@ const Map<String, String> _en = {
   'legal.frame.period': 'Filing period',
   'legal.frame.books': 'Its figures come from the books of {companies}.',
   'legal.frame.byItself': 'The platform',
-  'legal.frame.noBooks':
-      'No Odoo company is linked to this entity, so it has no figures from any books.',
+  'legal.frame.noBooks': 'No Odoo company is linked to this entity and no entry of its own books was brought in, so it has no figures from any books.',
+  'legal.frame.ownBooks':
+      'This company is not on Odoo. Its figures come from the entries of its own books.',
+  'legal.frame.ownBooksBefore': 'Its own books, from before Odoo',
   'legal.frame.closedBooks':
       'This entity’s books are not open to you, so nothing that comes from them is shown here.',
   'legal.frame.planned': 'A planned company. It does not exist yet and has no books.',
@@ -1896,8 +1898,7 @@ const Map<String, String> _en = {
   'legal.switches.stays.until': 'due on {on}',
   'legal.switches.stays.noDay': 'no day on record',
   'legal.switches.stays.notWhole': 'Another company stands behind this entity that you may not open. It may owe what is not listed here.',
-  'legal.switches.stays.noBooks':
-      'No verified Odoo company stands behind this entity, so what it owes is not listed here.',
+  'legal.switches.stays.noBooks': 'No verified Odoo company stands behind this entity and it has no books of its own yet, so what it owes is not listed here.',
   'legal.switches.stays.registrations':
       'Registrations in force: {active}. Ended: {inactive}. Returns handed in: {returns}.',
   'legal.switches.stays.estimatesStop': 'Estimating it can stop',
@@ -3972,6 +3973,8 @@ const Map<String, String> _en = {
       'The rate changed on {dates}. Each sale is taken at the rate of its own date.',
   'legal.tax.contested': 'Not settled: {rules}',
   'legal.tax.contestedBody': 'Two approved versions of the same rule cover the same dates and neither replaces the other, so nothing is worked out from it. One of them has to be withdrawn or replaced.',
+  'legal.tax.own.body': 'What was charged on sales and paid on purchases is typed from the company’s papers in its return. What was paid to the authority is recorded beside what is owed.',
+  'legal.tax.own.returns': 'Open the returns',
   'legal.tax.attributesRead': 'To choose between them, these rules read: {list}.',
   'legal.tax.shapes': 'Sales by kind',
   'legal.tax.everySale': 'Every sale of the period',
@@ -4181,8 +4184,7 @@ const Map<String, String> _en = {
   'legal.taxLedger.each.none': 'No tax is on record for this period.',
   'legal.taxLedger.each.booksClosed':
       'Some books are not open to you, so what they owe is not here: {companies}.',
-  'legal.taxLedger.each.noBooks':
-      'No verified Odoo company stands behind these, so they have no books to read: {companies}.',
+  'legal.taxLedger.each.noBooks': 'No verified Odoo company stands behind these and they have no books of their own yet, so there are none to read: {companies}.',
   'legal.taxLedger.each.off':
       'The register is turned off for these. What was recorded stays owed: {companies}.',
   'legal.taxLedger.each.oneByOne':
@@ -4462,8 +4464,7 @@ const Map<String, String> _en = {
   'legal.taxWork.tabs.withholding': 'Withholding by document',
   'legal.taxWork.partial':
       'Some companies behind this entity are outside your access, so their books are not here.',
-  'legal.taxWork.noBooks':
-      'No verified Odoo company stands behind this entity, so there are no books to read.',
+  'legal.taxWork.noBooks': 'No verified Odoo company stands behind this entity and it has no books of its own yet, so there are none to read.',
   'legal.taxWork.openLedger': 'Open what is owed and paid',
   'legal.taxWork.compare.lead': 'Worked out, less what the books recorded',
   'legal.taxWork.compare.title': 'Side by side',
@@ -5041,6 +5042,22 @@ const Map<String, String> _en = {
   'legal.books.entry.reversedBy': 'Reversed by an entry of {on}',
   'legal.books.entry.isReversed': 'Reversed',
   'legal.books.entry.isReversal': 'Reversal',
+  'legal.books.days.from': 'From',
+  'legal.books.days.to': 'To',
+  'legal.books.days.atTheEnd': 'At the end of',
+  'legal.books.statements.title': 'What its entries come to',
+  'legal.books.statements.body': 'Worked out from its entries each time this page is opened. Nobody has reviewed or audited it.',
+  'legal.books.statements.which': 'Statement',
+  'legal.books.statements.none': 'No entry is booked in these days.',
+  'legal.books.checks.lead': 'What the checks found',
+  'legal.books.checks.found': '{n} checks found something',
+  'legal.books.checks.foundOne': '1 check found something',
+  'legal.books.checks.clean': 'Nothing',
+  'legal.books.checks.notWhole': 'Nothing in the months that are known',
+  'legal.books.checks.nothingBooked': 'No entry to check in these days',
+  'legal.books.checks.over': 'Days looked at',
+  'legal.books.checks.read': 'Entries read',
+  'legal.books.checks.open': 'Open its entries',
   'legal.books.notHere': 'This file is not here',
   'legal.books.notHereBody': 'It may belong to another company, or to one you cannot open.',
   'legal.twin.lead': 'Is its record complete?',
@@ -12246,7 +12263,7 @@ const Map<String, String> _en = {
   'legal.closing.openedBy': '{date}, by {name}',
   'legal.closing.work.books': 'In the books',
   'legal.closing.work.booksNote':
-      'These are read from Odoo and settle themselves once the books do.',
+      'These are read from the books and settle themselves once the books do.',
   'legal.closing.work.seeChecks': 'See the checks',
   'legal.closing.work.since': 'Noticed since the approval',
   'legal.closing.work.checklist': 'Steps',
@@ -12260,7 +12277,7 @@ const Map<String, String> _en = {
   'legal.closing.work.undoBody':
       'It becomes open again. A review or an approval already given no longer stands.',
   'legal.closing.work.reference': 'Where the evidence is',
-  'legal.closing.work.referenceHint': 'A file, a folder, or a reference in Odoo.',
+  'legal.closing.work.referenceHint': 'A file, a folder, or a reference in the books.',
   'legal.closing.work.note': 'Note',
   'legal.closing.work.retired': 'Steps no longer asked for',
   'legal.closing.work.heldBy': 'Still open in the books. {what}',
@@ -12303,7 +12320,7 @@ const Map<String, String> _en = {
   'legal.closing.checks.records': 'What it found',
   'legal.closing.checks.explain': 'Explain it',
   'legal.closing.checks.explainTitle': 'Explain what was found',
-  'legal.closing.checks.explainBody': 'The period can be signed once each finding is put right in Odoo or explained here. If the finding changes, the explanation no longer covers it.',
+  'legal.closing.checks.explainBody': 'The period can be signed once each finding is put right in the books or explained here. If the finding changes, the explanation no longer covers it.',
   'legal.closing.checks.explanation': 'Explanation',
   'legal.closing.checks.explainedBy': 'Explained by {name}, {date}',
   'legal.closing.checks.before': 'An earlier explanation was for a different finding: {what}',
@@ -12389,7 +12406,7 @@ const Map<String, String> _en = {
   'legal.closing.signing.doApproval': 'Approve the period',
   'legal.closing.signing.sendBack': 'Send it back',
   'legal.closing.signing.reviewBody': 'You have read the checklist, the checks and the figures. Your review covers the period exactly as it stands now.',
-  'legal.closing.signing.approvalBody': 'Your approval covers the period exactly as it stands now. If its books change later, it no longer stands. It locks nothing in Odoo and posts nothing there.',
+  'legal.closing.signing.approvalBody': 'Your approval covers the period exactly as it stands now. If its books change later, it no longer stands.',
   'legal.closing.signing.standing': 'You sign as',
   'legal.closing.signing.standingHint': 'For example: finance manager, or outside accountant.',
   'legal.closing.signing.note': 'Note',
@@ -12405,7 +12422,9 @@ const Map<String, String> _en = {
   'legal.closing.signing.doSecond': 'Give the second approval',
   'legal.closing.signing.doReopening': 'Agree to open it again',
   'legal.closing.signing.refuseReopening': 'Leave it approved',
-  'legal.closing.signing.yearBody': 'Your approval covers the year exactly as it stands now. It is the first of two, and somebody else gives the second. It locks nothing in Odoo and posts nothing there.',
+  'legal.closing.signing.yearBody': 'Your approval covers the year exactly as it stands now. It is the first of two, and somebody else gives the second.',
+  'legal.closing.signing.locksNothing': 'It locks nothing in Odoo and posts nothing there.',
+  'legal.closing.signing.locksOwn': 'Once the period is approved, no entry of its days can be added, reversed or taken back until it is opened again.',
   'legal.closing.signing.reopeningBody': 'When two approvers have agreed, the approval no longer stands and the period goes back to work.',
   'legal.closing.signing.refuseReopeningBody':
       'The period stays approved, and your reason stays on the record.',
@@ -12572,6 +12591,7 @@ const Map<String, String> _en = {
   'legal.closing.people.given': 'Given for a time',
   'legal.closing.people.givenNote':
       'A permission given to one person for one company. It opens nothing in another.',
+  'legal.closing.people.notToOwn': 'For a company that is not on Odoo a part comes with the person’s role, and none is given for a time.',
   'legal.closing.people.nothingGiven': 'Nothing has been given for a time. An owner can let somebody prepare, review or approve the closing of one company.',
   'legal.closing.people.person': 'Person',
   'legal.closing.people.part': 'What they may do',
@@ -13039,7 +13059,7 @@ const Map<String, String> _en = {
   'legal.filing.open.noAuthority':
       'No authority of this place is on record, so there is nobody to file it with yet.',
   'legal.filing.open.nothing': 'Everything this entity owes already has a filing.',
-  'legal.filing.open.noBooks': 'No company’s books are confirmed as this entity’s, so there is nothing to work a filing out from.',
+  'legal.filing.open.noBooks': 'No company’s books are confirmed as this entity’s and it has none of its own yet, so there is nothing to work a filing out from.',
   'legal.filing.open.chooseBooks':
       'This entity’s books are those of {names}. Choose that company at the top of the page first.',
   'legal.filing.standing.notReady': 'Not ready for review',
@@ -13220,8 +13240,8 @@ const Map<String, String> _en = {
   'legal.filing.versions.amend': 'Amend it',
   'legal.filing.versions.amendBody': 'A new version is opened with today’s figures and the same answers. This one stays exactly as it was handed in.',
   'legal.filing.versions.why': 'Why it is amended',
-  'legal.filing.reports.noBooks':
-      'No company’s books are confirmed as this entity’s, so there is nothing to report from.',
+  'legal.filing.reports.noBooks': 'No company’s books are confirmed as this entity’s and it has none of its own yet, so there is nothing to report from.',
+  'legal.filing.reports.ownStatements': 'Its profit and loss, balance sheet and trial balance are made from its own entries, on the company’s page.',
   'legal.filing.reports.none': 'No report in a format authorities take is open to your role.',
   'legal.filing.reports.centre': 'Each one opens in the report centre with these books and this period chosen, and can be saved there as {formats}.',
   'legal.filing.reports.kinds.draft.title': 'Drafts of returns',
@@ -13277,8 +13297,7 @@ const Map<String, String> _en = {
   'legal.filing.reports.form.save': 'Save the report',
   'legal.filing.reports.form.loses':
       'Something in this report is withheld from your role. It is left out if you save.',
-  'legal.filing.adjustments.noBooks':
-      'No company’s books are confirmed as this entity’s, so there is no profit to adjust.',
+  'legal.filing.adjustments.noBooks': 'No company’s books are confirmed as this entity’s and it has none of its own yet, so there is no profit to adjust.',
   'legal.filing.adjustments.lead': 'From the profit in the books to the profit that is taxed',
   'legal.filing.adjustments.none': 'Nothing recorded for this period',
   'legal.filing.adjustments.noneWhy': 'No approved rule asks for an adjustment here either.',
@@ -15153,7 +15172,9 @@ const Map<String, String> _ar = {
   'legal.frame.period': 'فترة الإقرار',
   'legal.frame.books': 'أرقامه من دفاتر {companies}.',
   'legal.frame.byItself': 'المنصة',
-  'legal.frame.noBooks': 'لا ترتبط بهذا الكيان أي شركة في أودو، فلا أرقام له من أي دفاتر.',
+  'legal.frame.noBooks': 'لا ترتبط بهذا الكيان أي شركة في أودو ولم يُضف أي قيد من دفاتره الخاصة، فلا أرقام له من أي دفاتر.',
+  'legal.frame.ownBooks': 'هذه الشركة ليست على أودو، وأرقامها من قيود دفاترها الخاصة.',
+  'legal.frame.ownBooksBefore': 'دفاترها الخاصة قبل أودو',
   'legal.frame.closedBooks': 'دفاتر هذا الكيان غير متاحة لك، فلا يظهر هنا شيء مما يأتي منها.',
   'legal.frame.planned': 'شركة مخطَّط لها. لم تُؤسَّس بعد ولا دفاتر لها.',
   'legal.frame.companiesCounted': 'احتُسبت {n} شركة',
@@ -15246,7 +15267,8 @@ const Map<String, String> _ar = {
   'legal.switches.stays.noDay': 'لا موعد مسجَّل',
   'legal.switches.stays.notWhole':
       'خلف هذا الكيان شركة لا تشملها صلاحياتك، فقد يكون عليها مستحق لا يظهر هنا.',
-  'legal.switches.stays.noBooks': 'لا شركة مؤكدة في أودو لهذا الكيان، فلا يظهر المستحق عليه هنا.',
+  'legal.switches.stays.noBooks':
+      'لا شركة مؤكدة في أودو لهذا الكيان ولا دفاتر خاصة به بعد، فلا يظهر المستحق عليه هنا.',
   'legal.switches.stays.registrations':
       'تسجيلات سارية: {active}. تسجيلات انتهت: {inactive}. إقرارات مقدَّمة: {returns}.',
   'legal.switches.stays.estimatesStop': 'يمكن إيقاف تقديرها',
@@ -17408,6 +17430,8 @@ const Map<String, String> _ar = {
   'legal.tax.rateChanged': 'تغيّرت النسبة في {dates}، وتُحسب كل عملية بيع بنسبة تاريخها.',
   'legal.tax.contested': 'غير محسومة: {rules}',
   'legal.tax.contestedBody': 'نسختان معتمدتان من القاعدة نفسها تغطّيان التواريخ ذاتها ولا تحلّ إحداهما محل الأخرى، فلا يُحسب منها شيء. ويلزم سحب إحداهما أو استبدالها.',
+  'legal.tax.own.body': 'تُدخل ضريبة المبيعات وضريبة المشتريات من أوراق الشركة في إقرارها، ويُسجَّل ما سُدّد للجهة إلى جانب المستحق.',
+  'legal.tax.own.returns': 'فتح الإقرارات',
   'legal.tax.attributesRead': 'تختار هذه القواعد بينها بحسب: {list}.',
   'legal.tax.shapes': 'المبيعات حسب النوع',
   'legal.tax.everySale': 'كل مبيعات الفترة',
@@ -17620,8 +17644,7 @@ const Map<String, String> _ar = {
   'legal.taxLedger.each.note': 'كل سطر بعملة دفاتره، ولا يُضاف إلى غيره.',
   'legal.taxLedger.each.none': 'لا ضريبة مسجَّلة لهذه الفترة.',
   'legal.taxLedger.each.booksClosed': 'بعض الدفاتر ليست متاحة لك، فما عليها ليس هنا: {companies}.',
-  'legal.taxLedger.each.noBooks':
-      'لا تقف خلف هذه الكيانات شركة موثَّقة في أودو، فلا دفاتر لها تُقرأ: {companies}.',
+  'legal.taxLedger.each.noBooks': 'لا تقف خلف هذه الكيانات شركة موثَّقة في أودو ولا دفاتر خاصة بها بعد، فلا دفاتر لها تُقرأ: {companies}.',
   'legal.taxLedger.each.off': 'السجل متوقف لهذه الكيانات، ويبقى ما سُجِّل مستحقاً: {companies}.',
   'legal.taxLedger.each.oneByOne':
       'المدفوعات والمطالبات وكلفة التأخير المحتملة تُقرأ لشركة واحدة في كل مرة.',
@@ -17908,7 +17931,8 @@ const Map<String, String> _ar = {
   'legal.taxWork.tabs.alternatives': 'البدائل النظامية',
   'legal.taxWork.tabs.withholding': 'الاستقطاع بحسب المستند',
   'legal.taxWork.partial': 'بعض الشركات خلف هذا الكيان خارج صلاحيتك، فلا تظهر دفاترها هنا.',
-  'legal.taxWork.noBooks': 'لا توجد شركة موثّقة في أودو خلف هذا الكيان، فلا دفاتر تُقرأ.',
+  'legal.taxWork.noBooks':
+      'لا توجد شركة موثّقة في أودو خلف هذا الكيان ولا دفاتر خاصة به بعد، فلا دفاتر تُقرأ.',
   'legal.taxWork.openLedger': 'فتح المستحق والمسدَّد',
   'legal.taxWork.compare.lead': 'المحتسب ناقص ما سجّلته الدفاتر',
   'legal.taxWork.compare.title': 'جنباً إلى جنب',
@@ -18504,6 +18528,25 @@ const Map<String, String> _ar = {
   'legal.books.entry.reversedBy': 'عكسه قيد بتاريخ {on}',
   'legal.books.entry.isReversed': 'معكوس',
   'legal.books.entry.isReversal': 'قيد عاكس',
+  'legal.books.days.from': 'من',
+  'legal.books.days.to': 'إلى',
+  'legal.books.days.atTheEnd': 'في نهاية يوم',
+  'legal.books.statements.title': 'حصيلة قيودها',
+  'legal.books.statements.body':
+      'تُحتسب من قيودها كلما فُتحت هذه الصفحة، ولم يراجعها أحد ولم يدقّقها.',
+  'legal.books.statements.which': 'القائمة',
+  'legal.books.statements.none': 'لا قيد في هذه الأيام.',
+  'legal.books.checks.lead': 'نتيجة الفحوص',
+  'legal.books.checks.found': '{n} فحص وجد شيئاً',
+  'legal.books.checks.foundOne': 'فحص واحد وجد شيئاً',
+  'legal.books.checks.foundTwo': 'فحصان وجدا شيئاً',
+  'legal.books.checks.foundFew': '{n} فحوص وجدت شيئاً',
+  'legal.books.checks.clean': 'لا شيء',
+  'legal.books.checks.notWhole': 'لا شيء في الأشهر المعروفة',
+  'legal.books.checks.nothingBooked': 'لا قيد يُفحص في هذه الأيام',
+  'legal.books.checks.over': 'الأيام المفحوصة',
+  'legal.books.checks.read': 'القيود المقروءة',
+  'legal.books.checks.open': 'فتح قيودها',
   'legal.books.notHere': 'هذا الملف ليس هنا',
   'legal.books.notHereBody': 'ربما يتبع شركة أخرى، أو شركة لا تستطيع فتحها.',
   'legal.twin.lead': 'هل سجلها مكتمل؟',
@@ -25950,7 +25993,7 @@ const Map<String, String> _ar = {
   'legal.closing.opened': 'فُتحت',
   'legal.closing.openedBy': '{date}، بواسطة {name}',
   'legal.closing.work.books': 'في الدفاتر',
-  'legal.closing.work.booksNote': 'تُقرأ هذه من أودو، وتزول وحدها متى استقامت الدفاتر.',
+  'legal.closing.work.booksNote': 'تُقرأ هذه من الدفاتر، وتزول وحدها متى استقامت.',
   'legal.closing.work.seeChecks': 'عرض الفحوص',
   'legal.closing.work.since': 'لوحظ بعد الاعتماد',
   'legal.closing.work.checklist': 'الخطوات',
@@ -25964,7 +26007,7 @@ const Map<String, String> _ar = {
   'legal.closing.work.undoBody':
       'تعود الخطوة غير مكتملة، ولا يبقى أي توقيع سابق على الفترة قائماً.',
   'legal.closing.work.reference': 'أين الدليل',
-  'legal.closing.work.referenceHint': 'ملف أو مجلد أو رقم مرجعي في أودو.',
+  'legal.closing.work.referenceHint': 'ملف أو مجلد أو رقم مرجعي في الدفاتر.',
   'legal.closing.work.note': 'ملاحظة',
   'legal.closing.work.retired': 'خطوات لم تعد مطلوبة',
   'legal.closing.work.heldBy': 'ما زال هذا مفتوحاً في الدفاتر. {what}',
@@ -26007,7 +26050,7 @@ const Map<String, String> _ar = {
   'legal.closing.checks.records': 'ما وجده الفحص',
   'legal.closing.checks.explain': 'تفسيرها',
   'legal.closing.checks.explainTitle': 'تفسير ما وُجد',
-  'legal.closing.checks.explainBody': 'يمكن توقيع الفترة متى صُحّحت كل ملاحظة في أودو أو فُسّرت هنا. وإذا تغيّرت الملاحظة لم يعد التفسير يغطيها.',
+  'legal.closing.checks.explainBody': 'يمكن توقيع الفترة متى صُحّحت كل ملاحظة في الدفاتر أو فُسّرت هنا. وإذا تغيّرت الملاحظة لم يعد التفسير يغطيها.',
   'legal.closing.checks.explanation': 'التفسير',
   'legal.closing.checks.explainedBy': 'فسَّرها {name}، {date}',
   'legal.closing.checks.before': 'كان التفسير السابق لملاحظة مختلفة: {what}',
@@ -26097,7 +26140,8 @@ const Map<String, String> _ar = {
   'legal.closing.signing.sendBack': 'ردّها',
   'legal.closing.signing.reviewBody':
       'قرأتَ قائمة الخطوات والفحوص والأرقام. تغطي مراجعتك الفترة كما هي الآن تماماً.',
-  'legal.closing.signing.approvalBody': 'يغطي اعتمادك الفترة كما هي الآن تماماً. وإذا تغيّرت دفاترها لاحقاً لم يعد قائماً. والاعتماد هنا لا يقفل شيئاً في أودو ولا يُنشئ فيه قيداً.',
+  'legal.closing.signing.approvalBody':
+      'يغطي اعتمادك الفترة كما هي الآن تماماً. وإذا تغيّرت دفاترها لاحقاً لم يعد قائماً.',
   'legal.closing.signing.standing': 'صفتك عند التوقيع',
   'legal.closing.signing.standingHint': 'مثلاً: المدير المالي، أو محاسب خارجي.',
   'legal.closing.signing.note': 'ملاحظة',
@@ -26113,7 +26157,11 @@ const Map<String, String> _ar = {
   'legal.closing.signing.doSecond': 'منح الاعتماد الثاني',
   'legal.closing.signing.doReopening': 'الموافقة على إعادة فتحها',
   'legal.closing.signing.refuseReopening': 'إبقاؤها معتمدة',
-  'legal.closing.signing.yearBody': 'يغطي اعتمادك السنة كما هي الآن تماماً. وهو الأول من اثنين، والثاني لشخص غيرك. والاعتماد هنا لا يقفل شيئاً في أودو ولا يُنشئ فيه قيداً.',
+  'legal.closing.signing.yearBody':
+      'يغطي اعتمادك السنة كما هي الآن تماماً. وهو الأول من اثنين، والثاني لشخص غيرك.',
+  'legal.closing.signing.locksNothing': 'والاعتماد هنا لا يقفل شيئاً في أودو ولا يُنشئ فيه قيداً.',
+  'legal.closing.signing.locksOwn':
+      'ومتى اعتُمدت الفترة لا يُضاف قيد في أيامها ولا يُعكس ولا يُسحب حتى تُفتح من جديد.',
   'legal.closing.signing.reopeningBody':
       'متى وافق معتمدان اثنان لم يعد الاعتماد قائماً، وعادت الفترة إلى العمل.',
   'legal.closing.signing.refuseReopeningBody': 'تبقى الفترة معتمدة، ويبقى سببك في السجل.',
@@ -26315,6 +26363,8 @@ const Map<String, String> _ar = {
   'legal.closing.people.byCompany': 'بحسب الشركة',
   'legal.closing.people.given': 'صلاحيات ممنوحة لمدة',
   'legal.closing.people.givenNote': 'صلاحية لشخص واحد في شركة واحدة، ولا تفتح شيئاً في غيرها.',
+  'legal.closing.people.notToOwn':
+      'أما الشركة التي ليست على أودو فالصلاحية فيها من دور الشخص، ولا تُمنح لمدة.',
   'legal.closing.people.nothingGiven': 'لم تُمنح أي صلاحية لمدة. يستطيع المالك أن يعهد إلى شخص بإعداد إقفال شركة أو مراجعته أو اعتماده.',
   'legal.closing.people.person': 'الشخص',
   'legal.closing.people.part': 'ما يستطيعه',
@@ -26778,7 +26828,8 @@ const Map<String, String> _ar = {
       'لم يصف أحد نموذج هذه الجهة هنا بعد. وإلى أن يوصف، يعرض الإقرار أرقام الموقف الضريبي.',
   'legal.filing.open.noAuthority': 'لا جهة مسجَّلة لهذا المكان، فلا أحد يُقدَّم إليه الإقرار بعد.',
   'legal.filing.open.nothing': 'لكل ما على هذا الكيان إقرار مفتوح.',
-  'legal.filing.open.noBooks': 'لا دفاتر شركة مؤكدة لهذا الكيان، فلا أساس يُحتسب منه الإقرار.',
+  'legal.filing.open.noBooks':
+      'لا دفاتر شركة مؤكدة لهذا الكيان ولا دفاتر خاصة به بعد، فلا أساس يُحتسب منه الإقرار.',
   'legal.filing.open.chooseBooks':
       'دفاتر هذا الكيان هي دفاتر {names}. اختر هذه الشركة من أعلى الصفحة أولاً.',
   'legal.filing.standing.notReady': 'غير جاهز للمراجعة',
@@ -26960,7 +27011,9 @@ const Map<String, String> _ar = {
   'legal.filing.versions.amendBody':
       'يُفتح إصدار جديد بأرقام اليوم وبالإجابات نفسها، ويبقى هذا كما قُدِّم تماماً.',
   'legal.filing.versions.why': 'سبب التعديل',
-  'legal.filing.reports.noBooks': 'لا دفاتر شركة مؤكدة لهذا الكيان، فلا أساس لأي تقرير.',
+  'legal.filing.reports.noBooks':
+      'لا دفاتر شركة مؤكدة لهذا الكيان ولا دفاتر خاصة به بعد، فلا أساس لأي تقرير.',
+  'legal.filing.reports.ownStatements': 'قائمة الأرباح والخسائر والميزانية العمومية وميزان المراجعة تُعدّ من قيودها الخاصة في صفحة الشركة.',
   'legal.filing.reports.none': 'لا تقرير متاح لدورك بصيغة تقبلها الجهات.',
   'legal.filing.reports.centre': 'يُفتح كل منها في مركز التقارير على هذه الدفاتر وهذه الفترة، ويُحفظ هناك بإحدى الصيغ: {formats}.',
   'legal.filing.reports.kinds.draft.title': 'مسوّدات الإقرارات',
@@ -27010,7 +27063,8 @@ const Map<String, String> _ar = {
   'legal.filing.reports.form.shared': 'إتاحته لكل من يقرأ التقارير هنا',
   'legal.filing.reports.form.save': 'حفظ التقرير',
   'legal.filing.reports.form.loses': 'في هذا التقرير ما هو محجوب عن دورك، ولن يبقى فيه إن حفظته.',
-  'legal.filing.adjustments.noBooks': 'لا دفاتر شركة مؤكدة لهذا الكيان، فلا ربح يُعدَّل.',
+  'legal.filing.adjustments.noBooks':
+      'لا دفاتر شركة مؤكدة لهذا الكيان ولا دفاتر خاصة به بعد، فلا ربح يُعدَّل.',
   'legal.filing.adjustments.lead': 'من الربح في الدفاتر إلى الربح الخاضع للضريبة',
   'legal.filing.adjustments.none': 'لا شيء مسجَّل لهذه الفترة',
   'legal.filing.adjustments.noneWhy': 'ولا تطلب أي قاعدة معتمدة تعديلاً هنا.',

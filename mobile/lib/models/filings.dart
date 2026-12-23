@@ -61,11 +61,17 @@ Signal standingSignal(String standing) => switch (standing) {
   _ => Signal.none,
 };
 
-/// The fields a person fills in.
+/// The fields a person fills in: those the form asks for, and those of its figures that a company's own
+/// books do not say and its papers do.
 List<Json> answersOf(Json one) => [
   for (final line in rowsOf(one['lines']))
-    if (line['source'] == 'answer') line,
+    if (line['source'] == 'answer' || line['may_be_typed'] == true) line,
 ];
+
+/// Nobody has filled it in yet. A figure from a paper says why it is missing, and is then not merely
+/// unanswered.
+bool _waits(Json line) =>
+    line['may_be_typed'] == true ? line['state'] != 'filled' : line['state'] == 'unanswered';
 
 bool _met(Json one, String key) =>
     rowsOf(mapOf(one['readiness'])['checks'])
@@ -84,9 +90,7 @@ FilingStep? nextOf(Json one) {
   if (may['record_outcome'] == true) return FilingStep.outcome;
   if (may['request_approval'] == true) return FilingStep.approval;
   if (may['request_review'] == true) return FilingStep.review;
-  if (may['change'] == true && answersOf(one).any((line) => line['state'] == 'unanswered')) {
-    return FilingStep.fill;
-  }
+  if (may['change'] == true && answersOf(one).any(_waits)) return FilingStep.fill;
   if (may['make_document'] == true && _met(one, 'fields') && !_met(one, 'document')) {
     return FilingStep.make;
   }
