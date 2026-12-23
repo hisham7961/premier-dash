@@ -11,6 +11,7 @@ import AgendaDays from '../../components/legal/calendar/AgendaDays.vue';
 import DatedItem from '../../components/legal/calendar/DatedItem.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
+import FirstFew from '../../components/FirstFew.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
@@ -130,9 +131,11 @@ const chooseSpan = (span) => list.set(span === OWN
         </PageSection>
 
         <PageSection v-if="dates.undated.length > 0" :title="t('legal.calendar.noDate')" :subtitle="t('legal.calendar.noDateIntro')">
-          <ul class="undated">
-            <li v-for="entry in dates.undated" :key="entry.key"><DatedItem :entry="entry" :whose="whose" /></li>
-          </ul>
+          <FirstFew v-slot="{ rows: shown }" :rows="dates.undated" :most="8">
+            <ul class="undated">
+              <li v-for="entry in shown" :key="entry.key"><DatedItem :entry="entry" :whose="whose" /></li>
+            </ul>
+          </FirstFew>
         </PageSection>
 
         <WorkingDays :known="meta.working_days" @changed="list.resource.load()" />

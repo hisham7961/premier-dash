@@ -7,6 +7,7 @@
  */
 import { computed, shallowRef } from 'vue';
 import ActForm from '../ActForm.vue';
+import FirstFew from '../../FirstFew.vue';
 import PageSection from '../../PageSection.vue';
 import { legalCalendar as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -103,8 +104,8 @@ const askYear = (place, year) => ask(place, year, (held) => ({
 
 <template>
   <PageSection v-if="places.length > 0" :title="t('legal.calendar.workingDays')" :subtitle="t('legal.calendar.workingDaysIntro')">
-    <ul class="places">
-      <li v-for="place in places" :key="place.id" class="place">
+    <FirstFew v-slot="{ rows: shown }" :rows="places" :most="3"><ul class="places">
+      <li v-for="place in shown" :key="place.id" class="place">
         <p class="place__name">{{ nameOf(place) }}</p>
         <ul class="place__facts">
           <li class="fact">
@@ -117,7 +118,7 @@ const askYear = (place, year) => ask(place, year, (held) => ({
           </li>
         </ul>
       </li>
-    </ul>
+    </ul></FirstFew>
 
     <ActForm
       :open="form !== null"

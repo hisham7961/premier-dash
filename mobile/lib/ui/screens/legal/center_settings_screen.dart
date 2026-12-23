@@ -22,7 +22,7 @@ import '../../widgets/states.dart';
 import 'account_roles_screen.dart';
 import 'act_sheet.dart';
 import 'center_parts.dart';
-import 'compliance_pieces.dart' show RowTile, RowsCard;
+import 'compliance_pieces.dart' show FirstFew, RowTile, RowsCard;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show Rights;
@@ -150,6 +150,7 @@ class _CenterSettingsScreenState extends State<CenterSettingsScreen> with Acts {
 
     return RowsCard(
       title: strings('legal.centre.twoPeople'),
+      most: 8,
       note: strings('legal.centre.twoPeopleIntro'),
       rows: [
         for (final one in decisions)
@@ -168,12 +169,35 @@ class _CenterSettingsScreenState extends State<CenterSettingsScreen> with Acts {
             ),
       ],
       foot: [
-        if (fixed.isNotEmpty) ...[
-          Text(strings('legal.centre.always'), style: theme.textTheme.titleSmall),
-          for (final name in fixed) ProseText(name, style: theme.textTheme.bodyMedium),
-        ],
+        if (fixed.isNotEmpty)
+          FirstFew(
+            count: fixed.length,
+            most: 4,
+            builder: (context, shown, more) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                Text(strings('legal.centre.always'), style: theme.textTheme.titleSmall),
+                for (final name in fixed.take(shown))
+                  ProseText(name, style: theme.textTheme.bodyMedium),
+                ...more,
+              ],
+            ),
+          ),
       ],
     );
+  }
+
+  /// Those somebody changed are what a reader comes back for. What is chosen here and not saved yet
+  /// moves no row under the finger.
+  List<Json> _unusualFirst(List<Json> subjects) {
+    bool isUsual(Json row) => const CenterWishes().cadenceOf(row) == mapOf(row['default'])['code'];
+
+    return [
+      for (final usual in const [false, true])
+        for (final row in subjects)
+          if (isUsual(row) == usual) row,
+    ];
   }
 
   Widget _howOften(BuildContext context) {
@@ -185,9 +209,10 @@ class _CenterSettingsScreenState extends State<CenterSettingsScreen> with Acts {
 
     return RowsCard(
       title: strings('legal.centre.often'),
+      most: 8,
       note: strings('legal.centre.oftenIntro'),
       rows: [
-        for (final row in rowsOf(_now['subjects']))
+        for (final row in _unusualFirst(rowsOf(_now['subjects'])))
           () {
             final subject = saidOf(strings, row['subject']) ?? '';
             final chosen = _wishes.cadenceOf(row);

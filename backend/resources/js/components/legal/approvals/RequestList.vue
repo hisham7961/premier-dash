@@ -4,6 +4,7 @@
  * it is and who asked. Each row opens the request itself, which is where it is decided.
  */
 import { computed } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { historyOf, REQUEST_TONES, standingOf, wordsOf } from '../../../lib/legalRequests.js';
@@ -47,8 +48,8 @@ const parts = computed(() => props.groups.map((group) => ({ ...group, rows: grou
         <h3>{{ isolateFigures(group.title) }}</h3>
         <p v-if="group.note">{{ group.note }}</p>
       </header>
-      <ul>
-        <li v-for="row in group.rows" :key="row.id" class="ask" @click="$emit('open', row.id)">
+      <FirstFew v-slot="{ rows: shown }" :rows="group.rows" :most="group.key === 'mine' ? 10 : 6" inset><ul>
+        <li v-for="row in shown" :key="row.id" class="ask" @click="$emit('open', row.id)">
           <div>
             <p class="ask__lead">{{ isolateFigures(row.lead) }}</p>
             <p v-if="row.act" class="ask__quiet">{{ row.act }}</p>
@@ -67,7 +68,7 @@ const parts = computed(() => props.groups.map((group) => ({ ...group, rows: grou
             <UiButton size="sm" :variant="row.isForYou ? 'secondary' : 'ghost'" :aria-label="row.opensWhat" @click.stop="$emit('open', row.id)">{{ row.opens }}</UiButton>
           </div>
         </li>
-      </ul>
+      </ul></FirstFew>
     </section>
   </div>
 </template>

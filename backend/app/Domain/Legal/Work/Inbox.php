@@ -74,7 +74,7 @@ final class Inbox
     public const WORK_STATES = [...Task::LIVE, ...Task::SETTLED];
 
     /** How many rows of everybody's work are one page, unless somebody asks for more or fewer. */
-    public const PAGE = 50;
+    public const PAGE = 25;
 
     /** @var array<int, ?LegalEntity> */
     private array $entities = [];
