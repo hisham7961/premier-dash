@@ -97,11 +97,11 @@ final class CashFlowEngine
 
         $receivables = $context->can(Permissions::FINANCE_VIEW_RECEIVABLES)
             ? $this->openItems->receivables($context, $horizon, $shift)
-            : $this->withheld($horizon, 'Money owed to the business needs the receivables permission.');
+            : $this->withheld($horizon, 'Money owed to the business needs the receivables permission.', 'تحتاج المبالغ المستحقة للشركة إلى صلاحية «عرض الذمم المدينة».');
 
         $payables = $context->can(Permissions::FINANCE_VIEW_PAYABLES)
             ? $this->openItems->payables($context, $horizon)
-            : $this->withheld($horizon, 'Money the business owes needs the payables permission.');
+            : $this->withheld($horizon, 'Money the business owes needs the payables permission.', 'تحتاج المبالغ المستحقة على الشركة إلى صلاحية «عرض الذمم الدائنة».');
 
         $commitments = $this->commitments->outflows($context, $horizon);
 
@@ -342,6 +342,7 @@ final class CashFlowEngine
                     ($a?->isAvailable() === false ? $a->reason : $b?->reason) ?? Unavailable::DATA_NOT_AVAILABLE,
                     'One of the two kinds of outflow could not be valued, so their sum would be '
                         .'understated.',
+                    detailAr: 'تعذّر تحديد أحد نوعي المدفوعات، فلو جُمعا لجاء المجموع أقل من الحقيقة.',
                 );
 
                 continue;
@@ -363,9 +364,9 @@ final class CashFlowEngine
      *
      * @return array{buckets: array<string, Metric>, overdue: Metric, beyond: Metric, total: Metric}
      */
-    private function withheld(Horizon $horizon, string $detail): array
+    private function withheld(Horizon $horizon, string $detail, string $detailAr): array
     {
-        $metric = Metric::unavailable(Unavailable::NOT_PERMITTED, $detail);
+        $metric = Metric::unavailable(Unavailable::NOT_PERMITTED, $detail, detailAr: $detailAr);
 
         return [
             'buckets' => array_fill_keys($horizon->buckets(), $metric),
