@@ -11148,7 +11148,7 @@ const Map<String, String> _en = {
   'legal.closing.signing.doApproval': 'Approve the period',
   'legal.closing.signing.sendBack': 'Send it back',
   'legal.closing.signing.reviewBody': 'You have read the checklist, the checks and the figures. Your review covers the period exactly as it stands now.',
-  'legal.closing.signing.approvalBody': 'Your approval covers the period exactly as it stands now. If its books change later, it no longer stands.',
+  'legal.closing.signing.approvalBody': 'Your approval covers the period exactly as it stands now. If its books change later, it no longer stands. It locks nothing in Odoo and posts nothing there.',
   'legal.closing.signing.standing': 'You sign as',
   'legal.closing.signing.standingHint': 'For example: finance manager, or outside accountant.',
   'legal.closing.signing.note': 'Note',
@@ -11164,7 +11164,7 @@ const Map<String, String> _en = {
   'legal.closing.signing.doSecond': 'Give the second approval',
   'legal.closing.signing.doReopening': 'Agree to open it again',
   'legal.closing.signing.refuseReopening': 'Leave it approved',
-  'legal.closing.signing.yearBody': 'Your approval covers the year exactly as it stands now. It is the first of two, and somebody else gives the second.',
+  'legal.closing.signing.yearBody': 'Your approval covers the year exactly as it stands now. It is the first of two, and somebody else gives the second. It locks nothing in Odoo and posts nothing there.',
   'legal.closing.signing.reopeningBody': 'When two approvers have agreed, the approval no longer stands and the period goes back to work.',
   'legal.closing.signing.refuseReopeningBody':
       'The period stays approved, and your reason stays on the record.',
@@ -23440,7 +23440,7 @@ const Map<String, String> _ar = {
   'legal.closing.signing.reviewBody':
       'قرأتَ قائمة الخطوات والفحوص والأرقام. تغطي مراجعتك الفترة كما هي الآن تماماً.',
   'legal.closing.signing.approvalBody':
-      'يغطي اعتمادك الفترة كما هي الآن تماماً. وإذا تغيّرت دفاترها لاحقاً لم يعد قائماً.',
+      'يغطي اعتمادك الفترة كما هي الآن تماماً. وإذا تغيّرت دفاترها لاحقاً لم يعد قائماً. والاعتماد هنا لا يقفل شيئاً في أودو ولا يُنشئ فيه قيداً.',
   'legal.closing.signing.standing': 'صفتك عند التوقيع',
   'legal.closing.signing.standingHint': 'مثلاً: المدير المالي، أو محاسب خارجي.',
   'legal.closing.signing.note': 'ملاحظة',
@@ -23457,7 +23457,7 @@ const Map<String, String> _ar = {
   'legal.closing.signing.doReopening': 'الموافقة على إعادة فتحها',
   'legal.closing.signing.refuseReopening': 'إبقاؤها معتمدة',
   'legal.closing.signing.yearBody':
-      'يغطي اعتمادك السنة كما هي الآن تماماً. وهو الأول من اثنين، والثاني لشخص غيرك.',
+      'يغطي اعتمادك السنة كما هي الآن تماماً. وهو الأول من اثنين، والثاني لشخص غيرك. والاعتماد هنا لا يقفل شيئاً في أودو ولا يُنشئ فيه قيداً.',
   'legal.closing.signing.reopeningBody':
       'متى وافق معتمدان اثنان لم يعد الاعتماد قائماً، وعادت الفترة إلى العمل.',
   'legal.closing.signing.refuseReopeningBody': 'تبقى الفترة معتمدة، ويبقى سببك في السجل.',
