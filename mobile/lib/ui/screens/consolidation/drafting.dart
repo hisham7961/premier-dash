@@ -413,7 +413,12 @@ class _Forms {
               pickAsk('account', _word('account'), choices: accounts, required: true),
               FormAsk.words('debit', _word('debit'), number: true),
               FormAsk.words('credit', _word('credit'), number: true),
-              FormAsk.choice('company_id', _word('forCompany'), companies),
+              FormAsk.choice(
+                'company_id',
+                _word('forCompany'),
+                companies,
+                hint: _word('forCompanyHint'),
+              ),
               FormAsk.words('description', _word('description')),
             ],
             said: (line) => (line['account'] as Choice).$2,

@@ -121,6 +121,42 @@ final readonly class IntercompanyDealings
     }
 
     /**
+     * What companies in the lines earned on no invoice from those that are only influenced, since the
+     * group had a part in both, and which of those paid something out of their equity to them.
+     *
+     * @param  array<int, Taken>  $taken  the companies in the lines of the report
+     * @param  array<int, Taken>  $influenced  the ones taken in as one line
+     * @return array{0: list<Held>, 1: array<string, true>} the second by receiver:payer
+     */
+    public function fromInfluenced(int $groupId, array $taken, array $influenced, string $to): array
+    {
+        $known = $influenced === [] ? [] : $this->partners->among($groupId, array_keys($taken + $influenced));
+        $held = $paidOut = [];
+
+        foreach ($influenced as $payer => $theirs) {
+            foreach ($taken as $company => $one) {
+                $since = max($one->from, $theirs->from);
+                $with = array_fill_keys(array_keys($known[$company], $payer, true), 'company:'.$payer);
+                $invoiced = array_column($this->documents->inside($company, array_fill_keys(array_keys($with), $payer), [...Documents::SOLD, ...Documents::BOUGHT], $since, $to), 'move');
+
+                foreach ($this->held($one, $with, ['company:'.$payer => ['other' => $payer, 'name' => null]], $invoiced, $to) as $some) {
+                    $days = array_filter($some->days, static fn (string $day): bool => $day >= $since, ARRAY_FILTER_USE_KEY);
+
+                    if ($days !== [] && AccountClass::of($some->account->type, $some->account->group) === ConsolidationAccount::INCOME) {
+                        $held[] = new Held($company, $some->with, $payer, null, $some->account, false, $days);
+                    }
+                }
+
+                if ($this->balances->tookFromEquity($payer, array_keys($known[$payer], $company, true), $since, $to)) {
+                    $paidOut[$company.':'.$payer] = true;
+                }
+            }
+        }
+
+        return [$held, $paidOut];
+    }
+
+    /**
      * The contacts of verified pairs asked again. Where one has turned out to be somebody else the pair
      * no longer counts, and where one is not known for certain it says so.
      *

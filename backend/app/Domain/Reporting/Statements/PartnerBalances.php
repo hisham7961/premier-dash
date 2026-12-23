@@ -105,6 +105,27 @@ final class PartnerBalances
     }
 
     /**
+     * Whether an entry of these days took something out of the equity of the company and names one of
+     * these contacts on any of its lines. What is paid out is often named only where it is owed.
+     *
+     * @param  list<int>  $contacts
+     */
+    public function tookFromEquity(int $companyId, array $contacts, string $from, string $to): bool
+    {
+        return $contacts !== [] && DB::table('accounting_entry_lines as l')
+            ->where('l.company_id', $companyId)
+            ->where('l.move_state', 'posted')
+            ->whereNull('l.removed_at')
+            ->whereBetween('l.date', [$from, $to])
+            ->whereRaw('l.partner_odoo_id = any (?::bigint[])', ['{'.implode(',', $contacts).'}'])
+            ->whereExists(static fn (Builder $equity): Builder => $equity->selectRaw('1')->from('accounting_entry_lines as e')
+                ->whereColumn('e.odoo_connection_id', 'l.odoo_connection_id')->whereColumn('e.move_odoo_id', 'l.move_odoo_id')
+                ->where('e.company_id', $companyId)->whereNull('e.removed_at')
+                ->where('e.internal_group', 'equity')->whereColumn('e.debit', '>', 'e.credit'))
+            ->exists();
+    }
+
+    /**
      * @param  list<int>  $contacts
      * @param  list<int>  $entries
      */

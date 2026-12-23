@@ -8,7 +8,10 @@ use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Consolidation\AccountClass;
 use App\Domain\Consolidation\CompanyAccounts;
+use App\Domain\Consolidation\Governing;
 use App\Models\ConsolidationAccount;
+use App\Models\ConsolidationAdjustment;
+use App\Models\ConsolidationAdjustmentLine;
 use App\Models\ConsolidationChart;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationMapping;
@@ -19,10 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  *
  * What is signed is every account and a digest of every placing: hundreds of placings are read on the
  * page of the chart and not in a request, and one of them changing still ends the request.
+ *
+ * An account that approved entries of the group stand on stays what it was when they were approved.
+ * Something new takes a code of its own.
  */
 final readonly class ChartPaper implements Paper
 {
-    public function __construct(private CompanyAccounts $accounts) {}
+    public function __construct(private CompanyAccounts $accounts, private Governing $governing) {}
 
     public function model(): string
     {
@@ -84,7 +90,29 @@ final readonly class ChartPaper implements Paper
             }
         }
 
+        if ($this->takesAnAccountAway($paper)) {
+            $problems[] = 'an_entry_stands_on_another';
+        }
+
         return array_values(array_unique($problems));
+    }
+
+    /**
+     * Whether an entry that counts under this version stands on an account it does not have, or has as
+     * something else. One that was taken back by the day this takes effect needs no account any more.
+     */
+    private function takesAnAccountAway(ConsolidationChart $paper): bool
+    {
+        $group = (int) $paper->consolidation_group_id;
+        $from = $paper->effective_from->toDateString();
+        $next = $this->governing->chartsFrom($group, $from)->first(static fn (ConsolidationChart $one): bool => $one->effective_from->toDateString() > $from);
+        $entries = $next === null ? $this->governing->entries($group) : $this->governing->entries($group, $next->effective_from->subDay()->toDateString());
+        $gone = $entries->whereNotNull('reverses_id')->filter(static fn (ConsolidationAdjustment $one): bool => $one->effective_on->toDateString() <= $from)->pluck('reverses_id');
+        $accounts = $paper->accounts->keyBy('code');
+
+        return $entries->whereNull('reverses_id')->whereNotIn('id', $gone)->contains(
+            static fn (ConsolidationAdjustment $entry): bool => $entry->lines->contains(static fn (ConsolidationAdjustmentLine $line): bool => ! $line->isOn($accounts->get($line->account_code))),
+        );
     }
 
     public function payload(Model $paper): array

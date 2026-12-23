@@ -16748,6 +16748,7 @@ export default {
             debit: 'Debit',
             credit: 'Credit',
             forCompany: 'About a company',
+            forCompanyHint: 'Whose net worth or result this line changes. On the line of the shares, the company that holds them.',
             description: 'Description',
             reason: 'Reason',
             reasonHint: 'Why the group needs this entry.',
