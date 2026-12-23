@@ -218,6 +218,7 @@ question that does not fit is refused.
 | Products at or below their stock threshold that are looked at for it | 20,000 | `DemandOfProducts::MOST` | None is counted as running low, and the page says so |
 | Letters on one page | 100 | `CorrespondenceSearch::MAX_PER_PAGE` | Refused with 422 |
 | Duties in one compliance report on the screen | 200 | `StatusReport::LIMIT` | The number of all of them stands above. The file has every one |
+| How far back duties of periods already over are looked for | 24 months | `premier.legal.look_back_months`, `LEGAL_LOOK_BACK_MONTHS` | What fell due before that is on no list, and the page says from which day it was looked. A look back that somebody asks for goes further |
 | Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |
 | Longest period of the calendar | 366 days | `LegalCalendarController::LONGEST_DAYS` | Refused with 422 |
 | Pieces of work in the inbox | 500 | `Inbox::LIMIT` | The 500 with the nearest dates are listed; the numbers above count all |

@@ -51,7 +51,9 @@ final class EntityJurisdictions
 
         $registrations = $entity->registrations()
             ->whereNotNull('jurisdiction_id')
-            ->where('status', 'active')
+            // One that was given up since was in force until the day it ended, where that day is known.
+            ->where(fn ($q) => $q->where('status', 'active')
+                ->orWhere(fn ($over) => $over->whereIn('status', ['deregistered', 'expired'])->whereNotNull('effective_to')))
             ->where(fn ($q) => $q->whereNull('effective_from')->orWhereDate('effective_from', '<=', $date))
             ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
             ->pluck('jurisdiction_id');
