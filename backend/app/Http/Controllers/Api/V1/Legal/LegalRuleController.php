@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalRuleRegistry;
@@ -535,6 +536,9 @@ class LegalRuleController extends Controller
                 // `derived_key` and a `registration_threshold` outcome names with `measures`.
                 'derived_figures' => DerivedFigure::catalogue(),
                 'derived_windows' => DerivedFigure::WINDOWS,
+                // Over a window as well: whom the entity dealt with. Three of them are of one
+                // country, which the input names in `country`.
+                'dealing_figures' => DealingFigure::catalogue(),
                 // Asked for the same way and over no window: who owns an entity is so on a day.
                 'ownership_figures' => OwnershipFigure::catalogue(),
                 'kinds' => RuleOutcome::KINDS,

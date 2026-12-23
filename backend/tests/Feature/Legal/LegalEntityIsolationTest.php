@@ -1178,6 +1178,7 @@ final class LegalEntityIsolationTest extends TestCase
         'entities' => LegalEntity::class,
         'entity' => LegalEntity::class,
         'legal_entity_id' => LegalEntity::class,
+        'other' => LegalEntity::class,
         'companies' => Company::class,
         'company' => Company::class,
         'company_id' => Company::class,

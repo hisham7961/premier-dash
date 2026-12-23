@@ -32,6 +32,7 @@ use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
+use App\Domain\Legal\Derived\DealingsInTheBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
@@ -70,6 +71,7 @@ use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
+use App\Providers\Legal\BooksOfDealings;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
@@ -210,6 +212,8 @@ class LegalServiceProvider extends ServiceProvider
         // Both live in modules `Domain\Legal` does not import.
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
+        // Whom an entity dealt with. Sales by country are the analytics engine's own figure.
+        $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);

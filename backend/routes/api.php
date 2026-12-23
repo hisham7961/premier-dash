@@ -103,6 +103,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalCrossingController;
+use App\Http\Controllers\Api\V1\Legal\LegalDealingController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentLinkController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
@@ -3758,6 +3759,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('classifications/{classification}/confirmation', [LegalCrossingController::class, 'confirmClassification'])->name('classifications.confirm');
                         });
                     });
+
+                // Sales and payments by country, and dealings with the owner's other entities. Each part
+                // costs its own `finance` permission, which the answer says part by part.
+                Route::get('entities/{entity}/dealings', [LegalDealingController::class, 'index'])->whereNumber('entity')->name('entities.dealings.index');
+                Route::get('entities/{entity}/dealings/records', [LegalDealingController::class, 'records'])->whereNumber('entity')->name('entities.dealings.records');
 
                 Route::prefix('entities/{entity}/related-parties')->name('entities.related-parties.')
                     ->whereNumber(['entity', 'party', 'fact', 'link'])

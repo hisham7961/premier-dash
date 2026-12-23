@@ -116,6 +116,7 @@ return [
         'this_is_not_waiting_for_an_answer' => 'This request is no longer waiting for an answer.',
         'it_was_already_taken_back' => 'This link was already taken back.',
         'say_why_it_is_taken_back' => 'Say why the link is being taken back.',
+        'this_part_of_the_books_is_not_open' => 'You do not have access to this part of the books.',
         'the_other_side_is_not_open' => 'The two sides can be put together only while the two entities have an approved link and you can open both of them.',
         'the_period_holds_too_many_documents' => 'There are too many documents in this period to compare at once. Choose a shorter one.',
         'that_row_is_not_between_these_two' => 'One of these is not between the two entities.',
@@ -190,7 +191,17 @@ return [
         'each_owes_its_own' => 'Each entity owes what stands under its own name. There is no total, because nobody owes one, and what they owe each other has not been taken out.',
         'one_entity_alone' => 'This is what one entity owes. Where you can open several, each stands beside the others with its own.',
         'an_estimate_is_not_owed_yet' => 'What is called an estimate was worked out from the books and the approved rules. No return says it, and nobody has assessed it.',
+        'a_country_as_odoo_has_it' => 'The country is the one on the contact in Odoo. A party without one stands on a line of its own and is counted with no country.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
+    ],
+
+    /** What sales and payments by country, and dealings with the owner's other entities, are read from. */
+    'dealings' => [
+        'source' => [
+            'sales' => 'Posted customer invoices less credit notes, before tax.',
+            'payments' => 'Payments recorded in Odoo. The bank account itself was not examined.',
+            'own_entities' => 'Posted invoices, bills and credit notes in this entity\'s own books, before tax. An entity is listed once it is named among the related parties, and only to somebody who can open it.',
+        ],
     ],
 
     /** How a figure under an agreement was arrived at, or why there is none. */

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
-use App\Domain\Legal\Derived\DerivedFigure;
-use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Simulation\SuppositionName;
@@ -213,14 +212,10 @@ final class RuleWords
             return self::say('record.'.$key);
         }
 
-        if (is_string($key = $spec['derived_key'] ?? null)) {
-            $called = DerivedFigure::catalogue()[$key] ?? OwnershipFigure::catalogue()[$key] ?? null;
+        $called = FigureName::read($spec);
 
-            if ($called !== null) {
-                $what = ['en' => $called['label'], 'ar' => $called['label_ar']];
-
-                return is_string($spec['period'] ?? null) ? self::over($what, $spec['period']) : $what;
-            }
+        if ($called !== null) {
+            return is_string($spec['period'] ?? null) ? self::over($called, $spec['period']) : $called;
         }
 
         // A question put to a person, under one of the names this platform asks it by.
