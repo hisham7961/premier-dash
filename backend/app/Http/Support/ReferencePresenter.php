@@ -8,14 +8,15 @@ use App\Domain\Legal\Filings\PublishedLibrary;
 use App\Domain\Legal\Filings\PublishedProof;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 use App\Models\User;
 
-/** What a form and a taxonomy have in common, as a client needs it. Public knowledge, nobody's data. */
+/** What a form, a layout and a taxonomy have in common, as a client needs it. Public knowledge, nobody's data. */
 final class ReferencePresenter
 {
     /** @return array<string, mixed> */
-    public static function row(LegalFormDefinition|LegalTaxonomy $row): array
+    public static function row(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row): array
     {
         $waiting = $row->status === $row::DRAFT ? $row->requestWaiting() : null;
         $standing = $waiting === null ? (string) $row->status : 'waiting';
@@ -60,7 +61,7 @@ final class ReferencePresenter
      *
      * @return array<string, mixed>
      */
-    public static function whole(LegalFormDefinition|LegalTaxonomy $row, User $reader): array
+    public static function whole(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row, User $reader): array
     {
         $waiting = $row->status === $row::DRAFT ? $row->requestWaiting()?->load('requester') : null;
 
@@ -78,7 +79,7 @@ final class ReferencePresenter
     }
 
     /** @return list<array<string, mixed>> the filings that prove it, of those this reader may open */
-    private static function provenBy(LegalFormDefinition|LegalTaxonomy $row): array
+    private static function provenBy(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $row): array
     {
         return PublishedProof::behind($row)
             ->map(static fn (LegalFiling $filing): array => [

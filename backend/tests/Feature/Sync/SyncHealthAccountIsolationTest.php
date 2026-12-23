@@ -5,7 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Sync;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Notifications\DetectionWindow;
+use App\Domain\Notifications\Detectors\SyncFailingDetector;
+use App\Domain\Notifications\NotificationDispatcher;
+use App\Models\Notification;
+use App\Models\SyncCheckpoint;
 use App\Models\SyncCompletenessCheck;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -123,5 +129,57 @@ final class SyncHealthAccountIsolationTest extends TestCase
         self::assertCount(2, $rows);
         self::assertSame($alphaFirst->name, $names[$alphaFirst->id]);
         self::assertNull($names[$alphaSecond->id], 'a company outside the grant keeps its row and loses its name');
+    }
+
+    /**
+     * The alert names the account, so it goes to whoever may open that account's page: the owner,
+     * whoever manages the accounts, and people with one of its companies.
+     */
+    #[Test]
+    public function the_alert_about_an_account_is_told_to_those_who_may_open_its_page_and_to_nobody_else(): void
+    {
+        [, $alphaFirst, , $beta, $betaFirst] = $this->seedTwoConnections();
+        $this->seedPermissions();
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => $beta->id, 'step_key' => 'companies', 'model' => 'res.company',
+            'consecutive_failures' => 5, 'last_success_at' => now()->subDays(20),
+        ]);
+
+        $health = [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH];
+        $people = [
+            'the owner' => $this->userWith([], [], true),
+            'manages the accounts' => $this->userWith([...$health, Permissions::ADMIN_MANAGE_ODOO], [$alphaFirst->id]),
+            'a company of the account' => $this->userWith($health, [$betaFirst->id]),
+            'a company of the other' => $this->userWith($health, [$alphaFirst->id]),
+            'no company at all' => $this->userWith($health),
+            'may not see how the reading goes' => $this->userWith([Permissions::ADMIN_VIEW], [$betaFirst->id]),
+        ];
+
+        $window = new DetectionWindow(CarbonImmutable::now()->subMinutes(10), CarbonImmutable::now(), isFirstRun: false);
+
+        foreach ((new SyncFailingDetector)->detect($window) as $candidate) {
+            app(NotificationDispatcher::class)->dispatch($candidate, $window);
+        }
+
+        $told = array_map(static fn ($user): bool => Notification::query()->where('user_id', $user->id)->exists(), $people);
+        $opens = array_map(fn ($user): bool => $this->actingAs($user)
+            ->getJson("/api/v1/admin/sync/status?connection_id={$beta->id}")->isOk(), $people);
+
+        self::assertSame([
+            'the owner' => true,
+            'manages the accounts' => true,
+            'a company of the account' => true,
+            'a company of the other' => false,
+            'no company at all' => false,
+            'may not see how the reading goes' => false,
+        ], $told);
+        self::assertSame($told, $opens);
+
+        // Whoever loses the last company of that account does not go on reading its name.
+        $reader = $people['a company of the account'];
+        $this->actingAs($reader)->getJson('/api/v1/notifications')->assertOk()->assertJsonCount(1, 'data');
+
+        $reader->companies()->sync([$alphaFirst->id]);
+        $this->actingAs($reader->fresh())->getJson('/api/v1/notifications')->assertOk()->assertJsonCount(0, 'data');
     }
 }

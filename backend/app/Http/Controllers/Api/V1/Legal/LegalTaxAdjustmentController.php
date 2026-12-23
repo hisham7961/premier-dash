@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Rules\RatesForEntity;
@@ -33,6 +34,10 @@ class LegalTaxAdjustmentController extends Controller
             'These books are not verified as belonging to this legal entity.',
             'لم يُتحقَّق من أن هذه الدفاتر تعود إلى هذا الكيان القانوني.',
         ],
+        'currency_not_said' => [
+            'Nothing says which currency this company keeps its books in. Record it on the company\'s page first.',
+            'لا شيء يبيّن العملة التي تمسك بها هذه الشركة دفاترها. سجّلها في صفحة الشركة أولاً.',
+        ],
         'no_jurisdiction' => [
             'The legal entity names no country or place, so no tax rule applies to it.',
             'لا يحدّد الكيان القانوني دولةً أو مكاناً، فلا تنطبق عليه قاعدة ضريبية.',
@@ -53,12 +58,15 @@ class LegalTaxAdjustmentController extends Controller
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
         $asked = $request->validate([
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['nullable', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
+        $whose = $this->books->chosen($entity, $asked['company_id'] ?? null);
 
-        abort_unless($this->books->one($entity, (int) $asked['company_id']) !== null, 404);
+        abort_if($whose === null, 404);
+
+        $book = Book::of($whose);
 
         $rules = [];
 
@@ -75,9 +83,9 @@ class LegalTaxAdjustmentController extends Controller
             'period' => self::named($asked['from'], $asked['to']),
             'elsewhere' => array_map(
                 static fn (array $other): array => [...self::named($other['from'], $other['to']), 'count' => $other['count']],
-                $this->adjustments->elsewhere($entity, (int) $asked['company_id'], $asked['from'], $asked['to']),
+                $this->adjustments->elsewhere($entity, $book, $asked['from'], $asked['to']),
             ),
-            'adjustments' => $this->adjustments->standing($entity, (int) $asked['company_id'], $asked['from'], $asked['to'])
+            'adjustments' => $this->adjustments->standing($entity, $book, $asked['from'], $asked['to'])
                 ->map(static fn (LegalTaxAdjustment $row): array => [
                     'id' => (int) $row->id,
                     'jurisdiction_id' => (int) $row->jurisdiction_id,
@@ -117,7 +125,7 @@ class LegalTaxAdjustmentController extends Controller
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
         $input = $request->validate([
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['nullable', 'integer'],
             'period_from' => ['required', 'date_format:Y-m-d'],
             'period_to' => ['required', 'date_format:Y-m-d', 'after_or_equal:period_from'],
             'direction' => ['required', Rule::in(LegalTaxAdjustment::DIRECTIONS)],
@@ -130,7 +138,7 @@ class LegalTaxAdjustmentController extends Controller
             'basis' => ['required', 'string', 'min:12', 'max:4000'],
         ]);
 
-        [$row, $problems] = $this->books->one($entity, (int) $input['company_id']) === null
+        [$row, $problems] = $this->books->chosen($entity, $input['company_id'] ?? null) === null
             ? [null, ['not_these_books']]
             : $this->adjustments->record($entity, $input, $request->user());
 

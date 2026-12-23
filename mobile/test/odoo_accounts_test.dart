@@ -899,7 +899,7 @@ void main() {
       await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3200));
 
       expect(client.paths, contains('/admin/odoo/7/diagnostics'));
-      expect(find.text('هذا الحساب غير جاهز للمزامنة'), findsOneWidget);
+      expect(find.text('هذا الحساب لا يُزامَن حالياً'), findsOneWidget);
       expect(
         _allText(tester).any((text) => text.contains('الخطوة التالية')),
         isTrue,
@@ -980,7 +980,7 @@ void main() {
 
       await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3200));
 
-      expect(find.text('هذا الحساب غير جاهز للمزامنة'), findsNothing);
+      expect(find.text('هذا الحساب لا يُزامَن حالياً'), findsNothing);
       expect(_allText(tester).any((text) => text.contains('ما العمل')), isFalse);
     });
   });

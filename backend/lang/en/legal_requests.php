@@ -128,6 +128,8 @@ return [
         'copies' => 'Copies',
         'form' => 'Form',
         'taxonomy' => 'Reporting taxonomy',
+        'layout' => 'Layout of the file',
+        'without_a_place' => 'Fields of the form it has no place for',
         'published_at' => 'Where it is published',
         'made_for' => 'What it is for',
         'filing' => 'Return',
@@ -271,6 +273,11 @@ return [
     'word' => [
         'made_for' => [
             'trying' => 'It is invented, for trying the software. It never counts as law, or as an authority’s own.',
+        ],
+        'laid_out_as' => [
+            'xml' => 'An XML file',
+            'fixed' => 'A text file in which everything has its position and its width',
+            'sheet' => 'A sheet with columns',
         ],
         'registration_state' => [
             'registered' => 'Registered',

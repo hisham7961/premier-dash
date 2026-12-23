@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\DocumentsThere;
@@ -61,11 +62,16 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
     ) {}
 
     /**
+     * @param  Company|LegalEntity  $book  a company on Odoo, or the entity itself where its books are its own
      * @param  bool  $naming  whether the working lists the records it read, for one that is kept
      * @param  SupposedRelief|null  $supposing  a relief from the tax on profit to be taken another way
      */
-    public function of(string $kind, Company $book, string $from, string $to, bool $naming = false, ?SupposedRelief $supposing = null): TaxComputation
+    public function of(string $kind, Company|LegalEntity $book, string $from, string $to, bool $naming = false, ?SupposedRelief $supposing = null): TaxComputation
     {
+        if ($book instanceof LegalEntity) {
+            return $this->ofOwnBooks($kind, $book, $from, $to, $supposing);
+        }
+
         $ready = self::ready($kind, $book, $from, $to);
 
         if ($ready instanceof TaxComputation) {
@@ -98,6 +104,24 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
     }
 
     /**
+     * The same out of the entries of a company that is not on Odoo.
+     *
+     * Their profit is income less expenses, so the tax on it is worked out as any other's. The other
+     * three start from what was charged on a sale or whom it was with, and no entry says that.
+     */
+    private function ofOwnBooks(string $kind, LegalEntity $entity, string $from, string $to, ?SupposedRelief $supposing): TaxComputation
+    {
+        $currency = OwnBooks::currencyOf($entity);
+        $profit = $kind !== CorporateTaxComputation::KIND
+            ? EntityBooks::whyNotOnOdoo($entity, $kind === VatReturn::KIND ? OwnBooks::TAXES : OwnBooks::DEALINGS)
+            : OwnBooks::over($entity, $from, $to)?->profit() ?? EntityBooks::whyThereAreNone();
+
+        return $profit->money() === null || $currency === null
+            ? TaxComputation::refused($kind, $from, $to, $currency, 'books_not_complete', (string) $profit->detail, (string) $profit->detailAr, (string) $profit->reason)
+            : $this->corporate->of($entity, $entity, $from, $to, $profit, $supposing);
+    }
+
+    /**
      * The places outside its own country where an entity is registered for the tax a working is about.
      *
      * @return list<RegisteredPlace>
@@ -112,8 +136,12 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
      *
      * @param  ?DocumentsThere  $there  its documents, where the caller has found them already
      */
-    public function in(RegisteredPlace $place, string $kind, Company $book, string $from, string $to, bool $naming = false, ?DocumentsThere $there = null): TaxComputation
+    public function in(RegisteredPlace $place, string $kind, Company|LegalEntity $book, string $from, string $to, bool $naming = false, ?DocumentsThere $there = null): TaxComputation
     {
+        if ($book instanceof LegalEntity) {
+            return $this->ofOwnBooks($kind, $book, $from, $to, null)->in($place);
+        }
+
         $ready = self::ready($kind, $book, $from, $to);
 
         if ($ready instanceof TaxComputation) {
@@ -132,9 +160,9 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
     }
 
     /** @return list<TaxComputation> the same working for every place abroad, in the order of the register */
-    public function abroad(string $kind, Company $book, string $from, string $to, bool $naming = false): array
+    public function abroad(string $kind, Company|LegalEntity $book, string $from, string $to, bool $naming = false): array
     {
-        $entity = EntityBooks::entityOf($book);
+        $entity = $book instanceof LegalEntity ? $book : EntityBooks::entityOf($book);
 
         return $entity instanceof LegalEntity ? array_map(
             fn (RegisteredPlace $place): TaxComputation => $this->in($place, $kind, $book, $from, $to, $naming),

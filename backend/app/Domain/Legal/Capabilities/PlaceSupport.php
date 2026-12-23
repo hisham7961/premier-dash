@@ -13,6 +13,7 @@ use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxonomy;
@@ -174,6 +175,7 @@ final readonly class PlaceSupport
                 ->where('outcome_source', LegalFilingSubmission::EVIDENCE)
                 ->whereNotIn('artifact_id', LegalFilingArtifact::query()
                     ->whereIn('taxonomy_id', LegalTaxonomy::query()->where('test_only', '=', true)->select('id'))
+                    ->orWhereIn('layout_id', LegalFormLayout::query()->where('test_only', '=', true)->select('id'))
                     ->select('id'))
                 ->select('legal_filing_id'))
             ->where(static fn (Builder $filing): Builder => $filing

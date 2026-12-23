@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Officer\Steps;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Fetch\Search\SourceSearches;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Packs\Research\PlaceResearch;
@@ -13,25 +14,29 @@ use App\Domain\Legal\Packs\Research\TextsToRead;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\Jurisdiction;
 use App\Models\LegalOfficerItem;
+use App\Models\LegalSourceFind;
 
 /**
- * Which of the places the entity answers to have law here that somebody approved, and a first reading of
- * the texts on file where nobody has drawn a rule from them.
+ * Which of the places the entity answers to have law here that somebody approved, a first reading of the
+ * texts on file where nobody has drawn a rule from them, and a look for where the law is published where
+ * no text is on file at all.
  *
  * A place without approved law is said to have none, and nothing about it is guessed. Where its official
- * texts are on file a model is asked to draft their rules, on a subject the entity's own file speaks of
- * and at the cost of whoever turned paid research on. What comes back is a draft for two people to go
- * through. Where a text is missing, or the money, or a model, the run says which it was.
+ * texts are on file a model is asked to draft their rules, and where there are none the web is searched
+ * for who publishes them. Both are about a subject the entity's own file speaks of, and at the cost of
+ * whoever turned paid research on. What comes back is a draft for two people to go through, or a page for
+ * one of them to make a source of. Where a text is missing, or the money, or a model, the run says which.
  */
 final class LawCoverage implements OfficerStep
 {
-    /** How many readings one turn begins. The rest is left for the next one. */
+    /** How many readings one turn begins, and how many searches. The rest is left for the next one. */
     public const BEGUN_AT_ONCE = 2;
 
     public function __construct(
         private readonly RulesInForce $rules,
         private readonly TextsToRead $texts,
         private readonly PlaceResearch $research,
+        private readonly SourceSearches $searches,
     ) {}
 
     public function key(): string
@@ -72,30 +77,31 @@ final class LawCoverage implements OfficerStep
 
         $turn->couldNot('place_switched_off', count($places) - count($inUse));
         $turn->couldNot('no_approved_law_there', count($bare));
-        $this->read($turn, $inUse, $bare);
-    }
 
-    /**
-     * @param  list<Jurisdiction>  $places
-     * @param  list<Jurisdiction>  $bare  those among them without approved law
-     */
-    private function read(OfficerTurn $turn, array $places, array $bare): void
-    {
-        $waiting = $this->texts->waiting($turn->entity, $places, array_map(static fn (Jurisdiction $place): int => (int) $place->id, $bare), $turn->today);
-
+        $waiting = $this->texts->waiting($turn->entity, $inUse, array_map(static fn (Jurisdiction $place): int => (int) $place->id, $bare), $turn->today);
         $turn->saw('subject_read_before', $waiting['read_before']);
         $turn->couldNot('no_text_on_file_there', $waiting['no_text']);
         $turn->couldNot('nothing_names_a_subject', $waiting['no_subject']);
         $turn->couldNot('reading_stopped_lately', $waiting['stopped']);
 
-        if ($waiting['readings'] === []) {
+        $this->read($turn, $waiting['readings']);
+        $this->lookFor($turn, $waiting['without_a_text']);
+        $turn->saw('found_pages_waiting', LegalSourceFind::query()->where('state', LegalSourceFind::PROPOSED)
+            ->whereHas('search', static fn ($search) => $search->whereIn('jurisdiction_id', array_map(static fn (Jurisdiction $place): int => (int) $place->id, $inUse)))
+            ->count());
+    }
+
+    /** @param  list<array{place: Jurisdiction, subject: string, texts: list<int>}>  $readings */
+    private function read(OfficerTurn $turn, array $readings): void
+    {
+        if ($readings === []) {
             return;
         }
 
         [$payer, $why] = $this->texts->payer($turn->by);
 
         if ($payer === null) {
-            $turn->couldNot((string) $why, count($waiting['readings']));
+            $turn->couldNot((string) $why, count($readings));
 
             return;
         }
@@ -103,7 +109,7 @@ final class LawCoverage implements OfficerStep
         $begun = 0;
         $left = 0;
 
-        foreach ($waiting['readings'] as ['place' => $place, 'subject' => $subject, 'texts' => $texts]) {
+        foreach ($readings as ['place' => $place, 'subject' => $subject, 'texts' => $texts]) {
             if ($begun === self::BEGUN_AT_ONCE) {
                 $left++;
 
@@ -125,5 +131,46 @@ final class LawCoverage implements OfficerStep
         }
 
         $turn->saw('reading_left_for_the_next_run', $left);
+    }
+
+    /**
+     * Has the web searched for where the law of a place is published.
+     *
+     * @param  list<array{place: Jurisdiction, subject: string}>  $wanted
+     */
+    private function lookFor(OfficerTurn $turn, array $wanted): void
+    {
+        $wanted = SourceSearches::notLookedFor($wanted);
+        $turn->saw('subject_looked_for_before', $wanted['before']);
+        $turn->saw('search_under_way', $wanted['under_way']);
+        $turn->couldNot('search_stopped_lately', $wanted['stopped']);
+
+        if ($wanted['new'] === []) {
+            return;
+        }
+
+        [$payer, $why] = $this->texts->whoPays($turn->by);
+
+        // Off is how it is shipped. That no text is on file has been said, with where to have one looked for.
+        if ($why === TextsToRead::OFF) {
+            return;
+        }
+
+        if ($payer === null || $this->searches->missing($payer) !== []) {
+            $turn->couldNot($payer === null ? 'nobody_asks_for_a_search' : 'nothing_to_search_with', count($wanted['new']));
+
+            return;
+        }
+
+        foreach (array_slice($wanted['new'], 0, self::BEGUN_AT_ONCE) as ['place' => $place, 'subject' => $subject]) {
+            $turn->make('source_search', LegalOfficerItem::AS_A_PROPOSAL, function () use ($turn, $place, $subject, $payer): ?int {
+                // Somebody asking for the same thing at this moment gets there first, and that is one search.
+                [$search] = $this->searches->ask($place, $subject, null, $payer, $turn->by);
+
+                return $search === null ? null : (int) $search->id;
+            });
+        }
+
+        $turn->saw('search_left_for_the_next_run', max(0, count($wanted['new']) - self::BEGUN_AT_ONCE));
     }
 }

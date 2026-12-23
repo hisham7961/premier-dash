@@ -203,6 +203,77 @@ return [
         'dissolution_date' => 'تاريخ الحل',
     ],
 
+    /** ما تسمّى به خانة في موقع أو تسجيل أو خطوة أو طلب لدى بنك حين تتغيّر. */
+    'record_fields' => [
+        'establishment' => [
+            'kind' => 'نوع الموقع',
+            'name' => 'الاسم',
+            'name_ar' => 'الاسم بالعربية',
+            'jurisdiction_id' => 'الإمارة أو المنطقة الحرة أو السجل',
+            'country_code' => 'الدولة',
+            'licence_number' => 'رقم الرخصة',
+            'address' => 'العنوان',
+            'warehouse_id' => 'المستودع في Odoo',
+            'opened_on' => 'تاريخ الافتتاح',
+            'closed_on' => 'تاريخ الإغلاق',
+        ],
+        'registration' => [
+            'kind' => 'الغرض منه',
+            'number' => 'الرقم',
+            'status' => 'الحالة',
+            'jurisdiction_id' => 'المكان',
+            'authority_id' => 'الجهة',
+            'registered_on' => 'تاريخ التسجيل',
+            'effective_from' => 'يسري من',
+            'effective_to' => 'آخر يوم له',
+            'filing_frequency' => 'دورية تقديم الإقرار',
+            'filing_period_days' => 'أيام فترة الإقرار',
+            'filing_periods_from' => 'أول يوم في إحدى فتراته',
+            'group_registration' => 'تسجيل ضمن مجموعة',
+            'fiscal_position_id' => 'الوضع الضريبي في Odoo',
+            'notes' => 'ملاحظة',
+        ],
+        'lifecycle_stage' => ['outcome' => 'كيف انتهت الخطوة', 'settled_on' => 'تاريخ انتهائها'],
+        'bank_opening' => ['status' => 'وضع الطلب'],
+    ],
+
+    'entity_kinds' => ['planned' => 'مخطَّط لها', 'registered' => 'مسجَّلة'],
+
+    /** ما يدور حوله التغيير، حين لا يكون للسجل نفسه اسم. */
+    'change_subjects' => [
+        'identity' => 'الشركة نفسها',
+        'ownership' => 'انتقال حصص إلى مالك آخر',
+        'link' => 'الشركة المقابلة لها في Odoo',
+        'bank_opening' => 'طلب لدى بنك',
+    ],
+
+    /** أقسام السجل التي يمكن حصر التغييرات فيها. */
+    'change_parts' => [
+        'identity' => 'الشركة نفسها',
+        'fact' => 'المعلومات عنها',
+        'establishment' => 'المواقع',
+        'registration' => 'التسجيلات',
+        'ownership' => 'انتقال الحصص',
+        'capital' => 'رأس المال',
+        'link' => 'الشركات في Odoo',
+        'lifecycle_stage' => 'التأسيس والتصفية',
+        'bank_opening' => 'الطلبات لدى البنوك',
+    ],
+
+    'change_actions' => [
+        'recorded' => 'دُوِّن',
+        'replaced' => 'استُبدل',
+        'corrected' => 'صُحِّح',
+        'ended' => 'انتهى',
+        'withdrawn' => 'سُحب',
+        'verified' => 'روجع',
+        'changed' => 'تغيَّر',
+    ],
+
+    'last_day' => 'آخر يوم',
+
+    'not_shown' => 'لا يُعرض لك',
+
     // What a field is called in one kind of record, where its own word would say something else.
     'fields_of' => [
         'bank_account' => ['identifier' => 'رقم الحساب'],

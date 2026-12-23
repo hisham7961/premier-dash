@@ -215,6 +215,9 @@ final class HttpCompanyScopeTest extends TestCase
             // Works out one report of a group over the companies that report is of. It is kept, and shown
             // only to whoever holds every one of them and every permission its figures cost.
             'Jobs/RunConsolidation.php',
+            // Asks whether a return for an earlier period was filed, over the companies of the one entity
+            // it looks back at. It answers yes or no and hands back no figure.
+            'Domain/Legal/Obligations/EarlierPeriods.php',
             // Counts for the log what waits, one entity after another, and adds the counts. No line of it
             // says whose anything is.
             'Console/Commands/WatchLegalWork.php',
