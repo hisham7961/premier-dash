@@ -10291,8 +10291,7 @@ const Map<String, String> _en = {
   'consolidation.drafting.entryOnHint':
       'Balances count from this day on, income and expenses in the period it falls in.',
   'consolidation.drafting.lines': 'Lines',
-  'consolidation.drafting.linesHint':
-      'In the currency of the group. Debit and credit have to come to the same. To take out what two companies hold with each other, name each of them on a line.',
+  'consolidation.drafting.linesHint': 'In the currency of the group. Debit and credit have to come to the same. To take out what two companies hold with each other, name each of them on a line.',
   'consolidation.drafting.addLine': 'Add a line',
   'consolidation.drafting.account': 'Account',
   'consolidation.drafting.debit': 'Debit',
