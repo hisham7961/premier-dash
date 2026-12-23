@@ -37,7 +37,7 @@ final class ClosingVersions
             'second_approval_id' => $second?->id,
             'source_fingerprint' => (string) $first->subject_version,
             'figures_digest' => $first->payload['figures_digest'] ?? null,
-            'prepared_by' => $period->preparers(),
+            'prepared_by' => ClosingDuties::whoPrepared($period),
             'reviewed_by' => Approval::query()
                 ->forOperation(ClosingApproval::REVIEW)
                 ->forSubject($period->approvalSubjectType(), (int) $period->id)

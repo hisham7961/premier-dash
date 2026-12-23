@@ -279,6 +279,20 @@ final readonly class TaxMeasures
     }
 
     /**
+     * The periods whose balance is something owed. What an authority owes back for one is no part of what
+     * is owed for another, unless it is all there is to say.
+     *
+     * @param  list<array<string, mixed>>  $periods
+     * @return list<array<string, mixed>>
+     */
+    private static function owed(array $periods): array
+    {
+        $owed = array_values(array_filter($periods, static fn (array $row): bool => $row['outstanding']->money()?->isNegative() !== true));
+
+        return $owed === [] ? $periods : $owed;
+    }
+
+    /**
      * What is still owed for the days asked about: the liability less what was paid, over the periods
      * on record where those cover exactly these days.
      *
@@ -315,7 +329,7 @@ final readonly class TaxMeasures
         }
 
         return $next === CarbonImmutable::parse($to)->addDay()->toDateString()
-            ? self::sum(array_column($periods, 'outstanding'))
+            ? self::sum(array_column(self::owed($periods), 'outstanding'))
             : Metric::unavailable(
                 Unavailable::NOTHING_TO_COMPARE,
                 'The periods on record do not cover exactly these days. What is owed for each is listed below.', [],

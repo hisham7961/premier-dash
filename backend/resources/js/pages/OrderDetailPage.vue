@@ -27,7 +27,7 @@ const { t, locale } = useI18n();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { data, state, load, blocked } = useResource(() => records.order(route.params.id));
+const { data, state, error, load, blocked } = useResource(() => records.order(route.params.id));
 const order = computed(() => data.value?.data ?? null);
 
 /*
@@ -118,8 +118,8 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <StateBlock v-else-if="!order" state="loading" :rows="5" />
+        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
+        <StateBlock v-else-if="!order" state="loading" page :rows="5" />
 
         <template v-else>
             <PageHeader :title="order.number" :subtitle="order.customer?.name">

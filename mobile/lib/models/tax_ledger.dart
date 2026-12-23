@@ -35,12 +35,21 @@ class TaxBalance {
   /// The day what is left has to be paid: an assessment or a penalty can move it.
   String? get dueOn => (row['owed_on'] ?? row['due_on']) as String?;
 
-  /// On record, estimated, or settled: `{key, label, label_ar}`.
+  /// On record, estimated, settled or owed back: `{key, label, label_ar}`.
   Json? get kind => mapOrNull(row['kind']);
   Json? get filing => mapOrNull(row['filing']);
 
   /// The entry of the books that carries it, where somebody named one.
   Json? get entry => mapOrNull(row['in_books']);
+
+  /// Said to be paid with nothing that shows it, which is taken off nothing.
+  Metric? get saidPaid => row['said_paid'] == null ? null : Metric.from(row['said_paid']);
+
+  /// What was charged on an estimated tax, which is owed whatever the tax itself comes to.
+  Metric? get charge => row['charge'] == null ? null : Metric.from(row['charge']);
+
+  /// Open entries of the books that may be this tax, and that nobody has said are.
+  List<Json> get offered => rowsOf(row['entries_offered']);
 
   /// There is something left to pay. A balance nobody can work out is not one of nought.
   bool get owes {

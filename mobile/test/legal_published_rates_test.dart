@@ -74,6 +74,11 @@ void main() {
     locale: locale,
     textScale: textScale,
     answers: {
+      // Nobody has searched the web for where the law of this place is published.
+      '/legal/jurisdictions/1/source-searches': const {
+        'data': <dynamic>[],
+        'meta': <String, dynamic>{},
+      },
       '/legal/jurisdictions/1': {
         'data': {
           'id': 1,

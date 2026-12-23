@@ -420,6 +420,31 @@ what somebody asks for.
 - **A second factor.** Each person switches it on for themselves, on the web under My account or on the
   phone under Settings. Nobody recovers somebody else's account without one.
 
+### What is owed on a tax, and what is signed
+
+No migration changes a figure. These are read otherwise from this release on, so a balance of tax can be
+higher than it was the day before.
+
+- **A payment of tax without its receipt** is kept and shown, and is taken off nothing until a document or
+  the books show it. The tax ledger names each. Add the receipt there. Recording a payment, and saying that
+  an entry of the books is a tax, take being able to see what is owed.
+- **An entry of the books that is a tax.** Ties made before stay as they are. A new one counts at once where
+  the entry comes to the tax, is posted on a tax account or has a document. Any other waits for a document or
+  a second person. One entry can carry several taxes, each with its part of it.
+- **A return the authority refused.** What it declared stays owed until something takes its place.
+- **The cash forecast** counts fines and committed legal costs whatever part of the centre is off, and warns
+  where an open entry may be a tax that is counted already.
+- **What an authority owes back** is told apart from what is settled, and is in no total.
+- **The bank and cash balance** counts everything posted on those accounts. Entries made in a general
+  journal, such as an opening balance, used to be left out of it, so the balance and the cash forecast that
+  starts from it change where there are any. The report of bank and cash accounts always showed them, on a
+  row of their own.
+- **Closing a period.** Only somebody with `legal.review_closing` can be named as its reviewer. Where the books
+  are kept here, whoever read or accepted their figures neither reviews nor approves the close, and whoever
+  set an amount of a tax on profit does not approve its return. A review or an approval that waits is to be
+  given again where an explanation or its documents changed, and once after the upgrade for a close whose
+  explanations have words or documents.
+
 ### Advisers from outside, and what a data room gives
 
 - **An adviser's signature waits for the word of a colleague.** Somebody who may manage advisers says on the
@@ -550,6 +575,7 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_12_090000` | What an older Odoo does not say reads as something again: an unknown quantity and an unknown discount as nought, an unknown kind of account as current assets. A group of taxes that belongs to no company is deleted | Nothing. The older release stored them so |
 | `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
 | `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
+| `2027_04_19_090000` | Nothing: how much of an entry each tax is and which document shows it is deleted, and the older release takes the whole entry for each. A tie that waited for somebody is taken off | Name the entries again after coming forward |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
 | `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |

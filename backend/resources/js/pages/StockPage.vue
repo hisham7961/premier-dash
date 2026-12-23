@@ -84,7 +84,7 @@ const ENDPOINTS = {
     lots: (params, signal) => records.lots(params, signal),
 };
 
-const { data, state, load, blocked } = useResource((signal) => ENDPOINTS[tab.value](params(), signal));
+const { data, state, load, clear, blocked } = useResource((signal) => ENDPOINTS[tab.value](params(), signal));
 
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
@@ -219,6 +219,8 @@ const DEFAULT_SORT = {
 
 function switchTab(next) {
     tab.value = next;
+    // The rows of one view say nothing true under the columns of another.
+    clear();
     /*
      * The warehouse filter survives the move between the two stock views and is dropped on the
      * way to batches. Both stock views honour it — in the item view it narrows which items are
@@ -229,6 +231,8 @@ function switchTab(next) {
      */
     if (next === 'lots' && query.warehouse_id) setFilter('warehouse_id', null);
     setSort(DEFAULT_SORT[next]);
+    // Two of the views begin in the same order, and then nothing else tells the list to ask.
+    load();
 }
 
 function expiryTone(days) {

@@ -71,7 +71,7 @@ void main() {
 
     test('a supplier with no location at all has no place line', () {
       final row = SupplierRow.from({'id': '1:9', 'name': 'Nowhere', 'orders': 1});
-      expect(row.place, isNull);
+      expect(row.place(const Formats('en')), isNull);
     });
   });
 

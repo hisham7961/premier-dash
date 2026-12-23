@@ -495,7 +495,7 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('27.0%'), findsOneWidget);
-      expect(find.text('Delta Care Pharmacy'), findsOneWidget);
+      expect(find.textContaining('Delta Care Pharmacy'), findsOneWidget);
     });
 
     testWidgets('a refusal is drawn as one', (tester) async {

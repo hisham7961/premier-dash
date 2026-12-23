@@ -182,10 +182,32 @@ final class TaxSettlementTest extends TestCase
         self::assertSame(1, AuditLog::query()->where('action', TaxSettlements::PAID)->count());
     }
 
+    /** Somebody's word is kept and told, and takes nothing off what is owed until something shows it. */
+    #[Test]
+    public function a_payment_without_a_paper_is_told_beside_the_balance_and_not_taken_off_it(): void
+    {
+        $id = $this->pay('30.000', ['document_id' => null])->assertCreated()->json('data.id');
+        $row = $this->balance();
+        self::assertSame([null, '30.000', '50.000', false], [$row['paid']['value'], $row['said_paid']['value'], $row['outstanding']['value'], $this->register()['payments'][0]['counts']]);
+
+        $this->ask('POST', "tax-payments/{$id}/document", ['document_id' => $this->paper($this->entity)->id])->assertNoContent();
+        $row = $this->balance();
+        self::assertSame(['30.000', null, '20.000'], [$row['paid']['value'], $row['said_paid'], $row['outstanding']['value']]);
+    }
+
+    #[Test]
+    public function whoever_may_not_see_what_is_owed_records_no_payment_of_it(): void
+    {
+        $this->clerk = $this->userWith([P::LEGAL_VIEW, P::FINANCE_VIEW, P::TAX_PREPARE_CALCULATIONS], [(int) $this->book->id]);
+
+        $this->pay('30.000')->assertUnprocessable()->assertJsonPath('problems', ['may_not_see_what_is_owed']);
+        self::assertSame(0, LegalTaxPayment::query()->withoutGlobalScopes()->count());
+    }
+
     #[Test]
     public function a_paper_that_came_later_is_added_once(): void
     {
-        $id = $this->pay('30.000')->assertCreated()->json('data.id');
+        $id = $this->pay('30.000', ['document_id' => null])->assertCreated()->json('data.id');
         self::assertNull($this->register()['payments'][0]['paper']);
 
         $paper = $this->paper($this->entity);
@@ -362,7 +384,8 @@ final class TaxSettlementTest extends TestCase
         $this->pay('30.000')->assertCreated();
 
         $this->clerk = $this->userWith([P::LEGAL_VIEW, P::TAX_PREPARE_CALCULATIONS], [(int) $this->book->id]);
-        $this->pay('5.000', ['reference' => 'FIX-PAY-9'])->assertCreated();
+        // What takes something off a sum is recorded by whoever may see the sum.
+        $this->pay('5.000', ['reference' => 'FIX-PAY-9'])->assertUnprocessable()->assertJsonPath('problems', ['may_not_see_what_is_owed']);
         $this->ask('GET', $this->registerUrl())->assertForbidden();
 
         $this->clerk = $this->userWith([P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE], [(int) $this->book->id]);
@@ -371,7 +394,7 @@ final class TaxSettlementTest extends TestCase
         // What was paid is theirs to read. What is due is on a return they may not open, and with the
         // balance beside the payment it could be worked out, so neither is given.
         $row = $this->balance();
-        self::assertSame(['35.000', null, null], [$row['paid']['value'], $row['due']['value'], $row['outstanding']['value']]);
+        self::assertSame(['30.000', null, null], [$row['paid']['value'], $row['due']['value'], $row['outstanding']['value']]);
         // What is left of it is not theirs to read either, which is not the same as nobody knowing it.
         self::assertSame([Unavailable::NOT_PERMITTED, Unavailable::NOT_PERMITTED], [$row['due']['reason'], $row['outstanding']['reason']]);
     }
@@ -415,7 +438,7 @@ final class TaxSettlementTest extends TestCase
         Notification::fake();
         Queue::fake();
 
-        $payment = $this->pay('80.000')->assertCreated()->json('data.id');
+        $payment = $this->pay('80.000', ['document_id' => null])->assertCreated()->json('data.id');
         $this->ask('POST', "tax-payments/{$payment}/document", ['document_id' => $this->paper($this->entity)->id])->assertNoContent();
         $claim = $this->claim('30.000')->assertCreated()->json('data.id');
         $this->step($claim, 'claimed', '2026-04-22')->assertCreated();
@@ -460,7 +483,7 @@ final class TaxSettlementTest extends TestCase
     private function pay(string $amount, array $with = []): TestResponse
     {
         return $this->ask('POST', 'entities/'.$this->entity->id.'/tax-payments', [
-            ...$this->liability($amount), 'paid_on' => '2026-04-20', 'reference' => 'FIX-PAY-1', ...$with,
+            ...$this->liability($amount), 'paid_on' => '2026-04-20', 'reference' => 'FIX-PAY-1', 'document_id' => $this->paper($this->entity)->id, ...$with,
         ]);
     }
 

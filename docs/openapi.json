@@ -46951,7 +46951,7 @@
         "/api/v1/legal/entities/{entity}/tax-book-entries": {
             "post": {
                 "operationId": "legalEntitiesTaxBookEntriesStore",
-                "summary": "Say which entry of the books a tax of one period already is: the books, the place, the tax, the period and the number of the entry. It has to be a posted entry of these books with something payable on it. The cash statement then counts the tax from the payables and not a second time from the return. No amount is kept with it. tax.prepare_calculations.",
+                "summary": "Say which entry of the books a tax of one period already is: the books, the place, the tax, the period and the number of the entry. It has to be a posted entry of these books with something payable on it. The cash statement then counts the tax from the payables and not a second time from the return. Where the entry carries another tax too, share says how much of it is this one; without it, or with more than is free, the answer is 422 with the sum that is free. The tie counts at once where the entry comes to exactly this tax, where it is posted on an account the taxes of these books go to, or where document_id names the document that shows it. Any other waits for a document or for a second person, and counts for nothing until then. Asks to be able to see what is owed. tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47315,7 +47315,7 @@
         "/api/v1/legal/entities/{entity}/tax-payments": {
             "post": {
                 "operationId": "legalEntitiesTaxPaymentsStore",
-                "summary": "Put on record a payment that was made to an authority: the tax, the place, the period, the amount and currency, the day, its reference, and the document that proves it where there is one. Nothing is paid by this. The same payment twice answers 422. tax.prepare_calculations.",
+                "summary": "Put on record a payment that was made to an authority: the tax, the place, the period, the amount and currency, the day, its reference, and the document that proves it where there is one. Without a document it is told beside the balance and taken off nothing until a document or the books show it. Asks to be able to see what is owed. Nothing is paid by this. The same payment twice answers 422. tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -68165,6 +68165,61 @@
                 ],
                 "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/tax-book-entries/{entry}/document": {
+            "post": {
+                "operationId": "legalTaxBookEntriesDocument",
+                "summary": "Attach the document that shows that an entry of the books is a tax, for a tie that waits for one. The tie counts from then on, and the second person who was asked is asked no longer. tax.prepare_calculations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Done. No body."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/legal/tax-credits/{credit}/approval": {

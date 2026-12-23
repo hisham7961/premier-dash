@@ -313,6 +313,7 @@ function onKeydown(event) {
     font-size: 0.875rem;
     resize: none;
 }
+.ask__input::placeholder { color: var(--text-subtle); }
 
 .ask__more {
     margin: 0;

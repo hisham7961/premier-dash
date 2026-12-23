@@ -134,8 +134,8 @@ async function through(queue, each) {
  * opened as in a new window, so the address has to say it.
  */
 function goingOn(link, from) {
-    const [entity] = /(?<=[?&]entity=)\d+/.exec(from) ?? [];
-    if (!entity || !/^\/legal\/.*\/\d+/.test(link) || /^\/legal\/entities\/|[?&]entity=/.test(link)) return link;
+    const [entity, own] = [from, link].map((address) => new URL(address, BASE).searchParams.get('entity'));
+    if (!entity || own || !/^\/legal\/(?!entities\/)[^?]*\/\d+/.test(link)) return link;
 
     return `${link}${link.includes('?') ? '&' : '?'}entity=${entity}`;
 }
@@ -278,7 +278,8 @@ async function tour() {
         faults.push({ kind: 'closed', what: tried ? `nobody could open ${page.path}: ${tried.reader} came to ${tried.led}` : `no address is known for ${page.path}: the demonstration has no record of this kind, or no page leads to one`, file: page.file, at: null, theme: null, address: page.path, page: page.name, name: page.name, reader: readers[0], ...WINDOWS[0], state: 'ordinary' });
     }
 
-    const named = Map.groupBy(views.filter(({ window }) => window), ({ window }) => window);
+    // A page that waits or was refused is called after that.
+    const named = Map.groupBy(views.filter(({ window, state }) => window && state === 'ordinary'), ({ window }) => window);
     for (const [window, mine] of named) {
         const headings = new Set(mine.map(({ page }) => page));
         if (headings.size > 9) faults.push({ kind: 'title', what: `the window is called "${window}" on ${headings.size} different pages, so nobody can tell two of them apart in a list of windows or in the history`, file: 'backend/resources/js/router.js', at: null, theme: null, address: mine[0].address, page: mine[0].page, name: mine[0].name, reader: mine[0].reader, language: mine[0].language, width: mine[0].width, state: 'ordinary' });

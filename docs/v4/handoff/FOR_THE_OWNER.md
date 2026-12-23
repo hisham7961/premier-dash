@@ -20,9 +20,18 @@ What the eight readers of 23 December did not look at stands in `gaps.json` (`re
 - Tax: the migration gives `tax.approve_settings` to nobody, so only the owner agrees to a change of tax settings and nobody agrees to one the owner asks for, the first set-up included: give it to a second person; the same for `tax.review_calculations` and `tax.approve_returns` where the owner prepares.
   Reading takes the old permission and the new one, acting only the new one; sending a return takes `legal.approve_actions` too. That there is a registration for some tax and the day it ends is read with `legal.view`; which tax, number and state are not. A grant for one company holds even where the person's own setting takes that permission away. Penalties, transfer pricing files, tax certificates and other papers, and the balances of tax accounts in the ledger keep their old permissions.
 
+- Making a link to a room of papers takes `legal.manage_documents` and `legal.view_sensitive_parties` besides `legal.manage_advisors`. A stock threshold that holds for every company is the owner's alone. Work that names a company or a letter is changed only by whoever holds the company or could open the letter.
+- **For the owner to decide:** whoever types the entries of a company outside Odoo now needs the same permissions as everybody to read its reports, and no migration gives them. Give them where the bookkeeper should see the statements. Work that was given out before is not taken from whoever holds it.
+- Whoever drafted a contract may approve it where they hold `legal.approve_actions`. That another record stands over the books of a company somebody may not open is told as a number only; the day of its paper stays on the calendar without words.
+- A request to approve a form or a taxonomy that was waiting is to be asked for once more.
+
 ## Closing and liabilities
 - A year end takes four people (preparer, reviewer, two approvers), a month or a quarter three, the owner counted as one; in a smaller business the page says that nobody is left for a part. The reviewer may be one of the two for a reopening or an exception. What was accepted as missing changes what was reviewed, so the review is given again. An exception that runs out after the signature is reported and does not undo it. Years with one signature from before stand on it.
 - `reports_visible` (owner, 19 December) hides tax reports only where no tax is on record, because the decision of 22 December is later. An estimate past its day that nobody said anything about is named, not counted. Two periods that only overlap are both counted, with a warning. The register takes taxes only; any other fine stays with its risk, where a decided one stands in the calendar and the cash forecast and counts once. The cash statement leaves out a tax that has no filing duty on record, on purpose, and the executives' review says so.
+- **A balance of tax can be higher after the update:** a payment nobody filed a receipt for is kept and shown and no longer lowers what is owed. The tax ledger names each; add the receipt there. What a return declared stays owed when the authority refuses it.
+- One entry of the books can carry several taxes, each with its part. An entry that is not plainly a tax waits for a document or a second person. The cash statement warns where an open entry may be a tax counted beside it; nobody but a person ties the two.
+- A close whose explanations have words or documents asks for its review and approval once more after the update. Whoever set an amount of a tax on profit does not approve its return.
+- **For the owner to decide:** where the books are kept by hand, one entry in a month counts as that month having been kept. The page names the months without any. It could ask for a person's word that a month is complete instead.
 
 ## Questions that wait for the owner
 `docs/v4/DISAGREEMENTS.md` section 3 has them with the way that holds until then; nothing stands still for one. Whether a sale that falls abroad leaves the estimate at home (a qualified person has to answer it); whether a model may look for laws on the web, at what price and where;
@@ -103,8 +112,13 @@ Deciding asks for the password again; a plan waits in the list of approvals once
 ## Only on the web, on purpose
 The benchmark page (it starts paid runs), reading invoice lines again and allowing a removal, setting up filing (forms, layouts, taxonomies, connections with their keys).
 
+## Before this release
+The last runs of CI on `main` were red: formatting alone on the server and in one file of the phone. Of two packages with a published advisory one was raised, and the other is guarded by a check of our own (next section).
+
 ## From outside, before some of it can be used
+**PHP 8.4, later:** one package that reads workbooks has its correction only in a release for PHP 8.4. Until then the platform checks every workbook itself before it is opened (`SECURITY.md` §6). The move to PHP 8.4 is a step of its own and not part of this release.
 A professional register to check licences, a mail service for invitations and notices, a qualified person on what is privileged in each country, a qualified reviewer for references of real law, a run of a real model, an authority's own test service, the scanner for files switched on (it is part of the installation, off as shipped).
 
 ## Behaves differently after the upgrade
+**The bank and cash balance** counts everything posted on those accounts, an opening balance entered in a general journal too; such entries were left out before, though the definition the page shows always said otherwise. The balance and the cash forecast change where there are any. **What was never read** is said to be so in place of a nought: an analysis, a ranking and the cost of a change without an approved rate no longer show 0 where nobody knows. **The assistant** now takes the last turns of a long conversation along and not the first ones; the installation of today has that fault.
 Keeping an earlier tax working again makes a second record. Product and brand lists of the sales overview convert or withhold mixed units like their total. Guardrails advise by default instead of only watching. A rule needs a compared text before it goes in force. The settings of the second factor on the web work and new recovery codes ask for it (`reports/fixrec.md`).

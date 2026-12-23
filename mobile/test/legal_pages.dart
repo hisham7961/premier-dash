@@ -21,8 +21,10 @@ import 'package:premier_dashboard/ui/screens/legal/guardrail_pieces.dart';
 import 'package:premier_dashboard/ui/screens/legal/guardrail_policy_form.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
+import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show Desk;
 import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/scenario_compare_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/write_rule_screen.dart';
 
 typedef OpensPage = Widget Function(AuthController auth, FiltersController filters);
 
@@ -67,6 +69,13 @@ List<PageHere> legalPages({Map<String, dynamic>? entity, int? company, int recor
           books: AuditBooks(auth: auth, filters: filters, entityId: whose, companyId: company),
           year: '2026',
         ),
+    },
+    '/legal/rules/packs/:pack/write': {
+      '': (auth, filters) => WriteRuleScreen(
+        desk: Desk.ofEvery(auth: auth, filters: filters),
+        pack: record,
+        into: record,
+      ),
     },
     '/legal/industries': {
       '': LegalModule.industries.screen,

@@ -11,10 +11,13 @@ use App\Domain\Intelligence\CashFlow\TaxLiability;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxType;
+use App\Models\AccountingReconciliation;
+use App\Models\Approval;
 use App\Models\Company;
 use App\Models\CurrencyRate;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalTaxBookEntry;
 use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,6 +28,7 @@ use Illuminate\Testing\TestResponse;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
 
@@ -37,6 +41,7 @@ use Tests\TestCase;
  */
 final class TaxInCashFlowTest extends TestCase
 {
+    use HoldsReceipts;
     use PreparesFilings;
     use RefreshDatabase;
 
@@ -97,6 +102,9 @@ final class TaxInCashFlowTest extends TestCase
     public function what_was_paid_of_it_has_left_already(): void
     {
         $this->handedIn($this->approvedFiling())->assertCreated();
+        // Without a paper it is somebody's word, and takes nothing off.
+        $this->paid('14.000', withPaper: false)->assertCreated();
+        self::assertSame(['2026-12-28' => ['39.000', '0.000']], $this->taxBy($this->statement()));
         $this->paid('14.000')->assertCreated();
         self::assertSame(['2026-12-28' => ['25.000', '0.000']], $this->taxBy($this->statement()));
 
@@ -368,6 +376,89 @@ final class TaxInCashFlowTest extends TestCase
         self::assertSame('هذه الضريبة مربوطة بقيد لهذه الفترة من قبل. أزل الربط السابق أولاً.', $this->tied('TAX/2026/11B')->json('details.0.ar'));
     }
 
+    /** One entry posted for two months: each month is its part of it, and nothing of the entry is owed twice. */
+    #[Test]
+    public function an_entry_for_two_taxes_is_divided_between_them_and_never_counted_twice(): void
+    {
+        $this->handedIn($this->approvedFiling())->assertCreated();
+        $this->owedInTheBooks('TAX/2026/Q4', '59.000', '2026-12-28');
+        $december = ['period_from' => '2026-12-01', 'period_to' => '2026-12-31'];
+        $this->tied('TAX/2026/Q4', ['share' => '39.000', 'document_id' => $this->receiptOf($this->entity)])->assertCreated();
+
+        // The second has to say how much of it, and no more than the first left.
+        $silent = $this->tied('TAX/2026/Q4', $december)->assertUnprocessable();
+        self::assertSame([['share_not_said'], '20.000'], [$silent->json('problems'), $silent->json('free.amount')]);
+        $tooMuch = $this->tied('TAX/2026/Q4', [...$december, 'share' => '20.001'])->assertUnprocessable();
+        self::assertSame(['share_not_free'], $tooMuch->json('problems'));
+        self::assertStringContainsString('20.000', (string) $tooMuch->json('message'));
+        $this->tied('TAX/2026/Q4', [...$december, 'share' => '20.000', 'document_id' => $this->receiptOf($this->entity)])->assertCreated();
+
+        self::assertSame(['39.000000', 'open', null], $this->entrySays());
+
+        // A part of the entry is paid, and nothing says for which month. Neither counts as paid.
+        $this->paidInTheBooks('TAX/2026/Q4', '39.000');
+        self::assertSame(['39.000000', 'open', null], $this->entrySays());
+
+        $this->paidInTheBooks('TAX/2026/Q4', '20.000');
+        self::assertSame(['39.000', '0.000'], [$this->balance()['paid']['value'], $this->balance()['outstanding']['value']]);
+    }
+
+    /** An entry that comes to something else shows nothing, so the tax stays owed until a paper or a second person says that it is. */
+    #[Test]
+    public function an_entry_that_does_not_show_that_it_is_the_tax_counts_for_nothing_until_somebody_else_agrees(): void
+    {
+        $this->handedIn($this->approvedFiling())->assertCreated();
+        $this->owedInTheBooks('RENT/2026/12', '5.000', '2026-12-28', from: '6000');
+        $id = (int) $this->tied('RENT/2026/12')->assertCreated()->json('data.id');
+
+        self::assertSame([true, 'waiting'], [$this->balance()['in_books']['waits'] ?? null, $this->balance()['in_books']['stands']]);
+        self::assertSame(['2026-12-28' => ['39.000', '0.000']], $this->taxBy($this->statement()));
+
+        // Paid in the books, it is still not this tax.
+        $this->paidInTheBooks('RENT/2026/12', '5.000');
+        self::assertSame('39.000', $this->balance()['outstanding']['value']);
+
+        $request = Approval::query()->withoutGlobalScopes()->where('subject_type', LegalTaxBookEntry::class)->where('subject_id', $id)->sole();
+        $yes = fn (User $by): TestResponse => $this->callAs($by, 'POST', '/api/v1/legal/approvals/'.$request->id.'/approval', ['seen_digest' => $request->payload_digest, 'qualification' => 'Tax agent']);
+        self::assertGreaterThanOrEqual(400, $yes($this->owner)->status());
+        self::assertSame('waiting', DB::table('legal_tax_book_entries')->where('id', $id)->value('state'));
+
+        $yes($this->userWithEverything([(int) $this->company->id]))->assertOk();
+        self::assertSame('stands', DB::table('legal_tax_book_entries')->where('id', $id)->value('state'));
+        // It is the tax now, and five of the thirty nine were paid by it.
+        self::assertSame(['5.000', '34.000'], [$this->balance()['paid']['value'], $this->balance()['outstanding']['value']]);
+    }
+
+    #[Test]
+    public function a_paper_lets_a_tie_stand_and_nobody_is_asked_any_longer(): void
+    {
+        $this->owedInTheBooks('TAX/2026/11', '30.000', '2026-12-28', from: '6000');
+        $id = (int) $this->tied('TAX/2026/11')->assertCreated()->json('data.id');
+        $add = fn (): TestResponse => $this->callAs($this->owner, 'POST', '/api/v1/legal/tax-book-entries/'.$id.'/document', ['document_id' => $this->receiptOf($this->entity)]);
+
+        $add()->assertNoContent();
+        self::assertSame('stands', DB::table('legal_tax_book_entries')->where('id', $id)->value('state'));
+        self::assertSame([Approval::SUPERSEDED], Approval::query()->withoutGlobalScopes()->where('subject_type', LegalTaxBookEntry::class)->pluck('status')->all());
+        self::assertSame(['not_waiting'], $add()->assertUnprocessable()->json('problems'));
+    }
+
+    /** Both are counted until somebody says they are one, and the statement and the ledger say which entry it may be. */
+    #[Test]
+    public function an_open_entry_that_may_be_the_tax_is_named_and_tied_by_nobody_but_a_person(): void
+    {
+        $this->handedIn($this->approvedFiling())->assertCreated();
+        self::assertNotContains('tax_beside_an_open_entry', array_column($this->statement()['warnings'], 'code'));
+        $this->owedInTheBooks('TAX/2026/11', '39.000', '2026-12-28');
+
+        self::assertContains('tax_beside_an_open_entry', array_column($this->statement()['warnings'], 'code'));
+        self::assertSame([['number' => 'TAX/2026/11', 'dated' => '2026-12-08', 'amount' => '39.000', 'currency' => 'KWD']], $this->balance()['entries_offered']);
+        self::assertSame(0, DB::table('legal_tax_book_entries')->count());
+
+        $this->tied('TAX/2026/11')->assertCreated();
+        self::assertSame([], $this->balance()['entries_offered']);
+        self::assertNotContains('tax_beside_an_open_entry', array_column($this->statement()['warnings'], 'code'));
+    }
+
     #[Test]
     public function saying_it_and_taking_it_off_take_the_grant_and_leave_a_trace(): void
     {
@@ -500,24 +591,38 @@ final class TaxInCashFlowTest extends TestCase
         return collect($statement['buckets'])->keyBy('bucket')->all()[$day];
     }
 
-    private function paid(string $amount): TestResponse
+    private function paid(string $amount, bool $withPaper = true): TestResponse
     {
         static $sequence = 0;
 
         return $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', [
             'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => TaxType::VAT,
             'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => $amount, 'currency' => 'KWD', 'paid_on' => '2026-12-09', 'reference' => 'FIX-'.++$sequence,
+            'document_id' => $withPaper ? $this->receiptOf($this->entity) : null,
         ]);
     }
 
     /** What an accountant posts when a tax period is closed: a payable, still open. */
-    private function owedInTheBooks(string $number, string $amount, string $due): int
+    private function owedInTheBooks(string $number, string $amount, string $due, string $from = '2200'): int
     {
-        $move = $this->journalEntry($this->company, '2026-12-08', [['2200', $amount, '0'], ['2100', '0', $amount]], name: $number);
+        $move = $this->journalEntry($this->company, '2026-12-08', [[$from, $amount, '0'], ['2100', '0', $amount]], name: $number);
         DB::table('accounting_entry_lines')->where('move_odoo_id', $move)->where('account_code', '2100')
             ->update(['amount_residual' => '-'.$amount, 'date_maturity' => $due]);
 
         return $move;
+    }
+
+    /** What a bank line matched to an entry does to it. */
+    private function paidInTheBooks(string $number, string $amount): void
+    {
+        static $sequence = 8800;
+
+        $line = DB::table('accounting_entry_lines')->where('move_name', $number)->where('account_code', '2100')->sole();
+        DB::table('accounting_entry_lines')->where('id', $line->id)->update(['amount_residual' => bcadd((string) $line->amount_residual, $amount, 6)]);
+        AccountingReconciliation::query()->create([
+            'odoo_connection_id' => $line->odoo_connection_id, 'odoo_id' => ++$sequence, 'company_id' => $line->company_id,
+            'debit_move_line_odoo_id' => 990000 + $sequence, 'credit_move_line_odoo_id' => $line->odoo_id, 'amount' => $amount, 'max_date' => '2026-12-09', 'synced_at' => now(),
+        ]);
     }
 
     /** @param  array<string, mixed>  $with */
@@ -527,6 +632,14 @@ final class TaxInCashFlowTest extends TestCase
             'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => TaxType::VAT,
             'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'number' => $number, ...$with,
         ]);
+    }
+
+    /** @return list<?string> what of the entry is November's, how it stands and what of the tax is paid by it */
+    private function entrySays(): array
+    {
+        $balance = $this->balance();
+
+        return [$balance['in_books']['share'], $balance['in_books']['stands'], $balance['paid']['value']];
     }
 
     /** @return array<string, mixed> */

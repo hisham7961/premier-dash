@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Closing\ClosingDuties;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Models\ClosingPeriod;
@@ -90,6 +91,35 @@ final class ClosingOwnBooksTest extends TestCase
 
         $this->reopenPeriod($this->clerk, $id, 'A bill came late');
         $this->book(['entry_date' => '2026-05-20', 'amount' => '9'])->assertCreated();
+    }
+
+    /** Whoever typed the entries made the figures. A colleague who ticks the steps does not take that from them, the owner included. */
+    #[Test]
+    public function whoever_entered_the_figures_neither_reviews_nor_approves_their_close(): void
+    {
+        $this->book()->assertCreated();
+        $types = $this->clerk;
+        $works = $this->userWithEverything();
+        $this->let($works, $this->entity);
+        $id = $this->readiedPeriod($works, $this->entity, ClosingScope::MONTH, '2026-05-15');
+
+        $this->callAs($works, 'PUT', self::URL."/{$id}/reviewer", ['reviewer_id' => $types->id])
+            ->assertUnprocessable()->assertJsonPath('problems', ['reviewer_entered_its_figures']);
+        $this->callAs($works, 'POST', self::URL."/{$id}/review")->assertCreated();
+        $this->signs($id, $types)->assertUnprocessable()->assertJsonPath('problems', ['you_entered_its_figures']);
+        $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_REVIEW_CLOSING));
+
+        $this->callAs($works, 'POST', self::URL."/{$id}/approval")->assertCreated();
+        $steps = collect($this->callAs($types, 'GET', self::URL."/{$id}")->assertOk()->json('data.steps'))->keyBy('step');
+        $this->assertSame('you_entered_its_figures', $steps['approve']['why_not']['code']);
+        $this->assertStringContainsString('third', $steps['approve']['why_not']['en']);
+        $this->assertContains($types->name, array_column($steps['prepare']['done_by'], 'name'));
+        $this->signs($id, $types)->assertUnprocessable()->assertJsonPath('problems', ['you_entered_its_figures']);
+        $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_APPROVE_CLOSING));
+
+        // Of another month they entered nothing, so that one they may review.
+        $april = ClosingPeriod::query()->withoutGlobalScopes()->findOrFail($id)->replicate()->forceFill(['period_start' => '2026-04-01', 'period_end' => '2026-04-30']);
+        $this->assertSame([], ClosingDuties::whoEnteredFigures($april));
     }
 
     #[Test]

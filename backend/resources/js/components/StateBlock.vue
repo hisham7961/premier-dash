@@ -6,6 +6,7 @@
  *
  * Unknown is not empty. Empty says there is nothing; unknown says that nobody can tell yet. Off is
  * neither, and no refusal: the reader may open it, and somebody turned that part of the center off.
+ * Missing is a record that is not there, or is another company's: trying again does not bring it.
  *
  * What the reader can do about it instead goes into the slot.
  */
@@ -14,7 +15,7 @@ import { useWindowName } from '../composables/useWindowName.js';
 import UiButton from './UiButton.vue';
 
 const props = defineProps({
-    state: { type: String, required: true }, // loading | empty | error | forbidden | off | offline | unknown
+    state: { type: String, required: true }, // loading | empty | missing | error | forbidden | off | offline | unknown
     title: { type: String, default: null },
     body: { type: String, default: null },
     retryable: { type: Boolean, default: true },
@@ -26,11 +27,20 @@ defineEmits(['retry']);
 
 const { t } = useI18n();
 
-if (props.page) useWindowName(() => [props.title ?? t(`states.${props.state}Title`)]);
+const titled = () => {
+    if (props.title !== null) return props.title;
+    if (props.state === 'missing') return t('states.notFound');
+
+    return t(props.state === 'loading' ? 'states.loading' : `states.${props.state}Title`);
+};
+const told = () => props.body ?? (props.state === 'missing' ? t('legal.decision.notHereBody') : t(`states.${props.state}Body`, {}, ''));
+
+if (props.page) useWindowName(() => [titled()]);
 </script>
 
 <template>
     <div v-if="state === 'loading'" class="state state--loading" aria-busy="true" :aria-label="t('states.loading')">
+        <h1 v-if="page" class="sr-only">{{ titled() }}</h1>
         <div v-for="n in rows" :key="n" class="skeleton state__row" :style="{ width: `${100 - n * 7}%` }" />
     </div>
 
@@ -43,10 +53,10 @@ if (props.page) useWindowName(() => [props.title ?? t(`states.${props.state}Titl
             <span v-else>&#9675;</span>
         </div>
         <component :is="page ? 'h1' : 'p'" class="t-h3 state__title">
-            {{ title ?? t(`states.${state}Title`) }}
+            {{ titled() }}
         </component>
         <p class="t-body-sm state__body">
-            {{ body ?? t(`states.${state}Body`, {}, '') }}
+            {{ told() }}
         </p>
         <UiButton v-if="retryable && (state === 'error' || state === 'offline')" variant="secondary" size="sm" @click="$emit('retry')">
             {{ t('app.retry') }}

@@ -326,6 +326,33 @@ void main() {
       expect(page.lines.where((line) => line.startsWith('0.000')), isEmpty);
     });
 
+    testWidgets('says what nothing shows yet, and which open entry may be it', (tester) async {
+      final page = await _ledger(tester, [
+        _balance({
+          'in_books': {'id': 9, 'number': 'MISC/2026/0012', 'share': null, 'waits': true},
+          'said_paid': money('30.000'),
+        }),
+        _balance({
+          'place': _oman,
+          'entries_offered': [
+            {
+              'number': 'MISC/2026/0044',
+              'dated': '2026-10-05',
+              'amount': '900.000',
+              'currency': 'KWD',
+            },
+          ],
+        }),
+      ]);
+
+      expect(page.says('MISC/2026/0012'), isTrue);
+      expect(page.says('Recorded as paid without a document'), isTrue);
+      expect(page.reads(['Paid', 'None shown by a document']), isTrue);
+      expect(page.lines, contains('Add what shows it is the tax'));
+      expect(page.says('MISC/2026/0044'), isTrue);
+      expect(page.says('may be this tax'), isTrue);
+    });
+
     testWidgets('and not known stands apart, with a payment still to be recorded', (tester) async {
       final page = await _ledger(tester, [_unknown]);
 

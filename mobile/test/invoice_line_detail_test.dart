@@ -186,7 +186,8 @@ void main() {
       // 448.450 less 20% is the 358.760 the line is priced at, and both numbers are needed for
       // the subtotal to make sense.
       expect(
-        text.any((t) => t.contains('Unit price 448.45') && t.contains('Discount 20%')),
+        text.any((t) => t.contains('Unit price 448.45')) &&
+            text.any((t) => t.contains('Discount 20%')),
         isTrue,
         reason: 'the discounted line should state what one unit cost before the discount',
       );
@@ -214,7 +215,8 @@ void main() {
       final text = drawn(tester);
 
       expect(
-        text.any((t) => t.contains('Subtotal 12,915.36') && t.contains('Tax 645.768')),
+        text.any((t) => t.contains('Subtotal 12,915.36')) &&
+            text.any((t) => t.contains('Tax 645.768')),
         isTrue,
       );
     });

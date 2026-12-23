@@ -71,7 +71,7 @@ final readonly class WhatStaysOwed
         return [
             'company' => EntityBooks::told($book),
             'owed' => array_map(static fn (array $row): array => array_intersect_key($row, array_flip([
-                'place', 'tax', 'label', 'label_ar', 'period', 'owed_on', 'basis', 'kind', 'outstanding', 'counted_how',
+                'place', 'tax', 'label', 'label_ar', 'period', 'owed_on', 'basis', 'kind', 'outstanding', 'counted_how', 'is_the_charge',
             ])), $owed),
             'owed_in_all' => $owed === [] ? null : self::inAll($owed, $book, $today),
             'estimates' => $this->estimates($this->balances->estimatedAfter($entity, $book, $today->toDateString()), $registrations),

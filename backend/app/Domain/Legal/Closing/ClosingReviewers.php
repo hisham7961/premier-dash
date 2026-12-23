@@ -37,7 +37,13 @@ final class ClosingReviewers
         $this->guard = new ClosingGuard($companies, $readiness);
     }
 
+    /** Who may be named: whoever was given the review of these books and reads what they would review. */
     public static function canReview(User $person, Book $book): bool
+    {
+        return self::readsThem($person, $book) && CompanyAuthority::holdsAt($person, Permissions::LEGAL_REVIEW_CLOSING, $book);
+    }
+
+    private static function readsThem(User $person, Book $book): bool
     {
         if (! $person->is_active || ! CompanyAuthority::reaches($person, $book)) {
             return false;
@@ -74,10 +80,16 @@ final class ClosingReviewers
         $reviewer = $reviewerId === null ? null : User::query()->with(['role', 'permissionOverrides'])->find($reviewerId);
 
         // A number that is nobody is answered as somebody who may not review, so that neither says which it is.
-        if ($reviewerId !== null && ($reviewer === null || ! self::canReview($reviewer, $period->book()))) {
+        if ($reviewerId !== null && ($reviewer === null || ! self::readsThem($reviewer, $period->book()))) {
             $problems[] = 'reviewer_cannot_read_the_figures';
+        } elseif ($reviewer !== null && ! self::canReview($reviewer, $period->book())) {
+            $problems[] = 'reviewer_may_not_review';
         } elseif ($reviewer !== null && ($theirs = ClosingDuties::whyNotReview($period, $reviewer)) !== null) {
-            $problems[] = $theirs === 'you_prepared_it' ? 'reviewer_prepared_it' : 'reviewer_approved_it';
+            $problems[] = match ($theirs) {
+                'you_prepared_it' => 'reviewer_prepared_it',
+                'you_entered_its_figures' => 'reviewer_entered_its_figures',
+                default => 'reviewer_approved_it',
+            };
         }
 
         if ($problems !== []) {

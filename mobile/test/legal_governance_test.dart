@@ -1175,7 +1175,17 @@ void main() {
           <String>[],
           [title],
         ]) {
-          final page = await open(tester, everything, locale: locale, textScale: 1.5, then: then);
+          final page = await open(
+            tester,
+            // Every fold is opened, and so what each part of the center needs is asked for too.
+            {
+              ...everything,
+              '/legal/modules': const {'data': <dynamic>[]},
+            },
+            locale: locale,
+            textScale: 1.5,
+            then: then,
+          );
           for (final row in find.byType(ExpansionTile).evaluate().toList()) {
             await tester.tap(find.byWidget(row.widget));
           }

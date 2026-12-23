@@ -20,6 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
 
@@ -31,6 +32,7 @@ use Tests\TestCase;
  */
 final class TaxReconciliationTest extends TestCase
 {
+    use HoldsReceipts;
     use PreparesFilings;
     use RefreshDatabase;
 
@@ -157,6 +159,21 @@ final class TaxReconciliationTest extends TestCase
         self::assertCount(2, $book['periods']);
         self::assertSame($why === null ? '43.000' : null, $outstanding['value']);
         self::assertSame($why, $outstanding['reason'] ?? null);
+    }
+
+    /** October's purchases carried more tax than its sales. That comes back when it comes back, and pays nothing of November. */
+    #[Test]
+    public function what_an_authority_owes_back_for_one_month_lowers_nothing_that_is_owed_for_another(): void
+    {
+        $this->document($this->company, '2026-10-05', '200.000', '10.000');
+        $this->document($this->company, '2026-10-06', '2000.000', '100.000', 'in_invoice');
+        $this->paid('5.000');
+        $this->paid('1.000', ['period_from' => '2026-10-01', 'period_to' => '2026-10-31']);
+        // October: 10 less the 40 that comes back and the 1 that was paid. November: 39 less the 5.
+        $book = $this->book('2026-10-01', '2026-11-30');
+
+        self::assertSame(['-31.000', '34.000'], collect($book['periods'])->sortBy('period.from')->pluck('outstanding.value')->values()->all());
+        self::assertSame('34.000', array_column($book['measures'], null, 'key')[TaxMeasures::OUTSTANDING]['modelled']['value']);
     }
 
     #[Test]
@@ -384,7 +401,7 @@ final class TaxReconciliationTest extends TestCase
     /** @param  array<string, mixed>  $with */
     private function paid(string $amount, array $with = []): void
     {
-        $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', $this->payment($amount, $with))->assertCreated();
+        $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', $this->payment($amount, ['document_id' => $this->receiptOf($this->entity), ...$with]))->assertCreated();
     }
 
     /**

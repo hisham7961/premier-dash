@@ -364,6 +364,8 @@ class LegalScreen {
     final found = _saying(label);
     expect(found, findsWidgets, reason: 'nothing to press says "$label"');
     await tester.ensureVisible(found.last);
+    // Where the page or the sheet had to move for it, it is pressed where it stands afterwards.
+    await tester.pump();
     await tester.tap(found.last);
     await settle();
   }
@@ -388,9 +390,16 @@ class LegalScreen {
     await settle();
   }
 
-  /// Fills in the field with this label.
+  /// Fills in the field with this label, which stands in the field or, where it is long, above it.
   Future<void> enter(String label, String value) async {
-    final field = find.ancestor(of: _saying(label), matching: find.byType(TextField));
+    final inside = find.ancestor(of: _saying(label), matching: find.byType(TextField));
+    final under = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.label == label,
+      ),
+      matching: find.byType(TextField),
+    );
+    final field = inside.evaluate().isEmpty ? under : inside;
     expect(field, findsOneWidget, reason: 'there is no field labelled "$label"');
     await tester.enterText(field, value);
     await settle();

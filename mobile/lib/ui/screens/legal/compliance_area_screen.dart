@@ -312,7 +312,10 @@ class _AppliesHere extends StatelessWidget {
               children: [
                 for (final line in lines)
                   FactRow(
-                    together(strings, [said(strings, line, 'jurisdiction'), line['activity']]),
+                    together(strings, [
+                      said(strings, line, 'jurisdiction'),
+                      said(strings, line, 'activity'),
+                    ]),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

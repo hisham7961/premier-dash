@@ -156,8 +156,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
 
     if (state !== 'ordinary') {
         // A page that asked for nothing has nothing to say of it.
-        const of = look.held.map((path) => path.replace('/api/v1', '')).join(', ');
-        if (of !== '') heldBack(state, { said: look.said, waits: look.waits }, (kind, what, place) => note(kind, `${what}: ${of}`, place));
+        if (look.held.length > 0) heldBack(state, { said: look.said, waits: look.waits }, note, look.held.map((path) => path.replace('/api/v1', '')));
     } else {
         if (look.waits) note('waits', 'the page goes on waiting, and every answer has come');
         // What would have been sent was not, so that the page says it failed is the walk's own doing.

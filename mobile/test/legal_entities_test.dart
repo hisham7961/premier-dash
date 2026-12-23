@@ -570,8 +570,8 @@ void main() {
 
       page.inOrder([
         'Tax registration',
-        'Withheld',
         'Seeing which tax it is for takes a permission you do not hold.',
+        'Withheld',
       ]);
       expect(page.says('null'), isFalse);
       expect(page.says('Value added tax'), isFalse);
@@ -739,7 +739,11 @@ void main() {
         for (final part in [null, ...parts]) {
           final page = await openCompany(
             tester,
-            everything,
+            // Every fold is opened, and so what each part of the center needs is asked for too.
+            {
+              ...everything,
+              '/legal/modules': const {'data': <dynamic>[]},
+            },
             locale: locale,
             textScale: 1.5,
             then: [?part],

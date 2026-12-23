@@ -112,7 +112,9 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         const of = pages.get(name);
         const [pending, answers, bodies, asked] = [new Set(), new Map(), [], new Set()];
         const [faults, links] = [[], []];
-        let [closing, held, wrote, pressed] = [false, 0, false, null];
+        let [closing, wrote, pressed] = [false, false, null];
+        /** What was asked for and is held back. */
+        const held = new Set();
         const note = (kind, what, { file = null, at = null, theme = null } = {}) => faults.push({ kind, what, file: file ?? of?.file ?? null, at, theme, ...(pressed ? { pressed } : {}) });
         const ours = (path) => state === 'ordinary' || frameOf(reader, name).has(path);
 
@@ -148,7 +150,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         if (state !== 'ordinary') {
             await page.route((url) => isApi(url.href), (route) => {
                 if (ours(new URL(route.request().url()).pathname) || route.request().method() !== 'GET') return route.continue();
-                held++;
+                held.add(new URL(route.request().url()).pathname.replace('/api/v1', ''));
                 if (state === 'loading') return undefined; // It is on its way for as long as the page is looked at.
                 return state === 'offline' ? route.abort('internetdisconnected') : route.fulfill(ANSWERS[state]);
             });
@@ -199,11 +201,11 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             result.opened = of?.path === new URL(at, base).pathname || result.led === name;
             if (!came) note('waits', `the page was still waiting after ${PATIENCE / 1000} seconds${pending.size > 0 ? ` for ${[...pending].map((one) => place(one.url())).join(', ')}` : ''}`);
 
-            if (result.opened && (state === 'ordinary' || held > 0)) {
+            if (result.opened && (state === 'ordinary' || held.size > 0)) {
                 const seen = await look();
                 [result.judged, result.heading, result.window, result.tall] = [true, seen.heading, seen.window, seen.tall];
                 links.push(...seen.links);
-                if (state !== 'ordinary') heldBack(state, seen, note);
+                if (state !== 'ordinary') heldBack(state, seen, note, held);
                 if (press && state === 'ordinary') await pressAll();
                 if (finding && seen.rows > 0) links.push(...await fromARow(page, pressed ? arrive : null));
             }
@@ -219,6 +221,9 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         async function pressAll() {
             const known = new Set(faults.map(alike));
             const tried = new Map();
+            // What opened each form that lies over the page, by its place. One that came with the address has none.
+            const opened = [];
+            const beginAnew = async () => { opened.length = 0; await arrive(); };
             const frame = [reader, width].join(' ');
             const within = framed.has(frame) || name.startsWith('outside.') ? ['main', '[role="dialog"]'] : ['body'];
             framed.add(frame);
@@ -234,8 +239,10 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             const mark = (again = null) => page.evaluate(({ openers, before, again }) => {
                 const dialog = [...document.querySelectorAll('[role="dialog"]')].filter((el) => el.checkVisibility()).at(-1);
                 const called = new Map();
+                // What stands there for whoever hears the page alone is pressed by no hand.
+                const isHeard = (el) => el !== null && el !== document.body && (/^inset\((?:50|100)%/.test(getComputedStyle(el).clipPath) || isHeard(el.parentElement));
                 for (const el of document.querySelectorAll(openers)) {
-                    if (!el.checkVisibility() || el.matches(':disabled, [aria-disabled="true"], [aria-selected="true"], details[open] > summary') || (dialog && !dialog.contains(el))) continue;
+                    if (!el.checkVisibility() || isHeard(el) || el.matches(':disabled, [aria-disabled="true"], [aria-selected="true"], details[open] > summary') || (dialog && !dialog.contains(el))) continue;
                     const words = (el.getAttribute('aria-label') || el.textContent).replace(/\s+/g, ' ').trim().slice(0, 60);
                     const key = `${el.tagName} ${words}`;
                     called.set(key, (called.get(key) ?? 0) + 1);
@@ -257,7 +264,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             for (let count = 0; count < MOST_PRESSES; count++) {
                 const next = await mark();
                 if (next === null) {
-                    if (!await closeDialog()) break;
+                    if (!await closeDialog(opened)) break;
                     continue;
                 }
 
@@ -267,9 +274,9 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                 let before = await stand(page);
                 let askedBefore = asked.size;
                 let over = await click();
-                if (over && !before.dialog) {
+                if (over && before.dialogs === 0) {
                     // What an earlier press opened may lie over the page. Whoever comes to it anew has nothing in the way.
-                    await arrive();
+                    await beginAnew();
                     if (await mark(next)) [before, askedBefore, over] = [await stand(page), asked.size, await click()];
                 }
                 if (over) note('hand', `"${pressed}" cannot be pressed: <${over.slice(0, 90)}> lies over it`);
@@ -279,14 +286,17 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
 
                 if (wrote || after.url !== before.url || after.look !== before.look) {
                     // A cancel ends what was begun a moment ago, and nothing that stood before it.
-                    if (wrote === 'DELETE' && !before.dialog && !/^(Cancel|إلغاء)$/.test(pressed)) note('state', `"${pressed}" deletes at one press, and asks nobody first`);
+                    if (wrote === 'DELETE' && before.dialogs === 0 && !/^(Cancel|إلغاء)$/.test(pressed)) note('state', `"${pressed}" deletes at one press, and asks nobody first`);
                     if (!wrote && after.url !== before.url) links.push(after.url);
-                    if (new URL(after.url, base).pathname !== new URL(before.url, base).pathname || wrote || after.look !== before.look) { await arrive(); continue; }
+                    if (new URL(after.url, base).pathname !== new URL(before.url, base).pathname || wrote || after.look !== before.look) { await beginAnew(); continue; }
                 } else if (!over && after.page === before.page && after.kept === before.kept && asked.size === askedBefore && after.focus === before.focus) {
                     note('dead', `a button that does nothing when it is pressed: "${pressed}"`);
                     continue;
                 }
-                if (after.dialog && !before.dialog) await walkRound(after);
+                if (after.dialogs > before.dialogs) {
+                    opened[after.dialogs - 1] = pressed;
+                    await walkRound(after);
+                }
                 await look();
                 // What was so before the press was said before it.
                 const fresh = faults.splice(sofar).filter((fault) => !known.has(alike(fault)));
@@ -310,17 +320,20 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         }
 
         /** Closes the form that is open, as a keyboard does. False where none is. */
-        async function closeDialog() {
-            const { dialog, whose } = await stand(page);
-            if (!dialog) return false;
+        async function closeDialog(opened) {
+            const { dialogs, whose } = await stand(page);
+            if (dialogs === 0) { opened.length = 0; return false; }
+            const by = opened[dialogs - 1] ?? null;
+            opened.length = dialogs - 1;
             await page.keyboard.press('Escape');
             await settled(page, pending, { heedful: false, patience: 3000 });
             const after = await stand(page);
-            if (after.dialog) {
-                note('keyboard', `the form that "${pressed}" opens does not close by Escape`, whose);
+            if (after.dialogs >= dialogs) {
+                note('keyboard', `the form that ${by === null ? 'the page begins with' : `"${by}" opens`} does not close by Escape`, whose);
+                opened.length = 0;
                 await arrive();
-            } else if (after.focus < 0) {
-                note('keyboard', `whoever closes the form that "${pressed}" opens is put back at the top of the page`, whose);
+            } else if (after.focus < 0 && by !== null) {
+                note('keyboard', `whoever closes the form that "${by}" opens is put back at the top of the page`, whose);
             }
 
             return true;
@@ -330,7 +343,8 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
 
 /** How the page stands, to tell whether a press did anything. */
 const stand = (page) => page.evaluate(() => {
-    const dialog = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter((el) => el.checkVisibility()).at(-1);
+    const dialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter((el) => el.checkVisibility());
+    const dialog = dialogs.at(-1);
 
     return {
         url: location.pathname + location.search,
@@ -338,24 +352,25 @@ const stand = (page) => page.evaluate(() => {
         page: document.body.innerHTML.replaceAll(' data-press=""', ''),
         kept: globalThis.__kept ?? 0,
         focus: document.activeElement === document.body ? -1 : [...document.querySelectorAll('*')].indexOf(document.activeElement),
-        dialog: dialog !== undefined,
+        dialogs: dialogs.length,
         inside: dialog?.contains(document.activeElement) ?? false,
         whose: dialog ? globalThis.__whereOf(dialog) : {},
     };
 });
 
 /** What a page has to say while its answers are held back, and what it may not. */
-export function heldBack(state, seen, note) {
+export function heldBack(state, seen, note, held) {
     const said = seen.said.map((one) => one.state);
+    const of = `: ${[...held].join(', ')}`;
     for (const { state: one, words, file, at } of seen.said) {
-        if (one === 'empty') note('state', `${state === 'loading' ? 'says that there is nothing while the answer is on its way' : `says that there is nothing where the answer did not come (${state})`}: "${words}"`, { file, at });
+        if (one === 'empty') note('state', `${state === 'loading' ? 'says that there is nothing while the answer is on its way' : `says that there is nothing where the answer did not come (${state})`}: "${words}"${of}`, { file, at });
     }
     if (state === 'loading') {
-        if (!seen.waits && said.length === 0) note('state', 'says nothing of an answer that is on its way');
+        if (!seen.waits && said.length === 0) note('state', `says nothing of an answer that is on its way${of}`);
         return;
     }
-    if (!said.some((one) => ['error', 'forbidden', 'offline', 'unknown', 'off'].includes(one))) note('state', `does not say that the answer did not come (${state})`);
-    if (seen.waits) note('state', `goes on waiting for an answer that did not come (${state})`);
+    if (!said.some((one) => ['error', 'forbidden', 'offline', 'unknown', 'off'].includes(one))) note('state', `does not say that the answer did not come (${state})${of}`);
+    if (seen.waits) note('state', `goes on waiting for an answer that did not come (${state})${of}`);
 }
 
 /** Where a row leads that opens by a press and is no link. */

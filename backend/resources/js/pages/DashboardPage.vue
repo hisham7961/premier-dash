@@ -65,9 +65,12 @@ const hero = computed(() => headline.value.confirmed_orders ?? null);
 const naming = computed(() => scopeNaming(meta.value?.companies, auth.companies));
 
 /** True where the scope is empty, which is a question nobody asked rather than an answer. */
-const noCompanySelected = computed(() => naming.value.kind === 'none');
+const noCompanySelected = computed(() => payload.value !== null && naming.value.kind === 'none');
 
 const companyLabel = computed(() => {
+    // Whom it covers is for the answer to say, and until then its line stays empty.
+    if (payload.value === null) return '\u00a0';
+
     const { kind, count, id } = naming.value;
     if (kind === 'none') return t('filters.noCompanySelected');
     if (kind === 'all') return t('filters.allCompanies');
@@ -185,6 +188,7 @@ watch(() => filters.query, () => load(), { deep: true });
 
         <SheetSurface>
             <StateBlock v-if="blocked" :state="state" @retry="load" />
+            <StateBlock v-else-if="!payload" state="loading" :rows="6" />
 
             <!--
                 An empty scope is not an empty result. Every metric in this payload is

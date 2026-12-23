@@ -2,7 +2,7 @@
 # handin.sh NAME...: take in what is new of everybody, then record the rows and gaps of the named pieces and copy their papers.
 S=/tmp/premier-v4; cd $S/wt/int || exit 1
 [ -n "$(git status --short)" ] && { echo "not clean:"; git status --short | head; exit 1; }
-all="own when ops mend proof papers q3 taxes versions fixrec fixgroup fixadv lawphone pages w1 fixfiles"
+all="fixdoors fixtax own when ops mend proof papers q3 taxes versions fixrec fixgroup fixadv lawphone pages w1 fixfiles fixrules"
 have=""; for n in $all; do git rev-parse -q --verify wt/$n >/dev/null && [ "$(git rev-list --count HEAD..wt/$n)" -gt 0 ] && have="$have $n"; done
 echo "new with:$have"
 [ -n "$have" ] && bash $S/tools/takein.sh $have 2>&1 | tail -14

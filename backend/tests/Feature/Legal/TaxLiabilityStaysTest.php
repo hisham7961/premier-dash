@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
 
@@ -36,6 +37,7 @@ use Tests\TestCase;
  */
 final class TaxLiabilityStaysTest extends TestCase
 {
+    use HoldsReceipts;
     use PreparesFilings;
     use RefreshDatabase;
 
@@ -224,6 +226,19 @@ final class TaxLiabilityStaysTest extends TestCase
         $this->decide($asked, $this->second, 'take_back')->assertOk();
         self::assertSame('120.000', $this->november()['outstanding']['value']);
         self::assertSame('taken_back', LegalTaxLiabilityEvent::query()->withoutGlobalScopes()->findOrFail($penalty->json('data.id'))->state);
+    }
+
+    /** The tax of the month is still an estimate, and the penalty on it is not. Turning the register off does not hide it. */
+    #[Test]
+    public function a_penalty_on_an_estimated_tax_is_listed_among_what_stays_owed_and_once(): void
+    {
+        $this->event('penalty', '6.000')->assertCreated();
+        self::assertSame([TaxRecordKind::ESTIMATED_OBLIGATION, '6.000'], [$this->november()['kind']['key'], $this->november()['charge']['value']]);
+
+        $stays = $this->callAs($this->owner, 'GET', '/api/v1/legal/modules/'.CapabilityRegister::TAX_LEDGER.'/stays?legal_entity_id='.$this->entity->id)->assertOk()->json('data');
+        $book = $stays['entities'][0]['books'][0];
+        self::assertSame([['6.000', true]], array_map(static fn (array $row): array => [$row['outstanding']['value'], $row['is_the_charge']], $book['owed']));
+        self::assertSame('6.000', $book['owed_in_all']['value']);
     }
 
     #[Test]
@@ -433,7 +448,7 @@ final class TaxLiabilityStaysTest extends TestCase
 
         $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', [
             'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => TaxType::VAT,
-            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => $amount, 'currency' => 'KWD', 'paid_on' => $on, 'reference' => 'FIX-'.++$sequence,
+            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => $amount, 'currency' => 'KWD', 'paid_on' => $on, 'reference' => 'FIX-'.++$sequence, 'document_id' => $this->receiptOf($this->entity),
         ])->assertCreated();
     }
 

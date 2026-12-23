@@ -300,10 +300,15 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
                 return { el, left, top, width, height, x: left + width / 2, y: top + height / 2, small: width < 23.5 || height < 23.5 };
             })
             .filter(({ width, height }) => width > 1 && height > 1);
+        // A menu or a form that is open lies over the page, and nobody presses what is beneath it.
+        const layerOf = (el) => {
+            for (let at = el; at && at !== document.body; at = at.parentElement) if (['fixed', 'sticky'].includes(styleOf(at).position) || (styleOf(at).position === 'absolute' && styleOf(at).zIndex !== 'auto')) return at;
+            return null;
+        };
         const from = (point, to) => (to.small ? Math.hypot(point.x - to.x, point.y - to.y) - 12
             : Math.hypot(Math.max(to.left - point.x, 0, point.x - to.left - to.width), Math.max(to.top - point.y, 0, point.y - to.top - to.height)));
         for (const one of targets.filter(({ small, el }) => small && !outOfUse(el))) {
-            const next = targets.find((other) => other !== one && !other.el.contains(one.el) && !one.el.contains(other.el) && from(one, other) < 12);
+            const next = targets.find((other) => other !== one && !other.el.contains(one.el) && !one.el.contains(other.el) && from(one, other) < 12 && layerOf(one.el) === layerOf(other.el));
             if (next) say('hand', `${Math.round(one.width)} by ${Math.round(one.height)} pixels, and too near to "${cut(clean(next.el.textContent || next.el.getAttribute('aria-label') || next.el.name || ''), 30)}" for a finger: "${cut(clean(one.el.textContent || one.el.getAttribute('aria-label') || one.el.name || one.el.type || ''), 40)}"`, one.el);
         }
     }

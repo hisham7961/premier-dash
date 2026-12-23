@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
 
@@ -35,6 +36,7 @@ use Tests\TestCase;
  */
 final class TaxLatenessTest extends TestCase
 {
+    use HoldsReceipts;
     use PreparesFilings;
     use RefreshDatabase;
 
@@ -465,7 +467,7 @@ final class TaxLatenessTest extends TestCase
 
         $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', [
             'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => TaxType::VAT,
-            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => $amount, 'currency' => $currency, 'paid_on' => $on, 'reference' => 'FIX-'.++$sequence,
+            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => $amount, 'currency' => $currency, 'paid_on' => $on, 'reference' => 'FIX-'.++$sequence, 'document_id' => $this->receiptOf($this->entity),
         ])->assertCreated();
     }
 

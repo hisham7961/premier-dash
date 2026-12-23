@@ -64,12 +64,83 @@ final readonly class TaxEntriesToday
         }
 
         $today = [];
+        $beside = self::onTheSameEntries($companyId, array_keys($found));
 
         foreach ($ties as $tie) {
-            $today[(int) $tie->id] = $found[(int) $tie->odoo_connection_id.':'.(int) $tie->move_odoo_id] ?? TaxEntryToday::gone();
+            $entry = self::entryOf($tie);
+            $today[(int) $tie->id] = match (true) {
+                ! $tie->counts() => TaxEntryToday::waiting(),
+                default => self::partOf($tie, $found[$entry] ?? TaxEntryToday::gone(), $beside[$entry] ?? []),
+            };
         }
 
         return $today;
+    }
+
+    /**
+     * What the payable of one entry comes to in all, whatever was paid of it, in the currency of the books.
+     */
+    public static function payable(int $companyId, int $connection, int $entry): ?Money
+    {
+        $lines = AccountingEntryLine::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->where('company_id', $companyId)->where('odoo_connection_id', $connection)->where('move_odoo_id', $entry)
+            ->posted()->payable()->whereNotNull('company_currency_code')
+            ->toBase()->selectRaw('company_currency_code as currency, -balance as whole')->get();
+
+        return $lines->isEmpty() ? null : self::added($lines, 'whole');
+    }
+
+    /**
+     * Every tax that stands on these entries, whichever of them was asked about.
+     *
+     * @param  list<string>  $entries
+     * @return array<string, list<LegalTaxBookEntry>> the oldest first
+     */
+    private static function onTheSameEntries(int $companyId, array $entries): array
+    {
+        $on = [];
+
+        foreach ($entries === [] ? [] : LegalTaxBookEntry::query()->withoutGlobalScopes()->standing()
+            ->where('company_id', $companyId)->where('state', LegalTaxBookEntry::STANDS)
+            ->whereIn('odoo_connection_id', array_map(static fn (string $entry): int => (int) explode(':', $entry)[0], $entries))
+            ->whereIn('move_odoo_id', array_map(static fn (string $entry): int => (int) explode(':', $entry)[1], $entries))
+            ->orderBy('id')->get() as $tie) {
+            $on[self::entryOf($tie)][] = $tie;
+        }
+
+        return $on;
+    }
+
+    /**
+     * What of an entry is this one tax. The first that was tied to it may have named no part, having been
+     * alone on it, and takes what the others left.
+     *
+     * @param  list<LegalTaxBookEntry>  $beside  every tax on the entry, this one among them
+     */
+    private static function partOf(LegalTaxBookEntry $tie, TaxEntryToday $entry, array $beside): TaxEntryToday
+    {
+        if ($entry->whole === null || ($tie->share === null && count($beside) < 2)) {
+            return $entry;
+        }
+
+        $left = $entry->whole;
+        $open = 0;
+
+        foreach ($beside as $one) {
+            $left = $one->share === null ? $left : $left->minus(Money::of((string) $one->share, $left->currency));
+            $open += $one->share === null ? 1 : 0;
+        }
+
+        return match (true) {
+            $left->isNegative() || $open > 1 || ($open === 1 && ! $left->isPositive()) => TaxEntryToday::undivided(),
+            default => $entry->shareOf($tie->share === null ? $left : Money::of((string) $tie->share, $entry->whole->currency)),
+        };
+    }
+
+    private static function entryOf(LegalTaxBookEntry $tie): string
+    {
+        return (int) $tie->odoo_connection_id.':'.(int) $tie->move_odoo_id;
     }
 
     /** @param  Collection<int, \stdClass>  $lines  the payable lines of one entry, in the currency of its books */

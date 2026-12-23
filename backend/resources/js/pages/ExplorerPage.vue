@@ -59,6 +59,8 @@ const question = reactive({
 const catalogue = useResource(() => intelligence.metrics());
 const dimensionCatalogue = useResource(() => intelligence.dimensions());
 const answer = useResource((signal, payload) => intelligence.explore(payload, signal));
+/** A question is made of a figure and of what it is split by. Without either there is nothing to choose from. */
+const refused = computed(() => [catalogue, dimensionCatalogue].find((one) => one.blocked.value) ?? null);
 const saved = useResource((signal) => savedAnalyses.list({ kind: 'analysis' }, signal));
 
 const metrics = computed(() => catalogue.data.value?.data ?? []);
@@ -343,8 +345,8 @@ watch(viewOptions, (options) => {
             </template>
         </PageHeader>
 
-        <StateBlock v-if="catalogue.blocked.value" :state="catalogue.state.value" @retry="catalogue.load" />
-        <StateBlock v-else-if="catalogue.state.value === 'loading' && !metrics.length" state="loading" :rows="6" />
+        <StateBlock v-if="refused" :state="refused.state.value" @retry="refused.load" />
+        <StateBlock v-else-if="!catalogue.data.value || !dimensionCatalogue.data.value" state="loading" :rows="6" />
 
         <div v-else class="layout">
             <!-- The question. -->
@@ -476,7 +478,10 @@ watch(viewOptions, (options) => {
             </UiCard>
 
             <!-- Saved questions. -->
-            <UiCard v-if="savedList.length" :title="t('explorer.savedTitle')">
+            <UiCard v-if="saved.blocked.value" :title="t('explorer.savedTitle')">
+                <StateBlock :state="saved.state.value" @retry="saved.load" />
+            </UiCard>
+            <UiCard v-else-if="savedList.length" :title="t('explorer.savedTitle')">
                 <ul class="saved">
                     <li v-for="entry in savedList" :key="entry.id" class="saved__item">
                         <button type="button" class="saved__open" @click="openSaved(entry)">

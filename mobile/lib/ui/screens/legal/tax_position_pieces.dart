@@ -103,6 +103,13 @@ class TaxesAbroad extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
+        Semantics(
+          header: true,
+          child: ProseText(
+            strings('legal.tax.abroad.title'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
         for (final row in rows) _place(context, row, severalBooks: severalBooks),
         ...remarksOf(context, [strings('legal.tax.abroad.body'), note]),
       ],

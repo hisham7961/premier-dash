@@ -24,22 +24,28 @@ use App\Models\LegalTaxRefundStep;
 final readonly class TaxBalance
 {
     /**
+     * A payment is taken off what is owed where a document or the books show it. One that somebody only
+     * wrote down is told beside the balance until then.
+     *
      * @param  iterable<LegalTaxPayment>  $payments  the ones that stand
      * @param  iterable<LegalTaxRefundClaim>  $claims
      * @param  ?string  $books  the currency to add up in where what is due names none, or null where those books name none
      * @param  iterable<LegalTaxLiabilityEvent>  $events  penalties and what was taken off, the ones that stand
      * @param  ?Money  $paidInTheBooks  what the entry the tax was tied to shows as paid
-     * @return array{due: Metric, charged: Metric, paid: Metric, given_back: Metric, removed: Metric, awaited: Metric, outstanding: Metric}
+     * @return array{due: Metric, charged: Metric, paid: Metric, said_paid: ?Metric, given_back: Metric, removed: Metric, awaited: Metric, outstanding: Metric}
      */
     public static function of(Metric $due, iterable $payments, iterable $claims, ?string $books, iterable $events = [], ?Money $paidInTheBooks = null): array
     {
         $payments = [...$payments];
+        $said = array_filter($payments, static fn (LegalTaxPayment $one): bool => ! $one->hasAPaper());
         $claims = [...$claims];
         $events = [...$events];
         $rows = [...$payments, ...$claims, ...$events];
         // With nothing on record there is nothing to add, and any code will do. This one is ISO's own for no currency.
         $currency = $due->money()->currency ?? self::theOneCurrencyOf($rows) ?? $books ?? (string) ($rows[0]->currency_code ?? 'XXX');
+        $payments = array_filter($payments, static fn (LegalTaxPayment $one): bool => $one->hasAPaper());
         $paid = self::sum($currency);
+        $unproven = self::sum($currency);
         $back = self::sum($currency);
         $awaited = self::sum($currency);
         $charged = self::sum($currency);
@@ -49,6 +55,10 @@ final readonly class TaxBalance
 
         foreach ($payments as $payment) {
             $paid->addMoney($payment->money(), $payment->paid_on, $payment->company_id);
+        }
+
+        foreach ($said as $payment) {
+            $unproven->addMoney($payment->money(), $payment->paid_on, $payment->company_id);
         }
 
         foreach ($claims as $claim) {
@@ -74,7 +84,7 @@ final readonly class TaxBalance
             count(array_filter($events, static fn (LegalTaxLiabilityEvent $event): bool => $event->addsToWhatIsOwed())),
             count(array_filter($events, static fn (LegalTaxLiabilityEvent $event): bool => ! $event->addsToWhatIsOwed())),
         ];
-        $paidFigure = self::paid($paid, $payments !== [], $paidInTheBooks);
+        $paidFigure = self::paid($paid, $payments !== [], self::noMoreThan($paidInTheBooks, $due, $charged), $said !== []);
 
         return [
             'due' => $due,
@@ -82,6 +92,8 @@ final readonly class TaxBalance
                 ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, 'No penalty or interest on this tax is recorded for this period.', 'لا توجد غرامة أو فائدة مسجَّلة على هذه الضريبة عن هذه الفترة.')
                 : Metric::summed($charged),
             'paid' => $paidFigure,
+            // Said to be paid, and taken off nothing.
+            'said_paid' => $said === [] ? null : Metric::summed($unproven),
             'given_back' => $received === 0
                 ? Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'No refund of this tax for this period is recorded as received.', [], 'لا يوجد استرداد مسجَّل كمستلَم لهذه الضريبة عن هذه الفترة.')
                 : Metric::summed($back),
@@ -91,8 +103,22 @@ final readonly class TaxBalance
             'awaited' => $open === 0
                 ? Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'Nothing is recorded as asked back and still awaited.', [], 'لا يوجد مبلغ مسجَّل كمطلوب استرداده ولم يصل بعد.')
                 : Metric::summed($awaited),
-            'outstanding' => self::outstanding($due, $paidFigure, $paid, $back, $charged, $removed),
+            'outstanding' => self::outstanding($due, $paidFigure, $paid, $back, $charged, $removed, $said !== []),
         ];
+    }
+
+    /** An entry of the books can hold more than this tax. What was paid of it is this tax's up to all that was to be paid of that. */
+    private static function noMoreThan(?Money $books, Metric $due, MoneySum $charged): ?Money
+    {
+        $owes = $due->money();
+
+        if ($books === null || $owes === null || ! $charged->isComplete() || $owes->currency !== $books->currency) {
+            return $books;
+        }
+
+        $owes = $owes->plus($charged->total());
+
+        return $owes->isPositive() && $books->compareTo($owes) > 0 ? $owes : $books;
     }
 
     /**
@@ -101,7 +127,7 @@ final readonly class TaxBalance
      * One payment can be in both, so they are not added. The larger is taken: whoever recorded less
      * than the books show has not finished recording.
      */
-    private static function paid(MoneySum $recorded, bool $anything, ?Money $books): Metric
+    private static function paid(MoneySum $recorded, bool $anything, ?Money $books, bool $anySaid): Metric
     {
         $here = $anything && $recorded->isComplete() ? $recorded->total() : null;
 
@@ -109,12 +135,18 @@ final readonly class TaxBalance
             return Metric::ok($books, ['from' => 'books']);
         }
 
-        return $anything
-            ? Metric::summed($recorded)
-            : Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'No payment of this tax for this period is recorded here.', [], 'لا يوجد هنا سداد مسجَّل لهذه الضريبة عن هذه الفترة.');
+        return match (true) {
+            $anything => Metric::summed($recorded),
+            $anySaid => Metric::missing(
+                Unavailable::NOBODY_RECORDED_IT,
+                'A payment is recorded here without a document, so it is taken off nothing until a document or the books show it.',
+                'سُجِّل هنا سداد بلا مستند، فلا يُنقص من المستحق شيء حتى يُظهره مستند أو تُظهره الدفاتر.',
+            ),
+            default => Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, 'No payment of this tax for this period is recorded here.', [], 'لا يوجد هنا سداد مسجَّل لهذه الضريبة عن هذه الفترة.'),
+        };
     }
 
-    private static function outstanding(Metric $due, Metric $paidFigure, MoneySum $paid, MoneySum $back, MoneySum $charged, MoneySum $removed): Metric
+    private static function outstanding(Metric $due, Metric $paidFigure, MoneySum $paid, MoneySum $back, MoneySum $charged, MoneySum $removed, bool $anySaid): Metric
     {
         $owed = $due->money();
 
@@ -156,6 +188,10 @@ final readonly class TaxBalance
         return match (true) {
             // Taken off in full, there is nothing left for a payment to have been of.
             $due->state === Metric::OK && $left->isZero() => Metric::ok($left),
+            ! $anyPaid && $anySaid => Metric::estimated(
+                $left, 'The payment recorded here has no document, so all that is due is shown as still owed.', [],
+                'السداد المسجَّل هنا بلا مستند، فيظهر كامل المستحق على أنه لم يُسدَّد.',
+            ),
             ! $anyPaid => Metric::estimated(
                 $left, 'No payment is recorded here, so all that is due is shown as still owed.', [],
                 'لا يوجد هنا سداد مسجَّل، فيظهر كامل المستحق على أنه لم يُسدَّد.',

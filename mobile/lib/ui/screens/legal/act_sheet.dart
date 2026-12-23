@@ -346,12 +346,19 @@ _NameGoes _nameGoes(BuildContext context, String label, double room) {
   return scaler.scale(16) < 18 ? _NameGoes.onEdge : _NameGoes.above;
 }
 
-/// A field under its name. The field itself still says it to somebody who listens.
-Widget _under(BuildContext context, String label, Widget field) => Column(
+/// A field under its name. The field itself still says it to somebody who listens, and pressing the
+/// name does what pressing the field does.
+Widget _under(BuildContext context, String label, Widget field, {VoidCallback? onTap}) => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   spacing: 4,
   children: [
-    ExcludeSemantics(child: Text(label, style: Theme.of(context).textTheme.labelLarge)),
+    ExcludeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+      ),
+    ),
     field,
   ],
 );
@@ -425,7 +432,7 @@ class PressField extends StatelessWidget {
       ),
     );
 
-    return isOver ? _under(context, label, field) : field;
+    return isOver ? _under(context, label, field, onTap: onTap) : field;
   }
 }
 
@@ -529,6 +536,7 @@ class WordsField extends StatefulWidget {
 
 class _WordsFieldState extends State<WordsField> {
   late final _words = TextEditingController(text: widget.value);
+  final _focus = FocusNode();
 
   @override
   void didUpdateWidget(WordsField old) {
@@ -546,6 +554,7 @@ class _WordsFieldState extends State<WordsField> {
   @override
   void dispose() {
     _words.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -577,6 +586,7 @@ class _WordsFieldState extends State<WordsField> {
         MergeSemantics(
           child: Semantics(label: widget.label, child: _typed(null)),
         ),
+        onTap: _focus.requestFocus,
       ),
     },
   );
@@ -585,6 +595,7 @@ class _WordsFieldState extends State<WordsField> {
     valueListenable: _words,
     builder: (context, written, _) => TextField(
       controller: _words,
+      focusNode: _focus,
       onChanged: widget.onChanged,
       minLines: widget.lines,
       maxLines: widget.lines == 1 ? 1 : widget.lines + 6,
@@ -684,8 +695,7 @@ class FileField extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final source = FileSource.instance;
-    final pictures = kinds.contains('jpg') && source.hasCamera;
+    final pictures = kinds.contains('jpg') && FileSource.instance.hasCamera;
     final side = OutlinedButton.styleFrom(
       minimumSize: const Size(0, 44),
       padding: const EdgeInsets.symmetric(horizontal: 13),
@@ -724,13 +734,13 @@ class FileField extends StatelessWidget {
               if (pictures)
                 OutlinedButton.icon(
                   style: side,
-                  onPressed: () => _take(source.photograph),
+                  onPressed: () => _take(() => FileSource.instance.photograph()),
                   icon: const Icon(Icons.photo_camera_outlined, size: 18),
                   label: Text(strings('legal.document.upload.camera')),
                 ),
               OutlinedButton.icon(
                 style: side,
-                onPressed: () => _take(() => source.choose(kinds)),
+                onPressed: () => _take(() => FileSource.instance.choose(kinds)),
                 icon: const Icon(Icons.folder_open_rounded, size: 18),
                 label: Text(strings('legal.document.upload.files')),
               ),

@@ -213,6 +213,7 @@ const claims = computed(() => found.value.claims.map((row) => ({
                 <router-link v-if="row.filing" class="acts__go" :to="{ name: 'legal.filing', params: { filing: row.filing.id } }">{{ t('legal.taxLedger.balances.openFiling') }}</router-link>
                 <template v-if="mayRecord">
                   <UiButton size="sm" @click="act.pay(row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
+                  <UiButton v-if="row.in_books?.waits" size="sm" variant="ghost" @click="act.proveEntry(row)">{{ t('legal.taxLedger.entry.addPaper') }}</UiButton>
                   <UiButton v-if="row.in_books" size="sm" variant="ghost" @click="act.forgetEntry(row)">{{ t('legal.taxLedger.entry.forget') }}</UiButton>
                   <!-- Only a company's ledger in Odoo has an entry a tax can be tied to. -->
                   <UiButton v-else-if="book.id !== null" size="sm" variant="ghost" @click="act.nameEntry(row)">{{ t('legal.taxLedger.entry.name') }}</UiButton>
@@ -225,8 +226,8 @@ const claims = computed(() => found.value.claims.map((row) => ({
               <span v-else class="quiet">{{ t('legal.taxLedger.balances.noDay') }}</span>
             </template>
             <template #cell-due="{ value }"><FigureValue :metric="value" /></template>
-            <template #cell-paid="{ value }">
-              <span v-if="value.reason === 'nobody_recorded_it'" class="quiet">{{ t('legal.taxLedger.balances.nonePaid') }}</span>
+            <template #cell-paid="{ row, value }">
+              <span v-if="value.reason === 'nobody_recorded_it'" class="quiet">{{ t(row.said_paid ? 'legal.taxLedger.balances.noneShown' : 'legal.taxLedger.balances.nonePaid') }}</span>
               <FigureValue v-else :metric="value" />
             </template>
             <template #cell-outstanding="{ row }"><strong v-if="owes(row)"><FigureValue :metric="row.outstanding" /></strong><FigureValue v-else :metric="row.outstanding" /></template>

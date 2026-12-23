@@ -106,5 +106,47 @@
         "kinds": ["state"],
         "what": ": /auth/federated$",
         "why": "Whether an account of another service is linked is a card of its own among the settings, and is left out where nothing is known of it."
+    },
+    {
+        "file": "backend/resources/js/pages/admin/DataQualityPage.vue",
+        "kinds": ["code"],
+        "what": "[a-z]+(?:[._][a-z]+)+",
+        "why": "What Odoo does not give is told with the names Odoo has for its tables and fields, for whoever looks them up there."
+    },
+    {
+        "file": "backend/resources/js/components/UiField.vue",
+        "kinds": ["code"],
+        "what": "quarterly_vat_return",
+        "why": "An example of a short name, for whoever chooses one."
+    },
+    {
+        "file": "backend/resources/js/components/UiInput.vue",
+        "kinds": ["code"],
+        "what": "\"finance(?:_manager)?\"",
+        "why": "An example of a short name, for whoever chooses one."
+    },
+    {
+        "file": "backend/resources/js/pages/legal/EntitiesPage.vue",
+        "kinds": ["state"],
+        "what": "on its way: /legal/choices/view, /legal/onboarding$",
+        "why": "The companies somebody began to enter stand above the list only where there are any."
+    },
+    {
+        "file": "backend/resources/js/components/StateBlock.vue",
+        "kinds": ["state"],
+        "what": ": /admin/legal-work$",
+        "why": "The list of errors has its answer, and has none in it. What was held back is the card beneath it, which says so."
+    },
+    {
+        "file": "backend/resources/js/pages/DashboardBuilderPage.vue",
+        "kinds": ["state"],
+        "what": "on its way: /dashboards/catalogue$",
+        "why": "What can be put on a dashboard is needed only once somebody adds to one, and the page is there without it."
+    },
+    {
+        "file": "backend/resources/js/components/StateBlock.vue",
+        "kinds": ["state"],
+        "what": "\"(?:جاهز متى شئت|Ready when you are)\"",
+        "why": "Nobody has asked the explorer anything yet, so no answer to a question is missing."
     }
 ]

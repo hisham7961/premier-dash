@@ -288,6 +288,10 @@ class SettlementActs {
       title: _said('entry.name'),
       body: _said('entry.body'),
       action: strings('app.save'),
+      // The one it may be, where the books hold one. Whoever names it says that it is.
+      held: {
+        if (rowsOf(row['entries_offered']).firstOrNull case final open?) 'number': open['number'],
+      },
       asks: (_) => [
         FormAsk.words(
           'number',
@@ -295,8 +299,30 @@ class SettlementActs {
           hint: _said('entry.numberHint'),
           required: true,
         ),
+        FormAsk.words(
+          'share',
+          strings('app.inCurrency', {
+            'label': _said('entry.share'),
+            'currency': desk.book!.currency ?? '',
+          }),
+          hint: _said('entry.shareHint'),
+          number: true,
+        ),
+        asking.paper(desk.entity, name: 'document_id'),
       ],
       send: (body) => _done(desk.api.nameEntry({..._about(row), ...body}), 'entry.named'),
+    ),
+    quiet: true,
+  );
+
+  /// What shows that the entry is the tax, for one that waits for that.
+  RecordAct proveEntry(Json entry) => RecordAct.asking(
+    _said('entry.addPaper'),
+    () => AskSheet(
+      title: _said('entry.addPaper'),
+      action: strings('app.save'),
+      asks: (_) => [asking.paper(desk.entity, name: 'document_id', required: true)],
+      send: (body) => _done(desk.api.proveEntry(idOf(entry['id']), body), 'entry.paperAdded'),
     ),
     quiet: true,
   );

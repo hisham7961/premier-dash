@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Intelligence\WaysToAsk;
 use Illuminate\Console\Command;
 
 /**
@@ -24,12 +25,18 @@ use Illuminate\Console\Command;
  */
 class GenerateMetricsFixture extends Command
 {
-    protected $signature = 'premier:metrics-fixture';
+    protected $signature = 'premier:metrics-fixture {--dimensions : what a figure can be grouped, dated and compared by, in place of the figures}';
 
-    protected $description = 'Print the metric catalogue fixture used by the screenshot runner';
+    protected $description = 'Print a catalogue the pages are drawn from where no server is at hand: the figures, or the ways to group them';
 
     public function handle(): int
     {
+        if ($this->option('dimensions')) {
+            $this->output->writeln((string) json_encode(WaysToAsk::described(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+
+            return self::SUCCESS;
+        }
+
         $metrics = MetricRegistry::all();
 
         $groups = [];

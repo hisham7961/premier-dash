@@ -26,7 +26,7 @@ final class TaxOnRecord
     /** @var array{filing: LegalFiling, taxes: list<string>, due: Metric, submission: LegalFilingSubmission}|null */
     public ?array $filed = null;
 
-    /** A return was handed in and turned down, and nothing has taken its place. */
+    /** The return above was turned down, and nothing has taken its place. What it declared is owed all the same. */
     public bool $turnedDown = false;
 
     /** What the authority set the tax at, where it did. */
@@ -100,7 +100,7 @@ final class TaxOnRecord
         $this->spans[] = [$asked->from, $asked->to];
         $asked->duties = array_values(array_diff($asked->duties, [(int) $duty->id]));
 
-        return $asked->duties === [] && $asked->filed === null && ! $asked->turnedDown;
+        return $asked->duties === [] && $asked->filed === null;
     }
 
     /** Whether something on record says that this much is owed: a return, an assessment, or an entry in the books. */
@@ -109,20 +109,29 @@ final class TaxOnRecord
         return $this->filed !== null || $this->assessed !== null || $this->entry?->carriesIt() === true;
     }
 
+    /** Whether something was charged on it that is owed whatever the tax itself comes to: a penalty, or interest. */
+    public function isCharged(): bool
+    {
+        return array_any($this->events, static fn (LegalTaxLiabilityEvent $event): bool => $event->addsToWhatIsOwed());
+    }
+
     /** Whether nobody has said a word about what became of it. */
     public function isSilent(): bool
     {
-        return ! $this->isRecorded() && ! $this->turnedDown && $this->payments === [] && $this->claims === [] && $this->events === [];
+        return ! $this->isRecorded() && $this->payments === [] && $this->claims === [] && $this->events === [];
     }
 
-    public function kind(?Metric $left): string
+    /** @param  array<string, Metric>  $balance  {@see TaxBalance::of()} */
+    public function kind(array $balance): string
     {
-        $owed = $left?->money();
+        $owed = $balance['outstanding']->money();
 
         return match (true) {
             ! $this->isRecorded() => TaxRecordKind::ESTIMATED_OBLIGATION,
-            $owed !== null && ! $owed->isPositive() => TaxRecordKind::SETTLED_LIABILITY,
-            default => TaxRecordKind::RECORDED_LIABILITY,
+            $owed === null || $owed->isPositive() => TaxRecordKind::RECORDED_LIABILITY,
+            // Below nought with nothing paid and nothing taken off, it is the authority that owes.
+            $owed->isNegative() && ! $balance['paid']->isAvailable() && ! $balance['removed']->isAvailable() => TaxRecordKind::OWED_BACK,
+            default => TaxRecordKind::SETTLED_LIABILITY,
         };
     }
 }

@@ -3494,6 +3494,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('entities.tax-book-entries.store');
                     Route::delete('tax-book-entries/{entry}', [LegalTaxBookEntryController::class, 'destroy'])
                         ->whereNumber('entry')->name('tax-book-entries.destroy');
+                    Route::post('tax-book-entries/{entry}/document', [LegalTaxBookEntryController::class, 'addPaper'])
+                        ->whereNumber('entry')->name('tax-book-entries.document');
                     Route::post('entities/{entity}/tax-refund-claims', [LegalTaxSettlementController::class, 'storeClaim'])
                         ->whereNumber('entity')->name('entities.tax-refund-claims.store');
                     Route::post('tax-refund-claims/{claim}/steps', [LegalTaxSettlementController::class, 'storeStep'])

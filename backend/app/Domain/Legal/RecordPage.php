@@ -70,6 +70,7 @@ use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceSearch;
 use App\Models\LegalSourceVersion;
+use App\Models\LegalTaxBookEntry;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxonomy;
@@ -175,6 +176,7 @@ final class RecordPage
         IntercompanyRelationship::class => '/legal/cross-border/related-parties',
         LegalTaxCredit::class => '/legal/tax-ledger/credits',
         LegalTaxLiabilityEvent::class => '/legal/tax-ledger',
+        LegalTaxBookEntry::class => '/legal/tax-ledger',
         LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
         LegalTaxProvision::class => '/legal/tax-ledger/provisions',
         ProductSiteCertificate::class => '/legal/products/parties',

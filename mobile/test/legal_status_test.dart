@@ -354,8 +354,11 @@ void main() {
             'scope': {'jurisdictions_without_a_pack': <dynamic>[]},
             'figures': {
               'legal_entities_live': {'state': 'ok', 'value': 1},
-              'compliance_score': {'state': 'ok', 'value': '98.00'},
-              'obligations_uncovered': {'state': 'ok', 'value': 3},
+              'compliance_score': {
+                'state': 'ok',
+                'value': '98.00',
+                'meta': {'uncovered': 3},
+              },
             },
           },
         },
@@ -370,7 +373,7 @@ void main() {
     expect(page.times('First Trading Company W.L.L.'), greaterThanOrEqualTo(2));
     // A risk's own words can name people. They are read where the reader's permissions are asked.
     expect(page.says('Critical risk'), isTrue);
-    expect(page.says('On a rule nobody approved'), isTrue);
+    expect(page.says('3 duties rest on rules nobody has approved, or that have ended'), isTrue);
 
     await page.tap('Example return 12');
     expect(page.says('Why it stands so.'), isTrue);

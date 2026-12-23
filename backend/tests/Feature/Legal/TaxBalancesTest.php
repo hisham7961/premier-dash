@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
 
@@ -30,6 +31,7 @@ use Tests\TestCase;
  */
 final class TaxBalancesTest extends TestCase
 {
+    use HoldsReceipts;
     use PreparesFilings;
     use RefreshDatabase;
 
@@ -99,7 +101,7 @@ final class TaxBalancesTest extends TestCase
         $this->handedIn($this->approvedFiling())->assertCreated();
         $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', [
             'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'authority_id' => $this->authority->id, 'tax' => TaxType::VAT,
-            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => '14.000', 'currency' => 'KWD', 'paid_on' => '2026-12-09', 'reference' => 'FIX-1',
+            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => '14.000', 'currency' => 'KWD', 'paid_on' => '2026-12-09', 'reference' => 'FIX-1', 'document_id' => $this->receiptOf($this->entity),
         ])->assertCreated();
 
         $outstanding = $this->balance()['outstanding'];
@@ -108,7 +110,7 @@ final class TaxBalancesTest extends TestCase
     }
 
     #[Test]
-    public function a_return_the_authority_turned_down_states_nothing(): void
+    public function what_a_return_declared_stays_owed_when_the_authority_turns_it_down(): void
     {
         $filing = $this->approvedFiling();
         $this->handedIn($filing)->assertCreated();
@@ -118,8 +120,20 @@ final class TaxBalancesTest extends TestCase
         ])->assertOk();
         self::assertSame(LegalFiling::REJECTED, $this->statusOf($filing));
 
-        self::assertSame(['worked_out', '39.000', 'estimated'], $this->dueNow());
-        self::assertNull($this->balance()['filing']);
+        // Turned down, it is as if it had not been handed in. What it says is due is due all the same.
+        self::assertSame(['filed', '39.000', 'ok'], $this->dueNow());
+        self::assertSame([$filing, true, 'recorded_liability'], [$this->balance()['filing']['id'], $this->balance()['turned_down'], $this->balance()['kind']['key']]);
+    }
+
+    /** A return that asks money back is settled by nothing: the money is on its way until it is on record as received. */
+    #[Test]
+    public function what_a_return_asks_back_is_told_apart_from_what_is_settled(): void
+    {
+        $this->document($this->company, '2026-11-20', '2500.000', '125.000', 'in_invoice');
+        $this->handedIn($this->approvedFiling())->assertCreated();
+
+        $row = $this->balance();
+        self::assertSame(['filed', '-11.000', 'owed_back', 'مستحق استرداده ولم يُستلم'], [$row['basis'], $row['outstanding']['value'], $row['kind']['key'], $row['kind']['label_ar']]);
     }
 
     /** The duty says when. Where the return names its tax, a period nobody touched has a due day too. */
@@ -179,7 +193,7 @@ final class TaxBalancesTest extends TestCase
         // Handed over to the authority, in part.
         $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', [
             'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => TaxType::WITHHOLDING,
-            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => '12.000', 'currency' => 'KWD', 'paid_on' => '2026-12-09', 'reference' => 'FIX-2',
+            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => '12.000', 'currency' => 'KWD', 'paid_on' => '2026-12-09', 'reference' => 'FIX-2', 'document_id' => $this->receiptOf($this->entity),
         ])->assertCreated();
 
         self::assertSame(['12.000', '18.000'], [$owed()[0]['paid']['value'], $owed()[0]['outstanding']['value']]);

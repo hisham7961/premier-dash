@@ -12,6 +12,7 @@ use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
+use App\Models\ClosingDocument;
 use App\Models\ClosingException;
 use App\Models\ClosingExplanation;
 use App\Models\ClosingPeriod;
@@ -1007,6 +1008,14 @@ final class ClosingReadiness
     {
         $accepted = ClosingExceptions::onRecord($period)->pluck('id')->map(intval(...))->sort()->values()->all();
         $asked = AdviceAwaited::tiedTo([$period])->pluck('id')->map(intval(...))->all();
+        // By which files they are and the step they stand under, and never by what they hold: one that a
+        // scan sets aside later takes nothing from a period that was signed.
+        $papers = ClosingDocument::query()
+            ->where('closing_period_id', '=', $period->id)
+            ->orderBy('id')
+            ->get(['id', 'item_key'])
+            ->map(static fn (ClosingDocument $row): array => ['id' => (int) $row->id, 'step' => $row->item_key])
+            ->all();
 
         return ApprovalDigest::of([
             'closing_period_id' => (int) $period->id,
@@ -1054,6 +1063,8 @@ final class ClosingReadiness
                     'check' => (string) $row->check_key,
                     'finding' => (string) $row->finding_digest,
                     'explained_by' => $row->explained_by === null ? null : (int) $row->explained_by,
+                    // What the reviewer read. The same words saved again change nothing.
+                    'words' => hash('sha256', (string) $row->explanation),
                 ])
                 ->all(),
             // Null where the figures could not be read, which is a different state from having read
@@ -1063,6 +1074,7 @@ final class ClosingReadiness
             // still the period that was approved.
             ...($accepted === [] ? [] : ['accepted_as_missing' => $accepted]),
             ...($asked === [] ? [] : ['adviser_requests' => $asked]),
+            ...($papers === [] ? [] : ['documents' => $papers]),
         ]);
     }
 

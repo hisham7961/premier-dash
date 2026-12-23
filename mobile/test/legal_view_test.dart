@@ -28,6 +28,12 @@ Map<String, dynamic> _inbox([List<Map<String, dynamic>> items = const []]) => {
   },
 };
 
+/// No work that comes round again.
+const _noRounds = {
+  'data': <dynamic>[],
+  'meta': {'cadences': <dynamic>[]},
+};
+
 void main() {
   group('the scope', () {
     final choices = ViewChoices(legalChoices());
@@ -80,7 +86,11 @@ void main() {
       final page = await openLegalScreen(
         tester,
         LegalModule.inbox,
-        answers: {'/legal/inbox': _inbox(), '/legal/choices/view': legalChoices()},
+        answers: {
+          '/legal/inbox': _inbox(),
+          '/legal/standing-tasks': _noRounds,
+          '/legal/choices/view': legalChoices(),
+        },
       );
       Map<String, String> last() => page.asked.lastWhere((one) => one.path == '/legal/inbox').query;
 
@@ -115,7 +125,11 @@ void main() {
       final page = await openLegalScreen(
         tester,
         LegalModule.inbox,
-        answers: {'/legal/inbox': _inbox(), '/legal/choices/view': 503},
+        answers: {
+          '/legal/inbox': _inbox(),
+          '/legal/standing-tasks': _noRounds,
+          '/legal/choices/view': 503,
+        },
       );
       await page.tap('Every country');
 
@@ -129,7 +143,11 @@ void main() {
       final page = await openLegalScreen(
         tester,
         LegalModule.inbox,
-        answers: {'/legal/inbox': _inbox(), '/legal/choices/view': legalChoices()},
+        answers: {
+          '/legal/inbox': _inbox(),
+          '/legal/standing-tasks': _noRounds,
+          '/legal/choices/view': legalChoices(),
+        },
         locale: 'ar',
         textScale: 1.5,
       );

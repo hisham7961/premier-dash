@@ -193,7 +193,10 @@ and an owner is not excused from it.
   in with, could be sitting behind both. `TwoPeople` refuses that yes. For what an owner asked, only the
   password counts.
 - **A close** has three parts: preparing, reviewing, approving. Nobody takes two of them in one period,
-  the owner neither (`ClosingDuties`). An owner can give the review or the approval of named companies
+  the owner neither (`ClosingDuties`). Where the books are kept here, whoever read or accepted figures
+  into them for the period is among those who prepared it, and whoever set an amount of a tax on profit is
+  among those who prepared its return. A review can be given only to somebody who holds the permission to
+  review. The words and the documents of an explanation are part of what is signed. An owner can give the review or the approval of named companies
   to somebody from a first to a last day, with a reason. A year, a reopening and an accepted exception
   take two approvers.
 - **Own password asked again** (`reauth`): for whatever changes who may see something, puts a rule or a
