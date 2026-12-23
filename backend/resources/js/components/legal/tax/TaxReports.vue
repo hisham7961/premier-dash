@@ -15,11 +15,11 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { books, book, choose, readInReports } = useEntityBooks();
+const { books, book, choose, readInReports } = useEntityBooks({ onOdoo: true });
 const { period } = useFilingPeriod();
 
 const catalogue = useEntityResource(async (entity, signal) => {
-    if (!book.value?.id) return { data: [] };
+    if (book.value === null) return { data: [] };
     const { data } = await api.catalogue({ range: 'custom', start: period.value.from, end: period.value.to, companies: [book.value.id] }, signal);
 
     return { data: data.filter(({ id }) => id === 'tax').flatMap(({ reports }) => reports) };

@@ -83,7 +83,8 @@ class TaxRegistrationsScreen extends StatelessWidget {
 }
 
 /// A part of the company's own file, where a thing these pages only read is recorded: its
-/// `registrations`, its `tax` treatment, or the books under its `identity`.
+/// `registrations`, its `tax` treatment, the books under its `identity`, or the entries of its own
+/// under `money`.
 Widget companyFilePart(BuildContext context, TaxDesk desk, String part) =>
     _filePart(context, CompanyDesk.of(desk.auth, desk.filters, desk.subject), part);
 
@@ -93,6 +94,7 @@ Widget _filePart(BuildContext context, CompanyDesk desk, String part) => Company
   title: Strings.of(context)(switch (part) {
     'tax' => 'legal.taxRegister.matters.us',
     'identity' => 'legal.record.companies.title',
+    'money' => 'legal.onADay.sections.money',
     _ => 'legal.taxRegister.tabs.registered',
   }),
   // The page this one came from is asked again on the way back.
