@@ -9010,8 +9010,8 @@ const Map<String, String> _en = {
       'Odoo was asked for every line and did not return {refused} of them. That is more than '
       '{percent} of what is held, so none was marked as gone.',
   'accountSync.lines.says.odoo_does_not_say':
-      'This Odoo does not say what kind of line each one is. Odoo 16 is the first that does. '
-      'Units counted from invoices stay unavailable, and amounts are not affected.',
+      'This Odoo does not say what kind of line each one is. Units counted from invoices stay '
+      'unavailable, and amounts are not affected.',
   'accountSync.lines.says.done':
       'Every line held is known to be a line of its document, and Odoo has said of each whether '
       'it is a down payment.',
@@ -23558,8 +23558,8 @@ const Map<String, String> _ar = {
       'سُئل أودو عن السطور كلها ولم يُعِد {refused} منها. وهذا أكثر من {percent} من المحفوظ، فلم '
       'يُعلَّم أي سطر على أنه لم يعد موجوداً.',
   'accountSync.lines.says.odoo_does_not_say':
-      'لا يذكر أودو هذا نوع كل سطر، وأول إصدار يذكره هو أودو 16. تبقى الكميات المحسوبة من '
-      'الفواتير غير متاحة، ولا تتأثر المبالغ.',
+      'لا يذكر أودو هذا نوع كل سطر. تبقى الكميات المحسوبة من الفواتير غير متاحة، ولا تتأثر '
+      'المبالغ.',
   'accountSync.lines.says.done':
       'كل سطر محفوظ معروف أنه من سطور مستنده، وقال أودو عن كل سطر هل هو دفعة مقدَّمة.',
   'accountSync.lines.says.down_payments_not_read':

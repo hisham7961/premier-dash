@@ -161,6 +161,22 @@ final class BankStatementAgreementTest extends AuditTestCase
         self::assertSame(CheckResult::FOUND, $this->examine(self::CHECK, [$this->other], to: '2026-01-31')->status);
     }
 
+    /** Up to version 15 Odoo says of neither a line nor a statement which place it has among the others. */
+    #[Test]
+    public function statements_without_their_order_are_counted_and_held_against_nothing(): void
+    {
+        foreach (['0' => '2026-01-05', '999.000' => '2026-02-03'] as $opening => $day) {
+            $this->books->statement($this->bank, (string) $opening, [[$day, '50.000', ['order_key' => null]]], ['order_key' => null]);
+        }
+
+        $result = $this->examine(self::CHECK, to: '2026-02-28');
+
+        self::assertSame([[], 2, 0, 0], [
+            $this->conditions($result), $result->figures['lines_examined'], $result->figures['statements_examined'], $result->figures['month_ends_compared'],
+        ]);
+        self::assertSame([1, 2], array_column($result->unjudged, 'count'), 'The account that was not compared, and the two statements.');
+    }
+
     // ─── Without it ───
 
     #[Test]

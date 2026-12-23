@@ -264,9 +264,10 @@ A few shapes are worth spelling out:
 
 ### Bounded, resumable, and cheap
 
-Each source figure is **one `read_group`** — server-side aggregation, one request, no records
-transferred — grouped by company and currency so that one request covers every company at once
-rather than one each. A test asserts that a second company does not cost a second request.
+Each source figure is **one `read_group`**, and from Odoo 20 on one `formatted_read_group` — server-side
+aggregation, one request, no records transferred — grouped by company and currency so that one request
+covers every company at once rather than one each. A test asserts that a second company does not cost a
+second request.
 
 The work is enumerated up front into units (one measure over one period) and stored on the run. A
 pass does at most twenty of them, writes its rows, saves the cursor and queues the next. A pass that

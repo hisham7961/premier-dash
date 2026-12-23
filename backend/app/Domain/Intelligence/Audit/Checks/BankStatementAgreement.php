@@ -247,6 +247,11 @@ final class BankStatementAgreement extends CompanyCheck
                     'حسابات تعذّرت مقارنة رصيدها: لا دفتر على الحساب أو عليه دفتران، أو يخدم الدفتر شركة أخرى أيضاً، أو وصلت سطوره بلا ترتيبها، أو يحمل الحساب أكثر من عملة.',
                 ),
                 self::unjudged(
+                    self::withoutTheirOrder($books, $until, $stated),
+                    'Statements that came without their order, so they were not added up and not held against the one before.',
+                    'كشوف وصلت بلا ترتيبها، فلم يُتحقَّق من مجموعها ولا من متابعتها لما قبلها.',
+                ),
+                self::unjudged(
                     $unstated,
                     'Month ends for which no statement in Odoo says what the account held.',
                     'نهايات أشهر لا يذكر أي كشف في أودو ما كان في الحساب عندها.',
@@ -262,6 +267,14 @@ final class BankStatementAgreement extends CompanyCheck
                     'يعرض حساب أودو هذا سطور الكشوف ولا يعرض الأرصدة المذكورة فيها، فلم يُقارَن أي رصيد.',
                 ),
             ]);
+    }
+
+    /** Statements of the period that Odoo gave no place among the others, as it gives none up to version 15. */
+    private static function withoutTheirOrder(CompanyBooks $books, string $until, bool $stated): int
+    {
+        return $stated
+            ? $books->during($books->table('bank_statements', 's')->whereNull('s.order_key'), 's.date')->where('s.date', '<=', $until)->count()
+            : 0;
     }
 
     /** The lines dated in the period, with the journal and the entry of each. */

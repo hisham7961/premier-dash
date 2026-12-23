@@ -14191,7 +14191,7 @@ export default {
                     under_way: 'The lines are being read again from Odoo. The figures change when that is finished.',
                     read_again: '{open} of {held} lines are not known to be lines of their document. They may be the cost of what was sold. Units counted from them are withheld or marked as unverified, and amounts are not affected. Reading the lines again from Odoo settles it.',
                     allow_the_removal: 'Odoo was asked for every line and did not return {refused} of them. That is more than {percent}% of what is held, so none was marked as gone.',
-                    odoo_does_not_say: 'This Odoo does not say what kind of line each one is. Odoo 16 is the first that does. Units counted from invoices stay unavailable, and amounts are not affected.',
+                    odoo_does_not_say: 'This Odoo does not say what kind of line each one is. Units counted from invoices stay unavailable, and amounts are not affected.',
                     done: 'Every line held is known to be a line of its document, and Odoo has said of each whether it is a down payment.',
                     down_payments_not_read: 'Every line held is known to be a line of its document. For {unanswered} of the {held} lines Odoo has not been asked whether they are a down payment. Units counted from invoices take them for goods and are marked as estimates. Reading the lines again from Odoo settles it.',
                     down_payments_not_said: 'Every line held is known to be a line of its document. This Odoo has no field that says whether a line is a down payment, so units counted from invoices stay estimates for {unanswered} of the {held} lines. There is nothing more to do here, and amounts are not affected.',

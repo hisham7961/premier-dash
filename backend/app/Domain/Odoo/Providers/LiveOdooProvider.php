@@ -376,16 +376,12 @@ final class LiveOdooProvider implements OdooProvider
      * a reader that Odoo itself would refuse a write from this platform. It would not; the
      * three layers mean nothing ever asks it to.
      *
-     * Two method names are tried, newest first, because Odoo renamed them in 18.0:
-     * `check_access_rights` and `check_access_rule` were replaced by `has_access`,
-     * `check_access` and `_filtered_access`. The old name no longer exists on 19, so calling
-     * it returned an error for every model and the verification command reported all 23 as
-     * "not reachable" — telling the owner their integration user could not read, when in
-     * fact reads worked and nothing had been verified at all.
+     * Two method names are tried, newest first. `has_access` came with 18.0. Before that the question is
+     * called `check_access_rights`, which 18.0 and 19.0 still answer and 20.0 no longer has.
      *
-     * `check_access` is NOT one of the two. On 18 and 19 it is `@api.private`, so a remote
-     * call to it is refused whatever the access rights are, and the refusal arrives as the
-     * same OdooPermissionException as a real "no". That rung therefore answered `false` for
+     * `check_access` is NOT one of the two. It returns nothing where it allows, and from 19.0 on it is
+     * `@api.private`, so a remote call to it is refused whatever the access rights are, and the refusal
+     * arrives as the same OdooPermissionException as a real "no". That rung answered `false` for
      * write, create and unlink on every model that reached it — which
      * `OdooVerifyReadonly` prints as the verdict "read-only" and counts towards PASSED. A
      * false reassurance about the one thing the command exists to check.
