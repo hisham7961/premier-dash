@@ -144,6 +144,127 @@ final class ScenarioEffectTest extends TestCase
     }
 
     #[Test]
+    public function a_branch_is_taxed_by_the_rules_of_its_place_and_at_home_on_top_of_what_the_company_makes(): void
+    {
+        $this->taxOnProfit($this->home, '9.25');
+        $this->taxOnProfit($this->away, '20');
+        $planner = $this->everyone();
+        $about = ['legal_entity_id' => $this->first->id];
+        $asked = ['supposed_turnover' => '50000', 'running_costs' => '20000', 'formation_cost' => '3000', 'yearly_fees' => '1000', 'currency' => 'KWD'];
+
+        // 26,000 made there, 16,000 of it at 20%. What the company's own country does about it is not worked out, and that is said.
+        $abroad = $this->part($this->answered($planner, LegalScenarioType::NEW_BRANCH, ['jurisdiction_ids' => [$this->away->id], ...$asked], $about, self::ALL), 'company');
+        self::assertSame(['50000.000', '26000.000', '3200.000', '22800.000'], $this->changes($abroad));
+        self::assertSame([null, null], [$this->line($abroad, 'tax')['before'], $this->line($abroad, 'tax')['after']]);
+        self::assertStringContainsString('Whether Home charges the same profit too', implode(' ', array_column($abroad['notes'], 'en')));
+
+        // At home the whole 41,000 is one profit: 31,000 at 9.25% is 2,867.500 where 462.500 was paid.
+        $here = $this->part($this->answered($planner, LegalScenarioType::NEW_BRANCH, ['jurisdiction_ids' => [$this->home->id], ...$asked], $about, self::ALL), 'company');
+        self::assertSame(['462.500', '2867.500', '2405.000'], $this->amounts($here, 'tax'));
+        self::assertSame(['50000.000', '26000.000', '2405.000', '23595.000'], $this->changes($here));
+    }
+
+    #[Test]
+    public function markets_are_given_a_profit_only_where_every_one_of_them_has_its_costs(): void
+    {
+        $this->taxOnProfit($this->home, '9.25');
+        $planner = $this->everyone();
+        $about = ['legal_entity_id' => $this->first->id];
+        $beyond = $this->place('SA', 'Beyond');
+        $asked = ['jurisdiction_ids' => [$this->away->id, $beyond->id], 'sales_by_jurisdiction' => [$this->away->id => '20000', $beyond->id => '1000'], 'currency' => 'KWD'];
+
+        $half = $this->answered($planner, LegalScenarioType::NEW_MARKET, [...$asked, 'costs_by_jurisdiction' => [$this->away->id => '9000']], $about, self::ALL);
+        self::assertSame(['21000.000', null, null, null], $this->changes($this->part($half, 'company')));
+        self::assertSame([
+            'costs_by_jurisdiction' => 'What selling there costs in a year is not stated for Beyond.',
+            'entry_cost_by_jurisdiction' => 'What entering costs is not stated for Away, Beyond.',
+        ], array_column($half['effect']['unknown'], 'en', 'field'));
+
+        // 21,000 - 9,500 - 300 = 11,200 more, and 9.25% of all of it, because 15,000 is over the first 10,000 already.
+        $said = $this->answered($planner, LegalScenarioType::NEW_MARKET, [
+            ...$asked,
+            'costs_by_jurisdiction' => [$this->away->id => '9000', $beyond->id => '500'],
+            'entry_cost_by_jurisdiction' => [$this->away->id => '200', $beyond->id => '100'],
+        ], $about, self::ALL);
+        self::assertSame(['21000.000', '11200.000', '1036.000', '10164.000'], $this->changes($this->part($said, 'company')));
+        self::assertSame([], $said['effect']['unknown']);
+    }
+
+    #[Test]
+    public function one_profit_is_charged_under_both_forms_and_the_change_is_paid_for_once(): void
+    {
+        $is = static fn (string $form): array => ['compare' => ['input' => 'entity_form', 'op' => '=', 'value' => $form]];
+        $reads = ['entity_form' => $this->supplied('string')];
+        $this->pack($this->home, 'corporate_tax', [
+            'corporate_tax.private' => [RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'basis' => 'taxable_profit'], $is('private_company'), $reads],
+            'corporate_tax.public' => [RuleOutcome::RATE, ['rate' => '4', 'unit' => 'percent', 'basis' => 'taxable_profit'], $is('public_company'), $reads],
+        ]);
+        $planner = $this->everyone();
+        $about = ['legal_entity_id' => $this->first->id];
+        $asked = ['jurisdiction_ids' => [$this->home->id], 'from_form' => 'private_company', 'to_form' => 'public_company', 'formation_cost' => '500', 'currency' => 'KWD'];
+
+        // 15,000 pays 1,500 today and would pay 600. The 500 is paid once, so later years keep all 900.
+        $change = $this->part($this->answered($planner, LegalScenarioType::STRUCTURE_CHANGE, $asked, $about, self::ALL), 'company');
+        self::assertSame(['1500.000', '600.000', '-900.000'], $this->amounts($change, 'tax'));
+        self::assertSame(['0.000', '-500.000', '-900.000', '400.000'], $this->changes($change));
+        self::assertSame('900.000', $change['later']['left']['value']);
+
+        // A turnover with no costs beside it is no other profit. The books are read, and what is missing is asked for.
+        $half = $this->answered($planner, LegalScenarioType::STRUCTURE_CHANGE, [...$asked, 'supposed_turnover' => '30000'], $about, self::ALL);
+        self::assertSame(['1500.000', '600.000', '-900.000'], $this->amounts($this->part($half, 'company'), 'tax'));
+        self::assertSame(['running_costs'], array_column($half['effect']['unknown'], 'field'));
+    }
+
+    #[Test]
+    public function profits_paid_out_leave_the_companies_together_only_as_far_as_the_shareholder_is_none_of_them(): void
+    {
+        $this->taxOnProfit($this->home, '9.25');
+        $this->pack($this->home, 'withholding_tax', ['withholding.dividends' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'withholding']]]);
+        $planner = $this->everyone();
+        $asked = ['jurisdiction_ids' => [$this->home->id], 'distribution_amount' => '4000', 'currency' => 'KWD'];
+        $answer = fn (array $more): array => $this->answered($planner, LegalScenarioType::DIVIDENDS, [...$asked, ...$more], ['legal_entity_id' => $this->first->id], self::ALL);
+
+        // Neither sales nor a cost, and all 4,000 leaves the company. 5% of it, 200, is withheld for the state.
+        $inside = $answer(['recipient_is_in_the_group' => true]);
+        self::assertSame(['0.000', '0.000', '0.000', '-4000.000'], $this->changes($this->part($inside, 'company')));
+        self::assertSame('-200.000', $this->line($this->part($inside, 'group'), 'left')['change']['value']);
+        self::assertSame('-4000.000', $this->line($this->part($answer(['recipient_is_in_the_group' => false]), 'group'), 'left')['change']['value']);
+
+        $unsaid = $answer([]);
+        self::assertNull($this->line($this->part($unsaid, 'group'), 'left')['change']['value']);
+        self::assertSame(['recipient_is_in_the_group'], array_column($unsaid['effect']['unknown'], 'field'));
+    }
+
+    #[Test]
+    public function people_and_goods_cost_what_is_stated_and_ruled_and_a_tax_that_may_come_back_leaves_a_range(): void
+    {
+        $this->taxOnProfit($this->home, '9.25');
+        $this->pack($this->home, 'payroll_and_social', ['payroll.employer_social' => [RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'payroll', 'basis' => 'employer_salary']]]);
+        $this->pack($this->home, 'customs_and_trade', [
+            'customs.duty' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value']],
+            'customs.import_tax' => [RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'vat', 'basis' => 'customs_value_plus_duty']],
+        ]);
+        $planner = $this->everyone();
+        $about = ['legal_entity_id' => $this->first->id];
+        $here = ['jurisdiction_ids' => [$this->home->id], 'currency' => 'KWD'];
+
+        // 30,000 - 12,000 - 1,200 the rule adds - 1,000 = 15,800.
+        $hired = $this->answered($planner, LegalScenarioType::HIRING, [
+            ...$here, 'salary_bands' => [['headcount' => 1, 'annual_salary' => '12000']], 'added_sales' => '30000', 'other_costs' => '1000',
+        ], $about, self::ALL);
+        self::assertSame(['30000.000', '15800.000', '1461.500', '14338.500'], $this->changes($this->part($hired, 'company')));
+
+        // 14,000 - 10,000 - 500 of duty - 200 = 3,300, and 1,050 less where the tax on importing is not recovered.
+        $goods = [...$here, 'customs_value' => '10000', 'classification_code' => '0000.00', 'resale_value' => '14000', 'other_costs' => '200'];
+        $profit = fn (array $more): array => $this->line($this->part($this->answered($planner, LegalScenarioType::IMPORT, [...$goods, ...$more], $about, self::ALL), 'company'), 'profit')['change'];
+
+        self::assertSame('3300.000', $profit(['import_tax_is_recovered' => true])['value']);
+        self::assertSame('2250.000', $profit(['import_tax_is_recovered' => false])['value']);
+        $either = $profit([]);
+        self::assertSame(['range', '2250.000', '3300.000'], [$either['state'], $either['low'], $either['high']]);
+    }
+
+    #[Test]
     public function the_group_is_shown_only_to_who_may_see_companies_as_one_figure_and_the_books_to_who_may_see_them(): void
     {
         $this->taxOnProfit($this->home, '9.25');
