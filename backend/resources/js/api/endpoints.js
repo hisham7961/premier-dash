@@ -1141,6 +1141,8 @@ export const legalSources = {
     review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
     nameReader: (source, person) => api.put(`/legal/sources/${source}/reader`, { user_id: person }),
     allowReading: (source, allowed) => api.put(`/legal/sources/${source}/fetch-permission`, { fetch_allowed: allowed }),
+    /** Read now and not at its hour. */
+    readNow: (source) => api.post(`/legal/sources/${source}/readings`),
     /** A file, or the words themselves. */
     bring: (source, { file, text }) => {
         if (!file) return api.post(`/legal/sources/${source}/texts`, { text });
