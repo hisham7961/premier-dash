@@ -13,15 +13,20 @@ it was brought here. Five things are named, each with whom it was seen by:
     withheld   a field that said something, and says nothing now, or a figure that is less sure
     english    a refusal that was said in Arabic, and is said in English now
 
+What was changed on purpose stands in `on_purpose.json`, by its address, with the reason. It is printed at
+the end, and this ends with 1 only where something else is shut, missing, withheld or said in the wrong
+language.
+
 `--values` adds what the owner was told and is told otherwise now. Some of that is right: a time, a
-figure that was wrong before. It is for a person to read, so it changes nothing about how this ends:
-with 1 where something is shut, missing, withheld or said in the wrong language.
+figure that was wrong before. It is for a person to read, and changes nothing about how this ends.
 
 A reader who holds only what an address asked for is written `only …`; `ask.php` says who the others are.
 """
 import json
+import os
 import re
 import sys
+from fnmatch import fnmatchcase
 
 #: From the surest to the least: a figure that moves down this list is withheld from somebody.
 SURE = ['ok', 'range', 'estimated', 'unavailable']
@@ -55,8 +60,15 @@ def less(before, now):
     return bool(had - {'nothing', 'empty'}) and not has - {'nothing', 'empty'}
 
 
+def why(address, what, on_purpose):
+    """Why this is different, where that was decided: `*` in an address stands for the rest of it."""
+    return next((reason for of, changes in on_purpose.items() if fnmatchcase(address, of.replace('[', '[[]'))
+                 for begins, reason in changes.items() if what.startswith(begins)), None)
+
+
 def main():
     before, now = (json.load(open(path)) for path in sys.argv[1:3])
+    on_purpose = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'on_purpose.json')))
     shut, refused, missing, withheld, english, values = {}, {}, {}, {}, {}, []
 
     for address, was in before.items():
@@ -88,16 +100,25 @@ def main():
             values += [f'{address}  {way}: {json.dumps(told[way], ensure_ascii=False)} is now {json.dumps(tells[way], ensure_ascii=False)}'
                        for way in told if way in tells and told[way] != tells[way] and not re.search(r'(_at|generated|synced|age|seconds|url)$', way)]
 
+    meant, lost = [], 0
+
     for name, found in (('shut', shut), ('refused', refused), ('missing', missing), ('withheld', withheld), ('english', english)):
-        print(f'\n{name}: {len(found)}')
-        for (address, what), readers in found.items():
+        reasons = {one: why(*one, on_purpose) for one in found}
+        meant += [f'{address}  {name}: {what}\n      {reason}' for (address, what), reason in reasons.items() if reason]
+        left = {one: readers for one, readers in found.items() if not reasons[one]}
+        lost += len(left) if name != 'refused' else 0
+        print(f'\n{name}: {len(left)}')
+        for (address, what), readers in left.items():
             print(f'  {address}  {what}  [{of_whom(readers, before[address])}]')
 
     if '--values' in sys.argv:
         print(f'\nsaid otherwise: {len(values)}')
         print('\n'.join('  ' + line for line in values))
 
-    return 1 if shut or missing or withheld or english else 0
+    print(f'\non purpose: {len(meant)}')
+    print('\n'.join('  ' + line for line in meant))
+
+    return 1 if lost else 0
 
 
 if __name__ == '__main__':

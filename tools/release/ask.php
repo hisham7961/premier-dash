@@ -90,7 +90,7 @@ $cheaper = ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '
 $year = date('Y');
 
 /** Every address is asked for this period of the oldest company, */
-$period = ['range' => 'custom', 'start' => $from, 'end' => $until, 'companies' => [$company], 'q' => 'in', 'metrics' => ['revenue'], 'metric' => 'revenue', 'dimension' => 'product', 'limit' => 10];
+$period = ['range' => 'custom', 'start' => $from, 'end' => $until, 'companies' => [$company], 'metrics' => ['revenue'], 'metric' => 'revenue', 'dimension' => 'product', 'limit' => 10];
 
 /** and these with what else they answer nothing without. */
 $words = [
@@ -98,6 +98,7 @@ $words = [
     'GET v1/analytics/what-if' => $cheaper,
     'POST v1/analytics/what-if' => [...$period, ...$cheaper],
     'POST v1/statistics/explore' => [...$period, 'definition' => $sales],
+    'GET v1/search' => ['q' => 'in'],
 ] + array_fill_keys(
     array_map(static fn (string $of): string => 'GET v1/legal/entities/{entity}/'.$of, ['penalty-exposure', 'penalty-forecast', 'risk-heatmap', 'tax-position']),
     ['from' => $from, 'to' => $until],
