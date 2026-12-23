@@ -458,6 +458,7 @@ final class WordsOfCodesTest extends TestCase
             // Plans: new countries and scenarios
             'legal.expansion.changes' => self::kept(ExpansionProfile::class, 'DECLARED'),
             'legal.expansion.group' => self::written('Domain/Legal/Expansion/ExpansionDimension.php', '/\'group\' => \'(\w+)\'/'),
+            'legal.expansion.next' => self::written(['Domain/Legal/Expansion/AskedFor.php', 'Domain/Legal/Expansion/PlaceRemarks.php'], '/\'kind\' => \'(\w+)\'/'),
             'legal.expansion.none' => [ExpansionDimension::TAXES, ExpansionDimension::RELIEFS, Unavailable::NOT_YET_MEASURED, Unavailable::NO_LEGAL_COVERAGE, Unavailable::NOT_PERMITTED],
             'legal.expansion.standing' => LegalFactKey::PROVENANCES,
             'legal.expansion.zone' => array_keys(Conditions::ZONES),
