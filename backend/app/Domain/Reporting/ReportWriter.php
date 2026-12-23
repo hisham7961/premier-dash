@@ -453,17 +453,27 @@ final class ReportWriter
                     'notes' => [...(array) ($meta['notes'] ?? []), ...$table->notes],
                     'artifact_class' => $table->class,
                 ];
-                // Kept once and used twice: a table may arrive as a stream, and it is written to
-                // its file and to the reading copy.
-                $rows = iterator_to_array($table->lines(), false);
+                // A table may arrive as a stream and is written twice. All of it goes to its file, and
+                // what the reading copy shows of it is kept on the way, so that a list of half a
+                // million records is never in memory as a whole.
+                $shown = [];
+                $lines = (static function () use ($table, &$shown): Generator {
+                    foreach ($table->lines() as $line) {
+                        if (! $table->appendix && count($shown) < self::READABLE_ROWS) {
+                            $shown[] = $line;
+                        }
 
-                $this->csv($workspace.'/'.$name, $table->headings(), self::stream($rows), $about);
+                        yield $line;
+                    }
+                })();
+
+                $length = $this->csv($workspace.'/'.$name, $table->headings(), $lines, $about)['rows'];
 
                 $files[] = [
                     'name' => $name,
                     'title' => $table->title,
                     'class' => $table->class,
-                    'rows' => count($rows),
+                    'rows' => $length,
                     'sha256' => (string) hash_file('sha256', $workspace.'/'.$name),
                 ];
 
@@ -475,13 +485,13 @@ final class ReportWriter
                     $types = ['column_types' => $table->types()];
                     $width->table($table->headings());
                     fwrite($handle, $this->tableHead($table->headings(), $types));
-                    $this->pdfRows($handle, self::stream($rows), $types, $width, self::READABLE_ROWS);
+                    $this->pdfRows($handle, self::stream($shown), $types, $width);
 
-                    if (count($rows) > self::READABLE_ROWS) {
+                    if ($length > self::READABLE_ROWS) {
                         fwrite($handle, '<p class="note">'.e(self::said(
                             $meta,
-                            'The first '.self::READABLE_ROWS.' rows. All '.count($rows).' are in '.$name.'.',
-                            'أول '.self::READABLE_ROWS.' صف. وكلها، وعددها '.count($rows).'، في الملف '.$name.'.',
+                            'The first '.self::READABLE_ROWS.' rows. All '.$length.' are in '.$name.'.',
+                            'أول '.self::READABLE_ROWS.' صف. وكلها، وعددها '.$length.'، في الملف '.$name.'.',
                         )).'</p>');
                     }
                 }
@@ -521,7 +531,8 @@ final class ReportWriter
             return [
                 'path' => $path,
                 'bytes' => (int) filesize($path),
-                'rows' => count($files),
+                // The rows of all its tables, as with every other file: it is what the limit is about.
+                'rows' => array_sum(array_column($files, 'rows')),
                 'validation' => ['result' => 'indexed', 'content_digest' => $manifest['content_digest']],
             ];
         } finally {

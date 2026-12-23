@@ -225,7 +225,9 @@ final class ReportRunner
                 ])->save();
             });
 
-        $maxRows = (int) config('premier.exports.max_rows', 100000);
+        $maxRows = $format === 'zip'
+            ? (int) config('premier.exports.package_max_rows', 500000)
+            : (int) config('premier.exports.max_rows', 100000);
         $relative = null;
         $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
 
