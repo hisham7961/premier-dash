@@ -70,8 +70,8 @@ test('one entity registered in two countries shows two numbers, each with its ow
     ] }));
 
     assert.match(text, /2 registrations in force/);
-    assert.match(text, /Value added tax, Kuwait\s+Number EXAMPLE-VAT-9, with Example Tax Authority\.\s+Since Jan 01, 2023\./);
-    assert.match(text, /Value added tax, United Arab Emirates\s+Number EXAMPLE-AE-4410\.\s+Since Mar 01, 2025\./);
+    assert.match(text, /Value added tax, Kuwait\s+Number EXAMPLE-VAT-9, with Example Tax Authority\.\s+Since Jan 1, 2023\./);
+    assert.match(text, /Value added tax, United Arab Emirates\s+Number EXAMPLE-AE-4410\.\s+Since Mar 1, 2025\./);
     assert.match(text, /Countries and states\s+2/);
     assert.doesNotMatch(text, /undefined|null|NaN/);
 });
@@ -83,8 +83,8 @@ test('a registration that has ended or not begun is listed and does not count as
     ] }));
 
     assert.match(text, /No registration in force/);
-    assert.match(text, /From Jan 01, 2023 to Jun 30, 2024\./);
-    assert.match(text, /From Jan 01, 2027\.[\s\S]*Not begun/);
+    assert.match(text, /From Jan 1, 2023 to Jun 30, 2024\./);
+    assert.match(text, /From Jan 1, 2027\.[\s\S]*Not begun/);
     assert.match(text, /Countries and states\s+0/);
 });
 
@@ -250,7 +250,7 @@ test('a form is named with the rule that asks for it, and one that cannot be ans
 test('how the United States classifies it is asked where the server says that it is, and nowhere else', async () => {
     const said = { key: 'us_c_corporation', label: 'C corporation', label_ar: 'شركة مساهمة (C)', since: '2024-05-01', verified: false, basis: 'Read from the certificate of formation.' };
     const american = await read(MATTERS, register({ us_classification: said }, { asks_us_classification: true }));
-    assert.match(american, /C corporation\s+Since May 01, 2024\./);
+    assert.match(american, /C corporation\s+Since May 1, 2024\./);
     assert.match(american, /Read from the certificate of formation\./);
 
     assert.match(await read(MATTERS, register({}, { asks_us_classification: true })), /Not recorded/);

@@ -321,13 +321,13 @@ test('a paper says what it was held for before, and who took it out of use', asy
     };
 
     const clerk = await record(retired());
-    assert.match(clerk, /This document is out of use\.\s+Taken out of use by Clerk on Apr 02, 2027: The branch was closed/);
-    assert.match(clerk, /Earlier holds\s+From Feb 10, 2027 to Mar 05, 2027\s+Placed by Owner: A claim by a supplier\s+Lifted by Clerk: It was settled/);
-    assert.match(clerk, /From Jan 04, 2027 to Feb 10, 2027\s+Placed by Owner: An objection\s+Another hold took its place\./);
+    assert.match(clerk, /This document is out of use\.\s+Taken out of use by Clerk on Apr 2, 2027: The branch was closed/);
+    assert.match(clerk, /Earlier holds\s+From Feb 10, 2027 to Mar 5, 2027\s+Placed by Owner: A claim by a supplier\s+Lifted by Clerk: It was settled/);
+    assert.match(clerk, /From Jan 4, 2027 to Feb 10, 2027\s+Placed by Owner: An objection\s+Another hold took its place\./);
 
     const reader = await record(retired(true), { permissions: ['legal.view'] });
-    assert.match(reader, /Taken out of use by Clerk on Apr 02, 2027\. The reason is withheld from you\./);
-    assert.match(reader, /to Mar 05, 2027\s+Placed by Owner\. The reason is withheld from you\.\s+Lifted by Clerk\./);
+    assert.match(reader, /Taken out of use by Clerk on Apr 2, 2027\. The reason is withheld from you\./);
+    assert.match(reader, /to Mar 5, 2027\s+Placed by Owner\. The reason is withheld from you\.\s+Lifted by Clerk\./);
 
     // Nothing to tell of a paper nobody ever held.
     assert.ok(!(await record(paper())).includes('Earlier holds'));

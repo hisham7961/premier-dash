@@ -183,7 +183,7 @@ test('work that comes round says when, for whom and what became of its last turn
         comesRound({ id: 4, title: 'Read the accounts', cadence: 'quarterly', month: 2, day_of_month: 5 }),
     ) } });
 
-    assert.match(text, /Reconcile the ledger\nOn day 1 of every month at 09:00, for Example clerk\nLast turn on Dec 01, 2026: A task was opened\nNext on Jan 01, 2027/);
+    assert.match(text, /Reconcile the ledger\nOn day 1 of every month at 09:00, for Example clerk\nLast turn on Dec 1, 2026: A task was opened\nNext on Jan 1, 2027/);
     assert.match(text, /Read the gazette\nEvery Sunday at 09:00, for Example clerk\nLast turn on Dec 20, 2026: Whoever it runs for may no longer give out work\./);
     assert.match(text, /Check the licences\nOn January 10 every year at 09:00, for Example clerk\nSwitched off/);
     assert.match(text, /On day 5 of the second month of every quarter at 09:00/);

@@ -29,7 +29,7 @@ test('what passed with nothing done stands above what is still to come', async (
     const text = await read(calendar({ missed: [passed()], entries: [dated()] }));
 
     assert.match(text, /Passed and not settled\n1\nOne date from Dec 22, 2026 to Mar 22, 2027/);
-    assert.match(text, /What has passed\nIt stays here until somebody settles it\.\nDecember 2026\n13\s*Sunday\nWarehouse permit \(example\)\nDuty, Kuwait\n9 days ago\nDue\nChecked/);
+    assert.match(text, /What has passed\nIt stays here until somebody settles it\.\nDecember 2026\n1 date\n13\s*Sunday\nWarehouse permit \(example\)\nDuty, Kuwait\n9 days ago\nDue\nChecked/);
     assert.ok(text.indexOf('Warehouse permit') < text.indexOf('Data register entry'));
 });
 
@@ -40,7 +40,7 @@ test('a day is named once, with everything that falls on it and the holiday it i
         holidays: [{ on: '2026-12-31', name: 'Example holiday', name_ar: 'عطلة تجريبية', jurisdiction: place() }],
     }));
 
-    assert.match(text, /December 2026\n31\s*Thursday\nExample holiday, an official holiday in Kuwait\nData register entry \(example\)\n[^]*Falls on an official holiday[^]*Audited accounts \(example\)/);
+    assert.match(text, /December 2026\n\d+ dates\n31\s*Thursday\nExample holiday, an official holiday in Kuwait\nData register entry \(example\)\n[^]*Falls on an official holiday[^]*Audited accounts \(example\)/);
     assert.equal(text.match(/Thursday/g).length, 1);
 });
 
@@ -67,7 +67,7 @@ test('a date left on a day off asks for a look, and one its rule moved says from
     // A licence can run out on a weekend, and nothing has to be settled about it.
     assert.match(text, /Falls on an official holiday\s*Needs a look/);
     assert.equal(text.match(/Needs a look/g).length, 1);
-    assert.match(text, /Moved from Jan 01, 2027, a day off there/);
+    assert.match(text, /Moved from Jan 1, 2027, a day off there/);
     assert.match(text, /One date falls on a day off, and its rule does not say whether it moves\. It was left where it is\./);
 });
 

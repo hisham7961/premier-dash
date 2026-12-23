@@ -696,13 +696,13 @@ test('an earlier run shows what was said then and whether it still comes to the 
     const then = { data: answer({ headline: { ...answer().headline, figure: supposed('700000.00') }, outflows: [paid] }), meta: { run: { id: 30, last_ran_at: '2026-12-02T09:00:00Z' }, places: [places[EMIRATES]], reproduced_exactly: false } };
     const text = await read(`${PAGE}?run=30`, answers({ '/legal/simulations/7/runs/30': then }));
 
-    assert.match(text, /This is what it said on Dec 02, 2026/);
+    assert.match(text, /This is what it said on Dec 2, 2026/);
     assert.match(text, /it no longer comes to the same answer/);
     assert.match(text, /700,000\.00 ?AED/);
     // The cash flow would work out today's answer, so an earlier one does not offer it as its own.
     assert.match(text, /Employer contributions\n?Mar 12, 2027/);
     assert.doesNotMatch(text, /829,560|Ask for approval|Change the question|on the cash flow/);
-    assert.match(text, /3 times, last on Dec 02, 2026[^\n]*under the rules of Dec 01, 2026 ?\n?Shown now/);
+    assert.match(text, /3 times, last on Dec 2, 2026[^\n]*under the rules of Dec 1, 2026 ?\n?Shown now/);
 
     // One kept before an answer said what happens to profit has nothing to be held against word for word.
     const older = await read(`${PAGE}?run=30`, answers({ '/legal/simulations/7/runs/30': { ...then, meta: { ...then.meta, reproduced_exactly: null } } }));

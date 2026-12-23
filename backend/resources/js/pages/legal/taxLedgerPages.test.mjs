@@ -177,7 +177,7 @@ test('a payment says who recorded it, whether a receipt is held, and is taken ou
         assert.deepEqual(page.asked.find((request) => request.method === 'DELETE').body, { reason: 'It was paid for another period.' });
     });
 
-    assert.match(text, /Paid on Nov 04, 2026, reference TT-3301\.\nNo receipt on file, so it is not taken off what is owed\.\nRecorded by accountant@example\.test, Nov 05, 2026\./);
+    assert.match(text, /Paid on Nov 4, 2026, reference TT-3301\.\nNo receipt on file, so it is not taken off what is owed\.\nRecorded by accountant@example\.test, Nov 5, 2026\./);
     assert.match(text, /A receipt is on file that you may not open\./);
     assert.match(text, /\nReceipt\n/);
 });
@@ -228,7 +228,7 @@ test('somebody who may only read is offered nothing to press', async () => {
     for (const word of ['Record a payment', 'Record a refund request', 'Take it out', 'Record what happened', 'Name its entry in the books']) {
         assert.ok(!text.includes(word), word);
     }
-    assert.match(text, /Paid on Nov 04, 2026/);
+    assert.match(text, /Paid on Nov 4, 2026/);
 });
 
 test('an entity with no verified books says so and asks for nothing', async () => {
@@ -321,7 +321,7 @@ test('a credit for tax paid in another country says where, on what, and what pro
     });
 
     assert.match(text, /Held back in Exampleland on money received from there\.\nIt was paid on 3,000\.000 ?KWD before costs\.\nA document is named for it\./);
-    assert.match(text, /2 documents\nINV\/2026\/0011\nAug 04, 2026\nOn 1,000\.000 ?KWD before tax\./, 'whoever may read the documents reads which they were');
+    assert.match(text, /2 documents\nINV\/2026\/0011\nAug 4, 2026\nOn 1,000\.000 ?KWD before tax\./, 'whoever may read the documents reads which they were');
     assert.match(text, /Paid in Exampleland on the profit of a branch there\.\nMade from 3 documents in the books\.\nA document is named for it\.\nThe paper that proves it is not open to you\./);
 });
 
@@ -348,8 +348,8 @@ test('tax held back abroad is listed by country, and says what is on the registe
     assert.match(text, /Tax held back abroad\n/);
     assert.match(text, /Exampleland\n1 document is not on the register yet\.\nIt was paid on 3,000\.000 ?KWD before costs\.\n/);
     assert.match(text, /150\.000 ?KWD/);
-    assert.match(text, /INV\/2026\/0011\nAug 04, 2026\nExample Buyer LLC\nOn 1,000\.000 ?KWD before tax\./);
-    assert.match(text, /INV\/2026\/0012\nAug 04, 2026\nOn 1,000\.000 ?KWD before tax\./, 'a customer whose name is withheld is not named');
+    assert.match(text, /INV\/2026\/0011\nAug 4, 2026\nExample Buyer LLC\nOn 1,000\.000 ?KWD before tax\./);
+    assert.match(text, /INV\/2026\/0012\nAug 4, 2026\nOn 1,000\.000 ?KWD before tax\./, 'a customer whose name is withheld is not named');
     assert.match(text, /On the register/);
     assert.match(text, /Sampleland\n1 document is not on the register yet\.\nThis country is not among the places on record/);
     assert.match(text, /Otherland\nAll of it is on the register\./);
