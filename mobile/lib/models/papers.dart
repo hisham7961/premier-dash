@@ -75,6 +75,10 @@ String? subjectOf(Strings strings, Json? row) => row == null || row['masked'] ==
 String labelOf(Strings strings, Object? label, String fallback) =>
     label is Map ? inLanguage(strings, label['en'], label['ar']) ?? fallback : fallback;
 
+/// A sentence the server sent in both languages as `{en, ar}`, such as why something is withheld.
+String? wordsIn(Strings strings, Object? words) =>
+    words is Map ? inLanguage(strings, words['en'], words['ar']) : null;
+
 /// Short words about one thing, one after another on a line.
 String together(Strings strings, List<String?> words) =>
     words.nonNulls.where((word) => word.isNotEmpty).join(strings.isArabic ? '، ' : ', ');

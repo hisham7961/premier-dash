@@ -79,10 +79,10 @@ enum LegalModule {
   rules(LegalGroup.rules, ['legal.view']),
   sources(LegalGroup.rules, ['legal.view']),
 
-  taxPosition(LegalGroup.tax, ['legal.view']),
-  otherTaxes(LegalGroup.tax, ['legal.view']),
-  taxLedger(LegalGroup.tax, ['legal.view']),
-  taxRegistrations(LegalGroup.tax, ['legal.view']),
+  taxPosition(LegalGroup.tax, ['legal.view', 'tax.view_exposure']),
+  otherTaxes(LegalGroup.tax, ['legal.view', 'tax.view_exposure']),
+  taxLedger(LegalGroup.tax, ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure']),
+  taxRegistrations(LegalGroup.tax, ['legal.view', 'tax.view_registrations']),
   thresholds(LegalGroup.tax, ['legal.view']),
   filings(LegalGroup.tax, ['legal.view']),
 

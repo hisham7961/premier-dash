@@ -122,6 +122,61 @@ void _sessionUserTests() {
   }
 
   group('SessionUser from the server', () {
+    test('counts what was given for one company while that company is what is on show', () {
+      var onShow = <Set<int>>[];
+      final reader = SessionUser.from({
+        'user': {
+          'id': 1,
+          'name': 'Reader',
+          'permissions': ['legal.view'],
+          'company_permissions': {
+            'tax.view_exposure': [7],
+          },
+        },
+      }, onShow: () => onShow);
+
+      // It opens the page, which then says for which company it stays closed.
+      expect(reader.canSomewhere('tax.view_exposure'), isTrue);
+      expect(reader.canSomewhere('tax.view_registrations'), isFalse);
+
+      for (final (companies, counts) in [
+        (<Set<int>>[], false),
+        ([<int>{}, <int>{}], false),
+        (
+          [
+            {7},
+            <int>{},
+          ],
+          true,
+        ),
+        (
+          [
+            {7, 8},
+            <int>{},
+          ],
+          false,
+        ),
+        (
+          [
+            {8},
+            {7},
+          ],
+          true,
+        ),
+        (
+          [
+            {8},
+            {7, 8},
+          ],
+          false,
+        ),
+      ]) {
+        onShow = companies;
+        expect(reader.can('tax.view_exposure'), counts, reason: '$companies');
+        expect(reader.can('legal.view'), isTrue);
+      }
+    });
+
     test('reads the person out of the /auth/me envelope', () {
       final user = SessionUser.from(recordedMe());
 

@@ -65,6 +65,15 @@ class LegalScope extends ChangeNotifier {
         rows.firstOrNull;
   }
 
+  /// The companies behind the entity being read. None until the list it is chosen from has come.
+  Set<int> companiesOnShow(Set<int> companies) {
+    final entity = entityIn([
+      for (final row in listOf(directoryFor(companies)?['data'])) mapOf(row),
+    ]);
+
+    return entity == null ? const {} : companiesBehind(entity);
+  }
+
   void chooseEntity(int id) {
     if (_entityId == id) return;
     _entityId = id;
@@ -180,6 +189,12 @@ bool keepsBooksOf(Map<String, dynamic> entity, int? companyId) =>
     listOf(entity['company_links'])
         .whereType<Map<dynamic, dynamic>>()
         .any((link) => link['link_state'] == 'verified' && link['company_id'] == companyId);
+
+/// The companies behind an entity by number, as its verified links name them.
+Set<int> companiesBehind(Map<String, dynamic> entity) => {
+  for (final link in listOf(entity['company_links']).whereType<Map<dynamic, dynamic>>())
+    if (link['link_state'] == 'verified') ?(link['company_id'] as num?)?.toInt(),
+};
 
 /// The companies whose books stand behind an entity: its verified links and no others. A link
 /// somebody proposed is not yet a source of figures.

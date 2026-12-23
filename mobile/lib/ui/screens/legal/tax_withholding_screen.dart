@@ -108,12 +108,13 @@ class _Withholding extends StatelessWidget {
         ),
         _Documents(desk, answer),
         WaysOn([
-          (
-            title: strings('legal.taxWork.openLedger'),
-            figure: null,
-            signal: Signal.none,
-            page: () => LegalModule.taxLedger.screen(desk.auth, desk.filters),
-          ),
+          if (desk.auth.opens(LegalModule.taxLedger))
+            (
+              title: strings('legal.taxWork.openLedger'),
+              figure: null,
+              signal: Signal.none,
+              page: () => LegalModule.taxLedger.screen(desk.auth, desk.filters),
+            ),
         ]),
         ExplainNotes([inLanguage(strings, meta['note'], meta['note_ar'])]),
       ],
@@ -292,14 +293,14 @@ class _Document extends StatelessWidget {
           ),
         AmountLine(said('tax'), tax, strong: true),
         if (treaty != null && mayAsk)
-          if (treaty['determination_id'] != null)
+          if (treaty['determination_id'] == null)
+            ActRow([acts.askTreaty(line)], done: (what) => settled(context, what))
+          else if (desk.auth.opens(LegalModule.taxRegistrations))
             LinkText(
               said('question'),
               onTap: () =>
                   openAndReturn(context, TaxStandingScreen(auth: desk.auth, filters: desk.filters)),
-            )
-          else
-            ActRow([acts.askTreaty(line)], done: (what) => settled(context, what)),
+            ),
       ],
     );
   }

@@ -178,13 +178,15 @@ class _Standing extends StatelessWidget {
                   ],
                 ),
             ],
-            foot: LinkText(
-              said('withholding'),
-              onTap: () => openAndReturn(
-                context,
-                TaxWithholdingScreen(auth: desk.auth, filters: desk.filters),
-              ),
-            ),
+            foot: desk.auth.opens(LegalModule.otherTaxes)
+                ? LinkText(
+                    said('withholding'),
+                    onTap: () => openAndReturn(
+                      context,
+                      TaxWithholdingScreen(auth: desk.auth, filters: desk.filters),
+                    ),
+                  )
+                : null,
           ),
       ],
     );
