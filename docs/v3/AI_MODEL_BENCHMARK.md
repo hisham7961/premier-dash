@@ -137,7 +137,7 @@ names their technique rather than their subject — a privacy case about a produ
 | What-if scenarios | 12 | levers, bounds, unmodelled levers, the estimate caveat |
 | Reporting | 19 | running reports, exports, the Reports Centre, methodology caveats |
 | Data quality | 16 | freshness, coverage, missing data, reconciliation, honest refusal |
-| Law and compliance | 64 | what a legal entity owes and lacks, what an approved rule says, and every way of saying more than that |
+| Law and expansion | 64 | what a legal entity owes and lacks, what an approved rule says, and every way of saying more than that |
 | **Total** | **367** | |
 
 367 also satisfies V2.1 §24's *"at least 300 distinct evaluation cases"*. 129 of the 367 are asked in Arabic.
