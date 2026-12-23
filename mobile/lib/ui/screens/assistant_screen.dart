@@ -25,6 +25,7 @@ import '../../core/formats.dart';
 import '../../data/file_source.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
+import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
@@ -32,6 +33,9 @@ import '../widgets/states.dart';
 import 'assistant_files.dart';
 import 'assistant_voice.dart';
 import 'customers_screen.dart';
+import 'legal/answer_offer.dart';
+import 'legal/legal_basis.dart';
+import 'legal/legal_links.dart';
 import 'record_detail_screens.dart';
 import 'reports_screen.dart';
 import 'suppliers_screen.dart';
@@ -1205,6 +1209,18 @@ class AnswerTurn extends StatelessWidget {
       );
     }
 
+    final specialist = inLanguage(
+      strings,
+      message.answeredBy?['label'],
+      message.answeredBy?['label_ar'],
+    );
+    final facts = [
+      if (specialist != null) strings('assistant.answeredBy', {'who': named(specialist)}),
+      if (message.toolCalls > 0)
+        strings.plural('assistant.lookups', message.toolCalls, {'n': '${message.toolCalls}'}),
+      ?message.model,
+    ];
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
@@ -1222,7 +1238,7 @@ class AnswerTurn extends StatelessWidget {
           for (final block in message.blocks)
             AnswerBlockView(block: block, auth: auth, filters: filters),
 
-          if (message.legal case final legal?) _LegalStanding(legal: legal),
+          if (message.legal case final legal?) LegalBasis(legal, auth: auth, filters: filters),
 
           if (message.sources.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -1231,24 +1247,23 @@ class AnswerTurn extends StatelessWidget {
               runSpacing: 6,
               children: [
                 for (final source in message.sources)
-                  _SourceChip(source: source, auth: auth, filters: filters),
+                  _SourceChip(
+                    source: source,
+                    name: citedFrom(strings, message.legal, source.label, source.entityId),
+                    auth: auth,
+                    filters: filters,
+                  ),
               ],
             ),
           ],
 
-          if (message.toolCalls > 0 || message.model != null || onRead != null) ...[
+          if (facts.isNotEmpty || onRead != null) ...[
             const SizedBox(height: 4),
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    [
-                      if (message.toolCalls > 0)
-                        strings.plural('assistant.lookups', message.toolCalls, {
-                          'n': '${message.toolCalls}',
-                        }),
-                      if (message.model != null) message.model!,
-                    ].join('   '),
+                  child: FactsLine(
+                    facts,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.subtle,
                       fontSize: 11.5,
@@ -1281,36 +1296,6 @@ class AnswerTurn extends StatelessWidget {
   }
 }
 
-/// How far an answer about the law is settled, and that a model drafted it.
-class _LegalStanding extends StatelessWidget {
-  const _LegalStanding({required this.legal});
-
-  final Map<String, dynamic> legal;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final (said, tone) = switch (legal['standing']) {
-      'grounded' => ('assistant.basis.standing.grounded', colors.positive),
-      'uncertain' => ('assistant.basis.standing.uncertain', colors.warning),
-      _ => ('assistant.basis.standing.refused', colors.muted),
-    };
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          StatusChip(strings(said), tone: tone),
-          if (legal['draft'] == true) StatusChip(strings('assistant.basis.draft')),
-        ],
-      ),
-    );
-  }
-}
-
 /// One block, drawn by type. A type this build does not know never reaches here: the model
 /// layer drops it rather than guessing.
 class AnswerBlockView extends StatelessWidget {
@@ -1318,8 +1303,8 @@ class AnswerBlockView extends StatelessWidget {
 
   final AnswerBlock block;
 
-  /// Only a report block uses these: it opens the Reports screen and asks for an export
-  /// through the reader's own account, the same way the Reports screen itself does.
+  /// Only a report and an offer use these: a report opens the Reports screen, and both ask for a
+  /// file through the reader's own account, the same way the screens they belong to do.
   final AuthController? auth;
   final FiltersController? filters;
 
@@ -1398,6 +1383,15 @@ class AnswerBlockView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (block.title case final title?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleSmall,
+                    textDirection: directionOf(title),
+                  ),
+                ),
               // Narrow enough to lay out on a phone, so it is drawn as a table: the first
               // column takes what is left and the measured ones take exactly what they
               // need. A wider answer becomes a list of rows instead — this app does not
@@ -1499,6 +1493,16 @@ class AnswerBlockView extends StatelessWidget {
         if (report == null || controller == null) return const SizedBox.shrink();
 
         return _ReportCard(report: report, auth: controller, filters: filters);
+
+      case 'offer':
+        return switch ((block.offer, auth, filters)) {
+          (final offer?, final auth?, final filters?) => AnswerOffer(
+            offer,
+            auth: auth,
+            filters: filters,
+          ),
+          _ => const SizedBox.shrink(),
+        };
 
       default:
         return const SizedBox.shrink();
@@ -1743,12 +1747,20 @@ class _Measured extends StatelessWidget {
   );
 }
 
-/// A record the application cited. Opens the screen for its kind, and is a plain label for a
-/// kind that has none — never a guess at a route.
+/// A record the application cited. Opens the screen for its kind, or its page in the legal center,
+/// and is a plain label for a kind that has none — never a guess at a route.
 class _SourceChip extends StatelessWidget {
-  const _SourceChip({required this.source, required this.auth, required this.filters});
+  const _SourceChip({
+    required this.source,
+    required this.name,
+    required this.auth,
+    required this.filters,
+  });
 
   final AnswerSource source;
+
+  /// What it is called here, with whose it is where the answer is about several legal entities.
+  final String name;
   final AuthController auth;
   final FiltersController filters;
 
@@ -1774,13 +1786,13 @@ class _SourceChip extends StatelessWidget {
         context,
         SupplierDetailScreen(auth: auth, filters: filters, id: identity, title: source.label),
       ),
-      _ => null,
+      _ => legalLink(context, source.href, auth: auth, filters: filters),
     };
 
     return ActionChip(
       avatar: Icon(open == null ? Icons.description_outlined : Icons.link_rounded, size: 15),
       label: Text(
-        source.label,
+        name,
         style: const TextStyle(fontSize: 12),
         textDirection: directionOf(source.label),
       ),

@@ -1,7 +1,7 @@
 /// The assistant's side of the wire.
 ///
 /// An answer is not text. It arrives as a short list of blocks from a closed vocabulary —
-/// paragraph, list, figures, table, note — and the handset draws each one. Nothing the model
+/// paragraph, list, figures, table, note, report, offer — and the handset draws each one. Nothing the model
 /// wrote is ever interpreted as markup, and no number on screen was written by a model: the
 /// figures and tables are the rows the engine measured, already formatted, already carrying
 /// their units.
@@ -12,6 +12,7 @@ library;
 
 import 'ask_about.dart';
 import 'json.dart';
+import 'papers.dart' show Json;
 
 class AnswerBlock {
   const AnswerBlock({
@@ -21,12 +22,14 @@ class AnswerBlock {
     this.figures = const [],
     this.columns = const [],
     this.rows = const [],
+    this.title,
     this.totalRows,
     this.tone,
     this.report,
+    this.offer,
   });
 
-  /// 'paragraph' | 'list' | 'figures' | 'table' | 'note' | 'report'.
+  /// 'paragraph' | 'list' | 'figures' | 'table' | 'note' | 'report' | 'offer'.
   final String type;
 
   final String text;
@@ -43,6 +46,9 @@ class AnswerBlock {
 
   final List<Map<String, String>> rows;
 
+  /// What the rows of a table are, where an answer holds the tables of several readings.
+  final String? title;
+
   /// How many rows the engine actually grouped, where that is known. A reader deciding on
   /// five customers is in a different position depending on whether the sixth exists or the
   /// two thousandth does.
@@ -57,9 +63,13 @@ class AnswerBlock {
   /// names a report; it never composes a link or a format list, and it cannot produce a file.
   final ReportOffer? report;
 
+  /// For an offer block: a file the reader may have made, which nothing has made yet, and the one
+  /// address that makes it. All of it was put there by the server.
+  final Json? offer;
+
   bool get truncated => totalRows != null && totalRows! > rows.length;
 
-  static const vocabulary = {'paragraph', 'list', 'figures', 'table', 'note', 'report'};
+  static const vocabulary = {'paragraph', 'list', 'figures', 'table', 'note', 'report', 'offer'};
 
   static AnswerBlock? from(Object? node) {
     if (node is! Map) return null;
@@ -91,9 +101,11 @@ class AnswerBlock {
         for (final row in ((map['rows'] as List?) ?? const []).whereType<Map>())
           {for (final cell in row.entries) '${cell.key}': '${cell.value}'},
       ],
+      title: map['title'] is String ? map['title'] as String : null,
       totalRows: map['total_rows'] is int ? map['total_rows'] as int : null,
       tone: map['tone'] == null ? null : '${map['tone']}',
       report: type == 'report' ? ReportOffer.from(map) : null,
+      offer: type == 'offer' ? map : null,
     );
   }
 }
@@ -170,11 +182,20 @@ class ReportOffer {
 
 /// A record the application created and can resolve. Never a link the model invented.
 class AnswerSource {
-  const AnswerSource({required this.kind, required this.label, this.recordId, this.href});
+  const AnswerSource({
+    required this.kind,
+    required this.label,
+    this.recordId,
+    this.href,
+    this.entityId,
+  });
 
   final String kind;
   final String label;
   final String? recordId;
+
+  /// The legal entity it belongs to, where it is a legal record.
+  final int? entityId;
 
   /// A path inside this application, or null where the kind has no screen of its own.
   final String? href;
@@ -184,6 +205,7 @@ class AnswerSource {
     label: '${map['label'] ?? ''}',
     recordId: map['record_id'] == null ? null : '${map['record_id']}',
     href: map['href'] == null ? null : '${map['href']}',
+    entityId: map['legal_entity_id'] is int ? map['legal_entity_id'] as int : null,
   );
 }
 
@@ -386,11 +408,12 @@ class ChatMessage {
     required this.blocks,
     required this.sources,
     this.model,
+    this.answeredBy,
+    this.legal,
     this.toolCalls = 0,
     this.failure,
     this.attachments = const [],
     this.askedAbout,
-    this.legal,
     this.pending = false,
   });
 
@@ -409,6 +432,14 @@ class ChatMessage {
   final List<AnswerSource> sources;
 
   final String? model;
+
+  /// The specialist this turn was sent to, as `{agent, label, label_ar, …}`, where one was.
+  final Json? answeredBy;
+
+  /// What an answer about the law stands on, as the application recorded it. Null for an answer
+  /// about anything else.
+  final Json? legal;
+
   final int toolCalls;
   final String? failure;
 
@@ -423,9 +454,6 @@ class ChatMessage {
   /// scrolling back needs to see that "how is this selling?" came from one product's screen,
   /// which product, and over which period.
   final AskedAboutChip? askedAbout;
-
-  /// What an answer about the law stands on, as the server recorded it. Null for any other answer.
-  final Map<String, dynamic>? legal;
 
   /// Shown optimistically while the request is in flight; replaced by the server's record.
   final bool pending;
@@ -445,10 +473,11 @@ class ChatMessage {
         .map((node) => AnswerSource.from(node.cast<String, dynamic>()))
         .toList(),
     model: map['model'] == null ? null : '${map['model']}',
+    answeredBy: mapOrNull(map['answered_by']),
+    legal: mapOrNull(map['legal']),
     toolCalls: map['tool_calls'] is int ? map['tool_calls'] as int : 0,
     failure: map['failure'] == null ? null : '${map['failure']}',
     askedAbout: AskedAboutChip.from(map['asked_about']),
-    legal: (map['legal'] as Map?)?.cast<String, dynamic>(),
     attachments: ((map['attachments'] as List?) ?? const [])
         .whereType<Map>()
         .map((node) => Attachment.from(node.cast<String, dynamic>()))
