@@ -574,8 +574,12 @@ final class ApprovalGate
 
             $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
 
+            $rule = $this->rules->for($row->operation);
+
             if ($by !== null && in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
-                $this->rules->for($row->operation)?->decided($row, $by);
+                $rule?->decided($row, $by);
+            } elseif ($rule instanceof HearsWhenDropped) {
+                $rule->dropped($row, $by);
             }
 
             return $row;
@@ -626,7 +630,9 @@ final class ApprovalGate
             $row,
             context: ['operation' => (string) $row->operation, 'payload_digest' => (string) $row->payload_digest]
                 + ($row->consolidation_group_id === null ? [] : ['consolidation_group_id' => (int) $row->consolidation_group_id])
-                + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : []),
+                + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : [])
+                // What they had in front of them, where it is not what the request says: both are on record.
+                + ($digest === null || $digest === $row->payload_digest ? [] : ['seen_digest' => $digest]),
             actor: $actor,
             companyId: $row->company_id === null ? null : (int) $row->company_id,
         );

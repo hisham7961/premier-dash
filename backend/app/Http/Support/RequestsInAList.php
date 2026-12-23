@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Domain\Money\CurrencyPrecision;
+use App\Http\Support\Requests\AboutPlans;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\ComplianceNotice;
@@ -106,6 +107,9 @@ final readonly class RequestsInAList
         ApprovalOperation::CONSOLIDATION_POLICY_APPROVE => self::A_FORM,
         ApprovalOperation::CONSOLIDATION_CHART_APPROVE => self::A_FORM,
         ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => [['from', 'day', 'effective_on']],
+
+        ApprovalOperation::PLANNED_CASH_APPROVE => [['what', 'typed', 'label'], ['amount', 'money', 'amount', 'currency'], ['on', 'day', 'expected_on']],
+        ApprovalOperation::REORDER_APPROVE => [['what', 'typed', 'product'], ['quantity', 'measured', 'quantity', 'unit']],
     ];
 
     /** Longer than this and a line of a list is not a line any more. The request itself has the whole of it. */
@@ -234,6 +238,7 @@ final readonly class RequestsInAList
                 'day' => is_string($value) && $value !== '' ? ['on' => substr($value, 0, 10)] : null,
                 'days' => is_string($value) && is_string($with) ? ['from' => substr($value, 0, 10), 'to' => substr($with, 0, 10)] : null,
                 'code' => is_string($value) ? ['text' => self::called((string) $fact[3], $value)] : null,
+                'measured' => ($measured = AboutPlans::measured($value, $with)) === null ? null : ['text' => self::typed($measured)],
                 default => is_scalar($value) && trim((string) $value) !== '' ? ['text' => self::typed((string) $value)] : null,
             };
 

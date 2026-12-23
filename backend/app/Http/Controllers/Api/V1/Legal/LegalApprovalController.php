@@ -17,7 +17,9 @@ use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\BothDigests;
 use App\Http\Support\Consolidation\DecisionWords;
+use App\Http\Support\GateWords;
 use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Http\Support\RequestsInAList;
@@ -292,7 +294,7 @@ class LegalApprovalController extends Controller
             $data['qualification'] ?? null,
         );
 
-        return $this->answer($row, $problems, $request);
+        return $this->answer($approval, $row, $problems, $request);
     }
 
     /** Refuse a pending request, against the digest the decider was shown. */
@@ -310,7 +312,7 @@ class LegalApprovalController extends Controller
             $data['note'] ?? null,
         );
 
-        return $this->answer($row, $problems, $request);
+        return $this->answer($approval, $row, $problems, $request);
     }
 
     /**
@@ -331,7 +333,7 @@ class LegalApprovalController extends Controller
             $data['note'] ?? null,
         );
 
-        return $this->answer($row, $problems, $request);
+        return $this->answer($approval, $row, $problems, $request);
     }
 
     /**
@@ -340,9 +342,9 @@ class LegalApprovalController extends Controller
      * @param  list<string>  $problems
      * @return list<array{code: string, en: string, ar: string}>
      */
-    private static function inWords(mixed $asked, array $problems): array
+    private static function inWords(Approval $asked, array $problems): array
     {
-        $operation = $asked instanceof Approval ? (string) $asked->operation : '';
+        $operation = (string) $asked->operation;
 
         return match (true) {
             in_array($operation, ClosingApproval::STAGES, true) => ClosingProblems::explain($problems),
@@ -351,6 +353,7 @@ class LegalApprovalController extends Controller
             $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
             isset(self::ASKED_ELSEWHERE[$operation]) => Refusal::sentences($problems, self::ASKED_ELSEWHERE[$operation]),
             in_array($operation, ApprovalOperation::FOR_A_GROUP, true) => DecisionWords::of($problems),
+            in_array($operation, [ApprovalOperation::PLANNED_CASH_APPROVE, ApprovalOperation::REORDER_APPROVE], true) => GateWords::of($problems, 'planning'),
             default => FilingWords::explain($problems),
         };
     }
@@ -363,16 +366,17 @@ class LegalApprovalController extends Controller
      * the state it is in. The reasons travel as the gate's own machine keys so a client can act
      * on them and a test can assert on them.
      *
+     * @param  Approval  $asked  as it stood before
      * @param  list<string>  $problems
      */
-    private function answer(?Approval $row, array $problems, Request $request): JsonResponse
+    private function answer(Approval $asked, ?Approval $row, array $problems, Request $request): JsonResponse
     {
         if ($row === null) {
-            return response()->json([
+            return BothDigests::beside(response()->json([
                 'message' => __('legal.approval_rejected'),
                 'problems' => $problems,
-                'details' => self::inWords($request->route('approval'), $problems),
-            ], in_array('not_permitted', $problems, true) ? 403 : 422);
+                'details' => self::inWords($asked, $problems),
+            ], in_array('not_permitted', $problems, true) ? 403 : 422), $request->input('seen_digest'), (string) $asked->payload_digest);
         }
 
         $this->records = RequestedRecords::pagesOf([$row]);
