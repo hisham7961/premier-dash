@@ -100,13 +100,13 @@ final class RfmSettings implements JsonSerializable
         $window = isset($input['window_days']) ? (int) $input['window_days'] : $fallback->windowDays;
 
         if ($window < 30 || $window > 3650) {
-            throw new InvalidThresholds('window_days', 'The window must be between 30 and 3650 days.');
+            throw new InvalidThresholds('window_days', 'The window must be between 30 and 3650 days.', 'يجب أن تكون الفترة بين 30 و3650 يوماً.');
         }
 
         $currency = strtoupper((string) ($input['currency'] ?? $fallback->currency));
 
         if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
-            throw new InvalidThresholds('currency', 'Name the currency as a three-letter code.');
+            throw new InvalidThresholds('currency', 'Name the currency as a three-letter code.', 'اكتب رمز العملة بثلاثة حروف.');
         }
 
         return new self(
@@ -277,7 +277,7 @@ final class RfmSettings implements JsonSerializable
 
         foreach ($cuts as $cut) {
             if (! preg_match('/^\d+$/', $cut)) {
-                throw new InvalidThresholds($field, 'Each cut point must be a whole number.');
+                throw new InvalidThresholds($field, 'Each cut point must be a whole number.', 'يجب أن يكون كل حد عدداً صحيحاً.');
             }
         }
 
@@ -292,7 +292,7 @@ final class RfmSettings implements JsonSerializable
     private static function decimalCuts(mixed $value, string $field): array
     {
         if (! is_array($value) || count($value) !== 4) {
-            throw new InvalidThresholds($field, 'Give exactly four cut points.');
+            throw new InvalidThresholds($field, 'Give exactly four cut points.', 'أدخل أربعة حدود بالضبط.');
         }
 
         $cuts = [];
@@ -300,21 +300,21 @@ final class RfmSettings implements JsonSerializable
 
         foreach (array_values($value) as $raw) {
             if (! is_scalar($raw)) {
-                throw new InvalidThresholds($field, 'Each cut point must be a number.');
+                throw new InvalidThresholds($field, 'Each cut point must be a number.', 'يجب أن يكون كل حد رقماً.');
             }
 
             try {
                 $cut = BigDecimal::of((string) $raw);
             } catch (\Throwable) {
-                throw new InvalidThresholds($field, 'Each cut point must be a number.');
+                throw new InvalidThresholds($field, 'Each cut point must be a number.', 'يجب أن يكون كل حد رقماً.');
             }
 
             if ($cut->isNegative()) {
-                throw new InvalidThresholds($field, 'A cut point cannot be negative.');
+                throw new InvalidThresholds($field, 'A cut point cannot be negative.', 'لا يجوز أن يكون الحد سالباً.');
             }
 
             if ($previous !== null && $cut->isLessThanOrEqualTo($previous)) {
-                throw new InvalidThresholds($field, 'Cut points must rise, each above the one before it.');
+                throw new InvalidThresholds($field, 'Cut points must rise, each above the one before it.', 'يجب أن تتصاعد الحدود، كل حد أكبر من الذي قبله.');
             }
 
             $previous = $cut;
