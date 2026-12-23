@@ -10,6 +10,7 @@ import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
+import ListNotes from '../components/legal/ListNotes.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import { moneyDecimals, formatPercent } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
@@ -67,6 +68,13 @@ const sourceFacts = computed(() => {
     return rows;
 });
 const items = computed(() => invoice.value?.items ?? []);
+
+/*
+ * What a line counts as, where that is something else than goods. A line Odoo has not said its kind
+ * of looks like a sale and may be the cost of one, so it is marked, and the sentence beneath says why.
+ */
+const SAID_OF_A_LINE = ['down_payment', 'kind_not_said'];
+const remarks = computed(() => (invoice.value?.items_remarks ?? []).map((remark) => remark[locale.value] ?? remark.en));
 
 // Every line of one document is priced in the document's own currency, so the heading
 // carries it once instead of each cell repeating it.
@@ -189,6 +197,7 @@ onMounted(load);
                         <bdi>{{ row.description || row.product_name || '\u2014' }}</bdi>
                         <span v-if="row.sku" class="line__sku">{{ row.sku }}</span>
                         <span v-if="row.product_name && row.product_name !== row.description" class="line__was"><bdi>{{ row.product_name }}</bdi></span>
+                        <span v-if="SAID_OF_A_LINE.includes(row.counts_as)" class="line__counts">{{ t(`orders.countsAs.${row.counts_as}`) }}</span>
                     </template>
                     <template #cell-quantity="{ row }">
                         <bdi>{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</bdi>
@@ -216,6 +225,7 @@ onMounted(load);
                     </template>
                 </DataTable>
                 <StateBlock v-else state="empty" :body="t('table.noResults')" :retryable="false" />
+                <ListNotes :notes="remarks" />
             </UiCard>
 
             <UiCard v-if="ledger" :title="t('ledger.items')">
@@ -293,6 +303,7 @@ onMounted(load);
  */
 .line__sku,
 .line__was,
+.line__counts,
 .line__unit,
 .line__taxes {
     display: block;
@@ -304,6 +315,7 @@ onMounted(load);
 .line__unit--missing,
 .line__missing { color: var(--text-subtle); }
 .line__taxes--unread { font-style: italic; }
+.line__counts { font-weight: 600; }
 
 .ledger__head { padding: 14px 16px 0; }
 .ledger__note {
