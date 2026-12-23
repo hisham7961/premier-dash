@@ -13387,10 +13387,14 @@ export default {
                         matches_decided: 'صدر قرار في عدة أزواج من المستندات',
                         report_asked: 'طُلب تقرير مجموعة',
                     },
-                    planned_cash: { withdrawn: 'أُخرج مبلغ مخطط من توقّع النقد' },
+                    planned_cash: {
+                        withdrawn: 'أُخرج مبلغ مخطط من توقّع النقد',
+                    },
                 },
                 inventory: {
-                    reorder: { cleared: 'سُحب قرار بشأن شراء' },
+                    reorder: {
+                        cleared: 'سُحب قرار بشأن شراء',
+                    },
                 },
                 legal: {
                     case_opened: 'فُتحت قضية',
