@@ -420,6 +420,9 @@ return [
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
         'legal.closing_period.approve' => 'Approve a closing period',
+        'legal.closing_period.countersign' => 'Put a second name to a decision about a close',
+        'legal.closing_period.reopen' => 'Open an approved closing period again',
+        'legal.closing_exception.accept' => 'Accept that something is missing from a close',
         'legal.compliance_record.decide' => 'Decide on a compliance record',
         'legal.compliance_notice.release' => 'Approve the exact text of a notice',
         'legal.workflow_step.approve' => 'Approve a finished workflow step',

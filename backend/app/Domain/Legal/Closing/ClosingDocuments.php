@@ -41,9 +41,9 @@ final class ClosingDocuments
      *
      * @return list<string>
      */
-    public function problemsAttaching(ClosingPeriod $period, ?string $itemKey): array
+    public function problemsAttaching(ClosingPeriod $period, ?string $itemKey, User $by): array
     {
-        $problems = $this->guard->problemsWriting($period);
+        $problems = $this->guard->problemsWriting($period, $by);
 
         if ($itemKey !== null && ChecklistRegistry::get($itemKey)?->appliesTo((string) $period->scope) !== true) {
             $problems[] = 'unknown:item_key';
@@ -55,7 +55,7 @@ final class ClosingDocuments
     /** @return array{0: ClosingDocument|null, 1: list<string>} */
     public function attach(ClosingPeriod $period, AiAttachment $file, ?string $itemKey, User $by): array
     {
-        $problems = $this->problemsAttaching($period, $itemKey);
+        $problems = $this->problemsAttaching($period, $itemKey, $by);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -74,7 +74,7 @@ final class ClosingDocuments
             'closing_period_id' => (int) $period->id,
             'item_key' => $itemKey,
             'sha256' => (string) $file->sha256,
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$row, []];
@@ -93,7 +93,7 @@ final class ClosingDocuments
             return [false, ['unknown:closing_period']];
         }
 
-        $problems = $this->guard->problemsWriting($period);
+        $problems = $this->guard->problemsWriting($period, $by);
 
         if ($problems !== []) {
             return [false, $problems];
@@ -103,7 +103,7 @@ final class ClosingDocuments
             'closing_period_id' => (int) $period->id,
             'item_key' => $document->item_key,
             'sha256' => $document->attachment?->sha256,
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         // The row goes with the file. The model removes the bytes from the disk.

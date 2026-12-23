@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\Closing\ClosingExceptions;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentDisclosure;
@@ -133,7 +135,7 @@ class LegalApprovalController extends Controller
         $rows = Approval::query()
             ->when(isset($filters['status']), fn ($q) => $q->where('status', $filters['status']))
             ->when(isset($filters['operation']), fn ($q) => $q->where('operation', $filters['operation']))
-            ->with(['requester:id,name', 'decider:id,name'])
+            ->with(['requester:id,name', 'decider:id,name', 'takenBack.actor:id,name'])
             // Pending first whatever else is asked for: this list exists because things were
             // waiting and nobody could see them. Then newest request first.
             ->orderByRaw("case when status = 'pending' then 0 else 1 end")
@@ -211,6 +213,8 @@ class LegalApprovalController extends Controller
 
         return response()->json([
             'data' => $this->present($approval, $user) + [
+                // Said here and not in the list: what has rested on it since may have to be read.
+                'may_take_back' => $user !== null && ! $lost && $this->gate->letsTakeBack($user, $approval),
                 // The same request twice: in words for whoever decides, and as it was signed.
                 'summary' => $asked === null ? null : $this->words->of($approval, $asked, $user),
                 'payload' => $asked,
@@ -251,6 +255,12 @@ class LegalApprovalController extends Controller
     private static function asked(Approval $approval, User $reader): ?array
     {
         $payload = $approval->payload;
+
+        // What the ledger checks found is for whoever may see financial figures, here as on the close.
+        if (is_array($payload) && ClosingApproval::subjectOf($approval) === ClosingApproval::EXCEPTION && ! $reader->hasPermission(Permissions::FINANCE_VIEW)) {
+            return ClosingExceptions::withheld($payload);
+        }
+
         [$list, $number] = self::PAPERS[(string) $approval->operation] ?? [null, null];
         // A room of papers goes out as a list, where one paper on its own goes out by its number.
         $list ??= $approval->subject_type === LegalDataRoom::class ? 'documents' : null;
@@ -335,6 +345,23 @@ class LegalApprovalController extends Controller
     }
 
     /**
+     * Take back a yes that was given, with effect at once.
+     *
+     * Only of what holds no longer than somebody stands behind it. The yes stays on record as it was
+     * given, and beside it who took it back, when and why.
+     */
+    public function takeBack(Request $request, Approval $approval): JsonResponse
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:2000'],
+        ]);
+
+        [$row, $problems] = $this->gate->takeBack((int) $approval->id, $request->user(), $data['reason']);
+
+        return $this->answer($row, $problems, $request);
+    }
+
+    /**
      * Why it was refused, in the words of whatever was being decided.
      *
      * @param  list<string>  $problems
@@ -345,7 +372,7 @@ class LegalApprovalController extends Controller
         $operation = $asked instanceof Approval ? (string) $asked->operation : '';
 
         return match (true) {
-            in_array($operation, ClosingApproval::STAGES, true) => ClosingProblems::explain($problems),
+            in_array($operation, ClosingApproval::DECISIONS, true) => ClosingProblems::explain($problems),
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
             $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
@@ -358,9 +385,9 @@ class LegalApprovalController extends Controller
     /**
      * The gate's own answer, turned into a status code.
      *
-     * `not_permitted` is 403 and everything else a refusal, because the two are different
-     * questions: one says this reader may not, the other says this request may not be decided in
-     * the state it is in. The reasons travel as the gate's own machine keys so a client can act
+     * What is not this reader's to do is 403 and everything else a refusal, because the two are
+     * different questions: one says this reader may not, the other says this request may not be
+     * decided in the state it is in. The reasons travel as the gate's own machine keys so a client can act
      * on them and a test can assert on them.
      *
      * @param  list<string>  $problems
@@ -372,7 +399,7 @@ class LegalApprovalController extends Controller
                 'message' => __('legal.approval_rejected'),
                 'problems' => $problems,
                 'details' => self::inWords($request->route('approval'), $problems),
-            ], in_array('not_permitted', $problems, true) ? 403 : 422);
+            ], array_intersect(['not_permitted', 'not_yours_to_take_back'], $problems) !== [] ? 403 : 422);
         }
 
         $this->records = RequestedRecords::pagesOf([$row]);
@@ -394,6 +421,7 @@ class LegalApprovalController extends Controller
         $second = ApprovalOperation::needsASecondPerson($row->operation);
         $mine = $user !== null && (int) $row->requested_by === (int) $user->id;
         $words = $this->mayReadWordsOf($row, $user);
+        $undone = $row->loadMissing('takenBack.actor')->takenBack;
 
         return [
             'id' => (int) $row->id,
@@ -416,12 +444,19 @@ class LegalApprovalController extends Controller
             'decided_at' => $row->decided_at?->toIso8601String(),
             'decision_note' => $words ? $row->decision_note : null,
             'decider_qualification' => $row->decider_qualification,
+            // A yes that was given and is no longer stood behind. The status stays what was decided.
+            'taken_back' => $undone === null ? null : [
+                'by' => $undone->actor?->name,
+                'at' => $undone->occurred_at?->toIso8601String(),
+                'reason' => $words ? $undone->note : null,
+            ],
             'expires_at' => $row->expires_at?->toIso8601String(),
             'consumed_at' => $row->consumed_at?->toIso8601String(),
             'needs_a_second_person' => $second,
             'needs_a_stated_qualification' => ApprovalOperation::needsAQualifiedReviewer($row->operation),
             // Said beside the button that is not there: their permission is not what stops them.
             'you_prepared_it' => $row->status === Approval::PENDING && $user !== null && $this->gate->prepared($user, $row),
+            'why_not_yours' => $this->whyNotTheirs($row, $user),
             'may_decide' => $this->mayDecideNow($row, $user),
             'is_mine' => $mine,
             // Whatever it is about. The route asks, so there is no weaker way in.
@@ -476,6 +511,18 @@ class LegalApprovalController extends Controller
         return $user !== null
             && ! in_array((int) $row->id, $this->withheld, true)
             && $this->gate->mayAnswer($user, $row);
+    }
+
+    /**
+     * What keeps somebody who holds the permission from saying yes to this one, in both languages.
+     *
+     * @return array{code: string, en: string, ar: string}|null
+     */
+    private function whyNotTheirs(Approval $row, ?User $user): ?array
+    {
+        $why = $user !== null && $row->isPending() && $this->gate->mayDecideThis($user, $row) ? $this->gate->whyNotTheirs($user, $row) : null;
+
+        return $why === null ? null : (self::inWords($row, [$why])[0] ?? null);
     }
 
     /**

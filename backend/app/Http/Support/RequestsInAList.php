@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
+use App\Models\ClosingException;
 use App\Models\Company;
 use App\Models\ComplianceNotice;
 use App\Models\ConsolidationGroup;
@@ -53,6 +54,7 @@ final readonly class RequestsInAList
         LegalTaxPeriodResult::class => ['jurisdiction', 'jurisdiction_id'],
         LegalTaxLiabilityEvent::class => ['jurisdiction', 'jurisdiction_id'],
         CrossBorderDetermination::class => ['jurisdiction', 'jurisdiction_id'],
+        ClosingException::class => ['closing', 'closing_period_id'],
     ];
 
     private const A_VERSION = [['version', 'typed', 'version_label'], ['from', 'day', 'effective_from']];
@@ -90,6 +92,9 @@ final readonly class RequestsInAList
         ApprovalOperation::TAX_SETTINGS_CHANGE => [['what', 'typed', 'tax']],
         ApprovalOperation::CLOSING_REVIEW => self::A_CLOSE,
         ApprovalOperation::CLOSING_APPROVE => self::A_CLOSE,
+        ApprovalOperation::CLOSING_COUNTERSIGN => self::A_CLOSE,
+        ApprovalOperation::CLOSING_REOPEN => self::A_CLOSE,
+        ApprovalOperation::CLOSING_EXCEPTION => [...self::A_CLOSE, ['until', 'day', 'until']],
         ApprovalOperation::FILING_REVIEW => self::A_RETURN,
         ApprovalOperation::FILING_APPROVE => self::A_RETURN,
         ApprovalOperation::FILING_SUBMIT_EXTERNAL => self::A_RETURN,

@@ -182,6 +182,8 @@ final class GuardedExport
 
         return self::file($user, $kind, ReportDefinition::PACKAGE_FORMAT, self::between($period->period_start, $period->period_end), [(int) $period->company_id], [], [
             'period' => (int) $period->id, 'language' => app()->getLocale(),
+            // Named only where one was asked for: what is released for the period as it is, is that.
+            ...($request->filled('version') ? ['version' => $request->integer('version')] : []),
         ]);
     }
 
