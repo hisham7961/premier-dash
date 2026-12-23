@@ -846,7 +846,7 @@ class _Tour {
             element: element,
             box: here,
             ink: colour.withValues(alpha: colour.a * seen),
-            size: render.textScaler.scale(style.fontSize ?? 14),
+            size: _drawnAt(render, render.textScaler.scale(style.fontSize ?? 14)),
             bold: (style.fontWeight ?? FontWeight.w400).value >= 700,
             said: said,
           );
@@ -869,6 +869,10 @@ class _Tour {
       }
     }
   }
+
+  /// The size a text comes out at: what stands in too little room can be drawn smaller than it is set.
+  static double _drawnAt(RenderObject render, double size) =>
+      size * render.getTransformTo(null).getMaxScaleOnAxis();
 
   /// How much of a part shines through what is laid over all of it: nothing where it is faded out.
   static double _seen(RenderObject render) {
@@ -1014,8 +1018,20 @@ class _Tour {
     for (final element in _parts) {
       final render = element.renderObject;
       if (element.widget is! RichText || _isIcon(element)) continue;
-      if (render is! RenderParagraph || !_isLaidOut(render) || !render.didExceedMaxLines) continue;
+      if (render is! RenderParagraph || !_isLaidOut(render)) continue;
       final text = render.text.toPlainText(includePlaceholders: false).trim();
+      final high = _drawnAt(render, render.textScaler.scale(render.text.style?.fontSize ?? 14));
+      // No standard names a size. Under this one an Arabic letter loses its dots.
+      if (high < 9 && RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(text)) {
+        yield {
+          'kind': 'cut',
+          'what':
+              '${high.toStringAsFixed(1)} points high, too small to read: "${_short(text, 50)}"',
+          'width': width,
+          ..._place(element),
+        };
+      }
+      if (!render.didExceedMaxLines) continue;
       var isSaid = text.isEmpty;
       element.visitAncestorElements((one) {
         final whole = switch (one.widget) {
