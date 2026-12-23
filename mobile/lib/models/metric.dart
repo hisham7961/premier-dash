@@ -133,6 +133,12 @@ class Metric {
   /// Real, but arrived at from an approximation. Always badged, never shown bare.
   bool get isEstimate => state == MetricState.estimated && raw != null;
 
+  /// A quantity some of whose invoice lines may be the cost of a sale and not the sale.
+  ///
+  /// The server counts them beside the figure. Such a figure can move because its lines were read
+  /// again and nothing was sold, so the way it moved is no news of either kind.
+  bool get mayHoldCosts => (int.tryParse('${meta['unclassified_rows'] ?? 0}') ?? 0) > 0;
+
   /// How an estimate was worked out, in the reader's own language.
   String? basisIn(bool arabic) => arabic && (basisAr?.isNotEmpty ?? false) ? basisAr : basis;
 

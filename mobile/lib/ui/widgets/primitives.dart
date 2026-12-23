@@ -13,6 +13,7 @@ import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
 import 'metric_hint.dart';
+import 'supposed_figures.dart';
 
 /// Which way a name coming out of Odoo should be laid out, read from the name itself.
 ///
@@ -293,6 +294,8 @@ class ChangeBadge extends StatelessWidget {
     final decimal = figure.decimal!;
     final moved = direction ?? figure.direction ?? (decimal.negative ? 'down' : 'up');
     final good = switch (moved) {
+      // Lines that may be costs beside sales: the figure can have moved because they were read again.
+      _ when figure.mayHoldCosts => null,
       // The server's verdict where there is one: it was read off the metric registry, which is
       // the only register that knows, and it ends the drift between the two clients' own lists.
       _ when favourable != null && moved != 'flat' => favourable,
@@ -315,7 +318,7 @@ class ChangeBadge extends StatelessWidget {
     // children the arrow, the sign, the digits and the per-cent sign are four neighbours
     // the bidirectional algorithm is free to rearrange, and in Arabic it does: "▼ −19.07%"
     // comes out as "▼ %−19.07", which reads as a different number.
-    return Text.rich(
+    final change = Text.rich(
       TextSpan(
         children: [
           TextSpan(
@@ -341,6 +344,16 @@ class ChangeBadge extends StatelessWidget {
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
       textDirection: TextDirection.ltr,
+    );
+
+    if (!figure.isEstimate || SupposedFigures.areOver(context)) return change;
+
+    // A change worked out from an estimate is one, and says so like any other figure.
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [change, StatusChip(strings('metric.estimate'))],
     );
   }
 }

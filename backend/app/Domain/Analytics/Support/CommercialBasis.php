@@ -41,6 +41,13 @@ use App\Models\InvoiceItem;
  *   the figure is mostly right and saying nothing about the rest would be the same lie in smaller
  *   print.
  *
+ * ## The other question: whether a line is a down payment
+ *
+ * A down payment is a line of its document and moved no goods, and Odoo says which lines are one. Where
+ * it has not said, the line is counted, as {@see InvoiceItem::physicalQuantityPredicate()} explains, and
+ * the figure is `estimated` for it. It is never withheld for that alone: such a line carries one unit
+ * where it carries any, so the figure can be a few units too high and not several times what was sold.
+ *
  * ## Why it runs after {@see UnitBasis} and not before
  *
  * Both demote the same figure and the last one to speak owns the sentence. Classification is the
@@ -55,8 +62,13 @@ final class CommercialBasis
 
     public const CLASSIFIED = 'classified_rows';
 
+    /** How many of the rows of a known kind carry no answer to whether they are a down payment. */
+    public const UNANSWERED = 'rows_without_a_down_payment_answer';
+
+    private const COUNTED = [self::UNCLASSIFIED, self::CLASSIFIED, self::UNANSWERED];
+
     /**
-     * The two aggregates {@see self::decide()} needs, over the same rows the figure counts.
+     * The aggregates {@see self::decide()} needs, over the same rows the figure counts.
      *
      * `$rows` is the caller's own predicate, for `UnitBasis::columns()`' reason: a measure reading
      * only credit notes must not count an unrelated line's missing kind against itself.
@@ -68,7 +80,33 @@ final class CommercialBasis
         return [
             self::UNCLASSIFIED => "COUNT(*) FILTER (WHERE ({$rows}) and {$alias}.display_type is null)",
             self::CLASSIFIED => "COUNT(*) FILTER (WHERE ({$rows}) and {$alias}.display_type is not null)",
+            self::UNANSWERED => "COUNT(*) FILTER (WHERE ({$rows}) and {$alias}.display_type is not null and {$alias}.is_downpayment is null)",
         ];
+    }
+
+    /**
+     * Whether a line behind this figure may be the cost of a sale, so that the figure could be several
+     * times what was sold and the way it moved could come from that alone.
+     */
+    public static function mayHoldCosts(Metric $metric): bool
+    {
+        return (int) ($metric->meta[self::UNCLASSIFIED] ?? 0) > 0;
+    }
+
+    /**
+     * What was counted about the lines behind these figures together, for a figure worked out from them.
+     *
+     * @return array<string, int>
+     */
+    public static function countedBehind(Metric ...$figures): array
+    {
+        $counted = [];
+
+        foreach (self::COUNTED as $what) {
+            $counted[$what] = array_sum(array_map(static fn (Metric $figure): int => (int) ($figure->meta[$what] ?? 0), $figures));
+        }
+
+        return array_filter($counted);
     }
 
     /**
@@ -79,13 +117,18 @@ final class CommercialBasis
     public static function decide(Metric $metric, array $companions): Metric
     {
         $unclassified = (int) ($companions[self::UNCLASSIFIED] ?? 0);
+        $unanswered = (int) ($companions[self::UNANSWERED] ?? 0);
 
-        if ($unclassified === 0) {
+        if ($unclassified + $unanswered === 0) {
             return $metric;
         }
 
         $classified = (int) ($companions[self::CLASSIFIED] ?? 0);
-        $meta = [...$metric->meta, self::UNCLASSIFIED => $unclassified, self::CLASSIFIED => $classified];
+        $meta = [
+            ...$metric->meta,
+            ...($unclassified === 0 ? [] : [self::UNCLASSIFIED => $unclassified, self::CLASSIFIED => $classified]),
+            ...($unanswered === 0 ? [] : [self::UNANSWERED => $unanswered]),
+        ];
 
         /*
          * A figure already refused has no value to estimate from.
@@ -104,9 +147,9 @@ final class CommercialBasis
             return $metric->withMeta($meta);
         }
 
-        if ($unclassified > $classified) {
-            $all = $unclassified + $classified;
+        $all = $unclassified + $classified;
 
+        if ($unclassified > $classified) {
             return Metric::unavailable(
                 Unavailable::LINES_NOT_CLASSIFIED,
                 ($classified === 0
@@ -124,18 +167,29 @@ final class CommercialBasis
             );
         }
 
-        // Part-way. The figure stands, badged, and `UnitBasis`' own sentence is kept where it had
-        // one: two reasons for the same estimate are two things the reader needs, not a choice.
-        $basis = trim(($metric->basis ?? '').' '.$unclassified.' of the '
-            .($unclassified + $classified).' invoice lines behind this figure record no kind of '
-            .'line, so one of them may be the cost of a sale rather than the sale. A '
-            .'reconciliation of the invoice lines settles it.');
+        // Part-way. The figure stands, badged, beside whatever `UnitBasis` already said of it.
+        if ($unclassified > 0) {
+            $metric = $metric->doubted(
+                $unclassified.' of the '.$all.' invoice lines behind this figure record no kind of '
+                    .'line, so one of them may be the cost of a sale rather than the sale. A '
+                    .'reconciliation of the invoice lines settles it.',
+                $unclassified.' من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم لا تسجّل نوع السطر، فقد يكون '
+                    .'أحدها تكلفة بيع لا البيع نفسه. ومطابقة سطور الفواتير تحسم ذلك.',
+            );
+        }
 
-        $basisAr = trim(($metric->basisAr ?? '').' '.$unclassified.' من سطور الفواتير الـ'
-            .($unclassified + $classified).' التي خلف هذا الرقم لا تسجّل نوع السطر، فقد يكون '
-            .'أحدها تكلفة بيع لا البيع نفسه. ومطابقة سطور الفواتير تحسم ذلك.');
+        if ($unanswered > 0) {
+            $metric = $metric->doubted(
+                'Odoo has not said of '.$unanswered.' of the '.$all.' invoice lines behind this figure '
+                    .'whether they are a down payment. They are counted as goods, and a down payment is '
+                    .'not one. A reconciliation of the invoice lines asks Odoo for it.',
+                'لم يقل أودو عن '.$unanswered.' من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم هل هي دفعة '
+                    .'مقدَّمة. وهي محسوبة بضاعةً، والدفعة المقدَّمة ليست بضاعة. ومطابقة سطور الفواتير تسأل '
+                    .'أودو عن ذلك.',
+            );
+        }
 
-        return Metric::estimated($metric->value, $basis, $meta, $basisAr);
+        return $metric->withMeta($meta);
     }
 
     /**

@@ -7,9 +7,9 @@
  * An unavailable metric prints its reason, not a zero.
  */
 import { computed } from 'vue';
+import EstimateMark from './EstimateMark.vue';
 import { decimalsOf, formatDecimal } from '../lib/money.js';
-import { basisText, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
-import { figuresAreSupposed } from '../composables/useEstimates.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -53,14 +53,6 @@ const reason = computed(() => unavailableText(props.metric, t, locale.value));
  * added to it.
  */
 const negative = computed(() => available.value && String(amount.value ?? '').trim().startsWith('-'));
-
-/*
- * An estimate is shown, never hidden — and never without saying so. The basis the server
- * states is the title, so hovering says what the estimate was built from.
- */
-const saidAlready = figuresAreSupposed();
-const estimated = computed(() => !saidAlready && isEstimate(props.metric));
-const basis = computed(() => basisText(props.metric, t, locale.value));
 </script>
 
 <template>
@@ -69,7 +61,8 @@ const basis = computed(() => basisText(props.metric, t, locale.value));
             <span class="money__value">{{ text }}</span>
             <span v-if="showCurrency && code" class="money__code">{{ code }}</span>
         </span>
-        <abbr v-if="estimated" class="money__estimate" :title="basis">{{ t('metric.estimate') }}</abbr>
+        <!-- An estimate is shown, never hidden, and never without saying so. -->
+        <EstimateMark :metric="metric" />
     </span>
     <span v-else class="money money--unavailable" :title="reason">{{ reason }}</span>
 </template>
@@ -99,19 +92,6 @@ const basis = computed(() => basisText(props.metric, t, locale.value));
     font-weight: 600;
     color: var(--text-muted);
     letter-spacing: 0.02em;
-}
-.money__estimate {
-    /* A label beside the figure and never part of it, however large the figure is set. */
-    font-size: clamp(11px, 0.68em, 13px);
-    font-weight: 600;
-    text-transform: none;
-    text-decoration: none;
-    letter-spacing: 0.02em;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 1px 6px;
-    cursor: help;
 }
 .money--unavailable {
     color: var(--text-subtle);
