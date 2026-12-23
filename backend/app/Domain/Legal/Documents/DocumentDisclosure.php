@@ -318,6 +318,7 @@ final readonly class DocumentDisclosure
             'reader_version' => $extraction->reader_version,
             'recogniser' => $extraction->recogniser,
             'recogniser_version' => $extraction->recogniser_version,
+            'recognition' => $extraction->recognition,
             'pages' => $extraction->pages,
             'characters' => (int) $extraction->characters,
             'truncated' => (bool) $extraction->truncated,

@@ -24,7 +24,8 @@ use RuntimeException;
  *
  *  - `extracted` — text came out, and the counts say how much;
  *  - `empty` — the file parsed and held nothing;
- *  - `no_text_layer` — a PDF of scanned pages, with no machine-readable text in it at all;
+ *  - `no_text_layer` — a photograph or a PDF of scanned pages out of which no words came, because no
+ *    text recognition is connected or because it found none. `failure` says which;
  *  - `unreadable_text` — text came out and was noise, which a subsetted font with no
  *    character map produces, so it is reported as unread rather than quoted as content;
  *  - `unsupported` — the format has no safe reader here;
@@ -62,6 +63,9 @@ class AiAttachment extends Model
 
     /** It is read in the background, and what is in it appears when that is done. */
     public const READING_QUEUED = 'reading_queued';
+
+    /** That was begun or promised, and stopped before it was done. */
+    public const READING_CUT_OFF = 'reading_cut_off';
 
     /** A scanner found something in it. Kept, shut, and read by nothing. */
     public const QUARANTINED = 'quarantined';
@@ -288,19 +292,6 @@ class AiAttachment extends Model
     public function whyUnread(): ?string
     {
         return $this->awaitsAScan() ? self::SCAN_AWAITED : $this->failure;
-    }
-
-    /**
-     * Who read its words out of a picture, and how sure of each page. Null where the words are the
-     * file's own, and where there are none.
-     *
-     * @return array<string, mixed>|null
-     */
-    public function recognised(): ?array
-    {
-        $said = $this->state === self::EXTRACTED ? $this->summary['recognition'] ?? null : null;
-
-        return ($said['available'] ?? false) === true ? $said : null;
     }
 
     /** Bytes as they are written to the disk: encrypted, so that reading the disk reads nothing. */
