@@ -300,7 +300,7 @@ class _CellList extends StatelessWidget {
             child: InkWell(
               onTap: () => onOpen(mapOf(cell['filter'])),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 2,

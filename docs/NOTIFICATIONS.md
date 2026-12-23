@@ -275,6 +275,12 @@ verdict.
 > specification and the error handling follows its documented error codes, but neither has
 > been confirmed against the live service. Treat the first real send as a test.
 
+A phone is told for as long as somebody is signed in on it. `App\Domain\Access\SignedInDevices` ends a
+session and the notices of its phone together, whether it was ended from the list of devices, by
+signing out everywhere, by a new password or with the account. So a phone that was lost goes quiet once
+it is signed out from the desk. A session that only ran out of time leaves the phone told, so that a
+deadline still reaches whoever has not opened the app for a while. `SignedInDevicesTest` holds both.
+
 ### Turning it on
 
 1. Create a Firebase project and add the Android and iOS apps.

@@ -1080,7 +1080,13 @@ class _Tour {
           data.hasAction(SemanticsAction.tap) || data.hasAction(SemanticsAction.longPress);
       if (!isPressed && !flags.isTextField && !flags.isSlider) continue;
       if (flags.isEnabled == ui.Tristate.isFalse) continue;
-      final name = [data.label, data.tooltip, if (flags.isTextField) data.hint].join().trim();
+      final name = [
+        data.label,
+        data.tooltip,
+        if (flags.isTextField) data.hint,
+        // Words that can be marked and copied are read out as they stand. Nothing is asked for there.
+        if (flags.isTextField && flags.isReadOnly) data.value,
+      ].join().trim();
       final what = switch (flags) {
         _ when flags.isTextField => 'a field',
         _ when flags.isSlider => 'a slider',

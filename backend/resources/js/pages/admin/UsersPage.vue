@@ -281,14 +281,14 @@ onMounted(load);
                     <span v-if="row.password_given_by" class="t-body-sm muted block">{{ t('admin.users.passwordGivenBy', { name: asWritten(row.password_given_by) }) }}</span>
                 </template>
                 <template #cell-identifier="{ row }">
-                    <bdi class="mono">{{ row.sign_in_identifier }}</bdi>
+                    <bdi class="mono address">{{ row.sign_in_identifier }}</bdi>
                     <!--
                         The address, only where it is not already the line above. An account
                         with both signs in with the username, so repeating the address as the
                         sign-in name would be telling the owner to read out the wrong one.
                     -->
                     <span v-if="row.email && row.email !== row.sign_in_identifier" class="t-body-sm muted block">
-                        <bdi>{{ row.email }}</bdi>
+                        <bdi class="address">{{ row.email }}</bdi>
                     </span>
                 </template>
                 <template #cell-role="{ row }">
@@ -541,6 +541,10 @@ onMounted(load);
 .link--danger { color: var(--danger-text); }
 .muted { color: var(--text-subtle); }
 .block { display: block; }
+/* On a phone each row is a card, and a long address breaks before it runs out of it. */
+@media (max-width: 640px) {
+    .address { overflow-wrap: anywhere; }
+}
 .error { color: var(--danger-text); margin: 0; }
 .chip-gap { margin-inline-start: 6px; }
 </style>

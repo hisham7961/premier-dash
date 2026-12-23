@@ -142,7 +142,9 @@ permission than reading data.
   dashboard hold separate tokens.
 - **Rate limiting** — on sign-in, on the two-factor challenge and on stopping a recovery, by both IP
   and account.
-- **Sessions and devices** — listed per user, revocable by the owner.
+- **Sessions and devices** — each person sees the devices they are signed in on and ends any of them, or all.
+  Whoever looks after the accounts ends them with a new password or by closing the account. A phone that is
+  signed out is told nothing more.
 - **Recovery of an account** — for somebody who lost their phone and their recovery codes. The owner
   opens it, or somebody given `admin.recover_accounts`, which no role carries as shipped. Each time
   it takes their password and a code from their authenticator, how they made sure who is asking, and
