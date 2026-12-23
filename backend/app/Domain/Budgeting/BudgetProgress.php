@@ -448,6 +448,7 @@ final class BudgetProgress
                 Unavailable::NO_ACTIVITY,
                 'This period has not begun.',
                 ['period_start' => $shape['start']],
+                'لم تبدأ هذه الفترة بعد.',
             );
         }
 
@@ -581,7 +582,7 @@ final class BudgetProgress
         ];
 
         if ($elapsedDays === 0) {
-            $notYet = Metric::unavailable(Unavailable::NO_ACTIVITY, 'This year has not begun.');
+            $notYet = Metric::unavailable(Unavailable::NO_ACTIVITY, 'This year has not begun.', detailAr: 'لم تبدأ هذه السنة بعد.');
 
             return [
                 ...$shape,
@@ -654,6 +655,12 @@ final class BudgetProgress
                     $yearDays,
                     self::MIN_ELAPSED_DAYS_FOR_RUN_RATE,
                 ),
+                detailAr: sprintf(
+                    'أيام السنة %d، وما مضى منها %d فقط. ويلزم مضيّ %d يوماً على الأقل لحساب وتيرة خطية.',
+                    $yearDays,
+                    $elapsedDays,
+                    self::MIN_ELAPSED_DAYS_FOR_RUN_RATE,
+                ),
             );
         }
 
@@ -708,6 +715,7 @@ final class BudgetProgress
             return Metric::unavailable(
                 Unavailable::NO_TARGET_SET,
                 'The budget for this period is zero, so there is no share of it to report.',
+                detailAr: 'موازنة هذه الفترة صفر، فلا توجد نسبة تُحتسب منها.',
             );
         }
 
@@ -727,6 +735,7 @@ final class BudgetProgress
             return Metric::unavailable(
                 Unavailable::NO_TARGET_SET,
                 'The budget for this period is zero, so a variance has no percentage.',
+                detailAr: 'موازنة هذه الفترة صفر، فلا يمكن التعبير عن الفرق بنسبة مئوية.',
             );
         }
 
@@ -759,11 +768,7 @@ final class BudgetProgress
 
     private function withhold(Metric $metric): Metric
     {
-        return Metric::unavailable(
-            $metric->reason ?? Unavailable::DATA_NOT_AVAILABLE,
-            $metric->detail,
-            $metric->meta,
-        );
+        return Metric::missingAs($metric, $metric->meta);
     }
 
     /**

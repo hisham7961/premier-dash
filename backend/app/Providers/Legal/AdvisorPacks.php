@@ -216,7 +216,8 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'state' => ['State', 'الحالة', 'text'],
         ], $this->books->opened($books, static fn (): Collection => LegalFiling::query()
             ->where('legal_entity_id', $entity->id)
-            ->whereIn('company_id', $books)
+            // One of no company is of the entity's own books.
+            ->where(static fn ($whose) => $whose->whereIn('company_id', $books)->orWhereNull('company_id'))
             ->where('period_from', '<=', $to)->where('period_to', '>=', $from)
             ->with(['jurisdiction', 'obligation.rule'])
             ->orderBy('period_from')->orderBy('id')

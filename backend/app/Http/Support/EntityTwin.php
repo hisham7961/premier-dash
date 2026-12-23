@@ -120,6 +120,7 @@ final readonly class EntityTwin
             'formation_date' => $entity->formation_date?->toDateString(),
             'dissolution_date' => $entity->dissolution_date?->toDateString(),
             'functional_currency' => $entity->functional_currency,
+            'tax_residency_country' => $entity->tax_residency_country,
         ];
     }
 

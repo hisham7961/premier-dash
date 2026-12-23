@@ -5,6 +5,7 @@ library;
 
 import '../core/formats.dart';
 import '../l10n/strings.dart';
+import 'json.dart' show mapOf;
 import 'papers.dart';
 
 /// Every status, in the order that asks for attention first.
@@ -28,12 +29,18 @@ String? reasonOf(Strings strings, Json row) =>
     ? null
     : saidOf(strings, row['because']);
 
-/// Whether a day has passed on a duty nobody has shown to be met.
+/// Of a period that was over before anybody looked, with nothing recorded about it since.
+bool isUntold(Json row) =>
+    row['status'] == 'unknown' && mapOf(row['because'])['code'] == 'nothing_is_recorded_about_it';
+
+/// Whether a day has passed on a duty nobody has shown to be met. One that nothing is recorded about
+/// is not said to have been missed.
 bool isLate(Json row, String today) {
   final due = row['due_on'];
 
   return due is String &&
       due.compareTo(today) < 0 &&
+      !isUntold(row) &&
       !const {'compliant', 'not_applicable'}.contains(row['status']);
 }
 

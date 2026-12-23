@@ -44,7 +44,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | being built |
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | being built |
 | `acts` what people do with a company, on the phone | R35.21 | **joined** |
-| `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | being built |
+| `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | **joined** |
 | `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | being built |
@@ -68,9 +68,9 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `when` the day a duty falls | 6 | being built |
 | `law` sources, research, what may put a rule in force | 6 | being built |
 | `lawphone` writing the law on the phone | 3 | not begun |
-| `run` settings, guardrails and tax settings on both clients | 7 | being built |
+| `run` settings, guardrails and tax settings on both clients | 7 | **joined**, all closed |
 | `product` products, harm and recalls | 6 | being built |
-| `company` the life of a company | 7 | not begun |
+| `company` the life of a company | 7 | being built |
 | `risk` risks and cases | 5 | being built |
 | `sim` simulator and expansion | 5 | being built |
 | `papers` contracts, letters, registers | 9 | being built |

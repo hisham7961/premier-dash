@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
+use App\Domain\Legal\Obligations\EarlierPeriods;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\NotWorkedOut;
 use App\Domain\Legal\Obligations\ObligationEngine;
@@ -94,10 +95,11 @@ class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
         CrossBorderReview $crossBorder,
         TaxStanding $standing,
         LicenceRenewals $renewals,
+        EarlierPeriods $earlier,
     ): void {
         // The queue runs as nobody, so the job says whose records it may read: this entity's, and no
         // other's, for as long as it runs.
-        $summary = $context->runOnly($this->legalEntityId, function () use ($engine, $runs, $crossBorder, $standing, $renewals): ?array {
+        $summary = $context->runOnly($this->legalEntityId, function () use ($engine, $runs, $crossBorder, $standing, $renewals, $earlier): ?array {
             $entity = LegalEntity::query()->find($this->legalEntityId);
 
             // A planned entity is not yet a legal person and owes nothing. An obligation recorded
@@ -127,6 +129,11 @@ class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
             // A licence whose renewal a rule dates now has no second duty beside that one.
             if ($this->asOf === null) {
                 $renewals->bringUpToDate($entity);
+
+                // Periods that were over before anybody looked are asked for once, in a job of their own.
+                if ($earlier->isDue($entity)) {
+                    LookBackAtDuties::dispatch($this->legalEntityId);
+                }
             }
 
             return [

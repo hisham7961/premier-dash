@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Monitoring\Watch;
 
+use App\Domain\Access\Book;
+use App\Domain\Legal\EntityBooks;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
@@ -23,5 +25,18 @@ final readonly class Look
     public function entityId(): int
     {
         return (int) $this->entity->id;
+    }
+
+    /**
+     * The books that are closed for it: of each company that may be read, or its own where it is formed
+     * and nobody has confirmed a company on Odoo as its.
+     *
+     * @return list<Book>
+     */
+    public function books(): array
+    {
+        return $this->companyIds === [] && ! $this->entity->isPlanned() && EntityBooks::verifiedCompanies($this->entity) === []
+            ? [Book::ofEntity($this->entity)]
+            : array_map(Book::ofCompany(...), $this->companyIds);
     }
 }

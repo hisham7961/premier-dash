@@ -30,7 +30,7 @@ final class ScenarioSensitivity
     ];
 
     /** How the answer is stated, or which companies it is about, rather than what it supposes of them. */
-    private const NOT_A_SUPPOSITION = [ScenarioInput::CURRENCY, ScenarioInput::DATE, ScenarioInput::ENTITY];
+    private const NOT_A_SUPPOSITION = [ScenarioInput::CURRENCY, ScenarioInput::RATE, ScenarioInput::DATE, ScenarioInput::ENTITY];
 
     /**
      * @param  array<string, mixed>  $asked  the answer to the scenario as it stands
@@ -87,10 +87,17 @@ final class ScenarioSensitivity
                 continue;
             }
 
+            // Several places have each their own, and one figure would stand for none of them. A move
+            // between two companies has one for the two together.
+            $effect = $at['effect'] ?? [];
+            $does = $definition->type === LegalScenarioType::RELOCATION ? ScenarioEffect::onTheGroup($effect) : ScenarioEffect::onTheCompany($effect);
+
             $points[] = [
                 ...$label,
                 'value' => $stepped,
                 'is_the_assumption' => $stepped === $value,
+                'profit' => $does['profit'] ?? null,
+                'left' => $does['left'] ?? null,
                 'liability' => $at['tax']['liability'],
                 'limits_crossed' => count(array_filter($at['legal_impact'], static fn (array $e): bool => ($e['crossed'] ?? null) === true)),
                 'would_apply' => array_sum(array_column($at['counts'], 'would_apply')),
@@ -131,10 +138,14 @@ final class ScenarioSensitivity
             ));
         }
 
-        return array_map(static fn (int $percent): array => [
+        $steps = array_map(static fn (int $percent): array => [
             ['change_percent' => (string) $percent, 'change' => null],
             $percent === 0 ? $value : self::scaled($kind, $value, $percent),
         ], self::STEPS);
+        $asItIs = self::scaled($kind, $value, 0);
+
+        // A tenth more of nothing is nothing, and would stand there as another supposition.
+        return array_values(array_filter($steps, static fn (array $step): bool => $step[0]['change_percent'] === '0' || $step[1] !== $asItIs));
     }
 
     private static function scaled(string $kind, mixed $value, int $percent): mixed

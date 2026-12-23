@@ -82,11 +82,9 @@ final class Delta implements JsonSerializable
         // defect by forgetting to tell six clients about it.
         $inPoints = $definition?->valueType === ValueType::PERCENT;
 
-        $withheld = static fn (string $reason, ?string $detail = null): array => [
-            Metric::unavailable($reason, $detail),
-            Metric::unavailable($reason, $detail),
-            Metric::unavailable($reason, $detail),
-        ];
+        $withheld = static fn (string $reason, ?string $en = null, ?string $ar = null): array => array_fill(
+            0, 3, Metric::unavailable($reason, $en, detailAr: $ar),
+        );
 
         if (! $current->isAvailable() || ! $comparison->isAvailable()) {
             // In the words of the figure that is missing, so that the line of the change says as much as
@@ -120,6 +118,7 @@ final class Delta implements JsonSerializable
                 ...$withheld(
                     Unavailable::MISSING_EXCHANGE_RATE,
                     "These two figures are in different currencies ({$currentMoney->currency} and {$comparisonMoney->currency}), so the change between them cannot be stated without converting one of them first.",
+                    "عملة أحد الرقمين {$currentMoney->currency} وعملة الآخر {$comparisonMoney->currency}، فلا يُذكر التغيّر بينهما إلا بعد تحويل أحدهما.",
                 ),
                 direction: 'unknown',
                 higherIsBetter: $higherIsBetter,
@@ -177,6 +176,7 @@ final class Delta implements JsonSerializable
             $before->isNegative() => Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'The earlier period is negative, so a percentage change would not mean what it appears to mean.',
+                detailAr: 'رقم الفترة السابقة سالب، فلو حُسبت نسبة التغيّر لدلّت على غير ما يبدو منها.',
             ),
             default => null,
         };

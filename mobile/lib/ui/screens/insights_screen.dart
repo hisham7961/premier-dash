@@ -24,6 +24,7 @@ import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'notice_pieces.dart' show accountLink;
 
 class InsightsScreen extends StatefulWidget {
   const InsightsScreen({super.key, required this.auth, required this.filters});
@@ -138,16 +139,18 @@ class _InsightsScreenState extends State<InsightsScreen> {
       body: AsyncView<InsightsAnswer>(
         key: _view,
         load: () => widget.auth.intelligence.insights(widget.filters.analyticsQuery),
-        builder: (context, answer, state) => _Body(answer: answer, onDecide: _decide),
+        builder: (context, answer, state) =>
+            _Body(answer: answer, auth: widget.auth, onDecide: _decide),
       ),
     );
   }
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.answer, required this.onDecide});
+  const _Body({required this.answer, required this.auth, required this.onDecide});
 
   final InsightsAnswer answer;
+  final AuthController auth;
   final Future<void> Function(Insight, String) onDecide;
 
   @override
@@ -216,7 +219,7 @@ class _Body extends StatelessWidget {
         ],
 
         for (final insight in answer.insights) ...[
-          _Finding(insight: insight, onDecide: onDecide),
+          _Finding(insight: insight, auth: auth, onDecide: onDecide),
           const SizedBox(height: 10),
         ],
 
@@ -271,9 +274,10 @@ class _Gap extends StatelessWidget {
 }
 
 class _Finding extends StatefulWidget {
-  const _Finding({required this.insight, required this.onDecide});
+  const _Finding({required this.insight, required this.auth, required this.onDecide});
 
   final Insight insight;
+  final AuthController auth;
   final Future<void> Function(Insight, String) onDecide;
 
   @override
@@ -286,6 +290,16 @@ const _notForTheCard = {'customer_id', 'metric', 'grain', 'sort', 'view', 'direc
 
 class _FindingState extends State<_Finding> {
   bool _method = false;
+
+  Future<void> Function()? _accountOf(BuildContext context, Insight insight) {
+    final account = insight.query['connection'];
+
+    return accountLink(
+      context,
+      account == null ? '${insight.route}' : '${insight.route}?connection=$account',
+      widget.auth,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -400,12 +414,16 @@ class _FindingState extends State<_Finding> {
           ],
 
           const SizedBox(height: 6),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: () => setState(() => _method = !_method),
-              child: Text(strings('insights.how')),
-            ),
+          Wrap(
+            children: [
+              // A finding about one Odoo account leads to that account.
+              if (_accountOf(context, insight) case final follow?)
+                TextButton(onPressed: follow, child: Text(strings('insights.look'))),
+              TextButton(
+                onPressed: () => setState(() => _method = !_method),
+                child: Text(strings('insights.how')),
+              ),
+            ],
           ),
           if (_method)
             Text(

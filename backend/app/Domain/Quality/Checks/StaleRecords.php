@@ -7,7 +7,9 @@ namespace App\Domain\Quality\Checks;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
+use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -66,10 +68,10 @@ final class StaleRecords extends MirrorCheck
             'en' => 'Check that the queue worker is running and that the step\'s last run did not '
                 .'fail, then run the step. Where the cadence was set deliberately long, nothing '
                 .'needs doing — the finding is measured against the cadence itself, so widening it '
-                .'will silence this honestly.',
+                .'will silence this honestly. An account that was switched off on purpose needs nothing.',
             'ar' => 'تأكّد أن عامل الطابور يعمل وأن آخر تشغيل للخطوة لم يفشل، ثم شغّل الخطوة. وحيث '
                 .'ضُبط التواتر طويلاً عن قصد، فلا شيء يلزم — فالملاحظة مقيسة على التواتر نفسه، '
-                .'وتوسيعه يُسكتها بصدق.',
+                .'وتوسيعه يُسكتها بصدق. أما الحساب الموقوف عن قصد فلا يلزمه شيء.',
         ];
     }
 
@@ -105,8 +107,11 @@ final class StaleRecords extends MirrorCheck
         }
 
         $now = CarbonImmutable::now();
-        $findings = [];
+        $findings = $this->switchedOff($rows, $scope);
         $fresh = 0;
+
+        // What nobody reads is not late, and no worker has to be looked at for it.
+        $rows = $rows->whereNotIn('odoo_connection_id', array_column($findings, 'connectionId'));
 
         foreach ($rows as $row) {
             $interval = max(60, (int) ($row->interval_seconds ?: 3600));
@@ -196,11 +201,52 @@ final class StaleRecords extends MirrorCheck
                     'ar' => 'قُرئت '.$fresh.' من أصل '.$rows->count().' خطوة ضمن تواترها الخاص.',
                 ],
                 ['steps_fresh' => $fresh, 'steps_checked' => $rows->count()],
-                (string) $rows->max('last_success_at'),
+                (string) $rows->min('last_success_at'),
             );
         }
 
         return $findings;
+    }
+
+    /**
+     * One finding for each account that somebody switched off: how old its figures are, and that this
+     * is no fault.
+     *
+     * @param  Collection<int, object>  $rows
+     * @return list<Finding>
+     */
+    private function switchedOff(Collection $rows, QualityScope $scope): array
+    {
+        return OdooConnection::query()
+            ->whereIn('id', $rows->pluck('odoo_connection_id')->unique())
+            ->where('is_active', false)
+            ->orderBy('id')
+            ->get(['id'])
+            ->map(function (OdooConnection $account) use ($rows, $scope): Finding {
+                $oldest = (string) $rows->where('odoo_connection_id', $account->id)->min('last_success_at');
+                $days = (int) CarbonImmutable::parse($oldest)->diffInDays(CarbonImmutable::now());
+
+                return $this->warning(
+                    Finding::LOW,
+                    [
+                        'en' => 'This account is switched off and is not being read',
+                        'ar' => 'هذا الحساب موقوف ولا يُقرأ',
+                    ],
+                    [
+                        'en' => 'Its figures stand as they were last read, '.$days.' day'.($days === 1 ? '' : 's').' ago. '
+                            .'Switching the account on again starts the reading where it stopped.',
+                        'ar' => 'أرقامه كما كانت عند آخر قراءة، قبل '.$days.' يوم. وتفعيل الحساب من جديد '
+                            .'يستأنف القراءة من حيث توقفت.',
+                    ],
+                    ['last_success_at' => $oldest, 'days_since' => $days],
+                    $account->id,
+                    $scope->connectionName($account->id),
+                    null,
+                    null,
+                    $oldest,
+                );
+            })
+            ->all();
     }
 
     private function say(int $seconds): string

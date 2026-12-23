@@ -135,7 +135,7 @@ final class ClosingPackages
         }
 
         return [ClosingPackage::query()->create([
-            'company_id' => $period->company_id,
+            ...$period->book()->columns(),
             'closing_period_id' => $period->id,
             'kind' => $kind,
             'language' => $locale === 'ar' ? 'ar' : 'en',
@@ -203,7 +203,7 @@ final class ClosingPackages
             'kind' => (string) $package->kind,
             // The hash of what was taken is on that row. The trail masks anything that looks like a key.
             'report_export_id' => (int) $package->report_export_id,
-        ], actor: $by, companyId: (int) $package->company_id);
+        ], actor: $by, companyId: $package->book()->companyId);
     }
 
     /**
@@ -234,8 +234,8 @@ final class ClosingPackages
         ?ClosingVersion $version,
     ): ReportExport {
         $answer = $snapshot->answer();
-        $company = Company::query()->findOrFail($period->company_id);
-        $entityId = FiscalAnchor::legalEntityIdFor($company);
+        $company = $period->book()->isOwn() ? null : Company::query()->findOrFail($period->company_id);
+        $entityId = $company === null ? (int) $period->legal_entity_id : FiscalAnchor::legalEntityIdFor($company);
         $entity = $entityId === null ? null : LegalEntity::query()->find($entityId);
         $arabic = $locale === 'ar';
         // Its other half is the statements, so somebody who may not take these along still gets the report,
@@ -245,9 +245,11 @@ final class ClosingPackages
         $filters = [
             'from' => $answer['period']['from'],
             'to' => $answer['period']['to'],
-            'companies' => [(int) $company->id],
+            'companies' => $company === null ? [] : [(int) $company->id],
             'closing_period_id' => (int) $period->id,
             ...($entityId === null ? [] : ['legal_entity_id' => $entityId]),
+            // Whoever takes it is asked for the entity, because there is no company to ask them for.
+            ...($company === null ? ['legal_entity_ids' => [$entityId]] : []),
             ...($taxNumbers ? ['carries' => [ReportPackages::TAX_NUMBERS]] : []),
         ];
 
@@ -261,12 +263,12 @@ final class ClosingPackages
                 'currency' => $answer['statements']['balance_sheet']['currency'] ?? null,
                 'rules' => PackVersions::named($answer['rules']),
             ]),
-            function () use ($kind, $snapshot, $answer, $chain, $signature, $version, $entity, $company, $arabic, $locale, $taxNumbers, $lacks): array {
+            function () use ($kind, $snapshot, $answer, $chain, $signature, $version, $entity, $period, $arabic, $locale, $taxNumbers, $lacks): array {
                 $tables = new ClosingPackageTables($this->executor, $snapshot, $arabic);
                 $label = ReportPackages::label($kind)[$arabic ? 'ar' : 'en'];
 
                 return [
-                    'title' => $label.': '.$company->displayName().($arabic ? '، ' : ', ')
+                    'title' => $label.': '.$period->books($arabic ? 'ar' : 'en').($arabic ? '، ' : ', ')
                         .PeriodName::between($answer['period']['from'], $answer['period']['to'], $locale),
                     'class' => $kind === ReportPackages::ANNUAL ? ArtifactClass::ACCOUNTING_STATEMENT : ArtifactClass::WORKPAPER,
                     'notes' => [

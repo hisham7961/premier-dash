@@ -51,7 +51,7 @@ final class FirstReading
     /**
      * Where one account is with it.
      *
-     * @return array{state: string, ended_at: ?string, datasets: int, arrived: int, missing: list<array{dataset: string, state: string, failures: int, reason: ?array<string, mixed>}>}
+     * @return array{state: string, ended_at: ?string, datasets: int, arrived: int, missing: list<array{dataset: string, name: array{en: string, ar: string}, state: string, failures: int, reason: ?array<string, mixed>}>}
      */
     public static function of(OdooConnection $connection): array
     {
@@ -70,6 +70,7 @@ final class FirstReading
             'arrived' => $datasets->count() - $missing->count(),
             'missing' => $missing->map(static fn (array $one, string $key): array => [
                 'dataset' => $key,
+                'name' => AccountInWords::dataset($key),
                 'state' => $one['state'],
                 'failures' => $one['failures'],
                 'reason' => $one['failures'] > 0 ? SyncFailure::describe($one['code']) : null,

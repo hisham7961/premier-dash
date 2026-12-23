@@ -778,6 +778,8 @@ final class DemoDatasetGenerator
                         'currency_id' => [$this->currencyId($currency), $currency],
                         'sequence' => 10 + $l * 10,
                         'display_type' => false,
+                        // Odoo says it of every line, and the demonstration bills no down payment.
+                        'is_downpayment' => false,
                         // [] is "no tax applied", which for the Kuwaiti company is the
                         // truth rather than a gap. A zero-rated export still names its tax.
                         'tax_id' => $tax['tax'] === null ? [] : [$tax['tax']],
@@ -1786,6 +1788,7 @@ final class DemoDatasetGenerator
             'matching_number' => false,
             'reconciled' => false,
             'display_type' => $displayType,
+            'is_downpayment' => false,
             'quantity' => '0',
             'price_unit' => '0',
             'discount' => '0',

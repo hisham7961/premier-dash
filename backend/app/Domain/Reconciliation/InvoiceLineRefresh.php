@@ -6,6 +6,7 @@ namespace App\Domain\Reconciliation;
 
 use App\Domain\Odoo\ServerIdentity;
 use App\Models\Company;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\SyncJob;
 use App\Models\SyncRun;
@@ -20,6 +21,9 @@ use Illuminate\Support\Facades\DB;
  * it: Odoo returns the lines of the documents with their kind, and what it does not return is marked as
  * gone. This says what is still unknown, what the last such pass did and what comes next. It reads the
  * platform's own tables and asks Odoo nothing.
+ *
+ * The same pass brings Odoo's word on which lines are a down payment. Without it a quantity is an estimate,
+ * so an account whose lines are all of a known kind is not settled before that is known too.
  */
 final readonly class InvoiceLineRefresh
 {
@@ -40,7 +44,16 @@ final readonly class InvoiceLineRefresh
     /** This Odoo does not say what kind of line each one is. Its quantities stay unavailable. */
     public const NOT_SAID = 'odoo_does_not_say';
 
+    /** Every kind is known, and of some lines nobody has said whether they are a down payment. */
+    public const DOWN_PAYMENTS_NOT_READ = 'down_payments_not_read';
+
+    /** The same, on an Odoo that has no such field. The quantities stay estimates. */
+    public const DOWN_PAYMENTS_NOT_SAID = 'down_payments_not_said';
+
     public const DONE = 'done';
+
+    /** The states another reading of the lines can end. */
+    public const READING_HELPS = [self::READ_AGAIN, self::ALLOW, self::DOWN_PAYMENTS_NOT_READ];
 
     /** The first Odoo that says it of every line of a document. */
     private const SAYS_SINCE = 16;
@@ -49,8 +62,9 @@ final readonly class InvoiceLineRefresh
      * @return array{
      *     state: string,
      *     held: int, of_a_known_kind: int, of_no_known_kind: int, not_of_the_document: int, marked_gone: int,
+     *     no_down_payment_answer: int,
      *     not_asked_for: int,
-     *     companies: list<array{company_id: int, is_read: bool, held: int, of_a_known_kind: int, of_no_known_kind: int, not_of_the_document: int, marked_gone: int}>,
+     *     companies: list<array{company_id: int, is_read: bool, held: int, of_a_known_kind: int, of_no_known_kind: int, not_of_the_document: int, no_down_payment_answer: int, marked_gone: int}>,
      *     last_pass: ?array{job_id: int, status: string, started_at: ?string, finished_at: ?string, read: int, marked_gone: int, refused: int, duration_ms: ?int},
      *     expected: array{requests: int, seconds: ?int},
      *     would_go: ?array{lines: int, quantity: string, documents: int, documents_whose_money_would_change: int},
@@ -62,13 +76,17 @@ final readonly class InvoiceLineRefresh
         $companies = self::perCompany($connection);
         $sum = static fn (string $key): int => array_sum(array_column($companies, $key));
         $last = self::lastPass($connection);
+        $kindsAreKnown = $sum('of_no_known_kind') + $sum('not_of_the_document') === 0;
 
         $state = match (true) {
             $last !== null && in_array($last->status, ['queued', 'running'], true) && ! self::isStale($last) => self::UNDER_WAY,
             $sum('held') === 0 => self::NOTHING_HELD,
-            $sum('of_no_known_kind') + $sum('not_of_the_document') === 0 => self::DONE,
-            self::doesNotSay($connection, $last, $sum('of_a_known_kind')) => self::NOT_SAID,
+            $kindsAreKnown && $sum('no_down_payment_answer') === 0 => self::DONE,
+            $kindsAreKnown && ! self::hasTheField($connection) => self::DOWN_PAYMENTS_NOT_SAID,
+            ! $kindsAreKnown && self::doesNotSay($connection, $last, $sum('of_a_known_kind')) => self::NOT_SAID,
+            // What Odoo did not return has had no answer from it either, so asking once more changes nothing.
             ($last->records_removal_refused ?? 0) > 0 => self::ALLOW,
+            $kindsAreKnown => self::DOWN_PAYMENTS_NOT_READ,
             default => self::READ_AGAIN,
         };
 
@@ -78,6 +96,7 @@ final readonly class InvoiceLineRefresh
             'of_a_known_kind' => $sum('of_a_known_kind'),
             'of_no_known_kind' => $sum('of_no_known_kind'),
             'not_of_the_document' => $sum('not_of_the_document'),
+            'no_down_payment_answer' => $sum('no_down_payment_answer'),
             'marked_gone' => $sum('marked_gone'),
             'not_asked_for' => array_sum(array_map(static fn (array $row): int => $row['is_read'] ? 0 : $row['held'], $companies)),
             'companies' => $companies,
@@ -97,7 +116,7 @@ final readonly class InvoiceLineRefresh
         ];
     }
 
-    /** @return list<array{company_id: int, is_read: bool, held: int, of_a_known_kind: int, of_no_known_kind: int, not_of_the_document: int, marked_gone: int}> */
+    /** @return list<array{company_id: int, is_read: bool, held: int, of_a_known_kind: int, of_no_known_kind: int, not_of_the_document: int, no_down_payment_answer: int, marked_gone: int}> */
     private static function perCompany(OdooConnection $connection): array
     {
         $rows = DB::table('invoice_items')
@@ -109,6 +128,7 @@ final readonly class InvoiceLineRefresh
                 count(*) filter (where removed_at is null and display_type = 'product') as known,
                 count(*) filter (where removed_at is null and display_type is null) as unknown,
                 count(*) filter (where removed_at is null and display_type <> 'product') as other,
+                count(*) filter (where removed_at is null and display_type = 'product' and is_downpayment is null) as unanswered,
                 count(*) filter (where removed_at is not null) as gone")
             ->get();
 
@@ -127,6 +147,7 @@ final readonly class InvoiceLineRefresh
             'of_a_known_kind' => (int) $row->known,
             'of_no_known_kind' => (int) $row->unknown,
             'not_of_the_document' => (int) $row->other,
+            'no_down_payment_answer' => (int) $row->unanswered,
             'marked_gone' => (int) $row->gone,
         ])->all();
     }
@@ -160,6 +181,17 @@ final readonly class InvoiceLineRefresh
         return $major === null
             ? $known === 0 && $last?->status === 'succeeded' && $last->records_read > 0
             : $major < self::SAYS_SINCE;
+    }
+
+    /** Whether this Odoo can say of a line that it is a down payment. Where nobody has looked yet, it may. */
+    private static function hasTheField(OdooConnection $connection): bool
+    {
+        $known = OdooCapability::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('model', 'account.move.line')
+            ->first();
+
+        return blank($known?->fields) || $known->presentFields(['is_downpayment']) !== [];
     }
 
     /**

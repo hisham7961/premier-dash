@@ -9,6 +9,7 @@ use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
 use App\Domain\Support\RefusedInBoth;
 use App\Http\Middleware\ApiContract;
+use App\Http\Middleware\AskOnceWhileReading;
 use App\Http\Middleware\AuthorityStandsUnderTheAddress;
 use App\Http\Middleware\EnforceGuardrail;
 use App\Http\Middleware\EnsureAccountActive;
@@ -75,6 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
          * error responses too, which it does because it wraps whatever came back.
          */
         $middleware->appendToGroup('api', StampPlatformState::class);
+        $middleware->appendToGroup('api', AskOnceWhileReading::class);
 
         // Behind authentication, for the opposite reason: it has to know who the caller is
         // before it can ask whether that account is still allowed in. Group middleware
@@ -286,10 +288,12 @@ return Application::configure(basePath: dirname(__DIR__))
             $inArabic = app()->getLocale() === 'ar';
 
             // What was wrong with each field is said in the reader's language alone, so the first of
-            // it takes the place of the general sentence in that language and not in the other.
+            // it takes the place of the general sentence. In Arabic it stands in `message` as well: the
+            // phone app of the release before reads that one alone, in either language.
             if ($e instanceof ValidationException) {
                 $payload['errors'] = $e->errors();
-                $payload[$inArabic ? 'message_ar' : 'message'] = $e->getMessage();
+                $payload['message'] = $e->getMessage();
+                $payload['message_ar'] = $inArabic ? $e->getMessage() : $arabic;
             }
 
             if ($e instanceof InvalidAnalyticsQuery) {

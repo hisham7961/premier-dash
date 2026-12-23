@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Filings;
 use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Legal\ProblemSentences;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 
 /**
@@ -29,11 +30,11 @@ final class FilingWords
         'unknown:authority' => ['Choose one of the authorities of the country this duty comes from.', 'اختر إحدى جهات الدولة التي يأتي منها هذا الواجب.'],
         'unknown:form' => ['There is no such form.', 'لا يوجد نموذج بهذا المعرّف.'],
         'unknown:taxonomy' => ['There is no such taxonomy.', 'لا يوجد تصنيف بهذا المعرّف.'],
+        'unknown:layout' => ['There is no such layout.', 'لا يوجد تنسيق بهذا المعرّف.'],
         'unknown:filing' => ['There is no such filing.', 'لا يوجد إقرار بهذا المعرّف.'],
         'unknown:subject' => ['What this request was about is no longer on record.', 'لم يعد ما يتعلق به هذا الطلب مسجَّلاً.'],
         'unknown:document' => ['There is no such document on this entity\'s file.', 'لا يوجد مستند بهذا المعرّف في ملف هذا الكيان.'],
         'entity_is_planned' => ['This entity is only planned. Nothing can be filed for a business that has not been registered.', 'هذا الكيان مخطط له فقط. ولا يُقدَّم إقرار عن منشأة لم تُسجَّل بعد.'],
-        'entity_has_no_books' => ['No company\'s books here are confirmed as this entity\'s, so there is nothing to work a filing out from.', 'لا توجد هنا دفاتر شركة مؤكدة لهذا الكيان، فلا أساس يُحتسب منه الإقرار.'],
         'name_the_books' => ['This entity keeps more than one set of books. Say which one the filing is for.', 'لهذا الكيان أكثر من دفتر. حدّد الدفتر الذي يخصه الإقرار.'],
         'obligation_does_not_apply' => ['This duty was found not to apply to the entity.', 'تبيّن أن هذا الواجب لا ينطبق على الكيان.'],
         'period_not_stated' => ['Say which period the filing is for.', 'حدّد الفترة التي يخصها الإقرار.'],
@@ -94,6 +95,73 @@ final class FilingWords
         'identifier_unknown' => ['Say which of the entity\'s numbers identifies it in this taxonomy.', 'حدّد أيّ أرقام الكيان يعرّفه في هذا التصنيف.'],
         'scheme_not_an_address' => ['The identifier scheme is written as an address.', 'يُكتب نظام المعرّفات على هيئة عنوان.'],
         'state_moved' => ['It has changed since this was asked.', 'تغيّر منذ أن قُدِّم هذا الطلب.'],
+
+        // An authority's own layout, as it is described.
+        'layout_not_approved' => ['This version of the layout has not been approved for use here.', 'هذا الإصدار من التنسيق غير معتمد للاستخدام هنا.'],
+        'layout_retired' => ['This version of the layout has been withdrawn from use.', 'سُحب هذا الإصدار من التنسيق من الاستخدام.'],
+        'layout_not_for_this_period' => ['This version of the layout is not for a period that ends on that day.', 'هذا الإصدار من التنسيق ليس لفترة تنتهي في ذلك اليوم.'],
+        'layout_of_another_authority' => ['This layout belongs to another authority.', 'هذا التنسيق يخص جهة أخرى.'],
+        'layout_of_another_form' => ['This layout belongs to another form, or to another version of this one.', 'هذا التنسيق يخص نموذجاً آخر، أو إصداراً آخر من هذا النموذج.'],
+        'layout_and_taxonomy' => ['A document is written in a taxonomy or in the authority\'s own layout. Name one of the two.', 'يُكتب المستند بتصنيف أو بتنسيق الجهة، فاختر أحدهما.'],
+        'no_places' => ['Describe at least one place in the file.', 'صِف موضعاً واحداً في الملف على الأقل.'],
+        'place_not_named' => ['Every place in the file needs the name the authority gives it.', 'لكل موضع في الملف اسم تعطيه له الجهة، فاكتبه.'],
+        'place_key_not_readable' => ['The key "{of}" may hold only letters, digits, dots, hyphens and underscores.', 'المفتاح "{of}" لا يقبل سوى الأحرف اللاتينية والأرقام والنقطة والشرطة والشرطة السفلية.'],
+        'place_named_twice' => ['Two places have the key "{of}".', 'موضعان بالمفتاح "{of}".'],
+        'place_source_unknown' => ['"{of}" does not say what goes into it.', 'لا يبيّن "{of}" ما يُكتب فيه.'],
+        'place_field_unknown' => ['"{of}" is filled from a field the form does not have.', 'يُملأ "{of}" من خانة ليست في النموذج.'],
+        'place_fact_unknown' => ['"{of}" asks for something that is not kept about an entity.', 'يطلب "{of}" معلومة لا تُحفظ عن الكيان.'],
+        'place_text_not_given' => ['"{of}" is always the same text. Write that text.', '"{of}" نص ثابت، فاكتب هذا النص.'],
+        'place_sign_of_no_amount' => ['"{of}" is to say the sign of a field that holds no amount.', 'يُراد من "{of}" أن يبيّن إشارة خانة لا تحمل مبلغاً.'],
+        'place_signs_not_given' => ['Say what "{of}" holds for an amount above nought and for one below it.', 'حدّد ما يُكتب في "{of}" للمبلغ الموجب وللمبلغ السالب.'],
+        'place_sign_is_nowhere' => ['"{of}" is written without its sign, and no other place says the sign.', 'يُكتب "{of}" بلا إشارة، ولا يبيّنها موضع آخر.'],
+        'place_counts_nothing' => ['Say what "{of}" counts. It has to be something that is repeated.', 'حدّد ما يعدّه "{of}"، ولا يُعدّ إلا ما يتكرر.'],
+        'place_is_not_repeated' => ['"{of}" says something about each time it is written, and it stands where nothing is repeated.', 'يصف "{of}" كل مرة يُكتب فيها، وهو في موضع لا يتكرر.'],
+        'place_decimals_not_stated' => ['"{of}" is written without a mark for its decimals, so say how many there are.', 'يُكتب "{of}" بلا فاصلة عشرية، فحدّد عدد المنازل.'],
+        'place_is_never_cut' => ['Only words can be cut to fit "{of}". An amount, a day or a number that is cut is another one.', 'لا يُقتطع في "{of}" سوى الكلمات، فالمبلغ أو التاريخ أو الرقم إذا اقتُطع صار غيره.'],
+        'place_cannot_be_left_out' => ['"{of}" cannot be left out, because everything after it would move. Leave it blank instead.', 'لا يُحذف "{of}" لأن ما بعده ينزاح عن موضعه. اتركه فارغاً بدلاً من ذلك.'],
+        'place_has_another_character' => ['"{of}" uses a character the file cannot hold.', 'في "{of}" حرف لا يتسع له ترميز الملف.'],
+        'place_name_not_for_xml' => ['"{of}" cannot be the name of an element or an attribute.', 'لا يصلح "{of}" اسماً لعنصر أو سمة.'],
+        'place_prefix_unknown' => ['The prefix of "{of}" is not among the namespaces of the file.', 'بادئة "{of}" ليست ضمن مساحات الأسماء في الملف.'],
+        'place_attribute_of_nothing' => ['Say which element "{of}" is an attribute of.', 'حدّد العنصر الذي تعود إليه السمة "{of}".'],
+        'place_attribute_twice' => ['An element has the attribute "{of}" once.', 'لا تتكرر السمة "{of}" في العنصر الواحد.'],
+        'place_is_a_second_root' => ['An XML file has one element everything else stands in. Say what "{of}" stands in.', 'لملف XML عنصر واحد يضم كل ما عداه. حدّد العنصر الذي يقع فيه "{of}".'],
+        'place_root_is_repeated' => ['"{of}" holds the whole file and cannot be repeated.', 'يضم "{of}" الملف كله، فلا يتكرر.'],
+        'place_parent_unknown' => ['"{of}" stands in an element that is not described.', 'يقع "{of}" في عنصر غير موصوف.'],
+        'place_inside_itself' => ['"{of}" stands inside itself.', 'يقع "{of}" داخل نفسه.'],
+        'place_holds_two_things' => ['"{of}" holds other elements, so it cannot hold a value as well.', 'يضم "{of}" عناصر أخرى، فلا يحمل قيمة معها.'],
+        'place_repeated_twice' => ['"{of}" is repeated inside something that is repeated already.', 'يتكرر "{of}" داخل ما يتكرر أصلاً.'],
+        'place_record_unknown' => ['Say which record "{of}" stands in.', 'حدّد السطر الذي يقع فيه "{of}".'],
+        'place_has_no_position' => ['Say at which character "{of}" begins and how many it takes.', 'حدّد الحرف الذي يبدأ عنده "{of}" وعدد الأحرف التي يشغلها.'],
+        'place_overlaps' => ['"{of}" begins before the place in front of it ends.', 'يبدأ "{of}" قبل أن ينتهي الموضع الذي يسبقه.'],
+        'place_past_the_end' => ['"{of}" goes past the end of its record.', 'يتجاوز "{of}" نهاية السطر.'],
+        'place_filled_with_one_character' => ['"{of}" is filled up with one character, not with several.', 'يُملأ الباقي من "{of}" بحرف واحد لا بأكثر.'],
+        'namespace_prefix_not_readable' => ['"{of}" cannot be the prefix of a namespace.', 'لا يصلح "{of}" بادئةً لمساحة أسماء.'],
+        'namespace_named_twice' => ['The prefix "{of}" stands for two namespaces.', 'تدل البادئة "{of}" على مساحتي أسماء.'],
+        'namespace_without_an_address' => ['Write the address of the namespace with the prefix "{of}", without spaces.', 'اكتب عنوان مساحة الأسماء ذات البادئة "{of}" بلا مسافات.'],
+        'no_records' => ['Say which records the file is made of.', 'حدّد الأسطر التي يتألف منها الملف.'],
+        'record_key_not_readable' => ['The key "{of}" may hold only letters, digits, dots, hyphens and underscores.', 'المفتاح "{of}" لا يقبل سوى الأحرف اللاتينية والأرقام والنقطة والشرطة والشرطة السفلية.'],
+        'record_named_twice' => ['The record "{of}" is described twice.', 'السطر "{of}" موصوف مرتين.'],
+        'record_has_another_character' => ['The type of the record "{of}" uses a character the file cannot hold.', 'في نوع السطر "{of}" حرف لا يتسع له ترميز الملف.'],
+        'record_is_empty' => ['Nothing is described in the record "{of}".', 'لم يوصف شيء في السطر "{of}".'],
+        'record_has_a_gap' => ['Not every character of the record "{of}" is described. What is always blank is described as well.', 'لم توصف كل أحرف السطر "{of}". ويوصف كذلك ما يبقى فارغاً دائماً.'],
+        'record_ends_too_soon' => ['What is described of the record "{of}" ends before the record does.', 'ينتهي الموصوف من السطر "{of}" قبل نهاية السطر.'],
+        'record_type_is_nowhere' => ['The record "{of}" has a type, and no place in it holds that type.', 'للسطر "{of}" نوع، ولا يحمله أي موضع فيه.'],
+        'sheet_name_not_usable' => ['A spreadsheet does not take this as the name of a sheet.', 'لا يصلح هذا اسماً لورقة في جدول بيانات.'],
+        'rows_run_together' => ['The rows of a sheet need something that ends them.', 'تحتاج صفوف الجدول إلى ما ينهيها.'],
+        'schema_is_for_xml' => ['Only a layout for an XML file is held against a schema.', 'لا يُقارن بمخطط إلا تنسيق لملف XML.'],
+        'file_not_a_schema' => ['This file is not an XML schema.', 'هذا الملف ليس مخطط XML.'],
+        'schema_too_large' => ['The files of one schema may not come to more than 8 MB.', 'لا يجوز أن تتجاوز ملفات المخطط الواحد 8 ميغابايت.'],
+        'schema_without_the_root' => ['No file of the schema declares the element "{of}" in the namespace the layout gives it.', 'لا يعرّف أي ملف من ملفات المخطط العنصر "{of}" في مساحة الأسماء المحددة له في التنسيق.'],
+        'schema_file_missing' => ['The schema also needs the file "{of}". Upload it too.', 'يحتاج المخطط كذلك إلى الملف "{of}"، فارفعه أيضاً.'],
+        'schema_not_usable' => ['The schema cannot be read as it is, so nothing can be held against it.', 'لا يمكن قراءة المخطط كما هو، فلا يُقارن به شيء.'],
+
+        // A filing put into such a layout.
+        'layout_needs' => ['The layout asks for "{of}", and there is nothing to write there.', 'يطلب التنسيق "{of}"، ولا يوجد ما يُكتب فيه.'],
+        'layout_has_no_room' => ['What belongs in "{of}" is longer than the layout allows.', 'ما يخص "{of}" أطول مما يسمح به التنسيق.'],
+        'layout_would_round' => ['The amount for "{of}" has more decimals than the layout writes, and the layout does not say how to round it.', 'في مبلغ "{of}" منازل عشرية أكثر مما يكتبه التنسيق، ولا يبيّن التنسيق طريقة تقريبه.'],
+        'layout_takes_no_minus' => ['The amount for "{of}" is below nought, and the layout takes none there.', 'مبلغ "{of}" سالب، والتنسيق لا يقبل ذلك في هذا الموضع.'],
+        'layout_lacks_a_character' => ['What belongs in "{of}" has a character the file cannot hold.', 'فيما يخص "{of}" حرف لا يتسع له ترميز الملف.'],
+        'layout_would_be_a_formula' => ['A spreadsheet would take what belongs in "{of}" for a formula.', 'سيعدّ جدول البيانات ما يخص "{of}" معادلة.'],
         'written_by_you' => ['You wrote in this one, so somebody who did not has to approve it.', 'شاركتَ في كتابته، فيعتمده شخص لم يشارك فيها.'],
         'nobody_else_to_approve' => [
             'Nobody here could approve it. That takes somebody with the permission to activate reviewed rules who neither wrote it nor asks for it.',
@@ -106,6 +174,8 @@ final class FilingWords
         'already_amended' => ['A later version already replaces this one.', 'يحل محلّ هذا الإقرار إصدار لاحق.'],
         'reason_not_given' => ['Say why.', 'اذكر السبب.'],
         'answer_unknown' => ['The form has no field to type into called "{of}".', 'لا توجد في النموذج خانة تُكتب بالاسم "{of}".'],
+        'not_typed_here' => ['"{of}" is not typed by hand. It follows from the books, from the other lines or from an approved rule.', 'لا يُكتب "{of}" يدوياً، فهو يُستخرج من الدفاتر أو من البنود الأخرى أو من قاعدة معتمدة.'],
+        'currency_not_said' => ['Nothing says which currency this company keeps its books in. Record it on the company\'s page, then type the amount.', 'لا شيء يبيّن العملة التي تمسك بها هذه الشركة دفاترها. سجّلها في صفحة الشركة ثم اكتب المبلغ.'],
         'answer_not_readable' => ['"{of}" does not hold a value of its kind.', 'القيمة المكتوبة في "{of}" ليست من نوعها.'],
         'format_unknown' => ['This cannot be made in that format.', 'لا يمكن إعداده بهذه الصيغة.'],
         'held_by_fields' => ['Some fields are not filled.', 'بعض الخانات غير معبّأة.'],
@@ -193,9 +263,13 @@ final class FilingWords
     }
 
     /** Why this version is not the one to use for a period that ends on this day. @return list<string> */
-    public static function whyNotUsable(LegalFormDefinition|LegalTaxonomy $published, int $authorityId, string $periodEnd): array
+    public static function whyNotUsable(LegalFormDefinition|LegalFormLayout|LegalTaxonomy $published, int $authorityId, string $periodEnd): array
     {
-        $kind = $published instanceof LegalTaxonomy ? 'taxonomy' : 'form';
+        $kind = match ($published::class) {
+            LegalTaxonomy::class => 'taxonomy',
+            LegalFormLayout::class => 'layout',
+            default => 'form',
+        };
 
         return array_values(array_filter([
             (int) $published->authority_id !== $authorityId ? $kind.'_of_another_authority' : null,

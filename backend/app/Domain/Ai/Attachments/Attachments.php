@@ -220,7 +220,8 @@ final class Attachments
     }
 
     /**
-     * Take a file that supports the close of one company's books.
+     * Take a file that supports the close of one company's books: an Odoo company's, or null where they
+     * are the own books of a company that is not on Odoo.
      *
      * Kept as an original, like a document of the entity: the photograph of a receipt is taken, and
      * the bytes are sealed. It belongs to the book and not to a legal entity, because the company may
@@ -228,12 +229,12 @@ final class Attachments
      *
      * @throws AttachmentRefused
      */
-    public function storeForClosingPeriod(int $closingPeriodId, User $user, int $companyId, UploadedFile $file): AiAttachment
+    public function storeForClosingPeriod(int $closingPeriodId, User $user, ?int $companyId, UploadedFile $file): AiAttachment
     {
         return $this->ingest(
             $file,
             $user,
-            [$companyId],
+            $companyId === null ? [] : [$companyId],
             sprintf('closing-documents/%d', $closingPeriodId),
             ['closing_period_id' => $closingPeriodId],
             asRecord: true,

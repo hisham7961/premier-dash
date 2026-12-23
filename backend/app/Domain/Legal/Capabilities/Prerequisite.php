@@ -58,6 +58,9 @@ final class Prerequisite
 
     public const LANGUAGE_MODEL = 'language_model';
 
+    /** A model whose provider searches the web, which few of them do and each charges for. */
+    public const WEB_SEARCH = 'web_search';
+
     public const ODOO_ACCOUNT = 'odoo_account';
 
     public const MAIL_SERVICE = 'mail_service';
@@ -92,6 +95,7 @@ final class Prerequisite
         self::PAYROLL_SYSTEM => self::CONNECTION,
         self::TAXONOMY_VALIDATOR => self::SUBSCRIPTION,
         self::LANGUAGE_MODEL => self::SUBSCRIPTION,
+        self::WEB_SEARCH => self::SUBSCRIPTION,
         self::ODOO_ACCOUNT => self::CONNECTION,
         self::MAIL_SERVICE => self::CONNECTION,
         self::OUTGOING_MAIL => self::CONNECTION,

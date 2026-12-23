@@ -8,7 +8,7 @@ use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\LegalFactKey;
 
 /**
- * The numbers, dates, names and periods a document states beside a label.
+ * The numbers, dates, names, periods and amounts a document states beside a label.
  *
  * Labels in English and Arabic, matched against folded text, and nothing else: no model is asked
  * and nothing is inferred. A figure with no label near it is not proposed, because the reader of a
@@ -63,8 +63,39 @@ final class ValueReader
         'distributor' => 'distributor|(?:ال)?موزع',
     ];
 
-    /** @return list<ProposedValue> */
-    public function read(DocumentText $text, string $category): array
+    /** More amounts than this are the lines of an invoice or an account, and nobody confirms those here. */
+    private const MOST_AMOUNTS = 12;
+
+    /** How far from its label an amount can stand and still be what the label speaks of. */
+    private const NEAR = 60;
+
+    /**
+     * What an amount is for, each with the words that say so. Order matters: "the fine payable" is a fine.
+     */
+    private const AMOUNTS = [
+        'penalty' => ['penalt(?:y|ies)|fines?|surcharges?|(?:ال)?غرام(?:ه|ات)|(?:ال)?مخالف(?:ه|ات)\s+(?:ال)?ماليه|(?:ال)?جزاءات?\s+(?:ال)?ماليه?', ProposedValue::CLEAR],
+        'contract_value' => ['(?:contract|agreement)\s+(?:value|price|sum|amount)|(?:value|price)\s+of\s+(?:the|this)\s+(?:contract|agreement)|purchase\s+price|قيمه\s+(?:هذا\s+|هذه\s+)?(?:ال)?(?:عقد|اتفاقيه)|ثمن\s+(?:ال)?(?:شراء|بيع)', ProposedValue::CLEAR],
+        'rent' => ['rent(?:al)?|(?:ال)?ايجار|(?:ال)?اجره', ProposedValue::CLEAR],
+        'capital' => ['(?:share|paid[\s\-]up|authori[sz]ed|issued|subscribed)\s+capital|راس\s*(?:ال)?مال', ProposedValue::CLEAR],
+        'fee' => ['fees?|(?:ال)?رسوم|(?:ال)?رسم|(?:ال)?اتعاب', ProposedValue::CLEAR],
+        'to_pay' => ['(?:amount|sum|balance|total|tax(?:es)?|duty|duties)\s+(?:\S+\s+){0,3}?(?:due|payable|owed|owing|outstanding|assessed|claimed)|pay|settle|remit|payment\s+of|(?:ال)?مستحق(?:ه|ات)?|(?:ال)?مطلوب\s+(?:سداده|دفعه)|سداد|دفع', ProposedValue::CLEAR],
+        'amount' => ['amount|sum|value|total|(?:ال)?مبلغ|(?:ال)?قيمه|(?:ال)?اجمالي', ProposedValue::LIKELY],
+    ];
+
+    /** What an authority's letter wants to be paid. What a company's capital or its rent is, a letter only mentions. */
+    public const OWED = ['penalty', 'to_pay', 'fee', 'amount'];
+
+    /** @return list<string> what an amount read off a paper can be for */
+    public static function amountKinds(): array
+    {
+        return array_keys(self::AMOUNTS);
+    }
+
+    /**
+     * @param  string|null  $home  the currency of the place or the company the paper belongs to
+     * @return list<ProposedValue>
+     */
+    public function read(DocumentText $text, string $category, ?string $home = null): array
     {
         if (! $text->hasWords()) {
             return [];
@@ -76,16 +107,24 @@ final class ValueReader
         // Only a letter waits for an answer. "Within 45 days" in a contract is a clause, and the
         // clause reader quotes it whole.
         $awaitsAnAnswer = in_array($category, [DocumentCategory::GOVERNMENT_CORRESPONDENCE, DocumentCategory::UNCLASSIFIED], true);
+        // Statements are made of amounts. The figures of a year come from the books and not from here.
+        $statesAmounts = ! in_array($category, [DocumentCategory::FINANCIAL_STATEMENT, DocumentCategory::AUDIT_REPORT], true);
+        $amounts = 0;
 
         foreach ($lines as $index => $line) {
             $here = Folded::of($line->words);
             $next = isset($lines[$index + 1]) ? Folded::of($lines[$index + 1]->words) : null;
+            $money = $statesAmounts && $amounts < self::MOST_AMOUNTS
+                ? array_slice($this->amounts($here, $next, $line, $lines[$index + 1] ?? null, $home), 0, self::MOST_AMOUNTS - $amounts)
+                : [];
+            $amounts += count($money);
 
             foreach ([
                 ...$this->identifiers($here, $next, $line, $lines[$index + 1] ?? null),
                 ...$this->dates($here, $next, $line, $lines[$index + 1] ?? null, $awaitsAnAnswer),
                 ...($awaitsAnAnswer ? $this->periods($here, $line) : []),
                 ...$this->parties($here, $next, $line, $lines[$index + 1] ?? null),
+                ...$money,
             ] as $value) {
                 $found[$value->identity()] ??= $value->noSurerThan($text->ceilingOn($line->page));
             }
@@ -262,6 +301,103 @@ final class ValueReader
         }
 
         return $out;
+    }
+
+    /**
+     * Amounts of money, each with what the words beside it say it is for.
+     *
+     * An amount that is a limit ("not more than"), a share of something or so much for each day is not
+     * what anybody owes, and is left in its sentence.
+     *
+     * @return list<ProposedValue>
+     */
+    private function amounts(Folded $here, ?Folded $next, Passage $line, ?Passage $below, ?string $home): array
+    {
+        $written = AmountsInText::in($here, $home);
+        $explained = [];
+        $out = [];
+
+        foreach (self::AMOUNTS as $kind => [$label, $confidence]) {
+            if (preg_match_all('/(?<!\p{L})(?:'.$label.')(?!\p{L})/ui', $here->text, $labels, PREG_OFFSET_CAPTURE) === false) {
+                continue;
+            }
+
+            foreach ($labels[0] as [$words, $at]) {
+                $end = $at + strlen($words);
+
+                // "Including penalties" says what else is in an amount, and "the maximum fine" how high one can be.
+                if (preg_match('/(?:including|inclusive\s+of|excluding|plus|maximum|minimum|highest|lowest|شامل(?:ه|ا)?|متضمن(?:ه|ا)?|بما\s+في(?:ها|\s+ذلك)|(?:ال)?حد\s+(?:ال)?(?:اقصي|ادني)|(?:اقصي|ادني))\s+(?:(?:the|any|all)\s+)?$/ui', substr($here->text, 0, $at)) === 1) {
+                    continue;
+                }
+
+                [$found, $passage] = [self::nearest($here->text, $written, $explained, $at, $end, $kind), $line];
+
+                // Printed as a table: what it is on one line, and the amount alone on the next.
+                if ($found === null && $written === [] && $next !== null && $below !== null && trim(substr($here->text, $end), " \t:.-") === '') {
+                    $under = AmountsInText::in($next, $home)[0] ?? null;
+
+                    if ($under !== null && trim(substr($next->text, 0, $under['at']), " \t:.-") === '') {
+                        [$found, $passage] = [$under, self::withNext($line, $below)];
+                    }
+                }
+
+                // One amount is for one thing, the most particular that claims it.
+                if ($found === null) {
+                    continue;
+                }
+
+                $explained[$found['at']] = true;
+                $out[] = new ProposedValue(
+                    LegalFactKey::DOCUMENT_AMOUNT,
+                    ['kind' => $kind, 'amount' => $found['amount'], 'currency' => $found['currency']],
+                    $passage,
+                    $found['sure'] ? $confidence : ProposedValue::UNSURE,
+                );
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The amount a label speaks of: one that stands right before it, or the first after it.
+     *
+     * @param  list<array{amount: string, currency: string, at: int, length: int, sure: bool}>  $written
+     * @param  array<int, true>  $explained  where the amounts stand that another label claimed
+     * @return array{amount: string, currency: string, at: int, length: int, sure: bool}|null
+     */
+    private static function nearest(string $text, array $written, array $explained, int $at, int $end, string $kind): ?array
+    {
+        foreach ($written as $one) {
+            $from = $one['at'] + $one['length'];
+
+            // "AED 5,000 as a fine", and never "AED 5,000, fees".
+            if ($from <= $at && ! isset($explained[$one['at']])
+                && preg_match('/^[\s(\-]{1,3}(?:(?:as|being|for|in|of|عن|بصفه|قيمه|ك)\s+)?(?:(?:a|an|the|its)\s+)?$/ui', substr($text, $from, $at - $from)) === 1
+                && self::isOwed($text, '', $one, $kind)) {
+                return $one;
+            }
+
+            if ($one['at'] >= $end) {
+                $between = substr($text, $end, $one['at'] - $end);
+
+                return ! isset($explained[$one['at']]) && mb_strlen($between) <= self::NEAR
+                    && preg_match('/[.!?؟;]\s/u', $between) !== 1 && self::isOwed($text, $between, $one, $kind) ? $one : null;
+            }
+        }
+
+        return null;
+    }
+
+    /** @param  array{at: int, length: int}  $one */
+    private static function isOwed(string $text, string $between, array $one, string $kind): bool
+    {
+        $limit = '/(?:between|(?:not\s+)?(?:less|more)\s+than|not\s+exceed(?:ing)?|up\s+to|at\s+(?:least|most)|(?:maximum|minimum)(?:\s+of)?|(?:لا\s+)?(?:يقل|تقل|يزيد|تزيد|يتجاوز|تتجاوز)(?:\s+(?:عن|علي))?|بحد\s+(?:ادني|اقصي)|ما\s+بين|حتي)\s*(?:\S+\s+){0,2}$/ui';
+        $each = '/^\W{0,3}(?:per|a|an|each|every|for\s+(?:each|every)|عن\s+كل|لكل|في)\s+(?:\S+\s+)?(?:day|week|month|unit|item|kilo|يوم|اسبوع|شهر|وحده|قطعه)|^\W{0,3}(?:daily|weekly|يوميا|اسبوعيا)/ui';
+
+        // A rent or a fee is told by the month or the year, and its passage says which.
+        return preg_match($limit, $between) !== 1
+            && (in_array($kind, ['rent', 'fee'], true) || preg_match($each, substr($text, $one['at'] + $one['length'], 60)) !== 1);
     }
 
     /** @return list<ProposedValue> */

@@ -257,7 +257,7 @@ Recomputed as `inventory_value` ÷ `cost_of_sales` × days_in_range.
 
 **`delivery_days_late`** · Days late added up across the deliveries that were completed. An early delivery adds nothing; it is not credit against a late one.
 
-**`delivery_on_time_rate`** · Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all — `delivery_completion_rate` is where that shows.
+**`delivery_on_time_rate`** · Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all: “Completed share of deliveries promised” is where that shows.
 
 Recomputed as `deliveries_on_time` ÷ `deliveries_completed` × 100.
 
@@ -308,9 +308,9 @@ Recomputed as `receipt_days_late` ÷ `receipts_completed`.
 | `revenue_with_cost` — Revenue of costed lines (orders) | إيراد البنود ذات التكلفة (حسب أوامر البيع) | money | `additive` | order_date | `net` | `finance.view_profit` |
 | `margin_percent` — Gross margin (orders) | هامش الربح (حسب أوامر البيع) | percent | `ratio` | order_date | `net` | `finance.view_profit` |
 
-**`gross_profit`** · Net revenue less the cost carried on the sales line itself — Odoo's `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.
+**`gross_profit`** · Net revenue less the cost carried on the sales line itself, which Odoo writes when the line is created. Measured on the quantity ordered on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. The gross profit by the books is another figure, read from the posted entries.
 
-**`cost_of_sales`** · The cost carried on the sold lines, over the lines that carry one. The same caveat as gross profit applies to how historical that cost is — see docs/v2/PROFIT.md.
+**`cost_of_sales`** · The cost carried on the sold lines, over the lines that carry one. The same caveat as gross profit applies to how historical that cost is.
 
 **`revenue_with_cost`** · Net revenue restricted to the lines that carry a cost recorded at the time of sale. This is the denominator of gross margin: dividing profit earned on costed lines by revenue that includes uncosted ones would understate the margin by the share of revenue whose cost is simply unknown.
 
@@ -343,7 +343,7 @@ Follows the tax switch: including tax becomes `purchase_cost_incl_tax`, and ther
 
 **`purchase_line_count`** · How many purchase order lines were confirmed in this period.
 
-**`purchase_qty_ordered`** · Quantity on confirmed purchase order lines. The unit named is the product's default unit of measure; a line ordered in a different unit is added in as it stands and is not distinguished.
+**`purchase_qty_ordered`** · Quantity on confirmed purchase order lines. Lines in different units are converted with the ratio Odoo gives, and the figure is withheld where the units do not convert into one another.
 
 **`purchase_qty_received`** · Quantity actually received against confirmed purchase order lines, as Odoo records it.
 
@@ -381,13 +381,13 @@ Recomputed as `purchase_total` ÷ `purchase_order_count`.
 | `returned_qty` — Credit-noted quantity | الكمية على إشعارات الدائن | quantity | `additive` | invoice_date | `none` | `finance.view` |
 | `returned_goods_qty` — Returned goods quantity | كمية البضاعة المرتجعة | quantity | `additive` | movement_date | `none` | `sales.view` |
 
-**`qty_ordered`** · Quantity ordered on confirmed order lines. The unit named is the product's default unit of measure; a line recorded in a different unit is added in as it stands and is not distinguished.
+**`qty_ordered`** · Quantity ordered on confirmed order lines, without down payments. Lines in different units are converted with the ratio Odoo gives, and the figure is withheld where the units do not convert into one another.
 
-**`qty_delivered`** · Quantity actually delivered against confirmed order lines, as Odoo records it.
+**`qty_delivered`** · Quantity actually delivered against confirmed order lines, as Odoo records it, without down payments.
 
-**`qty_invoiced`** · Quantity invoiced against confirmed order lines, as Odoo records it on the order.
+**`qty_invoiced`** · Quantity invoiced against confirmed order lines, as Odoo records it on the order, without down payments.
 
-**`qty_undelivered`** · Ordered quantity still to be delivered: ordered less delivered, floored at zero per line so an over-delivery on one line does not mask a shortfall on another.
+**`qty_undelivered`** · Ordered quantity still to be delivered: ordered less delivered, floored at zero per line so an over-delivery on one line does not mask a shortfall on another. Down payments are left out.
 
 **`average_order_quantity`** · Ordered quantity divided by the number of distinct orders.
 
@@ -397,9 +397,9 @@ Recomputed as `qty_ordered` ÷ `order_count`.
 
 Recomputed as `qty_delivered` ÷ `qty_ordered` × 100.
 
-**`invoiced_qty`** · Quantity on posted customer documents, with credit-note quantities subtracted.
+**`invoiced_qty`** · Quantity on posted customer documents, with credit-note quantities subtracted and down payments left out.
 
-**`returned_qty`** · Quantity on posted credit notes alone. The money side of a return — for the goods that physically came back, see returned goods quantity.
+**`returned_qty`** · Quantity on posted credit notes alone, without down payments. The money side of a return — for the goods that physically came back, see returned goods quantity.
 
 **`returned_goods_qty`** · Quantity on completed goods movements Odoo marked as customer returns — what physically came back, measured on the day it moved.
 
@@ -417,13 +417,13 @@ Recomputed as `qty_delivered` ÷ `qty_ordered` × 100.
 | `average_order_value` — Average order value | متوسط قيمة الطلب | money | `ratio` | order_date | `net` | `sales.view` |
 | `discount_rate` — Discount rate | نسبة الخصم | percent | `ratio` | order_date | `net` | `sales.view` |
 
-**`revenue`** · The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.
+**`revenue`** · The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. “Invoiced total” is the invoiced figure, and the two must never be added.
 
 Follows the tax switch: including tax becomes `revenue_incl_tax`, tax alone becomes `sales_tax`.
 
 **`revenue_incl_tax`** · The value of confirmed order lines as the customer was billed, including the tax Odoo recorded on each line.
 
-**`line_count`** · The number of sellable order lines, excluding Odoo's section and note rows.
+**`line_count`** · The number of sellable order lines, excluding Odoo's section and note rows and the lines Odoo calls a down payment.
 
 **`order_count`** · The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.
 

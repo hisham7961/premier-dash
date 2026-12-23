@@ -29,11 +29,19 @@ String versionName(Strings strings, Json row) {
       : name;
 }
 
-/// "PDF, in Arabic": what a document is told from the others by.
-String documentName(Strings strings, Json document) => strings('legal.filing.documents.called', {
-  'format': isolated(formatName(document['format'])),
-  'language': strings('legal.filing.documents.in.${document['language']}'),
-});
+/// "PDF, in Arabic", or the authority's own layout where it is in one: what a document is told from
+/// the others by.
+String documentName(Strings strings, Json document) {
+  final format = isolated(formatName(document['format']));
+  final layout = inLanguage(strings, document['layout'], document['layout_ar']);
+
+  return layout == null
+      ? strings('legal.filing.documents.called', {
+          'format': format,
+          'language': strings('legal.filing.documents.in.${document['language']}'),
+        })
+      : strings('legal.filing.documents.laidOut', {'format': format, 'layout': isolated(layout)});
+}
 
 /// A figure with every decimal the server sent: a filing is copied from here digit by digit.
 String exactly(Formats formats, Object? raw) {

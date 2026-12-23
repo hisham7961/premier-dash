@@ -6,14 +6,20 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\AccountInWords;
+use App\Domain\Analytics\Support\FirstReading;
+use App\Domain\Notifications\WaitingAlerts;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Reconciliation\InvoiceLineRefresh;
+use App\Domain\Sync\AccountHealth;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\SyncFailure;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ChosenAccount;
+use App\Http\Support\WaitingAlertsView;
 use App\Jobs\RefreshOdooCapabilities;
 use App\Jobs\RunOdooSyncCycle;
 use App\Jobs\VerifySyncCompleteness;
@@ -47,7 +53,10 @@ final class SyncController extends Controller
 {
     private const STALE_INTERVAL_MULTIPLIER = 3;
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly ChosenAccount $account,
+    ) {}
 
     public function status(Request $request): JsonResponse
     {
@@ -86,6 +95,7 @@ final class SyncController extends Controller
 
             return [
                 'step_key' => $checkpoint->step_key,
+                'name' => AccountInWords::dataset($checkpoint->step_key),
                 'model' => $checkpoint->model,
                 'interval_seconds' => $interval,
                 // Where that number came from, because three things can set it and an owner
@@ -169,18 +179,28 @@ final class SyncController extends Controller
             ->orderByDesc('id')
             ->first();
 
+        $health = AccountHealth::of($connection);
+
         return response()->json([
             'data' => [
                 'connection' => [
                     'id' => $connection->id,
                     'name' => $connection->name,
                     'provider' => $connection->provider,
+                    'is_active' => $connection->is_active,
                     'is_demo' => $connection->isMock(),
-                    'health_state' => $connection->health_state,
-                    'circuit_state' => $connection->circuit_state,
+                    'health_state' => $health['state'],
+                    'circuit_state' => $health['circuit_state'],
+                    // What the last reading of this account met with, and until when it is left alone.
+                    'health' => $health,
                     'read_only_verified' => $connection->isVerified(),
                     'api_key_days_remaining' => $connection->keyDaysRemaining(),
                 ],
+                // The accounts this reader may choose between here.
+                'accounts' => $this->account->choices(),
+                // Why a synchronisation asked for now would be refused, or null.
+                'blocking' => $this->whatHoldsItUp($connection),
+                'first_reading' => $this->firstReading($connection),
                 'steps' => $steps,
                 'not_offered' => $notOffered,
                 'recent_jobs' => $recent,
@@ -354,14 +374,20 @@ final class SyncController extends Controller
         // failures. An owner who presses Sync on an account whose address nobody has approved gets
         // the step, the reason and the route that advances it — not a queued run, a green-looking
         // progress bar and thirty datasets reporting a host they have never heard of.
-        if (($blocking = OdooSetupGuide::blockingSynchronisation($connection)) !== null) {
+        if (($blocking = $this->whatHoldsItUp($connection)) !== null) {
+            $say = static fn (string $locale): string => (string) trans('odoo.refused.setup_incomplete', [
+                'account' => "\u{2068}{$connection->name}\u{2069}",
+                'reason' => $blocking['reason_text'][$locale],
+            ], $locale);
+
             return response()->json([
                 'error' => 'setup_incomplete',
-                'message' => 'This account is not ready to synchronise yet.',
-                'message_ar' => 'هذا الحساب غير جاهز للمزامنة بعد.',
-                'blocked_by_step' => $blocking['key'],
+                'message' => $say('en'),
+                'message_ar' => $say('ar'),
+                'blocked_by_step' => $blocking['step'],
                 'reason' => $blocking['reason'],
                 'action' => $blocking['action'],
+                'blocking' => $blocking,
                 'setup' => OdooSetupGuide::for($connection),
             ], 422);
         }
@@ -749,41 +775,47 @@ final class SyncController extends Controller
     /**
      * The account this request is about, and only if the reader administers it.
      *
-     * `connection_id` was always accepted here and was always resolved with a bare lookup, so
-     * `admin.view_sync_health` reached every connected account's synchronisation health —
-     * including accounts the reader holds no company in. That was reachable through the API
-     * from the day the parameter existed; it became reachable from the screen the day the
-     * account became a picker rather than a hardcoded 1, which is why it is closed now.
-     *
-     * The test is who ADMINISTERS the account, not what the reader currently has selected
-     * and not what the owner has chosen to show: somebody administering two accounts does not
-     * stop administering the second because they narrowed the dashboard to a company in the
-     * first, and a brand-new account that has mirrored no company yet is precisely the one
-     * whose sync health somebody needs to read. See `CompanyContext::administeredConnectionIds()`.
-     *
-     * 404, not 403: a reader who may not administer an account should not learn from the
-     * status code that it exists.
+     * The test is who ADMINISTERS the account, not what the reader currently has selected and not what
+     * the owner has chosen to show: somebody administering two accounts does not stop administering the
+     * second because they narrowed the dashboard to a company in the first, and a brand-new account
+     * that has mirrored no company yet is precisely the one whose sync health somebody needs to read.
+     * See `CompanyContext::administeredConnectionIds()`.
      */
     private function connection(Request $request): OdooConnection
     {
-        if (! $request->filled('connection_id')) {
-            /*
-             * No account named: the server's own default, the first active one, exactly as
-             * before. This branch is deliberately NOT guarded. Synchronisation health is a
-             * platform surface gated by `admin.view_sync_health` and has never been company
-             * scoped — a reader holding every administrative permission and no company at
-             * all is a real configuration here — so refusing the default would lock those
-             * readers out of a screen that was always theirs, which is a different change
-             * from the one being made.
-             */
-            return OdooConnection::query()->where('is_active', true)->orderBy('id')->firstOrFail();
-        }
+        return $this->account->of($request);
+    }
 
-        $connection = OdooConnection::query()->findOrFail($request->integer('connection_id'));
+    /**
+     * The step a synchronisation of this account waits for, in the words of its setup.
+     *
+     * @return array{step: string, reason: string, action: ?string, step_title: array{en: string, ar: string}, reason_text: array{en: string, ar: string}}|null
+     */
+    private function whatHoldsItUp(OdooConnection $connection): ?array
+    {
+        $open = OdooSetupGuide::blockingSynchronisation($connection);
 
-        abort_unless(app(CompanyContext::class)->administersConnection($connection->id), 404);
+        return $open === null ? null : [
+            'step' => $open['key'],
+            'reason' => $open['reason'],
+            'action' => $open['action'],
+            ...OdooSetupGuide::inWords($open['key'], $open['reason']),
+        ];
+    }
 
-        return $connection;
+    /**
+     * Where the first reading of this account stands, and which alerts wait because of it.
+     *
+     * @return array<string, mixed>
+     */
+    private function firstReading(OdooConnection $connection): array
+    {
+        $companies = Company::query()->where('odoo_connection_id', $connection->id)->pluck('id')->all();
+
+        return [
+            ...FirstReading::of($connection),
+            'waiting_alerts' => WaitingAlertsView::named(WaitingAlerts::now()->typesFor($companies)),
+        ];
     }
 
     /**
@@ -934,12 +966,17 @@ final class SyncController extends Controller
             ->selectRaw('COALESCE(SUM(records_read),0) as read, COALESCE(SUM(records_inserted),0) as inserted, COALESCE(SUM(records_updated),0) as updated, COALESCE(SUM(records_skipped),0) as skipped, COALESCE(SUM(pages_processed),0) as pages')
             ->first();
 
+        $blocked = $run->blocked_by_step !== null && $run->blocked_reason !== null
+            ? OdooSetupGuide::inWords($run->blocked_by_step, $run->blocked_reason)
+            : null;
+
         return [
             'id' => $run->id,
             'mode' => $run->mode,
             'scope' => $run->scope,
             'status' => $run->status,
             'current_step' => $run->current_step,
+            'current_step_name' => $run->current_step === null ? null : AccountInWords::dataset($run->current_step),
             'steps_total' => $run->steps_total,
             'steps_done' => $run->steps_done,
             'steps_failed' => $run->steps_failed,
@@ -978,14 +1015,8 @@ final class SyncController extends Controller
             // travels both ways for the same reason.
             'blocked_by_step' => $run->blocked_by_step,
             'blocked_reason' => $run->blocked_reason,
-            'blocked_by_step_title' => $run->blocked_by_step === null ? null : [
-                'en' => (string) trans('odoo.setup.step.'.$run->blocked_by_step, [], 'en'),
-                'ar' => (string) trans('odoo.setup.step.'.$run->blocked_by_step, [], 'ar'),
-            ],
-            'blocked_reason_text' => $run->blocked_reason === null ? null : [
-                'en' => (string) trans('odoo.setup.reason.'.$run->blocked_reason, [], 'en'),
-                'ar' => (string) trans('odoo.setup.reason.'.$run->blocked_reason, [], 'ar'),
-            ],
+            'blocked_by_step_title' => $blocked['step_title'] ?? null,
+            'blocked_reason_text' => $blocked['reason_text'] ?? null,
             'current_job' => $current === null ? null : [
                 'step_key' => $current->step_key,
                 'model' => $current->model,

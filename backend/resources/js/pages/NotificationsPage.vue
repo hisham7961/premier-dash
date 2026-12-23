@@ -17,6 +17,7 @@ import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import TablePager from '../components/TablePager.vue';
 import UiButton from '../components/UiButton.vue';
+import WaitingAlerts from '../components/notices/WaitingAlerts.vue';
 import WaysToArrive from '../components/notices/WaysToArrive.vue';
 import { notifications as api } from '../api/endpoints.js';
 import { inLanguage } from '../lib/notices.js';
@@ -43,6 +44,7 @@ const perPage = ref(50);
 const feed = useResource(() => api.index({ page: page.value, per_page: perPage.value }));
 const items = computed(() => feed.data.value?.data ?? []);
 const meta = computed(() => feed.data.value?.meta ?? null);
+const waiting = computed(() => meta.value?.waiting ?? []);
 /** Every one of them, not only those on this page. */
 const unread = computed(() => meta.value?.unread ?? 0);
 
@@ -87,6 +89,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
 
     <template v-if="tab === 'inbox'">
       <ResourceState :resource="feed" :rows="6">
+        <WaitingAlerts v-if="waiting.length > 0" :waiting="waiting" />
         <StateBlock v-if="items.length === 0" state="empty" :body="t('notifications.empty')" />
         <ul v-else class="framed">
           <NoticeRow

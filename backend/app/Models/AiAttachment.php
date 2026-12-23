@@ -253,7 +253,7 @@ class AiAttachment extends Model
     /** Who decided what becomes of it, where the scan found something. */
     public function decider(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'set_aside_decided_by');
+        return $this->belongsTo(User::class, 'set_aside_decided_by')->withTrashed();
     }
 
     public function uploader(): BelongsTo

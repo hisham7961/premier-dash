@@ -6,6 +6,8 @@ namespace App\Domain\Reporting;
 
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Reporting\Files\BundledTable;
+use App\Domain\Reporting\Files\LaidOut;
+use App\Domain\Reporting\Files\LaidOutDocument;
 use App\Domain\Reporting\Files\PageWidth;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\Files\XbrlDocument;
@@ -38,7 +40,8 @@ use ZipArchive;
  *
  * XML and JSON are for a program, so they are written to a shape the report declares and read back
  * against it before the file counts as made. A zip is a package: its rows are whole tables. XBRL is
- * written from named facts, and a document without them cannot be asked for.
+ * written from named facts, and a document without them cannot be asked for. A file somebody else
+ * decides the layout of comes put together, and is written as it is whatever its format is called.
  */
 final class ReportWriter
 {
@@ -59,6 +62,10 @@ final class ReportWriter
         Generator $rows,
         array $meta = [],
     ): array {
+        if (($meta['layout'] ?? null) instanceof LaidOut) {
+            return $this->laidOut($absolutePath, $title, $meta['layout'], $meta);
+        }
+
         return match ($format) {
             'csv' => $this->csv($absolutePath, $headers, $rows, $meta),
             'xlsx' => $this->xlsx($absolutePath, $title, $headers, $rows, $meta),
@@ -302,6 +309,19 @@ final class ReportWriter
         $count = $format === 'xbrl'
             ? XbrlDocument::instance($path, $facts, [$title, ...$about])
             : XbrlDocument::inline($path, $facts, $title, $headers, array_values((array) ($meta['column_types'] ?? [])), $rows, $about, self::languageOf($meta) === 'ar');
+
+        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    }
+
+    /**
+     * A file in a layout that is not ours.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return array{path: string, bytes: int, rows: int}
+     */
+    private function laidOut(string $path, string $title, LaidOut $file, array $meta): array
+    {
+        $count = LaidOutDocument::write($path, $file, array_map(self::xmlText(...), [$title, ...$this->provenance($meta)]));
 
         return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
     }

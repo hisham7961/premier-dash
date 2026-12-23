@@ -16,7 +16,7 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/other_taxes.dart' show TaxCredits;
-import '../../../models/papers.dart' show rowsOf, titleOf;
+import '../../../models/papers.dart' show counted, rowsOf, titleOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
@@ -299,6 +299,8 @@ class _Kind extends StatelessWidget {
         }),
       (strings.isArabic ? kind['reason_ar'] : null) ?? kind['reason'],
       base.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
+      if (counted(kind['kind_not_said']).count case final unknown? when unknown > 0)
+        strings.plural('legal.tax.linesOfNoKind', unknown),
       if (agreed.isNotEmpty) strings('legal.tax.agreedWith', {'rules': formats.list(agreed)}),
     ];
 

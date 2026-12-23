@@ -14,6 +14,7 @@ final readonly class StatusBasis
 {
     /**
      * @param  list<array{id: int, version: int, shows: string, standing: string, on: string}>  $evidence
+     * @param  bool  $isUntold  its period was over when it was found, and nobody has taken it up since
      */
     public function __construct(
         public string $applicability,
@@ -23,6 +24,7 @@ final readonly class StatusBasis
         public array $evidence,
         public ?string $indication,
         public int $nearDays,
+        public bool $isUntold = false,
     ) {}
 
     /** @return array<string, mixed> */
@@ -36,6 +38,8 @@ final readonly class StatusBasis
             'evidence' => $this->evidence,
             'indication' => $this->indication,
             'near_days' => $this->nearDays,
+            // Said only where it is so: what was kept of every other duty reads as it did.
+            ...($this->isUntold ? ['is_untold' => true] : []),
         ];
     }
 
@@ -53,6 +57,7 @@ final readonly class StatusBasis
             evidence: $evidence,
             indication: isset($stored['indication']) ? (string) $stored['indication'] : null,
             nearDays: (int) ($stored['near_days'] ?? 0),
+            isUntold: ($stored['is_untold'] ?? false) === true,
         );
     }
 

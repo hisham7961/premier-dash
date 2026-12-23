@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
@@ -70,6 +71,12 @@ final class ScenarioThresholds
             [$supposed, $currency] = [$said['value'], self::currencyIn($said['unit']) ?? $limitCurrency];
         } elseif ($measures === DerivedFigure::TAXABLE_TURNOVER && is_string($supposed)) {
             $run->takeTurnoverAsTaxable();
+        } elseif ($measures !== null && DealingFigure::exists($measures) && ! DealingFigure::isANumber($measures) && is_string($supposed)) {
+            $run->takeAs(
+                'every_sale_counts_towards_the_limit',
+                'A limit that counts only the sales to one place or to one kind of customer is held against all the sales supposed.',
+                'الحدّ الذي لا يعدّ إلا المبيعات إلى مكان واحد أو إلى نوع واحد من العملاء يُقارَن بكل المبيعات المفترَضة.',
+            );
         }
 
         $why = $supposed instanceof Metric && ! $supposed->isAvailable() ? $supposed : null;
@@ -103,6 +110,31 @@ final class ScenarioThresholds
             ...ScenarioEntries::why($reading),
         ];
 
+        if (($outcome['unit'] ?? null) === 'count') {
+            if ($entity !== null) {
+                $entry['measured'] = $this->measured($run, $reading, $outcome, $entity);
+            }
+
+            // Only the author can say how many sales there would be, where the rule asked.
+            if ($said === null || $limit === null) {
+                $entry['note'] = 'This limit is a number of sales, and this scenario supposes an amount, so '
+                    .'the two are not compared.';
+                $entry['note_ar'] = 'هذا الحدّ عدد مبيعات، ويفترض هذا السيناريو مبلغاً، فلا يُقارَن بينهما.';
+
+                return $entry;
+            }
+
+            $left = BigDecimal::of($limit)->minus($said['value']);
+
+            return [
+                ...$entry,
+                'supposed' => SimulatedBasis::estimated(BigDecimal::of($said['value'])),
+                'crossed' => ! $left->isPositive(),
+                'applies' => self::both($reading->answer(), ! $left->isPositive()),
+                'headroom' => SimulatedBasis::estimated($left),
+            ];
+        }
+
         if ($limit === null || $limitCurrency === null) {
             $entry['note'] = 'This rule states a limit this platform cannot read as an amount in a '
                 .'currency, so nothing is compared against it.';
@@ -119,7 +151,7 @@ final class ScenarioThresholds
         if ($why !== null) {
             $said = $why->jsonSerialize();
 
-            return [...$entry, 'unavailable' => $why, 'note' => $said['detail'] ?? null, 'note_ar' => $said['detail_ar'] ?? null];
+            return [...$entry, 'unavailable' => $why, 'note' => $said['detail'] ?? $said['basis'] ?? null, 'note_ar' => $said['detail_ar'] ?? $said['basis_ar'] ?? null];
         }
 
         if ($supposed === null) {
@@ -204,6 +236,13 @@ final class ScenarioThresholds
 
         $outcome = $reading->outcome();
         $unit = isset($outcome['unit']) ? (string) $outcome['unit'] : '';
+
+        if ($unit === 'count') {
+            return $this->unplaced(
+                'The limit is a number of sales and an amount is supposed, so no month can be given.',
+                'الحدّ عدد مبيعات والمفترَض مبلغ، فلا يمكن تحديد شهر.',
+            );
+        }
 
         if (! isset($outcome['amount']) || $unit !== 'currency:'.mb_strtoupper((string) $currency)) {
             return $this->unplaced(
@@ -341,7 +380,7 @@ final class ScenarioThresholds
             return [$nothing, null];
         }
 
-        [$figure] = ThresholdPosition::figureMeasured($reading->version, $outcome);
+        [$figure, , $there] = ThresholdPosition::figureMeasured($reading->version, $outcome);
 
         if ($figure === null) {
             return [[], [
@@ -350,7 +389,7 @@ final class ScenarioThresholds
             ]];
         }
 
-        $series = $run->record->series($entity, $figure, $start->subMonthsNoOverflow(12), $start->subDay());
+        $series = $run->record->series($entity, $figure, $start->subMonthsNoOverflow(12), $start->subDay(), ...$there);
 
         if ($series['buckets'] === [] || $series['currency'] !== mb_strtoupper($currency)) {
             return [[], [
@@ -369,14 +408,14 @@ final class ScenarioThresholds
      */
     private function measured(ScenarioRun $run, RuleReading $reading, array $outcome, LegalEntity $entity): Metric
     {
-        [$figure, $why] = ThresholdPosition::figureMeasured($reading->version, $outcome);
+        [$figure, $why, $there] = ThresholdPosition::figureMeasured($reading->version, $outcome);
 
         if ($figure === null) {
             return SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $why[0], $why[1]);
         }
 
         $window = (string) ($outcome['measured_over'] ?? '');
-        $sold = fn (string $figure): Metric => $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date()));
+        $sold = fn (string $figure): Metric => $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date(), ...$there));
         $measured = $sold($figure);
 
         if ($figure === DerivedFigure::TAXABLE_TURNOVER && self::holdsNothing($measured) && ! self::holdsNothing($sold(DerivedFigure::TURNOVER))) {

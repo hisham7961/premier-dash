@@ -6,8 +6,11 @@ namespace App\Domain\Analytics\Support;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Sync\DataSource;
+use App\Domain\Sync\MapperRegistry;
 use App\Models\Company;
 use App\Models\OdooConnection;
+use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 
 /**
@@ -70,6 +73,76 @@ final class ProvenanceLine
     }
 
     /**
+     * When each of these accounts was last read, by the oldest of its datasets.
+     *
+     * For a check that looks at many accounts many times and wants the date of each. One that was
+     * never read is not in the answer.
+     *
+     * @param  list<int>  $connectionIds
+     * @return array<int, CarbonImmutable>
+     */
+    public static function readAt(array $connectionIds): array
+    {
+        return SyncCheckpoint::query()
+            ->whereIn('odoo_connection_id', $connectionIds)
+            ->whereIn('step_key', array_column(MapperRegistry::steps(), 'key'))
+            ->whereNotNull('last_success_at')
+            ->selectRaw('odoo_connection_id, min(last_success_at) as read_at')
+            ->groupBy('odoo_connection_id')
+            ->pluck('read_at', 'odoo_connection_id')
+            ->map(static fn (string $at): CarbonImmutable => CarbonImmutable::parse($at))
+            ->all();
+    }
+
+    /**
+     * How current the figures over these companies are: together, and account by account.
+     *
+     * Together they are as old as the oldest account and as reliable as the worst. Which one that is
+     * stands beside it, because somebody told that figures are three weeks old has to know whose, and
+     * must not take a fault of one account for a fault of the other.
+     *
+     * Null where no account stands behind them.
+     *
+     * @param  list<int>|null  $companyIds
+     * @return array<string, mixed>|null
+     */
+    public function freshness(?array $companyIds = null): ?array
+    {
+        $accounts = [];
+
+        foreach ($this->connections($companyIds) as $connection) {
+            $accounts[] = [
+                'id' => $connection->id,
+                'name' => (string) $connection->name,
+                'read' => (bool) $connection->is_active,
+                ...$this->howCurrent($connection),
+                'demo' => DataSource::stateOf($connection) !== 'live',
+            ];
+        }
+
+        if ($accounts === []) {
+            return null;
+        }
+
+        $together = collect($accounts);
+        $oldest = $together->whereNotNull('data_as_of')->sortByDesc('age_seconds')->first();
+        $named = static fn (string $key): array => $together->pluck($key)->flatten()->unique()->values()->all();
+
+        return [
+            'state' => collect([Freshness::FAILING, Freshness::NEVER_SYNCED, Freshness::STALE])
+                ->first(static fn (string $state): bool => $together->contains('state', $state), Freshness::FRESH),
+            'data_as_of' => $oldest['data_as_of'] ?? null,
+            'age_seconds' => $oldest['age_seconds'] ?? null,
+            'next_sync_in_seconds' => $together->whereNotNull('next_sync_in_seconds')->min('next_sync_in_seconds'),
+            'demo' => $together->contains('demo', true),
+            'stale_models' => $named('stale_models'),
+            'failing_models' => $named('failing_models'),
+            'never_synced_models' => $named('never_synced_models'),
+            'accounts' => $accounts,
+        ];
+    }
+
+    /**
      * The same instant as a provenance block prints it: business time, to the minute.
      *
      * @param  list<int>|null  $companyIds
@@ -101,7 +174,7 @@ final class ProvenanceLine
         $states = [];
 
         foreach ($this->connections($companyIds) as $connection) {
-            $states[] = Freshness::overall($connection, $this->providers->for($connection))->state;
+            $states[] = $this->howCurrent($connection)['state'];
         }
 
         return match (true) {
@@ -110,6 +183,27 @@ final class ProvenanceLine
             in_array(Freshness::STALE, $states, true) => 'accounts_have_stopped_arriving',
             default => null,
         };
+    }
+
+    /**
+     * One account's own envelope.
+     *
+     * An account that somebody switched off is neither late nor failing, whatever its datasets were when
+     * it stopped. Its figures stand as they were last read, and no reading is due.
+     *
+     * @return array<string, mixed>
+     */
+    private function howCurrent(OdooConnection $connection): array
+    {
+        $envelope = Freshness::overall($connection, $this->providers->for($connection))->jsonSerialize();
+
+        return $connection->is_active ? $envelope : [
+            ...$envelope,
+            'state' => $envelope['never_synced_models'] === [] ? Freshness::STALE : Freshness::NEVER_SYNCED,
+            'next_sync_in_seconds' => null,
+            'stale_models' => [],
+            'failing_models' => [],
+        ];
     }
 
     /**
@@ -140,6 +234,6 @@ final class ProvenanceLine
             return [];
         }
 
-        return OdooConnection::query()->whereIn('id', $connectionIds)->get();
+        return OdooConnection::query()->whereIn('id', $connectionIds)->orderBy('id')->get();
     }
 }

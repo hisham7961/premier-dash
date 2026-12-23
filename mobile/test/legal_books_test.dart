@@ -88,6 +88,39 @@ Json _list(List<Json> files, {bool source = true}) => {
   },
 };
 
+/// The months over them, for a company formed in the one that is running: nothing is booked yet.
+final _months = <String, Object>{
+  '$_books/months': {
+    'data': [
+      {
+        'month': '2026-12',
+        'state': 'running',
+        'state_name': called('Still running', 'لم ينتهِ بعد'),
+        'income': null,
+        'expenses': null,
+        'lines': 0,
+      },
+    ],
+    'meta': {
+      'year': 2026,
+      'years': [2026],
+      'currency': 'KWD',
+      'books': {
+        'read_from': 'none',
+        'said': 'There are no books to read.',
+        'said_ar': 'لا دفاتر تُقرأ.',
+        'entries_from': null,
+        'entries_to': null,
+      },
+      'quiet': <Json>[],
+      'accounts': <Json>[],
+      'account_types': [
+        {'key': 'income', ...called('Income', 'إيراد')},
+      ],
+    },
+  },
+};
+
 Json _line(int line, String code, String? name, {String debit = '0', String credit = '0'}) => {
   'line': line,
   'date': '2026-03-31',
@@ -138,7 +171,7 @@ Future<LegalScreen> _open(
         ...called('Bank accounts and books', 'الحسابات البنكية والدفاتر'),
       }),
     ],
-    more: answers,
+    more: {..._months, ...answers},
   ),
   permissions: permissions,
   locale: locale,
@@ -227,6 +260,11 @@ void main() {
 
     expect(page.says('Debit and credit both come to'), isTrue);
     expect(page.lines, isNot(contains('Take in')));
+    expect(
+      page.asked.where((one) => one.path.endsWith('/books/months')),
+      isEmpty,
+      reason: 'no engagement opens the months of them',
+    );
   });
 
   // ─── Taking one in, and taking it back ───

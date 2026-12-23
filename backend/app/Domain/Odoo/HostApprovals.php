@@ -85,10 +85,10 @@ final class HostApprovals
 
         throw new UnsafeOdooHostException(
             "Host [{$host}] has not been approved for the Odoo connection [{$connection->name}]. "
-            .'Approve it in Administration → Odoo accounts → Approved hosts.',
+            .'Approve it under Approved hosts on the Odoo accounts page of Administration.',
             ['category' => 'host_not_approved'],
             messageAr: "لم يُعتمد المضيف [{$host}] لحساب أودو [{$connection->name}]. "
-                .'اعتمده من الإدارة ← حسابات أودو ← المضيفات المعتمدة.',
+                .'اعتمده من «المضيفات المعتمدة» في صفحة حسابات أودو ضمن الإدارة.',
         );
     }
 

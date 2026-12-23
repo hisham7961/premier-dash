@@ -295,7 +295,8 @@ return [
 
             // Where ClamAV listens, as host:port. Empty, as shipped, means that nothing looks at a
             // file and every screen says so. With an address every file is held until the scanner
-            // has looked at it, so an address nobody answers at holds them all.
+            // has looked at it, so an address nobody answers at holds them all. The file goes there
+            // as it is, so a host outside a private network is sent none, and holds them all too.
             'clamav' => [
                 'address' => env('CLAMAV_ADDRESS', ''),
                 // How long an upload waits for the answer. What takes longer is held and looked at
@@ -393,6 +394,13 @@ return [
          * that used it says so.
          */
         'at_risk_days' => (int) env('LEGAL_AT_RISK_DAYS', 14),
+
+        /*
+         * How many months back duties of periods that had ended before anybody looked are put on the
+         * list. A distance chosen here and no period any law states, so the page says how far back
+         * it was looked.
+         */
+        'look_back_months' => (int) env('LEGAL_LOOK_BACK_MONTHS', 24),
 
         /*
          * Whether this installation may hand a filing to an authority's own system. Off as shipped,

@@ -24,9 +24,8 @@ import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
 
-EngagementsRepository engagementsOf(Desk desk) =>
-    EngagementsRepository(desk.auth.api, desk.entityId);
-RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.entityId);
+EngagementsRepository engagementsOf(Desk desk) => EngagementsRepository(desk.auth.api, desk.listed);
+RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.listed);
 PortalRepository portalOf(Desk desk) => PortalRepository(desk.auth.api, desk.entityId);
 
 // ─── Words the server sends ───
