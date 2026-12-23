@@ -15,7 +15,10 @@ use App\Models\UserEntityPermission;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\KeepsBooksByHand;
@@ -84,7 +87,7 @@ final class WhoDoesWhatInTheBooksTest extends TestCase
         }
 
         // Somebody else's draft is not there for them, by any of its doors.
-        foreach (['hand-in', 'review', 'send-back', 'approve'] as $step) {
+        foreach (['hand-in', 'review', 'return', 'approve'] as $step) {
             $this->bookStep($writes, $this->entity, $theirs, $step, ['reason' => 'x'])->assertNotFound();
         }
         $this->actingAs($writes)->putJson($this->entityUrl($this->entity, 'books/entries/'.$theirs), self::SALE)->assertNotFound();
@@ -156,8 +159,8 @@ final class WhoDoesWhatInTheBooksTest extends TestCase
         $this->actingAs($writes)->putJson($change, ['amount' => '99'] + self::SALE)->assertUnprocessable()->assertJsonPath('problems', ['not_the_next_state:import']);
 
         $this->bookStep($reviews, $this->entity, $id, 'review')->assertOk();
-        $this->bookStep($reviews, $this->entity, $id, 'send-back')->assertUnprocessable()->assertJsonPath('problems', ['missing:reason']);
-        $this->bookStep($reviews, $this->entity, $id, 'send-back', ['reason' => 'The receipt says 1,205.50'])->assertOk()->assertJsonPath('data.sent_back.reason', 'The receipt says 1,205.50');
+        $this->bookStep($reviews, $this->entity, $id, 'return')->assertUnprocessable()->assertJsonPath('problems', ['missing:reason']);
+        $this->bookStep($reviews, $this->entity, $id, 'return', ['reason' => 'The receipt says 1,205.50'])->assertOk()->assertJsonPath('data.sent_back.reason', 'The receipt says 1,205.50');
         $this->assertSame('superseded', Approval::query()->withoutGlobalScopes()->sole()->status);
 
         $this->actingAs($writes)->putJson($change, ['amount' => '1205.50'] + self::SALE)->assertOk()->assertJsonPath('data.amount', '1205.5000');
@@ -252,6 +255,63 @@ final class WhoDoesWhatInTheBooksTest extends TestCase
         $this->assertStringContainsString('473.50', (string) $this->as($sees, 'statements/profit_and_loss', 'from=2026-02-01&to=2026-02-28')->getContent());
         // The trail says that an account was closed, and not which.
         $this->assertStringNotContainsString('Salaries', (string) AuditLog::query()->where('action', 'legal.books.account_closed')->sole()->toJson());
+    }
+
+    /** The right is asked of the company behind the door, so every one of these doors is knocked on here. */
+    #[Test]
+    public function no_door_of_the_books_opens_to_somebody_without_a_right_in_them(): void
+    {
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $keepsTheRecord = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::REPORTS_EXPORT], $this->entity);
+        // Whoever reads money reads income here as well, and changes nothing for it.
+        $readsMoney = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW], $this->entity);
+        $clerk = $this->granted([Permissions::LEGAL_VIEW, ...self::KEEPS_OWN_BOOKS], $this->entity);
+        $entry = (string) $this->counted($this->write($clerk, self::SALE), $clerk)->json('data.id');
+        $knocked = 0;
+
+        foreach (Route::getRoutes() as $route) {
+            if (! str_starts_with((string) $route->getName(), 'api.v1.legal.entities.books.')) {
+                continue;
+            }
+
+            $address = '/'.strtr($route->uri(), [
+                '{entity}' => (string) $this->entity->id, '{import}' => $entry, '{month}' => '2026-02', '{statement}' => 'profit_and_loss',
+                '{grant}' => '1', '{expectation}' => '1', '{balance}' => '1', '{gap}' => '1',
+            ]);
+
+            foreach ([$keepsTheRecord, ...$route->methods()[0] === 'GET' ? [] : [$readsMoney]] as $reader) {
+                $answer = $this->actingAs($reader)->json($route->methods()[0], $address.'?entities=all');
+                $this->assertContains($answer->getStatusCode(), [403, 404], $route->methods()[0].' '.$address.' answers '.$answer->getStatusCode());
+            }
+            $knocked++;
+        }
+
+        $this->assertGreaterThan(30, $knocked);
+        $this->assertSame('accepted', $this->stateOf((int) $entry));
+    }
+
+    /** A file is made, and fetched, only by somebody who may take these books out. */
+    #[Test]
+    public function a_statement_leaves_as_a_file_only_with_the_right_to_take_it_out(): void
+    {
+        Storage::fake((string) config('premier.exports.disk', 'local'));
+        $clerk = $this->granted([Permissions::LEGAL_VIEW, ...self::KEEPS_OWN_BOOKS], $this->entity);
+        $this->counted($this->write($clerk, self::SALE), $clerk);
+        $file = $this->entityUrl($this->entity, 'books/statements/profit_and_loss/export');
+        $days = ['format' => 'csv', 'from' => '2026-02-01', 'to' => '2026-02-28'];
+        $reads = $this->granted([Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT, Permissions::BOOKS_VIEW_STATEMENTS], $this->entity);
+        $this->actingAs($reads)->postJson($file, $days)->assertForbidden();
+
+        $takes = $this->granted([Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT, Permissions::BOOKS_VIEW_STATEMENTS, Permissions::BOOKS_EXPORT], $this->entity);
+        $link = $this->actingAs($takes)->postJson($file, $days)->assertCreated()->assertJsonPath('data.status', 'completed')->json('data.download_url');
+        $written = $this->actingAs($takes)->get((string) $link)->assertOk()->streamedContent();
+        $this->assertStringContainsString('1250.50', $written);
+        // The file says on itself that nobody knows whether this is all.
+        $this->assertStringContainsString('there may be more', $written);
+        $this->assertContains($this->actingAs($reads)->get((string) $link)->getStatusCode(), [403, 404]);
+
+        $this->actingAs($takes)->postJson($file, ['format' => 'doc'] + $days)->assertUnprocessable()->assertJsonPath('problems', ['not_a_format:format']);
+        $this->actingAs($takes)->postJson($file, ['from' => '2026-03-01', 'to' => '2026-03-31'] + $days)->assertUnprocessable()->assertJsonPath('problems', ['nothing_to_write:statement']);
     }
 
     /** @param  array<string, mixed>  $said */

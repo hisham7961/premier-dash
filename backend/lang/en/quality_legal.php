@@ -37,6 +37,19 @@ return [
         ],
     ],
 
+    'own_books' => [
+        'clean' => 'In the books kept here, nothing is known to be missing and every month agrees with its papers.',
+        'closed' => 'How complete the books :company keeps here are is shown to those who may read them.',
+        'short' => [
+            'title' => '{1} :company: one month of its books is not complete|[2,*] :company: :count months of its books are not complete',
+            'detail' => '{1} In one month something is on record as missing, or nothing is on record at all. No result of it is final.|[2,*] In :count months something is on record as missing, or nothing is on record at all. No result of them is final.',
+        ],
+        'unverified' => [
+            'title' => '{1} :company: one month of its books is not verified|[2,*] :company: :count months of its books are not verified',
+            'detail' => '{1} No paper or person has shown yet that this month is all there.|[2,*] No paper or person has shown yet that these :count months are all there.',
+        ],
+    ],
+
     'legal_readiness' => [
         'clean' => 'Every detail the records have to hold is there, and nothing holds the last close back.',
         'details' => [

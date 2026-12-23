@@ -4,16 +4,19 @@
  * of the entries of its own books, each time it is opened.
  *
  * One that would count a month nobody has said anything of is not drawn, and says which months those
- * are. It is no close: nobody signed it, and it changes with the next entry.
+ * are. How far they are known to be complete stands above it. It is no close: nobody signed it, and it changes with the next entry.
  */
 import { computed, ref, watch } from 'vue';
 import BookDays from './BookDays.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
+import StatusChip from '../../StatusChip.vue';
 import StatementTable from '../../StatementTable.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
+import { nameOf } from '../../../lib/entityWords.js';
+import { TONES } from '../../../lib/ownBooks.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
 import { unavailableText } from '../../../lib/metric.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
@@ -46,7 +49,10 @@ const named = computed(() => tabs.value.find(({ value }) => value === which.valu
       <template v-if="it">
         <p v-if="it.why_not" class="none">{{ isolateFigures(unavailableText(it.why_not, t, locale)) }}</p>
         <p v-else-if="it.rows.length === 0" class="none">{{ t('legal.books.statements.none') }}</p>
-        <div v-else class="sheet"><StatementTable :columns="it.columns" :rows="it.rows" :caption="named" /></div>
+        <template v-else>
+        <p v-if="it.completeness && it.completeness.state !== 'approved'" class="standing"><StatusChip :tone="TONES[it.completeness.state]" :label="nameOf(it.completeness.state_name, locale)" /> <span>{{ inLanguage(locale, it.completeness.en, it.completeness.ar) }}</span></p>
+        <div class="sheet"><StatementTable :columns="it.columns" :rows="it.rows" :caption="named" /></div>
+        </template>
       </template>
     </ResourceState>
   </PageSection>
@@ -55,5 +61,6 @@ const named = computed(() => tabs.value.find(({ value }) => value === which.valu
 <style scoped>
 .choices { display: grid; justify-items: start; gap: 12px; margin-block-end: 12px; }
 .none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.standing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text); }
 .sheet { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 </style>

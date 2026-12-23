@@ -97,6 +97,12 @@ use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalAuthority;
 use App\Models\LegalBankOpening;
+use App\Models\LegalBookAttestation;
+use App\Models\LegalBookBalance;
+use App\Models\LegalBookExpectation;
+use App\Models\LegalBookGap;
+use App\Models\LegalBookRule;
+use App\Models\LegalBookSensitiveAccount;
 use App\Models\LegalCase;
 use App\Models\LegalCaseChange;
 use App\Models\LegalCaseRisk;
@@ -294,6 +300,12 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'entering a company' => [LegalOnboarding::class, 'legal_entity_id'];
         yield 'a file of its own books' => [LegalAccountingImport::class, 'legal_entity_id'];
         yield 'an entry in its own books' => [LegalAccountingEntry::class, 'legal_entity_id'];
+        yield 'who answers for its own books' => [LegalBookRule::class, 'legal_entity_id'];
+        yield 'an account closed to most' => [LegalBookSensitiveAccount::class, 'legal_entity_id'];
+        yield 'what is expected in its own books' => [LegalBookExpectation::class, 'legal_entity_id'];
+        yield 'what a paper says an account held' => [LegalBookBalance::class, 'legal_entity_id'];
+        yield 'what its own books are short of' => [LegalBookGap::class, 'legal_entity_id'];
+        yield 'a word that a month is complete' => [LegalBookAttestation::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
@@ -1005,6 +1017,7 @@ final class LegalEntityIsolationTest extends TestCase
         'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
         'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
         'part' => LegalTaxonomyFile::class, 'schema' => LegalFormLayoutFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
+        'expectation' => LegalBookExpectation::class, 'balance' => LegalBookBalance::class, 'gap' => LegalBookGap::class,
         'adviceRequest' => LegalAdviceRequest::class,
     ];
 
@@ -1024,6 +1037,7 @@ final class LegalEntityIsolationTest extends TestCase
             'item' => ChecklistRegistry::ids()[0],
             'statement' => FinancialStatements::PROFIT_AND_LOSS,
             'format' => 'xml',
+            'month' => '2026-01',
             'amount' => array_key_first(MadeOf::AMOUNTS),
         ];
     }
@@ -2521,6 +2535,16 @@ final class LegalEntityIsolationTest extends TestCase
             'legal_entity_id' => $entity->id, 'legal_accounting_import_id' => $import->id, 'line' => 2, 'entry_date' => '2026-01-01',
             'account_code' => '1', 'account_type' => 'income', 'debit' => '0', 'credit' => '1', 'currency' => 'ZZZ', 'digest' => hash('sha256', 'line'),
         ]);
+        $by = ['legal_entity_id' => $entity->id];
+        $person = User::query()->value('id') ?? $this->userWith([])->id;
+        $account = ['account_code' => null, 'account_name' => 'Bank'];
+        $paper = LegalDocument::query()->withoutLegalEntityScope()->create($by + ['classification' => 'bank_document', 'title' => 'Statement of a fixture', 'title_ar' => 'كشف']);
+        LegalBookRule::query()->withoutLegalEntityScope()->create($by + ['one_person_reviews_and_approves' => true, 'because' => 'A fixture', 'said_by' => $person, 'said_at' => now()]);
+        LegalBookSensitiveAccount::query()->withoutLegalEntityScope()->create($by + ['account' => 'bank', 'by_code' => false, 'name' => 'Bank', 'marked_by' => $person, 'marked_at' => now()]);
+        LegalBookExpectation::query()->withoutLegalEntityScope()->create($by + $account + ['kind' => 'balance', 'every_months' => 1, 'first_month' => '2026-01-01', 'said_by' => $person, 'said_at' => now()]);
+        LegalBookBalance::query()->withoutLegalEntityScope()->create($by + $account + ['on_day' => '2026-01-31', 'amount' => '1', 'currency' => 'ZZZ', 'evidence_document_id' => $paper->id, 'entered_by' => $person, 'entered_at' => now()]);
+        LegalBookGap::query()->withoutLegalEntityScope()->create($by + ['month' => '2026-01-01', 'what' => 'A fixture', 'opened_by' => $person, 'opened_at' => now()]);
+        LegalBookAttestation::query()->withoutLegalEntityScope()->create($by + ['month' => '2026-01-01', 'evidence_digest' => hash('sha256', 'month'), 'asked_by' => $person, 'asked_at' => now()]);
     }
 
     private function linksFor(LegalEntity $entity): void

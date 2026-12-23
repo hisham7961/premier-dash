@@ -1435,7 +1435,32 @@ export const entityRecord = {
 
         return api.post(recordOf(entity, '/books'), form);
     },
-    acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
+    /** A file that counts, or a word on quiet months, with the reason. */
+    withdrawBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/withdraw`), payload),
+    discardDraft: (entity, one) => api.delete(recordOf(entity, `/books/entries/${one}`)),
+    /** One step of a record on its way: `hand-in`, `review`, `return`, `approve`. */
+    bookStep: (entity, one, step, payload = {}) => api.post(recordOf(entity, `/books/${one}/${step}`), payload),
+    booksInHand: (entity, signal) => api.get(recordOf(entity, '/books/records'), { signal }),
+    changeEntry: (entity, one, payload) => api.put(recordOf(entity, `/books/entries/${one}`), payload),
+    /** How far its books are known to be complete, and what that rests on. */
+    booksComplete: (entity, params, signal) => api.get(recordOf(entity, '/books/completeness'), { params, signal }),
+    monthComplete: (entity, month, signal) => api.get(recordOf(entity, `/books/completeness/${month}`), { signal }),
+    putMonth: (entity, month) => api.post(recordOf(entity, `/books/completeness/${month}/put-forward`), {}),
+    approveMonth: (entity, month, payload) => api.post(recordOf(entity, `/books/completeness/${month}/approve`), payload),
+    takeBackMonth: (entity, month, payload) => api.post(recordOf(entity, `/books/completeness/${month}/withdraw`), payload),
+    expectInBooks: (entity, payload) => api.post(recordOf(entity, '/books/expectations'), payload),
+    expectNoLonger: (entity, one, payload) => api.post(recordOf(entity, `/books/expectations/${one}/end`), payload),
+    showBalance: (entity, payload) => api.post(recordOf(entity, '/books/balances'), payload),
+    takeBackBalance: (entity, one, payload) => api.post(recordOf(entity, `/books/balances/${one}/withdraw`), payload),
+    noteGap: (entity, payload) => api.post(recordOf(entity, '/books/gaps'), payload),
+    settleGap: (entity, one, payload) => api.post(recordOf(entity, `/books/gaps/${one}/settle`), payload),
+    acceptGap: (entity, one, payload) => api.post(recordOf(entity, `/books/gaps/${one}/accept`), payload),
+    /** Who may do what in them. */
+    booksRights: (entity, signal) => api.get(recordOf(entity, '/books/rights'), { signal }),
+    giveBooksRight: (entity, payload) => api.post(recordOf(entity, '/books/rights'), payload),
+    takeBooksRight: (entity, one, payload) => api.post(recordOf(entity, `/books/rights/${one}/revocation`), payload),
+    sayBooksRule: (entity, payload) => api.post(recordOf(entity, '/books/rule'), payload),
+    closeAccount: (entity, payload) => api.post(recordOf(entity, '/books/closed-accounts'), payload),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
     bookMonths: (entity, params, signal) => api.get(recordOf(entity, '/books/months'), { params, signal }),
     bookedIn: (entity, month, signal) => api.get(recordOf(entity, '/books/entries'), { params: { month }, signal }),

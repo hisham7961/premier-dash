@@ -22,7 +22,6 @@ use App\Models\LegalBookGap;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\User;
-use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -128,10 +127,10 @@ final class BookCompletenessController extends EntityRecordController
             ))),
             'balances' => $balances->map(static fn (LegalBookBalance $one): array => [
                 'id' => (int) $one->id, 'code' => $one->account_code, 'name' => $one->account_name, 'on' => $one->on_day->toDateString(),
-                'amount' => (string) BigDecimal::of((string) $one->amount)->abs(), 'side' => BigDecimal::of((string) $one->amount)->isNegative() ? 'credit' : 'debit', 'currency' => $one->currency,
+                'amount' => $one->held(), 'side' => $one->side(), 'currency' => $one->currency,
                 'agrees' => $seesAmounts ? $found[$one->id]['met'] ?? null : null,
                 // How far off it is tells what the books hold, so it is told with them.
-                'off_by' => $seesAmounts && ($found[$one->id]['met'] ?? true) === false ? (string) BigDecimal::of((string) $found[$one->id]['off'])->abs() : null,
+                'off_by' => $seesAmounts && ($found[$one->id]['met'] ?? true) === false ? ltrim((string) $found[$one->id]['off'], '-') : null,
                 'entered_by' => $one->enteredBy?->name, 'document' => $records->paper($one->evidenceDocument),
             ])->values()->all(),
             'gaps' => $gaps->map(static fn (LegalBookGap $gap): array => self::gap($gap, $today))->values()->all(),

@@ -109,6 +109,13 @@ class LegalAccountingImport extends Model
         return array_values(array_unique(array_map(intval(...), array_filter([$this->prepared_by, $this->read_by, ...($this->worked_on_by ?? [])]))));
     }
 
+    /** What somebody wrote or changed before it was handed in. */
+    public function scopePreparedBy(Builder $query, User $person): Builder
+    {
+        return $query->where(static fn (Builder $own): Builder => $own
+            ->where('prepared_by', $person->id)->orWhereRaw('worked_on_by @> ?::jsonb', [json_encode([(int) $person->id])]));
+    }
+
     public function isPreparedBy(User $person): bool
     {
         return in_array((int) $person->id, $this->workers(), true);

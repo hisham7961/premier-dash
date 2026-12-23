@@ -8,6 +8,9 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Quality\Checks\OwnBooksCompleteness;
+use App\Domain\Quality\Finding;
+use App\Domain\Quality\QualityScope;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Models\Approval;
 use App\Models\AuditLog;
@@ -233,6 +236,28 @@ final class BooksAreCompleteOnEvidenceTest extends TestCase
         // Whoever only writes is not told how the books stand.
         $this->callAs($this->bookPerson(Permissions::BOOKS_PREPARE, $this->entity), 'GET', self::bookAt($this->entity, 'completeness'))->assertForbidden();
         $this->assertNull($this->callAs($this->bookPerson(Permissions::BOOKS_PREPARE, $this->entity), 'GET', self::bookAt($this->entity, 'completeness/2026-03'))->assertOk()->json('data.state'));
+    }
+
+    /** The page about the quality of the data names the months, and tells nobody more than the books do. */
+    #[Test]
+    public function the_quality_page_names_the_months_that_are_short_or_not_verified(): void
+    {
+        $this->sold('2026-03-04', '1200.00');
+        $this->agreesWithItsPapers($this->entity, '2026-03', 'Bank', '1200.00', 'AED');
+        $this->sold('2026-04-04', '300.00');
+        // The page is about companies in Odoo, and a company without any is on it whichever of them is chosen.
+        [, $company] = $this->seedCompanies();
+        $found = function (User $reader) use ($company): array {
+            $this->actingIn($reader);
+
+            return array_map(static fn (Finding $one): array => [$one->state, $one->evidence], array_values(array_filter(
+                (new OwnBooksCompleteness)->run(QualityScope::of($reader, [(int) $company->id])), fn (Finding $one): bool => str_contains($one->title['en'].' '.$one->detail['en'], (string) $this->entity->name),
+            )));
+        };
+
+        // Bank is expected with a balance, and April has no paper of it. May holds nothing and nobody said so.
+        $this->assertSame([[Finding::WARNING, ['months' => 3, 'months_short' => 2, 'months_not_verified' => 0]]], $found($this->clerk));
+        $this->assertSame([Finding::UNKNOWN], array_column($found($this->granted([Permissions::LEGAL_VIEW], $this->entity)), 0));
     }
 
     // -------------------------------------------------------------- the way to them

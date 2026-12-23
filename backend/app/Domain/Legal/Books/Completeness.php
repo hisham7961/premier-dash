@@ -64,7 +64,7 @@ final class Completeness
             ->whereDate('covers_to', '>=', $first)->whereDate('covers_from', '<=', $last)->get(['id', 'covers_from', 'covers_to']);
         $said = LegalAccountingImport::query()->where('legal_entity_id', $entityId)->counts()->where('kind', LegalAccountingImport::NOTHING_BOOKED)
             ->whereDate('covers_to', '>=', $first)->whereDate('covers_from', '<=', $last)->get(['id', 'covers_from', 'covers_to', 'before_the_rule', 'evidence_document_id']);
-        $moved = $expected->isEmpty() && $balances->isEmpty() ? collect() : self::moved($entityId, $last);
+        $moved = $expected->isEmpty() && $balances->isEmpty() ? collect() : OwnBooks::moved($entityId, $last);
         $closed = self::closed($entityId, $first, $last);
         $shown = self::compared($balances, $moved);
         $standings = [];
@@ -287,14 +287,6 @@ final class Completeness
         }
 
         return $compared;
-    }
-
-    /** @return Collection<string, Collection<int, object>> what each account came to in each month */
-    private static function moved(int $entityId, string $last): Collection
-    {
-        return LegalAccountingEntry::query()->accepted()->where('legal_accounting_entries.legal_entity_id', $entityId)->whereDate('entry_date', '<=', $last)
-            ->toBase()->selectRaw("to_char(entry_date, 'YYYY-MM') as month, account_code, case when account_code is null then lower(account_name) else '' end as account_name, currency, sum(debit - credit)::text as moved")
-            ->groupByRaw('1, 2, 3, 4')->get()->groupBy('month');
     }
 
     /** @return Collection<string, object> what each month's entries came in with */

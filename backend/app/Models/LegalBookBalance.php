@@ -24,6 +24,17 @@ class LegalBookBalance extends Model
         return ['on_day' => 'date', 'entered_at' => 'datetime', 'withdrawn_at' => 'datetime'];
     }
 
+    /** What the account held, without the side it was on. */
+    public function held(): string
+    {
+        return ltrim((string) $this->amount, '-');
+    }
+
+    public function side(): string
+    {
+        return str_starts_with((string) $this->amount, '-') ? 'credit' : 'debit';
+    }
+
     public function enteredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'entered_by')->withTrashed();

@@ -15,7 +15,6 @@ use App\Domain\Legal\Simulation\ScenarioInput;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxEntryTies;
 use App\Domain\Legal\Tax\TaxLiabilityEvents;
-use App\Http\Support\Words;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;

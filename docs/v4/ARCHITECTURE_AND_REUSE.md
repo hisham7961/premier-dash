@@ -48,8 +48,8 @@ files the centre comes through.
 
 | What it is | Where | Calls | Used by |
 |---|---|---|---|
-| **Manual entry.** An entry typed for an entity without Odoo. A second entry undoes it | `backend/app/Domain/Legal/Books/TypedEntries.php` | `book`, `reverse` | `backend/app/Http/Controllers/Api/V1/Legal/EntityEntriesController.php` |
-| **Excel and CSV.** Entries out of a file, looked at before they count | `backend/app/Domain/Legal/Books/EntriesImport.php` | `read`, `accept`, `close` | `backend/app/Http/Controllers/Api/V1/Legal/EntityBooksController.php` |
+| **Manual entry.** An entry typed for an entity without Odoo. It counts once a second person reviewed it and a third approved it, and a second entry undoes it | `backend/app/Domain/Legal/Books/TypedEntries.php` | `book`, `reverse` | `backend/app/Http/Controllers/Api/V1/Legal/EntityEntriesController.php` |
+| **Excel and CSV.** Entries out of a file, looked at before they count | `backend/app/Domain/Legal/Books/EntriesImport.php` | `read`, `makeReady`, `close` | `backend/app/Http/Controllers/Api/V1/Legal/EntityBooksController.php` |
 | **Excel and CSV.** The records of a company out of a file, shown before they are taken | `backend/app/Domain/Legal/Intake/RecordsImport.php` | `preview`, `take` | `backend/app/Http/Controllers/Api/V1/Legal/EntityIntakeController.php` |
 | **Documents.** One way in for every file. Its size and kind are checked, it is scanned, sealed and read | `backend/app/Domain/Ai/Attachments/Attachments.php` | `storeForLegalEntity`, `storeForLegalSource`, `extract` | `backend/app/Http/Controllers/Api/V1/Legal/LegalDocumentController.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/SourceTextController.php` |
 

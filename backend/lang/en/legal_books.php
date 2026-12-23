@@ -181,6 +181,8 @@ return [
         ],
     ],
 
+    'not_audited' => 'These figures come from entries typed or brought in here. Nobody has audited them.',
+
     'columns' => [
         'date' => 'Date',
         'reference' => 'Reference',
@@ -220,6 +222,8 @@ return [
     ],
 
     'problems' => [
+        'not_a_format' => 'Choose csv, xlsx or pdf.',
+        'nothing_to_write' => 'There is no statement to write for these days. Open it on the page to see why.',
         'missing' => 'This is needed.',
         'unknown' => 'This was not found.',
         'not_a_table' => 'This could not be read as a table. Save it as csv or xlsx and choose it again.',

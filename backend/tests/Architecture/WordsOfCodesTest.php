@@ -89,6 +89,7 @@ use App\Models\ClosingBlocker;
 use App\Models\CountryPack;
 use App\Models\CountryPackDryRun;
 use App\Models\LegalAccountingImport;
+use App\Models\LegalBookExpectation;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentFinding;
@@ -211,6 +212,11 @@ final class WordsOfCodesTest extends TestCase
             'legal.bank.answers' => self::kept(BankOpenings::class, 'NEXT', 'requested'),
             'legal.books.close' => [LegalAccountingImport::READ, LegalAccountingImport::ACCEPTED],
             'legal.books.closeBody' => [LegalAccountingImport::READ, LegalAccountingImport::ACCEPTED],
+            'legal.books.complete' => ['agrees', 'differs'],
+            'legal.books.complete.kinds' => LegalBookExpectation::KINDS,
+            'legal.books.complete.on' => ['debit', 'credit'],
+            'legal.books.entry.hand_in' => ['now', 'later'],
+            'legal.books.hand' => self::written('../resources/js/components/legal/entity/BooksInHand.vue', '/step\(one, \'([a-z-]+)\'/'),
             'legal.books.months.why' => [OwnBooks::RUNNING, OwnBooks::UNKNOWN],
             'legal.entities.fact' => LegalFactKey::all(),
             'legal.entity.fact' => LegalFactKey::all(),

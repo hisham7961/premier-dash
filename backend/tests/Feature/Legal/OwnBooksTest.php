@@ -117,7 +117,7 @@ final class OwnBooksTest extends TestCase
         $this->passed($this->entity, $one);
         // What was handed in is not changed on the way. It goes back, and then nothing in it is new.
         $this->bookStep($this->bookPerson(Permissions::BOOKS_REVIEW, $this->entity), $this->entity, $two, 'review')->assertUnprocessable()->assertJsonPath('problems', ['nothing_new_in_it:import']);
-        $this->bookStep($this->clerk, $this->entity, $two, 'send-back', ['reason' => 'It is in the other file'])->assertOk();
+        $this->bookStep($this->clerk, $this->entity, $two, 'return', ['reason' => 'It is in the other file'])->assertOk();
         $this->bookStep($this->clerk, $this->entity, $two, 'hand-in')
             ->assertUnprocessable()->assertJsonPath('problems', ['nothing_new_in_it:import']);
 

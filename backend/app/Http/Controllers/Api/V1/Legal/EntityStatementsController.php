@@ -5,18 +5,30 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Books\ChecksOfOwnBooks;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\FiscalAnchor;
+use App\Domain\Legal\Derived\EntriesRead;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\MissingPdfBrowser;
+use App\Domain\Reporting\ReportRunner;
+use App\Domain\Reporting\ReportWriter;
 use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Http\Guardrails\GuardedExport;
 use App\Http\Support\OwnBooksDoor;
+use App\Http\Support\OwnBooksFile;
+use App\Http\Support\Words;
 use App\Models\LegalEntity;
+use App\Models\ReportExport;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\OwnStatements;
 use Carbon\CarbonImmutable;
@@ -73,6 +85,8 @@ final class EntityStatementsController extends EntityRecordController
                 'currency' => $made?->currency,
                 'columns' => ReportCatalogue::get($statement)->columns,
                 'rows' => $made === null || $said !== null ? [] : $made->rows(),
+                // How far the books it is made of are known to be complete, so that nobody takes it for the last word.
+                'completeness' => $why !== null || $said !== null ? null : self::standing(OwnBooks::over($owner, $from, $to)),
                 'why_not' => $why ?? ($said === null ? null : Metric::missing($said['reason'], $said['en'], $said['ar'])),
             ],
             'meta' => [
@@ -82,6 +96,60 @@ final class EntityStatementsController extends EntityRecordController
                 'longest_years' => self::LONGEST_YEARS,
             ],
         ]);
+    }
+
+    /**
+     * One statement as a file, with how far its books are known to be complete written on it.
+     *
+     * What its reader may not see on the page is not in the file, and a statement that is not drawn
+     * there is not written either.
+     */
+    public function export(Request $request, int $entity, string $statement, ReportRunner $runner, OwnBooksFile $file): JsonResponse
+    {
+        $owner = $this->reach($entity);
+
+        if ($owner === null || ! in_array($statement, self::DRAWN, true)) {
+            return $this->notFound();
+        }
+
+        $reader = $this->actor($request);
+        OwnBooksDoor::demand($reader, Permissions::BOOKS_EXPORT, $entity);
+        $format = $request->string('format')->value();
+        [$from, $to, $problems] = self::days($request, $owner);
+
+        if (! in_array($format, ReportDefinition::TABLE_FORMATS, true)) {
+            $problems[] = 'not_a_format:format';
+        }
+
+        if ($problems !== []) {
+            return $this->refused($problems);
+        }
+
+        if ($format === 'pdf' && ReportWriter::browser() === null) {
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
+        }
+
+        $why = OwnBooksDoor::whyNotTheStatement($statement, $reader, $owner) ?? self::whyNotRead($owner);
+        $made = $why === null ? OwnBooksDoor::drawnFor($reader, $owner, $this->statements->of($statement, $owner, $from, $to)) : null;
+
+        if ($made === null || $made->withheldBecause !== null) {
+            return $this->refused(['nothing_to_write:statement']);
+        }
+
+        $locale = app()->getLocale();
+        $export = $runner->runView($reader, $format, [
+            'view' => GuardedExport::OWN_BOOKS, 'statement' => $statement, 'legal_entity_id' => $entity, 'from' => $from, 'to' => $to,
+            // Whoever fetches it later has to see as much as whoever had it written.
+            'closed_accounts' => OwnBooksDoor::seesTheClosed($reader, $entity) && AccountsClosed::of($entity) !== [],
+        ], [
+            'locale' => $locale, 'period' => $from.' - '.$to, 'companies' => $owner->displayName($locale), 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'),
+        ], static fn (string $locale): array => $file->build($owner, $statement, $made, $from, $to, $locale));
+
+        return response()->json(['data' => [
+            'id' => (int) $export->id, 'format' => $export->format, 'status' => $export->status, 'row_count' => $export->row_count,
+            'expires_at' => $export->expires_at?->toIso8601String(),
+            'download_url' => $export->status === ReportExport::COMPLETED ? url('/api/v1/exports/download/'.$export->download_token) : null,
+        ]], 201);
     }
 
     /** The checks of its books over the days named, or over this financial year so far. */
@@ -109,8 +177,9 @@ final class EntityStatementsController extends EntityRecordController
         return response()->json([
             'data' => [
                 'from' => $from, 'to' => $to,
-                // Only where every check was made of every month: a month nobody said anything of was not looked at.
-                'clean' => $made !== null && $made['clean'] && $read?->hasSomethingInEveryMonth() === true,
+                // Only where every check was made of books that are known to be complete: what is not there was not looked at.
+                'clean' => $made !== null && $made['clean'] && $read?->isVerified() === true,
+                'completeness' => $read === null ? null : self::standing($read),
                 'checks_run' => $made['checks_run'] ?? 0,
                 'lines' => $read === null ? 0 : $read->lines,
                 'findings' => array_map(
@@ -124,6 +193,15 @@ final class EntityStatementsController extends EntityRecordController
             ],
             'meta' => ['longest_years' => self::LONGEST_YEARS],
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private static function standing(EntriesRead $read): array
+    {
+        return [
+            'state' => $read->state(), 'state_name' => Words::name('legal_books.completeness.states.'.$read->state()),
+            'en' => $read->saidOfTheState('en'), 'ar' => $read->saidOfTheState('ar'),
+        ];
     }
 
     /** Why nothing is made of its own entries: every figure comes from Odoo, or there are none. */

@@ -52,8 +52,7 @@ final class BookRecordsController extends EntityRecordController
         $rights = OwnBooksDoor::rights($reader, $entity);
         $records = $this->records($request);
         $inHand = LegalAccountingImport::IN_HAND;
-        $theirs = static fn (Builder $some): Builder => $some->where(static fn (Builder $own): Builder => $own
-            ->where('prepared_by', $reader->id)->orWhereRaw('worked_on_by @> ?::jsonb', [json_encode([(int) $reader->id])]));
+        $theirs = static fn (Builder $some): Builder => $some->preparedBy($reader);
 
         // What is still in the hands of others is for whoever may work on it, and is not a queue of its own.
         $lists = [
@@ -103,7 +102,7 @@ final class BookRecordsController extends EntityRecordController
     }
 
     /** By whoever reviews or approves, and by whoever prepared it, who may ask for it back. */
-    public function sendBack(Request $request, int $entity, int $import): JsonResponse
+    public function giveBack(Request $request, int $entity, int $import): JsonResponse
     {
         $record = $this->record($request, $entity, $import);
         $actor = $this->actor($request);

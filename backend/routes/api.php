@@ -1760,6 +1760,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // What they come to, and what the checks of them find.
                         Route::get('{entity}/books/statements/{statement}', [EntityStatementsController::class, 'show'])
                             ->where('statement', '[a-z_]+')->name('statements.show');
+                        Route::post('{entity}/books/statements/{statement}/export', [EntityStatementsController::class, 'export'])
+                            ->where('statement', '[a-z_]+')->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,own_books'])->name('statements.export');
                         Route::get('{entity}/books/checks', [EntityStatementsController::class, 'checks'])->name('checks');
                         // What is on its way to being counted, for whoever has it in hand or answers for it.
                         Route::get('{entity}/books/records', [BookRecordsController::class, 'index'])->name('records.index');
@@ -1793,7 +1795,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{entity}/books/quiet-months', [EntityEntriesController::class, 'quiet'])->name('quiet-months.store');
                         Route::post('{entity}/books/{import}/hand-in', [BookRecordsController::class, 'handIn'])->name('hand-in');
                         Route::post('{entity}/books/{import}/review', [BookRecordsController::class, 'review'])->name('review');
-                        Route::post('{entity}/books/{import}/send-back', [BookRecordsController::class, 'sendBack'])->name('send-back');
+                        Route::post('{entity}/books/{import}/return', [BookRecordsController::class, 'giveBack'])->name('return');
                         Route::post('{entity}/books/{import}/approve', [BookRecordsController::class, 'approve'])
                             ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::OWN_BOOKS_RECORD])->name('approve');
                         // Who may do what in them, and which accounts are closed to whom.

@@ -260,6 +260,18 @@ final class OwnBooks
         ];
     }
 
+    /**
+     * What each account came to in each month up to a day: what it was debited less what it was credited.
+     *
+     * @return Collection<string, Collection<int, object>> by month
+     */
+    public static function moved(int $entityId, string $last): Collection
+    {
+        return LegalAccountingEntry::query()->accepted()->where('legal_accounting_entries.legal_entity_id', $entityId)->whereDate('entry_date', '<=', $last)
+            ->toBase()->selectRaw("to_char(entry_date, 'YYYY-MM') as month, account_code, case when account_code is null then lower(account_name) else '' end as account_name, currency, sum(debit - credit)::text as moved")
+            ->groupByRaw('1, 2, 3, 4')->get()->groupBy('month');
+    }
+
     /** The first day anything was booked on, or null where nothing ever was. */
     public static function firstDay(LegalEntity $entity): ?string
     {
