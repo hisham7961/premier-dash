@@ -28,6 +28,7 @@ final class PapersAskedForByNumberTest extends TestCase
      */
     private const ASKED_ELSEWHERE = [
         'Domain/Ai/Chat/Conversations.php speaksOfAPrivilegedPaper' => 'Asks of the papers behind an answer whether one is privileged, and tells nobody which.',
+        'Domain/Legal/Documents/Contracts/ContractTexts.php end' => 'The papers of a draft that is put aside or came back signed: its own versions name them.',
         'Domain/Legal/Documents/Correspondence/Exchange.php lettersWith' => 'The letters before and after one that was opened. The page of a letter asks of each.',
         'Domain/Legal/Documents/Correspondence/StatementSupport.php whileItIsHere' => 'Asks of the papers a statement rests on whether one was marked privileged since.',
         'Domain/Legal/Documents/CorrespondenceThread.php caseOf' => 'The letter that is answered, once the check of what was sent has asked about it.',
@@ -51,6 +52,7 @@ final class PapersAskedForByNumberTest extends TestCase
         'Http/Support/LegalCorrespondenceView.php evidence' => 'What is on the file of a letter, given to the row of a paper, which masks it.',
         'Http/Support/LegalDocumentView.php chain' => 'The versions of a paper that was opened, by number and day.',
         'Http/Support/RoomView.php newerThan' => 'That there is a newer version, by its number.',
+        'Providers/Legal/ContractPapers.php file' => 'The paper of the version before, which the draft itself names.',
         'Providers/Legal/EvidencePackages.php documents' => 'What evidence rests on, given to the disclosure that masks it.',
     ];
 

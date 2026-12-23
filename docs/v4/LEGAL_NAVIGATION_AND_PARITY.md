@@ -11,8 +11,8 @@ file does not say so. The rest of the application is in
 
 ## How somebody gets there
 
-- **One entry.** The web's side menu and the phone's "More" sheet each hold one entry, "Legal & Compliance",
-  in a group of its own directly under the overview. No legal page has a second entry anywhere.
+- **One entry.** The web's side menu and the phone's "More" sheet each hold one entry, "Legal & Compliance
+  Center", in a group of its own directly under the overview. No legal page has a second entry anywhere.
 - **What waits.** Beside that entry stands one number: the work given to the reader, the decisions they may
   take and the duties they were asked to step in on. It counts what they may open and nothing else. Where
   nothing waits there is no number.
@@ -61,7 +61,7 @@ name further down.
 | 19 | Expansion | Expansion | `/legal/expansion`, `/legal/expansion/:study` | yes | yes | |
 | 20 | Simulator | Simulator | `/legal/simulator`, `/legal/simulator/:scenario`, `/legal/simulator/compare/:scenarios` | yes | yes | |
 | 21 | Risks and penalties | Risks, Cases | `/legal/risks`, `/legal/risks/:risk`, `/legal/cases`, `/legal/cases/:case` | yes | yes | |
-| 22 | Documents | Documents | `/legal/documents`, `/legal/documents/:document` | yes | yes | |
+| 22 | Documents | Documents | `/legal/documents`, `/legal/documents/:document`, `/legal/documents/contracts`, `/legal/documents/contracts/:text` | yes | yes | |
 | 23 | Letters to and from authorities | Correspondence | `/legal/correspondence`, `/legal/correspondence/:letter` | yes | yes | |
 | 24 | Further areas of compliance | Controls & registers | `/legal/controls`, `/legal/controls/:module`, `/legal/controls/:module/records/:record`, `/legal/controls/:module/requirements/:requirement` | yes | yes | uploading a sanctions list |
 | 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/inbox/everybody`, `/legal/monitoring` | yes | yes | writing the law |
@@ -227,6 +227,8 @@ amounts they see there, the server decides for each.
 | `/legal/documents/:document` | `DocumentPage.vue` | `document_screen.dart` | `legal.view` |
 | `/legal/correspondence` | `CorrespondencePage.vue` | `correspondence_screen.dart` | `legal.view` |
 | `/legal/correspondence/:letter` | `LetterPage.vue` | `letter_screen.dart` | `legal.view` |
+| `/legal/documents/contracts` | `ContractTextsPage.vue` | `contract_texts_screen.dart` | `legal.view` |
+| `/legal/documents/contracts/:text` | `ContractTextPage.vue` | `contract_text_screen.dart` | `legal.view` |
 
 ### Calendar & approvals
 

@@ -1381,8 +1381,10 @@ const Map<String, String> _en = {
   'legal.source.overdue': '{n} sources were not read in time',
   'legal.source.overdueOne': '1 source was not read in time',
   'legal.source.person': 'Person',
-  'legal.source.picturePages': 'Pages {pages} are pictures. What stands on them is not in this text.',
-  'legal.source.picturePagesOne': 'Page {pages} is a picture. What stands on it is not in this text.',
+  'legal.source.picturePages':
+      'Pages {pages} are pictures. What stands on them is not in this text.',
+  'legal.source.picturePagesOne':
+      'Page {pages} is a picture. What stands on it is not in this text.',
   'legal.source.place': 'Country or place',
   'legal.source.places': 'Countries and places',
   'legal.source.placesIntro': 'Adding a source certifies nothing. A qualified person signs for what is on record, and the signature ends when a text or a rule changes.',
@@ -6779,8 +6781,7 @@ const Map<String, String> _en = {
   'permissions.byCompany.only': 'Only for {companies}',
   'permissions.byAnOwner': 'Only an owner gives this permission.',
   'permissions.decides.title': 'Who may decide today',
-  'permissions.decides.note':
-      'What takes two people waits for somebody with one of these permissions, and only an owner gives them.',
+  'permissions.decides.note': 'What takes two people waits for somebody with one of these permissions, and only an owner gives them.',
   'permissions.decides.owners': 'Every owner holds them all: {names}.',
   'permissions.decides.nobody': 'Nobody but an owner.',
   'permissions.decides.from.role': '{name}, with their role',

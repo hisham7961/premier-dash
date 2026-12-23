@@ -77,8 +77,7 @@ final readonly class PurchaseTaxOfThen implements PeriodCheck
         $outside = [];
 
         foreach (self::parts($laws, $from, $to) as $part) {
-            $rows = PostedTax::chargedAtRates($companies, $part['from'], $part['to'], $part['rates'])
-                ->reject(static fn (stdClass $row): bool => (bool) $row->is_at_one)->values()->all();
+            $rows = PostedTax::chargedAtNoneOf($companies, $part['from'], $part['to'], $part['rates'])->all();
 
             if ($rows === []) {
                 continue;
@@ -193,9 +192,7 @@ final readonly class PurchaseTaxOfThen implements PeriodCheck
     private static function finding(LegalAuditRun $run, AuditPeriod $period, array $scope, array $outside, array $listed): AuditFinding
     {
         $rows = array_merge(...array_column($outside, 1));
-        $documents = array_values(array_unique(array_merge(...array_map(
-            static fn (stdClass $row): array => array_map(intval(...), (array) json_decode((string) $row->ids, true)), $rows,
-        ))));
+        $documents = array_values(array_unique(array_map(static fn (stdClass $row): int => (int) $row->invoice_id, $rows)));
 
         return new AuditFinding(
             type: FindingType::PURCHASE_TAX_AT_NO_RATE_IN_FORCE,

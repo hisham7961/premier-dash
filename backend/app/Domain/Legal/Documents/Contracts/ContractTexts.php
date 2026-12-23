@@ -310,7 +310,7 @@ final readonly class ContractTexts
      */
     public function signedAs(LegalContractText $text, int $paperId, User $by): array
     {
-        $paper = LegalDocument::query()
+        $paper = LegalDocument::query()->openToWhoeverAsks()
             ->where('legal_entity_id', $text->legal_entity_id)
             ->where('state', LegalDocument::ACTIVE)->where('classification', 'contract')
             ->find($paperId);
