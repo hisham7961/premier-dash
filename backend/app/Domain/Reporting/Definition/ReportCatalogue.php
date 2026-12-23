@@ -1427,7 +1427,7 @@ final class ReportCatalogue
                     ReportColumn::localisedText('entity', 'Legal entity', 'الكيان القانوني'),
                     ReportColumn::localisedText('duty', 'Duty', 'الالتزام', leads: true),
                     ReportColumn::localisedText('place', 'Place', 'المكان'),
-                    ReportColumn::text('period', 'Period', 'الفترة'),
+                    ReportColumn::localisedText('period', 'Period', 'الفترة'),
                     ReportColumn::date('due', 'Due', 'يستحق في', sortable: false),
                     ReportColumn::localisedText('status', 'Status', 'الحالة'),
                     ReportColumn::localisedText('because', 'Why', 'السبب'),

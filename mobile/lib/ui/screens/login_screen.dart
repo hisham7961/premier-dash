@@ -156,7 +156,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           autofillHints: const [AutofillHints.username],
                           autocorrect: false,
                           textDirection: TextDirection.ltr,
-                          decoration: InputDecoration(labelText: strings('auth.signInName')),
+                          decoration: InputDecoration(
+                            labelText: strings('auth.signInName'),
+                            // Large text is longer than the field, and on its edge there is more room.
+                            floatingLabelBehavior: MediaQuery.textScalerOf(context).scale(16) < 18
+                                ? null
+                                : FloatingLabelBehavior.always,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         TextField(

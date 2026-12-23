@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\SaysWhatWasRead;
 use Tests\TestCase;
 
 /**
@@ -25,6 +26,7 @@ use Tests\TestCase;
 final class StockoutScanTest extends TestCase
 {
     use RefreshDatabase;
+    use SaysWhatWasRead;
 
     private int $companyId;
 
@@ -279,6 +281,7 @@ final class StockoutScanTest extends TestCase
         // The forecast is of revenue, which a sales reader may see. What the shelf held is a
         // second question about a second permission, and answering it as a side effect of a sales
         // question is exactly the aggregates route §27 names.
+        $this->wasRead($this->connectionId, 'sales_orders', 'sales_order_lines');
         Sanctum::actingAs($this->userWith(
             array_values(array_diff(array_keys(Permissions::catalogue()), [Permissions::INVENTORY_VIEW])),
             [$this->companyId],

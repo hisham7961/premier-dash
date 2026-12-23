@@ -82,7 +82,7 @@ final class TaxInASecondCountryTest extends TestCase
         $this->approvedRule(
             $this->other, RuleOutcome::CROSS_BORDER_TREATMENT,
             ['question' => CrossBorderVocabulary::PLACE_OF_SUPPLY, 'answer' => 'destination_country'],
-            key: 'supply.other', packCode: 'YY.supply',
+            key: 'supply.other', packCode: 'YY.supply', topic: 'customs_and_trade',
         );
         app(LegalEntityContext::class)->resolve($this->owner);
         $this->said($this->abroad, ['destination_country' => 'YY', 'dispatch_country' => 'ZZ', 'supplier_country' => 'ZZ', 'customer_country' => 'YY']);
@@ -205,7 +205,7 @@ final class TaxInASecondCountryTest extends TestCase
         self::assertIsInt($at);
         self::assertSame([['54.000', 'KWD'], ['324.00', 'AED']], array_values(array_map(
             static fn (array $row): array => [$row['amount'], $row['currency']],
-            array_filter($rows, static fn (array $row): bool => $row['line'] === 'Net payable or reclaimable'),
+            array_filter($rows, static fn (array $row): bool => $row['line'] === 'Net payable'),
         )));
     }
 

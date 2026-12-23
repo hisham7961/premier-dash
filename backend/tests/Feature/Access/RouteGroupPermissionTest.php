@@ -112,6 +112,7 @@ final class RouteGroupPermissionTest extends TestCase
             'api.v1.legal.sources.review', 'api.v1.legal.sources.versions.reject', 'api.v1.legal.packs.merge-reviews.reject',
             'api.v1.legal.tax-provisions.reject', 'api.v1.legal.tax-credits.reject', 'api.v1.legal.tax-period-results.reject',
             'api.v1.legal.obligations.overrides.reject', 'api.v1.legal.changes.recommendations.reject', 'api.v1.legal.restatements.answer',
+            'api.v1.legal.jurisdictions.exchange-rates.refuse',
         ],
         'Writes a draft of a rule. Putting the draft in force is another act, and that one asks' => ['api.v1.legal.changes.recommendations.accept'],
         'Takes back what was allowed. It only narrows what may be read or done' => [

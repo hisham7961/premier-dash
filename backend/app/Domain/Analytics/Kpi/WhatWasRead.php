@@ -144,6 +144,23 @@ final class WhatWasRead
         ];
     }
 
+    /**
+     * Whether a figure that needs all of these datasets rests on one that nobody has ever read.
+     *
+     * @param  list<int>  $companies
+     * @param  list<string>  $datasets  what this class does not know is left out
+     */
+    public function neverRead(array $companies, array $datasets): bool
+    {
+        foreach ($companies === [] ? [] : array_intersect($datasets, array_keys(self::HELD_IN)) as $dataset) {
+            if ($this->nobodyRead($companies, $dataset)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param  list<int>  $companies */
     private function nobodyRead(array $companies, string $dataset): bool
     {

@@ -502,8 +502,8 @@ final class WhatIfSimulationTest extends TestCase
 
         $response->assertStatus(422);
         $message = $this->errorOn($response, 'assumptions');
-        self::assertStringContainsString('needs a sales volume assumption', $message);
-        self::assertStringContainsString('change_percent of 0', $message);
+        self::assertStringContainsString('needs an assumption about the volume of sales beside it', $message);
+        self::assertStringContainsString('If that is what you mean', $message);
     }
 
     #[Test]

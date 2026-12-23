@@ -53,7 +53,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `fixgroup` the consolidation: what the review named | §36 | **joined** |
 | `fixadv` advisers and rooms: what the review named | R25 to R28 | **joined** |
 | `fixfiles` files that come in, lie here and leave: what the second half of the review named | R22, R24 to R26, R31 | **joined** |
-| `w1` the documents (its points 4 and 5 are with `w0`) | R34.4 to .6, .8 | being built |
+| `w1` the documents (its points 4 and 5 are with `w0`) | R34.4 to .6, .8 | **joined** |
 
 ### The gaps found by reading
 

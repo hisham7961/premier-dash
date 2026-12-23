@@ -17,6 +17,7 @@ use App\Domain\Intelligence\Insights\Detectors\UpcomingRenewals;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Odoo\SubscriptionSource;
+use App\Domain\Support\PeriodName;
 use App\Domain\Sync\SubscriptionObserver;
 use App\Models\CurrencyRate;
 use App\Models\OdooConnection;
@@ -307,7 +308,7 @@ final class SubscriptionInsightTest extends TestCase
 
         self::assertInstanceOf(Unavailable::class, $answer);
         self::assertSame(Unavailable::NO_OBSERVED_HISTORY, $answer->reason);
-        self::assertStringContainsString($this->today, $answer->said['en'],
+        self::assertStringContainsString(PeriodName::day($this->today, 'en'), $answer->said['en'],
             'the refusal must name the first day there is a record for');
         self::assertStringContainsString('never filled in backwards', $answer->said['en']);
     }

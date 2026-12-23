@@ -1,51 +1,29 @@
 # V4 — Legal & Compliance Center: implementation tracker
 
-This file is the live record of V4. It is written so that a different Claude account, given
-nothing but this repository, can pick the work up at the next keystroke without redoing a line
-of it. Everything below is either a fact the repository can confirm or a decision with its
-reason attached. Where a test has not been run, this file says so rather than implying it passed.
+How the foundation and the first half of V4 were built, M0 to M6b: the tables, the reasons, and what was
+run at each commit. It is kept because the reasons still hold and are written nowhere else.
 
-The specification this implements is `docs/specifications/MASTER_V4.md`, §§0–35. The milestones
-are the owner's own (§33 of that file), M0 through M10.
+It is not where the state of V4 is read. That has one place for each question:
+
+| Question | Where |
+|---|---|
+| Where a milestone stands, its commits, its gate and the results | [`docs/IMPLEMENTATION_TRACKER.md`](../IMPLEMENTATION_TRACKER.md) §10 |
+| Where a requirement stands | [REQUIREMENT_COMPLETION_MATRIX.md](REQUIREMENT_COMPLETION_MATRIX.md) |
+| What to do next | [RESUME_HERE.md](RESUME_HERE.md) |
+| What the tables, the permissions, the rules and the taxes are today | the documents of this folder that carry those names |
+| What the owner decided | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) |
+| Where V4 and an earlier decision disagree | [DISAGREEMENTS.md](DISAGREEMENTS.md) |
+
+The specification is [`docs/specifications/MASTER_V4.md`](../specifications/MASTER_V4.md). Where a passage
+below and one of those documents say different things, the document holds. A result below was read on the
+commit it names and says nothing about a later one.
 
 ---
 
-## 1. Where the work stands right now
+## 1. Where the work stands
 
-| | |
-|---|---|
-| Branch | `claude/intelligent-wright-6fygyy` |
-| Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
-| Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done; M5a–M5d done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **M5a** is not an addition at all: `ApprovalGate::approve()` and `reject()` had no caller and no route, so every act that spends an approval — accepting a source version, publishing a pack, activating a rule — could never succeed, and every engine above the registry would have answered *no approved rule* on every real tenant while passing every test. Four routes close it, and the first test puts a rule version into force **through HTTP alone**. **M5b** gives the grammar its first question about a *set* — `any_in` and `all_in` — and the whole of it is the answer each one withholds: what this platform holds is a lower bound on what exists, so a witness and a counterexample are sound from the record alone while *none of them is* and *all of them are* need somebody's claim that the list is whole, which no recorded fact can make. **M5c** corrects two pieces of shipped code that M5b's design review surfaced and that are the same mistake: the **row count** was a lower bound answered as a figure, so `compare(shareholders, '<', 3)` over two recorded rows asserted that no third row exists that nobody recorded; and **§4's approval binding did not cover the declarations**, in either the rule activation payload or the pack content digest, so a rule's `fact_key` could be changed between approval and activation with every digest the approver signed left identical. **M5d** builds §18's spine: two tables, and the local one has **no world column** — what a body decided here cannot be made to read as what an authority did, because the conflating write is a missing-column error. `legal_entities.kind` could be moved from `planned` to `registered` by one PATCH before this, which is the whole of what it took for the record to say a company legally exists. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
-| Repository visibility | PUBLIC, and must stay public |
-| Merged to `main` | no, and must not be without the owner's word |
-| Deployed | no, and must not be without the owner's word |
-
-**Two owner-reported production issues are registered in §13 and are ahead of the remaining V4
-milestones.** P1, the quantity defect, has been reproduced from synthetic fixtures, traced to its
-cause, corrected at the mirror, at every reader and in the Data Quality Center, and each protection
-shown to fail when removed — §13 records all of it, including the three deployment steps, which are
-**not authorized and have not been run**. The invoice line now carries the ten things the report
-asks of it, on the web and on the handset, in both languages and both themes. What P1 still owes is
-the journal-items view, which is now built too — **P1 is closed**. P2's blocking half is built:
-the owner can authorise an Odoo host from inside the product, on a screen, and approve it for the
-account, which are the two things that blocked them. What P2 still owes is in §13.
-
-The owner's data-integrity report is written and committed:
-`docs/v4/DATA_INTEGRITY_REPORT_AR.md`, in Arabic, answering the nine questions their report
-enumerated in that order — root cause, affected modules, whether historical quantities were
-inflated, whether any financial figure was affected, what was corrected, how production data can
-be repaired safely, what still needs authorised live verification, the regression results, and the
-commit identifiers. It is not one of §34's fifteen V4 documents; it belongs to §13's P1.
-
-Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
-`docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
-(generated — 878 sub-capabilities across all 35 owner sections), `docs/v4/ARCHITECTURE_AND_REUSE.md`,
-`docs/v4/DATA_MODEL_AND_MIGRATION.md`, `docs/v4/ISOLATION_AND_PERMISSIONS.md`,
-`docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md`, this file and `docs/v4/RESUME_HERE.md`. The
-remaining seven are named in §34 of the specification and arrive with the milestones that can fill
-them honestly.
+See [`docs/IMPLEMENTATION_TRACKER.md`](../IMPLEMENTATION_TRACKER.md) §10. `main` is not merged into and
+nothing is deployed without the owner's word. The repository is public and stays so.
 
 ## 2. Commits, newest first
 
@@ -119,19 +97,10 @@ stamp.
 
 ## 4. Milestones
 
-| Milestone | State | Note |
-|---|---|---|
-| M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
-| M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
-| M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
-| M3 — obligations, Control Tower, legal navigation | **done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5c are all done: the obligation surface, §7's task half, §4's Control Tower as twenty-three derived figures, §35's navigation shell on the web with §3's tax navigation migrated into it, and the handset's half of both. What M3 does **not** carry is §8's semantic diff, recorded in §9 |
-| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c done**: `GET legal/entities/{entity}/tax-position` with a `TaxDisclosure` that `TaxPosition::for()` requires and does not default, and the screen on the web and the handset — each with its own filing-period chooser, because a calendar quarter is not an analytics range; §3's one-menu-entry rule put the handset's second module on a strip inside the centre rather than in the menu. **M4d done**: `DerivedFigure` and `DerivedFigures`, which answer the `derived` input source nothing answered before — four figures over six windows, in the entity's own currency over verified links only — and `ThresholdPosition`, which puts each figure beside the approved limit it is measured against, refusing a comparison whose figure, window or unit is not settled and never reporting a crossing as an obligation. **M4e done**: `GET legal/entities/{entity}/thresholds`, which takes no period because a threshold has none of its own, with the limits at `legal.view` because an approved limit is public legal knowledge and the figure beside each at `finance.view` because it is this business's turnover — and the crossing withheld with the figure, since one bit saying a business is over a limit is the same disclosure in one character; drawn on the web and the handset, with no bar where nothing was compared. **M4f done**: §10's other tax types, and most of what it delivers is a refusal. `TaxType` makes a rate rule say which tax it is for — a declared `tax` field on a rate outcome, falling back to the key the curator already wrote (`vat.standard`, `withholding.services`) so no rule in force becomes unattributed. That closed a **latent defect in shipped code**: `TaxPosition::ratesInForce()` took every percentage rate in the jurisdiction, so the first withholding rate a curator approved would have been applied to the sale base, and nobody would have caught a quarter's estimate 5% high from the figure. The first fix was itself incomplete and a test caught it — `RateDecision` was still passed the unfiltered version list, so a withholding rule competed to rate a sale and the period came back `rate_not_settled`: not a wrong estimate but an absent one, which is quieter and worse. `OtherTaxPosition` then answers the three: **payroll and customs are `BASE_NOT_MIRRORED`**, a new reason that says the KIND of record does not exist here and no period will produce it — this platform mirrors no employees, no payroll runs, no customs values and no tariff codes, and inferring a payroll base from a wage expense account is an accounting entry read as a payroll fact while inferring a customs value from a movement is a number invented and then called tax. Their approved rules are still listed, because *no rule exists* and *a rule exists and its base cannot be measured* send a reader to different places. **Withholding is answered in part**: supplier documents whose partner's country differs from the entity's, returned `estimated` and never `ok` because country is a proxy for tax residence and not the legal test, with suppliers of unrecorded country excluded from the base **and counted**, since assuming resident understates it and assuming foreign overstates it. Several rates with nothing to decide between them is `RATE_NOT_SETTLED` — a supplier payment carries no product, category or fiscal position for an applicability to read. 15 engine tests, 6 API tests, negative checks 230–232. **M4 still owes** §10's forecast of when a threshold will be crossed, §11's continuous audit, §12's closing workspaces and §13's filing exports |
-| M5 — governance, cross-border, industries, product compliance | **in progress** | **M5a done**, and it repairs a defect rather than adding a feature: `ApprovalGate::approve()` and `reject()` had **no caller in `backend/app` and no route**, while three routed acts spend an approval through `consume()`, which refuses `not_approved` unless the row is approved — so on a real installation a curator could raise a request, watch it sit `pending` for ever, and never put a single rule in force, and every engine reading *active* rule versions would answer "no approved rule" permanently. Four routes now close it: the queue, one request with its payload, and three decisions. The first test drives a rule version to `active` **through HTTP alone**, which could not have been written before this commit. **M5b done**: `any_in` and `all_in`, the `reads: set` declaration, `SetCompleteness` and `HeldSet` — a set travels with the claim that backs it, the claim is a word and never a default, and the per-source restriction is enforced in the **evaluator** as well as in `FactEvidence`, because `simulate()` reaches the evaluator without passing the gatherer. No `none_in`, which `not(any_in)` already is; no migration; no completeness attestation, so a fact-sourced set answers only the direction that creates an obligation and never the one that would excuse an entity from one. **M5c done**: the row count narrowed to the direction a lower bound supports, by a rule derived from the shape of a comparison rather than reasoned operator by operator, and `inputs` folded into both §4 payloads. **M5 still owes** an ordered quantifier over a set (the UBO and licence-expiry limbs), entity lifecycle events, §15's verified industry activities, obligation merging with provenance, intercompany relationships (whose consolidation half waits on §10's open owner decision), and §16's product compliance |
-| M6 — risk, expansion, simulator, additional modules | **in progress** | **M6a done**: §21's register — `legal_risks` and `legal_risk_evidence`, nineteen CHECKs keeping a suspicion, an established finding and an authority's determination as three claims rather than one row with a flag, severity/likelihood/confidence as three independent columns nothing multiplies, and `RiskRegister` as the only writer. **M6b done**: `Metric` gained a fourth state, `range`, which carries two bounds and no value and so fails closed on every client that has not been taught it (R4.21); penalty bands and exclusivity groups, so two penalties the law offers as alternatives are reported as the band they bound and never as their sum (R4.13, R4.14); `PenaltyExposure`, which rolls exposure up per entity, jurisdiction and period, keeps imposed money apart from modelled money, excludes and COUNTS a model's proposals and closed risks, and refuses a total rather than shrinking one when a rate is missing (R21.16); the server-side heatmap with each cell's count, overdue count and the filter that drills into exactly those rows (R21.15); the per-risk history, read out of the append-only audit log and carrying the shape of each change and never its words, because that table has no notion of either of the module's narrower grants (R21.14); corrective actions as tasks on the shared board, the one kind a subject may hold several of and the only kind the database requires an assignee for (R21.11); the §33 guardrails a model cannot pass — no imposed penalty, no determining document, no uncited claim (R21.19, R21.22); the statutory-deadline detector, whose push says "a compliance deadline" and carries no figure, no title and no counterparty (R21.10); `legal_cases` and `legal_case_risks` with the chain violation → penalty → objection → appeal, and a cycle check in code because a row-level CHECK sees one hop (R21.18); and the explainable projection, which publishes its input series, the chosen method, every candidate with its backtest error and the rule versions used, carries no probability of liability in any field, and excludes imposed penalties so a projection and a liability are never added (R21.21). `ExternalActionBoundaryTest` holds R21.19's other half: no route in the centre sends, files or submits anything today, and the first one that does will need `legal.approve_actions`. **M6b was then reviewed adversarially** — five independent reviewers over its eight commits, one each on the arithmetic of money, company and entity isolation, what leaks past the two gates, the integrity of a claim, and whether the payloads tell the truth about what is missing — and the review earned its cost: 24 findings, 22 of them reproduced by verifiers before being fixed. The three that mattered most were all §35 breaches the roll-up's own docblock claimed to prevent: an imposed penalty inside an exclusivity group was published as the top of a potential estimate while the imposed figure denied it existed; a reviewer establishing the cheaper alternative made an imposed amount vanish from every figure; and the forecast's input series summed the alternatives the total refuses, publishing a monthly figure above the exposure screen's own band ceiling and projecting from it. Beside those: a heatmap cell that could report more overdue risks than risks, an empty jurisdiction row that denied something about the whole entity, a corrective action's words readable on the shared task board, four guards narrower than the constraints behind them (which turn a refusal into a 500), `?? $existing` reading the old value when a request sent an explicit null, and two foreign keys naming any case and any obligation where their neighbours in the same migration named one legal person. **M6c done**: §19's expansion advisor. `ExpansionDimension` as sixteen named dimensions with five shapes and four outcomes; `ExpansionStudy` and `StudyLibrary`, which stamp the definition version on save and name each reason a replay cannot be honoured rather than quietly returning fewer rows; `ExpansionFact` and its ten CHECKs, so an unresearched cell is a cell that says it is unresearched and never a blank one; `ComparisonMatrix`, which decides the money gate ONCE per matrix and withholds a figure by naming the permission it wants rather than zeroing it; `ProfileOutcome`, which answers what a jurisdiction allows against what this owner actually wants, keeps a prohibition prohibited, answers `UNKNOWN` naming the activity nobody has researched, and answers `CAPPED` for a threshold inside the turnover band; `CostTotals`, whose total is dated by its OLDEST item and which refuses a total outright rather than shrinking one when an item cannot be priced; and `MarketRequirements`, which keeps a requirement with no market attached and sets aside — and counts — the ones no chosen market matches. R19.22 was a real privacy gap found in this module's own code during review: the comparison was publishing formation costs and renewal schedules to anyone holding `legal.view`, and the gate now sits on the figure and its breakdown while deliberately NOT withholding the eligibility answers, which are legal knowledge rather than this business's money. 27 matrix tests, 11 API tests, negative checks 200–215. **M6 still owes** §21's own screens (R21.23 and R21.24, which are M9), §19's R19.13 (taxes and reliefs read from the same approved rule versions the Tax Center uses, with no second tax table) and R19.19 (recommendations cited from the study's own facts, excluding `ai_proposed`), §20's simulator, §24's additional modules, and §4's R4.10 and R4.18 |
-| M7 — documents, advisors, correspondence | not started | |
-| M8 — AI CLCO, collaboration, continuous monitoring | not started | |
-| M9 — unified Web/Flutter UX and integration | not started | |
-| M10 — release verification | not started | |
+[`docs/IMPLEMENTATION_TRACKER.md`](../IMPLEMENTATION_TRACKER.md) §10.1 has one entry for each of M0 to M10 and
+§10.2 the command that closes it.
+
+---
 
 ## 5. What M1 has actually built
 
@@ -1309,7 +1278,7 @@ a closed catalogue exactly as `fact_key` is validated against `LegalFactKey`.
 | `product_reference` | string | `products.default_code` |
 | `customer_country` | country code | `partners.country_code`, via the invoice's own partner |
 | `supply_country` | country code | `companies.country_code` — the place of supply |
-| `customer_is_a_business` | boolean | `partners.is_company` |
+| `customer_is_a_business` | boolean | A contact Odoo marks as a company, or a person who belongs to one, is a business. A person with a country and without a tax number is not. Anybody else is unknown |
 | `customer_has_a_tax_number` | boolean | whether `partners.vat` holds anything |
 | `fiscal_position` | string | `fiscal_positions.name`, via the invoice |
 
@@ -3339,25 +3308,9 @@ just stopped doing, so the scan now tokenises the file and drops every comment b
 
 ## 7. What M1 still owes
 
-- ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
-  `TaskScope` and `TaskBoard`, with assignment, state, progress and the team's own target — and
-  deliberately no statutory date, which is read through the subject instead. The reasoning is in §5.
-  It has **no production caller yet**: the obligation surface and the Control Tower are where tasks
-  get opened, and that is recorded as a limitation in §9 rather than claimed as done.
+Nothing. The tasks came with M3b, the guard over the scope of a legal entity with M1d.
 
-Nothing else. The two items this section carried through M1a–M1c are closed in M1d, and
-both were carried wrongly:
-
-- The scope guard is built, as `LegalEntityScopeOptOutTest` rather than `LegalHttpScopeTest` — the
-  legal opt-outs are all in the domain layer and *none* is in `app/Http`, so a test walking `app/Http`
-  would have found nothing and passed forever. It walks `app/`, and the HTTP layer's emptiness is one
-  of its assertions. Verified to bite: an opt-out injected into a controller failed two of its cases.
-- **The route-level gate on sensitive fact values already existed, and was already tested.** This file
-  said "nothing yet requires `legal.view_sensitive_parties` before a sensitive value is returned" from
-  M1a onward. `LegalEntityController::presentFact()` has required it since M1a, and
-  `LegalEntityApiTest` proved it through `GET entities/{id}` — masked value, bulleted shape, the name
-  absent from the whole payload, and a second reader holding the key who sees it. The claim was simply
-  wrong. Checking it is what found the real defect, in §6.
+---
 
 ## 8. Architectural decisions, with their reasons
 
@@ -3370,7 +3323,7 @@ both were carried wrongly:
 | Fact sensitivity is derived from the key, not stored per row | A stored flag drifts; a derived one cannot. Unknown keys read as sensitive |
 | Link routes sit behind re-authentication | Linking decides who can see an entity's facts. That is an access change, and access changes ask for the password |
 | Out-of-scope ids answer 404 | A 403 confirms existence |
-| Cross-Odoo consolidation is designed for but **disabled** | The owner's addendum: no automatic consolidation across independent connections until the methodology is approved. Nothing in M1 consolidates anything |
+| Nothing is added up across Odoo accounts outside the approved consolidation ([CONSOLIDATION.md](CONSOLIDATION.md)) | The owner's addendum: no automatic consolidation across independent connections until the methodology is approved. Nothing in M1 consolidates anything |
 | `coverage_status` is unwritable through the jurisdiction API, and naming it is a refusal rather than a silent drop | A client that sent it has misunderstood what the field is. Dropping it leaves the misunderstanding in place, and the next screen shows a compliance figure for a country nobody has researched |
 | `has_coverage` is presented beside `coverage_status`, not instead of it | Three of the nine states mean a figure can be trusted. "Not unknown" is not the question, and a client computing the distinction itself will eventually compute it differently from the server |
 | A jurisdiction's `currency_code` is checked for shape, never for membership in `currencies` | MCC-10's rule is right for a currency that *labels a money figure*: an invented code falls back to two decimals and renders a dinar wrongly. A country's statutory currency is a different thing — a fact about that country, true whether or not this installation has ever synchronised it. §6 names Syria and Iraq as research targets, and a membership rule would make them unrecordable. The exemption is only safe while the field stays a label: `ModuleBoundaryTest` forbids `app/Domain/Legal` from importing the Money module at all, and `JurisdictionApiTest::the_legal_http_layer_never_turns_a_jurisdiction_currency_into_a_money_figure` says the same of the Legal controllers. When a statutory amount is computed in a jurisdiction's currency, membership must be checked **there** |
@@ -4234,40 +4187,8 @@ its own costs and is theirs to take.
 
 ## 10. Outstanding owner decisions
 
-Recorded here so that development does not stop on them, as the addendum directs.
-
-1. **Cross-Odoo financial consolidation.** The architecture is to be extensible, the calculations
-   are to stay disabled, and the methodology and authorization policy need the owner's explicit
-   approval before anything consolidates. Nothing in the code consolidates across connections today.
-2. **Account recovery.** A colleague who loses both their phone and their recovery codes currently
-   has no path back. A secure, owner-authorized mechanism needs: identity verification,
-   re-authentication by the authorizing owner, an audit trail, a notification to the account's own
-   address, and a delay or second approver so a single compromised owner session cannot take an
-   account over. No insecure administrative bypass of MFA will be built, whatever the convenience.
-3. **Who may read tax settings.** The tax *page* requires `admin.view` + `admin.manage_settings`;
-   the tax *read API* requires `finance.view` + `finance.view_tax`. Both predate V4 and the
-   navigation migration carried each across unchanged, so nothing was widened — but a reader holding
-   the finance pair and not the admin pair can call the API and cannot open the screen it feeds.
-   Resolving it means deciding which of the two is the intended audience for tax settings, which is
-   the owner's call and not a technical one. Recorded rather than guessed.
-4. **Who may read a tax or an inventory account in the ledger.** `LedgerDisclosure` discloses five
-   account shapes — expense, income, receivable, payable, liquidity — each behind its own finance
-   permission. **Two legs of an ordinary invoice are in none of them**: the tax, which posts to a
-   liability, and the valuation half of the cost of a sale, which posts to a current asset. So the
-   journal items of an invoice read three of five rows to the most privileged account on the system,
-   and the rows shown do not balance. The list says so rather than hiding it, in a count and a
-   sentence on both surfaces. Closing the gap means deciding who may read those accounts and adding
-   segments for them — a permission decision, not a technical one. **Nothing has been widened**, and
-   no segment was invented to make the figures look tidy. Raised by §13's P1; recorded rather than
-   guessed.
-5. **Whether this installation may reach a private or internal Odoo endpoint, and under what
-   policy.** The report says *"private or internal self-hosted endpoints must require an explicitly
-   approved security policy"*. There is no such policy, so the capability does not exist:
-   authorising a host does not get it past `HostGuard`'s address check, and a name that resolves
-   into a private, loopback, link-local or reserved range is refused whoever authorised it. That is
-   the safe order — the policy first, then the capability — and it means a self-hosted Odoo on an
-   internal network cannot be reached today. Stated rather than quietly enabled. Raised by §13's
-   P2.
+The five that were open are taken: [OWNER_DECISIONS.md](OWNER_DECISIONS.md). What waits for the owner today is
+section 3 of [DISAGREEMENTS.md](DISAGREEMENTS.md), with the way that holds until then.
 
 ## 11. Release conditions carried forward from V3
 
@@ -4279,82 +4200,11 @@ Both remain open and must stay in this file until they are met.
    figures from the original run stand as the figures from the original hardware; this container is
    not that hardware and any number measured here would not be comparable.
 
-## 12. Exact next implementation step
+## 12. The next step
 
-**§13's P2, owner-managed authorization of Odoo hosts.** P1 is closed: the data, the line detail and
-the journal items are all built, verified and committed, and what it still owes is recorded in §9 and
-§10 rather than left implicit.
+[RESUME_HERE.md](RESUME_HERE.md) has it.
 
-The owner cannot add an Odoo account without editing an environment variable, and the report says in
-as many words that they must not have to. The design, established by reading the source:
-
-There are **two** notions of an allowed host and only one of them has an interface. `HostGuard`
-reads `config('odoo.allowed_hosts')` from `ODOO_ALLOWED_HOSTS` and nothing in the product writes it.
-`HostApprovals` is per-connection, database-backed, has `approveHost`/`revokeHost` routes behind
-`admin.manage_odoo`, a section in `OdooPage.vue`, sixteen tests in `HostApprovalTest`, and a
-migration that grandfathers pre-existing connections with `state = 'grandfathered'`. The fix is a
-second, database-backed source for the **first** of those, **unioned with** the environment variable
-so that existing deployments keep working, reusing the approval pattern that already exists rather
-than building a second one beside it.
-
-**Never by disabling the allowlist or weakening SSRF protection**, which the report forbids
-explicitly. Owner or admin permission plus password reconfirmation; HTTPS only; hostname
-normalisation; DNS and resolved-IP validation; rebinding and redirect protection; a persistent audit
-trail; immediate revocation; strict connection and company isolation. A private or internal endpoint
-needs an explicitly approved policy, and an arbitrary user-supplied URL is never authorised
-automatically.
-
-**One verified gap to close with it.** The Legal fetcher pins the resolved IP —
-`SourceFetcher.php:96-102` passes `'curl' => $this->pin($url)` with the comment *"Pinned to the
-address judged safe"* — and **the Odoo path does not**. That is the actual DNS-rebinding exposure
-the report asks about, and it is a difference between two fetchers in the same codebase rather than
-a missing feature.
-
-Then the guided flow the report enumerates: name and URL, authorise the host, detect version and
-capabilities, decide whether a database name is required, credentials, connectivity, read-only
-verification, company discovery, company selection, activation. **For an Odoo 19 JSON-2 connection
-an omitted database name must stay supported** — the previously resolved mandatory-database-header
-defect must not come back.
-
-Still unexamined and worth looking at first: how the allowlist is cached, how the database name is
-validated, and whether `HostGuard` runs before a connection row exists.
-
-**Do not modify or disturb a working connection.** Existing credentials, company mappings,
-synchronisation history and financial data are preserved; Odoo stays read-only; nothing is reset.
-
-**M3b is closed.** Its handset half followed the three rules step 5a paid to learn, and each of
-them earned its place again: a figure's `state` decides where it may appear — four negative checks
-hold it — a sentence containing a figure is one translated key with placeholders, and the figure
-list is data both clients read in the same order. One rule did not transfer and was learned here
-instead: a percentage is not money, and the handset has a guard that says so.
-
-**Next is M4 to M10 per specification §33**, and the eight documents of §34 that do not yet exist.
-
-M3b's one open question for the handset: it draws no module strip, because one module is reachable
-from a phone and a strip of one tab makes the centre look fuller than it is. When a second module
-arrives on the handset, the strip arrives with it, and the module list should become data there as
-`lib/legalModules.js` is on the web — the web's test holds its tabs to the router's own permission
-table, and the handset will want the same.
-
-What the rest of M3b must not do: present an AI reading as a verified legal fact; show a jurisdiction
-with no pack as compliant; let an obligation's status be set to `compliant` by anything but a person
-acting on evidence — `ObligationRegistry::markCompliant()` is the only path, and it states its three
-conditions with reasons; copy a statutory date onto anything that can then disagree with the
-obligation; or print a figure's `value` without reading its `state`.
-
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists thirty-one. The
-newest is what the journal view paid for: **a model query in a test runs under a closed company
-scope until something resolves a context**, so an Eloquent `count()` or `delete()` in a test's
-arrange step silently touches nothing and the test then passes for the wrong reason. Use the query
-builder there. Before it, P1's two: a scope that adds an `or` is auto-wrapped by Eloquent, so assert
-the grouping on the raw-builder path where nothing protects you; and `display_type` is NOT NULL on
-`account.move.line` from Odoo 16.0 but nullable on `sale.order.line`. Before those, step 5a's:
-`Brick\Math\RoundingMode` is an **enum**, so `RoundingMode::HalfUp`, never `HALF_UP`; permissions
-are asked with `$user->hasPermission($key)` and **never** with Laravel's `can()`; a negative check
-written against text that is not in the file leaves the suite green and proves nothing; `UiCard`
-puts its slot inside `card__body`; concatenating translated fragments around a figure renders
-correctly in English and in the wrong order in Arabic; and `pkill -f "artisan test"` leaves the
-PHPUnit child alive, so the next suite deadlocks against a process you believe you killed.
+---
 
 ## 13. Owner-reported production corrections — the priority queue
 

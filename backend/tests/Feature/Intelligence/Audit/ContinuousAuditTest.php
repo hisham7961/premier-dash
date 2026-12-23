@@ -162,11 +162,11 @@ final class ContinuousAuditTest extends AuditTestCase
         RunBooksAudit::dispatch((int) $sweep->id);
         self::assertSame(1, DB::table('jobs')->count(), 'One is enough while it waits.');
 
-        $this->artisan('queue:work database --once --queue=default')->assertSuccessful();
+        $this->artisan('queue:work database --once --queue=legal')->assertSuccessful();
         self::assertSame(1, $this->settled($sweep));
         self::assertSame(1, DB::table('jobs')->count(), 'It queued the rest of itself.');
 
-        $this->artisan('queue:work database --once --queue=default')->assertSuccessful();
+        $this->artisan('queue:work database --once --queue=legal')->assertSuccessful();
         self::assertSame(BooksAuditSweep::COMPLETE, $sweep->refresh()->state);
         self::assertSame(0, DB::table('jobs')->count());
         self::assertSame(0, DB::table('failed_jobs')->count());
