@@ -73,12 +73,14 @@ final class ToolResult
     public const MEASURED = ['rows', 'totals', 'comparison', 'findings'];
 
     /**
-     * Keys in there that number something and measure nothing: a record, its version, a page or a line.
+     * Keys in there that number something and measure nothing: a record, its version, a page or a line,
+     * and how many decimals a currency is written with.
      *
-     * A finding carries them so that it can be opened. Left in, each vouches for whatever figure
-     * happens to match it: with company number 5 read, an answer that says the rate is 5% would pass.
+     * A finding carries them so that it can be opened and drawn. Left in, each vouches for whatever
+     * figure happens to match it: with company number 5 read, an answer that says the rate is 5% would
+     * pass, and next to any amount in dinars so would one that says 3%.
      */
-    private const NUMBERS_SOMETHING = '/(?:^|_)(?:id|ids|version|page|line|section)$/';
+    private const NUMBERS_SOMETHING = '/(?:^|_)(?:id|ids|version|page|line|section|decimals)$/';
 
     /** @return array<string, mixed> Only the parts of the payload that are measurements. */
     public function measured(): array

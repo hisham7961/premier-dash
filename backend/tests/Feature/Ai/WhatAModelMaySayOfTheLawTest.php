@@ -155,7 +155,7 @@ final class WhatAModelMaySayOfTheLawTest extends TestCase
         $result = new ToolResult([
             'findings' => [[
                 'legal_entity_id' => 5, 'rule_version_id' => 7, 'version_ids' => [11, 12], 'page' => 9,
-                'worked_out' => ['value' => '40.000', 'meta' => ['rates' => [['rate' => '4', 'version' => '2026.08']]]],
+                'worked_out' => ['value' => '40.000', 'decimals' => 3, 'meta' => ['rates' => [['rate' => '4', 'version' => '2026.08']]]],
             ]],
             'disclosure' => ['source_version' => ['version_id' => 7]],
         ]);
