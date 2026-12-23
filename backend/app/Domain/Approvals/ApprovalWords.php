@@ -29,6 +29,8 @@ final class ApprovalWords
         'you_prepared_it' => ['You prepared this, so somebody else has to decide it.', 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.'],
         'not_approved' => ['This has not been approved.', 'لم يُعتمد هذا الأمر.'],
         'already_consumed' => ['This approval has already been used.', 'استُخدم هذا الاعتماد من قبل.'],
+        // Kept on its history only. Whoever tried is told that there is no such request.
+        'given_for_something_else' => ['It was tried for something it was not given for.', 'حاول أحدهم استخدامه في غير ما مُنح له.'],
         'expired' => ['This approval has run out.', 'انتهت مدة هذا الاعتماد.'],
         'taken_back' => ['This approval was taken back.', 'سُحب هذا الاعتماد بعد منحه.'],
         'already_taken_back' => ['This was taken back already.', 'سبق سحب هذا الاعتماد.'],

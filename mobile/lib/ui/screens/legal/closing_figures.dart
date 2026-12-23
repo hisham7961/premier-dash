@@ -19,7 +19,7 @@ import 'closing_finding_screen.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'filing_pieces.dart' show openReport;
 import 'legal_modules.dart';
-import 'market_pieces.dart' show NothingYet, RecordRow;
+import 'market_pieces.dart' show NothingYet, RecordRow, Rights;
 import 'paper_pieces.dart';
 
 class ClosingFigures extends StatelessWidget {
@@ -283,7 +283,7 @@ class _Tax extends StatelessWidget {
           FigureStrip(figures: estimated)
         else if (shutToo != shut)
           Panel(title: said('estimate'), rows: [NothingYet(shutToo)]),
-        if (entity != null)
+        if (entity != null && desk.auth.opens(LegalModule.taxPosition))
           LinkText(
             said('more'),
             onTap: () {

@@ -131,7 +131,7 @@ class _Files extends StatelessWidget {
                 onTap: () => open(file['id']),
               ),
           ],
-          foot: auth.may('legal.manage_obligations')
+          foot: auth.may('tax.prepare_calculations')
               ? ActRow([
                   PricingActs(context, auth, filters, entity).draft(period),
                 ], done: (answer) async => open(mapOf(answer)['id']))

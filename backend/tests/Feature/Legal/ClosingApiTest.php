@@ -17,6 +17,7 @@ use App\Models\LegalEntityFact;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
 
 /**
@@ -34,6 +35,7 @@ use Tests\TestCase;
 final class ClosingApiTest extends TestCase
 {
     use RefreshDatabase;
+    use SignsInAfresh;
 
     private Company $company;
 
@@ -124,15 +126,18 @@ final class ClosingApiTest extends TestCase
     }
 
     #[Test]
-    public function opening_a_period_needs_the_obligation_grant(): void
+    public function opening_a_period_needs_the_permission_to_prepare_one(): void
     {
-        $this->actingAs($this->reader())
-            ->postJson('/api/v1/legal/closing/periods', [
-                'company_id' => $this->company->id,
-                'scope' => ClosingScope::MONTH,
-                'as_of' => '2026-11-15',
-            ])
-            ->assertForbidden();
+        foreach ([$this->reader(), $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::LEGAL_REVIEW_CLOSING, Permissions::LEGAL_APPROVE_CLOSING])] as $person) {
+            $this->actingAs($person)
+                ->postJson('/api/v1/legal/closing/periods', [
+                    'company_id' => $this->company->id,
+                    'scope' => ClosingScope::MONTH,
+                    'as_of' => '2026-11-15',
+                ])
+                ->assertForbidden()
+                ->assertJsonPath('problems', ['not_a_preparer']);
+        }
     }
 
     #[Test]
@@ -182,7 +187,7 @@ final class ClosingApiTest extends TestCase
         $id = $this->openMonth();
 
         $stranger = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING],
             [(int) $this->other->id],
         );
 
@@ -201,7 +206,7 @@ final class ClosingApiTest extends TestCase
 
         $stranger = $this->userWith([
             Permissions::LEGAL_VIEW,
-            Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_PREPARE_CLOSING,
             Permissions::FINANCE_VIEW,
         ], [(int) $this->other->id]);
 
@@ -250,10 +255,10 @@ final class ClosingApiTest extends TestCase
     {
         $id = $this->openMonth();
 
-        // Holds the obligation key but not `finance.view_tax`, so the tax item costs what tax costs
-        // everywhere else. §2: a close is not a cheaper address for a disclosure gated elsewhere.
+        // May prepare the books and does not hold `finance.view_tax`, so the tax item costs what tax
+        // costs everywhere else. §2: a close is not a cheaper address for a disclosure gated elsewhere.
         $body = $this->actingAs($this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING],
             [(int) $this->company->id],
         ))
             ->putJson('/api/v1/legal/closing/periods/'.$id.'/checklist/tax_lines_reviewed')
@@ -263,7 +268,7 @@ final class ClosingApiTest extends TestCase
 
         // The same reader, the same period, an item whose figure they do hold.
         $this->actingAs($this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::FINANCE_VIEW],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING, Permissions::FINANCE_VIEW],
             [(int) $this->company->id],
         ))
             ->putJson('/api/v1/legal/closing/periods/'.$id.'/checklist/exchange_rates_recorded')
@@ -306,14 +311,25 @@ final class ClosingApiTest extends TestCase
         self::assertContains('cannot_move:open:approved', $body['problems']);
     }
 
+    /** Two approvers let a period be opened again. Whoever prepares or approves one may ask them to. */
     #[Test]
-    public function reopening_costs_the_approval_grant(): void
+    public function reopening_is_asked_for_only_by_whoever_prepares_or_approves_a_close(): void
     {
         $id = $this->openMonth();
+        $address = '/api/v1/legal/closing/periods/'.$id.'/reopening';
+        $asked = ['reason' => 'A late invoice.'];
 
-        $this->actingAs($this->closer())
-            ->postJson('/api/v1/legal/closing/periods/'.$id.'/reopening', ['reason' => 'A late invoice.'])
-            ->assertForbidden();
+        foreach ([$this->reader(), $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::LEGAL_REVIEW_CLOSING])] as $person) {
+            $this->callAs($person, 'POST', $address, $asked)->assertForbidden();
+        }
+
+        foreach ([$this->closer(), $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING])] as $person) {
+            $this->callAs($person, 'POST', $address, $asked, freshPassword: false)
+                ->assertForbidden()->assertJsonPath('error', 'reauth_required');
+            // Nothing is signed yet, so there is nothing to open again.
+            $this->callAs($person, 'POST', $address, $asked)
+                ->assertUnprocessable()->assertJsonPath('problems', ['cannot_move:open:reopened']);
+        }
     }
 
     #[Test]
@@ -481,7 +497,7 @@ final class ClosingApiTest extends TestCase
     {
         return $this->userWith([
             Permissions::LEGAL_VIEW,
-            Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::LEGAL_PREPARE_CLOSING,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::TAX_VIEW_EXPOSURE,

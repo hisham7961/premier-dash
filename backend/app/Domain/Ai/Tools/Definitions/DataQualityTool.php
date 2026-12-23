@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -46,7 +47,7 @@ use App\Domain\Quality\QualityScope;
  * conditions of wildly different consequence is a number nobody can act on. The direction forbids
  * computing one.
  */
-final class DataQualityTool implements AiTool
+final class DataQualityTool implements AiTool, OpensMore
 {
     /** Findings sent per state. The ranking is the centre's, so these are the worst ones. */
     private const PER_STATE = 8;
@@ -101,6 +102,12 @@ final class DataQualityTool implements AiTool
         // second door into a page: §27's rule is that hiding a menu is not authorisation, and the
         // converse holds too — authorising a page does not authorise a tool that reads it.
         return Permissions::ADMIN_VIEW_SYNC_HEALTH;
+    }
+
+    public function opens(array $arguments): array
+    {
+        // How much the tax here and in Odoo differ by. That they differ is said without it.
+        return Permissions::figuresNeed(Permissions::FINANCE_VIEW_TAX);
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

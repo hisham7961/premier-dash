@@ -57,7 +57,6 @@ final class ClosingProblems
         'finding_changed' => ['The finding changed after you opened it. Read it again before explaining it.', 'تغيّرت الملاحظة بعد أن فتحتها. اقرأها من جديد قبل تفسيرها.'],
 
         // The reviewer and the two signatures. What the gate itself refuses is worded beside it.
-        'unknown:reviewer' => ['That person cannot be asked to review these books.', 'لا يمكن تكليف هذا الشخص بمراجعة هذه الدفاتر.'],
         'reviewer_cannot_read_the_figures' => ['That person\'s role does not include the figures they would have to review.', 'لا يتضمن دور هذا الشخص الأرقام التي سيراجعها.'],
         'unknown:operation' => ['That is not something a period is asked to go through.', 'هذا ليس مما تمر به الفترة.'],
         'blocked' => ['Something still holds the close. It is listed on the period.', 'ما زال هناك ما يعطّل الإقفال، وهو مذكور في صفحة الفترة.'],

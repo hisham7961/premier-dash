@@ -13,6 +13,7 @@ use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -34,7 +35,7 @@ use App\Models\LegalDocumentExtraction;
  * identity numbers and long digit runs struck out whichever model is answering. Names the platform
  * knows to be in the text go to the minimiser by identity.
  */
-final class LegalDocumentsTool implements AiTool
+final class LegalDocumentsTool implements AiTool, OpensMore
 {
     public function __construct(private readonly DocumentReading $documents) {}
 
@@ -86,6 +87,12 @@ final class LegalDocumentsTool implements AiTool
     public function permission(): ?string
     {
         return Permissions::LEGAL_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        // The words of a paper name whoever they name. The list of papers names nobody.
+        return empty($arguments['document_id']) ? [] : [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

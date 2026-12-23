@@ -55,12 +55,13 @@ class TaxReconciliationScreen extends StatelessWidget {
             builder: (context, answer) => _Compared(desk, mapOf(answer['data'])),
           ),
           WaysOn([
-            (
-              title: strings('legal.taxWork.openLedger'),
-              figure: null,
-              signal: Signal.none,
-              page: () => LegalModule.taxLedger.screen(auth, filters),
-            ),
+            if (auth.opens(LegalModule.taxLedger))
+              (
+                title: strings('legal.taxWork.openLedger'),
+                figure: null,
+                signal: Signal.none,
+                page: () => LegalModule.taxLedger.screen(auth, filters),
+              ),
           ]),
         ];
       },

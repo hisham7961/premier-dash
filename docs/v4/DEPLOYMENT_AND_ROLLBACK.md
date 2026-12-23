@@ -307,7 +307,8 @@ approved. Where the redirection points tells them apart.
 | Odoo did not accept the API key | 401, or a refused sign-in over the older two, which check database name, login and key together | JSON-2: a new key. JSON-RPC and XML-RPC: the login first, then the key |
 | Something in front of Odoo answered instead of Odoo | A web page came back with 200, or 502 or 503 | Wait and try again. It is no reason to change the key |
 | The server address could not be resolved, The server refused the connection, The server's certificate could not be verified | As they say | The address, the server, the certificate. The key was not sent |
-| The address is not authorised, or not approved for this account | One of the two yeses is missing | The box on the page has the button |
+| The server address is not authorised on this installation, The address is not approved for this account | One of the two yeses is missing, and the words say which | The box on the page has the button |
+| The server address leads into a private network | The name belongs to a machine inside a network, not on the internet | Give the address at which Odoo is reached from outside. Authorising this one changes nothing |
 | This account has no API key, although the page shows its last four characters | The key cannot be opened with the `APP_KEY` this server has. That is so after a restore with another one | Put the right `APP_KEY` back, or install the key again |
 
 With a command: `php artisan odoo:test-connection --connection=<id>` says the same words and names the
@@ -365,7 +366,7 @@ php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile
 
 What it reads, and nothing else: from `account.move.line`, the lines that name a product, on customer and
 supplier invoices and credit notes, whose kind is a product or is not said, for the companies that are
-chosen. One page after another, by their number. It writes nothing to Odoo. Here it writes the kind on
+chosen. One page after another, in the order in which they were last changed. It writes nothing to Odoo. Here it writes the kind on
 every line that came back.
 
 *How long:* the number of lines divided by the page size of the account, 200 unless it was changed, plus

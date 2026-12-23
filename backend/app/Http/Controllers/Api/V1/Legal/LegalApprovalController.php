@@ -238,7 +238,11 @@ class LegalApprovalController extends Controller
                         'from_status' => $event->from_status,
                         'to_status' => $event->to_status,
                         'actor' => $event->actor?->name,
-                        'note' => $words ? $event->note : null,
+                        'note' => $words && $event->action !== ApprovalEvent::REFUSED ? $event->note : null,
+                        // The gate keeps its reasons as keys, and a reader is told them in words.
+                        'because' => $words && $event->action === ApprovalEvent::REFUSED
+                            ? self::inWords($approval, array_values(array_filter(explode(' ', (string) $event->note))))
+                            : [],
                         // `occurred_at`: the event table keeps no Eloquent timestamps, because
                         // when a transition happened is a fact about the approval and not a
                         // row's housekeeping.

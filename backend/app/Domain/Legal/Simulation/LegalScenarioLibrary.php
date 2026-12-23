@@ -279,6 +279,7 @@ final class LegalScenarioLibrary
         }
 
         [$consumed, $problems] = $this->approvals->consume(
+            ApprovalOperation::PLANNING_SCENARIO_APPROVE,
             $approvalId,
             $by,
             $this->approvalPayload($scenario),

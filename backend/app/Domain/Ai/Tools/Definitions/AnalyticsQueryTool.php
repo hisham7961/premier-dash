@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools\Definitions;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
@@ -137,10 +138,16 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
         return Permissions::DASHBOARD_VIEW;
     }
 
-    /** Each figure costs what the dashboard asks for it, and is dropped here where the reader has not got it. */
+    /**
+     * Each figure costs what the dashboard asks for it, and is dropped here where the reader has not got it.
+     * So does a grouping that names people.
+     */
     public function opens(array $arguments): array
     {
-        return MetricRegistry::permissionsBehind((array) ($arguments['metrics'] ?? []));
+        return [
+            ...MetricRegistry::permissionsBehind((array) ($arguments['metrics'] ?? [])),
+            ...DimensionPermissions::behind((array) ($arguments['dimensions'] ?? [])),
+        ];
     }
 
     /**

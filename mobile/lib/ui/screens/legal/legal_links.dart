@@ -65,7 +65,7 @@ Future<void> Function()? legalLink(
   // What one business opened to an adviser from outside says nothing about what the next one did.
   final reader = entity == null ? auth.user : auth.user?.under(entity);
   if (reader == null ||
-      !module.opensTo(reader.can, reader.engagedFor, area: _readIn(address.path))) {
+      !module.opensTo(reader.canSomewhere, reader.engagedFor, area: _readIn(address.path))) {
     return null;
   }
 

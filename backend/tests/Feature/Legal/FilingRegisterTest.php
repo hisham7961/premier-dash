@@ -596,7 +596,7 @@ final class FilingRegisterTest extends TestCase
 
         // The close under it was reopened. The filing was approved on top of it.
         $period = (int) ClosingPeriod::query()->withoutGlobalScopes()->sole()->id;
-        $this->callAs($this->owner, 'POST', '/api/v1/legal/closing/periods/'.$period.'/reopening', ['reason' => 'A late supplier invoice'])->assertOk();
+        $this->reopenPeriod($this->owner, $period, 'A late supplier invoice');
         $this->lookedAtOnTheHour();
         self::assertSame('draft', $this->statusOf($id));
         self::assertSame('held_by_closes', AuditLog::query()->where('action', FilingRegister::RETURNED)->sole()->changes['because']);

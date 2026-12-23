@@ -52,14 +52,18 @@ class TaxDesk {
   /// liability.
   late final bool rests = restsFor(subject.entity, LegalModule.taxLedger);
 
-  bool get mayRecord => auth.may('legal.manage_obligations');
-  bool get mayDecide => auth.may('legal.approve_actions');
+  /// What is put on record about a tax: a payment, a claim, a credit, what an authority assessed.
+  bool get mayRecord => auth.may('tax.prepare_calculations');
 
-  /// What an authority assessed, charged or cancelled.
-  bool get mayChange => auth.may('tax.prepare_calculations');
+  /// What somebody else put on record, taken into the figures or sent back.
+  bool get mayDecide => auth.may('tax.review_calculations');
 
   /// Figures worked out from rules, and the registers of them.
-  bool get mayReadModelled => auth.may('legal.view_financial_exposure');
+  bool get mayReadModelled =>
+      auth.may('legal.view_financial_exposure') && auth.may('tax.view_exposure');
+
+  /// How such a figure was worked out, which states what the books say beside it.
+  bool get mayReadWorkings => mayReadModelled && auth.may('finance.view_tax');
 }
 
 /// The regions of a page about one set of books: whose they are, and what [regions] says of them.

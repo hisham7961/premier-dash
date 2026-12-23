@@ -31,7 +31,7 @@ import { legal } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
-import { named } from '../../lib/legalWords.js';
+import { inLanguage, named } from '../../lib/legalWords.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -132,6 +132,7 @@ async function decide(how) {
               <div v-if="event.actor"><bdi>{{ event.actor }}</bdi></div>
               <div v-if="event.at" class="figures">{{ isolateFigures(when(event.at)) }}</div>
               <div v-if="event.note" class="ask__said"><bdi>{{ event.note }}</bdi></div>
+              <div v-for="why in event.because ?? []" :key="why.code" class="ask__said">{{ isolateFigures(inLanguage(locale, why.en, why.ar)) }}</div>
             </li>
           </ul>
           <p>{{ t('legal.letter.approval.digest') }}: <bdi class="mono">{{ request.payload_digest }}</bdi></p>

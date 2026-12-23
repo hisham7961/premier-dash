@@ -47,7 +47,7 @@ final class NoticeAccess
             return $opens;
         };
 
-        return Notification::query()->visibleTo(
+        $readable = Notification::query()->visibleTo(
             $user,
             $companies,
             self::typesWithheldFrom($user),
@@ -56,6 +56,12 @@ final class NoticeAccess
             $with($companies, static fn (string $permission, int $company): bool => in_array($company, $given[$permission], true)),
             $with($entities, static fn (string $permission, int $entity): bool => CompanyAuthority::coversEntity($user, $permission, $entity)),
         );
+
+        foreach (self::typesOpenForSome($user) as $type => $where) {
+            $readable->where(static fn (Builder $one): Builder => $one->where('type', '<>', $type)->orWhereIn('company_id', $where));
+        }
+
+        return $readable;
     }
 
     /**
@@ -83,11 +89,31 @@ final class NoticeAccess
         $withheld = [];
 
         foreach (NotificationTypes::catalogue() as $type => $meta) {
-            if ($meta['permission'] !== null && ! $user->hasPermission($meta['permission'])) {
+            // Not asked for the companies in view: an inbox is about every company its reader has.
+            if ($meta['permission'] !== null && ! CompanyAuthority::holdsSomewhere($user, $meta['permission'])) {
                 $withheld[] = $type;
             }
         }
 
         return $withheld;
+    }
+
+    /**
+     * The types whose permission they were given for named companies, and hold nowhere else.
+     *
+     * @return array<string, list<int>> by type, the companies a notice of it may be about
+     */
+    private static function typesOpenForSome(User $user): array
+    {
+        $given = array_diff_key($user->companyPermissions(), array_flip($user->grantedPermissionKeys()));
+        $types = [];
+
+        foreach ($given === [] ? [] : NotificationTypes::catalogue() as $type => $meta) {
+            if (isset($given[$meta['permission'] ?? ''])) {
+                $types[$type] = $given[$meta['permission']];
+            }
+        }
+
+        return $types;
     }
 }

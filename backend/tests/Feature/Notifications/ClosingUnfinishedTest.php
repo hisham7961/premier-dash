@@ -45,7 +45,7 @@ final class ClosingUnfinishedTest extends TestCase
         Queue::fake();
         // 10 December, mid-morning in Kuwait. November's return is due on the 24th.
         $this->dueOn($this->duty, '2026-12-24');
-        $this->runsTheClosing = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
+        $this->runsTheClosing = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING], [(int) $this->company->id]);
     }
 
     #[Test]
@@ -82,7 +82,7 @@ final class ClosingUnfinishedTest extends TestCase
     {
         $this->openedPeriod($this->owner, $this->company, 'month', '2026-11-30');
         $other = Company::query()->whereKeyNot($this->company->id)->firstOrFail();
-        $elsewhere = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $other->id]);
+        $elsewhere = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING], [(int) $other->id]);
         $reads = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]);
 
         $this->looked();
@@ -116,6 +116,32 @@ final class ClosingUnfinishedTest extends TestCase
             [(int) $this->company->id => (int) $this->duty->id, (int) $other->id => (int) $their->id],
             array_column(array_map(static fn (array $row): array => [$row['company_id'], $row['next_filing']['obligation_id']], $rows), 1, 0),
         );
+    }
+
+    /** Given for one of the two companies they may open: told of that one, whichever they are looking at. */
+    #[Test]
+    public function whoever_was_given_it_for_one_company_is_told_of_that_one(): void
+    {
+        $other = Company::query()->whereKeyNot($this->company->id)->firstOrFail();
+        $this->dueOn($this->dutyIn($this->jurisdiction, $this->anEntityOwning($other, 'Another business')), '2026-12-24');
+        $both = [(int) $this->company->id, (int) $other->id];
+        $chief = $this->userWithEverything($both);
+        $this->openedPeriod($chief, $this->company, 'month', '2026-11-30');
+        $this->openedPeriod($chief, $other, 'month', '2026-11-30');
+
+        $helper = $this->userWith([Permissions::LEGAL_VIEW], $both);
+        $this->callAs($this->userWith([], isOwner: true), 'POST', '/api/v1/admin/users/'.$helper->id.'/company-permissions', [
+            'permission' => Permissions::LEGAL_PREPARE_CLOSING, 'company_ids' => [(int) $this->company->id],
+            'purpose' => 'Closes the books while a colleague is away', 'from' => '2026-12-10', 'until' => '2027-01-31',
+        ])->assertCreated();
+
+        $this->looked();
+        self::assertSame([(int) $this->company->id], array_map(static fn (Notification $told): int => (int) $told->company_id, $this->toldTo($helper)));
+
+        foreach ($both as $inView) {
+            $this->callAs($helper->fresh(), 'GET', '/api/v1/notifications?type='.NotificationTypes::LEGAL_CLOSING_UNFINISHED.'&companies='.$inView)
+                ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.company_id', (int) $this->company->id);
+        }
     }
 
     /** A quarter's return waits for all of its months, and says so once. */
@@ -190,7 +216,7 @@ final class ClosingUnfinishedTest extends TestCase
     public function it_is_said_on_the_way_to_the_day_and_not_every_morning(): void
     {
         $this->openedPeriod($this->owner, $this->company, 'month', '2026-11-30');
-        $patient = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
+        $patient = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING], [(int) $this->company->id]);
         NotificationRule::query()->create([
             'user_id' => $patient->id, 'type' => NotificationTypes::LEGAL_CLOSING_UNFINISHED,
             'enabled' => true, 'threshold_days' => 3, 'channels' => ['in_app'],

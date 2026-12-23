@@ -259,7 +259,7 @@ final class XmlRpcWire implements OdooWire
                 'not_an_xmlrpc_reply',
                 [
                     'model' => $model, 'method' => $method, 'http_status' => $status,
-                    'category' => 'not_an_xmlrpc_reply', 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
+                    'category' => self::notAReply($xml), 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
                 ],
             );
         }
@@ -278,7 +278,7 @@ final class XmlRpcWire implements OdooWire
                 'not_an_xmlrpc_reply',
                 [
                     'model' => $model, 'method' => $method, 'http_status' => $status,
-                    'category' => 'not_an_xmlrpc_reply', 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
+                    'category' => self::notAReply($xml), 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
                 ],
             );
         }
@@ -317,6 +317,12 @@ final class XmlRpcWire implements OdooWire
         }
 
         return self::read($document->params->param->value);
+    }
+
+    /** A web page means that something stands in front of Odoo, and says nothing about the protocol. */
+    private static function notAReply(string $body): string
+    {
+        return preg_match('/^\s*(<\?xml[^>]*>\s*)?<(!doctype\s+html|html)\b/i', $body) === 1 ? 'server_unavailable' : 'not_an_xmlrpc_reply';
     }
 
     /** One `<value>`, as PHP. */

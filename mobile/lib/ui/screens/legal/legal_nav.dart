@@ -56,7 +56,7 @@ class LegalNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final groups = legalNavigation(
-      (permission) => auth.user?.can(permission) ?? false,
+      (permission) => auth.user?.canSomewhere(permission) ?? false,
       off: auth.user?.partsOff ?? const [],
       engagedFor: auth.user?.engagedFor,
     );

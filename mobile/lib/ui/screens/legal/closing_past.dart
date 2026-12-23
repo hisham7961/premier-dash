@@ -14,7 +14,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
 import 'compliance_pieces.dart' show FirstFew, StateChip;
-import 'market_pieces.dart' show NothingYet, RecordRow;
+import 'market_pieces.dart' show NothingYet, RecordRow, Rights;
 import 'paper_pieces.dart';
 import 'record_trail.dart';
 
@@ -64,7 +64,8 @@ class _Versions extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final acts = ClosingActs(context, desk, one);
-    final mayPack = desk.auth.user?.can('reports.export') ?? false;
+    // The file has the taxes of the period in it.
+    final mayPack = desk.auth.may('reports.export') && desk.auth.may('tax.export');
     String said(String key, [Json? args]) => strings('legal.closing.versions.$key', args);
     String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
 
