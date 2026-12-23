@@ -46609,7 +46609,7 @@
             },
             "post": {
                 "operationId": "legalFilingFormsStore",
-                "summary": "Describe one version of an authority's form: where it was published, the dates it is for and its fields. It starts as a draft and nothing can be filed on it until it is approved. A figure nobody works out here is refused by name. legal.manage_jurisdictions.",
+                "summary": "Describe one version of an authority's form: where it was published, the dates it is for and its fields. It starts as a draft and nothing can be filed on it until it is approved. A figure nobody works out here is refused by name. test_only says that it was invented for trying the software: that is part of what the version is and is never changed, it stands beside the authority's own of the same number, and nothing made on it is sent, proves the form or raises the word for a place. legal.manage_jurisdictions.",
                 "tags": [
                     "Analytics"
                 ],
@@ -50246,7 +50246,7 @@
         "/api/v1/legal/jurisdictions/{jurisdiction}/coverage": {
             "get": {
                 "operationId": "legalJurisdictionsCoverage",
-                "summary": "What this platform holds for one jurisdiction, topic by topic. Every known topic appears, including the ones with no pack at all: a topic nobody has researched reads as holding nothing, rather than being absent from a list a reader could mistake for complete. No coverage means unknown, not compliance. A synthetic pack is shown with its flag and reports holding no content even while it is active, so a curator can see why a topic looks taken without it counting as law.",
+                "summary": "What this platform holds for one jurisdiction, topic by topic. Every known topic appears, including the ones with no pack at all: a topic nobody has researched reads as holding nothing, rather than being absent from a list a reader could mistake for complete. No coverage means unknown, not compliance. A synthetic pack is shown with its flag and reports holding no content even while it is active, so a curator can see why a topic looks taken without it counting as law. published says, for forms and for taxonomies apart, whether anything made on one of its authorities' own was ever accepted by one of them: not verified until then, and one that was invented for trying the software never counts. It is null for an adviser from outside.",
                 "tags": [
                     "Analytics"
                 ],
@@ -64354,7 +64354,7 @@
             },
             "post": {
                 "operationId": "legalTaxonomiesStore",
-                "summary": "Record one version of a taxonomy an authority publishes, with where it was published, the dates it is for and its namespace. It starts as a draft. legal.manage_jurisdictions.",
+                "summary": "Record one version of a taxonomy an authority publishes, with where it was published, the dates it is for and its namespace. It starts as a draft. test_only says that it was invented for trying the software, for good: a document written in it is never called valid, is never sent and proves nothing. legal.manage_jurisdictions.",
                 "tags": [
                     "Analytics"
                 ],
