@@ -48,7 +48,7 @@ final class TaxAlternativesTest extends TestCase
         $this->openTheBooks();
         $this->reader = $this->someoneWith([P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE]);
 
-        foreach (['ledger_lines', 'invoices'] as $step) {
+        foreach (['ledger_lines', 'invoices', 'invoice_items', 'invoice_taxes'] as $step) {
             SyncCheckpoint::query()->updateOrCreate(
                 ['odoo_connection_id' => $this->connectionId, 'company_id' => null, 'step_key' => $step],
                 ['model' => $step, 'last_success_at' => now(), 'backfill_complete' => true],

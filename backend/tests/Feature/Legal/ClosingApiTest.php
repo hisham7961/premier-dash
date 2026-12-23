@@ -17,6 +17,7 @@ use App\Models\LegalEntityFact;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
 
@@ -526,6 +527,7 @@ final class ClosingApiTest extends TestCase
             'verified_by' => $this->userWith([], [], true)->id,
             'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

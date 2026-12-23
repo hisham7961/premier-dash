@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -936,6 +937,7 @@ final class ClosingWorkspaceTest extends TestCase
             'verified_by' => $this->userWith([], [], true)->id,
             'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

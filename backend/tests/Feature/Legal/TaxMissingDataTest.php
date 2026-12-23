@@ -213,6 +213,7 @@ final class TaxMissingDataTest extends TestCase
             'user_id' => $this->reader->id, 'legal_entity_id' => $this->entity->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('legal_entity_companies')->delete();
+        DB::table('legal_accounting_imports')->delete();
 
         $answer = $this->answer();
 

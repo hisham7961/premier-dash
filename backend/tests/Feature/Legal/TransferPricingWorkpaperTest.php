@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsAgreements;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -397,6 +398,7 @@ final class TransferPricingWorkpaperTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'company_id' => $company->id, 'odoo_connection_id' => $company->odoo_connection_id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->both->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
 
         return $company;
     }

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Books;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Profile\Statement;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
@@ -167,8 +169,7 @@ final class TypedEntries
                     $first->greaterThan($last) ? 'ends_before_it_starts:until' : null,
                     // What is still running can still have something booked in it.
                     $last->toDateString() >= (new EntityClock)->today($entity)->toDateString() ? 'that_month_is_not_over:until' : null,
-                    LegalAccountingEntry::query()->accepted()->where('legal_entity_id', $entity->id)
-                        ->whereBetween('entry_date', [$first->toDateString(), $last->toDateString()])->exists() ? 'something_was_booked_then:from' : null,
+                    self::isAnythingBooked($entity, $first, $last) ? 'something_was_booked_then:from' : null,
                     SignedDays::between((int) $entity->id, $first->toDateString(), $last->toDateString()) ? 'that_period_is_closed:from' : null,
                 ]))];
             }
@@ -180,6 +181,21 @@ final class TypedEntries
                 ...$rests,
             ])->refresh(), []];
         });
+    }
+
+    /**
+     * Whether something is booked between two days, in whichever books the entity keeps.
+     *
+     * In books on Odoo the month they begin in is not refused: the word is then about its days before the
+     * first document, and {@see WindowOfBooks} reads it so.
+     */
+    private static function isAnythingBooked(LegalEntity $entity, CarbonImmutable $first, CarbonImmutable $last): bool
+    {
+        $begins = EntityBooks::verifiedCompanies($entity) === [] ? null : WindowOfBooks::of($entity)->beginOn();
+
+        return ($begins !== null && CarbonImmutable::parse($begins)->endOfMonth()->toDateString() < $last->toDateString())
+            || LegalAccountingEntry::query()->accepted()->where('legal_entity_id', $entity->id)
+                ->whereBetween('entry_date', [$first->toDateString(), $last->toDateString()])->exists();
     }
 
     /** How many entries typed for some days still stand: neither a reversal nor reversed. */

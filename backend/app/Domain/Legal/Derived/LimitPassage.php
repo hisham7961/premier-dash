@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Legal\WindowOfBooks;
 use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -57,6 +58,10 @@ final readonly class LimitPassage
             Dealings::NO_COUNTRY_ON_SOME, Dealings::NO_STATE_ON_SOME, Dealings::NO_CHARACTER_ON_SOME => 'the_day_it_was_passed_turns_on_customers_without_an_address',
             FigureByDay::NO_RATE => 'the_day_it_was_passed_turns_on_an_exchange_rate',
             FigureByDay::UNTAXED => 'the_day_it_was_passed_turns_on_sales_without_a_tax',
+            WindowOfBooks::BEGIN_LATER, WindowOfBooks::BEGIN_AND_NO_FORMATION, WindowOfBooks::NOTHING_POSTED => 'the_day_it_was_passed_may_be_before_the_books_begin',
+            WindowOfBooks::NOT_CONFIRMED => 'the_day_it_was_passed_turns_on_a_company_not_confirmed',
+            WindowOfBooks::LINES_NEVER_READ, WindowOfBooks::WITHOUT_LINES, WindowOfBooks::CREDIT_WITHOUT_LINES,
+            WindowOfBooks::READ_UP_TO => 'the_day_it_was_passed_is_in_books_not_read_yet',
             LimitPassages::LAW_NOT_SETTLED => 'the_law_of_the_days_before_is_not_settled',
             LimitPassages::NOT_SAID => 'the_limit_does_not_say_what_it_is_measured_on',
             default => 'the_books_do_not_show_the_limit_as_passed',

@@ -61,7 +61,7 @@ final class LimitInAnotherCurrencyTest extends TestCase
         $this->entity = $this->entityIn('Invented Entity', $this->home, (int) $this->company->id, 'KWD');
         $this->entity->update(['formation_date' => '2026-01-01']);
         $this->openBook($this->company);
-        $this->booksRead($this->company, '2027-01-09 22:00:00');
+        $this->booksRead($this->company, '2027-01-10 05:50:00');
 
         $this->oneDinarWas(['2026-03-10' => '12', '2026-11-20' => '11', '2026-06-30' => '10.5', '2027-01-09' => '10']);
 
@@ -177,7 +177,7 @@ final class LimitInAnotherCurrencyTest extends TestCase
         // The books take no rate that is more than a month old, so the days around it need one of their own.
         $this->oneDinarWas(['2026-11-19' => '10.5', '2026-12-20' => '11']);
 
-        $position = (new ThresholdPosition)->for($this->entity, CarbonImmutable::parse('2027-01-10'), sinceWhen: true);
+        $position = app(LegalEntityContext::class)->runOnly((int) $this->entity->id, fn (): array => (new ThresholdPosition)->for($this->entity, CarbonImmutable::parse('2027-01-10'), sinceWhen: true));
         $passed = collect($position['thresholds'])->keyBy('rule_key')->map(static fn (array $row): array => (array) $row['passed']);
 
         // 240,000 in March, and 165,000 more on 20 November.
@@ -309,7 +309,7 @@ final class LimitInAnotherCurrencyTest extends TestCase
     /** @return array<string, mixed> */
     private function stand(string $key = 'the.limit'): array
     {
-        $position = (new ThresholdPosition)->for($this->entity, CarbonImmutable::parse('2027-01-10'));
+        $position = app(LegalEntityContext::class)->runOnly((int) $this->entity->id, fn (): array => (new ThresholdPosition)->for($this->entity, CarbonImmutable::parse('2027-01-10')));
 
         return collect($position['thresholds'])->firstWhere('rule_key', $key);
     }

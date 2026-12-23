@@ -7,22 +7,31 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Derived\DealingFigure;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Monitoring\Watch\FilingWatcher;
 use App\Domain\Legal\Monitoring\Watch\LimitWatcher;
 use App\Domain\Legal\Monitoring\Watch\Look;
 use App\Domain\Legal\Monitoring\Watch\Sighting;
 use App\Domain\Legal\Obligations\Happening;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Legal\WindowOfBooks;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsTwoEntities;
 use Tests\Support\MirroredBooks;
@@ -221,14 +230,157 @@ final class DayALimitWasPassedTest extends TestCase
         self::assertSame(0, $this->inScope(static fn (): int => LegalObligation::query()->exceptToRegister()->count()));
     }
 
+    /** @return iterable<string, array{Closure(self): void, list<string>, list<string>}> */
+    public static function whatBooksCanLack(): iterable
+    {
+        yield 'lines that were never read' => [static function (self $test): void {
+            $test->sold('100', '2026-06-19');
+            $test->sold('5000', '2026-06-20', line: false);
+            $test->lastRead(null, 'invoice_items', 'invoice_taxes');
+        }, [WindowOfBooks::LINES_NEVER_READ, WindowOfBooks::WITHOUT_LINES], ['never been read', ': 1.']];
+        yield 'one document whose line is not here' => [static function (self $test): void {
+            $test->sold('100', '2026-06-19');
+            $test->sold('5000', '2026-06-20', line: false);
+        }, [WindowOfBooks::WITHOUT_LINES], [': 1.']];
+        yield 'a company nobody has confirmed' => [static function (self $test): void {
+            DB::table('legal_entity_companies')->where('company_id', $test->otherCompany->id)
+                ->update(['legal_entity_id' => $test->entity->id, 'link_state' => 'proposed', 'verified_by' => null, 'verified_at' => null]);
+            $test->sold('600', '2026-06-20');
+        }, [WindowOfBooks::NOT_CONFIRMED], ['not confirmed yet: 1.']];
+        yield 'everything after the last reading' => [static function (self $test): void {
+            $test->sold('600', '2026-06-20');
+            $test->lastRead('2026-08-01 00:00:00');
+        }, [WindowOfBooks::READ_UP_TO], ['last read on 1 August 2026']];
+        yield 'the months before they begin' => [static function (self $test): void {
+            $test->entity->forceFill(['formation_date' => '2019-01-01'])->saveQuietly();
+            $test->sold('600', '2026-06-20');
+            $test->nobodySaidAnything();
+        }, [WindowOfBooks::BEGIN_LATER], ['begin on 20 June 2026']];
+        yield 'those months and the day it was formed' => [static function (self $test): void {
+            $test->sold('600', '2026-06-20');
+            $test->nobodySaidAnything();
+        }, [WindowOfBooks::BEGIN_AND_NO_FORMATION], ['no formation date is recorded']];
+        yield 'any document at all' => [static fn (self $test) => $test->nobodySaidAnything(), [WindowOfBooks::NOTHING_POSTED], ['nothing was ever posted']];
+        yield 'two things at once' => [static function (self $test): void {
+            $test->sold('600', '2026-06-20');
+            $test->lastRead('2026-08-01 00:00:00');
+            $test->nobodySaidAnything();
+        }, [WindowOfBooks::READ_UP_TO, WindowOfBooks::BEGIN_AND_NO_FORMATION], ['last read on 1 August 2026', 'no formation date is recorded']];
+    }
+
+    /**
+     * What is under the limit is not said to be under it while the books may not hold all of it.
+     *
+     * @param  Closure(self): void  $world
+     * @param  list<string>  $lacks
+     * @param  list<string>  $said
+     */
+    #[Test]
+    #[DataProvider('whatBooksCanLack')]
+    public function books_that_lack_something_leave_the_duty_and_the_limit_open_and_say_everything_they_lack(Closure $world, array $lacks, array $said): void
+    {
+        $this->limitOnTurnover();
+        $world($this);
+        $this->night();
+
+        $duty = $this->duty();
+        self::assertSame('unknown', $duty->applicability);
+        self::assertSame($lacks, array_column(array_merge(...array_values($duty->applicability_reason[LegalObligation::BOOKS_LACK])), 'code'));
+
+        $missing = array_values(array_filter(MissingFacts::of($duty), static fn (array $one): bool => in_array($one['why']['code'], WindowOfBooks::CODES, true)));
+        self::assertSame($lacks, array_column(array_column($missing, 'why'), 'code'));
+
+        $row = $this->row();
+        self::assertSame(['unknown', null, null], [$row['position'], $row['crossed'], $row['headroom']]);
+
+        foreach ($said as $words) {
+            self::assertStringContainsString($words, implode(' ', array_column(array_column($missing, 'why'), 'en')));
+            self::assertStringContainsString($words, $row['because']);
+        }
+    }
+
+    #[Test]
+    public function a_credit_note_without_its_lines_leaves_what_was_sold_unknown_even_past_the_limit(): void
+    {
+        $this->limitOnTurnover();
+        $this->sold('1200', '2026-03-10');
+        $this->sold('300', '2026-06-15', 'out_refund', line: false);
+        $this->night();
+
+        self::assertSame('unknown', $this->duty()->applicability);
+        self::assertSame(['unknown', null, null], [$this->row()['position'], $this->row()['crossed'], $this->row()['figure']['value']]);
+    }
+
+    #[Test]
+    public function what_was_sold_past_the_limit_passed_it_whatever_the_books_lack_beside_it(): void
+    {
+        $this->limitOnTurnover();
+        $this->sold('1200', '2026-06-20');
+        $this->sold('10', '2026-06-21', line: false);
+        $this->nobodySaidAnything();
+        $this->night();
+
+        self::assertSame('yes', $this->duty()->applicability);
+        self::assertTrue($this->row()['crossed']);
+        // It may have been passed on an earlier day, so none is counted from.
+        self::assertSame([null, 'the_day_it_was_passed_may_be_before_the_books_begin'], [$this->row()['duty']['due_on'], $this->row()['duty']['no_date']['code']]);
+    }
+
+    #[Test]
+    public function the_word_of_a_person_settles_the_months_before_the_books_begin(): void
+    {
+        $this->limitOnTurnover();
+        $this->entity->forceFill(['formation_date' => '2025-10-15'])->saveQuietly();
+        $this->sold('600', '2026-06-20');
+        $this->nobodySaidAnything();
+        $say = fn (string $from, string $until): TestResponse => $this->ask($this->both, 'POST', "entities/{$this->entity->id}/books/quiet-months", [
+            'from' => $from, 'until' => $until, 'source_note' => 'Said by its owner',
+        ]);
+
+        // A month later than the one they begin in has documents of its own to speak for it.
+        self::assertStringContainsString('booked', (string) $say('2025-10', '2026-07')->assertUnprocessable()->getContent());
+
+        $say('2025-10', '2026-05')->assertCreated();
+        self::assertStringContainsString('begin on 20 June 2026', $this->row()['because'], 'the nineteen days before the first document are still open');
+
+        $say('2026-06', '2026-06')->assertCreated();
+        $this->night();
+        self::assertSame(['no', 'below', false], [$this->duty()->applicability, $this->row()['position'], $this->row()['crossed']]);
+        // Its books are the ones on Odoo, as before.
+        self::assertSame('600.000', $this->row()['figure']['value']);
+    }
+
     // ------------------------------------------------------------------ helpers
+
+    /** The same limit on all that was sold, which is added up line by line, with the question asked of it. */
+    private function limitOnTurnover(string $window = 'rolling_12_months'): LegalRuleVersion
+    {
+        return $this->limit(['dated_by' => 'fixture.last_day', 'measures' => DerivedFigure::TURNOVER, 'measured_over' => $window], asks: [
+            'expression' => ['compare' => ['input' => 'sales', 'op' => '>', 'value' => '1000']],
+            'inputs' => ['sales' => [
+                'type' => RuleInputs::DECIMAL, 'source' => RuleInputs::FROM_DERIVED, 'derived_key' => DerivedFigure::TURNOVER, 'unit' => 'currency:KWD', 'period' => $window,
+            ]],
+        ]);
+    }
+
+    private function lastRead(?string $at, string ...$steps): void
+    {
+        SyncCheckpoint::query()->where('odoo_connection_id', $this->company->odoo_connection_id)
+            ->when($steps !== [], static fn (Builder $read) => $read->whereIn('step_key', $steps))->update(['last_success_at' => $at]);
+    }
+
+    private function nobodySaidAnything(): void
+    {
+        LegalAccountingImport::query()->withoutLegalEntityScope()->delete();
+    }
 
     /**
      * An invented limit on what is sold at home, and the invented rule that counts from it.
      *
      * @param  array<string, string>  $more
+     * @param  array<string, mixed>  $asks  what the rule asks, where it is not simply so
      */
-    private function limit(array $more, string $effectiveFrom = '2026-01-01'): LegalRuleVersion
+    private function limit(array $more, string $effectiveFrom = '2026-01-01', array $asks = []): LegalRuleVersion
     {
         $this->approvedRule(
             $this->here, RuleOutcome::DUE_DATE, ['anchor' => 'event_date', 'offset_days' => 30],
@@ -237,14 +389,19 @@ final class DayALimitWasPassedTest extends TestCase
 
         return $this->approvedRule($this->here, RuleOutcome::REGISTRATION_THRESHOLD, [
             'amount' => '1000', 'unit' => 'currency:KWD', 'measured_over' => 'rolling_12_months', 'measures' => DealingFigure::SALES_TO_COUNTRY, ...$more,
-        ], key: 'fixture.registration', packCode: 'FIX.limit', effectiveFrom: $effectiveFrom);
+        ], ...['key' => 'fixture.registration', 'packCode' => 'FIX.limit', 'effectiveFrom' => $effectiveFrom, ...$asks]);
     }
 
-    private function sold(string $amount, string $on): void
+    private function sold(string $amount, string $on, string $type = 'out_invoice', bool $line = true): void
     {
-        $this->document($this->party('KW'), $on, 'out_invoice', [
-            'amount_untaxed' => $amount, 'amount_total' => $amount, 'amount_untaxed_signed' => $amount, 'currency_code' => 'KWD',
+        $isGivenBack = $type === 'out_refund';
+        $document = $this->document($this->party('KW'), $on, $type, [
+            'amount_untaxed' => $amount, 'amount_total' => $amount, 'amount_untaxed_signed' => ($isGivenBack ? '-' : '').$amount, 'currency_code' => 'KWD',
         ]);
+        $lines = DB::table('invoice_items')->where('invoice_id', $document);
+        $line ? $lines->update([
+            'price_subtotal' => $amount, 'price_total' => $amount, 'price_unit' => $amount, 'sign' => $isGivenBack ? -1 : 1, 'currency_code' => 'KWD',
+        ]) : $lines->delete();
     }
 
     /** @param  array<string, string>  $more */

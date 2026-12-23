@@ -315,6 +315,7 @@ final class TaxWorkpaperTest extends TestCase
 
         $this->keeper->permissionOverrides()->attach($tax);
         DB::table('legal_entity_companies')->delete();
+        DB::table('legal_accounting_imports')->delete();
         $this->askedAfresh();
         $this->actingAs($this->keeper->fresh())->get($url)->assertForbidden()->assertJsonPath('error', 'entity_revoked');
     }

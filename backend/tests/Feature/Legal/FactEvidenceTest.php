@@ -567,7 +567,7 @@ final class FactEvidenceTest extends TestCase
 
         // A rule that reads one value has no way to say that there may be another, so it gets none.
         unset($declared['activities']['reads']);
-        self::assertSame([[], $gaps], $this->gather($declared));
+        self::assertSame([[], $gaps, []], $this->gather($declared));
     }
 
     #[Test]

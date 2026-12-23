@@ -15,6 +15,7 @@ use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Reporting\Statements\RecordedTax;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Domain\Tax\TaxConsistency;
@@ -98,7 +99,7 @@ final readonly class TaxMissingData
 
             if ($problem !== null) {
                 $missing[] = self::item(self::BOOKS, $problem['reason'], $problem['en'], $problem['ar'], $company);
-            } elseif (($documents = EntityBooks::whyNotReadBackTo([(int) $company->id], $from)) !== null) {
+            } elseif (($documents = WindowOfBooks::of($entity, [(int) $company->id])->whyNotWhole($from, $to, linesOf: [...Invoice::CUSTOMER_TYPES, ...Invoice::SUPPLIER_TYPES], ofTaxes: true)) !== null) {
                 $missing[] = self::item(self::BOOKS, (string) $documents->reason, (string) $documents->detail, (string) $documents->detailAr, $company);
             }
 

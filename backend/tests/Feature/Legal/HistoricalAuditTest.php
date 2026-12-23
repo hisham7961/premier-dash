@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\RuleCase;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
@@ -1224,6 +1225,7 @@ final class HistoricalAuditTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
     }
 
     /** @param  array{product?: ?int, customer?: ?int, fiscal_position?: ?int}  $on */

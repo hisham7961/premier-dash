@@ -60,7 +60,7 @@ final class WithholdingScheduleTest extends TestCase
         $this->startWithAgreements();
         $this->abroad = $this->party('AE', 'Synthetic Supplier Abroad');
 
-        foreach (['ledger_lines', 'invoices'] as $step) {
+        foreach (['ledger_lines', 'invoices', 'invoice_items', 'invoice_taxes'] as $step) {
             SyncCheckpoint::query()->updateOrCreate(
                 ['odoo_connection_id' => $this->company->odoo_connection_id, 'company_id' => null, 'step_key' => $step],
                 ['model' => $step, 'last_success_at' => now(), 'backfill_complete' => true],

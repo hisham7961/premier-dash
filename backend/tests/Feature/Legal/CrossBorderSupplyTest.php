@@ -23,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\Support\TradesAcrossBorders;
 use Tests\TestCase;
@@ -467,6 +468,7 @@ final class CrossBorderSupplyTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'company_id' => $this->otherCompany->id, 'odoo_connection_id' => $this->otherCompany->odoo_connection_id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
         $both = $this->userWithEverything([(int) $this->company->id, (int) $this->otherCompany->id]);
         $product = $this->mirrored($this->otherCompany, 502, ['company_id' => $this->otherCompany->id]);
         $goods = ['supply_kind' => 'goods', 'dispatch_country' => 'KW', 'destination_country' => 'AE'];

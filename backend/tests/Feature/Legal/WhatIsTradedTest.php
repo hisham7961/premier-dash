@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsTwoEntities;
 use Tests\Support\MirroredBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -263,6 +265,7 @@ final class WhatIsTradedTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'company_id' => $third->id, 'odoo_connection_id' => $third->odoo_connection_id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
         $this->line('out_invoice', $this->home, $this->goods, '1311');
         $this->line('out_invoice', $this->home, $this->goods, '1700', new MirroredBooks($third, 995_000));
 
@@ -356,7 +359,7 @@ final class WhatIsTradedTest extends TestCase
         ]];
         self::assertSame([], RuleInputs::problemsWith($inputs));
 
-        [$evidence, $gaps] = FactEvidence::gather($of ?? $this->entity, $inputs, CarbonImmutable::parse(self::TO));
+        [$evidence, $gaps] = app(LegalEntityContext::class)->runOnly((int) ($of ?? $this->entity)->id, fn (): array => FactEvidence::gather($of ?? $this->entity, $inputs, CarbonImmutable::parse(self::TO)));
 
         return [
             'answer' => RuleEvaluator::evaluate(['compare' => ['input' => 'asked', 'op' => $operator, 'value' => $value]], $inputs, $evidence)->answer,

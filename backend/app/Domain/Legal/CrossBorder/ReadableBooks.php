@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\CrossBorder;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\WindowOfBooks;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalAccountingImport;
@@ -169,7 +171,7 @@ final readonly class ReadableBooks
         $why = match (true) {
             $verified === [] => Unavailable::because(EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS)),
             ! $this->areWhole($entity) => ['en' => $said('en'), 'ar' => $said('ar')],
-            default => ($unread = EntityBooks::whyNotReadBackTo($held, $from)) === null ? null : Unavailable::because($unread),
+            default => ($short = WindowOfBooks::of($entity)->whyNotWhole($from, max($from, BusinessTime::today()->toDateString()))) === null ? null : Unavailable::because($short),
         };
 
         return [

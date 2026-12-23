@@ -20,6 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -170,6 +171,7 @@ final class ClosingOwnBooksTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'company_id' => $company->id, 'odoo_connection_id' => $company->odoo_connection_id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->clerk->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
 
         $this->opens($this->clerk, ['legal_entity_id' => $this->entity->id])->assertUnprocessable()->assertJsonPath('problems', ['books_are_on_odoo']);
         $this->opens($this->clerk, ['legal_entity_id' => $this->entity->id, 'company_id' => $company->id])->assertUnprocessable()->assertJsonPath('error', 'validation_failed');

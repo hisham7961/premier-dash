@@ -24,9 +24,11 @@ use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -202,14 +204,20 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
             return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', $books->problem['en'], $books->problem['ar'], $books->problem['reason']);
         }
 
-        // The ledger and the documents are read apart, and a return is worked out from the documents.
-        $documents = $kind === CorporateTaxComputation::KIND ? null : EntityBooks::whyNotReadBackTo([(int) $book->id], $from);
-
-        if ($documents !== null) {
-            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', (string) $documents->detail, (string) $documents->detailAr, (string) $documents->reason);
-        }
-
         $entity = EntityBooks::entityOf($book);
+        // The ledger and the documents are read apart: the tax on a profit is worked out from the one and a
+        // return from the other. Neither can be given as "this much or more".
+        $isOfProfit = $kind === CorporateTaxComputation::KIND;
+        $short = $entity instanceof LegalEntity
+            ? WindowOfBooks::of($entity, [(int) $book->id])->whyNotWhole(
+                $from, $to, $isOfProfit ? EntityBooks::LEDGER : EntityBooks::DOCUMENTS,
+                linesOf: $kind === SalesTaxByPlace::KIND ? Invoice::CUSTOMER_TYPES : [], ofTaxes: $kind === VatReturn::KIND,
+            )
+            : ($isOfProfit ? null : EntityBooks::whyNotReadBackTo([(int) $book->id], $from));
+
+        if ($short !== null) {
+            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', (string) $short->detail, (string) $short->detailAr, (string) $short->reason);
+        }
 
         return $entity instanceof LegalEntity
             ? [$entity, (string) $books->currency]

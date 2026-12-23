@@ -13,6 +13,7 @@ use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Rules\RuleWords;
+use App\Domain\Legal\WindowOfBooks;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 
@@ -88,6 +89,13 @@ final class MissingFacts
 
     public const LOOK_AT_ITS_REGISTRATIONS = 'look_at_its_tax_registrations';
 
+    /** For the months before its books on Odoo begin: a person knows whether it sold anything in them. */
+    public const SAY_WHAT_CAME_BEFORE = 'say_what_came_before_the_books';
+
+    public const SETTLE_THE_PROPOSED = 'settle_the_proposed_company';
+
+    public const LOOK_AT_THE_READING = 'look_at_the_reading_of_odoo';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
@@ -97,6 +105,7 @@ final class MissingFacts
         self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
         self::SAY_WHAT_IT_SELLS, self::DESCRIBE_THE_DOCUMENTS, self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
         self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE, self::LOOK_AT_ITS_REGISTRATIONS,
+        self::SAY_WHAT_CAME_BEFORE, self::SETTLE_THE_PROPOSED, self::LOOK_AT_THE_READING,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -106,7 +115,7 @@ final class MissingFacts
     private const OF_A_PLACE = [RuleInputs::FROM_DERIVED, RuleInputs::FROM_ENTITY];
 
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
-    private const ELSEWHERE = [
+    private const ELSEWHERE = [self::LOOK_AT_THE_READING,
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
         self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS, self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE,
@@ -142,6 +151,14 @@ final class MissingFacts
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => self::STATE_CURRENCY,
         'the_figures_could_not_be_stated_in_one_currency' => self::ADD_RATE,
         'part_of_the_window_has_not_been_read' => self::WAIT_FOR_ODOO,
+        WindowOfBooks::LINES_NEVER_READ => self::LOOK_AT_THE_READING,
+        WindowOfBooks::WITHOUT_LINES => self::LOOK_AT_THE_READING,
+        WindowOfBooks::CREDIT_WITHOUT_LINES => self::LOOK_AT_THE_READING,
+        WindowOfBooks::READ_UP_TO => self::LOOK_AT_THE_READING,
+        WindowOfBooks::BEGIN_LATER => self::SAY_WHAT_CAME_BEFORE,
+        WindowOfBooks::BEGIN_AND_NO_FORMATION => self::SAY_WHAT_CAME_BEFORE,
+        WindowOfBooks::NOTHING_POSTED => self::SAY_WHAT_CAME_BEFORE,
+        WindowOfBooks::NOT_CONFIRMED => self::SETTLE_THE_PROPOSED,
         'no_document_of_this_side_carries_a_tax' => self::CHECK_TAXES,
         'some_months_have_no_entry_in_its_own_books' => self::BRING_ENTRIES,
         'its_own_entries_are_in_several_currencies' => self::STATE_CURRENCY,
@@ -219,6 +236,8 @@ final class MissingFacts
         'the_limit_does_not_say_what_it_is_measured_on' => self::CORRECT_RULE,
         'the_books_do_not_show_the_limit_as_passed' => self::ASK_WHO_KEEPS_THEM,
         'the_day_it_was_passed_is_in_books_not_read_yet' => self::WAIT_FOR_ODOO,
+        'the_day_it_was_passed_may_be_before_the_books_begin' => self::SAY_WHAT_CAME_BEFORE,
+        'the_day_it_was_passed_turns_on_a_company_not_confirmed' => self::SETTLE_THE_PROPOSED,
         'the_day_it_was_passed_turns_on_months_without_entries' => self::BRING_ENTRIES,
         'the_day_it_was_passed_turns_on_customers_without_an_address' => self::COMPLETE_IN_ODOO,
         'the_day_it_was_passed_turns_on_an_exchange_rate' => self::ADD_RATE,
@@ -247,6 +266,7 @@ final class MissingFacts
 
     private const ON_THE_ENTITY = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY, self::LOOK_AT_ITS_REGISTRATIONS,
+        self::SETTLE_THE_PROPOSED,
     ];
 
     /**
@@ -263,7 +283,7 @@ final class MissingFacts
         $found = [];
 
         if ($obligation->isUnknown()) {
-            $found = self::forARule($entity, $declared, $obligation->unreadInputs(), $gaps, is_array($reason['refused'] ?? null) ? $reason['refused'] : []);
+            $found = self::forARule($entity, $declared, $obligation->unreadInputs(), $gaps, is_array($reason['refused'] ?? null) ? $reason['refused'] : [], (array) ($reason[LegalObligation::BOOKS_LACK] ?? []));
         }
 
         $undated = is_string($reason['deadline'] ?? null) ? $reason['deadline'] : null;
@@ -283,14 +303,27 @@ final class MissingFacts
      * @param  list<string>  $unread  what it read and nothing answered
      * @param  array<string, string>  $gaps  why each was not there, by input
      * @param  list<string>  $refused  what was there and could not be used, and what else left the answer open
+     * @param  array<string, list<array{code: string, day?: string|null, count?: int|null}>>  $lacks  everything the books lack for an input
      * @return list<array<string, mixed>>
      */
-    public static function forARule(int $entity, array $declared, array $unread, array $gaps, array $refused): array
+    public static function forARule(int $entity, array $declared, array $unread, array $gaps, array $refused, array $lacks = []): array
     {
         $found = [];
 
         foreach (array_unique([...$unread, ...array_keys($gaps)]) as $input) {
             $code = is_string($gaps[$input] ?? null) ? $gaps[$input] : 'nobody_recorded_it';
+
+            // Several things can keep one figure from being whole, and each is settled by somebody else.
+            foreach (isset($gaps[$input]) ? $lacks[$input] ?? [] : [] as $lack) {
+                $isOfTheBooks = in_array($lack['code'], WindowOfBooks::CODES, true);
+                $entry = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? null, 'gap', (string) $lack['code'], self::GAPS, $entity);
+                $found[] = $isOfTheBooks ? [...$entry, 'why' => ['code' => $lack['code'], ...WindowOfBooks::sentence($lack)]] : $entry;
+            }
+
+            if (isset($gaps[$input], $lacks[$input])) {
+                continue;
+            }
+
             $found[] = self::entry(self::APPLICABILITY, (string) $input, $declared[$input] ?? FirstPeriod::declared((string) $input), 'gap', $code, self::GAPS, $entity);
         }
 
@@ -419,7 +452,7 @@ final class MissingFacts
         return ['code' => $remedy] + self::said('remedy.'.$remedy) + [
             'path' => match (true) {
                 in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
-                $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
+                in_array($remedy, [self::BRING_ENTRIES, self::SAY_WHAT_CAME_BEFORE], true) => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
                 in_array($remedy, self::ELSEWHERE, true) => null,
                 $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
                 $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',

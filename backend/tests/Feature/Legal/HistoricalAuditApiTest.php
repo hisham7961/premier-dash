@@ -33,6 +33,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\RuleCase;
 use Tests\TestCase;
 
@@ -578,6 +579,7 @@ final class HistoricalAuditApiTest extends TestCase
             'verified_by' => $this->userWith([], [], true)->id,
             'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

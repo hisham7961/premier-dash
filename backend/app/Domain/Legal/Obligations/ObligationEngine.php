@@ -586,7 +586,7 @@ final class ObligationEngine
         }
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
-        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $asOf));
+        [$evidence, $gaps, $lacks] = FactEvidence::gather($entity, $declared, $asOf, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $asOf));
 
         $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
@@ -616,6 +616,7 @@ final class ObligationEngine
             ...($period->cycle === null ? [] : [LegalObligation::PERIOD_GIVEN => $period->cycle->toArray()]),
             // What decided it beside the conditions of the rule, so that the answer can be given again as it was.
             ...($doubts === [] ? [] : [LegalObligation::LEFT_OPEN_BY => $doubts]),
+            ...self::lacking($lacks, $gaps),
             ...(isset($begun['not_asked']) ? [LegalObligation::NOT_ASKED => $begun['not_asked']] : []),
         ];
 
@@ -631,6 +632,21 @@ final class ObligationEngine
                 'inputs' => $ofRecords['read'] ?? $evidence,
             ], $evidence,
         );
+    }
+
+    /**
+     * What the books lack for what is still open, to be kept with the duty. An answer that stands all the
+     * same is not said to be waiting for any of it.
+     *
+     * @param  array<string, list<array{code: string, day: string|null, count: int|null}>>  $lacks
+     * @param  array<string, string>  $gaps
+     * @return array<string, mixed>
+     */
+    private static function lacking(array $lacks, array $gaps): array
+    {
+        $open = array_intersect_key($lacks, $gaps);
+
+        return $open === [] ? [] : [LegalObligation::BOOKS_LACK => $open];
     }
 
     /**
@@ -824,14 +840,16 @@ final class ObligationEngine
             }
 
             $declared = is_array($version->inputs) ? $version->inputs : [];
-            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $on));
+            [$evidence, $gaps, $lacks] = FactEvidence::gather($entity, $declared, $on, derived: $this->figures, place: $jurisdiction, in: LimitCurrency::of($version, $on));
             $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
             $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
 
+            $gaps = FactEvidence::outstanding($verdict, $gaps, $evidence);
+
             $asked[] = new AskedDuty(
                 $jurisdiction, $pack, $rule, $version, $key, $one->identity(), ['recurrence' => 'event_driven'], $one->on,
-                $verdict, FactEvidence::outstanding($verdict, $gaps, $evidence), $deadline,
-                ['event' => $one->toArray(), ...($one->record === null ? [] : ['records' => [[...$one->record, 'answer' => $verdict->answer]]])],
+                $verdict, $gaps, $deadline,
+                ['event' => $one->toArray(), ...self::lacking($lacks, $gaps), ...($one->record === null ? [] : ['records' => [[...$one->record, 'answer' => $verdict->answer]]])],
                 ['facts_read' => FactEvidence::rowsRead($entity, $declared, $on, $jurisdiction), 'inputs' => $evidence],
                 $evidence,
             );

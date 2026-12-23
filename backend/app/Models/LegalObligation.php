@@ -174,6 +174,9 @@ class LegalObligation extends Model
     /** What left the answer open beside the conditions of the rule, as codes. */
     public const LEFT_OPEN_BY = 'left_open_by';
 
+    /** Everything the books lack for what the rule asked, by input, where that left it open. */
+    public const BOOKS_LACK = 'books_lack';
+
     /** And why it is not asked for, whatever those conditions come to. */
     public const NOT_ASKED = 'not_asked';
 
