@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Obligations\DutiesOfThen;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Obligations\ObligationEngine;
@@ -18,6 +19,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\EvaluationReplay;
 use App\Domain\Legal\Status\StatusView;
+use App\Jobs\ReevaluateLegalEntity;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityEstablishment;
@@ -28,9 +30,11 @@ use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvaluation;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
+use App\Providers\Legal\CompanyTaxChanges;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
@@ -275,6 +279,40 @@ final class WhatACompanyIsTest extends TestCase
         $row->update(['status' => 'deregistered', 'effective_to' => '2026-11-30']);
         $this->startOver();
         $say($clerk)->assertCreated();
+    }
+
+    /** The tax settings of its books say whether a company is registered, and a presence abroad that it has a warehouse. */
+    #[Test]
+    public function another_answer_about_a_company_asks_for_its_own_duties_again_and_for_those_of_no_other(): void
+    {
+        [, $books, $others] = $this->seedCompanies();
+        $this->entity = $this->entityOf($books, ['name' => 'Example Books', 'country_code' => 'KW', 'jurisdiction_id' => $this->kuwait->id]);
+        $this->entityOf($others, ['name' => 'Example Neighbour', 'jurisdiction_id' => $this->emirates->id]);
+        $clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], $books);
+        $restsOn = fn (): string => $this->within(fn (): string => (string) json_encode(app(DutiesOfThen::class)->restsOn($this->entity->fresh(), CarbonImmutable::parse('2026-12-22'))));
+        $say = function (array $values) use ($books, $clerk): void {
+            $this->travel(1)->minutes();
+            app(CompanyTaxChanges::class)->write((int) $books->id, $values, (int) $clerk->id, $clerk);
+        };
+        Queue::fake();
+
+        $say(['note' => 'Nothing is said of a registration.']);
+        Queue::assertNothingPushed();
+        $before = $restsOn();
+
+        $say(['registration_state' => 'registered', 'registered_from' => '2026-05-01']);
+        Queue::assertPushed(ReevaluateLegalEntity::class, 1);
+        self::assertNotSame($before, $restsOn(), 'the periods before today are looked at again as well');
+
+        // What a model proposed answers no rule, so nothing is asked again for it.
+        $there = ['jurisdiction_id' => $this->emirates->id, 'kind' => 'warehouse', 'effective_from' => '2026-06-01'];
+        $record = fn (array $more = []) => $this->actingAs($clerk)->postJson($this->entityUrl($this->entity, 'presences'), $there + $more)->assertCreated();
+        $record(['provenance' => LegalFactKey::AI_PROPOSED]);
+        Queue::assertPushed(ReevaluateLegalEntity::class, 1);
+        $record();
+        Queue::assertPushed(ReevaluateLegalEntity::class, 2);
+
+        Queue::assertNotPushed(ReevaluateLegalEntity::class, fn (ReevaluateLegalEntity $job): bool => $job->legalEntityId !== (int) $this->entity->id);
     }
 
     /** What the duty of this period says, why, and that the kept answer is given again as it was. */

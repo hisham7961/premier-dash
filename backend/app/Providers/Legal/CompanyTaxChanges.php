@@ -11,6 +11,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\WaitingChange;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Tax\EnabledTaxCategories;
 use App\Domain\Tax\TaxCategory;
 use App\Models\Approval;
@@ -49,10 +50,14 @@ final readonly class CompanyTaxChanges implements DecisionRule
         'reports_visible' => Permissions::TAX_MANAGE_SETTINGS,
     ];
 
+    /** What answers a rule that asks whether the company is registered. */
+    private const WHETHER_REGISTERED = ['registration_state', 'registered_from', 'registered_until'];
+
     public function __construct(
         private ApprovalGate $gate,
         private ReadableBooks $books,
         private AuditLogger $audit,
+        private ReEvaluation $again,
     ) {}
 
     /**
@@ -169,6 +174,10 @@ final readonly class CompanyTaxChanges implements DecisionRule
         $settings->fill([...$values, 'company_id' => $companyId, 'updated_by_user_id' => $author])->save();
 
         $this->audit->log('tax.settings.updated', $settings, ['before' => $before, 'after' => $settings->getAttributes()], $with, $by, $companyId);
+
+        if ($settings->wasRecentlyCreated ? $settings->registration_state !== CompanyTaxSetting::UNKNOWN : $settings->wasChanged(self::WHETHER_REGISTERED)) {
+            $this->again->afterTaxSettings($companyId, $by);
+        }
     }
 
     /**
