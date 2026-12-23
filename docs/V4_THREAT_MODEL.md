@@ -270,12 +270,18 @@ to repeat. A connector that could would need its own answer to this before it is
 Somebody has the records without the application, so nothing that asks who is reading is in the way.
 
 **Controls**
-- `backend/app/Domain/Ai/Attachments/Attachments.php` encrypts the original of a legal document before it reaches the disk.
+- `backend/app/Domain/Ai/Attachments/Attachments.php` encrypts every file that arrives before it reaches the disk.
+- `backend/app/Domain/Reporting/ReportRunner.php` does the same with every report, return, package and export, and `backend/app/Domain/Support/SealedFile.php` is how: a part that was changed, moved, left out or added does not open.
+- `backend/app/Domain/Support/TemporaryFolder.php` is where a file lies until then. In the containers that is memory, and it goes with the work.
+- `backend/app/Domain/Platform/UnsealedFiles.php` encrypts what was stored before.
 - `backend/app/Domain/Platform/EncryptedAtRest.php` lists everything that is stored encrypted, and brings it under a new key when the key is replaced.
 - `scripts/backup.sh` encrypts a backup for a key that is not on the server.
 
 **Tests**
 - `DocumentCustodyTest::the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived`
+- `StoredFilesAreSealedTest::a_file_that_was_made_is_not_readable_on_the_disk_and_is_handed_over_whole`
+- `StoredFilesAreSealedTest::a_sealed_file_that_is_not_the_one_that_was_made_is_refused`
+- `StoredFilesAreSealedTest::what_was_stored_before_is_read_as_it_is_and_sealed_by_a_command_that_can_be_run_again`
 - `KeyRotationTest::whatever_is_encrypted_is_on_the_list_a_new_key_is_brought_to`
 - `KeyRotationTest::everything_opens_under_a_new_key_and_the_old_one_can_then_be_taken_away`
 
