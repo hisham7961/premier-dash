@@ -7,12 +7,13 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 
 import 'layout_fit.dart';
 import 'legal_advice.dart';
-import 'legal_papers.dart' show Reading;
+import 'legal_papers.dart' show Reading, fileHere, handsOver;
 import 'legal_screen.dart';
 
 const _portal = '/legal/portal/entities/1';
@@ -306,6 +307,98 @@ void main() {
         containsPair('title', 'The customs papers of July'),
       ),
     );
+  });
+
+  testWidgets('what was answered is closed by whoever asked for it', (tester) async {
+    final answered = request({
+      'state': 'answered',
+      'state_label': named('Answered', 'رُدَّ عليه'),
+      'answer': 'They came with the last shipment.',
+      'answered_by': 'Reem Example',
+      'answered_at': '2026-12-21T10:00:00Z',
+    });
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(requests: [answered]),
+        '$_portal/requests': {
+          'data': [answered],
+          'meta': <String, Object?>{},
+        },
+        'POST $_portal/requests/21/closure': {'data': <String, Object?>{}},
+      },
+    );
+
+    await page.tap('The customs papers of July');
+    expect(page.says('They came with the last shipment.'), isTrue);
+    await page.tap(en('legal.portal.requests.close'));
+
+    expect(page.sent('POST', '$_portal/requests/21/closure'), isEmpty);
+  });
+
+  testWidgets('a paper they bring goes to the business, and one it had already is not kept twice', (
+    tester,
+  ) async {
+    final scan = fileHere('declaration.pdf');
+    final files = handsOver(ChosenFile(path: scan.path, name: 'declaration.pdf', bytes: 17));
+    final page = await _start(
+      tester,
+      answers: {
+        '$_portal/documents': {
+          'data': const <Json>[],
+          'meta': {
+            'accepted_extensions': ['pdf', 'png'],
+            'max_bytes': 1048576,
+          },
+        },
+        'POST $_portal/documents': {
+          'data': <String, Object?>{'id': 51},
+          'meta': {'was_here_already': true},
+        },
+      },
+    );
+    await page.tap(en('legal.portal.tabs.papers'));
+
+    await page.tap(en('legal.portal.papers.bring'));
+    await page.tap(en('legal.document.upload.files'));
+    expect(files.offered, ['pdf', 'png']);
+    await page.enter(en('legal.portal.papers.name'), 'Customs declaration of July');
+    await page.send(en('legal.portal.papers.bring'));
+
+    expect(page.sent('POST', '$_portal/documents'), {
+      'file': 'declaration.pdf',
+      'title': 'Customs declaration of July',
+    });
+    expect(page.says(en('legal.portal.papers.again')), isTrue);
+  });
+
+  testWidgets('a note is marked privileged only by whoever may read what is marked', (
+    tester,
+  ) async {
+    for (final may in [false, true]) {
+      final page = await _start(
+        tester,
+        answers: {
+          '$_portal/notes': {
+            'data': const <Json>[],
+            'meta': {'may_mark': may},
+          },
+          'POST $_portal/notes': {'data': <String, Object?>{}},
+        },
+      );
+      await page.tap(en('legal.portal.tabs.notes'));
+      await page.tap(en('legal.adviser.note.write'));
+      await page.enter(en('legal.adviser.note.body'), 'Read the lease again before it is renewed.');
+
+      expect(page.says(en('legal.adviser.note.privileged')), may);
+      if (may) await page.tap(en('legal.adviser.note.privileged'));
+      await page.tap(en('legal.adviser.note.add'));
+
+      expect(page.sent('POST', '$_portal/notes'), {
+        'body': 'Read the lease again before it is renewed.',
+        'privileged': may,
+      });
+    }
   });
 
   testWidgets('a paper they may not copy is named and offers no copy', (tester) async {
