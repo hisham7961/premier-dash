@@ -43,8 +43,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|
 | `planned` | 2 |
 | `partial` | 24 |
-| `implemented` | 442 |
-| `tested` | 210 |
+| `implemented` | 429 |
+| `tested` | 223 |
 | `verified` | 251 |
 | `externally blocked` | 6 |
 | **total** | **935** |
@@ -60,7 +60,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M7 | — | 2 | 44 | 2 | 34 | — | 82 |
 | M8 | — | 1 | 64 | 13 | 16 | — | 94 |
 | M9 | 1 | 4 | 28 | 1 | 25 | — | 59 |
-| M10 | — | 4 | 63 | 2 | — | 1 | 70 |
+| M10 | — | 4 | 50 | 15 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**7** now `partial`, **434** now `implemented`, **210** now `tested`, **251** now `verified` — 902 of 935 sub-capabilities.
+**7** now `partial`, **421** now `implemented`, **223** now `tested`, **251** now `verified` — 902 of 935 sub-capabilities.
 
 ## Index
 
@@ -13608,41 +13608,39 @@ The owner approved, on 22 December 2026, group-level consolidation as an explici
 
 For an employee who lost both the MFA device and the recovery codes. No permanent bypass, no universal password, no impersonation.
 
-| `implemented` |
+| `tested` |
 |---|
 | 12 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R37.1` | M10 | `implemented` ⟵ | The owner, or somebody explicitly given a security-administration permission, opens a recovery for a named employee. |
-| `R37.2` | M10 | `implemented` ⟵ | Strong reauthentication of the administrator: password and a current second factor, at the moment of the act. |
-| `R37.3` | M10 | `implemented` ⟵ | Documented verification of the employee's identity through an independent channel, and a mandatory reason. |
-| `R37.4` | M10 | `implemented` ⟵ | A complete audit trail of every step, refused attempts included. |
-| `R37.5` | M10 | `implemented` ⟵ | Existing sessions, API tokens, remembered devices and pending challenges of the employee are revoked. |
-| `R37.6` | M10 | `implemented` ⟵ | A short-lived, single-use recovery authorization, stored only as a digest and said once. |
-| `R37.7` | M10 | `implemented` ⟵ | Mandatory new MFA enrolment before anything else can be opened, and new recovery codes; the old ones are void. |
-| `R37.8` | M10 | `implemented` ⟵ | Notices to the employee and to the owner through the trusted channels already set up. |
-| `R37.9` | M10 | `implemented` ⟵ | Rate limits on opening, on use and by employee, and protection from takeover: waiting time, cancellation by the employee or the owner. |
-| `R37.10` | M10 | `implemented` ⟵ | Stronger control for privileged accounts: a second authorized person approves, and nobody recovers their own account. |
-| `R37.11` | M10 | `implemented` ⟵ | Recovery screens on web and phone, for the administrator and for the employee, in both languages. |
-| `R37.12` | M10 | `implemented` ⟵ | No bypass: no permanent exception from MFA, no recovery password, no impersonation. |
+| `R37.1` | M10 | `tested` ⟵ | The owner, or somebody explicitly given a security-administration permission, opens a recovery for a named employee. |
+| `R37.2` | M10 | `tested` ⟵ | Strong reauthentication of the administrator: password and a current second factor, at the moment of the act. |
+| `R37.3` | M10 | `tested` ⟵ | Documented verification of the employee's identity through an independent channel, and a mandatory reason. |
+| `R37.4` | M10 | `tested` ⟵ | A complete audit trail of every step, refused attempts included. |
+| `R37.5` | M10 | `tested` ⟵ | Existing sessions, API tokens, remembered devices and pending challenges of the employee are revoked. |
+| `R37.6` | M10 | `tested` ⟵ | A short-lived, single-use recovery authorization, stored only as a digest and said once. |
+| `R37.7` | M10 | `tested` ⟵ | Mandatory new MFA enrolment before anything else can be opened, and new recovery codes; the old ones are void. |
+| `R37.8` | M10 | `tested` ⟵ | Notices to the employee and to the owner through the trusted channels already set up. |
+| `R37.9` | M10 | `tested` ⟵ | Rate limits on opening, on use and by employee, and protection from takeover: waiting time, cancellation by the employee or the owner. |
+| `R37.10` | M10 | `tested` ⟵ | Stronger control for privileged accounts: a second authorized person approves, and nobody recovers their own account. |
+| `R37.11` | M10 | `tested` ⟵ | Recovery screens on web and phone, for the administrator and for the employee, in both languages. |
+| `R37.12` | M10 | `tested` ⟵ | No bypass: no permanent exception from MFA, no recovery password, no impersonation. |
 
 <details>
 <summary>Acceptance and evidence for §37</summary>
 
-**`R37.1` — M10 · `implemented`**
+**`R37.1` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A dedicated permission guards it; nobody holds it by role except the owner.
 
-*Evidence.* app/Domain/Access/Permissions.php carries admin.recover_accounts, sensitive and given to no role as shipped; every route under admin/recoveries in backend/routes/api.php asks for it, and app/Http/Controllers/Api/V1/Admin/AccountRecoveryController.php opens a recovery for the person that is named. Giving the permission follows app/Domain/Access/Escalation.php.
+*Evidence.* app/Domain/Access/Permissions.php carries admin.recover_accounts, sensitive and given to no role as shipped; every route under admin/recoveries in backend/routes/api.php asks for it, and app/Http/Controllers/Api/V1/Admin/AccountRecoveryController.php opens a recovery for the person that is named. It is one of the nine permissions that decide, and only an owner gives one of those, by name, with a role or with a new account (app/Domain/Access/Escalation.php). Whoever manages accounts sees who holds each of them, on the web (resources/js/components/access/WhoDecides.vue) and on the phone (mobile/lib/ui/screens/person_permissions_screen.dart).
 
-*Tests.* `a_recovery_is_read_only_by_whoever_may_recover_accounts`
+*Tests.* `a_recovery_is_read_only_by_whoever_may_recover_accounts`, `a_permission_that_decides_is_given_by_an_owner_only`, `no_address_opens_without_each_permission_it_names`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.2` — M10 · `implemented`**
+**`R37.2` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13652,9 +13650,7 @@ For an employee who lost both the MFA device and the recovery codes. No permanen
 
 *Tests.* `each_act_takes_a_password_and_a_code_given_for_it_a_moment_ago`, `a_code_confirms_once_and_a_recovery_code_never`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.3` — M10 · `implemented`**
+**`R37.3` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13664,9 +13660,7 @@ For an employee who lost both the MFA device and the recovery codes. No permanen
 
 *Tests.* `how_somebody_was_checked_is_required_and_stands_in_no_log`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.4` — M10 · `implemented`**
+**`R37.4` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
@@ -13676,103 +13670,85 @@ For an employee who lost both the MFA device and the recovery codes. No permanen
 
 *Tests.* `every_step_is_one_entry_that_names_who_whom_and_which`, `what_was_turned_away_at_the_door_is_on_the_trail`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.5` — M10 · `implemented`**
+**`R37.5` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* After the recovery begins no earlier session or token answers.
 
-*Evidence.* app/Domain/Access/Recovery/RecoveryDoor.php ends every session and token, revokes the devices and forgets the sign-ins that wait for a code, in the transaction that opens the recovery. app/Http/Controllers/Api/V1/Auth/LoginController.php asks again under a lock at the one place a session begins, app/Http/Middleware/EnsureAccountActive.php on every request, and nobody sets another password for the account meanwhile.
+*Evidence.* app/Domain/Access/Recovery/RecoveryDoor.php ends every session and token, revokes the devices and forgets the sign-ins that wait for a code, in the transaction that opens the recovery. app/Http/Controllers/Api/V1/Auth/LoginController.php asks again under a lock at the one place a session begins, app/Http/Middleware/EnsureAccountActive.php on every request. Until it is over nobody changes the name, the sign-in name, the address, the password, the role, the permissions or the companies of the account, which app/Http/Controllers/Api/V1/Admin/UserAdminController.php asks with the row of the account held, and nobody gives it a permission for one company, access to a legal entity or an engagement, which app/Domain/Access/CompanyAuthorityDesk.php, app/Domain/Access/LegalEntityAccessDesk.php and app/Domain/Legal/Advisers/EngagementDesk.php ask under the same lock; taking something away and turning the account off stay possible.
 
-*Tests.* `everything_that_was_open_ends_when_a_recovery_begins`, `nobody_signs_in_until_it_is_over`, `nobody_gives_the_account_another_password_meanwhile`
+*Tests.* `everything_that_was_open_ends_when_a_recovery_begins`, `nobody_signs_in_until_it_is_over`, `nobody_gives_the_account_another_password_meanwhile`, `nothing_of_the_account_changes_while_it_is_recovered`, `an_account_that_is_being_recovered_is_given_nothing_until_that_is_over`, `an_account_that_is_being_recovered_is_let_in_nowhere_new_until_that_is_over`, `an_adviser_who_is_being_let_back_in_is_engaged_once_that_is_over`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.6` — M10 · `implemented`**
+**`R37.6` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* It fails after its time, after its use and after withdrawal, with one answer for each.
 
-*Evidence.* app/Domain/Access/Recovery/Recoveries.php makes the link, says it once and keeps its digest; it works for an hour and once. app/Domain/Access/Recovery/RecoveryUse.php gives one answer to one that ran out, was used, was taken back or never was. The word stands behind the # of the address and in the body of a request, so no server and no log sees it. What a restored backup brings back is ended by app/Domain/Platform/Restore/CutOffWork.php.
+*Evidence.* app/Domain/Access/Recovery/Recoveries.php makes the link, says it once and keeps its digest; it works for an hour and once. app/Domain/Access/Recovery/RecoveryUse.php gives one answer to one that ran out, was used, was taken back or never was. Where the link takes a new password, six digits are shown once beside it, for whoever made it to say to the person by voice; they are kept as a digest, asked for with the link, and wrong ones count towards the five answers a link takes (app/Domain/Access/Recovery/SpokenNumber.php). For each link and each use it is asked again whether whoever opened the recovery, and whoever agreed, may still let this account in. The word stands behind the # of the address and in the body of a request, so no server and no log sees it. What a restored backup brings back is ended by app/Domain/Platform/Restore/CutOffWork.php.
 
-*Tests.* `a_link_works_once_in_its_hour_and_one_answer_covers_every_other_case`, `the_link_and_what_follows_from_it_are_never_in_an_address_and_are_kept_by_nobody`, `another_link_replaces_the_one_before_and_there_are_five`, `a_link_from_before_a_backup_opens_nothing_after_it_is_restored`
+*Tests.* `a_link_works_once_in_its_hour_and_one_answer_covers_every_other_case`, `the_link_and_what_follows_from_it_are_never_in_an_address_and_are_kept_by_nobody`, `another_link_replaces_the_one_before_and_there_are_five`, `a_link_from_before_a_backup_opens_nothing_after_it_is_restored`, `a_new_password_takes_the_number_that_was_told_beside_the_link`, `wrong_numbers_use_the_link_up_and_the_next_link_has_a_new_one`, `a_link_is_worth_nothing_once_somebody_else_would_have_to_agree`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.7` — M10 · `implemented`**
+**`R37.7` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* The recovered session reaches only the enrolment until it is done.
 
-*Evidence.* app/Domain/Access/Recovery/RecoveryUse.php and app/Http/Controllers/Api/V1/Auth/RecoveryController.php: the password, then a new authenticator, then new recovery codes. What the link starts is no session of the platform and reaches those three answers only, for twenty minutes. The old second factor and codes are replaced when a code from the new one is right. Nobody is signed in by it.
+*Evidence.* app/Domain/Access/Recovery/RecoveryUse.php and app/Http/Controllers/Api/V1/Auth/RecoveryController.php: the password they have, or a new one with the six digits they were told, then a new authenticator, then new recovery codes. What the link starts is no session of the platform and reaches those three answers only, for twenty minutes. The old second factor and codes are replaced when a code from the new one is right. Nobody is signed in by it.
 
 *Tests.* `what_the_link_starts_reaches_the_new_second_factor_and_nothing_else`, `finishing_replaces_the_second_factor_and_signs_nobody_in`, `a_new_password_meets_the_policy_and_counts_only_once_it_is_finished`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.8` — M10 · `implemented`**
+**`R37.8` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A notice is sent at opening, at use and at the end, through the one dispatcher.
 
-*Evidence.* app/Providers/Access/RecoveryNotices.php sends notices through app/Domain/Notifications/NotificationDispatcher.php when a recovery is opened, used, finished, stopped, withdrawn, not agreed to or ran out: one to the person and one to everybody else who may recover accounts, the owner among them. That somebody agreed is told to whoever opened it. They go out at any hour, past the daily cap, and to the devices the recovery signed out. Nobody can turn them off.
+*Evidence.* app/Providers/Access/RecoveryNotices.php sends notices through app/Domain/Notifications/NotificationDispatcher.php when a recovery is opened, used, finished, stopped, withdrawn, not agreed to or ran out: one to the person and one to everybody else who may recover accounts, the owner among them. That somebody agreed is told to whoever opened it. They go out at any hour, past the daily cap, and to the devices the recovery signed out. Nobody can turn them off. What became of the notice to the person is said to whoever reads the recovery, and where no connected service reaches them, or none took it, they are asked to call the person (app/Domain/Access/Recovery/PersonTold.php, resources/js/components/recovery/AskedOfYou.vue). As shipped neither push nor mail is connected, so until one is, that is what it says.
 
-*Tests.* `the_person_and_whoever_may_recover_accounts_hear_of_each_step`
+*Tests.* `the_person_and_whoever_may_recover_accounts_hear_of_each_step`, `where_nothing_here_reaches_the_person_somebody_is_asked_to_call_them`, `whether_the_person_was_told_is_what_the_service_said`, `a_telephone_that_was_signed_out_still_hears_of_it`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.9` — M10 · `implemented`**
+**`R37.9` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Limits hold under repeated attempts; a recovery that was contested is stopped.
 
-*Evidence.* app/Domain/Access/Recovery/RecoveryTerms.php: a link waits 30 minutes, or 120 where a second person agreed, and the owner can only make that longer. Three recoveries for a person in seven days, ten for an administrator in a day, five links, five wrong answers. app/Providers/AppServiceProvider.php limits opening and use by person, address and link. The person stops it from the sign-in page with their password and second factor, whoever may recover accounts withdraws it, and what nobody finishes ends by app/Jobs/ExpireAccountRecovery.php.
+*Evidence.* app/Domain/Access/Recovery/RecoveryTerms.php: a link waits 30 minutes, or 120 where a second person agreed, and the owner can only make that longer. The second person has 24 hours to answer. Three recoveries for a person in seven days, ten for an administrator in a day, five links, five wrong answers. app/Providers/AppServiceProvider.php limits opening and use by person, address and link, and stopping one by itself: by name and address together, and by address. The person stops it from the sign-in page with their password and second factor, an account that is locked as well, and wrong passwords and wrong codes given there count as they do at sign-in. Whoever may recover accounts withdraws it, and what nobody finishes ends by app/Jobs/ExpireAccountRecovery.php.
 
-*Tests.* `an_account_is_recovered_three_times_in_a_week_and_ten_are_opened_in_a_day`, `people_can_be_made_to_wait_longer_and_never_less`, `five_wrong_answers_use_it_up`, `a_link_is_not_tried_at_without_end`, `the_person_stops_it_with_what_signing_in_takes`, `a_recovery_nobody_finished_ends_by_itself`
+*Tests.* `an_account_is_recovered_three_times_in_a_week_and_ten_are_opened_in_a_day`, `people_can_be_made_to_wait_longer_and_never_less`, `five_wrong_answers_use_it_up`, `a_link_is_not_tried_at_without_end`, `the_person_stops_it_with_what_signing_in_takes`, `a_recovery_nobody_finished_ends_by_itself`, `what_others_type_at_the_sign_in_page_keeps_nobody_from_stopping_it`, `an_account_is_not_kept_shut_by_openings_that_nobody_agrees_to`, `a_long_wait_gives_nobody_longer_to_agree`, `one_that_is_locked_still_stops_a_recovery`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.10` — M10 · `implemented`**
+**`R37.10` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A privileged subject needs a second approver who is neither the initiator nor the subject; self-recovery is refused for all.
 
-*Evidence.* app/Domain/Access/Recovery/PrivilegedAccount.php says why one administrator is not enough: the owner, administration, an approval (for one company as well), consolidation, more reach than whoever opens it, or a recovery its holder stopped lately. app/Providers/Access/RecoveryApproval.php and app/Providers/Access/RecoveryDecision.php put it to the one approval gate, bound to exactly what was shown, and neither whoever opened it nor the person can agree. Nobody recovers their own account, which the database refuses too. The owner keeps the password they have.
+*Evidence.* app/Domain/Access/Recovery/PrivilegedAccount.php says why one administrator is not enough: the account is the owner's; it administers, by the list in app/Domain/Access/Permissions.php; it decides an operation of two people, those the business added among them, or holds a permission only an owner gives, for one company as well; it consolidates; it reaches more than whoever opens the recovery; its password was set by them, or it or the sign-in name by somebody else in the last 14 days, where the opener is no owner; or its holder stopped a recovery in the last 30 days. Who changed an account is written in the transaction that changes it (app/Http/Controllers/Api/V1/Admin/UserAdminController.php), so a recovery opened at the same moment reads it. It is asked again at each link and at each use. app/Providers/Access/RecoveryApproval.php and app/Providers/Access/RecoveryDecision.php put it to the one approval gate, bound to exactly what was shown. Neither whoever opened it nor the person can agree, nor anybody whose account the opener made or whose password they set (app/Domain/Access/TwoPeople.php). Nobody recovers their own account, which the database refuses too. The owner keeps the password they have.
 
-*Tests.* `nobody_recovers_their_own_account`, `a_privileged_account_takes_a_second_person`, `a_right_for_one_company_takes_a_second_person_as_well`, `saying_no_ends_it_and_opens_the_account_again`, `a_recovery_that_was_changed_after_it_was_agreed_to_makes_no_link`, `the_question_to_the_second_person_stands_in_no_list_of_approvals`, `the_owner_keeps_the_password_they_have`
+*Tests.* `nobody_recovers_their_own_account`, `a_privileged_account_takes_a_second_person`, `a_right_for_one_company_takes_a_second_person_as_well`, `whoever_decides_an_operation_of_two_people_is_let_back_in_by_two`, `what_the_business_wants_two_people_for_counts_as_well`, `nobody_with_a_role_as_it_is_shipped_takes_a_second_person_where_an_owner_opens`, `a_password_or_a_name_that_somebody_else_gave_lately_takes_a_second_person`, `who_changed_an_account_is_on_the_trail_before_the_account_is_let_go`, `whoever_agrees_is_nobody_the_opener_can_sign_in_as`, `saying_no_ends_it_and_opens_the_account_again`, `a_recovery_that_was_changed_after_it_was_agreed_to_makes_no_link`, `the_question_to_the_second_person_stands_in_no_list_of_approvals`, `the_owner_keeps_the_password_they_have`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R37.11` — M10 · `implemented`**
+**`R37.11` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Both clients carry the whole way with real states.
 
-*Evidence.* Web: resources/js/pages/admin/RecoveriesPage.vue, resources/js/pages/admin/RecoveryPage.vue and resources/js/components/recovery/OpenRecovery.vue for the administrator; resources/js/outside/RecoverPage.vue, resources/js/outside/StopRecoveryPage.vue and the hint on resources/js/pages/LoginPage.vue for the person. Phone: mobile/lib/ui/screens/recoveries_screen.dart, mobile/lib/ui/screens/recovery_screen.dart and mobile/lib/ui/screens/way_back_screens.dart, with the hint on mobile/lib/ui/screens/login_screen.dart. Both carry the whole way in English and Arabic. A tapped link opens in the browser; on the phone it is pasted, and the authenticator is added by its key.
+*Evidence.* Web: resources/js/pages/admin/RecoveriesPage.vue, resources/js/pages/admin/RecoveryPage.vue and resources/js/components/recovery/OpenRecovery.vue for the administrator; resources/js/outside/RecoverPage.vue, resources/js/outside/StopRecoveryPage.vue and the hint on resources/js/pages/LoginPage.vue for the person. Phone: mobile/lib/ui/screens/recoveries_screen.dart, mobile/lib/ui/screens/recovery_screen.dart and mobile/lib/ui/screens/way_back_screens.dart, with the hint on mobile/lib/ui/screens/login_screen.dart. Both carry the whole way in English and Arabic: the six digits beside a link that takes a new password, whether the person was told, why somebody cannot agree, and that somebody else would have to. A tapped link opens in the browser; on the phone it is pasted, and the authenticator is added by its key. No page was looked at in a picture.
 
-*Tests.* `is confirmed before it is sent, each time it is done`, `was turned away leaves its confirmation for the next try`, `travel in the body of a request and in no address`, `are read out of a link of this server and of no other`, `are kept on this phone while they are good, and no longer`
+*Tests.* `is confirmed before it is sent, each time it is done`, `that was turned away leaves its confirmation for the next try`, `travel in the body of a request and in no address`, `are read out of a link of this server and of no other`, `are kept on this phone while they are good, and no longer`, `a link that takes a new password is shown with digits that go by voice`, `whoever chooses a new password gives the digits they were told with it`, `it says whether the person was told, and asks to call them where they were not`, `somebody whose account the opener made reads why, and can still say no`, `once somebody else would have to agree, it says so and not when the link works`, `a link that takes a new password is shown with the digits that go to the person by voice`, `whoever chooses a new password gives the six digits they were told with it`, `whoever reads a recovery sees whether the person was told, and is asked to call them where they were not`, `in Arabic the digits are asked for and refused in Arabic`
 
-*Remaining.* Its tests are written and have not been run. No page was looked at in a picture.
-
-**`R37.12` — M10 · `implemented`**
+**`R37.12` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A test reads the code paths: every sign-in still ends in a second factor where the policy asks for one.
 
-*Evidence.* backend/tests/Architecture/NoWayRoundTheSecondFactorTest.php reads the code: a session begins in one place and after the second factor was asked about, a recovery signs nobody in and leaves no account without one, no column, setting or list excuses anybody, and no command and no job opens, agrees to or finishes a recovery. docs/RUNBOOK.md says what is left where the owner is the only one, and that it is no part of the platform.
+*Evidence.* backend/tests/Architecture/NoWayRoundTheSecondFactorTest.php reads the code: a session begins in one place and after the second factor was asked about, a code is looked at in one place, which counts it (app/Domain/Access/SecondFactorCheck.php), a password is written in one place, which says who knows it (app/Models/User.php), a recovery signs nobody in and leaves no account without a second factor, no column, setting or list excuses anybody, and no command and no job opens, agrees to or finishes a recovery. docs/RUNBOOK.md says what is left where the owner is the only one, and that it is no part of the platform.
 
-*Tests.* `a_session_begins_in_one_place_and_only_after_the_second_factor_was_asked_about`, `a_recovery_signs_nobody_in_and_leaves_no_account_without_a_second_factor`, `nothing_excuses_anybody`, `no_command_and_no_job_lets_anybody_in`
-
-*Remaining.* Its tests are written and have not been run.
+*Tests.* `a_session_begins_in_one_place_and_only_after_the_second_factor_was_asked_about`, `a_code_is_looked_at_in_one_place_which_counts_it`, `a_password_is_written_in_one_place_which_says_who_knows_it`, `a_recovery_signs_nobody_in_and_leaves_no_account_without_a_second_factor`, `nothing_excuses_anybody`, `no_command_and_no_job_lets_anybody_in`
 
 </details>
 
@@ -13784,9 +13760,9 @@ For an employee who lost both the MFA device and the recovery codes. No permanen
 
 Company-scoped permissions for tax settings and tax information. A hidden control is not a boundary, and `legal.view` alone opens no sensitive tax figure.
 
-| `implemented` |
-|---|
-| 10 |
+| `implemented` | `tested` |
+|---|---|
+| 9 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -13796,7 +13772,7 @@ Company-scoped permissions for tax settings and tax information. A hidden contro
 | `R38.4` | M10 | `implemented` ⟵ | Separate permissions for preparing and for approving tax returns. |
 | `R38.5` | M10 | `implemented` ⟵ | A permission of its own for exporting sensitive tax information. |
 | `R38.6` | M10 | `implemented` ⟵ | A permission of its own for approving sensitive tax configuration changes, and those changes wait for approval. |
-| `R38.7` | M10 | `implemented` ⟵ | The owner decides who holds each permission and for which companies. |
+| `R38.7` | M10 | `tested` ⟵ | The owner decides who holds each permission and for which companies. |
 | `R38.8` | M10 | `implemented` ⟵ | Enforcement at the backend, API, reporting, export, AI tools and both clients. |
 | `R38.9` | M10 | `implemented` ⟵ | Existing holders keep what the owner had already given them for the screens they use, without widening; the change is explained in the upgrade notes. |
 | `R38.10` | M10 | `implemented` ⟵ | Both clients show what the reader may do and why something is withheld, in both languages. |
@@ -13876,17 +13852,15 @@ Company-scoped permissions for tax settings and tax information. A hidden contro
 
 *Remaining.* Its tests are written and have not been run.
 
-**`R38.7` — M10 · `implemented`**
+**`R38.7` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A grant for one company opens nothing in another, on every door.
 
-*Evidence.* app/Domain/Access/CompanyAuthority.php: one permission for one person for named companies, with a purpose, a first and a last day, taken back at any time. app/Domain/Access/CompanyAuthorityDesk.php gives it under the rule for every other permission, with the password, and only an owner gives one that approves. app/Domain/Access/AuthorityInView.php judges it by the companies a record is of, all of them. Given and ended in the permission centre (backend/resources/js/components/access/CompanyGrants.vue) and on the page of a person on the phone (mobile/lib/ui/screens/person_permissions_screen.dart).
+*Evidence.* app/Domain/Access/CompanyAuthority.php: one permission for one person for named companies, with a purpose, a first and a last day, taken back at any time. app/Domain/Access/CompanyAuthorityDesk.php gives it under the rule for every other permission, with the password. A permission that decides is given by an owner only, for one company, by name, with a role or with a new account (app/Domain/Access/Escalation.php), and the page of permissions shows who holds each (backend/resources/js/components/access/WhoDecides.vue). app/Domain/Access/AuthorityInView.php judges it by the companies a record is of, all of them. Given and ended in the permission centre (backend/resources/js/components/access/CompanyGrants.vue) and on the page of a person on the phone (mobile/lib/ui/screens/person_permissions_screen.dart).
 
-*Tests.* `a_permission_given_for_one_company_opens_nothing_at_another`, `a_legal_entity_with_two_companies_needs_it_for_both`, `it_counts_from_its_first_day_to_the_end_of_its_last_and_not_after_it_is_taken_back`, `nobody_gives_what_they_may_not_hand_on`, `what_was_given_for_one_company_shows_nothing_of_the_other`, `who_may_change_one_company_changes_nothing_at_the_other`, `who_may_approve_for_one_company_decides_nothing_about_the_other`, `a_file_is_made_and_opened_for_the_company_it_was_given_for`, `an_answer_kept_and_a_notice_are_judged_by_the_company_they_are_about`, `the_two_selectors_are_not_played_against_each_other`
-
-*Remaining.* Its tests are written and have not been run.
+*Tests.* `a_permission_given_for_one_company_opens_nothing_at_another`, `a_legal_entity_with_two_companies_needs_it_for_both`, `it_counts_from_its_first_day_to_the_end_of_its_last_and_not_after_it_is_taken_back`, `nobody_gives_what_they_may_not_hand_on`, `a_permission_that_decides_is_given_by_an_owner_only`, `what_was_given_for_one_company_shows_nothing_of_the_other`, `who_may_change_one_company_changes_nothing_at_the_other`, `who_may_approve_for_one_company_decides_nothing_about_the_other`, `a_file_is_made_and_opened_for_the_company_it_was_given_for`, `an_answer_kept_and_a_notice_are_judged_by_the_company_they_are_about`, `the_two_selectors_are_not_played_against_each_other`
 
 **`R38.8` — M10 · `implemented`**
 
