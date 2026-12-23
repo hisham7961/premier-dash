@@ -871,6 +871,8 @@ return [
         'effective_to' => 'In force until',
         'sources' => 'Sources',
         'cases' => 'Cases',
+        'outcome' => 'What follows',
+        'in_the_same_words' => 'Written in another way. These are the words of both versions.',
         'title' => 'Name',
         'nothing' => 'Not stated',
         'open' => 'No end date',

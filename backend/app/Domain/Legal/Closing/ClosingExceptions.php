@@ -8,7 +8,6 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Models\Approval;
 use App\Models\ClosingException;
@@ -76,7 +75,7 @@ final class ClosingExceptions
             $problems[] = 'missing:because';
         }
 
-        if ($until->toDateString() < BusinessTime::today()->toDateString()) {
+        if ($until->toDateString() < BookClock::today($period->book())->toDateString()) {
             $problems[] = 'day_has_passed';
         }
 

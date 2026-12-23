@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Risk;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
@@ -611,7 +612,7 @@ final class PenaltyExposure
             'low' => $bounds[0],
             'high' => $bounds[1],
             'currency' => strtoupper($risk->penalty_currency),
-            'date' => $risk->countedOn()?->toDateString() ?? CarbonImmutable::now()->toDateString(),
+            'date' => $risk->countedOn()?->toDateString() ?? BusinessTime::today()->toDateString(),
             'jurisdiction_id' => $risk->jurisdiction_id === null ? null : (int) $risk->jurisdiction_id,
             'jurisdiction' => $risk->jurisdiction?->name,
             'jurisdiction_ar' => $risk->jurisdiction?->name_ar,
@@ -653,7 +654,7 @@ final class PenaltyExposure
                     $bounds[1],
                     strtoupper($risk->penalty_currency),
                     $currency,
-                    $risk->countedOn() ?? CarbonImmutable::now(),
+                    $risk->countedOn() ?? BusinessTime::today(),
                     $this->ratesOf,
                 );
             } catch (\Throwable) {
@@ -742,7 +743,7 @@ final class PenaltyExposure
 
             // Already in the reporting currency, so the sum converts it at a rate of one.
             'currency' => $currency,
-            'date' => ($date ?? CarbonImmutable::now())->toDateString(),
+            'date' => ($date ?? BusinessTime::today())->toDateString(),
             'jurisdiction_id' => $jurisdiction?->jurisdiction_id === null ? null : (int) $jurisdiction->jurisdiction_id,
             'jurisdiction' => $jurisdiction?->jurisdiction?->name,
             'jurisdiction_ar' => $jurisdiction?->jurisdiction?->name_ar,

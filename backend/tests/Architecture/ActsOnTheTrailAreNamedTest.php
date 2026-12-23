@@ -66,9 +66,9 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      */
     private const PUT_TOGETHER = [
         TaxLedger::class => [
-            'legal.tax_provision.proposed', 'legal.tax_provision.carried', 'legal.tax_provision.rejected', 'legal.tax_provision.withdrawn',
-            'legal.tax_credit.proposed', 'legal.tax_credit.carried', 'legal.tax_credit.rejected', 'legal.tax_credit.withdrawn',
-            'legal.tax_period_result.proposed', 'legal.tax_period_result.carried', 'legal.tax_period_result.rejected', 'legal.tax_period_result.withdrawn',
+            'legal.tax_provision.proposed', 'legal.tax_provision.carried', 'legal.tax_provision.rejected', 'legal.tax_provision.withdrawn', 'legal.tax_provision.released',
+            'legal.tax_credit.proposed', 'legal.tax_credit.carried', 'legal.tax_credit.rejected', 'legal.tax_credit.withdrawn', 'legal.tax_credit.released',
+            'legal.tax_period_result.proposed', 'legal.tax_period_result.carried', 'legal.tax_period_result.rejected', 'legal.tax_period_result.withdrawn', 'legal.tax_period_result.released',
         ],
         GovernanceRegistry::class => [
             'legal.governance_act.drafted', 'legal.governance_act.revised', 'legal.governance_act.discarded', 'legal.governance_act.recorded',
