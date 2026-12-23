@@ -76,7 +76,7 @@ final readonly class RiskFineView
                 'pay' => $writes && $isHere && $left?->money()?->isPositive() === true,
                 'loosen' => $writes && $payments->isNotEmpty(),
                 'put_on_its_tax' => $writes && self::onTaxes($reader) && $isHere && $waiting === null && $payments->isEmpty()
-                    && $this->books->companies($risk->legalEntity()->firstOrFail())->isNotEmpty(),
+                    && $this->books->withWhatWasKept($risk->legalEntity()->firstOrFail()) !== [],
             ],
         ];
     }

@@ -85,7 +85,7 @@ const stages = computed(() => [
 const under = (row) => [
     said(row, 'period'),
     row.version > 1 && t('legal.filing.versionOf', { n: row.version }),
-    several.value && !every.value && row.company,
+    several.value && !every.value && said(row, 'company'),
 ].filter(Boolean);
 const notes = computed(() => {
     const names = answers(meta.value).flatMap(({ books_not_shown: left = [] }) => left);
