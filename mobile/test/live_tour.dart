@@ -401,7 +401,10 @@ class _Tour {
   }
 
   /// Presses what has not been pressed yet on the page that is open, and looks at what comes of it.
-  Future<void> _pressAll(_Stop stop, _Called called, int depth, int far) async {
+  /// Hands back whether there was anything.
+  Future<bool> _pressAll(_Stop stop, _Called called, int depth, int far) async {
+    // A guest is at one of the pages before the app, and is there still after most presses.
+    final stage = _auth.stage;
     var seen = const <String>{};
 
     for (var count = 0; count < _mostPresses; count++) {
@@ -412,7 +415,10 @@ class _Tour {
         seen = _words();
       }
       final place = _places().where(_isNew).firstOrNull;
-      if (place == null) return _dress(height: _high);
+      if (place == null) {
+        await _dress(height: _high);
+        return count > 0;
+      }
       _client.wrote.clear();
       final now = (
         name: called.name,
@@ -428,22 +434,27 @@ class _Tour {
         final page = await _look(now);
         if (page.isNotEmpty && _isFirst('page $page')) _notYet(place.way);
         if (far < _deepest && _layers.open.length > depth) {
-          await _pressAll(stop, now, _layers.open.length, far + 1);
+          // The menu of the next row can hold what this one's did not.
+          if (await _pressAll(stop, now, _layers.open.length, far + 1)) _notYet(place.way);
         }
       } else if (!setEquals(_words(), seen)) {
         await _look(now);
       }
 
-      if (_auth.stage != AuthStage.ready || _layers.open.length < depth) {
+      if (_auth.stage != stage || _layers.open.length < depth) {
         // It led out of the page, or out of the app.
-        if (far > 0) return _dress(height: _high);
+        if (far > 0) {
+          await _dress(height: _high);
+          return true;
+        }
         await _home();
-        if (!await stop.open()) return;
+        if (!await stop.open()) return true;
       }
       await _back(depth);
       _auth.setApiLocale(_language);
     }
     await _dress(height: _high);
+    return true;
   }
 
   /// Whether this is neither a row like one that was pressed, nor something that stands on every page.
