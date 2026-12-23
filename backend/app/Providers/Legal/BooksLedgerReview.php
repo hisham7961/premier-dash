@@ -38,10 +38,10 @@ final class BooksLedgerReview implements LedgerReview
         $report = $this->audit->runForTheBooks(new AuditScope([$company], $range, booksAlone: true));
         $coverage = LedgerCoverage::of($company);
         $gaps = self::gaps($coverage, $range);
-        $unread = array_filter($report['not_checked'], static fn (array $row): bool => ! $row['nothing_to_check']);
+        $unread = array_filter($report['not_checked'], static fn (array $row): bool => $row['required'] && ! $row['nothing_to_check']);
 
         return [
-            // Clean is a statement about every check, so one that could not run takes it away.
+            // Clean is a statement about every check a close needs, so one that could not run takes it away.
             'clean' => $report['clean'] && $unread === [] && $gaps === [],
             'checks_run' => $report['checks_run'],
             'findings' => array_map(self::finding(...), $report['findings']),
@@ -91,6 +91,7 @@ final class BooksLedgerReview implements LedgerReview
             'reason' => $row['reason'],
             'reason_ar' => $row['reason_ar'],
             'nothing_to_check' => $row['nothing_to_check'],
+            'required' => $row['required'] ?? true,
         ];
     }
 

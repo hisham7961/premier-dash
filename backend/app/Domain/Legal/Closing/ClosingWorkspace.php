@@ -207,6 +207,10 @@ final class ClosingWorkspace
             return [null, $problems];
         }
 
+        if ($definition->check !== null && $this->readiness->isHeld($period, $itemKey)) {
+            return [null, ['held_by_a_check']];
+        }
+
         /** @var ClosingChecklistItem $row */
         $row = ClosingChecklistItem::query()->updateOrCreate(
             ['closing_period_id' => $period->id, 'item_key' => $itemKey],

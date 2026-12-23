@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/tax_repository.dart' show TaxRegister;
 import '../../../l10n/strings.dart';
+import '../../../models/json.dart' show idOf;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import 'adviser_screen.dart';
 import 'agreement_screen.dart';
 import 'approvals_screen.dart';
+import 'audit_check_screen.dart';
 import 'audit_comparison_screen.dart';
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
@@ -82,6 +84,7 @@ final _fromFile = RegExp(r'^/legal/entities/(\d+)/from-file(?:/(\w+))?$');
 final _entering = RegExp(r'^/legal/onboarding/(\d+)(?:/(\w+))?$');
 final _engagement = RegExp(r'^/legal/advisors/(\d+)/engagements/(\d+)$');
 final _redacting = RegExp(r'^/legal/documents/(\d+)/redacted-copy$');
+final _check = RegExp(r'^/legal/audit/checks/(\w+)$');
 
 /// How a figure was worked out states the rule's side of it and the books', so it takes both.
 bool _readsWorkings(AuthController auth) => const [
@@ -257,6 +260,30 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   }
 
   if (_ofTax(address, auth, filters) case final page?) return page;
+
+  // A check is asked of one company's books, and those name the entity where the address does not.
+  final books = asked('company');
+  if (_check.firstMatch(address.path)?[1] case final check? when entity != null || books != null) {
+    return Builder(
+      builder: (context) => OfEntity(
+        auth: auth,
+        filters: filters,
+        entityId: entity,
+        booksOf: books,
+        title: Strings.of(context)('legal.modules.${LegalModule.audit.name}'),
+        page: (row) => AuditCheckScreen(
+          books: AuditBooks(
+            auth: auth,
+            filters: filters,
+            entityId: idOf(row['id']),
+            companyId: books,
+          ),
+          check: check,
+          year: address.queryParameters['year'],
+        ),
+      ),
+    );
+  }
 
   final match = _numbered.firstMatch(address.path);
   if (match == null) return complianceAt(address, auth: auth, filters: filters);

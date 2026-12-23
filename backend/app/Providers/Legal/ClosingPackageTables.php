@@ -64,6 +64,8 @@ final readonly class ClosingPackageTables
             $this->statement('profit_and_loss'),
             $this->statement('cash_flow_statement'),
             $this->bankAndCash(),
+            // Figures kept before the bank's statement was read beside the books hold nothing of one.
+            ...(($this->answer['bank_and_cash']['statements'] ?? null) === null ? [] : [$this->bankStatements()]),
             $this->tax(),
             $this->workingPaper(),
             $this->rules(),
@@ -302,6 +304,40 @@ final readonly class ClosingPackageTables
             array_values(array_filter([
                 $this->text($answer, 'reason'),
                 $answer['what_this_is'][$this->arabic ? 'ar' : 'en'] ?? '',
+            ])),
+        );
+    }
+
+    /** What the bank's own statements say each account held, beside what the books say it held. */
+    private function bankStatements(): BundledTable
+    {
+        $statements = $this->answer['bank_and_cash']['statements'];
+        $figures = ['bank', 'books', 'difference'];
+
+        return new BundledTable(
+            'bank-statements',
+            $this->say('The bank statement beside the books', 'كشف البنك إلى جانب الدفاتر'),
+            $this->columns([
+                'journal' => ['Account', 'الحساب', 'text'],
+                'code' => ['Code', 'الرمز', 'text'],
+                'on_date' => ['At the end of', 'في نهاية يوم', 'date'],
+                'bank' => ['According to the bank', 'بحسب كشف البنك', ValueType::MONEY],
+                'books' => ['In the books', 'في الدفاتر', ValueType::MONEY],
+                'difference' => ['Difference', 'الفرق', ValueType::MONEY],
+                'currency' => ['Currency', 'العملة', 'text'],
+                'note' => ['Note', 'ملاحظة', 'text'],
+            ]),
+            array_map(fn (array $row): array => [
+                'journal' => $this->text($row, 'name'),
+                'code' => $row['code'],
+                'on_date' => $row['on_date'],
+                'currency' => $row['books']['currency'] ?? $row['bank']['currency'] ?? null,
+                'note' => $this->remark($row['bank']) ?? $this->remark($row['books']),
+                ...array_combine($figures, array_map(fn (string $figure): string => $this->figure($row[$figure]), $figures)),
+            ], $statements['rows']),
+            array_values(array_filter([
+                $this->text($statements, 'reason'),
+                ...($statements['state'] === 'ok' ? $this->whenEmpty($statements['rows'], 'The books hold no bank or cash account.', 'لا يوجد في الدفاتر حساب بنكي أو صندوق نقد.') : []),
             ])),
         );
     }

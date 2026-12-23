@@ -277,7 +277,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             return ['exception_over'];
         }
 
-        if (! ClosingExceptions::mayRead((string) $exception->hold_reason, $by)) {
+        if (! ClosingExceptions::mayRead((string) $exception->hold_reason, (string) $exception->hold_subject, $by)) {
             return ['cannot_read_what_is_missing'];
         }
 

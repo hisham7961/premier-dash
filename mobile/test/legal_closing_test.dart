@@ -170,6 +170,30 @@ void main() {
       expect(page.asked.last.path, '$closingPath/11', reason: 'the period is read again');
     });
 
+    testWidgets('a step the books speak against leads to them and is not ticked', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {
+            'checklist': {
+              'items': [
+                {...countStock, 'held_by': openInTheBooks},
+              ],
+              'retired': <Object>[],
+            },
+          },
+        ),
+      );
+      expect(page.says('Still open in the books. The bank statement agrees'), isTrue);
+
+      await page.tap('Stock is counted');
+      expect(page.says('Mark as done'), isFalse, reason: 'it cannot be ticked');
+
+      await page.tap('See the checks');
+      expect(page.says('Checks on the books'), isTrue, reason: '${page.lines}');
+    });
+
     testWidgets('a step the server does not offer is not a button', (tester) async {
       final page = await _period(
         tester,
@@ -254,12 +278,35 @@ void main() {
     testWidgets('a balance is the ledger and a missing one says why', (tester) async {
       final page = await _period(tester, wholePeriod(november), part: 'Figures');
 
-      expect(page.says('No bank statement was compared with them.'), isTrue);
+      expect(page.says('not bank statement balances'), isTrue);
       expect(page.reads(['Balance in the books', '1,300.000']), isTrue, reason: '${page.lines}');
       expect(page.says('Matching is not read.'), isTrue);
       expect(page.says('No approved rule governs it.'), isTrue);
       expect(page.says('Difference'), isFalse, reason: 'there is nothing to compare with');
       expect(page.says('Open every line'), isFalse, reason: 'it needs the right to read reports');
+    });
+
+    testWidgets('the statement of the bank stands beside the books, and a missing one says so', (
+      tester,
+    ) async {
+      final ledger = closingFigures(11)['$closingPath/11/bank-and-cash']! as Map;
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        part: 'Figures',
+        more: {
+          '$closingPath/11/bank-and-cash': {
+            'data': {...ledger['data'] as Map, 'statements': besideTheBank},
+          },
+        },
+      );
+
+      expect(page.reads(['The bank statement beside the books']), isTrue, reason: '${page.lines}');
+      expect(page.reads(['According to the bank', '1,290.000']), isTrue, reason: '${page.lines}');
+      expect(page.reads(['Of which arose in that month', '−4.000']), isTrue);
+      expect(page.reads(['Second example bank', 'At the end of', '30 Nov 2026']), isTrue);
+      expect(page.reads(['In the books', '75.000']), isTrue);
+      expect(page.times('No statement of this account is entered in Odoo'), 1);
     });
 
     testWidgets('a figure this reader may not see is said to be withheld, once', (tester) async {

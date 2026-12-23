@@ -6,7 +6,6 @@ namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
-use App\Domain\Access\Permissions;
 use App\Models\ClosingExplanation;
 use App\Models\ClosingPeriod;
 use App\Models\User;
@@ -37,7 +36,7 @@ final class ClosingExplanations
      */
     public function explain(ClosingPeriod $period, string $check, string $seen, string $explanation, User $by): array
     {
-        $problems = $this->problems($period, $by);
+        $problems = $this->problems($period, $check, $by);
 
         if (trim($explanation) === '') {
             $problems[] = 'missing:explanation';
@@ -84,7 +83,7 @@ final class ClosingExplanations
      */
     public function withdraw(ClosingPeriod $period, string $check, User $by): array
     {
-        $problems = $this->problems($period, $by);
+        $problems = $this->problems($period, $check, $by);
 
         if ($problems !== []) {
             return [false, $problems];
@@ -110,12 +109,12 @@ final class ClosingExplanations
     }
 
     /** @return list<string> */
-    private function problems(ClosingPeriod $period, User $by): array
+    private function problems(ClosingPeriod $period, string $check, User $by): array
     {
         $problems = $this->guard->problemsWriting($period, $by);
 
-        // Explaining a finding means reading it, and reading it costs the financial permission.
-        if (! $by->hasPermission(Permissions::FINANCE_VIEW)) {
+        // Explaining a finding means reading it.
+        if (! ChecklistRegistry::mayReadCheck($by, $check)) {
             $problems[] = 'not_permitted';
         }
 

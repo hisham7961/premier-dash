@@ -29,7 +29,7 @@ class ClosingFiguresController extends Controller
     /** How many entries a line of the working paper names before it points at the register. */
     private const RECORDS_NAMED = 20;
 
-    /** What each bank and cash journal holds in the ledger, and what nothing has been matched to. */
+    /** What each bank and cash journal holds in the ledger, what nothing has been matched to, and what the bank's statement says beside it. */
     public function bankAndCash(Request $request, ClosingPeriod $period, LiquidityJournals $liquidity): JsonResponse
     {
         [$company, $from, $to] = $this->bookOf($period);
@@ -42,6 +42,7 @@ class ClosingFiguresController extends Controller
                 'reason_ar' => 'تظهر أرصدة البنوك والنقد لمن يملك صلاحية عرض الأرصدة البنكية.',
                 'currency' => null,
                 'journals' => [],
+                'statements' => null,
                 'what_this_is' => null,
             ]]);
         }
