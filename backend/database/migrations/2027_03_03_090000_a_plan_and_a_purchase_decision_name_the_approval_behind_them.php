@@ -73,7 +73,8 @@ return new class extends Migration
             DB::statement("alter table {$table} drop column if exists approval_id");
         }
 
-        // What waits can no longer be answered there. What was answered stays on record.
+        // A plan that waits is asked about again on the way forward. What was answered stays on record, and so
+        // does a purchase somebody asked about, because nothing would ask about it again.
         DB::table('approvals')->where('operation', 'finance.planned_cash.approve')->where('status', 'pending')->delete();
     }
 };
