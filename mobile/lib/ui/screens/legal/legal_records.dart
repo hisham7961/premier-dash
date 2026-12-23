@@ -60,6 +60,7 @@ import 'tax_withholding_screen.dart';
 import 'tax_working_screen.dart';
 import 'tax_workings_screen.dart';
 import 'treaty_screen.dart';
+import 'what_applies_screen.dart';
 
 final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
 final _access = RegExp(r'^/legal/entities/(\d+)/access$');
@@ -110,6 +111,10 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   if (only(const ['severity', 'likelihood', 'determination']) case final part
       when part.isNotEmpty && address.path == LegalModule.risks.address) {
     return RisksScreen(auth: auth, filters: filters, only: part);
+  }
+
+  if (address.path == '${LegalModule.discovery.address}/duties') {
+    return WhatAppliesScreen(auth: auth, filters: filters, only: only(const ['answer', 'topic']));
   }
 
   if (asked('suggestion') case final put? when address.path == LegalModule.officer.address) {

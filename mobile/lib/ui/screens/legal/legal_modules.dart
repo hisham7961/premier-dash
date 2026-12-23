@@ -17,6 +17,7 @@ import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
 import 'cross_border_screen.dart';
+import 'discovery_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'expansion_screen.dart';
@@ -64,6 +65,7 @@ enum LegalGroup {
 enum LegalModule {
   overview(LegalGroup.overview, ['legal.view']),
   status(LegalGroup.overview, ['legal.view']),
+  discovery(LegalGroup.overview, ['legal.view']),
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
@@ -131,6 +133,7 @@ enum LegalModule {
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
     status => StatusScreen(auth: auth, filters: filters),
+    discovery => DiscoveryScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
     jurisdictions => JurisdictionsScreen(auth: auth, filters: filters),
