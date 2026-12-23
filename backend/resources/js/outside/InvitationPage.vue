@@ -8,11 +8,11 @@
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import UiButton from '../components/UiButton.vue';
-import UiField from '../components/UiField.vue';
-import UiInput from '../components/UiInput.vue';
-import { formatDateTime, formatList } from '../lib/format.js';
+import { formatDateTime } from '../lib/format.js';
+import NewPassword from './NewPassword.vue';
 import OutsideFrame from './OutsideFrame.vue';
-import { count, either, locale, say, suggest } from './language.js';
+import SignsInAs from './SignsInAs.vue';
+import { either, locale, say, suggest } from './language.js';
 import { ask, Refused } from './request.js';
 import { forgetSecret, takeSecret } from './secret.js';
 
@@ -25,10 +25,9 @@ const looking = ref(true);
 
 const password = ref('');
 const again = ref('');
-const shown = ref(false);
+const fields = ref(null);
 const sending = ref(false);
 const wrong = ref(null);
-const differs = ref(false);
 
 async function look() {
     looking.value = true;
@@ -52,21 +51,9 @@ const refused = computed(() => {
     return refusal.value?.sentence ?? null;
 });
 
-/** What the password has to be, said before it is typed and not after it is refused. */
-const asked = computed(() => {
-    const policy = invited.value?.password_policy ?? {};
-    const length = count('invitation.atLeast', policy.min_length ?? 1);
-    const parts = ['require_letters', 'require_mixed_case', 'require_numbers', 'require_symbols']
-        .filter((part) => policy[part])
-        .map((part) => say(`invitation.${part}`));
-
-    return parts.length ? say('invitation.with', { length, parts: formatList(parts, locale.value) }) : length;
-});
-
 async function send() {
     wrong.value = null;
-    differs.value = password.value !== again.value;
-    if (differs.value) return;
+    if (!fields.value.agrees()) return;
 
     sending.value = true;
 
@@ -101,47 +88,20 @@ async function send() {
     >
         <div v-if="ready" class="invitation" role="status">
             <p class="t-body invitation__said">{{ either(ready.meta?.message, ready.meta?.message_ar) }}</p>
-            <dl class="invitation__who">
-                <dt class="t-label">{{ say('invitation.signsInAs') }}</dt>
-                <dd><bdi>{{ ready.data?.signs_in_as }}</bdi></dd>
-            </dl>
-            <a id="sign-in" class="invitation__go" href="/login">{{ say('invitation.signIn') }}</a>
+            <SignsInAs :name="ready.data?.signs_in_as" go />
         </div>
 
         <form v-else class="invitation" @submit.prevent="send">
-            <dl class="invitation__who">
-                <dt class="t-label">{{ say('invitation.signsInAs') }}</dt>
-                <dd><bdi>{{ invited?.signs_in_as }}</bdi></dd>
-            </dl>
+            <SignsInAs :name="invited?.signs_in_as" />
 
-            <!-- For a password manager, which keeps a password under the name that stands beside it. -->
-            <input class="sr-only" type="text" name="username" autocomplete="username" :value="invited?.signs_in_as" readonly tabindex="-1" aria-hidden="true" />
-
-            <UiField :label="say('invitation.password')" for-id="password" :hint="asked" :error="wrong?.about('password')" required>
-                <UiInput
-                    id="password"
-                    v-model="password"
-                    :type="shown ? 'text' : 'password'"
-                    autocomplete="new-password"
-                    :invalid="Boolean(wrong?.about('password'))"
-                />
-            </UiField>
-
-            <UiField :label="say('invitation.again')" for-id="again" :error="differs ? say('invitation.different') : null" required>
-                <UiInput
-                    id="again"
-                    v-model="again"
-                    :type="shown ? 'text' : 'password'"
-                    autocomplete="new-password"
-                    :invalid="differs"
-                    @update:model-value="differs = false"
-                />
-            </UiField>
-
-            <label class="invitation__show t-body-sm">
-                <input v-model="shown" type="checkbox" />
-                {{ say('invitation.show') }}
-            </label>
+            <NewPassword
+                ref="fields"
+                v-model="password"
+                v-model:again="again"
+                :policy="invited?.password_policy"
+                :signs-in-as="invited?.signs_in_as"
+                :error="wrong?.about('password')"
+            />
 
             <p v-if="wrong && !wrong.about('password')" class="t-body-sm invitation__wrong" role="alert">{{ wrong.sentence }}</p>
 
@@ -170,47 +130,5 @@ async function send() {
 }
 .invitation__wrong {
     color: var(--danger-text);
-}
-.invitation__who {
-    margin: 0;
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
-}
-.invitation__who dt {
-    color: var(--text-muted);
-}
-.invitation__who dd {
-    margin: 2px 0 0;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-.invitation__show {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 32px;
-    color: var(--text-muted);
-}
-.invitation__show input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--brand-fill);
-}
-.invitation__go {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 40px;
-    padding-inline: 16px;
-    border-radius: var(--radius-md);
-    background: var(--brand-fill);
-    color: var(--text-on-brand);
-    font-weight: 600;
-    text-decoration: none;
-}
-.invitation__go:hover {
-    background: var(--brand-fill-hover);
 }
 </style>

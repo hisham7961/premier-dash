@@ -16,8 +16,10 @@ export class Refused extends Error {
     }
 
     get sentence() {
-        const { message, message_ar: messageAr } = this.payload ?? {};
+        const { details, message, message_ar: messageAr } = this.payload ?? {};
 
+        // The reasons, where there are any: the message beside them only says that nothing was done.
+        if (details?.length) return details.map(({ en, ar }) => either(en, ar)).join(' ');
         // Only what was written for a reader has its Arabic beside it.
         if (messageAr) return either(message, messageAr);
         if (this.status === 0) return say('frame.unreached');
@@ -28,6 +30,11 @@ export class Refused extends Error {
     /** What the server said about one box of a form. */
     about(field) {
         return this.payload?.errors?.[field]?.[0] ?? null;
+    }
+
+    /** Whether this is one of the reasons. */
+    is(problem) {
+        return (this.payload?.problems ?? []).includes(problem);
     }
 
     /** Whether asking again may end differently. A link that opens nothing opens nothing the second time. */

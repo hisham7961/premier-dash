@@ -32,9 +32,12 @@ Route::get('/legal/privacy', [LegalController::class, 'privacy'])->name('legal.p
 // a browser does not send, so it is in no address this server sees and in no log. Without the group's
 // own middleware, because these pages start no session and leave no cookie.
 Route::withoutMiddleware('web')->middleware('throttle:outside-page')->name('outside.')->group(function (): void {
-    foreach (['invitation', 'room'] as $page) {
+    foreach (['invitation', 'room', 'recover'] as $page) {
         Route::get("/{$page}", OutsidePageController::class)->defaults('page', $page)->name($page);
     }
+
+    // For whoever holds the account and did not ask to be let back in. It takes no link.
+    Route::get('/recover/stop', OutsidePageController::class)->defaults('page', 'stop')->name('stop');
 });
 
 Route::get('/{any?}', fn () => view('app', [

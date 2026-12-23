@@ -128,6 +128,7 @@ final readonly class RecoveryView
         return [
             'name' => $recovery->user->name,
             'signs_in_as' => $recovery->user->signInIdentifier(),
+            'locale' => $recovery->user->locale,
             'password_mode' => (string) $recovery->password_mode,
             'password_policy' => PasswordPolicy::for($recovery->user),
             'works_now' => $recovery->usable_from->isPast(),
