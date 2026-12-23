@@ -378,7 +378,7 @@ final class LegalDocumentController extends Controller
                 'parties_visible' => $disclosure->parties,
                 ...($several === null
                     ? ['summary' => $this->search->summary($companies, $entity === null ? null : (int) $entity->id, $place)]
-                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach($companies, $place)), $off)),
+                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach(ListAcross::numbers($several), $companies, $place)), $off)),
             ],
         ]);
     }

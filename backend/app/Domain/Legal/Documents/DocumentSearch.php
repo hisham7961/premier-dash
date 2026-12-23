@@ -114,29 +114,30 @@ final class DocumentSearch
     }
 
     /**
-     * The same, entity by entity over everything in scope. No figure is given for several together.
+     * The same, entity by entity. No figure is given for several together.
      *
+     * @param  list<int>  $entityIds
      * @param  list<int>  $companyIds
-     * @return array<int, array<string, int>> by the number of the entity, for each that has a document
+     * @return array<int, array<string, int>> by the number of the entity
      */
-    public function summaryOfEach(array $companyIds, ?int $jurisdictionId = null): array
+    public function summaryOfEach(array $entityIds, array $companyIds, ?int $jurisdictionId = null): array
     {
-        return self::countedForEach($this->askingForSomething($companyIds, null, $jurisdictionId), 'legal_documents.legal_entity_id');
+        return self::countedForEach($entityIds, $this->askingForSomething($companyIds, null, $jurisdictionId), 'legal_documents.legal_entity_id');
     }
 
     /**
      * What each of several questions counts for each entity. One nothing was found for has a nought.
      *
+     * @param  list<int>  $entityIds
      * @param  array<string, Builder<*>>  $asked
      * @return array<int, array<string, int>>
      */
-    public static function countedForEach(array $asked, string $entity): array
+    public static function countedForEach(array $entityIds, array $asked, string $entity): array
     {
-        $each = [];
+        $each = array_fill_keys($entityIds, array_fill_keys(array_keys($asked), 0));
 
         foreach ($asked as $name => $rows) {
-            foreach ($rows->toBase()->select($entity)->selectRaw('count(*) as counted')->groupBy($entity)->pluck('counted', 'legal_entity_id') as $id => $count) {
-                $each[(int) $id] ??= array_fill_keys(array_keys($asked), 0);
+            foreach ($rows->toBase()->select($entity)->selectRaw('count(*) as counted')->whereIn($entity, $entityIds)->groupBy($entity)->pluck('counted', 'legal_entity_id') as $id => $count) {
                 $each[(int) $id][$name] = (int) $count;
             }
         }

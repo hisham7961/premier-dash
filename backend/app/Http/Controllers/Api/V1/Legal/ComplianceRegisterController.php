@@ -163,7 +163,7 @@ class ComplianceRegisterController extends Controller
 
         return [
             array_map(static function (ComplianceRecord $record) use ($disclosure, $today, $unread): array {
-                $line = $disclosure->line($record, $today[(int) $record->legal_entity_id]);
+                $line = ['legal_entity_id' => (int) $record->legal_entity_id] + $disclosure->line($record, $today[(int) $record->legal_entity_id]);
 
                 if (isset($unread[(int) $record->id])) {
                     $line['findings'][] = RecordFindings::readInItsPaper($unread[(int) $record->id]);

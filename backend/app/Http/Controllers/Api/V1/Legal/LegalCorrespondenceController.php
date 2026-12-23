@@ -326,7 +326,7 @@ final class LegalCorrespondenceController extends Controller
                 'parties_visible' => $disclosure->parties,
                 ...($several === null
                     ? ['summary' => $this->search->summary($companies, $entityId, $place)]
-                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach($companies, $place)), $off)),
+                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach(ListAcross::numbers($several), $companies, $place)), $off)),
                 'next_to_answer' => $first === null || $several === null ? $first : ListAcross::naming($several, [$first])[0],
                 'transmission' => 'blocked',
             ],

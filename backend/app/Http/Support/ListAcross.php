@@ -120,12 +120,12 @@ final readonly class ListAcross
      * The companies with what one query counted for each of them.
      *
      * @param  list<LegalEntity>  $companies
-     * @param  array<int, array<string, mixed>>  $counted  by the number of the company
+     * @param  array<int, array<string, mixed>>  $counted  by the number of the company, for every one of them
      * @return list<array<string, mixed>>
      */
     public static function counting(array $companies, array $counted): array
     {
-        return array_map(static fn (LegalEntity $company): array => self::named($company) + ['counts' => $counted[(int) $company->id] ?? []], $companies);
+        return array_map(static fn (LegalEntity $company): array => self::named($company) + ['counts' => $counted[(int) $company->id]], $companies);
     }
 
     /**
