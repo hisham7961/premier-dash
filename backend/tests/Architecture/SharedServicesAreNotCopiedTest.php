@@ -37,6 +37,7 @@ final class SharedServicesAreNotCopiedTest extends TestCase
 
     /** @var array<string, string> classes of the centre that share a name with one outside it, and what they are about instead */
     private const ALIKE_IN_NAME = [
+        'Dealings' => 'what a rule asks about trade, out of the books of one entity; the other is what the companies of a group have with each other',
         'Decision' => 'what came of one question about a transaction across a border; the other is an owner\'s about a purchase',
         'Duties' => 'a step of the legal officer\'s round; the other is one part of an answer the executives give together',
         'Figures' => 'the dates and sums read out of a letter, to be compared; the other writes a measured value',

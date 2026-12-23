@@ -114,7 +114,7 @@ class LegalTaxCreditController extends LegalTaxLedgerController
             'jurisdiction_id' => ['nullable', 'integer'],
             'period_from' => ['required', 'date_format:Y-m-d'],
             'period_to' => ['required', 'date_format:Y-m-d', 'after_or_equal:period_from'],
-            ...array_diff_key($this->claimRules(), array_flip(['amount', 'currency_code', 'taxed_in_id', 'taxed_on', 'income_amount'])),
+            ...array_diff_key($this->claimRules($entity), array_flip(['amount', 'currency_code', 'taxed_in_id', 'taxed_on', 'income_amount'])),
         ]);
         $documents = $this->abroad->chosen($entity, $book, $input['country'], $input['period_from'], $input['period_to'], array_map(intval(...), $input['documents']));
 
