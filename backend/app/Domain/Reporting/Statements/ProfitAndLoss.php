@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Reporting\Statements;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
@@ -12,6 +14,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Support\PeriodName;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
+use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
@@ -133,6 +136,40 @@ final class ProfitAndLoss
         }
 
         return $listed;
+    }
+
+    /**
+     * The statement without the accounts behind its cost of sales, for a reader who may see what it came
+     * to and not what it is made of. The total keeps standing and says which permission the rest takes.
+     */
+    public static function withoutCostOfSalesInDetail(Statement $statement, User $reader): Statement
+    {
+        $closed = array_map(static fn (StatementLine $line): string => $line->key, self::accountsUnder($statement, 'cost_of_sales'));
+
+        if ($closed === []) {
+            return $statement;
+        }
+
+        [$needs, $needsAr] = MissingPermission::said(Permissions::FINANCE_VIEW_COST_OF_SALES, $reader);
+        $lines = [];
+
+        foreach ($statement->lines as $line) {
+            if (in_array($line->key, [...$closed, 'difference:cost_of_sales'], true)) {
+                continue;
+            }
+
+            $lines[] = $line->key !== 'cost_of_sales' ? $line : new StatementLine(
+                $line->key, $line->level, $line->label, $line->labelAr, $line->amounts, $line->account, $line->accountOdooId,
+                note: trim($line->note.' '.__('ledger.cost_of_sales_closed', locale: 'en').' '.$needs),
+                noteAr: trim($line->noteAr.' '.__('ledger.cost_of_sales_closed', locale: 'ar').' '.$needsAr),
+                isEstimate: $line->isEstimate,
+            );
+        }
+
+        return new Statement(
+            $statement->kind, $statement->companyId, $statement->company, $statement->currency,
+            $statement->from, $statement->to, $statement->columns, $lines, $statement->withheldBecause,
+        );
     }
 
     public function for(Company $company, string $from, string $to): Statement

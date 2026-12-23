@@ -107,11 +107,11 @@ final class InvoiceLedgerItemsTest extends TestCase
     }
 
     /**
-     * The one a reader could be misled by, so it is asserted rather than assumed: even the most
-     * privileged account does not see the tax line, because no segment covers a liability.
+     * Nothing recorded says what these two accounts are: no tax was read on the line, and nobody named
+     * the account of the stock. So no permission opens them, and the count says that they are there.
      */
     #[Test]
-    public function the_tax_line_is_withheld_from_every_reader_and_the_count_says_so(): void
+    public function a_line_of_no_known_kind_is_withheld_from_every_reader_and_the_count_says_so(): void
     {
         $this->actingAs($this->userWithEverything([$this->companyId]));
 
@@ -123,39 +123,45 @@ final class InvoiceLedgerItemsTest extends TestCase
 
         $labels = array_column($items['lines'], 'label');
 
-        // The tax is a liability and the valuation half of the cost is a current asset. No
-        // segment covers either, so the most privileged reader on the system sees three legs of
-        // a five-leg entry.
         self::assertNotContains('VAT payable', $labels);
         self::assertNotContains('Stock valuation', $labels);
         self::assertContains('Receivable', $labels);
         self::assertContains('Revenue', $labels);
         self::assertContains('Cost of goods sold', $labels);
+        self::assertSame([['unclassified', 2]], array_map(static fn (array $one): array => [$one['segment'], $one['lines']], $items['withheld']));
     }
 
     /**
-     * The balance of four legs of a five-leg entry is the tax, not zero — and the answer says the
-     * figure is the balance of what it showed, so a reader is not left to conclude the books are
-     * out by fifty dinars.
+     * An entry balances, so the balance of a part of it is what was left out. It is given for a whole
+     * entry and for no other, and the answer says in both languages that the view may be incomplete.
      */
     #[Test]
-    public function the_balance_is_the_balance_of_what_is_shown_and_not_of_the_entry(): void
+    public function no_balance_is_given_while_a_line_is_withheld(): void
     {
         $this->actingAs($this->userWithEverything([$this->companyId]));
 
         $items = $this->ledgerItems();
 
-        // 1,050 debit, 1,000 credit, 400 debit — and the two withheld legs, the 50 of tax and the
-        // 400 of stock valuation, are exactly the 450 by which this does not balance.
+        self::assertNull($items['balance_shown']);
+        self::assertStringContainsString('may be incomplete', $items['incomplete']['en']);
+        self::assertStringContainsString('ناقصاً', $items['incomplete']['ar']);
+
+        // With the two lines of no kind gone from the books, the other three are the whole of the entry:
+        // 1,050 less 1,000 and 400 more.
+        DB::table('accounting_entry_lines')->whereIn('name', ['VAT payable', 'Stock valuation'])->delete();
+        $items = $this->ledgerItems();
+
         self::assertSame('450.000000', $items['balance_shown']);
         self::assertSame('KWD', $items['currency']);
+        self::assertFalse($items['partial']);
+        self::assertNull($items['incomplete']);
     }
 
     #[Test]
     public function a_reader_sees_only_the_segments_their_permissions_open(): void
     {
         $this->actingAs($this->userWith(
-            [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_RECEIVABLES],
+            [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_JOURNAL_DETAILS, Permissions::FINANCE_VIEW_RECEIVABLES],
             [$this->companyId],
         ));
 
@@ -171,7 +177,7 @@ final class InvoiceLedgerItemsTest extends TestCase
     #[Test]
     public function a_reader_holding_no_ledger_segment_is_refused_by_name(): void
     {
-        $this->actingAs($this->userWith([Permissions::FINANCE_VIEW], [$this->companyId]));
+        $this->actingAs($this->userWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_JOURNAL_DETAILS], [$this->companyId]));
 
         $items = $this->ledgerItems();
 

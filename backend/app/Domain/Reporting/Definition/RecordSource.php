@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Definition;
 
+use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Analytics\KpiService;
@@ -12,6 +14,8 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Reconciliation\ComparisonNote;
+use App\Domain\Reconciliation\FinancialMeasure;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Domain\Reporting\Statements\StatementLine;
@@ -134,7 +138,7 @@ final class RecordSource
                 null,
                 'asc',
                 'id',
-                fn (): array => $this->statements->rows($report->id, (string) $filters['from'], (string) $filters['to']),
+                fn (): array => $this->statements->rows($report->id, (string) $filters['from'], (string) $filters['to'], $user),
             ),
 
             /*
@@ -260,32 +264,7 @@ final class RecordSource
                 'desc',
                 'sync_completeness_checks.id',
             ),
-            'odoo_reconciliation' => $this->shape(
-                $this->engines->reconciliation(),
-                static fn (ReconciliationCheck $c): array => [
-                    'id' => $c->id,
-                    'checked_at' => $c->checked_at?->toDateString(),
-                    'company' => $c->company_name,
-                    'measure' => $c->measure,
-                    'period' => trim(((string) $c->period_start).' – '.((string) $c->period_end), ' –'),
-                    'status' => $c->status,
-                    'source_value' => $c->source_value === null ? null : (string) $c->source_value,
-                    'local_value' => $c->local_value === null ? null : (string) $c->local_value,
-                    'difference' => $c->difference === null ? null : (string) $c->difference,
-                    'currency' => $c->currency_code,
-                    'source_records' => $c->source_records,
-                    'local_records' => $c->local_records,
-                    'note' => $c->note,
-                ],
-                [
-                    'checked_at' => 'reconciliation_checks.checked_at',
-                    'measure' => 'reconciliation_checks.measure',
-                    'difference' => 'reconciliation_checks.difference',
-                ],
-                'checked_at',
-                'desc',
-                'reconciliation_checks.id',
-            ),
+            'odoo_reconciliation' => $this->comparedWithOdoo($user),
             'ai_benchmark' => $this->shape(
                 $this->engines->benchmarkCases(),
                 static fn (AiBenchmarkCase $case): array => [
@@ -349,6 +328,59 @@ final class RecordSource
             'default_direction' => $direction,
             'key' => $key,
         ];
+    }
+
+    /**
+     * The comparison with Odoo, with the amounts of each figure for whoever may see that figure in that
+     * company, and the reason in their place for everybody else.
+     *
+     * @return array<string, mixed>
+     */
+    private function comparedWithOdoo(User $user): array
+    {
+        $lacks = FinancialMeasure::lacks($user, app(AuthorityInView::class)->isForAFile());
+        // The order of the differences would tell which is the larger, so it is asked for where all are open.
+        $everyAmount = true;
+
+        foreach ($this->companies->ids() as $company) {
+            foreach (FinancialMeasure::ALL as $measure) {
+                $everyAmount = $everyAmount && $lacks($measure, $company) === null;
+            }
+        }
+
+        return $this->shape(
+            $this->engines->reconciliation(),
+            static function (ReconciliationCheck $c) use ($lacks, $user): array {
+                $needs = MissingPermission::field($lacks((string) $c->measure, (int) $c->company_id), $user);
+                $amount = static fn (mixed $value): ?string => $value === null || $needs !== null ? null : (string) $value;
+                $said = ComparisonNote::said((array) ($c->note_keys ?? [])) ?? ['en' => $c->note, 'ar' => $c->note];
+
+                return [
+                    'id' => $c->id,
+                    'checked_at' => $c->checked_at?->toDateString(),
+                    'company' => $c->company_name,
+                    'measure' => $c->measure,
+                    'period' => trim(((string) $c->period_start).' – '.((string) $c->period_end), ' –'),
+                    'status' => $c->status,
+                    'source_value' => $amount($c->source_value),
+                    'local_value' => $amount($c->local_value),
+                    'difference' => $amount($c->difference),
+                    'currency' => $c->currency_code,
+                    'source_records' => $c->source_records,
+                    'local_records' => $c->local_records,
+                    'note' => trim($said['en'].' '.($needs['en'] ?? '')) ?: null,
+                    'note_ar' => trim($said['ar'].' '.($needs['ar'] ?? '')) ?: null,
+                ];
+            },
+            [
+                'checked_at' => 'reconciliation_checks.checked_at',
+                'measure' => 'reconciliation_checks.measure',
+                ...($everyAmount ? ['difference' => 'reconciliation_checks.difference'] : []),
+            ],
+            'checked_at',
+            'desc',
+            'reconciliation_checks.id',
+        );
     }
 
     /**

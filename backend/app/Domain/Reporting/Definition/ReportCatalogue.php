@@ -106,7 +106,7 @@ final class ReportCatalogue
     }
 
     /** Every segment `LedgerDisclosure` knows, for the statements that show every account. */
-    private const WHOLE_LEDGER = ['expenses', 'payroll', 'income', 'receivables', 'payables', 'bank'];
+    private const WHOLE_LEDGER = ['expenses', 'cost_of_sales', 'payroll', 'income', 'receivables', 'payables', 'bank', 'tax', 'stock', 'owners'];
 
     /**
      * The columns of a tax worked out from rules, with any that only one of them needs.
@@ -625,6 +625,8 @@ final class ReportCatalogue
                 drilldown: 'ledger-lines',
                 ledgerSegments: self::WHOLE_LEDGER,
                 formats: ReportDefinition::DATA_FORMATS,
+                // Every line of it is a journal line, with its wording and its other party.
+                alsoRequires: Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
                 needsPeriod: true,
             ),
@@ -1849,7 +1851,7 @@ final class ReportCatalogue
                     ReportColumn::text('currency', 'Currency', 'العملة'),
                     ReportColumn::count('source_records', 'Records in Odoo', 'سجلات أودو'),
                     ReportColumn::count('local_records', 'Records here', 'سجلات هنا'),
-                    ReportColumn::text('note', 'Note', 'ملاحظة'),
+                    ReportColumn::localisedText('note', 'Note', 'ملاحظة'),
                 ],
                 requires: ['reconciliation'],
                 sort: 'checked_at',

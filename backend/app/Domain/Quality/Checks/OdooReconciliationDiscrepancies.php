@@ -272,20 +272,20 @@ final class OdooReconciliationDiscrepancies extends MirrorCheck
         $material = $share !== null && bccomp($share, self::MATERIAL_PERCENT, 6) >= 0;
 
         $periods = [];
-        // That the tax differs is for whoever keeps the mirror. How much it is takes the permissions on
-        // amounts of tax.
-        $lacks = $measure === FinancialMeasure::TAXES ? $scope->user->missingForRecordedTax() : null;
-        $amount = static fn (mixed $value): ?string => $lacks === null ? (string) $value : null;
+        // That a figure differs is for whoever keeps the mirror. How much it is takes the permission for
+        // such amounts and the one for the figure.
+        $lacks = FinancialMeasure::lacks($scope->user);
 
         foreach (array_slice($differs, 0, 10) as $row) {
+            $isOpen = $lacks((string) $measure, (int) $row->company_id) === null;
             $periods[] = [
                 'company' => $scope->companyName((int) $row->company_id),
                 'currency' => $row->currency_code === null ? null : (string) $row->currency_code,
                 'from' => (string) $row->period_start,
                 'to' => (string) $row->period_end,
-                'odoo' => $amount($row->source_value),
-                'mirror' => $amount($row->local_value),
-                'difference' => $amount($row->difference),
+                'odoo' => $isOpen ? (string) $row->source_value : null,
+                'mirror' => $isOpen ? (string) $row->local_value : null,
+                'difference' => $isOpen ? (string) $row->difference : null,
             ];
         }
 

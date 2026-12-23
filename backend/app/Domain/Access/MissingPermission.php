@@ -28,6 +28,26 @@ final class MissingPermission extends AccessDeniedHttpException
         return new self($before('en').$english, $before('ar').$arabic, $permission);
     }
 
+    /**
+     * Where several are missing at once, all of them, so that whoever asks for them asks once.
+     *
+     * @param  non-empty-list<string>  $permissions
+     */
+    public static function several(array $permissions, ?User $reader = null): self
+    {
+        if (count($permissions) === 1) {
+            return self::of($permissions[0], $reader);
+        }
+
+        $names = Permissions::namesOf($permissions);
+
+        return new self(
+            __('company_authority.missing.several', ['names' => implode(', ', array_map(static fn (array $one): string => '“'.$one['name'].'”', $names))], 'en').' '.__('ledger.whom_to_ask', [], 'en'),
+            __('company_authority.missing.several', ['names' => implode('، ', array_map(static fn (array $one): string => '«'.$one['name_ar'].'»', $names))], 'ar').' '.__('ledger.whom_to_ask', [], 'ar'),
+            $permissions[0],
+        );
+    }
+
     /** @return array{en: string, ar: string} */
     public function inBoth(): array
     {
@@ -46,9 +66,13 @@ final class MissingPermission extends AccessDeniedHttpException
         [, $name, $nameAr] = Permissions::catalogue()[$permission];
         $sentence = 'company_authority.missing.'.(($reader?->companyPermissions()[$permission] ?? []) === [] ? 'altogether' : 'for_all_of_these');
 
+        // On no role, so whoever meets one of these has nobody to ask by their work.
+        $ask = static fn (string $locale): string => in_array($permission, Permissions::overJournals(), true)
+            ? ' '.__('ledger.whom_to_ask', [], $locale) : '';
+
         return [
-            (string) __($sentence, ['name' => $name], 'en'),
-            (string) __($sentence, ['name' => $nameAr], 'ar'),
+            __($sentence, ['name' => $name], 'en').$ask('en'),
+            __($sentence, ['name' => $nameAr], 'ar').$ask('ar'),
         ];
     }
 

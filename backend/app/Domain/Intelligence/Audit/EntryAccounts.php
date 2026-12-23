@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\LedgerDisclosure;
-use App\Models\AccountingEntryLine;
 
 /**
  * Which permissions open the amount of a journal entry.
@@ -18,27 +16,13 @@ use App\Models\AccountingEntryLine;
  */
 final class EntryAccounts
 {
-    /** The part of the ledger a line belongs to, by the same reading as `LedgerDisclosure`. */
-    public static function segment(string $line, string $category): string
-    {
-        $payroll = ExpenseCategory::PAYROLL;
-        $receivable = AccountingEntryLine::RECEIVABLE_TYPE;
-        $payable = AccountingEntryLine::PAYABLE_TYPE;
-        $bank = "'".implode("', '", AccountingEntryLine::LIQUIDITY_TYPES)."'";
-
-        return "case when {$line}.internal_group = 'expense' and {$category}.category = '{$payroll}' then 'payroll' "
-            ."when {$line}.internal_group = 'expense' then 'expenses' "
-            ."when {$line}.internal_group = 'income' then 'income' "
-            ."when {$line}.account_type = '{$receivable}' then 'receivables' "
-            ."when {$line}.account_type = '{$payable}' then 'payables' "
-            ."when {$line}.account_type in ({$bank}) then 'bank' end";
-    }
-
     /**
      * Every permission the parts an entry touches ask for.
      *
-     * Equity, loans and fixed assets are opened by no permission of the ledger list. An entry that
-     * touches nothing else is shown to whoever may see the people and the banks behind the company.
+     * Which part a line is of, {@see LedgerDisclosure::segmentOf()} says for the check as for the list.
+     * Fixed assets and accounts nobody has classified are opened by no permission of the ledger list. An
+     * entry that touches nothing else is shown to whoever may see the people and the banks behind the
+     * company.
      *
      * @param  ?string  $segments  comma-separated, as `string_agg` returns them
      * @return list<string>

@@ -26,7 +26,19 @@ final readonly class GroupAccess
         return [Permissions::FINANCE_VIEW, ...array_values(array_unique(array_column(LedgerDisclosure::segments(), 'permission')))];
     }
 
-    /** @return array{prepare: bool, approve: bool, see_figures: bool, export: bool, lacks: list<array{key: string, name: string, name_ar: string}>} */
+    /** @return list<string> what the posted entries behind a figure cost beside the figure */
+    public static function entries(): array
+    {
+        return [Permissions::FINANCE_VIEW_JOURNAL_DETAILS];
+    }
+
+    /** @return list<string> what a report costs in a file beside its figures */
+    public static function files(): array
+    {
+        return [Permissions::REPORTS_EXPORT, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS];
+    }
+
+    /** @return array{prepare: bool, approve: bool, see_figures: bool, see_entries: bool, export: bool, lacks: list<array{key: string, name: string, name_ar: string}>} */
     public function of(ConsolidationGroup $group, User $reader): array
     {
         // One that was put away is there to be read.
@@ -37,7 +49,8 @@ final readonly class GroupAccess
             'prepare' => $isKept && $reader->hasPermission(Permissions::FINANCE_PREPARE_CONSOLIDATION),
             'approve' => $isKept && $reader->hasPermission(Permissions::FINANCE_APPROVE_CONSOLIDATION),
             'see_figures' => $lacks === [],
-            'export' => $lacks === [] && $reader->hasPermission(Permissions::REPORTS_EXPORT),
+            'see_entries' => $lacks === [] && $reader->firstMissing(self::entries()) === null,
+            'export' => $lacks === [] && $reader->firstMissing(self::files()) === null,
             'lacks' => array_map(static fn (string $key, array $named): array => ['key' => $key] + $named, array_keys($lacks), $lacks),
         ];
     }

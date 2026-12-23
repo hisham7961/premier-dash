@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Reconciliation;
 
+use App\Domain\Access\MissingPermission;
 use App\Models\ReconciliationRun;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,11 +34,12 @@ final class DiscrepancyReport
 
     /**
      * @param  list<int>  $companyIds
-     * @param  string|null  $withheldTax  why this reader may not take amounts of tax away, said on their
-     *                                    rows in place of the amounts
+     * @param  (Closure(string, int): ?string)|null  $lacks  the permission a reader lacks for the amounts of a
+     *                                                       measure in a company, {@see FinancialMeasure::lacks()}:
+     *                                                       the row says so in place of the amounts
      * @return iterable<list<string>> the header row, then one row per comparison
      */
-    public static function rows(ReconciliationRun $run, array $companyIds, ?string $withheldTax = null): iterable
+    public static function rows(ReconciliationRun $run, array $companyIds, ?Closure $lacks = null): iterable
     {
         yield self::COLUMNS;
 
@@ -56,7 +59,7 @@ final class DiscrepancyReport
             ->orderBy('r.period_start')
             ->orderBy('r.currency_code')
             ->select([
-                'r.measure', 'r.currency_code', 'r.period_start', 'r.period_end', 'r.status',
+                'r.measure', 'r.company_id', 'r.currency_code', 'r.period_start', 'r.period_end', 'r.status',
                 'r.source_value', 'r.local_value', 'r.difference', 'r.tolerance',
                 'r.source_records', 'r.local_records', 'r.note',
                 'c.name as company_name', 'o.name as connection_name',
@@ -64,7 +67,8 @@ final class DiscrepancyReport
             ->cursor();
 
         foreach ($rows as $row) {
-            $withheld = $row->measure === FinancialMeasure::TAXES ? $withheldTax : null;
+            $needs = $lacks === null ? null : $lacks((string) $row->measure, (int) $row->company_id);
+            $withheld = $needs === null ? null : MissingPermission::leftOut($needs, 'amounts_left_out')[0];
             $amount = static fn (mixed $value): string => $withheld !== null || $value === null ? '' : (string) $value;
 
             yield [

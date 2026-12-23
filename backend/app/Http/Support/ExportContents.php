@@ -213,7 +213,7 @@ final class ExportContents
         $view = $export->filters['view'] ?? null;
 
         return match (true) {
-            self::isOfAGroup($export) => [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()],
+            self::isOfAGroup($export) => [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures(), Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS],
             is_string($view) => self::AD_HOC_VIEW_PERMISSIONS[$view] ?? null,
             default => null,
         };

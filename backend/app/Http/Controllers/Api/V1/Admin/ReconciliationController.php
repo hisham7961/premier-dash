@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\MissingPermission;
-use App\Domain\Access\Permissions;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reconciliation\ComparisonNote;
 use App\Domain\Reconciliation\DiscrepancyReport;
@@ -151,8 +150,10 @@ final class ReconciliationController extends Controller
             ->get();
         $names = Company::query()->whereIn('id', $companyIds)->pluck('name', 'id');
         $ended = ComparisonNote::endedBecause($run->note);
-        $lacks = self::lacksForTax($request);
-        $amount = static fn (ReconciliationCheck $row, mixed $value): mixed => $lacks !== null && $row->measure === FinancialMeasure::TAXES ? null : $value;
+        // That the two agree or differ is for whoever watches over the reading. What they come to is not.
+        $lacks = FinancialMeasure::lacks($request->user());
+        $because = static fn (ReconciliationCheck $row): ?string => $lacks((string) $row->measure, (int) $row->company_id);
+        $amount = static fn (ReconciliationCheck $row, mixed $value): mixed => $because($row) === null ? $value : null;
 
         return response()->json([
             'data' => [
@@ -196,7 +197,7 @@ final class ReconciliationController extends Controller
                     'odoo_value' => $amount($row, $row->source_value),
                     'mirror_value' => $amount($row, $row->local_value),
                     'difference' => $amount($row, $row->difference),
-                    'withheld_because' => $row->measure === FinancialMeasure::TAXES ? MissingPermission::field($lacks, $request->user()) : null,
+                    'withheld_because' => MissingPermission::field($because($row), $request->user()),
                     'tolerance' => $row->tolerance,
                     'odoo_records' => $row->source_records,
                     'mirror_records' => $row->local_records,
@@ -252,13 +253,12 @@ final class ReconciliationController extends Controller
         ]);
 
         $filename = 'reconciliation-'.$connection->id.'-'.$run->id.'.csv';
-        $lacks = self::lacksForTax($request);
-        $withheld = $lacks === null ? null : MissingPermission::leftOut($lacks)[0];
+        $lacks = FinancialMeasure::lacks($request->user(), inAFile: true);
 
-        return response()->streamDownload(function () use ($run, $companyIds, $withheld): void {
+        return response()->streamDownload(function () use ($run, $companyIds, $lacks): void {
             $handle = fopen('php://output', 'w');
 
-            foreach (DiscrepancyReport::rows($run, $companyIds, $withheld) as $row) {
+            foreach (DiscrepancyReport::rows($run, $companyIds, $lacks) as $row) {
                 fputcsv($handle, $row, escape: '');
             }
 
@@ -283,11 +283,5 @@ final class ReconciliationController extends Controller
         }
 
         return $summary;
-    }
-
-    /** The first permission this reader lacks for amounts of tax, and in the file for taking them away as well. */
-    private static function lacksForTax(Request $request): ?string
-    {
-        return $request->user()?->missingForFiguresOf(Permissions::FINANCE_VIEW_TAX);
     }
 }

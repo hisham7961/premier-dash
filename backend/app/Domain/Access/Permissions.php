@@ -180,6 +180,27 @@ final class Permissions
 
     public const FINANCE_APPROVE_CONSOLIDATION = 'finance.approve_consolidation';
 
+    /**
+     * What the owner decided to give out one by one, for named companies: the lines of the ledger that
+     * say more than a figure on a page does.
+     *
+     * Reading an invoice, a tax page or the value of the stock opens none of it. Each of these rests on
+     * the permission for the figure itself, and none is on a role: {@see self::overJournals()}.
+     */
+    public const FINANCE_VIEW_TAX_JOURNALS = 'finance.view_tax_journals';
+
+    public const FINANCE_VIEW_STOCK_JOURNALS = 'finance.view_stock_journals';
+
+    public const FINANCE_VIEW_COST_OF_SALES = 'finance.view_cost_of_sales';
+
+    public const FINANCE_VIEW_SENSITIVE_ACCOUNTS = 'finance.view_sensitive_accounts';
+
+    public const FINANCE_VIEW_RECONCILIATIONS = 'finance.view_reconciliations';
+
+    public const FINANCE_VIEW_JOURNAL_DETAILS = 'finance.view_journal_details';
+
+    public const FINANCE_EXPORT_SENSITIVE_JOURNALS = 'finance.export_sensitive_journals';
+
     // Inventory
     public const INVENTORY_VIEW = 'inventory.view';
 
@@ -623,6 +644,13 @@ final class Permissions
             self::FINANCE_VIEW_CONSOLIDATION => self::FINANCE_VIEW,
             self::FINANCE_PREPARE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
             self::FINANCE_APPROVE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
+            self::FINANCE_VIEW_TAX_JOURNALS => self::FINANCE_VIEW_TAX,
+            self::FINANCE_VIEW_STOCK_JOURNALS => self::INVENTORY_VIEW_VALUATION,
+            self::FINANCE_VIEW_COST_OF_SALES => self::FINANCE_VIEW_EXPENSES,
+            self::FINANCE_VIEW_SENSITIVE_ACCOUNTS => self::FINANCE_VIEW,
+            self::FINANCE_VIEW_RECONCILIATIONS => self::FINANCE_VIEW,
+            self::FINANCE_VIEW_JOURNAL_DETAILS => self::FINANCE_VIEW,
+            self::FINANCE_EXPORT_SENSITIVE_JOURNALS => self::REPORTS_EXPORT,
             // V4 §4 and §5: the two classes of content inside the Legal Center that the owner
             // may not want every reader of it to see. Each is a refinement INSIDE the centre,
             // not a separate authority — "may see the beneficial owners" has no meaning for a
@@ -754,6 +782,25 @@ final class Permissions
             self::TAX_APPROVE_RETURNS,
             self::TAX_EXPORT,
             self::TAX_APPROVE_SETTINGS,
+            ...self::overJournals(),
+        ];
+    }
+
+    /**
+     * The ones over the lines of the ledger that are given one by one.
+     *
+     * @return list<string>
+     */
+    public static function overJournals(): array
+    {
+        return [
+            self::FINANCE_VIEW_TAX_JOURNALS,
+            self::FINANCE_VIEW_STOCK_JOURNALS,
+            self::FINANCE_VIEW_COST_OF_SALES,
+            self::FINANCE_VIEW_SENSITIVE_ACCOUNTS,
+            self::FINANCE_VIEW_RECONCILIATIONS,
+            self::FINANCE_VIEW_JOURNAL_DETAILS,
+            self::FINANCE_EXPORT_SENSITIVE_JOURNALS,
         ];
     }
 
@@ -844,6 +891,13 @@ final class Permissions
             self::FINANCE_VIEW_CONSOLIDATION => ['finance', 'View group consolidation', 'عرض توحيد المجموعة', true, 'The books of several companies of a group added together, with what was eliminated and adjusted. It opens no company: the reader must hold every company in it, and hold what one company\'s own balance sheet takes.', 'دفاتر عدة شركات في المجموعة مجموعةً معاً، مع ما استُبعد وما سُوّي. لا تفتح أي شركة: يجب أن تكون كل شركة فيها ضمن صلاحيات القارئ، ومعها ما تتطلبه ميزانية الشركة الواحدة.'],
             self::FINANCE_PREPARE_CONSOLIDATION => ['finance', 'Prepare group consolidation', 'إعداد توحيد المجموعة', true, 'Draft who belongs to the group, the policy, the group accounts and the adjustments, and verify or refuse dealings between its companies. Nothing drafted governs a figure until somebody else approves it, and nothing is written to Odoo.', 'صياغة عضوية المجموعة وسياستها وحساباتها وتسوياتها، وتوثيق التعاملات بين شركاتها أو رفضها. لا تحكم أي مسودة رقماً حتى يعتمدها شخص آخر، ولا يُكتب شيء في أودو.'],
             self::FINANCE_APPROVE_CONSOLIDATION => ['finance', 'Approve group consolidation', 'اعتماد توحيد المجموعة', true, 'Approve or refuse what somebody else prepared for the group: its members, its policy, its accounts and its adjustments. Nobody approves their own, the owner included.', 'اعتماد ما أعدّه شخص آخر للمجموعة أو رفضه: أعضاؤها وسياستها وحساباتها وتسوياتها. ولا يعتمد أحد ما أعدّه بنفسه، والمالك كذلك.'],
+            self::FINANCE_VIEW_TAX_JOURNALS => ['finance', 'View tax journal lines', 'عرض بنود قيود الضريبة', true, 'The journal lines posted to tax accounts, from an invoice, a settlement or an entry made by hand. The tax pages and their amounts do not open them.', 'بنود القيود المرحَّلة إلى حسابات الضريبة، من فاتورة أو تسوية أو قيد يدوي. ولا تفتحها صفحات الضريبة ولا مبالغها.'],
+            self::FINANCE_VIEW_STOCK_JOURNALS => ['finance', 'View stock valuation entries', 'عرض قيود تقييم المخزون', true, 'The journal lines on the accounts named as stock valuation. The value of the stock itself needs "View inventory valuation".', 'بنود القيود على الحسابات المسمّاة لتقييم المخزون. أما قيمة المخزون نفسها فتحتاج إلى «عرض تقييم المخزون».'],
+            self::FINANCE_VIEW_COST_OF_SALES => ['finance', 'View cost of sales in detail', 'عرض تفاصيل تكلفة المبيعات', true, 'The accounts and journal lines behind the cost of what was sold. The total and gross profit stay with "View profit and margin", so whoever sees revenue and gross profit can work out the total.', 'الحسابات وبنود القيود التي تقف خلف تكلفة ما بيع. ويبقى الإجمالي ومجمل الربح مع «عرض الأرباح والهوامش»، فمن يرى الإيراد ومجمل الربح يستطيع حساب الإجمالي.'],
+            self::FINANCE_VIEW_SENSITIVE_ACCOUNTS => ['finance', 'View owners\' and loan accounts', 'عرض حسابات الملّاك والقروض', true, 'Capital and other equity, partners\' current accounts, drawings, dividends and loans. With the other permissions on journal lines it opens the balance sheet, the trial balance, the general ledger and the cash flow statement.', 'رأس المال وسائر حقوق الملكية، وجاري الشركاء، والمسحوبات، وتوزيعات الأرباح، والقروض. ومع بقية صلاحيات بنود القيود تفتح الميزانية العمومية وميزان المراجعة ودفتر الأستاذ العام وقائمة التدفقات النقدية.'],
+            self::FINANCE_VIEW_RECONCILIATIONS => ['finance', 'View amounts compared with Odoo', 'عرض مبالغ المقارنة مع أودو', true, 'The two amounts and the difference where the platform is compared with Odoo. Each figure also needs its own permission. Whether the two agree is shown without it.', 'المبلغان والفرق بينهما حيث تُقارن المنصة بأودو. ويحتاج كل رقم أيضاً إلى صلاحيته. أما تطابقهما أو اختلافهما فيظهر من دونها.'],
+            self::FINANCE_VIEW_JOURNAL_DETAILS => ['finance', 'View journal lines', 'عرض بنود القيود', true, 'The journal lines behind a figure or an invoice: the entry, the account, the wording and the other party. Which lines appear still depends on the permission for each kind of account.', 'بنود القيود خلف رقم أو فاتورة: القيد والحساب والبيان والطرف المقابل. ويبقى ظهور كل بند مرهوناً بصلاحية نوع حسابه.'],
+            self::FINANCE_EXPORT_SENSITIVE_JOURNALS => ['finance', 'Export sensitive journals', 'تصدير القيود الحساسة', true, 'Take away in a file what the permissions on journal lines, on cost of sales, on owners\' accounts and on the comparison with Odoo open on a page. Asked again whenever the file is downloaded.', 'أخذ ما تفتحه على الشاشة صلاحيات بنود القيود وتكلفة المبيعات وحسابات الملّاك والمقارنة مع أودو في ملف. وتُطلب من جديد عند كل تنزيل للملف.'],
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.', 'الكميات المتوفرة وحركات المخزون وتنبيهات النقص.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.', 'قيمة المخزون محسوبةً على التكلفة.'],

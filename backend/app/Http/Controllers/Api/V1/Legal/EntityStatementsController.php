@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Books\ChecksOfOwnBooks;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -16,6 +17,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Domain\Reporting\Statements\ProfitAndLoss;
 use App\Http\Support\OwnBooksDoor;
 use App\Models\LegalEntity;
 use App\Providers\Legal\BooksLedgerReview;
@@ -67,6 +69,10 @@ final class EntityStatementsController extends EntityRecordController
         $why = $lacks === null ? self::whyNotRead($owner) : TaxDisclosure::withheld($lacks, $this->actor($request));
         $made = $why === null ? $this->statements->of($statement, $owner, $from, $to) : null;
         $said = $made?->withheldBecause;
+
+        if ($made !== null && $statement === FinancialStatements::PROFIT_AND_LOSS && ! $this->actor($request)->hasPermission(Permissions::FINANCE_VIEW_COST_OF_SALES)) {
+            $made = ProfitAndLoss::withoutCostOfSalesInDetail($made, $this->actor($request));
+        }
 
         return response()->json([
             'data' => [

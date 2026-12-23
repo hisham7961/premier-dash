@@ -336,6 +336,7 @@ final class ReportDefinition implements JsonSerializable
 
         return array_values(array_unique([
             ...array_merge(...array_map(Permissions::figuresNeed(...), $behind)),
+            ...$this->segmentPermissions(),
             ...MetricRegistry::permissionsBehind($this->metrics),
             ...DimensionPermissions::behind($this->dimensions),
         ]));
@@ -350,8 +351,7 @@ final class ReportDefinition implements JsonSerializable
             }
         }
 
-        $segments = array_intersect_key(LedgerDisclosure::segments(), array_flip($this->ledgerSegments));
-        $lacks = $user->firstMissing(array_values(array_column($segments, 'permission')));
+        $lacks = $user->firstMissing($this->segmentPermissions());
 
         // One whose every figure is closed to somebody is closed to them itself.
         return $lacks !== null || $this->permits($user)
@@ -362,7 +362,40 @@ final class ReportDefinition implements JsonSerializable
     /** The permission this reader lacks for a file of it, or null where they may have one. */
     public function whatAFileLacks(User $user): ?string
     {
-        return $user->firstMissing(Permissions::filesNeed($this->declaredBehind()));
+        return $user->firstMissing([
+            ...Permissions::filesNeed($this->declaredBehind()),
+            ...($this->laysOpenJournals() ? [Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS] : []),
+        ]);
+    }
+
+    /**
+     * Whether it states accounts that are opened one by one, so that its file costs a permission of its own.
+     */
+    public function laysOpenJournals(): bool
+    {
+        return array_intersect([...$this->declaredBehind(), ...$this->segmentPermissions()], Permissions::overJournals()) !== [];
+    }
+
+    /**
+     * What is missing where nothing is but permissions on journals. Such a reader may read everything
+     * around this report and is told by name what it takes. Anybody else is not told that it exists.
+     *
+     * @return list<string>
+     */
+    public function closedByJournals(User $user): array
+    {
+        $lacks = array_values(array_filter(
+            [...array_merge(...array_map(Permissions::figuresNeed(...), $this->declaredBehind())), ...$this->segmentPermissions()],
+            static fn (string $permission): bool => ! $user->hasPermission($permission),
+        ));
+
+        return array_diff($lacks, Permissions::overJournals()) === [] ? $lacks : [];
+    }
+
+    /** @return list<string> */
+    private function segmentPermissions(): array
+    {
+        return array_values(array_column(array_intersect_key(LedgerDisclosure::segments(), array_flip($this->ledgerSegments)), 'permission'));
     }
 
     /** Whether this reader may have it as a file, which takes more than running it. */

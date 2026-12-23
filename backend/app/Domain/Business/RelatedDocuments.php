@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Business;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\AccountingEntryLine;
@@ -15,6 +17,7 @@ use App\Models\SalesOrder;
 use App\Models\Shipment;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The documents a document is actually linked to.
@@ -390,47 +393,39 @@ final class RelatedDocuments
      * is a cache that `PostSyncPasses` backfills, and the moment somebody asks this question is
      * most likely mid-sync, which is precisely when the cache is empty and the raw fact is not.
      *
-     * ## Why this list says how much of itself is missing
+     * ## What it costs, and what it says of itself
      *
-     * `LedgerDisclosure` narrows the ledger to the segments a reader holds, and it is an allowlist
-     * over `internal_group` and `account_type`: expense, income, receivable, payable, liquidity.
-     * **An invoice's tax line is none of those.** It posts to a tax account — a liability — which
-     * belongs to no segment, so it is withheld from every reader, including one holding all six
-     * permissions. Nor is that the only case: a reader entitled to receivables and not to income
-     * sees one leg of a two-legged entry.
+     * Reading the invoice opens the document, its lines and its totals. Its journal is a second
+     * thing: the permission for journal lines, held for the invoice's own company, and then the
+     * permission for each kind of account ({@see LedgerDisclosure}).
      *
-     * A journal entry whose rows do not sum to zero is not a journal entry, and a reader who adds
-     * these up and finds they do not balance has been told something false by omission. So the
-     * count of rows in the entry is reported beside the count shown, the balance is declared to be
-     * the balance *of what is shown*, and where the two counts differ the answer says so in both
-     * languages. A count of rows is not their content; being unable to say how much is missing is
-     * what would make this list dangerous.
+     * An entry balances, so the balance of a part of it is the sum of what was left out. Where a
+     * line is withheld no balance is given, and the answer says which kinds of line are missing, how
+     * many of each, and that the view may be incomplete.
      *
-     * Who may read tax accounts is an open question for the owner, recorded in the tracker. Until
-     * it is answered, this reports the gap rather than inventing a permission to close it.
-     *
-     * @return array{state: string, reason: ?string, reason_ar: ?string, lines: list<array<string, mixed>>, segments: list<string>, lines_in_entry: int, lines_shown: int, balance_shown: ?string, currency: ?string, partial: bool}
+     * @return array{state: string, reason: ?string, reason_ar: ?string, lines: list<array<string, mixed>>, segments: list<string>, lines_in_entry: int, lines_shown: int, balance_shown: ?string, currency: ?string, partial: bool, withheld: list<array{segment: string, label: string, label_ar: string, lines: int}>, incomplete: array{en: string, ar: string}|null}
      */
     public static function ledgerItemsOf(Invoice $invoice, User $user): array
     {
-        $open = LedgerDisclosure::visibleTo($user);
+        $companyId = (int) $invoice->company_id;
+
+        if (! CompanyAuthority::holds($user, Permissions::FINANCE_VIEW_JOURNAL_DETAILS, $companyId)) {
+            return self::noLedgerItems('not_permitted', ...MissingPermission::said(Permissions::FINANCE_VIEW_JOURNAL_DETAILS));
+        }
+
+        $open = LedgerDisclosure::visibleByCompany($user, [$companyId]);
 
         if ($open === []) {
-            return self::noLedgerItems(
-                'not_permitted',
-                'Reading the journal items behind an invoice needs permission to view expenses, income, receivables, payables or bank balances.',
-                'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات أو الإيرادات أو الذمم المدينة أو الذمم الدائنة أو أرصدة البنوك.',
-            );
+            return self::noLedgerItems('not_permitted', (string) __('ledger.no_kind', locale: 'en'), (string) __('ledger.no_kind', locale: 'ar'));
         }
 
         // Odoo numbers each database from one, and the company scope does not narrow to one
         // account — so the account is named explicitly, as every id walk in this class does.
-        $connectionId = (int) $invoice->odoo_connection_id;
+        $entry = static fn (): Builder => AccountingEntryLine::query()
+            ->where('odoo_connection_id', (int) $invoice->odoo_connection_id)
+            ->where('move_odoo_id', $invoice->odoo_id);
 
-        $inEntry = AccountingEntryLine::query()
-            ->where('odoo_connection_id', $connectionId)
-            ->where('move_odoo_id', $invoice->odoo_id)
-            ->count();
+        $inEntry = $entry()->count();
 
         if ($inEntry === 0) {
             return self::noLedgerItems(
@@ -440,16 +435,8 @@ final class RelatedDocuments
             );
         }
 
-        $lines = LedgerDisclosure::narrow(
-            AccountingEntryLine::query()
-                ->with('partner:id,name')
-                ->where('odoo_connection_id', $connectionId)
-                ->where('move_odoo_id', $invoice->odoo_id),
-            $open,
-        )
-            ->orderBy('id')
-            ->get();
-
+        $lines = LedgerDisclosure::narrowByCompany($entry()->with('partner:id,name'), $open)->orderBy('id')->get();
+        $withheld = $lines->count() < $inEntry ? LedgerDisclosure::withheldOf($entry(), $open) : [];
         $balance = BigDecimal::zero();
 
         foreach ($lines as $line) {
@@ -480,19 +467,19 @@ final class RelatedDocuments
                     (int) $line->odoo_connection_id,
                 ),
             ])->all(),
-            'segments' => $open,
+            'segments' => array_keys($open),
             'lines_in_entry' => $inEntry,
             'lines_shown' => $lines->count(),
-            // The balance of the rows above and of nothing else. Where they are a part of the
-            // entry it will not be zero, and that is the omission showing rather than an error.
-            'balance_shown' => (string) $balance,
+            'balance_shown' => $withheld === [] ? (string) $balance : null,
             'currency' => $lines->first()?->company_currency_code,
-            'partial' => $lines->count() < $inEntry,
+            'partial' => $withheld !== [],
+            'withheld' => $withheld,
+            'incomplete' => LedgerDisclosure::saidOfWithheld($withheld),
         ];
     }
 
     /**
-     * @return array{state: string, reason: ?string, reason_ar: ?string, lines: list<array<string, mixed>>, segments: list<string>, lines_in_entry: int, lines_shown: int, balance_shown: ?string, currency: ?string, partial: bool}
+     * @return array{state: string, reason: ?string, reason_ar: ?string, lines: list<array<string, mixed>>, segments: list<string>, lines_in_entry: int, lines_shown: int, balance_shown: ?string, currency: ?string, partial: bool, withheld: list<array{segment: string, label: string, label_ar: string, lines: int}>, incomplete: array{en: string, ar: string}|null}
      */
     private static function noLedgerItems(string $state, string $reason, string $reasonAr): array
     {
@@ -507,6 +494,8 @@ final class RelatedDocuments
             'balance_shown' => null,
             'currency' => null,
             'partial' => false,
+            'withheld' => [],
+            'incomplete' => null,
         ];
     }
 

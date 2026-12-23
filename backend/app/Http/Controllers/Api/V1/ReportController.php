@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\TaxPresentation;
@@ -17,6 +18,7 @@ use App\Domain\Tax\TaxReportVisibility;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\ReportRunRequest;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -85,6 +87,8 @@ class ReportController extends Controller
         return response()->json([
             'data' => $categories,
             'meta' => [
+                // What this reader would have if they were given permissions on journals, with their names.
+                'closed' => self::closed($request->user()),
                 'total_reports' => count($reports),
                 'of' => count(ReportCatalogue::all()),
                 'ranges' => DateRange::presets(),
@@ -119,6 +123,10 @@ class ReportController extends Controller
 
         $definition = ReportCatalogue::get($report);
 
+        if (($lacks = $definition->closedByJournals($request->user())) !== []) {
+            throw MissingPermission::several($lacks, $request->user());
+        }
+
         if (! $definition->permits($request->user())) {
             throw new NotFoundHttpException("Unknown report '{$report}'.");
         }
@@ -131,6 +139,24 @@ class ReportController extends Controller
         );
 
         return response()->json($answer);
+    }
+
+    /** @return list<array{id: string, category: string, label: string, label_ar: string, needs: array{en: string, ar: string}}> */
+    private static function closed(User $reader): array
+    {
+        $closed = [];
+
+        foreach (ReportCatalogue::all() as $report) {
+            if (($lacks = $report->closedByJournals($reader)) !== []) {
+                $closed[] = [
+                    'id' => $report->id, 'category' => $report->category,
+                    'label' => $report->label, 'label_ar' => $report->labelAr,
+                    'needs' => MissingPermission::several($lacks, $reader)->inBoth(),
+                ];
+            }
+        }
+
+        return $closed;
     }
 
     /**

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Reconciliation;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions;
 use App\Models\Invoice;
 use App\Models\SalesOrder;
+use App\Models\User;
+use Closure;
 
 /**
  * The eight financial figures V3 §31 asks to be reconciled, each declared once.
@@ -82,6 +86,60 @@ final class FinancialMeasure
         self::INVENTORY_QUANTITY,
         self::INVENTORY_VALUE,
     ];
+
+    /** What the figure itself costs wherever else it is shown. */
+    private const OPENED_BY = [
+        self::SALES_TOTAL => Permissions::SALES_VIEW,
+        self::INVOICED_REVENUE => Permissions::FINANCE_VIEW,
+        self::PAYMENTS => Permissions::FINANCE_VIEW,
+        self::RECEIVABLES => Permissions::FINANCE_VIEW_RECEIVABLES,
+        self::PAYABLES => Permissions::FINANCE_VIEW_PAYABLES,
+        self::TAXES => Permissions::FINANCE_VIEW_TAX,
+        self::INVENTORY_QUANTITY => Permissions::INVENTORY_VIEW,
+        self::INVENTORY_VALUE => Permissions::INVENTORY_VIEW_VALUATION,
+    ];
+
+    /**
+     * What it takes to see the two amounts of a comparison and what lies between them: the permission for
+     * such amounts, and the one for the figure. In a file the permission to take them away as well.
+     *
+     * Whether the two agree is no amount, and is for whoever watches over the reading.
+     *
+     * @return non-empty-list<string>
+     */
+    public static function permissionsFor(string $measure, bool $inAFile = false): array
+    {
+        return array_values(array_unique([
+            Permissions::FINANCE_VIEW_RECONCILIATIONS,
+            // A figure added later is closed to everybody but an owner until it is said what it costs.
+            ...Permissions::figuresNeed(self::OPENED_BY[$measure] ?? Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS, $inAFile),
+            ...($inAFile ? [Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS] : []),
+        ]));
+    }
+
+    /**
+     * The first permission this reader lacks for the amounts of each measure in one company, or null.
+     * Kept for the length of one answer.
+     *
+     * @return Closure(string, int): ?string
+     */
+    public static function lacks(User $reader, bool $inAFile = false): Closure
+    {
+        $found = [];
+
+        return static function (string $measure, int $companyId) use ($reader, $inAFile, &$found): ?string {
+            $key = $measure.'|'.$companyId;
+
+            if (! array_key_exists($key, $found)) {
+                $found[$key] = array_find(
+                    self::permissionsFor($measure, $inAFile),
+                    static fn (string $permission): bool => ! CompanyAuthority::holds($reader, $permission, $companyId),
+                );
+            }
+
+            return $found[$key];
+        };
+    }
 
     /** How an Odoo up to 15.0 is asked for the same accounts: what one is for is a field of its own there. */
     private const UP_TO_15 = [
