@@ -13,6 +13,7 @@ use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Legal\Workspace\ContractReading;
 use App\Domain\Legal\Workspace\DocumentReading;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Models\AiMessageSource;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
 use App\Models\Partner;
@@ -21,6 +22,7 @@ use App\Models\SalesOrder;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
+use Illuminate\Support\Collection;
 
 /**
  * Turning "the reader is on the product screen for id 412" into something the server believes.
@@ -132,6 +134,24 @@ final class Subjects
         $contract = $kind === AskedAbout::AGREEMENT ? $this->contracts->find((int) $id) : null;
 
         return $contract === null ? [] : $this->documents->namedIn($contract, $arabic);
+    }
+
+    /**
+     * Everybody the legal records behind an answer concern: the entity each belongs to, and whoever a
+     * paper among them names. The answer calls them by name, and the citation does not.
+     *
+     * @param  Collection<int, AiMessageSource>  $cited
+     * @return list<array{kind: string, id: int|string, name: ?string}>
+     */
+    public function namedBehind(Collection $cited): array
+    {
+        $entities = $cited->pluck('legal_entity_id')->filter()->unique()->values()->all();
+        $papers = $cited->where('kind', 'legal_document')->pluck('record_id')->filter()->map(intval(...))->unique()->values()->all();
+
+        return [
+            ...($entities === [] ? [] : LegalGround::identities(LegalEntity::query()->whereKey($entities)->orderBy('id')->get(), app()->getLocale() === 'ar')),
+            ...$this->documents->partiesOf($papers),
+        ];
     }
 
     /**

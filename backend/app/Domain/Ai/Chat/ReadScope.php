@@ -10,6 +10,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Models\AiMessage;
 use App\Models\Company;
+use App\Models\LegalDocument;
 use App\Models\User;
 
 /**
@@ -30,7 +31,10 @@ use App\Models\User;
  *    is still held, for every company the answer covers. One given for a named company opens an
  *    answer about that company and none about another.
  *
- * The last is the one that fails quietly. A reader who
+ * And a legal answer is no way around a paper: one that speaks of a paper marked privileged since
+ * goes with it, for everybody without the key to such papers.
+ *
+ * The permissions are the ones that fail quietly. A reader who
  * keeps all their companies and loses `finance.view_profit` passes the company check on every
  * turn, so a conversation about margins stayed open to them indefinitely: the figures were
  * gone from the dashboard and still sitting in the assistant's history. A permission is not a
@@ -52,6 +56,8 @@ final readonly class ReadScope
     public const LEGAL_ENTITY = 'legal_entity';
 
     public const PERMISSION = 'permission';
+
+    public const PAPER = 'paper';
 
     /**
      * @param  list<int>  $companyIds
@@ -135,7 +141,18 @@ final readonly class ReadScope
             // Null means nobody recorded whom the answer could have spoken of. That is no evidence that
             // it spoke of nobody, so an answer that needed the legal centre is not shown on it.
             ?? ($entities === null && $message->restsOnLegalRecords() ? self::LEGAL_ENTITY : null)
-            ?? $this->refuses($companies, [], $entities ?? [], $message->requiredPermissions());
+            ?? $this->refuses($companies, [], $entities ?? [], $message->requiredPermissions())
+            ?? (self::opens($message->legalPapers()) ? null : self::PAPER);
+    }
+
+    /**
+     * Whether each of these papers can be opened by whoever is asking. What hides one is on the query itself.
+     *
+     * @param  list<int>  $papers
+     */
+    private static function opens(array $papers): bool
+    {
+        return $papers === [] || LegalDocument::query()->whereKey($papers)->count() === count($papers);
     }
 
     /**
