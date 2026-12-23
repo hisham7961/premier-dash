@@ -312,7 +312,7 @@ class _Policies extends StatelessWidget {
 
   /// A new one, and then its page: it waits for somebody to agree to it.
   Future<void> _write(BuildContext context) async {
-    final id = await writePolicy(context, desk);
+    final id = await openPage<int>(context, GuardrailPolicyForm(desk: desk));
     if (id == null || !context.mounted) return;
 
     await desk.open(context, GuardrailPolicyScreen(desk: desk, id: id));

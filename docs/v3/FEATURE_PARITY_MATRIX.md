@@ -174,13 +174,13 @@ handset in V4 and is recorded below the table. Each of them asks for `admin.view
 | AI Core | `ai.manage` | Approving a provider decides what leaves the building. |
 | AI benchmarks | `ai.manage` | Starts paid model runs; see §40's authorisation rule. |
 | Reconciliation | `admin.view_sync_health` | Compares the mirror against Odoo, record by record. |
-| Account classification | `admin.manage_settings` | Mapping a chart of accounts. |
+| Account classification | `admin.manage_settings` | Mapping a chart of accounts into expenses and revenues. Which account is an owner's, a lender's, next year's income or the warehouse's is said on the handset too, from the checks of the books that wait for it. |
 | Audit log | `admin.view_audit_log` | Sensitive by its own permission's definition. |
 | Integrations | `admin.manage_integrations` | **Credential management.** Connecting an outside service, and deciding what may be sent to it. |
 | Thresholds | `inventory.manage_thresholds` | **Operational, not administrative** — see below. |
 
 The tax settings used to stand in this table. They moved into Legal & Compliance (`/legal/tax`; the old
-address `/admin/tax` leads there) and stay web-only, with the permissions they had.
+address `/admin/tax` leads there), with the permissions they had, and the handset has them as well.
 
 ### Parts of Legal & Compliance
 
@@ -190,7 +190,6 @@ each with its reason, are in
 
 | Part | Permission | Why web-only |
 |---|---|---|
-| How the center is run | `legal.view` + `legal.manage_settings` | An exception. How many people a decision needs, how often each subject is looked at and whether paid research is on are set for everybody, and seldom. What they lead to, the approvals and the monitoring, is on the handset. |
 | Recording a place's weekend and its official holidays | `legal.manage_jurisdictions` | An exception. A year's list is copied from a notice, day by day, and a date can move because of it. The handset shows what is on record, which years nobody recorded, and every date that falls on a day off. |
 
 ### Users reached the handset in V4
