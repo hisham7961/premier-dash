@@ -1399,10 +1399,10 @@ export const abc = {
 
 export const cashFlow = {
     statement: (params, signal) => api.get('/analytics/cash-flow', { params, signal }),
-    assumptions: (params, signal) => api.get('/analytics/cash-flow/assumptions', { params, signal }),
-    createAssumption: (payload) => api.post('/analytics/cash-flow/assumptions', payload),
-    updateAssumption: (id, payload) => api.patch(`/analytics/cash-flow/assumptions/${id}`, payload),
-    removeAssumption: (id) => api.delete(`/analytics/cash-flow/assumptions/${id}`),
+    /** Money somebody expects and no document shows yet: entered, then approved, refused or taken back. */
+    plans: (signal) => api.get('/analytics/cash-flow/assumptions', { signal }),
+    plan: (payload) => api.post('/analytics/cash-flow/assumptions', payload),
+    decidePlan: (id, payload) => api.patch(`/analytics/cash-flow/assumptions/${id}`, payload),
 };
 
 export const reorder = {

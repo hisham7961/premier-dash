@@ -570,7 +570,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | purchase order anywhere. Reading a decision rides on `inventory.view` with the rest of
             | the module; taking one needs `inventory.decide_reorder` as well, because looking at a
             | recommendation and committing somebody's money to it are different acts and an owner
-            | may well want a buyer who can do the first and not the second.
+            | may well want a buyer who can do the first and not the second. It is an approval like
+            | every other, so it asks for the password again and meets the same policies.
             |
             | Registered before nothing and after `reorder`, which is an exact path: these cannot
             | shadow it and it cannot shadow these.
@@ -584,7 +585,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->name('reorder.decisions.history');
 
             Route::post('reorder/decisions', [ReorderController::class, 'decide'])
-                ->middleware(['permission:inventory.decide_reorder', 'throttle:analytics'])
+                ->middleware(['permission:inventory.decide_reorder', 'throttle:analytics', 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::REORDER_APPROVE])
                 ->name('reorder.decisions.store');
 
             /*
@@ -625,7 +626,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | Reading the list needs the same grant the statement needs. Putting a figure into a
             | cash forecast is a different act from reading one, so entering, approving, rejecting
             | and withdrawing all need `finance.plan_cash` as well, which no system role but the
-            | owner's carries.
+            | owner's carries. Deciding asks for the password again, as every approval does.
             |
             | Registered after `cash-flow`, which is an exact path, so neither can shadow the other.
             */
@@ -639,7 +640,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
             Route::patch('cash-flow/assumptions/{assumption}', [CashFlowController::class, 'decide'])
                 ->whereNumber('assumption')
-                ->middleware(['permission:finance.plan_cash', 'throttle:analytics'])
+                ->middleware(['permission:finance.plan_cash', 'throttle:analytics', 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::PLANNED_CASH_APPROVE])
                 ->name('cash-flow.assumptions.decide');
 
             /*
