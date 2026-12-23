@@ -177,7 +177,7 @@ test('a payment says who recorded it, whether a receipt is held, and is taken ou
         assert.deepEqual(page.asked.find((request) => request.method === 'DELETE').body, { reason: 'It was paid for another period.' });
     });
 
-    assert.match(text, /Paid on Nov 04, 2026, reference TT-3301\.\nNo receipt on file\.\nRecorded by accountant@example\.test, Nov 05, 2026\./);
+    assert.match(text, /Paid on Nov 04, 2026, reference TT-3301\.\nNo receipt on file, so it is not taken off what is owed\.\nRecorded by accountant@example\.test, Nov 05, 2026\./);
     assert.match(text, /A receipt is on file that you may not open\./);
     assert.match(text, /\nReceipt\n/);
 });
@@ -199,6 +199,27 @@ test('a refund is followed step by step, and asks for a figure only where one is
 
     assert.match(text, /Two invoices were taxed twice\./);
     assert.match(text, /Asked for, Nov 10, 2026, reference RF-7/);
+});
+
+test('what nothing shows yet is said beside the tax, and an open entry that may be it is offered', async () => {
+    const waits = balance({
+        in_books: { id: 9, number: 'MISC/2026/0012', share: null, waits: true, stands: 'waiting', said: { en: 'Nothing shows yet that this entry is the tax.', ar: 'لا شيء يثبت بعد أن هذا القيد هو الضريبة.' } },
+        paid: { state: 'unavailable', reason: 'nobody_recorded_it', detail: null, detail_ar: null, value: null }, said_paid: money('30.000'),
+    });
+    const text = await ledger({ balances: [waits], payments: [payment()] }, { answers: { '/tax-book-entries/9/document': { data: {} } } });
+
+    assert.match(text, /Named as entry .*MISC\/2026\/0012.* in the books/);
+    assert.match(text, /Recorded as paid without a document: .*30\.000/);
+    assert.match(text, /None shown by a document/);
+    assert.match(text, /Add what shows it is the tax/);
+
+    await ledger({ balances: [balance({ entries_offered: [{ number: 'MISC/2026/0044', dated: '2026-10-05', amount: '900.000', currency: 'KWD' }] })] }, { answers: { 'POST /legal/entities/1/tax-book-entries': { data: { id: 3 } } } }, async (page) => {
+        assert.match(page.text(), /MISC\/2026\/0044.* may be this tax/);
+        await page.click('Name its entry in the books');
+        await page.click('Save');
+        const { body } = page.asked.find((request) => request.method === 'POST');
+        assert.equal(body.number, 'MISC/2026/0044');
+    });
 });
 
 test('somebody who may only read is offered nothing to press', async () => {
