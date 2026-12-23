@@ -8,6 +8,7 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
+import '../../../models/json.dart' show mapOrNull;
 import '../../../models/papers.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart' show isolated;
@@ -77,6 +78,8 @@ List<String> requestHistory(Strings strings, Json row, {DateTime? now}) {
 
   return [
     by('closed.${row['status']}', row['decided_by'], row['decided_at'] ?? row['requested_at']),
+    if (mapOrNull(row['taken_back']) case final undone?)
+      by('closed.taken_back', undone['by'], undone['at']),
     if (row['status'] == 'approved')
       if (row['consumed_at'] case final at?)
         strings('legal.approval.used', {'when': day(at)})

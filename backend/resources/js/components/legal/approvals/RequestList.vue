@@ -28,7 +28,7 @@ const line = (row) => {
         id: row.id,
         whose: said(row.whose, locale.value) ?? (row.scope_kind === 'global' ? t('legal.approval.everybody') : null),
         history: historyOf(row, { t, locale: locale.value }),
-        note: row.taken_back?.reason ?? row.decision_note,
+        note: row.status === 'pending' ? row.request_note : row.taken_back?.reason ?? row.decision_note,
         state: row.status === 'pending' ? null : { tone: REQUEST_TONES[standingOf(row)], label: t(`legal.approval.state.${standingOf(row)}`) },
         // What the act itself says of this reader. The two general reasons stand above the part.
         why: row.status === 'pending' ? row.why_not_yours?.[locale.value] : null,

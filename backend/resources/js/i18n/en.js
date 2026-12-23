@@ -4072,7 +4072,7 @@ export default {
             // What the list of requests says of each one.
             forYou: 'For you to decide: {n}',
             forOthers: 'For somebody else to decide: {n}',
-            forOthersWhy: 'You asked for it and it takes a second person, or it needs an authority you do not hold.',
+            forOthersWhy: 'You asked for it and it needs a second person, or it needs an authority you do not hold.',
             decidedAlready: 'Already decided: {n}',
             decide: 'Read and decide',
             everybody: 'For every entity',
