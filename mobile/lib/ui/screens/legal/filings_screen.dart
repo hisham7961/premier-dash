@@ -28,6 +28,7 @@ import 'legal_page.dart';
 import 'market_pieces.dart' show RecordRow, Rights, WaysOn;
 import 'paper_pieces.dart';
 import 'register_at_rest.dart' show StillTakes;
+import 'report_line.dart';
 import 'searched_list.dart' show FoundList, PagedRows;
 import 'signing_pieces.dart' show daysAway;
 
@@ -241,6 +242,14 @@ class _RegisterState extends State<_Register> with Acts {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         if (closed) ProseText(said('notOpen'), style: Theme.of(context).textTheme.bodySmall),
+        ?reportLine(
+          context,
+          'legal_filings',
+          auth: widget.desk.auth,
+          filters: widget.desk.filters,
+          of: widget.desk.entity,
+          every: every,
+        ),
         ProseText(
           inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
           style: Theme.of(context).textTheme.bodySmall,

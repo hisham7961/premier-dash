@@ -324,6 +324,16 @@ export default {
             dueToday: 'Today',
             dueIn: { one: 'Tomorrow', other: 'In {n} days' },
             dueAgo: { one: 'Yesterday', other: '{n} days ago' },
+            // The names are the ones the report centre gives them.
+            report: {
+                open: 'Open the report “{name}”',
+                there: 'It can be saved there as a file or delivered regularly.',
+                legal_duties: 'Legal duties and where they stand',
+                legal_licences: 'Licences and registrations',
+                legal_filings: 'Filings and what became of them',
+                legal_cases: 'Open cases',
+                legal_rules: 'Rules the duties rest on',
+            },
         },
         // The way back from a record: where it belongs, and what a page is called when it is the one before.
         search: { label: 'Find in the center', hint: 'Find a page or a record' },

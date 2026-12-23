@@ -17,6 +17,7 @@ import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenFiling from '../../components/legal/filings/OpenFiling.vue';
 import PageSection from '../../components/PageSection.vue';
 import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
+import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
@@ -170,6 +171,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
         <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
       </PageSection>
       <ListNotes :notes="notes" />
+      <ReportLink v-if="!none" report="legal_filings" :of="every ? 'every' : 'company'" />
 
       <p class="note">{{ meta?.disclaimer?.[locale] ?? meta?.disclaimer?.en }}</p>
     </ResourceState>

@@ -182,6 +182,7 @@ page is about. `TaxPositionPage.vue` and `ThresholdsPage.vue` use every piece be
 | `FigureValue` | One figure in a table cell or a sentence, with its currency, its estimate mark or "Not available". |
 | `ExplainNotes` | How the figures are worked out, closed until asked: the notes a payload sends with every answer. A reason a figure is missing today does not go here. |
 | `RatesTable`, `ContestedRules` | The approved rates in force over a period, and the rules that two versions both claim. |
+| `ReportLink` | The way from a register to its own report in the report centre: `report` (what that centre calls it) and `of`, which is `company` or `every` where the register is somebody's. It brings whoever is read here into view there, and is not drawn for a reader who may not open that centre. |
 
 A metric the server sent goes to these pieces whole. Do not read its `value`, choose its decimals or
 write "Not available" in a page.

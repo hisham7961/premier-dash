@@ -5,6 +5,7 @@ import FactSection from './FactSection.vue';
 import ParticularsSection from './ParticularsSection.vue';
 import PlaceSection from './PlaceSection.vue';
 import RegistrationSection from './RegistrationSection.vue';
+import ReportLink from '../ReportLink.vue';
 </script>
 
 <template>
@@ -12,6 +13,7 @@ import RegistrationSection from './RegistrationSection.vue';
   <FactSection kind="registered_address" />
   <CompaniesSection />
   <RegistrationSection />
+  <ReportLink report="legal_licences" of="company" />
   <PlaceSection />
   <FactSection kind="employee_count" />
 </template>

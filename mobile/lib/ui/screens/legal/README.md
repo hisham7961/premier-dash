@@ -112,6 +112,7 @@ says why (`widgets/figures.dart`):
 | The approved rates that governed a period | `RatesInForce` (`legal_rates.dart`) |
 | Two versions of one rule that claim the same dates | `ContestedRules` |
 | A titled part of the page with anything else in it | `SectionCard` |
+| The way from a register to its own report | `reportLine` (`report_line.dart`) |
 
 - **A figure arrives as a `Metric`** and is handed on as one. A page never prints its `value`, and so
   never prints an estimate as a record or a missing figure as a nought.

@@ -22,6 +22,7 @@ import 'company_signers.dart';
 import 'company_words.dart';
 import 'forms_of_company.dart';
 import 'paper_pieces.dart';
+import 'report_line.dart';
 import 'share_transfer.dart';
 import 'waiting_changes.dart';
 
@@ -112,6 +113,16 @@ class CompanyPartScreen extends StatelessWidget {
             ...records.panels(),
             BankRequests(records.forms, onWritten: written),
             ...booksOf(desk, onWritten: written),
+          ],
+          'licences' || 'registrations' => [
+            ...records.panels(),
+            ?reportLine(
+              context,
+              'legal_licences',
+              auth: desk.auth,
+              filters: desk.filters,
+              of: desk.company,
+            ),
           ],
           _ => records.panels(),
         },
