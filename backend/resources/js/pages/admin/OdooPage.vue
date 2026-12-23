@@ -52,7 +52,7 @@ import SetupGuide from '../../components/odoo/SetupGuide.vue';
 import ProtocolCard from '../../components/odoo/ProtocolCard.vue';
 import KeyDialog from '../../components/odoo/KeyDialog.vue';
 import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
-import { HEALTH_TONES, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
+import { HEALTH_TONES, hostWithPort, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -367,13 +367,14 @@ function actOn(step) {
 const hostsDrawn = ref(0);
 
 async function authoriseHost() {
-    const host = connection.value?.host?.host;
-    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host }))) return;
+    const { host, port } = connection.value?.host ?? {};
+    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host: hostWithPort(connection.value.host) }))) return;
 
     busy.value = true;
 
     try {
-        await admin.authorizeOdooHost({ host });
+        // The port of the account's address with it: without that its first request would be refused.
+        await admin.authorizeOdooHost({ host, port });
         hostsDrawn.value += 1;
         ui.toast(t('admin.odoo.hosts.authorized'), 'success');
         await load();
@@ -809,7 +810,7 @@ onMounted(async () => {
                     <AlertBanner
                         :tone="connection.host?.approved ? (connection.host.approved_by_a_person ? 'positive' : 'warning') : 'warning'"
                         :icon="connection.host?.approved ? 'i' : '!'"
-                        :title="connection.host?.host ?? t('admin.odoo.approval.noHost')"
+                        :title="hostWithPort(connection.host) ?? t('admin.odoo.approval.noHost')"
                         :body="locale === 'ar' ? connection.host?.message_ar : connection.host?.message"
                     >
                         <!-- The other yes: whether this installation may reach the address at all, and who said so. -->

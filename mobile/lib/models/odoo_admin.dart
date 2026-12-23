@@ -353,6 +353,7 @@ class OdooAccount {
 class OdooHostApproval {
   const OdooHostApproval({
     required this.host,
+    this.port,
     required this.approved,
     required this.approvedByAPerson,
     required this.message,
@@ -365,6 +366,12 @@ class OdooHostApproval {
 
   /// The host the base URL names, or null where it names none this mirror could read.
   final String? host;
+
+  /// Where that Odoo answers, only where it is not the usual port.
+  final int? port;
+
+  /// Host and port as they stand in an address.
+  String? get address => port == null ? host : '$host:$port';
 
   final bool approved;
 
@@ -389,6 +396,7 @@ class OdooHostApproval {
 
     return OdooHostApproval(
       host: map['host'] as String?,
+      port: map['port'] as int?,
       approved: map['approved'] == true,
       approvedByAPerson: map['approved_by_a_person'] == true,
       message: '${map['message'] ?? ''}',

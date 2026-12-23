@@ -18,6 +18,9 @@
  * is never serialised by the server and must never be asked for here.
  */
 
+/** Where an account is read, with the port where its address names one. Null while it has no address. */
+export const hostWithPort = (host) => (host?.host ? `${host.host}${host.port ? `:${host.port}` : ''}` : null);
+
 /** How an account is doing, as a chip tone. An account nobody has asked yet is not a healthy one. */
 export const HEALTH_TONES = { healthy: 'positive', degraded: 'warning', failing: 'danger', unknown: 'neutral' };
 

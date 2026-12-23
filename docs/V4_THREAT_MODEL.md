@@ -131,6 +131,7 @@ it found.
 - `backend/app/Domain/Legal/Fetch/SourceFetcher.php` reads only an address somebody authorised, resolves the name itself, refuses any private address, and follows a redirect only inside the same authorised host.
 - `backend/app/Domain/Legal/Fetch/HostResolver.php` is the one place a name becomes an address.
 - `backend/app/Domain/Legal/Fetch/ReadOnRequest.php` puts a source somebody asks to have read into the same queue as the scheduled look. Asking takes no address and skips none of the checks.
+- `backend/app/Domain/Odoo/Support/HostGuard.php` is asked before every request to an Odoo: https only, a host and a port somebody allowed, and never a private address, whoever allowed it.
 - `backend/app/Domain/Odoo/HostApprovals.php` holds the Odoo hosts a person approved, one by one.
 
 **Tests**
@@ -140,6 +141,8 @@ it found.
 - `SourceFetcherTest::a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed`
 - `SourceReadOnRequestTest::a_source_is_read_on_request_only_where_a_person_and_the_server_allow_it`
 - `ReadOnlyGuaranteeTest::the_cloud_metadata_address_is_refused`
+- `AuthorizedHostTest::a_port_is_open_on_its_own_host_only`
+- `AuthorizedHostTest::no_port_leads_into_a_private_network`
 
 **What is left.** The same list is not repeated at the network. A firewall that lets the server out
 only to the approved hosts is the second wall, and belongs to the deployment.

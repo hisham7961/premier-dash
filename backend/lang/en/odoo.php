@@ -80,7 +80,20 @@ return [
         'person_unnamed' => 'This address was authorised for the installation by somebody whose account is gone.',
         'server' => 'The settings of the server itself allow this address (ODOO_ALLOWED_HOSTS). Nobody has authorised it here by name.',
         'nobody' => 'Nobody has authorised this address for the installation. Until somebody does, nothing is sent to it.',
+        'not_this_port' => 'This host is authorised for the installation, but nobody has allowed port :port on it. Until somebody does, nothing is sent to it.',
         'still_the_server' => 'Withdrawn here. The settings of the server still allow this address (ODOO_ALLOWED_HOSTS), so it goes on being read until it is taken out there as well.',
+        'but_not_its_ports' => 'What was allowed with it here is closed: :ports.',
+        'port_still_the_server' => 'Withdrawn here. The settings of the server open port :port for every host (ODOO_ALLOWED_PORTS), so it stays open until it is taken out there as well.',
+    ],
+
+    // Why a port is not put on the list, or not taken off it.
+    'port_refused' => [
+        'said_twice' => 'The address names port :other and the field beside it port :port. Leave out the one that is not meant.',
+        'no_such_port' => 'There is no port :port. A port is a number from 1 to 65535.',
+        'another_service' => 'Port :port belongs to another service, and no browser opens it. Odoo is a website, so it does not answer there. Look at the address with which this Odoo opens in a browser.',
+        'not_encrypted' => 'This address begins with http, so what answers on port :port is not encrypted. The platform reads an Odoo over https only. Whoever runs this Odoo knows its https address.',
+        'set_on_the_server' => 'The settings of the server open port :port for every host (ODOO_ALLOWED_PORTS). It cannot be closed from here.',
+        'not_allowed_here' => 'Port :port is not allowed on this host, so there is nothing to withdraw.',
     ],
 
     'setup' => [
@@ -115,6 +128,7 @@ return [
             'somebody_authorised_this_host_here' => 'Somebody has authorised this address for the installation by name.',
             'the_server_itself_allows_this_host' => 'The settings of the server itself allow this address. Nobody has authorised it here by name.',
             'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it on the Odoo accounts page. No file on the server needs editing.',
+            'the_port_is_not_allowed_on_this_host' => 'This installation may reach that host, but not the port in this account\'s address. Allow the port with the host on the Odoo accounts page. No file on the server needs editing.',
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
             'no_api_key_is_installed' => 'No API key has been installed for this account.',
             'the_installed_key_has_expired' => 'The installed key has ended. Its user makes a new one in Odoo, and it is installed here.',
@@ -206,7 +220,7 @@ return [
         ],
         'unsafe_host' => [
             'title' => 'The server address is not authorised on this installation',
-            'fix' => 'Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.',
+            'fix' => 'Authorise that address in the Odoo accounts screen, with its port where it names one. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.',
         ],
         'host_not_approved' => [
             'title' => 'The address is not approved for this account',

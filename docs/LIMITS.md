@@ -158,7 +158,7 @@ The numbers of an account are chosen on its form. What stands here is where the 
 | What an account can do is looked up again | 24 hours | `odoo.capability_ttl_hours`, `ODOO_CAPABILITY_TTL_HOURS` | Before the next synchronisation |
 | How far ahead an API key may end without a question | 90 days | `odoo.key_max_lifetime_days` | Whoever enters it confirms that Odoo shows that day. Keys of Odoo 17 and older have no end, and none is asked for |
 | Reminders before a key ends | 30, 14, 7, 1 days | `odoo.key_expiry_reminder_days`, `API_KEY_EXPIRY_REMINDERS` | One notice on each of these days |
-| The port of an Odoo address | 443 | `odoo.allowed_ports`, `ODOO_ALLOWED_PORTS` | Any other is refused before anything is sent |
+| The port of an Odoo address | 443 | `odoo.allowed_ports`, `ODOO_ALLOWED_PORTS` | Any other is refused before anything is sent, until somebody allows it together with its host on the Odoo accounts page |
 
 ## 7. How long things are kept
 

@@ -36,9 +36,14 @@ return [
     | The Odoo base URL is owner-editable, so it is untrusted input. Outbound
     | calls are refused unless the host matches this allowlist AND resolves to a
     | public address. Supports exact hosts and '*.suffix' patterns.
+    |
+    | Neither list has to be touched to connect an account: an owner authorises a
+    | host on the Odoo accounts page of Administration, with its port where that is
+    | not 443. The ports named here are open on every host, one from the page on
+    | its own host only.
     */
-    // Defaults closed, and deliberately: an empty allowlist makes HostGuard refuse every host
-    // with a message naming the variable to set. The alternative — a default host — means the
+    // Defaults closed, and deliberately: an empty allowlist makes HostGuard refuse every host nobody
+    // authorised on the page, with a message that names the page. The alternative — a default host — means the
     // guard silently permits exactly one target that nobody in a new deployment chose.
     'allowed_hosts' => array_values(array_filter(array_map(
         'trim',

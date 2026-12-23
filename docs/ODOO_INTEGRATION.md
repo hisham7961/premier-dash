@@ -390,7 +390,10 @@ Switching between providers is one setting on the admin screen, and the response
 2. Generate an API key on that user, in that very database.
 3. In Admin → Odoo connection, authorise the server address, approve it for this account, and install
    the key. It is encrypted with the app key on the way in. The box on that page names each step and
-   carries its button.
+   carries its button. An Odoo that answers on another port than 443 is authorised together with that
+   port, typed beside the host or standing in the pasted address. No setting of the server is touched
+   for it, and the port is then open on that host only. An address inside a private network stays
+   refused on every port.
 4. Run the connection test. When Odoo answers, the platform goes on by itself: which models there are,
    which companies, and what this user may do with each model. `php artisan odoo:verify-readonly`
    asks and prints the same. Fix anything reported writable, in Odoo. The question goes to Odoo
