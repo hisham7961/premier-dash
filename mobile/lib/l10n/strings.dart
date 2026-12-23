@@ -1075,7 +1075,8 @@ const Map<String, String> _en = {
       'It is being read. You may leave this page, and the drafts will be here.',
   'legal.drafting.none': 'No draft was written.',
   'legal.drafting.answered': 'A person has answered for it.',
-  'legal.drafting.byOfficer': 'The legal officer began it {when}. {name} turned on paid research and pays for it.',
+  'legal.drafting.byOfficer':
+      'The legal officer began it {when}. {name} turned on paid research and pays for it.',
   'legal.drafting.compare': 'Not in the passage in digits: {figures}. Compare it with the text.',
   'legal.drafting.took': 'A model took it from these words:',
   'legal.drafting.readWhole': '{name} was read whole.',
@@ -13458,7 +13459,8 @@ const Map<String, String> _ar = {
   'legal.drafting.underWay': 'تجري القراءة الآن. يمكنك مغادرة الصفحة، وستجد المسودات هنا.',
   'legal.drafting.none': 'لم تُكتب أي مسودة.',
   'legal.drafting.answered': 'تحمّل شخص مسؤوليتها.',
-  'legal.drafting.byOfficer': 'بدأها المسؤول القانوني {when}. فعّل {name} البحث المدفوع، وتُحسب التكلفة عليه.',
+  'legal.drafting.byOfficer':
+      'بدأها المسؤول القانوني {when}. فعّل {name} البحث المدفوع، وتُحسب التكلفة عليه.',
   'legal.drafting.compare': 'غير موجود في المقطع بالأرقام: {figures}. قارنه بالنص.',
   'legal.drafting.took': 'أخذها نموذج من هذا المقطع:',
   'legal.drafting.readWhole': 'قُرئ {name} كاملاً.',

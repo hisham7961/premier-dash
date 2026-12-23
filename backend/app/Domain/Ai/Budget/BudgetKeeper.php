@@ -50,6 +50,8 @@ final class BudgetKeeper
     /**
      * Hold the estimated cost of a call, or refuse.
      *
+     * @param  int  $webSearches  how often the model may search the web for it, which is charged by the search
+     *
      * @throws AiGatewayException
      */
     public function reserve(
@@ -58,6 +60,7 @@ final class BudgetKeeper
         int $promptTokens,
         int $completionTokens,
         ?string $purpose = null,
+        int $webSearches = 0,
     ): Reservation {
         // The mock provider is free and local. Nothing is held for it, so development and the
         // test suite never need a budget configured — and never spend anything either.
@@ -76,7 +79,7 @@ final class BudgetKeeper
         }
 
         $budgets = $this->budgetsFor($user);
-        $estimate = $this->estimate($model, $promptTokens, $completionTokens, $budgets !== []);
+        $estimate = $this->estimate($model, $promptTokens, $completionTokens, $budgets !== [], $webSearches);
 
         if ($budgets === []) {
             // Nothing is capped, so nothing is held — but the call is still recorded, because a
@@ -166,7 +169,7 @@ final class BudgetKeeper
      *
      * @throws AiGatewayException when a budget applies and the price is unknown
      */
-    public function estimate(AiModel $model, int $promptTokens, int $completionTokens, bool $budgeted = true): string
+    public function estimate(AiModel $model, int $promptTokens, int $completionTokens, bool $budgeted = true, int $webSearches = 0): string
     {
         if (! $model->costKnown()) {
             if ($budgeted) {
@@ -181,6 +184,14 @@ final class BudgetKeeper
             return '0';
         }
 
+        if ($webSearches > 0 && $budgeted && $model->cost_per_web_search === null) {
+            // The same of a search: what it costs is not known, so it is not nothing.
+            throw new AiGatewayException(
+                AiFailure::BUDGET_EXCEEDED,
+                'A budget applies but the price of a web search by '.$model->name.' is not recorded, so the call cannot be costed.',
+            );
+        }
+
         $million = BigDecimal::of('1000000');
 
         return BigDecimal::of((string) $model->cost_input_per_million)
@@ -191,6 +202,7 @@ final class BudgetKeeper
                     ->multipliedBy($completionTokens)
                     ->dividedBy($million, 10, RoundingMode::HalfUp),
             )
+            ->plus(BigDecimal::of((string) ($model->cost_per_web_search ?? '0'))->multipliedBy($webSearches))
             ->toScale(6, RoundingMode::Up)
             ->__toString();
     }
