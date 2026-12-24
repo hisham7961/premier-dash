@@ -41,6 +41,8 @@ function read(one) {
     return {
         ...one,
         address,
+        // One that is not known is named under the limitations, with the reason.
+        parts: (one.parts ?? []).filter((part) => part.value !== null).map((part) => ({ ...part, written: valueOf(part.value, one.unit, locale.value) })),
         title: said ?? from ?? kind,
         about: [
             said || from ? kind : null,
@@ -74,6 +76,11 @@ const sides = computed(() => ROLES.map((role) => ({
             </div>
             <p v-if="one.currency && one.value !== null" class="evidence__value"><MoneyText :value="one.value" :currency="one.currency" :decimals="decimalsOf(one.value)" /></p>
             <p v-else-if="one.written" class="evidence__value num">{{ one.written }}</p>
+            <p v-for="(part, at) in one.parts" :key="at" class="evidence__part">
+              <bdi>{{ part.name }}</bdi>
+              <MoneyText v-if="part.currency" :value="part.value" :currency="part.currency" :decimals="decimalsOf(part.value)" />
+              <span v-else class="num">{{ part.written }}</span>
+            </p>
             <blockquote v-if="one.quote" dir="auto">{{ one.quote }}</blockquote>
             <p class="evidence__about">
               <span v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</span>
@@ -99,6 +106,7 @@ const sides = computed(() => ROLES.map((role) => ({
 .evidence__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .evidence__title { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .evidence__value { justify-self: start; margin: 0; font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.evidence__part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text); font-variant-numeric: tabular-nums; }
 .evidence blockquote { margin: 0; padding-inline-start: 10px; font-size: 13.5px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; border-inline-start: 2px solid var(--border-strong); }
 .evidence__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .evidence__about a { padding-block: 4px; font-weight: 600; color: var(--brand-ink); }

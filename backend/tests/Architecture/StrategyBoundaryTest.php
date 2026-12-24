@@ -41,6 +41,7 @@ final class StrategyBoundaryTest extends TestCase
     private const CONCLUDES_NOTHING = [
         'strategy_companies' => 'whether the center is on',
         'strategy_evidence_links' => 'two numbers, and the evidence behind one says what it takes',
+        'strategy_evidence_sightings' => 'the days a piece of evidence was seen again, and the evidence says what it takes',
         'strategy_score_models' => 'weights somebody approved',
         'strategy_saved_views' => 'an address somebody keeps for themselves, which asks for its rights when it is opened',
         'strategy_score_proposals' => 'weights somebody asks for',
