@@ -16,6 +16,7 @@ use App\Domain\Odoo\KeyLife;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\OdooSetupGuide;
+use App\Domain\Odoo\PrivateNetwork\PrivateDestinations;
 use App\Domain\Odoo\ProtocolProbe;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ReadOnlyRights;
@@ -169,7 +170,11 @@ final class OdooConnectionController extends Controller
         try {
             HostGuard::fromConfig()->assertSafe($data['base_url']);
         } catch (OdooException $e) {
-            return self::hostRefused('host_not_allowed', $e);
+            // Saved all the same where the server allows an address inside to be asked for. Nothing is sent
+            // there before that was approved and opened for this account.
+            if (! app(PrivateDestinations::class)->mayBeAskedFor((string) $data['base_url'])) {
+                return self::hostRefused('host_not_allowed', $e);
+            }
         }
 
         $connection = OdooConnection::query()->create($data + [
@@ -418,7 +423,9 @@ final class OdooConnectionController extends Controller
                 // The message names the host that was turned away, which is the whole point of
                 // it; the redactor leaves that intact and masks the userinfo of a pasted
                 // https://user:pass@host, which must not come back out in a response (SEC-07).
-                return self::hostRefused('host_not_allowed', $e);
+                if (! app(PrivateDestinations::class)->mayBeAskedFor((string) $data['base_url'])) {
+                    return self::hostRefused('host_not_allowed', $e);
+                }
             }
         }
 
@@ -432,7 +439,13 @@ final class OdooConnectionController extends Controller
             AccountCheck::forget($connection, anotherServer: true);
         }
 
+        $moved = $connection->isDirty('base_url');
         $connection->save();
+
+        // A way inside was opened to the address before, and to no other.
+        if ($moved) {
+            app(PrivateDestinations::class)->close($connection, $request->user());
+        }
 
         $this->audit->logChange('admin.odoo_connection_updated', $connection, $before);
 

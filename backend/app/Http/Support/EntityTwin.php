@@ -243,6 +243,7 @@ final readonly class EntityTwin
         $on = CarbonImmutable::parse($day->date);
         $year = FiscalCalendar::of($day->entity)->yearOf($on);
         $mayReadBooks = $reader->hasPermission(Permissions::FINANCE_VIEW);
+        $mayReadOwn = $mayReadBooks || OwnBooksDoor::may($reader, Permissions::BOOKS_VIEW_STATEMENTS, (int) $day->entity->id);
         $figures = [];
 
         foreach ([[DerivedFigure::TURNOVER, 'fiscal_year'], [DerivedFigure::TURNOVER, 'rolling_12_months'], [DerivedFigure::PURCHASES, 'rolling_12_months']] as [$figure, $window]) {
@@ -272,14 +273,14 @@ final readonly class EntityTwin
             'companies_counted' => $day->linkedCompanies,
             'companies_to_confirm' => $day->companiesToConfirm,
             // Which books the figures above were read from, and what is left out of them.
-            'books' => OwnBooks::standing($day->entity, $mayReadBooks),
+            'books' => OwnBooks::standing($day->entity, $mayReadOwn),
             // What the entries of the company's own books come to, in the currency of each.
-            'own_books' => $this->ownBooks($day, $year, $mayReadBooks, OwnBooksDoor::whyNotTheExpenses($reader)),
+            'own_books' => $this->ownBooks($day, $year, $mayReadOwn, OwnBooksDoor::whyNotTheExpenses($reader, $day->entity, null, $day->date), OwnBooksDoor::whyNotTheIncome($reader, $day->entity, null, $day->date)),
         ];
     }
 
     /** @return array{state: string, from: ?string, to: ?string, currencies: list<array<string, mixed>>} */
-    private function ownBooks(EntityOnADay $day, ?FiscalPeriod $year, bool $mayRead, ?Metric $noExpenses): array
+    private function ownBooks(EntityOnADay $day, ?FiscalPeriod $year, bool $mayRead, ?Metric $noExpenses, ?Metric $noIncome): array
     {
         $said = static fn (string $state, array $currencies = []): array => [
             'state' => $state, 'from' => $year?->from->toDateString(), 'to' => $year === null ? null : $day->date, 'currencies' => $currencies,
@@ -298,7 +299,7 @@ final readonly class EntityTwin
 
         $found = array_map(static fn (array $books): array => [
             'currency' => $books['currency'],
-            'income' => Metric::ok(Money::of($books['income'], $books['currency'])),
+            'income' => $noIncome ?? Metric::ok(Money::of($books['income'], $books['currency'])),
             'expenses' => $noExpenses ?? Metric::ok(Money::of($books['expenses'], $books['currency'])),
             'net' => $noExpenses ?? Metric::ok(Money::of($books['income']->minus($books['expenses']), $books['currency'])),
             'lines' => $books['lines'],

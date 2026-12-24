@@ -75,7 +75,7 @@ final class LedgerWatcher implements Watcher
     {
         $checked = $this->own->over($at->entity, $at->from, $at->to);
 
-        if ($checked['read']?->isWhole() === false) {
+        if ($checked['read']?->hasSomethingInEveryMonth() === false) {
             $seen->couldNotLook(self::UNKNOWN_MONTH);
         }
 

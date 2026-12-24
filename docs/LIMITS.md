@@ -278,6 +278,7 @@ an answer came back. A routing profile can also say what one request may cost at
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
 | Size of such a file | 10 MB | `EntityBooksController::LARGEST_KILOBYTES` | Refused with a sentence |
+| Records in one list of what is on its way into a company's own books | 100 | `BookRecordsController::MOST` | The oldest are shown first, and the page says that there are more |
 | Accounts offered when an entry is typed | 300 | `OwnBooks::MOST_ACCOUNTS` | The form says how many there are. One that is not in the list is typed by its name |
 | Entries out of files shown under one month | 200 | `EntityEntriesController::LINES_SHOWN` | The latest are shown, and the page says how many there are |
 | Days in one statement or check of a company's own books | 3 years | `EntityStatementsController::LONGEST_YEARS` | Refused with a sentence |

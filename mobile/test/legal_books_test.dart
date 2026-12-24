@@ -1,8 +1,8 @@
 /// The books of a company that keeps them outside Odoo, on a handset: the files that were read, what
-/// one of them holds, and taking it in.
+/// one of them holds, and handing it in.
 ///
-/// Whatever else changes: a file counts for nothing until somebody takes it in, one with a line
-/// nobody could read is not taken in at all, and none of it is asked for on behalf of somebody who
+/// Whatever else changes: a file counts for nothing until somebody else approved it, one with a line
+/// nobody could read is not handed in at all, and none of it is asked for on behalf of somebody who
 /// may not see the company's money.
 library;
 
@@ -28,7 +28,14 @@ Json _column(String key, String name, String arabic, {bool needed = false}) => {
   'needed': needed,
 };
 
-/// One file as the list has it: read, whole, and waiting to be taken in.
+/// What the server says a reader may do with a file. A record nobody may touch says no to everything.
+Json _may({bool handIn = false, bool putAway = false, bool withdraw = false}) => {
+  'hand_in': handIn,
+  'put_away': putAway,
+  'withdraw': withdraw,
+};
+
+/// One file as the list has it: read, whole, and its reader's own to hand in.
 Json _file([Json over = const {}]) => {
   'id': 8,
   'file_name': 'ledger.csv',
@@ -37,15 +44,20 @@ Json _file([Json over = const {}]) => {
   'covers_from': '2026-01-01',
   'covers_to': '2026-06-30',
   'state': 'read',
-  'state_name': called('Read, not taken in', 'مقروء ولم يُعتمد'),
-  'may_be_accepted': true,
+  'state_name': called('Read, not handed in', 'مقروء ولم يُقدَّم'),
+  'may': _may(handIn: true, putAway: true),
   'rows': const {'read': 42, 'new': 40, 'repeated': 2, 'refused': 0},
   'source_note': 'الدفتر العام من المحاسب',
   'document': null,
   'read_by': 'First Clerk',
   'read_at': '2026-12-20T09:00:00Z',
-  'accepted_by': null,
-  'accepted_at': null,
+  'prepared_by': 'First Clerk',
+  'reviewed_by': null,
+  'reviewed_at': null,
+  'approved_by': null,
+  'approved_at': null,
+  'before_the_rule': false,
+  'sent_back': null,
   'closed_by': null,
   'closed_at': null,
   'closing_reason': null,
@@ -54,16 +66,25 @@ Json _file([Json over = const {}]) => {
 
 final _accepted = _file({
   'state': 'accepted',
-  'state_name': called('Taken in', 'معتمد'),
-  'may_be_accepted': false,
-  'accepted_by': 'Second Clerk',
-  'accepted_at': '2026-12-22T09:00:00Z',
+  'state_name': called('Approved', 'معتمد'),
+  'may': _may(withdraw: true),
+  'reviewed_by': 'Second Clerk',
+  'reviewed_at': '2026-12-21T09:00:00Z',
+  'approved_by': 'The Owner',
+  'approved_at': '2026-12-22T09:00:00Z',
+});
+
+final _handedIn = _file({
+  'state': 'handed_in',
+  'state_name': called('Waiting for review', 'بانتظار المراجعة'),
+  'may': _may(putAway: true),
 });
 
 /// What `/legal/entities/1/books` answers. A company with no [source] has not said where they are.
-Json _list(List<Json> files, {bool source = true}) => {
+Json _list(List<Json> files, {bool source = true, bool prepares = true}) => {
   'data': files,
   'meta': {
+    'rights': {'prepare': prepares},
     'source': source
         ? {
             'fact_id': 90,
@@ -90,6 +111,14 @@ Json _list(List<Json> files, {bool source = true}) => {
 
 /// The months over them, for a company formed in the one that is running: nothing is booked yet.
 final _months = <String, Object>{
+  '$_books/records': const {
+    'data': {
+      'mine': <Json>[],
+      'of_others': <Json>[],
+      'to_review': <Json>[],
+      'to_approve': <Json>[],
+    },
+  },
   '$_books/months': {
     'data': [
       {
@@ -112,6 +141,7 @@ final _months = <String, Object>{
         'entries_from': null,
         'entries_to': null,
       },
+      'rights': const {'prepare': true, 'record': true},
       'quiet': <Json>[],
       'accounts': <Json>[],
       'account_types': [
@@ -234,28 +264,29 @@ void main() {
   testWidgets('a reader sees the files and what is in them, and is offered nothing to do', (
     tester,
   ) async {
+    final untouched = _file({'may': _may()});
     final page = await _open(tester, {
       _books: _list([
-        _file(),
-        {..._accepted, 'id': 9},
-      ]),
-      _one: _inFull(_file()),
+        untouched,
+        {..._accepted, 'id': 9, 'may': _may()},
+      ], prepares: false),
+      _one: _inFull(untouched),
     }, permissions: _reader);
 
     page.inOrder([
       'Books kept outside Odoo',
       'These are never added to anything read from Odoo.',
       'ledger.csv',
-      'Read, not taken in',
+      'Read, not handed in',
       '1 Jan 2026',
       'KWD',
-      'Taken in',
+      'Approved',
     ]);
     expect(page.lines, isNot(contains('Add a file of entries')));
 
-    await page.tap('Read, not taken in');
+    await page.tap('Read, not handed in');
     expect(page.says('40 entries'), isTrue);
-    for (final act in const ['Take in', 'Discard']) {
+    for (final act in const ['Hand in', 'Discard']) {
       expect(page.lines, isNot(contains(act)));
     }
   });
@@ -277,8 +308,10 @@ void main() {
       answers: recordOf(
         sections: [sectionOf('money', 'Bank accounts and books', 'unknown')],
         more: {
-          _books: _list([_file()]),
-          _one: _inFull(_file()),
+          _books: _list([
+            _file({'may': _may()}),
+          ], prepares: false),
+          _one: _inFull(_file({'may': _may()})),
         },
       ),
     );
@@ -286,7 +319,7 @@ void main() {
     await page.tap('ledger.csv');
 
     expect(page.says('Debit and credit both come to'), isTrue);
-    expect(page.lines, isNot(contains('Take in')));
+    expect(page.lines, isNot(contains('Hand in')));
     expect(
       page.asked.where((one) => one.path.endsWith('/books/months')),
       isEmpty,
@@ -294,16 +327,16 @@ void main() {
     );
   });
 
-  // ─── Taking one in, and taking it back ───
+  // ─── Handing one in, and taking it back ───
 
-  testWidgets('a file shows what it holds, and counts from when somebody takes it in', (
+  testWidgets('a file shows what it holds, and is handed in for somebody else to review', (
     tester,
   ) async {
     var state = _file();
     final page = await _open(tester, {
       _books: (Asked _) => _list([state]),
       _one: (Asked _) => _inFull(state),
-      'POST $_one/accept': (Asked _) => _inFull(state = _accepted),
+      'POST $_one/hand-in': (Asked _) => _inFull(state = _handedIn),
     });
     await page.tap('ledger.csv');
 
@@ -311,7 +344,7 @@ void main() {
       'First Trading Company W.L.L.',
       'New',
       '40 entries',
-      'Already taken in',
+      'Already in the books',
       '2 entries',
       'First Clerk, 20 Dec 2026',
       '40 entries',
@@ -325,15 +358,19 @@ void main() {
     ]);
     expect(page.says('Could not be read'), isFalse, reason: 'every line of it was read');
 
-    await page.tap('Take in');
-    expect(page.says('40 entries become part of this company’s books here.'), isTrue);
+    await page.tap('Hand in');
+    expect(
+      page.says('40 entries go to somebody else for review, and count once they are approved.'),
+      isTrue,
+    );
     expect(page.asked.where((one) => one.method == 'POST'), isEmpty);
 
     final before = _asks(page, _books);
-    await page.tap('Take in');
-    expect(page.sent('$_one/accept'), isNull, reason: 'the server knows which entries are in it');
-    expect(page.says('Second Clerk, 22 Dec 2026'), isTrue);
-    expect(page.lines, isNot(contains('Take in')), reason: 'it is taken in once');
+    await page.tap('Hand in');
+    expect(page.sent('$_one/hand-in'), isEmpty, reason: 'the server knows which entries are in it');
+    expect(page.says('Waiting for review'), isTrue);
+    expect(page.says('Prepared by First Clerk'), isTrue);
+    expect(page.lines, isNot(contains('Hand in')), reason: 'it is handed in once');
     expect(_asks(page, _books), greaterThan(before), reason: 'the list under it says so as well');
   });
 
@@ -341,7 +378,7 @@ void main() {
     tester,
   ) async {
     final broken = _file({
-      'may_be_accepted': false,
+      'may': _may(putAway: true),
       'rows': const {'read': 42, 'new': 41, 'repeated': 0, 'refused': 1},
     });
     final page = await _open(tester, {
@@ -361,7 +398,7 @@ void main() {
         _file({
           'state': 'discarded',
           'state_name': called('Discarded', 'متجاهَل'),
-          'may_be_accepted': false,
+          'may': _may(),
           'closed_by': 'First Clerk',
           'closed_at': '2026-12-22T09:00:00Z',
         }),
@@ -372,12 +409,12 @@ void main() {
     page.inOrder([
       'Could not be read',
       '1 entry',
-      'It can be taken in once every line can be read.',
+      'It can be handed in once every line can be read.',
       'Line 1204',
       'Debit: Write the amount as 1234.50, with no more than four decimals.',
       'Debit comes to',
     ]);
-    expect(page.lines, isNot(contains('Take in')));
+    expect(page.lines, isNot(contains('Hand in')));
 
     await page.tap('Discard');
     expect(page.says('The file stays on record as discarded.'), isTrue);
@@ -391,11 +428,11 @@ void main() {
     final page = await _open(tester, {
       _books: _list([_accepted]),
       _one: _inFull(_accepted),
-      'POST $_one/close': _inFull(
+      'POST $_one/withdraw': _inFull(
         _file({
           'state': 'withdrawn',
           'state_name': called('Taken back', 'مسحوب'),
-          'may_be_accepted': false,
+          'may': _may(),
           'closing_reason': 'It was the draft of June.',
           'closed_by': 'First Clerk',
           'closed_at': '2026-12-22T09:00:00Z',
@@ -403,6 +440,11 @@ void main() {
       ),
     });
     await page.tap('ledger.csv');
+    page.inOrder([
+      'Prepared by First Clerk',
+      'Reviewed by Second Clerk, 21 Dec 2026',
+      'Approved by The Owner, 22 Dec 2026',
+    ]);
     await page.tap('Take back');
     expect(page.says('Its entries stop counting in every figure.'), isTrue);
 
@@ -412,13 +454,13 @@ void main() {
 
     await page.enter('Why', 'It was the draft of June.');
     await page.tap('Take back');
-    expect(page.sent('$_one/close'), {'reason': 'It was the draft of June.'});
+    expect(page.sent('$_one/withdraw'), {'reason': 'It was the draft of June.'});
     page.inOrder(['Taken back', 'It was the draft of June.']);
   });
 
   testWidgets('a file with nothing new in it says so', (tester) async {
     final known = _file({
-      'may_be_accepted': false,
+      'may': _may(putAway: true),
       'rows': const {'read': 42, 'new': 0, 'repeated': 42, 'refused': 0},
     });
     final page = await _open(tester, {
@@ -433,7 +475,7 @@ void main() {
     });
     await page.tap('ledger.csv');
 
-    expect(page.says('Every entry in it is already taken in.'), isTrue);
+    expect(page.says('Every entry in it is already in the books.'), isTrue);
     expect(page.says('The first'), isFalse);
   });
 
@@ -479,7 +521,7 @@ void main() {
       'source_note': 'From the accountant',
     });
     expect(page.says('Debit and credit both come to'), isTrue, reason: 'its own page is open');
-    expect(page.lines, contains('Take in'));
+    expect(page.lines, contains('Hand in'));
   });
 
   testWidgets('a file the server cannot read says why, and nothing is lost of the form', (
@@ -517,9 +559,10 @@ void main() {
 
   group('in Arabic', () {
     final broken = _file({
-      'may_be_accepted': false,
+      'may': _may(putAway: true),
       'rows': const {'read': 42, 'new': 41, 'repeated': 11, 'refused': 2},
       'read_by': 'موظف أول',
+      'prepared_by': 'موظف أول',
     });
     final answers = <String, Object>{
       _books: _list([broken]),

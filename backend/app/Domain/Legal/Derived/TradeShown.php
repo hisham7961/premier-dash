@@ -135,7 +135,11 @@ final readonly class TradeShown
     {
         $turnover = $entries->saysAnything() ? $entries->turnover() : $entries->whyNotWhole();
 
-        return $entries->isWhole() ? KnownAmount::exactly($turnover) : KnownAmount::orMore($turnover, 'some_months_have_no_entry_in_its_own_books');
+        return match (true) {
+            $entries->isVerified() => KnownAmount::exactly($turnover),
+            $entries->hasSomethingInEveryMonth() => KnownAmount::orMore($turnover, 'its_own_books_are_not_known_to_be_complete'),
+            default => KnownAmount::orMore($turnover, 'some_months_have_no_entry_in_its_own_books'),
+        };
     }
 
     /** @return array{amount: array<string, mixed>, at_least: bool, because: array<string, string>|null, to_do: array<string, string|null>|null} */

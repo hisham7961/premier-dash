@@ -34,6 +34,9 @@ use Brick\Math\BigDecimal;
  */
 final class OwnStatements
 {
+    /** The line that says how far these books are known to be complete. It is not there once they are approved. */
+    public const HOW_COMPLETE = 'how_complete';
+
     /** Assets hold debits, the other two credits. */
     private const SIDES = ['asset' => ['assets', 1], 'liability' => ['liabilities', -1], 'equity' => ['equity', -1]];
 
@@ -52,11 +55,11 @@ final class OwnStatements
 
         return new Statement(
             $kind, Book::ofEntity($entity)->key(), $entity->displayName(), $currency, $from, $to, $columns,
-            $why !== null ? [] : match ($kind) {
+            $why !== null ? [] : [...match ($kind) {
                 FinancialStatements::TRIAL_BALANCE => $this->trialBalance($entity, (string) $first, $from, $to),
                 FinancialStatements::BALANCE_SHEET => $this->balanceSheet($entity, (string) $first, $from, $to),
                 default => $this->profitAndLoss($entity, (string) $currency, $from, $to),
-            },
+            }, ...self::howComplete(OwnBooks::over($entity, $kind === FinancialStatements::BALANCE_SHEET ? (string) $first : $from, $to))],
             $why === null ? null : ['reason' => (string) $why->reason, 'en' => (string) $why->detail, 'ar' => (string) $why->detailAr],
         );
     }
@@ -70,8 +73,22 @@ final class OwnStatements
             $statement->withheldBecause !== null => Metric::missing($statement->withheldBecause['reason'], $statement->withheldBecause['en'], $statement->withheldBecause['ar']),
             // A line these statements do not have splits the expenses by what they were for, or tells one kind of account from another.
             $held === null => OwnBooks::doNotSay(in_array($line, ['cost_of_sales', 'gross_profit'], true) ? OwnBooks::COSTS : OwnBooks::KINDS),
+            // A statement of books nobody has approved as complete says so on itself, and so does a figure off it.
+            ($open = $statement->line(self::HOW_COMPLETE)) !== null => Metric::estimated(
+                Money::of((string) $held->amount('amount'), (string) $statement->currency), (string) $open->note, [], (string) $open->noteAr,
+            ),
             default => Metric::ok(Money::of((string) $held->amount('amount'), (string) $statement->currency)),
         };
+    }
+
+    /** @return list<StatementLine> what has to be known before the lines above are taken for the last word */
+    private static function howComplete(?EntriesRead $read): array
+    {
+        return $read === null || $read->isApproved() ? [] : [new StatementLine(
+            self::HOW_COMPLETE, StatementLine::MEMO,
+            (string) __('legal_books.completeness.states.'.$read->state(), [], 'en'), (string) __('legal_books.completeness.states.'.$read->state(), [], 'ar'),
+            note: $read->saidOfTheState('en'), noteAr: $read->saidOfTheState('ar'),
+        )];
     }
 
     private function whyNot(string $kind, LegalEntity $entity, ?string $currency, ?string $first, string $from, string $to): ?Metric
@@ -102,7 +119,7 @@ final class OwnStatements
         // of these days.
         $since = $kind === FinancialStatements::BALANCE_SHEET ? $this->sinceTheyBegan($entity, $first, $to) : $read;
 
-        return $since === null || $since->isWhole() ? null : $since->whyNotWhole();
+        return $since === null || $since->hasSomethingInEveryMonth() ? null : $since->whyNotWhole();
     }
 
     private function sinceTheyBegan(LegalEntity $entity, string $first, string $to): ?EntriesRead
@@ -114,7 +131,7 @@ final class OwnStatements
     private function trialBalance(LegalEntity $entity, string $first, string $from, string $to): array
     {
         $carried = $this->sinceTheyBegan($entity, $first, $to);
-        $isCarried = $carried === null || $carried->isWhole();
+        $isCarried = $carried === null || $carried->hasSomethingInEveryMonth();
         $lines = [];
         $totals = array_fill_keys(TrialBalance::COLUMNS, BigDecimal::zero());
 

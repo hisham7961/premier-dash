@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Books\Completeness;
+use App\Domain\Legal\Books\MonthStanding;
 use App\Domain\Legal\ControlTower;
+use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Legal\Tower\StandingOfEach;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Quality\LegalReadiness;
+use App\Http\Support\OwnBooksDoor;
 use App\Models\AuditLog;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
@@ -34,7 +39,7 @@ final class WhatRecordsLack implements LegalReadiness
         $changes = $lacking['changes'];
 
         return [
-            'companies' => array_values(array_map(self::told(...), array_filter(
+            'companies' => array_values(array_map(static fn (array $one): array => [...self::told($one), 'books' => self::books($reader, $one['id'])], array_filter(
                 $lacking['companies'],
                 // Books in other accounts are another page's. A company without any is on every page.
                 static fn (array $one): bool => $one['books'] === [] || array_intersect($one['books'], $companyIds) !== [],
@@ -59,6 +64,32 @@ final class WhatRecordsLack implements LegalReadiness
             (string) CountryPack::query()->max('updated_at'), (string) LegalRuleVersion::query()->max('updated_at'), (string) LegalExchangeRateList::query()->max('updated_at'),
             LegalModuleSwitch::query()->orderBy('id')->pluck('is_on', 'id')->toJson(),
         ])), 0, 16);
+    }
+
+    /**
+     * How the months of this year and the last stand that are over, in the books a company keeps here.
+     *
+     * @return array{is_closed: bool, months: int, short: int, unverified: int, link: string}|null
+     */
+    private static function books(User $reader, int $id): ?array
+    {
+        $entity = LegalEntity::query()->find($id);
+
+        if ($entity === null || ! OwnBooks::areRead($entity)) {
+            return null;
+        }
+
+        $link = RecordPage::of(RecordPage::PAGES[LegalEntity::class].$id.'/money', $id);
+        $last = (new EntityClock)->date($entity)->startOfMonth()->subDay();
+
+        if (OwnBooksDoor::whyNotTheIncome($reader, $entity, $last->toDateString(), $last->startOfMonth()->toDateString()) !== null) {
+            return ['is_closed' => true, 'months' => 0, 'short' => 0, 'unverified' => 0, 'link' => $link];
+        }
+
+        $states = array_column(Completeness::of($entity, $last->subYear()->startOfYear()->toDateString(), $last->toDateString()), 'state');
+        $of = static fn (string ...$these): int => count(array_filter($states, static fn (string $one): bool => in_array($one, $these, true)));
+
+        return ['is_closed' => false, 'months' => count($states), 'short' => $of(MonthStanding::NO_DATA, MonthStanding::PARTIAL), 'unverified' => $of(MonthStanding::UNVERIFIED), 'link' => $link];
     }
 
     /**

@@ -89,6 +89,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'report_schedules' => 'tests/Feature/Reporting/ScheduledReportTest.php::somebody_elses_schedule_does_not_exist',
         'saved_analyses' => 'tests/Feature/Reporting/SavedReportTest.php::somebody_elses_private_setup_does_not_exist',
         'user_company_access' => 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_one_company_sees_only_that_company',
+        'user_entity_permissions' => 'tests/Feature/Legal/WhoDoesWhatInTheBooksTest.php::a_right_in_the_books_is_given_at_one_company_by_somebody_else',
         'user_company_permissions' => 'tests/Feature/Access/CompanyAuthorityTest.php::a_permission_given_for_one_company_opens_nothing_at_another',
         'user_preferences' => 'tests/Feature/Access/ScopeStickinessTest.php::a_selection_the_reader_may_not_see_is_refused',
         // One that names a legal entity is also held to those who reach it, which SharedScenarioScopeTest asks.
@@ -106,6 +107,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'ai_messages' => ['ai_conversations', 'tests/Feature/Ai/AiConversationTest.php::a_turn_covering_a_company_the_reader_has_lost_is_withheld_not_replayed'],
         'ai_message_sources' => ['ai_messages', 'tests/Feature/Ai/AiConversationTest.php::a_turn_covering_a_company_the_reader_has_lost_is_withheld_not_replayed'],
         'ai_message_attachments' => ['ai_messages', 'tests/Feature/Ai/AttachmentApiTest.php::a_question_cannot_carry_a_file_from_another_conversation'],
+        'legal_book_earlier_closes' => ['legal_closing_periods', 'tests/Feature/Legal/ClosingOwnBooksTest.php::three_people_close_a_month_and_nothing_more_is_dated_in_it_until_it_is_opened_again'],
         'notification_deliveries' => ['notifications', 'tests/Feature/Notifications/NotificationRevocationTest.php::the_feed_drops_a_notification_for_a_company_the_reader_has_lost'],
     ];
 
@@ -141,6 +143,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         // Where a company\'s books come from and how the reading of them went, for administrators.
         'companies' => ['The list a grant is made from. Every reader of it asks CompanyContext.', 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_no_companies_sees_nothing_at_all'],
         'odoo_capabilities' => ['What one Odoo account can do, on the administrators\' own screen.', 'tests/Feature/Odoo/ConnectionRetentionTest.php::purging_one_account_leaves_the_other_untouched'],
+        'odoo_private_destinations' => ['An address inside the network, opened for one account, on the administrators\' own screen.', 'tests/Feature/Odoo/PrivateDestinationTest.php::the_way_of_one_account_is_no_other_accounts'],
         'odoo_host_approvals' => ['Who allowed an address, on the administrators\' own screen.', 'tests/Feature/Odoo/ConnectionRetentionTest.php::purging_one_account_leaves_the_other_untouched'],
         'sync_checkpoints' => ['How recent a company\'s figures are, asked for the companies in scope.', 'tests/Feature/Access/ScopeBoundaryTest.php::freshness_is_not_read_from_the_other_accounts_sync'],
         'sync_completeness_checks' => ['Whether an import was whole, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::a_failure_in_one_account_does_not_touch_the_others_checkpoint'],
@@ -235,7 +238,7 @@ final class EveryTableIsIsolatedTest extends TestCase
             }
         }
 
-        self::assertSame(['user_legal_entity_access'], $open);
+        self::assertSame(['user_entity_permissions', 'user_legal_entity_access'], $open);
     }
 
     /** What a scope filters on has to be there on every row, or the row belongs to nobody and to anybody. */

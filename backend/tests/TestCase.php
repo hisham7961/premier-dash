@@ -12,6 +12,7 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Support\HostNames;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\OdooAuthorizedHost;
@@ -39,6 +40,16 @@ abstract class TestCase extends BaseTestCase
 
         $this->watchRawConditions();
         $this->watchTheTrail();
+
+        // No test asks a name service. Every invented name leads to one public address; a test about
+        // where a name leads binds its own.
+        $this->app->instance(HostNames::class, new class extends HostNames
+        {
+            public function resolve(string $host): array
+            {
+                return ['93.184.216.34'];
+            }
+        });
     }
 
     /**

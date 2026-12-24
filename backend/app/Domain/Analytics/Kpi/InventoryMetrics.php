@@ -321,6 +321,11 @@ class InventoryMetrics
      * different semantics, and nothing here is written back. The most specific active rule
      * wins — product before brand, brand before company-wide.
      *
+     * A product with nothing left on the shelf is the lowest there is. Odoo keeps no row for a stock
+     * of nothing, so the list is made of what a company has or had on its shelf and of what a rule
+     * names, and not of the rows Odoo still has. Where the stock of an account has not been read to
+     * its end, only what was found is listed: the rest is unknown and no nought.
+     *
      * @return list<array{product_id: int, sku: ?string, name: string, quantity: string, threshold: string, company_id: int}>
      */
     public function lowStock(MetricContext $context, int $limit = 50): array
@@ -348,40 +353,37 @@ class InventoryMetrics
             return [];
         }
 
+        if (! DB::table('inventory_thresholds')->where('is_active', true)->whereNotNull('low_stock_qty')->exists()) {
+            return [];
+        }
+
+        // Nothing on the shelf is only known where the shelf has been read to its end.
+        $read = array_values(array_filter($companyIds, fn (int $company): bool => $this->read->inFull([$company], WhatWasRead::STOCK)));
+
         $onHand = $this->onHandFor($companyIds)
             ->selectRaw('product_id, company_id, SUM(quantity) as qty')
             ->groupBy('product_id', 'company_id');
 
         $rows = DB::query()
-            ->fromSub($onHand, 'oh')
-            ->join('products', 'products.id', '=', 'oh.product_id')
-            ->leftJoin('inventory_thresholds as t_product', function ($join): void {
-                $join->on('t_product.product_id', '=', 'oh.product_id')
-                    ->where('t_product.is_active', true)
-                    ->where(static fn ($scope) => $scope
-                        ->whereNull('t_product.company_id')
-                        ->orOn('t_product.company_id', '=', 'oh.company_id'));
+            ->fromSub($this->shelvesOf($companyIds, $read), 'shelf')
+            ->join('products', 'products.id', '=', 'shelf.product_id')
+            ->leftJoinSub($onHand, 'oh', static function ($join): void {
+                $join->on('oh.product_id', '=', 'shelf.product_id')->on('oh.company_id', '=', 'shelf.company_id');
             })
-            ->leftJoin('inventory_thresholds as t_brand', function ($join): void {
-                $join->on('t_brand.product_brand_id', '=', 'products.product_brand_id')
-                    ->whereNull('t_brand.product_id')
-                    ->where('t_brand.is_active', true)
-                    ->where(static fn ($scope) => $scope
-                        ->whereNull('t_brand.company_id')
-                        ->orOn('t_brand.company_id', '=', 'oh.company_id'));
-            })
-            ->leftJoin('inventory_thresholds as t_company', function ($join): void {
-                $join->on('t_company.company_id', '=', 'oh.company_id')
-                    ->whereNull('t_company.product_id')
-                    ->whereNull('t_company.product_brand_id')
-                    ->where('t_company.is_active', true);
-            })
-            ->selectRaw('oh.product_id, oh.company_id, oh.qty, products.default_code as sku, products.name,
-                COALESCE(t_product.low_stock_qty, t_brand.low_stock_qty, t_company.low_stock_qty) as threshold')
-            ->havingRaw('oh.qty <= COALESCE(t_product.low_stock_qty, t_brand.low_stock_qty, t_company.low_stock_qty)')
-            ->groupBy('oh.product_id', 'oh.company_id', 'oh.qty', 'products.default_code', 'products.name',
-                't_product.low_stock_qty', 't_brand.low_stock_qty', 't_company.low_stock_qty')
-            ->orderByRaw('oh.qty ASC')
+            ->joinLateral($this->lowStockRule(), 't_rule')
+            ->whereRaw('COALESCE(oh.qty, 0) <= t_rule.low_stock_qty')
+            ->where(static fn ($known) => $known
+                ->whereNotNull('oh.qty')
+                ->orWhere(static fn ($none) => $none
+                    ->whereIn('shelf.company_id', $read)
+                    ->whereNull('products.removed_at')
+                    ->where('products.active', true)
+                    ->where('products.is_storable', true)))
+            ->selectRaw('shelf.product_id, shelf.company_id, COALESCE(oh.qty, 0) as qty, products.default_code as sku,
+                products.name, t_rule.low_stock_qty as threshold')
+            ->orderByRaw('COALESCE(oh.qty, 0) ASC')
+            ->orderBy('products.name')
+            ->orderBy('shelf.product_id')
             ->limit($limit)
             ->get();
 
@@ -410,19 +412,15 @@ class InventoryMetrics
 
         $rows = InventoryLot::query()
             ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('inventory_lots.company_id', $context->companyIds)
+            ->joinSub($this->physicalStockByLot($context->companyIds), 'lot_stock', 'lot_stock.inventory_lot_id', '=', 'inventory_lots.id')
             ->whereNotNull('expiration_date')
             ->whereDate('expiration_date', '<=', $today->addDays($withinDays)->toDateString())
             ->leftJoin('products', 'products.id', '=', 'inventory_lots.product_id')
-            ->leftJoin('inventory_balances', function ($join): void {
-                $join->on('inventory_balances.inventory_lot_id', '=', 'inventory_lots.id')
-                    ->where('inventory_balances.location_usage', '=', 'internal');
-            })
             ->selectRaw('inventory_lots.name as lot, inventory_lots.expiration_date,
                 COALESCE(products.name, \'—\') as product,
-                COALESCE(SUM(inventory_balances.quantity), 0) as quantity')
+                SUM(lot_stock.quantity) as quantity')
             ->groupBy('inventory_lots.name', 'inventory_lots.expiration_date', 'products.name')
-            ->havingRaw('COALESCE(SUM(inventory_balances.quantity), 0) > 0')
+            ->havingRaw('SUM(lot_stock.quantity) > 0')
             ->orderBy('inventory_lots.expiration_date')
             ->limit($limit)
             ->get();
@@ -504,25 +502,22 @@ class InventoryMetrics
 
         $rows = InventoryLot::query()
             ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('inventory_lots.company_id', $companyIds)
+            ->joinSub($this->physicalStockByLot($companyIds), 'lot_stock', 'lot_stock.inventory_lot_id', '=', 'inventory_lots.id')
             ->whereNotNull('expiration_date')
             ->whereDate('expiration_date', '<=', $today->addDays($withinDays)->toDateString())
             ->leftJoin('products', 'products.id', '=', 'inventory_lots.product_id')
             ->leftJoinLateral($this->expiryWindowRule(), 't_rule')
-            ->leftJoinSub($this->physicalStockByLot(), 'lot_stock', function ($join): void {
-                $join->on('lot_stock.inventory_lot_id', '=', 'inventory_lots.id');
-            })
             ->whereRaw(
                 'inventory_lots.expiration_date <= ?::date + COALESCE(t_rule.expiry_warning_days, ?)',
                 [$today->toDateString(), $fallback],
             )
-            ->whereRaw('COALESCE(lot_stock.quantity, 0) > 0')
-            ->selectRaw('inventory_lots.id as lot_id, inventory_lots.company_id,
+            ->where('lot_stock.quantity', '>', 0)
+            ->selectRaw('inventory_lots.id as lot_id, lot_stock.company_id,
                 inventory_lots.name as lot, inventory_lots.expiration_date,
                 inventory_lots.product_id,
                 COALESCE(products.name, \'—\') as product,
                 t_rule.expiry_warning_days as warning_days,
-                COALESCE(lot_stock.quantity, 0) as quantity')
+                lot_stock.quantity as quantity')
             ->orderBy('inventory_lots.expiration_date')
             ->limit($limit)
             ->get();
@@ -583,10 +578,77 @@ class InventoryMetrics
     }
 
     /**
+     * Every shelf a low-stock rule may speak about: a company and a product.
+     *
+     * What stands or once stood there, by the rows Odoo has or had. To that come the products a
+     * company has moved and the ones a rule names, of which no row was ever read because they had
+     * run out before the first reading. A rule for a brand or a whole company says nothing about a
+     * product that company never had: a catalogue shared by two companies is not sold out in the
+     * one that does not carry it.
+     *
+     * @param  list<int>  $companyIds
+     * @param  list<int>  $read  the ones whose stock has been read to its end
+     */
+    private function shelvesOf(array $companyIds, array $read): \Illuminate\Database\Query\Builder
+    {
+        $held = DB::table('inventory_balances')
+            ->whereIn('company_id', $companyIds)
+            ->whereNotNull('product_id')
+            ->select('company_id', 'product_id');
+
+        if ($read === []) {
+            return $held->distinct();
+        }
+
+        return $held->union(
+            DB::table('products as p')
+                ->join('companies as c', 'c.odoo_connection_id', '=', 'p.odoo_connection_id')
+                ->whereIn('c.id', $read)
+                ->whereRaw('(p.company_id is null or p.company_id = c.id)')
+                ->whereNull('p.removed_at')
+                ->where('p.active', true)
+                ->where('p.is_storable', true)
+                ->whereRaw('not exists (select 1 from inventory_balances b where b.company_id = c.id and b.product_id = p.id)')
+                ->whereRaw('exists (select 1 from inventory_thresholds t where t.is_active and t.low_stock_qty is not null
+                    and (t.company_id is null or t.company_id = c.id)
+                    and (t.product_id = p.id or (t.product_id is null and (t.product_brand_id is null or t.product_brand_id = p.product_brand_id)
+                        and exists (select 1 from inventory_movements m where m.product_id = p.id and m.company_id = c.id and m.removed_at is null))))')
+                ->select('c.id as company_id', 'p.id as product_id'),
+        );
+    }
+
+    /**
+     * The one low-stock rule that applies to a product in a company: the product's, then its
+     * brand's, then the company's, and at each width one that names the company before one that
+     * names none. A rule without a low-stock figure leaves the question to the next one.
+     */
+    private function lowStockRule(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('inventory_thresholds as t')
+            ->select('t.low_stock_qty')
+            ->where('t.is_active', true)
+            ->whereNotNull('t.low_stock_qty')
+            ->whereRaw('(t.company_id is null or t.company_id = shelf.company_id)')
+            ->whereRaw('(
+                (t.product_id is not null and t.product_id = shelf.product_id)
+                or (t.product_id is null and t.product_brand_id is not null
+                    and t.product_brand_id = products.product_brand_id)
+                or (t.product_id is null and t.product_brand_id is null
+                    and t.company_id = shelf.company_id)
+            )')
+            ->orderByRaw('case when t.product_id is not null then 0
+                when t.product_brand_id is not null then 1 else 2 end')
+            ->orderByRaw('case when t.company_id is not null then 0 else 1 end')
+            ->orderBy('t.priority')
+            ->orderByDesc('t.id')
+            ->limit(1);
+    }
+
+    /**
      * The one expiry rule that applies to a lot, as a correlated LATERAL.
      *
-     * Correlates with `inventory_lots` and `products` in the outer query, so it can only be used
-     * where both are in scope. Returns at most one row, which is the whole point: resolving the
+     * Correlates with `inventory_lots`, `products` and the stock of the lot in the outer query, so it
+     * can only be used where all three are in scope. Returns at most one row, which is the whole point: resolving the
      * rule in a join is what multiplied the lot's quantity by the number of rules that matched it.
      *
      * The three arms are the three widths a rule can be written at for a lot — its product, its
@@ -603,13 +665,13 @@ class InventoryMetrics
             ->where('t.is_active', true)
             ->whereNull('t.warehouse_id')
             ->whereNull('t.supplier_id')
-            ->whereRaw('(t.company_id is null or t.company_id = inventory_lots.company_id)')
+            ->whereRaw('(t.company_id is null or t.company_id = lot_stock.company_id)')
             ->whereRaw('(
                 (t.product_id is not null and t.product_id = inventory_lots.product_id)
                 or (t.product_id is null and t.product_brand_id is not null
                     and t.product_brand_id = products.product_brand_id)
                 or (t.product_id is null and t.product_brand_id is null
-                    and t.company_id = inventory_lots.company_id)
+                    and t.company_id = lot_stock.company_id)
             )')
             ->orderByRaw('case when t.product_id is not null then 0
                 when t.product_brand_id is not null then 1 else 2 end')
@@ -620,20 +682,20 @@ class InventoryMetrics
     }
 
     /**
-     * Physical stock per lot, summed before anything joins it.
+     * Physical stock per lot and company, summed before anything joins it.
      *
      * Read through the model rather than as a raw join, so `PresentInOdooScope` applies: a quant
-     * Odoo no longer has is not stock about to expire. The lot's own company scopes the rows —
-     * a quant belongs to the lot it is a quant of.
+     * Odoo no longer has is not stock about to expire. The company is the one on whose shelf the
+     * lot lies, which every quant names; the lot itself names none where Odoo shares it.
+     *
+     * @param  list<int>  $companyIds
      */
-    private function physicalStockByLot(): Builder
+    private function physicalStockByLot(array $companyIds): Builder
     {
-        return InventoryBalance::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->physical()
+        return $this->onHandFor($companyIds)
             ->whereNotNull('inventory_balances.inventory_lot_id')
-            ->selectRaw('inventory_balances.inventory_lot_id, SUM(inventory_balances.quantity) as quantity')
-            ->groupBy('inventory_balances.inventory_lot_id');
+            ->selectRaw('inventory_balances.inventory_lot_id, inventory_balances.company_id, SUM(inventory_balances.quantity) as quantity')
+            ->groupBy('inventory_balances.inventory_lot_id', 'inventory_balances.company_id');
     }
 
     /**

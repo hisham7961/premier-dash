@@ -73,6 +73,11 @@ final class SyncFailure
         'host_not_approved' => [self::PERMANENT, OdooSetupGuide::HOST_APPROVED],
         // Authorising it changes nothing: the address itself has to be another one.
         'address_not_public' => [self::PERMANENT, null],
+        // The way inside of this one account: not allowed by the server, not opened yet, leading elsewhere now, closed.
+        'private_destination_off' => [self::PERMANENT, null],
+        'private_destination_not_approved' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        'private_destination_changed' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        'private_destination_revoked' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
         'forbidden_method' => [self::PERMANENT, null],
         'circuit_open' => [self::TRANSIENT, null],
 
@@ -153,6 +158,7 @@ final class SyncFailure
      */
     private const OF_THE_ACCOUNT = [
         'not_configured', 'unsafe_host', 'host_not_approved', 'address_not_public', 'circuit_open',
+        'private_destination_off', 'private_destination_not_approved', 'private_destination_changed', 'private_destination_revoked',
         'dns_failure', 'tls_failure', 'connection_refused', 'timeout', 'network_failure',
         'auth', 'database_unknown', 'company_scope',
         'rate_limit', 'server_busy', 'server_unavailable', 'unavailable',

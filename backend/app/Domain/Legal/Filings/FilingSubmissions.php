@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\HeldRow;
 use App\Models\LegalDocument;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
@@ -264,7 +265,7 @@ final class FilingSubmissions
     private function handedIn(LegalFiling $filing, LegalFilingArtifact $document, User $by, CarbonImmutable $at, array $how): ?LegalFilingSubmission
     {
         return DB::transaction(function () use ($filing, $document, $by, $at, $how): ?LegalFilingSubmission {
-            self::holdFiling($filing);
+            FilingHeld::now($filing);
 
             return $filing->isFiled() ? null : $this->writtenDown($filing, $document, $by, $at, $how);
         });
@@ -274,7 +275,7 @@ final class FilingSubmissions
     private function writtenDown(LegalFiling $filing, LegalFilingArtifact $document, User $by, CarbonImmutable $at, array $how): LegalFilingSubmission
     {
         return DB::transaction(function () use ($filing, $document, $by, $at, $how): LegalFilingSubmission {
-            self::holdFiling($filing);
+            FilingHeld::now($filing);
             $row = LegalFilingSubmission::query()->create([
                 'legal_filing_id' => $filing->id,
                 'company_id' => $filing->company_id,
@@ -414,17 +415,10 @@ final class FilingSubmissions
         return $now->addMinutes(max(self::ASKED_AGAIN_AFTER * 60, min($waited, self::ASKED_AGAIN_WITHIN * 60)));
     }
 
-    /** Where the filing stands now, with nobody else recording a hand-in of it until this is over. */
-    private static function holdFiling(LegalFiling $filing): void
-    {
-        $filing->forceFill(['status' => LegalFiling::query()->whereKey($filing->id)->lockForUpdate()->firstOrFail()->status])->syncOriginalAttribute('status');
-    }
-
     /** The row as it is now, with nobody else writing on it until this is over. */
     private static function hold(LegalFilingSubmission $submission): void
     {
-        $now = LegalFilingSubmission::query()->whereKey($submission->id)->lockForUpdate()->firstOrFail();
-        $submission->setRawAttributes($now->getAttributes(), sync: true);
+        HeldRow::now($submission);
     }
 
     /**

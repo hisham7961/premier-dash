@@ -215,6 +215,7 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
                     'period' => EngineReading::plain($paired['current']->meta['range'] ?? null),
                     'currency' => $paired['current']->meta['currency'] ?? null,
                     'comparison' => EngineReading::plain($paired['meta']),
+                    ...array_intersect_key($paired['current']->meta, ['order_note' => true]),
                     ...$together,
                 ]);
             }
@@ -230,6 +231,8 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
                 // with no period attached and wrote the period from the question instead.
                 'period' => EngineReading::plain($result->meta['range'] ?? null),
                 'currency' => $result->meta['currency'] ?? null,
+                // What an order of quantities in several kinds of unit is worth, where they are ordered.
+                ...array_intersect_key($result->meta, ['order_note' => true]),
                 ...$together,
             ]);
         } catch (InvalidAnalyticsQuery $e) {

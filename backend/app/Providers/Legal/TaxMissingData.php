@@ -148,7 +148,11 @@ final readonly class TaxMissingData
 
         return array_map(
             static fn (Metric $why): array => self::item(self::BOOKS, (string) $why->reason, (string) $why->detail, (string) $why->detailAr),
-            [...($entries->isWhole() ? [] : [$entries->whyNotWhole()]), OwnBooks::doNotSay(OwnBooks::TAXES)],
+            [
+                ...($entries->hasSomethingInEveryMonth() ? [] : [$entries->whyNotWhole()]),
+                ...($entries->isApproved() ? [] : [Metric::missing(Unavailable::DATA_NOT_AVAILABLE, $entries->saidOfTheState('en'), $entries->saidOfTheState('ar'))]),
+                OwnBooks::doNotSay(OwnBooks::TAXES),
+            ],
         );
     }
 

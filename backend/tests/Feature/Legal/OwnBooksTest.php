@@ -22,6 +22,7 @@ use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -30,6 +31,7 @@ use Tests\TestCase;
  */
 final class OwnBooksTest extends TestCase
 {
+    use KeepsBooksByHand;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -51,7 +53,7 @@ final class OwnBooksTest extends TestCase
         [, $this->company] = $this->seedCompanies();
         $this->entity = $this->entityOf(null, ['name' => 'Example Consulting']);
         $this->second = $this->entityOf(null, ['name' => 'Example Components']);
-        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity, $this->second);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::KEEPS_OWN_BOOKS], $this->entity, $this->second);
     }
 
     #[Test]
@@ -62,13 +64,16 @@ final class OwnBooksTest extends TestCase
         $mirrored = $this->mirrored();
 
         $read = $this->bring($this->entity, $this->sales())->assertCreated()->json('data');
-        $this->assertSame(['read', true, ['read' => 4, 'new' => 4, 'repeated' => 0, 'refused' => 0]], [$read['state'], $read['may_be_accepted'], $read['rows']]);
+        $this->assertSame(['read', true, ['read' => 4, 'new' => 4, 'repeated' => 0, 'refused' => 0]], [$read['state'], $read['may']['hand_in'], $read['rows']]);
         $this->assertSame(['2026-01-05', '2026-02-10'], [$read['covers_from'], $read['covers_to']]);
         $this->assertSame([['currency' => 'AED', 'debit' => '1750.2500', 'credit' => '1750.2500', 'balances' => true]], $read['totals']);
         $this->assertSame(['income', 'Income', 'إيراد'], array_values($read['lines'][1]['account_type']));
         $this->assertSame('none', $this->ownBooks()['state']);
 
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$read['id'].'/accept'))->assertOk()->assertJsonPath('data.state', 'accepted');
+        // Handed in it is on its way, and still in no figure.
+        $this->bookStep($this->clerk, $this->entity, $read['id'], 'hand-in')->assertOk()->assertJsonPath('data.state', 'handed_in');
+        $this->assertSame('none', $this->ownBooks()['state']);
+        $this->pass($this->entity, $read['id']);
 
         $books = $this->ownBooks();
         $this->assertSame(['read', '2026-01-01'], [$books['state'], $books['from']]);
@@ -98,7 +103,7 @@ final class OwnBooksTest extends TestCase
         $read = $this->bring($this->entity, $longer)->assertCreated()->json('data');
         $this->assertSame(['read' => 6, 'new' => 2, 'repeated' => 4, 'refused' => 0], $read['rows']);
 
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$read['id'].'/accept'))->assertOk();
+        $this->passed($this->entity, $read['id']);
         $this->assertSame('1520.25', $this->figure($this->ownBooks()['currencies'][0]['income']));
 
         // A third line that says the same is new: two of it are here, and the file has three.
@@ -108,14 +113,19 @@ final class OwnBooksTest extends TestCase
         // Two files read side by side cannot both bring the same line.
         $one = $this->bring($this->entity, $longer."2026-03-02,INV-4,4000,Sales,income,Another,,5.00,AED\n")->json('data.id');
         $two = $this->bring($this->entity, "\u{FEFF}".$longer."2026-03-02,INV-4,4000,Sales,income,Another,,5.00,AED\n")->json('data.id');
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$one.'/accept'))->assertOk();
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$two.'/accept'))
+        $this->bookStep($this->clerk, $this->entity, $two, 'hand-in')->assertOk();
+        $this->passed($this->entity, $one);
+        // What was handed in is not changed on the way. It goes back, and then nothing in it is new.
+        $this->bookStep($this->bookPerson(Permissions::BOOKS_REVIEW, $this->entity), $this->entity, $two, 'review')->assertUnprocessable()->assertJsonPath('problems', ['nothing_new_in_it:import']);
+        $this->bookStep($this->clerk, $this->entity, $two, 'return', ['reason' => 'It is in the other file'])->assertOk();
+        $this->bookStep($this->clerk, $this->entity, $two, 'hand-in')
             ->assertUnprocessable()->assertJsonPath('problems', ['nothing_new_in_it:import']);
 
         // Taken back with a reason: its lines stay and stop counting, and it can come in again.
-        $close = $this->entityUrl($this->entity, 'books/'.$first.'/close');
-        $this->actingAs($this->clerk)->postJson($close)->assertUnprocessable()->assertJsonPath('problems', ['missing:reason']);
-        $this->actingAs($this->clerk)->postJson($close, ['reason' => 'The wrong year'])->assertOk()->assertJsonPath('data.state', 'withdrawn');
+        $approver = $this->bookPerson(Permissions::BOOKS_APPROVE, $this->entity);
+        $this->bookStep($this->clerk, $this->entity, $first, 'withdraw', ['reason' => 'x'])->assertForbidden();
+        $this->bookStep($approver, $this->entity, $first, 'withdraw')->assertUnprocessable()->assertJsonPath('problems', ['missing:reason']);
+        $this->bookStep($approver, $this->entity, $first, 'withdraw', ['reason' => 'The wrong year'])->assertOk()->assertJsonPath('data.state', 'withdrawn');
         $this->assertSame('35.00', $this->figure($this->ownBooks()['currencies'][0]['income']));
         $this->assertSame(4, LegalAccountingEntry::query()->withoutGlobalScopes()->where('legal_accounting_import_id', $first)->count());
         $this->assertSame(4, $this->bring($this->entity, $this->sales())->assertCreated()->json('data.rows.new'));
@@ -141,8 +151,8 @@ final class OwnBooksTest extends TestCase
         $this->assertSame('Write one of these: asset, liability, equity, income, expense.', $read['problems'][2]['text']);
         $this->assertSame(['read' => 7, 'new' => 1, 'repeated' => 0, 'refused' => 6], $read['rows']);
         $this->assertSame('1234.5000', $read['lines'][0]['credit']);
-        $this->assertFalse($read['may_be_accepted']);
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$read['id'].'/accept'))
+        $this->assertFalse($read['may']['hand_in']);
+        $this->bookStep($this->clerk, $this->entity, $read['id'], 'hand-in')
             ->assertUnprocessable()->assertJsonPath('problems', ['some_lines_cannot_be_read:import']);
 
         // Put aside: it never counted, so none of it is kept.
@@ -256,8 +266,7 @@ final class OwnBooksTest extends TestCase
     public function somebody_says_where_the_books_are_kept_before_any_are_taken_in(): void
     {
         $id = $this->bring($this->entity, $this->sales())->assertCreated()->json('data.id');
-        $accept = $this->entityUrl($this->entity, 'books/'.$id.'/accept');
-        $this->actingAs($this->clerk)->postJson($accept)->assertUnprocessable()->assertJsonPath('problems', ['say_where_the_books_are_first:import']);
+        $this->bookStep($this->clerk, $this->entity, $id, 'hand-in')->assertUnprocessable()->assertJsonPath('problems', ['say_where_the_books_are_first:import']);
         $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books'))->assertJsonPath('meta.source', null);
 
         $this->booksAreKeptIn($this->entity);
@@ -267,7 +276,7 @@ final class OwnBooksTest extends TestCase
         $told = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::FINANCE_VIEW], $this->entity);
         $source = $this->actingAs($told)->getJson($this->entityUrl($this->entity, 'books'))->assertOk()->json('meta.source');
         $this->assertSame(['Example ledger', 'import', false], [$source['label'], $source['kind']['key'], $source['masked']]);
-        $this->actingAs($this->clerk)->postJson($accept)->assertOk();
+        $this->bookStep($this->clerk, $this->entity, $id, 'hand-in')->assertOk();
     }
 
     #[Test]
@@ -275,7 +284,7 @@ final class OwnBooksTest extends TestCase
     {
         $codes = [];
 
-        foreach ([...glob(app_path('Domain/Legal/Books/*.php')) ?: [], app_path('Http/Controllers/Api/V1/Legal/EntityBooksController.php')] as $file) {
+        foreach ([...glob(app_path('Domain/Legal/Books/*.php')) ?: [], app_path('Http/Controllers/Api/V1/Legal/EntityBooksController.php'), ...glob(app_path('Http/Controllers/Api/V1/Legal/Book[CR]*Controller.php')) ?: []] as $file) {
             preg_match_all("/'([a-z][a-z_]+):(?:[a-z_]+)?'/", (string) file_get_contents($file), $found);
             $codes = [...$codes, ...$found[1]];
         }
@@ -313,10 +322,16 @@ final class OwnBooksTest extends TestCase
     /** @param  array<string, mixed>  $more */
     private function taken(LegalEntity $entity, string $content, array $more = []): int
     {
-        $id = $this->bring($entity, $content, more: $more)->assertCreated()->json('data.id');
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($entity, 'books/'.$id.'/accept'))->assertOk();
+        $id = (int) $this->bring($entity, $content, more: $more)->assertCreated()->json('data.id');
+        $this->passed($entity, $id);
 
-        return (int) $id;
+        return $id;
+    }
+
+    private function passed(LegalEntity $entity, int $id): void
+    {
+        $this->bookStep($this->clerk, $entity, $id, 'hand-in')->assertOk();
+        $this->pass($entity, $id);
     }
 
     /** @return array<string, mixed> */

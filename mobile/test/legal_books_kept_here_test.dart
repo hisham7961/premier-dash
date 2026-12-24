@@ -1,0 +1,358 @@
+/// The books a company keeps here, on a handset: what is on its way into them, how far a month is known
+/// to be complete, and who may do what in them.
+///
+/// Whatever else changes: a step is offered only where the server says this reader may take it, what is
+/// approved is what was on the screen, and no number of entries is ever a reason.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'legal_company.dart';
+import 'legal_screen.dart';
+
+const _books = '/legal/entities/1/books';
+const _none = {
+  'hand_in': false,
+  'review': false,
+  'approve': false,
+  'send_back': false,
+  'change': false,
+  'put_away': false,
+};
+
+Json _entry(int id, String state, Json stateName, Json may, [Json over = const {}]) => {
+  'id': id,
+  'kind': 'entry',
+  'state': state,
+  'state_name': stateName,
+  'digest': 'digest-$id',
+  'date': '2026-03-04',
+  'amount': '1200.0000',
+  'currency': 'KWD',
+  'debit': {'code': '1000', 'name': 'Bank'},
+  'credit': {'code': '4000', 'name': 'Sales'},
+  'description': 'March rent $id',
+  'prepared_by': 'First Clerk',
+  'may': {..._none, ...may},
+  ...over,
+};
+
+final _month = <String, Object?>{
+  'month': '2026-03',
+  'state': 'partial',
+  'state_name': called('Partial', 'ناقص'),
+  'reasons': [
+    {
+      'code': 'not_there',
+      ...called('Rent is expected here and is not there.', 'الإيجار متوقع هنا وغير موجود.'),
+    },
+  ],
+  'approved_by': null,
+  'approved_at': null,
+};
+
+Json _rightsOf({bool all = false}) => {
+  for (final one in const ['prepare', 'record', 'review', 'approve']) one: all,
+};
+
+Map<String, Object> _answers({bool all = true, Json hand = const {}, Json may = const {}}) => {
+  _books: {
+    'data': const <Json>[],
+    'meta': {'source': null, 'columns': const <Json>[], 'rights': _rightsOf(all: all)},
+  },
+  '$_books/months': {
+    'data': [
+      {
+        'month': '2026-03',
+        'state': 'booked',
+        'state_name': called('Booked', 'مقيَّد'),
+        'income': null,
+        'expenses': null,
+        'lines': 2,
+      },
+    ],
+    'meta': {
+      'year': 2026,
+      'years': [2026],
+      'currency': 'KWD',
+      'books': {'read_from': 'entries', 'said': 'Its own entries.', 'said_ar': 'قيودها.'},
+      'quiet': const <Json>[],
+      'accounts': [
+        {'code': '1000', 'name': 'Bank', 'type': 'asset'},
+      ],
+      'account_types': const <Json>[],
+      'rights': _rightsOf(all: all),
+    },
+  },
+  '$_books/entries': {
+    'data': {'entries': const <Json>[], 'lines': const <Json>[], 'lines_in_all': 0},
+  },
+  '$_books/records': {
+    'data': {
+      'mine': const <Json>[],
+      'of_others': const <Json>[],
+      'to_review': const <Json>[],
+      'to_approve': const <Json>[],
+      ...hand,
+    },
+  },
+  '$_books/completeness': {
+    'data': [_month],
+    'meta': {
+      'year': 2026,
+      'years': [2026],
+      'currency': 'KWD',
+      'rights': _rightsOf(all: all),
+      'expected': [
+        {
+          'id': 5,
+          'kind': 'balance',
+          'code': '1000',
+          'name': 'Bank',
+          'every_months': 1,
+          'from': '2026-01',
+          'until': null,
+          'said_by': 'Second Clerk',
+          'said_at': '2026-04-01T09:00:00Z',
+        },
+      ],
+      'proposed': [
+        {
+          'kind': 'entry',
+          'code': null,
+          'name': 'Rent',
+          'every_months': 1,
+          'from': '2026-04',
+          'in_months': 3,
+        },
+      ],
+      'accounts': [
+        {'code': '1000', 'name': 'Bank'},
+      ],
+    },
+  },
+  '$_books/completeness/2026-03': {
+    'data': {
+      ..._month,
+      'digest': 'digest-of-march',
+      'items': [
+        {
+          'id': 5,
+          'what': 'balance',
+          'code': '1000',
+          'name': 'Bank',
+          'met': false,
+          'accepted': false,
+        },
+      ],
+      'balances': [
+        {
+          'id': 9,
+          'code': '1000',
+          'name': 'Bank',
+          'amount': '1000.0000',
+          'currency': 'KWD',
+          'side': 'debit',
+          'on': '2026-03-31',
+          'agrees': false,
+          'off_by': '200.0000',
+          'document': null,
+          'entered_by': 'First Clerk',
+        },
+      ],
+      'gaps': [
+        {
+          'id': 7,
+          'what': 'One invoice has not come.',
+          'state': 'open',
+          'state_name': called('Open', 'مفتوح'),
+          'opened_by': 'First Clerk',
+        },
+      ],
+      'may': {'put': false, 'approve': false, 'take_back': false, ...may},
+    },
+  },
+};
+
+Future<LegalScreen> _open(
+  WidgetTester tester,
+  Map<String, Object> answers, {
+  List<String> permissions = const ['legal.view', 'finance.view'],
+}) => openCompany(
+  tester,
+  recordOf(sections: [sectionOf('money', 'Bank accounts and books', 'unknown')], more: answers),
+  company: const {
+    'own_books': {'are_read': true, 'have_entries': false},
+  },
+  permissions: permissions,
+  then: const ['Bank accounts and books'],
+);
+
+void main() {
+  testWidgets(
+    'each record offers the step the server says, and what is approved is what was read',
+    (tester) async {
+      final page = await _open(tester, {
+        ..._answers(
+          hand: {
+            'to_approve': [
+              _entry(
+                11,
+                'reviewed',
+                called('Waiting for approval', 'بانتظار الاعتماد'),
+                const {'approve': true, 'send_back': true},
+                {'reviewed_by': 'Second Clerk', 'reviewed_at': '2026-04-02T09:00:00Z'},
+              ),
+            ],
+            'mine': [
+              _entry(12, 'sent_back', called('Sent back', 'مُعاد'), const {}, {
+                'sent_back': {
+                  'by': 'Second Clerk',
+                  'at': '2026-04-02T09:00:00Z',
+                  'reason': 'The invoice says 1,250.',
+                },
+              }),
+            ],
+          },
+        ),
+        'POST $_books/11/approve': {'data': <String, dynamic>{}},
+      });
+
+      page.inOrder([
+        'On its way into the books',
+        'Waiting for approval',
+        'March rent 11',
+        'Reviewed by Second Clerk, 2 Apr 2026',
+        'Yours',
+        'March rent 12',
+        'Sent back by Second Clerk, 2 Apr 2026: The invoice says 1,250.',
+      ]);
+      expect(page.lines.where((line) => line == 'Approve'), hasLength(1));
+      expect(page.lines, isNot(contains('Hand in')));
+
+      await page.tap('Approve');
+      await page.tap('Approve');
+      expect(page.sent('$_books/11/approve'), {'seen_digest': 'digest-11'});
+    },
+  );
+
+  testWidgets('a month says why it is not complete, and its reader is offered nothing to do', (
+    tester,
+  ) async {
+    final page = await _open(tester, _answers(all: false));
+
+    page.inOrder([
+      'How complete the books are',
+      'March 2026',
+      'Partial',
+      'Rent is expected here and is not there.',
+      'What to expect',
+      'A paper that shows its balance, every month',
+      'From January 2026',
+      'Seen in earlier months',
+      'Seen in 3 months of the last year',
+    ]);
+    for (final act in const ['Expect this', 'Say what to expect', 'Add an entry']) {
+      expect(page.lines, isNot(contains(act)));
+    }
+
+    await page.tap('Partial');
+    page.inOrder([
+      'Rent is expected here and is not there.',
+      'Expected in this month',
+      '1000 Bank',
+      'What the papers show',
+      'Differs',
+      'Debit balance at the end of 31 Mar 2026',
+      'Noted as missing',
+      'One invoice has not come.',
+      'Noted by First Clerk',
+    ]);
+    for (final act in const ['Settle', 'Accept as missing', 'Approve as complete']) {
+      expect(page.lines, isNot(contains(act)));
+    }
+  });
+
+  testWidgets('a month is approved as it was read, and what is missing is accepted with a reason', (
+    tester,
+  ) async {
+    final page = await _open(tester, {
+      ..._answers(may: const {'approve': true}),
+      'POST $_books/completeness/2026-03/approve': {'data': <String, dynamic>{}},
+      'POST $_books/gaps/7/accept': {'data': <String, dynamic>{}},
+    });
+    await page.tap('Partial');
+
+    await page.tap('Accept as missing');
+    await page.tap('Accept as missing');
+    expect(page.says('This is needed first.'), isTrue);
+    await page.enter('Why', 'The supplier has closed.');
+    await page.tap('Accept as missing');
+    expect(page.sent('$_books/gaps/7/accept'), {'reason': 'The supplier has closed.'});
+
+    await page.tap('Approve as complete');
+    await page.tap('Approve as complete');
+    expect(page.sent('$_books/completeness/2026-03/approve'), {'seen_digest': 'digest-of-march'});
+  });
+
+  testWidgets('who does what is asked for only by whoever may say so', (tester) async {
+    final rights = <String, Object>{
+      '$_books/rights': {
+        'data': {
+          'people': [
+            {
+              'id': 3,
+              'name': 'First Clerk',
+              'is_owner': false,
+              'holds': ['books.prepare'],
+            },
+            {'id': 4, 'name': 'The Owner', 'is_owner': true, 'holds': <String>[]},
+          ],
+          'grants': const <Json>[],
+          'rule': {'one_person_reviews_and_approves': false, 'because': null, 'said_by': null},
+          'closed_accounts': null,
+        },
+        'meta': {
+          'permissions': [
+            {'key': 'books.prepare', ...called('Prepare entries', 'إعداد القيود')},
+            {'key': 'books.approve', ...called('Approve entries', 'اعتماد القيود')},
+          ],
+          'may_give': ['books.prepare'],
+          'may_say_who_answers': false,
+          'accounts': const <Json>[],
+        },
+      },
+    };
+    final reader = await _open(tester, {..._answers(), ...rights});
+    expect(reader.asked.where((one) => one.path == '$_books/rights'), isEmpty);
+
+    final giver = await _open(
+      tester,
+      {
+        ..._answers(),
+        ...rights,
+        'POST $_books/rights': {'data': <String, dynamic>{}},
+      },
+      permissions: const ['legal.view', 'finance.view', 'admin.manage_users'],
+    );
+    await giver.tap('Who does what in these books');
+    giver.inOrder(['First Clerk', 'Prepare entries', 'The Owner', 'Owner, may do everything']);
+    expect(giver.says('Two different people'), isTrue);
+    expect(giver.lines, isNot(contains('Change')));
+
+    await giver.tap('Give somebody a right');
+    await giver.tap('To whom');
+    expect(giver.lines.where((line) => line == 'The Owner'), hasLength(1));
+    await giver.tap('First Clerk');
+    await giver.tap('What they may do');
+    expect(giver.lines, isNot(contains('Approve entries')));
+    await giver.tap('Prepare entries');
+    await giver.enter('What for', 'Keeps the ledger.');
+    await giver.tap('Give somebody a right');
+    expect(giver.sent('$_books/rights'), {
+      'user_id': 3,
+      'permission': 'books.prepare',
+      'purpose': 'Keeps the ledger.',
+    });
+  });
+}

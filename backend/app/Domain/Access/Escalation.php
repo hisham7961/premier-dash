@@ -118,6 +118,14 @@ final class Escalation
             }
         }
 
+        foreach (WrittenAuthority::byEntityOf($subject) as $permission => $entityIds) {
+            foreach ($entityIds as $entityId) {
+                if (! CompanyAuthority::holdsForEntity($actor, $permission, $entityId)) {
+                    return $permission;
+                }
+            }
+        }
+
         return null;
     }
 

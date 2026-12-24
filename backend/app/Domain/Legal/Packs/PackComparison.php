@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Packs;
 
+use App\Domain\Legal\Rules\ProtectedEvidence;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRuleVersion;
@@ -97,10 +100,29 @@ final class PackComparison
 
         $kind = (string) ($now->rule?->kind ?? $was->rule?->kind);
 
-        $say('conditions', RuleWords::say('change.conditions'), self::lines($was), self::lines($now));
+        // Whether something changed is settled by what is kept, and the sentences only say what it was:
+        // two rules that answer opposite things can be made of the same sentences.
+        $whole = static function (string $code, string $label, mixed $before, mixed $after, array $told, array $tells) use (&$differs): void {
+            if (RuleExpression::digest($before) !== RuleExpression::digest($after) && ! in_array($code, array_column($differs, 'code'), true)) {
+                $differs[] = [
+                    'code' => $code,
+                    'label' => RuleWords::say($label),
+                    'was' => $told,
+                    'now' => $told === $tells ? [RuleWords::say('change.in_the_same_words'), ...$tells] : $tells,
+                ];
+            }
+        };
+
+        // Where a condition stands under another, a line by itself does not say what it does.
+        if (! self::isNested($was) && ! self::isNested($now)) {
+            $say('conditions', RuleWords::say('change.conditions'), self::lines($was), self::lines($now));
+        }
+
+        $whole('conditions', 'change.conditions', $was->expression, $now->expression, self::numbered($was), self::numbered($now));
 
         // A question can keep its words and be asked of another record.
         $say('inputs', RuleWords::say('change.inputs'), self::asked($was), self::asked($now));
+        $whole('inputs', 'change.inputs', $was->inputs ?? [], $now->inputs ?? [], self::asked($was), self::asked($now));
 
         $before = collect(RuleWords::outcome($kind, (array) ($was->outcome ?? [])))->keyBy('field');
         $after = collect(RuleWords::outcome($kind, (array) ($now->outcome ?? [])))->keyBy('field');
@@ -114,12 +136,18 @@ final class PackComparison
             );
         }
 
+        if (array_intersect(array_column($differs, 'code'), $before->keys()->merge($after->keys())->all()) === []) {
+            $told = static fn (Collection $said): array => $said->map(static fn (array $one): array => $one['value'])->values()->all();
+            $whole('outcome', 'change.outcome', $was->outcome ?? [], $now->outcome ?? [], $told($before), $told($after));
+        }
+
         foreach (['effective_from', 'effective_to'] as $date) {
             $say($date, RuleWords::say('change.'.$date), self::dated($was, $date), self::dated($now, $date));
         }
 
         $say('sources', RuleWords::say('change.sources'), self::sources($was), self::sources($now));
         $say('cases', RuleWords::say('change.cases'), self::cases($was), self::cases($now));
+        $whole('cases', 'change.cases', $was->cases ?? [], $now->cases ?? [], self::cases($was), self::cases($now));
 
         return $differs;
     }
@@ -172,6 +200,40 @@ final class PackComparison
         return $lines;
     }
 
+    /** Whether a group of conditions stands under another one, or under a denial. */
+    private static function isNested(LegalRuleVersion $version): bool
+    {
+        $condition = RuleWords::condition($version->expression, (array) ($version->inputs ?? []));
+
+        foreach ($condition['children'] as $child) {
+            if ($child['children'] !== [] && ($condition['op'] === RuleExpression::NOT || $child['op'] !== RuleExpression::NOT || $child['children'][0]['children'] !== [])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Every condition with the number of its place, so that `1.2` is read as standing under `1`.
+     *
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function numbered(LegalRuleVersion $version): array
+    {
+        $lines = [];
+        $walk = static function (array $node, string $place) use (&$walk, &$lines): void {
+            $lines[] = ['en' => $place.'. '.$node['text']['en'], 'ar' => $place.'. '.$node['text']['ar']];
+
+            foreach ($node['children'] as $at => $child) {
+                $walk($child, $place.'.'.($at + 1));
+            }
+        };
+        $walk(RuleWords::condition($version->expression, (array) ($version->inputs ?? [])), '1');
+
+        return $lines;
+    }
+
     /** @return list<array{en: string, ar: string}> */
     private static function asked(LegalRuleVersion $version): array
     {
@@ -204,13 +266,34 @@ final class PackComparison
             ->all();
     }
 
-    /** @return list<array{en: string, ar: string}> */
+    /**
+     * Each case with what it was given and what it has to come out as: that is the proof somebody approves.
+     *
+     * @return list<array{en: string, ar: string}>
+     */
     private static function cases(LegalRuleVersion $version): array
     {
-        return array_map(static fn (array $case): array => [
-            'en' => (string) ($case['name'] ?? ''),
-            'ar' => (string) ($case['name_ar'] ?? $case['name'] ?? ''),
-        ], array_values($version->cases ?? []));
+        $inputs = (array) ($version->inputs ?? []);
+
+        return array_map(static function (array $case) use ($inputs): array {
+            $expected = RuleWords::say('answer.'.(in_array($case['expects'] ?? null, RuleEvaluator::ANSWERS, true) ? $case['expects'] : RuleEvaluator::UNKNOWN));
+            $given = [];
+
+            foreach ((array) ($case['evidence'] ?? []) as $name => $value) {
+                $spec = (array) ($inputs[$name] ?? []);
+                $label = RuleWords::input((string) $name, $spec);
+                $values = array_map(static fn (mixed $one): array => ProtectedEvidence::isProtected($spec) ? ['en' => ProtectedEvidence::mask(), 'ar' => ProtectedEvidence::mask()] : RuleWords::value($one, $spec), is_array($value) ? array_values($value) : [$value]);
+                $given[] = [
+                    'en' => $label['en'].': '.implode(', ', array_column($values, 'en')),
+                    'ar' => $label['ar'].': '.implode('، ', array_column($values, 'ar')),
+                ];
+            }
+
+            return [
+                'en' => ($case['name'] ?? '').'. '.$expected['en'].'.'.($given === [] ? '' : ' '.implode('; ', array_column($given, 'en')).'.'),
+                'ar' => ($case['name_ar'] ?? $case['name'] ?? '').'. '.$expected['ar'].'.'.($given === [] ? '' : ' '.implode('؛ ', array_column($given, 'ar')).'.'),
+            ];
+        }, array_values($version->cases ?? []));
     }
 
     /**

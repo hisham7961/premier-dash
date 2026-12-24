@@ -174,6 +174,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const LIFT_ALLOWED = [
+        'Domain/Legal/Closing/BookClock.php::zoneOf' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'Which day it is where a set of books is kept is the same for every reader, and a month '
+                .'that ended sooner for one who sees fewer entities would close differently. The one entity '
+                .'is named by its verified link to those books, and all that comes out is its time zone.',
+        ],
         'Domain/Legal/Restore/EntityRestore.php::run' => [
             'kinds' => ['given_its_subject'],
             'why' => 'A command run on the server puts one named entity back from a backup, with nobody '

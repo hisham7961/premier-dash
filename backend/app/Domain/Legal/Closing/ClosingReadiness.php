@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Support\PeriodName;
@@ -720,7 +719,7 @@ final class ClosingReadiness
     {
         $end = $period->period_end?->toDateString();
 
-        if ($end !== null && $end < BusinessTime::today()->toDateString()) {
+        if ($end !== null && $end < BookClock::today($period->book())->toDateString()) {
             return [];
         }
 
