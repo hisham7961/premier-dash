@@ -32,4 +32,5 @@ was published (`published_on`), and when it was seen here (`observed_at`).
 | An order written into a page changes nothing | `HostilePageTest::an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing` |
 | A name that changes its answer leads nowhere inside, in the reader and in the browser | `HostilePageTest::a_name_that_changes_its_answer_is_reached_where_it_was_judged_or_not_at_all`, `RenderedPageTest::the_gate_refuses_an_address_inside_whatever_leads_there` |
 | The browser sends nothing, opens nothing and stays on the site | `RenderedPageTest::the_browser_sends_nothing_opens_nothing_and_stays_on_the_site` |
+| The container of the browser holds no secret and no store, and stands in sealed networks only | `WhatIsReadOutsideIsDescribedAsItIsTest::the_browser_has_no_secret_no_volume_no_port_and_no_network_but_the_two_sealed_ones` |
 | Every state and reason is said in both languages | `WordsOfTheReaderTest::every_code_has_its_words` |

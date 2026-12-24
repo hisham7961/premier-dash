@@ -14,7 +14,7 @@ out for that is said, and nothing else of them.
 | What each question said of it, with its figures, limits and method; the database refuses a change of one | `strategy_findings` |
 | What happened to an incident, and who did it; the database refuses a change of one | `strategy_incident_steps` |
 | The ways to go on, the one that was chosen, and what came of it; `waits` says which days have to be read before it is measured | `strategy_remedies` |
-| What was forecast of a month, as it was first said, and what came in; `waits` as above | `strategy_forecasts` |
+| What was forecast of a month, as it was first said, with its method and the version of that method, and what came in; `waits` as above | `strategy_forecasts` |
 
 What the detectors ask is written in [AUTOPILOT_DETECTOR_MATRIX.md](../AUTOPILOT_DETECTOR_MATRIX.md).
 

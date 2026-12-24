@@ -28,4 +28,5 @@ everybody may see names in `needs` the permissions it takes, and whoever lacks o
 | A turn reaches the figures of its own company and of no other, whatever it is handed | `StrategyTurnsTest::a_turn_that_is_handed_the_company_of_another_owner_gets_no_figure_of_it` |
 | What a party was concluded from is read only by whoever may read all of it, whichever find came first | `PartyBookTest::what_a_party_was_concluded_from_is_read_only_by_whoever_may_read_all_of_it`, `PartyBookTest::a_party_a_reader_may_not_read_is_not_handed_to_them_and_they_are_told_that_it_is_known` |
 | A trend says that a score is withheld, and compares nothing with it | `ScoreDeskTest::a_trend_leaves_out_a_day_whose_last_score_is_withheld_and_says_that_it_does` |
+| Each part named has a right of its own, and whoever lacks one is turned away wherever it is asked for | `EachRightOfItsOwnTest::whoever_holds_everything_but_one_right_is_turned_away_wherever_it_is_asked_for` |
 | Every address about a company answers whoever it is closed to in the same way | `TheDoorOfEveryAddressTest::every_address_about_a_company_has_the_same_answer_for` |
