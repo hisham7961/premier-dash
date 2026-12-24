@@ -98,7 +98,7 @@ export default {
     },
     decision: {
         missing: 'هذا السؤال غير موجود هنا', missingBody: 'قد يكون لشركة أخرى أو أن العنوان غير صحيح.', view: 'ما يُعرض من السؤال', standing: 'أين وصل', tabs: { question: 'الخيارات والاختيار', board: 'المجلس', work: 'العمل والنتيجة', versions: 'النسخ', history: 'السجل' },
-        why: 'سبب أهميته', holder: 'من يتولاه', nobody: 'لا أحد', decideBy: 'يُحسم قبل', deferredUntil: 'مؤجل حتى', beganOn: 'بدأ تنفيذه في', closedOn: 'أُغلق في', askedBy: 'طرحه', byTheCenter: 'المركز', change: 'تغيير من يتولاه وموعده', toOrigin: 'فتح ما نشأ عنه',
+        why: 'سبب أهميته', holder: 'من يتولاه', nobody: 'لا أحد', decideBy: 'يُحسم قبل', deferredUntil: 'مؤجل حتى', beganOn: 'بدأ تنفيذه في', closedOn: 'أُغلق في', askedBy: 'طرحه', byTheCenter: 'المركز', change: 'تغيير من يتولاه وموعده', toConversation: 'فتح المحادثة التي عُرض فيها', conversationGone: 'لم تعد المحادثة التي عُرض فيها موجودة منذ {day}.', toOrigin: 'فتح ما نشأ عنه',
         lookAgain: 'تغيّر ما يستند إليه', lookAgainWithheld: 'تغيّر شيء يستند إليه وهو غير متاح لك.', lacks: 'قبل أن يُرسل للاعتماد', writeFirst: 'اكتب الخيارات أولاً، ثم يمكن دعوة المجلس.', sits: 'المجلس ينظر في هذا السؤال. ولا يُكتب فيه شيء حتى تنتهي الجلسة.',
         decidedNote: 'قال {who}:',
         convoke: 'دعوة المجلس', convokeAgain: 'دعوة المجلس مرة أخرى', convokeNote: 'تُجمع حقائق اليوم وتُحفظ، ويُسمع كل صوت في الخيارات. يستغرق ذلك بضع دقائق.', convoked: 'دُعي المجلس.',

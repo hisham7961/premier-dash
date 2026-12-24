@@ -195,6 +195,7 @@ export default {
         language: 'اللغة',
         earlier: 'اجتماعات سابقة',
         running: 'مفتوح',
+        conversationGone: 'لم تعد المحادثة التي جرى فيها هذا الاجتماع موجودة منذ {at}.',
         ended: 'انتهى في {at}',
         opened: 'فُتح في {at}',
         end: 'أنهِ الاجتماع',

@@ -24,7 +24,7 @@ class StrategyMeeting extends Model
 
     protected function casts(): array
     {
-        return ['reports' => 'array', 'ai_conversation_id' => 'integer', 'opened_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime'];
+        return ['reports' => 'array', 'ai_conversation_id' => 'integer', 'conversation_gone_at' => 'immutable_datetime', 'opened_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<StrategyBrief, $this> */

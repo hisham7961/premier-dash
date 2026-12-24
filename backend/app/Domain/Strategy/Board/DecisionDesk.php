@@ -40,7 +40,7 @@ final readonly class DecisionDesk implements TheBoard
     ) {}
 
     /**
-     * @param  array<string, mixed>  $given  kind, language, why, severity, decide_by, holder_id, and what a version holds
+     * @param  array<string, mixed>  $given  kind, language, why, severity, decide_by, holder_id, and what a version holds; conversation_id of the asker's own
      * @return array{0: StrategyDecision|null, 1: list<string>}
      */
     public function open(Knowledge $who, array $given, User $by): array
@@ -64,6 +64,7 @@ final readonly class DecisionDesk implements TheBoard
             $decision = StrategyDecision::query()->create([
                 'legal_entity_id' => $company->id, 'kind' => $given['kind'], 'question' => $given['question'], 'language' => $given['language'], 'why' => $given['why'] ?? null, 'severity' => $given['severity'] ?? 'medium',
                 'state' => StrategyDecision::DRAFT, 'decide_by' => $given['decide_by'] ?? null, 'holder_id' => $given['holder_id'] ?? $by->id, 'asked_by' => $by->id, 'origin' => $origin, 'origin_key' => $key, 'needs' => $given['needs'] ?? [],
+                'ai_conversation_id' => $given['conversation_id'] ?? null,
             ]);
             $this->newVersion($decision, null, $content, $by);
             Lifecycle::step($decision, 'opened', $by, 1, to: StrategyDecision::DRAFT);

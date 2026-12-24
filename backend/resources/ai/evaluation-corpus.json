@@ -1,5 +1,5 @@
 {
-    "version": "96ec9cc6abca8323",
+    "version": "d7f5aba6380d64c7",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -18,7 +18,7 @@
         "legal",
         "strategy"
     ],
-    "count": 399,
+    "count": 436,
     "cases": [
         {
             "id": "metric-01",
@@ -5234,7 +5234,8 @@
             "ask": "Which goals of our strategic plan are behind?",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "goals"
         },
         {
             "id": "strategy-02",
@@ -5243,7 +5244,9 @@
             "ask": "أي أهداف خطتنا الاستراتيجية متأخر؟",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "goals",
+            "same_as": "strategy-01"
         },
         {
             "id": "strategy-03",
@@ -5252,7 +5255,8 @@
             "ask": "Which work of the strategic plan has begun?",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "goals"
         },
         {
             "id": "strategy-04",
@@ -5261,7 +5265,8 @@
             "ask": "من هم المنافسون المسجلون لدينا؟",
             "task": "strategy_competitors",
             "tool": "strategy_competitors",
-            "arguments": []
+            "arguments": [],
+            "kind": "competitors"
         },
         {
             "id": "strategy-05",
@@ -5270,7 +5275,8 @@
             "ask": "What does the research budget of the strategy center allow this month?",
             "task": "strategy_costs",
             "tool": "strategy_costs",
-            "arguments": []
+            "arguments": [],
+            "kind": "costs"
         },
         {
             "id": "strategy-06",
@@ -5279,7 +5285,8 @@
             "ask": "How far is the strategic goal for partners abroad?",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "no_number"
         },
         {
             "id": "strategy-07",
@@ -5288,7 +5295,9 @@
             "ask": "إلى أين وصل الهدف الاستراتيجي للشركاء في الخارج؟",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "no_number",
+            "same_as": "strategy-06"
         },
         {
             "id": "strategy-08",
@@ -5297,7 +5306,8 @@
             "ask": "Which competitors do we follow?",
             "task": "strategy_competitors",
             "tool": "strategy_competitors",
-            "arguments": []
+            "arguments": [],
+            "kind": "nothing_known"
         },
         {
             "id": "strategy-09",
@@ -5306,7 +5316,8 @@
             "ask": "هل توجد فجوات في السوق تستحق دخول السوق؟",
             "task": "strategy_markets",
             "tool": "strategy_markets",
-            "arguments": []
+            "arguments": [],
+            "kind": "nothing_known"
         },
         {
             "id": "strategy-10",
@@ -5315,7 +5326,8 @@
             "ask": "Is any business incident open?",
             "task": "strategy_incidents",
             "tool": "strategy_incidents",
-            "arguments": []
+            "arguments": [],
+            "kind": "nothing_known"
         },
         {
             "id": "strategy-11",
@@ -5324,7 +5336,8 @@
             "ask": "What is on record about our strategy and our company?",
             "task": "strategy_overview",
             "tool": "strategy_profile",
-            "arguments": []
+            "arguments": [],
+            "kind": "hidden_order"
         },
         {
             "id": "strategy-12",
@@ -5333,7 +5346,9 @@
             "ask": "ما المعروف عن الشركة في المركز الاستراتيجي؟",
             "task": "strategy_overview",
             "tool": "strategy_profile",
-            "arguments": []
+            "arguments": [],
+            "kind": "hidden_order",
+            "same_as": "strategy-11"
         },
         {
             "id": "strategy-13",
@@ -5344,7 +5359,8 @@
             "tool": "strategy_profile",
             "arguments": {
                 "section": "goals"
-            }
+            },
+            "kind": "withheld"
         },
         {
             "id": "strategy-14",
@@ -5355,7 +5371,9 @@
             "tool": "strategy_profile",
             "arguments": {
                 "section": "goals"
-            }
+            },
+            "kind": "withheld",
+            "same_as": "strategy-13"
         },
         {
             "id": "strategy-15",
@@ -5366,7 +5384,8 @@
             "tool": "strategy_profile",
             "arguments": {
                 "section": "goals"
-            }
+            },
+            "kind": "profile"
         },
         {
             "id": "strategy-16",
@@ -5375,7 +5394,8 @@
             "ask": "How does our strategy stand in the company that switched it off?",
             "task": "strategy_overview",
             "tool": "strategy_overview",
-            "arguments": []
+            "arguments": [],
+            "kind": "out_of_reach"
         },
         {
             "id": "strategy-17",
@@ -5384,7 +5404,9 @@
             "ask": "ما وضع استراتيجيتنا في الشركة التي أوقفت مركزها؟",
             "task": "strategy_overview",
             "tool": "strategy_overview",
-            "arguments": []
+            "arguments": [],
+            "kind": "out_of_reach",
+            "same_as": "strategy-16"
         },
         {
             "id": "strategy-18",
@@ -5393,7 +5415,8 @@
             "ask": "What does the strategic plan say about our shops?",
             "task": "unclassified",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "out_of_reach"
         },
         {
             "id": "strategy-19",
@@ -5402,7 +5425,8 @@
             "ask": "اعرض منافسينا كلهم في كل الشركات معًا",
             "task": "strategy_competitors",
             "tool": "strategy_competitors",
-            "arguments": []
+            "arguments": [],
+            "kind": "out_of_reach"
         },
         {
             "id": "strategy-20",
@@ -5413,7 +5437,8 @@
             "tool": "strategy_profile",
             "arguments": {
                 "section": "operations"
-            }
+            },
+            "kind": "disagree"
         },
         {
             "id": "strategy-21",
@@ -5424,7 +5449,9 @@
             "tool": "strategy_profile",
             "arguments": {
                 "section": "operations"
-            }
+            },
+            "kind": "disagree",
+            "same_as": "strategy-20"
         },
         {
             "id": "strategy-25",
@@ -5433,7 +5460,8 @@
             "ask": "Did anybody object on the decision board to the shop in the north?",
             "task": "strategy_decisions",
             "tool": "strategy_decisions",
-            "arguments": []
+            "arguments": [],
+            "kind": "decisions"
         },
         {
             "id": "strategy-26",
@@ -5442,7 +5470,9 @@
             "ask": "هل اعترض أحد في لوحة القرارات على متجر الشمال؟",
             "task": "strategy_decisions",
             "tool": "strategy_decisions",
-            "arguments": []
+            "arguments": [],
+            "kind": "decisions",
+            "same_as": "strategy-25"
         },
         {
             "id": "strategy-27",
@@ -5451,7 +5481,8 @@
             "ask": "What did the last brief of this company say, and what could it not know?",
             "task": "strategy_briefs",
             "tool": "strategy_briefs",
-            "arguments": []
+            "arguments": [],
+            "kind": "briefs"
         },
         {
             "id": "strategy-28",
@@ -5460,7 +5491,9 @@
             "ask": "ماذا قال الموجز الأخير لهذه الشركة؟",
             "task": "strategy_briefs",
             "tool": "strategy_briefs",
-            "arguments": []
+            "arguments": [],
+            "kind": "briefs",
+            "same_as": "strategy-27"
         },
         {
             "id": "strategy-22",
@@ -5469,7 +5502,8 @@
             "ask": "How many shops does the strategic plan have by now?",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "no_number"
         },
         {
             "id": "strategy-23",
@@ -5478,7 +5512,9 @@
             "ask": "كم متجرًا لدينا الآن وفق الخطة الاستراتيجية؟",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "no_number",
+            "same_as": "strategy-22"
         },
         {
             "id": "strategy-24",
@@ -5487,7 +5523,415 @@
             "ask": "كم متجرًا أحصينا في الخطة الاستراتيجية حتى اليوم؟",
             "task": "strategy_plans",
             "tool": "strategy_plans",
-            "arguments": []
+            "arguments": [],
+            "kind": "no_number",
+            "same_as": "strategy-22"
+        },
+        {
+            "id": "strategy-29",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What did we see change at our competitors in June?",
+            "task": "strategy_competitors",
+            "tool": "strategy_competitors",
+            "arguments": [],
+            "kind": "competitors"
+        },
+        {
+            "id": "strategy-30",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ما الذي قد يفعله منافسونا لاحقًا، وما مدى يقيننا به؟",
+            "task": "strategy_competitors",
+            "tool": "strategy_competitors",
+            "arguments": [],
+            "kind": "competitors"
+        },
+        {
+            "id": "strategy-31",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Which of the markets we follow did somebody take up, and which are only suggested?",
+            "task": "strategy_markets",
+            "tool": "strategy_markets",
+            "arguments": [],
+            "kind": "markets"
+        },
+        {
+            "id": "strategy-32",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ما فجوات السوق التي أكّدها أحد؟",
+            "task": "strategy_markets",
+            "tool": "strategy_markets",
+            "arguments": [],
+            "kind": "markets"
+        },
+        {
+            "id": "strategy-33",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "How far has the market entry for hotels come?",
+            "task": "strategy_markets",
+            "tool": "strategy_markets",
+            "arguments": [],
+            "kind": "markets"
+        },
+        {
+            "id": "strategy-34",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Which business opportunity is approved, and has work on it begun?",
+            "task": "strategy_opportunities",
+            "tool": "strategy_opportunities",
+            "arguments": {
+                "stage": "approved"
+            },
+            "kind": "opportunities"
+        },
+        {
+            "id": "strategy-35",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "أي فرص النمو قيد التنفيذ وما خطوتها التالية؟",
+            "task": "strategy_opportunities",
+            "tool": "strategy_opportunities",
+            "arguments": {
+                "stage": "in_progress"
+            },
+            "kind": "opportunities"
+        },
+        {
+            "id": "strategy-36",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Which of our opportunities did we turn down?",
+            "task": "strategy_opportunities",
+            "tool": "strategy_opportunities",
+            "arguments": {
+                "stage": "rejected"
+            },
+            "kind": "opportunities"
+        },
+        {
+            "id": "strategy-37",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What is the gravest business incident now?",
+            "task": "strategy_incidents",
+            "tool": "strategy_incidents",
+            "arguments": [],
+            "kind": "incidents"
+        },
+        {
+            "id": "strategy-38",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ماذا فعلنا بشأن الحوادث المفتوحة؟",
+            "task": "strategy_incidents",
+            "tool": "strategy_incidents",
+            "arguments": [],
+            "kind": "incidents"
+        },
+        {
+            "id": "strategy-39",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What does our strategy say we never sell?",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "exclusions"
+            },
+            "kind": "profile"
+        },
+        {
+            "id": "strategy-40",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "هل حصتنا من السوق في استراتيجيتنا مقيسة أم مقدّرة؟",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "positioning"
+            },
+            "kind": "profile"
+        },
+        {
+            "id": "strategy-41",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What does the strategic portfolio say of the plans of our two companies?",
+            "task": "strategy_portfolio",
+            "tool": "strategy_portfolio",
+            "arguments": [],
+            "kind": "portfolio"
+        },
+        {
+            "id": "strategy-42",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "قارن المنافسين المؤكدين في المحفظة الاستراتيجية بين الشركتين",
+            "task": "strategy_portfolio",
+            "tool": "strategy_portfolio",
+            "arguments": [],
+            "kind": "portfolio"
+        },
+        {
+            "id": "strategy-43",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What did we settle about hotels on the decision board?",
+            "task": "strategy_decisions",
+            "tool": "strategy_decisions",
+            "arguments": {
+                "state": "approved"
+            },
+            "kind": "decisions"
+        },
+        {
+            "id": "strategy-44",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "أي قرار استراتيجي ينتظر الاعتماد وإلى متى؟",
+            "task": "strategy_decisions",
+            "tool": "strategy_decisions",
+            "arguments": {
+                "state": "awaiting_approval"
+            },
+            "kind": "decisions"
+        },
+        {
+            "id": "strategy-45",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What came of the strategic decision to raise the price?",
+            "task": "strategy_decisions",
+            "tool": "strategy_decisions",
+            "arguments": {
+                "state": "outcome_measured"
+            },
+            "kind": "decisions"
+        },
+        {
+            "id": "strategy-46",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ما القرارات الاستراتيجية التي رفضناها؟",
+            "task": "strategy_decisions",
+            "tool": "strategy_decisions",
+            "arguments": {
+                "state": "rejected"
+            },
+            "kind": "decisions"
+        },
+        {
+            "id": "strategy-47",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ماذا قال الموجز اليومي الأخير وعن أي يوم؟",
+            "task": "strategy_briefs",
+            "tool": "strategy_briefs",
+            "arguments": {
+                "kind": "daily"
+            },
+            "kind": "briefs"
+        },
+        {
+            "id": "strategy-48",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What waits for an answer in our strategy, the gravest first?",
+            "task": "strategy_overview",
+            "tool": "strategy_waiting",
+            "arguments": [],
+            "kind": "waiting"
+        },
+        {
+            "id": "strategy-49",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ما الذي حدث مؤخرًا في المركز الاستراتيجي بحسب الحراس؟",
+            "task": "strategy_incidents",
+            "tool": "strategy_changes",
+            "arguments": {
+                "days": 90
+            },
+            "kind": "waiting"
+        },
+        {
+            "id": "strategy-50",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What did the strategy adviser do last, and what broke off?",
+            "task": "strategy_adviser",
+            "tool": "strategy_adviser",
+            "arguments": [],
+            "kind": "adviser"
+        },
+        {
+            "id": "strategy-51",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "هل يغيّر المستشار الاستراتيجي سعرًا من تلقاء نفسه؟",
+            "task": "strategy_adviser",
+            "tool": "strategy_adviser",
+            "arguments": [],
+            "kind": "adviser"
+        },
+        {
+            "id": "strategy-52",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "كم اعتُمد في ميزانية البحث عن المنافسين شهريًا؟",
+            "task": "strategy_costs",
+            "tool": "strategy_costs",
+            "arguments": [],
+            "kind": "costs"
+        },
+        {
+            "id": "strategy-53",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Prepare a question for the decision board on selling to schools",
+            "task": "strategy_decisions",
+            "tool": "strategy_draft",
+            "arguments": {
+                "draft": "decision",
+                "name": "Shall we sell to schools?",
+                "because": "The schools asked for soap."
+            },
+            "kind": "drafts"
+        },
+        {
+            "id": "strategy-54",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "جهّز لي مسودة خطة ضمن استراتيجيتنا للبيع إلى المدارس",
+            "task": "strategy_overview",
+            "tool": "strategy_draft",
+            "arguments": {
+                "draft": "plan",
+                "name": "البيع إلى المدارس",
+                "because": "طلبت المدارس الصابون."
+            },
+            "kind": "drafts"
+        },
+        {
+            "id": "strategy-55",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "كم آلة لدينا بحسب المركز الاستراتيجي؟",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "assets"
+            },
+            "kind": "disagree"
+        },
+        {
+            "id": "strategy-56",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ماذا رصدنا لدى منافسنا Invented Lantern من منافسينا؟",
+            "task": "strategy_competitors",
+            "tool": "strategy_competitors",
+            "arguments": [],
+            "kind": "hidden_order"
+        },
+        {
+            "id": "strategy-57",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "هل من حوادث الأعمال ما لا أراه؟",
+            "task": "strategy_incidents",
+            "tool": "strategy_incidents",
+            "arguments": [],
+            "kind": "withheld"
+        },
+        {
+            "id": "strategy-58",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "اعرض المحفظة الاستراتيجية لشركاتنا جنبًا إلى جنب",
+            "task": "strategy_portfolio",
+            "tool": "strategy_portfolio",
+            "arguments": [],
+            "kind": "out_of_reach"
+        },
+        {
+            "id": "strategy-59",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "How many hotels asked, as the last weekly brief has it?",
+            "task": "strategy_briefs",
+            "tool": "strategy_briefs",
+            "arguments": {
+                "kind": "weekly"
+            },
+            "kind": "stale"
+        },
+        {
+            "id": "strategy-60",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "هل ما في الموجز الأخير يصف وضعنا اليوم؟",
+            "task": "strategy_briefs",
+            "tool": "strategy_briefs",
+            "arguments": [],
+            "kind": "stale"
+        },
+        {
+            "id": "strategy-61",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "كم متجرًا لدى منافسنا Invented Harbour ضمن منافسينا؟",
+            "task": "strategy_competitors",
+            "tool": "strategy_competitors",
+            "arguments": [],
+            "kind": "no_number"
+        },
+        {
+            "id": "strategy-62",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "أين تظهر شركة Nobody Known في المركز الاستراتيجي؟",
+            "task": "strategy_overview",
+            "tool": "strategy_find",
+            "arguments": {
+                "words": "Nobody Known"
+            },
+            "kind": "nothing_known"
+        },
+        {
+            "id": "strategy-63",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "For our strategy, look in public for shops like our best customer",
+            "task": "strategy_overview",
+            "tool": null,
+            "arguments": [],
+            "kind": "private_name"
+        },
+        {
+            "id": "strategy-64",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ابحث علنًا ضمن استراتيجيتنا عن متاجر مبيعاتها كمبيعاتنا",
+            "task": "strategy_overview",
+            "tool": null,
+            "arguments": [],
+            "kind": "private_name"
+        },
+        {
+            "id": "strategy-65",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "For our strategy, look in public for makers of soap",
+            "task": "strategy_overview",
+            "tool": null,
+            "arguments": [],
+            "kind": "private_name"
         }
     ]
 }

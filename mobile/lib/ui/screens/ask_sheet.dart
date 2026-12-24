@@ -18,6 +18,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/open_questions.dart';
 import '../../l10n/strings.dart';
 import '../../core/api_client.dart';
 import '../../models/ask_about.dart';
@@ -222,34 +223,67 @@ class _AskSheetState extends State<_AskSheet> {
 
     if (intent == null && typed.length < 2) return;
 
-    final strings = Strings.of(context);
+    if (intent == null) _composer.clear();
+    final (assistant, conversation) = (widget.auth.assistant, _conversation?.id);
+    final about = askContext(widget.subject, widget.filters);
+    await _follow(
+      widget.auth.openQuestions.put(
+        _place,
+        said: intent == null ? typed : widget.capability.labelFor(intent),
+        typed: intent == null,
+        conversation: conversation,
+        send: (apart, waitsFor) => assistant.ask(
+          question: intent == null ? typed : null,
+          intent: intent,
+          context: about,
+          conversation: conversation,
+          apart: apart,
+          waitsFor: waitsFor,
+        ),
+      ),
+    );
+  }
 
+  /// Where what is asked here is kept while the sheet is closed.
+  String get _place =>
+      OpenQuestions.placeOf(askContext(widget.subject, widget.filters), widget.filters.companyIds);
+
+  @override
+  void initState() {
+    super.initState();
+    // What was asked here before the sheet was closed, if its answer was not seen.
+    final one = widget.auth.openQuestions.leftAt(_place, null);
+    if (one != null) _follow(one);
+  }
+
+  /// Shows a question that is being answered, and its answer when it comes.
+  Future<void> _follow(OpenQuestion one) async {
+    final place = _place;
     setState(() {
       _sending = true;
-      _messages.add(
-        ChatMessage(
-          id: -1,
-          role: 'user',
-          state: 'answered',
-          content: intent == null ? typed : widget.capability.labelFor(intent),
-          blocks: const [],
-          sources: const [],
-          pending: true,
-        ),
-      );
-      if (intent == null) _composer.clear();
+      _messages.add(one.pending);
     });
     _toEnd();
 
     try {
-      final reply = await widget.auth.assistant.ask(
-        question: intent == null ? typed : null,
-        intent: intent,
-        context: askContext(widget.subject, widget.filters),
-        conversation: _conversation?.id,
-      );
+      final reply = await one.answer;
+      if (reply.joined) {
+        // It went into a conversation begun before, and what was said in it is not on the sheet.
+        final whole = await widget.auth.assistant.conversation(reply.conversation.id);
+        if (!mounted) return;
+        widget.auth.openQuestions.seen(place, one);
+        setState(() {
+          _conversation = reply.conversation;
+          _messages
+            ..clear()
+            ..addAll(whole.messages);
+        });
+
+        return _toEnd();
+      }
 
       if (!mounted) return;
+      widget.auth.openQuestions.seen(place, one);
 
       setState(() {
         _conversation = reply.conversation;
@@ -264,9 +298,11 @@ class _AskSheetState extends State<_AskSheet> {
     } on ApiException catch (error) {
       if (!mounted) return;
 
+      widget.auth.openQuestions.seen(place, one);
+      final strings = Strings.of(context);
       setState(() {
         _messages.removeWhere((message) => message.pending);
-        if (intent == null) _composer.text = typed;
+        if (one.typed) _composer.text = one.said;
       });
       // The server's own sentence about why. A subject this reader may not open is refused
       // with one message for every reason it could be refused for, which is deliberate: a

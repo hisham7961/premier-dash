@@ -56,7 +56,7 @@ final class BenchmarkRunner
     public const CASES_PER_PASS = 10;
 
     /** No run may be planned larger than this, however many categories are asked for. */
-    public const MAX_CASES = 400;
+    public const MAX_CASES = 500;
 
     public function __construct(
         private readonly Answerer $answerer,

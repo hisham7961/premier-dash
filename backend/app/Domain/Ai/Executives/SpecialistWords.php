@@ -101,7 +101,7 @@ final readonly class SpecialistWords
         }
 
         $started = $this->conversations->start($by, $this->companies, $locale, (string) __('executives.conversation', ['day' => PeriodName::day($run->created_at->toDateString(), $locale)], $locale));
-        $run->forceFill(['ai_conversation_id' => (int) $started->id])->save();
+        $run->forceFill(['ai_conversation_id' => (int) $started->id, 'conversation_gone_at' => null])->save();
 
         return $started;
     }
