@@ -123,7 +123,7 @@ return new class extends Migration
             ADD CONSTRAINT strategy_market_facts_span_in_order CHECK (value_to IS NULL OR (value IS NOT NULL AND value_to >= value)),
             ADD CONSTRAINT strategy_market_facts_days_in_order CHECK (about_to >= about_from),
             ADD CONSTRAINT strategy_market_facts_number_is_of_something CHECK (value IS NULL OR unit IS NOT NULL),
-            ADD CONSTRAINT strategy_market_facts_money_has_a_currency CHECK ((unit = 'money') = (currency IS NOT NULL) OR unit IS NULL AND currency IS NULL),
+            ADD CONSTRAINT strategy_market_facts_money_has_a_currency CHECK ((unit IS NOT DISTINCT FROM 'money') = (currency IS NOT NULL)),
             ADD CONSTRAINT strategy_market_facts_size_is_defined CHECK (topic NOT IN ('size') OR (definition IS NOT NULL AND about_to IS NOT NULL))");
         DB::unprepared(<<<'SQL'
             CREATE OR REPLACE FUNCTION premier_strategy_market_rows_stay() RETURNS trigger LANGUAGE plpgsql AS $$

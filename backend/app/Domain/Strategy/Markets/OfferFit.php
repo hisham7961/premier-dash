@@ -31,7 +31,7 @@ final readonly class OfferFit
     /** What the profile says about how much more the company could do. */
     private const CAPACITY = ['stock', 'capacity', 'lead_time', 'logistics', 'manufacturing'];
 
-    public function __construct(private MarketFacts $facts, private InOneCurrency $money, private EntityClock $clock, private Places $places, private ProjectEngine $engine) {}
+    public function __construct(private MarketFacts $facts, private InOneCurrency $money, private EntityClock $clock, private PlaceBook $places, private ProjectEngine $engine) {}
 
     /** @return list<array<string, mixed>> one for each offer, the ones somebody asks for first */
     public function of(Knowledge $who, StrategyMarket $market): array

@@ -7,7 +7,7 @@ namespace App\Http\Resources\Strategy;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Markets\MarketBook;
 use App\Domain\Strategy\Markets\MarketFacts;
-use App\Domain\Strategy\Markets\Places;
+use App\Domain\Strategy\Markets\PlaceBook;
 use App\Domain\Strategy\Markets\WithReasons;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -25,7 +25,7 @@ use App\Models\User;
 /** How each record about a market is answered: the same everywhere it is shown. */
 final readonly class MarketAnswer
 {
-    public function __construct(private MarketBook $book, private Places $places) {}
+    public function __construct(private MarketBook $book, private PlaceBook $places) {}
 
     /** @return array<string, mixed> */
     public function market(StrategyMarket $market, Knowledge $who, User $reader): array

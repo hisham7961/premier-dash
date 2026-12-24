@@ -391,6 +391,8 @@ final class JurisdictionRetentionTest extends TestCase
             'product_recall_markets.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'product_site_certificates.authority_id -> legal_authorities' => 'RESTRICT',
 
+            // A part of a country a company looks at as a market, with what it wrote down of it.
+            'strategy_markets.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'tasks.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
             // A treaty with one of its two countries gone is between nobody and nobody.

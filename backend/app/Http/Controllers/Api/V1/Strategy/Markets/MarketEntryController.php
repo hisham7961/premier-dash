@@ -128,6 +128,7 @@ final class MarketEntryController extends Controller
         try {
             return $work();
         } catch (InvalidProjectPlan $e) {
+            // @redaction-exempt A sentence of the engine about a field of the plan, written here and never by a server.
             return response()->json(['message' => $e->getMessage(), 'message_ar' => $e->arabic, 'errors' => ['plan.'.$e->field => [$e->getMessage()]], 'errors_ar' => ['plan.'.$e->field => [$e->arabic]]], 422);
         }
     }

@@ -78,6 +78,8 @@ final class GoingInTest extends TestCase
         // 1000 goes out in the first month, and each month brings 600 and costs 200: -600, -200, 200, 600.
         $this->assertSame(['600.000', '-600.000'], [$base['net_cash']['value'], $base['lowest_cash']['value']]);
         $holds = array_column($told['holds_back'], 'is_in_the_way', 'what');
+        $this->assertStringContainsString('moves no sales of this one', $told['note_on_sales']['text']);
+        $this->assertStringContainsString('approves nothing', $told['note_on_approval']['text']);
         $this->assertSame([true, true, false], [$holds['no_worse_case'], $holds['ask_open'], $holds['more_than_the_limit']]);
         $this->assertArrayNotHasKey('money_does_not_come_back', $holds);
         $this->assertSame('At its lowest point more money is out than the budget in the profile allows.', collect($told['holds_back'])->firstWhere('what', 'more_than_the_limit')['said']['text']);

@@ -9,10 +9,10 @@ use Illuminate\Support\Collection;
 use Locale;
 
 /**
- * Places as the register of jurisdictions has them. The center keeps no list of its own: a country that is not on the
+ * PlaceBook as the register of jurisdictions has them. The center keeps no list of its own: a country that is not on the
  * register yet has only the name the language data gives it, and says that nothing is on record about its law.
  */
-final class Places
+final class PlaceBook
 {
     /** @var Collection<string, Jurisdiction>|null */
     private ?Collection $countries = null;

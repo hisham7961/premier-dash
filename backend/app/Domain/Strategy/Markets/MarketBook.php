@@ -31,7 +31,7 @@ final readonly class MarketBook
 
     public const BY_A_PERSON = 'person';
 
-    public function __construct(private Places $places, private AuditLogger $audit) {}
+    public function __construct(private PlaceBook $places, private AuditLogger $audit) {}
 
     /** Every market of the profile has its row, so that something can be written down of it. */
     public function draw(Knowledge $who): int
@@ -41,7 +41,7 @@ final readonly class MarketBook
         foreach ($who->markets() as $one) {
             $country = is_array($one->value) ? ($one->value['country'] ?? $one->market) : $one->market;
 
-            if ($one->saysSomething() && Places::isACountry($country)) {
+            if ($one->saysSomething() && PlaceBook::isACountry($country)) {
                 $new += $this->write($who, ['kind' => StrategyMarket::COUNTRY, 'country' => $country], StrategyMarket::FOLLOWED, self::FOUND_IN_THE_PROFILE, [
                     WithReasons::kept(Said::of('strategy_markets.because.in_the_profile'), $one->needs),
                 ], $one->needs)->wasRecentlyCreated ? 1 : 0;
@@ -153,8 +153,8 @@ final readonly class MarketBook
         $parent = isset($what['parent_id']) ? StrategyMarket::query()->find($what['parent_id']) : null;
 
         return array_keys(array_filter([
-            'country_unknown' => (isset($what['country']) || $kind === StrategyMarket::COUNTRY) && ! Places::isACountry($what['country'] ?? null)
-                || array_filter($what['countries'] ?? [], static fn (string $one): bool => ! Places::isACountry($one)) !== [],
+            'country_unknown' => (isset($what['country']) || $kind === StrategyMarket::COUNTRY) && ! PlaceBook::isACountry($what['country'] ?? null)
+                || array_filter($what['countries'] ?? [], static fn (string $one): bool => ! PlaceBook::isACountry($one)) !== [],
             'place_not_on_the_register' => $kind === StrategyMarket::AREA && ($place === null || in_array($place->level, ['country', 'economic_bloc'], true)),
             'name_it' => in_array($kind, [StrategyMarket::SEGMENT, StrategyMarket::NICHE, StrategyMarket::ONLINE], true) && trim((string) ($what['name'] ?? '')) === '',
             'say_what_is_in_it' => in_array($kind, [StrategyMarket::SEGMENT, StrategyMarket::NICHE], true) && trim((string) ($what['about'] ?? '')) === '',

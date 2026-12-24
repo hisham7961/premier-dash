@@ -8,7 +8,7 @@ use App\Domain\Strategy\Markets\MarketBook;
 use App\Domain\Strategy\Markets\MarketComparison;
 use App\Domain\Strategy\Markets\MarketFacts;
 use App\Domain\Strategy\Markets\OfficialReading;
-use App\Domain\Strategy\Markets\Places;
+use App\Domain\Strategy\Markets\PlaceBook;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Purpose;
 use App\Domain\Strategy\Said;
@@ -58,7 +58,7 @@ final class MarketController extends Controller
     }
 
     /** What a place is chosen from: the countries of the register with their parts, and the regions they belong to. */
-    public function places(Request $request, LegalEntity $entity, Places $places): JsonResponse
+    public function places(Request $request, LegalEntity $entity, PlaceBook $places): JsonResponse
     {
         $asked = $request->validate(['country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/']]);
         $who = $this->desk->knows($entity, $request);

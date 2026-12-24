@@ -35,7 +35,7 @@ final readonly class MarketIdeas
     private const MOST = 12;
 
     public function __construct(
-        private MarketBook $book, private Places $places, private CompanyFigures $figures, private EntityClock $clock,
+        private MarketBook $book, private PlaceBook $places, private CompanyFigures $figures, private EntityClock $clock,
     ) {}
 
     /** @return int how many were not there before */
@@ -62,7 +62,7 @@ final readonly class MarketIdeas
     private function countries(Knowledge $who, array $known): array
     {
         $ideas = array_merge_recursive($this->fromCustomers($who), $this->fromParties(), $this->fromTheRegion($known), $this->fromWhatWasSeen($who));
-        $ideas = array_filter($ideas, fn (string $country): bool => Places::isACountry($country) && ! in_array($country, $known, true) && ! $this->book->isLeftOut($who, $country), ARRAY_FILTER_USE_KEY);
+        $ideas = array_filter($ideas, fn (string $country): bool => PlaceBook::isACountry($country) && ! in_array($country, $known, true) && ! $this->book->isLeftOut($who, $country), ARRAY_FILTER_USE_KEY);
         uksort($ideas, static fn (string $one, string $other): int => [count($ideas[$other]), $one] <=> [count($ideas[$one]), $other]);
 
         return $ideas;
@@ -86,7 +86,7 @@ final readonly class MarketIdeas
                 $sold = $row->metrics['revenue']->value;
                 $country = strtoupper((string) $row->keys['country']);
 
-                if ($sold instanceof Money && $sold->amount->isPositive() && Places::isACountry($country)) {
+                if ($sold instanceof Money && $sold->amount->isPositive() && PlaceBook::isACountry($country)) {
                     $ideas[$country] = [WithReasons::kept(Said::of('strategy_markets.because.customers', ['days' => self::DAYS]), $needs)];
                 }
             }
@@ -149,7 +149,7 @@ final readonly class MarketIdeas
 
         return $this->parties()->whereHas('roles', static fn (Builder $role): Builder => $role->where('role', PartyRole::MARKETPLACE))->orderBy('id')->limit(self::MOST)->get()
             ->reject(static fn (StrategyParty $one): bool => SameThing::isOneOf([$one->name, $one->name_ar], $sold))
-            ->map(static fn (StrategyParty $one): array => ['kind' => StrategyMarket::ONLINE, 'name' => $one->name, 'name_ar' => $one->name_ar, 'countries' => array_values(array_filter($one->markets, Places::isACountry(...)))])->values()->all();
+            ->map(static fn (StrategyParty $one): array => ['kind' => StrategyMarket::ONLINE, 'name' => $one->name, 'name_ar' => $one->name_ar, 'countries' => array_values(array_filter($one->markets, PlaceBook::isACountry(...)))])->values()->all();
     }
 
     /** @return Builder<StrategyParty> */

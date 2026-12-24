@@ -9,7 +9,7 @@ use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Markets\MarketBook;
 use App\Domain\Strategy\Markets\PartnerDesk;
-use App\Domain\Strategy\Markets\Places;
+use App\Domain\Strategy\Markets\PlaceBook;
 use App\Domain\Strategy\Markets\SameThing;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Ports\ReadsTheLaw;
@@ -33,7 +33,7 @@ use Illuminate\Support\Collection;
 final readonly class MarketDesk
 {
     public function __construct(
-        private CompanyKnowledge $knowledge, private EntityClock $clock, private ReadsTheLaw $law, private MarketBook $book, private Places $places, private EvidenceDesk $evidence,
+        private CompanyKnowledge $knowledge, private EntityClock $clock, private ReadsTheLaw $law, private MarketBook $book, private PlaceBook $places, private EvidenceDesk $evidence,
     ) {}
 
     public function knows(LegalEntity $company, Request $request): Knowledge
