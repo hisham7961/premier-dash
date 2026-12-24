@@ -59,7 +59,7 @@ final readonly class StockAtHand
                             'source' => $source, 'name' => Said::of('strategy_markets.stock.sources.'.$source), 'is_old' => self::isOld($one['sources'][$source] ?? null),
                             'read_at' => ($one['sources'][$source] ?? null)?->lastRead?->toIso8601String(),
                         ], self::READ_FROM),
-                        'products' => array_map(static fn (ReorderRecommendation $its): array => self::shelf($its, $one['sources'], in_array($its->productId, $shelves['counted'], true)), $its),
+                        'products' => array_map(static fn (ReorderRecommendation $its): array => self::shelf($its, $one['sources']), $its),
                     ];
                 }
             }
@@ -83,7 +83,7 @@ final readonly class StockAtHand
      * @param  array<string, SourceStanding>  $sources
      * @return array<string, mixed>
      */
-    private static function shelf(ReorderRecommendation $one, array $sources, bool $isCounted): array
+    private static function shelf(ReorderRecommendation $one, array $sources): array
     {
         $isRead = static fn (string $source): bool => ($sources[$source] ?? null)?->state === SourceStanding::READ || self::isOld($sources[$source] ?? null);
         $never = static fn (string $source): Metric => self::unknown(Unavailable::NEVER_SYNCED, Said::of('strategy_markets.stock.never_read.'.$source));
@@ -96,7 +96,7 @@ final readonly class StockAtHand
         $told = static fn (BigDecimal $value, string $source): Metric => $old($source) === [] ? Metric::ok($value) : self::estimated($value, $old($source));
         [$at, $demand, $free] = [$one->position, $one->demand, $one->position->free()];
         $unlike = $at->convertible ? null : Metric::missing(Unavailable::UNITS_DO_NOT_CONVERT, (string) $at->reason, (string) $at->reasonAr);
-        $uncounted = $isCounted ? null : self::unknown(Unavailable::DATA_NOT_AVAILABLE, Said::of('strategy_markets.stock.not_counted'));
+        $uncounted = $at->counted ? null : self::unknown(Unavailable::DATA_NOT_AVAILABLE, Said::of('strategy_markets.stock.not_counted'));
         $quiet = $demand->isQuiet() ? self::unknown(Unavailable::NO_ACTIVITY, Said::of('strategy_markets.stock.nothing_sold')) : null;
         $pace = $unlike ?? match (true) {
             ! $sales => $never(FactSource::SALES_LINES),

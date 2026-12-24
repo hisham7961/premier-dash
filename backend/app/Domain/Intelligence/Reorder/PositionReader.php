@@ -55,18 +55,7 @@ final class PositionReader
 
         foreach ($context->companyIds as $companyId) {
             foreach ($productIds as $productId) {
-                if (isset($names[$productId]) && ! isset($counted[$productId])) {
-                    // Nought on hand is an answer about what is counted. Of a service it would be a reason to buy.
-                    $out[$companyId][$productId] = InventoryPosition::unreadable(
-                        $productId, $companyId, (string) $names[$productId],
-                        'Odoo keeps no stock of this product: it is a service, or goods that are not tracked. There is no quantity on hand to hold sales against.',
-                        'لا يحتفظ أودو بمخزون لهذا المنتج: هو خدمة، أو بضاعة لا يُتتبّع مخزونها. فلا كمية متوفرة تُقارن بها المبيعات.',
-                    );
-
-                    continue;
-                }
-
-                $out[$companyId][$productId] = $this->one(
+                $position = $this->one(
                     $companyId,
                     $productId,
                     (string) ($names[$productId] ?? '—'),
@@ -74,6 +63,10 @@ final class PositionReader
                     $demand[$companyId][$productId] ?? [],
                     $incoming[$companyId][$productId] ?? [],
                     $kept[$productId] ?? null,
+                );
+                $out[$companyId][$productId] = ! isset($names[$productId]) || isset($counted[$productId]) ? $position : $position->withoutAShelf(
+                    'Odoo keeps no stock of this product: it is a service, or goods that are not tracked. There is no quantity on hand to hold sales against.',
+                    'لا يحتفظ أودو بمخزون لهذا المنتج: هو خدمة، أو بضاعة لا يُتتبّع مخزونها. فلا كمية متوفرة تُقارن بها المبيعات.',
                 );
             }
         }

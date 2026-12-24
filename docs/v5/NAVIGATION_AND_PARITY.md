@@ -182,6 +182,10 @@ password, refused and taken back on both, and so are its next step, its tasks, i
 counted and what was learned. Of two opportunities the center shows as the same, a person says on both which goes on.
 A paper is read on both and taken along as a file.
 
+What a way out of an incident costs is written down, changed and taken back on both, as the word of whoever says it.
+The warehouse behind an offer is looked into beside a market on both, only once somebody asks. The whole history of
+something watched, and everything that was ever left out, is read on both, a page at a time.
+
 Nothing of the control tower, the briefings and the executive office stays on the web. A brief is taken along as a file
 through the phone's own sheet, and a rhythm is turned on and off on its line while its hour and days are set on a sheet.
 

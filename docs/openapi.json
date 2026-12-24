@@ -6635,6 +6635,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }

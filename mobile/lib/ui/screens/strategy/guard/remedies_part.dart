@@ -9,12 +9,14 @@ import '../../../../core/money.dart' show Decimal;
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
+import '../../../../models/legal_products.dart' show plainDecimal;
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../../legal/form_asks.dart' show amountAsk, amountOf;
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../planning_decisions.dart' show typedIn;
 import '../parts/asked_acts.dart';
@@ -297,6 +299,12 @@ class WaysCompared extends StatelessWidget {
     Widget words(String? text) => ProseText(text ?? notKnown(context));
     // Leaving it as it is takes no work, which is not that nobody knows how much.
     Widget ofWork(String text) => isNothing ? const Text('—') : words(text);
+    final acts = [
+      if (desk.mayPrepare && incident['state'] != 'closed') ...[
+        if (way['state'] == 'offered') _choose(context, way, isNothing: isNothing),
+        if (way['may_say_cost'] == true) ..._costs(context, way),
+      ],
+    ];
 
     return Compared(
       title: sentence(context, way['name']) ?? '',
@@ -309,7 +317,10 @@ class WaysCompared extends StatelessWidget {
         // Somebody's word where it was written down, and else that nobody knows it.
         ComparedLine(
           _t(context, 'cost'),
-          value: ofWork(sentence(context, mapOf(way['cost'])['said']) ?? notKnown(context)),
+          value: switch (mapOrNull(way['cost'])) {
+            final cost? => _cost(context, cost),
+            null => ofWork(notKnown(context)),
+          },
         ),
         ComparedLine(_t(context, 'effort'), value: ofWork(_t(context, 'levels.${way['effort']}'))),
         ComparedLine(
@@ -344,10 +355,132 @@ class WaysCompared extends StatelessWidget {
           ),
         ),
       ],
-      note: desk.mayPrepare && incident['state'] != 'closed' && way['state'] == 'offered'
-          ? ActBar(firm: false, first: _choose(context, way, isNothing: isNothing))
-          : null,
+      note: acts.isEmpty ? null : ActBar(firm: false, first: acts.first, others: acts.sublist(1)),
     );
+  }
+
+  /// The amount, whose word it is and from when, and what would be left of what the way brings.
+  Widget _cost(BuildContext context, Json cost) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    final strings = Strings.of(context);
+    final left = Metric.from(cost['left']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 4,
+      children: [
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.end,
+          children: [
+            MetricText(Metric.from(cost['metric'])),
+            Text(sentence(context, cost['every_said']) ?? '', style: small),
+            if (cost['is_old'] == true) StateChip(_t(context, 'cost.old'), Signal.warning),
+          ],
+        ),
+        ProseText(sentence(context, cost['said']) ?? '', style: small),
+        if (left.isAvailable)
+          Wrap(
+            spacing: 4,
+            alignment: WrapAlignment.end,
+            children: [
+              Text(_t(context, 'cost.left'), style: small),
+              MetricText(left, signed: true),
+            ],
+          )
+        else
+          for (final why in notesOf(strings, [(_t(context, 'cost'), left)]))
+            ProseText(why, style: small),
+      ],
+    );
+  }
+
+  /// Writing down what it costs, as the word of whoever does it, and taking that back.
+  List<PageAct> _costs(BuildContext context, Json way) {
+    final strings = Strings.of(context);
+    final cost = mapOrNull(way['cost']);
+    final held = mapOf(cost?['metric']);
+    final currencies = [
+      held['currency'],
+      for (final line in rowsOf(mapOf(way['simulated'])['lines'])) mapOf(line['then'])['currency'],
+    ];
+    List<(String, String, String?)> among(String key, List<String> codes) => [
+      for (final code in codes) (code, _t(context, 'cost.$key.$code'), null),
+    ];
+
+    return [
+      askAct(
+        _t(context, cost == null ? 'cost.write' : 'cost.change'),
+        title: _t(context, 'cost.formTitle', {'name': sentence(context, way['name']) ?? ''}),
+        body: _t(context, 'cost.body'),
+        action: _t(context, 'cost.keep'),
+        held: {
+          if (cost != null) ...{
+            'amount': {'amount': plainDecimal(held['value']), 'currency': held['currency']},
+            for (final key in const ['every', 'basis', 'from', 'on', 'holds_until']) key: cost[key],
+          },
+        },
+        asks: () async =>
+            (answers) => [
+              amountAsk(
+                strings,
+                'amount',
+                _t(context, 'cost.amount'),
+                currency: '${currencies.nonNulls.firstOrNull ?? ''}',
+                required: true,
+              ),
+              FormAsk.choice(
+                'every',
+                _t(context, 'cost.every'),
+                among('everyOf', const ['once', 'month']),
+                required: true,
+              ),
+              FormAsk.choice(
+                'basis',
+                _t(context, 'cost.basis'),
+                among('basisOf', const ['quoted', 'assumed']),
+                required: true,
+              ),
+              FormAsk.words(
+                'from',
+                _t(context, 'cost.from'),
+                hint: _t(context, 'cost.fromHint'),
+                required: true,
+              ),
+              FormAsk.day(
+                'on',
+                _t(context, 'cost.on'),
+                required: true,
+                to: Formats.toBusiness(DateTime.now()),
+              ),
+              FormAsk.day(
+                'holds_until',
+                _t(context, 'cost.until'),
+                hint: _t(context, 'cost.untilHint'),
+                from: DateTime.tryParse('${answers['on']}'),
+              ),
+            ],
+        send: (answers) => desk.repository.sayCost(way['id'], {
+          ...amountOf(answers, 'amount', 'currency'),
+          for (final key in const ['every', 'basis', 'on']) key: answers[key],
+          'from': typedIn(answers['from']),
+          'holds_until': typedIn(answers['holds_until']),
+        }),
+        done: _t(context, 'cost.kept'),
+      ),
+      if (cost != null)
+        askAct(
+          _t(context, 'cost.back'),
+          body: _t(context, 'cost.backBody'),
+          danger: true,
+          asks: () async =>
+              (_) => const <FormAsk>[],
+          send: (_) => desk.repository.takeCostBack(way['id']),
+          done: _t(context, 'cost.takenBack'),
+        ),
+    ];
   }
 
   String _assumed(BuildContext context, Json way) {

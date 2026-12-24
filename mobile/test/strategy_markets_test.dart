@@ -37,6 +37,7 @@ Map<String, Object> _answers() => {
   '$_at/markets/3/series': centerAnswer('markets-one-series'),
   '$_at/markets/3/facts': centerAnswer('markets-one-facts'),
   '$_at/markets/3/offers': centerAnswer('markets-one-offers'),
+  '$_at/markets/3/stock': centerAnswer('markets-one-stock'),
   '$_at/market-comparison': centerAnswer('market-comparison'),
   '$_at/market-entries': centerAnswer('market-entries'),
   '$_at/market-entries/1': centerAnswer('market-entries-one'),
@@ -378,6 +379,54 @@ void main() {
       expect(body, containsPair('source_name', 'Shop owner'));
       expect(body, containsPair('text', 'Nobody delivers on Fridays'));
       expect(body, isNot(contains('evidence_id')));
+    });
+
+    testWidgets('has the warehouse behind an offer looked up only once somebody asks', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.market', at: at);
+      Iterable<Asked> looked() => screen.asked.where((one) => one.path == '$_at/markets/3/stock');
+      expect(looked(), isEmpty);
+      final offers = screen.lines.where((line) => line == 'Look into the warehouse').length;
+      expect(offers, greaterThan(0));
+
+      await screen.tap('Look into the warehouse');
+      expect(looked(), hasLength(1));
+      expect(looked().single.query.keys, contains('offers[]'));
+      expect(screen.says('350'), isTrue);
+      expect(screen.says('430'), isTrue);
+      expect(screen.says('Used up on 31 Jul 2027'), isTrue);
+      // What nobody read is told with its reason, and is no nought.
+      expect(
+        screen.says('The purchase orders of this company have not been read from Odoo yet.'),
+        isTrue,
+      );
+      expect(screen.lines, contains('What this supposes'));
+      expect(screen.says('Stock: read from Odoo on'), isTrue);
+      expect(screen.says('Purchase orders: read from Odoo on'), isFalse);
+
+      await screen.tap('Look into the warehouse');
+      expect(screen.says('Used up on 31 Jul 2027'), isFalse);
+    });
+
+    testWidgets('names the day of an old reading, and how much of an offer was looked at', (
+      tester,
+    ) async {
+      final stock = centerAnswer('markets-one-stock');
+      final one = (stock['data'] as List).single as Map;
+      one['in_all'] = 40;
+      (((one['books'] as List).single as Map)['sources'] as List).cast<Map>().first['is_old'] =
+          true;
+      final screen = await _open(
+        tester,
+        'strategy.market',
+        at: at,
+        answers: {'$_at/markets/3/stock': stock},
+        locale: 'ar',
+      );
+      await screen.tap('عرض ما في المستودع');
+      expect(screen.says('نُظر في 1 من منتجات هذا العرض البالغة 40.'), isTrue);
+      expect(screen.says('المخزون: لم تُحدَّث منذ'), isTrue);
     });
 
     testWidgets('answered after the company changed is left out', (tester) async {

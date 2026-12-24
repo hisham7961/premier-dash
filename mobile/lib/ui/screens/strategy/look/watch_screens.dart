@@ -17,6 +17,7 @@ import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
+import '../parts/the_rest.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 import 'look_words.dart';
@@ -491,8 +492,6 @@ class WatchedScreen extends StatelessWidget {
     final words = LookWords(context);
     final state = codeOf(one['state']);
     final list = mapOf(one['list']);
-    final history = rowsOf(one['history']);
-    final changes = shareOf(one['changes']) ?? 0;
     VoidCallback? to(Object? address) =>
         centerTap(context, address as String?, auth: auth, filters: filters);
     final (toList, toLaw) = (to('/strategy/watchlists/${list['id']}'), to(one['link']));
@@ -521,24 +520,28 @@ class WatchedScreen extends StatelessWidget {
         ),
       ),
       _NowAndBefore(one),
-      RowsCard(
-        title: words('item.history'),
-        note: words('item.historySubtitle'),
-        empty: words((shareOf(one['visits']) ?? 0) == 0 ? 'item.noVisit' : 'item.noHistory'),
-        most: 10,
-        rows: [
-          for (final change in history)
-            ChangeTile(change, repository: repository, auth: auth, filters: filters, leads: false),
-        ],
-        foot: [
-          if (history.isNotEmpty && history.length < changes)
-            ProseText(
-              words('phone.latestOf', {
-                'n': words.count(history.length),
-                'all': words.count(changes),
-              }),
-            ),
-        ],
+      WithTheRest(
+        answer: one,
+        first: rowsOf(one['history']),
+        total: (one['changes_in_all'] as num?)?.toInt() ?? 0,
+        page: (page) => repository.history(idOf(one['id']), page),
+        builder: (history, rest) => RowsCard(
+          title: words('item.history'),
+          note: words('item.historySubtitle'),
+          empty: words((shareOf(one['visits']) ?? 0) == 0 ? 'item.noVisit' : 'item.noHistory'),
+          most: 10,
+          rows: [
+            for (final change in history)
+              ChangeTile(
+                change,
+                repository: repository,
+                auth: auth,
+                filters: filters,
+                leads: false,
+              ),
+          ],
+          foot: rest,
+        ),
       ),
       _searches(words, one),
       _about(words, one),
