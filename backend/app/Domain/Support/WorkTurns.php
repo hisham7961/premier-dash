@@ -31,6 +31,8 @@ final class WorkTurns
     /** How often one turn is taken at most. */
     public const TAKEN_AT_MOST = 3;
 
+    private const DID_NOT_FINISH = 'it_did_not_finish';
+
     /**
      * Take the turn, or null where somebody has it, had it, or it was tried often enough.
      *
@@ -65,6 +67,11 @@ final class WorkTurns
                 ->increment('takes', 1, ['state' => WorkTurn::RUNNING, 'why' => null, 'taken_at' => $now, 'ended_at' => null, 'updated_at' => $now]);
 
             if ($taken !== 1) {
+                // Cut off the last time it could be taken: nobody takes it up again, so this is how it ended.
+                $this->turn($what, $whose, $slot, $about)->where('state', WorkTurn::RUNNING)
+                    ->where('takes', '>=', self::TAKEN_AT_MOST)->where('taken_at', '<', $now->subMinutes($cutOffAfterMinutes))
+                    ->update(['state' => WorkTurn::FAILED, 'why' => self::DID_NOT_FINISH, 'ended_at' => $now, 'updated_at' => $now]);
+
                 return null;
             }
         }
@@ -82,7 +89,7 @@ final class WorkTurns
         return $this->end($turn, WorkTurn::FINISHED, null, $cameTo);
     }
 
-    public function fail(WorkTurn $turn, string $why = 'it_did_not_finish'): bool
+    public function fail(WorkTurn $turn, string $why = self::DID_NOT_FINISH): bool
     {
         return $this->end($turn, WorkTurn::FAILED, $why);
     }

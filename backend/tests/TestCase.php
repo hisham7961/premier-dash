@@ -29,10 +29,11 @@ use Tests\Support\LegalWritesLeaveATrace;
 use Tests\Support\LooksForAFigure;
 use Tests\Support\PerConnectionProviderFactory;
 use Tests\Support\RawConditionsAreBracketed;
+use Tests\Support\TimesAreToldInUtc;
 
 abstract class TestCase extends BaseTestCase
 {
-    use KeepsTheSchema, LegalWritesLeaveATrace, LooksForAFigure, RawConditionsAreBracketed;
+    use KeepsTheSchema, LegalWritesLeaveATrace, LooksForAFigure, RawConditionsAreBracketed, TimesAreToldInUtc;
 
     protected function setUp(): void
     {
@@ -40,6 +41,7 @@ abstract class TestCase extends BaseTestCase
 
         $this->watchRawConditions();
         $this->watchTheTrail();
+        $this->watchTimes();
 
         // No test asks a name service. Every invented name leads to one public address; a test about
         // where a name leads binds its own.

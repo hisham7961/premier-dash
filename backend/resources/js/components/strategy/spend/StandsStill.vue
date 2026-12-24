@@ -35,7 +35,7 @@ const banners = computed(() => {
         ...(company ? [{ ...said(company, company.what === 'reading' ? 'companyReading' : 'company'), ends: true }] : []),
         ...usedUp.map((one) => ({
             key: `used-${one.id}`, ends: true, body: null,
-            title: t(`strategy.spend.still.${one.cause === 'asks' ? 'asks' : 'usedUp'}`, { work: one.module ? asWritten(inLocale(one.module, 'name', locale.value)) : t('strategy.spend.budgets.all') }),
+            title: t(`strategy.spend.still.${one.cause === 'asks' ? 'asks' : 'usedUp'}`, { work: asWritten(inLocale(one.work, 'name', locale.value)) }),
         })),
     ];
 });

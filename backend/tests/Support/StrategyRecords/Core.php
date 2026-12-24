@@ -19,6 +19,7 @@ use App\Models\LegalEntity;
 use App\Models\StrategyCompany;
 use App\Models\StrategyEvidence;
 use App\Models\StrategyEvidenceLink;
+use App\Models\StrategyEvidenceSighting;
 use App\Models\StrategyParty;
 use App\Models\StrategyPartyRole;
 use App\Models\StrategyProfileVersion;
@@ -36,6 +37,7 @@ final class Core implements OneOfEach
             'version of a strategic profile' => StrategyProfileVersion::class,
             'evidence of the strategic center' => StrategyEvidence::class,
             'what that evidence is to a record' => StrategyEvidenceLink::class,
+            'a later day it was seen on' => StrategyEvidenceSighting::class,
             'weights of a score' => StrategyScoreModel::class,
             'weights somebody proposed' => StrategyScoreProposal::class,
             'score' => StrategyScore::class,
@@ -52,9 +54,11 @@ final class Core implements OneOfEach
             $version = StrategyProfileVersion::make($company, [], $by);
 
             $desk = app(EvidenceDesk::class);
-            $desk->attach($version, $desk->keep($company, new EvidenceDraft(
-                EvidenceKind::STATEMENT, ['text' => 'Invented', 'by' => $by->id], Standing::OWNER_STATED,
-            )), EvidenceKind::SUPPORTS);
+            $said = static fn (string $day): EvidenceDraft => new EvidenceDraft(
+                EvidenceKind::STATEMENT, ['text' => 'Invented', 'by' => $by->id], Standing::OWNER_STATED, observedAt: new \DateTimeImmutable($day),
+            );
+            $desk->attach($version, $desk->keep($company, $said('2026-01-01')), EvidenceKind::SUPPORTS);
+            $desk->keep($company, $said('2026-01-02'));
 
             StrategyScoreModel::query()->create($its + [
                 'model' => 'invented.score', 'version' => 2, 'weights' => ['part' => '1'], 'least_coverage' => '50', 'because' => 'Invented', 'changed_by' => $by->id,

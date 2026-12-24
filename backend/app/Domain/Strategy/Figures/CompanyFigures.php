@@ -181,6 +181,12 @@ final readonly class CompanyFigures
         return $this->needsFor($this->books->of($company), $company, $ids, $dimensions);
     }
 
+    /** Whether a figure says how something stands on one day, the last of those asked about, and not what happened over them. */
+    public static function standsOnOneDay(string $id): bool
+    {
+        return (self::OF_A_PERIOD[$id][3] ?? false) || self::isAsItStands($id);
+    }
+
     /** @return list<string> every figure that can be asked for by its name */
     public static function ids(): array
     {
@@ -368,10 +374,13 @@ final readonly class CompanyFigures
         return $this->entities->user() ?? $this->companies->user();
     }
 
-    /** Unattended work holds itself to the company it is about. A request without a reader has done no such thing. */
+    /**
+     * Unattended work holds itself to the company it is about. A request without a reader has done no such thing,
+     * and work held to one company has done it for no other.
+     */
     private function isForNobody(LegalEntity $company): bool
     {
-        return $this->companies->answersOnNobodysBehalf() || $this->entities->ids() === [(int) $company->id];
+        return $this->entities->ids() === [(int) $company->id];
     }
 
     private static function isAsItStands(string $id): bool

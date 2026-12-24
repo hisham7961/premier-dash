@@ -13,6 +13,7 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
 use App\Domain\Research\Limits\ResearchBudgets;
+use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Limits\Unit;
 use App\Domain\Strategy\Approval\ApprovedRecord;
 use App\Domain\Strategy\Approval\HearsItIsNotAskedAnyMore;
@@ -21,9 +22,11 @@ use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Profile\Knowledge;
+use App\Models\AiProvider;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
+use App\Models\ResearchPause;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -186,9 +189,19 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
         $this->budgets->withdraw($record, $by);
     }
 
-    public static function workOf(ResearchBudget $budget, string $locale): string
+    /** The work a budget is for, or that its pause stopped: all of it or one kind, one watchlist of it, one paid source of it. */
+    public static function workOf(ResearchBudget|ResearchPause $one, string $locale): string
     {
-        return $budget->module === null ? (string) __('strategy_spend.all_research', locale: $locale) : (string) __('strategy_spend.modules.'.$budget->module, locale: $locale);
+        $work = (string) __($one->module === null ? 'strategy_spend.all_research' : 'strategy_spend.modules.'.$one->module, locale: $locale);
+        $work = $one->watchlist_id === null ? $work : (string) __('strategy_spend.one_watchlist', ['work' => $work], $locale);
+
+        return $one->provider === null ? $work : (string) __('strategy_spend.one_source', ['work' => $work, 'source' => self::sourceNamed($one->provider, $locale)], $locale);
+    }
+
+    private static function sourceNamed(string $key, string $locale): string
+    {
+        return $key === RunAllowance::PAID_SEARCH ? (string) __('strategy_spend.paid_search', locale: $locale)
+            : (string) (AiProvider::query()->where('key', $key)->first()?->getAttribute($locale === 'ar' ? 'name_ar' : 'name') ?? $key);
     }
 
     /**
@@ -240,13 +253,15 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
         $today = $this->clock->today($company);
         $given = array_filter(['month' => $says['month_money'] ?? null, 'day' => $says['day_money'] ?? null, 'run' => $says['run_money'] ?? null], static fn (mixed $one): bool => $one !== null);
         $currency = strtoupper((string) ($says['currency'] ?? 'USD'));
-        $usd = ['rate_on' => $currency === 'USD' || $given === [] ? null : $today->toDateString()];
+        $books = $this->books->of($company)->companyIds()[0] ?? null;
+        // Where no rate was published on the day itself, the last one before it holds, and that is the day told.
+        $usd = ['rate_on' => $currency === 'USD' || $given === [] ? null : $today->subDays((int) CurrencyConverter::make()->conversionAgeDays($currency, 'USD', $today, $books))->toDateString()];
 
         foreach ($given as $window => $amount) {
             try {
                 // Down, never up: a budget is not made larger by rounding.
                 $usd[$window.'_usd'] = CurrencyConverter::make()
-                    ->convertRaw((string) $amount, $currency, 'USD', $today, $this->books->of($company)->companyIds()[0] ?? null)
+                    ->convertRaw((string) $amount, $currency, 'USD', $today, $books)
                     ->amount->toScale(6, RoundingMode::Down)->__toString();
             } catch (MissingExchangeRateException) {
                 return null;

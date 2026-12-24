@@ -141,6 +141,9 @@ final class CurrencyConverterTest extends TestCase
 
         self::assertSame(0, $this->converter->rateAgeOn('SAR', 'KWD', $published));
         self::assertSame(31, $this->converter->rateAgeOn('SAR', 'KWD', $published->addDays(31)));
+        // The same day, begun three hours earlier than in UTC or five hours later.
+        self::assertSame(31, $this->converter->rateAgeOn('SAR', 'KWD', $published->addDays(31)->shiftTimezone('Asia/Kuwait')));
+        self::assertSame(31, $this->converter->rateAgeOn('SAR', 'KWD', $published->addDays(31)->shiftTimezone('America/New_York')));
         self::assertSame(0, $this->converter->conversionAgeDays('SAR', 'KWD', $published, $this->companyId));
         self::assertSame(31, $this->converter->conversionAgeDays('SAR', 'KWD', $published->addDays(31), $this->companyId));
 

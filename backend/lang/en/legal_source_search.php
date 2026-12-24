@@ -17,6 +17,8 @@ return [
 
     'why' => [
         'at_the_limit' => 'The spending limit of the assistant does not cover a search, so nothing was looked for.',
+        'no_spending_limit' => 'No spending limit of the assistant applied to whoever asked, so nothing was looked for.',
+        'research_stands_still' => 'All research on the web was paused when its turn came, so nothing was looked for.',
         'no_model_connected' => 'The assistant was no longer connected when its turn came.',
         'no_model_that_searches' => 'No model that searches the web was allowed to be asked any more.',
         'no_answer' => 'The model did not answer, so nothing was found.',
@@ -46,6 +48,7 @@ return [
         'no_model_that_searches' => 'None of the models connected is recorded as one that searches the web.',
         'no_price_for_a_search' => 'What a web search costs is not recorded for the model, so no spending limit could hold it.',
         'no_spending_limit' => 'No spending limit of the assistant applies to you. A search is only made under one.',
+        'research_stands_still' => 'All research on the web is paused, so nothing is searched until somebody lets it go on.',
         'searched_already' => 'This subject is being looked for already. What turns up appears here.',
         'taken_up_already' => 'Somebody has entered this one already.',
     ],
