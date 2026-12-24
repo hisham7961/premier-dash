@@ -6,16 +6,27 @@ namespace Tests\Feature\Strategy\Board;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Board\NumbersInWords;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Evidence\EvidenceDraft;
+use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\Words;
+use App\Domain\Strategy\Said;
+use App\Domain\Strategy\Standing;
 use App\Models\StrategyBoardWords;
 use App\Models\StrategyFind;
+use App\Models\StrategyParty;
+use App\Models\StrategyRivalChange;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\SitsWithTheBoard;
 use Tests\Support\StrategyRecords\Look;
+use Tests\Support\StrategyRecords\Markets;
+use Tests\Support\StrategyRecords\Presence;
+use Tests\Support\StrategyRecords\Rivals;
 use Tests\TestCase;
 
 /** What leaves the board as words of a model or as a file, and what is kept back. */
@@ -103,6 +114,52 @@ final class WordsAndReportsTest extends TestCase
         $this->assertStringContainsString('Rows were left out', $text);
         $this->report(['from' => '2025-01-01'])->assertUnprocessable();
         $this->callAs($this->approver, 'POST', $this->at('research-report', $this->ownBooks), ['from' => '2027-06-01', 'to' => '2027-06-02', 'format' => 'csv'])->assertCreated();
+    }
+
+    #[Test]
+    public function what_changed_at_competitors_and_in_markets_leaves_with_its_source_and_the_day_it_was_read(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, ...self::EXPORTS]);
+        (new Rivals)->makeFor($this->ours, $this->owner);
+        (new Markets)->makeFor($this->ours, $this->owner);
+        (new Presence)->makeFor($this->ours, $this->owner);
+        // The change was read on a page, on the evening of the 30th in London and already the 31st in Kuwait.
+        $this->unattended($this->ours, function (): void {
+            $desk = app(EvidenceDesk::class);
+            $change = StrategyRivalChange::query()->sole();
+            $change->update(['said' => Said::of('strategy_guard.incident', ['title' => 'Invented soap costs more'])->toKept(), 'weight' => 'material']);
+            $kept = $desk->keep($this->ours, new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => 'Seen', 'by' => (int) $this->owner->id, 'address' => 'https://quay.example.test/soap'], Standing::OBSERVED_PUBLIC, Said::of('strategy_guard.incident', ['title' => 'Seen']), observedAt: CarbonImmutable::parse('2027-01-30 22:00:00')));
+            $desk->attach($change, $kept, EvidenceKind::SUPPORTS);
+        });
+        $this->travelTo('2027-06-02 09:00:00');
+        $days = ['from' => '2027-01-31', 'to' => '2027-01-31'];
+        $rows = $this->rowsOf((string) $this->report($days)->assertCreated()->json('data.download_url'));
+        $by = array_column($rows, null, 0);
+
+        $this->assertSame(['Changed at a competitor', '2027-01-31', 'Quay Goods', '', 'Major', 'Invented soap costs more', 'https://quay.example.test/soap', '2027-01-31'], $by['Changed at a competitor']);
+        $this->assertSame(['Seen of a market', '2027-01-31', 'Invented niche', 'Demand. Invented'], [$by['Seen of a market'][0], $by['Seen of a market'][1], $by['Seen of a market'][2], $by['Seen of a market'][5]]);
+        $this->assertSame(['Invented need', 'Not decided yet'], [$by['Gap in a market'][2], $by['Gap in a market'][4]]);
+        $this->assertSame(['quay.example.test', 'https://quay.example.test/about', '2027-01-31'], [$by['Our name elsewhere'][2], $by['Our name elsewhere'][6], $by['Our name elsewhere'][7]]);
+
+        // Whoever was said to be no competitor leaves no line, and another company's file has none of this.
+        $this->unattended($this->ours, fn () => StrategyParty::query()->where('name', 'Quay Goods')->update(['state' => StrategyParty::REJECTED, 'decided_because' => 'Not one']));
+        $this->assertNotContains('Changed at a competitor', array_column($this->rowsOf((string) $this->report($days)->json('data.download_url')), 0));
+    }
+
+    /** @return list<list<string>> the lines of a file, as a table reads them */
+    private function rowsOf(string $address): array
+    {
+        $file = $this->callAs($this->insider, 'GET', $address)->assertOk();
+        $held = fopen('php://memory', 'r+b');
+        fwrite($held, (string) ($file->streamedContent() ?: $file->getContent()));
+        rewind($held);
+        $rows = [];
+
+        while (($row = fgetcsv($held, escape: '')) !== false) {
+            $rows[] = array_map(strval(...), $row);
+        }
+
+        return $rows;
     }
 
     /** @param  array<string, string>  $with */

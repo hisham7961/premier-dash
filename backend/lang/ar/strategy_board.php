@@ -138,9 +138,10 @@ return [
         ],
     ],
     'report' => [
-        'title' => 'نتائج البحث: :company', 'columns' => ['part' => 'القسم', 'on' => 'اليوم', 'what' => 'الموضوع', 'where' => 'المكان', 'state' => 'الحالة', 'said' => 'المعروف عنه', 'sources' => 'قُرئ في'],
-        'parts' => ['run' => 'بحث', 'find' => 'نتيجة', 'change' => 'تغيّر'], 'runs' => ['waiting' => 'ينتظر', 'running' => 'جارٍ', 'paused' => 'متوقف مؤقتاً', 'finished' => 'انتهى', 'stopped' => 'أوقف', 'failed' => 'تعذّر'],
-        'finds' => ['suggested' => 'لم يُحسم بعد', 'confirmed' => 'مؤكد', 'excluded' => 'مستبعد', 'rejected' => 'مرفوض'], 'weights' => ['major' => 'كبير', 'notable' => 'ملحوظ', 'minor' => 'بسيط'],
+        'title' => 'نتائج البحث: :company', 'columns' => ['part' => 'القسم', 'on' => 'اليوم', 'what' => 'الموضوع', 'where' => 'المكان', 'state' => 'الحالة', 'said' => 'المعروف عنه', 'sources' => 'قُرئ في', 'read_on' => 'يوم القراءة'],
+        'parts' => ['run' => 'بحث', 'find' => 'نتيجة', 'change' => 'تغيّر', 'rival' => 'تغيّر لدى منافس', 'market' => 'معلومة عن سوق', 'gap' => 'فجوة في سوق', 'mention' => 'ذكر اسمنا'], 'runs' => ['waiting' => 'ينتظر', 'running' => 'جارٍ', 'paused' => 'متوقف مؤقتاً', 'finished' => 'انتهى', 'stopped' => 'أوقف', 'failed' => 'تعذّر'],
+        'finds' => ['suggested' => 'لم يُحسم بعد', 'confirmed' => 'مؤكد', 'excluded' => 'مستبعد', 'rejected' => 'مرفوض'], 'weights' => ['material' => 'كبير', 'major' => 'كبير', 'notable' => 'ملحوظ', 'minor' => 'بسيط'],
+        'units' => ['percent' => '%', 'days' => 'يوم', 'index' => 'على المؤشر'],
         'looked' => 'بحث', 'gaps' => 'تعذّر الوصول إليه أو قراءته، وعدده :count', 'stands_on_public_sources' => 'قُرئت من مصادر عامة. وما لا تظهره لا يعني أنه غير موجود في السوق.', 'nothing_was_looked_for' => 'لم يبدأ أي بحث في هذه الأيام، فغياب النتائج لا يعني أنه لا شيء.',
         'not_everything_was_reached' => 'أبحاث لم تصل إلى كل ما طلبته، وعددها :count', 'rows_left_out' => 'حُذفت صفوف تستند إلى ما لا يمكنك الاطلاع عليه.', 'there_is_more' => 'ينتهي كل قسم بعد :count صف. اختر أياماً أقل للحصول على الباقي.',
     ],
