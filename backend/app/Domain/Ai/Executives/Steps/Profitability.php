@@ -17,6 +17,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Models\LegalExecutiveStep;
@@ -114,7 +115,14 @@ final readonly class Profitability implements ExecutiveStep
 
         $mayRead = static fn (string $permission, Metric $figure): Metric => $at->by->hasPermission($permission)
             ? $figure : Metric::unavailable(Unavailable::NOT_PERMITTED, null, ['permission' => $permission]);
-        $profit = $mayRead(Permissions::FINANCE_VIEW_PROFIT, $read->profit());
+        // An account somebody closed is in every total it is part of, and the step is kept for later readers.
+        $closed = static fn (array $types): ?Metric => AccountsClosed::whyNotTo($at->by, $at->entity, $at->from(), $at->to(), $types);
+        $profit = $mayRead(Permissions::FINANCE_VIEW_PROFIT, $closed(['income', 'expense']) ?? $read->profit());
+
+        if ($closed(['income', 'expense']) === null && AccountsClosed::areUsed($at->entity, $at->from(), $at->to(), ['income', 'expense'])) {
+            $told->permissions[] = Permissions::BOOKS_VIEW_SENSITIVE;
+        }
+
         $currency = $profit->money()?->currency;
         [$charged, $rules] = $this->tax->charged($at->entity, $at->from(), $at->to(), $at->by);
         $tax = $currency === null ? $charged : self::inTheSameMoney($charged, $currency);
@@ -130,7 +138,7 @@ final readonly class Profitability implements ExecutiveStep
             $told->found('own_books_not_approved', [], StepTold::UNKNOWN)->doubt('own_books_not_approved');
         }
 
-        $told->figure('own_income', $read->turnover(), LegalExecutiveStep::MEASURED);
+        $told->figure('own_income', $closed(['income']) ?? $read->turnover(), LegalExecutiveStep::MEASURED);
         $told->figure('net_profit', $profit, LegalExecutiveStep::MEASURED);
         $told->restsOn($rules);
         $told->figure('tax_on_profit', $charged, LegalExecutiveStep::ESTIMATED, null, [], 'tax_rules', StepTold::ofRules($rules));

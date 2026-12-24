@@ -430,8 +430,8 @@ final class LegalSimulation
         }
 
         $asOf = $legal->day();
-        $read = static fn (LegalEntity $entity, string $figure, string $window, array $there = []): Metric => $disclosure->measured(
-            static fn (): Metric => $record->figure($entity, $figure, $window, $asOf, ...$there),
+        $read = static fn (LegalEntity $entity, string $figure, string $window, array $there = []): Metric => $disclosure->soldBy(
+            $entity, $asOf->toDateString(), static fn (): Metric => $record->figure($entity, $figure, $window, $asOf, ...$there),
         );
 
         /** @var Closure(LegalEntity, string, string): array{0: Metric, 1: bool} $sold */

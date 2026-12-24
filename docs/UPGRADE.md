@@ -465,8 +465,8 @@ an account.
 - Where lines are left out, the page says how many and of which kinds, that the view may be incomplete, and
   gives no balance.
 - A file asks again when it is taken, and a standing delivery each time it is sent.
-- Name the accounts of stock and of loans on the accounts page. One that nobody named is of no kind, and is
-  counted and not shown.
+- Name the accounts of stock and of loans on the accounts page. One that nobody named is of no kind: it is
+  shown to whoever holds the permission of every kind for that company, and counted for everybody else.
 
 ### Who decides, and who counts as a second person
 

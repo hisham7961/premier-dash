@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Api;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Business\LedgerDisclosure;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,15 +24,10 @@ use Tests\TestCase;
  *
  * ## The part that needed more thought than the walk
  *
- * `LedgerDisclosure` is an allowlist. It narrows the ledger to five account shapes — expense,
- * income, receivable, payable, liquidity — and **two of the five legs of an ordinary invoice are
- * none of them**. The tax posts to a liability. The stock-valuation half of the cost of the sale
- * posts to a current asset. Neither belongs to any segment, so both are withheld from every
- * reader, including one holding all six finance permissions.
- *
- * That is not a fault in the disclosure map: it is written against Odoo's own portable
- * classification rather than against account codes, and nobody has yet decided who may read a tax
- * or inventory account. It is a fault only if the list does not say so.
+ * `LedgerDisclosure` is an allowlist, and two of the five legs of an ordinary invoice may be of no
+ * kind it knows: the tax posts to a liability and the stock half of the cost of the sale to a current
+ * asset, and until a tax is read on the one and the other is named, nothing says what they are. Such a
+ * line opens for whoever holds every kind and is counted for everybody else.
  *
  * A journal entry whose rows do not sum to zero is not a journal entry. A reader who adds these up
  * and finds they do not balance has been told something false by omission — so the list reports
@@ -108,12 +105,17 @@ final class InvoiceLedgerItemsTest extends TestCase
 
     /**
      * Nothing recorded says what these two accounts are: no tax was read on the line, and nobody named
-     * the account of the stock. So no permission opens them, and the count says that they are there.
+     * the account of the stock. Whoever holds every kind reads them, and to a reader who lacks one the
+     * count says that they are there.
      */
     #[Test]
-    public function a_line_of_no_known_kind_is_withheld_from_every_reader_and_the_count_says_so(): void
+    public function a_line_of_no_known_kind_is_withheld_from_whoever_lacks_a_kind_and_the_count_says_so(): void
     {
         $this->actingAs($this->userWithEverything([$this->companyId]));
+        $whole = $this->ledgerItems();
+        self::assertSame([5, [], false, '0.000000'], [$whole['lines_shown'], $whole['withheld'], $whole['partial'], $whole['balance_shown']]);
+
+        $this->actingAs($this->readerOfAllButStock());
 
         $items = $this->ledgerItems();
 
@@ -138,7 +140,7 @@ final class InvoiceLedgerItemsTest extends TestCase
     #[Test]
     public function no_balance_is_given_while_a_line_is_withheld(): void
     {
-        $this->actingAs($this->userWithEverything([$this->companyId]));
+        $this->actingAs($this->readerOfAllButStock());
 
         $items = $this->ledgerItems();
 
@@ -155,6 +157,16 @@ final class InvoiceLedgerItemsTest extends TestCase
         self::assertSame('KWD', $items['currency']);
         self::assertFalse($items['partial']);
         self::assertNull($items['incomplete']);
+    }
+
+    private function readerOfAllButStock(): User
+    {
+        $kinds = array_column(LedgerDisclosure::segments(), 'permission');
+
+        return $this->userWith(
+            [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_JOURNAL_DETAILS, ...array_diff($kinds, [Permissions::FINANCE_VIEW_STOCK_JOURNALS])],
+            [$this->companyId],
+        );
     }
 
     #[Test]
@@ -211,7 +223,7 @@ final class InvoiceLedgerItemsTest extends TestCase
 
         $this->actingAs($this->userWithEverything([$this->companyId]));
 
-        self::assertSame(3, $this->ledgerItems()['lines_shown']);
+        self::assertSame(5, $this->ledgerItems()['lines_shown']);
     }
 
     #[Test]

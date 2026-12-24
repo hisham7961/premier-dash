@@ -91,8 +91,10 @@ class ClosingPackageController extends Controller
     {
         $user = $this->user($request);
 
-        if (! ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package))) {
-            $lacks = ReportPackages::whatIsMissing((string) $package->kind, $user, self::carriedBy($package));
+        $ofTheBooks = ClosingPackages::whatTheBooksLack($package->period, $user);
+
+        if ($ofTheBooks !== null || ! ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package))) {
+            $lacks = ReportPackages::whatIsMissing((string) $package->kind, $user, self::carriedBy($package)) ?? $ofTheBooks;
             $needs = MissingPermission::field($lacks, $user) ?? ['en' => '', 'ar' => ''];
 
             return response()->json([
@@ -125,7 +127,7 @@ class ClosingPackageController extends Controller
     {
         $overtaken = $this->packages->overtaken($package, $period, $stateNow);
         $export = $package->export;
-        $may = ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package));
+        $may = ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package)) && ClosingPackages::whatTheBooksLack($period, $user) === null;
 
         return [
             'id' => (int) $package->id,

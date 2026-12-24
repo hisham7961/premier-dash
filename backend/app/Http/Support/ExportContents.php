@@ -14,8 +14,10 @@ use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportRunner;
 use App\Http\Controllers\Api\V1\ExportController;
 use App\Http\Support\Consolidation\GroupAccess;
+use App\Models\ClosingPackage;
 use App\Models\ReportExport;
 use App\Models\User;
+use App\Providers\Legal\ClosingPackages;
 
 /**
  * Whether somebody may read what is in a file that was made earlier.
@@ -71,7 +73,8 @@ final class ExportContents
             $key === ReportRunner::AD_HOC => is_array($query)
                 ? $user->firstMissing(Permissions::filesNeed(MetricRegistry::permissionsBehind((array) ($query['metrics'] ?? []))))
                 : $user->firstMissing(Permissions::filesNeed([...self::askedOnItsPage($export) ?? [], ...self::reliedOn($export)])),
-            ReportPackages::has($key) => ReportPackages::whatIsMissing($key, $user, array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)))),
+            ReportPackages::has($key) => ReportPackages::whatIsMissing($key, $user, array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...))))
+                ?? self::whatTheBooksOfAPackageLack($export, $user),
             ReportCatalogue::has($key) => ReportCatalogue::get($key)->whatIsMissing($user)
                 ?? ReportCatalogue::get($key)->whatAFileLacks($user)
                 ?? $user->firstMissing(Permissions::filesNeed(self::reliedOn($export)))
@@ -98,7 +101,7 @@ final class ExportContents
         if (ReportPackages::has($export->report_key)) {
             $carries = array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)));
 
-            return ReportPackages::permits($export->report_key, $user, $carries);
+            return ReportPackages::permits($export->report_key, $user, $carries) && self::whatTheBooksOfAPackageLack($export, $user) === null;
         }
 
         // A key the catalogue has since dropped is withdrawn rather than permitted, because nothing
@@ -201,6 +204,14 @@ final class ExportContents
         $asks = self::askedOnItsPage($export);
 
         return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user) && self::readsTheseBooks($export, $user);
+    }
+
+    /** A package of a period says what the books of that company say, so it opens to whoever may read those. */
+    private static function whatTheBooksOfAPackageLack(ReportExport $export, User $user): ?string
+    {
+        $period = ClosingPackage::query()->where('report_export_id', $export->id)->first()?->period;
+
+        return $period === null ? null : ClosingPackages::whatTheBooksLack($period, $user);
     }
 
     /** A file out of the books a legal entity keeps here is held to what its reader may do with those books. */

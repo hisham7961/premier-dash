@@ -409,6 +409,7 @@ return [
     'threshold_forecast_needs_finance_view' => 'A projected crossing may only be read by someone '
         .'who may read this business\'s own figures. The limits themselves are public legal '
         .'knowledge and are readable on the threshold screen without this permission.',
+    'threshold_forecast_needs_closed_accounts' => 'A projected crossing is worked out from accounts of these books that are closed to this account. Reading it takes the permission for sensitive accounts of the books.',
     'threshold_forecast_needs_every_company' => 'A projected crossing is worked out from every '
         .'company of this legal entity, and you do not hold all of them. The limits themselves are '
         .'readable on the threshold screen.',

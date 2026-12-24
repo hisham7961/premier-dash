@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\LimitCurrency;
@@ -85,13 +86,16 @@ class LegalThresholdController extends Controller
         // `hasPermission`, which is how this platform asks: `can()` goes through Laravel's gate
         // and this codebase registers no ability by that name, so it would answer false for
         // everybody and withhold the figures from the readers entitled to them.
-        $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
-
         $asOf = $this->clock->date($entity);
+        $closed = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true
+            ? AccountsClosed::whyNotTheTurnoverTo($request->user(), $entity, null, $asOf->toDateString())
+            : ThresholdPosition::withheld();
+        $mayReadFigures = $closed === null;
+
         $everyBookIsOpen = EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
         $kept = RegistrationDisclosure::visibleTo($request->user())->why((int) $entity->id);
         $position = $this->thresholds->for(
-            $entity, $asOf, $mayReadFigures, sinceWhen: $mayReadFigures && $everyBookIsOpen, maySeeRegistrations: $kept === null,
+            $entity, $asOf, $mayReadFigures, sinceWhen: $mayReadFigures && $everyBookIsOpen, maySeeRegistrations: $kept === null, closed: $closed,
         );
 
         // The last day to register is the duty's own, read from it. It says that the limit was passed as
@@ -185,6 +189,12 @@ class LegalThresholdController extends Controller
         }
 
         $asOf = $this->clock->date($entity);
+
+        // A day worked out of a figure that is closed would say what the figure is.
+        if (AccountsClosed::whyNotTheTurnoverTo($request->user(), $entity, null, $asOf->toDateString()) !== null) {
+            return self::refused('legal.threshold_forecast_needs_closed_accounts');
+        }
+
         $horizon = (int) ($data['horizon'] ?? 12);
         $historyMonths = (int) ($data['history_months'] ?? 36);
 

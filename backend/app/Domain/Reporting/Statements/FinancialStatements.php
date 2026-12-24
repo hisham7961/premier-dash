@@ -30,8 +30,8 @@ final class FinancialStatements
     /** @var list<string> */
     public const ALL = [self::TRIAL_BALANCE, self::BALANCE_SHEET, self::PROFIT_AND_LOSS, self::CASH_FLOW];
 
-    /** @var list<string> */
-    private const TO_TAKE_COST_OF_SALES_AWAY = [Permissions::FINANCE_VIEW_COST_OF_SALES, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS];
+    /** What the profit and loss names for whoever may see it, by the part of the ledger it is of. */
+    private const NAMED_FOR_SOME = ['cost_of_sales' => Permissions::FINANCE_VIEW_COST_OF_SALES, 'owners' => Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS];
 
     public function __construct(
         private readonly AuthorityInView $authority,
@@ -61,12 +61,16 @@ final class FinancialStatements
     public function rows(string $kind, string $from, string $to, User $reader): array
     {
         $rows = [];
-        $inDetail = $kind === self::PROFIT_AND_LOSS ? $this->costOfSalesOpenFor($reader) : [];
+        $open = $kind === self::PROFIT_AND_LOSS ? $this->namedFor($reader) : [];
 
         foreach ($this->companies->companies() as $company) {
             $statement = $this->of($kind, $company, $from, $to);
 
-            if ($kind === self::PROFIT_AND_LOSS && ! in_array((int) $company->id, $inDetail, true)) {
+            if ($kind === self::PROFIT_AND_LOSS && ! in_array((int) $company->id, $open['owners'], true)) {
+                $statement = ProfitAndLoss::withoutSensitiveAccounts($statement, LedgerDisclosure::accountsOfOwners((int) $company->odoo_connection_id), $reader);
+            }
+
+            if ($kind === self::PROFIT_AND_LOSS && ! in_array((int) $company->id, $open['cost_of_sales'], true)) {
                 $statement = ProfitAndLoss::withoutCostOfSalesInDetail($statement, $reader);
             }
 
@@ -84,26 +88,37 @@ final class FinancialStatements
      */
     public function reliesOn(string $kind, User $reader): array
     {
-        return $kind === self::PROFIT_AND_LOSS && $this->mayTakeCostOfSalesAway($reader) ? self::TO_TAKE_COST_OF_SALES_AWAY : [];
+        $taken = $kind === self::PROFIT_AND_LOSS
+            ? array_values(array_filter(self::NAMED_FOR_SOME, static fn (string $permission): bool => self::mayTakeAway($reader, $permission))) : [];
+
+        return $taken === [] ? [] : [...$taken, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS];
     }
 
     /**
      * On a page each company by itself. In a file for all of them or for none, because the file is opened
      * again as a whole.
      *
-     * @return list<int>
+     * @return array{cost_of_sales: list<int>, owners: list<int>} the companies each part is named for
      */
-    private function costOfSalesOpenFor(User $reader): array
+    private function namedFor(User $reader): array
     {
-        return match (true) {
-            ! $this->authority->isForAFile() => LedgerDisclosure::visibleByCompany($reader, $this->companies->ids())['cost_of_sales'] ?? [],
-            $this->mayTakeCostOfSalesAway($reader) => $this->companies->ids(),
-            default => [],
-        };
+        $companies = $this->companies->ids();
+        $onAPage = $this->authority->isForAFile() ? null : LedgerDisclosure::visibleByCompany($reader, $companies);
+        $named = [];
+
+        foreach (self::NAMED_FOR_SOME as $part => $permission) {
+            $named[$part] = match (true) {
+                $onAPage !== null => $onAPage[$part] ?? [],
+                self::mayTakeAway($reader, $permission) => $companies,
+                default => [],
+            };
+        }
+
+        return $named;
     }
 
-    private function mayTakeCostOfSalesAway(User $reader): bool
+    private static function mayTakeAway(User $reader, string $permission): bool
     {
-        return $reader->firstMissing(self::TO_TAKE_COST_OF_SALES_AWAY) === null;
+        return $reader->firstMissing([$permission, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS]) === null;
     }
 }

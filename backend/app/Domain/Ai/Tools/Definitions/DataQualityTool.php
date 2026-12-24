@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools\Definitions;
 
+use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Identities;
@@ -107,9 +108,9 @@ final class DataQualityTool implements AiTool, OpensMore
 
     public function opens(array $arguments): array
     {
-        // How much the tax here and in Odoo differ by, which is said to differ without it, and how much of
+        // How much a figure here and in Odoo differ by, which is said to differ without it, and how much of
         // the expenses is of a kind not known.
-        return [...Permissions::figuresNeed(Permissions::FINANCE_VIEW_TAX), Permissions::FINANCE_VIEW_EXPENSES];
+        return [...ComparedWithOdoo::everyPermission(), Permissions::FINANCE_VIEW_EXPENSES];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

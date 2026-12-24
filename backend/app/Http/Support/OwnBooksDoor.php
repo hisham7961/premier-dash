@@ -118,9 +118,7 @@ final class OwnBooksDoor
      */
     public static function whyNotTheClosed(User $reader, LegalEntity $entity, ?string $from = null, ?string $to = null, ?array $types = null): ?Metric
     {
-        return self::seesTheClosed($reader, (int) $entity->id) || ! AccountsClosed::areUsed($entity, $from, $to, $types)
-            ? null
-            : TaxDisclosure::withheld(Permissions::BOOKS_VIEW_SENSITIVE, $reader);
+        return AccountsClosed::whyNotTo($reader, $entity, $from, $to, $types);
     }
 
     public static function seesTheClosed(User $reader, int $entityId): bool
