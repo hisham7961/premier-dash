@@ -261,7 +261,7 @@ final class UnusualEntries extends CompanyCheck
         $accounts = $books->table('accounting_entry_lines', 'l')
             ->groupBy('l.move_odoo_id')
             ->selectRaw('l.move_odoo_id, sum(l.debit::numeric) as total, max(l.company_currency_code) as money')
-            ->selectRaw('string_agg(distinct '.LedgerDisclosure::segmentOf('l').", ',') as segments");
+            ->selectRaw('string_agg(distinct '.LedgerDisclosure::kindOf('l').", ',') as segments");
 
         return $entries
             ->leftJoinSub($accounts, 'inside', 'inside.move_odoo_id', '=', 'e.odoo_id')

@@ -78,7 +78,7 @@ final class LedgerController extends Controller
             ...ListQuery::rules(self::SORTABLE),
             'search' => ['sometimes', 'string', 'max:120'],
             'segment' => ['sometimes', 'array'],
-            'segment.*' => [Rule::in(array_keys(LedgerDisclosure::segments()))],
+            'segment.*' => [Rule::in(array_keys(LedgerDisclosure::names()))],
             'accounting_account_id' => ['sometimes', 'integer'],
             'account_code' => ['sometimes', 'string', 'max:64'],
             'account_type' => ['sometimes', 'string', 'max:64'],
@@ -112,7 +112,7 @@ final class LedgerController extends Controller
         $refused = array_values(array_diff($asked, $open));
 
         if ($refused !== []) {
-            $kinds = array_intersect_key(LedgerDisclosure::segments(), array_flip($refused));
+            $kinds = array_intersect_key(LedgerDisclosure::names(), array_flip($refused));
 
             return response()->json([
                 'error' => 'not_permitted',

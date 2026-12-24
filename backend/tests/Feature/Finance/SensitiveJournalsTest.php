@@ -11,6 +11,7 @@ use App\Domain\Access\Roles;
 use App\Domain\Business\AccountRoles;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\LedgerDisclosure;
+use App\Domain\Intelligence\Audit\EntryAccounts;
 use App\Domain\Reconciliation\FinancialMeasure;
 use App\Models\AccountingAccount;
 use App\Models\AccountingEntryLine;
@@ -190,6 +191,44 @@ final class SensitiveJournalsTest extends TestCase
         self::assertSame(9 - count($opens), array_sum(array_column($with['meta']['withheld'], 'lines')));
         self::assertStringContainsString('may be incomplete', $with['meta']['incomplete']['en']);
         self::assertStringContainsString('ناقصاً', $with['meta']['incomplete']['ar']);
+    }
+
+    /** A line of no kind could be of any, so only every kind together opens it: for the company of the line. */
+    #[Test]
+    public function a_line_of_no_kind_opens_for_whoever_holds_every_kind_for_its_company_and_for_nobody_else(): void
+    {
+        $this->line(53, $this->second, '1500', 'asset_fixed', 'asset', 'machine of the sister', '214', '0');
+        $every = array_values(array_column(LedgerDisclosure::segments(), 'permission'));
+        $none = static fn (array $body): ?array => collect($body['meta']['withheld'])->firstWhere('segment', LedgerDisclosure::UNCLASSIFIED);
+        $labels = static fn (array $body): array => array_column($body['data'], 'label');
+
+        // The owner has every kind and reads the whole ledger: nothing is left out and nothing is said to be.
+        $owner = $this->lines($this->userWith([], isOwner: true), 'companies='.$this->first->id);
+        self::assertEqualsCanonicalizing(array_keys(self::LINES), $labels($owner));
+        self::assertSame([[], null], [$owner['meta']['withheld'], $owner['meta']['incomplete']]);
+
+        // With any one of them missing the two are counted and named, and not shown.
+        foreach ($every as $missing) {
+            $body = $this->lines($this->userWith([P::DASHBOARD_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_JOURNAL_DETAILS, ...array_diff($every, [$missing])], [$this->first->id]));
+            self::assertSame([], array_intersect(['machine', 'nobody said'], $labels($body)), $missing);
+            self::assertSame(2, $none($body)['lines'] ?? null, $missing);
+        }
+
+        // Asked for by itself it is given to the one and refused to the other.
+        self::assertCount(2, $this->lines($this->userWith([], isOwner: true), 'segment[]=unclassified&companies='.$this->first->id)['data']);
+        $this->callAs($this->reader([P::FINANCE_VIEW_JOURNAL_DETAILS]), 'GET', '/api/v1/ledger/entry-lines?segment[]=unclassified')->assertForbidden();
+
+        // Every kind for one company opens nothing of no kind in its sister.
+        $reader = $this->reader([P::REPORTS_VIEW_COMBINED, P::FINANCE_VIEW_JOURNAL_DETAILS], [$this->first->id, $this->second->id]);
+        $this->give($reader, $this->first, [P::FINANCE_VIEW_TAX_JOURNALS, P::FINANCE_VIEW_STOCK_JOURNALS, P::FINANCE_VIEW_COST_OF_SALES, P::FINANCE_VIEW_SENSITIVE_ACCOUNTS]);
+        $both = $this->lines($reader, 'companies='.$this->first->id.','.$this->second->id);
+        self::assertContains('machine', $labels($both));
+        self::assertNotContains('machine of the sister', $labels($both));
+        self::assertSame(1, $none($both)['lines']);
+
+        // The amount of an entry with such a line in it, in the audit of the books, costs the same.
+        self::assertEqualsCanonicalizing($every, EntryAccounts::needs('bank,'.LedgerDisclosure::UNCLASSIFIED));
+        self::assertSame([P::FINANCE_VIEW_BANK_BALANCES], EntryAccounts::needs('bank'));
     }
 
     /** The chart of accounts is one for both, and the permission is for the company of the line. */

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Derived\LimitPlaces;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
@@ -82,7 +83,9 @@ final class LimitWatcher implements Watcher
             $seen->saw(new Sighting(
                 $code,
                 $about,
-                needs: [Permissions::FINANCE_VIEW],
+                // That a limit is near says what was turned over, and an account somebody closed may be in it.
+                needs: EntityBooks::verifiedCompanies($at->entity) === [] && AccountsClosed::areUsed($at->entity, null, $at->to, ['income'])
+                    ? [Permissions::FINANCE_VIEW, Permissions::BOOKS_VIEW_SENSITIVE] : [Permissions::FINANCE_VIEW],
                 link: '/legal/thresholds',
                 needsCompanies: EntityBooks::verifiedCompanies($at->entity),
             ));

@@ -479,7 +479,7 @@ final class ScenarioThresholds
 
         $window = (string) ($outcome['measured_over'] ?? '');
         $in = LimitCurrency::of($reading->version, $run->date());
-        $sold = fn (string $figure): Metric => $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date(), ...$there, in: $in));
+        $sold = fn (string $figure): Metric => $run->disclosure->soldBy($entity, $run->date()->toDateString(), fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date(), ...$there, in: $in));
         $measured = $sold($figure);
 
         if ($figure === DerivedFigure::TAXABLE_TURNOVER && self::holdsNothing($measured) && ! self::holdsNothing($sold(DerivedFigure::TURNOVER))) {

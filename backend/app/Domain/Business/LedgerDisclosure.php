@@ -42,12 +42,15 @@ use Illuminate\Support\Facades\DB;
  *
  * Payroll, stock and loans come from what the company said about its accounts, because Odoo has no type
  * for them. The protection of payroll is worth as much as that mapping: an account nobody classified
- * stays among the expenses. A stock or loan account nobody named is of no kind, and is closed.
+ * stays among the expenses. A stock or loan account nobody named is of no kind.
  *
  * ## What is of no kind
  *
- * Fixed and other assets, other liabilities and whatever nobody has named are opened by no permission.
- * They are counted as {@see self::UNCLASSIFIED}, so a list says that they are there.
+ * Fixed and other assets, other liabilities and whatever nobody has named could be of any kind: a loan
+ * nobody named as one looks like any other liability. No single permission opens them, and whoever holds
+ * the permission of every kind for the company of the line does, because nothing it could turn out to be
+ * is closed to them. For everybody else they are counted as {@see self::UNCLASSIFIED}, so a list says
+ * that they are there.
  *
  * ## The company of the line
  *
@@ -57,7 +60,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class LedgerDisclosure
 {
-    /** What a line is called that no permission opens, because nobody has said what its account is. */
+    /** What a line is called that is of no kind, because nobody has said what its account is. Open to whoever holds every kind. */
     public const UNCLASSIFIED = 'unclassified';
 
     /**
@@ -121,6 +124,12 @@ final class LedgerDisclosure
         ];
     }
 
+    /** @return array<string, array{label: string, label_ar: string}> what each part of the ledger is called, that of no kind last */
+    public static function names(): array
+    {
+        return [...self::segments(), self::UNCLASSIFIED => ['label' => 'Accounts nobody has classified', 'label_ar' => 'حسابات لم يصنّفها أحد']];
+    }
+
     /**
      * The segments this reader may list for everything the request is about, in the order above.
      *
@@ -139,12 +148,12 @@ final class LedgerDisclosure
             }
         }
 
-        return $open;
+        return count($open) === count(self::segments()) ? [...$open, self::UNCLASSIFIED] : $open;
     }
 
     /**
      * For which of these companies this reader may open each segment. One that is open for none of them
-     * is not in the answer.
+     * is not in the answer. {@see self::UNCLASSIFIED} is among them for the companies every kind is open for.
      *
      * @param  list<int>  $companyIds
      * @return array<string, list<int>>
@@ -152,6 +161,7 @@ final class LedgerDisclosure
     public static function visibleByCompany(User $user, array $companyIds): array
     {
         $open = [];
+        $whole = $companyIds;
 
         foreach (self::segments() as $id => $segment) {
             $for = array_values(array_intersect($companyIds, CompanyAuthority::companyIdsHolding($user, $segment['permission'])));
@@ -159,9 +169,11 @@ final class LedgerDisclosure
             if ($for !== []) {
                 $open[$id] = $for;
             }
+
+            $whole = array_values(array_intersect($whole, $for));
         }
 
-        return $open;
+        return $whole === [] ? $open : [...$open, self::UNCLASSIFIED => $whole];
     }
 
     /** Whether this reader may list any part of the ledger at all. */
@@ -180,11 +192,11 @@ final class LedgerDisclosure
      */
     public static function narrow(Builder $query, array $segments): Builder
     {
-        $known = array_values(array_intersect(array_keys(self::segments()), $segments));
+        $known = array_values(array_intersect([...array_keys(self::segments()), self::UNCLASSIFIED], $segments));
 
         return $known === []
             ? $query->whereRaw('1 = 0')
-            : $query->whereIn(DB::raw(self::segmentOf($query->getModel()->getTable())), $known);
+            : $query->whereIn(DB::raw(self::kindOf($query->getModel()->getTable())), $known);
     }
 
     /**
@@ -216,21 +228,20 @@ final class LedgerDisclosure
         $table = $query->getModel()->getTable();
         $counted = $query->toBase()
             ->reorder()
-            ->selectRaw(self::segmentOf($table).' as segment, '.$table.'.company_id as company, count(*) as lines')
+            ->selectRaw(self::kindOf($table).' as segment, '.$table.'.company_id as company, count(*) as lines')
             ->groupByRaw('1, 2')
             ->get();
         $closed = [];
 
         foreach ($counted as $row) {
-            if ($row->segment === null || ! in_array((int) $row->company, $byCompany[$row->segment] ?? [], true)) {
-                $kind = $row->segment ?? self::UNCLASSIFIED;
-                $closed[$kind] = ($closed[$kind] ?? 0) + (int) $row->lines;
+            if (! in_array((int) $row->company, $byCompany[$row->segment] ?? [], true)) {
+                $closed[$row->segment] = ($closed[$row->segment] ?? 0) + (int) $row->lines;
             }
         }
 
         $withheld = [];
 
-        foreach ([...self::segments(), self::UNCLASSIFIED => ['label' => 'Accounts nobody has classified', 'label_ar' => 'حسابات لم يصنّفها أحد']] as $id => $segment) {
+        foreach (self::names() as $id => $segment) {
             if (isset($closed[$id])) {
                 $withheld[] = ['segment' => $id, 'label' => $segment['label'], 'label_ar' => $segment['label_ar'], 'lines' => $closed[$id]];
             }
@@ -281,6 +292,20 @@ final class LedgerDisclosure
         }
 
         return "(case{$when} end)";
+    }
+
+    /** The same with a name for a line of no kind, for a reading that has to say what such a line costs. */
+    public static function kindOf(string $line): string
+    {
+        return 'coalesce('.self::segmentOf($line).", '".self::UNCLASSIFIED."')";
+    }
+
+    /** @return list<string> every permission a line of this kind costs: one of its own, and all of them for one of no kind */
+    public static function permissionsFor(string $kind): array
+    {
+        $segments = self::segments();
+
+        return isset($segments[$kind]) ? [$segments[$kind]['permission']] : array_column($segments, 'permission');
     }
 
     /**

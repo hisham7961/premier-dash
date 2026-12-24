@@ -7,7 +7,9 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Models\LegalEntity;
 use App\Models\User;
 use Closure;
 
@@ -37,6 +39,7 @@ final readonly class SimulationDisclosure
         public bool $tax,
         /** What stands in place of one for a reader who may not see it, naming what they lack. */
         private ?Metric $insteadOfTax = null,
+        private ?User $reader = null,
     ) {}
 
     public static function visibleTo(User $reader): self
@@ -49,6 +52,7 @@ final readonly class SimulationDisclosure
             simulations: $reader->hasPermission(Permissions::FINANCE_VIEW_SIMULATIONS),
             tax: $lacks === null,
             insteadOfTax: $lacks === null ? null : TaxDisclosure::withheld($lacks, $reader),
+            reader: $reader,
         );
     }
 
@@ -88,6 +92,17 @@ final readonly class SimulationDisclosure
             'This figure needs permission to view finance.',
             'يتطلب هذا الرقم صلاحية عرض المالية.',
         );
+    }
+
+    /**
+     * What one entity turned over, read out of its books: closed as well where they are kept here and an
+     * account in it was closed to this reader.
+     *
+     * @param  Closure(): Metric  $figure
+     */
+    public function soldBy(LegalEntity $entity, string $until, Closure $figure): Metric
+    {
+        return $this->measured(fn (): Metric => ($this->reader === null ? null : AccountsClosed::whyNotTheTurnoverTo($this->reader, $entity, null, $until)) ?? $figure());
     }
 
     /**

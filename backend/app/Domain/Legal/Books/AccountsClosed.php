@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Books;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalBookSensitiveAccount;
 use App\Models\LegalEntity;
@@ -67,6 +72,25 @@ final class AccountsClosed
             ->when($to !== null, static fn (Builder $some): Builder => $some->where('entry_date', '<=', $to))
             ->when($types !== null, static fn (Builder $some): Builder => $some->whereIn('account_type', $types ?? []))
             ->exists();
+    }
+
+    /**
+     * What stands in place of a figure that is partly made of accounts closed to this reader, or null where
+     * they may have it. The figure less everything they may see would be what they may not.
+     *
+     * @param  list<string>|null  $types  only accounts of these kinds
+     */
+    public static function whyNotTo(User $reader, LegalEntity $entity, ?string $from, ?string $to, ?array $types = null): ?Metric
+    {
+        return CompanyAuthority::holdsForEntity($reader, Permissions::BOOKS_VIEW_SENSITIVE, (int) $entity->id) || ! self::areUsed($entity, $from, $to, $types)
+            ? null
+            : TaxDisclosure::withheld(Permissions::BOOKS_VIEW_SENSITIVE, $reader);
+    }
+
+    /** The same of what the company turned over, which is read from these books where it has none on Odoo. */
+    public static function whyNotTheTurnoverTo(User $reader, LegalEntity $entity, ?string $from, ?string $to): ?Metric
+    {
+        return EntityBooks::verifiedCompanies($entity) === [] ? self::whyNotTo($reader, $entity, $from, $to, ['income']) : null;
     }
 
     public static function areIn(int $entityId, int $importId): bool
