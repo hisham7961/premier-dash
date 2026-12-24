@@ -135,3 +135,10 @@ test('words are sent as they were chosen, a percentage as it is written, and a r
     Object.assign(values, { activities: ['trading'], share: '49٫5', bands: [{ headcount: '3', salary: '12,000' }, { headcount: '', salary: '' }] });
     assert.deepEqual(sendable(asked, values), { activities: ['trading'], share: '49.5', bands: [{ headcount: '3', salary: '12000' }] });
 });
+
+test('what a row is known by goes back as it was read, and is not a row by itself', () => {
+    const fields = [{ key: 'themes', type: 'rows', label: 'Themes', of: [{ key: 'key', type: 'kept' }, { key: 'name', type: 'text', label: 'Name' }] }];
+    const values = openWith(fields, { themes: [{ key: 'north', name: 'North' }, { key: 'south', name: 'South' }] });
+    values.themes[1].name = '';
+    assert.deepEqual(sendable(fields, values, {}), { themes: [{ key: 'north', name: 'North' }] });
+});

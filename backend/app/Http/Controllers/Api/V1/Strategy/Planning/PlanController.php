@@ -45,7 +45,7 @@ final class PlanController extends Controller
             ->when(isset($asked['words']), static fn (Builder $query): Builder => $query->where('name', 'ilike', '%'.addcslashes($asked['words'], '%_\\').'%'))
             ->orderByRaw("case state when 'in_force' then 0 when 'draft' then 1 else 2 end")->orderByDesc('id')->paginate(25);
 
-        return response()->json(['data' => array_map(fn (StrategyPlan $one): array => $this->answer->row($who, $one, $reader), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(fn (StrategyPlan $one): array => $this->answer->row($who, $one, $reader), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage()]]);
     }
 
     public function store(BeginPlanRequest $request, LegalEntity $entity): JsonResponse

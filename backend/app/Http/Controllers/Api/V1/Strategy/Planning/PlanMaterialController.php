@@ -75,7 +75,7 @@ final class PlanMaterialController extends Controller
             ->when(isset($asked['words']), static fn (Builder $query): Builder => $query->whereRaw('said::text ilike ?', ['%'.addcslashes($asked['words'], '%_\\').'%']))
             ->whereNotIn('id', StrategyEvidence::query()->whateverItNeeds()->whereNotNull('supersedes_id')->select('supersedes_id'))->orderByDesc('id')->paginate(25);
 
-        return response()->json(['data' => EvidenceAnswer::of(new EvidenceRead(collect($page->items()), false))['rows'], 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => EvidenceAnswer::of(new EvidenceRead(collect($page->items()), false))['rows'], 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage()]]);
     }
 
     /** Up to four ways side by side. Nothing is ranked, and nothing is added up over currencies. */

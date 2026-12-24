@@ -1,0 +1,81 @@
+<script setup>
+/*
+ * The work of a plan in the order it can be done: who does it and by when, what it waits for and what it costs,
+ * how far somebody said it is, and what the engine made of its calculation. Late and held up are said in words.
+ */
+import { computed } from 'vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
+import ProjectFigures from '../ProjectFigures.vue';
+import RowList from '../../legal/RowList.vue';
+import StatusChip from '../../StatusChip.vue';
+import UiButton from '../../UiButton.vue';
+import { amountOf, lastsFrom, WORK_TONES } from '../../../lib/strategy/plans.js';
+import { asWritten } from '../../../lib/bilingual.js';
+import { countryName } from '../../../lib/countries.js';
+import { formatDate, formatFacts, formatList } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** The lines of the roadmap, in their order. */
+    lines: { type: Array, required: true },
+    themes: { type: Array, default: () => [] },
+    objectives: { type: Array, default: () => [] },
+    /** Whether how far it is can be noted on it: `(line, milestone|null) => void`, or null. */
+    note: { type: Function, default: null },
+});
+
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.plans.work.${key}`, values);
+const names = (keys, all) => formatList(keys.map((key) => all.find((one) => one.key === key)?.name).filter(Boolean).map(asWritten), locale.value);
+const stepOf = (step) => formatFacts([step.on ? word('noted', { day: formatDate(step.on, locale.value) }) : null, step.by ? word('by', { name: asWritten(step.by) }) : null], locale.value);
+
+const rows = computed(() => props.lines.map((one) => {
+    const theme = props.themes.find(({ key }) => key === one.theme_key);
+    const serves = names(one.objective_keys ?? [], props.objectives);
+    const waits = names(one.waits_for ?? [], props.lines);
+
+    return {
+        key: one.key, line: one, name: one.name, quote: one.what, state: sentenceOf(one.step.state.label, locale.value), tone: WORK_TONES[one.step.state.value],
+        about: [
+            { text: formatFacts([lastsFrom(one.starts_on, one.due_on, (key, values) => t(`strategy.plans.${key}`, values), locale.value) ?? word('noDays'), one.person ? asWritten(one.person.name) : word('noPerson'), one.country ? countryName(one.country, locale.value) : null], locale.value) },
+            one.is_late ? { text: word('late', { day: formatDate(one.due_on, locale.value) }), tone: 'danger' } : null,
+            serves ? word('serves', { names: serves }) : null,
+            theme ? word('theme', { name: asWritten(theme.name) }) : null,
+            waits ? word('waits', { names: waits }) : null,
+            ...one.conflicts.map((conflict) => ({ text: sentenceOf(conflict, locale.value), tone: 'danger' })),
+            one.money_is_withheld ? word('moneyWithheld') : one.budget
+                ? word(one.budget.source ? 'costFrom' : 'cost', { amount: amountOf(one.budget.amount, one.budget, locale.value), basis: sentenceOf(one.budget.basis.label, locale.value), source: asWritten(one.budget.source) })
+                : word('noCost'),
+            one.means?.length ? word('means', { names: formatList(one.means.map(asWritten), locale.value) }) : null,
+            one.step.on ? stepOf(one.step) : null,
+        ].filter((line) => (line?.text ?? line)),
+    };
+}));
+</script>
+
+<template>
+  <RowList :rows="rows">
+    <template #within="{ row }">
+      <p v-if="row.line.step.note" class="work__note"><bdi>{{ row.line.step.note }}</bdi></p>
+      <ul v-if="row.line.milestones.length > 0" class="work__stones" :aria-label="word('milestones')">
+        <li v-for="stone in row.line.milestones" :key="stone.key">
+          <span class="work__stone"><bdi>{{ stone.name }}</bdi>, {{ isolateFigures(formatDate(stone.on, locale)) }}</span>
+          <StatusChip v-if="stone.step && stone.step.state.value !== 'not_begun'" :tone="WORK_TONES[stone.step.state.value]" :label="sentenceOf(stone.step.state.label, locale)" />
+          <StatusChip v-if="stone.is_late" tone="danger" :label="word('isLate')" />
+          <UiButton v-if="note" size="sm" variant="ghost" :aria-label="`${word('noteStep')}: ${stone.name}`" @click="note(row.line, stone)">{{ word('noteStep') }}</UiButton>
+        </li>
+      </ul>
+      <FoldedPart v-if="row.line.figures" :label="word('calculation')"><ProjectFigures :figures="row.line.figures" :name="row.line.name" /></FoldedPart>
+    </template>
+    <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :line="row.line" /></template>
+  </RowList>
+</template>
+
+<style scoped>
+.work__note { margin: 4px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.work__stones { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; }
+.work__stones li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px; padding-inline-start: 12px; border-inline-start: 2px solid var(--border-strong); }
+.work__stone { font-size: 13.5px; line-height: 1.6; color: var(--text); }
+</style>

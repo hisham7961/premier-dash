@@ -63,7 +63,7 @@ final readonly class PlanStanding
         }
 
         foreach ($law as $country => $standing) {
-            $standing->state === LegalStanding::CLEAR || $say('law_'.$standing->state, $standing->state === LegalStanding::BLOCKED, ['country' => $country]);
+            $standing->state === LegalStanding::CLEAR || $say('law_'.$standing->state, $standing->state === LegalStanding::BLOCKED, ['country' => PlaceName::of($country)]);
         }
 
         $who->isReadyFor(Purpose::PLANNING)->state === 'ready' || $say('profile_says_too_little');

@@ -193,7 +193,7 @@ final readonly class PlanReviewing
 
             if ($standing->state === LegalStanding::BLOCKED || ($mark !== null && isset($version->law_marks[$country]) && $version->law_marks[$country] !== $mark)) {
                 $kind = $standing->state === LegalStanding::BLOCKED ? 'law_blocks_it' : 'law_changed';
-                $found[] = self::point($kind, $country, true, Said::of('strategy_plans.review.'.$kind, ['country' => $country]), null, null, Said::of('strategy_plans.review.effect.'.$kind), [Permissions::LEGAL_VIEW]);
+                $found[] = self::point($kind, $country, true, Said::of('strategy_plans.review.'.$kind, ['country' => PlaceName::of($country)]), null, null, Said::of('strategy_plans.review.effect.'.$kind), [Permissions::LEGAL_VIEW]);
             }
         }
 

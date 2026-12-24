@@ -98,7 +98,7 @@ final class PlanProgressController extends Controller
         }, array_map(strval(...), array_keys($by)))));
         $key = $request->query('key');
 
-        return response()->json(['data' => $key === null ? $told : array_find($told, static fn (array $one): bool => $one['key'] === $key) ?? ['key' => $key, 'evidence' => ['rows' => [], 'withheld' => false]]]);
+        return response()->json(['data' => $key === null ? $told : array_find($told, static fn (array $one): bool => $one['key'] === $key)['evidence'] ?? ['rows' => [], 'withheld' => false]]);
     }
 
     public function reviews(Request $request, LegalEntity $entity, int $plan): JsonResponse

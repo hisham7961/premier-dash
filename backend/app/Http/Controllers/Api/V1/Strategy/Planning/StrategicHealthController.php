@@ -28,7 +28,7 @@ final class StrategicHealthController extends Controller
         $isShown = Needed::holds(PlanFinder::reader($request), $told['needs'], (int) $entity->id);
 
         return response()->json(['data' => [
-            'is_shown' => $isShown, 'score' => $isShown ? $told['score'] : null, 'how' => $told['how'], 'names' => array_map(static fn (string $part): Said => Said::of('strategy_plans.health.parts.'.$part), array_combine(array_keys($told['how']), array_keys($told['how']))), 'confidence' => $isShown ? $told['confidence'] : null, 'comparable' => $told['comparable'], 'business_model' => $told['business_model'],
+            'is_shown' => $isShown, 'score' => $isShown ? $told['score'] : null, 'how' => $told['how'], 'names' => array_map(static fn (string $part): Said => Said::of('strategy_plans.health.parts.'.$part), array_combine(array_keys($told['how']), array_keys($told['how']))), 'confidence' => $isShown ? $told['confidence'] : null, 'comparable' => $told['comparable'], 'business_model' => array_map(static fn (string $one): Said => Said::of('strategy_know.models.'.$one), array_filter(explode('+', (string) $told['business_model']))),
             'trend' => $this->desk->trend(StrategicHealth::MODEL, $entity, null, 365), 'needs' => $isShown ? [] : array_map(static fn (string $one): array => ['key' => $one, 'text' => Permissions::catalogue()[$one][1], 'text_ar' => Permissions::catalogue()[$one][2]], $told['needs']),
         ]]);
     }

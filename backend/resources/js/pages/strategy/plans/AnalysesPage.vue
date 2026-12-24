@@ -1,0 +1,72 @@
+<script setup>
+/* The analyses a company keeps, by kind: what each is for, how many points were kept and how many wait for somebody to look at them. */
+import { computed } from 'vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import RowList from '../../../components/legal/RowList.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import TablePager from '../../../components/TablePager.vue';
+import UiButton from '../../../components/UiButton.vue';
+import UiField from '../../../components/UiField.vue';
+import UiSelect from '../../../components/UiSelect.vue';
+import { analysisAt, KINDS } from '../../../lib/strategy/plans.js';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDateTime, formatFacts } from '../../../lib/format.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useAnalysisForms } from '../../../composables/useAnalysisForms.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useRouter } from 'vue-router';
+import { useStrategyList } from '../../../composables/useStrategyList.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
+const router = useRouter();
+const word = (key, values) => t(`strategy.plans.studies.${key}`, values);
+const mayPrepare = computed(() => auth.can('strategy.prepare'));
+
+const list = useStrategyList((ask, params) => ask('/analyses', params), ['kind', 'state']);
+const plans = useStrategyResource((ask) => ask('/plans'), { ready: () => mayPrepare.value });
+const kinds = computed(() => [{ value: '', label: word('anyKind') }, ...KINDS.map((value) => ({ value, label: t(`strategy.plans.kinds.${value}.name`) }))]);
+const states = computed(() => [{ value: '', label: word('live') }, { value: 'ended', label: word('ended') }]);
+const forms = useAnalysisForms(() => list.resource.load());
+const begin = () => forms.open((plans.data.value?.data ?? []).filter(({ state }) => ['draft', 'in_force'].includes(state.value)), (answer) => router.push(analysisAt(answer.data.id)), { kind: list.filters.value.kind });
+
+const rows = computed(() => list.rows.value.map((one) => ({
+    key: one.id, name: one.name, to: analysisAt(one.id), done: one.state.value === 'ended',
+    state: one.suggested > 0 ? tn('strategy.plans.studies.wait', one.suggested) : null, tone: 'warning',
+    about: [
+        formatFacts([sentenceOf(one.kind.label, locale.value), tn('strategy.plans.studies.points', one.points), one.plan ? word('ofPlan', { name: asWritten(one.plan.name) }) : null], locale.value),
+        word('begun', { name: asWritten(one.made_by), at: formatDateTime(one.made_at, locale.value) }),
+    ],
+})));
+</script>
+
+<template>
+  <StrategyPage :title="t('strategy.plans.pages.analyses')" :subtitle="word('subtitle')">
+    <template v-if="mayPrepare" #actions><UiButton variant="primary" @click="begin">{{ word('begin') }}</UiButton></template>
+    <CenterRegion :title="word('title')" :resource="list.resource">
+      <FilterBar class="filters">
+        <UiField :label="word('kind')" for-id="analyses-kind"><UiSelect id="analyses-kind" :options="kinds" :model-value="list.filters.value.kind" @update:model-value="list.set({ kind: $event })" /></UiField>
+        <UiField :label="word('state')" for-id="analyses-state"><UiSelect id="analyses-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField>
+      </FilterBar>
+      <RowList v-if="rows.length > 0" :rows="rows" />
+      <NothingYet v-else :text="word(list.isNarrowed.value ? 'noneFound' : 'none')" />
+      <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
+    </CenterRegion>
+    <CenterRegion :title="word('which')">
+      <dl class="kinds"><div v-for="kind in KINDS" :key="kind"><dt>{{ t(`strategy.plans.kinds.${kind}.name`) }}</dt><dd>{{ t(`strategy.plans.kinds.${kind}.for`) }}</dd></div></dl>
+    </CenterRegion>
+    <LegalDialog :dialog="forms.dialog" />
+  </StrategyPage>
+</template>
+
+<style scoped>
+.filters { margin-block-end: 12px; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 14px 28px; margin: 0; }
+.kinds dt { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.kinds dd { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

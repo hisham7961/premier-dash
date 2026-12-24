@@ -1,0 +1,112 @@
+<script setup>
+/*
+ * Which version is on the screen, how it stands and what can be done with it. One that waits is answered here:
+ * the targets it makes easier stand before the yes, and the yes goes to exactly what was read.
+ */
+import { computed } from 'vue';
+import AlertBanner from '../../AlertBanner.vue';
+import DecisionBar from '../DecisionBar.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import StatusChip from '../../StatusChip.vue';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDate, formatDateTime, formatFacts, formatNumber, quantityDecimals } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { planAt, VERSION_TONES } from '../../../lib/strategy/plans.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useRouter } from 'vue-router';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const props = defineProps({ plan: { type: Object, required: true } });
+const emit = defineEmits(['done']);
+
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const center = useStrategyApi();
+const router = useRouter();
+const word = (key, values) => t(`strategy.plans.top.${key}`, values);
+const version = computed(() => props.plan.version);
+const isOver = computed(() => ['ended', 'replaced'].includes(props.plan.state.value));
+
+/** Against what is in force, for whoever reads a version that would take its place. */
+const isBeside = computed(() => ['draft', 'waiting'].includes(version.value.state.value) && props.plan.version_in_force !== null);
+const difference = useStrategyResource((ask) => ask(`/plans/${props.plan.id}/difference`, { from: props.plan.version_in_force, to: version.value.version }), { ready: () => isBeside.value, also: () => [props.plan.id, version.value.version, version.value.revision] });
+const easier = computed(() => (isBeside.value ? difference.data.value?.data.easier_targets ?? [] : []));
+
+/** `12000 2027-06-30`, as the server compares two targets, in the words of the page. */
+const goalOf = (told) => { const [amount, day] = told.split(' '); return word('goal', { amount: formatNumber(amount, { locale: locale.value, decimals: quantityDecimals(amount) }), day: formatDate(day, locale.value) }); };
+
+const about = computed(() => formatFacts([
+    word('version', { n: version.value.version }), sentenceOf(version.value.origin.label, locale.value),
+    version.value.made_by ? word('madeBy', { name: asWritten(version.value.made_by), at: formatDateTime(version.value.made_at, locale.value) }) : formatDateTime(version.value.made_at, locale.value),
+], locale.value));
+const others = computed(() => [
+    props.plan.version_in_force !== null && props.plan.version_in_force !== version.value.version ? { key: 'force', version: props.plan.version_in_force, label: word('toForce') } : null,
+    props.plan.waiting_version && props.plan.waiting_version !== version.value.version ? { key: 'waiting', version: props.plan.waiting_version, label: word('toWaiting') } : null,
+    ...props.plan.versions.filter((one) => one.state.value === 'draft' && one.version !== version.value.version).slice(0, 1).map((one) => ({ key: 'draft', version: one.version, label: word('toDraft') })),
+].filter(Boolean));
+
+const acts = computed(() => {
+    const [now, may] = [version.value, version.value.may];
+    const mayPrepare = auth.can('strategy.prepare');
+    const hasDraft = props.plan.versions.some(({ state }) => state.value === 'draft');
+
+    return [
+        may.answer && now.digest && (!may.is_among_its_writers || auth.isOwner) ? { key: 'approve', label: word('approve'), main: true, title: word('approveTitle', { name: now.name }), body: easier.value.length > 0 ? word('approveEasier', { names: easier.value.map(({ name }) => asWritten(name)).join(locale.value === 'ar' ? '، ' : ', ') }) : word('approveBody'), said: word('approved') } : null,
+        may.answer ? { key: 'refuse', label: word('refuse'), danger: true, reason: true, said: word('refused') } : null,
+        may.withdraw ? { key: 'withdraw', label: word('withdraw'), body: word('withdrawBody'), said: word('withdrawn') } : null,
+        may.write ? { key: 'submit', label: word('submit'), main: true, body: word('submitBody'), said: word('submitted') } : null,
+        mayPrepare && !isOver.value && !hasDraft && !may.write ? { key: 'draft', label: word('draft'), body: word('draftBody'), said: word('drafted') } : null,
+        may.write ? { key: 'leave', label: word('leave'), danger: true, body: word('leaveBody'), said: word('left') } : null,
+        auth.can('strategy.approve') && !isOver.value ? { key: 'end', label: word('end'), danger: true, body: word('endBody'), reason: true, said: word('ended') } : null,
+    ].filter(Boolean);
+});
+
+function act(key, { reason } = {}) {
+    const [plan, now] = [`/plans/${props.plan.id}`, version.value];
+    const at = `${plan}/versions/${now.version}`;
+
+    return {
+        approve: () => center.post(`${at}/approve`, { digest: now.digest }),
+        refuse: () => center.post(`${at}/refuse`, { digest: now.digest, note: reason }),
+        withdraw: () => center.post(`${at}/withdraw`),
+        submit: () => center.post(`${at}/submit`, { revision: now.revision }),
+        draft: () => center.post(`${plan}/versions`, { on_version: now.version }),
+        leave: () => center.post(`${at}/leave`),
+        end: () => center.post(`${plan}/end`, { because: reason }),
+    }[key]();
+}
+
+/** What was just written or approved is what stands on the screen next. */
+function done(answer) {
+    const shown = answer?.data?.version?.version;
+    if (shown && shown !== version.value.version) router.replace(planAt(props.plan.id, { version: shown }));
+    else emit('done');
+}
+</script>
+
+<template>
+  <section class="top">
+    <div class="top__stands">
+      <StatusChip :tone="VERSION_TONES[plan.state.value] ?? 'neutral'" :label="word('planIs', { state: sentenceOf(plan.state.label, locale) })" />
+      <StatusChip v-if="version.state.value !== plan.state.value" :tone="VERSION_TONES[version.state.value]" :label="word('versionIs', { state: sentenceOf(version.state.label, locale) })" />
+      <p>{{ isolateFigures(about) }}</p>
+      <OpenableLink v-for="one in others" :key="one.key" class="top__way" :to="planAt(plan.id, { version: one.version })">{{ one.label }}</OpenableLink>
+    </div>
+    <p v-if="version.decided_by" class="top__note">{{ isolateFigures(word('decided', { name: asWritten(version.decided_by), at: formatDateTime(version.decided_at, locale) })) }}<template v-if="version.decision_note">: <bdi>{{ version.decision_note }}</bdi></template></p>
+    <p v-if="plan.ended" class="top__note">{{ isolateFigures(word('endedBy', { name: asWritten(plan.ended.by), at: formatDateTime(plan.ended.at, locale) })) }}: <bdi>{{ plan.ended.because }}</bdi></p>
+    <AlertBanner v-if="version.withheld" tone="info" :body="word('withheld')" />
+    <AlertBanner v-if="easier.length > 0" :title="word('easier')" :body="easier.map(({ name, was, now }) => word('easierOne', { name: asWritten(name), was: goalOf(was), now: goalOf(now) })).join(' ')" />
+    <p v-if="version.may.answer && version.may.is_among_its_writers && !auth.isOwner" class="top__note">{{ word('oneOfTheWriters') }}</p>
+    <DecisionBar :acts="acts" :act="act" @done="done" />
+  </section>
+</template>
+
+<style scoped>
+.top { display: grid; gap: 12px; }
+.top__stands { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.top p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.top .top__note { color: var(--text); }
+.top__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+</style>

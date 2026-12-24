@@ -173,6 +173,9 @@ return [
         'led_to' => 'Led to it',
     ],
     'found' => [
+        'plan' => 'Plans',
+        'initiative' => 'Work of the plans',
+        'analysis' => 'Analyses',
         'not_known' => ':figure is not known: :why',
         'rose' => ':figure rose by :change% in the twelve months from :from to :to.',
         'fell' => ':figure fell by :change% in the twelve months from :from to :to.',

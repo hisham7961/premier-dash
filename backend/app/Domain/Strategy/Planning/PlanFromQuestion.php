@@ -221,7 +221,7 @@ final readonly class PlanFromQuestion
         $states = array_combine($places, array_map(fn (string $country): string => $this->law->standing($who->company, $country)->state, $places));
 
         return self::step('law', array_unique(array_values($states)) === [LegalStanding::CLEAR] ? self::FOUND : (array_intersect($states, [LegalStanding::CLEAR, LegalStanding::PARTLY_KNOWN, LegalStanding::BLOCKED]) === [] ? self::MISSING : self::PARTLY),
-            array_map(static fn (string $country, string $state): Said => Said::of('strategy_plans.steps.law', ['country' => $country, 'standing' => Said::of('strategy_core.law.'.$state)]), array_keys($states), array_values($states)), [Permissions::LEGAL_VIEW]);
+            array_map(static fn (string $country, string $state): Said => Said::of('strategy_plans.steps.law', ['country' => PlaceName::of($country), 'standing' => Said::of('strategy_core.law.'.$state)]), array_keys($states), array_values($states)), [Permissions::LEGAL_VIEW]);
     }
 
     /**

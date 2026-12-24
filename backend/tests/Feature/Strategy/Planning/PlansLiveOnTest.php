@@ -81,7 +81,7 @@ final class PlansLiveOnTest extends TestCase
         $this->say('GET', "plans/{$plan}/roadmap")->assertOk()->assertJsonPath('data.lines.0.is_late', true)->assertJsonPath('data.lines.0.milestones.0.is_late', true);
         $this->say('POST', "plans/{$plan}/steps", ['initiative' => 'campaign', 'state' => 'held_up', 'on' => '2026-11-01'])->assertStatus(422)->assertJsonValidationErrors('note');
         $this->say('POST', "plans/{$plan}/steps", ['initiative' => 'campaign', 'state' => 'done', 'on' => '2026-11-01'])->assertCreated()->assertJsonPath('data.lines.0.is_late', false)->assertJsonPath('data.lines.0.step.by', $this->insider->name);
-        $this->say('GET', 'initiatives')->assertOk()->assertJsonPath('data.0.roadmap.lines.0.step.state.value', 'done');
+        $this->say('GET', 'initiatives')->assertOk()->assertJsonPath('data.0.roadmap.lines.0.step.state.value', 'done')->assertJsonPath('data.0.roadmap.lines.0.milestones.0.is_late', false);
     }
 
     #[Test]

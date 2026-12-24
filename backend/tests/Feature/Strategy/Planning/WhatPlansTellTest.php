@@ -103,8 +103,8 @@ final class WhatPlansTellTest extends TestCase
         $this->weSold('2026-06-01', '2026-06-30', '1000');
         $plan = $this->inForce();
         $this->say('GET', "plans/{$plan}/evidence")->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.key', 'sales');
-        $this->say('GET', "plans/{$plan}/evidence?key=sales")->assertOk()->assertJsonPath('data.evidence.rows.0.value', '1000.000')->assertJsonPath('data.evidence.rows.0.role', 'supports');
-        $this->say('GET', "plans/{$plan}/evidence?key=nothing")->assertOk()->assertJsonPath('data.evidence.rows', []);
+        $this->say('GET', "plans/{$plan}/evidence?key=sales")->assertOk()->assertJsonPath('data.rows.0.value', '1000.000')->assertJsonPath('data.rows.0.role', 'supports');
+        $this->say('GET', "plans/{$plan}/evidence?key=nothing")->assertOk()->assertJsonPath('data.rows', []);
     }
 
     #[Test]

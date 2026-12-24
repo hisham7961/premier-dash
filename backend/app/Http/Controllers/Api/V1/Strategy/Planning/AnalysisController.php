@@ -40,7 +40,7 @@ final class AnalysisController extends Controller
             ->when(isset($asked['plan']), static fn (Builder $query): Builder => $query->where('strategy_plan_id', $asked['plan']))
             ->orderBy('kind')->orderByDesc('id')->paginate(50);
 
-        return response()->json(['data' => array_map(AnalysisAnswer::row(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(AnalysisAnswer::row(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage()]]);
     }
 
     public function store(OpenAnalysisRequest $request, LegalEntity $entity): JsonResponse

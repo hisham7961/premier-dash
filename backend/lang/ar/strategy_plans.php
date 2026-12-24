@@ -173,6 +173,9 @@ return [
         'led_to' => 'أدى إليه',
     ],
     'found' => [
+        'plan' => 'الخطط',
+        'initiative' => 'أعمال الخطط',
+        'analysis' => 'التحليلات',
         'not_known' => ':figure غير معروف: :why',
         'rose' => 'ارتفع مؤشر «:figure» بنسبة :change% خلال الاثني عشر شهراً من :from إلى :to.',
         'fell' => 'انخفض مؤشر «:figure» بنسبة :change% خلال الاثني عشر شهراً من :from إلى :to.',

@@ -72,6 +72,7 @@ final readonly class PlanAnswer
         $company = (int) $version->legal_entity_id;
         $holds = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, $company);
         $results = $version->keyResults()->with('person')->orderBy('position')->get();
+        $people = User::query()->withTrashed()->whereKey(array_values(array_filter(array_column($version->risks, 'person_id'))))->get()->keyBy('id')->all();
         $money = PlanStanding::showsMoney($reader, $company);
         $isWhole = PlanApproval::isShownWhole($version, $reader);
         $asked = $version->state === StrategyPlanVersion::WAITING && $version->approval?->status === Approval::PENDING ? $version->approval : null;
@@ -82,7 +83,7 @@ final readonly class PlanAnswer
             'starts_on' => self::day($version->starts_on), 'ends_on' => self::day($version->ends_on), 'owner' => self::person($version->owner), 'countries' => $version->countries ?? [], 'segment_keys' => $version->segment_keys ?? [], 'offer_keys' => $version->offer_keys ?? [],
             'segments' => NamedInProfile::of($who, $version->segment_keys), 'offers' => NamedInProfile::of($who, $version->offer_keys),
             'themes' => $version->themes,
-            'assumptions' => array_map(self::assumption(...), Needed::for($version->assumptions, $reader, $company)), 'risks' => $version->risks,
+            'assumptions' => array_map(self::assumption(...), Needed::for($version->assumptions, $reader, $company)), 'risks' => array_map(static fn (array $one): array => [...$one, 'person' => self::person($people[$one['person_id'] ?? 0] ?? null)], $version->risks),
             'objectives' => $version->objectives()->with('person')->orderBy('position')->get()->map(static fn (StrategyObjective $one): array => [
                 ...$one->only(['key', 'name', 'theme_key', 'why']), 'due_on' => self::day($one->due_on), 'person' => self::person($one->person),
                 'key_results' => $results->where('objective_key', $one->key)->map(self::keyResult(...))->values()->all(),
@@ -142,10 +143,12 @@ final readonly class PlanAnswer
         return [
             'lines' => array_map(static function (array $one) use ($initiatives, $steps, $today, $money): array {
                 $its = self::initiative($initiatives[$one['key']], $money, isLine: true);
-                $its['milestones'] = array_map(static function (array $stone) use ($one, $steps, $today): array {
+                // Of work that is done or dropped nothing is late any more.
+                $isOver = in_array($steps[$one['key']]['state'] ?? null, [StrategyPlanStep::DONE, StrategyPlanStep::DROPPED], true);
+                $its['milestones'] = array_map(static function (array $stone) use ($one, $steps, $today, $isOver): array {
                     $step = $steps[$one['key'].'/'.$stone['key']] ?? null;
 
-                    return [...$stone, 'step' => self::step($step), 'is_late' => ($step['state'] ?? null) !== StrategyPlanStep::DONE && $stone['on'] < $today];
+                    return [...$stone, 'step' => self::step($step), 'is_late' => ! $isOver && ($step['state'] ?? null) !== StrategyPlanStep::DONE && $stone['on'] < $today];
                 }, $its['milestones']);
 
                 return [...$its, 'order' => $one['order'], 'is_late' => $one['is_late'], 'conflicts' => $one['conflicts'], 'step' => self::step($steps[$one['key']] ?? null)];

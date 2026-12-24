@@ -175,7 +175,7 @@ final readonly class StrategicHealth
             $standing = $this->law->standing($who->company, $country);
 
             if ($standing->state === LegalStanding::BLOCKED) {
-                $blockers = [...$blockers, Said::of('strategy_plans.health.blockers.law', ['country' => $country])];
+                $blockers = [...$blockers, Said::of('strategy_plans.health.blockers.law', ['country' => PlaceName::of($country)])];
             }
 
             $points[] = match ($standing->state) {
