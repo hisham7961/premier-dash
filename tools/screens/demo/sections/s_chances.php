@@ -119,7 +119,7 @@ return static function (LegalDemoWorld $world): void {
         $later = $weighed($begin('efficiency', 'company', 'One delivery round fewer in the week', 'جولة توزيع أقل في الأسبوع', 'The vans are half empty on Mondays.'), '3000', '4500', '400', 'evaluate');
         $move($later, 'deferred', ['because' => 'After the season.', 'deferred_until' => $center->day(-60)]);
         $gone = $begin('service', 'offer', 'Skin advice by video', null, 'Somebody had the idea.');
-        $move($gone, 'abandoned', ['because' => 'Nobody here is allowed to give advice on skin.']);
+        $move($gone, 'rejected', ['because' => 'Nobody here is allowed to give advice on skin.']);
         $twice = $begin('market', 'market', 'Pharmacies in Oman', 'صيدليات عُمان', 'Noted twice.', ['country' => 'OM']);
         $act($twice, 'POST', '/join', ['into' => $running['id'], 'because' => 'The same thing under a shorter name.']);
         $begin('competitive_gap', 'offer', 'سيروم بلا عطر للبشرة الحساسة', 'سيروم بلا عطر للبشرة الحساسة', 'كل ما عند المنافسين معطّر.');
