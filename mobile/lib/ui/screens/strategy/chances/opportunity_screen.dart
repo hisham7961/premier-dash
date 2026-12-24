@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/strategy/chances_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
+import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -372,7 +373,7 @@ class _Chance extends StatelessWidget {
       reason: true,
       asks: (answers) => [
         FormAsk.words('budget', t('budget'), number: true),
-        if (_typed(answers['budget']) != null)
+        if (_figure(answers['budget']) != null)
           FormAsk.words(
             'currency',
             desk.t('write.currency'),
@@ -384,11 +385,11 @@ class _Chance extends StatelessWidget {
       ],
       // Without money and with nothing outside there is nothing to ask for.
       wrong: (name, answers) =>
-          name == 'budget' && _typed(answers['budget']) == null && answers['is_outside'] != true
+          name == 'budget' && _figure(answers['budget']) == null && answers['is_outside'] != true
           ? desk.t('phone.budgetOrOutside')
           : null,
       send: (answers) => _move(_stage, {
-        if (_typed(answers['budget']) case final amount?)
+        if (_figure(answers['budget']) case final amount?)
           'budget': {'amount': amount, 'currency': '${answers['currency']}'.trim().toUpperCase()},
         'is_outside': answers['is_outside'] == true,
         'person_id': int.tryParse('${answers['person_id']}'),
@@ -934,7 +935,7 @@ class _Chance extends StatelessWidget {
       await desk.repository.counted(_id, {
         'measure': measure['key'],
         'on': answers['on'],
-        'value': _typed(answers['value']),
+        'value': _figure(answers['value']),
         'how': _typed(answers['how']),
       });
 
@@ -1067,6 +1068,9 @@ class _Chance extends StatelessWidget {
     );
   }
 }
+
+/// A figure in the digits the server reads, whichever digits it was typed in, or null where there is none.
+String? _figure(Object? answer) => _typed(figureTyped(answer));
 
 /// What somebody typed, or null where they left it empty.
 String? _typed(Object? answer) => switch ('${answer ?? ''}'.trim()) {

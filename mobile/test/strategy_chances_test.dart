@@ -434,6 +434,128 @@ void main() {
       expect(screen.lines, contains('Why us'));
     });
 
+    testWidgets('is taken back by whoever asked, and by nobody else', (tester) async {
+      final waits = _data('opportunities-2')['waits_for'] as Map;
+      Map<String, dynamic> asked(bool mine) => _changed('opportunities-2', {
+        'waits_for': {...waits, 'may_answer': false, 'may_take_back': mine},
+      });
+      final other = await _open(
+        tester,
+        'strategy.opportunity',
+        at: const {'opportunity': '2'},
+        answers: {'$_at/2': asked(false)},
+      );
+      expect(other.lines, isNot(contains('Take the request back')));
+
+      final screen = await _open(
+        tester,
+        'strategy.opportunity',
+        at: const {'opportunity': '2'},
+        answers: {
+          '$_at/2': asked(true),
+          'POST $_at/2/moves/${waits['id']}/withdraw': const {'data': <String, dynamic>{}},
+        },
+      );
+      expect(screen.lines, isNot(contains('Approve')));
+      await screen.tap('Take the request back');
+      await tester.tap(find.text('Take the request back').last);
+      await screen.settle();
+      expect(_sent(screen), hasLength(1));
+      expect(screen.lines, contains('The request was taken back.'));
+    });
+
+    testWidgets('is asked money for in the digits the server reads', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.opportunity',
+        at: const {'opportunity': '1'},
+        answers: {
+          'POST $_at/1/moves': const {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap('Actions');
+      await screen.tap('Ask for a budget or a step outside');
+      expect(find.text('Currency'), findsNothing);
+      await screen.enter('How much', '٢٥٠٫٥');
+      await screen.enter('Currency', 'kwd');
+      await tester.tap(find.text('Who').last);
+      await screen.settle();
+      await tester.tap(find.text('Mariam Al-Sabah').last);
+      await screen.settle();
+      await screen.enter('Reason', 'A better sign');
+      await tester.tap(find.text('Ask for a budget or a step outside').last);
+      await screen.settle();
+      final body = _sent(screen).single.body! as Map;
+      expect(body['budget'], {'amount': '250.5', 'currency': 'KWD'});
+      expect(body, containsPair('to', _data('opportunities-one')['stage']['value']));
+      expect(body, containsPair('is_outside', false));
+      expect(body, containsPair('revision', _data('opportunities-one')['revision']));
+    });
+
+    testWidgets('has a figure written down for a day that has none', (tester) async {
+      final follow = centerAnswer('opportunities-one-follow-up');
+      final point = ((follow['data']['measures'] as List).first['checkpoints'] as List).first;
+      (point as Map)['reading'] = null;
+      final screen = await _open(
+        tester,
+        'strategy.opportunity',
+        at: const {'opportunity': '1', 'tab': 'work'},
+        answers: {
+          '$_at/1/follow-up': follow,
+          'POST $_at/1/readings': const {'data': <String, dynamic>{}},
+        },
+      );
+      expect(screen.lines, isNot(contains('300')));
+      await screen.tap('Write a figure down');
+      await tester.tap(find.text('For which day').last);
+      await screen.settle();
+      await tester.tap(find.textContaining('31 Aug 2026').last);
+      await screen.settle();
+      await screen.enter('Figure', '٣١٠');
+      await screen.enter('How it was counted', 'At the door');
+      await screen.tap('Save');
+      expect(_sent(screen).single.body, {
+        'measure': 'visitors',
+        'on': '2026-08-31',
+        'value': '310',
+        'how': 'At the door',
+      });
+    });
+
+    testWidgets('that came to its end keeps its reasons one by one', (tester) async {
+      final stage = {
+        'value': 'outcome_review',
+        'label': {'text': 'Looking back', 'text_ar': 'مراجعة النتيجة'},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.opportunity',
+        at: const {'opportunity': '1', 'tab': 'work'},
+        answers: {
+          '$_at/1': _changed('opportunities-one', {'stage': stage}),
+          'POST $_at/1/reviews': const {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap('Write what came of it');
+      await screen.enter('Why it went this way', 'Too few came\n\n The sign was late ');
+      for (final (box, answer) in const [
+        ('What is done now', 'Put one thing right'),
+        ('How it came out', 'Reached in part'),
+      ]) {
+        await tester.tap(find.text(box).last);
+        await screen.settle();
+        await tester.tap(find.text(answer).last);
+        await screen.settle();
+      }
+      await screen.enter('What was learned', 'Count first');
+      await screen.tap('Save');
+      final body = _sent(screen).single.body! as Map;
+      expect(body['reasons'], ['Too few came', 'The sign was late']);
+      expect(body, containsPair('kind', 'outcome'));
+      expect(body, containsPair('chosen', 'repair'));
+      expect(body, containsPair('lesson', 'Count first'));
+    });
+
     testWidgets('that is not there says so and nothing else', (tester) async {
       final screen = await _open(
         tester,
