@@ -45,6 +45,7 @@ const searches = computed(() => props.plan.searches.map((one, index) => ({
     ],
 })));
 const addresses = computed(() => props.plan.addresses.map((address) => ({ key: address, name: address })));
+const beyond = computed(() => (props.plan.beyond ?? []).map((address) => ({ key: address, name: address })));
 const stopped = computed(() => props.plan.stopped.map((one, index) => ({ key: index, name: one.text, about: [{ text: said(one.why, locale.value), tone: 'danger' }] })));
 const problems = computed(() => props.plan.problems.map((one) => said(one, locale.value)));
 const limits = computed(() => word('limits', {
@@ -76,6 +77,10 @@ async function begin() {
       <section v-if="addresses.length > 0">
         <h3>{{ word('addresses') }}</h3>
         <RowList bare :rows="addresses" />
+      </section>
+      <section v-if="beyond.length > 0">
+        <h3>{{ word('beyond') }}</h3>
+        <RowList bare :rows="beyond" />
       </section>
       <p v-if="plan.may_begin" class="planned__note">{{ limits }}</p>
       <RefusalNote :reasons="refusals" />

@@ -27,7 +27,7 @@ stand in `App\Domain\Strategy\Guard\Questions`, and a limit a company set stands
 | Sales teams that sell less (`falling_sales_team`) | `LinesOfSales` | `falls_sales_team` | **percent 25**, share 10, at_most 3 | sales_lines | `sales.view` |
 | Subscription income (`recurring_revenue_shift`) | `RecurringRevenueShift` | `subscriptions_shrink` | **percent 2**, **urgent 10** | subscriptions | `sales.view_subscriptions` |
 | Sales of the months ahead (`sales_ahead`) | `SalesAhead` | `sales_ahead_fall` | days 90, **percent 15**, **urgent 35**, worst_error 40 | sales_lines | `sales.view` |
-| Targets that are behind (`behind_target`) | `BehindTarget` | `behind_target` | **points 15**, **urgent 35**, gone 30 | sales_lines | `targets.view` |
+| Targets that are behind (`behind_target`) | `BehindTarget` | `behind_target` | **points 15**, **urgent 35**, gone 30 | see below | `targets.view` |
 | Income by month (`own_income_falls`) | `OwnBooksMonths` | `sales_fall` | months 3, percent 10, urgent 30 | see below | see below |
 
 ## Profit Guardian
@@ -103,7 +103,9 @@ stand in `App\Domain\Strategy\Guard\Questions`, and a limit a company set stands
 | Question | How it is answered |
 |---|---|
 | `own_income_falls`, `own_costs_outgrow_income` | Asked of a company whose books are kept in the platform and of no other. They read its booked months and cost what the figures of its ledger cost. |
-| `budget_variance`, `behind_target` | Rest on budgets and targets that were set. Without a target the second says that none is set, and without a budget the first finds nothing. |
+| `budget_variance`, `behind_target` | Rest on budgets and targets that were set. Without a target the second says that none is set, and without a budget the first finds nothing. What has to be read for them follows from what was set: a figure whose own books are late is left out, and the answer names it. |
+| `costs_outgrow_revenue` | Compares whole months that are over, as many as the days it looks back come to, since wages and rent are posted by the month. |
+| Members of a list | One whose amount is not known is no fall and no recovery: it is counted in the answer, and an incident about it stays open. |
 | `told_by_another_part` | What competitors, markets, opportunities and the digital presence tell of these days through `SpeaksInABrief`, with the permissions each fact names. While they tell nothing, it says that nothing was told. |
 | `data_quality_issues` | The confirmed findings of the data quality center about these books. |
 | `sources_behind` | The gate before every other question. It reads when each kind of record was last read whole, and is one incident however many questions it holds back. |

@@ -1145,7 +1145,8 @@
    "a_fit_says_what_speaks_for_it_and_what_against_and_how_much_is_known",
    "a_find_is_opened_with_its_reasons_and_decided_about",
    "a weak lead is called one, and a fit that is not known is no nought",
-   "two sources that disagree both stand there with their day, and a copy is counted once"
+   "two sources that disagree both stand there with their day, and a copy is counted once",
+   "a_price_is_held_against_the_price_of_the_same_thing_and_of_as_much_of_it"
   ],
   "remaining": "Comparable units belong to rivals."
  },
@@ -1155,7 +1156,9 @@
   "tests": [
    "with_a_thin_profile_everything_is_a_lead_and_the_missing_facts_are_named",
    "without_a_public_word_nothing_is_asked",
-   "a weak lead is called one, and a fit that is not known is no nought"
+   "a weak lead is called one, and a fit that is not known is no nought",
+   "addresses_beyond_the_number_of_sites_are_not_read_and_the_plan_names_them",
+   "one_worker_at_a_time_takes_what_a_run_may_take_and_nobody_sends_a_second"
   ]
  },
  "S6.23": {
@@ -1199,7 +1202,8 @@
    "a_market_the_profile_leaves_out_is_not_looked_in",
    "something_is_left_out_with_a_reason_and_let_in_again",
    "the words are shown with where each is from, and leave only when somebody sends them",
-   "something is left out with a reason and let in again"
+   "something is left out with a reason and let in again",
+   "what_somebody_stops_while_a_step_is_on_its_way_stays_stopped"
   ]
  },
  "S7.5": {
@@ -1386,16 +1390,20 @@
   ]
  },
  "S8.16": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Discovery/QuerySanitiser.php, app/Domain/Strategy/Discovery/AskedWord.php, app/Domain/Business/NamesInTheBooks.php, resources/js/pages/strategy/look/ResearchPage.vue",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Discovery/QuerySanitiser.php, app/Domain/Strategy/Discovery/AskedWord.php, app/Domain/Business/NamesInTheBooks.php, app/Domain/Strategy/Ports/KnowsWhoIsNamed.php, app/Providers/Strategy/NamesOnRecord.php, resources/js/pages/strategy/look/ResearchPage.vue",
   "tests": [
    "what_is_not_public_stops_the_question_and_says_why",
    "what_was_public_when_it_was_planned_and_is_not_any_more_is_kept_back",
    "a_search_is_made_of_public_words_a_common_word_and_a_place_and_says_where_each_is_from",
    "opening_the_center_shows_what_was_found_and_neither_the_words_nor_a_button",
-   "the words are shown with where each is from, and leave only when somebody sends them"
-  ],
-  "remaining": "Names of employees and the other sides of contracts in the compliance center are not known to the gate: whoever types such a name sends it."
+   "the words are shown with where each is from, and leave only when somebody sends them",
+   "what_everybody_says_goes_out",
+   "an_address_carries_nothing_out_that_words_may_not",
+   "what_the_company_keeps_to_itself_today_stays_here_before_the_profile_is_approved_again",
+   "a_market_that_is_planned_is_not_named_from_a_list_either",
+   "an_address_that_was_typed_is_asked_about_again_before_it_is_opened"
+  ]
  },
  "S8.17": {
   "state": "tested",
@@ -1447,7 +1455,9 @@
   "tests": [
    "what_cannot_be_seen_says_so_and_keeps_what_was_seen_last",
    "a_list_is_made_filled_changed_and_put_to_rest",
-   "what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it"
+   "what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it",
+   "a_price_that_cannot_be_seen_keeps_the_last_one_with_its_day_and_says_why",
+   "a_page_that_goes_after_a_day_it_did_not_answer_is_told_as_gone_and_once"
   ]
  },
  "S9.4": {
@@ -1482,7 +1492,8 @@
   "tests": [
    "two_sources_that_disagree_both_stand_there_and_a_copy_is_no_second_source",
    "a_market_that_one_source_names_is_a_weak_lead_until_a_second_one_does",
-   "two sources that disagree both stand there with their day, and a copy is counted once"
+   "two sources that disagree both stand there with their day, and a copy is counted once",
+   "two_hosts_of_one_house_and_two_sites_of_one_company_are_one_source"
   ]
  },
  "S9.8": {
@@ -1608,20 +1619,23 @@
  },
  "S19.5": {
   "state": "tested",
-  "evidence": "app/Domain/Intelligence/Insights/Watch/CreepingCost.php, app/Domain/Intelligence/Insights/Watch/CostsOutgrowRevenue.php, app/Domain/Intelligence/Insights/Watch/UnfavourableMix.php, app/Domain/Intelligence/Insights/Detectors/BudgetVariance.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/CreepingCost.php, app/Domain/Intelligence/Insights/Watch/CostsOutgrowRevenue.php, app/Domain/Intelligence/Insights/Watch/UnfavourableMix.php, app/Domain/Intelligence/Insights/Detectors/BudgetVariance.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
    "costs_that_grow_while_income_does_not_are_found_and_costs_that_grow_with_it_are_not",
    "the_mix_takes_margin_although_no_price_and_no_cost_has_moved",
-   "a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown"
+   "a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown",
+   "wages_paid_at_the_end_of_each_month_are_no_rise_in_costs",
+   "a_budget_is_measured_only_against_books_that_were_read"
   ]
  },
  "S19.6": {
   "state": "tested",
-  "evidence": "app/Domain/Intelligence/Insights/Watch/ImportantCustomersBuyLess.php, app/Domain/Intelligence/Insights/Watch/FewerCustomersReturn.php, app/Domain/Intelligence/Insights/Detectors/ChurnRising.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/ImportantCustomersBuyLess.php, app/Domain/Intelligence/Insights/Watch/FewerCustomersReturn.php, app/Domain/Intelligence/Insights/Detectors/ChurnRising.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
    "two_questions_about_the_same_customer_come_to_one_incident",
    "an_important_customer_who_buys_less_is_named_and_a_small_one_is_not",
-   "fewer_customers_who_come_back_are_counted_over_two_spans"
+   "fewer_customers_who_come_back_are_counted_over_two_spans",
+   "what_cannot_be_compared_any_more_is_not_over"
   ]
  },
  "S19.7": {
@@ -1666,27 +1680,32 @@
  },
  "S19.12": {
   "state": "tested",
-  "evidence": "app/Domain/Intelligence/Insights/Watch/WhyItMoved.php, app/Domain/Intelligence/Insights/Watch/SourcesStand.php, app/Domain/Intelligence/Insights/Watch/MonthByMonth.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/WhyItMoved.php, app/Domain/Intelligence/Insights/Watch/SourcesStand.php, app/Domain/Intelligence/Insights/Watch/MonthByMonth.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
    "nothing_is_concluded_from_books_that_were_not_read_and_that_is_said_once",
    "two_books_in_two_currencies_are_watched_one_by_one_and_never_added",
-   "a_fall_after_one_large_day_and_one_that_comes_every_year_are_said_beside_it"
+   "a_fall_after_one_large_day_and_one_that_comes_every_year_are_said_beside_it",
+   "a_result_waits_until_the_days_it_is_measured_over_were_read",
+   "wages_that_grew_are_told_by_the_month"
   ]
  },
  "S19.13": {
   "state": "tested",
-  "evidence": "app/Domain/Intelligence/Insights/MixedUnits.php, app/Domain/Intelligence/Insights/Watch/ShapeOfBusiness.php, docs/v5/AUTOPILOT_DETECTOR_MATRIX.md, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "evidence": "app/Domain/Intelligence/Insights/MixedUnits.php, app/Domain/Intelligence/Insights/Watch/ShapeOfBusiness.php, docs/v5/AUTOPILOT_DETECTOR_MATRIX.md, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
    "a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown",
-   "a_shelf_that_empties_before_its_days_are_over_is_found_and_a_full_one_is_not"
+   "a_shelf_that_empties_before_its_days_are_over_is_found_and_a_full_one_is_not",
+   "what_cannot_be_compared_any_more_is_not_over",
+   "an_incident_of_one_book_is_over_only_where_that_book_was_answered_for"
   ]
  },
  "S19.14": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/ForecastBook.php, app/Domain/Intelligence/Insights/Watch/SalesAhead.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/ForecastsPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Guard/ForecastBook.php, app/Domain/Intelligence/Insights/Watch/SalesAhead.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/ForecastsPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
    "a_forecast_is_kept_as_it_was_first_said_and_compared_when_the_month_is_over",
-   "forecasts under three are not judged, and one without a range says so"
+   "forecasts under three are not judged, and one without a range says so",
+   "a_result_waits_until_the_days_it_is_measured_over_were_read"
   ]
  },
  "S20.1": {
@@ -1751,39 +1770,47 @@
  },
  "S20.8": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/ApprovalOfARemedy.php, app/Domain/Strategy/Guard/RemedyDesk.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php",
+  "evidence": "app/Domain/Strategy/Guard/ApprovalOfARemedy.php, app/Domain/Strategy/Guard/RemedyDesk.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, tests/Feature/Strategy/Guard/WhatPeopleSaidStandsTest.php",
   "tests": [
    "a_way_that_touches_prices_waits_for_a_yes_which_holds_for_what_was_asked_and_once",
    "a_yes_does_not_hold_for_something_that_was_changed_after_it",
-   "a_guardian_opens_a_task_by_itself_only_where_the_company_said_so"
+   "a_guardian_opens_a_task_by_itself_only_where_the_company_said_so",
+   "an_approved_way_does_not_begin_once_it_was_a_false_alarm",
+   "a_day_is_the_day_of_the_company_and_not_of_the_server"
   ]
  },
  "S20.9": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/FollowUp.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/RemediesPage.vue, resources/js/components/strategy/guard/RemedyWork.vue, resources/js/components/strategy/guard/RemedyResult.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Guard/FollowUp.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/RemediesPage.vue, resources/js/components/strategy/guard/RemedyWork.vue, resources/js/components/strategy/guard/RemedyResult.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
    "work_nobody_gives_up_keeps_its_incident_open_and_a_late_one_is_said_once",
    "a_light_way_becomes_a_task_and_is_measured_once_its_days_are_over",
-   "late work stands with the day it was due"
+   "late work stands with the day it was due",
+   "a_result_waits_until_the_days_it_is_measured_over_were_read",
+   "books_that_are_not_read_any_more_leave_a_result_not_known"
   ]
  },
  "S20.10": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/Learning.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/components/strategy/guard/GuardianLearned.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Guard/Learning.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/components/strategy/guard/GuardianLearned.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatPeopleSaidStandsTest.php",
   "tests": [
    "alarms_that_were_mostly_false_lead_to_a_suggestion_that_changes_nothing_by_itself",
-   "limits that nobody touched are not sent, and a new one goes with those that were set before"
+   "limits that nobody touched are not sent, and a new one goes with those that were set before",
+   "what_was_known_is_asked_again_only_where_it_is_worse_than_when_it_was_known"
   ]
  },
  "S20.11": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/IncidentBook.php, app/Domain/Strategy/Guard/IncidentDesk.php, app/Domain/Strategy/Guard/Telling.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentFacts.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Guard/IncidentBook.php, app/Domain/Strategy/Guard/IncidentDesk.php, app/Domain/Strategy/Guard/Telling.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentFacts.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatPeopleSaidStandsTest.php",
   "tests": [
    "the_same_thing_found_again_stays_one_incident_and_one_that_is_over_comes_back_as_itself",
    "what_somebody_muted_or_called_a_false_alarm_stays_silent",
    "an_incident_that_was_put_off_comes_back_on_its_day",
    "an_incident_is_taken_given_put_off_silenced_opened_judged_and_closed",
-   "closing asks what it was, and the answer is sent with its note"
+   "closing asks what it was, and the answer is sent with its note",
+   "whoever_put_an_incident_off_is_reminded_on_the_day_they_named",
+   "what_was_known_is_asked_again_only_where_it_is_worse_than_when_it_was_known",
+   "the_same_thing_from_outside_with_another_number_is_the_same_incident"
   ]
  },
  "S20.12": {
@@ -1805,9 +1832,10 @@
  },
  "S20.14": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/Telling.php, app/Domain/Notifications/NotificationTypes.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php",
+  "evidence": "app/Domain/Strategy/Guard/Telling.php, app/Domain/Notifications/NotificationTypes.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
-   "who_may_see_every_figure_is_told_once_and_nobody_else"
+   "who_may_see_every_figure_is_told_once_and_nobody_else",
+   "that_a_question_found_something_is_told_only_to_who_may_see_its_figures"
   ]
  },
  "S23.1": {
@@ -1889,14 +1917,14 @@
   "notes": "What data may go to a provider is held by the router as before."
  },
  "S23.9": {
-  "state": "partial",
-  "evidence": "app/Http/Support/ResearchSpendView.php, tests/Feature/Strategy/Spend/BudgetPageTest.php",
+  "state": "tested",
+  "evidence": "app/Http/Support/ResearchSpendView.php, app/Domain/Research/Search/AdapterStates.php, resources/js/components/strategy/WaysOut.vue, tests/Feature/Strategy/Spend/BudgetPageTest.php",
   "tests": [
    "what_the_month_comes_to_is_said_with_its_method_and_not_from_a_few_days",
-   "what_the_provider_reported_and_what_is_our_estimate_are_told_apart"
+   "what_the_provider_reported_and_what_is_our_estimate_are_told_apart",
+   "each_way_to_search_says_how_it_stands"
   ],
-  "notes": "Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet.",
-  "remaining": "Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet."
+  "notes": "Outage of the model gateway, how each way to search stands and since when it answered, last use, breakdown, what is left and expected use are on the page. The sites that let nobody read are counted on the page of sources, to which it leads."
  },
  "S23.10": {
   "state": "tested",
@@ -1913,7 +1941,8 @@
    "a_list_is_made_filled_changed_and_put_to_rest",
    "a_followed_word_tells_a_new_page_once_it_was_read",
    "a_law_is_read_from_the_compliance_center_and_told_only_to_whoever_may_read_it_there",
-   "a list is made with everything the server asks for"
+   "a list is made with everything the server asks for",
+   "the_words_of_a_followed_search_are_read_by_whoever_may_see_the_sources_and_the_others_are_told_why_not"
   ]
  },
  "S27.2": {
@@ -1924,7 +1953,10 @@
    "a_price_that_is_gone_from_the_page_is_no_price_of_nought",
    "what_is_found_is_a_candidate_with_its_evidence_and_never_more_than_that",
    "suggestions stand apart from what is followed, and are taken up where they stand",
-   "what is followed stands with now beside before, both days, and its next visit"
+   "what is followed stands with now beside before, both days, and its next visit",
+   "a_price_in_another_currency_is_told_with_both_and_without_a_share",
+   "what_a_followed_word_named_waits_until_it_was_read_and_is_told_when_it_cannot_be",
+   "what_a_list_leaves_out_is_left_out_of_its_searches_and_below_that_site_too"
   ]
  },
  "S27.3": {
@@ -2037,11 +2069,14 @@
  },
  "S30.12": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/GuardLook.php, app/Domain/Strategy/Guard/LookEngine.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Guard/GuardLook.php, app/Domain/Strategy/Guard/LookEngine.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
   "tests": [
    "a_look_that_ran_out_of_time_goes_on_where_it_stopped",
    "a_question_that_breaks_takes_nothing_else_with_it",
-   "a late guardian, one that is off, late data and what is withheld are each said in words"
+   "a late guardian, one that is off, late data and what is withheld are each said in words",
+   "a_look_that_breaks_off_closes_nothing_and_goes_on_where_it_stopped",
+   "news_stands_on_an_incident_until_somebody_was_told",
+   "one_part_that_breaks_is_no_silence_and_keeps_no_other_from_being_heard"
   ]
  },
  "S30.15": {

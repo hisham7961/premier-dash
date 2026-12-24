@@ -65,6 +65,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED],
             'Endings of addresses that are letters of a country and are sold to everybody, so that nobody is taken to be there.',
         ],
+        'app/Domain/Strategy/Discovery/Vocabulary.php' => [
+            [self::NAMED],
+            'What people call a country beside its name, so that a plan for it is known by any of them and does not leave. No country is treated otherwise than another.',
+        ],
         'app/Domain/Sync/Support/CountryCodes.php' => [
             [self::NAMED],
             'Odoo hands over the name of a country and not its code. This turns the one into the other.',

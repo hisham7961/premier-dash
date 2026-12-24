@@ -25,9 +25,10 @@ const written = (amount, currency) => `\u2066${formatDecimal(amount, { decimals:
 const tones = { waiting: 'warning', in_force: 'positive' };
 
 const name = computed(() => {
-    const { module, watchlist_id: watchlist } = props.budget;
+    const { module, watchlist_id: isOfAList, watchlist } = props.budget;
+    const work = module ? inLocale(module, 'name', locale.value) : say('all');
 
-    return [module ? inLocale(module, 'name', locale.value) : say('all'), watchlist ? say('watchlist') : null].filter(Boolean).join(', ');
+    return isOfAList ? say('ofOneList', { work, list: watchlist ? asWritten(inLocale(watchlist, 'name', locale.value)) : say('watchlist') }) : work;
 });
 const amount = computed(() => (props.budget.month_money === null ? say('noMoney') : say('month', { amount: written(props.budget.month_money, props.budget.currency) })));
 

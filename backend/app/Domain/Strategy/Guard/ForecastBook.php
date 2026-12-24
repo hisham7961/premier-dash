@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Insights\Watch\HowItTurnedOut;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
@@ -35,7 +36,7 @@ final readonly class ForecastBook
 
     private const GIVEN_UP_AFTER_DAYS = 60;
 
-    public function __construct(private HowItTurnedOut $outcome, private CompanyFigures $figures) {}
+    public function __construct(private HowItTurnedOut $outcome, private CompanyFigures $figures, private WhenItWasRead $reading) {}
 
     /** Inside the books it is about. */
     public function make(StrategyGuardian $guardian, string $metric, MetricContext $context, ?CarbonImmutable $asOf): int
@@ -65,20 +66,24 @@ final readonly class ForecastBook
     {
         $checked = 0;
         $due = StrategyForecast::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('state', StrategyForecast::WAITING)
-            ->where('days_to', '<=', $today->subDays(self::CHECKED_AFTER_DAYS)->toDateString())->orderBy('days_to')->limit(50)->get();
+            ->where('days_to', '<=', $today->subDays(self::CHECKED_AFTER_DAYS)->toDateString())->orderBy('days_to')->get();
 
         foreach ($due as $one) {
-            $actual = $this->figures->metric($who->company, $one->metric, DateRange::of($one->days_from, $one->days_to))->metric;
+            $days = DateRange::of($one->days_from, $one->days_to);
+            $waits = $this->reading->waitsFor($who, $one->metric, $days);
+            $actual = $waits === null ? $this->figures->metric($who->company, $one->metric, $days)->metric : Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
             $isKnown = $actual->isAvailable();
 
             if (! $isKnown && $one->days_to->addDays(self::GIVEN_UP_AFTER_DAYS)->greaterThan($today)) {
+                $one->forceFill(['waits' => $waits?->toKept()])->save();
+
                 continue;
             }
 
             $off = $isKnown ? $this->outcome->off(Metric::fromKept($one->expected), $actual, self::metric($one->low), self::metric($one->high)) : ['off' => null, 'within' => null];
             $one->forceFill([
                 'state' => $isKnown ? StrategyForecast::CHECKED : StrategyForecast::UNKNOWN, 'actual' => $actual->toKept(),
-                'off_percent' => $off['off'], 'was_within' => $off['within'], 'checked_at' => now(),
+                'off_percent' => $off['off'], 'was_within' => $off['within'], 'checked_at' => now(), 'waits' => null,
             ])->save();
             $checked++;
         }

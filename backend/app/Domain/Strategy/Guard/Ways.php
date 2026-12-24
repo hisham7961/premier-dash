@@ -13,6 +13,7 @@ use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyIncident;
 use App\Models\StrategyRemedy;
+use Illuminate\Support\Str;
 
 /**
  * The ways to go on from an incident, doing nothing always among them.
@@ -174,7 +175,8 @@ final readonly class Ways
             ?? [StrategyRemedy::NOTHING, Watching::rank($finding->severity) <= 1 ? 'high' : 'medium', 'none', 'nobody', self::goesOn($finding), null, null, 30, null];
         $simulated = $books === null || $levers === [] ? [] : $this->tried($books, $levers);
         $of = $finding->question->of;
-        $cut = $of !== null && $finding->subject !== null && in_array($of, self::CUT_BY[$measure] ?? [], true) ? [$of => [$finding->subject]] : [];
+        // A subject says what it is a member of where the same detector goes through more than one dimension.
+        $cut = $of !== null && $finding->subject !== null && in_array($of, self::CUT_BY[$measure] ?? [], true) ? [$of => [Str::after($finding->subject, $of.':')]] : [];
 
         return [
             'weight' => $weight, 'risk' => $risk, 'effort' => $effort, 'role' => $role,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Strategy;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Confidence;
@@ -16,6 +17,7 @@ use App\Domain\Strategy\Guard\GuardWords;
 use App\Domain\Strategy\Guard\Questions;
 use App\Domain\Strategy\Guard\Watching;
 use App\Domain\Strategy\Said;
+use App\Models\LegalEntity;
 use App\Models\StrategyFinding;
 use App\Models\StrategyForecast;
 use App\Models\StrategyGuardian;
@@ -31,15 +33,18 @@ use Carbon\CarbonImmutable;
 /** The guardians and what they found, in the shape the web and the phone read. */
 final class GuardAnswer
 {
+    /** States of a question that tell something of the figures it was asked of. */
+    private const ANSWERED = ['found', 'nothing', 'good', 'unavailable'];
+
     /** @return array<string, mixed> */
-    public static function guardian(StrategyGuardian $one, CarbonImmutable $now, ?StrategyGuardRun $last): array
+    public static function guardian(StrategyGuardian $one, CarbonImmutable $now, ?StrategyGuardRun $last, User $reader, Questions $questions): array
     {
         return [
             'key' => $one->guardian, 'name' => GuardWords::guardian($one->guardian), 'objective' => Said::of("strategy_guard.guardians.{$one->guardian}.objective"),
             'version' => $one->version, 'is_on' => $one->is_on, 'priority' => $one->priority, 'cadence' => $one->cadence,
             'looked_at' => $one->looked_at?->toIso8601String(), 'next_look_at' => Due::next($one, $now)?->toIso8601String(),
             'is_waiting_to_look' => $one->asked_at !== null, 'heard_since' => $one->heard_since?->toIso8601String(), 'is_late' => Due::isLate($one, $now),
-            'last_run' => $last === null ? null : self::run($last, false),
+            'last_run' => $last === null ? null : self::run($last, false, $reader, $questions),
         ];
     }
 
@@ -76,28 +81,40 @@ final class GuardAnswer
     }
 
     /** @return array<string, mixed> */
-    public static function proposal(StrategyGuardianProposal $one): array
+    public static function proposal(StrategyGuardianProposal $one, User $reader, Questions $questions): array
     {
+        // How often a question was wrong tells how often it found something.
+        $learned = $one->learned !== null && self::holds($reader, self::needsOf($one->learned, $questions), $one) ? $one->learned : null;
+
         return [
-            'id' => (int) $one->id, 'state' => $one->state, 'state_said' => Said::of('strategy_guard.proposal_states.'.$one->state), 'instead_of' => $one->instead_of, 'settings' => $one->settings, 'changes' => self::changes($one->changes), 'learned' => $one->learned,
+            'id' => (int) $one->id, 'state' => $one->state, 'state_said' => Said::of('strategy_guard.proposal_states.'.$one->state), 'instead_of' => $one->instead_of, 'settings' => $one->settings, 'changes' => self::changes($one->changes), 'learned' => $learned,
             'because' => $one->because, 'by' => $one->proposedBy?->name, 'approval_id' => $one->approval_id === null ? null : (int) $one->approval_id, 'at' => $one->created_at->toIso8601String(),
         ];
     }
 
-    /** @return array<string, mixed> */
-    public static function run(StrategyGuardRun $one, bool $whole): array
+    /**
+     * What it asked and what came of that, as far as this reader may see the figures behind an answer. That
+     * something was found is an answer too, so it is left out with the number that would tell it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function run(StrategyGuardRun $one, bool $whole, User $reader, Questions $questions): array
     {
+        $checks = array_map(static fn (array $check): array => ! in_array($check['state'], self::ANSWERED, true) || self::holds($reader, self::needsOf($check, $questions), $one)
+            ? $check : [...$check, 'state' => 'withheld', 'count' => null, 'why' => null], $one->checks);
+        $states = array_count_values(array_column($checks, 'state'));
+
         return [
             'id' => (int) $one->id, 'guardian' => $one->guardian, 'state' => $one->state, 'state_said' => Said::of('strategy_guard.runs.'.$one->state),
             'because' => $one->because, 'because_said' => Said::of('strategy_guard.because.'.$one->because), 'heard' => $one->heard, 'guardian_version' => $one->guardian_version,
             'days' => [$one->days_from->toDateString(), $one->days_to->toDateString()], 'ahead_to' => $one->ahead_to->toDateString(), 'data_as_of' => $one->data_as_of?->toIso8601String(),
-            'counts' => (object) $one->counts, 'started_at' => $one->started_at->toIso8601String(), 'finished_at' => $one->finished_at?->toIso8601String(),
+            'counts' => (object) (isset($states['withheld']) ? $states : $one->counts), 'started_at' => $one->started_at->toIso8601String(), 'finished_at' => $one->finished_at?->toIso8601String(),
             ...(! $whole ? [] : [
                 'sources' => self::sources($one->coverage),
                 'checks' => array_map(static fn (array $check): array => [
                     'question' => $check['question'], 'name' => $check['question'] === null ? null : Said::of("strategy_guard.questions.{$check['question']}.name"),
                     'state' => $check['state'], 'state_said' => Said::of('strategy_guard.checks.'.$check['state']), 'count' => $check['count'], 'why' => self::why($check['why'] ?? null),
-                ], $one->checks),
+                ], $checks),
             ]),
         ];
     }
@@ -186,8 +203,9 @@ final class GuardAnswer
             'measure' => $one->measure === null ? null : ['metric' => $one->measure, 'kind' => self::kind($one->measure), ...self::metricName($one->measure), 'better' => $one->better, 'days' => $one->measure_days, 'expected_change' => $one->expected_change === null ? null : Watching::plain((string) $one->expected_change)],
             'because' => $one->because, 'holder' => $one->holder === null ? null : ['id' => (int) $one->holder->id, 'name' => $one->holder->name], 'asked_by' => $one->askedBy?->name,
             'approval_id' => $one->approval_id === null ? null : (int) $one->approval_id, 'task_id' => $one->task_id === null ? null : (int) $one->task_id,
-            'due_on' => $one->due_on?->toDateString(), 'is_late' => $one->state === StrategyRemedy::UNDERWAY && $one->due_on?->isBefore(now()->startOfDay()) === true,
+            'due_on' => $one->due_on?->toDateString(), 'is_late' => $one->state === StrategyRemedy::UNDERWAY && $one->due_on !== null && self::hasGone($one),
             'started_on' => $one->started_on?->toDateString(), 'done_on' => $one->done_on?->toDateString(), 'done_note' => $one->done_note, 'measure_on' => $one->measure_on?->toDateString(),
+            'waits_for' => $one->waits === null ? null : Said::fromKept($one->waits),
             'result' => $one->outcome === null ? null : [
                 'outcome' => $one->outcome, 'outcome_said' => GuardWords::outcome($one->outcome), 'before' => Metric::fromKept($one->before), 'after' => Metric::fromKept($one->after),
                 'change' => $one->change['by'] ?? null, 'in_points' => $one->change['in_points'] ?? false, 'measured_at' => $one->measured_at?->toIso8601String(),
@@ -207,7 +225,7 @@ final class GuardAnswer
             'expected' => $metric($one->expected), 'low' => $metric($one->low), 'high' => $metric($one->high), 'past' => $metric($one->past), 'method' => $one->method,
             'months_known' => $one->observations, 'times_checked_before' => $one->folds, 'error_percent' => $one->error_percent === null ? null : Watching::plain((string) $one->error_percent),
             'state' => $one->state, 'state_said' => Said::of('strategy_guard.forecast_states.'.$one->state), 'actual' => $metric($one->actual), 'off_percent' => $one->off_percent === null ? null : Watching::plain((string) $one->off_percent), 'was_within' => $one->was_within,
-            'checked_at' => $one->checked_at?->toIso8601String(),
+            'checked_at' => $one->checked_at?->toIso8601String(), 'waits_for' => $one->waits === null ? null : Said::fromKept($one->waits),
         ];
     }
 
@@ -287,8 +305,25 @@ final class GuardAnswer
         return ['text' => $words['en'] ?? '', 'text_ar' => $words['ar'] ?? $words['en'] ?? ''];
     }
 
+    /**
+     * @param  array<string, mixed>  $about  an answer or a judgement of one question
+     * @return list<string>
+     */
+    private static function needsOf(array $about, Questions $questions): array
+    {
+        $question = $questions->get((string) ($about['question'] ?? ''));
+
+        return $about['needs'] ?? ($question === null ? [] : $questions->needs($question));
+    }
+
+    /** Whether its day is over where the company is, and not where the server stands. */
+    private static function hasGone(StrategyRemedy $one): bool
+    {
+        return $one->due_on->toDateString() < app(EntityClock::class)->today(LegalEntity::query()->findOrFail($one->legal_entity_id))->toDateString();
+    }
+
     /** @param  list<string>  $needs */
-    private static function holds(User $reader, array $needs, StrategyIncident|StrategyRemedy $of): bool
+    private static function holds(User $reader, array $needs, StrategyIncident|StrategyRemedy|StrategyGuardRun|StrategyGuardianProposal $of): bool
     {
         foreach ($needs as $permission) {
             if (! CompanyAuthority::holdsForEntity($reader, $permission, (int) $of->legal_entity_id)) {

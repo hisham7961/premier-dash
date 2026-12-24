@@ -9,6 +9,7 @@ use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Limits\Unit;
 use App\Models\AiProvider;
 use App\Models\ResearchBudget;
+use App\Models\StrategyWatchlist;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,9 +22,11 @@ final class AskForBudgetRequest extends FormRequest
     public function rules(): array
     {
         $sources = [RunAllowance::PAID_SEARCH, ...AiProvider::query()->where('kind', '<>', AiProvider::KIND_MOCK)->pluck('key')->all()];
+        $lists = StrategyWatchlist::query()->where('legal_entity_id', $this->route('entity')->id)->whereNot('state', StrategyWatchlist::STOPPED)->pluck('id')->all();
         $rules = [
-            'module' => ['nullable', 'string', Rule::in(ResearchModule::ALL)],
-            'watchlist_id' => ['nullable', 'integer', 'min:1', 'prohibits:provider'],
+            // One list is a part of the work on lists, so a budget for it is one for that work.
+            'module' => ['nullable', 'required_with:watchlist_id', 'string', Rule::in($this->filled('watchlist_id') ? [ResearchModule::WATCHLISTS] : ResearchModule::ALL)],
+            'watchlist_id' => ['nullable', 'integer', 'prohibits:provider', Rule::in($lists)],
             'provider' => ['nullable', 'string', Rule::in($sources)],
             'currency' => ['nullable', 'required_with:month_money', 'string', 'regex:/^[A-Z]{3}$/'],
             'month_money' => ['nullable', 'string', self::MONEY],

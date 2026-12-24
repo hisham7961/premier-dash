@@ -38,13 +38,22 @@ final readonly class ResearchPlanner
             }
         }
 
+        foreach (array_unique(array_map(strtoupper(...), $aim->countries)) as $country) {
+            $why = $this->words->whyNotPlace($who, $country);
+
+            if ($why !== null) {
+                $stopped[] = ['text' => Vocabulary::place($country, app()->getLocale()), 'why' => $why];
+            }
+        }
+
         $questions = $stopped === [] ? $this->questions($who, $aim) : [];
+        [$seeds, $beyond] = [array_slice($seeds, 0, $aim->limits['sites']), array_slice($seeds, $aim->limits['sites'])];
 
         return new ResearchPlan($aim, $readiness, $questions, $seeds, $stopped, match (true) {
             $stopped !== [] => array_values(array_unique(array_column($stopped, 'why'))),
             $questions !== [] || $seeds !== [] => [],
             default => [$readiness->mayBegin() ? 'nothing_is_public' : 'profile_says_too_little'],
-        });
+        }, $beyond);
     }
 
     /** @return array{0: list<string>, 1: list<array{text: string, why: string}>} */
@@ -108,11 +117,11 @@ final readonly class ResearchPlanner
             }
         }
 
-        $once = [];
+        [$once, $asked] = [[], new \ArrayObject];
 
         foreach ($all as $one) {
             // Nothing that was typed is left in here that may not leave, and what is public was read a moment ago.
-            if ($this->words->whyNot($who, $one) === null) {
+            if ($this->words->whyNot($who, $one, $asked) === null) {
                 $once[mb_strtolower($one->words())] ??= $one;
             }
         }

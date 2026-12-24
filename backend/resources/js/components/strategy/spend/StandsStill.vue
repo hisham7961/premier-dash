@@ -34,7 +34,7 @@ const banners = computed(() => {
         ...(everywhere ? [said(everywhere, everywhere.what === 'reading' ? 'everywhereReading' : 'everywhere')] : []),
         ...(company ? [{ ...said(company, company.what === 'reading' ? 'companyReading' : 'company'), ends: true }] : []),
         ...usedUp.map((one) => ({
-            key: `used-${one.id}`, ends: true, body: null,
+            key: `used-${one.id}`, ends: true, body: one.watchlist ? asWritten(inLocale(one.watchlist, 'name', locale.value)) : null,
             title: t(`strategy.spend.still.${one.cause === 'asks' ? 'asks' : 'usedUp'}`, { work: asWritten(inLocale(one.work, 'name', locale.value)) }),
         })),
     ];
