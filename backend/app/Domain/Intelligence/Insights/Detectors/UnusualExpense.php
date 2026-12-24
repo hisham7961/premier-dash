@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Forecast\Anomaly;
 use App\Domain\Intelligence\Forecast\AnomalyDetector;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\SeriesScan;
@@ -42,7 +43,7 @@ use Brick\Math\RoundingMode;
  * reader to the ledger is not. So the trough is reported as notable rather than urgent, and its
  * action is to check the books rather than to celebrate.
  */
-final class UnusualExpense implements AnswersNobody
+final class UnusualExpense implements AnswersNobody, Detector
 {
     use HasLimits;
 

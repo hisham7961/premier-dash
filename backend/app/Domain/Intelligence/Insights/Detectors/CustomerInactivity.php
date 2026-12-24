@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CustomerDirectory;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -37,7 +38,7 @@ use App\Models\User;
  * verified signal and forbids inventing its cause, so the card reports the silence, states what
  * the silence cannot distinguish, and sends the reader to the customer's own documents.
  */
-final class CustomerInactivity implements AnswersNobody
+final class CustomerInactivity implements AnswersNobody, Detector
 {
     use HasLimits;
 

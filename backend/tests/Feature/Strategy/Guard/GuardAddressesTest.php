@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Guard;
 
 use App\Domain\Access\Permissions as P;
-use App\Models\StrategyIncident;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\TowerAsk;
+use App\Domain\Strategy\Contracts\TowerCard;
+use App\Domain\Strategy\Guard\WhatTheGuardiansTell;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\StrategyRemedy;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Testing\TestResponse;
@@ -173,7 +179,25 @@ final class GuardAddressesTest extends TestCase
         $found = $this->incident('sales_fall');
         $search = $this->callAs($this->insider, 'GET', '/api/v1/strategy/companies/'.$this->ours->id.'/search?q=revenue')->assertOk()->json('data');
         $this->assertStringContainsString('/strategy/guard/incidents/'.$found->id, (string) json_encode($search, JSON_UNESCAPED_SLASHES));
-        $this->assertSame(3, $this->unattended($this->ours, fn () => StrategyIncident::query()->count()));
+
+        $days = DateRange::of(CarbonImmutable::today(), CarbonImmutable::today());
+        $blind = $this->letInto($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_PREPARE], [$this->books['ours']->id]), $this->ours);
+        $tell = fn (User $who): array => $this->readingAs($who, function () use ($who, $days): array {
+            $surfaces = app(WhatTheGuardiansTell::class);
+            $knows = app(CompanyKnowledge::class)->of($this->ours);
+
+            return [$surfaces->waiting($this->ours, $who), $surfaces->cards(new TowerAsk($knows, $who, $days))[0], $surfaces->part(new BriefAsk($knows, $days, $who)), $surfaces->row($this->ours, $who)->facts[0]];
+        });
+
+        [$waits, $card, $brief, $row] = $tell($this->insider);
+        $this->assertSame(['guard.incident_nobody_took'], array_values(array_unique(array_column($waits, 'kind'))));
+        $this->assertSame([TowerCard::ACT, 2, '2'], [$card->state, $card->count, $row->value]);
+        $this->assertCount(2, $brief->facts);
+
+        // Whoever may not see them is not told that all is well.
+        [$waits, $card, $brief, $row] = $tell($blind);
+        $this->assertSame([[], TowerCard::UNKNOWN, null, null], [$waits, $card->state, $brief, $row->value]);
+        $this->assertSame('strategy_guard.tower.withheld', $row->whyNone->key);
     }
 
     /** @return TestResponse<JsonResponse> */

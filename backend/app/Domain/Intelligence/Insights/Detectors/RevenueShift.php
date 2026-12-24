@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
@@ -33,7 +34,7 @@ use Brick\Math\RoundingMode;
  * **No percentage without a denominator.** A period after a period with no revenue has no
  * growth rate; it has a first sale. The insight says the figure and not a multiple.
  */
-final class RevenueShift implements AnswersNobody
+final class RevenueShift implements AnswersNobody, Detector
 {
     use HasLimits;
 

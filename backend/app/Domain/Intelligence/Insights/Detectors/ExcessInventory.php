@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
@@ -59,7 +60,7 @@ use Carbon\CarbonImmutable;
  * figure to some readers and not others, the card says how long the stock will last and against
  * what, and the linked report shows the money to whoever may see it.
  */
-final class ExcessInventory implements AnswersNobody
+final class ExcessInventory implements AnswersNobody, Detector
 {
     use HasLimits;
 

@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Guard;
 
 use App\Domain\Intelligence\FactSource as From;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Intelligence\Insights\Watch;
 use App\Domain\Intelligence\Insights\Watch\WhyItMoved as Why;
@@ -24,7 +25,7 @@ final class Questions
 
     public const OUTSIDE = 'told_by_another_part';
 
-    /** @var array<string, array{0: class-string<AnswersNobody>, 1?: array<string, mixed>}> */
+    /** @var array<string, array{0: class-string<AnswersNobody&Detector>, 1?: array<string, mixed>}> */
     private const ANSWERED_BY = [
         'revenue_shift' => [Detectors\RevenueShift::class],
         'anomalous_period' => [Detectors\AnomalousPeriod::class],
@@ -173,7 +174,7 @@ final class Questions
     }
 
     /** Null where the question is not put to a detector of figures. */
-    public function detector(string $key): ?AnswersNobody
+    public function detector(string $key): (AnswersNobody&Detector)|null
     {
         [$class, $with] = [...self::ANSWERED_BY[$key] ?? [null], []];
 

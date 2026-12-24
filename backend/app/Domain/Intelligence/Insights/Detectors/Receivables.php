@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
@@ -40,7 +41,7 @@ use Brick\Math\RoundingMode;
  * while collections keep pace is a growing business; a balance that grows while collections do
  * not is the thing worth a sentence.
  */
-final class Receivables implements AnswersNobody
+final class Receivables implements AnswersNobody, Detector
 {
     use HasLimits;
 

@@ -13,6 +13,7 @@ use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -57,7 +58,7 @@ use Carbon\CarbonImmutable;
  * a problem. So the minimum balance is checked for availability first and an unavailable one is
  * reported as such, rather than letting silence read as solvency.
  */
-final class CashShortage implements AnswersNobody
+final class CashShortage implements AnswersNobody, Detector
 {
     use HasLimits;
 

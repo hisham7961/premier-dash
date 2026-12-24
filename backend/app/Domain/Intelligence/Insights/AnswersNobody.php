@@ -11,7 +11,7 @@ namespace App\Domain\Intelligence\Insights;
  * Its `detect()` takes null in place of the reader. Without one nothing is held back while it looks. Whoever keeps what comes of it keeps the
  * permissions its reader has to hold beside it: {@see Detector::permission()} and {@see self::alsoNeeds()}.
  */
-interface AnswersNobody extends Detector
+interface AnswersNobody
 {
     /** @return array<string, string> its limits as they are where nobody said otherwise */
     public function usual(): array;

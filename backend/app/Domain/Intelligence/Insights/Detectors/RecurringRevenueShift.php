@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Business\Subscriptions\SubscriptionMovement;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -44,7 +45,7 @@ use Brick\Math\RoundingMode;
  * floor, and the floor is a share of the opening book rather than an amount, so it travels across
  * accounts of any size.
  */
-final class RecurringRevenueShift implements AnswersNobody
+final class RecurringRevenueShift implements AnswersNobody, Detector
 {
     use HasLimits;
 

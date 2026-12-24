@@ -11,15 +11,21 @@ use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Intelligence\Insights\Watch\CommitmentsAhead;
+use App\Domain\Intelligence\Insights\Watch\CostsOutgrowRevenue;
 use App\Domain\Intelligence\Insights\Watch\CreepingCost;
 use App\Domain\Intelligence\Insights\Watch\CreepingSupplierPrices;
 use App\Domain\Intelligence\Insights\Watch\FewerCustomersReturn;
 use App\Domain\Intelligence\Insights\Watch\ImportantCustomersBuyLess;
 use App\Domain\Intelligence\Insights\Watch\LinesOfSales;
+use App\Domain\Intelligence\Insights\Watch\ShelvesAhead;
 use App\Domain\Intelligence\Insights\Watch\SlowingSales;
 use App\Domain\Intelligence\Insights\Watch\SupplyInTrouble;
 use App\Domain\Intelligence\Insights\Watch\UnfavourableMix;
+use App\Domain\Intelligence\Insights\Watch\WhyItMoved;
+use App\Domain\Intelligence\Insights\Watch\WorkInTrouble;
 use App\Domain\Strategy\Guard\Questions;
+use App\Models\Shipment;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -210,6 +216,105 @@ final class WhatTheDetectorsFindTest extends TestCase
         $this->assertCount(1, $found);
         $this->assertSame(['Slow Freight', '40.0%'], [$found[0]->figures['supplier'], $found[0]->figures['current_percent']]);
         $this->assertStringContainsString('Slow Freight', $found[0]->title['ar']);
+    }
+
+    #[Test]
+    public function costs_that_grow_while_income_does_not_are_found_and_costs_that_grow_with_it_are_not(): void
+    {
+        $books = $this->mirror('ours');
+        [$bank, $income, $costs] = [$books->account('asset_cash', 'Bank'), $books->account('income', 'Sales'), $books->account('expense', 'Rent and wages')];
+
+        foreach (['2026-05-10' => '400.000', '2026-06-10' => '520.000'] as $day => $spent) {
+            $books->entry('E/'.$day, $day, [[$costs, $spent, '0'], [$bank, '0', $spent]]);
+            $books->entry('I/'.$day, $day, [[$bank, '1000.000', '0'], [$income, '0', '1000.000']]);
+        }
+
+        $found = $this->look(CostsOutgrowRevenue::class);
+        $this->assertSame(['30.0%', '0.0%'], [$found[0]->figures['change_percent'], $found[0]->figures['income_change_percent']]);
+
+        $books->entry('I/more', '2026-06-20', [[$bank, '300.000', '0'], [$income, '0', '300.000']]);
+        $this->assertSame([], $this->look(CostsOutgrowRevenue::class));
+    }
+
+    /** The stock is today's and the pace is what was sold: it is never read as the stock of an earlier day. */
+    #[Test]
+    public function a_shelf_that_empties_before_its_days_are_over_is_found_and_a_full_one_is_not(): void
+    {
+        [$thin, $full] = [$this->mirror('ours')->product('Rose oil'), $this->mirror('ours')->product('Soap')];
+
+        foreach (range(1, 6) as $month) {
+            foreach ([4, 14, 24] as $day) {
+                $lines = array_map(static fn (int $product): array => ['product' => $product, 'subtotal' => '30.000', 'ordered' => '10', 'moved' => '10'], [$thin, $full]);
+                $this->mirror('ours')->order("S/{$month}/{$day}", sprintf('2026-%02d-%02d', $month, $day), $lines);
+            }
+        }
+
+        self::nameTheProducts('sales_order_items');
+        DB::table('products')->update(['is_storable' => true]);
+
+        foreach ([[$thin, '5'], [$full, '5000']] as [$product, $quantity]) {
+            $this->mirror('ours')->stock($quantity, '100.000');
+            DB::table('inventory_balances')->where('product_odoo_id', 900001)->update(['product_odoo_id' => $product, 'available_quantity' => $quantity]);
+        }
+
+        self::nameTheProducts('inventory_balances');
+        $found = $this->look(ShelvesAhead::class);
+
+        $this->assertSame(['Rose oil'], array_map(static fn (Insight $one): string => $one->figures['product'], $found));
+        $this->assertSame(Insight::URGENT, $found[0]->severity);
+    }
+
+    #[Test]
+    public function a_fall_after_one_large_day_and_one_that_comes_every_year_are_said_beside_it(): void
+    {
+        foreach (['2025-05' => 8, '2025-06' => 4, '2026-05' => 5, '2026-06' => 3] as $month => $orders) {
+            foreach (range(1, $orders) as $day) {
+                $this->sold(sprintf('%s-%02d', $month, $day * 3), '100.000');
+            }
+        }
+
+        $this->sold('2026-05-29', '900.000');
+        $clues = app(CompanyContext::class)->runOver([$this->books['ours']->id], static fn (): array => app(WhyItMoved::class)->clues(
+            WhyItMoved::SALES, MetricContext::from(app(CompanyContext::class), DateRange::of('2026-06-01', '2026-06-30'), 'KWD'),
+        ));
+        $said = array_column($clues, 'role', 'key');
+
+        $this->assertSame(['alternative', 'alternative'], [$said['season'], $said['one_large_day']], (string) json_encode($said));
+        $this->assertSame('unknown', $said['returned_value'], 'Credit notes were not read, and that is not nought.');
+    }
+
+    #[Test]
+    public function deliveries_that_got_later_are_found_and_ones_that_always_were_are_not(): void
+    {
+        $this->mirror('ours');
+        $send = fn (string $due, string $done): Shipment => Shipment::query()->withoutGlobalScopes()->create([
+            'odoo_connection_id' => $this->books['ours']->odoo_connection_id, 'odoo_id' => random_int(1, 1_000_000_000), 'company_id' => $this->books['ours']->id, 'name' => 'OUT/'.uniqid(),
+            'picking_type_code' => 'outgoing', 'state' => 'done', 'scheduled_date' => CarbonImmutable::parse($due.' 08:00'), 'date_done' => CarbonImmutable::parse($done.' 08:00'), 'synced_at' => now(),
+        ]);
+
+        foreach (range(3, 12) as $day) {
+            $send(sprintf('2026-05-%02d', $day), sprintf('2026-05-%02d', $day));
+            $send(sprintf('2026-06-%02d', $day), sprintf('2026-06-%02d', $day <= 7 ? $day : $day + 5));
+        }
+
+        $late = app()->make(WorkInTrouble::class, ['which' => WorkInTrouble::LATE]);
+        $this->assertSame(['50.0%', '10'], [$this->look($late)[0]->figures['current_percent'], $this->look($late)[0]->figures['due']]);
+
+        Shipment::query()->withoutGlobalScopes()->where('scheduled_date', '<', '2026-06-01')->where('scheduled_date', '>', '2026-05-08')->update(['date_done' => '2026-05-30 08:00:00']);
+        $this->assertSame([], $this->look($late));
+    }
+
+    #[Test]
+    public function what_falls_due_is_laid_against_what_is_there_and_nothing_is_said_without_a_balance(): void
+    {
+        $books = $this->mirror('ours');
+        [$bank, $capital] = [$books->account('asset_cash', 'Bank'), $books->account('equity', 'Capital')];
+        $books->entry('B/1', '2026-01-10', [[$bank, '1000.000', '0'], [$capital, '0', '1000.000']], ['journal' => 'bank']);
+        $books->bill('BILL/1', '2026-06-20', ['untaxed' => '900.000', 'invoice_date_due' => '2026-07-20']);
+
+        $found = $this->look(CommitmentsAhead::class);
+        $this->assertCount(1, is_array($found) ? $found : [], (string) json_encode($found));
+        $this->assertSame('90.0%', $found[0]->figures['share_percent']);
     }
 
     private function sold(string $day, string $amount, ?int $customer = null, ?int $product = null, ?string $cost = null): void

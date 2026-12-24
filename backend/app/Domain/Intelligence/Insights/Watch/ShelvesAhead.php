@@ -69,7 +69,7 @@ final class ShelvesAhead extends MonthByMonth
 
         foreach ($this->reorder->recommend(array_map(intval(...), $products), $context) as $byProduct) {
             foreach ($byProduct as $one) {
-                $unknown += $one->risk === ReorderRecommendation::NOT_ASSESSABLE ? 1 : 0;
+                $unknown += $one->risk === ReorderRecommendation::NOT_ASSESSABLE && (! $one->demand->available || ! $one->position->free()->isPositive()) ? 1 : 0;
                 $days = self::daysLeft($one, $today);
 
                 if ($days !== null && $days <= (int) $this->at('days')) {
@@ -117,11 +117,28 @@ final class ShelvesAhead extends MonthByMonth
 
     private static function daysLeft(ReorderRecommendation $one, CarbonImmutable $today): ?int
     {
-        return match (true) {
-            $one->risk === ReorderRecommendation::OUT_OF_STOCK => 0,
-            $one->depletionDate === null => null,
-            default => max(0, (int) $today->diffInDays(CarbonImmutable::parse($one->depletionDate, BusinessTime::zone())->startOfDay(), false)),
-        };
+        if ($one->risk === ReorderRecommendation::OUT_OF_STOCK) {
+            return 0;
+        }
+
+        $on = self::runsOutOn($one, $today);
+
+        return $on === null ? null : max(0, (int) $today->diffInDays(CarbonImmutable::parse($on, BusinessTime::zone())->startOfDay(), false));
+    }
+
+    /**
+     * Where nobody knows how long a supplier takes, the engine recommends nothing. When the shelf is empty
+     * needs no supplier, only the free stock and the pace of the sales, and is asked of the same pace.
+     */
+    private static function runsOutOn(ReorderRecommendation $one, CarbonImmutable $today): ?string
+    {
+        if ($one->depletionDate !== null || $one->risk !== ReorderRecommendation::NOT_ASSESSABLE || ! $one->demand->available || ! $one->position->free()->isPositive()) {
+            return $one->depletionDate;
+        }
+
+        $days = $one->demand->daysToConsume($one->position->free(), $today);
+
+        return $days === null ? null : $today->addDays($days)->toDateString();
     }
 
     private function told(ReorderRecommendation $one, int $days, ?BigDecimal $rise, MetricContext $context): Insight
@@ -131,10 +148,10 @@ final class ShelvesAhead extends MonthByMonth
         $words = $this->key().($days === 0 ? '_empty' : '');
 
         return $this->found($context, $days <= (int) $this->at('urgent_days') ? Insight::URGENT : Insight::NOTABLE, array_filter([
-            'days' => (string) $days, 'on' => $one->depletionDate, 'free' => $quantity($one->position->free()) ?? '0', 'rise' => $rise === null ? null : Figures::percent($rise),
+            'days' => (string) $days, 'on' => self::runsOutOn($one, BusinessTime::today()), 'free' => $quantity($one->position->free()) ?? '0', 'rise' => $rise === null ? null : Figures::percent($rise),
             'ahead' => $this->at('days'), 'growth' => $this->at('growth').'%',
         ], static fn (mixed $given): bool => $given !== null), array_filter([
-            'product' => $one->productName, 'days_left' => $days, 'runs_out_on' => $one->depletionDate, 'free' => $quantity($one->position->free()), 'incoming' => $quantity($one->position->incoming),
+            'product' => $one->productName, 'days_left' => $days, 'runs_out_on' => self::runsOutOn($one, BusinessTime::today()), 'free' => $quantity($one->position->free()), 'incoming' => $quantity($one->position->incoming),
             'suggested_quantity' => $quantity($one->suggestedQuantity), 'order_by' => $one->recommendedOrderDate, 'estimated_cost' => $one->estimatedCost === null ? null : Figures::money($one->estimatedCost, $one->costCurrency),
             'change_percent' => $rise === null ? null : Figures::percent($rise),
         ], static fn (mixed $given): bool => $given !== null), BigDecimal::of(366)->minus(min($days, 365)), subject: (string) $one->productId,

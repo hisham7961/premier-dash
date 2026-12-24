@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Business\Subscriptions\SubscriptionMovement;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -42,7 +43,7 @@ use Brick\Math\RoundingMode;
  * account and no small ones leave has low customer churn and high revenue churn — so both are on
  * the card and the title names whichever rose more.
  */
-final class ChurnRising implements AnswersNobody
+final class ChurnRising implements AnswersNobody, Detector
 {
     use HasLimits;
 

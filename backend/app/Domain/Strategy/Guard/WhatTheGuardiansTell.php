@@ -81,18 +81,20 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
             return [new TowerCard('guard.incidents', Said::of('strategy_guard.tower.title'), TowerCard::UNKNOWN, Said::of('strategy_guard.tower.never_looked'), link: $link)];
         }
 
+        // Nothing a reader may see is not the same as nothing.
+        $withheld = $worst === null ? $this->withheld($company) : 0;
         $held = StrategyGuardRun::query()->where('legal_entity_id', $company)->whereIn('guardian_id', $guardians->modelKeys())->orderByDesc('id')->limit(24)->get(['guardian_id', 'state'])
             ->unique('guardian_id')->where('state', StrategyGuardRun::HELD)->count();
 
         return [new TowerCard(
             'guard.incidents', Said::of('strategy_guard.tower.title'),
             match (true) {
-                $worst === null => $held > 0 ? TowerCard::UNKNOWN : TowerCard::GOOD,
+                $worst === null => $held + $withheld > 0 ? TowerCard::UNKNOWN : TowerCard::GOOD,
                 Watching::rank($worst) <= 1 => TowerCard::ACT,
                 $worst === Severity::MEDIUM => TowerCard::WATCH,
                 default => TowerCard::PLAIN,
             },
-            $worst === null ? Said::of($held > 0 ? 'strategy_guard.tower.held' : 'strategy_guard.tower.nothing') : Said::of('strategy_guard.tower.open', ['count' => (string) $live->count(), 'worst' => IncidentBook::severitySaid($worst)]),
+            $worst === null ? Said::of('strategy_guard.tower.'.($withheld > 0 ? 'withheld' : ($held > 0 ? 'held' : 'nothing'))) : Said::of('strategy_guard.tower.open', ['count' => (string) $live->count(), 'worst' => IncidentBook::severitySaid($worst)]),
             count: $live->count(), asOf: $looked->min()->toIso8601String(), link: $link,
         )];
     }
@@ -132,19 +134,33 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
             return BriefPart::of(self::SECTION, $title, $facts);
         }
 
-        return $this->lookedAtEverything($company, $from, $to) ? BriefPart::nothingChanged(self::SECTION, $title) : null;
+        $isHidden = StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $company)->where('last_changed_at', '>=', $from)->where('last_changed_at', '<', $to)->exists();
+
+        return ! $isHidden && $this->lookedAtEverything($company, $from, $to) ? BriefPart::nothingChanged(self::SECTION, $title) : null;
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow
     {
         $live = $this->live((int) $company->id)->get(['id', 'severity']);
         $looked = StrategyGuardian::query()->where('legal_entity_id', $company->id)->max('looked_at');
+        $whyNone = match (true) {
+            $looked === null => 'never_looked',
+            $live->isEmpty() && $this->withheld((int) $company->id) > 0 => 'withheld',
+            default => null,
+        };
 
         return new PortfolioRow($company, [new PortfolioFact(
-            'guard.incidents', Said::of('strategy_guard.tower.title'), value: $looked === null ? null : (string) $live->count(),
-            whyNone: $looked === null ? Said::of('strategy_guard.tower.never_looked') : null, asOf: $looked === null ? null : (string) $looked,
+            'guard.incidents', Said::of('strategy_guard.tower.title'), value: $whyNone === null ? (string) $live->count() : null,
+            whyNone: $whyNone === null ? null : Said::of('strategy_guard.tower.'.$whyNone), asOf: $looked === null ? null : (string) $looked,
             link: GuardPages::INCIDENTS.'?entity='.$company->id,
         )]);
+    }
+
+    /** Open incidents that rest on figures whoever reads may not see. */
+    private function withheld(int $company): int
+    {
+        return StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $company)->whereIn('state', StrategyIncident::LIVE)->count()
+            - StrategyIncident::query()->where('legal_entity_id', $company)->whereIn('state', StrategyIncident::LIVE)->count();
     }
 
     /** Every guardian that is on looked in these days, over sources that could be trusted. */

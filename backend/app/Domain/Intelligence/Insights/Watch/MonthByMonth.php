@@ -12,6 +12,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
@@ -32,7 +33,7 @@ use Carbon\CarbonImmutable;
  * They stand beside the detectors of the decision center and not among them, because they look at months
  * in a row and at members of a total, which that page would have to work out each time it is opened.
  */
-abstract class MonthByMonth implements AnswersNobody
+abstract class MonthByMonth implements AnswersNobody, Detector
 {
     use HasLimits;
 

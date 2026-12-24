@@ -10,6 +10,7 @@ use App\Domain\Intelligence\Forecast\Anomaly;
 use App\Domain\Intelligence\Forecast\AnomalyDetector;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\SeriesScan;
@@ -35,7 +36,7 @@ use Brick\Math\RoundingMode;
  * cycle is the only thing in the series that can - so the scan decides from the cycle, and a day
  * the tills did not ring is the finding an owner most needs.
  */
-final class AnomalousPeriod implements AnswersNobody
+final class AnomalousPeriod implements AnswersNobody, Detector
 {
     use HasLimits;
 

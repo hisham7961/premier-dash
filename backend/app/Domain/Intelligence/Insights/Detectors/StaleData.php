@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\AccountInWords;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -32,7 +33,7 @@ use DateTimeInterface;
  * answer to "can I trust today's numbers" is decided by the worst one. Where the companies in scope
  * are kept in several accounts each of them is asked on its own, by its name.
  */
-final class StaleData implements AnswersNobody
+final class StaleData implements AnswersNobody, Detector
 {
     use HasLimits;
 

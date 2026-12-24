@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
@@ -28,7 +29,7 @@ use Brick\Math\RoundingMode;
  * margin going from 20% to 18% is a two-point fall, not a ten per cent one, and reporting it
  * the second way makes it sound either trivial or catastrophic depending on the base.
  */
-final class MarginCompression implements AnswersNobody
+final class MarginCompression implements AnswersNobody, Detector
 {
     use HasLimits;
 

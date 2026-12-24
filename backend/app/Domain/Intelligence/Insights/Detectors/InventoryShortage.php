@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -47,7 +48,7 @@ use Carbon\CarbonImmutable;
  * nothing about the gloves. The cards are ranked by how soon the stock runs out, which puts a
  * product emptying tomorrow above one emptying in a month, whatever either is worth.
  */
-final class InventoryShortage implements AnswersNobody
+final class InventoryShortage implements AnswersNobody, Detector
 {
     use HasLimits;
 

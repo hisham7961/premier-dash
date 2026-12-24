@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -59,7 +60,7 @@ use App\Models\User;
  *   old are these numbers* for every reader and no permission closes it, because age is a property
  *   of the figure in front of them rather than of the machinery behind it.
  */
-final class DataQualityIssues implements AnswersNobody
+final class DataQualityIssues implements AnswersNobody, Detector
 {
     use HasLimits;
 

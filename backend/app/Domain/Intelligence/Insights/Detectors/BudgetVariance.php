@@ -11,6 +11,7 @@ use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -49,7 +50,7 @@ use Brick\Math\RoundingMode;
  * the budget period in `period`, which is also what the dismissal is filed against: an owner who has
  * seen June's overspend has seen it whatever dates they were looking at when they said so.
  */
-final class BudgetVariance implements AnswersNobody
+final class BudgetVariance implements AnswersNobody, Detector
 {
     use HasLimits;
 

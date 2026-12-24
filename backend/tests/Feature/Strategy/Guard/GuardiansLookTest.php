@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Guard;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Strategy\Center\Changes;
@@ -157,7 +158,7 @@ final class GuardiansLookTest extends TestCase
     public function a_question_that_breaks_takes_nothing_else_with_it(): void
     {
         $this->salesThatFall();
-        $this->app->bind(RevenueShift::class, fn (): AnswersNobody => new class implements AnswersNobody
+        $this->app->bind(RevenueShift::class, fn (): AnswersNobody => new class implements AnswersNobody, Detector
         {
             public function key(): string
             {
@@ -200,7 +201,7 @@ final class GuardiansLookTest extends TestCase
         $this->assertSame(['failed', 'found'], [$checks['revenue_shift'], $checks['slowing_sales']], (string) json_encode($turn->came_to));
         $this->assertNotNull($this->incident('sales_fall'));
         $kept = (string) json_encode($this->unattended($this->ours, fn () => StrategyGuardRun::query()->get()->toArray()));
-        $this->assertStringNotContainsString('4711', $kept, 'What broke is not told with what stood in it.');
+        self::assertFigureNowhere('4711', $kept, 'What broke is not told with what stood in it.');
         $this->assertSame(1, $this->guardian('revenue')->struggles['revenue_shift']['times']);
     }
 
@@ -320,6 +321,27 @@ final class GuardiansLookTest extends TestCase
                 $this->assertSame([], array_diff(array_column($questions->of($one->guardian), 'key'), [...$asked, Questions::SOURCES, 'own_income_falls', 'own_costs_outgrow_income']), $one->guardian);
             }
         });
+    }
+
+    /** Two questions about one customer are one thing that happened, and each customer is a thing of its own. */
+    #[Test]
+    public function two_questions_about_the_same_customer_come_to_one_incident(): void
+    {
+        [$big, $steady] = [$this->mirror('ours')->partner('Lantern Traders'), $this->mirror('ours')->partner('Harbour Goods')];
+
+        for ($day = CarbonImmutable::parse('2026-01-04'); $day->lessThan('2026-07-04'); $day = $day->addWeek()) {
+            $this->sold($day->toDateString(), '100.000', $steady);
+
+            if ($day->lessThan('2026-05-20')) {
+                $this->sold($day->toDateString(), '300.000', $big);
+            }
+        }
+
+        $this->look();
+        $its = $this->unattended($this->ours, fn () => StrategyIncident::query()->where('cause', 'customer_buys_less')->get());
+        $this->assertSame([['customer_inactivity', 'important_customers_buy_less']], $its->map(fn (StrategyIncident $one): array => collect($one->detectors)->sort()->values()->all())->all(), (string) json_encode($this->checks('customer')));
+        $this->assertStringEndsWith(':'.$big, (string) $its[0]->subject);
+        $this->assertContains('sales.view_customers', $its[0]->needs);
     }
 
     private function tellOfAReading(): void

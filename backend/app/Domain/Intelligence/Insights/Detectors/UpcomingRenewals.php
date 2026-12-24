@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Business\Subscriptions\RenewalSchedule;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -55,7 +56,7 @@ use Brick\Math\RoundingMode;
  * own sentence with its own count and its own total. Counted together, an account with a few stale
  * dates read as a much larger month of renewals than it had.
  */
-final class UpcomingRenewals implements AnswersNobody
+final class UpcomingRenewals implements AnswersNobody, Detector
 {
     use HasLimits;
 

@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
@@ -35,7 +36,7 @@ use Brick\Math\RoundingMode;
  * It needs `sales.view_customers`, and the name in the body is a real name — which is why an
  * insight carries its own company list and the AI layer minimises it like anything else.
  */
-final class Concentration implements AnswersNobody
+final class Concentration implements AnswersNobody, Detector
 {
     use HasLimits;
 

@@ -197,7 +197,8 @@ return [
     ],
     'waits' => ['approved' => 'Approved and not begun: :way', 'suggested' => 'New limits are suggested for the :guardian'],
     'tower' => [
-        'title' => 'Incidents', 'never_looked' => 'The guardians have not looked yet.', 'nothing' => 'The guardians looked and nothing is open.', 'held' => 'Nothing is open, and some guardians are held back by late data.', 'open' => 'Open: :count. The gravest is :worst.',
+        'title' => 'Incidents', 'never_looked' => 'The guardians have not looked yet.', 'nothing' => 'The guardians looked and nothing is open.', 'withheld' => 'What is open rests on figures that are not open to you.',
+        'held' => 'Nothing is open, and some guardians are held back by late data.', 'open' => 'Open: :count. The gravest is :worst.',
     ],
     'turn' => ['looked' => ':guardian looked.', 'no_time' => ':guardian goes on in the next turn.', 'followed' => 'What was done and what was forecast was checked.'],
     'incident' => ':title', 'over' => 'Over: :title', 'came_of' => ':way. :outcome.', 'brief' => 'What the guardians found',

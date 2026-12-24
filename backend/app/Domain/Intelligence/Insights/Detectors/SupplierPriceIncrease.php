@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\MixedUnits;
@@ -53,7 +54,7 @@ use Brick\Math\RoundingMode;
  * five that cost the most. The figure is this period's own quantity at last period's price, which
  * is arithmetic on two measured numbers and is labelled as such.
  */
-final class SupplierPriceIncrease implements AnswersNobody
+final class SupplierPriceIncrease implements AnswersNobody, Detector
 {
     use HasLimits;
 
