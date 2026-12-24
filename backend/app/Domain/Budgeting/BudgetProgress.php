@@ -456,9 +456,7 @@ final class BudgetProgress
             $direction === BudgetMeasure::DIRECTION_EARN ? 'achievement_percent' : 'consumption_percent' => $ratio,
             'remaining' => Metric::ok($plannedMoney->minus($actualMoney))->asSureAs($planned, $actual),
             'expected_to_date' => $expected,
-            'favourable' => $direction === BudgetMeasure::DIRECTION_EARN
-                ? ! $variance->isNegative()
-                : ! $variance->isPositive(),
+            'favourable' => self::isFavourable($direction, $variance),
             'status' => $this->status($direction, $ratio, $actualMoney, $expected, $shape, (int) $budget->alert_at_percent),
         ];
     }
@@ -679,6 +677,7 @@ final class BudgetProgress
                 'remaining' => $plan,
                 'forecast' => $notYet,
                 'forecast_variance' => $notYet,
+                'forecast_favourable' => null,
             ];
         }
 
@@ -695,6 +694,7 @@ final class BudgetProgress
                 'remaining' => $because,
                 'forecast' => $because,
                 'forecast_variance' => $because,
+                'forecast_favourable' => null,
             ];
         }
 
@@ -717,7 +717,14 @@ final class BudgetProgress
                 ? $this->withhold($forecast)
                 : Metric::ok($forecastMoney->minus($planMoney), ['basis' => $forecast->meta['basis'] ?? null])
                     ->asSureAs($plan, $forecast),
+            'forecast_favourable' => $forecastMoney === null ? null : self::isFavourable($direction, $forecastMoney->minus($planMoney)),
         ];
+    }
+
+    /** Whether a distance from plan is welcome: under it where the money is spent, over it where it is earned, and on it for both. */
+    private static function isFavourable(string $direction, Money $variance): bool
+    {
+        return $direction === BudgetMeasure::DIRECTION_EARN ? ! $variance->isNegative() : ! $variance->isPositive();
     }
 
     /**
@@ -874,6 +881,7 @@ final class BudgetProgress
             'remaining' => $refusal,
             'forecast' => $refusal,
             'forecast_variance' => $refusal,
+            'forecast_favourable' => null,
         ];
     }
 

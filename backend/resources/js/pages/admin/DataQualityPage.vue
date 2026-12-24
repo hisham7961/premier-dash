@@ -30,8 +30,8 @@ import UiButton from '../../components/UiButton.vue';
 import UiCard from '../../components/UiCard.vue';
 import { quality } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
-import { useMetricDictionary } from '../../composables/useMetricDictionary.js';
 import { useI18n } from '../../i18n/index.js';
+import { inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatFacts, formatNumber } from '../../lib/format.js';
 
 const { t, tn, locale } = useI18n();
@@ -41,7 +41,6 @@ const { t, tn, locale } = useI18n();
  * moves; a reader should see the names those figures carry everywhere else in the product, not
  * the keys the engine uses between its own parts.
  */
-const metrics = useMetricDictionary(locale);
 
 const report = useResource((signal) => quality.report({}, signal), { immediate: true });
 
@@ -159,15 +158,6 @@ function evidence(row) {
         return { key, value: said, known: !Array.isArray(value) && typeof value !== 'object' };
     });
 }
-
-/*
- * A key the registry carries gets its name; one it does not keeps its own spelling, set in the
- * monospace face the rest of the product uses for identifiers. Prettifying an unknown key into
- * "order to invoice rate" made it look like a label somebody forgot to translate, when it is
- * the name of a report and was never a metric.
- */
-const metricLabel = (key) => (metrics.entry(key) ? metrics.label(key) : key);
-const metricIsNamed = (key) => Boolean(metrics.entry(key));
 </script>
 
 <template>
@@ -258,16 +248,10 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
                             </div>
                         </dl>
 
-                        <p v-if="row.affected_metrics?.length" class="card__metrics">
+                        <p v-if="row.affected_figures?.length" class="card__metrics">
                             <span class="card__metrics-label">{{ t('quality.affects') }}</span>
-                            <span
-                                v-for="key in row.affected_metrics"
-                                :key="key"
-                                class="card__metric"
-                                :class="{ 'card__metric--raw': !metricIsNamed(key) }"
-                                dir="auto"
-                            >
-                                {{ metricLabel(key) }}
+                            <span v-for="figure in row.affected_figures" :key="figure.key" class="card__metric" dir="auto">
+                                {{ inLocale(figure, 'name', locale) }}
                             </span>
                         </p>
 
@@ -376,11 +360,6 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     color: var(--text-muted);
-}
-.card__metric--raw {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--text-subtle);
 }
 
 .more { margin-block-start: 0.75rem; }

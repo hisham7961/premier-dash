@@ -39,7 +39,6 @@ import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/legal_links.dart';
@@ -184,38 +183,30 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
       // that cannot be read is an error with a retry, and one the server refuses is forbidden
       // with none, because offering to ask again teaches a reader the product is broken rather
       // than that this part of it is not theirs.
-      body: MetricDictionaryScope(
-        load: () => widget.auth.intelligence.metricCatalogue(
-          widget.filters.companyIds.isEmpty
-              ? const {}
-              : {'companies': widget.filters.companyIds.toList()..sort()},
-        ),
-        reader: '${widget.auth.user?.id}:${widget.filters.signature}',
-        child: AsyncView<Map<String, dynamic>>(
-          key: _view,
-          skeleton: const PanelSkeleton(rows: 4),
-          load: () =>
-              QualityRepository(widget.auth.api)
-                  .report(companies: widget.filters.companyIds.toList()),
-          onLoaded: (_) {
-            if (!mounted) return;
-            setState(() => _refreshedAt = DateTime.now().toUtc());
-            _follow();
-          },
-          builder: (context, payload, state) => _Body(
-            report: mapOf(payload['data']),
-            meta: mapOf(payload['meta']),
-            group: _group,
-            severity: _severity,
-            refreshedAt: _refreshedAt,
-            starting: _starting,
-            notStarted: _notStarted,
-            onAgain: _again,
-            onFilters: _openFilters,
-            open: (link) =>
-                legalLink(context, link, auth: widget.auth, filters: widget.filters) ??
-                accountLink(context, link ?? '', widget.auth),
-          ),
+      body: AsyncView<Map<String, dynamic>>(
+        key: _view,
+        skeleton: const PanelSkeleton(rows: 4),
+        load: () =>
+            QualityRepository(widget.auth.api)
+                .report(companies: widget.filters.companyIds.toList()),
+        onLoaded: (_) {
+          if (!mounted) return;
+          setState(() => _refreshedAt = DateTime.now().toUtc());
+          _follow();
+        },
+        builder: (context, payload, state) => _Body(
+          report: mapOf(payload['data']),
+          meta: mapOf(payload['meta']),
+          group: _group,
+          severity: _severity,
+          refreshedAt: _refreshedAt,
+          starting: _starting,
+          notStarted: _notStarted,
+          onAgain: _again,
+          onFilters: _openFilters,
+          open: (link) =>
+              legalLink(context, link, auth: widget.auth, filters: widget.filters) ??
+              accountLink(context, link ?? '', widget.auth),
         ),
       ),
     );
@@ -697,10 +688,8 @@ class _FindingCard extends StatelessWidget {
               ),
             ),
 
-          // §29's figures, by the names they carry everywhere else in the product. A key the
-          // dictionary has no name for keeps its own spelling, set apart.
-          if (listOf(row['affected_metrics']).whereType<String>().toList() case final metrics
-              when metrics.isNotEmpty)
+          // The figures it spoils, by the names they have on every other page.
+          if (listOf(row['affected_figures']) case final figures when figures.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Column(
@@ -715,13 +704,9 @@ class _FindingCard extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 6,
                     children: [
-                      for (final key in metrics)
+                      for (final figure in figures)
                         StatusChip(
-                          MetricDictionaryScope.entryOf(
-                                context,
-                                key,
-                              )?.titleIn(strings.locale.languageCode) ??
-                              strings.or('kpi.$key', key),
+                          '${(arabic ? mapOf(figure)['name_ar'] : null) ?? mapOf(figure)['name']}',
                           tone: colors.subtle,
                         ),
                     ],

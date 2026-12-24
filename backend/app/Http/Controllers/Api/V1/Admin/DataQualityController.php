@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Intelligence\FigureNames;
+use App\Domain\Quality\Finding;
 use App\Domain\Quality\KeptFindings;
 use App\Domain\Quality\QualityCenter;
 use App\Domain\Quality\QualityRegistry;
@@ -48,6 +50,13 @@ final class DataQualityController extends Controller
         // would be a way around §8's permission for anyone holding `admin.view_sync_health`.
         $scope = QualityScope::of($user, $this->companies->ids(), isset($data['connection_id']) ? (int) $data['connection_id'] : null);
         $report = QualityCenter::make()->report($scope, $data['checks'] ?? null);
+
+        // The figures a finding spoils go by the names they have on every page, and never by their ids.
+        foreach (['confirmed', 'warnings', 'unknowns', 'healthy'] as $group) {
+            $report[$group] = array_map(static fn (Finding $finding): array => [
+                ...$finding->jsonSerialize(), 'affected_figures' => FigureNames::listed($finding->affectedMetrics),
+            ], $report[$group]);
+        }
 
         return response()->json([
             'data' => $report,

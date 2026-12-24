@@ -32,6 +32,7 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import MoneyText from '../components/MoneyText.vue';
+import VarianceText from '../components/VarianceText.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
@@ -191,18 +192,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                                     </div>
                                     <div class="card__pair">
                                         <dt>{{ t('budgets.variance') }}</dt>
-                                        <dd
-                                            :class="{
-                                                good: period.favourable === true,
-                                                bad: period.favourable === false,
-                                            }"
-                                        >
-                                            <MoneyText :metric="period.variance" signed />
-                                            <span v-if="period.favourable !== null" class="card__judgement">
-                                                <span aria-hidden="true">{{ period.favourable ? '▲' : '▼' }}</span>
-                                                {{ period.favourable ? t('budgets.favourable') : t('budgets.unfavourable') }}
-                                            </span>
-                                        </dd>
+                                        <dd><VarianceText :metric="period.variance" :favourable="period.favourable" /></dd>
                                     </div>
                                     <div v-if="period.expected_to_date" class="card__pair">
                                         <dt>{{ t('budgets.expectedToDate') }}</dt>
@@ -258,7 +248,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                             </div>
                             <div class="card__pair">
                                 <dt>{{ t('budgets.yearForecastVariance') }}</dt>
-                                <dd><MoneyText :metric="entry.year.forecast_variance" signed /></dd>
+                                <dd><VarianceText :metric="entry.year.forecast_variance" :favourable="entry.year.forecast_favourable" /></dd>
                             </div>
                         </dl>
 
@@ -374,20 +364,6 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
     font-size: 1.0625rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-}
-
-.card__judgement {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-.good {
-    color: var(--positive-text);
-}
-
-.bad {
-    color: var(--danger-text);
 }
 
 .definition {

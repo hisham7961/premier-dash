@@ -24,7 +24,7 @@ const inEach = computed(() => (props.books.currencies ?? []).map((one) => ({
   <PageSection v-if="books.state !== 'none'" :title="t('legal.twin.own.title')" :subtitle="t('legal.twin.own.body')">
     <template v-if="books.state === 'read'">
       <div v-for="one in inEach" :key="one.currency" class="own">
-        <FigureStrip :figures="one.figures" />
+        <FigureStrip :figures="one.figures" basis />
         <p class="own__span">{{ t('legal.twin.own.span', { span: one.span }) }}</p>
       </div>
     </template>

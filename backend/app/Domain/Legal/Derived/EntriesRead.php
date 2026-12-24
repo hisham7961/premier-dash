@@ -139,6 +139,19 @@ final readonly class EntriesRead
     }
 
     /**
+     * What was entered in one currency, as far as it goes: the last word once every month is approved, and
+     * until then an estimate that says which months are missing and how far the rest is known to be complete.
+     */
+    public function asEntered(Money $amount): Metric
+    {
+        $basis = fn (string $locale): string => implode(' ', [
+            ...($this->hasSomethingInEveryMonth() ? [] : [$this->saidOfTheRest($locale)]), $this->saidOfTheState($locale),
+        ]);
+
+        return $this->isApproved() ? Metric::ok($amount, $this->meta()) : Metric::estimated($amount, $basis('en'), $this->meta(), $basis('ar'));
+    }
+
+    /**
      * Why these days have no profit or loss to state, or null where they have one. Days before there was
      * a company have none, which is not one of nought.
      */

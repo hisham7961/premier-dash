@@ -155,6 +155,16 @@ export function changeChannel(delta) {
     return null;
 }
 
+/**
+ * The tone of a distance from plan. The server says whether it is welcome, by whether the plan is one to
+ * earn or one to spend; the sign alone never does, and where nothing was said nothing is coloured.
+ */
+export function toneOfVariance(metric, favourable) {
+    if (!isAvailable(metric) || typeof favourable !== 'boolean') return 'neutral';
+
+    return favourable ? 'positive' : 'danger';
+}
+
 /** Tone for a change: positive/negative/neutral, independent of which colour that is. */
 export function changeTone(percentMetric, { inverted = false, direction = null, favourable = null } = {}) {
     if (mayHoldCosts(percentMetric)) return 'neutral';
