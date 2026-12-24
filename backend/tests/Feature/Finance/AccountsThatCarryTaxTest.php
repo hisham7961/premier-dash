@@ -14,6 +14,7 @@ use App\Models\Company;
 use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RecordingProvider;
 use Tests\Support\SignsInAfresh;
@@ -100,6 +101,18 @@ final class AccountsThatCarryTaxTest extends TestCase
 
         self::assertSame(0, $passes->runAll()['accounts_that_carry_tax']);
         self::assertSame($after, $number());
+    }
+
+    #[Test]
+    public function an_installation_that_stands_has_its_accounts_looked_at_by_the_migration(): void
+    {
+        $migration = require database_path('migrations/2027_05_14_090000_an_account_says_whether_it_carries_a_tax.php');
+        $migration->down();
+        self::assertFalse(Schema::hasColumn('accounting_accounts', 'carries_tax'));
+        $migration->up();
+
+        self::assertSame(['1500' => false, '2200' => true, '6100' => true], $this->marks());
+        self::assertSame(0, $this->look());
     }
 
     #[Test]
