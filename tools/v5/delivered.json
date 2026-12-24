@@ -196,17 +196,19 @@
   "remaining": "A worker still needs its time for a package of 40,000 rows, most of it for printing; nobody waits for it."
  },
  "P17.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Intelligence/CashFlow/OpenItemSchedule.php: open items read in one statement and folded three ways; backend/app/Domain/Legal/EntityBooks.php, backend/app/Domain/Legal/Tax/RegisteredPlaces.php, backend/app/Providers/Legal/TaxLinesOfTheBooks.php: what a statement asked for several times is read once (384 to 277 statements, every figure the same); docs/pre-v5-review/PERFORMANCE_RESULTS.md has both releases on the same records",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php: one door to the statement, kept while nothing behind it changed; backend/app/Domain/Support/KeptAnswer.php, backend/app/Domain/Legal/Tower/RestsOn.php, backend/app/Providers/Legal/WhatCashRestsOn.php; backend/resources/js/pages/CashFlowPage.vue, mobile/lib/ui/screens/cash_flow_screen.dart say since when",
   "tests": [
-   "depreciation_is_no_payment_and_is_not_forecast_as_one",
-   "an_account_somebody_here_gave_to_depreciation_is_not_forecast_either",
-   "a_cost_whose_kind_is_not_known_stays_in_the_forecast_and_marks_it",
-   "a_balance_that_rests_on_assumptions_is_not_stated_as_a_fact",
-   "a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone",
-   "a_company_the_entity_does_not_hold_has_none_of_its_tax"
+   "the_statement_is_told_again_to_the_letter_and_says_since_when",
+   "what_comes_out_of_what_is_kept_is_what_is_worked_out",
+   "what_somebody_only_tries_is_told_to_nobody_else",
+   "whatever_changes_behind_the_statement_has_it_worked_out_again",
+   "what_one_account_reads_leaves_the_statement_of_another_alone",
+   "two_readers_never_share_an_answer_and_a_right_taken_away_is_not_outlived_by_it",
+   "every_table_an_answer_reads_is_named_in_what_it_rests_on",
+   "nobody_keeps_an_answer_without_saying_for_whom"
   ],
-  "remaining": "Measured: 6.7 to 6.0 s (budget 1.5). A finished statement kept as long as nothing it rests on has changed is being built (fastcash)."
+  "remaining": "The first reader after a change still waits for one reading of all open items: over the budget with nothing kept."
  },
  "P17.6": {
   "state": "tested",

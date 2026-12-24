@@ -258,3 +258,25 @@ test('whoever asked for a plan takes it back, and whoever may not decide is told
         assert.deepEqual(offers(page, 'Approve', 'Refuse', 'Withdraw'), []);
     });
 });
+
+test('a statement that is kept says since when, in either language, and one worked out for a scenario does not', async () => {
+    const all = statement();
+    const kept = { ...all, data: { ...all.data, worked_out_at: '2026-12-22T08:05:00+03:00' } };
+
+    for (const [locale, said] of [['en', /The statement was worked out on .*Dec 22, 2026.*, and is worked out again when anything behind it changes\./], ['ar', /حُسب البيان في .*2026.*، ويُعاد حسابه عند تغيّر أي شيء يستند إليه\./]]) {
+        const page = await openPage('/cash-flow', { locale, answers: { ...answers(), '/analytics/cash-flow': kept } });
+        try {
+            assert.match(page.text(), said);
+            assert.deepEqual(page.driftingFigures(), []);
+        } finally {
+            page.close();
+        }
+    }
+
+    const tried = await openPage('/cash-flow?scenario=3', { answers: answers(plan()) });
+    try {
+        assert.doesNotMatch(tried.text(), /was worked out on/);
+    } finally {
+        tried.close();
+    }
+});

@@ -287,6 +287,7 @@ export default {
         },
         frame: {
             sections: 'All sections',
+            workedOutAt: 'Worked out on {when}, and worked out again when anything behind it changes.',
             entity: 'Legal entity',
             everyCompany: 'All companies I may open',
             everyCompanyNotHere: 'All companies: this page reads one at a time',
@@ -13359,6 +13360,7 @@ export default {
             takenOut: 'It is no longer counted in the forecast.',
             over: 'Refused, withdrawn or past: {n}',
         },
+        workedOutAt: 'The statement was worked out on {when}, and is worked out again when anything behind it changes.',
         synced: 'Mirrored {at}.',
         column: {
             on: 'Bucket',

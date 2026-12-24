@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Analytics\KpiCacheVersion;
+use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Tower\BooksMoved;
 use App\Models\Company;
 use App\Models\OdooCapability;
+use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -43,9 +45,12 @@ final class BooksMovedSince implements BooksMoved
         $answers = OdooCapability::query()->whereIn('odoo_connection_id', $ids)->groupBy('odoo_connection_id')->toBase()
             ->selectRaw("odoo_connection_id, count(*) || ' ' || sum(hashtextextended(odoo_capabilities.ctid::text || ' ' || odoo_capabilities.xmin::text, 0)) as state")
             ->pluck('state', 'odoo_connection_id');
+        // An account can stop offering something without a row, a step or an answer of it having changed.
+        $missing = OdooConnection::query()->whereKey($ids)->get()
+            ->mapWithKeys(static fn (OdooConnection $account): array => [(int) $account->id => implode(',', Freshness::modelsNotOffered($account))]);
 
         return $accounts->map(static fn (int $account, int $company): string => implode('/', [
-            MetricRegistry::version(), $itself[$company], $account, KpiCacheVersion::of([$account]), $read[$account] ?? '', $answers[$account] ?? '',
+            MetricRegistry::version(), $itself[$company], $account, KpiCacheVersion::of([$account]), $read[$account] ?? '', $answers[$account] ?? '', $missing[$account] ?? '',
         ]))->all();
     }
 }

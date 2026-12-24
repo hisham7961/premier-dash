@@ -17,6 +17,7 @@ import '../../../state/app_state.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'act_sheet.dart' show formatsOf;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -53,7 +54,11 @@ class TaxReconciliationScreen extends StatelessWidget {
             rows: 5,
             panel: true,
             load: () => desk.api.reconciliation(desk.period.span),
-            builder: (context, answer) => _Compared(desk, mapOf(answer['data'])),
+            builder: (context, answer) => _Compared(
+              desk,
+              mapOf(answer['data']),
+              workedOutAt: mapOf(answer['meta'])['worked_out_at'] as String?,
+            ),
           ),
           WaysOn([
             if (auth.opens(LegalModule.taxLedger))
@@ -71,10 +76,13 @@ class TaxReconciliationScreen extends StatelessWidget {
 }
 
 class _Compared extends StatelessWidget {
-  const _Compared(this.desk, this.data);
+  const _Compared(this.desk, this.data, {this.workedOutAt});
 
   final TaxDesk desk;
   final Json data;
+
+  /// A year of sales is behind it, so the server keeps it until something it rests on changes.
+  final String? workedOutAt;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +96,11 @@ class _Compared extends StatelessWidget {
         if (books.isEmpty) NoBooks(desk),
         // One set of books after another, each in its own money. Nothing is added across them.
         for (final book in books) ..._book(context, book),
-        ExplainNotes([if (data['every_book_is_here'] == false) strings('legal.taxWork.partial')]),
+        ExplainNotes([
+          if (data['every_book_is_here'] == false) strings('legal.taxWork.partial'),
+          if (workedOutAt case final at?)
+            strings('legal.frame.workedOutAt', {'when': isolated(formatsOf(context).dateTime(at))}),
+        ]),
       ],
     );
   }
