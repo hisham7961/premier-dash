@@ -46,13 +46,13 @@ final class Rivals implements OneOfEach
             $said = Said::of('strategy_rivals.entered_by_a_person');
             $sure = Confidence::of(Confidence::LOW, $said)->toKept();
             $party = StrategyParty::query()->create($its + ['name' => 'Quay Goods', 'state' => StrategyParty::CONFIRMED, 'found_by' => 'person', 'confidence' => $sure, 'decided_by' => $by->id, 'decided_at' => now()]);
-            StrategyPartyRole::query()->create($its + ['strategy_party_id' => $party->id, 'role' => PartyRole::COMPETITOR, 'because' => [$said->toKept()]]);
+            StrategyPartyRole::query()->create($its + ['strategy_party_id' => $party->id, 'role' => PartyRole::COMPETITOR, 'why' => [$said->toKept()]]);
             $of = $its + ['strategy_party_id' => $party->id];
             StrategyRival::query()->create($of);
             StrategyRivalPage::query()->create($of + ['address' => 'https://quay.example.test/', 'address_digest' => str_repeat('a', 64), 'kind' => 'site', 'found_by' => 'person']);
             $item = StrategyRivalItem::query()->create($of + ['kind' => 'product', 'name' => 'Invented soap', 'folded' => 'invented soap', 'first_seen_on' => '2027-01-31', 'last_seen_on' => '2027-01-31', 'entered_by' => $by->id]);
             StrategyRivalPrice::query()->create($its + ['strategy_rival_item_id' => $item->id, 'kind' => 'list', 'amount' => '1', 'currency' => 'OMR', 'seen_on' => '2027-01-31', 'entered_by' => $by->id]);
-            StrategyRivalSighting::query()->create($of + ['kind' => 'announcement', 'dimension' => 'marketing', 'value' => 'Invented', 'seen_on' => '2027-01-31', 'last_seen_on' => '2027-01-31', 'entered_by' => $by->id]);
+            StrategyRivalSighting::query()->create($of + ['kind' => 'announcement', 'dimension' => 'marketing', 'value' => 'Invented', 'nature' => 'reported', 'seen_on' => '2027-01-31', 'last_seen_on' => '2027-01-31', 'entered_by' => $by->id]);
             StrategyItemMatch::query()->create($its + ['strategy_rival_item_id' => $item->id, 'offer_key' => 'offer.invented', 'offer_name' => 'Invented', 'verdict' => 'exact', 'basis' => [], 'against' => [], 'confidence' => $sure]);
             $change = StrategyRivalChange::query()->create($of + ['strategy_rival_item_id' => $item->id, 'dimension' => 'price', 'kind' => 'price_up', 'nature' => 'observed_change', 'weight' => 'minor', 'because' => [], 'said' => $said->toKept(), 'seen_on' => '2027-01-31', 'digest' => str_repeat('a', 64)]);
             StrategyRivalOutlook::query()->create($of + ['kind' => 'to_watch', 'subject' => 'price', 'said' => $said->toKept(), 'basis' => [], 'limits' => [], 'instead' => [], 'confidence' => $sure, 'worked_on' => '2027-01-31', 'digest' => str_repeat('a', 64)]);

@@ -50,9 +50,12 @@ final class ChangeOfWeightsTest extends TestCase
         $kept = $this->unattended($this->ours, fn () => StrategyScoreModel::query()->sole());
         $this->assertSame([(int) $request->id, 'Trust decides in this trade', (int) $this->insider->id], [(int) $kept->approval_id, $kept->because, (int) $kept->changed_by]);
 
-        $this->callAs($this->insider, 'GET', $this->at($this->ours))->assertOk()
-            ->assertJsonPath('data.0.parts.0.key', 'reach')->assertJsonPath('data.0.parts.0.weight', '30')->assertJsonPath('data.0.version', 2)
-            ->assertJsonPath('data.0.history.0.because', 'Trust decides in this trade')->assertJsonPath('data.0.proposal', null);
+        $told = $this->callAs($this->insider, 'GET', $this->at($this->ours))->assertOk();
+        // Every part of the center adds scores of its own, so this one is found by its name.
+        $at = 'data.'.array_search('brand.health', array_column($told->json('data'), 'key'), true);
+        $told
+            ->assertJsonPath($at.'.parts.0.key', 'reach')->assertJsonPath($at.'.parts.0.weight', '30')->assertJsonPath($at.'.version', 2)
+            ->assertJsonPath($at.'.history.0.because', 'Trust decides in this trade')->assertJsonPath($at.'.proposal', null);
 
         // For the other companies nothing changed.
         $this->assertSame(1, $this->unattended($this->theirs, fn () => app(ScoreDesk::class)->inForce('brand.health', $this->theirs))[1]);
