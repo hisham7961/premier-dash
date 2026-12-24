@@ -1,0 +1,58 @@
+<script setup>
+/*
+ * What the warehouse holds of one offer, how long it lasts at home, and how much of it could be sold elsewhere:
+ * a range with everything it supposes beneath it. What nobody knows is said with its reason and is never nought.
+ */
+import { computed } from 'vue';
+import FigureStrip from '../../FigureStrip.vue';
+import ResourceState from '../../ResourceState.vue';
+import SaidLines from '../SaidLines.vue';
+import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const props = defineProps({ market: { type: [Number, String], required: true }, offer: { type: Object, required: true } });
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.markets.stock.${key}`, values);
+const stock = useStrategyResource((ask) => ask(`/markets/${props.market}/stock`, { 'offers[]': props.offer.key }), { also: () => [props.market, props.offer.key] });
+
+const answer = computed(() => stock.data.value?.data[0] ?? null);
+const day = (on, key) => (on ? word(key, { day: formatDate(on, locale.value) }) : null);
+const figures = (one) => [
+    { key: 'elsewhere', label: word('elsewhere'), metric: one.elsewhere, kind: 'quantity' },
+    { key: 'lasts', label: word('lasts'), metric: one.lasts_days, kind: 'count', note: day(one.runs_out_on, 'runsOut') },
+    { key: 'on_hand', label: word('onHand'), metric: one.on_hand, kind: 'quantity' },
+    { key: 'promised', label: word('promised'), metric: one.promised, kind: 'quantity' },
+    { key: 'on_the_way', label: word('onTheWay'), metric: one.on_the_way, kind: 'quantity', note: day(one.next_arrives_on, 'arrives') },
+];
+</script>
+
+<template>
+  <div class="stock" role="status">
+    <h4>{{ word('title') }}</h4>
+    <ResourceState :resource="stock" :rows="2">
+      <template v-if="answer">
+        <p v-if="answer.why" class="stock__why">{{ isolateFigures(inLocale(answer.why, 'detail', locale)) }}</p>
+        <section v-for="book in answer.books" :key="book.company_id" class="stock__book">
+          <div v-for="one in book.products" :key="one.product_id" class="stock__one">
+            <h5><bdi>{{ one.name }}</bdi><span v-if="one.unit" class="stock__unit"><bdi>{{ one.unit }}</bdi></span></h5>
+            <p v-if="answer.books.length > 1" class="stock__why"><bdi>{{ book.name }}</bdi></p>
+            <FigureStrip :figures="figures(one)" />
+            <SaidLines :said="one.supposes" :title="one.supposes.length > 0 ? word('supposes') : null" />
+          </div>
+          <p v-if="book.read_at" class="stock__why">{{ word('readAt', { at: formatDateTime(book.read_at, locale) }) }}</p>
+        </section>
+      </template>
+    </ResourceState>
+  </div>
+</template>
+
+<style scoped>
+.stock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; background: var(--surface-sunken); border-radius: var(--radius-sm); }
+.stock h4, .stock h5 { margin: 0; font-size: 14px; font-weight: 600; }
+.stock__book, .stock__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.stock__unit { margin-inline-start: 6px; font-weight: 400; color: var(--text-muted); }
+.stock__why { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

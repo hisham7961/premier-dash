@@ -142,6 +142,14 @@ test('a price that was tried shows what is left, and says that it is not kept', 
     assert.ok(page.text().includes('This was only tried and is not kept.'));
 });
 
+test('what could be sold elsewhere is a range with what it supposes, and what is not known says why', async () => {
+    const page = await open('markets/3', { answers: { '/markets/3/stock': fixture('markets-one-stock') } });
+    assert.equal(asked(page, '/markets/3/stock').length, 0, 'the warehouse is looked into when somebody asks');
+    await page.click('Look into the warehouse: Rose cream');
+    const text = page.text();
+    for (const words of ['Could be sold elsewhere', '350', '430', 'What this supposes', 'Home takes 100 Units', 'The purchase orders of this company have not been read from Odoo yet.', 'In the words of the company profile.']) assert.ok(text.includes(words), words);
+});
+
 test('a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was', async () => {
     const page = await open('expansion/1', { answers: { 'POST /market-entries/1/tasks': fixture('market-entries-one'), 'POST /market-entries/1/decision': fixture('market-entries-one') } });
     const text = page.text();

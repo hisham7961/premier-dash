@@ -1952,6 +1952,7 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.markets.facts.evidence' => 'What one fact about a market rests on.',
         'api.v1.strategy.companies.markets.series' => 'One measure of a market over the years, a line for each source, with where each goes if it goes on like this.',
         'api.v1.strategy.companies.markets.offers' => 'What the company sells, tried at one market: what is asked for there, at which prices, over which channels, and what is still open.',
+        'api.v1.strategy.companies.markets.stock' => 'What the warehouse holds of the offers chosen, for how many days it lasts and how much could be sold elsewhere before home runs short, as a range with what it supposes.',
         'api.v1.strategy.companies.markets.margins' => 'What would be left of each price after what one piece costs, worked out by the feasibility engine. Without `prices` the lowest, middle and highest seen there are tried.',
         'api.v1.strategy.companies.markets.comparison' => 'Markets beside each other by the same measures: the raw numbers, each in one currency with the age of the rate, a score, and why something cannot be compared.',
         'api.v1.strategy.companies.markets.entries.index' => 'The papers of a company on going into a market, the ones that are ready first.',

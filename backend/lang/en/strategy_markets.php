@@ -118,6 +118,27 @@ return [
         'no_capacity_said' => 'The profile does not say how much more the company could take on.',
         'no_channel_seen' => 'Nobody wrote down over which channels it is sold there.',
     ],
+    'stock' => [
+        'in_no_book' => 'The profile does not say which product of the books this is, so nobody can say what the warehouse holds of it.',
+        'nothing_sold' => 'None of it was sold lately, so nobody can say how long it lasts or how much home needs.',
+        'longer_than_told' => 'It lasts longer than anybody can tell from what is sold now.',
+        'by_the_pace' => 'At the pace expected from the orders so far.',
+        'by_what_home_needs' => 'What is left once home is covered until new goods arrive.',
+        'never_read' => [
+            'inventory' => 'The stock of this company has not been read from Odoo yet.',
+            'sales_lines' => 'The sales orders of this company have not been read from Odoo yet.',
+            'purchase_lines' => 'The purchase orders of this company have not been read from Odoo yet.',
+        ],
+        'supposes' => [
+            'pace' => 'About :quantity a day are sold, as expected from the orders of the last :months months.',
+            'home' => 'Home takes :quantity in the :days days until new goods can be there.',
+            'wait' => 'New goods take about :days days. :basis',
+            'reserve' => 'The lower figure keeps :quantity back as a reserve.',
+            'no_reserve' => 'How much the sales vary is not known, so the lower figure keeps no reserve back.',
+            'on_the_way' => 'Only the higher figure counts the :quantity on the way.',
+            'way_unknown' => 'Nobody can say what is on the way, so neither figure counts it.',
+        ],
+    ],
     'stands' => [
         'below' => 'Below what was seen there',
         'within' => 'Within what was seen there',
