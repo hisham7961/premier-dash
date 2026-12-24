@@ -24,10 +24,10 @@
  * | `file` | one file, of the kinds `accept` names |
  * | `kept` | nothing: what a row is known by, sent back as it was read. A row with nothing else in it is none |
  */
+import { inLatinDigits } from './digits.js';
+
 /** What a picker holds while words stand in it and no record is chosen: neither a record nor none. */
 export const UNCHOSEN = Symbol('typed and not chosen');
-
-const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
 /** Commas that part the thousands, as in `1,234,567.8`. */
 const GROUPED = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
@@ -39,11 +39,7 @@ const GROUPED = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
  * comma, so it is sent as it was typed and the server refuses it.
  */
 export function plainNumber(typed) {
-    const latin = String(typed ?? '')
-        .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) & 0xf))
-        .replace(/\u066b/g, '.')
-        .replace(/\u066c/g, ',')
-        .replace(/\s/g, '');
+    const latin = inLatinDigits(typed).replace(/\s/g, '');
 
     return latin.includes(',') && !GROUPED.test(latin) ? latin : latin.replaceAll(',', '');
 }

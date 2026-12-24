@@ -64,6 +64,21 @@ final readonly class BriefRead implements JsonSerializable
         ];
     }
 
+    /** @return list<Said> what is not known, each as a whole sentence */
+    public function gaps(): array
+    {
+        $quiet = $this->notKnown();
+        $say = static fn (string $key, array $with = []): Said => Said::of('strategy_office.file.'.$key, $with);
+
+        return array_values(array_filter([
+            ...array_map(static fn (Said $part): Said => $say('silent', ['parts' => $part]), $quiet['silent']),
+            $quiet['silent_without_a_name'] === 0 ? null : $say('silent_unnamed', ['count' => (string) $quiet['silent_without_a_name']]),
+            ...array_map(static fn (Said $part): Said => $say('failed', ['parts' => $part]), $quiet['failed']),
+            $quiet['failed_without_a_name'] === 0 ? null : $say('failed_unnamed', ['count' => (string) $quiet['failed_without_a_name']]),
+            $quiet['lines_failed'] ? $say('lines_failed') : null,
+        ]));
+    }
+
     /** How many points it does not hold because there are too many, of those this reader may read. */
     public function more(): int
     {

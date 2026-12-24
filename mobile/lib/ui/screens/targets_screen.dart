@@ -22,6 +22,7 @@ import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart';
+import '../../models/sources.dart' show plainNumber;
 import '../../models/targets.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -457,7 +458,7 @@ class _TargetSheetState extends State<_TargetSheet> {
 
   Future<void> _save() async {
     final strings = Strings.of(context);
-    final amount = _amount.text.trim();
+    final amount = plainNumber(_amount.text);
 
     // Checked here as well as on the server, so the obvious mistake is caught without a
     // round trip. The server's own rules still decide: this is a courtesy, not the rule.

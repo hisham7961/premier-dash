@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Officer\Rounds;
+use App\Models\StrategyOfficerStep;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -45,13 +46,23 @@ final class TakeATurn implements ShouldBeUnique, ShouldQueue
         return 1800;
     }
 
-    public function handle(Turns $turns): void
+    public function handle(Rounds $rounds): void
     {
-        $turns->take($this->entityId, $this->name, $this->slot);
+        self::go($this->entityId, $rounds->work($this->entityId, $this->name, $this->slot));
+    }
+
+    /** Queue the step the officer of a company takes next, where there is one. */
+    public static function go(int $entityId, ?StrategyOfficerStep $next): bool
+    {
+        if ($next !== null) {
+            self::dispatch($entityId, $next->part, $next->slot, $next->queue);
+        }
+
+        return $next !== null;
     }
 
     public function failed(?Throwable $e): void
     {
-        app(Turns::class)->wasCutOff($this->entityId, $this->name, $this->slot);
+        app(Rounds::class)->wasCutOff($this->entityId, $this->name, $this->slot);
     }
 }

@@ -89,8 +89,6 @@ final class SecondFactorCheck
      */
     private static function isFirstUseOf(User $user, string $code): bool
     {
-        $digits = (string) preg_replace('/\D+/', '', $code);
-
-        return Cache::add('second-factor-code:'.$user->getKey().':'.hash('sha256', $digits), true, self::A_CODE_LIVES_SECONDS);
+        return Cache::add('second-factor-code:'.$user->getKey().':'.hash('sha256', TwoFactor::digitsOf($code)), true, self::A_CODE_LIVES_SECONDS);
     }
 }

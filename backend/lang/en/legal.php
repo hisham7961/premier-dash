@@ -508,7 +508,7 @@ return [
         'strategy.guardian.change' => 'Change what a guardian looks for',
         'strategy.remedy.approve' => 'Go ahead with a remedy',
         'strategy.score_model.change' => 'Change what each part of a score weighs',
-        'strategy.officer.mandate' => 'Set what the strategic officer may do',
+        'strategy.officer.mandate' => 'Set what the strategy adviser may do',
         'research.budget.approve' => 'Approve a budget for research',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
