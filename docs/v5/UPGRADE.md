@@ -39,13 +39,14 @@ Turning a company or the center off stops what works by itself and closes the pa
 | Hosts nobody may ever open, set on the server | `RESEARCH_NEVER_HOSTS` | All others |
 | The browser | `compose --profile browser stop renderer gate`, or `RESEARCH_RENDERER_URL` taken out | Pages that need none |
 | Paid searches and models | End the budget, or turn the way to the web off | What is free |
+| The strategy officer of one company | Pause it, or stop it. Both hold at once, also for what waits in its lane. Without an approved mandate it does nothing by itself, and one that was stopped needs a new one | The other unattended work, and conversations |
 | The unattended work of one company, or of all | Settings and permissions: turn it off | Its records stay as they are |
 
 ## 4. The lanes
 
 | Lane | What runs in it | Workers | Longest piece of work | Memory |
 |---|---|---|---|---|
-| `strategy` | Guardians, briefs, scores, plans, sittings of the board, and what follows from a change | 2 | 960 seconds | 512 MB each |
+| `strategy` | Guardians, briefs, scores, plans, the strategy officer, sittings of the board, and what follows from a change | 2 | 960 seconds | 512 MB each |
 | `research` | Public pages, one site at a time and slowly | 2 | 960 seconds | 512 MB each |
 
 They are separate, so that a slow site keeps no brief waiting, and neither takes a worker from the readings of Odoo, exports or notices. Both are part of
@@ -108,7 +109,7 @@ the page and not here: [RESEARCH_BUDGET_AND_AI_EVALUATION.md](RESEARCH_BUDGET_AN
 | Looks at the single pages of an own site | 400 days | What was found, and the scores |
 | Files of reports, a brief as a file among them | 48 hours (`EXPORT_RETENTION_HOURS`), unless held | The entry in the history. The brief itself stays, and a file of it can be made again |
 | Notices somebody has read | 90 days, unread ones four times as long | What they were about |
-| **Facts read from public pages, evidence, versions of the profile, of plans, papers and decisions, approvals, briefs, scores, findings and what came of them** | For good | Nothing removes them: no command of the night, and no switch. A correction is a new record beside the old one |
+| **Facts read from public pages, evidence, versions of the profile, of plans, papers and decisions, approvals, briefs, scores, findings and what came of them, mandates and the work of the strategy officer** | For good | Nothing removes them: no command of the night, and no switch. A correction is a new record beside the old one |
 | Answers of the assistant and of the board | For good. Whoever asked can delete their own conversation | A sitting of the board and its record stay with the decision |
 | Files somebody brings into the center, as evidence or as figures of a channel | For good. They lie with the other stored files, and the database lets go of none that evidence was read from | Nothing leaves |
 
