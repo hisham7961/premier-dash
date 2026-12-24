@@ -53,6 +53,14 @@ final class NoHardcodedCountryRuleTest extends TestCase
      * @var array<string, array{0: list<string>, 1: string}>
      */
     private const NAMES_A_PLACE = [
+        'app/Domain/Research/Search/KnownLists.php' => [
+            [self::NAMED],
+            'Whose public search it is. It is offered on a page and is on for nobody until somebody adds it.',
+        ],
+        'app/Domain/Research/Search/SearchService.php' => [
+            [self::NAMED],
+            'The places one search service takes as a place. For any other it is asked without one.',
+        ],
         'app/Domain/Sync/Support/CountryCodes.php' => [
             [self::NAMED],
             'Odoo hands over the name of a country and not its code. This turns the one into the other.',

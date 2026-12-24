@@ -13,6 +13,7 @@ import { holdWayBack } from './lib/legalTrail.js';
 import { useAuthStore } from './stores/auth.js';
 import { useFilterStore } from './stores/filters.js';
 import { IN_NO_TABLE } from './lib/pages.js';
+import { strategyRoutes } from './lib/strategy/center.js';
 import { engagementFor, entityNamed, wayIn } from './lib/outsider.js';
 
 export const routes = [
@@ -693,6 +694,9 @@ export const routes = [
             { path: '/legal/filings/:filing(\\d+)', name: 'legal.filing', component: () => import('./pages/legal/FilingPage.vue'), meta: { within: 'legal.filings', label: 'legal.trail.filing', record: { kind: 'filing', in: 'filing' } } },
         ],
     },
+
+    /* The Strategic Intelligence Center. Its pages are listed by the pieces they belong to, in `lib/strategy/pages`. */
+    { path: '/strategy', component: () => import('./pages/strategy/StrategyCenter.vue'), children: strategyRoutes() },
 
     /*
      * Where the guard sends a reader who may not open a page. Not the not-found page: a page

@@ -15,6 +15,10 @@ use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Platform\IntegrationProvider;
 use App\Domain\Platform\IntegrationVault;
 use App\Domain\Platform\SentryVerifier;
+use App\Domain\Research\BoundedAllowance;
+use App\Domain\Research\PageRead;
+use App\Domain\Research\PageReader;
+use App\Domain\Research\PageRequest;
 use App\Domain\Support\AddressRefused;
 use App\Domain\Support\PublicRequest;
 use App\Models\OdooConnection;
@@ -72,6 +76,19 @@ final class OnlyOdooReachesInsideTest extends TestCase
         });
 
         self::assertSame('address_is_not_public', app(SourceFetcher::class)->fetch($source)->reason);
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function the_reader_of_public_pages_does_not(): void
+    {
+        $this->names['also-the-odoo.example.test'] = [self::AT];
+        $reader = app(PageReader::class);
+
+        foreach (['https://'.self::INSIDE.'/', 'https://'.self::AT.'/', 'https://also-the-odoo.example.test/'] as $address) {
+            self::assertSame(PageRead::REFUSED, $reader->read(new PageRequest($address, 'comparison', 0), BoundedAllowance::forPages(5))->state, $address);
+        }
+
         Http::assertNothingSent();
     }
 

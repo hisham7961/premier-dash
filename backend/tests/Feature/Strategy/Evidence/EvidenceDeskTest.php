@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Evidence;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
@@ -75,6 +77,59 @@ final class EvidenceDeskTest extends TestCase
 
         $this->expectException(LogicException::class);
         app(EvidenceDesk::class)->attach($record, $foreign, EvidenceKind::SUPPORTS);
+    }
+
+    #[Test]
+    public function evidence_that_was_corrected_or_has_aged_is_told_beside_what_rests_on_it_and_the_parts_hear_of_it(): void
+    {
+        $heard = new class implements HearsOfAChange
+        {
+            /** @var list<array{int, Change}> */
+            public array $told = [];
+
+            public function changed(LegalEntity $company, Change $change): void
+            {
+                $this->told[] = [(int) $company->id, $change];
+                throw new \RuntimeException('One part that fails keeps nobody else from hearing.');
+            }
+        };
+        $second = clone $heard;
+        $this->app->instance('first part', $heard);
+        $this->app->instance('second part', $second);
+        $this->app->tag(['first part', 'second part'], HearsOfAChange::class);
+
+        $desk = app(EvidenceDesk::class);
+        $record = $this->unattended($this->ours, fn () => StrategyProfileVersion::make($this->ours, [], $this->owner));
+        $keep = fn (string $words, ?string $until = null, ?int $corrects = null): StrategyEvidence => $this->unattended($this->ours, fn () => $desk->keep($this->ours, new EvidenceDraft(
+            EvidenceKind::STATEMENT, ['text' => $words, 'by' => $this->owner->id], Standing::OWNER_STATED, freshUntil: $until, supersedes: $corrects,
+        )));
+        $rows = [$keep('Two shops'), $keep('Open on Fridays', now()->subDays(3)->toDateString()), $keep('Since 2019', now()->addDays(9)->toDateString())];
+
+        foreach ($rows as $one) {
+            $this->unattended($this->ours, fn () => $desk->attach($record, $one, EvidenceKind::SUPPORTS));
+        }
+
+        $this->assertSame([], $heard->told);
+        $keep('Three shops', corrects: (int) $rows[0]->id);
+
+        $this->assertEquals(
+            [$rows[0]->id => EvidenceDesk::CORRECTED, $rows[1]->id => EvidenceDesk::OUT_OF_DATE],
+            $this->unattended($this->ours, fn () => $desk->staleUnder($record)),
+        );
+        $read = $this->readingAs($this->insider, fn () => $desk->of($record, $this->insider));
+        $this->assertEqualsCanonicalizing([EvidenceDesk::CORRECTED, EvidenceDesk::OUT_OF_DATE, null], $read->rows->pluck('stale')->all());
+
+        foreach ([$heard, $second] as $part) {
+            $this->assertCount(1, $part->told);
+            [$whose, $change] = $part->told[0];
+            $this->assertSame([(int) $this->ours->id, Change::EVIDENCE, (int) $rows[0]->id, ['strategy_profile_versions']], [$whose, $change->kind, $change->recordId, $change->about]);
+        }
+
+        // Nobody is told of a company the center is off for.
+        $this->turnFor($this->ours, false);
+        $keep('Closed on Fridays', corrects: (int) $rows[1]->id);
+        $this->assertCount(1, $heard->told);
+        $this->assertSame([(int) $record->id], $this->unattended($this->ours, fn () => $desk->restingOn($this->ours, (int) $rows[1]->id, 'strategy_profile_versions')));
     }
 
     #[Test]

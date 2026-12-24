@@ -57,6 +57,10 @@ final class EveryTableIsIsolatedTest extends TestCase
         'That a published text has changed, and what was made of it. Whom it touches is on rows of their own' => [
             'legal_source_changes', 'legal_change_recommendations', 'legal_change_suggestions', 'legal_evidence_requests',
         ],
+        'Public pages, what stood on them and the rules for reading them. No row says who asked or why' => [
+            'research_hosts', 'research_pages', 'research_page_versions', 'research_observations', 'research_visits',
+            'research_adapters', 'research_lists', 'research_translations',
+        ],
         'How a check of the books works, in its own words' => ['books_audit_methods'],
         'How this installation is set up' => [
             'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'odoo_authorized_host_ports', 'platform_integrations', 'locales', 'locale_messages',

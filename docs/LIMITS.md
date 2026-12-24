@@ -343,7 +343,34 @@ is put together. Each container of the application has 1 GB for it (`tmpfs` in
 `infrastructure/docker-compose.prod.yml`), which is taken only as far as something lies there. What does
 not fit is not made, and says so.
 
-## 11. What has no ceiling
+## 11. Reading the public web
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| A public page that is read | 4 MB | `premier.research.max_bytes`, `RESEARCH_MAX_BYTES` | The connection is closed and the page is refused as too large |
+| Waiting for such a page, all its redirections together | 20 seconds | `premier.research.timeout_seconds`, `RESEARCH_TIMEOUT_SECONDS` | The reading failed, and says so |
+| Redirections it follows | 5 | `premier.research.max_redirects` | The same |
+| Tries after a connection that broke or an error of the server | 1 | `premier.research.retries` | The reading failed, and the host is left alone for a while |
+| Between two requests to one host | 3 seconds | `premier.research.seconds_between`, `RESEARCH_SECONDS_BETWEEN` | The work waits. A robots file or a person can ask for longer, not for less |
+| Waiting for a turn at a host | 10 seconds | `premier.research.longest_wait` | The page is told as paused and is asked for at another time |
+| Pages asked of one host in a day | 300 | `premier.research.pages_a_day`, `RESEARCH_PAGES_A_DAY` | Nothing more is asked of it that day. A person can set another number for a host |
+| How long a robots file is believed | 24 hours | `premier.research.robots_hours` | It is asked for again before the next page |
+| Errors in a row before a host rests | 5 | `premier.research.breaker_failures` | It rests, and one request is tried after the rest |
+| The first such rest | 60 minutes | `premier.research.breaker_minutes` | Each further error doubles it, up to a day |
+| Words kept of one page | 200,000 characters | `premier.research.max_wording` | The rest is left out, and the page says that it was longer |
+| Addresses kept of one page | 300 | `premier.research.max_links` | The rest is left out, those of its own site come first |
+| Words kept round one fact | 300 characters | `premier.research.excerpt_length` | They are cut. A page that asks for less gets less |
+| Facts read out of one page | 1,000 | `Facts::AT_MOST` | The rest is left out |
+| How long the words of a page are kept after it was last seen so | 180 days | `premier.research.keep_days`, `RESEARCH_KEEP_DAYS` | The words go. The facts, their short excerpts and the mark of the text stay |
+| Opening a page in the browser | 20 seconds | `premier.research.render_seconds`, `RESEARCH_RENDER_SECONDS` | What stands by then is the page, and where nothing does the reading failed |
+| Requests one page may make in the browser | 120 | `premier.research.render_requests` | The rest is refused, and the page is read as it stands |
+| Site maps and feeds looked into for one walk through a site | 5 | `SiteFollower::MOST_LISTS` | The walk goes on along the links of the pages |
+| Words of one search | 200 characters | `Words::LONGEST` | The search is not made |
+| Public lists looked through for one search | 12 | `PublicLists::MOST_LISTS` | The rest is not looked through, those for the country and the language come first |
+| Lines translated of one page in one go | 60 | `Translations::MOST` | The rest is translated when it is asked again |
+| How long the list of visits is kept | 90 days | `premier.research.visit_days` | Older lines are deleted at night |
+
+## 12. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

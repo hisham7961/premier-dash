@@ -36,6 +36,8 @@ const ASKED_ANOTHER_WAY = {
     'pages/admin/SyncPage.vue': 'beside the permission to manage accounts',
     'pages/admin/UsersPage.vue': 'beside the permission to recover an account',
     'components/SearchBox.vue': 'the server leaves out what the reader may not open',
+    'components/center/CenterNav.vue': 'given the pages of its centre, about which its caller has asked',
+    'components/center/CenterNavSheet.vue': 'the same pages again',
     'components/AnswerOffer.vue': 'to what the reader has just made',
     'components/AskPanel.vue': 'the panel is opened by whoever may ask',
     'components/notices/NoticeRow.vue': 'given by the page that lists the notices, which asks',

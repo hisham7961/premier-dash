@@ -11,6 +11,8 @@ use App\Domain\Ai\Chat\Conversations;
 use App\Domain\Ai\Executives\SpecialistWords;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Research\ClauseWriter;
+use App\Domain\Ai\Research\PublicPageTranslator;
+use App\Domain\Ai\Research\PublicWebSearch;
 use App\Domain\Ai\Research\RuleDrafter;
 use App\Domain\Ai\Research\SourceFinder;
 use App\Domain\Ai\Verification\ModelVerifier;
@@ -83,7 +85,7 @@ final class OneAssistantTest extends TestCase
     public function nobody_else_writes_what_a_model_is_sent(): void
     {
         self::assertSame(
-            [Answerer::class, ChangeExplainer::class, ClauseWriter::class, RuleDrafter::class, SourceFinder::class, ModelVerifier::class],
+            [Answerer::class, ChangeExplainer::class, ClauseWriter::class, PublicPageTranslator::class, PublicWebSearch::class, RuleDrafter::class, SourceFinder::class, ModelVerifier::class],
             self::whereCodeSays('/[\'"]role[\'"]\s*=>\s*[\'"](?:system|assistant|user|tool)[\'"]/'),
         );
     }

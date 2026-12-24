@@ -157,20 +157,23 @@ final class HtmlText
             }
         }
 
+        // Each rule and the scripts are gone through once, and not once for every class: a page can be
+        // written with thousands of both to keep its reader busy.
         foreach ($rules($styles) as [, $selectors, $said]) {
-            foreach ($hiding as $class => $property) {
-                if (self::names($selectors, '.'.$class) && self::shows($said, $property)) {
+            preg_match_all('/(?<![\w-])\.([\w-]+)/', $selectors, $named);
+
+            foreach (array_unique($named[1]) as $class) {
+                if (isset($hiding[$class]) && self::shows($said, $hiding[$class])) {
                     unset($hiding[$class]);
                 }
             }
         }
 
-        return array_filter($hiding, static fn (string $property, string|int $class): bool => ! self::names($scripts, (string) $class), ARRAY_FILTER_USE_BOTH);
-    }
+        if ($hiding !== []) {
+            $hiding = array_diff_key($hiding, array_flip(preg_split('/[^\w-]+/', $scripts, -1, PREG_SPLIT_NO_EMPTY) ?: []));
+        }
 
-    private static function names(string $text, string $what): bool
-    {
-        return preg_match('/(?<![\w-])'.preg_quote($what, '/').'(?![\w-])/', $text) === 1;
+        return $hiding;
     }
 
     /** Whether a style gives a property a value under which something is seen. */

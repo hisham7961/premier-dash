@@ -1,0 +1,12 @@
+{
+  "data": [
+    {
+      "id": 4,
+      "name": "Ours in Oman",
+      "page": "strategy.settings",
+      "view": {
+        "country": "OM"
+      }
+    }
+  ]
+}

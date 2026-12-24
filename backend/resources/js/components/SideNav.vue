@@ -1,5 +1,6 @@
 <script>
 import { wayIntoTheCenter } from '../lib/legalModules.js';
+import { wayIntoStrategy } from '../lib/strategy/center.js';
 
 /*
  * What the main menu holds, group by group. Whose a page is, the server says.
@@ -39,6 +40,13 @@ export const menuOf = (t, terminology, waiting = null) => [
         key: 'groupCompliance',
         items: [
             { to: '/legal', label: t('nav.legal'), icon: 'legal', waiting },
+        ],
+    },
+    {
+        // One entry as well: where the companies stand against the world outside, and what to do next.
+        key: 'groupStrategy',
+        items: [
+            { to: '/strategy', label: t('nav.strategy'), icon: 'strategy' },
         ],
     },
     {
@@ -110,16 +118,17 @@ export const menuOf = (t, terminology, waiting = null) => [
     },
 ];
 
+/** A centre is one entry for whoever may open any page of it, and leads to the first of those that is theirs. */
+const WAYS_IN = { '/legal': wayIntoTheCenter, '/strategy': wayIntoStrategy };
+
 /**
  * Where an entry leads for this reader, or null where it is not theirs. `opens` is `useOpenable`'s.
- *
- * The legal center is one entry for whoever may open any page of it, and leads to the first of those
- * that is theirs. Somebody from outside starts on their own page of the engagement.
+ * Somebody from outside starts on their own page of the engagement.
  */
 export const leadsTo = ({ to }, opens, isFromOutside = false) => {
-    if (to !== '/legal') return opens(to);
+    if (to === '/legal' && isFromOutside) return to;
 
-    return isFromOutside ? to : wayIntoTheCenter(opens);
+    return to in WAYS_IN ? WAYS_IN[to](opens) : opens(to);
 };
 </script>
 

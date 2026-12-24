@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Research;
 
+use App\Models\ResearchPage;
+use App\Models\ResearchPageVersion;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * What came of asking for one page.
@@ -34,17 +35,15 @@ final readonly class PageRead
     public const OVER_BUDGET = 'over_budget';
 
     /**
-     * @param  string|null  $reason  a code, with its words in `strategy_fetch`
-     * @param  Model|null  $page  a row of `research_pages`
-     * @param  Model|null  $version  a row of `research_page_versions`, and so is the one before it
+     * @param  string|null  $reason  one of {@see Why}, or the unit an {@see Allowance} ran out of; the words are in `strategy_fetch`
      * @param  CarbonImmutable  $at  the day the version was last seen like this, or of the attempt
      */
     public function __construct(
         public string $state,
         public ?string $reason,
-        public ?Model $page,
-        public ?Model $version,
-        public ?Model $previous,
+        public ?ResearchPage $page,
+        public ?ResearchPageVersion $version,
+        public ?ResearchPageVersion $previous,
         public CarbonImmutable $at,
     ) {}
 

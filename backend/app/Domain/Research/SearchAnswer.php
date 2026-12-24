@@ -22,7 +22,8 @@ final readonly class SearchAnswer
      * @param  list<SearchHit>  $hits
      * @param  string|null  $adapter  who answered
      * @param  string|null  $cost  a decimal in `currency`, or null where nobody said what it cost
-     * @param  string|null  $reason  a code, with its words in `strategy_fetch`
+     * @param  string|null  $reason  a code, with its words in `strategy_fetch`. Beside `answered` it says what was not searched
+     * @param  list<array{adapter: string, state: string, reason: ?string, hits: int}>  $asked  each way that was asked, or why it was not
      */
     public function __construct(
         public string $state,
@@ -31,5 +32,6 @@ final readonly class SearchAnswer
         public ?string $cost = null,
         public ?string $currency = null,
         public ?string $reason = null,
+        public array $asked = [],
     ) {}
 }

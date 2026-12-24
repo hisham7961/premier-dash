@@ -304,6 +304,15 @@ Schedule::command('premier:prune-fault-events')
     ->onOneServer()
     ->description('Delete the occurrences of faults beyond the number and the age they are kept for');
 
+// The words of a public page belong to whoever wrote them, and are kept for a time only.
+Schedule::command('premier:research-upkeep')
+    ->dailyAt('02:55')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('research-upkeep')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Let go of the words of public pages after their time, and of old visits');
+
 /*
  * Horizon's Metrics page is built from snapshots, and nothing was taking them: the queue-throughput
  * and job-runtime graphs an operator reads during an incident were empty for ever. `horizon:status`

@@ -9,6 +9,8 @@ use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Gateway\ChatClient;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Research\ClauseWriter;
+use App\Domain\Ai\Research\PublicPageTranslator;
+use App\Domain\Ai\Research\PublicWebSearch;
 use App\Domain\Ai\Research\RuleDrafter;
 use App\Domain\Ai\Research\SourceFinder;
 use App\Domain\Ai\Verification\ModelVerifier;
@@ -154,7 +156,7 @@ final class SharedServicesAreNotCopiedTest extends TestCase
             }
         }
 
-        self::assertEqualsCanonicalizing([Answerer::class, ChangeExplainer::class, ClauseWriter::class, RuleDrafter::class, SourceFinder::class, ModelVerifier::class], array_values(array_diff($asking, ['App\Providers\AppServiceProvider'])));
+        self::assertEqualsCanonicalizing([Answerer::class, ChangeExplainer::class, ClauseWriter::class, PublicPageTranslator::class, PublicWebSearch::class, RuleDrafter::class, SourceFinder::class, ModelVerifier::class], array_values(array_diff($asking, ['App\Providers\AppServiceProvider'])));
 
         foreach (glob(dirname(__DIR__, 2).'/database/migrations/*.php') ?: [] as $migration) {
             if (basename($migration) >= '2026_12_30_090000') {

@@ -1,4 +1,7 @@
+import strategy from './strategy/ar.js';
+
 export default {
+    strategy,
     search: {
         label: 'بحث',
         placeholder: 'ابحث في الصفحات والطلبات والعملاء والسجلات القانونية…',
@@ -193,11 +196,13 @@ export default {
         adminReconciliation: 'مطابقة المصدر',
         adminAccounts: 'تصنيف الحسابات',
         legal: 'مركز الشؤون القانونية والامتثال',
+        strategy: 'مركز الذكاء الاستراتيجي',
         waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
         groupPlanning: 'التخطيط',
         groupCompliance: 'الامتثال',
+        groupStrategy: 'الاستراتيجية',
         groupTools: 'أدوات',
     },
     legal: {
@@ -15706,6 +15711,7 @@ export default {
                 ProductSiteCertificateCoverage: 'ما تغطيه شهادة موقع',
                 RelatedPartyFact: 'معلومة عن طرف ذي علاقة',
                 ReportExport: 'ملف مُصدَّر',
+                ResearchHost: 'موقع على الإنترنت',
                 SanctionsListVersion: 'إصدار من قائمة عقوبات',
                 SanctionsPotentialMatch: 'تشابه مع اسم في قائمة عقوبات',
                 SavedAnalysis: 'تحليل محفوظ',
@@ -15713,6 +15719,17 @@ export default {
                 User: 'مستخدم',
             },
             actions: {
+                research: {
+                    paused: 'إيقاف قراءة صفحات الإنترنت العامة مؤقتًا',
+                    resumed: 'استئناف قراءة صفحات الإنترنت العامة',
+                    host_changed: 'تعديل قواعد قراءة موقع',
+                    adapter_changed: 'تغيير إحدى طرق قراءة الويب العام',
+                    key_kept: 'حفظ مفتاح خدمة بحث',
+                    key_forgotten: 'حذف مفتاح خدمة بحث',
+                    list_added: 'إضافة قائمة عامة',
+                    list_changed: 'تشغيل قائمة عامة أو إيقافها',
+                    list_removed: 'إزالة قائمة عامة',
+                },
                 admin: {
                     brand_created: 'إنشاء علامة تجارية',
                     brand_deleted: 'حذف علامة تجارية',
@@ -15826,6 +15843,10 @@ export default {
                     company: {
                         turned_on: 'شُغّل المركز الاستراتيجي لشركة',
                         turned_off: 'أُوقف المركز الاستراتيجي عن شركة',
+                    },
+                    view: {
+                        saved: 'حُفظ عرض في المركز الاستراتيجي',
+                        deleted: 'حُذف عرض محفوظ في المركز الاستراتيجي',
                     },
                     party: {
                         decided: 'أُكّد طرف خارجي أو رُفض',

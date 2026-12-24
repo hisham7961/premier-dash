@@ -1,4 +1,7 @@
+import strategy from './strategy/en.js';
+
 export default {
+    strategy,
     search: {
         label: 'Search',
         placeholder: 'Search pages, orders, customers, legal records…',
@@ -189,11 +192,13 @@ export default {
         adminReconciliation: 'Source reconciliation',
         adminAccounts: 'Account categories',
         legal: 'Legal & Compliance Center',
+        strategy: 'Strategic Intelligence Center',
         waiting: { one: '1 waits for you', other: '{n} wait for you' },
         groupAnalytics: 'Overview',
         groupRecords: 'Records',
         groupPlanning: 'Planning',
         groupCompliance: 'Compliance',
+        groupStrategy: 'Strategy',
         groupTools: 'Tools',
     },
     legal: {
@@ -15018,6 +15023,7 @@ export default {
                 ProductSiteCertificateCoverage: 'What a site’s certificate covers',
                 RelatedPartyFact: 'Fact about a related party',
                 ReportExport: 'Exported file',
+                ResearchHost: 'Website',
                 SanctionsListVersion: 'Version of a sanctions list',
                 SanctionsPotentialMatch: 'Likeness to a name on a sanctions list',
                 SavedAnalysis: 'Saved analysis',
@@ -15025,6 +15031,17 @@ export default {
                 User: 'User',
             },
             actions: {
+                research: {
+                    paused: 'Reading of the public web paused',
+                    resumed: 'Reading of the public web resumed',
+                    host_changed: 'Rules for a website changed',
+                    adapter_changed: 'Reading of the public web: a way in changed',
+                    key_kept: 'A key for a search service kept',
+                    key_forgotten: 'A key for a search service forgotten',
+                    list_added: 'Public list added',
+                    list_changed: 'Public list turned on or off',
+                    list_removed: 'Public list removed',
+                },
                 admin: {
                     brand_created: 'Brand created',
                     brand_deleted: 'Brand deleted',
@@ -15138,6 +15155,10 @@ export default {
                     company: {
                         turned_on: 'Strategic center turned on for a company',
                         turned_off: 'Strategic center turned off for a company',
+                    },
+                    view: {
+                        saved: 'View of the strategic center saved',
+                        deleted: 'Saved view of the strategic center deleted',
                     },
                     party: {
                         decided: 'Outside party confirmed or turned down',

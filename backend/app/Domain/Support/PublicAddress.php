@@ -157,14 +157,15 @@ final class PublicAddress
      *
      * @param  list<string>  $addresses  as they were judged; an empty list pins nothing, which only a caller
      *                                   whose address is itself a number may ask for
+     * @param  string|null  $way  see {@see WayOut::to()}
      * @return array<string, mixed> options of the HTTP client
      */
-    public static function pinnedTo(string $url, array $addresses): array
+    public static function pinnedTo(string $url, array $addresses, ?string $way = null): array
     {
         return [
             'allow_redirects' => false,
-            'proxy' => WayOut::to($addresses),
-            'curl' => self::pin($url, $addresses),
+            'proxy' => WayOut::to($addresses, $way),
+            'curl' => self::pin($url, $addresses, $way),
         ];
     }
 
@@ -172,7 +173,7 @@ final class PublicAddress
      * @param  list<string>  $addresses
      * @return array<int, list<string>|bool>
      */
-    public static function pin(string $url, array $addresses): array
+    public static function pin(string $url, array $addresses, ?string $way = null): array
     {
         $parts = parse_url($url);
         $host = is_array($parts) ? trim(strtolower($parts['host'] ?? ''), '[]') : '';
@@ -189,7 +190,7 @@ final class PublicAddress
             $addresses,
         );
 
-        if (WayOut::to($addresses) !== '') {
+        if (WayOut::to($addresses, $way) !== '') {
             // One address, and an IPv4 one where there is any: a proxy need not know the other kind.
             $one = array_find($written, static fn (string $address): bool => ! str_starts_with($address, '[')) ?? $written[0];
 

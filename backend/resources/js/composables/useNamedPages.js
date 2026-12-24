@@ -3,7 +3,9 @@
  * application, or of the legal center alone.
  */
 import { computed } from 'vue';
-import { LEGAL_MODULES, PAGES_WITHIN, legalModuleAt, legalNavigation } from '../lib/legalModules.js';
+import { navigationOf, pageAt } from '../lib/center.js';
+import { LEGAL_CENTER } from '../lib/legalModules.js';
+import { STRATEGY_CENTER } from '../lib/strategy/center.js';
 import { leadsTo, menuOf } from '../components/SideNav.vue';
 import { tIn, useI18n } from '../i18n/index.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -30,21 +32,20 @@ export function useNamedPages() {
     });
 
     /** `beside` says which of the names it stands under is read next to it: in the center its group, and elsewhere the center. */
-    const center = (beside) => {
-        const offered = legalNavigation(opens, '/legal').flatMap(({ key: group, pages }) => pages.map(({ to, key }) => ({ to, key, group })));
-
-        return offered.flatMap(({ to, key, group }) => {
-            const own = LEGAL_MODULES.find((module) => module.key === key);
-            const under = [`legal.groups.${group}`, 'nav.legal'];
+    const pagesOf = (center, beside) => navigationOf(center, opens, center.home)
+        .flatMap(({ key: group, pages }) => pages.map(({ to, key }) => ({ to, key, group })))
+        .flatMap(({ to, key, group }) => {
+            const own = center.pages.find((page) => page.key === key);
+            const name = center.pageName(key);
+            const under = [center.groupName(group), center.title];
 
             return [
-                called(to, [`legal.modules.${key}`], under, beside === 'group' ? under[0] : 'nav.legal'),
-                ...Object.entries(PAGES_WITHIN)
-                    .filter(([address]) => legalModuleAt(address) === own && opens(address) !== null)
-                    .map(([address, names]) => called(address, names, [`legal.modules.${key}`, ...under], `legal.modules.${key}`)),
+                called(to, [name], under, beside === 'group' ? under[0] : center.title),
+                ...Object.entries(center.within)
+                    .filter(([address]) => pageAt(center, address) === own && opens(address) !== null)
+                    .map(([address, names]) => called(address, names, [name, ...under], name)),
             ];
         });
-    };
 
     /** The main menu in the reader's words, each page with its names in both languages beside them. */
     const menu = () => {
@@ -60,9 +61,10 @@ export function useNamedPages() {
     };
 
     return {
-        /** The pages of the center, for the box that stands in it. */
-        ofTheCenter: computed(() => center('group')),
+        /** The pages of a center, for the box that stands in it. */
+        ofTheCenter: computed(() => pagesOf(LEGAL_CENTER, 'group')),
+        ofStrategy: computed(() => pagesOf(STRATEGY_CENTER, 'group')),
         /** Everything, for the box in the top bar. The reader's own account is on no menu but their own. */
-        everywhere: computed(() => [...menu(), { ...called('/settings', ['nav.settings'], [], 'nav.settings'), within: null }, ...center()]),
+        everywhere: computed(() => [...menu(), { ...called('/settings', ['nav.settings'], [], 'nav.settings'), within: null }, ...pagesOf(LEGAL_CENTER), ...pagesOf(STRATEGY_CENTER)]),
     };
 }
