@@ -232,12 +232,13 @@ class _AskSheetState extends State<_AskSheet> {
         said: intent == null ? typed : widget.capability.labelFor(intent),
         typed: intent == null,
         conversation: conversation,
-        send: (apart) => assistant.ask(
+        send: (apart, waitsFor) => assistant.ask(
           question: intent == null ? typed : null,
           intent: intent,
           context: about,
           conversation: conversation,
           apart: apart,
+          waitsFor: waitsFor,
         ),
       ),
     );

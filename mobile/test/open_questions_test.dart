@@ -224,6 +224,40 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a question that was told to wait names the conversation it waited for, by itself and when it is asked again',
+    (tester) async {
+      Future<void> wait() async {
+        client.last.complete((
+          status: 409,
+          body: {
+            'problems': ['still_answering'],
+            'conversation_id': 78,
+          },
+        ));
+        await settle(tester);
+      }
+
+      await show(tester, conversation(1));
+      await ask(tester, 'What was revenue?');
+      expect(client.asked.single.keys, isNot(contains('conversation_id')));
+      for (var tries = 0; tries < 6; tries++) {
+        await wait();
+      }
+      expect(client.asked, hasLength(6));
+
+      // The words are in the box again. Whoever sends them goes on where they waited.
+      await ask(tester, 'What was revenue?');
+      expect(client.asked, hasLength(7));
+      for (final one in client.asked.skip(1)) {
+        expect((one['conversation_id'], one['waited']), (78, true));
+      }
+      client.last.complete(_answer('What was revenue?', conversation: 78, joined: true));
+      await settle(tester);
+      expect(find.textContaining('Said there'), findsOneWidget);
+    },
+  );
+
   test(
     'another place, another choice of companies and the next session know nothing of it',
     () async {
@@ -236,7 +270,7 @@ void main() {
         said: 'Why?',
         typed: true,
         conversation: null,
-        send: (apart) => never,
+        send: (apart, waitsFor) => never,
       );
 
       expect(open.leftAt(OpenQuestions.placeOf(about, [1, 2]), null), same(one));
@@ -252,7 +286,7 @@ void main() {
         said: 'And?',
         typed: true,
         conversation: null,
-        send: (wish) {
+        send: (wish, _) {
           apart = wish;
           return never;
         },

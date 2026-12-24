@@ -628,7 +628,8 @@ class AssistantRepository {
   ///
   /// [apart] is said where the reader began another conversation on purpose while the first answer
   /// was still coming. Otherwise a question without a conversation goes into the one that waits for
-  /// its first answer about the same thing, and the answer says that it `joined` it.
+  /// its first answer about the same thing, and the answer says that it `joined` it. [waitsFor] is the
+  /// conversation the question was told to wait for before.
   Future<Answered> ask({
     String? question,
     Map<String, dynamic>? context,
@@ -636,6 +637,7 @@ class AssistantRepository {
     int? conversation,
     List<int> attachments = const [],
     bool apart = false,
+    int? waitsFor,
   }) async {
     final body = await _api.post(
       '/ai/conversations/ask',
@@ -643,7 +645,8 @@ class AssistantRepository {
         'question': ?question,
         'context': ?context,
         'intent': ?intent,
-        'conversation_id': ?conversation,
+        'conversation_id': ?(waitsFor ?? conversation),
+        if (waitsFor != null) 'waited': true,
         if (attachments.isNotEmpty) 'attachment_ids': attachments,
         if (apart) 'apart': true,
       },

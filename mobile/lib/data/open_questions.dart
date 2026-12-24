@@ -56,8 +56,14 @@ class OpenQuestions {
   /// asked it.
   static const _mostTries = 6;
 
+  /// As long as the server takes a further question into a conversation that waits for its first answer.
+  static const _waits = Duration(minutes: 10);
+
   final _left = <String, OpenQuestion>{};
   final _apart = <String>{};
+
+  /// The conversation a question was told to wait for, by the place it was asked from.
+  final _waitsFor = <String, ({int? of, int id, DateTime until})>{};
 
   /// Where a question is asked from: the record and the days of [context], or null in the assistant
   /// itself, and the companies chosen.
@@ -69,36 +75,63 @@ class OpenQuestions {
   ]);
 
   /// Asks, and keeps the question until it was [seen]. [send] is told whether the reader wants a
-  /// conversation of its own for it.
+  /// conversation of its own for it, and which conversation it was told to wait for: without that a
+  /// try after the answer came would begin another.
   OpenQuestion put(
     String place, {
     required String said,
     required bool typed,
     required int? conversation,
-    required Future<Answered> Function(bool apart) send,
+    required Future<Answered> Function(bool apart, int? waitsFor) send,
   }) {
     final isAnother = conversation == null && _apart.contains(place);
+    final held = isAnother ? null : _waitsFor[place];
+    final waits = held != null && held.of == conversation && DateTime.now().isBefore(held.until)
+        ? held.id
+        : null;
     final one = OpenQuestion(
       said: said,
       typed: typed,
       conversation: conversation,
-      answer: _inTurn(() => send(isAnother)),
+      answer: _inTurn(
+        (waitsFor) => send(isAnother, waitsFor),
+        waits,
+        (id) => _waitsFor[place] = (of: conversation, id: id, until: DateTime.now().add(_waits)),
+      ),
     );
     _left[place] = one;
-    one.answer.then((answer) {
-      one.arrivedIn = answer.conversation.id;
-      if (isAnother) _apart.remove(place);
-    }).ignore();
+    one.answer
+        .then(
+          (answer) {
+            one.arrivedIn = answer.conversation.id;
+            if (isAnother) _apart.remove(place);
+            _waitsFor.remove(place);
+          },
+          onError: (Object error) {
+            if (error is ApiException && error.status == 404) _waitsFor.remove(place);
+          },
+        )
+        .ignore();
 
     return one;
   }
 
-  Future<Answered> _inTurn(Future<Answered> Function() send) async {
+  Future<Answered> _inTurn(
+    Future<Answered> Function(int? waitsFor) send,
+    int? waitsFor,
+    void Function(int id) toldToWait,
+  ) async {
+    var waits = waitsFor;
     for (var tries = 1; ; tries += 1) {
       try {
-        return await send();
+        return await send(waits);
       } on ApiException catch (refusal) {
-        if (tries >= _mostTries || !refusal.problems.contains('still_answering')) rethrow;
+        if (!refusal.problems.contains('still_answering')) rethrow;
+        if (refusal.payload['conversation_id'] case final int id) {
+          waits = id;
+          toldToWait(id);
+        }
+        if (tries >= _mostTries) rethrow;
       }
     }
   }
@@ -122,12 +155,20 @@ class OpenQuestions {
 
   /// Somebody began another on purpose while the first was being answered.
   void begunAnother(String place) {
+    noLongerWaits(place);
     final one = _left.remove(place);
     if (one != null && one.conversation == null) _apart.add(place);
+  }
+
+  /// Somebody begins another on purpose where a question had been told to wait.
+  void noLongerWaits(String place) {
+    final waits = _waitsFor.remove(place);
+    if (waits != null && waits.of == null) _apart.add(place);
   }
 
   void clear() {
     _left.clear();
     _apart.clear();
+    _waitsFor.clear();
   }
 }

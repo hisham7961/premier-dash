@@ -343,7 +343,8 @@ class _TalkState extends State<_Talk> with Acts {
   }
 
   void _startAgain() {
-    if (busy) widget.auth.openQuestions.begunAnother(_place);
+    final open = widget.auth.openQuestions;
+    (busy ? open.begunAnother : open.noLongerWaits)(_place);
     _question.clear();
     _clear();
   }
@@ -367,12 +368,13 @@ class _TalkState extends State<_Talk> with Acts {
         said: intent == null ? typed : _offers.labelFor(intent),
         typed: intent == null,
         conversation: conversation,
-        send: (apart) => assistant.ask(
+        send: (apart, waitsFor) => assistant.ask(
           question: intent == null ? typed : null,
           intent: intent,
           context: about,
           conversation: conversation,
           apart: apart,
+          waitsFor: waitsFor,
         ),
       ),
     );

@@ -10,7 +10,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { conversations as api } from '../api/endpoints.js';
 import { capabilities, loadCapabilities } from '../lib/aiCapabilities.js';
 import { askContext, intentLabel, intentsFor } from '../lib/askAbout.js';
-import { begunAnother, leftAt, placeOf, put, seen } from '../lib/openQuestions.js';
+import { begunAnother, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -64,6 +64,7 @@ export function useAsking(subject, { answered = () => {} } = {}) {
             begunAnother(here());
             clear();
         } else {
+            if (isOpen) noLongerWaits(here());
             clear();
             pickUp();
         }

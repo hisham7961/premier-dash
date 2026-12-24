@@ -201,6 +201,8 @@ class AiChatController extends Controller
             'attachment_ids.*' => ['integer'],
             // Said by a reader who began another on purpose while the first answer was still coming.
             'apart' => ['sometimes', 'boolean'],
+            // Said with a question that was told to wait for the conversation it names, and is put again.
+            'waited' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
@@ -246,7 +248,8 @@ class AiChatController extends Controller
         $conversation = isset($validated['conversation_id'])
             ? $this->mine($request, AiConversation::query()->findOrFail($validated['conversation_id']))
             : $this->threads->begin($user, $companies, $about, $locale, (bool) ($validated['apart'] ?? false));
-        $wasThere = ! $conversation->wasRecentlyCreated && ! isset($validated['conversation_id']);
+        $waited = isset($validated['conversation_id']) && ($validated['waited'] ?? false);
+        $wasThere = ! $conversation->wasRecentlyCreated && ($waited || ! isset($validated['conversation_id']));
 
         try {
             // Ownership, conversation and today's company scope, all re-checked here. A file
@@ -281,15 +284,19 @@ class AiChatController extends Controller
                     $about,
                     $inView,
                 ),
+                $waited,
             ));
-        } catch (StillAnswering) {
-            return Refusal::because(['still_answering'], 'ai_conversations', 409);
+        } catch (StillAnswering $first) {
+            $refusal = Refusal::because(['still_answering'], 'ai_conversations', 409);
+
+            // Put again without it, the question would begin a conversation of its own once the answer is there.
+            return $refusal->setData([...$refusal->getData(true), 'conversation_id' => $first->conversation]);
         }
 
         return response()->json([
             'data' => [
                 'conversation' => $this->summary($conversation->fresh(), $companies->ids()),
-                // It went into a conversation the client did not name, whose turns it may not have on the screen.
+                // It went into a conversation the client did not begin or go on with, whose turns it may not have on the screen.
                 'joined' => $wasThere,
                 // Both halves of the exchange. The question is the server's record of it, so
                 // the client draws the subject that was actually resolved and the wording that

@@ -155,6 +155,28 @@ final class OneQuestionOneConversationTest extends TestCase
     }
 
     #[Test]
+    public function a_question_that_was_told_to_wait_and_is_put_again_after_the_answer_takes_that_answer(): void
+    {
+        $second = null;
+        $this->answers(function () use (&$second): void {
+            $second = $this->ask('What was revenue in June?');
+        });
+        $first = $this->ask('What was revenue in June?')->assertCreated();
+        $id = $first->json('data.conversation.id');
+        $second->assertStatus(409)->assertJsonPath('conversation_id', $id);
+
+        $this->ask('What was revenue in June?', ['conversation_id' => $id, 'waited' => true])->assertCreated()
+            ->assertJsonPath('data.joined', true)->assertJsonPath('data.message.id', $first->json('data.message.id'));
+        self::assertSame([1, ['What was revenue in June?']], [AiConversation::query()->count(), $this->asked->getArrayCopy()]);
+
+        // Another question that had to wait is asked there, after it.
+        $this->ask('And in May?', ['conversation_id' => $id, 'waited' => true])->assertCreated()->assertJsonPath('data.conversation.message_count', 4);
+        // Whose conversation it is, is asked as ever.
+        $this->reader = $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->alpha->id]);
+        $this->ask('And in May?', ['conversation_id' => $id, 'waited' => true])->assertNotFound();
+    }
+
+    #[Test]
     public function another_company_another_reader_and_a_wish_for_a_new_one_begin_their_own(): void
     {
         $this->answers(breaks: true);

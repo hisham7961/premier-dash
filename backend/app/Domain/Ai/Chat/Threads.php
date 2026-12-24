@@ -43,18 +43,19 @@ final readonly class Threads
     }
 
     /**
-     * Ask, when it is this question's turn.
+     * Ask, when it is this question's turn. One that was told to wait for this conversation and is put again takes
+     * the answer that came to the same question meanwhile.
      *
      * @param  list<int>  $files
      * @param  Closure(): AskedTurn  $ask
      *
      * @throws StillAnswering
      */
-    public function inTurn(AiConversation $conversation, CompanyContext $companies, string $question, ?AskedAbout $about, array $files, ReadScope $scope, Closure $ask): AskedTurn
+    public function inTurn(AiConversation $conversation, CompanyContext $companies, string $question, ?AskedAbout $about, array $files, ReadScope $scope, Closure $ask, bool $waited = false): AskedTurn
     {
         $lock = Cache::lock('ai-conversation:'.$conversation->id, self::HELD_SECONDS);
         // Whether a question stood before this one that had no answer when this one came.
-        $stood = ! $conversation->wasRecentlyCreated && ($conversation->waiting_for !== null
+        $stood = $waited || ! $conversation->wasRecentlyCreated && ($conversation->waiting_for !== null
             || $conversation->messages()->reorder('id', 'desc')->value('role') === AiMessage::USER);
 
         if (! $lock->get()) {
@@ -63,7 +64,7 @@ final readonly class Threads
             try {
                 $lock->block(max(1, (int) config('premier.ai.turn_wait_seconds', 20)));
             } catch (LockTimeoutException) {
-                throw new StillAnswering;
+                throw new StillAnswering((int) $conversation->id);
             }
         }
 

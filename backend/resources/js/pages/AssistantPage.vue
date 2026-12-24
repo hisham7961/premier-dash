@@ -31,7 +31,7 @@ import { ai, conversations as api } from '../api/endpoints.js';
 import { isolateFigures } from '../components/figureText.js';
 import { saveResponse } from '../lib/download.js';
 import { formatDate, formatFacts } from '../lib/format.js';
-import { begunAnother, leftAt, placeOf, put, seen } from '../lib/openQuestions.js';
+import { begunAnother, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useDictation } from '../composables/useDictation.js';
@@ -407,7 +407,7 @@ async function open(id) {
 }
 
 function startNew() {
-    if (sending.value) begunAnother(here());
+    (sending.value ? begunAnother : noLongerWaits)(here());
     leaveConversation();
     question.value = '';
 }

@@ -11,16 +11,30 @@ import { registerReaderScopedReset } from '../stores/readerScoped.js';
 
 const left = new Map();
 const apart = new Set();
+/** The conversation a question was told to wait for, by the place it was asked from. */
+const waitsFor = new Map();
+/** As long as the server takes a further question into a conversation that waits for its first answer. */
+const WAITS_MS = 10 * 60 * 1000;
 
 /** The server waits for the question before this one for a while, and then says so without having asked. */
 const MOST_TRIES = 6;
 
-async function sentInTurn(send) {
+const goesOnIn = (id) => ({ conversation_id: id, waited: true });
+
+/** Every further try names the conversation it was told to wait for. Without it a try after the answer would begin another. */
+async function sentInTurn(send, body, toldToWait) {
+    let its = body;
     for (let tries = 1; ; tries += 1) {
         try {
-            return await send();
+            return await send(its);
         } catch (error) {
-            if (tries >= MOST_TRIES || !error?.payload?.problems?.includes('still_answering')) throw error;
+            const { problems, conversation_id: id } = error?.payload ?? {};
+            if (!problems?.includes('still_answering')) throw error;
+            if (id) {
+                toldToWait(id);
+                its = { ...body, ...goesOnIn(id) };
+            }
+            if (tries >= MOST_TRIES) throw error;
         }
     }
 }
@@ -42,7 +56,10 @@ export const placeOf = (subject, companies) => JSON.stringify([subject?.kind, su
  */
 export function put(place, asked, { send, body }) {
     const isAnother = asked.conversation === null && apart.has(place);
-    const answer = sentInTurn(() => send(isAnother ? { ...body, apart: true } : body));
+    const waits = waitsFor.get(place);
+    const goesOn = !isAnother && waits?.of === asked.conversation && Date.now() < waits.until ? goesOnIn(waits.id) : {};
+    const answer = sentInTurn(send, { ...body, ...goesOn, ...(isAnother ? { apart: true } : {}) }, (id) => waitsFor.set(place, { of: asked.conversation, id, until: Date.now() + WAITS_MS }));
+    answer.then(() => waitsFor.delete(place), (error) => error?.status === 404 && waitsFor.delete(place));
     left.set(place, { ...asked, answer });
     if (isAnother) answer.then(() => apart.delete(place), () => {});
 
@@ -63,13 +80,21 @@ export function seen(place, answer) {
 
 /** Somebody began another on purpose while the first was being answered. */
 export function begunAnother(place) {
+    noLongerWaits(place);
     const one = left.get(place);
     left.delete(place);
     if (one && one.conversation === null) apart.add(place);
+}
+
+/** Somebody begins another on purpose where a question had been told to wait. */
+export function noLongerWaits(place) {
+    if (waitsFor.get(place)?.of === null) apart.add(place);
+    waitsFor.delete(place);
 }
 
 /** They belong to whoever asked them. */
 registerReaderScopedReset(() => {
     left.clear();
     apart.clear();
+    waitsFor.clear();
 });

@@ -590,13 +590,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
         said: asked,
         typed: intent == null,
         conversation: conversation,
-        send: (apart) => assistant.ask(
+        send: (apart, waitsFor) => assistant.ask(
           question: intent == null ? asked : null,
           intent: intent,
           context: context,
           conversation: conversation,
           attachments: carried,
           apart: apart,
+          waitsFor: waitsFor,
         ),
       ),
     );
@@ -637,6 +638,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         setState(() {
           _isGone = false;
           _id = answer.conversation.id;
+          _carried.clear();
           _sending = false;
         });
         return await _load();

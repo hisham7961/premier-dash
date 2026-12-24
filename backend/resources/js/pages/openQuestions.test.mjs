@@ -126,3 +126,31 @@ test('another conversation begun on purpose says so, and one joined on the serve
     for (const said of [/Asked on the phone/, /Said here/]) assert.match(view.text(), said);
     view.close();
 });
+
+test('a question that was told to wait names the conversation it waited for, by itself and when it is asked again', async () => {
+    const view = await open('/assistant', {
+        [ASK]: () => (bodies(view).length < 7 ? refused(409, { problems: ['still_answering'], conversation_id: 78 }) : answered('What was revenue?', { id: 78, joined: true })),
+        '/ai/conversations/78': { data: { id: 78, messages: [turn(1, 'user', 'Asked at the desk'), turn(2, 'assistant', 'Said there')] } },
+    });
+    await view.fill('Your question', 'What was revenue?');
+    await submit(view);
+    assert.equal(bodies(view).length, 6);
+    assert.equal(bodies(view)[0].conversation_id, undefined);
+
+    // The words are in the box again. Whoever sends them goes on where they waited.
+    await submit(view);
+    assert.deepEqual(bodies(view).slice(1).map((body) => [body.conversation_id, body.waited]), Array(6).fill([78, true]));
+    assert.match(view.text(), /Said there/);
+    view.close();
+});
+
+test('whoever begins another conversation after being told to wait does not go on in the first', async () => {
+    const view = await open('/assistant', { [ASK]: () => (bodies(view).length < 7 ? refused(409, { problems: ['still_answering'], conversation_id: 78 }) : answered('Something else?', { id: 79 })) });
+    await view.fill('Your question', 'What was revenue?');
+    await submit(view);
+    await view.click('New');
+    await view.fill('Your question', 'Something else?');
+    await submit(view);
+    assert.deepEqual([bodies(view)[6].conversation_id, bodies(view)[6].apart], [undefined, true]);
+    view.close();
+});
