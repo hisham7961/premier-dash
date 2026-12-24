@@ -990,6 +990,18 @@
   ],
   "notes": "Limits by company, kind of work, watchlist and provider. On the phone a budget is answered, taken back and ended, and research is paused; it is asked for on the web."
  },
+ "D10": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/BoardRoom.php, app/Domain/Strategy/Board/Voices.php, app/Domain/Strategy/Board/Recommendation.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, resources/js/pages/strategy/board/SessionPage.vue, resources/js/components/strategy/board/BoardVoices.vue, resources/js/components/strategy/board/BoardMatrix.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "the_words_of_a_model_are_kept_only_where_each_number_in_them_was_given_to_it",
+   "marks_make_recommendations_less_sure_only_after_a_yes_and_only_while_they_stand",
+   "the board says what it recommends, how sure it is, what is not known, and that its voices do not agree"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
  "D12": {
   "state": "partial",
   "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue",
@@ -1001,6 +1013,19 @@
    "no act of these pages publishes, sends, answers, follows or schedules anything outside"
   ],
   "remaining": "Sites, channels, reputation, score and advice stand from the database to the screen. The browser and the profile it leans on are rows of their own pieces."
+ },
+ "S3.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/DecisionApproval.php, app/Domain/Strategy/Board/DecisionDigest.php, app/Domain/Strategy/Board/WhatChanged.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/pages/strategy/board/RequestPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "what_changes_after_the_request_or_the_yes_takes_both_away",
+   "a_yes_ends_with_the_right_of_whoever_gave_it",
+   "what_cannot_be_read_now_is_no_change_and_lets_nothing_begin",
+   "a yes is given to exactly what was read, and what changed since is said before the answer",
+   "a choice says who carries it out, until when it holds and by what it is judged"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
  },
  "S4.1": {
   "state": "tested",
@@ -1421,14 +1446,16 @@
  },
  "S7.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Discovery/Aim.php, app/Domain/Strategy/Discovery/Exclusions.php, app/Http/Requests/Strategy/Look/AskForResearchRequest.php, resources/js/pages/strategy/look/ResearchPage.vue, resources/js/pages/strategy/look/ExclusionsPage.vue",
+  "evidence": "app/Domain/Strategy/Discovery/Aim.php, app/Domain/Strategy/Discovery/Exclusions.php, app/Http/Requests/Strategy/Look/AskForResearchRequest.php, resources/js/pages/strategy/look/ResearchPage.vue, resources/js/pages/strategy/look/ExclusionsPage.vue, mobile/lib/ui/screens/strategy/look/research_screens.dart, mobile/lib/ui/screens/strategy/look/finds_screens.dart",
   "tests": [
    "what_is_left_out_is_neither_read_nor_kept",
    "a_market_the_profile_leaves_out_is_not_looked_in",
    "something_is_left_out_with_a_reason_and_let_in_again",
    "the words are shown with where each is from, and leave only when somebody sends them",
    "something is left out with a reason and let in again",
-   "what_somebody_stops_while_a_step_is_on_its_way_stays_stopped"
+   "what_somebody_stops_while_a_step_is_on_its_way_stays_stopped",
+   "shows the exact words and what was held back before anything leaves",
+   "is let in again here, and what the profile leaves out is changed there"
   ]
  },
  "S7.5": {
@@ -1443,13 +1470,16 @@
  },
  "S7.6": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Discovery/FindsDesk.php, app/Http/Controllers/Api/V1/Strategy/Look/FindController.php, resources/js/pages/strategy/look/FindsPage.vue, resources/js/pages/strategy/look/FindPage.vue",
+  "evidence": "app/Domain/Strategy/Discovery/FindsDesk.php, app/Http/Controllers/Api/V1/Strategy/Look/FindController.php, resources/js/pages/strategy/look/FindsPage.vue, resources/js/pages/strategy/look/FindPage.vue, mobile/lib/ui/screens/strategy/look/finds_screens.dart",
   "tests": [
    "what_is_found_is_a_candidate_with_its_evidence_and_never_more_than_that",
    "a_find_is_opened_with_its_reasons_and_decided_about",
    "with_a_thin_profile_everything_is_a_lead_and_the_missing_facts_are_named",
    "a weak lead is called one, and a fit that is not known is no nought",
-   "a find is refused with a reason, and joined and corrected by whoever may"
+   "a find is refused with a reason, and joined and corrected by whoever may",
+   "a fit that is not known is said in words and never as nought",
+   "is left out only with a reason",
+   "becomes one with another it may be the same as"
   ]
  },
  "S7.7": {
@@ -1627,7 +1657,7 @@
  },
  "S8.16": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Discovery/QuerySanitiser.php, app/Domain/Strategy/Discovery/AskedWord.php, app/Domain/Business/NamesInTheBooks.php, app/Domain/Strategy/Ports/KnowsWhoIsNamed.php, app/Providers/Strategy/NamesOnRecord.php, resources/js/pages/strategy/look/ResearchPage.vue",
+  "evidence": "app/Domain/Strategy/Discovery/QuerySanitiser.php, app/Domain/Strategy/Discovery/AskedWord.php, app/Domain/Business/NamesInTheBooks.php, app/Domain/Strategy/Ports/KnowsWhoIsNamed.php, app/Providers/Strategy/NamesOnRecord.php, resources/js/pages/strategy/look/ResearchPage.vue, mobile/lib/ui/screens/strategy/look/research_screens.dart",
   "tests": [
    "what_is_not_public_stops_the_question_and_says_why",
    "what_was_public_when_it_was_planned_and_is_not_any_more_is_kept_back",
@@ -1638,7 +1668,11 @@
    "an_address_carries_nothing_out_that_words_may_not",
    "what_the_company_keeps_to_itself_today_stays_here_before_the_profile_is_approved_again",
    "a_market_that_is_planned_is_not_named_from_a_list_either",
-   "an_address_that_was_typed_is_asked_about_again_before_it_is_opened"
+   "an_address_that_was_typed_is_asked_about_again_before_it_is_opened",
+   "shows the exact words and what was held back before anything leaves",
+   "sends what was planned, once, and opens what has begun",
+   "its words are withheld from who may not read the sources",
+   "an answer that takes longer than the wait is waited for"
   ]
  },
  "S8.17": {
@@ -1687,13 +1721,15 @@
  },
  "S9.3": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Watching/HowItStands.php, app/Http/Controllers/Api/V1/Strategy/Look/WatchedController.php, resources/js/pages/strategy/look/CoveragePage.vue",
+  "evidence": "app/Domain/Strategy/Watching/HowItStands.php, app/Http/Controllers/Api/V1/Strategy/Look/WatchedController.php, resources/js/pages/strategy/look/CoveragePage.vue, mobile/lib/ui/screens/strategy/look/watch_screens.dart",
   "tests": [
    "what_cannot_be_seen_says_so_and_keeps_what_was_seen_last",
    "a_list_is_made_filled_changed_and_put_to_rest",
    "what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it",
    "a_price_that_cannot_be_seen_keeps_the_last_one_with_its_day_and_says_why",
-   "a_page_that_goes_after_a_day_it_did_not_answer_is_told_as_gone_and_once"
+   "a_page_that_goes_after_a_day_it_did_not_answer_is_told_as_gone_and_once",
+   "counts what is followed and not what is suggested",
+   "that nobody could look at says when it was tried and when it was seen"
   ]
  },
  "S9.4": {
@@ -1706,13 +1742,17 @@
   ]
  },
  "S9.5": {
-  "state": "partial",
-  "evidence": "app/Http/Support/LookView.php, app/Http/Resources/Strategy/EvidenceAnswer.php, resources/js/pages/strategy/look/FindPage.vue",
+  "state": "tested",
+  "evidence": "app/Http/Support/LookView.php, app/Http/Resources/Strategy/EvidenceAnswer.php, resources/js/pages/strategy/look/FindPage.vue, app/Domain/Strategy/Board/ResearchReport.php, tests/Feature/Strategy/Board/WordsAndReportsTest.php, resources/js/components/strategy/board/ResearchReport.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
   "tests": [
    "a_find_is_opened_with_its_reasons_and_decided_about",
-   "two sources that disagree both stand there with their day, and a copy is counted once"
+   "two sources that disagree both stand there with their day, and a copy is counted once",
+   "what_research_found_leaves_as_a_file_with_what_it_does_not_say_and_asks_for_its_rights_again",
+   "rows_a_reader_may_not_see_are_left_out_and_said_to_be",
+   "what the research found leaves as a file, and only with whoever may take it along"
   ],
-  "remaining": "The answers carry the source and the day of each claim. Exports with them belong to the papers of the piece decide, which asks for the permission to export first."
+  "remaining": "",
+  "notes": "Server and web are tested. The phone is built in the branches of the phone."
  },
  "S9.6": {
   "state": "tested",
@@ -1724,12 +1764,13 @@
  },
  "S9.7": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Discovery/SourcesCompared.php, resources/js/pages/strategy/look/FindPage.vue",
+  "evidence": "app/Domain/Strategy/Discovery/SourcesCompared.php, resources/js/pages/strategy/look/FindPage.vue, mobile/lib/ui/screens/strategy/look/finds_screens.dart",
   "tests": [
    "two_sources_that_disagree_both_stand_there_and_a_copy_is_no_second_source",
    "a_market_that_one_source_names_is_a_weak_lead_until_a_second_one_does",
    "two sources that disagree both stand there with their day, and a copy is counted once",
-   "two_hosts_of_one_house_and_two_sites_of_one_company_are_one_source"
+   "two_hosts_of_one_house_and_two_sites_of_one_company_are_one_source",
+   "a disagreement stands with both values and their sources"
   ]
  },
  "S9.8": {
@@ -3300,20 +3341,232 @@
   ],
   "notes": "Reading only, one company, or all."
  },
+ "S24.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Voices.php, app/Domain/Strategy/Ports/SeatsOfTheBoard.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/pages/strategy/board/WarRoomPage.vue, resources/js/components/strategy/board/BoardVoices.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "the board says what it recommends, how sure it is, what is not known, and that its voices do not agree"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S24.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/PacketMaker.php, app/Domain/Strategy/Board/Packet.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardFacts.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "a_part_that_cannot_answer_is_named_and_the_others_are_heard",
+   "whoever_may_not_see_the_money_is_told_of_the_meeting_and_not_of_what_rests_on_it",
+   "money, law and an answer that rest on what is not open are said to be withheld and not shown"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S24.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/NumbersInWords.php, app/Domain/Strategy/Board/Voices.php, tests/Feature/Strategy/Board/WordsAndReportsTest.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardWords.vue, resources/js/components/strategy/board/BoardOpenPoints.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_words_of_a_model_are_kept_only_where_each_number_in_them_was_given_to_it",
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "a model is asked for words only by a person who may, and a mark is changed and taken back"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S24.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/DecisionWriting.php, app/Domain/Strategy/Board/Criteria.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/components/strategy/board/OptionsBeside.vue, resources/js/components/strategy/board/DecisionContent.vue, resources/js/composables/useBoardForms.js, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "what_nobody_worked_out_counts_as_unknown_and_not_as_nought",
+   "what_is_missing_before_it_can_be_asked_is_named",
+   "an option is written beside the ones that are there, on the revision that was read",
+   "a choice says who carries it out, until when it holds and by what it is judged"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S24.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Voices.php, app/Domain/Strategy/Board/Recommendation.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardVoices.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "a_part_that_cannot_answer_is_named_and_the_others_are_heard",
+   "the board says what it recommends, how sure it is, what is not known, and that its voices do not agree"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S24.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Recommendation.php, app/Domain/Strategy/Board/Criteria.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardAnswer.vue, resources/js/components/strategy/board/BoardMatrix.vue, resources/js/components/strategy/board/BoardTurns.vue, resources/js/components/strategy/board/BoardOpenPoints.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "nothing_is_recommended_while_the_law_of_the_first_is_open_and_nothing_that_is_forbidden",
+   "what_nobody_worked_out_counts_as_unknown_and_not_as_nought",
+   "the board says what it recommends, how sure it is, what is not known, and that its voices do not agree",
+   "an open point is given to somebody with its own words, and research begins where it is searched"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S24.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/DecisionDigest.php, app/Domain/Strategy/Board/WhatChanged.php, app/Domain/Strategy/Board/BoardFollow.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/components/strategy/board/DecisionVersions.vue, resources/js/pages/strategy/board/RequestPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "what_changes_after_the_request_or_the_yes_takes_both_away",
+   "what_cannot_be_read_now_is_no_change_and_lets_nothing_begin",
+   "a yes is given to exactly what was read, and what changed since is said before the answer",
+   "versions stand beside one another, and whether it still holds is read only when somebody asks"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S24.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/BoardFollow.php, app/Domain/Strategy/Board/DecisionDesk.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/DecisionStanding.vue, resources/js/components/strategy/board/BoardInbox.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "what_another_part_brings_is_one_question_and_is_heard_before_anybody_wrote_a_word",
+   "called_twice_it_is_one_meeting_and_a_worker_that_comes_twice_holds_it_once",
+   "while the board hears a question nothing is written on it, and a meeting that failed can be called again",
+   "what waits stands the gravest first; it can be seen, put off, or made a question"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Center/Inbox.php, app/Domain/Strategy/Approval/RequestsWaiting.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, tests/Feature/Strategy/Board/PlansMeetTheBoardTest.php, resources/js/components/strategy/board/BoardInbox.vue, resources/js/pages/strategy/board/DecisionsPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "a_request_is_one_entry_for_whoever_decides_it_and_leads_to_its_answer",
+   "what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off",
+   "a_part_that_fails_is_said_and_the_others_still_tell",
+   "a_plan_that_waits_is_one_entry_and_its_yes_puts_it_in_force",
+   "what waits stands the gravest first; it can be seen, put off, or made a question"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Lifecycle.php, app/Domain/Strategy/Board/DecisionDesk.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/components/strategy/board/DecisionStanding.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "two_who_write_at_once_are_told_and_a_day_that_has_gone_is_no_day",
+   "a choice says who carries it out, until when it holds and by what it is judged",
+   "while the board hears a question nothing is written on it, and a meeting that failed can be called again"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Recommendation.php, app/Domain/Strategy/Board/BoardTold.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, resources/js/components/strategy/board/DecisionStanding.vue, resources/js/components/strategy/board/HearingInShort.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "a_request_is_one_entry_for_whoever_decides_it_and_leads_to_its_answer",
+   "the list of questions is narrowed on the server, and a question is asked with nothing else asked for",
+   "the board says what it recommends, how sure it is, what is not known, and that its voices do not agree"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/DecisionDesk.php, app/Domain/Strategy/Center/Inbox.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, resources/js/components/strategy/board/BoardInbox.vue, resources/js/components/strategy/board/DecisionStanding.vue, resources/js/pages/strategy/board/RequestPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "what_was_handed_in_stays_as_it_was_and_the_next_words_are_another_version",
+   "what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off",
+   "an_approver_who_may_not_see_what_it_rests_on_is_told_that_it_is_there_and_cannot_say_yes",
+   "what waits stands the gravest first; it can be seen, put off, or made a question",
+   "a yes is given to exactly what was read, and what changed since is said before the answer",
+   "an open point is given to somebody with its own words, and research begins where it is searched"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Lifecycle.php, app/Domain/Strategy/Board/OutcomeDesk.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/components/strategy/board/DecisionHistory.vue, resources/js/components/strategy/board/DecisionVersions.vue, resources/js/components/strategy/board/DecisionWork.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "versions stand beside one another, and whether it still holds is read only when somebody asks",
+   "an outcome stands beside what was expected with what else happened, and is called no proof"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/DecisionDesk.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/components/strategy/board/DecisionVersions.vue, resources/js/components/strategy/board/VersionDifferences.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "what_was_handed_in_stays_as_it_was_and_the_next_words_are_another_version",
+   "versions stand beside one another, and whether it still holds is read only when somebody asks"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/OutcomeDesk.php, app/Domain/Strategy/Board/Calibrations.php, app/Domain/Strategy/Guard/HowTheGuardiansDid.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/pages/strategy/board/AccountabilityPage.vue, resources/js/components/strategy/board/LessonRows.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_center_tells_of_decisions_on_its_other_surfaces_and_in_what_it_answers_for",
+   "marks_make_recommendations_less_sure_only_after_a_yes_and_only_while_they_stand",
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "an outcome stands beside what was expected with what else happened, and is called no proof"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Measures.php, app/Domain/Strategy/Board/OutcomeDesk.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/components/strategy/board/OutcomeFacts.vue, resources/js/pages/strategy/board/AccountabilityPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "an outcome stands beside what was expected with what else happened, and is called no proof"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/OutcomeDesk.php, app/Domain/Strategy/Board/Calibrations.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, resources/js/components/strategy/board/LessonRows.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "marks_make_recommendations_less_sure_only_after_a_yes_and_only_while_they_stand",
+   "an outcome stands beside what was expected with what else happened, and is called no proof"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "S25.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/Calibrations.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, resources/js/components/strategy/board/BoardMarks.vue, resources/js/components/strategy/board/CalibrationRows.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "marks_make_recommendations_less_sure_only_after_a_yes_and_only_while_they_stand",
+   "a model is asked for words only by a person who may, and a mark is changed and taken back",
+   "an outcome stands beside what was expected with what else happened, and is called no proof"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
  "S27.1": {
   "state": "tested",
-  "evidence": "app/Models/StrategyWatchlist.php, app/Models/StrategyWatchItem.php, app/Domain/Strategy/Watching/Watchlists.php, resources/js/pages/strategy/look/WatchlistsPage.vue, resources/js/pages/strategy/look/WatchlistPage.vue",
+  "evidence": "app/Models/StrategyWatchlist.php, app/Models/StrategyWatchItem.php, app/Domain/Strategy/Watching/Watchlists.php, resources/js/pages/strategy/look/WatchlistsPage.vue, resources/js/pages/strategy/look/WatchlistPage.vue, mobile/lib/ui/screens/strategy/look/watch_screens.dart, mobile/lib/ui/screens/strategy/look/watch_forms.dart",
   "tests": [
    "a_list_is_made_filled_changed_and_put_to_rest",
    "a_followed_word_tells_a_new_page_once_it_was_read",
    "a_law_is_read_from_the_compliance_center_and_told_only_to_whoever_may_read_it_there",
    "a list is made with everything the server asks for",
-   "the_words_of_a_followed_search_are_read_by_whoever_may_see_the_sources_and_the_others_are_told_why_not"
+   "the_words_of_a_followed_search_are_read_by_whoever_may_see_the_sources_and_the_others_are_told_why_not",
+   "a new list goes with everything the server asks for",
+   "something new is followed by its page or by its words",
+   "the things on a list are counted in the form Arabic asks for"
   ]
  },
  "S27.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Watching/WatchVisits.php, app/Domain/Strategy/Watching/PagesCompared.php, app/Domain/Strategy/Watching/Watchlists.php, resources/js/pages/strategy/look/WatchlistPage.vue, resources/js/pages/strategy/look/WatchedPage.vue",
+  "evidence": "app/Domain/Strategy/Watching/WatchVisits.php, app/Domain/Strategy/Watching/PagesCompared.php, app/Domain/Strategy/Watching/Watchlists.php, resources/js/pages/strategy/look/WatchlistPage.vue, resources/js/pages/strategy/look/WatchedPage.vue, mobile/lib/ui/screens/strategy/look/watch_screens.dart, app/Http/Support/LookView.php",
   "tests": [
    "a_price_that_moved_is_told_with_what_it_was_and_weighed_by_its_share",
    "a_price_that_is_gone_from_the_page_is_no_price_of_nought",
@@ -3322,12 +3575,15 @@
    "what is followed stands with now beside before, both days, and its next visit",
    "a_price_in_another_currency_is_told_with_both_and_without_a_share",
    "what_a_followed_word_named_waits_until_it_was_read_and_is_told_when_it_cannot_be",
-   "what_a_list_leaves_out_is_left_out_of_its_searches_and_below_that_site_too"
+   "what_a_list_leaves_out_is_left_out_of_its_searches_and_below_that_site_too",
+   "what is not on the page any more says so, and is no nought",
+   "a suggestion is taken up where it stands",
+   "a_followed_word_shows_the_addresses_of_its_pages_and_how_many_are_kept_beside_what_the_last_search_found"
   ]
  },
  "S27.3": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Watching/Rhythm.php, app/Domain/Strategy/Watching/HowItStands.php, app/Providers/Strategy/WatchNotices.php, resources/js/pages/strategy/look/WatchlistPage.vue, resources/js/pages/strategy/look/WatchedPage.vue, resources/js/pages/strategy/look/CoveragePage.vue, resources/js/pages/strategy/look/ExclusionsPage.vue",
+  "evidence": "app/Domain/Strategy/Watching/Rhythm.php, app/Domain/Strategy/Watching/HowItStands.php, app/Providers/Strategy/WatchNotices.php, resources/js/pages/strategy/look/WatchlistPage.vue, resources/js/pages/strategy/look/WatchedPage.vue, resources/js/pages/strategy/look/CoveragePage.vue, resources/js/pages/strategy/look/ExclusionsPage.vue, mobile/lib/ui/screens/strategy/look/watch_screens.dart, mobile/lib/ui/screens/strategy/look/watch_forms.dart",
   "tests": [
    "what_rests_is_looked_at_less_and_less_and_never_less_than_once_a_month",
    "the_turn_takes_what_matters_first_and_leaves_alone_what_rests",
@@ -3335,7 +3591,9 @@
    "a_change_is_told_from_the_weight_on_that_the_list_asks_for_and_once",
    "something is paused with a reason and rests until a day, and a refusal is said in the words of the server",
    "what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it",
-   "something is left out with a reason and let in again"
+   "something is left out with a reason and let in again",
+   "a list is paused only with a reason",
+   "is looked at when somebody asks, and changed without what it is"
   ]
  },
  "S28.3": {
@@ -3685,6 +3943,30 @@
    "what is followed stands with now beside before, both days, and its next visit"
   ],
   "remaining": "Watchlists and research stand. The deep research of one market belongs to the piece markets."
+ },
+ "A5.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/BoardRoom.php, app/Domain/Strategy/Board/Voices.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/pages/strategy/board/WarRoomPage.vue, resources/js/pages/strategy/board/SessionPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "a_part_that_cannot_answer_is_named_and_the_others_are_heard",
+   "the board says what it recommends, how sure it is, what is not known, and that its voices do not agree",
+   "while the board hears a question nothing is written on it, and a meeting that failed can be called again"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
+ },
+ "A5.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board/OutcomeDesk.php, app/Domain/Strategy/Board/Lifecycle.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/pages/strategy/board/DecisionPage.vue, resources/js/pages/strategy/board/AccountabilityPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs",
+  "tests": [
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "what_was_handed_in_stays_as_it_was_and_the_next_words_are_another_version",
+   "versions stand beside one another, and whether it still holds is read only when somebody asks",
+   "an outcome stands beside what was expected with what else happened, and is called no proof"
+  ],
+  "notes": "Server and web are tested. The phone is built in the branches of the phone.",
+  "remaining": ""
  },
  "A6.1": {
   "state": "partial",
