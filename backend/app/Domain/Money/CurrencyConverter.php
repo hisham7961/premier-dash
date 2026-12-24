@@ -145,6 +145,40 @@ final class CurrencyConverter implements ExchangeRates
     }
 
     /**
+     * Of the companies in Odoo that keep the books of one company, the one whose table of rates holds: the first
+     * where all of them stand in one account, and none where two accounts keep two tables for the same days.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public function whoseRates(array $companyIds): ?int
+    {
+        return count(array_unique(array_map(fn (int $one): ?int => $this->connectionFor($one, null), $companyIds))) === 1 ? $companyIds[0] : null;
+    }
+
+    /**
+     * Whether one table of rates answers: that of the company named, or without one the only table there is. A figure
+     * that belongs to somebody is never turned at a rate that may be of another account.
+     */
+    public function hasOneTableFor(?int $companyId): bool
+    {
+        return $companyId !== null || $this->connectionFor(null, null) !== null || OdooConnection::query()->doesntExist();
+    }
+
+    /**
+     * The same as {@see self::convert()}, and refused as well where nobody can say whose rates are meant.
+     *
+     * @throws MissingExchangeRateException
+     */
+    public function convertAtOneTable(Money $money, string $toCurrency, DateTimeInterface $onDate, ?int $companyId): Money
+    {
+        if ($money->currency !== strtoupper($toCurrency) && ! $money->isZero() && ! $this->hasOneTableFor($companyId)) {
+            throw new MissingExchangeRateException($money->currency, strtoupper($toCurrency), CarbonImmutable::parse($onDate)->toDateString());
+        }
+
+        return $this->convert($money, $toCurrency, $onDate, $companyId);
+    }
+
+    /**
      * Convenience for the common case: a raw database value plus its currency.
      *
      * @throws MissingExchangeRateException

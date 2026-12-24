@@ -20,6 +20,7 @@ use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Limits\Unit;
 use App\Domain\Research\Search\AdapterStates;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Spend\BudgetDesk;
 use App\Models\AiBudget;
@@ -408,7 +409,7 @@ final readonly class ResearchSpendView
         }
 
         try {
-            return Metric::ok(CurrencyConverter::make()->convert(Money::of($usd->toScale(6, RoundingMode::HalfUp), 'USD'), $books->currency, $today, $books->companyIds()[0] ?? null));
+            return Metric::ok(CurrencyConverter::make()->convertAtOneTable(Money::of($usd->toScale(6, RoundingMode::HalfUp), 'USD'), $books->currency, $today, WhoseRates::of((int) $company->id)));
         } catch (Throwable) {
             return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, 'USD to '.$books->currency, [], 'من USD إلى '.$books->currency);
         }
