@@ -61,7 +61,7 @@ thead th { font-size: 14px; line-height: 1.6; font-weight: 650; color: var(--tex
 tbody tr + tr > * { border-block-start: 1px solid var(--border); }
 /* What a line is about stays in view while the columns are moved. */
 .compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); background: var(--surface); }
-.compare__note { display: block; margin-block-start: 2px; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
+.compare__note { display: block; white-space: pre-line; margin-block-start: 2px; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
 .compare__whose { display: none; }
 @media (max-width: 640px) {
     .compare { overflow: visible; background: none; border: 0; border-radius: 0; }
