@@ -15171,6 +15171,32 @@ export default {
                         calibrated: 'How sure recommendations of a kind are told was changed',
                         words_refused: 'Words of a model about a meeting turned down for their numbers',
                     },
+                    presence_place: {
+                        look_asked: 'Look at a site or channel asked for',
+                    },
+                    presence_finding: {
+                        set_aside: 'Finding on a site set aside',
+                        opened_again: 'Finding on a site opened again',
+                        law_linked: 'Finding on a site linked to the compliance center',
+                    },
+                    channel_export: {
+                        brought: 'Statistics of a channel brought in',
+                    },
+                    mention: {
+                        page_named: 'Page that may name the company given by hand',
+                        open: 'Mention opened again',
+                        looked_at: 'Mention dealt with',
+                        set_aside: 'Mention set aside',
+                        law_linked: 'Mention linked to the compliance center',
+                        party_suggested: 'Shop put on the list of outside companies',
+                    },
+                    presence_advice: {
+                        taken: 'Advice on the digital presence taken up',
+                        done: 'Advice on the digital presence carried out',
+                        dropped: 'Advice on the digital presence dropped',
+                        drafted: 'Draft for the digital presence written',
+                        law_linked: 'Advice on the digital presence linked to the compliance center',
+                    },
                     center: {
                         turned_on: 'Strategic center turned on',
                         turned_off: 'Strategic center turned off',

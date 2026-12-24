@@ -47,6 +47,14 @@ final class PageKeeper
         ]);
     }
 
+    /** Until when the site can prove who it is. A proxy that signs in its place proves nothing about it. */
+    public function certificate(ResearchHost $host, Arrival $arrival): void
+    {
+        if ($arrival->certificateUntil !== null) {
+            $host->update(['certificate_until' => $arrival->certificateUntil, 'certificate_seen_at' => now()]);
+        }
+    }
+
     /** How a page was found, where nothing could be read of it. What it said before stays. */
     public function tell(ResearchPage $page, string $state, ?string $reason): void
     {
@@ -79,7 +87,7 @@ final class PageKeeper
 
             $page->update([
                 'state' => $isSame || $isAnew ? PageRead::UNCHANGED : PageRead::READ, 'reason' => null, 'access' => $access, 'moved_to_id' => null,
-                'title' => $read->title, 'language' => $read->language, 'market' => $read->market, 'canonical_address' => $read->canonical,
+                'title' => $read->title, 'language' => $read->language, 'market' => $read->market, 'canonical_address' => $read->canonical, 'build' => $read->build ?? [],
                 // What a script wrote can change while the document it wrote it into stays the same.
                 'etag' => $access === 'plain' ? self::mark($arrival->header('etag'), 255) : null,
                 'last_modified' => $access === 'plain' ? self::mark($arrival->header('last-modified'), 64) : null,

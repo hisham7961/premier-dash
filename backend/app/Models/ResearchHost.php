@@ -38,6 +38,7 @@ class ResearchHost extends Model
             'closed_paths' => 'array', 'with_subdomains' => 'boolean', 'may_render' => 'boolean', 'keeps_wording' => 'boolean',
             'standing_since' => 'immutable_datetime', 'robots_read_at' => 'immutable_datetime', 'next_at' => 'immutable_datetime',
             'rests_until' => 'immutable_datetime', 'last_success_at' => 'immutable_datetime', 'last_error_at' => 'immutable_datetime',
+            'certificate_until' => 'immutable_datetime', 'certificate_seen_at' => 'immutable_datetime',
         ];
     }
 
