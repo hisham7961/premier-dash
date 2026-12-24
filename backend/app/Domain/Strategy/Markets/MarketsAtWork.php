@@ -7,6 +7,7 @@ namespace App\Domain\Strategy\Markets;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchAllowances;
 use App\Domain\Research\Limits\ResearchModule;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyMarket;
 use App\Models\User;
@@ -20,16 +21,18 @@ final readonly class MarketsAtWork
     ) {}
 
     /** @return array{drawn: int, suggested: int, gaps: int} */
-    public function think(Knowledge $who): array
+    public function think(Knowledge $who, ?Turn $turn = null): array
     {
-        return ['drawn' => $this->book->draw($who), 'suggested' => $this->ideas->look($who), 'gaps' => $this->gaps->look($who)];
+        $isOver = static fn (): bool => Turn::isOver($turn);
+
+        return ['drawn' => $this->book->draw($who), 'suggested' => $isOver() ? 0 : $this->ideas->look($who), 'gaps' => $isOver() ? 0 : $this->gaps->look($who)];
     }
 
     /**
      * @param  StrategyMarket|null  $only  the one a person asked for, or null for every country that is followed
      * @return array{markets: int, not_read: int, numbers: int, new: int, why: string|null}
      */
-    public function read(Knowledge $who, \DateTimeImmutable $until, ?StrategyMarket $only = null, ?User $by = null): array
+    public function read(Knowledge $who, Turn|\DateTimeInterface $until, ?StrategyMarket $only = null, ?User $by = null): array
     {
         $told = ['markets' => 0, 'not_read' => 0, 'numbers' => 0, 'new' => 0, 'why' => null];
         $markets = $only !== null ? [$only] : StrategyMarket::query()->whateverItNeeds()->where('kind', StrategyMarket::COUNTRY)->where('state', StrategyMarket::FOLLOWED)

@@ -1033,14 +1033,14 @@
   "notes": "Server, web and phone are tested."
  },
  "D01": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Officer/Mandates.php, app/Domain/Strategy/Officer/Material.php, app/Jobs/Strategy/TakeATurn.php, app/Domain/Ai/Agents/AgentRegistry.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Officer/Mandates.php, app/Domain/Strategy/Officer/Material.php, app/Jobs/Strategy/TakeATurn.php, app/Domain/Ai/Agents/AgentRegistry.php, resources/js/pages/strategy/cso/OfficerPage.vue",
   "tests": [
    "what_is_due_is_done_by_its_day_its_weight_and_what_it_spends",
    "what_needs_a_person_is_a_closed_list_and_no_mandate_can_let_the_officer_do_it",
-   "a_question_on_strategy_goes_to_the_adviser_and_one_of_law_or_sales_does_not"
-  ],
-  "remaining": "The page is not built."
+   "a_question_on_strategy_goes_to_the_adviser_and_one_of_law_or_sales_does_not",
+   "it says how it stands, what asks first, what was not possible and why, and holds back what is not theirs"
+  ]
  },
  "D02": {
   "state": "tested",
@@ -1206,30 +1206,40 @@
  },
  "S3.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Officer/Duties.php, app/Domain/Strategy/Officer/Rounds.php, app/Providers/Strategy/TasksWithinTheMandate.php",
+  "evidence": "app/Domain/Strategy/Officer/Duties.php, app/Domain/Strategy/Officer/Rounds.php, app/Providers/Strategy/TasksWithinTheMandate.php, app/Domain/Strategy/Center/AfterAChange.php, app/Domain/Strategy/Officer/MandateToday.php",
   "tests": [
    "every_piece_of_unattended_work_has_its_duty_and_its_name_in_both_languages",
    "a_duty_that_is_left_off_is_not_done_also_where_it_already_waits",
-   "a_task_is_opened_unasked_for_only_where_the_mandate_lets_it_and_so_often_in_a_day"
+   "a_task_is_opened_unasked_for_only_where_the_mandate_lets_it_and_so_often_in_a_day",
+   "a_change_writes_no_draft_where_drafts_are_off_or_the_mandate_has_ended",
+   "a_change_waits_for_a_yes_where_the_duty_asks_and_a_no_is_not_asked_about_again_that_day",
+   "no_piece_opens_a_public_page_where_public_research_is_off_and_none_does_before_a_yes_where_it_asks",
+   "a_page_that_was_read_is_compared_unasked_only_where_changes_are_looked_for_without_a_yes"
   ]
  },
  "S3.3": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Research/Limits/ResearchPauses.php",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Research/Limits/ResearchPauses.php, app/Domain/Strategy/Contracts/Turn.php",
   "tests": [
    "what_is_due_is_done_by_its_day_its_weight_and_what_it_spends",
    "a_limit_of_the_day_leaves_the_rest_for_tomorrow_and_says_so",
-   "what_is_asked_first_waits_for_a_yes_while_the_rest_goes_on_and_a_yes_ends_with_the_right_to_it"
+   "what_is_asked_first_waits_for_a_yes_while_the_rest_goes_on_and_a_yes_ends_with_the_right_to_it",
+   "only_the_time_spent_at_a_piece_counts_and_what_was_paused_goes_on_the_day_it_is_let",
+   "each_time_a_piece_is_begun_counts_towards_the_most_of_a_day",
+   "a_stop_or_a_pause_ends_a_piece_at_the_next_thing_it_would_look_at"
   ]
  },
  "S3.4": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Officer/Kinds.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Kinds.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php, resources/js/components/AnswerTurn.vue, app/Domain/Ai/Tools/Definitions/StrategyAdviserTool.php, app/Domain/Ai/Tools/Definitions/StrategyPlansTool.php",
   "tests": [
    "every_line_says_what_it_is_and_names_what_it_names",
-   "a_draft_is_an_offer_with_the_words_it_would_send_and_no_figure_of_a_model"
-  ],
-  "remaining": "The server tells them apart in every line. The tags on the page come with it."
+   "a_draft_is_an_offer_with_the_words_it_would_send_and_no_figure_of_a_model",
+   "an earlier answer marks what kind of statement a line is, and what it offers is made only when pressed",
+   "the_adviser_says_first_how_it_stands_and_calls_carried_out_only_what_was_done",
+   "the_assistant_tells_work_under_way_as_agreed_and_as_under_way_and_a_goal_nobody_measured_as_no_result",
+   "no_figure_leaves_in_the_name_or_the_reason_of_a_draft_and_a_year_does"
+  ]
  },
  "S3.5": {
   "state": "tested",
@@ -1279,22 +1289,28 @@
  },
  "S3.9": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Http/Resources/Strategy/OfficerAnswer.php",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Http/Resources/Strategy/OfficerAnswer.php, app/Domain/Strategy/Center/AfterAChange.php",
   "tests": [
    "one_that_breaks_is_said_to_have_failed_and_the_others_go_on_and_it_is_tried_three_times",
    "what_is_asked_first_waits_for_a_yes_while_the_rest_goes_on_and_a_yes_ends_with_the_right_to_it",
-   "whoever_may_not_see_every_figure_is_told_that_a_piece_was_done_and_not_what_it_came_to"
+   "whoever_may_not_see_every_figure_is_told_that_a_piece_was_done_and_not_what_it_came_to",
+   "a_changed_profile_has_the_plans_reviewed_as_a_step_on_record",
+   "what_a_change_made_due_is_tried_three_times_like_the_rest"
   ]
  },
  "S3.10": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Officer/MandateDesk.php, app/Domain/Strategy/Officer/Pausing.php, routes/strategy/cso.php, app/Http/Controllers/Api/V1/Strategy/Officer/MandateController.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/MandateDesk.php, app/Domain/Strategy/Officer/Pausing.php, routes/strategy/cso.php, app/Http/Controllers/Api/V1/Strategy/Officer/MandateController.php, resources/js/pages/strategy/cso/OfficerPage.vue, resources/js/components/strategy/officer/OfficerLists.vue, resources/js/components/strategy/officer/OfficerMandate.vue, resources/js/components/strategy/officer/OfficerStands.vue, app/Domain/Strategy/Officer/HowItStands.php",
   "tests": [
    "a_pause_holds_at_once_for_what_waits_in_the_queue_and_for_what_is_being_done",
    "stopping_ends_the_day_and_the_mandate_and_only_an_approved_one_begins_again",
-   "a_mandate_is_asked_for_by_one_person_and_approved_by_another_with_a_password"
-  ],
-  "remaining": "The server is tested. The page is not built."
+   "a_mandate_is_asked_for_by_one_person_and_approved_by_another_with_a_password",
+   "what it does alone, prepares and never does stand apart, and what is only not in the mandate is not called forbidden",
+   "it is paused and stopped with the reason, and a stop is asked about once more",
+   "a new mandate opens on what holds now and names every duty and every limit",
+   "a_piece_at_work_ends_when_the_mandate_begins_to_ask_and_goes_on_only_with_a_yes_that_still_holds",
+   "a_meeting_the_adviser_called_waits_while_following_up_is_off_and_one_a_person_called_is_held"
+  ]
  },
  "S4.1": {
   "state": "tested",
@@ -4129,14 +4145,15 @@
   "notes": "Server, web and phone are tested."
  },
  "S26.14": {
-  "state": "partial",
-  "evidence": "app/Http/Controllers/Api/V1/Strategy/Officer/WorkspaceController.php, app/Http/Controllers/Api/V1/AiChatController.php",
+  "state": "tested",
+  "evidence": "app/Http/Controllers/Api/V1/Strategy/Officer/WorkspaceController.php, app/Http/Controllers/Api/V1/AiChatController.php, resources/js/pages/strategy/cso/WorkspacePage.vue, resources/js/components/AskingTalk.vue, resources/js/pages/AssistantPage.vue",
   "tests": [
    "the_history_of_the_workspace_is_the_part_of_the_one_history_that_is_about_this_company",
    "the_workspace_opens_for_whoever_may_ask_and_names_the_right_that_is_missing",
-   "without_a_provider_nothing_is_worded_and_the_workspace_says_that_it_is_not_set_up"
-  ],
-  "remaining": "The page, its way from the main assistant and the offer of a draft in AnswerOffer.vue."
+   "without_a_provider_nothing_is_worded_and_the_workspace_says_that_it_is_not_set_up",
+   "a question of the workspace names the company and whose records are read, whatever was chosen elsewhere",
+   "the main assistant leads to the workspace with the same conversation"
+  ]
  },
  "S27.1": {
   "state": "tested",
@@ -4564,14 +4581,14 @@
   "notes": ""
  },
  "X32.1": {
-  "state": "partial",
-  "evidence": "app/Domain/Ai/Agents/ExecutiveRoles.php, app/Domain/Ai/Tools/Strategy/StrategyTools.php, app/Models/StrategyOfficerStep.php, app/Models/StrategyOfficerMandate.php",
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Agents/ExecutiveRoles.php, app/Domain/Ai/Tools/Strategy/StrategyTools.php, app/Models/StrategyOfficerStep.php, app/Models/StrategyOfficerMandate.php, resources/js/pages/strategy/cso/OfficerPage.vue",
   "tests": [
    "every_specialist_declares_all_ten_things",
    "the_history_of_the_workspace_is_the_part_of_the_one_history_that_is_about_this_company",
-   "what_waits_in_the_queue_does_nothing_once_the_center_is_off"
-  ],
-  "remaining": "Lasting names, declared tools, memory by company, approvals, schedules, states and tasks are there. The page is not built."
+   "what_waits_in_the_queue_does_nothing_once_the_center_is_off",
+   "a piece of work that asks first is answered with yes or no, by whoever may"
+  ]
  },
  "X33.1": {
   "state": "partial",

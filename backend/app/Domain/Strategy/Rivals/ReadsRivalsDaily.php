@@ -34,7 +34,7 @@ final readonly class ReadsRivalsDaily implements TakesATurn
 
     public function take(Turn $turn): TurnTold
     {
-        $told = $this->work->read($this->knowledge->of($turn->company), $turn->until);
+        $told = $this->work->read($this->knowledge->of($turn->company), $turn);
         $counts = ['looked_at' => $told['looked_at'], 'pages' => $told['pages'], 'not_read' => $told['not_read'], 'changes' => $told['changes']];
         $could = array_values(array_filter([
             $told['not_read'] > 0 ? Said::of('strategy_rivals.turn.not_read', ['count' => $told['not_read']]) : null,

@@ -257,8 +257,10 @@ const routes = {
     fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversations-ar.json' : 'ai-conversations-en.json'),
   // After the line above, deliberately: Playwright hands a request to the LAST pattern that
   // matches, so the single-conversation path has to be registered after the list.
+  // Those about one company of the strategic center, and one of them.
+  '**/api/v1/ai/conversations?about=*': () => fixture('strategy/conversations.json'),
   '**/api/v1/ai/conversations/*': (url, request) =>
-    fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversation-ar.json' : 'ai-conversation-en.json'),
+    /\/conversations\/7001\b/.test(url) ? fixture('strategy/conversation.json') : fixture(request?.headers()['x-locale'] === 'ar' ? 'ai-conversation-ar.json' : 'ai-conversation-en.json'),
   /*
    * One asked question. Registered after the two above so it wins the path it shares with
    * them, and it answers in the reader's language because the question itself was composed

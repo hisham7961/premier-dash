@@ -181,6 +181,8 @@ final class WatchingTest extends TestCase
     {
         $item = $this->follow(['kind' => 'word', 'name' => 'Cosmetics', 'words' => 'cosmetics', 'country' => 'KW']);
         $named = static fn (int $from, int $to): array => array_map(static fn (int $at): string => "https://news.example.test/{$at}", range($from, $to));
+        // The site is there and has none of these pages.
+        $this->web([]);
         $this->searchFinds(['cosmetics' => $named(1, 400)]);
         $this->visit($item);
         $this->travel(3)->days();

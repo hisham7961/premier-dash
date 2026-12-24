@@ -36,7 +36,7 @@ final readonly class ReadsOfficialNumbers implements TakesATurn
 
     public function take(Turn $turn): TurnTold
     {
-        $told = $this->work->read($this->knowledge->of($turn->company), $turn->until);
+        $told = $this->work->read($this->knowledge->of($turn->company), $turn);
 
         return new TurnTold(
             match (true) {

@@ -30,6 +30,12 @@ final readonly class Mandates
         return new MandateToday($approved->terms(), $approved, $approved->until !== null && $approved->until->toDateString() < $today);
     }
 
+    /** Whether the company lets this be done now without asking anybody. What only waits for a yes is not done. */
+    public function letsAlone(int $companyId, string $duty): bool
+    {
+        return $this->of($companyId)->modeOf($duty) === Terms::ALONE;
+    }
+
     /**
      * Who hears what waits. A name on a mandate opens nothing: whoever lost the right hears no more.
      *

@@ -56,7 +56,7 @@ final class StrategyBriefsTool extends StrategyTool
             ->when($id > 0, static fn ($all) => $all->whereKey($id))
             ->when($id <= 0, static fn ($all) => $all->whereIn('kind', $kind === null ? BriefKinds::WITH_A_RHYTHM : [$kind])));
         $lines->count('briefs', (clone $found)->count());
-        $all = $found->orderByDesc('days_to')->orderByDesc('edition')->orderByDesc('id')->limit(1 + self::EARLIER)->get();
+        $all = $lines->first($found->orderByDesc('days_to')->orderByDesc('edition')->orderByDesc('id'), 1 + self::EARLIER);
 
         if ($all->isEmpty()) {
             return;

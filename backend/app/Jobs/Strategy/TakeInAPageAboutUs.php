@@ -10,6 +10,8 @@ use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
 use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Officer\Duties;
+use App\Domain\Strategy\Officer\Mandates;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
@@ -49,9 +51,13 @@ final class TakeInAPageAboutUs implements ShouldBeUnique, ShouldQueue
         return 900;
     }
 
-    public function handle(Turns $turns, CompanyKnowledge $knowledge, Mentions $mentions, PageReader $pages, ResearchAllowances $allowances): void
+    public function handle(Turns $turns, CompanyKnowledge $knowledge, Mentions $mentions, PageReader $pages, ResearchAllowances $allowances, Mandates $mandates): void
     {
-        $turns->workFor($this->legalEntityId, function (LegalEntity $company) use ($knowledge, $mentions, $pages, $allowances): void {
+        $turns->workFor($this->legalEntityId, function (LegalEntity $company) use ($mandates, $knowledge, $mentions, $pages, $allowances): void {
+            if ($this->askedBy === null && ! $mandates->letsAlone((int) $company->id, Duties::CHANGE_DETECTION)) {
+                return;
+            }
+
             $who = $knowledge->of($company);
             $version = $this->versionId === null ? null : ResearchPageVersion::query()->find($this->versionId);
 

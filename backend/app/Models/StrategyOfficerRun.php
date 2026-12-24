@@ -24,9 +24,11 @@ class StrategyOfficerRun extends Model
 
     protected $guarded = ['id'];
 
+    protected $attributes = ['takes' => 0, 'seconds' => 0];
+
     protected function casts(): array
     {
-        return ['on_day' => 'immutable_date', 'ended_at' => 'immutable_datetime'];
+        return ['on_day' => 'immutable_date', 'ended_at' => 'immutable_datetime', 'takes' => 'integer', 'seconds' => 'integer'];
     }
 
     /** @return HasMany<StrategyOfficerStep, $this> */
