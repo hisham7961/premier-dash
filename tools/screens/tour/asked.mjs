@@ -4,8 +4,8 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-/** Those who read the application differently: who may do everything, who may do little, who is let in from outside, and who has nothing recorded yet. */
-const READERS = ['owner', 'reader', 'adviser', 'newcomer'];
+/** Those who read the application differently: who may do everything, who may do little, who may only sell, who runs the platform and is no owner, who is let in from outside, and who has nothing recorded yet. */
+const READERS = ['owner', 'reader', 'few', 'administrator', 'adviser', 'newcomer'];
 const HELD_BACK = ['loading', 'error', 'forbidden', 'offline'];
 
 export const stop = (why) => { console.error(why); process.exit(2); };

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 /*
  * The companies of `legal.php` with a record worth reading: owners, officers, places, licences,
- * decisions and what an authority answered; a company being formed, one being closed, one with books
- * of its own and one that somebody stopped entering half way.
+ * decisions and what an authority answered; a company being formed, one being closed and one that
+ * somebody stopped entering half way. What the holding company writes in its own books is in `ownbooks.php`.
  *
  * Every name, number and paper here is made up.
  */
@@ -144,18 +144,6 @@ return static function (LegalDemoWorld $world): void {
     $say($holding, LegalFactKey::SHARE_CAPITAL, ['amount' => '1000000', 'currency' => 'KWD'], '2012-01-10');
     $say($holding, LegalFactKey::FISCAL_PERIOD, ['start_month' => 1, 'start_day' => 1, 'grain' => 'year'], '2012-01-10');
     $say($holding, LegalFactKey::ACCOUNTING_SOURCE, ['label' => 'Example Accountant', 'kind' => 'accountant'], '2012-01-10');
-    $file = tempnam(sys_get_temp_dir(), 'books');
-    file_put_contents($file, implode("\n", [
-        'date,account,account_type,description,debit,credit,currency',
-        '2026-01-31,4100,income,Management fees,,12500.000,KWD', '2026-01-31,1000,asset,Bank,12500.000,,KWD',
-        '2026-02-28,5100,expense,Office rent,1800.000,,KWD', '2026-02-28,1000,asset,Bank,,1800.000,KWD',
-        '2026-03-31,5200,expense,Audit fee,2400.000,,KWD', '2026-03-31,1000,asset,Bank,,2400.000,KWD',
-    ]));
-    $books = (int) $post($holding, 'books', ['file' => new UploadedFile($file, 'holding-2026-q1.csv', 'text/csv', null, true), 'source_note' => 'Sent by the accountant'])['id'];
-    $post($holding, "books/{$books}/accept");
-    file_put_contents($file, "date,account,account_type,description,debit,credit,currency\n2026-04-30,4100,income,Management fees,,12500.000,KWD\n30/04/2026,1000,asset,Bank,12500.000,,KWD\n");
-    $post($holding, 'books', ['file' => new UploadedFile($file, 'holding-2026-q2.csv', 'text/csv', null, true)]);
-
     // ── The company being formed ────────────────────────────────────────────────────────────
     $case = $post($planned, 'lifecycle/cases', ['kind' => 'incorporation', 'opened_on' => $day(-40), 'note' => 'The founders agreed on the vehicle']);
     $stages = LegalLifecycleStage::query()->withoutLegalEntityScope()->where('legal_lifecycle_case_id', $case['id'])->orderBy('position')->pluck('id')->all();

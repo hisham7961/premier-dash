@@ -117,7 +117,10 @@ return static function (LegalDemoWorld $world): void {
         ['pricing.file', 'cross_border_treatment', $treats('transfer_pricing', 'documentation_required'), 'A file for related-party prices (example)', 'ملف لأسعار الأطراف المرتبطة (مثال)', []],
         ...$establishment,
     ];
-    $rules($world->kuwait, 'customs_and_trade', 'customs_and_trade', $treatments([]));
+    $rules($world->kuwait, 'customs_and_trade', 'customs_and_trade', $treatments([
+        // Said of goods alone, so what this law makes of a service sold under a number abroad stays open.
+        ['sales.abroad', 'cross_border_treatment', $treats('sale_under_a_registration_abroad', 'leaves_the_home_base'), 'Goods sold under a number abroad (example)', 'السلع المبيعة تحت تسجيل في الخارج (مثال)', $of('goods')],
+    ]));
     $rules($world->emirates, 'customs_and_trade', 'customs_and_trade', $treatments([
         ['presence.people', 'cross_border_treatment', $treats('permanent_establishment', 'exposure_indicated'), 'People working there (example)', 'عاملون في البلد (مثال)', $people],
         // Asked of whoever sends goods there, so a business of another country owes it too.
@@ -304,7 +307,7 @@ return static function (LegalDemoWorld $world): void {
          */
         $abroadTo = static fn (int $company): array => DB::table('invoices')->join('partners', 'partners.id', '=', 'invoices.partner_id')
             ->where('invoices.company_id', $company)->where('invoices.move_type', 'out_invoice')->where('invoices.state', 'posted')
-            ->where('invoices.invoice_date', '>=', '2026-10-01')->where('partners.country_code', 'AE')->orderBy('invoices.id')->limit(4)->pluck('invoices.id')->all();
+            ->where('invoices.invoice_date', '>=', '2026-10-01')->where('partners.country_code', 'AE')->orderBy('invoices.id')->limit(6)->pluck('invoices.id')->all();
         foreach ([...array_slice($abroadTo((int) $kwd->id), 0, 3), $sold[1][0]] as $index => $invoice) {
             if ($index < 3) {
                 $post("entities/{$trading}/crossings/documents/{$invoice}/description", [
@@ -312,6 +315,12 @@ return static function (LegalDemoWorld $world): void {
                 ]);
             }
             $post("entities/{$trading}/crossings/documents/{$invoice}/determination");
+        }
+        // The same customers were advised as well, and no approved rule speaks of a service.
+        foreach (array_slice($abroadTo((int) $kwd->id), 3, 2) as $invoice) {
+            $post("entities/{$trading}/crossings/documents/{$invoice}/description", [
+                'supply_kind' => 'service', 'supplier_country' => 'KW', 'customer_country' => 'AE', 'place_of_supply_country' => 'AE', 'customer_is_a_business' => true,
+            ]);
         }
         $post("entities/{$trading}/crossings/classes", [
             'record_kind' => 'data_transfer', 'transaction_class' => 'Customer records kept with a hosting provider', 'supplier_country' => 'KW', 'destination_country' => 'DE',
