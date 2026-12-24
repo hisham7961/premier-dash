@@ -54,13 +54,13 @@ final readonly class WritesTheBriefs implements TakesATurn
         $who = $this->knowledge->of($turn->company);
         $zone = $this->clock->zoneOf($turn->company)['zone'];
 
-        $write = function (string $kind, $days) use ($who, &$written): StrategyBrief {
-            return $written[$kind.BriefKinds::slot($days)] ??= $this->maker->make($who, $kind, $days, StrategyBrief::BY_SCHEDULE);
+        $write = function (string $kind, $days, ?CarbonImmutable $notBefore = null) use ($who, &$written): StrategyBrief {
+            return $written[$kind.BriefKinds::slot($days)] ??= $this->maker->make($who, $kind, $days, StrategyBrief::BY_SCHEDULE, notBefore: $notBefore);
         };
 
         $jobs = [
             ...array_map(fn (array $one): \Closure => function () use ($one, $write, &$counts): void {
-                $write($one['kind'], $one['days']);
+                $write($one['kind'], $one['days'], $one['at']);
                 $counts['written']++;
             }, $this->due->ofTheCompany((int) $turn->company->id, $zone, $now)),
             ...array_map(fn (array $one): \Closure => function () use ($one, $write, $turn, &$counts): void {

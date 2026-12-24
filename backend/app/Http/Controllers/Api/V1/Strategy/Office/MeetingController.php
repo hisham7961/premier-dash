@@ -10,6 +10,7 @@ use App\Domain\Ai\Voice\Recordings;
 use App\Domain\Strategy\Office\BriefKinds;
 use App\Domain\Strategy\Office\BriefReader;
 use App\Domain\Strategy\Office\BriefSettings;
+use App\Domain\Strategy\Office\LastLook;
 use App\Domain\Strategy\Office\MeetingDesk;
 use App\Domain\Strategy\Office\WhatWaits;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
@@ -32,7 +33,7 @@ final class MeetingController extends Controller
 {
     private const EARLIER = 20;
 
-    public function __construct(private readonly MeetingDesk $desk, private readonly BriefReader $briefs, private readonly WhatWaits $waits, private readonly Recordings $recordings, private readonly CompanyKnowledge $knowledge, private readonly BriefSettings $settings) {}
+    public function __construct(private readonly MeetingDesk $desk, private readonly BriefReader $briefs, private readonly WhatWaits $waits, private readonly Recordings $recordings, private readonly CompanyKnowledge $knowledge, private readonly BriefSettings $settings, private readonly LastLook $look) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -100,7 +101,7 @@ final class MeetingController extends Controller
 
         return response()->json(['data' => [
             ...OfficeAnswer::meeting($meeting, $reader), 'brief' => OfficeAnswer::brief($brief, $this->briefs->marks(collect([$brief]), $reader)[$brief->id]),
-            'answers' => $this->desk->answers($read, $waiting, $couldNot),
+            'answers' => $this->desk->answers($read, $waiting, $couldNot, LastLook::free((int) $entity->id), ! in_array($this->look->of((int) $entity->id, false)['state'], LastLook::NOT_KNOWN, true)),
             // Whoever asks on asks the assistant, about this company. It writes to nobody and approves nothing.
             'asks' => ['may_ask' => $mayAsk, 'context' => ['kind' => AskedAbout::STRATEGY_COMPANY, 'id' => (string) $entity->id], 'conversation_id' => $meeting->ai_conversation_id],
             'voice' => ['may_speak' => $mayAsk && $reader->hasPermission(Permissions::AI_USE_VOICE), 'hears' => $this->recordings->available(), 'speaks' => false],

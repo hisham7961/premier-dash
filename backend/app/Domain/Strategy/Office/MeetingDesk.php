@@ -58,9 +58,11 @@ final readonly class MeetingDesk
 
     /**
      * @param  list<Waiting>  $waiting  for this reader, the most pressing first
+     * @param  int  $free  critical events nobody has taken on
+     * @param  bool  $isLookedFor  whether it is known if there are any
      * @return list<array<string, mixed>>
      */
-    public function answers(BriefRead $read, array $waiting, int $couldNotSay): array
+    public function answers(BriefRead $read, array $waiting, int $couldNotSay, int $free, bool $isLookedFor): array
     {
         $facts = $read->facts();
         $answers = [];
@@ -68,16 +70,16 @@ final readonly class MeetingDesk
         foreach (self::QUESTIONS as $question => $voice) {
             $of = match ($question) {
                 'today' => array_values(array_filter($facts, static fn (array $one): bool => BriefMaker::rank($one['severity']) <= 1)),
-                'missing' => array_values(array_filter($facts, static fn (array $one): bool => $one['stale'] !== null)),
-                default => array_values(array_filter($facts, static fn (array $one): bool => WhereItBelongs::matter($one['link']) === self::MATTERS[$question])),
+                'missing' => array_values(array_filter($facts, static fn (array $one): bool => $one['stale'] !== null || $one['is_unknown'])),
+                default => array_values(array_filter($facts, static fn (array $one): bool => ! $one['is_unknown'] && self::matterOf($one) === self::MATTERS[$question])),
             };
 
             $answers[] = [
                 'key' => $question, 'question' => Said::of("strategy_office.questions.{$question}.asked"), 'voice' => $voice, 'voice_name' => Said::of('strategy_office.voices.'.$voice),
                 ...$question === 'today' ? ['waiting' => array_slice($waiting, 0, self::FIRST), 'waiting_count' => count($waiting), 'parts_that_could_not_say' => $couldNotSay] : [],
-                ...$question === 'missing' ? ['not_known' => $read->notKnown()] : [],
+                ...$question === 'missing' ? ['not_known' => [...$read->notKnown(), 'lines_with_gaps' => $read->linesWithGaps(), 'sources' => array_map(BriefRead::sourceInWords(...), $read->sourcesNotRead())]] : [],
                 'facts' => array_slice($of, 0, self::FIRST), 'more' => max(0, count($of) - self::FIRST),
-                'said' => self::said($question, $of, $read, $waiting, $couldNotSay),
+                'said' => $question === 'today' && $free > 0 ? Said::of('strategy_office.questions.today.grave', ['count' => (string) $free]) : self::said($question, $of, $read, $waiting, $couldNotSay, $isLookedFor),
             ];
         }
 
@@ -147,21 +149,26 @@ final readonly class MeetingDesk
         }
     }
 
+    /** @param  array<string, mixed>  $fact  what the books say is about performance, wherever it leads */
+    private static function matterOf(array $fact): string
+    {
+        return $fact['section'] === FiguresOfTheDays::SECTION ? WhereItBelongs::PERFORMANCE : WhereItBelongs::matter($fact['link']);
+    }
+
     /**
      * @param  list<array<string, mixed>>  $facts
      * @param  list<Waiting>  $waiting
      */
-    private static function said(string $question, array $facts, BriefRead $read, array $waiting, int $couldNotSay): Said
+    private static function said(string $question, array $facts, BriefRead $read, array $waiting, int $couldNotSay, bool $isLookedFor): Said
     {
-        $quiet = $read->notKnown();
-        $isAllKnown = $quiet['silent'] === [] && $quiet['silent_without_a_name'] === 0 && $quiet['failed'] === [] && $quiet['failed_without_a_name'] === 0 && ! $quiet['lines_failed'];
+        $isAllKnown = $read->isAllKnown();
         $line = match ($question) {
             'today' => match (true) {
                 $facts !== [] || $waiting !== [] => 'some',
-                $couldNotSay > 0 || $read->withheld || ! $isAllKnown => 'not_known',
+                $couldNotSay > 0 || $read->withheld || ! $isAllKnown || ! $isLookedFor => 'not_known',
                 default => 'none',
             },
-            'missing' => $isAllKnown && $facts === [] && ! $read->withheld ? 'none' : 'some',
+            'missing' => $isAllKnown && $facts === [] && ! $read->withheld && $read->more() === 0 && $read->linesWithGaps() === [] && $read->sourcesNotRead() === [] ? 'none' : 'some',
             // A part that says nothing about a matter is not a part that looked and found nothing.
             default => $facts !== [] ? 'some' : ($read->withheld || ! $isAllKnown ? 'not_known' : 'none'),
         };

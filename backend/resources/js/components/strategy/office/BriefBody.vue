@@ -22,7 +22,7 @@ const props = defineProps({
     work: { type: Object, default: null },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.office.brief.${key}`, values);
 const sections = computed(() => sectionsOf(props.brief.sections));
 const named = (all) => formatList(all.map(({ title }) => sentenceOf(title, locale.value)), locale.value);
@@ -36,7 +36,8 @@ const sources = computed(() => props.brief.rests_on?.sources ?? []);
   <p class="came-to">{{ isolateFigures(sentenceOf(brief.came_to, locale)) }}</p>
   <NotKnown :not-known="brief.not_known" />
   <CenterRegion v-for="one in sections.told" :key="one.section" :title="sentenceOf(one.title, locale)" :withheld="one.some_are_withheld">
-    <BriefPoints :facts="one.facts" :evidence="brief.evidence" :work="work" />
+    <BriefPoints v-if="one.facts.length > 0" :facts="one.facts" :evidence="brief.evidence" :work="work" />
+    <p v-if="one.more > 0" class="none">{{ isolateFigures(tn('strategy.office.brief.morePoints', one.more)) }}</p>
   </CenterRegion>
   <FactList v-if="rest.length > 0" :facts="rest" />
   <CenterRegion v-if="brief.lines.length > 0" :title="word('lines')" :subtitle="word('linesNote')"><BriefLines :lines="brief.lines" /></CenterRegion>

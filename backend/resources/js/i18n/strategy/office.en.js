@@ -53,6 +53,9 @@ export default {
         failed: 'Failed while this was written: {names}.',
         failedMore: { one: 'One more part failed while this was written.', other: '{n} more parts failed while this was written.' },
         linesFailed: 'The lines over time could not be drawn.',
+        gapsIn: 'Days or months that are not known in the line of: {names}.',
+        sourceNotRead: '{name}: {state}.',
+        morePoints: { one: 'One more point of this part is left out, because there are too many.', other: '{n} more points of this part are left out, because there are too many.' },
         notMeans: 'That nothing is told of them does not mean that nothing happened.',
         lines: 'Over time',
         linesNote: 'A gap in a line is a day or a month that is not known. It is not nought.',
@@ -118,6 +121,7 @@ export default {
         none: 'No daily brief has been written yet. It is written every morning for the day before.',
         grave: 'Critical in the last two days',
         graveNote: 'Whoever takes one on ends the asking for everybody.',
+        lookedAt: 'Last looked {at}',
     },
     briefings: {
         subtitle: 'Every brief that was written, as it was written. None of them is changed afterwards.',

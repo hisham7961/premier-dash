@@ -54,9 +54,11 @@
                 1,
                 2
               ],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "books",
@@ -106,7 +108,8 @@
               "evidence_ids": [
                 1
               ],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             },
             {
               "key": "000000000000000000000003",
@@ -121,9 +124,11 @@
               "link": null,
               "question": "inside",
               "evidence_ids": [],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "rivals",
@@ -150,9 +155,11 @@
               "evidence_ids": [
                 2
               ],
-              "stale": "corrected"
+              "stale": "corrected",
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "chances",
@@ -179,9 +186,11 @@
               "evidence_ids": [
                 3
               ],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "presence",
@@ -192,7 +201,8 @@
           },
           "state": "nothing_changed",
           "some_are_withheld": false,
-          "facts": []
+          "facts": [],
+          "more": 0
         },
         {
           "section": "markets",
@@ -203,7 +213,8 @@
           },
           "state": "nothing_changed",
           "some_are_withheld": false,
-          "facts": []
+          "facts": [],
+          "more": 0
         },
         {
           "section": "plans",
@@ -214,7 +225,8 @@
           },
           "state": "withheld",
           "some_are_withheld": false,
-          "facts": []
+          "facts": [],
+          "more": 0
         }
       ],
       "lines": [
@@ -831,7 +843,8 @@
             }
           }
         ]
-      }
+      },
+      "more": 0
     },
     "grave": [
       {
@@ -938,6 +951,17 @@
       ],
       "count": 9,
       "parts_that_could_not_say": 1
+    },
+    "looked": {
+      "state": "silent",
+      "at": "2026-12-21T14:00:00+00:00",
+      "failed": 0,
+      "silent": 2,
+      "said": {
+        "key": "strategy_office.looked.silent_beside",
+        "text": "Parts that could not say anything in the last look: 2 of 11.",
+        "text_ar": "أجزاء لم يمكنها قول شيء في آخر مراجعة: 2 من 11."
+      }
     }
   }
 }
