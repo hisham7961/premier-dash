@@ -10,6 +10,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Business\NamesInTheBooks;
 use App\Domain\Research\Way\Address;
 use App\Domain\Strategy\Parties\PublicPlace;
+use App\Domain\Strategy\Ports\KnowsWhoIsNamed;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\PublicTerm;
 use App\Domain\Strategy\Profile\Section;
@@ -59,7 +60,7 @@ final readonly class QuerySanitiser
     /** An address that is still written in signs after so many turns is written to hide something. */
     private const TURNS = 6;
 
-    public function __construct(private NamesInTheBooks $books, private LegalEntityContext $entities, private CompanyContext $companies, private WorkingProfile $today) {}
+    public function __construct(private NamesInTheBooks $books, private LegalEntityContext $entities, private CompanyContext $companies, private WorkingProfile $today, private KnowsWhoIsNamed $registers) {}
 
     /** @param  \ArrayObject<string, string|null>  $asked  what was found out of the words of other questions in the same moment, for many that share them */
     public function whyNot(Knowledge $who, Question $question, \ArrayObject $asked = new \ArrayObject): ?string
@@ -179,15 +180,24 @@ final readonly class QuerySanitiser
     }
 
     /**
-     * What was typed stops where it holds a name that is not public, is in the books, or is another company of the owner.
+     * What was typed stops where it holds a name that is not public, is in the books or on record, or is another company of the owner.
      *
      * @param  array<string, list<Statement>>  $since
      * @param  list<string>  $public  folded
      */
     private function holdsAPrivateName(Knowledge $who, array $since, string $text, array $public): bool
     {
-        return $text !== '' && ($this->holdsAPrivateStatement($who, $since, $text, $public) || self::holdsAPlannedPlace($who, $since, $text) || $this->namesAnotherCompany($who, $text, $public)
-            || $this->isInTheBooks($who, fn (): bool => $this->books->areIn($text, [...$public, ...$this->namesKnownOutside($who)], [...Vocabulary::everyWord(), ...explode(' ', implode(' ', $public))])));
+        if ($text === '') {
+            return false;
+        }
+
+        if ($this->holdsAPrivateStatement($who, $since, $text, $public) || self::holdsAPlannedPlace($who, $since, $text) || $this->namesAnotherCompany($who, $text, $public)) {
+            return true;
+        }
+
+        [$open, $common] = [[...$public, ...$this->namesKnownOutside($who)], [...Vocabulary::everyWord(), ...explode(' ', implode(' ', $public))]];
+
+        return $this->isInTheBooks($who, fn (): bool => $this->books->areIn($text, $open, $common)) || $this->registers->isNamedIn($who->company, $text, $open, $common);
     }
 
     /**
@@ -200,8 +210,13 @@ final readonly class QuerySanitiser
     {
         $text = NameInText::folded($host.' '.$path);
 
-        return $this->holdsAPrivateStatement($who, $since, $text, $public) || $this->namesAnotherCompany($who, $text, $public)
-            || $this->isInTheBooks($who, fn (): bool => $this->books->areInAddress($text, PublicPlace::of('https://'.$host)->site ?? $host, [...$public, ...$this->namesKnownOutside($who)]));
+        if ($this->holdsAPrivateStatement($who, $since, $text, $public) || $this->namesAnotherCompany($who, $text, $public)) {
+            return true;
+        }
+
+        $open = [...$public, ...$this->namesKnownOutside($who)];
+
+        return $this->isInTheBooks($who, fn (): bool => $this->books->areInAddress($text, PublicPlace::of('https://'.$host)->site ?? $host, $open)) || $this->registers->isAPersonNamedIn($who->company, $text, $open);
     }
 
     /**
