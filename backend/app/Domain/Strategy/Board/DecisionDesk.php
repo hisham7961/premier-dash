@@ -7,8 +7,8 @@ namespace App\Domain\Strategy\Board;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
-use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\TheBoard;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
@@ -442,6 +442,13 @@ final readonly class DecisionDesk implements TheBoard
             $needs = $told['needs'];
             $kept = array_map(static fn (Said $one): array => [...$one->toKept(), 'needs' => $needs], $changed);
             $held->forceFill(['looked_again_at' => now()]);
+
+            // What could not be read now takes nothing back that was said before.
+            if ($changed === [] && $told['unanswered'] !== []) {
+                $held->save();
+
+                return [];
+            }
 
             if ($changed === [] || $held->state === StrategyDecision::IN_PROGRESS) {
                 $isNews = $kept !== [] && $kept !== $held->look_again;

@@ -127,6 +127,22 @@ final class ADecisionLivesTest extends TestCase
         $this->assertSame('approved', $this->decision($decision->id)->state, 'Nobody knows that anything changed.');
         $this->law->fails = false;
         $this->act($decision, 'begin')->assertOk();
+
+        // While it is being carried out a change is said and stops nothing, and what cannot be read takes that word not back.
+        $this->law->state = LegalStanding::PARTLY_KNOWN;
+        $this->travel(1)->days();
+        $this->follow();
+        $this->assertNotSame([], $this->decision($decision->id)->look_again);
+        $this->law->fails = true;
+        $this->travel(1)->days();
+        $this->follow();
+        $this->assertSame('in_progress', $this->decision($decision->id)->state);
+        $this->assertNotSame([], $this->decision($decision->id)->look_again);
+        $this->law->fails = false;
+        $this->law->state = LegalStanding::CLEAR;
+        $this->travel(1)->days();
+        $this->follow();
+        $this->assertSame([], $this->decision($decision->id)->look_again);
     }
 
     #[Test]
@@ -137,6 +153,33 @@ final class ADecisionLivesTest extends TestCase
         $this->approver->update(['is_active' => false]);
         $this->act($decision, 'begin')->assertUnprocessable();
         $this->assertSame('approved', $this->decision($decision->id)->state);
+    }
+
+    /** Three hundred were hoped for, two hundred and eighty came in, and five in a hundred were allowed for. */
+    #[Test]
+    public function what_the_books_hold_is_read_there_and_only_once_those_days_were_read(): void
+    {
+        $books = $this->mirror('ours');
+        $books->invoice('INV/1', '2027-02-03', ['untaxed' => '50.000']);
+        $books->readEverything();
+        $decision = $this->opened();
+        $this->answers($this->asked($decision, ['measure' => ['metric' => 'net_invoiced_sales', 'expected' => '300', 'higher_is_better' => true, 'tolerance' => '5', 'from' => '2027-03-01', 'to' => '2027-03-31']]))->assertOk();
+        $this->act($decision, 'begin')->assertOk();
+        $this->act($decision, 'close', ['note' => 'Done'])->assertOk();
+        $books->invoice('INV/2', '2027-03-15', ['untaxed' => '280.000']);
+        $this->travelTo('2027-04-02 09:00:00');
+
+        $this->act($decision, 'outcome', ['value' => '900', 'note' => 'As I see it'])->assertUnprocessable()->assertJsonPath('problems', ['the_books_tell_it']);
+        $this->act($decision, 'outcome')->assertUnprocessable()->assertJsonPath('problems', ['cannot_be_measured_yet']);
+        $this->follow();
+        $this->assertSame(0, StrategyOutcome::query()->withoutGlobalScopes()->count(), 'Days nobody read are not days without sales.');
+
+        $books->readEverything();
+        $this->travelTo('2027-04-03 09:00:00');
+        $this->follow();
+        $outcome = StrategyOutcome::query()->withoutGlobalScopes()->sole();
+        $this->assertSame([0, 'worse'], [bccomp('-20', (string) $outcome->variance, 3), $outcome->outcome]);
+        $this->assertSame('outcome_measured', $this->decision($decision->id)->state);
     }
 
     #[Test]
