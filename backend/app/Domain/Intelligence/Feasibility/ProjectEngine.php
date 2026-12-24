@@ -51,7 +51,7 @@ final class ProjectEngine
         'outlay' => [LineKind::OUTLAY],
     ];
 
-    /** Whose rates turn the currencies: a company's own, or those of the installation. */
+    /** The rates that turn the currencies are those of the company named, or of the only account there is. */
     public function __construct(private readonly CurrencyConverter $converter) {}
 
     public function work(ProjectPlan $plan, ?int $companyId = null): ProjectFigures
@@ -208,6 +208,10 @@ final class ProjectEngine
 
         if ($plan->ratesOn === null) {
             return [null, MonthlyAmounts::NO_RATE_DAY];
+        }
+
+        if (! $this->converter->hasOneTableFor($companyId)) {
+            return [null, MonthlyAmounts::NOBODYS_RATES];
         }
 
         $on = CarbonImmutable::parse($plan->ratesOn);

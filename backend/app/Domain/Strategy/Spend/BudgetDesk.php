@@ -20,7 +20,7 @@ use App\Domain\Strategy\Approval\HearsItIsNotAskedAnyMore;
 use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
-use App\Domain\Strategy\Ports\BooksOfACompany;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\AiProvider;
 use App\Models\Approval;
@@ -45,7 +45,6 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
     public function __construct(
         private ResearchBudgets $budgets,
         private ApprovalGate $gate,
-        private BooksOfACompany $books,
         private EntityClock $clock,
         private Changes $changes,
     ) {}
@@ -253,7 +252,7 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
         $today = $this->clock->today($company);
         $given = array_filter(['month' => $says['month_money'] ?? null, 'day' => $says['day_money'] ?? null, 'run' => $says['run_money'] ?? null], static fn (mixed $one): bool => $one !== null);
         $currency = strtoupper((string) ($says['currency'] ?? 'USD'));
-        $books = $this->books->of($company)->companyIds()[0] ?? null;
+        $books = WhoseRates::of((int) $company->id);
         // Where no rate was published on the day itself, the last one before it holds, and that is the day told.
         $usd = ['rate_on' => $currency === 'USD' || $given === [] ? null : $today->subDays((int) CurrencyConverter::make()->conversionAgeDays($currency, 'USD', $today, $books))->toDateString()];
 
@@ -261,7 +260,7 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
             try {
                 // Down, never up: a budget is not made larger by rounding.
                 $usd[$window.'_usd'] = CurrencyConverter::make()
-                    ->convertRaw((string) $amount, $currency, 'USD', $today, $books)
+                    ->convertAtOneTable(Money::of((string) $amount, $currency), 'USD', $today, $books)
                     ->amount->toScale(6, RoundingMode::Down)->__toString();
             } catch (MissingExchangeRateException) {
                 return null;

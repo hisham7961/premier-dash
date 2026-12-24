@@ -94,7 +94,7 @@ class _SourcesScreenState extends State<SourcesScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
-      final repository = SourcesRepository(subject.desk);
+      final repository = WebSourcesRepository(subject.desk);
 
       return [
         AsyncSection<Json>(
@@ -132,7 +132,7 @@ class _SourcesScreenState extends State<SourcesScreen> {
     },
   );
 
-  Widget _sites(BuildContext context, SourcesRepository repository) {
+  Widget _sites(BuildContext context, WebSourcesRepository repository) {
     final strings = Strings.of(context);
 
     return Column(
@@ -245,7 +245,7 @@ class _Reading extends StatelessWidget {
   const _Reading(this.now, {required this.repository});
 
   final Json now;
-  final SourcesRepository repository;
+  final WebSourcesRepository repository;
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +305,7 @@ class _Way extends StatelessWidget {
 
   final Json way;
   final List<Json> services;
-  final SourcesRepository repository;
+  final WebSourcesRepository repository;
   final bool mayManage;
 
   String _price(BuildContext context) => way['is_paid'] != true
@@ -439,7 +439,7 @@ class _Lists extends StatelessWidget {
   const _Lists(this.now, {required this.repository});
 
   final Json now;
-  final SourcesRepository repository;
+  final WebSourcesRepository repository;
 
   @override
   Widget build(BuildContext context) {
@@ -552,7 +552,7 @@ class SiteScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     regions: (context, subject) {
-      final repository = SourcesRepository(subject.desk);
+      final repository = WebSourcesRepository(subject.desk);
 
       return [
         RecordSection(
@@ -567,7 +567,7 @@ class SiteScreen extends StatelessWidget {
     },
   );
 
-  Widget _acts(BuildContext context, SourcesRepository repository, Json one) {
+  Widget _acts(BuildContext context, WebSourcesRepository repository, Json one) {
     final standing = mapOf(one['standing'])['code'];
     PageAct closing(String label, String to, {bool danger = false}) => PageAct.asking(
       _t(context, 'site.$label'),
@@ -602,7 +602,7 @@ class SiteScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _record(BuildContext context, SourcesRepository repository, Json one) {
+  List<Widget> _record(BuildContext context, WebSourcesRepository repository, Json one) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     String field(String key) => _t(context, 'site.fields.$key');
@@ -748,7 +748,7 @@ class ReadPageScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     regions: (context, subject) {
-      final repository = SourcesRepository(subject.desk);
+      final repository = WebSourcesRepository(subject.desk);
 
       return [
         RecordSection(
@@ -763,7 +763,7 @@ class ReadPageScreen extends StatelessWidget {
     },
   );
 
-  List<Widget> _record(BuildContext context, SourcesRepository repository, Json one) {
+  List<Widget> _record(BuildContext context, WebSourcesRepository repository, Json one) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final versions = rowsOf(one['versions']);
