@@ -34,8 +34,8 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | Milestone | Pieces | State |
 |---|---|---|
 | M0 baseline | requirements as rows, architecture, briefs | written: rows, design, 25 briefs, eight sheets of what exists |
-| M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | open |
-| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | open |
+| M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | running: `core`, `bridges`, `web`, `phone1`; open: `know` |
+| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | running: `fetch`, `spend`; open: `look`, `lawfind` |
 | M3 digital presence | `presence` | open |
 | M4 competitors and markets | `rivals`, `markets` | open |
 | M5 expansion and opportunities | `markets`, `chances` | open |
