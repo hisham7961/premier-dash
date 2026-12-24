@@ -18,6 +18,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/models/analysis.dart';
+import 'package:premier_dashboard/ui/widgets/analysis.dart';
+import 'package:premier_dashboard/ui/widgets/forecast.dart' show gridStep;
 import 'package:premier_dashboard/ui/widgets/metrics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
@@ -105,4 +108,46 @@ void main() {
       expect(tooltip.tooltipBorder.style, isNot(BorderStyle.none));
     });
   }
+
+  test('the lines of a grid follow the whole of what is drawn, below nought as well', () {
+    expect(gridStep(0, 900), 300);
+    expect(gridStep(120, 900), 300);
+    expect(gridStep(-1500000, -300000), 500000);
+    expect(gridStep(-1499997, 3), 500000);
+    expect(gridStep(0, 0), 1);
+  });
+
+  testWidgets('a figure that stays below nought is drawn over a handful of lines', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          Strings.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: AnalysisSeries(
+            result: AnalysisResult.from({
+              'metrics': ['net_profit'],
+              'rows': [
+                for (final (month, value) in const [('01', '-1500000'), ('02', '-1200000')])
+                  {
+                    'bucket': '2026-$month-01',
+                    'metrics': {
+                      'net_profit': {'state': 'ok', 'value': value, 'currency': 'KWD'},
+                    },
+                  },
+              ],
+            }),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    final chart = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect((chart.maxY - chart.minY) / chart.gridData.horizontalInterval!, inInclusiveRange(2, 5));
+  });
 }
