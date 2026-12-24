@@ -211,6 +211,34 @@ final class WhatPeopleSaidStandsTest extends TestCase
         $this->assertStringContainsString('5', $all->firstWhere(static fn (StrategyIncident $one): bool => str_contains($one->titled['en'], 'Lantern'))->titled['en']);
     }
 
+    #[Test]
+    public function every_thing_a_part_speaks_of_is_heard_and_known_by_the_name_the_part_gives_it(): void
+    {
+        $this->mirror('ours');
+        $says = new class implements SpeaksInABrief
+        {
+            public function part(BriefAsk $ask): ?BriefPart
+            {
+                // One sentence and one page for all of them: only what the part calls them tells them apart.
+                $facts = array_map(static fn (int $at): BriefFact => new BriefFact(Said::of('strategy_guard.brief'), 'high', '2026-07-01', link: '/strategy/presence', about: 'invented:'.$at), range(1, 10));
+
+                return BriefPart::of('presence', Said::of('strategy_guard.brief'), array_slice($facts, 0, $ask->most(6)));
+            }
+        };
+        $this->app->bind(OtherParts::class, static fn (): OtherParts => new OtherParts([$says]));
+        // Five that are new are opened with one look, and the others with the next.
+        $this->look();
+        $this->laterBy(7);
+        $this->look();
+        $told = fn (): array => $this->unattended($this->ours, static fn (): array => StrategyIncident::query()->where('cause', 'told_from_outside')->pluck('state')->all());
+        $this->assertSame(array_fill(0, 10, 'open'), $told());
+
+        // Told again, they are the ten that are there, and none is over because it stood beyond the first six.
+        $this->laterBy(7);
+        $this->look();
+        $this->assertSame(array_fill(0, 10, 'open'), $told());
+    }
+
     /** @return list<mixed> */
     private function is(string $cause, string ...$fields): array
     {
