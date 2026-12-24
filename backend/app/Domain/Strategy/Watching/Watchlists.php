@@ -95,7 +95,7 @@ final readonly class Watchlists
             $way === StrategyWatchItem::PAGE => $this->words->whyNotAddress($who, (string) $said['address']),
             $way === StrategyWatchItem::LAW => ($said['country'] ?? null) === null ? 'name_the_country' : null,
             in_array($said['kind'], self::ONLY_BY_ITS_PAGE, true) => 'name_the_address',
-            default => $this->words->whyNotTyped($who, (string) $words),
+            default => $this->words->whyNotTyped($who, (string) $words) ?? (isset($said['country']) ? $this->words->whyNotPlace($who, strtoupper((string) $said['country'])) : null),
         };
 
         if ($why !== null) {

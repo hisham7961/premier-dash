@@ -121,6 +121,14 @@ final readonly class SiteSeen
         return array_values(array_filter($this->facts, static fn (Observation $one): bool => $one->kind === 'price' && $one->currency === $currency && $one->value !== null && $one->isSure()));
     }
 
+    /** What a page calls the thing a fact is about: its name and the kind of thing it is. */
+    public function calls(Observation $one): string
+    {
+        $its = array_filter($this->facts, static fn (Observation $any): bool => $any->versionId === $one->versionId && $any->item === $one->item && in_array($any->kind, ['name', 'category'], true));
+
+        return implode(' . ', array_unique([$one->about, ...array_map(static fn (Observation $any): string => (string) $any->value, $its)]));
+    }
+
     public function publisher(): string
     {
         return $this->versions[0]->page->host->kind ?? SourceKind::UNKNOWN;

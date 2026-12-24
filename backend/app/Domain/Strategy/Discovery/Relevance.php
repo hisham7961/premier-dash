@@ -14,8 +14,10 @@ use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\Score;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Scoring\ScoreModel;
+use App\Domain\Support\Reading\Folded;
 use App\Models\StrategyFind;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 
 /**
  * How much something on the public web has to do with this company.
@@ -38,6 +40,8 @@ final readonly class Relevance
 
     /** Half and twice the price of ours is the same shelf. */
     private const SAME_SHELF = ['0.5', '2'];
+
+    private const SIZE = '/(?<![\p{L}\d])(\d+(?:[.,]\d+)?)\s*(ml|l|kg|g|مل|لتر|كغ|كجم|غ|جم)(?!\p{L})/iu';
 
     /** For these it is enough that they speak of what the company does. */
     private const ONLY_SPEAKS = [AimKind::MARKET, AimKind::REPORT, AimKind::TREND, AimKind::SOURCE];
@@ -237,41 +241,96 @@ final readonly class Relevance
         };
     }
 
-    /** @return array{0: string|Said, 1: bool|null} */
+    /**
+     * What a page asks for something, beside what the company asks for the same thing. A price of anything else says
+     * nothing about the shelf, so without such a pair it is not known.
+     *
+     * @return array{0: string|Said, 1: bool|null}
+     */
     private function price(Knowledge $who, SiteSeen $site): array
     {
-        foreach (self::pricesOf($who) as [$price, $currency]) {
-            if (! is_string($currency) || ! (is_string($price) || is_int($price)) || preg_match('/^\d+(\.\d+)?$/', (string) $price) !== 1 || BigDecimal::of($price)->isZero()) {
-                continue;
-            }
+        $times = [];
 
-            $theirs = array_map(static fn (Observation $seen): BigDecimal => BigDecimal::of((string) $seen->value), $site->pricesIn($currency));
-
-            if ($theirs !== []) {
-                usort($theirs, static fn (BigDecimal $a, BigDecimal $b): int => $a->compareTo($b));
-                $middle = $theirs[intdiv(count($theirs), 2)];
-                [$least, $most] = array_map(static fn (string $times): BigDecimal => BigDecimal::of($price)->multipliedBy($times), self::SAME_SHELF);
-                $isSame = $middle->isGreaterThanOrEqualTo($least) && $middle->isLessThanOrEqualTo($most);
-
-                return [$isSame ? '100' : '0', $isSame];
+        foreach (self::open($who, Section::OFFERS) as $offer) {
+            foreach (self::pricesOf($offer) as [$price, $currency]) {
+                foreach ($site->pricesIn($currency) as $seen) {
+                    $what = $site->calls($seen);
+                    $ratio = self::speaksOf($who, $offer, $what) ? self::timesOurs($price, $offer, BigDecimal::of((string) $seen->value), $what) : null;
+                    $times = $ratio === null ? $times : [...$times, $ratio];
+                }
             }
         }
 
-        return [self::notKnown('no_price_to_compare'), null];
+        if ($times === []) {
+            return [self::notKnown('no_price_to_compare'), null];
+        }
+
+        usort($times, static fn (BigDecimal $a, BigDecimal $b): int => $a->compareTo($b));
+        $middle = $times[intdiv(count($times), 2)];
+        $isSame = $middle->isGreaterThanOrEqualTo(self::SAME_SHELF[0]) && $middle->isLessThanOrEqualTo(self::SAME_SHELF[1]);
+
+        return [$isSame ? '100' : '0', $isSame];
     }
 
-    /** @return list<array{0: mixed, 1: mixed}> what the company itself asks for its offers in public */
-    private static function pricesOf(Knowledge $who): array
+    /** Whether something on a page is what an offer of ours is, by its name or by the kind of thing it is. */
+    private static function speaksOf(Knowledge $who, Statement $offer, string $what): bool
+    {
+        $said = ReadWords::of($what)->roots();
+
+        return array_any(self::namesOf($who, $offer), static function (string $name) use ($said): bool {
+            // A size in our name says how much of it there is and not what it is.
+            $ours = ReadWords::of((string) preg_replace(self::SIZE, ' ', $name))->roots();
+
+            return $ours !== [] && array_diff($ours, $said) === [];
+        });
+    }
+
+    /** Their price as so many times ours, for as much of it where both say how much there is. */
+    private static function timesOurs(BigDecimal $ours, Statement $offer, BigDecimal $theirs, string $what): ?BigDecimal
+    {
+        [$mine, $their] = [self::sizeIn(implode(' ', array_filter([$offer->name('en'), $offer->name('ar'), $offer->value['pack'] ?? null], is_scalar(...)))), self::sizeIn($what)];
+
+        if ($mine !== null && $their !== null) {
+            // A litre beside a kilogram, or one of either beside a piece, is no pair.
+            if ($mine[1] !== $their[1]) {
+                return null;
+            }
+
+            [$ours, $theirs] = [$ours->multipliedBy($their[0]), $theirs->multipliedBy($mine[0])];
+        }
+
+        return $theirs->dividedBy($ours, 6, RoundingMode::HalfUp);
+    }
+
+    /** @return array{0: BigDecimal, 1: string}|null how much, and of what: grams or millilitres */
+    private static function sizeIn(string $said): ?array
+    {
+        if (preg_match(self::SIZE, mb_strtolower(Folded::text($said)), $found) !== 1) {
+            return null;
+        }
+
+        [$times, $of] = match ($found[2]) {
+            'l', 'لتر' => [1_000, 'ml'], 'ml', 'مل' => [1, 'ml'], 'kg', 'كغ', 'كجم' => [1_000, 'g'], default => [1, 'g'],
+        };
+        $much = BigDecimal::of(str_replace(',', '.', $found[1]))->multipliedBy($times);
+
+        return $much->isZero() ? null : [$much, $of];
+    }
+
+    /** @return list<array{0: BigDecimal, 1: string}> what the company itself asks for an offer in public, each once */
+    private static function pricesOf(Statement $offer): array
     {
         $prices = [];
 
-        foreach (self::open($who, Section::OFFERS) as $one) {
-            foreach (is_array($one->value) ? [$one->value, ...is_array($one->value['published'] ?? null) ? $one->value['published'] : []] : [] as $said) {
-                $prices[] = is_array($said) ? [$said['price'] ?? null, $said['currency'] ?? null] : [null, null];
+        foreach (is_array($offer->value) ? [$offer->value, ...is_array($offer->value['published'] ?? null) ? $offer->value['published'] : []] : [] as $said) {
+            [$price, $currency] = is_array($said) ? [$said['price'] ?? null, $said['currency'] ?? null] : [null, null];
+
+            if (is_string($currency) && (is_string($price) || is_int($price)) && preg_match('/^\d+(\.\d+)?$/', (string) $price) === 1 && ! BigDecimal::of($price)->isZero()) {
+                $prices[$currency.' '.BigDecimal::of($price)->strippedOfTrailingZeros()] = [BigDecimal::of($price), $currency];
             }
         }
 
-        return $prices;
+        return array_values($prices);
     }
 
     private function hasOurName(Knowledge $who, SiteSeen $site): bool
