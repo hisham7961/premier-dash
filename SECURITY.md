@@ -252,6 +252,12 @@ letters and digits alone, and one in which a passage is still found is not kept.
   metadata address was refused when written plainly and accepted when written as a mapped one.
   Tested over every range in every encoding in
   `backend/tests/Unit/Odoo/HostGuardIpRangeTest.php`.
+- **One list for everything that goes out** — `App\Domain\Support\PublicAddress` says which addresses are not
+  public. The Odoo client, the reader of official sources, monitoring, push and sign-in ask it. A name is looked
+  up once for each hop, the connection goes to the addresses that were judged, no outgoing proxy stands between,
+  and an answer is cut off at its ceiling while it arrives.
+- **An Odoo inside a private network** is refused as shipped. A server can allow it in its own file, and then one
+  address is opened for one account after four acts of people: [docs/PRIVATE_ODOO.md](docs/PRIVATE_ODOO.md).
 - **Files that arrive.** A file is checked against its bytes, whatever its name says. Archives and files
   that carry macros are refused, and nothing in a file is ever run or followed. As delivered, no file is
   scanned for malware, and every page that shows one says so. Once ClamAV is connected, a file it has not

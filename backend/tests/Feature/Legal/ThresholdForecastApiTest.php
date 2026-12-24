@@ -324,6 +324,23 @@ final class ThresholdForecastApiTest extends TestCase
 
     // ------------------------------------------------------------------ fixture
 
+    /** In February a look of twelve months ends in January, where a count that starts anew each year is small again. */
+    #[Test]
+    public function a_longer_look_is_not_called_useless_where_it_finds_the_limit(): void
+    {
+        $this->travelTo('2026-02-10 09:00:00');
+        $entity = $this->linkedEntity();
+        $this->risingHistory();
+        $this->threshold('700000', 'calendar_year');
+
+        $year = $this->getJson($this->url($entity))->assertOk()->json('data.forecasts.0.crossing');
+        $longer = $this->getJson($this->url($entity).'?horizon=24')->assertOk()->json('data.forecasts.0.crossing');
+
+        self::assertFalse($year['crosses']);
+        self::assertTrue($longer['crosses'], 'The longer look finds the month.');
+        self::assertStringNotContainsString('asking for a longer one would not reach this limit', (string) $year['reason']);
+    }
+
     private function url(LegalEntity $entity): string
     {
         return '/api/v1/legal/entities/'.$entity->id.'/thresholds/forecast';

@@ -57,8 +57,12 @@ final class AbcEngine
         // first page of a catalogue is class A by construction whatever the data says. The page
         // is taken at the end, after the classification, which is the same order
         // `ComparisonEngine` takes it in and for the same reason.
-        $result = $this->engine->run($query->overWholeSet(), $context);
+        return $this->ranked($this->engine->run($query->overWholeSet(), $context), $definition, $context, $thresholds);
+    }
 
+    /** @return array{ranking: AbcRanking, result: QueryResult} */
+    private function ranked(QueryResult $result, MetricDefinition $definition, MetricContext $context, AbcThresholds $thresholds): array
+    {
         $total = $result->totals[$definition->id] ?? Metric::unavailable('data_not_available');
 
         if (! $total->isAvailable()) {
@@ -120,8 +124,10 @@ final class AbcEngine
             throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.', arabic: 'لم تُختر فترة للمقارنة.');
         }
 
-        $now = $this->run($query, $context, $thresholds)['ranking'];
-        $before = $this->run($query, $context->withRange($range), $thresholds)['ranking'];
+        // Asked together, so that what an entity contributed is in one unit in both periods.
+        [$current, $earlier] = $this->engine->runBeside($query->overWholeSet(), $context, $context->withRange($range));
+        $now = $this->ranked($current, $definition, $context, $thresholds)['ranking'];
+        $before = $this->ranked($earlier, $definition, $context->withRange($range), $thresholds)['ranking'];
 
         $movements = $this->pair($now, $before);
 

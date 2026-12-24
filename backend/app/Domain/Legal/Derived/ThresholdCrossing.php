@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Derived;
 
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -253,10 +254,14 @@ final class ThresholdCrossing
          * answer after the same wait. This is arithmetic over totals already computed above, not a
          * projection past them, and it is deliberately the weaker claim: that the total is not
          * rising at the horizon, never that it never will.
+         *
+         * It is an argument about a window that rolls and holds nothing measured any more. One that starts
+         * anew each year is small again after every start, and says nothing here about the years ahead.
          */
         $rising = null;
+        $rolls = RuleOutcome::rollingMonths($window) !== null && isset($start) && $start->format('Y-m') >= $months[0];
 
-        if (count($totals) >= 2) {
+        if ($rolls && count($totals) >= 2) {
             $tail = array_slice($totals, -2);
             $rising = BigDecimal::of(end($tail))->isGreaterThan(BigDecimal::of(reset($tail)));
         }

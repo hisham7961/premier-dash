@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Forecast;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\ProductUnit;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Grain;
@@ -106,7 +107,7 @@ final class StockoutScanner
         }
 
         $onHand = $this->currentBalance($productId, $context);
-        $movements = $this->movements($productId, $from, $context);
+        $movements = $this->movements($productId, $from, $context, ProductUnit::of([$productId])[$productId] ?? null);
 
         if ($movements instanceof StockoutScan) {
             return $movements;
@@ -154,7 +155,7 @@ final class StockoutScanner
      *
      * @return array{0: list<array{at: CarbonImmutable, delta: BigDecimal}>, 1: ?string}|StockoutScan
      */
-    private function movements(int $productId, CarbonImmutable $from, MetricContext $context): array|StockoutScan
+    private function movements(int $productId, CarbonImmutable $from, MetricContext $context, ?ProductUnit $kept): array|StockoutScan
     {
         $toReference = UnitBasis::toReference('u');
         $usable = UnitBasis::usable('u');
@@ -180,8 +181,10 @@ final class StockoutScanner
             )
             ->get();
 
-        $groups = [];
-        $unit = null;
+        // The shelf is counted in the unit of the product, so that is the unit the walk is told in and
+        // the first kind every movement has to agree with.
+        $groups = $kept === null ? [] : [$kept->group => true];
+        $unit = $kept?->name;
         $out = [];
 
         foreach ($rows as $row) {
@@ -232,7 +235,7 @@ final class StockoutScanner
             $unit ??= $row->reference !== null ? (string) $row->reference : null;
             $out[] = [
                 'at' => $this->moment($row->at),
-                'delta' => $delta->multipliedBy(BigDecimal::of((string) $row->factor)),
+                'delta' => $this->kept($delta->multipliedBy(BigDecimal::of((string) $row->factor)), $kept),
             ];
         }
 
@@ -263,6 +266,12 @@ final class StockoutScanner
         $quantity = BigDecimal::of((string) $row->quantity);
 
         return $in ? $quantity : $quantity->negated();
+    }
+
+    /** A movement counted in the reference unit, in the unit the product is kept in. */
+    private function kept(BigDecimal $inReference, ?ProductUnit $unit): BigDecimal
+    {
+        return $unit === null ? $inReference : $unit->fromReference($inReference);
     }
 
     private function moment(string $at): CarbonImmutable

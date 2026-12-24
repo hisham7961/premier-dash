@@ -237,6 +237,7 @@ class AnalysisConditions {
     required this.sources,
     required this.definitions,
     this.dimensionValues = const {},
+    this.orderNote = const {},
   });
 
   final String? currency;
@@ -258,6 +259,10 @@ class AnalysisConditions {
   /// by customer needs none of this; grouping by what Odoo recorded about a tax produces
   /// `zero_or_exempt`, which is not a word in either language, so the engine sends both.
   final Map<String, Map<String, Map<String, String>>> dimensionValues;
+
+  /// What the order is worth, in each language, where quantities in several kinds of unit are
+  /// listed by their number. Empty where nothing needs saying.
+  final Map<String, String> orderNote;
 
   static const AnalysisConditions none = AnalysisConditions(
     currency: null,
@@ -294,6 +299,10 @@ class AnalysisConditions {
       end: range['end'] as String?,
       preset: range['preset'] as String?,
       grain: map['grain'] as String?,
+      orderNote: {
+        for (final entry in mapOf(map['order_note'] ?? engine['order_note']).entries)
+          entry.key: '${entry.value}',
+      },
       dimensions: ((map['dimensions'] as List?) ?? const []).map((d) => '$d').toList(),
       sources: {
         for (final entry in mapOf(map['sources']).entries)

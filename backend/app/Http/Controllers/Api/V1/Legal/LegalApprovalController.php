@@ -97,6 +97,8 @@ class LegalApprovalController extends Controller
         ApprovalOperation::EXPENSE_KIND_APPROVE => 'account_kinds',
         ApprovalOperation::TAX_REGISTRATION_CHANGE => 'legal_entities',
         ApprovalOperation::TAX_REGISTER_SWITCH => 'legal_modules',
+        ApprovalOperation::OWN_BOOKS_RECORD => 'legal_books',
+        ApprovalOperation::OWN_BOOKS_COMPLETE => 'legal_books',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */

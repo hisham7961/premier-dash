@@ -83,6 +83,8 @@ final class AnalyticsQuery implements JsonSerializable
         public readonly int $limit,
         public readonly int $offset,
         public readonly bool $withTotals,
+        /** Whether quantities are told in the unit their product is kept in: see `inUnitOfProduct()`. */
+        public readonly bool $inProductUnit = false,
     ) {}
 
     /**
@@ -654,6 +656,31 @@ final class AnalyticsQuery implements JsonSerializable
             limit: self::MAX_GROUPS,
             offset: 0,
             withTotals: $this->withTotals,
+            inProductUnit: $this->inProductUnit,
+        );
+    }
+
+    /**
+     * The same question with every quantity in the unit its product is kept in.
+     *
+     * For what is set beside a shelf or beside another answer about the same product. It holds for
+     * the rows of a question that is grouped by product or asked about one product; a sum over
+     * several products has no such unit and is told as it is without this.
+     */
+    public function inUnitOfProduct(): self
+    {
+        return new self(
+            metrics: $this->metrics,
+            dimensions: $this->dimensions,
+            grain: $this->grain,
+            filters: $this->filters,
+            taxPresentation: $this->taxPresentation,
+            sortMetric: $this->sortMetric,
+            sortDirection: $this->sortDirection,
+            limit: $this->limit,
+            offset: $this->offset,
+            withTotals: $this->withTotals,
+            inProductUnit: true,
         );
     }
 }

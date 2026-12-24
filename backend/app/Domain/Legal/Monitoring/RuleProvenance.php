@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Monitoring;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Worded;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalRuleVersionSource;
@@ -126,7 +127,7 @@ final class RuleProvenance
      */
     private static function stillStands(LegalSourceVersion $text, LegalRuleVersion $version): bool
     {
-        $today = now()->toDateString();
+        $today = BusinessTime::today()->toDateString();
         $isOver = static fn (LegalSourceVersion|LegalRuleVersion $row): bool => $row->effective_to !== null && $row->effective_to->toDateString() < $today;
 
         return match ($text->status) {

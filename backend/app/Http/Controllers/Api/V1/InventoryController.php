@@ -41,7 +41,7 @@ final class InventoryController extends Controller
     private const LOT_SORTABLE = [
         'expiry' => 'expiration_date',
         'lot' => 'name',
-        'quantity' => 'product_qty',
+        'quantity' => 'shelf_quantity',
     ];
 
     public function __construct(
@@ -184,9 +184,11 @@ final class InventoryController extends Controller
 
         $query = InventoryLot::query()
             ->with('product:id,name,default_code')
-            ->whereIn('inventory_lots.company_id', $this->companies->ids())
+            // One company of the ones in view where one was asked for: its lots and its shelves.
+            ->heldBy($request->filled('company_id')
+                ? array_values(array_intersect($this->companies->ids(), [$request->integer('company_id')]))
+                : $this->companies->ids())
             ->whereNotNull('expiration_date')
-            ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
             ->when($request->filled('product_id'), fn ($q) => $q->where('product_id', $request->integer('product_id')))
             ->when($request->boolean('expired_only'), fn ($q) => $q->where('expiration_date', '<', $today->toDateString()))
             ->when($request->filled('within_days'), fn ($q) => $q->where(
@@ -211,7 +213,7 @@ final class InventoryController extends Controller
                     'name' => $lot->product->name,
                     'sku' => $lot->product->default_code,
                 ],
-                'quantity' => (string) $lot->product_qty,
+                'quantity' => (string) $lot->shelf_quantity,
                 'expiry_date' => $lot->expiration_date?->toDateString(),
                 /*
                  * Negative means it has already expired. Clamping that to zero would hide stock

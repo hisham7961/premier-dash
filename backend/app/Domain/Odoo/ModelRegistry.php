@@ -492,7 +492,7 @@ final class ModelRegistry
             ],
             'purchase.order.line' => [
                 'required' => ['id', 'order_id', 'company_id', 'product_qty', 'price_subtotal'],
-                'optional' => ['product_id', 'name', 'qty_received', 'qty_invoiced', 'price_unit', 'discount', 'price_total', 'price_tax', 'currency_id', 'date_planned', 'write_date',
+                'optional' => ['product_id', 'name', 'qty_received', 'qty_invoiced', 'price_unit', 'discount', 'price_total', 'price_tax', 'currency_id', 'date_planned', 'display_type', 'write_date',
                     // Three names for one unit: up to 18.0, in 19.0, and from 20.0.
                     'product_uom', 'product_uom_id', 'uom_id'],
                 'order' => 'write_date asc, id asc',

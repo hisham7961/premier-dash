@@ -1237,18 +1237,18 @@ final class RecordSource
     private function expiringLots(array $filters): array
     {
         $query = InventoryLot::query()
-            ->whereNotNull('expiration_date')
-            ->where('product_qty', '>', 0)
-            ->join('products', 'products.id', '=', 'inventory_lots.product_id')
-            ->when(
-                $filters['to'] ?? null,
-                fn ($q, $to) => $q->where('inventory_lots.expiration_date', '<=', $to),
-            )
             ->select([
                 'inventory_lots.*',
                 'products.name as product_name',
                 'products.default_code as product_sku',
-            ]);
+            ])
+            ->stillHeldBy($this->companies->ids())
+            ->whereNotNull('expiration_date')
+            ->join('products', 'products.id', '=', 'inventory_lots.product_id')
+            ->when(
+                $filters['to'] ?? null,
+                fn ($q, $to) => $q->where('inventory_lots.expiration_date', '<=', $to),
+            );
 
         // Days-to-expiry is counted from today in business time, not from the server's UTC
         // clock: at 02:00 in Kuwait, UTC is still the previous day and every batch would be
@@ -1264,7 +1264,7 @@ final class RecordSource
                     'lot' => $lot->name,
                     'sku' => $lot->product_sku,
                     'product' => $lot->product_name,
-                    'quantity' => (string) $lot->product_qty,
+                    'quantity' => (string) $lot->shelf_quantity,
                     'expiry' => $expiry?->toDateString(),
                     /*
                      * Negative days are an expiry already passed, which is the case this report
@@ -1282,7 +1282,7 @@ final class RecordSource
                             ->diffInDays(BusinessTime::dayStart($expiry->toDateString()), false)),
                 ];
             },
-            ['expiry' => 'inventory_lots.expiration_date', 'product' => 'products.name', 'quantity' => 'inventory_lots.product_qty'],
+            ['expiry' => 'inventory_lots.expiration_date', 'product' => 'products.name', 'quantity' => 'shelf_quantity'],
             'expiry',
             'asc',
             'inventory_lots.id',

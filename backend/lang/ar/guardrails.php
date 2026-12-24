@@ -122,6 +122,7 @@ return [
         'evidence_package' => 'حزمة الأدلة',
         'advisor_pack' => 'ملف عمل لمستشار',
         'consolidation' => 'تقرير مجموعة شركات',
+        'own_books' => 'قائمة من الدفاتر المحفوظة هنا',
     ],
 
     'what' => [

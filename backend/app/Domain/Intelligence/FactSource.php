@@ -16,6 +16,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\SalesOrder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -553,6 +554,7 @@ final class FactSource
             self::PURCHASE_LINES => $query
                 ->whereNull('f.removed_at')
                 ->whereNull('h.removed_at')
+                ->whereRaw(PurchaseOrderItem::orderedPredicate('f'))
                 ->whereIn('h.state', PurchaseOrder::ELIGIBLE_STATES)
                 ->where('f.order_date', '>=', $range->utcStart())
                 ->where('f.order_date', '<', $range->utcEndExclusive()),

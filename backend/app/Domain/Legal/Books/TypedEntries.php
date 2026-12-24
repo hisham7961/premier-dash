@@ -23,9 +23,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Entries a person types into the books of a company that is not on Odoo, one at a time.
  *
- * An entry is one amount on one day, to one account and from another. It counts from the moment it is
- * typed and is never changed or taken away: a mistake is reversed by a second entry that names it, and
- * both stay to be read. A month in which nothing happened has no entry, so somebody can say that too.
+ * An entry is one amount on one day, to one account and from another. It is a draft until it is handed in
+ * and counts once two others have reviewed and approved it ({@see BooksInTurn}). From then on it is never
+ * changed or taken away: a mistake is reversed by a second entry that names it, and both stay to be read.
+ * A month in which nothing happened has no entry, so somebody can say that too.
  *
  * Each rests on a paper or on words that say where it comes from. Nothing is written to Odoo.
  */
@@ -46,47 +47,104 @@ final class TypedEntries
      *                                       evidence_document_id, again
      * @return array{0: ?LegalAccountingImport, 1: list<string>}
      */
-    public function book(int $entityId, array $input, User $by): array
+    public function book(int $entityId, array $input, User $by, bool $readsThemAll = false): array
     {
-        return $this->onEntity($entityId, function (LegalEntity $entity) use ($input, $by): array {
-            [$day, $problems] = self::day($entity, $input['entry_date'] ?? null);
-            $currency = strtoupper(self::text($input['currency'] ?? null) ?? (string) $entity->functional_currency);
-            [$amount, $wrong] = self::amount($input['amount'] ?? null, $currency);
-            [$rests, $unfounded] = self::rests($entity, $input);
-            $problems = [...$problems, ...$wrong, ...$unfounded];
-            $accounts = [];
+        return $this->onEntity($entityId, static fn (LegalEntity $entity): array => self::written($entity, null, $input, $by, $readsThemAll));
+    }
 
-            foreach (self::SIDES as $side) {
-                [$accounts[$side], $of] = self::account($entity, $side, $input);
-                $problems = [...$problems, ...$of];
-            }
+    /**
+     * Put right an entry that has not been handed in, or that was sent back.
+     *
+     * @param  array<string, mixed>  $input  the whole of it, as {@see self::book()} takes it
+     * @return array{0: ?LegalAccountingImport, 1: list<string>}
+     */
+    public function change(int $entityId, int $importId, array $input, User $by, bool $readsThemAll = false): array
+    {
+        return $this->onEntity($entityId, static function (LegalEntity $entity) use ($importId, $input, $by, $readsThemAll): array {
+            $draft = LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->whereKey($importId)->first();
 
-            if ($problems === [] && self::isOne($accounts['debit'], $accounts['credit'])) {
-                $problems[] = 'same_account_twice:credit_name';
-            }
+            $problem = match (true) {
+                $draft === null => 'unknown:record',
+                $draft->kind !== LegalAccountingImport::TYPED || $draft->reverses_id !== null => 'only_an_entry_is_changed:import',
+                ! in_array($draft->state, LegalAccountingImport::IN_HAND, true) => 'not_the_next_state:import',
+                default => null,
+            };
 
-            $words = ['description' => [self::text($input['description'] ?? null), 500], 'reference' => [self::text($input['reference'] ?? null), 120]];
-
-            foreach ($words as $field => [$said, $longest]) {
-                if ($said !== null && mb_strlen($said) > $longest) {
-                    $problems[] = 'too_long:'.$field;
-                }
-            }
-
-            if ($problems !== []) {
-                return [null, $problems];
-            }
-
-            // The same amount between the same accounts on one day is most often one entry typed twice.
-            if (! filter_var($input['again'] ?? false, FILTER_VALIDATE_BOOL) && self::isHere($entity, $day, $accounts, (string) $amount, $currency)) {
-                return [null, ['already_here:again']];
-            }
-
-            return [self::write($entity, $day, $currency, [
-                ['debit' => (string) $amount, 'credit' => '0.0000', ...$accounts['debit']],
-                ['debit' => '0.0000', 'credit' => (string) $amount, ...$accounts['credit']],
-            ], ['description' => $words['description'][0], 'reference' => $words['reference'][0]], $rests, $by), []];
+            return $problem !== null ? [null, [$problem]] : self::written($entity, $draft, $input, $by, $readsThemAll);
         });
+    }
+
+    /**
+     * Throw away something typed that is still in hand. It never counted, so nothing of it is kept.
+     *
+     * @return array{0: ?LegalAccountingImport, 1: list<string>}
+     */
+    public function discard(int $entityId, int $importId): array
+    {
+        return $this->onEntity($entityId, static function (LegalEntity $entity) use ($importId): array {
+            $draft = LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->whereKey($importId)->first();
+
+            $problem = match (true) {
+                $draft === null => 'unknown:record',
+                $draft->kind === LegalAccountingImport::FILE => 'a_file_is_put_away:import',
+                ! in_array($draft->state, LegalAccountingImport::IN_HAND, true) => 'not_the_next_state:import',
+                default => null,
+            };
+
+            if ($problem !== null) {
+                return [null, [$problem]];
+            }
+
+            $draft->delete();
+
+            return [$draft, []];
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{0: ?LegalAccountingImport, 1: list<string>}
+     */
+    private static function written(LegalEntity $entity, ?LegalAccountingImport $draft, array $input, User $by, bool $readsThemAll): array
+    {
+        [$day, $problems] = self::day($entity, $input['entry_date'] ?? null);
+        $currency = strtoupper(self::text($input['currency'] ?? null) ?? (string) $entity->functional_currency);
+        [$amount, $wrong] = self::amount($input['amount'] ?? null, $currency);
+        [$rests, $unfounded] = self::rests($entity, $input);
+        $problems = [...$problems, ...$wrong, ...$unfounded];
+        $accounts = [];
+
+        foreach (self::SIDES as $side) {
+            [$accounts[$side], $of] = self::account($entity, $side, $input);
+            $problems = [...$problems, ...$of];
+        }
+
+        if ($problems === [] && self::isOne($accounts['debit'], $accounts['credit'])) {
+            $problems[] = 'same_account_twice:credit_name';
+        }
+
+        $words = ['description' => [self::text($input['description'] ?? null), 500], 'reference' => [self::text($input['reference'] ?? null), 120]];
+
+        foreach ($words as $field => [$said, $longest]) {
+            if ($said !== null && mb_strlen($said) > $longest) {
+                $problems[] = 'too_long:'.$field;
+            }
+        }
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        // The same amount between the same accounts on one day is most often one entry typed twice. Somebody who
+        // may not read these books is asked only about what they typed themselves.
+        if (! filter_var($input['again'] ?? false, FILTER_VALIDATE_BOOL) && self::isHere($entity, $day, $accounts, (string) $amount, $currency, $readsThemAll, $by, $draft)) {
+            return [null, ['already_here:again']];
+        }
+
+        return [self::write($entity, $day, $currency, [
+            ['debit' => (string) $amount, 'credit' => '0.0000', ...$accounts['debit']],
+            ['debit' => '0.0000', 'credit' => (string) $amount, ...$accounts['credit']],
+        ], ['description' => $words['description'][0], 'reference' => $words['reference'][0]], $rests, $by, draft: $draft), []];
     }
 
     /**
@@ -105,7 +163,8 @@ final class TypedEntries
                 $mistaken === null => 'unknown:record',
                 $mistaken->kind !== LegalAccountingImport::TYPED || $first === null => 'only_a_typed_entry_is_reversed:import',
                 $mistaken->reverses_id !== null => 'a_reversal_stays:import',
-                $mistaken->reversal()->exists() => 'already_reversed:import',
+                $mistaken->state !== LegalAccountingImport::ACCEPTED => 'only_a_booked_entry_is_reversed:import',
+                $mistaken->reversalAsked()->exists() => 'already_reversed:import',
                 default => null,
             };
 
@@ -177,7 +236,7 @@ final class TypedEntries
             return $problems !== [] ? [null, $problems] : [LegalAccountingImport::query()->create([
                 'legal_entity_id' => $entity->id, 'kind' => LegalAccountingImport::NOTHING_BOOKED,
                 'covers_from' => $months['from']?->toDateString(), 'covers_to' => $months['until']?->endOfMonth()->toDateString(),
-                'state' => LegalAccountingImport::ACCEPTED, 'accepted_by' => $by->id, 'accepted_at' => now(), 'read_by' => $by->id,
+                'state' => LegalAccountingImport::DRAFT, 'prepared_by' => $by->id, 'read_by' => $by->id, 'worked_on_by' => [(int) $by->id],
                 ...$rests,
             ])->refresh(), []];
         });
@@ -198,6 +257,52 @@ final class TypedEntries
                 ->whereBetween('entry_date', [$first->toDateString(), $last->toDateString()])->exists();
     }
 
+    /**
+     * Why somebody's word on quiet months cannot be taken now, or nothing: the books went on since.
+     *
+     * @return list<string>
+     */
+    public static function whyNotQuiet(LegalEntity $entity, LegalAccountingImport $word): array
+    {
+        [$first, $last] = [CarbonImmutable::parse($word->covers_from), CarbonImmutable::parse($word->covers_to)];
+
+        return array_values(array_filter([
+            self::isAnythingBooked($entity, $first, $last) ? 'something_was_booked_then:from' : null,
+            SignedDays::between((int) $entity->id, $first->toDateString(), $last->toDateString()) ? 'that_period_is_closed:from' : null,
+        ]));
+    }
+
+    /**
+     * Why an entry cannot be booked now, or nothing: its day was closed since, its account was booked under
+     * another kind, or what it undoes is undone already.
+     *
+     * @return list<string>
+     */
+    public static function whyNotBooked(LegalEntity $entity, LegalAccountingImport $entry): array
+    {
+        $lines = LegalAccountingEntry::query()->where('legal_accounting_import_id', $entry->id)->orderBy('line')->get();
+        $undoes = $entry->reverses_id === null ? null : LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->find($entry->reverses_id);
+        $ofAnotherKind = $undoes === null && $lines->contains(static fn (LegalAccountingEntry $line): bool => self::named($entity, ['account_code' => $line->account_code, 'account_name' => $line->account_name])
+            ->where('account_type', '<>', $line->account_type)->exists());
+
+        return array_values(array_filter([
+            $lines->isEmpty() ? 'missing:amount' : null,
+            SignedDays::hold($entry) ? 'that_period_is_closed:entry_date' : null,
+            $ofAnotherKind ? 'this_account_is_of_another_kind:import' : null,
+            $entry->reverses_id !== null && ($undoes?->state !== LegalAccountingImport::ACCEPTED || $undoes->reversal()->exists()) ? 'already_reversed:import' : null,
+        ]));
+    }
+
+    /** Whether the same amount between the same accounts is booked on the day of this entry already. For whoever reviews it. */
+    public static function isAnother(LegalEntity $entity, LegalAccountingImport $entry): bool
+    {
+        [$debit, $credit] = [$entry->lineOn('debit'), $entry->lineOn('credit')];
+        $account = static fn (LegalAccountingEntry $line): array => ['account_code' => $line->account_code, 'account_name' => $line->account_name];
+
+        return $entry->kind === LegalAccountingImport::TYPED && $entry->reverses_id === null && $debit !== null && $credit !== null
+            && self::isHere($entity, $debit->entry_date->toDateString(), ['debit' => $account($debit), 'credit' => $account($credit)], (string) $debit->debit, (string) $debit->currency, true, null, $entry);
+    }
+
     /** How many entries typed for some days still stand: neither a reversal nor reversed. */
     public static function within(int $entityId, ?CarbonInterface $from, ?CarbonInterface $to): int
     {
@@ -214,16 +319,23 @@ final class TypedEntries
      */
     private static function write(
         LegalEntity $entity, string $day, string $currency, array $lines, array $said, array $rests, User $by,
-        ?LegalAccountingImport $reverses = null, ?string $why = null,
+        ?LegalAccountingImport $reverses = null, ?string $why = null, ?LegalAccountingImport $draft = null,
     ): LegalAccountingImport {
-        $import = LegalAccountingImport::query()->create([
-            'legal_entity_id' => $entity->id, 'kind' => LegalAccountingImport::TYPED, 'currency' => $currency,
-            'covers_from' => $day, 'covers_to' => $day,
-            'state' => LegalAccountingImport::ACCEPTED, 'accepted_by' => $by->id, 'accepted_at' => now(), 'read_by' => $by->id,
-            'rows_read' => count($lines), 'rows_new' => count($lines),
+        $import = $draft ?? new LegalAccountingImport([
+            'legal_entity_id' => $entity->id, 'kind' => LegalAccountingImport::TYPED,
+            'state' => LegalAccountingImport::DRAFT, 'prepared_by' => $by->id, 'read_by' => $by->id,
             'reverses_id' => $reverses?->id, 'reversal_reason' => $why,
-            ...$rests,
         ]);
+
+        $import->fill([
+            'currency' => $currency, 'covers_from' => $day, 'covers_to' => $day,
+            'rows_read' => count($lines), 'rows_new' => count($lines),
+            'worked_on_by' => array_values(array_unique([...($import->worked_on_by ?? []), (int) $by->id])),
+            ...$rests,
+        ])->save();
+
+        // One that was sent back stays that until it is handed in again, and is written anew as a whole.
+        LegalAccountingEntry::query()->where('legal_accounting_import_id', $import->id)->delete();
 
         DB::table('legal_accounting_entries')->insert(array_map(static fn (array $line, int $at): array => [
             'legal_entity_id' => $entity->id, 'legal_accounting_import_id' => $import->id, 'line' => $at + 1,
@@ -265,8 +377,12 @@ final class TypedEntries
     /** The lines booked to one account: by its code where it has one, and by its name where it has none. */
     private static function named(LegalEntity $entity, array $account): mixed
     {
-        $lines = LegalAccountingEntry::query()->accepted()->where('legal_entity_id', $entity->id);
+        return self::among(LegalAccountingEntry::query()->accepted()->where('legal_entity_id', $entity->id), $account);
+    }
 
+    /** @param  array<string, mixed>  $account */
+    private static function among(mixed $lines, array $account): mixed
+    {
         return $account['account_code'] !== null
             ? $lines->where('account_code', $account['account_code'])
             : $lines->whereNull('account_code')->whereRaw('lower(account_name) = ?', [mb_strtolower((string) $account['account_name'])]);
@@ -280,13 +396,22 @@ final class TypedEntries
             : mb_strtolower((string) $one['account_name']) === mb_strtolower((string) $other['account_name']);
     }
 
-    /** @param  array<string, array<string, mixed>>  $accounts */
-    private static function isHere(LegalEntity $entity, string $day, array $accounts, string $amount, string $currency): bool
+    /**
+     * @param  array<string, array<string, mixed>>  $accounts
+     * @param  bool  $amongAll  among everything that counts, and not only among what this person typed
+     */
+    private static function isHere(LegalEntity $entity, string $day, array $accounts, string $amount, string $currency, bool $amongAll, ?User $by, ?LegalAccountingImport $besides): bool
     {
-        $side = static fn (string $side): mixed => self::named($entity, $accounts[$side])
-            ->whereDate('entry_date', $day)->where($side, $amount)->where('currency', $currency)
+        $among = LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->whereDate('covers_from', '<=', $day)->whereDate('covers_to', '>=', $day)
             // What was reversed is no longer there to be typed twice.
-            ->whereHas('import', static fn ($import) => $import->whereNull('reverses_id')->whereDoesntHave('reversal'));
+            ->whereNull('reverses_id')->whereDoesntHave('reversal')
+            ->when($besides !== null, static fn ($some) => $some->whereKeyNot($besides?->id))
+            ->where(static fn ($some) => $some
+                ->where(static fn ($own) => $own->where('kind', LegalAccountingImport::TYPED)->where('prepared_by', $by->id ?? 0))
+                ->when($amongAll, static fn ($all) => $all->orWhere('state', LegalAccountingImport::ACCEPTED)))
+            ->select('id');
+        $side = static fn (string $side): mixed => self::among(LegalAccountingEntry::query()->where('legal_entity_id', $entity->id)->whereIn('legal_accounting_import_id', $among), $accounts[$side])
+            ->whereDate('entry_date', $day)->where($side, $amount)->where('currency', $currency);
 
         return $side('debit')->exists() && $side('credit')->exists();
     }

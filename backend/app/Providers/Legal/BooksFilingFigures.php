@@ -15,7 +15,9 @@ use App\Domain\Legal\Tax\PositionAbroad;
 use App\Domain\Legal\Tax\ProfitTaxPlaces;
 use App\Domain\Legal\Tax\RegisteredPlace;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
+use App\Domain\Legal\Tax\SalesUnderAnotherTax;
 use App\Domain\Legal\Tax\TaxComputation;
+use App\Domain\Legal\Tax\TaxComputationLine;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
@@ -177,17 +179,19 @@ final class BooksFilingFigures implements FilingFigures
         $figures = [];
         $rules = [];
         $days = [];
+        $unsettled = [];
 
         foreach (self::byKind($names) as $kind => $asked) {
-            [$found, $behind, $on] = match (true) {
+            [$found, $behind, $on, $open] = match (true) {
                 $kind === self::POSITION => $this->positions($asked, $book, $from, $to, $place),
                 in_array($kind, RuleWorkings::KINDS, true) => $this->worked($kind, $asked, $book, $from, $to, $place),
                 default => $this->stated($kind, $asked, $book, $from, $to),
-            } + [2 => []];
+            } + [2 => [], 3 => []];
 
             $figures = [...$figures, ...$found];
             $rules = [...$rules, ...$behind];
             $days = [...$days, ...$on];
+            $unsettled = [...$unsettled, ...$open];
         }
 
         sort($rules);
@@ -197,6 +201,8 @@ final class BooksFilingFigures implements FilingFigures
             'currency' => self::currencyOf($figures) ?? ($book instanceof LegalEntity ? OwnBooks::currencyOf($book) : strtoupper((string) $book->currency_code)),
             'rule_version_ids' => array_values(array_unique($rules)),
             'days' => $days,
+            // Sales these figures hold that no rule of this country settles, for whoever fills the form in.
+            'unsettled' => SalesUnderAnotherTax::questions(array_values(array_unique($unsettled, SORT_REGULAR))),
         ];
     }
 
@@ -265,7 +271,12 @@ final class BooksFilingFigures implements FilingFigures
             };
         }
 
-        return [$figures, $working->ruleVersionIds()];
+        $ofSales = $kind === VatReturn::KIND && array_intersect($asked, ['sales', VatReturn::OUTPUT_TAX, VatReturn::NET]) !== [];
+
+        return [$figures, $working->ruleVersionIds(), [], $ofSales ? array_map(
+            static fn (TaxComputationLine $line): array => [(int) explode(':', $line->key)[1], explode(':', $line->key)[3]],
+            $working->abroad(SalesUnderAnotherTax::UNSETTLED),
+        ) : []];
     }
 
     /**
@@ -348,7 +359,20 @@ final class BooksFilingFigures implements FilingFigures
             $figures[self::POSITION.'.'.$name] = $position['figures'][$lines[$name]['figure']];
         }
 
-        return [$figures, array_map(static fn (array $rate): int => (int) $rate['rule_version_id'], $position['basis']['rates_in_force'])];
+        $rows = array_filter($asked, static fn (string $name): bool => $lines[$name]['figure'] !== 'tax_paid') === [] ? [] : $position['sales_under_another_tax']['rows'];
+
+        return [
+            $figures,
+            [
+                ...array_map(static fn (array $rate): int => (int) $rate['rule_version_id'], $position['basis']['rates_in_force']),
+                ...array_merge(...array_map(static fn (array $row): array => array_column($row['rules'], 'rule_version_id'), $rows)),
+            ],
+            [],
+            array_map(
+                static fn (array $row): array => [$row['place']['id'], $row['documents_digest']],
+                array_filter($rows, static fn (array $row): bool => $row['treatment'] === SalesUnderAnotherTax::UNSETTLED),
+            ),
+        ];
     }
 
     /**

@@ -44,7 +44,7 @@ final class PapersAskedForByNumberTest extends TestCase
         'Domain/Legal/Outward/OutwardRequests.php papersOf' => 'The same class asks of each whether the reader still reaches it, and tells of the others only whose they are.',
         'Domain/Legal/Risk/RiskFines.php problemsWith' => 'Asked by the controller of a fine.',
         'Domain/Legal/Risk/RiskPapers.php attach' => 'Asked by the controller of a risk, and by that of a fine for the paper of the decision.',
-        'Domain/Legal/Work/TaskBoard.php move' => 'Asked by both controllers that end a piece of work.',
+        'Domain/Legal/Work/TaskBoard.php moveHeld' => 'Asked by both controllers that end a piece of work.',
         'Domain/Legal/Workspace/DocumentReading.php words' => 'Refused in the same class, which says why the words are not given.',
         'Domain/Legal/Workspace/LegalSearch.php kinds' => 'The numbers are those the same class found readable.',
         'Domain/Legal/Workspace/PapersReading.php registrations' => 'Whether a registration has its proof on file, and nothing of the proof.',

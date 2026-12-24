@@ -137,9 +137,11 @@ it found.
 
 **Controls**
 - `backend/app/Domain/Legal/Fetch/SourceFetcher.php` reads only an address somebody authorised, resolves the name itself, refuses any private address, and follows a redirect only inside the same authorised host.
+- `backend/app/Domain/Support/PublicAddress.php` holds the one list of what is not public, in every spelling, and `backend/app/Domain/Support/PublicRequest.php` ties a request to the addresses that were judged. Monitoring, push and sign-in go through it.
 - `backend/app/Domain/Legal/Fetch/HostResolver.php` is the one place a name becomes an address.
 - `backend/app/Domain/Legal/Fetch/ReadOnRequest.php` puts a source somebody asks to have read into the same queue as the scheduled look. Asking takes no address and skips none of the checks.
-- `backend/app/Domain/Odoo/Support/HostGuard.php` is asked before every request to an Odoo: https only, a host and a port somebody allowed, and never a private address, whoever allowed it.
+- `backend/app/Domain/Odoo/Support/HostGuard.php` is asked before every request to an Odoo: https only, a host and a port somebody allowed, and no private address but one opened for this account.
+- `backend/app/Domain/Odoo/PrivateNetwork/PrivateDestinations.php` opens one private address for one Odoo account, only where the server's own file allows it, and closes it with the next request. `NeverReached.php` beside it holds what no approval opens.
 - `backend/app/Domain/Odoo/HostApprovals.php` holds the Odoo hosts a person approved, one by one.
 
 **Tests**
@@ -151,9 +153,14 @@ it found.
 - `ReadOnlyGuaranteeTest::the_cloud_metadata_address_is_refused`
 - `AuthorizedHostTest::a_port_is_open_on_its_own_host_only`
 - `AuthorizedHostTest::no_port_leads_into_a_private_network`
+- `SourceAddressTest::the_request_goes_to_the_address_that_was_judged_and_the_name_is_looked_up_once`
+- `PrivateDestinationTest::some_addresses_are_never_opened_whoever_asks_and_whatever_was_approved`
+- `OnlyOdooReachesInsideTest::the_reader_of_official_sources_does_not`
+- `OnlyOdooReachesInsideTest::every_place_that_opens_a_connection_is_one_whose_addresses_are_judged`
 
 **What is left.** The same list is not repeated at the network. A firewall that lets the server out
-only to the approved hosts is the second wall, and belongs to the deployment.
+only to the approved hosts is the second wall, and belongs to the deployment. For an Odoo inside a private
+network [PRIVATE_ODOO.md](PRIVATE_ODOO.md) §5 describes one: only the readings of Odoo are on the way there.
 
 ### 6. Malicious rule packs
 

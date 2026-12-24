@@ -42,6 +42,7 @@ final class ExportContents
         'reorder' => [Permissions::INVENTORY_VIEW],
         'audit_findings' => [Permissions::LEGAL_VIEW],
         'compliance_report' => [Permissions::LEGAL_VIEW],
+        'own_books' => [Permissions::LEGAL_VIEW],
     ];
 
     /** The two reports of a group. Beside their own key they take every figure a balance sheet takes. */
@@ -199,7 +200,22 @@ final class ExportContents
     {
         $asks = self::askedOnItsPage($export);
 
-        return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user);
+        return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user) && self::readsTheseBooks($export, $user);
+    }
+
+    /** A file out of the books a legal entity keeps here is held to what its reader may do with those books. */
+    private static function readsTheseBooks(ReportExport $export, User $user): bool
+    {
+        if (($export->filters['view'] ?? null) !== 'own_books') {
+            return true;
+        }
+
+        $entities = $export->legalEntityIds();
+        $needs = [Permissions::BOOKS_EXPORT, Permissions::BOOKS_VIEW_STATEMENTS, ...($export->filters['closed_accounts'] ?? true) === true ? [Permissions::BOOKS_VIEW_SENSITIVE] : []];
+
+        return $entities !== [] && collect($entities)->every(
+            static fn (int $entity): bool => collect($needs)->every(static fn (string $one): bool => OwnBooksDoor::may($user, $one, $entity)),
+        );
     }
 
     /**

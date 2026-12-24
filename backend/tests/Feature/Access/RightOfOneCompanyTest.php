@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\LinksALegalEntity;
 use Tests\TestCase;
 
@@ -40,6 +41,7 @@ use Tests\TestCase;
 final class RightOfOneCompanyTest extends TestCase
 {
     use ClosesBooks;
+    use KeepsBooksByHand;
     use LinksALegalEntity;
     use RefreshDatabase;
 
@@ -288,10 +290,10 @@ final class RightOfOneCompanyTest extends TestCase
         // The close of a month, from its beginning to its review.
         $month = ['scope' => ClosingScope::MONTH, 'as_of' => '2026-11-15'];
         $this->ask('POST', 'legal/closing/periods', ['legal_entity_id' => $own->id] + $month)->assertForbidden()->assertJsonPath('problems', ['not_a_preparer']);
-        $this->callAs($this->owner, 'POST', "/api/v1/legal/entities/{$own->id}/books/entries", [
+        $this->counted($this->callAs($this->owner, 'POST', "/api/v1/legal/entities/{$own->id}/books/entries", [
             'entry_date' => '2026-11-03', 'amount' => '1250.50', 'description' => 'Consulting', 'debit_name' => 'Bank', 'debit_type' => 'asset',
             'credit_name' => 'Fees', 'credit_type' => 'income', 'credit_code' => '4000', 'evidence_document_id' => $this->paperOf($own)->id,
-        ])->assertCreated();
+        ]), $this->owner);
         $period = $this->readiedPeriod($this->owner, $own, ClosingScope::MONTH, '2026-11-15');
         $this->ask('POST', "legal/closing/periods/{$period}/review")->assertForbidden();
         $this->callAs($this->owner, 'POST', "/api/v1/legal/closing/periods/{$period}/review")->assertCreated();

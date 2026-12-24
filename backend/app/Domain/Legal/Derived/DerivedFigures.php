@@ -342,11 +342,12 @@ final class DerivedFigures
                 : $this->gap($answer, 'the_figures_could_not_be_stated_in_one_currency', $turnover);
         }
 
-        if ($entries->isWhole()) {
+        if ($entries->isVerified()) {
             return $answer + ['metric' => $turnover, 'gap' => null];
         }
 
-        $known = KnownAmount::orMore($turnover, 'some_months_have_no_entry_in_its_own_books');
+        // What is there is there, so a limit it passes is passed. That a limit is not reached takes more.
+        $known = KnownAmount::orMore($turnover, $entries->hasSomethingInEveryMonth() ? 'its_own_books_are_not_known_to_be_complete' : 'some_months_have_no_entry_in_its_own_books');
 
         return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
     }

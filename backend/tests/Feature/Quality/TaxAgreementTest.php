@@ -11,6 +11,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Legal\Capabilities\CapabilitySwitches;
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Quality\Checks\TaxInAgreement;
@@ -128,7 +129,7 @@ final class TaxAgreementTest extends TestCase
     }
 
     #[Test]
-    public function documents_that_fall_under_a_registration_abroad_are_compared_there_and_leave_the_own_country_open(): void
+    public function documents_that_fall_under_a_registration_abroad_are_compared_there_and_leave_the_own_country_open_without_a_rule(): void
     {
         $this->registeredIn($this->other);
         $this->saidToFallIn('YY', $this->abroad, $this->bill);
@@ -148,6 +149,23 @@ final class TaxAgreementTest extends TestCase
         self::assertStringContainsString('Otherland', $abroad->title['en']);
         self::assertSame(['240.00 AED', '360.00 AED', '120.00 AED'], [$abroad->evidence['in_the_books'], $abroad->evidence['by_the_rules'], $abroad->evidence['apart']]);
         self::assertSame($this->page('/legal/tax-position'), $abroad->link);
+    }
+
+    #[Test]
+    public function sales_abroad_that_a_rule_of_the_own_country_settles_leave_its_tax_on_sales_compared(): void
+    {
+        $this->registeredIn($this->other);
+        $this->saidToFallIn('YY', $this->abroad);
+        $this->approvedRule(
+            $this->home, RuleOutcome::CROSS_BORDER_TREATMENT,
+            ['question' => CrossBorderVocabulary::SALE_ABROAD, 'answer' => CrossBorderVocabulary::LEAVES_HOME],
+            key: 'fixture.sale_abroad', packCode: 'FIX.sale_abroad', topic: 'customs_and_trade',
+        );
+        $found = collect($this->found());
+
+        // 50.000 on 1,000.000 at five in a hundred, once the 200.000 is in neither half: nothing apart at home.
+        self::assertSame([], $found->filter(static fn (Finding $one): bool => str_contains((string) json_encode($one->detail), 'fall under the tax of another country'))->all());
+        self::assertSame(['120.00 AED'], $found->where('state', Finding::WARNING)->map(static fn (Finding $one): string => $one->evidence['apart'])->values()->all());
     }
 
     /** A business that holds tax back when it pays shows nothing on the documents, and that is no difference. */

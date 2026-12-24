@@ -438,7 +438,7 @@ class _Line extends StatelessWidget {
         ] else
           FigureRow(start: name, end: value),
         // That somebody has to fill it in is what "not filled in" says.
-        if (!settled && line['state'] != 'unanswered')
+        if (!settled && (line['state'] != 'unanswered' || line['explains'] == true))
           if (inLanguage(strings, line['why'], line['why_ar']) case final why?)
             ProseText(why, style: small),
         if (inLanguage(strings, line['days'], line['days_ar']) case final days?)

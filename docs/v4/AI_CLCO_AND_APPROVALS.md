@@ -278,6 +278,8 @@ for their own permission as well.
 | `legal.risk.close` | Close a risk | `legal.approve_actions` | yes | once | 14 days | no |
 | `legal.risk_fine.lower` | Lower a fine that counts as imposed | `legal.approve_actions` | yes | once | 14 days | no |
 | `legal.tax_liability.resolve` | Change what is owed on a tax without a payment | `tax.review_calculations` | yes | once | 14 days | yes |
+| `legal.own_books.record` | Count something in the books kept here | `books.approve` | yes | once | 14 days | no |
+| `legal.own_books.complete` | Say that the books kept here are complete for a month | `books.approve` | yes | once | 14 days | no |
 | `legal.tax_settings.change` | Change how a company’s tax is set up | `tax.approve_settings` | yes | once | 7 days | no |
 | `legal.tax_registration.change` | Change a registration with a tax authority | `tax.approve_settings` | yes | once | 7 days | no |
 | `legal.tax_register.switch` | Turn a tax register off or on | `tax.approve_settings` | yes | once | 7 days | no |
@@ -355,6 +357,9 @@ for their own permission as well.
   for changes, or until it is used.
 - **Standing** is what somebody says about themselves, such as that they are a licensed accountant. It
   is kept with their decision. The platform does not check a licence.
+- `legal.own_books.record` is asked for in the name of whoever prepared the entry, when a second person has
+  reviewed it. Whoever wrote any of it never gives the yes, and whoever reviewed it does only where an
+  owner said for that company that one person may do both.
 - `legal.tax_liability.resolve` is asked for as well where somebody says that an entry of the books is a
   tax and nothing else shows it.
 - Letting somebody back into their account is asked and answered on a page of its own, and stands in

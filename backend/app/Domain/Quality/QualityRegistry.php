@@ -26,6 +26,7 @@ use App\Domain\Quality\Checks\MissingRequiredFields;
 use App\Domain\Quality\Checks\MissingWarehouseMappings;
 use App\Domain\Quality\Checks\NonCommercialInvoiceLines;
 use App\Domain\Quality\Checks\OdooReconciliationDiscrepancies;
+use App\Domain\Quality\Checks\OwnBooksCompleteness;
 use App\Domain\Quality\Checks\SkippedSyncRecords;
 use App\Domain\Quality\Checks\SourceSchemaChanges;
 use App\Domain\Quality\Checks\StaleRecords;
@@ -114,6 +115,7 @@ final class QualityRegistry
             'legal duties without evidence' => LegalEvidenceCoverage::class,
             'places without approved legal rules' => LegalSourceCoverage::class,
             'legal records not ready' => LegalRecordsReady::class,
+            'own books not known to be complete' => OwnBooksCompleteness::class,
 
             // The books, the approved rules and the tax register, asked for with it.
             'tax figures that do not agree' => TaxInAgreement::class,

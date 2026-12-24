@@ -31,10 +31,12 @@ use App\Models\ExpenseKindClassification;
 use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyRelationship;
 use App\Models\Jurisdiction;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
+use App\Models\LegalBookAttestation;
 use App\Models\LegalCase;
 use App\Models\LegalContractText;
 use App\Models\LegalCorrespondence;
@@ -149,6 +151,8 @@ final class RecordPage
     public const PART_OF = [
         ClosingBlocker::class => ['closing_period_id', ClosingPeriod::class],
         ClosingException::class => ['closing_period_id', ClosingPeriod::class],
+        LegalAccountingImport::class => ['legal_entity_id', LegalEntity::class],
+        LegalBookAttestation::class => ['legal_entity_id', LegalEntity::class],
         LegalDividendPayment::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalEntityRegistration::class => ['legal_entity_id', LegalEntity::class],
         LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
@@ -296,6 +300,9 @@ final class RecordPage
         // they look at another, so the address says which.
         $books = $record instanceof ClosingBlocker && $record->company_id !== null ? '?company='.$record->company_id : '';
 
-        return self::PAGES[$of].$id.$books;
+        // The books a company keeps here are one part of its page.
+        $part = $record instanceof LegalAccountingImport || $record instanceof LegalBookAttestation ? '/money' : '';
+
+        return self::PAGES[$of].$id.$part.$books;
     }
 }

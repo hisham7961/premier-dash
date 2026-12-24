@@ -22,6 +22,7 @@ import 'filing_pieces.dart' show Book, BookChoice, openReport;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'rule_version_screen.dart';
 import 'tax_pieces.dart';
 import 'tax_registrations_screen.dart' show companyFilePart;
 import 'tax_workings_screen.dart';
@@ -69,6 +70,119 @@ class MissingData extends StatelessWidget {
               final page => () => openAndReturn(context, page),
             },
           ),
+      ],
+    );
+  }
+}
+
+/// Sales of these books that fall under a registration in another country, and what the law of the
+/// entity's own country makes of them: in the figures above, left out of them, or in them because
+/// nobody settled it.
+///
+/// The tax here and the tax there are in the money of two countries. They stand beside each other,
+/// and are never added or called a fault.
+class SalesTaxedAbroad extends StatelessWidget {
+  const SalesTaxedAbroad(this.desk, this.rows, {super.key});
+
+  final TaxDesk desk;
+
+  /// `sales_under_another_tax.rows` of the tax position.
+  final List<Json> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String word(String key) => strings('legal.tax.taxedAbroad.$key');
+    final isOpen = rows.any((row) => ['unsettled', 'place_open'].contains(row['treatment']));
+
+    Widget way(LegalModule to, String label) => TextButton(
+      onPressed: () => openPage<void>(context, to.screen(desk.auth, desk.filters)),
+      child: Text(word(label)),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Semantics(
+          header: true,
+          child: ProseText(word('title'), style: Theme.of(context).textTheme.titleMedium),
+        ),
+        for (final row in rows) _group(context, row, word),
+        ...remarksOf(context, [word('body')]),
+        if (isOpen)
+          Wrap(
+            spacing: 8,
+            children: [
+              if (desk.auth.opens(LegalModule.crossBorder))
+                way(LegalModule.crossBorder, 'assessments'),
+              if (desk.auth.opens(LegalModule.rules)) way(LegalModule.rules, 'rules'),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _group(BuildContext context, Json row, String Function(String key) word) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        FigureStrip(
+          title: named(nameOf(strings, mapOf(row['place']))),
+          figures: [
+            Figure(word('base'), Metric.from(row['base'])),
+            Figure(word('home'), Metric.from(row['tax_at_home'])),
+            if (row['tax_there'] != null) Figure(word('there'), Metric.from(row['tax_there'])),
+          ],
+        ),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                StateChip(sentenceOf(strings, row['label']) ?? '', Signal.none),
+                for (final said in [
+                  sentenceOf(strings, row['why']),
+                  sentenceOf(strings, row['both']),
+                ].nonNulls)
+                  ProseText(said, style: small),
+                if (row['documents'] case final num documents)
+                  Fact(
+                    strings('legal.tax.abroad.there'),
+                    strings.plural('legal.tax.abroad.sales', documents.toInt()),
+                  ),
+                if (rowsOf(row['kinds']) case final kinds when kinds.isNotEmpty)
+                  Fact(
+                    word('kinds'),
+                    formats.list([
+                      for (final kind in kinds)
+                        strings('legal.tax.abroad.by', {
+                          'what': sentenceOf(strings, kind['label']),
+                          'n': formats.count((kind['documents'] as num).toInt()),
+                        }),
+                    ]),
+                  ),
+                for (final rule in rowsOf(row['rules']))
+                  TextButton(
+                    onPressed: () => openPage<void>(
+                      context,
+                      RuleVersionScreen(desk: desk.desk, id: idOf(rule['rule_version_id'])),
+                    ),
+                    child: Text(
+                      isolated(inLanguage(strings, rule['title'], rule['title_ar']) ?? ''),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

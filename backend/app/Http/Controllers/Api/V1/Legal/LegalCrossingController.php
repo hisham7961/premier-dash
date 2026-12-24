@@ -276,7 +276,7 @@ final class LegalCrossingController extends Controller
         $to = (new EntityClock)->asked($entity, $data['to'] ?? null);
 
         return [
-            isset($data['from']) ? CarbonImmutable::parse($data['from']) : $to->subMonths(self::MONTHS_SHOWN)->addDay(),
+            isset($data['from']) ? CarbonImmutable::parse($data['from']) : $to->addDay()->subMonthsNoOverflow(self::MONTHS_SHOWN),
             $to,
         ];
     }

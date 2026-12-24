@@ -589,7 +589,7 @@ class SavedReportSetup {
 ///
 /// Personal: never shared, never listed to anyone else, and revalidated against its owner's
 /// access at every delivery — so a schedule cannot keep reading a report after the access
-/// behind it was withdrawn. [lastStatus] is `delivered`, `skipped` or `failed`, and a
+/// behind it was withdrawn. [lastStatus] is `running`, `delivered`, `skipped` or `failed`, and a
 /// skipped delivery carries the reason in [lastReason].
 class ReportScheduleRow {
   const ReportScheduleRow({
@@ -603,6 +603,7 @@ class ReportScheduleRow {
     required this.dayOfMonth,
     required this.enabled,
     required this.lastStatus,
+    this.lastLateSince,
     required this.lastReason,
     required this.lastReasonAr,
     required this.lastRunAt,
@@ -624,6 +625,9 @@ class ReportScheduleRow {
   final int? dayOfMonth;
   final bool enabled;
   final String? lastStatus;
+
+  /// The day it was due, where it was made on a later one.
+  final String? lastLateSince;
   final String? lastReason;
 
   /// The same in Arabic, where the server kept it in both.
@@ -643,6 +647,7 @@ class ReportScheduleRow {
     dayOfMonth: row['day_of_month'] as int?,
     enabled: row['enabled'] != false,
     lastStatus: row['last_status'] as String?,
+    lastLateSince: row['last_late_since'] as String?,
     lastReason: row['last_reason'] as String?,
     lastReasonAr: row['last_reason_ar'] as String?,
     lastRunAt: row['last_run_at'] as String?,

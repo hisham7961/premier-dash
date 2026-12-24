@@ -27,6 +27,12 @@ class ProductBrandMapping extends Model
         ];
     }
 
+    /** The account a rule on a category is about. The other kinds of rule are about every account. */
+    public function connection(): BelongsTo
+    {
+        return $this->belongsTo(OdooConnection::class, 'odoo_connection_id');
+    }
+
     public function brand(): BelongsTo
     {
         return $this->belongsTo(ProductBrand::class, 'product_brand_id');

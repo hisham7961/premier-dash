@@ -21,6 +21,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -33,6 +34,7 @@ use Tests\TestCase;
 final class FiguresOutOfOwnEntriesTest extends TestCase
 {
     use BuildsAnApprovedRule;
+    use KeepsBooksByHand;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -55,7 +57,7 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         [, $this->company] = $this->seedCompanies();
         $this->place = Jurisdiction::query()->create(['code' => 'AE', 'level' => 'country', 'country_code' => 'AE', 'name' => 'United Arab Emirates', 'name_ar' => 'الإمارات العربية المتحدة', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN]);
         $this->entity = $this->entityOf(null, ['formation_date' => '2026-01-10', 'jurisdiction_id' => $this->place->id]);
-        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity, $this->company);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::KEEPS_OWN_BOOKS], $this->entity, $this->company);
         $this->actingIn($this->clerk);
     }
 
@@ -69,14 +71,14 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         $this->assertSame([Metric::ESTIMATED, '300.50'], [$turnover->state, $turnover->decimal()]);
         // It says which books, and how much of the time is missing from them.
         $this->assertStringContainsString('own books', (string) $turnover->basis);
-        $this->assertFalse(OwnBooks::over($this->entity, '2026-01-01', self::TODAY)?->isWhole());
+        $this->assertFalse(OwnBooks::over($this->entity, '2026-01-01', self::TODAY)?->hasSomethingInEveryMonth());
         $this->assertSame(['2026-02', '2026-04', '2026-05', '2026-06'], OwnBooks::over($this->entity, '2026-01-01', self::TODAY)?->without);
         // Profit could go either way with those months, so there is none to give.
         $this->assertFalse(OwnBooks::over($this->entity, '2026-01-01', self::TODAY)?->profit()->isAvailable());
 
         $this->quiet('2026-02');
         $january = OwnBooks::over($this->entity, '2026-01-01', '2026-03-31');
-        $this->assertTrue($january?->isWhole());
+        $this->assertTrue($january?->hasSomethingInEveryMonth());
         $this->assertSame('300.50', $january->profit()->decimal());
     }
 
@@ -161,16 +163,16 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
 
     private function sold(string $on, string $amount, ?LegalEntity $entity = null): void
     {
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($entity ?? $this->entity, 'books/entries'), [
+        $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($entity ?? $this->entity, 'books/entries'), [
             'entry_date' => $on, 'amount' => $amount, 'source_note' => 'Receipt',
             'debit_name' => 'Bank', 'debit_type' => 'asset', 'credit_name' => 'Sales', 'credit_type' => 'income',
-        ])->assertCreated();
+        ]), $this->clerk);
         $this->actingIn($this->clerk);
     }
 
     private function quiet(string $month): void
     {
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => $month, 'source_note' => 'The owner said so'])->assertCreated();
+        $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => $month, 'source_note' => 'The owner said so']), $this->clerk);
         $this->assertSame(1, LegalAccountingImport::query()->withoutGlobalScopes()->where('kind', LegalAccountingImport::NOTHING_BOOKED)->count());
         $this->actingIn($this->clerk);
     }

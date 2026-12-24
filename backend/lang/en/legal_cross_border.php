@@ -26,6 +26,8 @@ return [
         'destination_country' => 'where it was sent to',
         'customer_is_a_business' => 'whether the customer is a business',
         'data_category' => 'what kind of data it is',
+        'place_of_supply_country' => 'the country it was settled to fall under',
+        'is_registered_there' => 'whether the company was registered there',
         'presence_kind' => 'what kind of presence it is',
         'has_premises' => 'whether there are premises there',
         'personnel_count' => 'how many people work there',

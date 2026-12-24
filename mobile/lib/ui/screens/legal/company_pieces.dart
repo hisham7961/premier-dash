@@ -63,6 +63,27 @@ class CompanyDesk {
   bool may(String permission) => auth.user?.can(permission) ?? false;
   bool get mayWrite => may('legal.manage_entities');
 
+  /// Whether the books it keeps here open to them at all: they work in them, or they may see money.
+  /// What they may do in them is said by the server beside each record.
+  bool get opensBooks =>
+      may('finance.view') || _booksRights.any((one) => auth.user?.canAt('books.$one', id) ?? false);
+
+  /// Whether what these books say may leave the platform with them.
+  bool get mayTakeBooks => may('reports.export') && (auth.user?.canAt('books.export', id) ?? false);
+
+  static const _booksRights = [
+    'prepare',
+    'record',
+    'review',
+    'approve',
+    'export',
+    'view_statements',
+    'view_sensitive',
+  ];
+
+  /// Whoever keeps the accounts of this platform says who does what in them.
+  bool get givesBooks => may('admin.manage_users') && !auth.fromOutside;
+
   String name(Strings strings) => legalEntityName(strings, company);
 
   /// Its standing with a tax authority is kept by whoever manages tax registrations: those for a

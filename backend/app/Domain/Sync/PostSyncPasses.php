@@ -29,6 +29,7 @@ final class PostSyncPasses
         return [
             'location_tree' => $this->recomputeLocationTree(),
             'brands' => $this->assignBrands(),
+            'brands_on_lines' => self::brandsOntoLines($this->connection->id),
             'denormalised_dates' => $this->refreshDenormalisedDates(),
             'rates_of_the_own_currency' => $this->quoteAgainstTheOwnCurrency(),
             'rate_calendar' => $this->rebuildRateCalendar(),
@@ -389,8 +390,12 @@ final class PostSyncPasses
             $query = match ($rule->match_type) {
                 'sku_prefix' => $query->where('default_code', 'like', $value.'%'),
                 'name_contains' => $query->where('name', 'ilike', '%'.$value.'%'),
-                'category' => $query->where('category_odoo_id', (int) $value),
-                'odoo_field' => $query->where($rule->match_field ?: 'default_code', 'ilike', '%'.$value.'%'),
+                // The number of a category is another category in the next account.
+                'category' => $rule->odoo_connection_id === $this->connection->id
+                    ? $query->where('category_odoo_id', (int) $value)
+                    : null,
+                // So is every other number Odoo gives, and this kind of rule names no account.
+                'odoo_field' => str_ends_with((string) $rule->match_field, '_id') ? null : $query->where($rule->match_field ?: 'default_code', 'ilike', '%'.$value.'%'),
                 default => null,
             };
 
@@ -404,20 +409,36 @@ final class PostSyncPasses
             ]);
         }
 
-        // Propagate the product's brand onto transaction lines so brand reports do not
-        // need a join on every aggregate.
+        return $assigned;
+    }
+
+    /**
+     * Give the lines of every document the brand their product has now.
+     *
+     * The brand is kept on the line so that a report by brand needs no join. It follows the product
+     * however the product came by it: from a rule, by hand, or by losing the one it had. Run at the
+     * end of every synchronisation, and for the products of one act right after it.
+     *
+     * @param  list<int>|null  $productIds  only the lines of these
+     */
+    public static function brandsOntoLines(int $connectionId, ?array $productIds = null): int
+    {
+        $written = 0;
+        $only = $productIds === null ? '' : 'AND p.id = ANY(?::bigint[])';
+
         foreach (['sales_order_items', 'invoice_items', 'purchase_order_items'] as $table) {
-            DB::update(<<<SQL
+            $written += DB::update(<<<SQL
                 UPDATE {$table} AS i
                    SET product_brand_id = p.product_brand_id
                   FROM products AS p
                  WHERE p.id = i.product_id
                    AND i.odoo_connection_id = ?
                    AND i.product_brand_id IS DISTINCT FROM p.product_brand_id
-            SQL, [$this->connection->id]);
+                   {$only}
+            SQL, [$connectionId, ...($productIds === null ? [] : ['{'.implode(',', array_map(intval(...), $productIds)).'}'])]);
         }
 
-        return $assigned;
+        return $written;
     }
 
     /**
@@ -439,6 +460,24 @@ final class PostSyncPasses
                AND o.odoo_id = i.order_odoo_id
                AND i.odoo_connection_id = ?
                AND (i.order_date IS DISTINCT FROM o.date_order)
+        SQL, [$connectionId]);
+
+        // Odoo writes the order and leaves its lines as they were when the day, the company or the
+        // currency of an order is corrected, so the lines are not read again and follow it here.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE purchase_order_items AS i
+               SET order_date = o.date_order,
+                   company_id = o.company_id,
+                   currency_code = o.currency_code,
+                   purchase_order_id = o.id
+              FROM purchase_orders AS o
+             WHERE o.odoo_connection_id = i.odoo_connection_id
+               AND o.odoo_id = i.order_odoo_id
+               AND i.odoo_connection_id = ?
+               AND (i.order_date IS DISTINCT FROM o.date_order
+                    OR i.company_id IS DISTINCT FROM o.company_id
+                    OR i.currency_code IS DISTINCT FROM o.currency_code
+                    OR i.purchase_order_id IS DISTINCT FROM o.id)
         SQL, [$connectionId]);
 
         // `company_id`, `sign` and `invoice_id` are repaired here too, and the guard names

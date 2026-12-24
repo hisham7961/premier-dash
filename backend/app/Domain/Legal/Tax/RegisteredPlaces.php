@@ -52,6 +52,11 @@ final class RegisteredPlaces
                 'place' => $row->jurisdiction,
                 'from' => min($first, $held['from'] ?? $first),
                 'to' => max($last, $held['to'] ?? $last),
+                'registrations' => [...$held['registrations'] ?? [], [
+                    'id' => (int) $row->id,
+                    'from' => ($row->effective_from ?? $row->registered_on)?->toDateString(),
+                    'to' => $row->effective_to?->toDateString(),
+                ]],
             ];
         }
 
@@ -60,6 +65,7 @@ final class RegisteredPlaces
         return array_values(array_map(static fn (array $one): RegisteredPlace => new RegisteredPlace(
             $one['place'], $tax, $one['from'], $one['to'], self::currencyOf($one['place']),
             $countries[strtoupper((string) $one['place']->country_code)] > 1,
+            $one['registrations'],
         ), $found));
     }
 

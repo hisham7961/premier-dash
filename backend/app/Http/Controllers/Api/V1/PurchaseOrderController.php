@@ -73,7 +73,8 @@ final class PurchaseOrderController extends Controller
             ...RequestedRange::rules(),
             'min_amount' => ['sometimes', 'numeric', 'min:0'],
             'company_id' => ['sometimes', 'integer'],
-            'partner_odoo_id' => ['sometimes', 'integer'],
+            // One contact of one account: the number alone is somebody else in the next account.
+            'partner_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
             'commercial_partner_odoo_id' => ['sometimes', 'string', 'regex:/^[0-9]+:[0-9]+$/'],
             'product_id' => ['sometimes', 'integer'],
         ]);
@@ -96,7 +97,10 @@ final class PurchaseOrderController extends Controller
             ->when($request->filled('from'), fn ($q) => $q->where('date_order', '>=', BusinessTime::dayStart($request->string('from')->value())))
             ->when($request->filled('to'), fn ($q) => $q->where('date_order', '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->when($request->filled('min_amount'), fn ($q) => $q->where('amount_total', '>=', $request->float('min_amount')))
-            ->when($request->filled('partner_odoo_id'), fn ($q) => $q->where('partner_odoo_id', $request->integer('partner_odoo_id')))
+            ->when($request->filled('partner_odoo_id'), function ($q) use ($request): void {
+                [$account, $contact] = explode(':', $request->string('partner_odoo_id')->value());
+                $q->where('purchase_orders.odoo_connection_id', $account)->where('purchase_orders.partner_odoo_id', $contact);
+            })
             /*
              * The counterparty as a supplier page is keyed. `purchase.order` carries no
              * commercial partner column — Odoo's own model has none — so the identity is applied
@@ -211,6 +215,8 @@ final class PurchaseOrderController extends Controller
                     'id' => $item->id,
                     'product_id' => $item->product_id,
                     'description' => $item->name,
+                    // A heading or a note between the goods, and no line of its own.
+                    'is_note' => $item->isNote(),
                     'quantity' => (string) $item->product_qty,
                     'received' => (string) $item->qty_received,
                     'billed' => (string) $item->qty_invoiced,

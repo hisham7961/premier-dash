@@ -122,6 +122,7 @@ final class DataQualityCoverageTest extends TestCase
         'legal duties without evidence',
         'places without approved legal rules',
         'legal records not ready',
+        'own books not known to be complete',
         'tax figures that do not agree',
         'expenses of a kind not known',
     ];

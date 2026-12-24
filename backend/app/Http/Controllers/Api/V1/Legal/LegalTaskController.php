@@ -247,6 +247,8 @@ class LegalTaskController extends Controller
             return response()->json(['message' => __('legal.task_not_found')], 404);
         }
 
+        abort_unless(WorkHolder::mayChange($request->user(), $subject), 403, 'You do not have permission to change this.');
+
         $validated = $request->validate([
             'state' => ['nullable', 'string', 'max:16'],
             'reason' => ['nullable', 'string', 'max:500'],
@@ -320,6 +322,8 @@ class LegalTaskController extends Controller
         if (! $subject instanceof Task) {
             return response()->json(['message' => __('legal.task_not_found')], 404);
         }
+
+        abort_unless(WorkHolder::mayChange($request->user(), $subject), 403, 'You do not have permission to change this.');
 
         $validated = $request->validate(['assigned_to' => ['required', 'integer']]);
 

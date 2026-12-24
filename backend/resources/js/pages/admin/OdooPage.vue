@@ -51,6 +51,7 @@ import AccountHealth from '../../components/odoo/AccountHealth.vue';
 import SetupGuide from '../../components/odoo/SetupGuide.vue';
 import ProtocolCard from '../../components/odoo/ProtocolCard.vue';
 import KeyDialog from '../../components/odoo/KeyDialog.vue';
+import PrivateDestination from '../../components/odoo/PrivateDestination.vue';
 import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
 import { HEALTH_TONES, hostWithPort, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
@@ -347,6 +348,7 @@ function reach(id) {
 /** What the button of the next step does. */
 function actOn(step) {
     switch (step) {
+        case 'inside': return document.getElementById('odoo-inside')?.scrollIntoView({ block: 'start' });
         case 'host_authorized': return authoriseHost();
         case 'host_approved': return approveHost();
         case 'credential': openKey('key'); return null;
@@ -840,6 +842,8 @@ onMounted(async () => {
                         </p>
                     </div>
                 </UiCard>
+
+                <PrivateDestination :connection-id="connection.id" :name="connection.name" @changed="load" />
 
                 <UiCard :title="t('admin.odoo.apiKey')" :subtitle="saidIn(key?.asks?.says, locale)">
                     <div class="key">

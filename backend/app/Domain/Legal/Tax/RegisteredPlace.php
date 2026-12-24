@@ -24,7 +24,21 @@ final readonly class RegisteredPlace
         public string $to,
         public ?string $currency = null,
         public bool $sharesItsCountry = false,
+        /** @var list<array{id: int, from: ?string, to: ?string}> what is on the register for it, with its own days */
+        public array $registrations = [],
     ) {}
+
+    /** Whether a registration there covers this day, which may lie before the days asked about. */
+    public function covers(string $day): bool
+    {
+        foreach ($this->registrations as ['from' => $from, 'to' => $to]) {
+            if (($from === null || $from <= $day) && ($to === null || $to >= $day)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public function id(): int
     {

@@ -61,6 +61,8 @@ final readonly class LinesOfTrade implements TradeLines
 
         if ($only?->documents !== null) {
             $sales->whereIntegerInRaw('h.id', $only->documents);
+        } elseif ($only?->without !== null) {
+            $sales->whereIntegerNotInRaw('h.id', $only->without);
         } elseif ($only !== null) {
             $sales->whereRaw('upper(customer.country_code) = ?', [$only->country]);
         }
@@ -70,7 +72,7 @@ final readonly class LinesOfTrade implements TradeLines
         }
 
         foreach ($attributes as $at => $attribute) {
-            if ($attribute === SaleAttribute::SUPPLY_COUNTRY && $only?->documents !== null) {
+            if ($attribute === SaleAttribute::SUPPLY_COUNTRY && $only?->documents !== null && $only->country !== '') {
                 // Placed there already, so where the seller sits does not decide it a second time.
                 $sales->selectRaw('?::varchar as a'.$at, [$only->country]);
 

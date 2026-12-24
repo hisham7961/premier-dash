@@ -36,6 +36,11 @@ use Illuminate\Support\Str;
  * It is refused only where there is no approved rate for any day of the period, because then there
  * is no return to draw and a table of blanks would look like one.
  *
+ * ## Sales that fall under a registration abroad
+ *
+ * On the return of the entity's own country they stand beneath the total, each with what an approved rule
+ * makes of it. One that is settled to leave is on no line above. The rest are, and say so.
+ *
  * ## For a place abroad
  *
  * The same return, worked out by that place's rules from the documents that fall under it. The ones
@@ -52,6 +57,9 @@ final class VatReturn
     public const ADJUSTMENTS = 'adjustments';
 
     public const NET = 'net_tax';
+
+    /** How the lines of sales under a registration abroad begin: the place and the treatment follow. */
+    public const ABROAD = 'abroad:';
 
     /** The figures of it that something else may name. */
     public const FIGURES = [self::OUTPUT_TAX, self::INPUT_TAX, self::ADJUSTMENTS, self::NET];
@@ -132,6 +140,7 @@ final class VatReturn
             ...$sales,
             new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output, $position['figures']['sales_base'], madeOf: TaxComputation::adding($sales)),
             ...self::besideTheBooks($position),
+            ...self::underAnotherTax($position),
             TaxComputationLine::heading('purchases', 'Tax on purchases', 'الضريبة على المشتريات'),
             ...$purchases,
             new TaxComputationLine(self::INPUT_TAX, TaxComputationLine::TOTAL, 'Input tax that may be recovered', 'ضريبة المدخلات القابلة للاسترداد', $input, madeOf: TaxComputation::adding($purchases)),
@@ -241,6 +250,30 @@ final class VatReturn
                 'Worked out here less what is recorded', 'المحتسب هنا ناقص المسجَّل', $position['figures']['estimate_difference'],
             ),
         ];
+    }
+
+    /**
+     * Sales of these books that fall under a registration in another country, beside the total and in none.
+     *
+     * @param  array<string, mixed>  $position
+     * @return list<TaxComputationLine>
+     */
+    private static function underAnotherTax(array $position): array
+    {
+        $lines = [];
+
+        foreach ($position['sales_under_another_tax']['rows'] as $row) {
+            $rule = $row['rules'][0] ?? null;
+            $lines[] = new TaxComputationLine(
+                self::ABROAD.$row['place']['id'].':'.$row['treatment'].':'.$row['documents_digest'], TaxComputationLine::MEMO,
+                'Sales under '.$row['place']['name'].'. '.$row['label']['en'], 'مبيعات خاضعة لـ'.$row['place']['name_ar'].'. '.$row['label']['ar'],
+                $row['tax_at_home'], $row['base'],
+                ruleVersionId: $rule['rule_version_id'] ?? null,
+                how: $row['why']['en'], howAr: $row['why']['ar'],
+            );
+        }
+
+        return $lines;
     }
 
     /**

@@ -1,7 +1,7 @@
 /// The books of a company that keeps them outside Odoo, brought in as files.
 ///
-/// A file is read and shown first. It counts for nothing until somebody takes it in, and it is taken
-/// in whole or not at all.
+/// A file is read and shown first. It is handed in whole or not at all, and counts once somebody else
+/// reviewed it and a third person approved it.
 library;
 
 import 'dart:async';
@@ -16,24 +16,16 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'books_in_hand.dart' show WayLine, bookStanding, wayOf;
 import 'choosing.dart';
 import 'common_asks.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
 import 'entity_file_pieces.dart' show FileRows, WrongLine;
-import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
-
-const _marks = <String, Mark>{'read': Mark.info, 'accepted': Mark.good};
-
-Standing _standing(Strings strings, Json book) => (
-  label: nameOf(strings, book['state_name']) ?? '${book['state']}',
-  mark: _marks[book['state']] ?? Mark.none,
-);
 
 /// The days its entries run over, and the money they are in.
 String _covers(BuildContext context, Json book) => together(Strings.of(context), [
@@ -50,9 +42,6 @@ class BooksPanel extends StatelessWidget {
 
   /// Asks the pages under a file again, once something was done with it.
   final Future<void> Function() onWritten;
-
-  /// What stands in a company's books is for whoever may see its money.
-  static bool isFor(AuthController auth) => auth.may('finance.view');
 
   Future<void> _open(BuildContext context, Json book) =>
       openPage<void>(context, BookScreen(desk: desk, id: idOf(book['id']), onWritten: onWritten));
@@ -86,16 +75,16 @@ class BooksPanel extends StatelessWidget {
                       isolated('${book['file_name']}'),
                       style: theme.textTheme.titleSmall,
                     ),
-                    end: StandingChip(_standing(strings, book)),
+                    end: StandingChip(bookStanding(strings, book)),
                   ),
                   ProseText(_covers(context, book), style: theme.textTheme.bodySmall),
                 ],
               ),
           ],
-          foot: desk.mayWrite && areSomewhere && meta['why_no_entries'] == null
+          foot: mapOf(meta['rights'])['prepare'] == true && areSomewhere
               ? ActRow(
                   [RecordAct.asking(strings('legal.books.add'), () => _adding(context, meta))],
-                  // What was read is looked at next, and is not counted before it is taken in.
+                  // What was read is looked at next, and is not counted before it is approved.
                   done: (book) async {
                     unawaited(onWritten());
                     await _open(context, book as Json);
@@ -178,15 +167,14 @@ class BookScreen extends StatelessWidget {
       words: () async => const {},
       notFound: (title: strings('legal.books.notHere'), body: strings('legal.books.notHereBody')),
       open: (id) => BookScreen(desk: desk, id: id, onWritten: onWritten),
-      next: (context, book, _) =>
-          desk.mayWrite && book['why_not'] == null && book['may_be_accepted'] == true
+      next: (context, book, _) => mapOf(book['may'])['hand_in'] == true
           ? RecordAct.asking(
-              strings('legal.books.accept'),
+              strings('legal.books.hand.hand-in'),
               () => FormSheet(
-                title: strings('legal.books.accept'),
-                body: strings.plural('legal.books.acceptBody', countOf(mapOf(book['rows'])['new'])),
-                action: strings('legal.books.accept'),
-                send: (_) => _written(desk.record.acceptBooks(id)),
+                title: strings('legal.books.hand.hand-in'),
+                body: strings.plural('legal.books.handInBody', countOf(mapOf(book['rows'])['new'])),
+                action: strings('legal.books.hand.hand-in'),
+                send: (_) => _written(desk.record.bookStep(id, 'hand-in')),
               ),
               primary: true,
             )
@@ -213,13 +201,13 @@ class BookScreen extends StatelessWidget {
                   strings('metric.unavailable'),
             ],
           ),
-        if (desk.mayWrite && book['why_not'] == null && _marks.containsKey(book['state']))
-          ActRow([_close(strings, '${book['state']}')]),
+        if (mapOf(book['may'])['put_away'] == true || mapOf(book['may'])['withdraw'] == true)
+          ActRow([_close(strings, book['state'] == 'accepted' ? 'accepted' : 'read')]),
       ],
     );
   }
 
-  /// Puts away one that was only read, or takes back one that counts, which has to be explained.
+  /// Puts away one that never counted, or takes back one that counts, which has to be explained.
   RecordAct _close(Strings strings, String state) {
     final isIn = state == 'accepted';
     final words = strings('legal.books.close.$state');
@@ -232,7 +220,11 @@ class BookScreen extends StatelessWidget {
         action: words,
         danger: isIn,
         asks: (_) => [FormAsk.words('reason', strings('legal.shared.why'), required: isIn)],
-        send: (said) => _written(desk.record.closeBooks(id, reason: said['reason'] as String?)),
+        send: (said) => _written(
+          isIn
+              ? desk.record.withdrawBooks(id, said['reason'] as String?)
+              : desk.record.closeBooks(id, reason: said['reason'] as String?),
+        ),
       ),
       quiet: true,
     );
@@ -249,7 +241,7 @@ class _Stands extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final rows = mapOf(book['rows']);
-    final standing = _standing(strings, book);
+    final standing = bookStanding(strings, book);
     String? entries(String kind) => switch (countOf(rows[kind])) {
       0 when kind != 'new' => null,
       final n => strings.plural('legal.books.lines', n),
@@ -271,7 +263,6 @@ class _Stands extends StatelessWidget {
             (strings('legal.books.repeated'), entries('repeated')),
             (strings('legal.books.refused'), entries('refused')),
             (strings('legal.books.read'), by('read')),
-            (strings('legal.books.accepted'), by('accepted')),
             (standing.label, by('closed')),
             (strings('legal.shared.why'), book['closing_reason'] as String?),
             (strings('legal.record.source'), book['source_note'] as String?),
@@ -285,11 +276,13 @@ class _Stands extends StatelessWidget {
             ),
           ])
             if (value != null && value.isNotEmpty) Fact(label, isolated(value)),
+          for (final line in wayOf(context, book)) WayLine(line),
           if (countOf(book['typed_entries']) case final typed when typed > 0) ...[
             const SizedBox(height: 8),
             NoteBox(tone: Urgency.warning, lines: [strings.plural('legal.books.typedToo', typed)]),
           ],
-          if (book['state'] == 'read' && book['may_be_accepted'] != true) ...[
+          if (book['state'] == 'read' &&
+              (countOf(rows['refused']) > 0 || countOf(rows['new']) == 0)) ...[
             const SizedBox(height: 8),
             NoteBox(
               tone: Urgency.warning,

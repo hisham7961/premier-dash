@@ -699,7 +699,7 @@ final readonly class ControlTower
 
     private static function costsFrom(CarbonImmutable $asOf): CarbonImmutable
     {
-        return $asOf->subMonths(self::COST_WINDOW_MONTHS)->startOfMonth();
+        return $asOf->startOfMonth()->subMonths(self::COST_WINDOW_MONTHS);
     }
 
     /**

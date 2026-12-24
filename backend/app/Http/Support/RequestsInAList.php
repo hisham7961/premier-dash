@@ -99,6 +99,9 @@ final readonly class RequestsInAList
         ApprovalOperation::TAX_REGISTRATION_CHANGE => [['from', 'day', 'effective_on']],
         ApprovalOperation::TAX_REGISTER_SWITCH => [['what', 'code', 'module', 'legal_modules.name']],
         ApprovalOperation::TAX_SETTINGS_CHANGE => [['what', 'typed', 'tax']],
+        // What is in it stays in the books, for the same reason.
+        ApprovalOperation::OWN_BOOKS_RECORD => [['what', 'code', 'kind', 'legal_books.kinds'], ['period', 'days', 'covers_from', 'covers_to']],
+        ApprovalOperation::OWN_BOOKS_COMPLETE => [['period', 'days', 'month_from', 'month_to']],
         ApprovalOperation::CLOSING_REVIEW => self::A_CLOSE,
         ApprovalOperation::CLOSING_APPROVE => self::A_CLOSE,
         ApprovalOperation::CLOSING_COUNTERSIGN => self::A_CLOSE,

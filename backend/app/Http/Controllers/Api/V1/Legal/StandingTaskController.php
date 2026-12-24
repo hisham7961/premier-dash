@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Analytics\Support\Turn;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Worded;
@@ -152,6 +153,8 @@ final class StandingTaskController extends Controller
             'next_on' => $row->enabled ? $this->standing->nextOn($row, $entity, CarbonImmutable::now()) : null,
             'last' => $row->last_fired_at === null ? null : [
                 'at' => $row->last_fired_at->toIso8601String(),
+                // The day it was due, where it was made on a later one.
+                'late_since' => Turn::lateSince($row->last_due_on?->toDateString(), $row->last_fired_at->setTimezone($zone)),
                 // Still null while the turn is being done.
                 'outcome' => $row->last_outcome === null ? null : Worded::of('standing_outcome', (string) $row->last_outcome),
                 'why' => $row->last_why === null ? null : Refusal::explain([(string) $row->last_why])[0],
