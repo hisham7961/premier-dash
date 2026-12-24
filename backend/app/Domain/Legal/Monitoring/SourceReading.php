@@ -48,6 +48,12 @@ final readonly class SourceReading
         return $others === [] ? $this : new self($this->state, $this->words, $this->flags, $this->truncated, $this->pages, $this->pictures, $others);
     }
 
+    /** What the shared reader showed. It is a reading also where its words are not kept. */
+    public static function shown(?string $words): self
+    {
+        return new self(LegalSourceText::READ, $words);
+    }
+
     public static function unread(string $state, ?int $pages = null): self
     {
         return new self($state, null, [], false, $pages);

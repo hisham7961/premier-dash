@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Packs\Research\DraftAgainstLaw;
 use App\Domain\Legal\Packs\Research\PlaceResearch;
 use App\Domain\Legal\Packs\Research\ResearchShown;
 use App\Http\Controllers\Controller;
@@ -58,6 +59,12 @@ final class RuleResearchController extends Controller
         return $run === null
             ? Refusal::because($problems, 'legal_research')
             : response()->json(['data' => ResearchShown::line($run)], 202);
+    }
+
+    /** What each draft says beside the rule that is approved on the same matter today. */
+    public function compare(Jurisdiction $jurisdiction, LegalRuleResearchRun $run, DraftAgainstLaw $against): JsonResponse
+    {
+        return response()->json(['data' => $against->of($run)]);
     }
 
     /** A run is only ever found under its own place, which the address is held to before this is reached. */

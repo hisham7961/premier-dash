@@ -43,7 +43,7 @@ final class NamedAddresses implements FindsPages
         return true;
     }
 
-    public function whyNot(): ?string
+    public function whyNot(?Allowance $for = null): ?string
     {
         return $this->desk->of($this->key())->is_on ? null : SearchWhy::TURNED_OFF;
     }

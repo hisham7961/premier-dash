@@ -21,7 +21,7 @@ interface FindsPages
     public function finds(string $kind): bool;
 
     /** Why it cannot be asked now, or null. A code with its words in `strategy_fetch`. */
-    public function whyNot(): ?string;
+    public function whyNot(?Allowance $for = null): ?string;
 
     /** What one search may cost at the most, in millionths of a US dollar. Nought is free. */
     public function price(): int;

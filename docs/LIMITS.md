@@ -270,8 +270,6 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 | Rules in one file of a law pack | 300 | `PackFile::MOST_RULES` | The file is refused |
 | Test cases of one rule | 40 | `RuleCases::MOST` | The rule cannot be saved |
 | An official page that is fetched | 8 MB | `premier.legal.fetch.max_bytes`, `LEGAL_FETCH_MAX_BYTES` | It is not kept, and the source shows that it could not be read |
-| Waiting for such a page | 20 seconds | `premier.legal.fetch.timeout_seconds`, `LEGAL_FETCH_TIMEOUT_SECONDS` | The same |
-| Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
 | Reviewed research about a country that the strategic center calls something clear on | 365 days | `premier.legal.research_current_days`, `LEGAL_RESEARCH_CURRENT_DAYS` | It is told with its day, as partly known, and nothing is called clear on it |

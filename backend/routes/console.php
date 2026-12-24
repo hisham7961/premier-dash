@@ -337,6 +337,19 @@ Schedule::command('premier:heartbeat')
     ->description('Write the timestamp the scheduler healthcheck reads');
 
 /*
+ * What the public bodies of each place publish, walked for texts nobody entered. It reads public sites within the
+ * day of the installation and leaves sources that are only observed. Before the look at the sources, so that what
+ * is found is part of the same night.
+ */
+Schedule::command('premier:look-for-law')
+    ->dailyAt('01:40')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-law-discovery')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Walk the sites of public bodies for texts of the law nobody entered');
+
+/*
  * V4 §8's change monitoring. Hourly because the command itself contacts nothing — it selects the
  * sources whose own cadence (`premier.legal.monitoring.recheck_hours`, 24 by default) has elapsed and
  * queues one job each, capped by the batch ceiling. Running the selection often and the fetch rarely

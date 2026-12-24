@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Worded;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -70,7 +71,9 @@ final class ChangesInLaw
 
                 return [
                     'id' => (int) $change->id,
-                    'source' => ['id' => (int) $change->legal_source_id, 'name' => (string) $change->source?->name, 'name_ar' => (string) $change->source?->name_ar],
+                    'source' => ['id' => (int) $change->legal_source_id, 'name' => (string) $change->source?->name, 'name_ar' => (string) $change->source?->name_ar,
+                        // How the source stands, so that a text nobody accepted is not read as the law.
+                        'review_state' => Worded::of('review_state', (string) $change->source?->review_state)],
                     'place' => TowerScope::placed($change->source?->jurisdiction),
                     'found_on' => $change->detected_at?->toDateString(),
                     'kind' => Worded::of('change_kind', (string) $change->change_kind),

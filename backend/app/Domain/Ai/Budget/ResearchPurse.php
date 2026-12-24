@@ -101,7 +101,7 @@ final readonly class ResearchPurse implements PaysForResearch
             $approver ??= $budget->research_budget_id === null ? null : ResearchBudget::query()->find($budget->research_budget_id)?->decided_by;
         }
 
-        $payer = User::query()->find($errand->askedBy ?? $approver);
+        $payer = User::query()->find($errand->paidBy ?? $errand->askedBy ?? $approver);
 
         return $payer?->is_active ? $payer : null;
     }

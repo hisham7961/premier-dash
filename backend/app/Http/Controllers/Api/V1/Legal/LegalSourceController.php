@@ -82,6 +82,9 @@ class LegalSourceController extends Controller
 
         if ($request->string('review_state')->isNotEmpty()) {
             $query->where('review_state', $request->string('review_state')->value());
+        } else {
+            // What was found by itself has a list of its own until somebody takes it up.
+            $query->where('review_state', '<>', LegalSource::OBSERVED);
         }
 
         if ($request->boolean('monitored_only')) {

@@ -65,7 +65,7 @@ final class WebPageReader implements PageReader
         }
 
         $page = $this->keeper->page($address, $host);
-        $kept = $this->kept($page, $host, $address, $request->maxAge);
+        $kept = $this->kept($page, $host, $address, $request);
 
         if ($kept !== null) {
             return $kept;
@@ -85,8 +85,10 @@ final class WebPageReader implements PageReader
         }
     }
 
-    private function kept(ResearchPage $page, ResearchHost $host, Address $address, int $maxAge): ?PageRead
+    private function kept(ResearchPage $page, ResearchHost $host, Address $address, PageRequest $request): ?PageRead
     {
+        $maxAge = $request->maxAge;
+
         if ($this->robots->kept($host)?->allows($address->path) === false) {
             return null;
         }
@@ -109,6 +111,11 @@ final class WebPageReader implements PageReader
                 : new PageRead(PageRead::UNCHANGED, Why::KEPT_COPY, $at, $version, $this->keeper->before($version), CarbonImmutable::instance($at->read_at));
         }
 
+        // Whoever looked before took no papers.
+        if ($request->mayReadDocuments && $at?->reason === Why::KIND_NOT_READ) {
+            return null;
+        }
+
         return $at?->state !== null && $at->visited_at?->isAfter(now()->subSeconds(min($maxAge, self::NOT_ASKED_AGAIN_FOR))) === true
             ? $this->without($at, $at->state, $at->reason) : null;
     }
@@ -128,7 +135,7 @@ final class WebPageReader implements PageReader
         $last = $page->newestVersion();
         // The marks of a page that was read in the browser are those of its empty shell.
         $marks = $last?->extraction === Extractor::VERSION && $page->access === 'plain' ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
-        $arrival = $this->approach->ask($address, $host, $marks, $allowance);
+        $arrival = $this->approach->ask($address, $host, $marks, $allowance, $request->mayReadDocuments ? (int) config('premier.research.max_document_bytes') : null);
 
         // What the request took is known only now, and may end the allowance.
         $allowance->take(Allowance::BYTES, $arrival->bytes);
@@ -164,7 +171,7 @@ final class WebPageReader implements PageReader
             return $this->left($page, $host, $no, $arrival);
         }
 
-        $read = $this->approach->extracted($arrival, $host, $allowance);
+        $read = $this->approach->extracted($arrival, $host, $allowance, $request->mayReadDocuments);
         $this->approach->tellPace($arrival, $read);
         $access = 'plain';
 

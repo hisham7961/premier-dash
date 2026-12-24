@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Strategy;
 
+use App\Domain\Ai\Attachments\PublicPaper;
 use App\Domain\Ai\Research\PublicPageTranslator;
 use App\Domain\Ai\Research\PublicWebSearch;
 use App\Domain\Research\Languages\Translates;
@@ -14,6 +15,7 @@ use App\Domain\Research\Reading\KeptObservations;
 use App\Domain\Research\Reading\PageKeeper;
 use App\Domain\Research\Reading\SiteFollower;
 use App\Domain\Research\Reading\WebPageReader;
+use App\Domain\Research\ReadsDocuments;
 use App\Domain\Research\RendersPages;
 use App\Domain\Research\Rules\HostRules;
 use App\Domain\Research\Rules\KillSwitch;
@@ -39,6 +41,7 @@ final class FetchProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(ReadsDocuments::class, PublicPaper::class);
         $this->app->bind(OwnSystems::class, DoorsOfThisBusiness::class);
         $this->app->bind(Observations::class, KeptObservations::class);
         $this->app->bind(SiteReader::class, SiteFollower::class);

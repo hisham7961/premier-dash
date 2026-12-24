@@ -38,6 +38,8 @@ return [
         'site_reserves_its_text' => 'The site reserves its text and does not allow it to be evaluated by machine.',
         'too_large' => 'The page is too large.',
         'offered_as_a_download' => 'The address offers a file to download and no page.',
+        'paper_holds_pictures_of_text' => 'The paper is made of pictures of a text, and its words cannot be taken from it.',
+        'paper_could_not_be_read' => 'The document could not be opened or read.',
         'kind_of_file_not_read' => 'Files of this kind are not read.',
         'not_the_kind_it_says' => 'The file is something other than what the site says it is.',
         'login' => 'The page is open only to those who sign in.',

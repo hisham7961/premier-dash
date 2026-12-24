@@ -16,7 +16,12 @@ use App\Domain\Legal\Monitoring\Watch\PaidResearch;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\Steps\LawCoverage;
 use App\Domain\Legal\Packs\Research\PlaceResearch;
+use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\Limits\ResearchPauses;
+use App\Domain\Research\Limits\RunAllowance;
+use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Spend\BudgetDesk;
 use App\Jobs\CheckLegalSource;
 use App\Jobs\LookForLegalSources;
 use App\Jobs\ResearchPlaceRules;
@@ -35,6 +40,7 @@ use App\Models\LegalRuleResearchRun;
 use App\Models\LegalSource;
 use App\Models\LegalSourceFind;
 use App\Models\LegalSourceSearch;
+use App\Models\ResearchBudget;
 use App\Models\ResearchPause;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -189,7 +195,7 @@ final class SourcesLookedForTest extends TestCase
         Http::assertSentCount(1);
         Http::assertSent(function (Request $request): bool {
             self::assertCount(2, $request['messages']);
-            self::assertSame("Place: United Arab Emirates\nSubject: Tax on sales\nLanguage of the publication: ar (ISO 639-1)", $request['messages'][1]['content']);
+            self::assertSame(['words' => 'Tax on sales, United Arab Emirates', 'language' => 'ar', 'country' => 'AE', 'kind' => 'official'], json_decode((string) $request['messages'][1]['content'], true));
             // Not even where it is asked from.
             self::assertSame(['search_context_size' => 'medium'], $request['web_search_options']);
             self::assertEqualsCanonicalizing(['model', 'messages', 'stream', 'max_tokens', 'web_search_options'], array_keys($request->data()));
@@ -357,6 +363,11 @@ final class SourcesLookedForTest extends TestCase
         $this->officersTurn($this->userWith([Permissions::LEGAL_VIEW], []));
         self::assertSame(0, LegalSourceSearch::query()->count());
 
+        // The officer works for one company, which pays for no search until its owner approved a budget for the law.
+        $this->officersTurn($this->asker);
+        self::assertSame(0, LegalSourceSearch::query()->count());
+        $this->aBudgetForTheLaw();
+
         $this->officersTurn($this->asker);
         self::assertSame(LawCoverage::BEGUN_AT_ONCE, LegalSourceSearch::query()->count());
 
@@ -367,6 +378,33 @@ final class SourcesLookedForTest extends TestCase
         self::assertEqualsCanonicalizing(['value_added_tax', 'corporate_tax', 'payroll_and_social'], $searches->pluck('topic')->all());
         self::assertSame([(int) $this->payer->id], $searches->pluck('asked_by')->map(intval(...))->unique()->values()->all());
         self::assertTrue($searches->every(static fn (LegalSourceSearch $search): bool => $search->begun_by_officer));
+    }
+
+    /** And the search itself is made on that budget, and not on the one of whoever answers for it. */
+    #[Test]
+    public function a_search_for_a_company_is_charged_to_its_budget_for_the_law(): void
+    {
+        $this->registeredFor('vat');
+        $this->aBudgetForTheLaw();
+        $this->officersTurn($this->asker);
+        $search = LegalSourceSearch::query()->sole();
+        app(SourceSearches::class)->carryOut((int) $search->id);
+
+        self::assertSame([LegalSourceSearch::DONE, null], [$search->refresh()->state, $search->cost_usd], 'what a company spent is not on the shared row');
+        self::assertSame([(int) $this->entity()->id, ResearchModule::LAW], [(int) AiSpend::query()->sole()->legal_entity_id, AiSpend::query()->sole()->module]);
+    }
+
+    private function aBudgetForTheLaw(): void
+    {
+        $owner = $this->userWith(array_keys(Permissions::catalogue()), [], true);
+        $company = $this->entity();
+        app(StrategySwitch::class)->turn(null, true, $owner);
+        app(StrategySwitch::class)->turn($company, true, $owner);
+        [, $problems] = app(LegalEntityContext::class)->runOnly((int) $company->id, static fn (): array => app(BudgetDesk::class)->ask(app(CompanyKnowledge::class)->of($company), [
+            'module' => ResearchModule::LAW, 'currency' => 'USD', 'month_money' => '10', 'paid_sources' => [RunAllowance::PAID_SEARCH], 'limits' => [],
+            'when_used_up' => ResearchBudget::GO_ON_FREE, 'because' => 'To look for the law',
+        ], $owner, atOnce: true));
+        self::assertSame([], $problems);
     }
 
     #[Test]

@@ -26,6 +26,11 @@ final readonly class SourceTexts
     /** The words of what came back, before anything is kept. */
     public function readingOf(FetchOutcome $outcome): ?SourceReading
     {
+        // The shared reader has read it already, and says by its digest what the words were where it keeps none.
+        if ($outcome->pageVersionId !== null) {
+            return SourceReading::shown($outcome->body);
+        }
+
         return $outcome->ok && $outcome->body !== null
             ? $this->reader->read($outcome->body, $outcome->contentType)
             : null;
@@ -50,6 +55,21 @@ final readonly class SourceTexts
 
     public function keepFetched(LegalSource $source, LegalSourceCheck $check, FetchOutcome $outcome, SourceReading $reading): LegalSourceText
     {
+        if ($outcome->pageVersionId !== null) {
+            // The words stay where they were read, once for the whole platform and for as long as they may be kept.
+            return LegalSourceText::query()->create([
+                'legal_source_id' => $source->id,
+                'came_from' => LegalSourceText::FETCHED,
+                'legal_source_check_id' => $check->id,
+                'research_page_version_id' => $outcome->pageVersionId,
+                'obtained_at' => $check->checked_at,
+                'bytes' => $outcome->bytes,
+                'state' => LegalSourceText::NOT_KEPT,
+                'file_digest' => $outcome->digest,
+                'normalised_digest' => $outcome->digest,
+            ]);
+        }
+
         return $this->keep($source, $reading, [
             'came_from' => LegalSourceText::FETCHED,
             'legal_source_check_id' => $check->id,

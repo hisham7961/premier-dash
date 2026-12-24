@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\Fetch\FetchOutcome;
-use App\Domain\Legal\Fetch\HostResolver;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\SourceRegistry;
+use App\Domain\Research\Rules\KillSwitch;
+use App\Domain\Support\HostNames;
 use App\Models\LegalSource;
+use App\Models\ResearchHost;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,6 +18,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KnowsItsSites;
 use Tests\TestCase;
 
 /**
@@ -29,7 +32,7 @@ use Tests\TestCase;
  *
  * ## The fake resolver, and why there has to be one
  *
- * `HostResolver` is replaced throughout. Two reasons, and neither is convenience:
+ * `HostNames` is replaced throughout. Two reasons, and neither is convenience:
  *
  * 1. **A test cannot resolve a host it invented.** `tax.example.gov` has no A record, so against the
  *    real resolver every case below would come back `host_does_not_resolve` and the checks after it
@@ -47,15 +50,16 @@ use Tests\TestCase;
  */
 final class SourceFetcherTest extends TestCase
 {
+    use KnowsItsSites;
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        // The operator's half of §8's two authorisations. Empty by default — a fresh installation
-        // can reach nothing — so every test that expects a fetch to happen has to say so.
+        // The operator's narrowing of where the law is read. Where it names hosts, nothing else is reached.
         config(['premier.legal.fetch.allowed_hosts' => ['tax.example.gov']]);
+        $this->hasNoRobotsFile('tax.example.gov', 'cdn.example.gov', 'elsewhere.example.org');
 
         $this->resolvesTo(['93.184.216.34']);
     }
@@ -84,13 +88,45 @@ final class SourceFetcherTest extends TestCase
     public function a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed(): void
     {
         Http::fake();
-        config(['premier.legal.fetch.allowed_hosts' => []]);
+        config(['premier.legal.fetch.allowed_hosts' => ['another.example.gov']]);
 
         $outcome = $this->fetcher()->fetch($this->source());
 
         // The source is accepted, reviewed and `fetch_allowed`. The reviewer's authorisation is one
         // half; without the operator's the request does not happen.
         self::assertSame('host_not_allowed', $outcome->reason);
+        Http::assertNothingSent();
+    }
+
+    /** Where he names no host, the rules every reader keeps decide, and nothing more is needed to begin. */
+    #[Test]
+    public function where_the_operator_names_no_host_nothing_is_narrowed(): void
+    {
+        config(['premier.legal.fetch.allowed_hosts' => []]);
+        Http::fake(['*' => Http::response('Article 1.', 200, ['Content-Type' => 'text/plain'])]);
+
+        self::assertTrue($this->fetcher()->fetch($this->source())->ok);
+    }
+
+    /** What the site asks of every reader holds for the law as well. */
+    #[Test]
+    public function a_site_that_wants_no_reader_there_is_not_read(): void
+    {
+        Http::fake(['tax.example.gov/robots.txt' => Http::response("User-agent: *\nDisallow: /", 200, ['Content-Type' => 'text/plain']), '*' => Http::response('Article 1.', 200, ['Content-Type' => 'text/plain'])]);
+        ResearchHost::query()->update(['robots' => 'unread', 'robots_read_at' => null]);
+
+        self::assertSame('robots_file_forbids_it', $this->fetcher()->fetch($this->source())->reason);
+        Http::assertSentCount(1);
+    }
+
+    /** It says nothing about the site, so it is no reason of the site's and never a check. */
+    #[Test]
+    public function while_research_stands_still_nobody_is_asked(): void
+    {
+        Http::fake();
+        app(KillSwitch::class)->pause($this->userWithEverything());
+
+        self::assertTrue($this->fetcher()->fetch($this->source())->wasPutOff());
         Http::assertNothingSent();
     }
 
@@ -272,8 +308,6 @@ final class SourceFetcherTest extends TestCase
     #[Test]
     public function a_chain_that_does_not_settle_is_refused_rather_than_followed_for_ever(): void
     {
-        config(['premier.legal.fetch.max_redirects' => 2]);
-
         Http::fake([
             '*' => Http::response('', 302, ['Location' => 'https://tax.example.gov/vat']),
         ]);
@@ -281,7 +315,7 @@ final class SourceFetcherTest extends TestCase
         $outcome = $this->fetcher()->fetch($this->source());
 
         self::assertSame('too_many_redirects', $outcome->reason);
-        self::assertSame(2, $outcome->hops);
+        self::assertSame((int) config('premier.research.max_redirects'), $outcome->hops);
         self::assertSame(302, $outcome->status);
     }
 
@@ -316,6 +350,9 @@ final class SourceFetcherTest extends TestCase
             $source = $this->source();
             $source->forceFill(['url' => 'https://tax.example.gov/s'.$status])->save();
 
+            // A site that failed is left alone for a while by every reader. Here each case is a day of its own.
+            ResearchHost::query()->update(['rests_until' => null, 'next_at' => null]);
+
             $outcome = $this->fetcher()->fetch($source->fresh());
 
             self::assertSame($reason, $outcome->reason, 'status '.$status);
@@ -346,11 +383,9 @@ final class SourceFetcherTest extends TestCase
         self::assertStringNotContainsString('hunter2', (string) $outcome->detail);
         self::assertStringNotContainsString('abcdef0123456789', (string) $outcome->detail);
 
-        // What it deliberately does NOT strip, so nobody reads the line above as more than it is:
-        // the URL itself. It is not a secret — it is a column on this very source, readable by
-        // every holder of `legal.view`, and the check row stores it again as `final_url`. Keeping
-        // it is what makes a timeout diagnosable.
-        self::assertStringContainsString('tax.example.gov', (string) $outcome->detail);
+        // The way out says what happened in its own closed words, and none of the client's reach the row.
+        self::assertSame('timed_out', $outcome->detail);
+        self::assertStringContainsString('tax.example.gov', (string) $outcome->finalUrl);
 
         // And the reason stays the closed-vocabulary word, so the column can still be grouped by.
         self::assertContains($outcome->reason, FetchOutcome::REASONS);
@@ -456,7 +491,7 @@ final class SourceFetcherTest extends TestCase
     /** Bind a resolver that answers with exactly these addresses, for any host. */
     private function resolvesTo(array $addresses): void
     {
-        $this->app->instance(HostResolver::class, new class($addresses) extends HostResolver
+        $this->app->instance(HostNames::class, new class($addresses) extends HostNames
         {
             public function __construct(private readonly array $addresses) {}
 

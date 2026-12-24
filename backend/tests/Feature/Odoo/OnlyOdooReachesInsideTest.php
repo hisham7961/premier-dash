@@ -6,7 +6,6 @@ namespace Tests\Feature\Odoo;
 
 use App\Domain\Access\FederatedToken;
 use App\Domain\Ai\Gateway\AiGateway;
-use App\Domain\Legal\Fetch\HostResolver;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Notifications\Push\GoogleServiceAccount;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
@@ -20,6 +19,7 @@ use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
 use App\Domain\Support\AddressRefused;
+use App\Domain\Support\HostNames;
 use App\Domain\Support\PublicRequest;
 use App\Models\OdooConnection;
 use App\Models\PlatformIntegration;
@@ -67,7 +67,7 @@ final class OnlyOdooReachesInsideTest extends TestCase
     {
         $source = $this->watchedSource(['url' => 'https://'.self::INSIDE.'/law/vat']);
         config(['premier.legal.fetch.allowed_hosts' => [self::INSIDE]]);
-        $this->app->instance(HostResolver::class, new class extends HostResolver
+        $this->app->instance(HostNames::class, new class extends HostNames
         {
             public function resolve(string $host): array
             {

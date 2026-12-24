@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Approvals\ApprovalGate;
-use App\Domain\Legal\Fetch\HostResolver;
+use App\Domain\Legal\Discovery\ObservedReading;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\SourceRegistry;
 use App\Jobs\CheckLegalSource;
@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Http;
  */
 trait WatchesALegalSource
 {
+    use KnowsItsSites;
+
     private ?User $watcher = null;
 
     private function watcher(): User
@@ -33,13 +35,7 @@ trait WatchesALegalSource
     {
         config(['premier.legal.fetch.allowed_hosts' => ['tax.example.gov']]);
 
-        $this->app->instance(HostResolver::class, new class extends HostResolver
-        {
-            public function resolve(string $host): array
-            {
-                return ['93.184.216.34'];
-            }
-        });
+        $this->hasNoRobotsFile('tax.example.gov');
     }
 
     /** @param  array<string, mixed>  $overrides */
@@ -96,7 +92,7 @@ trait WatchesALegalSource
         Http::swap(new Factory);
         Http::fake(['*' => Http::response($body, $status, ['Content-Type' => $type])]);
 
-        (new CheckLegalSource((int) $source->id))->handle(app(SourceFetcher::class), app(SourceRegistry::class));
+        (new CheckLegalSource((int) $source->id))->handle(app(SourceFetcher::class), app(SourceRegistry::class), app(ObservedReading::class));
     }
 
     private static function page(string ...$paragraphs): string
