@@ -16,9 +16,11 @@
 
 | What | Door | Holds until |
 |---|---|---|
-| Dashboard, sales, finance, cash flow, insights | `Analytics\KpiService`, `Intelligence\Insights\InsightCache` | the account of one of the companies changed, or 60 s |
+| Dashboard, sales, finance, insights | `Analytics\KpiService`, `Intelligence\Insights\InsightCache` | the account of one of the companies changed, or 60 s |
 | Places of a year (products, customers) | `Intelligence\Abc\KeptRanking::remember($what, $context, $reader, $read)` | a record, a rate or a setting changed, at most 15 min |
 | Tax and readiness of a company | `Legal\Tower\KeptParts::tax/readiness($scope)`, the one door to both | anything `RestsOn` names changed, at most 10 min |
+| Statement of cash | `Intelligence\CashFlow\CashFlowEngine::statement()`, the one door; `inputs`, `buckets` and `worked_out_at` on it. One with a scenario laid in is never kept | anything `Providers\Legal\WhatCashRestsOn` names changed, at most 10 min |
+| A finished answer of a page over the books and the law (tax beside the books, products to see to first) | `Support\KeptAnswer::of($what, $rests, $workOut)` with `Legal\Tower\RestsOn::behind($companies, $reader, $besides, $entities)` for `$rests`. Whoever calls it is listed in `KeptCashFlowTest`, which fails for a table nobody named | the same, at most 10 min |
 | Findings of the heavy checks | `Quality\KeptFindings`, worked out by the job `WorkOutQualityFindings` | the next reading that changed something |
 | What a register lacks | `App\Providers\Legal\WhatRecordsLack` | a record or the trail moved |
 | Whether an account of the chart carries a tax | `accounting_accounts.carries_tax`, `Business\AccountsThatCarryTax` | given with the page that brings a tax, taken back by the pass after a reading. Nothing there means nobody has looked, and the lines are closed |

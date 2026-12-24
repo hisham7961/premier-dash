@@ -464,8 +464,15 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 14),
         planned,
 
-        if (plan.synced != null) ...[
+        if (plan.workedOutAt case final String at) ...[
           const SizedBox(height: 14),
+          Text(
+            strings('cashFlow.workedOutAt', {'when': isolated(formats.dateTime(at))}),
+            style: small,
+          ),
+        ],
+        if (plan.synced != null) ...[
+          SizedBox(height: plan.workedOutAt == null ? 14 : 4),
           Text(
             strings('cashFlow.synced', {'when': isolated(formats.date(plan.synced!))}),
             style: small,

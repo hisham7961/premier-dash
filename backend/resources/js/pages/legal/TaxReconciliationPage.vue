@@ -22,6 +22,7 @@ import { taxFigures as api } from '../../api/endpoints.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { inLocale } from '../../lib/bilingual.js';
+import { formatDateTime } from '../../lib/format.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { bookKey } from '../../lib/legalEntities.js';
@@ -35,6 +36,12 @@ const compared = useEntityResource(
     () => period.value.key,
 );
 const found = computed(() => compared.data.value.data);
+/* A year of sales is behind it, so it is kept until something it rests on changes. */
+const workedOut = computed(() => {
+    const at = compared.data.value.meta?.worked_out_at;
+
+    return at ? isolateFigures(t('legal.frame.workedOutAt', { when: formatDateTime(at, locale.value) })) : null;
+});
 const word = (key, params) => t(`legal.taxWork.compare.${key}`, params);
 const named = (row) => inLocale(row, 'label', locale.value);
 
@@ -116,7 +123,7 @@ const accountColumns = computed(() => [
         </PageSection>
       </template>
 
-      <ExplainNotes :notes="[!found.every_book_is_here && t('legal.taxWork.partial')]" />
+      <ExplainNotes :notes="[!found.every_book_is_here && t('legal.taxWork.partial'), workedOut]" />
     </ResourceState>
   </LegalPage>
 </template>

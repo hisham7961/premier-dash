@@ -91,6 +91,14 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
             ),
           for (final account in accounts)
             ..._cards(context, account, most: most, named: accounts.length > 1),
+          // A year of sales is behind the order, so the server keeps it until something changes.
+          if (mapOf(answer['meta'])['worked_out_at'] case final String at when accounts.isNotEmpty)
+            ProseText(
+              strings('legal.frame.workedOutAt', {
+                'when': isolated(formatsOf(context).dateTime(at)),
+              }),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
         ],
       );
     },
