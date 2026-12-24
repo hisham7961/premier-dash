@@ -51,6 +51,9 @@ final class GuardedExport
 
     public const WORKPAPER = 'transfer_pricing_workpaper';
 
+    /** What the strategic center found in public sources and what changed there. */
+    public const STRATEGY_RESEARCH = 'strategy_research';
+
     public const CUSTOM_REPORT = 'custom_report';
 
     public const CLOSING_PACKAGE = 'closing_package';
@@ -77,7 +80,7 @@ final class GuardedExport
     {
         return match ($subject) {
             self::COMPLIANCE_REPORT => $request->route('entity') === null ? $this->aboutEntities($request, $user) : $this->aboutAnEntity($request, $user, $subject),
-            self::AUDIT_FINDINGS, self::WORKPAPER => $this->aboutAnEntity($request, $user, $subject),
+            self::AUDIT_FINDINGS, self::WORKPAPER, self::STRATEGY_RESEARCH => $this->aboutAnEntity($request, $user, $subject),
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),

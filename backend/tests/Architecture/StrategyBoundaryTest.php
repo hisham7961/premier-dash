@@ -45,6 +45,7 @@ final class StrategyBoundaryTest extends TestCase
         'strategy_score_models' => 'weights somebody approved',
         'strategy_saved_views' => 'an address somebody keeps for themselves, which asks for its rights when it is opened',
         'strategy_score_proposals' => 'weights somebody asks for',
+        'strategy_inbox_marks' => 'what one person has seen or put off, which only that person is told',
         'strategy_guardians' => 'when a guardian looks, and whom it tells',
         'strategy_guardian_versions' => 'how a guardian was set, and why',
         'strategy_guardian_proposals' => 'limits somebody asks for, or that follow from how alarms were judged',

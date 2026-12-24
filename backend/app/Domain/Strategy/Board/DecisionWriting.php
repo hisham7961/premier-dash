@@ -27,18 +27,19 @@ final readonly class DecisionWriting
 
     /**
      * @param  array<string, mixed>  $given  only what is to change
+     * @param  User|null  $by  nobody where a part of the center brought the options
      * @return array{0: array<string, mixed>, 1: list<string>}
      *
      * @throws InvalidProjectPlan
      */
-    public function content(Knowledge $who, StrategyDecisionVersion $version, array $given, string $language, User $by): array
+    public function content(Knowledge $who, StrategyDecisionVersion $version, array $given, string $language, ?User $by): array
     {
         $company = (int) $who->company->id;
         $content = array_intersect_key($given, array_flip(self::AS_WRITTEN));
         $problems = [];
 
         // Whoever is not shown a part of it would wipe that part away by writing the rest again.
-        if ((isset($given['options']) && self::hidesMoney($version->options, $by, $company)) || (isset($given['measure']) && $version->measure !== null && ! Packet::mayRead($by, $company, $version->measure['needs']))) {
+        if ($by !== null && ((isset($given['options']) && self::hidesMoney($version->options, $by, $company)) || (isset($given['measure']) && $version->measure !== null && ! Packet::mayRead($by, $company, $version->measure['needs'])))) {
             return [[], ['part_not_shown']];
         }
 
@@ -75,14 +76,16 @@ final readonly class DecisionWriting
             }
         }
 
-        if (array_key_exists('measure', $given)) {
+        if ($by !== null && array_key_exists('measure', $given)) {
             [$content['measure'], $its] = $given['measure'] === null ? [null, []] : $this->measures->plan($who, $given['measure'], $by);
             array_push($problems, ...$its);
         }
 
         $ids = PacketMaker::evidenceIdsOf((new StrategyDecisionVersion)->forceFill(['options' => $content['options'] ?? [], 'assumptions' => $content['assumptions'] ?? []]));
 
-        if ($ids !== [] && $this->evidence->among($who->company, $ids, $by)->rows->count() !== count($ids)) {
+        $here = $ids === [] ? 0 : ($by === null ? StrategyEvidence::query()->whateverItNeeds()->where('legal_entity_id', $company)->whereKey($ids)->count() : $this->evidence->among($who->company, $ids, $by)->rows->count());
+
+        if ($here !== count($ids)) {
             $problems[] = 'evidence_is_not_here';
         }
 
@@ -99,7 +102,7 @@ final readonly class DecisionWriting
      * @param  list<array<string, mixed>>  $given
      * @return array{0: list<array<string, mixed>>, 1: list<string>}
      */
-    private static function options(Knowledge $who, array $given, string $language, User $by): array
+    private static function options(Knowledge $who, array $given, string $language, ?User $by): array
     {
         $goals = array_map(static fn (Statement $one): string => $one->key, $who->goals());
         $problems = $options = $taken = [];
@@ -140,7 +143,7 @@ final readonly class DecisionWriting
             ], static fn (mixed $value): bool => $value !== null);
         }
 
-        if (self::hidesMoney($options, $by, (int) $who->company->id)) {
+        if ($by !== null && self::hidesMoney($options, $by, (int) $who->company->id)) {
             $problems[] = 'money_is_not_open_to_you';
         }
 

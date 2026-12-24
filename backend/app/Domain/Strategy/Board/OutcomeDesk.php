@@ -135,7 +135,7 @@ final readonly class OutcomeDesk
 
             $before = $held->state;
             $held->forceFill(['state' => $to, 'reviewed_by' => $by->id, 'reviewed_at' => now(), 'review_note' => $note])->save();
-            $this->audit->log('strategy.board.lesson_reviewed', $held, ['before' => ['state' => $before], 'after' => ['state' => $to]], [], actor: $by);
+            $this->audit->log('strategy.board.lesson_reviewed', $held, ['state' => ['from' => $before, 'to' => $to]], [], actor: $by);
             $lesson->setRawAttributes($held->getAttributes(), true);
 
             return [];

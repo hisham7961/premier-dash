@@ -53,7 +53,7 @@ final readonly class Lifecycle
             'state_before' => $isDeferred ? $from : null, 'deferred_until' => $isDeferred ? $decision->deferred_until : null, ...$set, 'state' => $to,
         ])->save();
         self::step($decision, $step, $by, $version, $note, $with, $from, $to);
-        $this->audit->log('strategy.decision.moved', $decision, ['before' => ['state' => $from], 'after' => ['state' => $to]], ['step' => $step, 'version' => $version], actor: $by);
+        $this->audit->log('strategy.decision.moved', $decision, ['state' => ['from' => $from, 'to' => $to]], ['step' => $step, 'version' => $version], actor: $by);
     }
 
     /** Something that happened to it and left its state as it was. @param  array<string, mixed>  $with */

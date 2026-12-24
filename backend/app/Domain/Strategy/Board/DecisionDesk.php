@@ -67,7 +67,7 @@ final readonly class DecisionDesk implements TheBoard
             ]);
             $this->newVersion($decision, null, $content, $by);
             Lifecycle::step($decision, 'opened', $by, 1, to: StrategyDecision::DRAFT);
-            $this->audit->log('strategy.decision.opened', $decision, ['after' => ['kind' => $decision->kind]], [], actor: $by);
+            $this->audit->log('strategy.decision.opened', $decision, ['kind' => ['from' => null, 'to' => $decision->kind]], [], actor: $by);
 
             return [$decision->refresh(), []];
         });
@@ -93,9 +93,37 @@ final readonly class DecisionDesk implements TheBoard
                 'origin_key' => $key, 'needs' => $proposal->needs,
             ]);
             Lifecycle::step($decision, 'proposed', $by, to: StrategyDecision::OPEN);
-            $this->audit->log('strategy.decision.opened', $decision, ['after' => ['kind' => $decision->kind]], ['origin' => $proposal->origin], actor: $by);
+            $this->audit->log('strategy.decision.opened', $decision, ['kind' => ['from' => null, 'to' => $decision->kind]], ['origin' => $proposal->origin], actor: $by);
 
             return (int) $decision->id;
+        });
+    }
+
+    /**
+     * The first version of a question another part brought with its options, so that the board can be heard
+     * before anybody has written a word.
+     *
+     * @return list<string>
+     */
+    public function prepare(Knowledge $who, StrategyDecision $decision, string $language): array
+    {
+        return $this->on($decision, function (StrategyDecision $held) use ($who, $language): array {
+            $options = $held->origin['options'] ?? [];
+
+            if ($held->state !== StrategyDecision::OPEN || $options === [] || self::lastOf($held) !== null) {
+                return ['not_in_this_state'];
+            }
+
+            [$content, $problems] = $this->writing->content($who, new StrategyDecisionVersion, ['question' => mb_substr(Said::fromKept($held->asked)->in($language), 0, 300), 'options' => $options], $language, null);
+
+            if ($problems !== []) {
+                return $problems;
+            }
+
+            $version = $this->newVersion($held, null, $content, null);
+            $this->lifecycle->move($held, StrategyDecision::DRAFT, 'prepared', null, $version->version);
+
+            return [];
         });
     }
 
@@ -464,12 +492,12 @@ final readonly class DecisionDesk implements TheBoard
     }
 
     /** @param  array<string, mixed>  $content */
-    private function newVersion(StrategyDecision $decision, ?StrategyDecisionVersion $last, array $content, User $by): StrategyDecisionVersion
+    private function newVersion(StrategyDecision $decision, ?StrategyDecisionVersion $last, array $content, ?User $by): StrategyDecisionVersion
     {
         $from = $last === null ? [] : $last->only(['question', 'scope', 'baseline', 'options', 'weights', 'weights_because', 'assumptions', 'chosen', 'because', 'responsible_id', 'holds_until', 'measure']);
         $version = StrategyDecisionVersion::query()->create([
             ...$from, ...$content, 'legal_entity_id' => $decision->legal_entity_id, 'decision_id' => $decision->id, 'version' => ($last->version ?? 0) + 1, 'instead_of_id' => $last?->id,
-            'revision' => ($last->revision ?? 0) + 1, 'state' => StrategyDecisionVersion::DRAFT, 'writers' => [(int) $by->id],
+            'revision' => ($last->revision ?? 0) + 1, 'state' => StrategyDecisionVersion::DRAFT, 'writers' => $by === null ? [] : [(int) $by->id],
         ]);
         $this->layEvidence($version);
 

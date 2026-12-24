@@ -79,6 +79,10 @@ return [
     'severity' => ['critical' => 'critical', 'high' => 'high', 'medium' => 'medium', 'low' => 'low'],
     'urgency' => ['now' => 'Now', 'soon' => 'Soon', 'later' => 'When there is time'],
     'states' => ['open' => 'Open', 'taken' => 'Somebody has it', 'snoozed' => 'Put off', 'muted' => 'Muted', 'settled' => 'Not found any more', 'closed' => 'Closed'],
+    'account' => [
+        'forecast' => 'Forecasts of :name', 'forecasts' => ['within' => 'Within what was foretold', 'outside' => 'Outside it'], 'incidents' => 'What people said of the incidents',
+        'too_few' => 'Too few forecasts were checked to say how good they are: :count', 'nobody_judged' => 'Nobody has judged an incident yet.',
+    ],
     'verdicts' => ['right' => 'It was right', 'false_alarm' => 'False alarm', 'known' => 'Known already'],
     'outcomes' => ['reached' => 'It worked', 'partly' => 'It worked in part', 'missed' => 'Nothing moved', 'worse' => 'It got worse', 'unknown' => 'It cannot be told'],
     'proposal_states' => ['suggested' => 'Suggested by the center', 'proposed' => 'Waits for approval', 'adopted' => 'Approved and in force', 'refused' => 'Refused', 'withdrawn' => 'Taken back'],

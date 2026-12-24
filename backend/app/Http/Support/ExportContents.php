@@ -39,6 +39,7 @@ final class ExportContents
      */
     private const AD_HOC_VIEW_PERMISSIONS = [
         'transfer_pricing_workpaper' => [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW],
+        'strategy_research' => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
         'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],

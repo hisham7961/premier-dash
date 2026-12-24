@@ -36,11 +36,11 @@ final readonly class Measures
     {
         $isOwn = $given['metric'] === self::OWN;
 
-        if (! $isOwn && ! in_array($given['metric'], $this->figures->ids(), true)) {
+        if (! $isOwn && ! in_array($given['metric'], CompanyFigures::ids(), true)) {
             return [null, ['figure_is_not_known']];
         }
 
-        $needs = $isOwn ? [] : $this->figures->needs($who->company, $given['metric']);
+        $needs = $isOwn ? [] : $this->figures->needs($who->company, [$given['metric']]);
 
         if (! Packet::mayRead($by, (int) $who->company->id, $needs)) {
             return [null, ['figure_is_not_open_to_you']];

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Board;
 
 use App\Domain\Access\AuditLogger;
-use App\Models\LegalEntity;
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions;
 use App\Models\StrategyBoardSession;
 use App\Models\StrategyCalibration;
 use App\Models\StrategyRecommendationMark;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -71,10 +73,10 @@ final readonly class Calibrations
     }
 
     /** Counted anew from the marks that stand, so one that was taken back counts no more from that moment. */
-    public function isLessSure(LegalEntity $company, string $kind): bool
+    public function isLessSure(int $company, string $kind): bool
     {
-        return StrategyCalibration::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('kind', $kind)->where('state', StrategyCalibration::IN_FORCE)->exists()
-            && self::isOften(self::counts((int) $company->id, $kind));
+        return StrategyCalibration::query()->whateverItNeeds()->where('legal_entity_id', $company)->where('kind', $kind)->where('state', StrategyCalibration::IN_FORCE)->exists()
+            && self::isOften(self::counts($company, $kind));
     }
 
     /** @return list<string> */
@@ -97,17 +99,28 @@ final readonly class Calibrations
                 'state' => $isTaken ? StrategyCalibration::IN_FORCE : ($before === StrategyCalibration::IN_FORCE ? StrategyCalibration::ENDED : StrategyCalibration::DISMISSED),
                 'reviewed_by' => $by->id, 'reviewed_at' => now(), 'review_note' => $note, 'ended_at' => $isTaken ? null : now(),
             ])->save();
-            $this->audit->log('strategy.board.calibrated', $held, ['before' => ['state' => $before], 'after' => ['state' => $held->state]], ['kind' => $held->kind], actor: $by);
+            $this->audit->log('strategy.board.calibrated', $held, ['state' => ['from' => $before, 'to' => $held->state]], ['kind' => $held->kind], actor: $by);
             $calibration->setRawAttributes($held->getAttributes(), true);
 
             return [];
         });
     }
 
-    /** @return array<string, int> by mark, of those that stand, by people who may still see the decision center of the company */
+    /**
+     * The marks that stand. One of somebody who may not see the center of this company any more counts no more.
+     *
+     * @return Collection<int, StrategyRecommendationMark>
+     */
+    private static function standing(int $company, string $kind): Collection
+    {
+        return StrategyRecommendationMark::query()->whateverItNeeds()->with('by')->where('legal_entity_id', $company)->where('kind', $kind)->whereNull('taken_back_at')->orderBy('id')->get()
+            ->filter(static fn (StrategyRecommendationMark $one): bool => $one->by->is_active && CompanyAuthority::holdsForEntity($one->by, Permissions::STRATEGY_VIEW, $company))->values();
+    }
+
+    /** @return array<string, int> by mark */
     public static function counts(int $company, string $kind): array
     {
-        $rows = StrategyRecommendationMark::query()->whateverItNeeds()->where('legal_entity_id', $company)->where('kind', $kind)->whereNull('taken_back_at')->get(['mark']);
+        $rows = self::standing($company, $kind);
 
         return array_map(static fn (string $mark): int => $rows->where('mark', $mark)->count(), array_combine(StrategyRecommendationMark::MARKS, StrategyRecommendationMark::MARKS));
     }
@@ -132,7 +145,7 @@ final readonly class Calibrations
             return;
         }
 
-        $ids = StrategyRecommendationMark::query()->whateverItNeeds()->where('legal_entity_id', $company)->where('kind', $kind)->whereNull('taken_back_at')->orderBy('id')->pluck('id')->all();
+        $ids = self::standing($company, $kind)->modelKeys();
 
         if ($live !== null) {
             $live->forceFill(['counts' => $counts, 'mark_ids' => $ids])->save();

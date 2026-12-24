@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\Insights\Watch\Ahead;
 use App\Domain\Strategy\Approval\ApprovedRecords;
+use App\Domain\Strategy\Contracts\AnswersForItself;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
@@ -20,6 +21,7 @@ use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\GuardFollow;
 use App\Domain\Strategy\Guard\GuardHears;
 use App\Domain\Strategy\Guard\GuardLook;
+use App\Domain\Strategy\Guard\HowTheGuardiansDid;
 use App\Domain\Strategy\Guard\OtherParts;
 use App\Domain\Strategy\Guard\RemedyDesk;
 use App\Domain\Strategy\Guard\WhatTheGuardiansTell;
@@ -39,6 +41,7 @@ final class GuardProvider extends ServiceProvider
 
         $this->app->tag([GuardLook::class, GuardFollow::class], TakesATurn::class);
         $this->app->tag(GuardHears::class, HearsOfAChange::class);
+        $this->app->tag(HowTheGuardiansDid::class, AnswersForItself::class);
 
         foreach ([SaysWhatWaits::class, TellsTheTower::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class] as $surface) {
             $this->app->tag(WhatTheGuardiansTell::class, $surface);

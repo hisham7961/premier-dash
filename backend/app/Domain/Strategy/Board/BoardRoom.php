@@ -97,7 +97,7 @@ final readonly class BoardRoom
 
         $packet = $this->maker->make($who, $version);
         $options = Criteria::weigh($packet, $version);
-        $told = Recommendation::from($options, $model, $number, $packet, $version, $this->calibrations->isLessSure($who->company, $kind));
+        $told = Recommendation::from($options, $model, $number, $packet, $version, $this->calibrations->isLessSure((int) $who->company->id, $kind));
         $voices = Voices::speak($packet, $options, $model, $number, $version);
         $audit = array_find($voices, static fn (array $one): bool => $one['voice'] === Voices::AUDIT);
 

@@ -15153,6 +15153,15 @@ export default {
                     held: 'Report kept past its end',
                 },
                 strategy: {
+                    decision: {
+                        opened: 'Decision opened',
+                        moved: 'Decision went on to another state',
+                    },
+                    board: {
+                        lesson_reviewed: 'Lesson from a decision approved or retired',
+                        calibrated: 'How sure recommendations of a kind are told was changed',
+                        words_refused: 'Words of a model about a meeting turned down for their numbers',
+                    },
                     center: {
                         turned_on: 'Strategic center turned on',
                         turned_off: 'Strategic center turned off',
