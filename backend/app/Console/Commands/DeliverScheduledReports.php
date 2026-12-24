@@ -122,7 +122,7 @@ class DeliverScheduledReports extends Command
             }
 
             try {
-                $made = $this->deliver($schedule, $runner, $companies, $selection, $entities, $notices, $now);
+                $made = $this->deliver($schedule, $runner, $companies, $selection, $entities, $notices, $turn->dueAt ?? $now);
                 $made ? $delivered++ : $stoodAside++;
             } catch (Throwable $e) {
                 // The slot stays claimed. A report that failed because its data is wrong
@@ -184,7 +184,7 @@ class DeliverScheduledReports extends Command
     /**
      * Produce one schedule's file as its owner, or record why not. Whether there is a file.
      */
-    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities, NotificationDispatcher $notices, CarbonImmutable $now): bool
+    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities, NotificationDispatcher $notices, CarbonImmutable $day): bool
     {
         $user = $schedule->user;
 
@@ -240,10 +240,11 @@ class DeliverScheduledReports extends Command
         }
 
         // The preset is asked for only where there is one: `custom` is not a preset and asking for it
-        // failed every delivery of a schedule with dates of its own.
+        // failed every delivery of a schedule with dates of its own. Counted from the day it was due, so
+        // that one made late is of the days its reader waited for and the next one leaves none out.
         $range = $definition->range === 'custom' && $definition->start !== null && $definition->end !== null
             ? DateRange::of(CarbonImmutable::parse($definition->start), CarbonImmutable::parse($definition->end), 'custom')
-            : DateRange::preset($definition->range ?? 'last_30_days');
+            : DateRange::preset($definition->range ?? 'last_30_days', $day);
 
         $filters = [
             'from' => $range->start->toDateString(),
