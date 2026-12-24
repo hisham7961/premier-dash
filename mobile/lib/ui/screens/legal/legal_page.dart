@@ -15,10 +15,10 @@ import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/own_page.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../center/center_frame.dart';
 import '../filter_sheet.dart';
 import 'legal_modules.dart';
 import 'legal_nav.dart';
@@ -168,9 +168,6 @@ class _LegalPageState extends State<LegalPage> {
 
   String get _page => widget.page ?? widget.module.page;
 
-  /// Asked here as well as by the navigation, because a page is also opened from an alert, a task or
-  /// a search hit, and a role can be taken away while the page is on the screen. What is turned off for
-  /// everything this reader can open is still reached by an alert or a link, and says so.
   bool get _isOpen => widget.auth.user?.opens(_page) ?? false;
 
   /// An adviser from outside reads for the one business that engaged them: they choose among no
@@ -234,50 +231,40 @@ class _LegalPageState extends State<LegalPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: ScreenTitle(widget.title),
-      actions: [
-        if (_isOpen) ...widget.actions,
-        if (!_fromOutside) ScopePill(filters: widget.filters, compact: true),
-      ],
-    ),
-    floatingActionButton: _isOpen && !_rests ? widget.floatingAction : null,
-    bottomNavigationBar: _isOpen ? widget.foot : null,
-    body: SectionedPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LegalNav(current: widget.module, auth: widget.auth, filters: widget.filters),
-          if (!_isOpen)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              child: ClosedPage(auth: widget.auth, page: _page),
-            )
-          else if (_ofEvery)
-            // Not of the companies chosen at the top, so it stands while they change: a record opened
-            // out of it can bring another one into view.
-            _regions(
-              context,
-              null,
-              _scope.directoryFor(_companies) ?? const {},
-              entities: _entitiesIn(_scope.directoryFor(_companies)),
-            )
-          else if (widget.entity)
-            AsyncSection<Map<String, dynamic>>(
-              key: ValueKey(_companiesKey),
-              initial: _scope.directoryFor(_companies),
-              load: _directory,
-              rows: 4,
-              panel: true,
-              builder: _forEntity,
-            )
-          else
-            _regions(context, null, const {}),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => CenterFrame(
+    title: widget.title,
+    auth: widget.auth,
+    page: _page,
+    nav: LegalNav(current: widget.module, auth: widget.auth, filters: widget.filters),
+    actions: widget.actions,
+    scope: _fromOutside ? null : ScopePill(filters: widget.filters, compact: true),
+    floatingAction: _rests ? null : widget.floatingAction,
+    foot: widget.foot,
+    body: _body,
   );
+
+  Widget _body(BuildContext context) {
+    // Not of the companies chosen at the top, so it stands while they change: a record opened out of
+    // it can bring another one into view.
+    if (_ofEvery) {
+      return _regions(
+        context,
+        null,
+        _scope.directoryFor(_companies) ?? const {},
+        entities: _entitiesIn(_scope.directoryFor(_companies)),
+      );
+    }
+    if (!widget.entity) return _regions(context, null, const {});
+
+    return AsyncSection<Map<String, dynamic>>(
+      key: ValueKey(_companiesKey),
+      initial: _scope.directoryFor(_companies),
+      load: _directory,
+      rows: 4,
+      panel: true,
+      builder: _forEntity,
+    );
+  }
 
   List<Map<String, dynamic>> _entitiesIn(Map<String, dynamic>? directory) => [
     for (final row in listOf(directory?['data']).whereType<Map<dynamic, dynamic>>())

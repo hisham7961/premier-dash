@@ -1,0 +1,78 @@
+# The strategic center on the phone
+
+One entry of the menu leads into it. Every page of it stands on one frame, which draws the navigation of
+the center, the company in view, what the page is narrowed to, the saved views, and why a page stays
+closed. A page draws its regions and nothing else.
+
+## Adding a page
+
+1. Its address, by its id, in `lib/models/strategy_pages.dart`. The id and the address are the server's
+   (`StrategyPages.php`), and `reader_pages_test.dart` compares the two.
+2. Its row in `pages/<piece>.dart`, with the same name, group and filters as in the web's
+   `lib/strategy/pages/<piece>.js`. A record, or a page that is found by its name alone, stands `behind` another.
+3. Its words in `lib/l10n/strategy/<piece>.dart`, in both tables. The page is called
+   `strategy.<piece>.pages.<name>`.
+4. Its screen:
+
+```dart
+class BrandsScreen extends StatelessWidget {
+  const BrandsScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) => StrategyPage(
+    page: 'strategy.brands',
+    auth: auth,
+    filters: filters,
+    regions: (context, subject) {
+      final brands = BrandsRepository(subject.desk);
+
+      return [
+        AsyncSection(title: ..., load: brands.standing, builder: ...),
+        AsyncSection(title: ..., load: brands.gaps, builder: ...),
+      ];
+    },
+  );
+}
+```
+
+A repository takes the desk (`lib/data/strategy/strategy_desk.dart`) and no company: the desk knows whose
+records are asked for, whether that is one company or several, and what the page takes. The frame makes the
+regions anew when any of that changes, so an answer to what was in view before is dropped. A page never asks
+by a company or a filter it holds itself.
+
+A long list is a region with `PagedRows` in it (`legal/searched_list.dart`): the region loads the first page and the rows
+ask for the next with `subject.desk.read('brands', {'page': page})`. No page asks for everything at once.
+
+What stays on the web is named in `strategyWebOnly` with its reason. Only a form of administration may.
+
+## Links
+
+`strategyLink(context, address, auth: ..., filters: ...)` opens an address of the center, and is null where
+this app has no such page or it is not the reader's. Draw no tap target then. `legalLink` hands over what
+begins with `/strategy/`, so notices, the assistant, tasks and reports open these pages as well. The companies
+that are open are asked for again before anything is drawn.
+
+## Shared parts
+
+| File | What it draws |
+| --- | --- |
+| `parts/said.dart` | `SaidLines`, `StandingChip`, `ConfidenceNote`, `Freshness`, `Coverage` |
+| `parts/statement.dart` | `StatementTile`, `EvidenceList` with what is withheld, `GapsNote` |
+| `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
+| `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies |
+| `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |
+| `parts/compare.dart` | `CompareCards`: a card for each, swiped |
+| `parts/charts.dart` | `ScatterField` and `StepMatrix`, each with its list |
+
+A line over time is `TrendChart`, a ranking `BarList`, a row `RowTile` in a `RowsCard`, a form `FormSheet`.
+What waits for a decision is `WaitingRequest` (`planning_decisions.dart`): it sends back the fingerprint of
+what was shown, asks for the password where the server wants it, and offers nobody a decision on what they
+asked for themselves.
+
+## Tests
+
+`test/strategy_screen.dart` opens a page on answers of the test. `strategy_frame_test.dart` holds the frame,
+`strategy_parts_test.dart` the shared parts, and `strategy_shared_parts_test.dart` what no page may build again.

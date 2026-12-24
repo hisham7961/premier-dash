@@ -201,6 +201,14 @@ void main() {
       'screens/legal/report_line.dart',
       'screens/consolidation/group_links.dart',
       'widgets/ranking.dart',
+      'screens/center/center.dart',
+      'screens/center/center_nav.dart',
+      'screens/center/center_frame.dart',
+      'screens/strategy/strategy_modules.dart',
+      'screens/strategy/strategy_links.dart',
+      'screens/strategy/strategy_nav.dart',
+      'screens/strategy/strategy_page.dart',
+      'screens/strategy/view_bar.dart',
     ]) {
       final asked = RegExp(r"\b(?:can|may|canAt|canSomewhere)\('([\w.]+)'")
           .allMatches(File('lib/ui/$file').readAsStringSync());

@@ -133,6 +133,9 @@ class LegalScope extends ChangeNotifier {
     return (counted as num?)?.toInt() ?? listOf(directory?['data']).length;
   }
 
+  /// The entity that was chosen, whether or not it is among those of the companies in view.
+  int? get entity => _entityId;
+
   void chooseEntity(int id) {
     if (_entityId == id && !_every) return;
     _entityId = id;
