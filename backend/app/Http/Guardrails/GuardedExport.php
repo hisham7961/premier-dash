@@ -16,6 +16,7 @@ use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Definition\ReportSubjects;
+use App\Domain\Strategy\Office\BriefFile;
 use App\Http\Support\Consolidation\RunFile;
 use App\Http\Support\NamedEntities;
 use App\Http\Support\OwnBooksDoor;
@@ -49,6 +50,9 @@ final class GuardedExport
 
     public const AUDIT_FINDINGS = 'audit_findings';
 
+    /** A brief of the strategic center. */
+    public const STRATEGY_BRIEF = BriefFile::VIEW;
+
     public const WORKPAPER = 'transfer_pricing_workpaper';
 
     public const CUSTOM_REPORT = 'custom_report';
@@ -77,7 +81,7 @@ final class GuardedExport
     {
         return match ($subject) {
             self::COMPLIANCE_REPORT => $request->route('entity') === null ? $this->aboutEntities($request, $user) : $this->aboutAnEntity($request, $user, $subject),
-            self::AUDIT_FINDINGS, self::WORKPAPER => $this->aboutAnEntity($request, $user, $subject),
+            self::AUDIT_FINDINGS, self::WORKPAPER, self::STRATEGY_BRIEF => $this->aboutAnEntity($request, $user, $subject),
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),

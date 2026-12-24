@@ -53,7 +53,7 @@ final readonly class CenterInTheSearch
                 continue;
             }
 
-            $name = BriefTelling::nameOf($company)[app()->getLocale()] ?? (string) $company->name;
+            $name = $company->displayName(app()->getLocale());
 
             foreach ($found as $group) {
                 $type = 'strategy.'.$group['type'];

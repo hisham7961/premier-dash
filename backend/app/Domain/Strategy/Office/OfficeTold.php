@@ -48,7 +48,7 @@ final readonly class OfficeTold implements IsFoundBySearch, TellsTheTower
 
                 return array_all(preg_split('/\s+/u', $words) ?: [], static fn (string $word): bool => str_contains(mb_strtolower($title->in('en').' '.$title->in('ar').' '.$one->slot), $word));
             })->take($limit)
-            ->map(static fn (StrategyBrief $one): Found => new Found('office.brief', (int) $one->id, self::titleOf($one)->in(app()->getLocale()), OfficePages::brief($one)))->values()->all();
+            ->map(static fn (StrategyBrief $one): Found => new Found('brief', (int) $one->id, self::titleOf($one)->in(app()->getLocale()), OfficePages::brief($one)))->values()->all();
     }
 
     public static function titleOf(StrategyBrief $brief): Said

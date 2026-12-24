@@ -43,13 +43,14 @@ final readonly class MeetingDesk
     {
         $meeting = StrategyMeeting::query()->createOrFirst(
             ['user_id' => $person->id, 'brief_id' => $brief->id],
-            ['legal_entity_id' => $brief->legal_entity_id, 'language' => $language, 'opened_at' => now()],
+            ['legal_entity_id' => $brief->legal_entity_id, 'language' => $language, 'reports' => [], 'opened_at' => now()],
         );
 
         if ($meeting->wasRecentlyCreated) {
             $this->audit->log('strategy.meeting.opened', $meeting, [], ['brief_id' => (int) $brief->id], actor: $person);
         } elseif ($meeting->ended_at !== null) {
             $meeting->forceFill(['ended_at' => null])->save();
+            $this->audit->log('strategy.meeting.opened', $meeting, [], ['brief_id' => (int) $brief->id], actor: $person);
         }
 
         return $meeting;
@@ -90,6 +91,10 @@ final readonly class MeetingDesk
      */
     public function heldIn(StrategyMeeting $meeting, User $person, int $conversation): array
     {
+        if ($meeting->ai_conversation_id === $conversation) {
+            return [];
+        }
+
         $its = AiConversation::query()->where('user_id', $person->id)->find($conversation);
         // What was said in it is about this company and no other, or it is a conversation of its own.
         $isAboutIt = $its !== null && $its->messages()->where('role', 'user')->where(static fn ($asked) => $asked
@@ -101,6 +106,7 @@ final readonly class MeetingDesk
         }
 
         $meeting->forceFill(['ai_conversation_id' => $its->id])->save();
+        $this->audit->log('strategy.meeting.held_in', $meeting, [], ['conversation_id' => (int) $its->id], actor: $person);
 
         return [];
     }
@@ -116,7 +122,7 @@ final readonly class MeetingDesk
             return ['no_such_report'];
         }
 
-        return DB::transaction(static function () use ($meeting, $report): array {
+        return DB::transaction(function () use ($meeting, $person, $report): array {
             $held = StrategyMeeting::query()->whereKey($meeting->id)->lockForUpdate()->firstOrFail();
             $all = array_values(array_unique([...$held->reports, $report]));
 
@@ -124,16 +130,20 @@ final readonly class MeetingDesk
                 return ['too_many_reports'];
             }
 
-            $held->forceFill(['reports' => $all])->save();
+            if ($all !== $held->reports) {
+                $held->forceFill(['reports' => $all])->save();
+                $this->audit->log('strategy.meeting.report_added', $held, [], ['export_id' => $report], actor: $person);
+            }
 
             return [];
         });
     }
 
-    public function end(StrategyMeeting $meeting): void
+    public function end(StrategyMeeting $meeting, User $person): void
     {
         if ($meeting->ended_at === null) {
             $meeting->forceFill(['ended_at' => now()])->save();
+            $this->audit->log('strategy.meeting.ended', $meeting, [], [], actor: $person);
         }
     }
 

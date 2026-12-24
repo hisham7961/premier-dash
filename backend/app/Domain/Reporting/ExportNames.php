@@ -19,6 +19,7 @@ final class ExportNames
         'budget_variance' => BudgetView::TITLE,
         'reorder' => ReorderView::TITLE,
         'audit_findings' => ['en' => 'Findings of the checks on the books', 'ar' => 'نتائج فحوص الدفاتر'],
+        'strategy_brief' => ['en' => 'Brief of the strategic center', 'ar' => 'موجز المركز الاستراتيجي'],
         'transfer_pricing_workpaper' => ['en' => 'Transfer pricing file', 'ar' => 'ملف تسعير المعاملات'],
         'compliance_report' => ['en' => 'Compliance report', 'ar' => 'تقرير الامتثال'],
         'own_books' => ['en' => 'Statement out of the books kept here', 'ar' => 'قائمة من الدفاتر المحفوظة هنا'],

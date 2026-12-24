@@ -125,7 +125,7 @@ final readonly class FiguresOfTheDays implements SpeaksInABrief
             return null;
         }
 
-        return BigDecimal::of($now->decimal() ?? '0')->minus($was)->multipliedBy(100)->dividedBy($was, 1, RoundingMode::HALF_UP);
+        return BigDecimal::of($now->decimal() ?? '0')->minus($was)->multipliedBy(100)->dividedBy($was, 1, RoundingMode::HalfUp);
     }
 
     /** @param  array<string, mixed>|null  $book */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Office;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
@@ -32,7 +33,7 @@ final readonly class BriefReader
     /** There is something, and not for this reader. */
     public const WITHHELD = 'withheld';
 
-    public function __construct(private EvidenceDesk $evidence) {}
+    public function __construct(private EvidenceDesk $evidence, private AuditLogger $audit) {}
 
     /** @param  list<string>  $first  the sections this reader wants first */
     public function read(StrategyBrief $brief, User $reader, array $first = []): BriefRead
@@ -59,10 +60,10 @@ final readonly class BriefReader
             ];
         }
 
-        if ($first !== []) {
-            $place = array_flip($first);
-            usort($sections, static fn (array $a, array $b): int => ($place[$a['section']] ?? count($place)) <=> ($place[$b['section']] ?? count($place)));
-        }
+        // In the order of what this reader may read. How grave the rest is would be told by where it stands.
+        $place = array_flip($first);
+        $weight = static fn (array $one): array => [$place[$one['section']] ?? count($place), array_search($one['state'], [self::TOLD, self::NOTHING_CHANGED, self::WITHHELD], true), BriefMaker::rank($one['facts'][0]['severity'] ?? '')];
+        usort($sections, static fn (array $a, array $b): int => $weight($a) <=> $weight($b));
 
         $lines = array_values(array_filter($brief->charts, fn (array $one): bool => self::holds($reader, $brief, $one['needs'])));
 
@@ -77,7 +78,7 @@ final readonly class BriefReader
      */
     public function marks(Collection $briefs, User $reader): array
     {
-        $marks = StrategyBriefMark::query()->whereIn('brief_id', $briefs->modelKeys())->orderBy('acknowledged_at')->get()->groupBy('brief_id');
+        $marks = StrategyBriefMark::query()->whereIn('brief_id', $briefs->pluck('id'))->orderBy('acknowledged_at')->get()->groupBy('brief_id');
         $names = User::query()->withTrashed()->whereKey($marks->flatten()->whereNotNull('acknowledged_at')->pluck('user_id')->unique())->pluck('name', 'id');
 
         return $briefs->mapWithKeys(static function (StrategyBrief $brief) use ($marks, $names, $reader): array {
@@ -100,7 +101,11 @@ final readonly class BriefReader
     public function acknowledge(StrategyBrief $brief, User $reader): void
     {
         $this->seen($brief, $reader);
-        StrategyBriefMark::query()->where('brief_id', $brief->id)->where('user_id', $reader->id)->whereNull('acknowledged_at')->update(['acknowledged_at' => now()]);
+        $isNew = StrategyBriefMark::query()->where('brief_id', $brief->id)->where('user_id', $reader->id)->whereNull('acknowledged_at')->update(['acknowledged_at' => now()]) === 1;
+
+        if ($isNew) {
+            $this->audit->log('strategy.brief.acknowledged', $brief, [], [], actor: $reader);
+        }
 
         Notification::query()->where('legal_entity_id', $brief->legal_entity_id)->where('matter', BriefTelling::matterOf($brief))->whereNull('acknowledged_at')
             ->update(['acknowledged_at' => now(), 'acknowledged_by' => $reader->id]);

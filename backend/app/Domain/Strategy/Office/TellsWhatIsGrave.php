@@ -59,7 +59,7 @@ final readonly class TellsWhatIsGrave implements TakesATurn
         $counts = ['found' => 0, 'failed' => 0];
 
         $from = StrategyBriefSetting::query()->where('legal_entity_id', $company->id)->where('tells_from', Severity::HIGH)->exists() ? Severity::HIGH : Severity::CRITICAL;
-        [$sections, $quiet] = $this->maker->heard($who, $days);
+        [$sections, $quiet] = $this->maker->heard($who, $days, graveOnly: true);
         $counts['failed'] = count($quiet['failed']);
 
         foreach ($sections as $section) {
@@ -77,10 +77,10 @@ final readonly class TellsWhatIsGrave implements TakesATurn
             ->where('made_at', '>=', $now->subDays(self::ASKED_AFTER_DAYS)->utc())->orderBy('id')->get() as $brief) {
             try {
                 if ($brief->made_at->greaterThanOrEqualTo($now->subHours(self::TOLD_AGAIN_HOURS))) {
-                    $this->telling->event($company, $brief);
+                    $this->telling->event($brief);
                 }
 
-                $this->telling->unanswered($company, $brief, $now);
+                $this->telling->unanswered($brief, $now);
             } catch (Throwable $e) {
                 report($e);
                 $counts['failed']++;

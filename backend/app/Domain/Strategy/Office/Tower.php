@@ -12,7 +12,6 @@ use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Support\KeptAnswer;
-use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +48,7 @@ final readonly class Tower
     {
         $today = $this->clock->today($who->company);
         $over = DateRange::of($today->subDays($days - 1)->toDateString(), $today->toDateString());
-        $mine = self::placeOf($who->company).':'.$reader->id;
+        $mine = self::placeOf((int) $who->company->id).':'.$reader->id;
 
         if ($again) {
             Cache::put($mine, now()->format('Uu'), KeptAnswer::SECONDS);
@@ -67,7 +66,7 @@ final readonly class Tower
     }
 
     /** Something changed that a card may rest on, so nothing that was kept for this company holds any more. */
-    public static function forget(LegalEntity $company): void
+    public static function forget(int $company): void
     {
         Cache::put(self::placeOf($company), now()->format('Uu'), KeptAnswer::SECONDS * 2);
     }
@@ -108,15 +107,15 @@ final readonly class Tower
         return json_encode([
             self::SHAPE, $company, $days->key(), $who->versionId, $who->digest,
             (int) $reader->id, (bool) $reader->is_owner, $reader->grantedPermissionKeys(), $reader->companyPermissions(), CompanyAuthority::standingAtEntities($reader),
-            Cache::get(self::placeOf($who->company)),
+            Cache::get(self::placeOf((int) $who->company->id)),
             // Whatever a person did in this company stands on the trail, and what was read or found is told as a change.
             DB::table('audit_logs')->where('legal_entity_id', $company)->max('id'),
             DB::table('strategy_briefs')->where('legal_entity_id', $company)->max('id'),
         ], JSON_THROW_ON_ERROR);
     }
 
-    private static function placeOf(LegalEntity $company): string
+    private static function placeOf(int $company): string
     {
-        return 'strategy-tower-moved:'.$company->id;
+        return 'strategy-tower-moved:'.$company;
     }
 }

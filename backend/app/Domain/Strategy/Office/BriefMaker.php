@@ -16,7 +16,6 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Ports\BooksOfACompany;
-use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
@@ -38,7 +37,6 @@ final readonly class BriefMaker
     /** @param  iterable<SpeaksInABrief>  $parts */
     public function __construct(
         private iterable $parts,
-        private CompanyKnowledge $knowledge,
         private LinesOfABrief $lines,
         private EvidenceDesk $evidence,
         private BooksOfACompany $books,
@@ -46,9 +44,8 @@ final readonly class BriefMaker
     ) {}
 
     /** The brief of these days as things are known now. Where nothing is known better, it is the one that is there. */
-    public function make(LegalEntity $company, string $kind, DateRange $days, string $because, ?User $askedBy = null): StrategyBrief
+    public function make(Knowledge $who, string $kind, DateRange $days, string $because, ?User $askedBy = null): StrategyBrief
     {
-        $who = $this->knowledge->of($company);
         [$sections, $quiet] = $this->heard($who, $days);
         [$lines, $noLines] = $this->drawn($who, $kind, $days);
 
@@ -78,12 +75,17 @@ final readonly class BriefMaker
      *
      * @return array{0: list<array<string, mixed>>, 1: array{asked: int, silent: list<array<string, mixed>|null>, failed: list<array<string, mixed>|null>}}
      */
-    public function heard(Knowledge $who, DateRange $days): array
+    public function heard(Knowledge $who, DateRange $days, bool $graveOnly = false): array
     {
         $sections = $silent = $failed = [];
         $asked = 0;
 
         foreach ($this->parts as $part) {
+            // Figures of the books are told and not judged, so nothing grave ever comes from them.
+            if ($graveOnly && $part instanceof FiguresOfTheDays) {
+                continue;
+            }
+
             $asked++;
 
             try {

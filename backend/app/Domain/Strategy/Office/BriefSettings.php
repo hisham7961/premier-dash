@@ -31,10 +31,10 @@ final readonly class BriefSettings
 
     public function __construct(private EntityClock $clock, private AuditLogger $audit) {}
 
-    public function of(LegalEntity $company, User $person): StrategyBriefSetting
+    public function of(int $company, User $person): StrategyBriefSetting
     {
-        return StrategyBriefSetting::query()->where('legal_entity_id', $company->id)->where('user_id', $person->id)->first()
-            ?? new StrategyBriefSetting(['legal_entity_id' => $company->id, 'user_id' => $person->id, 'rhythms' => self::rhythms([]), 'told' => [], 'puts_first' => [], 'tells_from' => 'critical']);
+        return StrategyBriefSetting::query()->where('legal_entity_id', $company)->where('user_id', $person->id)->first()
+            ?? new StrategyBriefSetting(['legal_entity_id' => $company, 'user_id' => $person->id, 'rhythms' => self::rhythms([]), 'told' => [], 'puts_first' => [], 'tells_from' => 'critical']);
     }
 
     /**
@@ -57,11 +57,11 @@ final readonly class BriefSettings
      * @param  array<string, mixed>  $said  only what changes
      * @return array{0: StrategyBriefSetting, 1: list<string>}
      */
-    public function set(LegalEntity $company, User $person, array $said): array
+    public function set(int $company, User $person, array $said): array
     {
         $problems = [];
 
-        if (($said['paused_until'] ?? null) !== null && $said['paused_until'] < $this->clock->today($company)->toDateString()) {
+        if (($said['paused_until'] ?? null) !== null && $said['paused_until'] < $this->clock->today(LegalEntity::query()->findOrFail($company))->toDateString()) {
             $problems[] = 'the_day_has_gone';
         }
 
@@ -74,8 +74,8 @@ final readonly class BriefSettings
         }
 
         return DB::transaction(function () use ($company, $person, $said): array {
-            StrategyBriefSetting::query()->createOrFirst(['legal_entity_id' => $company->id, 'user_id' => $person->id], ['rhythms' => self::rhythms([])]);
-            $setting = StrategyBriefSetting::query()->where('legal_entity_id', $company->id)->where('user_id', $person->id)->lockForUpdate()->firstOrFail();
+            StrategyBriefSetting::query()->createOrFirst(['legal_entity_id' => $company, 'user_id' => $person->id], ['rhythms' => self::rhythms([])]);
+            $setting = StrategyBriefSetting::query()->where('legal_entity_id', $company)->where('user_id', $person->id)->lockForUpdate()->firstOrFail();
             $before = $setting->only(['rhythms', 'puts_first', 'language', 'tells_from', 'answer_within_hours', 'stand_in_id', 'paused_until']);
             $was = $setting->rhythms;
 
@@ -84,7 +84,7 @@ final readonly class BriefSettings
 
                 foreach ($now as $kind => $one) {
                     $now[$kind]['weekdays'] = isset($said['rhythms'][$kind]['weekdays']) ? array_values(array_unique($said['rhythms'][$kind]['weekdays'])) : ($was[$kind]['weekdays'] ?? $one['weekdays']);
-                    // What fell due before somebody asked for it is not made up for.
+                    // What fell due on a day before somebody asked for it is not made up for.
                     $now[$kind]['since'] = ! $one['is_on'] ? null : (($was[$kind]['is_on'] ?? false) ? $was[$kind]['since'] : now()->utc()->toIso8601String());
                 }
 
@@ -103,17 +103,17 @@ final readonly class BriefSettings
      *
      * @return list<array{id: int, name: string}>
      */
-    public function people(LegalEntity $company, User $but): array
+    public function people(int $company, User $but): array
     {
         return array_values(BriefTelling::readersOf($company)->where('id', '!=', $but->id)->sortBy('name')
             ->map(static fn (User $one): array => ['id' => (int) $one->id, 'name' => $one->name])->all());
     }
 
-    private function couldStandIn(LegalEntity $company, User $person, int $other): bool
+    private function couldStandIn(int $company, User $person, int $other): bool
     {
         $one = User::query()->find($other);
 
-        return $one !== null && $other !== (int) $person->id && $one->is_active && CompaniesInReach::whyNot($one, (int) $company->id) === null
-            && CompanyAuthority::holdsForEntity($one, Permissions::STRATEGY_VIEW, (int) $company->id);
+        return $one !== null && $other !== (int) $person->id && $one->is_active && CompaniesInReach::whyNot($one, $company) === null
+            && CompanyAuthority::holdsForEntity($one, Permissions::STRATEGY_VIEW, $company);
     }
 }

@@ -13,6 +13,6 @@ final class OfficeHears implements HearsOfAChange
 {
     public function changed(LegalEntity $company, Change $change): void
     {
-        Tower::forget($company);
+        Tower::forget((int) $company->id);
     }
 }

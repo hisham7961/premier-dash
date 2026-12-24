@@ -23,7 +23,7 @@ final class BriefFile
         $names = static fn (array $parts): string => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (Said $one): string => $one->in($locale), $parts));
 
         return [
-            'title' => $say('title', ['brief' => OfficeTold::titleOf($brief), 'company' => BriefTelling::nameOf($brief->legalEntity)]),
+            'title' => $say('title', ['brief' => OfficeTold::titleOf($brief), 'company' => BriefTelling::nameOf($brief)]),
             'columns' => array_keys(self::COLUMNS), 'types' => array_values(self::COLUMNS),
             'headers' => array_map(static fn (string $one): string => $say('columns.'.$one), array_keys(self::COLUMNS)),
             'rows' => self::rows($read, $say, $locale),

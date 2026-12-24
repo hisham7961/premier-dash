@@ -6,7 +6,7 @@ namespace App\Domain\Strategy\Office;
 
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Waiting;
-use App\Models\LegalEntity;
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -18,14 +18,14 @@ final readonly class WhatWaits
     public function __construct(private iterable $parts) {}
 
     /** @return array{0: list<Waiting>, 1: int} and how many parts could not say */
-    public function of(LegalEntity $company, User $reader): array
+    public function of(Knowledge $who, User $reader): array
     {
         $all = [];
         $failed = 0;
 
         foreach ($this->parts as $part) {
             try {
-                foreach (DB::transaction(static fn (): array => $part->waiting($company, $reader)) as $one) {
+                foreach (DB::transaction(static fn (): array => $part->waiting($who->company, $reader)) as $one) {
                     $all[$one->kind.':'.$one->recordId] = $one;
                 }
             } catch (Throwable $e) {
