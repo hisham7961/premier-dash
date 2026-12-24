@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Models\ExpansionStudy;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\DocumentExpiry;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;

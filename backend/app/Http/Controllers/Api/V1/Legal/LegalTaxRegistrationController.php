@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Approvals\OpenApprovals;
@@ -12,7 +13,6 @@ use App\Domain\Legal\CrossBorder\DeterminationView;
 use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\DomainCoverage;
 use App\Domain\Legal\Tax\FormsAskedFor;
 use App\Domain\Legal\Tax\TaxDisclosure;

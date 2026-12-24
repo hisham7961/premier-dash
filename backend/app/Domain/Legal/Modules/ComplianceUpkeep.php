@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Capabilities\CapabilityStates;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Records\RecordClock;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;

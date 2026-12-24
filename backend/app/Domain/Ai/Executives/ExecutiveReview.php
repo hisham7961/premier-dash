@@ -6,6 +6,7 @@ namespace App\Domain\Ai\Executives;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\AgentRegistry;
@@ -19,7 +20,6 @@ use App\Domain\Ai\Executives\Steps\Risks;
 use App\Domain\Ai\Executives\Steps\Taxes;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Domain\Legal\Officer\ReviewsTogether;

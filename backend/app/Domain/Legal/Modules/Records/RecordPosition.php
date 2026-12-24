@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Records;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Models\ComplianceRecord;
 use Carbon\CarbonImmutable;
 

@@ -118,6 +118,7 @@ class _ShellScreenState extends State<ShellScreen> {
     final reader = widget.auth.user;
     if (reader == null || reader.fromOutside) return;
     widget.filters.setCanCombine(reader.can('reports.view_combined'));
+    widget.filters.keptTwice = reader.companiesKeptTwice;
     // A company that was taken away is chosen no longer, and one that was given can be.
     final held = {for (final company in reader.companies) company.id};
     if (held.isNotEmpty && !setEquals(held, {for (final one in widget.filters.available) one.id})) {
@@ -200,6 +201,7 @@ class _ShellScreenState extends State<ShellScreen> {
     if (user?.fromOutside ?? false) return;
 
     widget.filters.setCanCombine(user?.can('reports.view_combined') ?? false);
+    widget.filters.keptTwice = user?.companiesKeptTwice ?? const [];
 
     final granted = user?.companies ?? const <Company>[];
     final landing = user?.selectedCompanyIds ?? const <int>[];

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Products\BatchView;
 use App\Domain\Legal\Products\ProductClaims;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;

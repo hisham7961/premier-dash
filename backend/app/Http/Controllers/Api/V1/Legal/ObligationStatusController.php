@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\ControlTower;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Status\ConfirmedCritical;
 use App\Domain\Legal\Status\EvaluationReplay;

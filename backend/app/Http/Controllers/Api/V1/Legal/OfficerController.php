@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerMandates;
 use App\Domain\Legal\Worded;

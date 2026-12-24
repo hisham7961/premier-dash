@@ -578,6 +578,21 @@ class _FilterSheetState extends State<_FilterSheet> {
                     ),
                   ],
                 ],
+                if (_companies.length > 1) ...[
+                  const SizedBox(height: 10),
+                  Text(strings('filters.addedUp'), style: Theme.of(context).textTheme.bodySmall),
+                ],
+                for (final pair in filters.keptTwiceIn(_companies)) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    strings('filters.keptTwice', {
+                      'one': isolated(pair.one),
+                      'other': isolated(pair.other),
+                    }),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: PremierColors.of(context).warning),
+                  ),
+                ],
               ],
 
               const SizedBox(height: 18),

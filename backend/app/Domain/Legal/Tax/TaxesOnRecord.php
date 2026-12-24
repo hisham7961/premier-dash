@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\Book;
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalTaxBookEntry;

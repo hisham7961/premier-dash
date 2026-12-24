@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityRecords;

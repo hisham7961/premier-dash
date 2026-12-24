@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\DataRooms;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDocument;

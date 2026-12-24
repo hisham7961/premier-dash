@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Documents\DocumentDisclosure;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;

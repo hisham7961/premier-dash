@@ -11573,6 +11573,9 @@ export default {
         // account: with one, the heading would be the same word above every company.
         connection: 'Odoo connection',
         selectConnection: 'Select all',
+        // Several companies together are a view for running the business and no consolidation.
+        addedUp: 'What these companies have is added up as it stands. What they sold to each other is still in it.',
+        keptTwice: '{one} and {other} look like one business kept in two Odoo accounts. Together, its figures are counted twice.',
     },
     range: {
         today: 'Today',

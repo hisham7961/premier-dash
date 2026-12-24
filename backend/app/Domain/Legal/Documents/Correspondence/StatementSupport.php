@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Documents\Reading\Passages;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Products\ProductCaseInTheOpen;
 use App\Domain\Legal\Rules\RulesInForce;

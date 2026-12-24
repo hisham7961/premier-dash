@@ -6,9 +6,9 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Book;
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\LegalAuthority;
 use App\Models\LegalCorrespondence;

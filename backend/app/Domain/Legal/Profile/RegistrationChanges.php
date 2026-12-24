@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Profile;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\WaitingChange;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalRegistrationKind;
 use App\Jobs\ReevaluateAfterChange;
 use App\Models\Approval;

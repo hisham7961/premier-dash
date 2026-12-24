@@ -7350,6 +7350,8 @@ const Map<String, String> _en = {
   'filters.includingTax': 'Including tax',
   'filters.excludingTax': 'Excluding tax',
   'filters.allCompanies': 'All companies',
+  'filters.addedUp': 'What these companies have is added up as it stands. What they sold to each other is still in it.',
+  'filters.keptTwice': '{one} and {other} look like one business kept in two Odoo accounts. Together, its figures are counted twice.',
   'filters.nCompanies': '{n} companies',
   'filters.nCompaniesOne': '1 company',
   // The same key and the same words as the web's `scope.companiesShown`, so the two clients
@@ -22549,6 +22551,8 @@ const Map<String, String> _ar = {
   'filters.includingTax': 'شامل الضريبة',
   'filters.excludingTax': 'غير شامل الضريبة',
   'filters.allCompanies': 'كل الشركات',
+  'filters.addedUp': 'تُجمع أرقام هذه الشركات كما هي، ويبقى فيها ما باعته بعضها لبعض.',
+  'filters.keptTwice': 'يبدو أن {one} و{other} منشأة واحدة محفوظة في حسابين على أودو. إذا جُمعتا حُسبت أرقامها مرتين.',
   // Arabic counts a company in four shapes and this key had only one of them, so a scope of
   // two companies read «٢ شركات» where Arabic wants «شركتان», and a scope of one read
   // «١ شركات». The web dictionary has carried all four all along; these make the two clients

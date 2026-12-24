@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Governance;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;

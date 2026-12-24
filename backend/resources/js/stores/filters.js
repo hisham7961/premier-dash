@@ -112,6 +112,28 @@ export function companyGroups(companies) {
 }
 
 /**
+ * Of the chosen companies, the pairs that look like one business kept in two Odoo accounts, by name.
+ *
+ * The server says which look alike (`companies_kept_twice`), among the companies this reader holds.
+ * Chosen together their figures are added, and such a business is then counted twice.
+ *
+ * @param {Array<{company_id: number, other_company_id: number}>|undefined} pairs
+ * @param {Array<object>} companies  those the reader may choose between
+ * @param {number[]} chosen
+ * @returns {Array<{one: string, other: string}>}
+ */
+export function keptTwiceAmong(pairs, companies, chosen) {
+    const nameOf = (id) => {
+        const found = chosen.includes(id) ? companies.find((company) => company.id === id) : undefined;
+        return found?.display_name ?? found?.name;
+    };
+
+    return (pairs ?? [])
+        .map((pair) => ({ one: nameOf(pair.company_id), other: nameOf(pair.other_company_id) }))
+        .filter((pair) => pair.one && pair.other);
+}
+
+/**
  * The account whose figures are on the screen, or null when naming one would say nothing.
  *
  * Null in four cases, all of them honest silence rather than a gap: the reader holds companies

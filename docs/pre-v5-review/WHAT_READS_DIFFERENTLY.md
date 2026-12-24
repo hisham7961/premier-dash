@@ -16,6 +16,9 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | Subscriptions | What ended on the first day of a period belongs to its opening; running contracts have no completed lifetime; renewals in another currency are in the total at today's rate |
 | Several figures that read as certain | Read as estimated: what is left of a budget, cash that rests on assumptions, simulated figures |
 | Products, brands and customers on the sales page | A sale in another currency between midnight and 03:00 in Kuwait takes the rate of its day in Kuwait. A customer written in two ways is always given the same name |
+| An expense whose approved kind is taken back | Counts as not known again in periods that are open. Closed periods keep what they said |
+| The entries behind a part of an older group report | Appear also where the kind of an account changed after the report was finished. The list was empty |
+| A plan that dates the passing of a limit out of books kept here | Says how complete those books are |
 
 ## Goods
 | Where | What changed |
@@ -25,6 +28,8 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | Low stock | Longer: products that are sold out are in it |
 | Lists by what a product is worth | A product whose worth is not known stands last, where it stood as if it were worth nothing |
 | Expiring lots | Only what is still on the shelf. Lots that Odoo ties to no company appear |
+| Quantities over two Odoo accounts | Added where both name the same reference unit. Before, a unit category counted as the same where its number was, whatever each account means by it |
+| Batches in the compliance centre that Odoo ties to no company | Listed for a company that has or had them, and where they lie with nobody |
 | Purchases by month, company, supplier | A corrected order moves with its lines at once |
 | Sales and purchases by brand | Brands given by hand count at once. Where no brand rule is active this can be a large change |
 
@@ -52,6 +57,8 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | The audit trail | An entry about figures of a company is shown to whoever holds that company |
 | Something approved and not yet done | Has to be approved again where the person who approved it lost the company or the permission since |
 | Reports and recurring tasks whose day was missed | Come late, once, and name the day they were due |
+| Records of the books that wait for a review or an approval | Stand in "My work" as one line for each company, for whoever may answer them. The page of approvals lists each |
+| Choosing several companies | Says that their figures are added as they stand, with what they sold to each other still in them. Two companies of two Odoo accounts that look like one business are named, because its figures are counted twice there |
 
 ## The ledger
 Seven permissions over journals are new. They are given by name, for a company, and no role holds them; the owner has them as owner.

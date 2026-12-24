@@ -213,6 +213,7 @@ bash tools/bench/scope-selfcheck.sh storage/bench
 | `--user` | the first owner who can sign in | Whose permissions the requests carry |
 | `--filter` | — | Substrings of case names, comma-separated; a case matching any is kept |
 | `--reverse` | off | Run the kept cases back to front |
+| `--later` | off | A file that a worker writes is timed to the answer that says so (202), and nobody writes it. Without it such a case is a failure |
 | `--json` | — | Write the results as JSON as well |
 
 The period under test is read from the data rather than assumed, so a dataset whose trading
@@ -279,6 +280,7 @@ around them by a person.
 | `second-connection.php` | Copies the whole mirror into a second Odoo connection, keeping every `odoo_id` exactly as it was, so the two accounts collide on source identity throughout — §48's "overlapping Odoo IDs between connections", and the only fixture in which a record merged on `odoo_id` alone would produce a visibly wrong figure. Local keys are offset; foreign keys inside the copy set move with them; the rate calendar is rebuilt at the end. |
 | `residual-forms.php` | Times the correlated and pre-aggregated forms of the receivables-residual query against each other, checks they return the same number to the last decimal, and prints both plans. |
 | `currency-months.php` | Counts the currency-months `MissingCurrencyRates` has to cover — which is what the per-month `exists()` loop it replaced cost in queries — and reports what the current form costs. |
+| `against.sh` | Two releases, each on tables of its own making: the release before is asked on the database as it left it, a copy is brought to this release by its own migrations and asked the same, and `publish.py --against=` writes the tables of `docs/pre-v5-review/PERFORMANCE_RESULTS.md`. `BEFORE=<commit> bash tools/bench/against.sh <database>` |
 | `before-after.sh` | The three passes published in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`: the PHP conversion fold with the ceiling lifted, the PHP fold as shipped, and the SQL fold — run back to back on one machine state, because figures taken on different machines are not comparable. Writes three JSON files. |
 | `before-after-table.py` | Turns those three files into the markdown tables in that document. |
 | `statements.php` | One case, with every statement it runs timed; `EXPLAIN ANALYZE` on a chosen statement; which statements repeat; and a statement run with and without PostgreSQL JIT. This is where a published root cause comes from. |

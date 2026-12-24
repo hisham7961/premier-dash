@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentRegister;
-use App\Domain\Legal\EntityClock;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use Illuminate\Console\Command;

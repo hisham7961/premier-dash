@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Documents\Correspondence\Days;
-use App\Domain\Legal\EntityClock;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;

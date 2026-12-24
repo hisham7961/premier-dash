@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Packs;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Monitoring\ImpactFigure;
 use App\Domain\Legal\Obligations\DeadlineResolver;

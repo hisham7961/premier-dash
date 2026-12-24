@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Turn;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Officer\OfficerMandates;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\Officer\OfficerWords;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Books;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Derived\OwnBooks;
-use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\LegalAccountingEntry;

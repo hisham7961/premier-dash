@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal\Modules;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Models\AuditLog;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Books;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Derived\EntriesRead;
 use App\Domain\Legal\Derived\OwnBooks;
-use App\Domain\Legal\EntityClock;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
 use App\Models\LegalEntity;

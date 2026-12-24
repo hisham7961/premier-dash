@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\ControlTower;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Obligations\DutiesOfAnActivity;
 use App\Domain\Legal\Obligations\EarlierPeriods;

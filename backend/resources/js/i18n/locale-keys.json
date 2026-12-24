@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 17626,
-    "web_count": 15633,
-    "handset_count": 13290,
+    "count": 17628,
+    "web_count": 15635,
+    "handset_count": 13292,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -3604,6 +3604,7 @@
         "filesAside.subtitle",
         "filesAside.title",
         "filesAside.waiting",
+        "filters.addedUp",
         "filters.allCompanies",
         "filters.apply",
         "filters.companies",
@@ -3614,6 +3615,7 @@
         "filters.end",
         "filters.excludingTax",
         "filters.includingTax",
+        "filters.keptTwice",
         "filters.nCompanies",
         "filters.nCompanies.one",
         "filters.nCompanies.other",

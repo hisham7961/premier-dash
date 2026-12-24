@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Work\TaskBoard;
