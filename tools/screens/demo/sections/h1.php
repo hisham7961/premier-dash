@@ -13,8 +13,6 @@ declare(strict_types=1);
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
-use App\Domain\Legal\Fetch\HostResolver;
-use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Monitoring\SourceChanges;
@@ -25,6 +23,7 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Work\StandingTasks;
 use App\Domain\Notifications\NotificationEngine;
+use App\Domain\Support\HostNames;
 use App\Jobs\CheckLegalSource;
 use App\Jobs\OpenStandingTask;
 use App\Jobs\WatchLegalEntity;
@@ -39,6 +38,7 @@ use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
+use App\Models\ResearchHost;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
@@ -151,8 +151,9 @@ return static function (LegalDemoWorld $world): void {
         ]);
 
         // ── The texts the rules rest on ─────────────────────────────────────────────────────
-        config(['premier.legal.fetch.allowed_hosts' => ['tax.example.gov']]);
-        app()->instance(HostResolver::class, new class extends HostResolver
+        config(['premier.legal.fetch.allowed_hosts' => ['tax.example.gov'], 'premier.research.seconds_between' => 0]);
+        ResearchHost::query()->updateOrCreate(['host' => 'tax.example.gov'], ['robots' => ResearchHost::ROBOTS_NONE, 'robots_read_at' => now()]);
+        app()->instance(HostNames::class, new class extends HostNames
         {
             public function resolve(string $host): array
             {
@@ -165,7 +166,7 @@ return static function (LegalDemoWorld $world): void {
         $look = static function (LegalSource $source, string $body, int $status = 200): void {
             Http::swap(new Factory);
             Http::fake(['*' => Http::response($body, $status, ['Content-Type' => 'text/html; charset=utf-8'])]);
-            (new CheckLegalSource((int) $source->id))->handle(app(SourceFetcher::class), app(SourceRegistry::class));
+            app()->call([new CheckLegalSource((int) $source->id), 'handle']);
         };
         $source = function (Jurisdiction $place, string $path, string $en, string $ar, array $more = [], bool $mayRead = true) use ($owner, $second): LegalSource {
             $this->scopeTo($owner);
