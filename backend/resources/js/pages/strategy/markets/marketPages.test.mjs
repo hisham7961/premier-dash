@@ -94,6 +94,8 @@ test('chosen markets are asked for by name, and a filter goes to the server', as
     assert.equal(asked(page, '/market-comparison').at(-1).query.get('offer'), 'offer:cream');
     const gaps = await open('gaps?of=3');
     assert.equal(asked(gaps, '/market-gaps').at(-1).query.get('market'), '3');
+    await gaps.click('Beard oil');
+    assert.deepEqual([gaps.where().query.gap, gaps.where().query.of], ['2', '3'], 'a gap opens over the list it was found in');
     const partners = await open('partners?works_in=OM');
     assert.equal(asked(partners, '/partners').at(-1).query.get('country'), 'OM');
 });

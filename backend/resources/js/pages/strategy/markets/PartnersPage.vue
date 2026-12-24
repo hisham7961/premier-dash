@@ -70,7 +70,7 @@ const name = () => dialog.ask(forms.namePartner((body) => center.post('/partners
         <template #cell-name="{ row }"><span class="party"><OpenableName :to="link(row)"><bdi>{{ inLocale(row, 'name', locale) }}</bdi></OpenableName><small>{{ about(row) }}</small></span></template>
         <template #cell-places="{ row }">{{ row.markets.length > 0 ? formatList(row.markets.map((place) => inLocale(place, 'name', locale)), locale) : t('strategy.parts.notKnown') }}</template>
         <template #cell-fit="{ row }"><bdi v-if="pointsOf(row.fit?.value, locale)" class="score">{{ isolateFigures(t('strategy.parts.score.of', { value: pointsOf(row.fit.value, locale) })) }}</bdi><span v-else class="none">{{ t('strategy.markets.ranking.noScore') }}</span></template>
-        <template #cell-known="{ row }"><span class="num">{{ shareOf(row.fit?.coverage, locale) ?? t('strategy.parts.notKnown') }}</span></template>
+        <template #cell-known="{ row }"><span v-if="shareOf(row.fit?.coverage, locale)" class="num">{{ shareOf(row.fit.coverage, locale) }}</span><span v-else class="none">{{ t('strategy.parts.notKnown') }}</span></template>
         <template #cell-state="{ row }"><StatusChip :tone="STATE_TONES[row.state.value]" :label="labelOf(row.state, locale)" /></template>
       </DataTable>
       <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">

@@ -9,6 +9,7 @@ import GapRecord from '../../../components/strategy/markets/GapRecord.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenedRecord from '../../../components/strategy/know/OpenedRecord.vue';
+import OpenableName from '../../../components/OpenableName.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -74,7 +75,7 @@ const enter = () => dialog.ask(forms.enterGap((body) => center.post('/market-gap
       </FilterBar>
       <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource">
         <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows">
-          <template #cell-subject="{ row }"><span class="named"><router-link :to="{ query: { ...route.query, gap: row.id } }"><bdi>{{ inLocale(row, 'subject', locale) }}</bdi></router-link><small>{{ isolateFigures(about(row)) }}</small></span></template>
+          <template #cell-subject="{ row }"><span class="named"><OpenableName :to="{ path: '/strategy/gaps', query: { ...route.query, gap: row.id } }"><bdi>{{ inLocale(row, 'subject', locale) }}</bdi></OpenableName><small>{{ isolateFigures(about(row)) }}</small></span></template>
           <template #cell-asked="{ row }">{{ isolateFigures(first(row.asked)) }}</template>
           <template #cell-against="{ row }">{{ isolateFigures(first(row.against)) }}</template>
           <template #cell-state="{ row }"><StatusChip :tone="STATE_TONES[row.state.value]" :label="labelOf(row.state, locale)" /></template>

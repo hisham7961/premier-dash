@@ -86,7 +86,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
           <DataTable :columns="columns" :rows="triedRows(tried[row.key])">
             <template #cell-name="{ row: one }"><span class="tried__price">{{ isolateFigures(priceName(one)) }}</span></template>
             <template #cell-left="{ row: one }"><FigureValue :metric="one.left" /></template>
-            <template #cell-share="{ row: one }"><span class="num">{{ isAvailable(one.left_percent) ? formatPercent(one.left_percent.value, { locale, decimals: 1 }) : t('strategy.parts.notKnown') }}</span></template>
+            <template #cell-share="{ row: one }"><span v-if="isAvailable(one.left_percent)" class="num">{{ formatPercent(one.left_percent.value, { locale, decimals: 1 }) }}</span><span v-else>{{ t('strategy.parts.notKnown') }}</span></template>
             <template #cell-covers="{ row: one }"><StatusChip :tone="one.covers_the_cost === null ? 'neutral' : one.covers_the_cost ? 'positive' : 'danger'" :label="one.covers_the_cost === null ? t('strategy.parts.notKnown') : word(one.covers_the_cost ? 'coversYes' : 'coversNo')" /></template>
           </DataTable>
           <p>{{ isolateFigures(word('restsOn', { of: restsOn(tried[row.key]) })) }} {{ word('notKept') }}</p>
