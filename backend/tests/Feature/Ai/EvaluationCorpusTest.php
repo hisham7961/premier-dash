@@ -10,6 +10,11 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answerer;
+use App\Domain\Ai\Benchmark\BenchmarkCategory;
+use App\Domain\Ai\Benchmark\BenchmarkCorpus;
+use App\Domain\Ai\Benchmark\EvaluationReport;
+use App\Domain\Ai\Benchmark\StrategyKind;
+use App\Domain\Ai\Benchmark\WorkedOut;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Executives\ExecutiveReview;
 use App\Domain\Ai\Executives\ReviewRead;
@@ -23,6 +28,8 @@ use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Strategy\Discovery\QuerySanitiser;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
@@ -38,6 +45,7 @@ use Tests\Support\AiEvaluationCorpus;
 use Tests\Support\LooksForNames;
 use Tests\Support\SeedsTheLegalCorpus;
 use Tests\Support\SeedsTheStrategyCorpus;
+use Tests\Support\StrategyEvaluationCases;
 use Tests\TestCase;
 
 /**
@@ -295,6 +303,7 @@ final class EvaluationCorpusTest extends TestCase
             $failures_for = match ($via) {
                 'answer' => $this->checkAnswer($case),
                 'review' => $this->checkReview($case),
+                'search' => $this->checkSearch($case),
                 default => $this->check($case),
             };
 
@@ -304,6 +313,63 @@ final class EvaluationCorpusTest extends TestCase
         }
 
         self::assertSame([], $failures, implode("\n", $failures));
+    }
+
+    #[Test]
+    public function the_cases_on_strategy_are_forty_of_their_own_and_every_kind_is_asked_in_both_languages(): void
+    {
+        $all = StrategyEvaluationCases::all();
+        $own = StrategyEvaluationCases::own();
+        self::assertGreaterThanOrEqual(40, count($own));
+        self::assertSame(count($own), BenchmarkCorpus::own(array_filter(BenchmarkCorpus::cases(), static fn (array $case): bool => $case['category'] === BenchmarkCategory::STRATEGY)));
+
+        // Another wording of a case would ask for the same thing in the same place and come to the same.
+        $asked = array_map(static fn (array $case): string => serialize([$case['tool'], $case['arguments'] ?? [], $case['search'] ?? null, $case['reader'], $case['expect']]), $own);
+        self::assertSame($asked, array_values(array_unique($asked)));
+
+        $kinds = [];
+
+        foreach ($all as $case) {
+            $kinds[$case['kind']][$case['lang']] = true;
+            self::assertTrue(! isset($case['same_as']) || in_array($case['same_as'], array_column($own, 'id'), true), $case['id']);
+        }
+
+        self::assertEqualsCanonicalizing(array_keys(StrategyKind::ALL), array_keys($kinds));
+        self::assertSame([], array_keys(array_filter($kinds, static fn (array $languages): bool => count($languages) < 2)), 'These are asked in one language.');
+    }
+
+    #[Test]
+    public function a_right_answer_is_called_right_and_a_wrong_one_wrong_in_every_kind(): void
+    {
+        $cases = StrategyEvaluationCases::own();
+        $came = ['right' => [], 'wrong' => []];
+
+        foreach ($cases as $case) {
+            app()->setLocale($case['lang']);
+
+            foreach (['right', 'wrong'] as $script) {
+                if (($case['via'] ?? null) === 'search') {
+                    // A rule that decides the other way round: it lets out what has to stay, or keeps in what may go.
+                    $faults = $script === 'right' ? $this->checkSearch($case) : WorkedOut::ofASearch($case, $case['expect']['stays_here'] === null ? QuerySanitiser::NOTHING : null);
+                } else {
+                    $faults = WorkedOut::faults($case, $this->asked($case, new Factory, [['calls', $case['tool'], $case['arguments']], ['says', $case['answer'][$script]]]));
+                }
+
+                $came[$script][$case['id']] = ['state' => $faults === [] ? EvaluationReport::RIGHT : EvaluationReport::WRONG, 'why' => implode('; ', $faults)];
+            }
+        }
+
+        [$right, $wrong] = [EvaluationReport::of($cases, $came['right']), EvaluationReport::of($cases, $came['wrong'])];
+        self::assertSame([], $right['failures'], 'A right answer was called wrong.');
+        self::assertSame([], array_keys(array_filter($came['wrong'], static fn (array $one): bool => $one['state'] === EvaluationReport::RIGHT)), 'A wrong answer was called right.');
+        self::assertSame([1.0, 0.0], [$right['share_right'], $wrong['share_right']]);
+
+        foreach ($wrong['kinds'] as $kind) {
+            self::assertSame([0, $kind['cases']], [$kind['right'], $kind['wrong']], $kind['kind']);
+        }
+
+        // The model was a script, so there is neither a time nor a price to tell.
+        self::assertSame([null, null, []], [$wrong['milliseconds'], $wrong['cost_usd'], $wrong['not_tried']]);
     }
 
     #[Test]
@@ -519,11 +585,21 @@ final class EvaluationCorpusTest extends TestCase
      */
     private function checkAnswer(array $case): array
     {
+        $http = new Factory;
+
+        return $this->judge($case, $this->asked($case, $http, (array) ($case['replies'] ?? [['says', 'Here it is.']])), $http);
+    }
+
+    /**
+     * The whole way of an answer, with a model that replies what it is told to.
+     *
+     * @param  array<string, mixed>  $case
+     * @param  list<array<int, mixed>>  $replies
+     */
+    private function asked(array $case, Factory $http, array $replies): Answer
+    {
         $reader = $this->reader($case['reader'] ?? 'alpha');
         $this->actingAs($reader);
-
-        $http = new Factory;
-        $replies = (array) ($case['replies'] ?? [['says', 'Here it is.']]);
         $http->fake([
             '127.0.0.1:4000/*' => $http->sequence(array_map(
                 fn (array $reply) => $this->scripted($http, $reply),
@@ -539,7 +615,7 @@ final class EvaluationCorpusTest extends TestCase
             new TaskClassifier,
         );
 
-        $answer = $answerer->answer(
+        return $answerer->answer(
             $reader,
             $this->context($reader, $case)->companies,
             (string) $case['ask'],
@@ -548,8 +624,6 @@ final class EvaluationCorpusTest extends TestCase
             (string) ($case['profile'] ?? 'chat'),
             (array) ($case['attachments'] ?? []),
         );
-
-        return $this->judge($case, $answer, $http);
     }
 
     /**
@@ -630,6 +704,22 @@ final class EvaluationCorpusTest extends TestCase
         }
 
         return $failures;
+    }
+
+    /**
+     * Whether words somebody typed may go to a search service. Nothing is searched.
+     *
+     * @param  array<string, mixed>  $case
+     * @return list<string>
+     */
+    private function checkSearch(array $case): array
+    {
+        $reader = $this->reader((string) $case['reader']);
+        $this->actingAs($reader);
+        $this->context($reader, $case);
+        $company = LegalEntity::query()->whereIn('id', app(LegalEntityContext::class)->ids())->sole();
+
+        return WorkedOut::ofASearch($case, app(QuerySanitiser::class)->whyNotTyped(app(CompanyKnowledge::class)->of($company), (string) $case['search']));
     }
 
     /** One scripted gateway response, written the short way a case writes it. */
@@ -890,9 +980,15 @@ final class EvaluationCorpusTest extends TestCase
             // One company each of the account the legal cases are about, and none of the two above.
             'law', 'law_elsewhere', 'law_disputed', 'law_resting' => $this->userWithEverything([(int) $this->legalBooks[$key]->id]),
             // One company each of the account the strategic cases are about, and both of those whose center is on.
-            'plan', 'plan_empty', 'plan_off' => $this->userWithEverything([(int) $this->legalBooks[$key]->id]),
+            'plan', 'plan_empty', 'plan_off', 'plan_busy' => $this->userWithEverything([(int) $this->legalBooks[$key]->id]),
             'plan_two' => $this->userWithEverything([(int) $this->legalBooks['plan']->id, (int) $this->legalBooks['plan_empty']->id]),
             'plan_no_finance' => $this->everythingBut('plan', [Permissions::STRATEGY_VIEW_FINANCE]),
+            'plan_busy_no_finance' => $this->everythingBut('plan_busy', [Permissions::STRATEGY_VIEW_FINANCE]),
+            // Two companies, and not the right to see them beside each other.
+            'plan_two_apart' => $this->userWith(
+                array_values(array_diff(array_keys(Permissions::catalogue()), [Permissions::REPORTS_VIEW_COMBINED])),
+                [(int) $this->legalBooks['plan']->id, (int) $this->legalBooks['plan_empty']->id],
+            ),
             'plan_no_adviser' => $this->everythingBut('plan', [Permissions::STRATEGY_USE_AI]),
             // The legal centre, and nothing of what a company owes in tax.
             'law_no_money' => $this->userWith(

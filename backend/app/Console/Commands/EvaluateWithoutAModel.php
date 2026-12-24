@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Ai\Benchmark\BenchmarkCategory;
+use App\Domain\Ai\Benchmark\StrategyKind;
 use App\Domain\Ai\Benchmark\WithoutAModel;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -41,6 +42,7 @@ final class EvaluateWithoutAModel extends Command
 
         ['sample' => $sample, 'specialists' => $right, 'lookups' => $lookups, 'model' => $model] = $told;
         $this->line("Questions: {$sample['cases']} ({$category}, version {$told['corpus_version']})");
+        $this->line("Cases of their own: {$sample['own']}. The others ask one of them in the other language");
         $this->line("Sent to the right specialist: {$right['right']} of {$right['of']}".($right['elsewhere'] === [] ? '' : '. Not: '.implode(', ', $right['elsewhere'])));
         $this->line("Lookups that answered: {$lookups['answered']} of {$lookups['of']}, refused: {$lookups['refused']}, failed: {$lookups['failed']}");
 
@@ -51,8 +53,26 @@ final class EvaluateWithoutAModel extends Command
         $this->line($told['milliseconds'] === null ? 'Time: nothing was looked up' : "Time of a lookup: {$told['milliseconds']['median']} ms in the middle, {$told['milliseconds']['longest']} ms at most");
         $this->line('Cost: none, nothing was sent to a model');
         $this->line("Answers of a model: not run ({$model['not_run']} questions). {$model['why']['en']}");
+        $told['measured'] === [] && $this->line('Quality of the answers: nothing was measured');
+        array_walk($told['measured'], $this->tellOfAModel(...));
 
         // A question that went elsewhere is a finding of the evaluation. A lookup that broke is a fault here.
         return $lookups['failed'] === 0 ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** @param array<string, mixed> $one */
+    private function tellOfAModel(array $one): void
+    {
+        $this->line("{$one['model']}, measured on {$one['on']}: {$one['right']} right and {$one['wrong']} wrong of {$one['tried']} asked, no answer to {$one['failed']}, not tried: ".count($one['not_tried']));
+
+        foreach ($one['kinds'] as $kind) {
+            $this->line(sprintf('  %-42s %d of %d right', StrategyKind::ALL[$kind['kind']] ?? $kind['kind'], $kind['right'], $kind['right'] + $kind['wrong']).($kind['not_tried'] > 0 ? ", not tried: {$kind['not_tried']}" : ''));
+        }
+
+        $this->line('  Time: '.($one['milliseconds'] === null ? 'not known' : "{$one['milliseconds']['median']} ms in the middle, {$one['milliseconds']['longest']} ms at most").'. Cost: '.($one['cost_usd'] === null ? 'not known' : "{$one['cost_usd']} USD"));
+
+        foreach ($one['failures'] as $failure) {
+            $this->line("  {$failure['id']}  {$failure['state']}  {$failure['why']}");
+        }
     }
 }
