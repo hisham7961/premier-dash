@@ -6,6 +6,8 @@ namespace App\Domain\Strategy\Office;
 
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Models\LegalEntity;
 use App\Models\StrategyBrief;
 use App\Models\StrategyBriefSetting;
 use App\Models\StrategyCompany;
@@ -17,7 +19,13 @@ use Carbon\CarbonImmutable;
  */
 final readonly class BriefsDue
 {
-    /** @return list<array{kind: string, days: DateRange}> of the company itself, not written yet */
+    public function __construct(private FiguresOfTheDays $figures, private CompanyKnowledge $knowledge) {}
+
+    /**
+     * Of the company itself: not written at its hour or since, or written before the books were read that are there by now.
+     *
+     * @return list<array{kind: string, days: DateRange, at: CarbonImmutable}>
+     */
     public function ofTheCompany(int $company, string $zone, CarbonImmutable $now): array
     {
         $since = StrategyCompany::query()->where('legal_entity_id', $company)->value('turned_at');
@@ -28,15 +36,23 @@ final readonly class BriefsDue
             $turn = Recurrence::turn($kind, $now->setTimezone($zone), $since, ...BriefKinds::rhythmOfTheCompany($kind));
 
             if ($turn !== null) {
-                $due[] = ['kind' => $kind, 'days' => BriefKinds::days($kind, $turn->dueAt)];
+                $due[] = ['kind' => $kind, 'days' => BriefKinds::days($kind, $turn->dueAt), 'at' => $turn->dueAt];
             }
         }
 
+        // The last edition of each. What it says is read only where it says that a figure waits.
         $written = $due === [] ? collect() : StrategyBrief::query()->whateverItNeeds()->where('legal_entity_id', $company)
-            ->whereIn('slot', array_map(static fn (array $one): string => BriefKinds::slot($one['days']), $due))->get(['kind', 'slot'])
-            ->mapWithKeys(static fn (StrategyBrief $one): array => [$one->kind.':'.$one->slot => true]);
+            ->whereIn('slot', array_map(static fn (array $one): string => BriefKinds::slot($one['days']), $due))->orderBy('edition')
+            ->select(['id', 'kind', 'slot', 'made_at'])->selectRaw("jsonb_path_exists(sections, '$[*].facts[*].waits[*]') as is_waiting")->get()
+            ->keyBy(static fn (StrategyBrief $one): string => $one->kind.':'.$one->slot);
 
-        return array_values(array_filter($due, static fn (array $one): bool => ! $written->has($one['kind'].':'.BriefKinds::slot($one['days']))));
+        return array_values(array_filter($due, function (array $one) use ($written, $company): bool {
+            $last = $written->get($one['kind'].':'.BriefKinds::slot($one['days']));
+
+            return $last === null || $last->made_at->lessThan($one['at']) || ($last->getAttribute('is_waiting') && $this->figures->mayTellMore(
+                $this->knowledge->of(LegalEntity::query()->findOrFail($company)), StrategyBrief::query()->whateverItNeeds()->whereKey($last->id)->value('sections'), $one['days'],
+            ));
+        }));
     }
 
     /** @return list<array{setting: StrategyBriefSetting, kind: string, slot: string, days: DateRange}> of people who were not told yet */
@@ -64,7 +80,12 @@ final readonly class BriefsDue
                     continue;
                 }
 
-                $due[] = ['setting' => $setting, 'kind' => $kind, 'slot' => $turn->slot, 'days' => BriefKinds::days($kind, $turn->dueAt->setTimezone($zone))];
+                // The days somebody means go by their own calendar, and are days of the company: it waits until they are over there too.
+                $days = BriefKinds::days($kind, $turn->dueAt);
+
+                if ($days->endDate() < $today) {
+                    $due[] = ['setting' => $setting, 'kind' => $kind, 'slot' => $turn->slot, 'days' => $days];
+                }
             }
         }
 

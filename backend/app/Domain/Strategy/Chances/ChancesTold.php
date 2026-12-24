@@ -141,7 +141,7 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
         $facts = [];
 
         foreach ($in(StrategyOpportunityMove::query()->where('legal_entity_id', $company), 'created_at')->where('state', '!=', StrategyOpportunityMove::WAITING)
-            ->whereIn('to_stage', [One::DISCOVER, One::APPROVED, One::REJECTED, One::IN_PROGRESS, One::COMPLETED, One::ABANDONED, One::LEARNED])->with('opportunity')->orderByDesc('id')->limit(self::IN_A_BRIEF)->get() as $move) {
+            ->whereIn('to_stage', [One::DISCOVER, One::APPROVED, One::REJECTED, One::IN_PROGRESS, One::COMPLETED, One::ABANDONED, One::LEARNED])->with('opportunity')->orderByDesc('id')->limit($ask->most(self::IN_A_BRIEF))->get() as $move) {
             if ($move->opportunity !== null) {
                 $facts[] = new BriefFact(
                     Said::of('strategy_chances.brief.'.($move->kind === StrategyOpportunityMove::REOPENED ? 'reopened' : 'moved'), ['title' => $move->opportunity->titled, 'stage' => ChanceWords::of('stages', $move->to_stage)]),
@@ -150,14 +150,14 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
             }
         }
 
-        foreach ($in(StrategyOpportunityReading::query()->where('legal_entity_id', $company), 'read_at')->where('state', StrategyOpportunityReading::WORSE)->with('opportunity')->limit(self::IN_A_BRIEF)->get() as $reading) {
+        foreach ($in(StrategyOpportunityReading::query()->where('legal_entity_id', $company), 'read_at')->where('state', StrategyOpportunityReading::WORSE)->with('opportunity')->limit($ask->most(self::IN_A_BRIEF))->get() as $reading) {
             if ($reading->opportunity !== null) {
                 $facts[] = new BriefFact(Said::of('strategy_chances.brief.worse', ['title' => $reading->opportunity->titled, 'measure' => $reading->agreed['name']]), Severity::HIGH, $reading->days_to->toDateString(),
                     evidenceIds: array_values(array_filter([(int) $reading->evidence_id])), needs: array_values(array_unique([...$reading->needs, ...$reading->opportunity->needs])), link: ChancePages::one($reading->opportunity));
             }
         }
 
-        foreach ($in(One::query()->where('legal_entity_id', $company), 'created_at')->orderByDesc('id')->limit(self::IN_A_BRIEF)->get() as $one) {
+        foreach ($in(One::query()->where('legal_entity_id', $company), 'created_at')->orderByDesc('id')->limit($ask->most(self::IN_A_BRIEF))->get() as $one) {
             $facts[] = new BriefFact(self::said('brief.found', $one), Severity::LOW, $one->found_on->toDateString(), needs: $one->needs, link: ChancePages::one($one));
         }
 

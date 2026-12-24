@@ -71,9 +71,11 @@
                 1,
                 2
               ],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "books",
@@ -123,7 +125,8 @@
               "evidence_ids": [
                 1
               ],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             },
             {
               "key": "000000000000000000000003",
@@ -138,9 +141,11 @@
               "link": null,
               "question": "inside",
               "evidence_ids": [],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "rivals",
@@ -167,9 +172,11 @@
               "evidence_ids": [
                 2
               ],
-              "stale": "corrected"
+              "stale": "corrected",
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "chances",
@@ -196,9 +203,11 @@
               "evidence_ids": [
                 3
               ],
-              "stale": null
+              "stale": null,
+              "is_unknown": false
             }
-          ]
+          ],
+          "more": 0
         },
         {
           "section": "presence",
@@ -209,7 +218,8 @@
           },
           "state": "nothing_changed",
           "some_are_withheld": false,
-          "facts": []
+          "facts": [],
+          "more": 0
         },
         {
           "section": "markets",
@@ -220,7 +230,8 @@
           },
           "state": "nothing_changed",
           "some_are_withheld": false,
-          "facts": []
+          "facts": [],
+          "more": 0
         },
         {
           "section": "plans",
@@ -231,7 +242,8 @@
           },
           "state": "withheld",
           "some_are_withheld": false,
-          "facts": []
+          "facts": [],
+          "more": 0
         }
       ],
       "lines": [
@@ -848,7 +860,8 @@
             }
           }
         ]
-      }
+      },
+      "more": 0
     },
     "answers": [
       {
@@ -881,7 +894,8 @@
               1,
               2
             ],
-            "stale": null
+            "stale": null,
+            "is_unknown": false
           },
           {
             "key": "000000000000000000000002",
@@ -921,7 +935,8 @@
             "evidence_ids": [
               1
             ],
-            "stale": null
+            "stale": null,
+            "is_unknown": false
           }
         ],
         "more": 1,
@@ -993,7 +1008,8 @@
               1,
               2
             ],
-            "stale": null
+            "stale": null,
+            "is_unknown": false
           }
         ],
         "more": 0,
@@ -1032,7 +1048,8 @@
             "evidence_ids": [
               2
             ],
-            "stale": "corrected"
+            "stale": "corrected",
+            "is_unknown": false
           }
         ],
         "more": 0,
@@ -1071,7 +1088,8 @@
             "evidence_ids": [
               3
             ],
-            "stale": null
+            "stale": null,
+            "is_unknown": false
           }
         ],
         "more": 0,
@@ -1126,7 +1144,9 @@
           "silent_without_a_name": 1,
           "failed": [],
           "failed_without_a_name": 0,
-          "lines_failed": false
+          "lines_failed": false,
+          "lines_with_gaps": [],
+          "sources": []
         },
         "facts": [
           {
@@ -1144,7 +1164,8 @@
             "evidence_ids": [
               2
             ],
-            "stale": "corrected"
+            "stale": "corrected",
+            "is_unknown": false
           }
         ],
         "more": 0,

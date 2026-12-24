@@ -331,6 +331,23 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        /**
+         * What a link names is what its page shows: the days it is about, and the companies where the reader holds
+         * every one of them. On this tab alone, because following a link is not choosing a company.
+         *
+         * @param {{range?: string, start?: string, end?: string, companies?: string}} named  of the address
+         * @param {Array<{id: number}>} granted  every company the reader may choose between
+         * @param {boolean} mayCombine  whether the reader holds `reports.view_combined`
+         */
+        follow({ range, start, end, companies }, granted, mayCombine) {
+            const ids = String(companies ?? '').split(',').filter(Boolean).map(Number);
+            const isTheirs = ids.length > 0 && ids.every((id) => (granted ?? []).some((company) => company.id === id));
+
+            if (isTheirs && (ids.length === 1 || mayCombine)) this.setCompanies(ids);
+            if (range === 'custom' && isDay(start) && isDay(end)) this.setCustomRange(start, end);
+            else if (RANGE_PRESETS.includes(range)) this.setRange(range);
+        },
+
         setCompanies(ids) {
             this.companies = [...ids];
             this.persist();

@@ -24,6 +24,22 @@ function storeFor(search) {
     return useFilterStore();
 }
 
+test('a link that is followed shows its companies and its days, and only what the reader holds', () => {
+    const store = storeFor('');
+    store.setCompanies([1]);
+    const granted = [{ id: 1 }, { id: 4 }, { id: 5 }];
+    const link = { companies: '4,5', range: 'custom', start: '2026-07-04', end: '2026-07-04' };
+
+    store.follow(link, granted, true);
+    assert.deepEqual([store.companies, store.query.start, store.query.end], [[4, 5], '2026-07-04', '2026-07-04']);
+
+    store.follow({ companies: '4,9' }, granted, true);
+    store.follow({ companies: '1,4' }, granted, false);
+    store.follow({ range: 'custom', start: '2026-02-31', end: '2026-03-01' }, granted, true);
+    store.follow({}, granted, true);
+    assert.deepEqual([store.companies, store.query.start], [[4, 5], '2026-07-04']);
+});
+
 test('a link that names a period opens on that period', () => {
     const store = storeFor('?range=last_365_days');
     assert.equal(store.range, 'last_365_days');

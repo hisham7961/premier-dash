@@ -119,12 +119,12 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
         [$from, $to] = [$ask->days->utcStart(), $ask->days->utcEndExclusive()];
         $facts = StrategyIncident::query()->where('legal_entity_id', $company)->where('last_changed_at', '>=', $from)->where('last_changed_at', '<', $to)
             ->whereIn('state', [StrategyIncident::OPEN, StrategyIncident::TAKEN, StrategyIncident::SETTLED])->get()
-            ->sortBy(static fn (StrategyIncident $one): array => [Watching::rank($one->severity), -$one->id])->take(self::IN_A_BRIEF)
+            ->sortBy(static fn (StrategyIncident $one): array => [Watching::rank($one->severity), -$one->id])->take($ask->most(self::IN_A_BRIEF))
             ->map(static fn (StrategyIncident $one): BriefFact => new BriefFact(
                 $one->state === StrategyIncident::SETTLED ? Said::of('strategy_guard.over', ['title' => $one->titled]) : self::titled($one), $one->state === StrategyIncident::SETTLED ? Severity::LOW : $one->severity,
-                $one->on_day->toDateString(), needs: $one->needs, link: GuardPages::incident($one),
+                $one->on_day->toDateString(), needs: $one->needs, link: GuardPages::incident($one), about: 'incident:'.$one->id.':'.$one->reopened_times,
             ))->values()->all();
-        $measured = StrategyRemedy::query()->where('legal_entity_id', $company)->where('measured_at', '>=', $from)->where('measured_at', '<', $to)->with('incident')->limit(self::IN_A_BRIEF)->get()
+        $measured = StrategyRemedy::query()->where('legal_entity_id', $company)->where('measured_at', '>=', $from)->where('measured_at', '<', $to)->with('incident')->limit($ask->most(self::IN_A_BRIEF))->get()
             ->filter(static fn (StrategyRemedy $one): bool => $one->incident !== null)
             ->map(static fn (StrategyRemedy $one): BriefFact => new BriefFact(
                 Said::of('strategy_guard.came_of', ['way' => GuardWords::way($one->way), 'outcome' => GuardWords::outcome($one->outcome)]), Severity::LOW,

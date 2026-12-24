@@ -24,7 +24,9 @@ use Throwable;
  */
 final readonly class TellsWhatIsGrave implements TakesATurn
 {
-    /** The same thing, no graver than before, is no news within these days. */
+    public const NAME = 'strategy.office.events';
+
+    /** The same thing, no graver than before, is no news within these days. One that was over and came back is another one. */
     private const QUIET_DAYS = 14;
 
     /** Telling is done again for this long, and reaches only who was not told: a worker may have died in between. */
@@ -36,7 +38,7 @@ final readonly class TellsWhatIsGrave implements TakesATurn
 
     public function name(): string
     {
-        return 'strategy.office.events';
+        return self::NAME;
     }
 
     public function queue(): string
@@ -56,24 +58,24 @@ final readonly class TellsWhatIsGrave implements TakesATurn
         $today = $this->clock->today($company);
         $days = DateRange::of($today->subDay()->toDateString(), $today->toDateString());
         $who = $this->knowledge->of($company);
-        $counts = ['found' => 0, 'failed' => 0];
+        $counts = ['asked' => 0, 'found' => 0, 'failed' => 0, 'silent' => 0, 'not_told' => 0];
 
         $from = StrategyBriefSetting::query()->where('legal_entity_id', $company->id)->where('tells_from', Severity::HIGH)->exists() ? Severity::HIGH : Severity::CRITICAL;
         [$sections, $quiet] = $this->maker->heard($who, $days, graveOnly: true);
-        $counts['failed'] = count($quiet['failed']);
+        $counts = [...$counts, 'asked' => $quiet['asked'], 'failed' => count($quiet['failed']), 'silent' => count($quiet['silent'])];
 
         foreach ($sections as $section) {
             foreach ($section['facts'] as $fact) {
-                if (BriefMaker::rank($fact['severity']) > BriefMaker::rank($from) || $this->isKnown($company, $about = self::about($section, $fact), $fact['severity'], $now)) {
+                if (BriefMaker::rank($fact['severity']) > BriefMaker::rank($from) || $this->isKnown($company, $fact['about'], $fact['severity'], $now)) {
                     continue;
                 }
 
-                $this->maker->makeOfAnEvent($who, $days, [...$section, 'facts' => [$fact]], $fact['severity'], $about.':'.$today->toDateString().':'.substr($fact['severity'], 0, 1));
+                $this->maker->makeOfAnEvent($who, $days, [...$section, 'facts' => [$fact], 'more' => []], $fact['severity'], $fact['about'].':'.$today->toDateString().':'.substr($fact['severity'], 0, 1));
                 $counts['found']++;
             }
         }
 
-        foreach (StrategyBrief::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('kind', BriefKinds::EVENT)
+        foreach (StrategyBrief::query()->whateverItNeeds()->with('legalEntity')->where('legal_entity_id', $company->id)->where('kind', BriefKinds::EVENT)
             ->where('made_at', '>=', $now->subDays(self::ASKED_AFTER_DAYS)->utc())->orderBy('id')->get() as $brief) {
             try {
                 if ($brief->made_at->greaterThanOrEqualTo($now->subHours(self::TOLD_AGAIN_HOURS))) {
@@ -83,17 +85,19 @@ final readonly class TellsWhatIsGrave implements TakesATurn
                 $this->telling->unanswered($brief, $now);
             } catch (Throwable $e) {
                 report($e);
-                $counts['failed']++;
+                $counts['not_told']++;
             }
         }
 
+        $failed = $counts['failed'] + $counts['not_told'];
+
         return new TurnTold(
             match (true) {
-                $counts['failed'] > 0 => TurnTold::PARTLY,
+                $failed > 0 => TurnTold::PARTLY,
                 $counts['found'] > 0 => TurnTold::DONE,
                 default => TurnTold::NOTHING,
             },
-            couldNot: $counts['failed'] === 0 ? [] : [Said::of('strategy_office.could_not', ['count' => (string) $counts['failed']])],
+            couldNot: $failed === 0 ? [] : [Said::of('strategy_office.could_not', ['count' => (string) $failed])],
             counts: $counts,
         );
     }
@@ -104,19 +108,5 @@ final readonly class TellsWhatIsGrave implements TakesATurn
             ->where('slot', 'like', $about.':%')->where('made_at', '>=', $now->subDays(self::QUIET_DAYS)->utc())->pluck('severity');
 
         return $before->contains(static fn (string $one): bool => BriefMaker::rank($one) <= BriefMaker::rank($severity));
-    }
-
-    /**
-     * What a fact is about, without how it stands today: a figure in the sentence moves and the thing is the same.
-     *
-     * @param  array<string, mixed>  $section
-     * @param  array<string, mixed>  $fact
-     */
-    private static function about(array $section, array $fact): string
-    {
-        $isOneRecord = preg_match('#/\d+(\?|$)#', (string) $fact['link']) === 1;
-        $shape = $isOneRecord ? null : preg_replace('/\p{Nd}[\p{Nd}.,:%\/-]*/u', '#', json_encode($fact['said'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-
-        return substr(hash('sha256', json_encode([$section['section'], $fact['link'], $shape], JSON_THROW_ON_ERROR)), 0, 40);
     }
 }
