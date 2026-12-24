@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Cost;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\FinePayments;
 use App\Domain\Money\Money;
 use App\Models\LegalCase;

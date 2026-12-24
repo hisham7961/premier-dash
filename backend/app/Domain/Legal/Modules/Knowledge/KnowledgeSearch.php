@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Knowledge;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Monitoring\UncomparedTexts;

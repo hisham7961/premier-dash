@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools\Definitions;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
@@ -12,7 +13,6 @@ use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Workspace\ContractReading;
 use App\Domain\Legal\Workspace\DocumentReading;
 use App\Domain\Legal\Workspace\GroundingGate;

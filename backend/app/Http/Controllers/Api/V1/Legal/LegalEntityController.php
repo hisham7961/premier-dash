@@ -6,12 +6,12 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;

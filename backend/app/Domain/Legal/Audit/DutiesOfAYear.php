@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Audit;
 
 use App\Domain\Access\Book;
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Obligations\AskedDuty;
 use App\Domain\Legal\Obligations\DutiesOfThen;
 use App\Domain\Legal\Obligations\NotWorkedOut;

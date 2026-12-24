@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Analytics\Support\Turn;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Work\StandingTasks;

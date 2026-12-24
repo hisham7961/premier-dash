@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\CrossBorder;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Money\Money;
 use App\Models\Company;
 use App\Models\IntercompanyLink;

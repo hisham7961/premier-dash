@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\Profile\Completeness;
 use App\Domain\Legal\Profile\EntityOnADay;

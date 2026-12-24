@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Sanctions;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Support\Figures;
 use App\Domain\Support\PeriodName;

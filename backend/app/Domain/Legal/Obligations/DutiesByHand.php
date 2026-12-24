@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\Rules\RuleOutcome;

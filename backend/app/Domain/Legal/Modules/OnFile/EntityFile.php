@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\OnFile;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentCategory;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;

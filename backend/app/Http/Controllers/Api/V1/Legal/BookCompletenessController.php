@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Books\AccountsClosed;
@@ -12,7 +13,6 @@ use App\Domain\Legal\Books\Completeness;
 use App\Domain\Legal\Books\CompletenessDesk;
 use App\Domain\Legal\Books\MonthStanding;
 use App\Domain\Legal\Derived\OwnBooks;
-use App\Domain\Legal\EntityClock;
 use App\Http\Support\OwnBooksDoor;
 use App\Http\Support\SensitiveAccounts;
 use App\Http\Support\Words;

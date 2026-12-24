@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Contracts;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\RecordField;
 use App\Domain\Legal\Modules\WrittenAmount;

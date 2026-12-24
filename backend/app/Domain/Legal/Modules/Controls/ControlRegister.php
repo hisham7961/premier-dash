@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Controls;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Models\ComplianceControl;

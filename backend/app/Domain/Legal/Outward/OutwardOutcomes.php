@@ -6,9 +6,9 @@ namespace App\Domain\Legal\Outward;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Models\Approval;
 use App\Models\LegalDocument;

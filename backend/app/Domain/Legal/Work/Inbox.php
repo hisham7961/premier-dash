@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
@@ -13,7 +14,6 @@ use App\Domain\Legal\Books\BooksInTurn;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Domain\Support\PeriodName;

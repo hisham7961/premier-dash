@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Monitoring\Watch;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\RecordPage;
 use App\Models\LegalEntity;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\Reading\DocumentText;
-use App\Domain\Legal\EntityClock;
 use App\Models\AiAttachment;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
 use App\Models\Jurisdiction;

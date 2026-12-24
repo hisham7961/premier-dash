@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Calendar;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\CrossBorder\TwoSides;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;

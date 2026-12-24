@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Profile;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalRegistrationKind;

@@ -6,11 +6,11 @@ namespace App\Domain\Legal\Work;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Analytics\Support\Turn;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Models\LegalEntity;
 use App\Models\LegalStandingTask;
 use App\Models\Task;

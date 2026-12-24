@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Extraction;
@@ -14,7 +15,6 @@ use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportWriter;
 use App\Domain\Support\Figures;

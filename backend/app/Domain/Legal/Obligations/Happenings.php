@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Legal\Rules\DutyEvent;

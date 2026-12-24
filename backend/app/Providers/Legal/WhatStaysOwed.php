@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\Book;
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxLedgerRest;
 use App\Domain\Legal\Tax\TaxOnRecord;

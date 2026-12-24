@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Governance;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\FactRegister;

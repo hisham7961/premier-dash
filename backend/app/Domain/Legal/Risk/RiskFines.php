@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Risk;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\DocumentRegister;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\LegalCaseRisk;

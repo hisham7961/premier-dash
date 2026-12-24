@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal;
+namespace App\Domain\Access;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\Jurisdiction;

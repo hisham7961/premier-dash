@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskMoney;

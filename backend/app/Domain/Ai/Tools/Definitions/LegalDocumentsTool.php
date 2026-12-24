@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools\Definitions;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Quoted;
@@ -20,7 +21,6 @@ use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentCategory;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Workspace\DocumentReading;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;

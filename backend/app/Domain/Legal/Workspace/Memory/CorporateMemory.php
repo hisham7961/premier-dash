@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace\Memory;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;

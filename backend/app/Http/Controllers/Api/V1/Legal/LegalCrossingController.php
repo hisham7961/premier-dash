@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\CrossBorder\CrossBorderRecords;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
@@ -12,7 +13,6 @@ use App\Domain\Legal\CrossBorder\Crossings;
 use App\Domain\Legal\CrossBorder\CrossingView;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\CrossBorder\Supply;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Http\Controllers\Controller;

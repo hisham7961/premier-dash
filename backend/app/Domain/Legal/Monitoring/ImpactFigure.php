@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Monitoring;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\FiscalAnchor;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Packs\DraftEvidence;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleChange;
