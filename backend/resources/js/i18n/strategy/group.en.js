@@ -59,6 +59,7 @@ export default {
     },
     planning: { title: 'Before you plan with them', note: 'What is still missing in each profile.', ready: 'Everything planning needs is written down.', fill: 'Fill it in' },
     compare: {
+        model: 'Companies that earn with', everyModel: 'All of them',
         subtitle: 'The same days for every company, each in the currency of its own books.', caption: 'Figures side by side',
         days: 'Days', spans: { year: 'Last twelve whole months', quarter: 'Last three whole months', month: 'Last whole month', own: 'Other days' }, from: 'From', to: 'To', show: 'Show',
         did: 'How they did', figures: { ledger_revenue: 'Revenue', net_profit: 'Profit', net_margin: 'Profit of each 100 in revenue', cash: 'Cash', receivables: 'Owed to them', payables: 'Owed by them' },
@@ -106,7 +107,7 @@ export default {
         none: 'Nothing is written down about these companies yet.', noneFound: 'Nothing of this kind is written down.', whoSees: 'Each is seen by whoever may see every company in it, and by nobody else.',
     },
     record: {
-        missing: 'This is not here', missingBody: 'It may hold a company you may not see, or the link is old.', show: 'Show these companies', change: 'Change', about: 'What it is', kind: 'Kind', companies: 'Companies', note: 'Note', written: 'Written', by: 'by {by}, {day}',
+        missing: 'This is not here', missingBody: 'It may hold a company you may not see or one that is not in this view, or the link is old.', show: 'Show these companies', change: 'Change', about: 'What it is', kind: 'Kind', companies: 'Companies', note: 'Note', written: 'Written', by: 'by {by}, {day}',
         steps: { proposed: 'Propose', draft: 'Back to draft', reopen: 'Reopen as a draft', idea: 'Back to an idea', under_review: 'Begin the review', agreed: 'Note that it is agreed', running: 'Note that it runs', ended: 'Note that it ended', set_aside: 'Set aside', kept: 'Take back into use' },
         stepBody: 'This notes how far it came. It moves no money.', togetherBody: 'This notes what the companies decided. It signs nothing and moves no money.',
         because: 'Why', despite: 'Why it goes on although the law is not settled', despiteHint: 'Only needed where the law between two of them is not settled. It stays on record with your name.',

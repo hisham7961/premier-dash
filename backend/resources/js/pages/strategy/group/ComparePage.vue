@@ -36,6 +36,9 @@ const months = computed(() => (['6', '12'].includes(mine.value.months) ? mine.va
 const performance = useStrategyResource((ask) => ask('/performance', days.value), { also: () => days.value });
 const regions = useStrategyResource((ask) => ask('/regions', days.value), { also: () => days.value });
 const ahead = useStrategyResource((ask) => ask('/ahead', { figure: figure.value, months: months.value }), { also: () => [figure.value, months.value] });
+/** What each earns with, out of its profile. The figures stand without it as well. */
+const ground = useStrategyResource((ask) => ask('/ground'));
+const models = computed(() => ground.data.value?.data.groups.model ?? []);
 const reports = useStrategyResource((ask) => ask('/reports'));
 const scope = computed(() => [performance, regions, ahead, reports].map((one) => one.data.value?.scope).find(Boolean) ?? null);
 
@@ -57,7 +60,7 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
     <PlainForm v-if="span === 'own'" class="own" :fields="own" :held="{ from: mine.from, to: mine.to }" :action="word('show')" :send="(body) => set({ from: body.from, to: body.to })" />
     <PageSection v-if="refused" :title="word('did')"><NothingYet :text="refused" /></PageSection>
     <template v-else>
-      <CenterRegion :title="word('did')" :subtitle="read ? formatDateRange(read.from, read.to, locale) : null" :resource="performance" :rows="6"><template #default="{ answer }"><PerformanceBeside :rows="answer.data" :scope="answer.scope" /></template></CenterRegion>
+      <CenterRegion :title="word('did')" :subtitle="read ? formatDateRange(read.from, read.to, locale) : null" :resource="performance" :rows="6"><template #default="{ answer }"><PerformanceBeside :rows="answer.data" :scope="answer.scope" :models="models" /></template></CenterRegion>
       <CenterRegion :title="word('regions')" :subtitle="word('regionsNote')" :resource="regions"><template #default="{ answer }"><RegionsBeside :rows="answer.data" :scope="answer.scope" /></template></CenterRegion>
     </template>
     <CenterRegion :title="word('ahead')" :subtitle="word('aheadNote')" :resource="ahead" :rows="6">

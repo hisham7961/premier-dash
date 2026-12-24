@@ -78,6 +78,19 @@ test('figures stand in the currency of each company, two books apart, and no sum
     assert.equal(asked.query.get('entities'), '7,9,11,12');
 });
 
+test('figures are read by what companies earn with, and stand without it where no profile says', async () => {
+    const page = await open('portfolio/compare');
+    const [model] = fixture('group-ground').data.groups.model;
+    has(page.text(), [model.name]);
+    const heads = () => page.all('th').map((one) => one.text());
+    await page.fill('Companies that earn with', model.key);
+    for (const { company_id: id } of fixture('group-performance').data) {
+        const { name } = fixture('group-performance').scope.companies.find((one) => one.id === id);
+        assert.equal(heads().some((head) => head.includes(name)), model.company_ids.includes(id), name);
+    }
+    has((await open('portfolio/compare', { answers: { [`${GROUP}/ground`]: refusal(500, { message: 'x' }) } })).text(), ['Revenue']);
+});
+
 test('days that are not over are refused with their sentence, and the rest of the page stays', async () => {
     const no = refusal(422, { message: 'These days are not over yet for every company.', message_ar: 'لم تنته هذه الأيام بعد.', problems: ['days_not_over'] });
     const text = (await open('portfolio/compare?span=own&from=2099-01-01&to=2099-02-01', { answers: { [`${GROUP}/performance`]: no, [`${GROUP}/regions`]: no } })).text();
