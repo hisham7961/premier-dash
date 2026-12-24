@@ -97,6 +97,13 @@ final class Finding implements JsonSerializable
         public readonly ?string $company = null,
         public readonly ?string $lastVerifiedAt = null,
         public readonly ?string $link = null,
+        /**
+         * Everybody the sentences or the evidence call by name, as `Insight::$named` says it. For what
+         * is handed to a model, which gets a reference in place of each; no page needs it.
+         *
+         * @var list<array{kind: string, id: int|string, name: string}>
+         */
+        public readonly array $named = [],
     ) {}
 
     /**
@@ -133,6 +140,7 @@ final class Finding implements JsonSerializable
             'company' => $this->company,
             'lastVerifiedAt' => $this->lastVerifiedAt,
             'link' => $this->link,
+            'named' => $this->named,
         ];
     }
 
@@ -157,6 +165,7 @@ final class Finding implements JsonSerializable
             company: $row['company'] ?? null,
             lastVerifiedAt: $row['lastVerifiedAt'] ?? null,
             link: $row['link'] ?? null,
+            named: array_values((array) ($row['named'] ?? [])),
         );
     }
 
@@ -189,6 +198,7 @@ final class Finding implements JsonSerializable
             company: $this->company,
             lastVerifiedAt: $this->lastVerifiedAt,
             link: $this->link,
+            named: $this->named,
         );
     }
 
@@ -196,6 +206,16 @@ final class Finding implements JsonSerializable
     public function opens(string $link): self
     {
         return self::fromCacheArray([...$this->toCacheArray(), 'link' => $link]);
+    }
+
+    /**
+     * The same finding, saying whom it calls by name.
+     *
+     * @param  list<array{kind: string, id: int|string, name: string}>  $named
+     */
+    public function naming(array $named): self
+    {
+        return self::fromCacheArray([...$this->toCacheArray(), 'named' => $named]);
     }
 
     /** Sorts worst first inside a state. */

@@ -24,6 +24,58 @@ final class FigureCheckTest extends TestCase
 {
     // ─── Nothing measured at all ──────────────────────────────────────────────────────────
 
+    /** @return array<string, array{0: string, 1: list<string>}> */
+    public static function amountsWithTheirCurrency(): array
+    {
+        return [
+            'its own code' => ['Revenue was 48,200 KWD.', []],
+            'its own code in front' => ['Revenue was KWD 48,200.000.', []],
+            'its own word' => ['بلغت الإيرادات 48,200 دينار.', []],
+            'its own sign' => ['بلغت الإيرادات 48,200 د.ك', []],
+            'a word several currencies share' => ['Revenue was 48,200 dinars.', []],
+            'no currency at all' => ['Revenue was 48,200.', []],
+            'scaled' => ['Revenue was 48.2 thousand KWD.', []],
+            'another code' => ['Revenue was 48,200 USD.', ['48,200 USD']],
+            'another code in front' => ['Revenue was USD 48,200.', ['USD 48,200']],
+            'a sign' => ['Revenue was $48,200.', ['$48,200']],
+            'another word' => ['بلغت الإيرادات 48,200 درهم.', ['48,200 درهم']],
+            'another code after a magnitude' => ['Revenue was 48.2 thousand USD.', ['48.2 thousand USD']],
+            'a small one' => ['The fee was 5 USD.', ['5 USD']],
+            'measured in both' => ['The rent was 900 AED, which is 75 KWD.', []],
+            'each with its own' => ['The rent was AED 75, which is KWD 900.', ['AED 75', 'KWD 900']],
+            'a percent of the same value' => ['A share of 5%.', []],
+            'a quantity, which is in none' => ['Sold: 310 units.', []],
+        ];
+    }
+
+    /** @param  list<string>  $doubted */
+    #[Test]
+    #[DataProvider('amountsWithTheirCurrency')]
+    public function an_amount_is_right_only_with_its_currency(string $said, array $doubted): void
+    {
+        $check = new FigureCheck;
+        $check->measuredMany(['totals' => [
+            'revenue' => ['value' => '48200.000', 'state' => 'ok', 'currency' => 'KWD', 'unit' => 'currency'],
+            'quantity' => ['value' => '310', 'state' => 'ok', 'unit' => 'quantity'],
+        ], 'rows' => [
+            ['fee' => 5],
+            ['currency' => 'AED', 'rent' => '900.00', 'in_ours' => ['value' => '75.000', 'currency' => 'KWD']],
+        ]], 'KWD');
+
+        self::assertSame($doubted, $check->unmatched($said));
+        self::assertSame($doubted, array_column($check->inAnotherCurrency($said), 'written'));
+    }
+
+    #[Test]
+    public function what_an_amount_was_measured_in_is_named_where_the_answer_gives_another(): void
+    {
+        $check = new FigureCheck;
+        $check->measuredMany([['value' => '48200', 'currency' => 'KWD'], ['value' => '48200', 'currency' => 'BHD']]);
+
+        self::assertSame([['written' => '48,200 USD', 'measured' => ['KWD', 'BHD']]], $check->inAnotherCurrency('Revenue was 48,200 USD.'));
+        self::assertSame([], $check->inAnotherCurrency('Revenue was 51,000 USD.'), 'nothing here was that much in any currency');
+    }
+
     #[Test]
     public function a_figure_is_unmatched_when_nothing_was_measured(): void
     {

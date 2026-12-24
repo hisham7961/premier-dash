@@ -331,16 +331,27 @@ final class SubscriptionTool implements AiTool, OpensMore
         $seen = [];
 
         foreach ($rows as $row) {
-            $id = $row['customer_odoo_id'] ?? null;
             $name = $row['customer_name'] ?? null;
 
-            if ($id === null || ! is_string($name) || isset($seen[(string) $id])) {
+            if (! is_string($name) || trim($name) === '') {
+                continue;
+            }
+
+            // The account and the number together: two accounts number their customers alike. One nobody
+            // gave a number is known by its name and cannot be cited, but it is a name all the same.
+            $key = $row['customer_key'] ?? null;
+            $id = $key ?? $name;
+
+            if (isset($seen[(string) $id])) {
                 continue;
             }
 
             $seen[(string) $id] = true;
             $entities[] = ['kind' => 'customer', 'id' => $id, 'name' => $name];
-            $sources[] = ['kind' => 'customer', 'id' => $id, 'label' => $name];
+
+            if ($key !== null) {
+                $sources[] = ['kind' => 'customer', 'id' => $key, 'label' => $name];
+            }
         }
 
         return [$entities, $sources];

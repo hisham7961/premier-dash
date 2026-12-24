@@ -106,7 +106,7 @@ final class ChangeExplainer implements ExplainsChanges
             // A copy somebody brought is official because they said so, so it travels as internal
             // material and not as public.
             $choice = $this->router->choose('chat', Classification::INTERNAL);
-            $held = $this->budgets->reserve($choice->model, $payer, intdiv(mb_strlen($words), 3) + 300, self::TOKENS_BACK, $purpose);
+            $held = $this->budgets->reserve($choice->model, $payer, intdiv(mb_strlen($words), 3) + 300, self::TOKENS_BACK, $purpose, ceiling: $choice->profile->per_request_ceiling);
         } catch (AiGatewayException $e) {
             return $e->failure === AiFailure::BUDGET_EXCEEDED
                 ? LegalMonitoringRun::RESEARCH_AT_THE_CEILING
@@ -122,8 +122,8 @@ final class ChangeExplainer implements ExplainsChanges
 
         try {
             $answer = $this->chat->complete($choice->model->gateway_name, $messages, ['max_tokens' => self::TOKENS_BACK, 'temperature' => 0]);
-        } catch (AiGatewayException) {
-            $this->budgets->release($held);
+        } catch (AiGatewayException $e) {
+            $this->budgets->closeAfter($held, $e);
 
             return LegalMonitoringRun::RESEARCH_UNAVAILABLE;
         }

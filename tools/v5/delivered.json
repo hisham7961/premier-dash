@@ -1,1 +1,263 @@
-{}
+{
+ "P5.2": {
+  "state": "partial",
+  "evidence": "app/Domain/Support/PublicAddress.php, app/Domain/Support/PublicRequest.php, app/Domain/Support/HostNames.php, app/Domain/Support/CappedBody.php, app/Domain/Legal/Fetch/SourceFetcher.php, app/Domain/Odoo/Support/HostGuard.php, app/Domain/Access/FederatedToken.php, app/Domain/Notifications/Push/FcmPushTransport.php, app/Domain/Notifications/Push/GoogleServiceAccount.php, app/Domain/Platform/SentryForwarder.php, app/Domain/Platform/SentryVerifier.php",
+  "tests": [
+   "the_request_goes_to_the_address_that_was_judged_and_the_name_is_looked_up_once",
+   "each_hop_is_looked_up_and_judged_for_itself",
+   "a_name_that_leads_inside_is_refused_however_the_address_is_written",
+   "a_page_that_declares_no_length_is_not_read_past_the_ceiling",
+   "an_endless_page_is_cut_off_at_the_ceiling_while_it_arrives",
+   "a_page_that_unpacks_into_a_large_one_is_cut_off_at_the_same_ceiling",
+   "a_proxy_the_server_names_is_not_asked",
+   "an_address_that_is_not_of_the_open_internet_is_refused_however_it_is_written"
+  ],
+  "remaining": "The three findings about addresses and the way out (ODOO-8, AI-5, AI-9) are corrected and tested. The other lanes hand in theirs."
+ },
+ "P15.1": {
+  "state": "tested",
+  "evidence": "The figures of invoices and sales stand on the same tests, unchanged: backend/tests/Feature/Intelligence/CommercialQuantityTest.php and the CommercialBasis tests. A quantity is brought to the unit of its product with the factors of the source, and refused with a reason where two units do not convert: backend/app/Domain/Analytics/Support/UnitBasis.php",
+  "tests": [
+   "a_history_of_pieces_and_then_dozens_is_one_history",
+   "a_month_of_litres_beside_a_month_of_pieces_is_not_compared",
+   "an_order_bought_in_a_unit_that_does_not_convert_has_no_cost_and_says_why"
+  ]
+ },
+ "P15.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Intelligence/QueryEngine.php reads one unit for each product, and the comparison, the ranking, the forecast, the page of a product, the advice to reorder, the history of a shelf and the assistant's tool read it there; nothing is divided by a factor of ours",
+  "tests": [
+   "what_sold_by_the_dozen_is_ranked_beside_what_sold_by_the_piece",
+   "a_month_of_dozens_beside_a_month_of_pieces_is_no_fall",
+   "a_shelf_kept_in_dozens_is_walked_back_in_dozens",
+   "an_order_of_quantities_that_do_not_convert_says_what_it_is_worth",
+   "what_the_order_costs_is_the_price_after_the_suppliers_discount"
+  ]
+ },
+ "N1.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Tax/SalesUnderAnotherTax.php puts each sale to the home country's approved rule of kind cross_border_treatment, question sale_under_a_registration_abroad, through CrossBorder/AskedRules and Rules/RulesInForce on the day of the sale; read by Tax/TaxPosition.php",
+  "tests": [
+   "a_rule_that_takes_them_out_takes_them_out_of_the_estimate_and_of_the_record",
+   "each_sale_is_asked_about_under_the_law_of_its_own_day",
+   "the_question_is_for_the_home_country_and_not_for_the_other",
+   "a_sale_made_after_the_registration_ended_is_one_of_home"
+  ]
+ },
+ "N1.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Tax/SalesUnderAnotherTax.php (told, kindsOf): the registrations, the place, what was supplied and the rule version stand on every row; web backend/resources/js/components/legal/tax/SalesTaxedAbroad.vue, phone mobile/lib/ui/screens/legal/tax_position_pieces.dart",
+  "tests": [
+   "without_an_approved_rule_they_stay_in_and_stand_beside_the_figure_as_unsettled",
+   "a_rule_reads_whether_the_company_is_registered_there_and_what_was_supplied",
+   "the_working_of_the_return_names_the_sales_and_the_rule_beneath_its_total",
+   "sales a rule leaves out lead to that rule and to nothing that is still to be settled"
+  ]
+ },
+ "N1.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Tax/TaxPosition.php and SoldTo.php: only documents a rule in force takes out are left out, of the estimate and the recorded tax alike; a credit note goes with its sale (Tax/PlacedDocuments.php)",
+  "tests": [
+   "a_rule_that_takes_them_out_takes_them_out_of_the_estimate_and_of_the_record",
+   "a_rule_that_keeps_them_in_changes_no_figure_and_both_countries_are_named",
+   "a_credit_note_goes_where_the_sale_it_takes_back_went",
+   "the_entitys_own_country_is_read_as_it_was_before_there_was_a_second"
+  ]
+ },
+ "N1.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Tax/TaxPosition.php (underAnotherTax): tax here and tax there in their two currencies, never added, with a sentence that sends the reader to an adviser; both clients",
+  "tests": [
+   "a_rule_that_keeps_them_in_changes_no_figure_and_both_countries_are_named",
+   "sales taxed abroad that no rule settles stand beside the figures with the reason and the way to settle them"
+  ]
+ },
+ "N1.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Tax/SalesUnderAnotherTax.php (REASONS) and Filings/FilingContents.php (asks): unsettled sales stay in, with a reason in both languages, and a return that holds them waits for an answer bound to those documents",
+  "tests": [
+   "two_rules_that_answer_differently_settle_nothing",
+   "a_fact_the_rule_asks_for_and_nobody_recorded_is_named",
+   "a_sale_nobody_placed_is_not_put_to_the_rule",
+   "a_return_that_holds_unsettled_sales_waits_for_somebody_to_answer_for_them",
+   "a_form_that_reads_the_return_brings_the_question_with_it"
+  ]
+ },
+ "N1.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Tax/TaxPosition.php (estimate_difference over the same documents), backend/app/Providers/Legal/TaxSideBySide.php and backend/app/Domain/Legal/Audit/HistoricalAudit.php (the rule is among those a comparison rests on)",
+  "tests": [
+   "a_rule_that_takes_them_out_takes_them_out_of_the_estimate_and_of_the_record",
+   "sales_abroad_that_a_rule_of_the_own_country_settles_leave_its_tax_on_sales_compared",
+   "documents_that_fall_under_a_registration_abroad_are_compared_there_and_leave_the_own_country_open_without_a_rule"
+  ]
+ },
+ "N1.7": {
+  "state": "tested",
+  "evidence": "No new engine, table or permission: AskedRules, RulesInForce, PlacedDocuments, TaxPosition, VatReturn and the filing register of V4. Nothing in the piece calls Odoo; it reads what was mirrored",
+  "tests": [
+   "nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record",
+   "no_country_has_a_rule_in_the_code",
+   "the_entitys_own_country_is_read_as_it_was_before_there_was_a_second"
+  ]
+ },
+ "N6.1": {
+  "state": "tested",
+  "evidence": "config/odoo.php, app/Domain/Odoo/PrivateNetwork/PrivateNetwork.php, app/Domain/Odoo/Support/HostGuard.php, resources/js/components/odoo/PrivateDestination.vue, docs/PRIVATE_ODOO.md",
+  "tests": [
+   "it_is_off_as_shipped_and_no_route_turns_it_on",
+   "a_range_that_is_too_wide_or_of_something_else_does_not_count",
+   "turning_the_servers_switch_off_closes_what_was_open",
+   "the_server_ships_with_it_off_and_hands_the_two_settings_over"
+  ]
+ },
+ "N6.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Odoo/PrivateNetwork/PrivateDestinations.php, app/Models/OdooPrivateDestination.php, app/Http/Controllers/Api/V1/Admin/OdooPrivateDestinationController.php, database/migrations/2027_05_09_090000_an_odoo_inside_a_private_network_is_opened_for_one_account.php, resources/js/components/odoo/PrivateDestination.vue",
+  "tests": [
+   "an_address_is_asked_for_approved_tried_and_opened_and_then_read",
+   "the_way_of_one_account_is_no_other_accounts",
+   "the_way_is_to_one_port",
+   "whoever_asked_does_not_approve_where_somebody_else_can",
+   "managing_odoo_asks_and_closes_and_opens_nothing",
+   "moving_the_account_to_another_address_closes_the_way"
+  ]
+ },
+ "N6.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Odoo/PrivateNetwork/TrustedCertificate.php, app/Domain/Odoo/OdooClient.php, app/Domain/Odoo/Support/HostGuard.php, app/Domain/Support/PublicAddress.php",
+  "tests": [
+   "the_certificate_of_an_own_authority_is_trusted_for_that_address",
+   "a_certificate_of_the_same_authority_for_another_name_is_refused",
+   "the_certificate_of_the_server_itself_is_a_pin",
+   "a_name_that_leads_elsewhere_afterwards_is_refused_and_nothing_is_learnt",
+   "a_redirect_from_inside_is_not_followed"
+  ]
+ },
+ "N6.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Odoo/PrivateNetwork/NeverReached.php, app/Domain/Odoo/PrivateNetwork/PrivateNetwork.php, app/Providers/OdooServiceProvider.php",
+  "tests": [
+   "some_addresses_are_never_opened_whoever_asks_and_whatever_was_approved",
+   "ports_of_databases_and_of_administration_are_refused",
+   "an_address_beside_this_server_is_opened_only_where_the_server_names_it_alone",
+   "a_range_that_is_too_wide_or_of_something_else_does_not_count"
+  ]
+ },
+ "N6.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Odoo/PrivateNetwork/PrivateDestinations.php, app/Domain/Odoo/OdooClient.php, app/Domain/Access/AuditLogger.php, resources/js/components/odoo/PrivateDestination.vue",
+  "tests": [
+   "the_test_sends_no_key_no_login_and_no_name_of_a_database",
+   "a_test_counts_for_a_day_and_for_the_request_it_was_made_for",
+   "closing_it_reaches_the_next_request_of_a_client_that_is_already_reading",
+   "closing_it_reaches_a_request_that_was_about_to_be_tried_again",
+   "a_day_it_ends_on_ends_it",
+   "what_was_asked_for_is_the_account_as_it_stands"
+  ]
+ },
+ "N6.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Support/PublicRequest.php, app/Domain/Support/ReservedHosts.php, app/Domain/Ai/Gateway/AiGateway.php, app/Domain/Legal/Fetch/SourceFetcher.php",
+  "tests": [
+   "the_reader_of_official_sources_does_not",
+   "nothing_that_asks_for_the_open_internet_does",
+   "the_monitoring_of_errors_does_not",
+   "push_and_sign_in_do_not_where_a_name_of_theirs_is_made_to_lead_there",
+   "the_gateway_of_the_models_does_not_though_it_stands_on_a_private_network",
+   "a_guard_that_was_made_for_no_account_does_not_and_only_the_client_asks_for_one_that_was",
+   "every_place_that_opens_a_connection_is_one_whose_addresses_are_judged"
+  ]
+ },
+ "N6.7": {
+  "state": "tested",
+  "evidence": "docs/PRIVATE_ODOO.md, infrastructure/docker-compose.private-odoo.yml, infrastructure/odoo-gateway/templates/default.conf.template, infrastructure/odoo-gateway/templates/upstream/odoo.conf.template, config/horizon.php",
+  "tests": [
+   "nothing_starts_the_gateway",
+   "the_worker_that_reads_odoo_reads_nothing_else_and_the_other_reads_everything_else",
+   "the_gateway_passes_on_what_programs_ask_odoo_and_nothing_people_open"
+  ]
+ },
+ "N7.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/Permissions.php, app/Http/Support/OwnBooksDoor.php, database/migrations/2027_05_05_090000_writing_books_by_hand_has_permissions_of_its_own.php, app/Http/Controllers/Api/V1/Legal/BookRightsController.php, app/Http/Support/OwnBooksFile.php",
+  "tests": [
+   "whoever_only_writes_sees_their_own_entries_and_nothing_the_books_come_to",
+   "no_door_of_the_books_opens_to_somebody_without_a_right_in_them",
+   "a_sensitive_account_is_closed_with_every_entry_and_every_total_it_is_part_of",
+   "a_statement_leaves_as_a_file_only_with_the_right_to_take_it_out",
+   "whoever_read_or_wrote_the_books_goes_on_and_nobody_else_begins"
+  ]
+ },
+ "N7.2": {
+  "state": "tested",
+  "evidence": "app/Http/Support/OwnBooksDoor.php, app/Http/Controllers/Api/V1/Legal/EntityEntriesController.php, app/Http/Controllers/Api/V1/Legal/EntityStatementsController.php",
+  "tests": [
+   "whoever_only_writes_sees_their_own_entries_and_nothing_the_books_come_to",
+   "making_a_company_gives_nobody_a_right_in_its_books"
+  ]
+ },
+ "N7.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Books/BooksInTurn.php, app/Http/Controllers/Api/V1/Legal/BookRecordsController.php, app/Http/Controllers/Api/V1/Legal/BookRightsController.php, app/Domain/Approvals/ApprovalOperation.php, database/migrations/2027_05_05_091000_an_entry_counts_once_somebody_else_approved_it.php",
+  "tests": [
+   "whoever_prepared_an_entry_neither_reviews_nor_approves_it",
+   "one_person_reviews_and_approves_only_where_an_owner_said_so_for_that_company",
+   "an_entry_that_is_sent_back_is_put_right_and_goes_the_whole_way_again",
+   "a_right_in_the_books_is_given_at_one_company_by_somebody_else",
+   "entries_from_before_the_rule_count_and_are_not_verified"
+  ]
+ },
+ "N7.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Books/TypedEntries.php, app/Domain/Legal/Derived/OwnBooks.php, app/Models/LegalAccountingImport.php",
+  "tests": [
+   "books_that_are_on_odoo_now_are_not_added_to_what_was_typed_before",
+   "currencies_are_never_added_and_an_entry_is_never_another_companys"
+  ]
+ },
+ "N8.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Books/Completeness.php, app/Http/Controllers/Api/V1/Legal/BookCompletenessController.php, database/migrations/2027_05_05_092000_whether_books_kept_by_hand_are_complete_is_said_on_evidence.php",
+  "tests": [
+   "an_account_that_does_not_hold_what_its_paper_says_leaves_the_month_a_part",
+   "a_balance_is_compared_with_the_one_before_it",
+   "what_is_missing_is_named_and_taken_on_by_somebody_else_for_as_long_as_they_say",
+   "what_to_expect_is_offered_from_what_the_months_before_held"
+  ]
+ },
+ "N8.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Books/MonthStanding.php, app/Domain/Legal/Books/Completeness.php, resources/js/components/legal/entity/BooksComplete.vue",
+  "tests": [
+   "a_yes_holds_for_what_the_month_rested_on_and_for_nothing_after_it",
+   "entries_from_before_the_rule_count_and_are_not_verified",
+   "a_month_of_a_hundred_entries_is_not_complete_for_being_many"
+  ]
+ },
+ "N8.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Books/Completeness.php",
+  "tests": [
+   "a_business_with_one_sale_a_year_has_complete_books_with_one_entry",
+   "a_month_of_a_hundred_entries_is_not_complete_for_being_many"
+  ]
+ },
+ "N8.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Quality/Checks/OwnBooksCompleteness.php, app/Providers/Legal/WhatRecordsLack.php, app/Providers/Legal/OwnBooksClose.php",
+  "tests": [
+   "the_quality_page_names_the_months_that_are_short_or_not_verified",
+   "an_account_that_does_not_hold_what_its_paper_says_leaves_the_month_a_part"
+  ]
+ },
+ "N8.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Derived/DerivedFigures.php, app/Domain/Legal/Derived/EntriesRead.php, app/Http/Support/OwnBooksFile.php, app/Http/Controllers/Api/V1/Legal/EntityStatementsController.php",
+  "tests": [
+   "a_month_of_a_hundred_entries_is_not_complete_for_being_many",
+   "the_checks_name_what_they_found_and_the_months_they_could_not_look_at",
+   "a_statement_leaves_as_a_file_only_with_the_right_to_take_it_out"
+  ]
+ }
+}

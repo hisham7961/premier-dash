@@ -130,6 +130,7 @@ final readonly class ResearchShown
             'run_id' => (int) $made->legal_rule_research_run_id,
             // Figures of the rule as it stands today that the passage does not have in digits.
             'to_compare' => FiguresOfARule::notIn($made->passage, $made->ruleVersion),
+            'days_to_settle' => FiguresOfARule::daysNotIn($made->passage, $made->ruleVersion),
         ];
     }
 

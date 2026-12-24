@@ -16,7 +16,7 @@ States: open, running, joined (merged and checked), gate passed. Figures of rows
 | Lane `work`: two at the same moment, turns, tasks open to other modules | joined |
 | Lane `journal`: decision 5 (sensitive journals) | running |
 | Lane `gateway`: one judge of addresses, decision 6 (Odoo on a private network) | joined |
-| Lane `aifix`: what leaves for a model, what was spent | running |
+| Lane `aifix`: what leaves for a model, what was spent | joined |
 | Lane `menu`: decision 9 (navigation by right, web and phone) | running |
 | Speed of the named slow answers | open, after the corrections |
 | Readiness gate: `docs/pre-v5-review/`, whole pipeline green | open |

@@ -33,6 +33,7 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LegalRuleHarness;
 use Tests\Support\WatchesALegalSource;
@@ -333,6 +334,67 @@ final class PlaceRuleResearchTest extends TestCase
         self::assertSame([LegalRuleResearchRun::STOPPED, PlaceResearch::NOT_ALLOWED], array_values(LegalRuleResearchRun::query()->findOrFail($id)->only(['state', 'why'])));
         self::assertSame(0, LegalRule::query()->count());
         Http::assertNothingSent();
+    }
+
+    /** @return array<string, array{0: string, 1: string}> the words, and the day a model says it read there */
+    public static function passagesThatNameTheirDay(): array
+    {
+        return [
+            'in words' => ['From 1 January 2026 the tax on a sale is 5 per cent of its price.', '2026-01-01'],
+            'in figures' => ['The tax on a sale is 5 per cent of its price from 31/03/2026.', '2026-03-31'],
+            'in Arabic' => ['تكون الضريبة على البيع ٥ في المئة من ثمنه اعتباراً من ١ يناير ٢٠٢٦.', '2026-01-01'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('passagesThatNameTheirDay')]
+    public function a_day_the_passage_names_is_written_down_as_the_day_a_rule_begins(string $passage, string $day): void
+    {
+        [$version, $told] = $this->draftedFrom($passage, $day);
+
+        self::assertSame($day, $version->effective_from?->toDateString());
+        self::assertSame([], $told);
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function passagesThatDoNot(): array
+    {
+        return [
+            'another day of the same year' => ['From 1 January 2026 the tax on a sale is 5 per cent of its price.', '2026-11-30'],
+            'only the month' => ['From January 2026 the tax on a sale is 5 per cent of its price.', '2026-01-01'],
+            'no day at all' => [self::RATE, '2026-01-01'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('passagesThatDoNot')]
+    public function a_day_the_passage_does_not_name_is_left_empty_and_the_reader_is_told(string $passage, string $day): void
+    {
+        [$version, $told] = $this->draftedFrom($passage, $day);
+
+        self::assertNull($version->effective_from);
+        self::assertCount(1, $told);
+        self::assertStringContainsString('No day it begins on is written down', $told[0]['en']);
+    }
+
+    #[Test]
+    public function the_day_somebody_recorded_for_the_text_is_said_not_to_come_from_the_passage(): void
+    {
+        [$version, $told] = $this->draftedFrom(self::RATE, null);
+
+        self::assertSame('2026-01-01', $version->effective_from?->toDateString());
+        self::assertStringContainsString('not named in the passage', $told[0]['en']);
+    }
+
+    /** @return array{0: LegalRuleVersion, 1: list<array{en: string, ar: string}>} the draft, and what its page says of its days */
+    private function draftedFrom(string $passage, ?string $day): array
+    {
+        $this->heldText($passage);
+        $this->theModelAnswers([self::aRate(['passage' => $passage, 'effective_from' => $day])]);
+        $this->asked();
+        $version = LegalRuleVersion::query()->sole();
+
+        return [$version, $this->actingAs($this->asker)->getJson("/api/v1/legal/rule-versions/{$version->id}")->assertOk()->json('data.stands_on.days_to_settle')];
     }
 
     /** @return array{0: CountryPack, 1: CountryPackVersion} */
