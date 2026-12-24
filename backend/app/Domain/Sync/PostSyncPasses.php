@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Sync;
 
 use App\Domain\Business\ExpenseKinds\KindsApplied;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\RateCalendar;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
@@ -26,6 +27,9 @@ final class PostSyncPasses
 
     public function runAll(): array
     {
+        // How many decimals a currency has is kept for a while, and this account may just have said it.
+        CurrencyPrecision::flush();
+
         return [
             'location_tree' => $this->recomputeLocationTree(),
             'brands' => $this->assignBrands(),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Odoo;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\PostSyncPasses;
@@ -74,6 +75,12 @@ final class ThreeReleasesAtOnceTest extends TestCase
         }
 
         $this->sideBySide('initial', array_values(array_diff(MapperRegistry::keys(), ['subscription_plans'])));
+    }
+
+    protected function tearDown(): void
+    {
+        CurrencyPrecision::flush();
+        parent::tearDown();
     }
 
     #[Test]

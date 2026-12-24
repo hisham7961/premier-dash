@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Dashboards\WidgetKind;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reconciliation\InvoiceLineRefresh;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\PostSyncPasses;
@@ -70,6 +71,12 @@ final class OneInvoiceEverywhereTest extends TestCase
         $this->board = (int) $this->postJson('/api/v1/dashboards', ['name' => 'Invoiced', 'widgets' => [
             ['id' => 'w1', 'kind' => WidgetKind::KPI, 'metrics' => ['invoiced_qty']], ['id' => 'w2', 'kind' => WidgetKind::KPI, 'metrics' => ['invoiced_revenue']],
         ]])->assertCreated()->json('data.id');
+    }
+
+    protected function tearDown(): void
+    {
+        CurrencyPrecision::flush();
+        parent::tearDown();
     }
 
     #[Test]
