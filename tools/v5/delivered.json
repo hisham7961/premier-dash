@@ -748,6 +748,17 @@
    "nothing_in_the_center_writes_to_anybody_outside"
   ]
  },
+ "S1.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/RivalReader.php, app/Domain/Strategy/Rivals/Comparison.php, app/Domain/Strategy/Rivals/RivalsTold.php, resources/js/pages/strategy/rivals/CompetitorsPage.vue, resources/js/pages/strategy/rivals/CompetitorPage.vue, resources/js/pages/strategy/rivals/ComparisonsPage.vue",
+  "tests": [
+   "the_pages_of_a_competitor_are_followed_and_a_change_is_seen_on_the_next_day",
+   "the_shared_pages_are_told_what_is_known_and_what_is_not",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "the tabs of a competitor ask only for their own side, and a price entered by hand names its day",
+   "nothing on record yet, a competitor that is gone and a server that fails each say so"
+  ]
+ },
  "S1.3": {
   "state": "partial",
   "evidence": "app/Domain/Strategy/Guard/LookEngine.php, app/Domain/Strategy/Guard/RemedyDesk.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/IncidentPage.vue, resources/js/pages/strategy/guard/RemediesPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
@@ -778,6 +789,16 @@
    "the words are shown with where each is from, and leave only when somebody sends them"
   ],
   "remaining": "Opportunities are found by the piece markets."
+ },
+ "D04": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Outlooks.php, app/Domain/Strategy/Rivals/EffectOnUs.php, app/Domain/Strategy/Rivals/Responses.php, resources/js/pages/strategy/rivals/ChangesPage.vue, resources/js/components/strategy/rivals/OutlookList.vue, resources/js/components/strategy/rivals/EffectRecord.vue",
+  "tests": [
+   "a_price_that_rises_month_after_month_is_a_change_an_assumption_and_a_forecast_and_each_says_which",
+   "an_effect_is_supposed_in_cases_and_shown_only_to_who_may_read_the_figures",
+   "the four kinds of what may follow each have their word, and what is known too little about is no forecast",
+   "doing nothing comes first, and choosing an answer sends what was supposed with the reason"
+  ]
  },
  "D06": {
   "state": "partial",
@@ -1150,6 +1171,18 @@
   ],
   "remaining": "Comparable units belong to rivals."
  },
+ "S6.21": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/OfferMatcher.php, app/Domain/Intelligence/Comparable/ComparablePrices.php, resources/js/pages/strategy/rivals/ComparisonsPage.vue, resources/js/components/strategy/rivals/CompareCell.vue",
+  "tests": [
+   "another_size_is_compared_by_what_a_hundred_cost",
+   "a_plan_is_compared_by_the_month",
+   "what does not compare shows no distance and says why, and the recorded price stands",
+   "one offer in full: what each side names, and only prices on the basis of ours stand in one line",
+   "a_plan_for_five_stands_beside_one_for_fifty_by_what_each_user_costs",
+   "plans_for_unlike_numbers_of_users_are_compared_by_the_user_and_the_month"
+  ]
+ },
  "S6.22": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Discovery/ResearchPlan.php, app/Domain/Strategy/Discovery/ResearchRuns.php, resources/js/pages/strategy/look/ResearchPage.vue, resources/js/pages/strategy/look/FindsPage.vue",
@@ -1235,6 +1268,15 @@
    "the_same_name_at_another_address_is_somebody_else_until_a_person_says_otherwise",
    "two sources that disagree both stand there with their day, and a copy is counted once",
    "a find is refused with a reason, and joined and corrected by whoever may"
+  ]
+ },
+ "S7.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/PeerFit.php, resources/js/pages/strategy/rivals/CompetitorsPage.vue, resources/js/components/strategy/rivals/RivalOverview.vue",
+  "tests": [
+   "what_kind_of_competitor_somebody_is_follows_from_what_both_sell_and_where",
+   "a competitor is named with what is known, and the list keeps to its state, kind and words",
+   "every form is whole in both languages"
   ]
  },
  "S7.9": {
@@ -1582,6 +1624,224 @@
    "a_role_is_said_by_a_person_and_shown_by_a_paper",
    "an address asks for no password, and is put away with a reason that its history keeps",
    "a_paper_that_is_taken_out_of_force_proves_nothing_from_then_on"
+  ]
+ },
+ "S14.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/RivalBook.php, app/Http/Controllers/Api/V1/Strategy/Rivals/RivalController.php, resources/js/pages/strategy/rivals/CompetitorPage.vue, resources/js/components/strategy/rivals/RivalOverview.vue",
+  "tests": [
+   "a_competitor_is_named_judged_joined_and_never_one_of_our_own",
+   "a competitor is named with what is known, and the list keeps to its state, kind and words",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence"
+  ]
+ },
+ "S14.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Recorder.php, app/Domain/Strategy/Rivals/PageFacts.php, resources/js/components/strategy/rivals/RivalItems.vue, resources/js/components/strategy/rivals/RivalItem.vue",
+  "tests": [
+   "the_pages_of_a_competitor_are_followed_and_a_change_is_seen_on_the_next_day",
+   "a_page_that_is_gone_is_said_to_be_and_one_that_is_kept_from_us_is_not_taken_for_gone",
+   "the tabs of a competitor ask only for their own side, and a price entered by hand names its day",
+   "whoever_sees_a_price_sees_the_item_and_each_side_says_when_it_was_last_seen"
+  ]
+ },
+ "S14.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Recorder.php, app/Models/StrategyRivalPrice.php, resources/js/components/strategy/rivals/RivalItem.vue, resources/js/components/strategy/rivals/RivalPrice.vue",
+  "tests": [
+   "a_price_in_other_money_is_converted_at_the_rate_of_its_day_and_kept_as_it_was",
+   "a_large_move_of_an_article_beside_ours_is_told_once_and_a_reading_that_was_written_stays",
+   "the tabs of a competitor ask only for their own side, and a price entered by hand names its day",
+   "whoever_sees_a_price_sees_the_item_and_each_side_says_when_it_was_last_seen",
+   "a_size_that_is_stated_apart_is_read_together_with_what_the_name_sells",
+   "a_price_a_page_gives_for_each_user_is_kept_as_the_price_of_one",
+   "only_what_holds_today_is_on_offer_and_what_is_no_longer_shown_does_not_compare"
+  ]
+ },
+ "S14.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/SightingKinds.php, resources/js/components/strategy/rivals/RivalSightings.vue",
+  "tests": [
+   "one_campaign_is_no_pattern_and_three_at_even_distances_are_an_assumption_with_days",
+   "the tabs of a competitor ask only for their own side, and a price entered by hand names its day"
+  ]
+ },
+ "S14.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/SightingKinds.php, app/Domain/Strategy/Rivals/Recorder.php, resources/js/components/strategy/rivals/RivalSightings.vue",
+  "tests": [
+   "a_figure_about_their_business_is_only_ever_their_own_claim",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence"
+  ]
+ },
+ "S14.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/SightingKinds.php, resources/js/components/strategy/rivals/RivalSightings.vue",
+  "tests": [
+   "a_figure_about_their_business_is_only_ever_their_own_claim",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence"
+  ]
+ },
+ "S14.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/SightingKinds.php, app/Domain/Strategy/Rivals/PageFacts.php, resources/js/components/strategy/rivals/RivalSightings.vue",
+  "tests": [
+   "the_pages_of_a_competitor_are_followed_and_a_change_is_seen_on_the_next_day",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence"
+  ]
+ },
+ "S14.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Recorder.php, app/Domain/Strategy/Rivals/Weight.php, app/Domain/Strategy/Rivals/RivalNews.php, resources/js/components/strategy/rivals/ChangeList.vue",
+  "tests": [
+   "a_large_move_of_an_article_beside_ours_is_told_once_and_a_reading_that_was_written_stays",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "what_is_filled_in_of_long_ago_is_history_and_nobody_is_told",
+   "a_reading_between_two_others_moves_the_change_to_its_day_and_tells_nobody_again",
+   "a_price_that_falls_as_its_tax_becomes_known_is_told_with_that_and_other_terms_are_told_as_such"
+  ]
+ },
+ "S14.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Comparison.php, resources/js/pages/strategy/rivals/ComparisonsPage.vue, resources/js/components/strategy/rivals/OfferBeside.vue, resources/js/components/strategy/rivals/PriceLines.vue",
+  "tests": [
+   "three_that_compare_show_where_we_stand_and_one_far_off_does_not_count",
+   "the_line_over_time_keeps_what_was_recorded_beside_what_compares",
+   "one offer in full: what each side names, and only prices on the basis of ours stand in one line"
+  ]
+ },
+ "S14.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Comparable/ComparablePrices.php, app/Domain/Strategy/Rivals/Comparison.php, resources/js/components/strategy/rivals/CompareCell.vue, resources/js/components/strategy/rivals/RivalPrice.vue",
+  "tests": [
+   "another_size_is_compared_by_what_a_hundred_cost",
+   "a_price_in_other_money_is_converted_at_the_rate_of_its_day_and_kept_as_it_was",
+   "what does not compare shows no distance and says why, and the recorded price stands",
+   "a_price_of_our_country_is_compared_whatever_was_seen_in_another"
+  ]
+ },
+ "S14.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Comparable/ComparablePrices.php, app/Domain/Strategy/Rivals/OfferMatcher.php, app/Domain/Strategy/Rivals/ItemMatches.php, resources/js/components/strategy/rivals/MatchList.vue, resources/js/components/strategy/rivals/CompareCell.vue",
+  "tests": [
+   "where_two_prices_do_not_compare_there_is_a_reason_and_no_figure",
+   "one_price_far_from_the_others_does_not_move_the_middle",
+   "what_does_not_compare_says_why_and_shows_no_figure",
+   "what does not compare shows no distance and says why, and the recorded price stands",
+   "two that were laid beside each other are judged by a person, and a refusal says why",
+   "one_letter_tells_two_articles_of_a_brand_apart",
+   "an_article_that_was_confirmed_and_is_another_one_now_is_no_longer_compared"
+  ]
+ },
+ "S14.12": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Comparison.php, app/Domain/Strategy/Rivals/OurOffers.php, resources/js/components/strategy/rivals/OursCell.vue",
+  "tests": [
+   "the_same_article_is_found_by_its_number_and_compared_at_its_list_price",
+   "what does not compare shows no distance and says why, and the recorded price stands"
+  ]
+ },
+ "S14.13": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/ItemMatches.php, app/Domain/Strategy/Rivals/RivalsTold.php, resources/js/components/strategy/rivals/RivalPages.vue, resources/js/components/strategy/rivals/MatchList.vue",
+  "tests": [
+   "a_person_says_what_belongs_together_and_the_reckoning_does_not_take_it_back",
+   "a_page_that_is_gone_is_said_to_be_and_one_that_is_kept_from_us_is_not_taken_for_gone",
+   "two that were laid beside each other are judged by a person, and a refusal says why",
+   "whoever_sees_a_price_sees_the_item_and_each_side_says_when_it_was_last_seen",
+   "that_nothing_changed_is_told_only_of_days_in_which_every_page_was_read",
+   "what_stands_beside_theirs_is_named_to_whoever_may_read_of_our_offer_today"
+  ]
+ },
+ "S14.14": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Comparison.php, app/Domain/Strategy/Rivals/OurOffer.php, resources/js/pages/strategy/rivals/ComparisonsPage.vue, resources/js/components/strategy/rivals/OursCell.vue",
+  "tests": [
+   "the_same_article_is_found_by_its_number_and_compared_at_its_list_price",
+   "a_service_is_compared_only_after_a_person_looked_at_what_it_covers",
+   "what does not compare shows no distance and says why, and the recorded price stands",
+   "nothing on record yet, a competitor that is gone and a server that fails each say so"
+  ]
+ },
+ "S14.15": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/SightingKinds.php, database/migrations/2027_06_08_090000_what_a_competitor_offers_and_asks_is_kept_by_the_day.php, resources/js/components/strategy/rivals/RivalSightings.vue",
+  "tests": [
+   "a_figure_about_their_business_is_only_ever_their_own_claim"
+  ]
+ },
+ "S15.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Outlooks.php, resources/js/components/strategy/rivals/OutlookList.vue",
+  "tests": [
+   "a_price_that_rises_month_after_month_is_a_change_an_assumption_and_a_forecast_and_each_says_which",
+   "one_campaign_is_no_pattern_and_three_at_even_distances_are_an_assumption_with_days",
+   "the four kinds of what may follow each have their word, and what is known too little about is no forecast",
+   "campaigns_of_every_month_are_a_rhythm_and_only_a_month_that_stands_out_is_a_season",
+   "a_run_names_the_day_of_its_last_move_and_is_not_expected_to_go_on_once_the_price_stands_still"
+  ]
+ },
+ "S15.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Outlooks.php, resources/js/components/strategy/rivals/OutlookList.vue",
+  "tests": [
+   "a_price_that_rises_month_after_month_is_a_change_an_assumption_and_a_forecast_and_each_says_which",
+   "the four kinds of what may follow each have their word, and what is known too little about is no forecast"
+  ]
+ },
+ "S15.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Outlooks.php, resources/js/components/strategy/rivals/EffectRecord.vue",
+  "tests": [
+   "a_price_that_rises_month_after_month_is_a_change_an_assumption_and_a_forecast_and_each_says_which",
+   "what_was_expected_is_laid_beside_what_came",
+   "the four kinds of what may follow each have their word, and what is known too little about is no forecast",
+   "a_forecast_is_settled_and_laid_beside_ours_by_the_prices_of_its_own_line"
+  ]
+ },
+ "S15.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Outlooks.php, resources/js/components/strategy/rivals/WatchOutlook.vue",
+  "tests": [
+   "too_few_readings_are_something_to_watch_and_no_forecast",
+   "one_campaign_is_no_pattern_and_three_at_even_distances_are_an_assumption_with_days",
+   "the four kinds of what may follow each have their word, and what is known too little about is no forecast",
+   "every form is whole in both languages",
+   "an_offer_that_stands_on_every_look_is_one_campaign_and_nothing_is_expected_of_it"
+  ]
+ },
+ "S15.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/EffectOnUs.php, resources/js/components/strategy/rivals/EffectFigures.vue, resources/js/components/strategy/rivals/EffectRecord.vue",
+  "tests": [
+   "an_effect_is_supposed_in_cases_and_shown_only_to_who_may_read_the_figures",
+   "doing nothing comes first, and choosing an answer sends what was supposed with the reason",
+   "somebody who may only look is shown no act, and no figure that was withheld",
+   "an_effect_says_where_we_stand_as_the_comparison_does_and_names_an_offer_as_one"
+  ]
+ },
+ "S15.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Responses.php, resources/js/components/strategy/rivals/ResponseChoices.vue",
+  "tests": [
+   "an_effect_is_supposed_in_cases_and_shown_only_to_who_may_read_the_figures",
+   "doing nothing comes first, and choosing an answer sends what was supposed with the reason"
+  ]
+ },
+ "S15.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/ResponseDesk.php, resources/js/components/strategy/rivals/ResponseRecord.vue",
+  "tests": [
+   "an_answer_is_chosen_carried_out_and_looked_at_and_no_price_of_ours_moves",
+   "an answer goes from chosen to carried out to looked at, and what came of it claims no cause"
+  ]
+ },
+ "S15.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/Responses.php, resources/js/components/strategy/rivals/ResponseChoices.vue",
+  "tests": [
+   "an_answer_is_chosen_carried_out_and_looked_at_and_no_price_of_ours_moves",
+   "an_effect_is_supposed_in_cases_and_shown_only_to_who_may_read_the_figures"
   ]
  },
  "S19.1": {
@@ -2103,6 +2363,13 @@
   "evidence": "docs/v5/SOURCE_AND_MARKET_COVERAGE.md",
   "tests": []
  },
+ "S32.6": {
+  "state": "tested",
+  "evidence": "docs/v5/COMPETITIVE_COMPARISON_AND_FORECASTING.md",
+  "tests": [
+   "three_that_compare_show_where_we_stand_and_one_far_off_does_not_count"
+  ]
+ },
  "S32.8": {
   "state": "tested",
   "evidence": "docs/v5/AUTOPILOT_DETECTOR_MATRIX.md",
@@ -2189,6 +2456,16 @@
    "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
   ],
   "remaining": "Finding changes by itself needs the watchlists (piece look). Brave Search and Tavily were not asked for real: no key was at hand."
+ },
+ "A5.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals/RivalReading.php, app/Domain/Strategy/Rivals/Outlooks.php, app/Domain/Strategy/Rivals/ResponseDesk.php, resources/js/pages/strategy/rivals/CompetitorPage.vue, resources/js/pages/strategy/rivals/ChangesPage.vue",
+  "tests": [
+   "the_pages_of_a_competitor_are_followed_and_a_change_is_seen_on_the_next_day",
+   "an_answer_is_chosen_carried_out_and_looked_at_and_no_price_of_ours_moves",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "the tabs of a competitor ask only for their own side, and a price entered by hand names its day"
+  ]
  },
  "A5.3": {
   "state": "partial",
