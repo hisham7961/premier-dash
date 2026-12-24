@@ -54,7 +54,7 @@ export default {
     ground: {
         reads: { chance: 'May be a chance', double: 'May be done twice', spread: 'Same field', dependency: 'Hangs on one supplier', conflict: 'May conflict' },
         together: 'Write down working together', toCapital: 'See the capital they ask for',
-        none: 'Their profiles and lists show nothing they share.', noneAmongKnown: 'Nothing they share was found in what is written down.', notKnown: 'Not looked at, because it is not written down',
+        none: 'Their profiles and lists show nothing they share.', noneAmongKnown: 'Nothing they share was found in what is written down.', notKnown: 'What is not in this',
         groups: 'Companies by country and kind of business', by: { country: 'Country', activity: 'Kind of business', model: 'How they earn' },
     },
     planning: { title: 'Before you plan with them', note: 'What is still missing in each profile.', ready: 'Everything planning needs is written down.', fill: 'Fill it in' },
@@ -81,8 +81,8 @@ export default {
         laid: 'The order as it comes out', keep: 'Keep this order', close: 'Close the order', nothingToLay: 'There is nothing to lay in an order yet.',
     },
     laid: {
-        available: 'There is', noSum: 'No sum given', taken: 'Taken by what fits', rates: 'Rates of', place: 'Place', option: 'What for', need: 'It takes', left: 'Left after it', noneLeft: 'Not counted', score: 'Points of 100', stands: 'How it stands',
-        states: { fits: 'Fits', too_much: 'Too much here', need_not_known: 'Need not known', waits_for: 'Waits for another', waits_in_a_circle: 'Waits in a circle', not_beside: 'Not beside another', counted_with: 'Counted with another', blocked: 'Blocked by law' },
+        available: 'There is', noSum: 'No sum given', taken: 'Taken by what fits', comesTo: 'What these come to', rates: 'Rates of', place: 'Place', option: 'What for', need: 'It takes', left: 'Left after it', noneLeft: 'Not counted', score: 'Points of 100', stands: 'How it stands',
+        states: { fits: 'Fits', free: 'Nothing in its way', too_much: 'Too much here', need_not_known: 'Need not known', waits_for: 'Waits for another', waits_in_a_circle: 'Waits in a circle', not_beside: 'Not beside another', counted_with: 'Counted with another', blocked: 'Blocked by law' },
         cut: { one: 'Only the first use is laid here.', other: 'Only the first {n} are laid here. Choose some of them to see the rest.' },
         over: 'Left out because they are over: {options}',
         spread: 'Where the money would go', by: { company: 'Company', country: 'Country', act: 'What is done' }, takes: 'It takes', share: 'Share', noPlace: 'Not said',
@@ -113,13 +113,13 @@ export default {
         because: 'Why', despite: 'Why it goes on although the law is not settled', despiteHint: 'Only needed where the law between two of them is not settled. It stays on record with your name.',
     },
     proposal: {
-        title: 'As it was proposed', by: 'by {by}, {when}', available: 'There was', stays: 'It stays as it was on that day.', sinceTitle: 'No longer so since',
-        since: { gone: '{option} is no longer there.', over: '{option} was decided or withdrawn.', changed: '{option} was changed.' }, now: 'As it comes out now', nowNote: 'Worked out again from what each says today.', order: 'The order as it comes out',
+        title: 'As it was proposed', by: 'by {by}, {when}', available: 'There was', stays: 'It stays as it was on that day.', amongThem: 'It counts only what these companies have to do with one another. Ties to any other company are not in it.', sinceTitle: 'No longer so since',
+        since: { gone: '{option} is no longer there.', over: '{option} was decided or withdrawn.', changed: '{option} was changed.', stands_otherwise: '{option} stands otherwise in the order now.', new: '{option} was not in it then.' }, now: 'As it comes out now', nowNote: 'Worked out again from what each says today.', order: 'The order as it comes out',
     },
     scenario: {
         need: 'It takes at most', later: { one: 'one month later', other: '{n} months later' }, atStart: 'At the start', month: 'Month', inMonth: 'In the month ({currency})', soFar: 'So far ({currency})',
-        cashNow: 'Cash today:', nothing: 'Nothing chosen would be done here, so this company stays as it is.', caption: 'What would be done in {company}', together: 'All of it together, in {currency}', most: 'Money needed at the deepest point', byMonth: 'Month by month',
-        leftOut: { one: 'One that only has an amount and no plan by months is not in this sum.', other: '{n} that only have an amount and no plan by months are not in this sum.' },
+        cashOn: 'Cash at the end of {day}:', cash: 'Cash:', nothing: 'Nothing chosen would be done here, so this company stays as it is.', caption: 'What would be done in {company}', together: 'All of it together, in {currency}', most: 'Money needed at the deepest point', byMonth: 'Month by month',
+        leftOut: 'What is not in this sum',
     },
     together: {
         title: 'What it is about', about: 'About', purpose: 'What for', risks: 'What could go wrong', noRisks: 'Nothing written down', starts_on: 'Begins', ends_on: 'Ends', review_on: 'To be looked at again',

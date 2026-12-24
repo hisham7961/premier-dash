@@ -17,7 +17,8 @@ use DateTimeInterface;
  *
  * What another one waits for comes before it. Among those that wait for nothing the higher score is first, then
  * the earlier month, then the one written down first. One that does not fit is passed over and told; a smaller
- * one after it may still fit. One investment that stands there twice is taken once.
+ * one after it may still fit. One investment that stands there twice is taken once, and one that is there already
+ * is not taken at all.
  *
  * It adds what plans ask for, at the rates of one day. It is no figure of any books.
  */
@@ -27,13 +28,15 @@ final readonly class CapitalOrder
 
     /**
      * @param  list<CapitalAsk>  $asks
+     * @param  list<int>  $there  the keys of what is there already and takes nothing of the sum
      * @return list<LaidCapital> in the order they came
      */
-    public function lay(array $asks, string $currency, ?Money $available, DateTimeInterface $ratesOn): array
+    public function lay(array $asks, string $currency, ?Money $available, DateTimeInterface $ratesOn, array $there = []): array
     {
         $waiting = $all = array_column($asks, null, 'key');
         $left = $worst = $available;
-        $states = $laid = [];
+        $states = array_fill_keys($there, LaidCapital::FITS);
+        $laid = [];
 
         while ($waiting !== []) {
             $next = self::next($waiting, $states);

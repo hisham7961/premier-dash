@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Group;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Feasibility\CapitalNeed;
 use App\Domain\Intelligence\Feasibility\InvalidProjectPlan;
@@ -25,12 +26,15 @@ use Illuminate\Support\Collection;
  *
  * Each company by itself and under its own name. Plans of one company in one currency are laid over one calendar;
  * over two companies nothing is added, and what they would need from outside is laid in {@see CapitalBeside}.
+ *
+ * What went ahead or was turned down is shown and not added, one investment is added once, and of two that do not go
+ * together there is no sum. Each that is not in it is named with the reason.
  */
 final readonly class Scenario
 {
     public const LATEST = 60;
 
-    public function __construct(private ProjectEngine $engine, private Performance $performance) {}
+    public function __construct(private ProjectEngine $engine, private Performance $performance, private LegalEntityContext $entities) {}
 
     /**
      * @param  Collection<int, LegalEntity>  $companies
@@ -44,20 +48,53 @@ final readonly class Scenario
         $today = $this->performance->lastDayOver($companies);
         $now = array_column($this->performance->cashOn($companies, $reader, DateRange::of($today, $today)), null, 'company_id');
 
-        return $companies->map(function (LegalEntity $company) use ($options, $chosen, $now): array {
+        // Whoever holds the companies of the record reads the same of it, so what else a reader knows of does not count.
+        $ids = $options->keys()->all();
+        $tied = $this->entities->runOverThese($reader, $companies->modelKeys(), static fn (): TiesOfOptions => TiesOfOptions::around($ids));
+
+        return $companies->map(function (LegalEntity $company) use ($options, $chosen, $now, $tied): array {
             $its = $options->where('legal_entity_id', $company->id);
             $rows = $its->map(fn (StrategyCapitalOption $one): array => $this->row($one, $chosen[$one->id]))->values()->all();
-            $counted = array_values(array_filter($rows, static fn (array $row): bool => $row['case'] !== null));
+            [$counted, $leftOut] = self::counted($rows, $tied);
+            $against = $tied->pairAgainst(array_map(static fn (array $row): int => (int) $row['option']->id, $counted));
 
             return [
                 'company_id' => (int) $company->id, 'cash_now' => $now[(int) $company->id],
                 'options' => array_map(static fn (array $row): array => array_diff_key($row, ['plan' => 1]), $rows),
-                'together' => array_values(collect($counted)->groupBy(static fn (array $row): string => $row['plan']->currency)
+                'together' => $against !== null ? [] : array_values(collect($counted)->groupBy(static fn (array $row): string => $row['plan']->currency)
                     ->map(static fn (Collection $of): array => ProjectsTogether::of($of->map(static fn (array $row): array => ['plan' => $row['plan'], 'case' => $row['case']])->values()->all()))->all()),
                 // What of the chosen ones is not in it, so that nobody takes the rest for all of it.
-                'left_out' => count($rows) - count($counted),
+                'left_out' => count($leftOut), 'left_out_because' => $leftOut,
+                'together_none' => $against === null ? null : Said::of('strategy_group.scenario.not_both', ['title' => $options[$against[0]]->title, 'other' => $options[$against[1]]->title]),
             ];
         })->values()->all();
+    }
+
+    /**
+     * Which of them are added, and for each other one why it is not.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return array{0: list<array<string, mixed>>, 1: list<array{option_id: int, reason: string, said: Said}>}
+     */
+    private static function counted(array $rows, TiesOfOptions $tied): array
+    {
+        $rows = array_column(array_map(static fn (array $row): array => ['id' => (int) $row['option']->id, 'row' => $row], $rows), 'row', 'id');
+        $could = array_filter($rows, static fn (array $row): bool => $row['case'] !== null && in_array($row['option']->state, StrategyCapitalOption::OPEN, true));
+        [$counted, $instead] = $tied->once(array_keys($could));
+        $leftOut = [];
+
+        foreach (array_diff_key($rows, array_flip($counted)) as $id => $row) {
+            $twin = $instead[$id] ?? null;
+            $reason = match (true) {
+                ! in_array($row['option']->state, StrategyCapitalOption::OPEN, true) => $row['option']->state,
+                $twin !== null => in_array($twin, $counted, true) ? 'counted_with' : 'is_there_already',
+                $row['option']->plan === null => 'no_plan',
+                default => 'not_this_case',
+            };
+            $leftOut[] = ['option_id' => $id, 'reason' => $reason, 'said' => Said::of('strategy_group.scenario.left_out.'.$reason, ['title' => $row['option']->title, 'other' => $tied->ends->get($twin)->title ?? ''])];
+        }
+
+        return [array_values(array_intersect_key($rows, array_flip($counted))), $leftOut];
     }
 
     /**

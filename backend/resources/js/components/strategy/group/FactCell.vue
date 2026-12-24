@@ -27,6 +27,8 @@ const why = computed(() => sentenceOf(fact.value?.why_none ?? props.of.why_none,
     ?? (fact.value?.figure && !isKnown.value ? (locale.value === 'ar' ? fact.value.figure.metric.detail_ar : null) ?? fact.value.figure.metric.detail : null) ?? t('strategy.parts.notKnown'));
 const about = computed(() => [
     fact.value?.as_of ? t('strategy.group.lines.asOf', { day: formatDate(fact.value.as_of, locale.value) }) : null,
+    // What has to be known to read the figure, such as what is not in it.
+    isKnown.value ? sentenceOf(fact.value?.why_none, locale.value) : null,
     // What is wholly known needs no word about it.
     fact.value?.coverage !== null && Number(fact.value?.coverage) < 100 ? t('strategy.parts.coverage.says', { share: shareOf(fact.value.coverage, locale.value) }) : null,
 ].filter(Boolean));

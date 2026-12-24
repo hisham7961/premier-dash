@@ -50,7 +50,7 @@ test('companies stand beside one another, each led into by itself, and whoever i
     assert.ok(page.all('a').some((one) => String(one.props.href).includes('/strategy/knowledge?entity=9')), 'a company is opened as itself');
     for (const link of page.all('a').map((one) => String(one.props.href))) assert.ok(!link.startsWith('/strategy/knowledge') || /entity=\d+$/.test(link), link);
     // Where they meet is a question, and what nobody wrote down is not told as nothing in common.
-    has(page.text(), ['May be a chance', 'Not looked at, because it is not written down']);
+    has(page.text(), ['May be a chance', 'What is not in this', fixture('group-ground').data.not_known[0].said.text]);
 });
 
 test('a company alone in its view is told how to choose several, and nobody without the right gets there', async () => {
@@ -166,6 +166,34 @@ test('a proposal stays as it was made, and a record with a company out of sight 
     told.data.proposal.since = [{ option_id: told.data.proposal.order[0].option_id, what: 'changed' }];
     has((await open('portfolio/records/2', { answers: { [`${GROUP}/records/2`]: told } })).text(), ['As it was proposed', 'It stays as it was on that day.', 'was changed.', 'As it comes out now']);
     has((await open('portfolio/records/9', { answers: { [`${GROUP}/records/9`]: refusal(404, { message: 'Not found' }) } })).text(), ['This is not here', 'It may hold a company you may not see']);
+});
+
+test('what stands otherwise since a proposal, and what was asked for after it, is named', async () => {
+    const told = fixture('group-records-2');
+    const [first] = told.data.proposal.order;
+    const later = { ...told.data.worked.rows[0], option: { ...told.data.worked.rows[0].option, id: 99, title: 'A later wish' } };
+    told.data.worked.rows.push(later);
+    told.data.proposal.since = [{ option_id: first.option_id, what: 'stands_otherwise' }, { option_id: 99, what: 'new' }];
+    const text = (await open('portfolio/records/2', { answers: { [`${GROUP}/records/2`]: told } })).text();
+    has(text, ['No longer so since', 'stands otherwise in the order now.', 'was not in it then.', 'A later wish']);
+});
+
+test('a what if names what is not in its sum with the reason, the state of what is over and the day of the cash', async () => {
+    const { data } = fixture('group-records-3');
+    const text = (await open('portfolio/records/3')).text();
+    has(text, ['What is not in this sum', ...data.companies_then.flatMap((one) => one.left_out_because.map(({ said }) => said.text)), 'Went ahead', 'Cash at the end of']);
+    assert.ok(!text.includes('Cash today'));
+    data.companies_then[1].together = [];
+    data.companies_then[1].together_none = { key: 'x', text: 'These two do not go together.', text_ar: 'لا يجتمعان.' };
+    has((await open('portfolio/records/3', { answers: { [`${GROUP}/records/3`]: { ...fixture('group-records-3'), data } } })).text(), ['These two do not go together.']);
+});
+
+test('without a sum nothing is said to fit, nor how much is left after it', async () => {
+    const laid = fixture('group-capital-laid');
+    const page = await open('portfolio/capital?laid=KWD', { answers: { [`POST ${GROUP}/capital/laid`]: { ...laid, data: { ...laid.data, available: null, rows: laid.data.rows.map((one) => ({ ...one, left: null, left_at_worst: null })) } } } });
+    has(page.text(), ['No sum given', 'Nothing in its way', 'What these come to']);
+    assert.ok(!/Taken by what fits|Left after it|Not counted/.test(page.text()));
+    has((await open(LAID)).text(), ['Taken by what fits', 'Left after it']);
 });
 
 test('a choice that was kept is shown with its own companies', async () => {

@@ -16,11 +16,13 @@ use App\Http\Requests\Strategy\Group\GroupRecordRequest;
 use App\Http\Requests\Strategy\Group\MoveRequest;
 use App\Http\Resources\Strategy\GroupAnswer;
 use App\Http\Support\Refusal;
+use App\Models\LegalEntity;
 use App\Models\StrategyGroupView;
 use App\Models\StrategyGroupViewVersion;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /** What was written about several companies at once. It is there where every one of them is in view. */
@@ -101,17 +103,31 @@ final class GroupRecordsController extends Controller
         $content = $record->content;
 
         return [...GroupAnswer::record($record, $companies), 'content' => array_diff_key($content, ['proposal' => 1]), ...match ($record->kind) {
-            StrategyGroupView::COMPARISON => [
-                'worked' => GroupAnswer::worked(app(Comparison::class)->worked($companies, $content, $reader), $content['currency'], $content['available']),
-                'proposal' => ! isset($content['proposal']) ? null : [
-                    ...$content['proposal'], 'by' => User::query()->withTrashed()->find($content['proposal']['by'])?->name, 'since' => Comparison::since($content['proposal']),
-                ],
-            ],
+            StrategyGroupView::COMPARISON => $this->compared($companies, $content, $reader),
             StrategyGroupView::SCENARIO => ['companies_then' => array_map(static fn (array $one): array => [
                 ...$one, 'options' => array_map(GroupAnswer::choice(...), $one['options']),
             ], app(Scenario::class)->of($companies, $content['choices'], $reader)), 'said' => Said::of('strategy_group.scenario.beside')],
             StrategyGroupView::COLLABORATION => ['between' => app(BetweenThem::class)->all($companies), 'said' => Said::of('strategy_group.collaboration.signs_nothing')],
             default => [],
         }];
+    }
+
+    /**
+     * @param  Collection<int, LegalEntity>  $companies
+     * @param  array<string, mixed>  $content
+     * @return array<string, mixed>
+     */
+    private function compared(Collection $companies, array $content, User $reader): array
+    {
+        $comparison = app(Comparison::class);
+        $worked = $comparison->worked($companies, $content, $reader);
+
+        return [
+            'worked' => GroupAnswer::worked($worked, $content['currency'], $content['available']),
+            'proposal' => ! isset($content['proposal']) ? null : [
+                ...$content['proposal'], 'by' => User::query()->withTrashed()->find($content['proposal']['by'])?->name,
+                'since' => $comparison->since($companies, $content, $worked, $reader),
+            ],
+        ];
     }
 }

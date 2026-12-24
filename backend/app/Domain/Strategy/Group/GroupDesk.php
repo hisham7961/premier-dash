@@ -235,9 +235,11 @@ final readonly class GroupDesk
             'content' => json_encode($record->content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'because' => $because, 'made_by' => $by->id, 'made_at' => now(),
         ]);
 
-        // A line in the trail of each company, which names none of the others.
-        foreach ($record->members()->pluck('legal_entity_id') as $company) {
-            $this->audit->log($action, context: ['legal_entity_id' => (int) $company, 'record' => (int) $record->id, 'kind' => $record->kind, 'version' => $record->version], actor: $by);
+        // A line in the trail of each company. It covers all of them, so only whoever holds them all is told of it.
+        $companies = $record->members()->pluck('legal_entity_id')->map(intval(...))->values()->all();
+
+        foreach ($companies as $company) {
+            $this->audit->log($action, context: ['legal_entity_id' => $company, 'legal_entity_ids' => $companies, 'record' => (int) $record->id, 'kind' => $record->kind, 'version' => $record->version], actor: $by);
         }
     }
 }

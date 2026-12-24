@@ -17,7 +17,7 @@ import SegmentedTabs from '../../SegmentedTabs.vue';
 import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { callsBy, monthOf, optionAt, placeTone } from '../../../lib/strategy/group.js';
+import { callsBy, monthOf, optionAt, placeTone, placeWord } from '../../../lib/strategy/group.js';
 import { countryName } from '../../../lib/countries.js';
 import { emptyText, isAvailable } from '../../../lib/metric.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
@@ -39,18 +39,18 @@ const { t, tn, locale } = useI18n();
 sayFiguresAreSupposed();
 const word = (key, values) => t(`strategy.group.laid.${key}`, values);
 const called = computed(() => callsBy(props.scope, locale.value));
-const titles = computed(() => Object.fromEntries(props.worked.rows.map(({ option }) => [option.id, option.title])));
+const titles = computed(() => Object.fromEntries([...props.worked.outside, ...props.worked.rows.map(({ option }) => option)].map((one) => [one.id, one.title])));
 const decimals = computed(() => props.worked.rows.map(({ need }) => need).find(isAvailable)?.decimals ?? 2);
 const nameOfPart = (key) => sentenceOf(props.worked.criteria.find((one) => one.key === key)?.said, locale.value) ?? key;
 
 const facts = computed(() => [
     { key: 'available', label: word('available'), value: props.worked.available ? `${formatDecimal(props.worked.available, { decimals: decimals.value, locale: locale.value })} ${props.worked.currency}` : word('noSum') },
-    { key: 'taken', label: word('taken'), value: isAvailable(props.worked.taken) ? `${formatDecimal(props.worked.taken.value, { decimals: decimals.value, locale: locale.value })} ${props.worked.taken.currency}` : emptyText(props.worked.taken, t('strategy.parts.notKnown'), t, locale.value) },
+    { key: 'taken', label: word(props.worked.available ? 'taken' : 'comesTo'), value: isAvailable(props.worked.taken) ? `${formatDecimal(props.worked.taken.value, { decimals: decimals.value, locale: locale.value })} ${props.worked.taken.currency}` : emptyText(props.worked.taken, t('strategy.parts.notKnown'), t, locale.value) },
     { key: 'rates', label: word('rates'), value: formatDate(props.worked.rates_on, locale.value) },
 ]);
 const columns = computed(() => [
     { key: 'place', label: word('place'), numeric: true }, { key: 'title', label: word('option'), primary: true, prose: true },
-    { key: 'need', label: word('need'), numeric: true }, { key: 'left', label: word('left'), numeric: true }, { key: 'score', label: word('score'), numeric: true }, { key: 'state', label: word('stands') },
+    { key: 'need', label: word('need'), numeric: true }, ...(props.worked.available ? [{ key: 'left', label: word('left'), numeric: true }] : []), { key: 'score', label: word('score'), numeric: true }, { key: 'state', label: word('stands') },
 ]);
 const rows = computed(() => props.worked.rows.map((one) => ({
     ...one, id: one.option.id, title: one.option.title, points: pointsOf(one.score.value, locale.value),
@@ -83,7 +83,7 @@ const how = computed(() => props.worked.criteria.map((one) => ({ key: one.key, l
       <template #cell-need="{ row }"><FigureValue :metric="row.need" /></template>
       <template #cell-left="{ row }"><FigureValue v-if="row.left" :metric="row.left" /><span v-else class="laid__more">{{ word('noneLeft') }}</span></template>
       <template #cell-score="{ row }"><span v-if="row.points" class="num">{{ row.points }}</span><span v-else class="laid__more">{{ t('strategy.parts.notKnown') }}</span></template>
-      <template #cell-state="{ row }"><span class="laid__state"><StatusChip :tone="placeTone(row.state)" :label="word(`states.${row.state}`)" /><small v-for="line in row.why" :key="line">{{ isolateFigures(line) }}</small></span></template>
+      <template #cell-state="{ row }"><span class="laid__state"><StatusChip :tone="placeTone(row.state)" :label="t(placeWord(row.state, worked.available))" /><small v-for="line in row.why" :key="line">{{ isolateFigures(line) }}</small></span></template>
     </DataTable>
     <ListNotes :notes="notes" />
     <OptionTies :worked="worked" :called="called" :titles="titles" :forms="forms" />
