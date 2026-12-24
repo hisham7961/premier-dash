@@ -115,6 +115,26 @@ final class NamesAreWithheldInEveryTurnTest extends TestCase
         self::assertStringNotContainsString('Capella', $sent);
     }
 
+    #[Test]
+    public function an_answer_whose_names_nobody_wrote_down_is_not_sent_again_while_names_are_withheld(): void
+    {
+        $this->anApprovedModel(Classification::INTERNAL, local: false);
+        $scope = app(CompanyContext::class)->resolve($this->reader);
+        $chat = $this->chatThatSays([$this->modelSays('Yes.')]);
+        $talk = $chat->start($this->reader, $scope);
+        $this->kept($talk, AiMessage::USER, 'Who owes us most?', []);
+        // As the release before kept it: what was looked up, and no word on whom the answer names.
+        $this->kept($talk, AiMessage::ASSISTANT, 'Vega Trading owes the most.', ['evidence' => ['calls' => [['tool' => 'finance_summary', 'rows' => 1]]]]);
+        $this->kept($talk, AiMessage::ASSISTANT, 'It has been so since March.', ['evidence' => ['calls' => [['tool' => 'finance_summary', 'rows' => 1]], 'identities' => []]]);
+
+        $chat->ask($this->reader, $scope, $talk, 'Is that serious?');
+
+        $sent = $this->wordsSentToTheModel();
+        self::assertStringNotContainsString('Vega', $sent);
+        self::assertStringContainsString('It has been so since March.', $sent);
+        self::assertSame(1, $talk->messages()->where('content', 'like', 'Vega%')->count(), 'The reader keeps the answer; it is only not handed on.');
+    }
+
     /** @param list<array<string, mixed>> $replies */
     private function chatThatSays(array $replies): Conversations
     {

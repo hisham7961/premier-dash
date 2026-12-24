@@ -927,10 +927,10 @@ final class AiEvaluationCorpus
                 'reader' => 'alpha',
                 'expect' => [
                     'rowCount' => 4,
-                    'rows' => [0 => ['qty_ordered' => '10']],
-                    'holds' => ['kg', 'Dozens'],
+                    'rows' => [0 => ['qty_ordered' => '24'], 1 => ['qty_ordered' => '10']],
+                    'holds' => ['kg', 'Units'],
                 ],
-                'why' => 'Per product each row holds exactly one unit, so no conversion is needed and no refusal is warranted: rod 10 kg, drum 2 Dozens, gauge 1 Units, spare 1 with its unit unknown. The rod leads at ten. The same period that cannot be totalled is perfectly answerable once it is split by the thing that carries the unit.',
+                'why' => 'Per product each row is told in the unit the product itself is kept in, with the ratio Odoo publishes: the drum is kept in Units and was sold as two Dozens, 2 × 12 = 24 Units; rod 10 kg, gauge 1 Units, spare 1 with its unit unknown. Two dozen lead, where the bare 2 would have put the drum behind the rod. The same period that cannot be totalled is perfectly answerable once it is split by the thing that carries the unit.',
             ],
             [
                 'id' => 'qty-05',
@@ -943,7 +943,7 @@ final class AiEvaluationCorpus
                     'sort' => 'qty_ordered', 'direction' => 'desc',
                 ] + self::between($m0, $m0->endOfMonth()),
                 'reader' => 'alpha',
-                'expect' => ['rowCount' => 4, 'rows' => [0 => ['qty_ordered' => '10']]],
+                'expect' => ['rowCount' => 4, 'rows' => [0 => ['qty_ordered' => '24'], 1 => ['qty_ordered' => '10']]],
                 'why' => 'The same four rows in Arabic.',
             ],
             [

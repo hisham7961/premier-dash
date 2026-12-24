@@ -13,6 +13,7 @@ use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Privacy\Identities;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Ai\Privacy\OutboundPolicy;
 use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Legal\Workspace\LegalDisclosure;
@@ -357,6 +358,7 @@ final class Conversations
      */
     private function context(AiConversation $conversation, AiMessage $exclude, ReadScope $scope): array
     {
+        $withheld = OutboundPolicy::protectedMode();
         $turns = $conversation->messages()
             ->with('sources')
             ->whereKeyNot($exclude->getKey())
@@ -370,7 +372,9 @@ final class Conversations
             // turn from the screen and then replaying it to a model would hand back, through
             // the next answer, exactly what the screen refused to show. And a paper marked
             // privileged is told to no model, whoever is reading.
-            ->filter(static fn (AiMessage $message): bool => $scope->permits($message) && ! self::speaksOfAPrivilegedPaper($message))
+            ->filter(static fn (AiMessage $message): bool => $scope->permits($message)
+                && ! self::speaksOfAPrivilegedPaper($message)
+                && ! ($withheld && self::namesNobodyWroteDown($message)))
             ->take(self::CONTEXT_TURNS)
             ->reverse()
             ->values();
@@ -467,6 +471,17 @@ final class Conversations
                 LegalEntity::query()->whereKey($entities)->orderBy('id')->get(), app()->getLocale() === 'ar',
             )),
         ];
+    }
+
+    /**
+     * An answer that looked something up and was kept before whom it names was written down beside it.
+     * Nobody can say any more which of its words are a customer, so while names are withheld it stays here.
+     */
+    private static function namesNobodyWroteDown(AiMessage $message): bool
+    {
+        $evidence = $message->evidence;
+
+        return is_array($evidence) && ($evidence['calls'] ?? []) !== [] && ! array_key_exists('identities', $evidence);
     }
 
     private static function speaksOfAPrivilegedPaper(AiMessage $message): bool
