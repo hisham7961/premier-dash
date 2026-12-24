@@ -3,6 +3,8 @@
 /// export history, and a draft opens on its page.
 library;
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/strategy/strategy_desk.dart';
@@ -20,22 +22,31 @@ import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 class AnswerOffer extends StatefulWidget {
-  const AnswerOffer(this.offer, {super.key, required this.auth, required this.filters});
+  const AnswerOffer(this.offer, {super.key, required this.auth, required this.filters, this.turn});
 
   /// An `offer` block of an answer.
   final Json offer;
   final AuthController auth;
   final FiltersController filters;
 
+  /// The answer it stands in. The same offer in another answer is another one.
+  final int? turn;
+
   @override
   State<AnswerOffer> createState() => _AnswerOfferState();
 }
 
-class _AnswerOfferState extends State<AnswerOffer> with Acts {
+class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAliveClientMixin {
   bool _made = false;
 
-  /// Where the draft this offer made in the strategic center stands. It is not made a second time.
-  String? _drafted;
+  /// What came of it, and what is on its way, stays while the conversation is scrolled.
+  @override
+  bool get wantKeepAlive => busy || _made || _drafted != null || refusals.isNotEmpty;
+
+  /// Where the draft this offer made stands. It is not made a second time, also when the conversation is opened again.
+  String? get _drafted => widget.filters.drafted[_key];
+
+  late final _key = '${widget.turn} ${widget.offer['path']} ${jsonEncode(_asked)}';
 
   /// The things that are made this way, and whose they are. Any other address is not called.
   late final _address = const [
@@ -43,42 +54,31 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
     r'^/strategy/companies/(\d+)/(plans|opportunities|decisions)$',
   ].map((address) => RegExp(address).firstMatch('${widget.offer['path']}')).nonNulls.firstOrNull;
 
-  /// Where a draft of the strategic center opens once it is made.
+  /// Where a draft opens once it is made. Null for a file.
   String? get _opensAt => const {
     'plans': '/strategy/plans',
     'opportunities': '/strategy/pipeline',
     'decisions': '/strategy/decisions',
+    'contract-texts': '/legal/documents/contracts',
   }[_address?[2]];
 
-  bool get _isDraft => _address?[2] == 'contract-texts';
-
   Json get _asked => mapOf(widget.offer['parameters']);
-
-  Future<void> _begin(int entity) async {
-    final desk = Desk(auth: widget.auth, filters: widget.filters, entity: {'id': entity});
-    Json draft = const {};
-    final done = await act(() async => draft = await desk.papers.beginContract(_asked));
-    if (!done || !mounted) return;
-
-    await legalLink(
-      context,
-      '/legal/documents/contracts/${draft['id']}?entity=$entity',
-      auth: widget.auth,
-      filters: widget.filters,
-    )?.call();
-  }
 
   Future<void> Function()? _open(BuildContext context) =>
       legalLink(context, _drafted, auth: widget.auth, filters: widget.filters);
 
-  Future<void> _draft(int company) async {
+  Future<void> _draft(int entity) async {
     final said = Strings.of(context)('strategy.cso.phone.drafted');
     final done = await act(() async {
-      final answer = await StrategyDesk.ofCompany(
-        widget.auth.api,
-        company,
-      ).post(_address![2]!, _asked);
-      _drafted = '$_opensAt/${mapOf(answer['data'])['id']}?entity=$company';
+      final Json draft;
+      if (_address![2] == 'contract-texts') {
+        final desk = Desk(auth: widget.auth, filters: widget.filters, entity: {'id': entity});
+        draft = await desk.papers.beginContract(_asked);
+      } else {
+        final desk = StrategyDesk.ofCompany(widget.auth.api, entity);
+        draft = mapOf((await desk.post(_address[2]!, _asked))['data']);
+      }
+      widget.filters.drafted[_key] = '$_opensAt/${draft['id']}?entity=$entity';
     });
     if (!done || !mounted) return;
 
@@ -107,6 +107,7 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final entity = int.tryParse(_address?[1] ?? '');
     if (entity == null) return const SizedBox.shrink();
 
@@ -172,20 +173,15 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
               children: [
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: busy
-                      ? null
-                      : () => switch (_opensAt) {
-                          null => _isDraft ? _begin(entity) : _make(entity),
-                          _ => _draft(entity),
-                        },
+                  onPressed: busy ? null : () => _opensAt == null ? _make(entity) : _draft(entity),
                   child: busy
                       ? const PressedMark()
                       : Text(
-                          _opensAt != null
-                              ? strings('assistant.offer.draft')
-                              : _isDraft
-                              ? strings('legal.contractText.begin.draftDo')
-                              : strings('assistant.offer.make'),
+                          strings(switch (_address?[2]) {
+                            'advisor-packs' => 'assistant.offer.make',
+                            'contract-texts' => 'legal.contractText.begin.draftDo',
+                            _ => 'assistant.offer.draft',
+                          }),
                         ),
                 ),
                 if (_made)

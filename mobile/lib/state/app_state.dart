@@ -1032,6 +1032,9 @@ class FiltersController extends ChangeNotifier {
     }
   }
 
+  /// Where each draft stands that the reader made out of an offer of the assistant, by the offer.
+  final Map<String, String> drafted = {};
+
   /// The legal entity and the filing period the Legal Center is looking at.
   final LegalScope legal = LegalScope();
 
@@ -1226,6 +1229,7 @@ class FiltersController extends ChangeNotifier {
     available = const [];
     keptTwice = const [];
     canCombine = false;
+    drafted.clear();
     legal.reset();
     strategy.reset();
     notifyListeners();

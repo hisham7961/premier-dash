@@ -190,11 +190,14 @@ class _WorkspaceState extends State<_Workspace> {
       SectionCard(
         child: PartsBelow(spacing: 0, [
           if (_desk.opens(context, '') case final open?) LinkLine(_t(context, 'officer'), open),
-          LinkLine(
-            _t(context, 'full'),
-            () =>
-                openPage<void>(context, AssistantScreen(auth: _desk.auth, filters: _desk.filters)),
-          ),
+          if (_desk.auth.opensPage('assistant'))
+            LinkLine(
+              _t(context, 'full'),
+              () => openPage<void>(
+                context,
+                AssistantScreen(auth: _desk.auth, filters: _desk.filters),
+              ),
+            ),
         ]),
       ),
     ]);

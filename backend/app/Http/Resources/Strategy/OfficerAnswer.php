@@ -60,7 +60,7 @@ final readonly class OfficerAnswer
                 'resume' => $administers && $row?->rests() === true && ! $row->is_stopped,
                 'stop' => $administers && $this->switch->isOnFor($company) && $row?->is_stopped !== true,
                 'propose' => $administers,
-                'answer_steps' => Rounds::mayAnswer($reader, $id),
+                'answer_steps' => Rounds::mayAnswer($reader, $id) && $this->switch->isOnFor($company) && $stands->takesAnswers(),
             ],
             'choices' => $this->choices(),
         ];
@@ -77,6 +77,7 @@ final readonly class OfficerAnswer
             'id' => (int) $one->id,
             'version' => $one->version,
             'state' => ['key' => $one->state, ...self::inBoth('states.'.$one->state)],
+            'day_passed' => $one->state === StrategyOfficerMandate::IN_FORCE && $this->mandates->of((int) $one->legal_entity_id)->hasEnded,
             'terms' => $terms->toKept(),
             'in_words' => ['text' => TermsInWords::lines($terms, 'en'), 'text_ar' => TermsInWords::lines($terms, 'ar')],
             'hears' => User::query()->withTrashed()->whereKey($terms->hears)->orderBy('name')->get()->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => $person->name])->all(),

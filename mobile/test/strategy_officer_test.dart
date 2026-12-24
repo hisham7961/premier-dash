@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -333,6 +334,49 @@ void main() {
     expect(_sent(own).single.path, '$_at/mandates/5/withdraw');
   });
 
+  testWidgets(
+    'a mandate in force says at its own address that its day has passed, or that the adviser rests',
+    (tester) async {
+      const over = 'The day of its mandate has passed';
+      const rests = 'Paused';
+      Json its({bool? passed}) => {
+        ...mapOf(_oneMandate(4)['data']),
+        'until': '2026-11-30',
+        'day_passed': ?passed,
+      };
+      Future<LegalScreen> at(String state, Json one, Map<String, String> at) => _open(
+        tester,
+        'strategy.officer',
+        at: at,
+        answers: {
+          _at: _answer('officer', (officer) => officer.addAll({'state': state, 'mandate': one})),
+          '$_at/mandates/4': {'data': one},
+        },
+      );
+
+      for (final passed in [null, true]) {
+        final ended = await at('mandate_ended', its(passed: passed), const {'mandate': '4'});
+        expect(ended.lines, contains(over));
+        expect(ended.lines, contains('It does nothing by itself until a new mandate is approved.'));
+        expect(ended.lines, isNot(contains('In force')));
+      }
+
+      // Paused as well: both are said, on its own page and on the adviser's.
+      for (final where in const [
+        {'mandate': '4'},
+        <String, String>{},
+      ]) {
+        final paused = await at('paused', its(passed: true), where);
+        expect(paused.lines, containsAll([over, rests]));
+        expect(paused.lines, isNot(contains('In force')));
+      }
+
+      final works = await at('at_work', its(passed: false), const {'mandate': '4'});
+      expect(works.lines, contains('In force'));
+      expect(works.lines, isNot(contains(over)));
+    },
+  );
+
   testWidgets('names are told only where they were sent, and the others are counted', (
     tester,
   ) async {
@@ -476,7 +520,135 @@ void main() {
     },
   );
 
+  testWidgets('the way to all conversations stands for whoever may open the assistant', (
+    tester,
+  ) async {
+    for (final (state, stands) in const [('open', true), ('off', false), (null, false)]) {
+      final screen = await _open(
+        tester,
+        'strategy.workspace',
+        pages: {..._pages, 'assistant': ?state},
+      );
+      expect(screen.lines.contains('All conversations'), stands, reason: '$state');
+    }
+  });
+
   // ─── Answers of the adviser ───
+
+  testWidgets('a draft is made once, however the talk is scrolled, left and opened again', (
+    tester,
+  ) async {
+    for (final (path, press) in const [
+      ('/strategy/companies/7/decisions', 'Create the draft'),
+      ('/legal/entities/7/contract-texts', 'Begin the draft'),
+    ]) {
+      final isMade = Completer<Object>();
+      final talk = _answer('conversation', (talk) {
+        final messages = talk['messages'] as List;
+        for (final block in rowsOf(rowsOf(messages)[1]['blocks'])) {
+          if (block['type'] == 'offer') block['path'] = path;
+        }
+        for (var id = 900; id < 908; id++) {
+          messages.add({
+            ...messages.last as Map,
+            'id': id,
+            'blocks': [
+              {'type': 'paragraph', 'text': 'word ' * 200},
+            ],
+          });
+        }
+      });
+      late AuthController auth;
+      late FiltersController filters;
+      Widget again() => ConversationScreen(auth: auth, filters: filters, conversation: 7001);
+      final screen = await openStrategy(
+        tester,
+        page: (its, chosen) {
+          (auth, filters) = (its, chosen);
+
+          return again();
+        },
+        companies: centerAnswer('center-companies'),
+        pages: const {'strategy.workspace': 'open'},
+        size: const Size(390, 800),
+        answers: {
+          ..._answers(),
+          '/ai/conversations/7001': talk,
+          'POST $path': (Asked _) => isMade.future,
+        },
+      );
+      Future<void> seek(String words) => tester.scrollUntilVisible(
+        find.text(words).first,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      final list = find.byType(ListView).first;
+      Future<void> scrollAwayAndBack() async {
+        for (final by in const [-6000.0, 6000.0]) {
+          await tester.drag(list, Offset(0, by));
+          await screen.settle();
+        }
+      }
+
+      await seek(press);
+      await screen.tap(press);
+      // While it is on its way, it is not asked for again.
+      await scrollAwayAndBack();
+      await seek('Question for the decision board');
+      expect(find.text(press, skipOffstage: false), findsNothing);
+      isMade.complete({
+        'data': {'id': 12},
+      });
+      await screen.settle();
+      await scrollAwayAndBack();
+      await seek('The draft is made.');
+      expect(find.text(press), findsNothing);
+
+      // Opened a second time it is the same answer, with the same draft.
+      Navigator.of(tester.element(list))
+          .push(MaterialPageRoute<void>(builder: (_) => again()))
+          .ignore();
+      await screen.settle();
+      await seek('The draft is made.');
+      expect(find.text(press), findsNothing);
+      expect(_sent(screen).where((one) => one.path == path), hasLength(1));
+    }
+  });
+
+  testWidgets('a table that says more in words gives each line its name in full', (tester) async {
+    const columns = ['what', 'says', 'state', 'on'];
+    for (final (width, scale) in const [(390.0, 1.0), (320.0, 1.0), (320.0, 1.6)]) {
+      for (final sent in [columns, columns.take(2)]) {
+        final screen = await _open(
+          tester,
+          'strategy.workspace',
+          at: const {'conversation': '7001'},
+          size: Size(width, 6000),
+          textScale: scale,
+          answers: {
+            '/ai/conversations/7001': _answer('conversation', (talk) {
+              final table = rowsOf(rowsOf(talk['messages'])[1]['blocks'])[1];
+              (table['columns'] as List).removeWhere((one) => !sent.contains(mapOf(one)['key']));
+              mapOf((table['rows'] as List).first).addAll({
+                'what': 'Strategy adviser',
+                'says': '2 pieces of work wait for a yes',
+                'state': 'Act now',
+                'on': '30 Nov 2026',
+              });
+            }),
+          },
+        );
+        expect(tester.takeException(), isNull);
+        final name = tester.getSize(find.text('Strategy adviser').last);
+        expect(name.width, greaterThan(100), reason: '$width x$scale');
+        expect(name.height, lessThan(30 * scale), reason: '$width x$scale');
+        // What is said about it stands behind the name of its column.
+        expect(screen.says('Details: 2 pieces of work wait for a yes'), isTrue);
+        expect(screen.says('Status: Act now'), sent.length == 4);
+        expect(screen.says('Date: 30 Nov 2026'), sent.length == 4);
+      }
+    }
+  });
 
   testWidgets('a line of an answer is marked as what it is, and the draft offered is made once', (
     tester,
@@ -557,7 +729,7 @@ void main() {
         '/ai/conversations/7001': _answer('conversation', (talk) {
           final table = rowsOf(rowsOf(talk['messages'])[1]['blocks'])[1];
           (table['columns'] as List).removeWhere(
-            (column) => const {'says', 'on'}.contains(mapOf(column)['key']),
+            (column) => const {'says', 'state', 'on'}.contains(mapOf(column)['key']),
           );
         }),
       },

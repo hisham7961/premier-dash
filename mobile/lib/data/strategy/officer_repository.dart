@@ -40,7 +40,13 @@ class OfficerRepository {
   /// The newest first.
   Future<List<Json>> mandates() async => rowsOf((await _desk.read('officer/mandates'))['data']);
 
-  Future<Json> mandate(int id) => _read('officer/mandates/$id');
+  /// One mandate, and the adviser with it where it is the one in force: how it stands is said beside its words.
+  Future<({Json one, Json? officer})> mandateAndItsAdviser(int id) async {
+    final one = await _read('officer/mandates/$id');
+    final isInForce = mapOf(one['state'])['key'] == 'in_force';
+
+    return (one: one, officer: isInForce ? await officer() : null);
+  }
 
   /// `approve` or `refuse`: what was read, by its fingerprint.
   Future<void> answerMandate(Json mandate, String how, {String? note}) => _desk.post(

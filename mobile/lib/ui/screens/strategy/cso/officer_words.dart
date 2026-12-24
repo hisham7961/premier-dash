@@ -48,7 +48,11 @@ Widget runChip(BuildContext context, Json run) =>
 Widget _chip(BuildContext context, Object? state, Map<String, Signal> signals) =>
     StateChip(sentence(context, state) ?? '', signals[keyOf(state)] ?? Signal.none);
 
-Widget mandateChip(BuildContext context, Object? state) => _chip(context, state, _mandates);
+/// How a mandate stands. One that is still in force while its last day is over says that it is over.
+Widget mandateChip(BuildContext context, Json mandate, {Object? standing}) =>
+    mandate['day_passed'] == true || standing == 'mandate_ended'
+    ? StateChip(told(context, 'stands.mandate_ended'), Signal.warning)
+    : _chip(context, mandate['state'], _mandates);
 
 Widget workChip(BuildContext context, Object? state) => _chip(context, state, _work);
 

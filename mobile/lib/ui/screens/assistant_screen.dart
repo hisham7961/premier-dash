@@ -1443,7 +1443,7 @@ class AnswerTurn extends StatelessWidget {
             ),
 
           for (final block in message.blocks)
-            AnswerBlockView(block: block, auth: auth, filters: filters),
+            AnswerBlockView(block: block, auth: auth, filters: filters, turn: message.id),
 
           if (message.legal case final legal?) LegalBasis(legal, auth: auth, filters: filters),
 
@@ -1506,14 +1506,23 @@ class AnswerTurn extends StatelessWidget {
 /// One block, drawn by type. A type this build does not know never reaches here: the model
 /// layer drops it rather than guessing.
 class AnswerBlockView extends StatelessWidget {
-  const AnswerBlockView({super.key, required this.block, this.auth, this.filters});
+  const AnswerBlockView({super.key, required this.block, this.auth, this.filters, this.turn});
 
   final AnswerBlock block;
+
+  /// The answer it is a part of.
+  final int? turn;
 
   /// Only a report and an offer use these: a report opens the Reports screen, and both ask for a
   /// file through the reader's own account, the same way the screens they belong to do.
   final AuthController? auth;
   final FiltersController? filters;
+
+  /// Whether every column after the first is a figure or a mark, and there are few enough of them. Words take the
+  /// width they are given, and would leave none for the name of the line.
+  bool get _isGrid =>
+      block.columns.length <= 4 &&
+      block.columns.skip(1).every((one) => const {'metric', 'mark'}.contains(one.kind));
 
   @override
   Widget build(BuildContext context) {
@@ -1601,13 +1610,15 @@ class AnswerBlockView extends StatelessWidget {
                 ),
               // Narrow enough to lay out on a phone, so it is drawn as a table: the first
               // column takes what is left and the measured ones take exactly what they
-              // need. A wider answer becomes a list of rows instead — this app does not
-              // put a financial figure behind a sideways scroll, where it can be read as
-              // belonging to the wrong column or missed altogether.
-              if (block.columns.length <= 4)
+              // need. A wider answer, and one that says more about a line in words, becomes
+              // a list of rows instead — this app does not put a financial figure behind a
+              // sideways scroll, where it can be read as belonging to the wrong column or
+              // missed altogether.
+              if (_isGrid)
                 Table(
                   columnWidths: {
-                    0: const FlexColumnWidth(),
+                    // The name of a line keeps a third, however long the figures beside it are.
+                    0: const MaxColumnWidth(FlexColumnWidth(), FractionColumnWidth(1 / 3)),
                     for (var i = 1; i < block.columns.length; i++) i: const IntrinsicColumnWidth(),
                   },
                   defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -1709,6 +1720,7 @@ class AnswerBlockView extends StatelessWidget {
             offer,
             auth: auth,
             filters: filters,
+            turn: turn,
           ),
           _ => const SizedBox.shrink(),
         };
@@ -1886,8 +1898,8 @@ class _HeadCell extends StatelessWidget {
   );
 }
 
-/// One row of a table too wide for a phone: what it is, then each measured column named and
-/// written under it. Longer than a table and never cropped, which is the trade this app
+/// One row of a table too wide for a phone: what it is, then what is said about it and each measured
+/// column, named and written under it. Longer than a table and never cropped, which is the trade this app
 /// makes everywhere a figure meets a narrow screen.
 class _WideRow extends StatelessWidget {
   const _WideRow({required this.block, required this.row});
@@ -1906,10 +1918,9 @@ class _WideRow extends StatelessWidget {
     ];
     final named = block.columns.where((column) => !const {'metric', 'mark'}.contains(column.kind));
     final measured = block.columns.where((column) => column.kind == 'metric');
-    final cells = named.map((column) => row[column.key] ?? '').where((cell) => cell.isNotEmpty);
-    // A line that carries a mark names one thing: its name, what it is, and the rest under it.
-    final title = marks.isEmpty ? cells : cells.take(1);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
+    // A line has one name. Whatever else is said about it stands under it, behind the name of its column.
+    final title = named.isEmpty ? '' : row[named.first.key] ?? '';
+    final small = theme.textTheme.bodySmall;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -1917,22 +1928,27 @@ class _WideRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title.isNotEmpty)
-            Text(
-              formats.facts(title),
-              style: theme.textTheme.titleSmall,
-              textDirection: directionOf(title.first),
-            ),
+            Text(title, style: theme.textTheme.titleSmall, textDirection: directionOf(title)),
           for (final mark in marks)
             Padding(padding: const EdgeInsets.only(top: 4), child: _Mark(mark)),
-          if (marks.isNotEmpty && cells.length > 1)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                formats.facts(cells.skip(1)),
-                style: theme.textTheme.bodySmall,
-                textDirection: directionOf(cells.elementAt(1)),
+          for (final column in named.skip(1))
+            if (row[column.key] case final said? when said.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${column.label}: ',
+                        style: small?.copyWith(color: colors.muted),
+                      ),
+                      TextSpan(text: isolated(said)),
+                    ],
+                  ),
+                  style: small?.copyWith(color: colors.text),
+                  textDirection: directionOf(column.label),
+                ),
               ),
-            ),
           const SizedBox(height: 4),
           for (final column in measured)
             Padding(

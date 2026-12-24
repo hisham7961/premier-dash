@@ -54,8 +54,13 @@ class _OfficerScreenState extends State<OfficerScreen> {
           _OneDay(run, desk: desk)
         else if (mandate != null)
           RecordSection(
-            load: () => desk.repository.mandate(mandate),
-            builder: (context, one) => OneMandate(one, desk: desk),
+            load: () async {
+              final (:one, :officer) = await desk.repository.mandateAndItsAdviser(mandate);
+
+              return {'one': one, 'officer': officer};
+            },
+            builder: (context, read) =>
+                OneMandate(mapOf(read['one']), desk: desk, officer: mapOrNull(read['officer'])),
           )
         else ...[
           ProseText(told(context, 'subtitle'), style: Theme.of(context).textTheme.bodySmall),

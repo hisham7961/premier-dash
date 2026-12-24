@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
+import '../../legal/act_sheet.dart' show NoteBox;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show FoldedPart;
 import '../parts/asked_acts.dart';
@@ -219,10 +220,7 @@ class OfficerMandate extends StatelessWidget {
                   versionOf(context, mandate),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                if (state == 'mandate_ended')
-                  StateChip(told(context, 'stands.mandate_ended'), Signal.warning)
-                else
-                  mandateChip(context, mandate['state']),
+                mandateChip(context, mandate, standing: state),
               ],
             ),
           if (!hasNone) MandateFacts(mapOf(officer['terms']), mandate: mandate),
@@ -256,7 +254,7 @@ class OfficerMandate extends StatelessWidget {
                     for (final one in earlier)
                       RowTile(
                         title: versionOf(context, one),
-                        chips: [mandateChip(context, one['state'])],
+                        chips: [mandateChip(context, one)],
                         lines: [doneBy(context, one['proposed_by'], one['proposed_at'])],
                         onTap: desk.opens(context, 'mandate=${one['id']}'),
                       ),
@@ -270,13 +268,25 @@ class OfficerMandate extends StatelessWidget {
 
 /// One mandate by itself, as a notice, the search or the list of earlier ones leads to it.
 class OneMandate extends StatelessWidget {
-  const OneMandate(this.mandate, {super.key, required this.desk});
+  const OneMandate(this.mandate, {super.key, required this.desk, this.officer});
 
   final Json mandate;
   final OfficerDesk desk;
 
+  /// The adviser that goes by it, where it is the one in force.
+  final Json? officer;
+
+  /// How the adviser stands while nothing is done on this mandate.
+  Object? get _rests => const {'paused', 'stopped', 'mandate_ended'}.lookup(officer?['state']);
+
   @override
   Widget build(BuildContext context) => PartsBelow([
+    if (_rests case final state?)
+      NoteBox(
+        tone: Urgency.warning,
+        title: told(context, 'stands.$state'),
+        lines: [told(context, 'means.$state')],
+      ),
     if (mapOrNull(mandate['approval']) != null)
       MandateWaiting(mandate, desk: desk)
     else
@@ -285,7 +295,7 @@ class OneMandate extends StatelessWidget {
         child: PartsBelow(spacing: 10, [
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: mandateChip(context, mandate['state']),
+            child: mandateChip(context, mandate, standing: officer?['state']),
           ),
           Dotted(wordsOfMandate(context, mandate)),
           MandateFacts(mapOf(mandate['terms']), mandate: mandate, withLimits: false),
