@@ -18,7 +18,9 @@ use App\Http\Resources\Strategy\RivalAnswer;
 use App\Http\Support\Refusal;
 use App\Http\Support\RivalDesk;
 use App\Models\LegalEntity;
+use App\Models\StrategyParty;
 use App\Models\StrategyRivalChange;
+use App\Models\StrategyRivalItem;
 use App\Models\StrategyRivalOutlook;
 use App\Models\StrategyRivalResponse;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,8 +40,8 @@ final class RivalAheadController extends Controller
             'from' => ['sometimes', 'date_format:Y-m-d'], 'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
         $page = StrategyRivalChange::query()->with(['party', 'item'])->whereHas('party')
-            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', $asked['rival']))
-            ->when(isset($asked['item']), static fn (Builder $some): Builder => $some->where('strategy_rival_item_id', $asked['item']))
+            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', StrategyParty::whichCountsFor((int) $asked['rival'])))
+            ->when(isset($asked['item']), static fn (Builder $some): Builder => $some->where('strategy_rival_item_id', StrategyRivalItem::whichCountsFor((int) $asked['item'])))
             ->when(isset($asked['dimension']), static fn (Builder $some): Builder => $some->where('dimension', $asked['dimension']))
             ->when(isset($asked['weight']), static fn (Builder $some): Builder => $some->where('weight', $asked['weight']))
             ->when(isset($asked['from']), static fn (Builder $some): Builder => $some->where('seen_on', '>=', $asked['from']))
@@ -55,7 +57,7 @@ final class RivalAheadController extends Controller
             'rival' => ['sometimes', 'integer', 'min:1'], 'kind' => ['sometimes', Rule::in(StrategyRivalOutlook::KINDS)], 'state' => ['sometimes', Rule::in([StrategyRivalOutlook::CURRENT, StrategyRivalOutlook::REPLACED, StrategyRivalOutlook::SETTLED])],
         ]);
         $page = StrategyRivalOutlook::query()->with(['party', 'item'])->whereHas('party')->where('state', $asked['state'] ?? StrategyRivalOutlook::CURRENT)
-            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', $asked['rival']))
+            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', StrategyParty::whichCountsFor((int) $asked['rival'])))
             ->when(isset($asked['kind']), static fn (Builder $some): Builder => $some->where('kind', $asked['kind']))
             ->orderByRaw("array_position(array['forecast', 'observed_change', 'hypothesis', 'anomaly', 'to_watch']::text[], kind::text)")->orderByDesc('worked_on')->orderBy('id')->paginate(RivalDesk::size($request, 50));
 
@@ -64,7 +66,7 @@ final class RivalAheadController extends Controller
 
     public function effectOfAChange(SupposeRequest $request, LegalEntity $entity, int $change): JsonResponse
     {
-        return $this->effect($request, $entity, StrategyRivalChange::query()->with(['party', 'item'])->whereHas('party')->findOrFail($change));
+        return $this->effect($request, $entity, StrategyRivalChange::query()->with(['party', 'item'])->whereHas('party')->findOrFail(StrategyRivalChange::whichCountsFor($change)));
     }
 
     public function effectOfAnOutlook(SupposeRequest $request, LegalEntity $entity, int $outlook): JsonResponse
@@ -85,7 +87,7 @@ final class RivalAheadController extends Controller
     {
         $asked = $request->validate(['rival' => ['sometimes', 'integer', 'min:1'], 'state' => ['sometimes', Rule::in(StrategyRivalResponse::STATES)]]);
         $page = StrategyRivalResponse::query()->with(['party', 'change', 'outlook', 'chosenBy', 'carriedOutBy', 'lookedAtBy'])->whereHas('party')
-            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', $asked['rival']))
+            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', StrategyParty::whichCountsFor((int) $asked['rival'])))
             ->when(isset($asked['state']), static fn (Builder $some): Builder => $some->where('state', $asked['state']))->orderByDesc('id')->paginate(RivalDesk::size($request, 25));
 
         return response()->json(['data' => array_map(static fn (StrategyRivalResponse $one): array => RivalAnswer::response($one), $page->items()), 'meta' => [...RivalDesk::pages($page), 'withheld' => $this->withheld()]]);
@@ -100,7 +102,7 @@ final class RivalAheadController extends Controller
     {
         $says = $request->validated();
         $about = isset($says['change'])
-            ? StrategyRivalChange::query()->with(['party', 'item'])->whereHas('party')->findOrFail((int) $says['change'])
+            ? StrategyRivalChange::query()->with(['party', 'item'])->whereHas('party')->findOrFail(StrategyRivalChange::whichCountsFor((int) $says['change']))
             : StrategyRivalOutlook::query()->with(['party', 'item'])->whereHas('party')->findOrFail((int) $says['outlook']);
         [$response, $problems] = $this->responses->choose($this->desk->knows($entity), $about, [...$says, 'suppose' => self::cases($request)], RivalDesk::reader($request));
 

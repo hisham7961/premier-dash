@@ -37,7 +37,7 @@ class StrategyRivalOutlook extends Model
 
     protected function casts(): array
     {
-        return ['said' => 'array', 'basis' => 'array', 'forecast' => 'array', 'limits' => 'array', 'instead' => 'array', 'confidence' => 'array', 'expected_from' => 'immutable_date', 'expected_to' => 'immutable_date', 'worked_on' => 'immutable_date', 'came_to' => 'array', 'settled_on' => 'immutable_date'];
+        return ['said' => 'array', 'basis' => 'array', 'forecast' => 'array', 'limits' => 'array', 'instead' => 'array', 'confidence' => 'array', 'expected_from' => 'immutable_date', 'expected_to' => 'immutable_date', 'worked_on' => 'immutable_date', 'out_of_date_since' => 'immutable_datetime', 'came_to' => 'array', 'settled_on' => 'immutable_date'];
     }
 
     public function party(): BelongsTo

@@ -31,7 +31,8 @@ const word = (key, values) => t(`strategy.rivals.overview.${key}`, values);
 const mayJudge = computed(() => auth.can('strategy.evaluate_sources'));
 
 const facts = computed(() => {
-    const { kind, markets, scope, tax, shipping, address, aliases } = props.rival;
+    const { kind, markets, scope, tax, shipping, terms, address, aliases } = props.rival;
+    const termsOf = (one) => `${t(`strategy.rivals.words.tax.${one.tax}`)}. ${t(`strategy.rivals.words.shipping.${one.shipping}`)}`;
     const line = (key, value, more = {}) => ({ key, label: word(key), value, sentence: true, ...more });
 
     return [
@@ -41,9 +42,15 @@ const facts = computed(() => {
         line('because', kind.is_said_by_a_person ? asWritten(kind.said_because) : sentencesOf(kind.because, locale.value).join(' ') || null),
         // What somebody said goes first, and what was worked out is still told where it differs.
         line('reckoned', kind.is_said_by_a_person && kind.worked_out && kind.worked_out !== kind.value ? t(`strategy.rivals.words.kinds.${kind.worked_out}`) : null, { note: sentencesOf(kind.worked_out_because, locale.value).join(' ') }),
+        ...(kind.also_said ?? []).map((other, at) => line('alsoSaid', labelOf(other, locale.value), {
+            key: `alsoSaid${at}`, note: [word('saidBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }), other.because ? asWritten(other.because) : null].filter(Boolean).join(' '),
+        })),
         line('markets', markets?.length ? formatList(markets.map((code) => countryName(code, locale.value)), locale.value) : t('strategy.parts.notKnown')),
         line('scope', scope ? asWritten(scope) : null),
-        line('terms', `${t(`strategy.rivals.words.tax.${tax}`)}. ${t(`strategy.rivals.words.shipping.${shipping}`)}`, { note: word('termsNote') }),
+        line('terms', termsOf({ tax, shipping }), { note: word(terms?.disputed?.length ? 'termsDisputed' : 'termsNote') }),
+        ...(terms?.also_said ?? []).map((other, at) => line('alsoSaid', [termsOf(other), other.scope ? asWritten(other.scope) : null].filter(Boolean).join(' '), {
+            key: `alsoTerms${at}`, note: word('saidBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }),
+        })),
         line('address', address, { sentence: false }),
         line('aliases', aliases?.length ? aliases.map(asWritten).join(locale.value === 'ar' ? '، ' : ', ') : null),
     ];
@@ -81,7 +88,7 @@ const sayTerms = () => dialog.ask(() => ({
     <FactList :facts="facts" />
   </CenterRegion>
 
-  <ScoreCard v-if="score" :title="word('fit')" :score="score" :name-of="partName" :confidence="rival.confidence"><p class="note">{{ word('fitNote') }}</p></ScoreCard>
+  <ScoreCard v-if="score" :title="word('fit')" :score="score" :name-of="partName" :confidence="rival.confidence"><p v-if="rival.fit.out_of_date" class="note" role="status">{{ sentenceOf(rival.fit.out_of_date, locale) }}</p><p class="note">{{ word('fitNote') }}</p></ScoreCard>
   <NothingYet v-else :text="word('noFit')" />
 
   <CenterRegion :title="word('sides')" :subtitle="word('sidesNote')" framed>

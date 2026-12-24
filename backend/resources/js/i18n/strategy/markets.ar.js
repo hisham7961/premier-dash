@@ -294,7 +294,7 @@ export default {
         isValid: 'سارية حتى {day}',
         wasValid: 'كانت سارية حتى {day}',
         ranOut: 'انتهت صلاحيتها',
-        answeredBy: '{name}، {day}',
+        answeredBy: '{name}، {day}', somebody: 'شخص ما', alsoWritten: 'ما كُتب قبل الضم', alsoSaid: 'إجابة أخرى قبل ضم شريكين اثنين: {what}، سجّلها {name} في {day}. {why}',
         papers: 'تُضاف المستندات من صفحة معرفة الشركة.',
         toPapers: 'فتح الصفحة',
         contact: 'وسيلة التواصل العامة',

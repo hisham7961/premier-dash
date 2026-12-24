@@ -18,6 +18,9 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\Abc\AbcEngine;
+use App\Domain\Intelligence\Abc\AbcRanking;
+use App\Domain\Intelligence\Abc\AbcThresholds;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Grain;
@@ -68,6 +71,7 @@ final readonly class CompanyFigures
         private LegalEntityContext $entities,
         private AuthorityInView $authority,
         private QueryEngine $engine,
+        private AbcEngine $abc,
         private FinanceMetrics $finance,
         private BooksOfACompany $books,
         private OwnBooksFigures $ownBooks,
@@ -135,6 +139,30 @@ final readonly class CompanyFigures
                 ? $this->over([$one['company_id']], $one['currency'], $days, fn (MetricContext $over): QueryResult => $this->engine->run($this->question($query, $over), $over))
                 : self::noAnswer($query, $why),
         ], $books->inOdoo);
+    }
+
+    /**
+     * How much of the whole each one brings, in the classes of the ABC analysis, for each company in Odoo by
+     * itself. Over everything there is and not over the first of it, with the shares the analysis suggests.
+     *
+     * @return array<int, AbcRanking> by the company; none where the reader may not see it or nothing can be ranked
+     */
+    public function classesOfEach(LegalEntity $company, string $metric, string $dimension, DateRange $days): array
+    {
+        $books = $this->books->of($company);
+        $query = ['metrics' => [$metric], 'dimensions' => [$dimension]];
+
+        if ($this->whyNotAsked($company, $books, $query) !== null) {
+            return [];
+        }
+
+        $ranked = [];
+
+        foreach ($books->inOdoo as $one) {
+            $ranked[$one['company_id']] = $this->over([$one['company_id']], $one['currency'], $days, fn (MetricContext $over): AbcRanking => $this->abc->run($this->question($query, $over), $over, AbcThresholds::default())['ranking']);
+        }
+
+        return array_filter($ranked, static fn (AbcRanking $one): bool => $one->available);
     }
 
     /**

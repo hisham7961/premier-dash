@@ -174,10 +174,10 @@ final readonly class AnalysisDrawn
      */
     private static function map(StrategyAnalysis $analysis, Collection $items): array
     {
-        $parties = StrategyParty::query()->whereKey($items->map(static fn (StrategyAnalysisItem $one): mixed => $one->says['party_id'] ?? null)->filter()->all())->pluck('name', 'id');
+        $parties = StrategyParty::query()->whereKey($items->map(static fn (StrategyAnalysisItem $one): mixed => $one->partyId())->filter()->all())->pluck('name', 'id');
         $axes = $analysis->frame['axes'] ?? [];
         $isWhole = static fn (StrategyAnalysisItem $one): bool => isset($one->says['x'], $one->says['y']);
-        $point = static fn (StrategyAnalysisItem $one): array => ['item_id' => (int) $one->id, 'is_us' => $one->place === 'us', 'standing' => $one->standing, 'name' => $parties[$one->says['party_id'] ?? 0] ?? $one->text, 'x' => $one->says['x'] ?? null, 'y' => $one->says['y'] ?? null];
+        $point = static fn (StrategyAnalysisItem $one): array => ['item_id' => (int) $one->id, 'is_us' => $one->place === 'us', 'standing' => $one->standing, 'name' => $parties[$one->partyId() ?? 0] ?? $one->text, 'x' => $one->says['x'] ?? null, 'y' => $one->says['y'] ?? null];
 
         return [
             'axes' => $axes, 'drawn' => $items->filter($isWhole)->map($point)->values()->all(), 'not_drawn' => $items->reject($isWhole)->map($point)->values()->all(),

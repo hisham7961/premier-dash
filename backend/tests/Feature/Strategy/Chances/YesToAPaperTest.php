@@ -9,20 +9,27 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Chances\ChancesTold;
 use App\Domain\Strategy\Chances\PaperDesk;
+use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Parties\PartyBook;
+use App\Domain\Strategy\Parties\PartyDraft;
+use App\Domain\Strategy\Parties\PartyRole;
 use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
 use App\Models\StrategyEvidence;
+use App\Models\StrategyOpportunity;
 use App\Models\StrategyOpportunityReading;
 use App\Models\StrategyPaperVersion;
+use App\Models\StrategyParty;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -134,6 +141,30 @@ final class YesToAPaperTest extends TestCase
         $no = $this->callAs($answers, 'POST', $this->chancesAt($move.'/refuse'), ['digest' => $one['waits_for']['digest'], 'note' => 'Not this year.'])->assertOk()->json('data');
         self::assertSame(['rejected', 'refused'], [$no['stage']['value'], $no['moves'][0]['state']['value']]);
         $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable();
+    }
+
+    public function test_a_paper_written_before_its_party_was_joined_with_another_has_no_yes_until_it_is_written_again(): void
+    {
+        $one = $this->asked();
+        $move = '/'.$one['id'].'/moves/'.$one['waits_for']['id'];
+        [$stays, $goes] = $this->unattended($this->ours, fn (): array => array_map(fn (string $name): StrategyParty => app(PartyBook::class)->suggest(app(CompanyKnowledge::class)->of($this->ours), new PartyDraft(name: $name, foundBy: 'person', roles: [PartyRole::PARTNER => []], confidence: Confidence::of(Confidence::MEDIUM, Said::of('strategy_core.party_may_be.same_name')))), ['Harbour Supply', 'Shuwaikh Trading']));
+        $this->unattended($this->ours, static fn (): int => StrategyOpportunity::query()->whereKey($one['id'])->update(['party_id' => $goes->id]));
+        self::assertNull($this->read($one)['papers'][0]['out_of_date']);
+
+        $this->travel(1)->minutes();
+        $this->unattended($this->ours, fn () => app(PartyBook::class)->merge($stays, $goes, $this->owner, 'One firm'));
+
+        self::assertSame((int) $stays->id, (int) $this->unattended($this->ours, static fn (): mixed => StrategyOpportunity::query()->findOrFail($one['id'])->party_id));
+        self::assertSame('strategy_chances.paper_is_of_before', $this->read($one)['papers'][0]['out_of_date']['key']);
+        $answers = $this->another();
+        $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable()->assertJsonPath('problems', ['written_before_it_changed']);
+
+        // It is taken back, written again and asked for again, and then the way is open.
+        $this->callAs($this->insider, 'POST', $this->chancesAt($move.'/withdraw'))->assertOk();
+        $this->travel(1)->minutes();
+        $this->callAs($this->insider, 'PUT', $this->chancesAt('/papers/'.$one['papers'][0]['id']), [...$this->paperOf($one), 'after_version' => 1])->assertOk()->assertJsonPath('data.out_of_date', null);
+        $again = $this->act($this->read($one), 'POST', '/moves', ['to' => 'awaiting_approval']);
+        $this->callAs($answers, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$again['waits_for']['id'].'/approve'), ['digest' => $again['waits_for']['digest']])->assertOk();
     }
 
     public function test_work_begins_only_while_the_law_the_evidence_and_the_profile_still_allow_it(): void

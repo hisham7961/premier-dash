@@ -53,7 +53,7 @@ final readonly class PeerFit
         [$kind, $because] = self::kind($catalogue, $exact, $substitutes, $markets, $customers);
         $kept = $rival->score !== null && self::isTheSame($rival->score->parts, $score) ? $rival->score : $this->scores->keep($score, $who, $party, $party->needs);
 
-        $rival->update(['worked_kind' => $kind, 'worked_because' => Said::allToKept($because), 'fit_score_id' => $kept->id, 'profile_version_id' => $who->versionId]);
+        $rival->update(['worked_kind' => $kind, 'worked_because' => Said::allToKept($because), 'fit_score_id' => $kept->id, 'profile_version_id' => $who->versionId, 'out_of_date_since' => null]);
         StrategyPartyRole::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->where('role', PartyRole::COMPETITOR)->update(['fit_score_id' => $kept->id]);
 
         return $rival;

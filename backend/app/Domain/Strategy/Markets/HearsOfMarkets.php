@@ -6,7 +6,6 @@ namespace App\Domain\Strategy\Markets;
 
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
-use App\Jobs\Strategy\JoinPartners;
 use App\Jobs\Strategy\LookAtMarkets;
 use App\Models\LegalEntity;
 
@@ -15,10 +14,8 @@ final readonly class HearsOfMarkets implements HearsOfAChange
 {
     public function changed(LegalEntity $company, Change $change): void
     {
-        match ($change->kind) {
-            Change::PROFILE => LookAtMarkets::dispatch((int) $company->id),
-            Change::PARTY => JoinPartners::dispatch((int) $company->id, (int) $change->recordId),
-            default => null,
-        };
+        if ($change->kind === Change::PROFILE) {
+            LookAtMarkets::dispatch((int) $company->id);
+        }
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'paper_is_of_before' => 'What this rests on has changed since it was written. Write a new version.',
     'ideas' => [
         'more_of_product' => 'Sell more of :name', 'more_of_category' => 'Sell more in :name', 'more_in_country' => 'Grow in :name', 'bundle' => 'Offer :name and :other together',
         'renewal' => 'Secure the renewal of :name', 'win_back' => 'Win :name back', 'free_stock' => 'Turn the stock of :name into money', 'second_source' => 'Find a second source beside :name',
@@ -63,6 +64,7 @@ return [
         'demand' => 'Demand is judged, or it is said why nobody knows.', 'competition' => 'Competition is judged, or it is said why nobody knows.', 'capability' => 'Ability and effort are judged, or it is said why nobody knows.',
         'money' => 'Value and cost are judged, or it is said why nobody knows.', 'risks' => 'Risks are named, or it is said why nobody knows.', 'law' => 'The law of the country was looked at.', 'alternatives' => 'Other ways are named.',
         'paper' => 'There is a feasibility paper with figures.', 'no_gaps' => 'The paper lacks nothing.', 'paper_budget' => 'The paper names a budget.', 'evidence_holds' => 'No evidence it rests on was corrected.',
+        'written_of_today' => 'The paper was written after what it rests on last changed.',
         'law_stands' => 'The law does not forbid it and reads as it did in the paper.', 'evidence_still_holds' => 'No evidence it rests on was corrected.', 'yes_stands' => 'The approval stands: for the newest paper, and its last day is not over.', 'measured' => 'A figure came in, or somebody wrote down how it went.', 'lesson' => 'What was learned is written down.',
     ],
     'reopened' => 'Opened again by something new: :what', 'taken_up_again' => 'Taken up again by somebody.', 'joined' => 'Joined to: :title', 'sign' => ':title', 'paper' => 'Feasibility paper',
@@ -101,7 +103,7 @@ return [
         'title' => 'Opportunities', 'never_looked' => 'Nobody has looked for opportunities yet.', 'open' => ':count open', 'none' => 'None is open.', 'late' => ':count with a step that is late', 'behind' => ':count under way and worse than agreed',
         'a_part' => ':count open among those you see', 'withheld' => 'There may be some that rest on figures you do not see.',
     ],
-    'waits' => ['next_step' => 'Next step is due: :title', 'review' => 'To be looked at again: :title', 'came_of_it' => 'Say what came of it: :title', 'put_off_until_now' => 'Was put off until now: :title', 'nobody_took' => 'Nobody has taken this yet: :title'],
+    'waits' => ['twice' => 'Two opportunities are the same one, and one of them is agreed, waits for an answer or is closed. Say which goes on: :title', 'next_step' => 'Next step is due: :title', 'review' => 'To be looked at again: :title', 'came_of_it' => 'Say what came of it: :title', 'put_off_until_now' => 'Was put off until now: :title', 'nobody_took' => 'Nobody has taken this yet: :title'],
     'brief' => ['found' => 'New opportunity: :title', 'moved' => ':title: :stage', 'reopened' => 'Opened again: :title', 'worse' => ':title is worse than agreed: :measure'],
     'about' => 'The score is a priority from 0 to 100. It says what to look at first, and neither how likely success is nor what to do.',
     'about_paper' => 'The figures follow from the amounts and assumptions in the paper. They are no promise, and they replace no advice on law, tax or investment.',
@@ -122,6 +124,7 @@ return [
         'lacks_nothing_left_out' => 'The approved profile leaves this out.', 'lacks_demand' => 'Judge demand first, or say why nobody knows.', 'lacks_competition' => 'Judge competition first, or say why nobody knows.', 'lacks_capability' => 'Judge ability and effort first, or say why nobody knows.',
         'lacks_money' => 'Judge value and cost first, or say why nobody knows.', 'lacks_risks' => 'Name the risks first, or say why nobody knows.', 'lacks_law' => 'The law of the country has to be looked at first.', 'lacks_alternatives' => 'Name the other ways first.', 'lacks_paper' => 'It takes a feasibility paper with figures first.',
         'lacks_no_gaps' => 'The paper still lacks something.', 'lacks_paper_budget' => 'The paper names no budget.', 'lacks_evidence_holds' => 'Evidence it rests on was corrected. Look at it first.', 'lacks_yes_stands' => 'There is no approval that stands for the newest paper.',
+        'written_before_it_changed' => 'What it rests on has changed since the paper was written. Write a new version.', 'lacks_written_of_today' => 'What it rests on has changed since the paper was written. Write a new version.',
         'lacks_law_stands' => 'The law forbids it, or reads differently since the paper was written.', 'lacks_evidence_still_holds' => 'Evidence it rests on was corrected. Look at it first.', 'lacks_measured' => 'No figure came in and nobody wrote down how it went.', 'lacks_lesson' => 'Write down what was learned first.',
     ],
     'file' => [

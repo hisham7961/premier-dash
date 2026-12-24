@@ -6,13 +6,13 @@ namespace App\Domain\Strategy\Parties;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\RefusedInBoth;
+use App\Jobs\Strategy\FollowJoinedParty;
 use App\Models\LegalEntity;
 use App\Models\StrategyParty;
 use App\Models\StrategyPartyRole;
@@ -35,7 +35,7 @@ final readonly class PartyBook
     /** More reasons for one role would not be read. */
     private const MOST_REASONS = 12;
 
-    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities, private EvidenceDesk $evidence, private Changes $changes) {}
+    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities, private EvidenceDesk $evidence) {}
 
     /**
      * Put somebody into the book as a suggestion, or give back the row that is them already, with what is new
@@ -202,8 +202,8 @@ final readonly class PartyBook
 
     /**
      * Two rows are one party. The second one stays, points at the first, and is not counted any more. What it is to
-     * the company and the evidence of it are of the first from then on, and a {@see Change::PARTY} is told, for
-     * whoever keeps records of their own by the number of a party.
+     * the company and the evidence of it are of the first from then on. What other pieces keep of it goes over in
+     * the queue, all of it or nothing, and only then a {@see Change::PARTY} is told.
      */
     public function merge(StrategyParty $stays, StrategyParty $goes, User $by, string $reason): StrategyParty
     {
@@ -222,7 +222,7 @@ final readonly class PartyBook
             $goes = $goes->fresh();
             $this->carryRolesOver($goes, $stays);
             $this->evidence->carryOver($goes, $stays);
-            $this->changes->tell($stays->legalEntity()->firstOrFail(), new Change(Change::PARTY, now()->toDateTimeImmutable(), $goes->getTable(), (int) $goes->id, ['party:'.$stays->id]));
+            FollowJoinedParty::dispatch((int) $stays->legal_entity_id, (int) $goes->id);
 
             $names = array_filter([$goes->name, $goes->name_ar, ...$goes->aliases]);
             $stays->refresh()->fill([
@@ -232,9 +232,22 @@ final readonly class PartyBook
                 // What the names and numbers of the other rested on still has to be held to read them.
                 'needs' => array_values(array_unique([...$stays->needs, ...$goes->needs])),
             ])->save();
+            self::askOfThoseThatWent($stays);
 
             return $stays;
         });
+    }
+
+    /** Whoever may not read the one there is reads of none of those it was made of, so that nothing says that there were two. */
+    private static function askOfThoseThatWent(StrategyParty $stays): void
+    {
+        $into = [(int) $stays->id];
+
+        while ($into !== []) {
+            $went = StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $stays->legal_entity_id)->where('state', StrategyParty::MERGED)->whereIn('merged_into_id', $into)->orderBy('id')->get();
+            $went->each(static fn (StrategyParty $one): bool => $one->update(['needs' => array_values(array_unique([...$one->needs, ...$stays->needs]))]));
+            $into = $went->modelKeys();
+        }
     }
 
     private function write(Knowledge $who, PartyDraft $draft): StrategyParty
@@ -377,9 +390,22 @@ final readonly class PartyBook
     }
 
     /** Two that write into the book of one company at the same moment do it one after the other. */
-    private static function oneAfterAnother(int $companyId): void
+    public static function oneAfterAnother(int $companyId): void
     {
         DB::select('select pg_advisory_xact_lock(hashtext(?))', ['strategy.parties.'.$companyId]);
+    }
+
+    /**
+     * Whoever a party is at this moment, held until the transaction around it is over: nobody is joined with another in
+     * between, and nothing of them goes over. To be asked first where something is about to be written of a party that
+     * was looked up before. Whether its reader may see the one it leads to is asked as for any other.
+     */
+    public static function asItIsNow(StrategyParty $party): StrategyParty
+    {
+        self::oneAfterAnother((int) $party->legal_entity_id);
+        $now = StrategyParty::whichCountsFor((int) $party->id);
+
+        return $now === (int) $party->id ? $party : StrategyParty::query()->findOrFail($now);
     }
 
     /** What was joined to another party is decided about there. */
@@ -475,11 +501,8 @@ final readonly class PartyBook
 
     private function theOneThatCounts(StrategyParty $party): StrategyParty
     {
-        for ($steps = 0; $party->state === StrategyParty::MERGED && $steps < 20; $steps++) {
-            $party = StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $party->legal_entity_id)->findOrFail($party->merged_into_id);
-        }
-
-        return $party;
+        return $party->state !== StrategyParty::MERGED ? $party
+            : StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $party->legal_entity_id)->findOrFail(StrategyParty::whichCountsFor((int) $party->id));
     }
 
     /** @return Builder<StrategyParty> whatever whoever finds them again may read */

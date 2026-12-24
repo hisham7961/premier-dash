@@ -14,12 +14,14 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Discovery\GoesOnLooking;
 use App\Domain\Strategy\Discovery\LooksByItself;
 use App\Domain\Strategy\Discovery\Relevance;
+use App\Domain\Strategy\Parties\FollowsWhoWasLeft;
+use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
 use App\Domain\Strategy\Ports\KnowsWhoIsNamed;
 use App\Domain\Strategy\Scoring\ScoreModels;
+use App\Domain\Strategy\Watching\FollowsAParty;
 use App\Domain\Strategy\Watching\HearsForTheResearch;
 use App\Domain\Strategy\Watching\LookInTheCenter;
 use App\Domain\Strategy\Watching\WatchesByItself;
-use App\Jobs\Strategy\FollowJoinedParty;
 use App\Jobs\Strategy\MatchFindsAgain;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,11 +34,10 @@ final class LookProvider extends ServiceProvider
         $this->app->bind(KnowsWhoIsNamed::class, NamesOnRecord::class);
         $this->app->bind(HearsForTheResearch::class, static fn (): HearsForTheResearch => new HearsForTheResearch(
             static fn (int $company) => MatchFindsAgain::dispatch($company),
-            // At once, and not from the queue: nothing would do it again if the center were off by the time its turn came.
-            static fn (int $company, int $went) => FollowJoinedParty::dispatchSync($company, $went),
         ));
-        $this->app->tag([GoesOnLooking::class, LooksByItself::class, WatchesByItself::class], TakesATurn::class);
+        $this->app->tag([GoesOnLooking::class, LooksByItself::class, WatchesByItself::class, FollowsWhoWasLeft::class], TakesATurn::class);
         $this->app->tag([HearsForTheResearch::class], HearsOfAChange::class);
+        $this->app->tag([FollowsAParty::class], KeepsRowsOfAParty::class);
         $this->app->tag([LookInTheCenter::class], [TellsTheTower::class, SaysWhatWaits::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class]);
     }
 }

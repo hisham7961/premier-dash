@@ -16,7 +16,8 @@ final readonly class HearsOfRivals implements HearsOfAChange
     public function changed(LegalEntity $company, Change $change): void
     {
         match (true) {
-            $change->kind === Change::PROFILE => LookAtRivals::dispatch((int) $company->id),
+            // What was concluded about one of two who are one is worked again for both.
+            in_array($change->kind, [Change::PROFILE, Change::PARTY], true) => LookAtRivals::dispatch((int) $company->id),
             $change->kind === Change::PUBLIC && $change->recordId !== null && in_array($change->recordType, TakeInAPublicPage::KNOWS, true) => TakeInAPublicPage::dispatch((int) $company->id, (string) $change->recordType, $change->recordId),
             default => null,
         };

@@ -56,6 +56,10 @@ const facts = computed(() => [
     { key: 'channels', label: t('strategy.markets.form.channels'), value: written(one.value.channels), sentence: true },
     { key: 'capacity', label: t('strategy.markets.form.capacity'), value: one.value.capacity },
     { key: 'note', label: t('strategy.markets.form.note'), value: one.value.note },
+    ...(one.value.also_said ?? []).filter((other) => other.note || other.contact || other.capacity).map((other, at) => ({
+        key: `alsoSaid${at}`, label: word('alsoWritten'), value: other.note ?? other.contact?.value ?? other.capacity,
+        note: word('answeredBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }),
+    })),
     { key: 'decided', label: t('strategy.markets.gap.decided'), value: one.value.decided_by ? formatFacts([asWritten(one.value.decided_by), formatDateTime(one.value.decided_at, locale.value)], locale.value) : null, note: one.value.decided_because, sentence: true },
 ]);
 /** A yes whose paper has run out is no longer one, and is not shown as one. */
@@ -67,6 +71,8 @@ const checks = computed(() => one.value.checks.map((check) => ({
         check.paper ? word('restsOn', { what: asWritten(sentenceOf(check.paper.said, locale.value) ?? word('aPaper')) }) : null,
         check.valid_until ? word(check.has_run_out ? 'wasValid' : 'isValid', { day: formatDate(check.valid_until, locale.value) }) : null,
         check.answered_by ? word('answeredBy', { name: asWritten(check.answered_by), day: formatDate(check.answered_at, locale.value) }) : null,
+        // What was answered of one who turned out to be the same.
+        ...(check.also_said ?? []).map((other) => word('alsoSaid', { what: labelOf(other.answer, locale.value), name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value), why: other.note ? asWritten(other.note) : '' }).trim()),
     ],
 })));
 const settled = computed(() => one.value.checks.filter((check) => check.answer.value !== 'unknown' && !check.has_run_out).length);

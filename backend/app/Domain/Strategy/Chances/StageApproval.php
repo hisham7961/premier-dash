@@ -93,6 +93,7 @@ final readonly class StageApproval implements ApprovedRecord, HearsItIsNotAskedA
             'not_waiting' => $record->state !== StrategyOpportunityMove::WAITING || $record->round !== $one->round,
             'part_not_shown' => $law->state === LegalStanding::NOT_PERMITTED || ! $this->score->mayRead($by, (int) $company->id, array_values(array_unique([...$one->needs, ...$record->needs, ...$version?->needs ?? []]))),
             'written_on_an_older_one' => $version !== null && ((int) $newest?->id !== (int) $version->id || PaperDesk::digest($version, (int) $version->version) !== $version->digest),
+            'written_before_it_changed' => StagesOfAnOpportunity::isOfBefore($one, $under),
             'lacks_yes_stands' => $begins && ! $this->stages->yesStands($one, $this->clock->today($company)->toDateString()),
             'something_is_lacking' => $version !== null && $version->gaps !== [],
             'law_blocks_it' => $law->state === LegalStanding::BLOCKED,

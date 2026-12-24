@@ -53,7 +53,7 @@ final class RivalPageController extends Controller
     /** It is not read any more. What it said stays. */
     public function destroy(Request $request, LegalEntity $entity, int $party, int $page): Response
     {
-        $found = StrategyRivalPage::query()->where('strategy_party_id', $this->desk->party($party)->id)->findOrFail($page);
+        $found = StrategyRivalPage::query()->where('strategy_party_id', $this->desk->party($party)->id)->findOrFail(StrategyRivalPage::whichCountsFor($page));
 
         if ($found->is_followed) {
             $found->update(['is_followed' => false]);
