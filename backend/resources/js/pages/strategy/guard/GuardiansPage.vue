@@ -1,0 +1,99 @@
+<script setup>
+/* The guardians of a company: what is open, when each looked and looks again, and how the data stand they look at. */
+import { computed } from 'vue';
+import AlertBanner from '../../../components/AlertBanner.vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import DataTable from '../../../components/DataTable.vue';
+import FactList from '../../../components/legal/FactList.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import OpenCounts from '../../../components/strategy/guard/OpenCounts.vue';
+import PageSection from '../../../components/PageSection.vue';
+import SourceTable from '../../../components/strategy/guard/SourceTable.vue';
+import StatusChip from '../../../components/StatusChip.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { guardianAt, totalOf } from '../../../lib/strategy/guard.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const { t, tn, locale } = useI18n();
+const word = (key, values) => t(`strategy.guard.guardians.${key}`, values);
+const all = useStrategyResource((ask) => ask('/guard'));
+const now = computed(() => all.data.value?.data ?? null);
+const at = (value) => (value ? formatDateTime(value, locale.value) : null);
+
+const late = computed(() => now.value.guardians.filter((one) => one.is_late).length);
+const facts = computed(() => [
+    { key: 'last', label: word('lastLook'), value: at(now.value.last_look_at) ?? word('never'), sentence: true },
+    { key: 'data', label: word('dataAsOf'), value: at(now.value.data_as_of), sentence: true },
+    { key: 'remedies', label: word('remedies'), value: formatNumber(now.value.remedies_going, { locale: locale.value }), to: '/strategy/remediation' },
+]);
+const nothing = computed(() => (now.value.last_look_at ? word('nothingOpen') : word('neverLooked')));
+
+const columns = computed(() => ['guardian', 'found', 'last', 'next'].map((key) => ({ key, label: word(key), primary: key === 'guardian', prose: key === 'guardian' })));
+function nextOf(one) {
+    if (!one.is_on) return null;
+    if (one.is_waiting_to_look) return word('waiting');
+
+    return one.heard_since ? word('heard') : at(one.next_look_at);
+}
+const rows = computed(() => now.value.guardians.map((one) => ({
+    id: one.key, one, guardian: sentenceOf(one.name, locale.value), objective: sentenceOf(one.objective, locale.value),
+    last: at(one.looked_at) ?? word('never'), ran: one.last_run && one.last_run.state !== 'done' ? sentenceOf(one.last_run.state_said, locale.value) : null, next: nextOf(one),
+})));
+</script>
+
+<template>
+  <StrategyPage :title="t('strategy.guard.pages.guardians')" :subtitle="word('subtitle')">
+    <CenterRegion :title="word('now')" :resource="all" :rows="6">
+      <div class="page">
+      <AlertBanner v-if="!now.is_working" :body="word('paused')" />
+      <AlertBanner v-if="late > 0" :title="tn('strategy.guard.guardians.late', late)" :body="word('lateBody')" />
+      <div class="now">
+        <div class="now__open">
+          <h3>{{ word('open') }}</h3>
+          <p v-if="totalOf(now.open) > 0" class="now__count">{{ formatNumber(totalOf(now.open), { locale }) }}</p>
+          <p v-else class="now__none">{{ nothing }}</p>
+          <OpenCounts :open="now.open" />
+          <p v-if="now.withheld > 0" class="now__withheld">{{ tn('strategy.guard.guardians.withheld', now.withheld) }}</p>
+          <OpenableLink class="way" to="/strategy/incidents">{{ t('strategy.guard.pages.incidents') }}</OpenableLink>
+        </div>
+        <FactList :facts="facts" />
+      </div>
+
+      <PageSection framed :title="word('list')">
+        <DataTable :columns="columns" :rows="rows" :row-to="(row) => guardianAt(row.id)">
+          <template #cell-guardian="{ row }"><span class="who"><strong>{{ row.guardian }}</strong><span>{{ row.objective }}</span></span></template>
+          <template #cell-found="{ row }">
+            <OpenCounts v-if="totalOf(row.one.open) > 0" :open="row.one.open" :guardian="row.id" />
+            <span v-else class="quiet">{{ word(row.one.looked_at ? 'nothing' : 'notKnown') }}</span>
+          </template>
+          <template #cell-last="{ row }"><span class="when">{{ row.last }}<span v-if="row.ran">{{ row.ran }}</span></span></template>
+          <template #cell-next="{ row }">
+            <StatusChip v-if="!row.one.is_on" tone="neutral" :label="word('off')" />
+            <span v-else class="when" :class="{ 'when--said': row.one.is_waiting_to_look || row.one.heard_since }">{{ row.next }}<StatusChip v-if="row.one.is_late" tone="warning" :label="word('lateOne')" /></span>
+          </template>
+        </DataTable>
+      </PageSection>
+
+      <PageSection framed :title="word('sources')" :subtitle="word('sourcesNote')"><SourceTable :sources="now.sources" /></PageSection>
+      </div>
+    </CenterRegion>
+  </StrategyPage>
+</template>
+
+<style scoped>
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 32px; align-items: start; }
+.now h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.now__count { margin: 2px 0 8px; font-size: 34px; line-height: 1.2; font-weight: 650; font-variant-numeric: tabular-nums; }
+.now__none { margin: 4px 0; font-size: 16px; line-height: 1.7; font-weight: 600; }
+.now__withheld { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.when { white-space: nowrap; }
+.who, .when { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.who span, .when span:not(.chip), .quiet { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.when--said { white-space: normal; }
+@media (max-width: 720px) { .now { grid-template-columns: 1fr; } }
+</style>

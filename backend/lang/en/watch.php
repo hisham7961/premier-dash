@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+/** What the detectors of the guardians say. The figures in the sentences are theirs. */
+return [
+    'too_many' => 'There are more members than one answer holds, so what is missing from the list would read as lost.',
+    'no_target' => 'No target is set for these days.',
+    'no_days_before' => 'Nothing is known of the days before.',
+    'share_before' => 'In the days before it was :percent.',
+    'forecast_unchecked' => 'There are too few months to check a forecast against, so it raises no alarm.',
+    'forecast_too_far_off' => 'On the months that are known the forecast was off by :error on average, so it raises no alarm.',
+    'months_not_checked' => 'Some of these months were not reconciled or approved yet, so the figures may still move.',
+    'spans' => ['month' => 'this month', 'quarter' => 'this quarter', 'year' => 'this year'],
+    'lines' => ['product' => 'The product', 'category' => 'The category', 'country' => 'The market', 'sales_team' => 'The sales team'],
+    'slowing_sales' => [
+        'title' => 'Sales have come down :steps months in a row',
+        'body' => 'From :first in :first_month to :last in :last_month, :percent less.',
+        'method' => 'Confirmed orders without tax by whole month, up to :to. Told where at least :needed steps in a row went down and came to :limit or more. The month under way is left out.',
+        'action' => 'Look at the sales by product and by customer over the same months: a slow fall usually sits in a few of them.',
+    ],
+    'falling_line' => [
+        'title' => ':what :name sells :percent less',
+        'body' => ':is against :was in the days before. It carried :share of the sales then.',
+        'method' => 'Confirmed orders without tax from :from to :to against the same number of days before. Told of lines that carried :least_share or more and fell by :limit or more.',
+        'action' => 'Ask whether it was the price, the stock or the customers: open the orders of this line for both spans.',
+    ],
+    'growing_line' => [
+        'title' => ':what :name grows by :percent and is still small',
+        'body' => ':is against :was in the days before. It carried :share of the sales then.',
+        'method' => 'Confirmed orders without tax from :from to :to against the same number of days before. Told of lines that grew by :limit or more while they are still a small part of the sales.',
+        'action' => 'Decide whether this growth is worth stock, attention or money, before it is served by somebody else.',
+    ],
+    'sales_ahead' => [
+        'title' => 'Sales ahead look :percent lower',
+        'body' => 'From :ahead_from to :ahead_to sales are forecast at :expected. The same number of months before them brought :past.',
+        'method' => 'The forecast of monthly sales by the method that did best on the months that are known, where it was off by :error on average. Told at a fall of :limit or more. It is an estimate and no promise.',
+        'action' => 'See which orders are expected and which customers have not come back yet, while there is time.',
+    ],
+    'costs_outgrow_revenue' => [
+        'title' => 'Expenses grew by :rise while income moved by :grew',
+        'body' => 'Expenses came to :costs against :costs_before in the days before. Income came to :income against :income_before.',
+        'method' => 'Operating expenses and income out of the posted entries, :from to :to against the same number of days before. Told where expenses rose by :limit or more and ran :points points ahead of income.',
+        'action' => 'Open the expenses by category for both spans and find the lines that did not move with the sales.',
+    ],
+    'creeping_cost' => [
+        'title' => 'The cost of what is sold has crept up :steps months in a row',
+        'body' => 'Out of every hundred of sales it took :first in :first_month and :last in :last_month, :points points more.',
+        'method' => 'The recorded cost of the lines sold as a share of their sales, by whole month up to :to. Lines without a recorded cost are left out. Told where at least :needed steps in a row went up and came to :limit points or more.',
+        'action' => 'Compare the purchase prices and the selling prices of the products that sell most over these months.',
+    ],
+    'unfavourable_mix' => [
+        'title' => 'What is sold shifted to lines that earn less: :points points of margin',
+        'body' => ':way of the sales came from :name, by :moved points, whose own margin was :own. The margin before was :margin.',
+        'method' => 'Every category keeps the margin it had in the days before and only its share of the sales is the new one, :from to :to. Told where that alone takes :limit points or more.',
+        'action' => 'Look at what is offered first and at what discounts are given on the lines that earn more.',
+        'more' => 'More', 'less' => 'Less',
+    ],
+    'important_customers_buy_less' => [
+        'title' => ':name buys :percent less',
+        'body' => ':is (orders: :orders) against :was (orders: :orders_before) in the days before. This customer carried :share of the sales then.',
+        'method' => 'Confirmed orders without tax by the company that buys, :from to :to against the same number of days before. Told of customers who carried :least_share or more and fell by :limit or more.',
+        'action' => 'Call before the next order is due. Ask about price, delivery and stock.',
+    ],
+    'important_customer_silent' => [
+        'title' => ':name has bought nothing',
+        'body' => 'No order in these days, against :was (orders: :orders_before) in the days before. This customer carried :share of the sales then.',
+        'method' => 'Confirmed orders without tax by the company that buys, :from to :to against the same number of days before. Told of customers who carried :least_share or more and fell by :limit or more.',
+        'action' => 'Call now, and look at the last delivery and the last invoice first.',
+    ],
+    'fewer_customers_return' => [
+        'title' => 'Fewer customers come back: :points points less',
+        'body' => ':again of :of customers of the days before ordered again, :rate. In the span before that it was :rate_before.',
+        'method' => 'Customers with a confirmed order in one span who ordered again in the next, :from to :to. Told at a fall of :limit points or more. It says nothing of customers who buy without a name.',
+        'action' => 'List the customers who did not come back and look for what they have in common.',
+    ],
+    'stock_runs_out' => [
+        'title' => ':name runs out by :on',
+        'body' => ':free free on the shelf. At the rate it sells that lasts for so many days: :days.',
+        'method' => 'The free quantity against the demand of the replenishment list, for the products the sales rest on. Told of what runs out within :ahead days.',
+        'action' => 'Look at the quantity suggested in the replenishment list and at how long the supplier takes.',
+    ],
+    'stock_runs_out_empty' => [
+        'title' => ':name is out of stock',
+        'body' => 'Nothing free is on the shelf, and it is one of the products the sales rest on.',
+        'method' => 'The free quantity against the demand of the replenishment list, for the products the sales rest on. Told of what runs out within :ahead days.',
+        'action' => 'Look at what is on its way, and tell the customers who wait.',
+    ],
+    'growth_without_stock' => [
+        'title' => ':name sells :rise more and runs out by :on',
+        'body' => ':free free on the shelf. The growth is held back by the shelf and not by the customers.',
+        'method' => 'Products whose quantity ordered grew by :growth or more, :from to :to against the same number of days before, and whose shelf is empty within :ahead days.',
+        'action' => 'Decide whether to order more than the usual quantity, and what the growth is worth.',
+    ],
+    'growth_without_stock_empty' => [
+        'title' => ':name sells :rise more and is out of stock',
+        'body' => 'Nothing free is on the shelf while more is asked for.',
+        'method' => 'Products whose quantity ordered grew by :growth or more, :from to :to against the same number of days before, and whose shelf is empty within :ahead days.',
+        'action' => 'Look at what is on its way and at another supplier for the same product.',
+    ],
+    'creeping_supplier_prices' => [
+        'title' => ':supplier raised the price of :name :steps times in a row',
+        'body' => 'From :first a unit in :first_month to :last in :last_month, :percent more. No single step was large.',
+        'method' => 'The average price of one product from one supplier by month of purchase. Told where at least :needed purchases in a row were dearer and came to :limit or more. A product bought in several units is left out.',
+        'action' => 'Ask for the price list, and for an offer from somebody else for the same quantity.',
+    ],
+    'late_supply' => [
+        'title' => ':name delivers late: :percent of the receipts',
+        'body' => ':late of :due receipts that were due came late or not at all, by :days days on average.',
+        'method' => 'Receipts due from :from to :to against the day they were promised for. Told of suppliers with at least :least receipts due and :limit or more late.',
+        'action' => 'Ask for a day that holds, and order earlier until it does.',
+    ],
+    'incomplete_supply' => [
+        'title' => ':name has left :percent of what was ordered open',
+        'body' => 'Out of :lines lines ordered between :from and :to.',
+        'method' => 'Quantities received against quantities ordered, for the orders of the span before this one, which have had time to arrive. Told of suppliers with at least :least lines and :limit or more open.',
+        'action' => 'Ask what will still come, and take what will not off the order.',
+    ],
+    'one_supplier' => [
+        'title' => ':percent of the buying hangs on :name',
+        'body' => ':cost between :from and :to.',
+        'method' => 'The cost of confirmed purchase orders of the largest supplier as a share of all. Told at :limit or more.',
+        'action' => 'Name a second supplier for the products that would hurt most, before one is needed.',
+    ],
+    'late_deliveries' => [
+        'title' => ':percent of the deliveries were late',
+        'body' => ':open of :due deliveries that came due did not leave in time. :before',
+        'method' => 'Deliveries due from :from to :to against the day they were promised for. Told at :limit or more late, where it got worse by :points points or more.',
+        'action' => 'Look at what the late ones wait for: stock, people, or a promise that was too short.',
+    ],
+    'work_piles_up' => [
+        'title' => ':percent of the deliveries due have not left',
+        'body' => ':open of :due are still open. :before',
+        'method' => 'Deliveries that came due from :from to :to and were not completed. Told at :limit or more open, where it got worse by :points points or more.',
+        'action' => 'Decide what goes first, and whether more hands or fewer promises are needed.',
+    ],
+    'behind_target' => [
+        'title' => ':what: :percent of the target for :span, with :gone of the days gone',
+        'body' => ':achieved of :target, :points points behind the days.',
+        'method' => 'What was reached up to :to against the target somebody set, beside the share of its days that are gone. Told at :limit points or more behind. A business with a season is not even over its days.',
+        'action' => 'Decide what will be done differently in the days that are left, or say that the target no longer holds.',
+    ],
+    'commitments_ahead' => [
+        'title' => ':due has to be paid in the next :days days',
+        'body' => 'That is :share of the :there there now and the :received expected to come in. The most, :worst, falls due on :on.',
+        'method' => 'Open bills, purchases committed, recurring costs, approved plans, tax worked out and legal costs agreed, against cash and open invoices on the days they are expected. No sales to come are counted. Told at :limit or more.',
+        'action' => 'Put the payments in order, and bring in the invoices that are open longest.',
+    ],
+    'own_income_falls' => [
+        'title' => 'Income came down by :percent',
+        'body' => ':is in the last :months months against :was in the :months before.',
+        'method' => 'The income written up in your own books by whole month. Told at a fall of :limit or more.',
+        'action' => 'Look at the entries of both spans, and whether something is not written up yet.',
+    ],
+    'own_costs_outgrow_income' => [
+        'title' => 'Costs grew by :rise while income moved by :grew',
+        'body' => 'Costs came to :is in the last :months months against :was in the :months before.',
+        'method' => 'Costs and income written up in your own books by whole month. Told where costs ran :limit points or more ahead of income.',
+        'action' => 'Look at the costs that are new in the last months.',
+    ],
+];

@@ -70,7 +70,7 @@ final class SeriesScan
         string $metric,
         string $grain,
         MetricContext $context,
-        User $user,
+        ?User $user,
         string $countedNoun,
         string $countedNounAr,
     ): array|Unavailable|null {
@@ -124,10 +124,10 @@ final class SeriesScan
      *
      * @return array<string, BigDecimal>
      */
-    private function series(string $metric, string $grain, MetricContext $context, User $user): array
+    private function series(string $metric, string $grain, MetricContext $context, ?User $user): array
     {
         $result = $this->engine->run(
-            AnalyticsQuery::fromArray([
+            AnalyticsQuery::asked([
                 'metrics' => [$metric],
                 'grain' => $grain,
                 'limit' => AnalyticsQuery::MAX_LIMIT,
@@ -135,7 +135,7 @@ final class SeriesScan
                 // matters because the flag defaults to true, and a totals row costs a second
                 // aggregation of the same period without the grain.
                 'totals' => false,
-            ], $user, $context->range),
+            ], $user, $context),
             $context,
         );
 

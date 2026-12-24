@@ -1,0 +1,234 @@
+{
+ "data": [
+  {
+   "id": 2,
+   "guardian": "customer",
+   "guardian_name": {
+    "key": "strategy_guard.guardians.customer.name",
+    "text": "Customer guardian",
+    "text_ar": "حارس العملاء"
+   },
+   "cause": "hangs_on_one_customer",
+   "cause_name": {
+    "key": "strategy_guard.causes.hangs_on_one_customer",
+    "text": "Resting on one customer",
+    "text_ar": "اعتماد على عميل واحد"
+   },
+   "title": {
+    "text": "100.0% of revenue comes from one customer",
+    "text_ar": "⁦100.0%⁩ من الإيراد من عميل واحد"
+   },
+   "said": {
+    "text": "⁨one customer⁩ accounts for 100.0% of revenue this period.",
+    "text_ar": "⁨one customer⁩ يمثّل ⁦100.0%⁩ من إيراد هذه الفترة."
+   },
+   "state": "taken",
+   "state_said": {
+    "text": "Somebody has it",
+    "text_ar": "لدى أحد يتولاها"
+   },
+   "severity": "critical",
+   "severity_said": {
+    "key": "strategy_guard.severity.high",
+    "text": "high",
+    "text_ar": "عالية"
+   },
+   "urgency": "now",
+   "urgency_said": {
+    "key": "strategy_guard.urgency.now",
+    "text": "Now",
+    "text_ar": "الآن"
+   },
+   "direction": "flat",
+   "confidence": {
+    "level": "low",
+    "because": [
+     {
+      "key": "strategy_guard.sure.limited",
+      "text": "The data behind it have a limitation that is named with it.",
+      "text_ar": "في البيانات التي يقوم عليها قيد مذكور معه."
+     }
+    ]
+   },
+   "on": "2026-07-04",
+   "data_as_of": "2026-07-05T04:50:00+00:00",
+   "opened_at": "2026-07-05T05:00:00+00:00",
+   "last_seen_at": "2026-07-05T05:00:00+00:00",
+   "seen_times": 1,
+   "reopened_times": 0,
+   "quiet_until": null,
+   "escalated_at": null,
+   "holder": {
+    "id": 2,
+    "name": "Nadia Karim"
+   },
+   "book": null,
+   "verdict": null,
+   "verdict_said": null
+  },
+  {
+   "id": 1,
+   "guardian": "revenue",
+   "guardian_name": {
+    "key": "strategy_guard.guardians.revenue.name",
+    "text": "Revenue guardian",
+    "text_ar": "حارس الإيرادات"
+   },
+   "cause": "sales_fall",
+   "cause_name": {
+    "key": "strategy_guard.causes.sales_fall",
+    "text": "Sales are falling",
+    "text_ar": "المبيعات تتراجع"
+   },
+   "title": {
+    "text": "Revenue is down 12.5%",
+    "text_ar": "الإيراد منخفض ⁦12.5%⁩"
+   },
+   "said": {
+    "text": "This period: ⁦700.000 KWD⁩. The period before: ⁦800.000 KWD⁩.",
+    "text_ar": "هذه الفترة: ⁦700.000 KWD⁩. الفترة السابقة: ⁦800.000 KWD⁩."
+   },
+   "state": "open",
+   "state_said": {
+    "key": "strategy_guard.states.open",
+    "text": "Open",
+    "text_ar": "مفتوحة"
+   },
+   "severity": "high",
+   "severity_said": {
+    "key": "strategy_guard.severity.high",
+    "text": "high",
+    "text_ar": "عالية"
+   },
+   "urgency": "now",
+   "urgency_said": {
+    "key": "strategy_guard.urgency.now",
+    "text": "Now",
+    "text_ar": "الآن"
+   },
+   "direction": "down",
+   "confidence": {
+    "level": "medium",
+    "because": [
+     {
+      "key": "strategy_guard.sure.several_questions",
+      "text": "Questions that found it independently: 2.",
+      "text_ar": "أسئلة وجدته كل منها على حدة: 2."
+     },
+     {
+      "key": "strategy_guard.sure.for",
+      "text": "Figures beside it that speak for it: 1.",
+      "text_ar": "أرقام إلى جانبه تؤيده: 1."
+     },
+     {
+      "key": "strategy_guard.sure.unknown",
+      "text": "Figures beside it that are not known: 3.",
+      "text_ar": "أرقام إلى جانبه غير معروفة: 3."
+     },
+     {
+      "key": "strategy_guard.sure.limited",
+      "text": "The data behind it have a limitation that is named with it.",
+      "text_ar": "في البيانات التي يقوم عليها قيد مذكور معه."
+     }
+    ]
+   },
+   "on": "2026-07-04",
+   "data_as_of": "2026-07-05T04:50:00+00:00",
+   "opened_at": "2026-07-05T05:00:00+00:00",
+   "last_seen_at": "2026-07-05T05:00:00+00:00",
+   "seen_times": 1,
+   "reopened_times": 0,
+   "quiet_until": null,
+   "escalated_at": null,
+   "holder": null,
+   "book": null,
+   "verdict": null,
+   "verdict_said": null
+  },
+  {
+   "id": 3,
+   "guardian": "supplier",
+   "guardian_name": {
+    "text": "Supplier guardian",
+    "text_ar": "حارس الموردين"
+   },
+   "cause": "sales_fall",
+   "cause_name": {
+    "key": "strategy_guard.causes.sales_fall",
+    "text": "Sales are falling",
+    "text_ar": "المبيعات تتراجع"
+   },
+   "title": {
+    "text": "Deliveries of “Al Rashid Specialised Laboratory Supplies and Equipment Company W.L.L.” come 6.5 days late",
+    "text_ar": "توريدات «شركة الراشد لتجهيزات ومعدات المختبرات المتخصصة ذ.م.م» تتأخر ⁦6.5⁩ أيام"
+   },
+   "said": {
+    "text": "9 of 14 receipts came after the promised day.",
+    "text_ar": "وصلت ⁦9⁩ من ⁦14⁩ عملية استلام بعد اليوم الموعود."
+   },
+   "state": "open",
+   "state_said": {
+    "key": "strategy_guard.states.open",
+    "text": "Open",
+    "text_ar": "مفتوحة"
+   },
+   "severity": "medium",
+   "severity_said": {
+    "key": "strategy_guard.severity.high",
+    "text": "high",
+    "text_ar": "عالية"
+   },
+   "urgency": "now",
+   "urgency_said": {
+    "key": "strategy_guard.urgency.now",
+    "text": "Now",
+    "text_ar": "الآن"
+   },
+   "direction": "down",
+   "confidence": {
+    "level": "medium",
+    "because": [
+     {
+      "key": "strategy_guard.sure.several_questions",
+      "text": "Questions that found it independently: 2.",
+      "text_ar": "أسئلة وجدته كل منها على حدة: 2."
+     },
+     {
+      "key": "strategy_guard.sure.for",
+      "text": "Figures beside it that speak for it: 1.",
+      "text_ar": "أرقام إلى جانبه تؤيده: 1."
+     },
+     {
+      "key": "strategy_guard.sure.unknown",
+      "text": "Figures beside it that are not known: 3.",
+      "text_ar": "أرقام إلى جانبه غير معروفة: 3."
+     },
+     {
+      "key": "strategy_guard.sure.limited",
+      "text": "The data behind it have a limitation that is named with it.",
+      "text_ar": "في البيانات التي يقوم عليها قيد مذكور معه."
+     }
+    ]
+   },
+   "on": "2026-07-04",
+   "data_as_of": "2026-07-05T04:50:00+00:00",
+   "opened_at": "2026-07-05T05:00:00+00:00",
+   "last_seen_at": "2026-07-05T05:00:00+00:00",
+   "seen_times": 1,
+   "reopened_times": 0,
+   "quiet_until": null,
+   "escalated_at": null,
+   "holder": null,
+   "book": null,
+   "verdict": null,
+   "verdict_said": null
+  }
+ ],
+ "meta": {
+  "total": 3,
+  "current_page": 1,
+  "per_page": 25,
+  "last_page": 1,
+  "withheld": 1
+ }
+}
