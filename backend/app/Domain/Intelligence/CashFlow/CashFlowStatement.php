@@ -181,9 +181,9 @@ final class CashFlowStatement implements JsonSerializable
         Horizon $horizon,
         string $basis,
         string $scenario,
-        string $reason,
+        string|Metric $reason,
     ): self {
-        $withheld = Metric::unavailable($reason);
+        $withheld = $reason instanceof Metric ? $reason : Metric::unavailable($reason);
 
         return new self(
             horizon: $horizon,

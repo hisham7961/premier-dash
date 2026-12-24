@@ -261,7 +261,8 @@ final class RfmSegmentation
 
         foreach ($scored as $customer) {
             $id = (string) $customer['segment'];
-            $totals[$id] ??= ['customers' => 0, 'revenue' => BigDecimal::zero()];
+            $totals[$id] ??= ['customers' => 0, 'revenue' => BigDecimal::zero(), 'accounts' => []];
+            $totals[$id]['accounts'][CounterpartyKey::parse((string) $customer['id'])->connectionId] = true;
             $totals[$id]['customers']++;
             $totals[$id]['revenue'] = $totals[$id]['revenue']->plus(BigDecimal::of((string) $customer['revenue']));
         }
@@ -271,7 +272,7 @@ final class RfmSegmentation
         // Every rule appears, including the ones nobody fell into: an empty "Champions" is
         // information, and a segment list whose rows come and go is hard to read twice.
         foreach (SegmentRules::all() as $rule) {
-            $total = $totals[$rule['id']] ?? ['customers' => 0, 'revenue' => BigDecimal::zero()];
+            $total = $totals[$rule['id']] ?? ['customers' => 0, 'revenue' => BigDecimal::zero(), 'accounts' => []];
 
             $out[] = [
                 'id' => $rule['id'],
@@ -280,7 +281,8 @@ final class RfmSegmentation
                 'description' => $rule['description'],
                 'description_ar' => $rule['description_ar'],
                 'customers' => $total['customers'],
-                'revenue' => (string) $total['revenue'],
+                // Customers are counted over several Odoo accounts; what they bought is not added there.
+                'revenue' => count($total['accounts']) > 1 ? null : (string) $total['revenue'],
             ];
         }
 

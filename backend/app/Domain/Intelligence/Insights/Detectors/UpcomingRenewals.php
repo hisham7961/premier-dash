@@ -95,6 +95,10 @@ final class UpcomingRenewals implements Detector
             return [];
         }
 
+        if ($window['total'] === null || $window['overdue_total'] === null) {
+            return Unavailable::metricUnavailable('subscription value', 'قيمة الاشتراكات');
+        }
+
         $book = BigDecimal::of($window['total']);
         $findings = [$this->block($window)];
 

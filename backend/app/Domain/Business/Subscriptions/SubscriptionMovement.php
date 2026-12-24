@@ -6,8 +6,10 @@ namespace App\Domain\Business\Subscriptions;
 
 use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\AccountsApart;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\MissingExchangeRateException;
@@ -127,6 +129,10 @@ final class SubscriptionMovement
 
         $opening = $this->snapshot($companies, $openedOn);
         $closing = $this->snapshot($companies, $to);
+
+        if (($apart = self::apart([...$opening, ...$closing])) !== null) {
+            return self::refusal(self::saying($coverage, $apart), $currency);
+        }
 
         $totals = [
             'opening' => Money::zero($currency),
@@ -408,18 +414,7 @@ final class SubscriptionMovement
         $currency = $context->reportingCurrency;
 
         if ($coverage['state'] === 'not_covered') {
-            return [
-                'available' => false,
-                'reason' => $coverage['reason'],
-                'coverage' => $coverage,
-                'currency' => $currency,
-                'currency_decimals' => CurrencyPrecision::for($currency),
-                'grain' => $grain,
-                'points' => [],
-                'unconvertible' => [],
-                'basis' => (string) $coverage['detail'],
-                'basis_ar' => (string) $coverage['detail_ar'],
-            ];
+            return self::noSeries($coverage, $currency, $grain);
         }
 
         $from = max($range->startDate(), (string) $coverage['observed_from']);
@@ -427,6 +422,11 @@ final class SubscriptionMovement
 
         $points = [];
         $unconvertible = [];
+        $books = array_combine($dates, array_map(fn (string $onDate): array => $this->snapshot($companies, $onDate), $dates));
+
+        if (($apart = self::apart(array_merge(...array_values($books)))) !== null) {
+            return self::noSeries(self::saying($coverage, $apart), $currency, $grain);
+        }
 
         foreach ($dates as $onDate) {
             $book = Money::zero($currency);
@@ -434,7 +434,7 @@ final class SubscriptionMovement
             $customers = [];
             $readable = true;
 
-            foreach ($this->snapshot($companies, $onDate) as $observation) {
+            foreach ($books[$onDate] as $observation) {
                 if (! $observation['billing']) {
                     continue;
                 }
@@ -1028,5 +1028,46 @@ final class SubscriptionMovement
             'basis' => (string) $coverage['detail'],
             'basis_ar' => (string) $coverage['detail_ar'],
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $coverage
+     * @return array<string, mixed>
+     */
+    private static function noSeries(array $coverage, string $currency, string $grain): array
+    {
+        return [
+            'available' => false,
+            'reason' => $coverage['reason'],
+            'coverage' => $coverage,
+            'currency' => $currency,
+            'currency_decimals' => CurrencyPrecision::for($currency),
+            'grain' => $grain,
+            'points' => [],
+            'unconvertible' => [],
+            'basis' => (string) $coverage['detail'],
+            'basis_ar' => (string) $coverage['detail_ar'],
+        ];
+    }
+
+    /**
+     * Why these contracts come to no one amount, where those that bill are kept in several Odoo accounts.
+     *
+     * @param  array<array-key, array<string, mixed>>  $observations
+     */
+    private static function apart(array $observations): ?Metric
+    {
+        return AccountsApart::among(array_column(array_filter($observations, static fn (array $one): bool => $one['billing']), 'company'));
+    }
+
+    /**
+     * The coverage as it is, with why there is no amount beside it.
+     *
+     * @param  array<string, mixed>  $coverage
+     * @return array<string, mixed>
+     */
+    private static function saying(array $coverage, Metric $why): array
+    {
+        return [...$coverage, 'reason' => $why->reason, 'detail' => $why->detail, 'detail_ar' => $why->detailAr];
     }
 }

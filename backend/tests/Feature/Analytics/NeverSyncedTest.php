@@ -376,16 +376,21 @@ final class NeverSyncedTest extends TestCase
             ]);
         }
 
-        $towards = app(TargetMetrics::class)->progress($both);
+        // Towards their targets nothing is said of both together, because amounts of two accounts are not
+        // added, and of the one that was never read nothing is said either.
+        self::assertSame(Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, app(TargetMetrics::class)->progress($both)['achieved']->reason);
+        $unread = array_values(array_diff($both->companyIds, [$this->companyId]));
+        $towards = app(TargetMetrics::class)->progress(MetricContext::from(
+            app(CompanyContext::class)->resolve($this->userWithEverything($unread), $unread), $this->context->range, 'KWD',
+        ));
+        foreach (['achieved', 'remaining', 'percent', 'pace'] as $name) {
+            self::assertSame(Unavailable::NEVER_SYNCED, $towards[$name]->reason, $name);
+        }
 
         foreach ([
             'gross_profit' => $this->finance->grossProfit($both),
             'gross_margin_percent' => $this->finance->grossMarginPercent($both),
             'net_profit' => $this->finance->netProfit($both),
-            'achieved' => $towards['achieved'],
-            'remaining' => $towards['remaining'],
-            'percent' => $towards['percent'],
-            'pace' => $towards['pace'],
         ] as $name => $metric) {
             self::assertTrue($metric->isEstimated(), "{$name} is surer than what it was worked out from");
             self::assertStringContainsString('never been read', (string) $metric->basisIn('en'), $name);

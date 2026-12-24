@@ -77,7 +77,7 @@ final class RecurringRevenueShift implements Detector
             /** @var array<string, mixed> $coverage */
             $coverage = $bridge['coverage'];
 
-            return Unavailable::noObservedHistory(
+            return Unavailable::keptApart($bridge) ?? Unavailable::noObservedHistory(
                 'subscription value',
                 'قيمة الاشتراكات',
                 $coverage['observed_from'] === null ? null : (string) $coverage['observed_from'],

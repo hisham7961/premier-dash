@@ -113,7 +113,7 @@ final class ChurnRising implements Detector
             /** @var array<string, mixed> $coverage */
             $coverage = $before['coverage'];
 
-            return Unavailable::noObservedHistory(
+            return Unavailable::keptApart($before) ?? Unavailable::noObservedHistory(
                 'subscription value',
                 'قيمة الاشتراكات',
                 $coverage['observed_from'] === null ? null : (string) $coverage['observed_from'],
@@ -126,7 +126,7 @@ final class ChurnRising implements Detector
             /** @var array<string, mixed> $coverage */
             $coverage = $now['coverage'];
 
-            return Unavailable::noObservedHistory(
+            return Unavailable::keptApart($now) ?? Unavailable::noObservedHistory(
                 'subscription value',
                 'قيمة الاشتراكات',
                 $coverage['observed_from'] === null ? null : (string) $coverage['observed_from'],

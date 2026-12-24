@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\CashFlow;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\AccountsApart;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
@@ -88,6 +89,11 @@ final class CashFlowEngine
                 $scenario,
                 Unavailable::NO_COMPANY_IN_SCOPE,
             );
+        }
+
+        // The cash of two Odoo accounts is not one balance that runs on.
+        if (($apart = AccountsApart::among($context->companyIds)) !== null) {
+            return CashFlowStatement::unavailable($horizon, $basis, $scenario, $apart);
         }
 
         $currency = $context->reportingCurrency;
