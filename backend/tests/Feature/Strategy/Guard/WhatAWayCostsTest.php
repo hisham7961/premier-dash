@@ -126,13 +126,13 @@ final class WhatAWayCostsTest extends TestCase
     #[Test]
     public function the_trail_says_that_an_amount_became_another_and_names_neither(): void
     {
-        foreach (['100', '100', '250'] as $amount) {
+        foreach (['100', '100', '73519'] as $amount) {
             $this->write('call_who_buys_less', ['amount' => $amount])->assertOk();
         }
 
         $said = AuditLog::query()->where('action', 'strategy.remedy.cost_said')->orderBy('id')->get();
         $this->assertSame([false, false, true], $said->map(static fn (AuditLog $one): bool => $one->context['amount_is_another'])->all());
-        $this->assertStringNotContainsString('250', (string) json_encode([$said->last()->changes, $said->last()->context]));
+        $this->assertStringNotContainsString('73519', (string) json_encode([$said->last()->changes, $said->last()->context]));
     }
 
     #[Test]
