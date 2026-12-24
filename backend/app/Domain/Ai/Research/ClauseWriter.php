@@ -71,6 +71,10 @@ final readonly class ClauseWriter implements WordsAClause
                 return ClauseWorded::nothing(ClauseWorded::NO_MODEL);
             }
 
+            if ($this->budgets->budgetsFor($payer) === []) {
+                return ClauseWorded::nothing(ClauseWorded::NO_SPENDING_LIMIT);
+            }
+
             $letters = mb_strlen($messages[0]['content']) + mb_strlen($messages[1]['content']);
             $held = $this->budgets->reserve($choice->model, $payer, intdiv($letters, 2), self::TOKENS_BACK, self::PURPOSE, ceiling: $choice->profile->per_request_ceiling);
         } catch (AiGatewayException $e) {

@@ -45,6 +45,7 @@ final class RunAllowance implements Allowance
         private readonly ResearchPauses $pauses,
         private readonly PaysForResearch $ledger,
         private readonly LegalEntityContext $entities,
+        private readonly BudgetsInForce $budgets,
         ?UsedUp $opening = null,
         public readonly ?int $maxAge = null,
         public readonly int $priority = 5,
@@ -59,9 +60,9 @@ final class RunAllowance implements Allowance
             return false;
         }
 
-        $no = $this->entities->runOnly($this->errand->companyId, fn (): ?UsedUp => $unit === self::MONEY
-            ? $this->pay($amount)
-            : $this->paused($unit) ?? $this->consumption->take($this->errand, $unit, max(0, $amount)));
+        // What a page weighed is known after it was read, and is counted whatever the hour is by then.
+        $no = $this->entities->runOnly($this->errand->companyId, fn (): ?UsedUp => (in_array($unit, Unit::KNOWN_AFTERWARDS, true) ? null : $this->budgets->outsideTheHours($this->errand))
+            ?? ($unit === self::MONEY ? $this->pay($amount) : $this->paused($unit) ?? $this->consumption->take($this->errand, $unit, max(0, $amount))));
 
         if ($no === null) {
             $this->pages += $unit === self::PAGES ? $amount : 0;
@@ -71,10 +72,12 @@ final class RunAllowance implements Allowance
 
         $this->no = $no;
         // Without the paid source, without a browser or without a search there is still something to read.
-        $this->isOver = $no->code === UsedUp::PAUSED || $unit === self::MONEY
-            ? $no->code === UsedUp::PAUSED || ($no->code === UsedUp::LIMIT && $no->then !== ResearchBudget::GO_ON_FREE)
-            : in_array($no->unit, [self::PAGES, self::BYTES, self::SECONDS], true);
-        $this->carryOut($no);
+        $this->isOver = $no->source === null && match (true) {
+            in_array($no->code, [UsedUp::PAUSED, UsedUp::OUTSIDE_HOURS], true) => true,
+            $unit === self::MONEY => $no->code === UsedUp::LIMIT && $no->then !== ResearchBudget::GO_ON_FREE,
+            default => in_array($no->unit, [self::PAGES, self::BYTES, self::SECONDS], true),
+        };
+        $this->entities->runOnly($this->errand->companyId, fn () => $this->pauses->carryOut($this->errand, $no));
 
         return false;
     }
@@ -158,28 +161,18 @@ final class RunAllowance implements Allowance
         }
     }
 
-    private function paused(string $unit): ?UsedUp
+    private function paused(string $unit, ?string $provider = null): ?UsedUp
     {
-        return $this->pauses->holding($this->errand, in_array($unit, self::READING, true)) === null ? null : new UsedUp($unit, UsedUp::PAUSED);
+        $by = $this->pauses->holding($this->errand, in_array($unit, self::READING, true), $provider);
+
+        return $by === null ? null : new UsedUp($unit, UsedUp::PAUSED, source: $by === true ? null : $by->provider);
     }
 
     private function pay(int $micros): ?UsedUp
     {
-        $paid = $this->paused(self::MONEY) ?? $this->ledger->pay($this->errand, $micros, self::PAID_SEARCH);
+        $paid = $this->paused(self::MONEY, self::PAID_SEARCH) ?? $this->ledger->pay($this->errand, $micros, self::PAID_SEARCH);
         $this->receipt = is_int($paid) ? $paid : null;
 
         return is_int($paid) ? null : $paid;
-    }
-
-    /** What a person said should follow once a budget is used up for the day or the month. */
-    private function carryOut(UsedUp $no): void
-    {
-        if ($no->code !== UsedUp::LIMIT || $no->budgetId === null || ! in_array($no->window, [Unit::DAY, Unit::MONTH], true) || ! in_array($no->then, [ResearchBudget::PAUSE, ResearchBudget::ASK], true)) {
-            return;
-        }
-
-        $this->entities->runOnly($this->errand->companyId, fn () => $this->pauses->becauseUsedUp(
-            $this->errand, $no->budgetId, ResearchBudget::query()->find($no->budgetId)?->module, $no->then === ResearchBudget::ASK,
-        ));
     }
 }

@@ -105,6 +105,56 @@ final class ModelAdviceTest extends TestCase
         }
     }
 
+    #[Test]
+    public function two_models_are_compared_on_the_questions_both_answered_and_on_nothing_else(): void
+    {
+        $this->profile->update(['purpose' => 'insight']);
+        $this->measured($this->first, right: 20, of: 40, category: 'sales');
+        $this->measured($this->other, right: 38, of: 40, category: 'accounting');
+        $this->assertSame('nobody_to_compare', $this->reason());
+
+        // Thirty-five in common, of which the one has fifteen right and the other all of them.
+        $this->measured($this->other, right: 38, of: 38, category: 'sales', from: 5);
+        $advice = app(ModelAdvice::class)->of($this->profile);
+        $this->assertSame([ModelAdvice::PROPOSES, 35, 35], [$advice['state'], $advice['now']['answers'], $advice['proposed']['answers']]);
+        $this->assertSame(['42.9', '100.0'], [bcadd((string) $advice['now']['quality']['share'], '0', 1), bcadd((string) $advice['proposed']['quality']['share'], '0', 1)]);
+    }
+
+    #[Test]
+    public function what_was_measured_long_ago_under_another_name_or_in_other_words_proposes_nothing(): void
+    {
+        $measured = function (): void {
+            AiBenchmarkRun::query()->delete();
+            $this->measured($this->first, right: 20, of: 40);
+            $this->measured($this->other, right: 38, of: 40);
+        };
+        $first = fn () => AiBenchmarkRun::query()->where('ai_model_id', $this->first->id);
+        $other = fn () => AiBenchmarkRun::query()->where('ai_model_id', $this->other->id);
+        $long = now()->subDays(ModelAdvice::MOST_DAYS + 1);
+        $changes = [
+            'measured_long_ago' => [fn () => $first()->update(['finished_at' => $long])],
+            'not_benchmarked' => [fn () => $first()->update(['model_identifier' => 'what-answered-before'])],
+            'nobody_to_compare' => [
+                fn () => $other()->update(['finished_at' => $long]),
+                fn () => $other()->update(['model_identifier' => 'what-answered-before']),
+                fn () => $other()->update(['prompt_digest' => 'other-instructions']),
+                fn () => $other()->update(['locale' => 'ar']),
+            ],
+        ];
+
+        foreach ($changes as $reason => $each) {
+            foreach ($each as $change) {
+                $measured();
+                $this->assertNull($this->reason());
+                $change();
+                $this->assertSame($reason, $this->reason());
+                $this->assertSame(['advice_has_changed'], app(ModelAdvice::class)->accept($this->profile, (int) $this->other->id, $this->owner));
+            }
+        }
+
+        $this->assertStringNotContainsString('strategy_spend', (string) __('strategy_spend.advice.measured_long_ago', locale: 'ar'));
+    }
+
     /** What the router would refuse is no proposal, however well it answers. */
     #[Test]
     public function one_that_may_not_see_such_data_is_not_proposed(): void
@@ -114,6 +164,11 @@ final class ModelAdviceTest extends TestCase
         $this->other->provider->update(['max_classification' => Classification::PUBLIC]);
 
         $this->assertSame('nobody_to_compare', app(ModelAdvice::class)->of($this->profile)['reason']);
+    }
+
+    private function reason(): ?string
+    {
+        return app(ModelAdvice::class)->of($this->profile)['reason'];
     }
 
     /** @return list<int> */
@@ -135,7 +190,7 @@ final class ModelAdviceTest extends TestCase
     }
 
     /** @param  array<string, int>  $scores  how many of the cases passed each measure */
-    private function measured(AiModel $model, int $right, int $of, int $cost = 1000, int $milliseconds = 500, array $scores = [], string $corpus = 'v1'): void
+    private function measured(AiModel $model, int $right, int $of, int $cost = 1000, int $milliseconds = 500, array $scores = [], string $corpus = 'v1', string $category = 'reporting', int $from = 0): void
     {
         $run = AiBenchmarkRun::query()->forceCreate([
             'batch_key' => (string) Str::uuid(), 'ai_model_id' => $model->id, 'model_identifier' => $model->gateway_name, 'provider_key' => $model->provider->key,
@@ -145,7 +200,7 @@ final class ModelAdviceTest extends TestCase
 
         for ($i = 0; $i < $of; $i++) {
             AiBenchmarkCase::query()->forceCreate([
-                'ai_benchmark_run_id' => $run->id, 'case_id' => 'case-'.$i, 'category' => 'reporting', 'lang' => $i % 2 === 0 ? 'ar' : 'en',
+                'ai_benchmark_run_id' => $run->id, 'case_id' => $category.'-'.($from + $i), 'category' => $category, 'lang' => $i % 2 === 0 ? 'ar' : 'en',
                 'state' => $i < $right ? 'passed' : 'failed', 'latency_ms' => $milliseconds, 'cost_micros' => $cost, 'ran_at' => now(),
                 'scores' => array_map(static fn (int $passed): bool => $i < $passed, $scores),
             ]);

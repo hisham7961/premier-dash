@@ -9,10 +9,12 @@ use App\Domain\Ai\Benchmark\BenchmarkCategory;
 use App\Domain\Ai\Benchmark\BenchmarkMeasure;
 use App\Domain\Ai\Benchmark\BenchmarkTally;
 use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Models\AiBenchmarkCase;
 use App\Models\AiBenchmarkRun;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -21,13 +23,17 @@ use Illuminate\Support\Facades\DB;
  *
  * It proposes and changes nothing: the router keeps the owner's order until a person accepts. A model is
  * better only where it answers clearly better, or as well for clearly less money. It is never proposed
- * where it kept data less safe, or where the router would refuse it. With too few answers there is no
+ * where it kept data less safe, or where the router would refuse it. Two are compared on the questions both
+ * of them answered, put to them in the same words and not long ago. With too few of those there is no
  * proposal, and that is what is said.
  */
 final readonly class ModelAdvice
 {
     /** Under this many answers of each, two shares cannot be told apart. */
     public const LEAST_ANSWERS = 30;
+
+    /** What was measured longer ago says too little of how the two answer now. */
+    public const MOST_DAYS = 180;
 
     public const PROPOSES = 'proposes';
 
@@ -74,30 +80,44 @@ final readonly class ModelAdvice
         }
 
         $latest = $this->latestRuns();
-        $now = $this->measured($first, $latest->get($first->id), $profile);
+        $run = $latest->get($first->id);
+        $answers = $run === null ? collect() : $this->answersOf($run, $profile);
+        $now = $run === null ? null : $this->measured($first, $run, $answers);
         $said = ['now' => $now, 'answers' => $now['answers'] ?? 0] + $said;
+
+        if ($run !== null && ! self::isRecent($run)) {
+            return ['reason' => 'measured_long_ago'] + $said;
+        }
 
         if ($now === null || $now['answers'] < self::LEAST_ANSWERS) {
             return ['reason' => $now === null ? 'not_benchmarked' : 'too_few_answers'] + $said;
         }
 
-        $others = $latest->reject(static fn (AiBenchmarkRun $run): bool => (int) $run->ai_model_id === (int) $first->id || $run->corpus_version !== $latest->get($first->id)->corpus_version)
-            ->map(fn (AiBenchmarkRun $run): ?array => $this->measured($run->model, $run, $profile))
-            ->filter(fn (?array $one): bool => $one !== null && $one['answers'] >= self::LEAST_ANSWERS && $this->mayBeAsked($one['model'], $profile))
+        $others = $latest
+            ->filter(static fn (AiBenchmarkRun $other): bool => (int) $other->ai_model_id !== (int) $first->id && self::isRecent($other) && self::wereAskedTheSame($other, $run))
+            ->map(function (AiBenchmarkRun $other) use ($profile, $first, $run, $answers): array {
+                $theirs = $this->answersOf($other, $profile)->intersectByKeys($answers);
+
+                return [...$this->measured($other->model, $other, $theirs), 'beside' => $this->measured($first, $run, $answers->intersectByKeys($theirs))];
+            })
+            ->filter(fn (array $one): bool => $one['answers'] >= self::LEAST_ANSWERS && $this->mayBeAsked($one['model'], $profile))
             ->values();
 
         if ($others->isEmpty()) {
             return ['reason' => 'nobody_to_compare'] + $said;
         }
 
-        $better = $others->map(static fn (array $one): array => $one + ['better_in' => self::betterIn($one, $now)])
+        $better = $others->map(static fn (array $one): array => $one + ['better_in' => self::betterIn($one, $one['beside'])])
             ->filter(static fn (array $one): bool => $one['better_in'] !== [])
             ->sort(static fn (array $a, array $b): int => [(float) $b['quality']['share'], $a['cost_micros'] ?? PHP_INT_MAX, $a['milliseconds'] ?? PHP_INT_MAX] <=> [(float) $a['quality']['share'], $b['cost_micros'] ?? PHP_INT_MAX, $b['milliseconds'] ?? PHP_INT_MAX])
             ->first();
 
-        return $better === null
-            ? ['state' => self::KEEPS, 'reason' => 'none_is_better'] + $said
-            : ['state' => self::PROPOSES, 'proposed' => $better, 'better_in' => $better['better_in']] + $said;
+        if ($better === null) {
+            return ['state' => self::KEEPS, 'reason' => 'none_is_better'] + $said;
+        }
+
+        // Beside the proposal stands what the present one did with the same questions.
+        return ['state' => self::PROPOSES, 'now' => $better['beside'], 'answers' => $better['answers'], 'proposed' => Arr::except($better, 'beside'), 'better_in' => $better['better_in']] + $said;
     }
 
     /**
@@ -129,21 +149,36 @@ final readonly class ModelAdvice
         });
     }
 
-    /** @return Collection<int, AiBenchmarkRun> the last one of each model that came to its end, by the number of the model */
+    /** @return Collection<int, AiBenchmarkRun> the last one of each model that came to its end and was of what now answers under its name, by the number of the model */
     private function latestRuns(): Collection
     {
         return AiBenchmarkRun::query()->with('model.provider')->where('state', AiBenchmarkRun::COMPLETE)->orderByDesc('id')->get()
-            ->filter(static fn (AiBenchmarkRun $run): bool => $run->model !== null)->unique('ai_model_id')->keyBy('ai_model_id');
+            ->filter(static fn (AiBenchmarkRun $run): bool => $run->model !== null && $run->model_identifier === $run->model->gateway_name)->unique('ai_model_id')->keyBy('ai_model_id');
     }
 
-    /** @return array<string, mixed>|null */
-    private function measured(AiModel $model, ?AiBenchmarkRun $run, AiRoutingProfile $profile): ?array
+    private static function isRecent(AiBenchmarkRun $run): bool
     {
-        if ($run === null) {
-            return null;
-        }
+        return $run->finished_at !== null && $run->finished_at->gte(now()->subDays(self::MOST_DAYS));
+    }
 
-        $rows = $run->cases()->whereIn('category', self::LIKE[$profile->purpose])->whereIn('state', ['passed', 'failed', 'errored'])->get();
+    /** The same version of the questions, under the same instructions and in the same language. */
+    private static function wereAskedTheSame(AiBenchmarkRun $one, AiBenchmarkRun $other): bool
+    {
+        return [$one->corpus_version, $one->prompt_digest, $one->locale] === [$other->corpus_version, $other->prompt_digest, $other->locale];
+    }
+
+    /** @return Collection<string, AiBenchmarkCase> what it answered of the questions like this work, by the question */
+    private function answersOf(AiBenchmarkRun $run, AiRoutingProfile $profile): Collection
+    {
+        return $run->cases()->whereIn('category', self::LIKE[$profile->purpose])->whereIn('state', ['passed', 'failed', 'errored'])->get()->toBase()->keyBy('case_id');
+    }
+
+    /**
+     * @param  Collection<string, AiBenchmarkCase>  $rows
+     * @return array<string, mixed>
+     */
+    private function measured(AiModel $model, AiBenchmarkRun $run, Collection $rows): array
+    {
         $measures = BenchmarkTally::measures($rows, (bool) $run->provider_is_local);
         $cost = $measures[BenchmarkMeasure::COST];
 

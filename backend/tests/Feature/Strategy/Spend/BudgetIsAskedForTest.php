@@ -122,6 +122,7 @@ final class BudgetIsAskedForTest extends TestCase
 
         $asked = $this->ask(['currency' => 'KWD', 'month_money' => '3.125'])->assertCreated()->json('data');
         $this->assertSame(['KWD', '3.125', '10.00'], [$asked['currency'], $asked['month_money'], $asked['month_usd']]);
+        $this->assertSame(now()->subDays(2)->toDateString(), $asked['rate_on'], 'the day the rate was published, and not the day of asking');
         $this->assertNotNull($asked['rate_on']);
     }
 

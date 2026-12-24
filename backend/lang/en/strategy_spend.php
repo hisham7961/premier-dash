@@ -8,6 +8,8 @@ return [
     'not_found' => 'That was not found.',
 
     'all_research' => 'All research',
+    'one_watchlist' => ':work, one watchlist',
+    'one_source' => ':work, only for :source',
     'paid_search' => 'Paid search service',
     'free_source' => 'Public pages and free lists',
 
@@ -97,6 +99,7 @@ return [
         'no_model_first' => 'No model is set for this work yet.',
         'not_benchmarked' => 'The model asked first has not been through the benchmark, so there is nothing to compare with.',
         'too_few_answers' => 'The benchmark has :answers answers like this work and needs :least, so it proposes nothing.',
+        'measured_long_ago' => 'The model asked first was last measured more than :days days ago, so it cannot be compared until it is measured again.',
         'nobody_to_compare' => 'No other model that may be used here has :least answers from the same questions, so nothing is proposed.',
     ],
 ];
