@@ -219,7 +219,12 @@ export async function firstAddresses(router, { file, records }, reader, fault) {
     if (reader === 'guest') return route;
 
     const kinds = new Map();
-    for (const one of await recordsFor(file, reader)) {
+    const theirs = await recordsFor(file, reader);
+    // The pages that put companies side by side ask which, and show nothing before: those the center holds something of.
+    const beside = [...new Set(theirs.filter(({ path }) => path.startsWith('/strategy/')).map(({ entity }) => entity))].filter(Number.isInteger).sort((a, b) => a - b);
+    if (beside.length > 1) for (const { path } of router.pages.filter(({ path }) => path.startsWith('/strategy/portfolio'))) route.take(`${path}?entities=${beside.join(',')}`, 'the companies side by side');
+
+    for (const one of theirs) {
         const place = router.placeOf(one.path);
         if (place) kinds.set(`${place.page} ? ${place.view}`, [...(kinds.get(`${place.page} ? ${place.view}`) ?? []), one]);
         else fault({ kind: 'link', what: `the server gives ${one.is} an address that no page has: ${one.path}`, file: 'backend/app/Domain/Legal/RecordPage.php', at: null, theme: null, address: one.path, page: null, name: null, reader });

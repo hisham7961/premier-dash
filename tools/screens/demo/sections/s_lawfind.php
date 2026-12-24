@@ -34,9 +34,9 @@ return static function (LegalDemoWorld $world): void {
             $oman = $this->place('OM', 'country', 'OM', 'Oman', 'عُمان');
             foreach ([
                 ['products.registered', 'Food supplements are registered before they are sold (example)', 'تُسجَّل المكملات الغذائية قبل بيعها (مثال)', RuleOutcome::APPLICABILITY, []],
-                ['vat.standard', 'Value added tax on what is sold (example)', 'ضريبة القيمة المضافة على ما يُباع (مثال)', RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'taxable_base' => 'sale_price', 'tax' => 'vat']],
+                ['goods.importer', 'Whoever brings goods in holds an importer\'s card (example)', 'يحمل المستورد بطاقة استيراد (مثال)', RuleOutcome::APPLICABILITY, []],
             ] as $at => [$key, $title, $titleAr, $kind, $outcome]) {
-                $made = $this->approvedRule($oman, $kind, $outcome, key: $key, packCode: 'OM.sales', publish: $at === 1);
+                $made = $this->approvedRule($oman, $kind, $outcome, key: $key, packCode: 'OM.licensing', topic: 'licensing', publish: $at === 1);
                 LegalRule::query()->whereKey($made->legal_rule_id)->update(['title' => $title, 'title_ar' => $titleAr]);
             }
         })->call($world);
