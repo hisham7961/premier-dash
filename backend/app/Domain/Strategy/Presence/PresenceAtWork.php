@@ -34,6 +34,9 @@ final readonly class PresenceAtWork
 
     private const SITES_A_DAY = 3;
 
+    /** In hours. What had its turn is not tried again on the same day. */
+    private const ANOTHER_DAY = 20;
+
     /** What is kept of single looks at pages. The findings and scores that came of them stay. */
     public const KEPT_DAYS = 400;
 
@@ -57,10 +60,9 @@ final readonly class PresenceAtWork
                 break;
             }
 
-            $told['asked']++;
+            $told['asked'] += Sites\SiteState::wasAsked($check) ? 1 : 0;
             $told['silent'] += Sites\SiteState::isDown($check) ? 1 : 0;
-            $found = $this->judge->whetherItAnswers($site->refresh(), collect([$check]), $this->earlier($site, $check));
-            $this->findings->after($who, $site, $found, $check->round, false, SiteJudge::AT_THE_DOOR);
+            $this->judgeTheDoor($who, $site->refresh(), $check);
         }
 
         return $told;
@@ -86,9 +88,16 @@ final readonly class PresenceAtWork
             }
 
             $walk = $this->walk->through($who, $site, $allowance, 'walk.'.$run);
-            $told['sites']++;
+            $told['sites'] += $walk['pages'] > 0 ? 1 : 0;
             $told['pages'] += $walk['pages'];
-            $site->isOurs() ? $told['found'] += $this->judgeOne($who, $site->refresh()) : $this->tellOfPeer($who, $site);
+
+            // Where its first page did not come, the pages of an earlier day say nothing of today.
+            $told['found'] += match (true) {
+                $walk['home'] === null => 0,
+                ! $site->isOurs() => $walk['answered'] ? $this->tellOfPeer($who, $site) : 0,
+                $walk['answered'] => $this->judgeOne($who, $site->refresh()),
+                default => $this->judgeTheDoor($who, $site->refresh(), $walk['home']),
+            };
 
             if ($walk['is_over']) {
                 return ['is_over' => true] + $told;
@@ -96,8 +105,8 @@ final readonly class PresenceAtWork
         }
 
         $channels = PresencePlaces::all()->whateverItNeeds()->where('is_followed', true)->whereIn('kind', StrategyPresencePlace::CHANNELS)
-            ->when($only === null, static fn ($some) => $some->where(static fn ($any) => $any->whereNull('tried_at')->orWhere('tried_at', '<', now()->subHours(20))), static fn ($some) => $some->whereKey($only->id))
-            ->orderByRaw('strategy_party_id is not null')->orderByRaw('tried_at nulls first')->orderBy('id')->get();
+            ->when($only === null, static fn ($some) => $some->where(static fn ($any) => $any->whereNull('turn_at')->orWhere('turn_at', '<', now()->subHours(self::ANOTHER_DAY))), static fn ($some) => $some->whereKey($only->id))
+            ->orderByRaw('strategy_party_id is not null')->orderByRaw('turn_at nulls first')->orderBy('id')->get();
 
         foreach ($channels as $channel) {
             $look = now()->toDateTimeImmutable() >= $until ? null : $this->channels->look($who, $channel, $allowance);
@@ -106,7 +115,7 @@ final readonly class PresenceAtWork
                 return ['is_over' => true] + $told;
             }
 
-            $told['channels']++;
+            $told['channels'] += $look['was_asked'] ? 1 : 0;
             $told['posts'] += $look['new'];
         }
 
@@ -128,7 +137,7 @@ final readonly class PresenceAtWork
 
         if ($anew) {
             $this->places->follow($who);
-            PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->whereNotNull('round')->get()->each(fn (StrategyPresencePlace $one): int => $this->judgeOne($who, $one));
+            PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->whereNotNull('round')->get()->each(fn (StrategyPresencePlace $one): int => $this->judgeOne($who, $one, isOfToday: false));
         }
 
         $new = $this->adviser->advise($who);
@@ -138,7 +147,17 @@ final readonly class PresenceAtWork
         return $new;
     }
 
-    private function judgeOne(Knowledge $who, StrategyPresencePlace $site): int
+    /** What one look at the first page says, and nothing of the pages behind it. */
+    private function judgeTheDoor(Knowledge $who, StrategyPresencePlace $site, StrategySiteCheck $home): int
+    {
+        $kinds = SiteJudge::toldAtTheDoor($home);
+        $found = array_values(array_filter($this->judge->whetherItAnswers($site, collect([$home]), $this->earlier($site, $home)), static fn (FindingDraft $one): bool => in_array($one->kind, $kinds, true)));
+
+        return $this->findings->after($who, $site, $found, new Seen($home->round, $home->checked_on->toDateString(), kinds: $kinds));
+    }
+
+    /** @param  bool  $isOfToday  false where nothing was read and only the profile is another one: then the pages are held against it as they were on their day, and how the site answers since is left alone */
+    private function judgeOne(Knowledge $who, StrategyPresencePlace $site, bool $isOfToday = true): int
     {
         $checks = StrategySiteCheck::query()->whateverItNeeds()->where('strategy_presence_place_id', $site->id)->where('round', $site->round)->orderBy('id')->get();
         $home = $checks->firstWhere('kind', PageKinds::HOME);
@@ -147,22 +166,29 @@ final readonly class PresenceAtWork
             return 0;
         }
 
-        $isWhole = count((array) $site->walked) === 3 && array_all((array) $site->walked, static fn (array $one): bool => $one['is_all']);
+        $parts = (array) $site->walked;
+        $has = static fn (string $what): bool => count($parts) === 3 && array_all($parts, static fn (array $one): bool => $one[$what] ?? false);
+        $not = $isOfToday ? [] : SiteJudge::AT_THE_DOOR;
+        $found = array_values(array_filter($this->judge->judge($who, $site, $checks, $this->earlier($site, $home)), static fn (FindingDraft $one): bool => ! in_array($one->kind, $not, true)));
 
-        return $this->findings->after($who, $site, $this->judge->judge($who, $site, $checks, $this->earlier($site, $home)), (string) $site->round, $isWhole);
+        return $this->findings->after($who, $site, $found, new Seen((string) $site->round, $home->checked_on->toDateString(), $has('is_all'), $has('came_all'), not: $not, subjects: $this->judge->seenIn($who, $checks)));
     }
 
     /** What another part of the center may want to know as well: a page of a competitor that says something new. */
-    private function tellOfPeer(Knowledge $who, StrategyPresencePlace $site): void
+    private function tellOfPeer(Knowledge $who, StrategyPresencePlace $site): int
     {
         foreach (StrategySiteCheck::query()->whateverItNeeds()->where('strategy_presence_place_id', $site->id)->where('round', $site->refresh()->round)->where('state', PageRead::READ)->whereNotNull('research_version_id')->orderBy('id')->get() as $one) {
             $this->changes->tell($who->company, new Change(Change::PUBLIC, now()->toDateTimeImmutable(), 'research_page_versions', (int) $one->research_version_id));
         }
+
+        return 0;
     }
 
+    /** @return Collection<int, StrategySiteCheck> earlier looks that learned something, the newest first */
     private function earlier(StrategyPresencePlace $site, StrategySiteCheck $than): Collection
     {
-        return StrategySiteCheck::query()->whateverItNeeds()->where('strategy_presence_place_id', $site->id)->where('kind', PageKinds::HOME)->where('checked_at', '<', $than->checked_at)->whereKeyNot($than->id)->orderByDesc('checked_at')->limit(3)->get();
+        return StrategySiteCheck::query()->whateverItNeeds()->where('strategy_presence_place_id', $site->id)->where('kind', PageKinds::HOME)->where('checked_at', '<', $than->checked_at)->whereKeyNot($than->id)
+            ->orderByDesc('checked_at')->limit(30)->get()->reject(Sites\SiteState::isNotKnown(...))->take(3)->values();
     }
 
     /** @return Collection<int, StrategyPresencePlace> */
@@ -175,8 +201,9 @@ final readonly class PresenceAtWork
         return PresencePlaces::all()->whateverItNeeds()->where('is_followed', true)->where('kind', StrategyPresencePlace::SITE)
             ->where(static fn ($any) => $any->whereNull('walked_at')->orWhere('walked_at', '<', now()->subDays(self::WALK_AFTER_DAYS)))
             // One that did not answer is tried again another day and does not keep the others waiting.
-            ->where(static fn ($any) => $any->whereNull('tried_at')->orWhere('tried_at', '<', now()->subHours(5))->orWhereNull('walked_at'))
-            ->orderByRaw('strategy_party_id is not null')->orderByRaw('walked_at nulls first')->orderBy('id')->limit(self::SITES_A_DAY)->get();
+            ->where(static fn ($any) => $any->whereNull('turn_at')->orWhere('turn_at', '<', now()->subHours(self::ANOTHER_DAY)))
+            ->orderByRaw('turn_at is not null and (walked_at is null or turn_at > walked_at)')
+            ->orderByRaw('strategy_party_id is not null')->orderByRaw('turn_at nulls first')->orderBy('id')->limit(self::SITES_A_DAY)->get();
     }
 
     private function open(Knowledge $who, string $run, ?User $by = null): RunAllowance

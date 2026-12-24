@@ -58,7 +58,7 @@ const others = computed(() => [
                 <span class="more"><bdi>{{ row.host }}</bdi></span>
               </template>
               <template #cell-answers="{ row }">
-                <div v-if="row.answered.percent !== null">{{ isolateFigures(percentOf(row.answered.percent, locale)) }} <span class="more">{{ isolateFigures(tn('strategy.presence.home.answersOf', row.answered.visits)) }}</span></div>
+                <div v-if="row.answered.percent !== null">{{ isolateFigures(percentOf(row.answered.percent, locale)) }} <span class="more">{{ isolateFigures(tn('strategy.presence.home.answersOf', row.answered.known)) }}</span></div>
                 <template v-else>{{ lookAt(row).state }}</template>
               </template>
               <template #cell-worst="{ row }"><span v-if="row.worst" class="worst"><SeverityChip :severity="row.worst" /> {{ count(row.open_findings) }}</span><template v-else>{{ word('noneOpen') }}</template></template>

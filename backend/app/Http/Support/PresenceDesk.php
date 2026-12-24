@@ -30,7 +30,7 @@ final readonly class PresenceDesk
     /** One of ours or of a confirmed competitor. */
     public function place(int $id): StrategyPresencePlace
     {
-        return PresencePlaces::all()->findOrFail($id);
+        return PresencePlaces::ours()->find($id) ?? PresencePlaces::ofPeers()->findOrFail($id);
     }
 
     public function ourSite(int $id): StrategyPresencePlace

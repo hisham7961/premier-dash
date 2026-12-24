@@ -14,6 +14,7 @@ use App\Domain\Research\SiteReader;
 use App\Domain\Research\Why;
 use App\Domain\Strategy\Presence\OurSide;
 use App\Domain\Strategy\Presence\PresencePlaces;
+use App\Domain\Strategy\Presence\Stops;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\ResearchPageVersion;
 use App\Models\ResearchVisit;
@@ -42,40 +43,47 @@ final readonly class SiteWalk
 
     public function __construct(private PageReader $pages, private SiteReader $site, private PageFound $found, private PresencePlaces $places, private EntityClock $clock) {}
 
-    /** The first page alone, to see whether the site answers. @return StrategySiteCheck|null null where nobody was let ask */
+    /**
+     * The first page alone, to see whether the site answers. Where its host rests or is paused, that nobody asked is kept as well.
+     *
+     * @return StrategySiteCheck|null null where nothing at all may be asked now
+     */
     public function knock(Knowledge $who, StrategyPresencePlace $place, RunAllowance $allowance, string $round): ?StrategySiteCheck
     {
         $read = $this->pages->read(new PageRequest($place->address, self::PURPOSE, 0, mayRender: true), $allowance);
         $allowance->heard($read);
 
-        return in_array($read->state, [PageRead::PAUSED, PageRead::OVER_BUDGET], true) ? null : $this->keep($who, $place, $round, $read, $place->address, PageKinds::HOME);
+        return Stops::theRound($read) ? null : $this->keep($who, $place, $round, $read, $place->address, PageKinds::HOME);
     }
 
-    /** @return array{pages: int, is_over: bool, answered: bool} */
+    /** @return array{pages: int, is_over: bool, home: StrategySiteCheck|null, answered: bool} `is_over` where nothing more may be asked of any site */
     public function through(Knowledge $who, StrategyPresencePlace $place, RunAllowance $allowance, string $round): array
     {
         $home = $this->knock($who, $place, $allowance, $round);
 
         if ($home === null) {
-            return ['pages' => 0, 'is_over' => true, 'answered' => false];
+            return ['pages' => 0, 'is_over' => true, 'home' => null, 'answered' => false];
         }
+
+        // The door is knocked at more often. This is when it was the turn of its pages, whatever came of it.
+        $place->update(['turn_at' => now()]);
 
         $version = $home->research_version_id === null ? null : ResearchPageVersion::query()->find($home->research_version_id);
 
         if ($version === null) {
-            return ['pages' => 1, 'is_over' => false, 'answered' => false];
+            return ['pages' => SiteState::wasAsked($home) ? 1 : 0, 'is_over' => false, 'home' => $home, 'answered' => false];
         }
 
         $this->places->foundOn($who, $place, $version);
         $most = $place->isOurs() ? self::PAGES : self::PAGES_OF_A_PEER;
-        [$pages, $isOver, $told] = [[$home->id => true], false, []];
+        [$pages, $isOver, $isStopped, $told] = [[$home->id => true], false, false, []];
 
         foreach ([
             'shop' => [PageKinds::pattern(PageKinds::PRODUCT, PageKinds::CATALOGUE, PageKinds::OFFERS), 2],
             'rules' => [PageKinds::pattern(PageKinds::POLICY, PageKinds::HELP), 1],
             'rest' => [PageKinds::anything(), 1],
         ] as $what => [$patterns, $depth]) {
-            if ($most[$what] === 0 || $isOver) {
+            if ($most[$what] === 0 || $isStopped) {
                 continue;
             }
 
@@ -86,8 +94,9 @@ final readonly class SiteWalk
             foreach ($read as $one) {
                 $allowance->heard($one);
 
-                if (in_array($one->state, [PageRead::PAUSED, PageRead::OVER_BUDGET], true)) {
-                    $isOver = true;
+                if (Stops::wasNotAsked($one)) {
+                    $isStopped = $isStopped || Stops::theSite($one);
+                    $isOver = $isOver || Stops::theRound($one);
 
                     continue;
                 }
@@ -97,20 +106,21 @@ final readonly class SiteWalk
                 $address !== null && $pages[$this->keep($who, $place, $round, $one, $address)->id] = true;
             }
 
-            $told[$what] = ['pages' => count($read), 'is_all' => count($read) < $upTo && ! $isOver && ! array_any($read, static fn (PageRead $one): bool => ! $one->hasAPage() && $one->state !== PageRead::GONE)];
+            $cameAll = ! array_any($read, static fn (PageRead $one): bool => ! $one->hasAPage() && ! in_array($one->state, [PageRead::GONE, PageRead::REFUSED], true));
+            $told[$what] = ['pages' => count($read), 'is_all' => count($read) < $upTo && $cameAll && ! array_any($read, static fn (PageRead $one): bool => $one->state === PageRead::REFUSED), 'came_all' => $cameAll];
         }
 
         $place->update(['round' => $round, 'walked_at' => now(), 'walked' => $told]);
 
-        return ['pages' => count($pages), 'is_over' => $isOver, 'answered' => true];
+        return ['pages' => count($pages), 'is_over' => $isOver, 'home' => $home, 'answered' => true];
     }
 
     private function keep(Knowledge $who, StrategyPresencePlace $place, string $round, PageRead $read, string $address, ?string $kind = null): StrategySiteCheck
     {
         $one = ['legal_entity_id' => $who->company->id, 'strategy_presence_place_id' => $place->id, 'round' => $round, 'address_digest' => hash('sha256', $address)];
-        $before = $read->reason === Why::KEPT_COPY ? StrategySiteCheck::query()->whateverItNeeds()->where($one)->first() : null;
+        $before = $read->reason === Why::KEPT_COPY || Stops::wasNotAsked($read) ? StrategySiteCheck::query()->whateverItNeeds()->where($one)->first() : null;
 
-        // It was read a moment ago in this same round, and that look knows how long it took.
+        // It was looked at a moment ago in this same round, and that look knows more than one that asked for nothing.
         if ($before !== null) {
             return $before;
         }
@@ -125,9 +135,9 @@ final readonly class SiteWalk
         $at = CarbonImmutable::now();
         $page = $read->page;
 
-        if ($kind === PageKinds::HOME) {
+        if ($kind === PageKinds::HOME && (! Stops::wasNotAsked($read) || $place->state === null)) {
             $place->update([
-                'state' => $read->state, 'reason' => $read->reason, 'tried_at' => $at, ...$read->hasAPage() ? ['read_at' => $at] : [],
+                'state' => $read->state, 'reason' => $read->reason, ...Stops::wasNotAsked($read) ? [] : ['tried_at' => $at], ...$read->hasAPage() ? ['read_at' => $at] : [],
                 'certificate_until' => $page?->host()->value('certificate_until') ?? $place->certificate_until,
             ]);
         }

@@ -13,6 +13,7 @@ use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
 use App\Domain\Strategy\Presence\OurSide;
 use App\Domain\Strategy\Presence\PublicWords;
+use App\Domain\Strategy\Presence\Stops;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\ResearchPageVersion;
 use App\Models\StrategyChannelFigure;
@@ -32,7 +33,7 @@ final readonly class ChannelReader
 
     public function __construct(private PageReader $pages, private Observations $facts, private EntityClock $clock) {}
 
-    /** @return array{state: string, new: int}|null null where nobody was let ask */
+    /** @return array{state: string|null, new: int, was_asked: bool}|null null where nothing at all may be asked now */
     public function look(Knowledge $who, StrategyPresencePlace $channel, RunAllowance $allowance, int $maxAge = 0): ?array
     {
         $feed = $channel->kind === StrategyPresencePlace::FEED ? $channel->address : ($channel->feed_address ?? self::feedOf($channel->address));
@@ -47,19 +48,26 @@ final readonly class ChannelReader
             }
         }
 
-        if (in_array($read->state, [PageRead::PAUSED, PageRead::OVER_BUDGET], true)) {
+        if (Stops::theRound($read)) {
             return null;
+        }
+
+        if (Stops::wasNotAsked($read)) {
+            // Its host rests or was paused. What was seen last stays what is known, and the others have their turn.
+            $channel->update(['turn_at' => now(), ...$channel->state === null ? ['state' => $read->state, 'reason' => $read->reason] : []]);
+
+            return ['state' => $channel->state, 'new' => 0, 'was_asked' => false];
         }
 
         $posts = $read->version === null ? [] : $this->posts($read->version);
         // A page without a feed was read and still says nothing of what is published.
         $isSilent = $read->version !== null && $read->version->kind !== 'feed' && $posts === [];
         $channel->update([
-            'state' => $isSilent ? 'nothing_public' : $read->state, 'reason' => $read->reason === 'kept_copy_is_recent' ? null : $read->reason, 'tried_at' => now(),
+            'state' => $isSilent ? 'nothing_public' : $read->state, 'reason' => $read->reason === 'kept_copy_is_recent' ? null : $read->reason, 'tried_at' => now(), 'turn_at' => now(),
             ...$read->version !== null && ! $isSilent ? ['read_at' => $read->at] : [],
         ]);
 
-        return ['state' => $channel->state, 'new' => $this->keep($who, $channel, $posts, $read->version, $read->page?->read_at?->toImmutable())];
+        return ['state' => $channel->state, 'new' => $this->keep($who, $channel, $posts, $read->version, $read->page?->read_at?->toImmutable()), 'was_asked' => true];
     }
 
     private function read(string $address, int $maxAge, RunAllowance $allowance): PageRead
@@ -87,7 +95,8 @@ final readonly class ChannelReader
                 ['legal_entity_id' => $who->company->id, 'strategy_presence_place_id' => $channel->id, 'address_digest' => hash('sha256', $post['address'])],
                 [...$row, 'address' => $post['address'], 'origin' => StrategyChannelFigure::SHOWN, 'first_seen_on' => $today],
             );
-            $kept->wasRecentlyCreated ? $new++ : $kept->update($row);
+            // One that was known from an export only has now been shown to everybody.
+            $kept->wasRecentlyCreated ? $new++ : $kept->update([...$row, 'origin' => StrategyChannelFigure::SHOWN]);
 
             if ($post['views'] !== null) {
                 StrategyChannelFigure::query()->insertOrIgnore([

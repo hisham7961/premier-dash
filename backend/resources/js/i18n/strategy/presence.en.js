@@ -76,6 +76,7 @@ export default {
         answered: 'Visits of ours that were answered',
         visits: 'Visits',
         unknown: 'Visits without a clear answer',
+        shutOut: 'Of these, answered and shut out programs',
         lastVisit: 'Last visit',
         certificate: 'Certificate until',
         walked: 'Last read through',

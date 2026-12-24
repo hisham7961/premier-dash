@@ -48,6 +48,8 @@
                 "answered": {
                     "percent": "83",
                     "visits": 6,
+                    "known": 6,
+                    "shut_out": 0,
                     "last_on": "2027-06-14",
                     "said": {
                         "key": "strategy_presence.availability.only_our_visits",

@@ -182,6 +182,13 @@ test('days of another method or of other coverage are on no line together', () =
     assert.deepEqual(stretchesOf([]), { listed: [], line: [] });
 });
 
+test('two days on which other parts were known are on no line together, also at the same coverage', () => {
+    const point = (on, known) => ({ on, value: '80', coverage: '80', model_version: 1, known });
+    const { listed, line } = stretchesOf([point('a', ['sites', 'visibility']), point('b', ['content', 'sites']), point('c', ['sites', 'content'])]);
+    assert.deepEqual(listed.map(({ breaks }) => breaks), [null, 'coverage', null]);
+    assert.deepEqual(line.map(({ on }) => on), ['b', 'c']);
+});
+
 test('an address of the compliance center is kept as its path, and another one goes as it was typed for the server to refuse', () => {
     assert.equal(lawPath('https://dash.example.test/legal/risks?risk=4'), '/legal/risks?risk=4');
     assert.equal(lawPath(' /legal/cases/3 '), '/legal/cases/3');

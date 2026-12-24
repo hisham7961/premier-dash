@@ -69,6 +69,8 @@ final readonly class ScoreTrend implements JsonSerializable
         return [
             'points' => array_map(static fn (StrategyScore $one): array => [
                 'on' => $one->worked_on->toDateString(), 'value' => $one->value, 'coverage' => $one->coverage, 'model_version' => $one->model_version,
+                // Two days of which other parts were known are not one line, also where those parts weigh the same.
+                'known' => self::known($one),
             ], $this->scores),
             'change' => $this->change,
             'why_not_compared' => $this->whyNotCompared,

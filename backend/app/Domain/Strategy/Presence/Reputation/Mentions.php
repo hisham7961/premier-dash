@@ -42,13 +42,24 @@ final readonly class Mentions
         $today = $this->clock->today($who->company)->toDateString();
         $party = $said['kind'] === 'shop' ? $this->parties->samePartyAs($who, self::seller($said['address'], $said['host'])) : null;
         $mention = StrategyMention::query()->whateverItNeeds()->createOrFirst(['legal_entity_id' => $who->company->id, 'address_digest' => $said['address_digest']], [
-            ...$said, 'strategy_party_id' => $party?->id, 'first_seen_on' => $today, 'last_seen_on' => $today, 'found_by' => $foundBy, 'added_by' => $addedBy, 'state' => StrategyMention::OPEN,
+            ...$said, 'strategy_party_id' => $party?->id, 'first_seen_on' => $today, 'last_seen_on' => $today, 'looked_at' => now(), 'found_by' => $foundBy, 'added_by' => $addedBy, 'state' => StrategyMention::OPEN,
         ]);
 
         if (! $mention->wasRecentlyCreated) {
-            // Something else to ask is something new to look at, whatever somebody said about the last question.
-            $isNew = $said['issue'] !== null && $said['issue'] !== $mention->issue;
-            $mention->update([...$said, 'strategy_party_id' => $mention->strategy_party_id ?? $party?->id, 'last_seen_on' => $today, ...$isNew ? ['state' => StrategyMention::OPEN] : []]);
+            // Something else to ask is something new to look at, whatever somebody said about the last question. So is another price or rating behind the same question.
+            $isOther = $said['issue'] !== null && $said['issue'] !== $mention->issue;
+            $isNew = $isOther || ($said['issue'] !== null && $mention->gist !== null && $said['gist'] !== $mention->gist);
+
+            if ($isNew && ($mention->state !== StrategyMention::OPEN || $mention->law_link !== null)) {
+                $this->audit->log('strategy.mention.became_another', $mention, context: ['legal_entity_id' => (int) $mention->legal_entity_id, 'issue' => $mention->issue, 'state' => $mention->state, 'link' => $mention->law_link]);
+            }
+
+            $mention->update([
+                ...$said, 'strategy_party_id' => $mention->strategy_party_id ?? $party?->id, 'last_seen_on' => $today, 'looked_at' => now(),
+                ...$isNew ? ['state' => StrategyMention::OPEN, 'because' => null, 'decided_by' => null, 'decided_at' => null] : [],
+                // The matter of a shop stays its matter at another price. Another question was not asked yet.
+                ...$isOther ? ['law_link' => null] : [],
+            ]);
         }
 
         $about = Said::of('strategy_presence.a_mention', ['where' => $said['host'], 'day' => $today]);
