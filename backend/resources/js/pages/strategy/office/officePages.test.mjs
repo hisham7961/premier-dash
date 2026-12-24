@@ -69,10 +69,26 @@ test('a brief says what it does not know, what changed since and which parts are
     view.close();
 });
 
-test('taking a brief on is one press, and a point becomes a task that names it', async () => {
-    const view = await open('/strategy/briefings/9?entity=7', { [`POST ${AT}/briefs/9/acknowledge`]: { data: {} }, [`POST ${AT}/briefs/9/tasks`]: { data: { id: 5, to: '/decisions/5' } } });
+test('taking a brief on is one press, and a point becomes a task or a question that names it', async () => {
+    const view = await open('/strategy/briefings/9?entity=7', { [`POST ${AT}/briefs/9/acknowledge`]: { data: {} }, [`POST ${AT}/briefs/9/tasks`]: { data: { task_id: 5 } }, [`POST ${AT}/briefs/9/decisions`]: { data: { decision_id: 6 } } });
     await view.click('Take it on');
     assert.equal(sent(view, '/acknowledge').length, 1);
+
+    const point = 'Follow up: Dar Al Noor lowered the price of its gift boxes from 18.500 KWD to 14.900 KWD.';
+    await view.click(point);
+    await view.fill('What should come of it?', 'task');
+    await view.fill('What has to be done', 'Look at our own price');
+    await view.click('Send it on');
+    const [task] = sent(view, '/tasks');
+    assert.equal(task.title, 'Look at our own price');
+    assert.match(task.detail, /^Dar Al Noor lowered the price/);
+
+    await view.click(point);
+    await view.fill('What should come of it?', 'decision');
+    await view.fill('What kind of decision', 'pricing');
+    await view.click('Send it on');
+    const [decision] = sent(view, '/decisions');
+    assert.deepEqual([decision.kind, decision.fact], ['pricing', read('office-briefs-one').data.sections[2].facts[0].key]);
     view.close();
 });
 
