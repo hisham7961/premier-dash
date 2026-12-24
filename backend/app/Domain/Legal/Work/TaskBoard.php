@@ -381,7 +381,7 @@ final class TaskBoard
         }
 
         if ($state === Task::DONE && $note === '' && $documentId === null
-            && (self::subjects()->kind((string) $task->kind)->closesOnEvidence ?? in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true))) {
+            && self::closesOnEvidence($task)) {
             return [$task, ['this_kind_closes_on_evidence:'.(string) $task->kind]];
         }
 
@@ -694,6 +694,14 @@ final class TaskBoard
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];
+    }
+
+    /** Whether it is finished only once somebody says what was done or files what shows it. */
+    public static function closesOnEvidence(Task $task): bool
+    {
+        $kind = (string) $task->kind;
+
+        return self::subjects()->kind($kind)->closesOnEvidence ?? in_array($kind, Task::CLOSES_ON_EVIDENCE, true);
     }
 
     private static function subjects(): TaskSubjects

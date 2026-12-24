@@ -165,6 +165,8 @@ final class StrategyTaskController extends Controller
             'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to, 'assignee_name' => $task->assignee?->name,
             'is_mine' => $isMine, 'target_on' => $task->target_on?->toDateString(),
             'completed_at' => $task->completed_at?->toIso8601String(), 'completion_note' => $task->completion_note,
+            // What finishing it will ask for, so that a client asks first.
+            'closes_on_evidence' => TaskBoard::closesOnEvidence($task),
             'may_say_how_it_goes' => ! $task->isSettled() && ($isMine || $gives), 'may_give' => ! $task->isSettled() && $gives,
         ];
     }

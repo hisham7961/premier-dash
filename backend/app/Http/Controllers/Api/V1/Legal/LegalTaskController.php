@@ -441,7 +441,7 @@ class LegalTaskController extends Controller
             'completion_note' => $masked ? null : $task->completion_note,
             'completion_document_id' => $task->completionDocument === null ? null : (int) $task->completionDocument->id,
             // What it will ask for before it can be marked done, so that a client asks first.
-            'closes_on_evidence' => in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true),
+            'closes_on_evidence' => TaskBoard::closesOnEvidence($task),
         ];
     }
 }
