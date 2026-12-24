@@ -9,6 +9,7 @@ use App\Domain\Intelligence\TaxBase;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
 use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Support\ReadOnce;
 use App\Models\Invoice;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -148,6 +149,21 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
     }
 
     public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null, array $without = []): int
+    {
+        $count = fn (): int => $this->withoutTaxLines($onSales, $companies, $from, $to, $documents, $without);
+
+        // A position and the return made of it both ask it of the same documents.
+        return $documents !== null || $without !== [] ? $count() : ReadOnce::of(
+            'documents without tax lines on '.($onSales ? 'sales' : 'purchases').' of companies '.implode(',', $companies).' from '.$from.' to '.$to, $count,
+        );
+    }
+
+    /**
+     * @param  list<int>  $companies
+     * @param  list<int>|null  $documents
+     * @param  list<int>  $without
+     */
+    private function withoutTaxLines(bool $onSales, array $companies, string $from, string $to, ?array $documents, array $without): int
     {
         return DB::table('invoices as document')
             ->whereIn('document.company_id', $companies)

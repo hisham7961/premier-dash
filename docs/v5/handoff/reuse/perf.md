@@ -21,10 +21,12 @@
 | Data quality (`Quality\QualityCache`) | version, shape, companies, accounts, checks, rights, legal fingerprint | 600 s |
 | Availability of reports | version, companies | short |
 | What a register lacks (`App\Providers\Legal\WhatRecordsLack`) | fingerprint of the records and the last entry of the trail | until it changes |
+| Whether an account carries a tax (`accounting_accounts.carries_tax`, `Business\AccountsThatCarryTax`) | the account; nothing means nobody has looked, and its lines are closed | given with the page that brings a tax, taken back by the pass after a reading |
 | Rates by day (table `currency_rate_days`) | account, company, currency, day | until rates change |
 
 - The **version** is asked with `KpiCacheVersion::of($connectionIds)`. It is one number for the installation: every reading of any account raises it, so nothing that carries it lives much longer than a minute. `bump()` is for whoever changes what figures rest on.
 - Within one request: `Support\ReadOnce::of($what, $read)`, and under the legal scope `LegalEntityContext::once($what, $read)`, whose key holds the reader and the companies in view. Neither remembers in a request that writes.
+- Lines of the ledger by kind: `LedgerDisclosure::countedByKind()` once, then `openOf()` and `withheldOf()` from its answer, and `first()` for the page. Never `kindOf()` over the whole ledger for each of the three.
 - The legal centre keeps nothing else: tower, morning summary, calendar and inbox are worked out anew each time.
 - Only plain arrays can be kept (`cache.serializable_classes` is false). What a key has to hold: `sec` §7.
 

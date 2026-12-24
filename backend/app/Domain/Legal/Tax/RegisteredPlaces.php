@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
+use Illuminate\Support\Collection;
 
 /**
  * Where, outside its own country, an entity is registered for a tax over some days.
@@ -31,12 +33,16 @@ final class RegisteredPlaces
         $home = self::homeOf($entity);
         $found = [];
 
-        $rows = LegalEntityRegistration::query()->with('jurisdiction')
-            ->where('legal_entity_id', $entity->id)
-            ->whereIn('tax_domain', in_array($tax, TaxType::VALUE_ADDED, true) ? TaxType::VALUE_ADDED : [$tax])
-            ->whereNotNull('jurisdiction_id')
-            ->orderBy('jurisdiction_id')->orderBy('effective_from')->orderBy('id')
-            ->get();
+        $names = in_array($tax, TaxType::VALUE_ADDED, true) ? TaxType::VALUE_ADDED : [$tax];
+        $rows = app(LegalEntityContext::class)->once(
+            'registrations of entity '.$entity->id.' for '.implode(',', $names),
+            static fn (): Collection => LegalEntityRegistration::query()->with('jurisdiction')
+                ->where('legal_entity_id', $entity->id)
+                ->whereIn('tax_domain', $names)
+                ->whereNotNull('jurisdiction_id')
+                ->orderBy('jurisdiction_id')->orderBy('effective_from')->orderBy('id')
+                ->get(),
+        );
 
         foreach ($rows as $row) {
             $first = max($from, ($row->effective_from ?? $row->registered_on)?->toDateString() ?? $from);

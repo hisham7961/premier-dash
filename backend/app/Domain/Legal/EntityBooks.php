@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -531,12 +532,12 @@ final class EntityBooks
      */
     public static function entityOf(Company $book): LegalEntity|Metric
     {
-        $ids = DB::table('legal_entity_companies')
+        $ids = ReadOnce::of('whose the books of company '.$book->id.' are', static fn (): array => DB::table('legal_entity_companies')
             ->where('company_id', $book->id)
             ->where('link_state', 'verified')
             ->distinct()
             ->pluck('legal_entity_id')
-            ->all();
+            ->all());
 
         if (count($ids) > 1) {
             return Metric::unavailable(
@@ -557,7 +558,7 @@ final class EntityBooks
         }
 
         // Read under the reader's own scope: the link says whose they are, not who may see it.
-        return LegalEntity::query()->find($ids[0]) ?? Metric::unavailable(
+        return app(LegalEntityContext::class)->once('entity '.$ids[0], static fn (): ?LegalEntity => LegalEntity::query()->find($ids[0])) ?? Metric::unavailable(
             Unavailable::DATA_NOT_AVAILABLE,
             'The legal entity these books belong to is not among the ones being looked at.',
             [],
