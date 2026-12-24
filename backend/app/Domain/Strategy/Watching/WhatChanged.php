@@ -111,7 +111,7 @@ final class WhatChanged
             $moved->isGreaterThanOrEqualTo($before->multipliedBy($threshold)) => StrategyWatchChange::NOTABLE,
             default => StrategyWatchChange::MINOR,
         };
-        $percent = $now->minus($before)->multipliedBy(100)->dividedBy($before, 2, RoundingMode::HALF_UP);
+        $percent = $now->minus($before)->multipliedBy(100)->dividedBy($before, 2, RoundingMode::HalfUp);
 
         return [...self::row('price', $is, $was['value'], $is['value'], $weight), 'percent' => $percent->abs()->isGreaterThan('9999999') ? null : (string) $percent];
     }
