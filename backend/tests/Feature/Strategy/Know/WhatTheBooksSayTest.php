@@ -89,6 +89,9 @@ final class WhatTheBooksSayTest extends TestCase
         self::assertSame(['60.0', '30.0', '10.0'], array_column($best->value['items'], 'share'));
         self::assertSame(['Night cream', 'Day cream', 'Soap'], array_column($best->value['items'], 'name'));
         self::assertNotSame([], $best->needs);
+        // The first two stand before 80 of a hundred are reached. The third begins at 90.
+        self::assertSame(['a', 'a', 'b'], array_column($best->value['items'], 'class'));
+        self::assertStringEndsWith('In class A of the ABC analysis: 2 of 3', Said::fromKept($best->found_as)->in('en'));
 
         $band = $this->fact($this->ours, 'operations', 'operation:price_band');
         self::assertSame('inferred', $band->standing);
