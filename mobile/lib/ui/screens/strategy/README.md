@@ -66,6 +66,8 @@ that are open are asked for again before anything is drawn.
 | `parts/facts.dart` | `FactValue`: one fact in one place, or that it is not known and why |
 | `parts/statement.dart` | `StatementTile` over facts, `EvidenceList` over `{rows, withheld}`, `showEvidence` asks for it in a sheet, `GapsNote` |
 | `parts/listing.dart` | `CenterList`: a list that is searched, narrowed and read by page; `CenterTabs` |
+| `parts/record.dart` | `RecordSection`: one record, or that it is not here |
+| `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
 | `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
 | `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies |
 | `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |

@@ -488,7 +488,7 @@ class _Advice extends StatelessWidget {
   Widget build(BuildContext context) => RowsCard(
     title: told(context, 'advice.title'),
     note: told(context, 'advice.note'),
-    empty: Strings.of(context)('strategy.parts.nothing.title'),
+    empty: Strings.of(context)('state.empty'),
     rows: [
       for (final one in rows)
         RowTile(
