@@ -685,6 +685,7 @@ class SessionUser {
     this.partsResting = const [],
     this.pages,
     this.authority,
+    this.isOwner = false,
     this.legalWaiting,
     this.reportingCurrency,
     this.fromOutside = false,
@@ -775,6 +776,9 @@ class SessionUser {
   /// engagement, and stands on every answer of the server as well.
   final String? authority;
 
+  /// Whoever owns the installation may say yes to what they wrote themselves.
+  final bool isOwner;
+
   /// How much waits for this reader in the Legal & Compliance Center, in every company they may
   /// open. Null where the center is not theirs or the server could not say.
   final int? legalWaiting;
@@ -858,6 +862,7 @@ class SessionUser {
       partsResting: partsResting,
       pages: pages,
       authority: authority,
+      isOwner: isOwner,
       legalWaiting: legalWaiting,
       reportingCurrency: reportingCurrency,
       fromOutside: true,
@@ -1025,6 +1030,7 @@ class SessionUser {
             }
           : null,
       authority: user['authority'] as String?,
+      isOwner: user['is_owner'] == true,
       legalWaiting: (user['legal_waiting'] as num?)?.toInt(),
       reportingCurrency: mapOf(user['preferences'])['reporting_currency'] as String?,
       fromOutside: user['from_outside'] == true,

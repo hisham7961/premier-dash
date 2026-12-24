@@ -31,7 +31,7 @@ PageAct pressAct(String label, {required Future<void> Function() send, required 
     });
 
 /// An act that asks something first. [asks] is worked out when it is opened, since whom it can be given
-/// to is asked of the server then.
+/// to is asked of the server then. [after] takes the reader on once it was done and said.
 PageAct askAct(
   String label, {
   String? title,
@@ -43,6 +43,7 @@ PageAct askAct(
   required Future<List<FormAsk> Function(Json answers)> Function() asks,
   required Future<void> Function(Json answers) send,
   required String done,
+  VoidCallback? after,
 }) => PageAct.asking(label, (page) async {
   final questions = await asks();
   if (!page.mounted) return;
@@ -63,7 +64,9 @@ PageAct askAct(
       },
     ),
   );
-  if (sent == true && page.mounted) await settledOn(page, done);
+  if (sent != true) return;
+  if (page.mounted) await settledOn(page, done);
+  after?.call();
 });
 
 /// A sentence that has to be written, and one that may be left out.

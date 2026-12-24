@@ -8,7 +8,7 @@ import '../../../../models/papers.dart' hide valueText;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../parts/asking.dart';
+import '../parts/asked_acts.dart';
 import '../parts/said.dart' show shareOf;
 import 'guard_words.dart';
 

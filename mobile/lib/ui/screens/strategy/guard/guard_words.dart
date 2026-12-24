@@ -8,18 +8,17 @@ import '../../../../data/strategy/guard_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
-import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' show Json, nameOf;
 import '../../../../state/app_state.dart';
-import '../../../widgets/figures.dart' show figureNotes;
-import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
-import '../parts/facts.dart' show kindOf;
 import '../parts/said.dart';
+import '../parts/told.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
+
+export '../parts/told.dart';
 
 const guardians = [
   'revenue',
@@ -63,38 +62,15 @@ String say(BuildContext context, String key, [Map<String, Object?>? args]) =>
 String sayMany(BuildContext context, String key, Object? count, [Map<String, Object?>? args]) =>
     Strings.of(context).plural('strategy.guard.$key', shareOf(count)?.toInt() ?? 0, args);
 
-String notKnown(BuildContext context) => Strings.of(context)('strategy.parts.notKnown');
-
-String? sentence(BuildContext context, Object? said) => sentenceOf(Strings.of(context), said);
-
-/// The words for a severity.
-String gravity(BuildContext context, String severity) =>
-    Strings.of(context)('strategy.parts.severity.$severity');
-
 /// The name of a figure, as the register of figures calls it.
 String figureName(BuildContext context, Object? one) =>
     nameOf(Strings.of(context), one) ?? notKnown(context);
-
-String? moment(BuildContext context, Object? at) =>
-    at is String ? formatsOf(context).dateTime(at) : null;
-
-String? dayOf(BuildContext context, Object? on) =>
-    on is String ? formatsOf(context).date(on) : null;
 
 /// Two days as the guardians send them, `[from, to]`.
 String? spanOf(BuildContext context, Object? days) => switch (days) {
   [final String from, final String to] => formatsOf(context).range(from, to),
   _ => null,
 };
-
-String countOf(BuildContext context, Object? number) => switch (shareOf(number)) {
-  final value? => formatsOf(context).count(value),
-  null => notKnown(context),
-};
-
-/// A share as it was worked out, with two places at the most.
-String shareIn(BuildContext context, Object? percent) =>
-    valueText(Strings.of(context), percent, 'percent') ?? notKnown(context);
 
 /// A change in percent, or in points where the figure is a share itself. It says where it is not known.
 String changeText(BuildContext context, Object? change, {bool inPoints = false}) {
@@ -110,14 +86,6 @@ String changeText(BuildContext context, Object? change, {bool inPoints = false})
       ? say(context, 'incident.points', {'value': isolated(written)})
       : isolated('$written%');
 }
-
-/// What a lever is moved by, with its sign.
-String signedShare(BuildContext context, Object? percent) => switch (Decimal.tryParse('$percent')) {
-  final value? => isolated(
-    '${const MoneyFormat().format(value, decimals: placesOf(percent).clamp(0, 2), signed: true)}%',
-  ),
-  null => notKnown(context),
-};
 
 /// How many there are of each severity, the gravest first, without those there are none of.
 List<(String, int)> openOf(Object? open) => [
@@ -183,52 +151,6 @@ Signal signalOfProposal(Object? state) => switch (state) {
   'refused' => Signal.warning,
   _ => Signal.none,
 };
-
-/// How the server names the kind of a figure, as a part of the center draws it.
-MetricKind kindIn(Object? kind, Metric metric) =>
-    kind == 'percentage' ? MetricKind.percent : kindOf({'kind': kind}, metric);
-
-/// A few figures about one thing under one another. Why one is missing stands beneath, once, and names it
-/// where it is not true of all of them.
-class FiguresOf extends StatelessWidget {
-  const FiguresOf(this.figures, {super.key, this.kind, this.beneath = const []});
-
-  /// What each is called and the figure as the server sent it.
-  final List<(String, Object?)> figures;
-  final Object? kind;
-
-  /// Rows that stand with them.
-  final List<Widget> beneath;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final read = [for (final (label, figure) in figures) (label, Metric.from(figure))];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
-      children: [
-        for (final (label, metric) in read)
-          FigureRow(
-            start: Text(label, style: small),
-            end: MetricText(metric, kind: kindIn(kind, metric)),
-          ),
-        ...beneath,
-        SaidLines(notesOf(strings, read), isQuiet: true),
-      ],
-    );
-  }
-}
-
-/// Why some of these figures are missing and what others rest on, each sentence once.
-List<String> notesOf(Strings strings, List<(String, Metric)> figures) => [
-  for (final note in figureNotes(figures, strings, basis: true))
-    note.all
-        ? note.text
-        : '${note.labels.map(isolated).join(strings.isArabic ? '، ' : ', ')}: ${note.text}',
-];
 
 /// Which data were looked at: whether they were read, when last, and since when they are known.
 class SourcesCard extends StatelessWidget {

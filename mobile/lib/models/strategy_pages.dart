@@ -19,4 +19,11 @@ const strategyAddresses = <String, String>{
   'strategy.incident': '/strategy/incidents/:incident',
   'strategy.remedies': '/strategy/remediation',
   'strategy.forecasts': '/strategy/forecasts',
+  'strategy.plans': '/strategy/plans',
+  'strategy.plan': '/strategy/plans/:plan',
+  'strategy.objectives': '/strategy/objectives',
+  'strategy.initiatives': '/strategy/initiatives',
+  'strategy.analyses': '/strategy/analyses',
+  'strategy.analysis': '/strategy/analyses/:analysis',
+  'strategy.health': '/strategy/health',
 };

@@ -155,6 +155,9 @@ column by column. The page on the phone says so where somebody would look for it
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
 | One guardian | What it looks for: how sensitive it is, its days, the questions it leaves out and their limits | Every limit is weighed against the usual one beside it. How it watches, a look now and the change the center suggests are on the phone |
+| Plans, one plan | Beginning a plan and writing it: its frame, themes, goals, work, calculation, assumptions and risks; linking a record to a part of it | Parts that are weighed against one another, up to twenty fields each. A draft out of a question, a new version, handing in, approving, refusing, taking back, leaving and ending, a step, a count, a task and setting a review aside are on the phone |
+| One plan: the work on its months | The bars over the months | The list says the same in words, as it does on the web for a screen reader |
+| Analyses, one analysis | Beginning one, changing a point, and points of shares, places, scenarios and capital | Figures that are copied out of a paper together with their source. A point of strengths, surroundings and forces is added on the phone, and suggestions are kept or left out |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
 addresses are confirmed, refused, archived and brought back on both.
