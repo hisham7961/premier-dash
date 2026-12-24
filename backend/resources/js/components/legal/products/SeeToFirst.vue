@@ -20,7 +20,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useTerminologyStore } from '../../../stores/terminology.js';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
-import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { lackState, lackedPaper, orderOf, standsFor } from '../../../lib/legalProducts.js';
 import { soldTo } from '../../../lib/productTrade.js';
 
@@ -47,6 +47,12 @@ const first = useCompanyResource(
 
 const accounts = computed(() => first.data.value?.data ?? []);
 const most = computed(() => first.data.value?.meta.most ?? 0);
+/* A year of sales is behind the order, so it is kept until something it rests on changes. */
+const workedOut = computed(() => {
+    const at = first.data.value?.meta.worked_out_at;
+
+    return at && accounts.value.length > 0 ? isolateFigures(t('legal.frame.workedOutAt', { when: formatDateTime(at, locale.value) })) : null;
+});
 /** What a file lacks, and what sells with no file at all: the second is neither lacking nor in order. */
 const listsOf = (account) => [
     { key: 'open', title: t('legal.products.first.open'), note: null, none: t('legal.products.first.openNone'), ...account.on_file },
@@ -135,6 +141,7 @@ const leftOut = ({ rows, total }) => (rows.length >= most.value && total > rows.
           <ListNotes :notes="notes(account)" />
         </div>
         <div v-if="thereIsMore"><UiButton size="sm" :loading="first.isLoading.value" @click="showMore">{{ t('legal.products.first.more') }}</UiButton></div>
+        <p v-if="workedOut" class="more">{{ workedOut }}</p>
       </div>
     </ResourceState>
   </PageSection>

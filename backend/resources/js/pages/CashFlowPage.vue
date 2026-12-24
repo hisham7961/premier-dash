@@ -334,6 +334,9 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             <!-- What somebody plans, kept apart from everything measured. -->
             <PlannedCash :statement="plan" @changed="statement.load()" />
 
+            <p v-if="plan?.worked_out_at" class="synced">
+                {{ isolateFigures(t('cashFlow.workedOutAt', { when: formatDateTime(plan.worked_out_at, locale) })) }}
+            </p>
             <p v-if="meta?.synced" class="synced">
                 {{ t('cashFlow.synced', { at: formatDateTime(meta.synced, locale) }) }}
             </p>
@@ -442,5 +445,9 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
     margin: 1rem 0 0;
     font-size: 0.75rem;
     color: var(--text-subtle);
+}
+
+.synced + .synced {
+    margin-block-start: 0.25rem;
 }
 </style>

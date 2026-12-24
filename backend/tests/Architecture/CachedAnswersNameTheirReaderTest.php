@@ -26,6 +26,9 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Intelligence/Abc/KeptRanking.php' => ['$context->fingerprint(', '$permissions'],
         // Its scope is a snapshot with no fingerprint of its own, so the key writes the parts out.
         'Domain/Quality/QualityCache.php' => ["':c'.implode('.', \$companies)", "':n'.implode('.', \$connections)", '$permissions'],
+        // Whoever keeps an answer says what it rests on through `Legal\Tower\RestsOn::behind()`, which names the
+        // reader with their rights and view: `KeptCashFlowTest` holds every caller to it.
+        'Domain/Support/KeptAnswer.php' => ['hash(\'sha256\', $rests)'],
     ];
 
     /**

@@ -2070,6 +2070,8 @@ const Map<String, String> _en = {
   'legal.frame.ownBooks':
       'This company is not on Odoo. Its figures come from the entries of its own books.',
   'legal.frame.ownBooksBefore': 'Its own books, from before Odoo',
+  'legal.frame.workedOutAt':
+      'Worked out on {when}, and worked out again when anything behind it changes.',
   'legal.frame.closedBooks':
       'This entity’s books are not open to you, so nothing that comes from them is shown here.',
   'legal.frame.planned': 'A planned company. It does not exist yet and has no books.',
@@ -10927,6 +10929,7 @@ const Map<String, String> _en = {
   'cashFlow.chartPeriod': '{from} to {to}',
   'cashFlow.assumedOutflow': 'Assumed cost',
   'cashFlow.short': 'Below zero',
+  'cashFlow.workedOutAt': 'The statement was worked out on {when}, and is worked out again when anything behind it changes.',
   'cashFlow.synced': 'Mirrored {when}.',
   'accountKinds.title': 'Expense accounts without a kind',
   'accountKinds.subtitle': 'Odoo does not say what kind of expense these accounts are for. One person proposes a kind and another approves it.',
@@ -17004,6 +17007,7 @@ const Map<String, String> _ar = {
   'legal.frame.noBooks': 'لا ترتبط بهذا الكيان أي شركة في أودو ولم يُضف أي قيد من دفاتره الخاصة، فلا أرقام له من أي دفاتر.',
   'legal.frame.ownBooks': 'هذه الشركة ليست على أودو، وأرقامها من قيود دفاترها الخاصة.',
   'legal.frame.ownBooksBefore': 'دفاترها الخاصة قبل أودو',
+  'legal.frame.workedOutAt': 'حُسب هذا في {when}، ويُعاد حسابه عند تغيّر أي شيء يستند إليه.',
   'legal.frame.closedBooks': 'دفاتر هذا الكيان غير متاحة لك، فلا يظهر هنا شيء مما يأتي منها.',
   'legal.frame.planned': 'شركة مخطَّط لها. لم تُؤسَّس بعد ولا دفاتر لها.',
   'legal.frame.companiesCounted': 'احتُسبت {n} شركة',
@@ -26238,6 +26242,7 @@ const Map<String, String> _ar = {
   'cashFlow.chartPeriod': 'من {from} إلى {to}',
   'cashFlow.assumedOutflow': 'تكلفة مفترَضة',
   'cashFlow.short': 'تحت الصفر',
+  'cashFlow.workedOutAt': 'حُسب البيان في {when}، ويُعاد حسابه عند تغيّر أي شيء يستند إليه.',
   'cashFlow.synced': 'مُزامَن في {when}.',
   'accountKinds.title': 'حسابات مصروفات بلا صنف',
   'accountKinds.subtitle':
