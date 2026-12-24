@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Definition;
 
+use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\ValueType;
@@ -671,6 +672,8 @@ final class ReportCatalogue
                 methodology: 'The totals are the finance screen\'s own figures and the accounts under them are the ledger\'s, both in the currency of the books. A period of whole months is compared with as many whole months before it. Where no cost of sales was posted, gross and net profit are not stated, because sales with no cost behind them would look like profit.',
                 methodologyAr: 'الإجماليات هي أرقام شاشة المالية نفسها، والحسابات تحتها من دفتر الأستاذ، وكلها بعملة الدفاتر. وتُقارَن الفترة المكوّنة من أشهر كاملة بعدد مماثل من الأشهر الكاملة قبلها. وإذا لم تُقيَّد أي تكلفة مبيعات فلا يُذكر مجمل الربح ولا صافيه، لأن المبيعات بلا تكلفة تبدو ربحاً.',
                 ledgerSegments: ['income', 'expenses', 'payroll'],
+                // The accounts behind the cost of sales, which the statement names for whoever may see them.
+                partsNeed: [Permissions::FINANCE_VIEW_COST_OF_SALES],
                 formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
                 needsPeriod: true,
@@ -1839,6 +1842,7 @@ final class ReportCatalogue
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'odoo_reconciliation',
                 permission: Permissions::ADMIN_VIEW_SYNC_HEALTH,
+                partsNeed: ComparedWithOdoo::everyPermission(),
                 filters: ['companies'],
                 columns: [
                     ReportColumn::date('checked_at', 'Checked', 'وقت الفحص'),

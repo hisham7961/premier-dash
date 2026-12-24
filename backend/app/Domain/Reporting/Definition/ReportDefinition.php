@@ -180,6 +180,12 @@ final class ReportDefinition implements JsonSerializable
          * nothing, and one of a period nobody chose would be printed as though it had been asked for.
          */
         public readonly bool $needsPeriod = false,
+        /**
+         * What opens some of its amounts and not the report: whoever lacks one reads the report without them.
+         *
+         * @var list<string>
+         */
+        public readonly array $partsNeed = [],
     ) {}
 
     /**
@@ -339,6 +345,7 @@ final class ReportDefinition implements JsonSerializable
         return array_values(array_unique([
             ...array_merge(...array_map(Permissions::figuresNeed(...), $behind)),
             ...$this->journalPermissions(),
+            ...$this->partsNeed,
             ...MetricRegistry::permissionsBehind($this->metrics),
             ...DimensionPermissions::behind($this->dimensions),
         ]));
