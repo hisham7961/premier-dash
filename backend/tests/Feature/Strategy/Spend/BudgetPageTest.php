@@ -115,6 +115,38 @@ final class BudgetPageTest extends TestCase
         $this->assertSame(['research', 'For all', $this->owner->name], array_map(fn (string $key) => $this->page()['pauses']['everywhere'][$key], ['what', 'because', 'by']));
     }
 
+    #[Test]
+    public function every_company_that_stands_beside_others_is_shown_as_paused_while_all_research_is(): void
+    {
+        $this->budgetFor($this->ours, ['provider' => RunAllowance::PAID_SEARCH, 'month_money' => '0.01', 'when_used_up' => ResearchBudget::PAUSE]);
+        $run = $this->research($this->ours);
+        $this->assertSame([true, false], [$run->take(Allowance::MONEY, 10_000), $run->take(Allowance::MONEY, 10_000)]);
+        $paused = fn (): array => array_column($this->callAs($this->owner, 'GET', '/api/v1/strategy/group/budget?entities='.$this->ours->id.','.$this->twoBooks->id)->assertOk()->json('data'), 'is_paused');
+
+        // One paid source that is used up is named, and is no pause of the company.
+        $this->assertSame([false, false], $paused());
+        $this->assertSame(['All research, only for Paid search service'], array_column(array_column($this->page()['pauses']['used_up'], 'work'), 'name'));
+
+        $this->readingAs($this->owner, fn () => app(ResearchPauses::class)->everywhereIs(ResearchPause::RESEARCH, $this->owner, 'For all'));
+        $this->assertSame([true, true], $paused());
+    }
+
+    #[Test]
+    public function a_hold_is_shown_for_as_long_as_it_keeps_others_from_the_money(): void
+    {
+        $model = $this->paidModel()->load('provider');
+        $this->budgetFor($this->ours, ['month_money' => '1', 'paid_sources' => ['provider-one']]);
+        $ask = fn () => app(BudgetKeeper::class)->reserve($model, $this->owner, 1_000_000, 0, 'research', for: Errand::for($this->ours, ResearchModule::MARKETS, 'a'));
+        $shown = fn (): array => array_map(fn (string $one): string => $this->page()['money'][$one]['value'], ['held', 'left']) + [2 => $this->page()['budgets']['in_force'][0]['left']['value']];
+
+        $ask();
+        $this->assertSame(['1.00', '0.00', '0.00'], $shown());
+        CarbonImmutable::setTestNow(now()->addMinutes(16));
+        $this->assertSame(['0.00', '1.00', '1.00'], $shown());
+        $ask();
+        $this->assertSame(['1.00', '0.00', '0.00'], $shown());
+    }
+
     /** One password and one permission more than the rest, because it holds for every company. */
     #[Test]
     public function limits_for_everybody_are_set_by_who_administers_the_center(): void

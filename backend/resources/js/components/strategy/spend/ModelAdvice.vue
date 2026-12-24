@@ -8,7 +8,7 @@ import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import { api } from '../../../api/client.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatList, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useResource } from '../../../composables/useResource.js';
@@ -22,9 +22,10 @@ const advice = useResource((signal) => api.get('/ai/profiles/advice', { signal }
 const say = (key, words) => t(`strategy.spend.advice.${key}`, words);
 const columns = computed(() => ['work', 'now', 'proposed', 'why'].map((key) => ({ key, label: say(key) })).concat([{ key: 'act', label: '' }]));
 const right = (side) => (side?.quality?.share ? say('right', { share: formatNumber(side.quality.share, { locale: locale.value, decimals: 1 }), answers: formatNumber(side.answers, { locale: locale.value }) }) : null);
+const told = (side) => (side ? [inLocale(side, 'name', locale.value), right(side), side.measured_on && say('measuredOn', { date: formatDate(side.measured_on, locale.value) })] : null);
 const rows = computed(() => (advice.data.value?.data ?? []).map((one) => ({
     id: one.profile.id, work: inLocale(one.profile, 'name', locale.value),
-    now: one.now && [inLocale(one.now, 'name', locale.value), right(one.now)], proposed: one.proposed && [inLocale(one.proposed, 'name', locale.value), right(one.proposed)],
+    now: told(one.now), proposed: told(one.proposed),
     why: one.better_in.length > 0 ? formatList(one.better_in.map((key) => say(`better_in.${key}`)), locale.value) : inLocale(one, 'said', locale.value),
     model: one.proposed?.id ?? null,
 })));
@@ -48,7 +49,7 @@ async function accept() {
     <ResourceState :resource="advice">
       <DataTable :columns="columns" :rows="rows" :state="rows.length === 0 ? 'empty' : 'ready'">
         <template v-for="side in ['now', 'proposed']" :key="side" #[`cell-${side}`]="{ row }">
-          <template v-if="row[side]"><bdi>{{ row[side][0] }}</bdi><small v-if="row[side][1]" class="right">{{ row[side][1] }}</small></template>
+          <template v-if="row[side]"><bdi>{{ row[side][0] }}</bdi><small v-for="line in row[side].slice(1).filter(Boolean)" :key="line" class="right">{{ line }}</small></template>
         </template>
         <template #cell-act="{ row }"><UiButton v-if="row.model" size="sm" @click="ask(row)">{{ say('accept') }}</UiButton></template>
       </DataTable>

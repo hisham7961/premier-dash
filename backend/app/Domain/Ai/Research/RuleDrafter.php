@@ -77,6 +77,11 @@ final class RuleDrafter implements DraftsFromLaw
                 return DraftsRead::nothing(DraftsRead::NO_MODEL);
             }
 
+            // Whoever carries it out asked before the first part. A limit can be taken away between two of them.
+            if ($this->budgets->budgetsFor($payer) === []) {
+                return DraftsRead::nothing(DraftsRead::AT_THE_LIMIT);
+            }
+
             $letters = mb_strlen($messages[0]['content']) + mb_strlen($messages[1]['content']);
             // Arabic takes more of a model's tokens for a letter than English does.
             $held = $this->budgets->reserve($choice->model, $payer, intdiv($letters, 2), self::TOKENS_BACK, $purpose, ceiling: $choice->profile->per_request_ceiling);

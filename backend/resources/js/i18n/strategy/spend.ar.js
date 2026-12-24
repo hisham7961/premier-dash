@@ -91,6 +91,6 @@ export default {
         title: 'النموذج الذي يُسأل أولًا', note: 'يقارن الاختبار النماذج على الأسئلة نفسها. ولا يتغيّر شيء إلى أن يقبل أحد اقتراحًا.',
         work: 'العمل', now: 'يُسأل أولًا', proposed: 'المقترح', why: 'ما يقوله الاختبار', accept: 'اجعله الأول', accepted: 'أصبح يُسأل أولًا.',
         acceptTitle: 'جعل {model} الأول؟', acceptBody: 'تبقى النماذج السابقة بعده بالترتيب نفسه.',
-        better_in: { quality: 'إجاباته أفضل', cost: 'تكلفته أقل', speed: 'إجابته أسرع' }, right: '{share}% صحيحة من {answers} إجابة',
+        better_in: { quality: 'إجاباته أفضل', cost: 'تكلفته أقل', speed: 'إجابته أسرع' }, right: '{share}% صحيحة من {answers} إجابة', measuredOn: 'قيس في {date}',
     },
 };
