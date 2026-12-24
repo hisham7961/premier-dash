@@ -11,6 +11,7 @@ use App\Domain\Research\SourceKind;
 use App\Domain\Strategy\Parties\PublicPlace;
 use App\Domain\Strategy\Presence\OurSide;
 use App\Domain\Strategy\Presence\PublicWords;
+use App\Domain\Strategy\Presence\Written;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
@@ -106,7 +107,7 @@ final readonly class MentionReader
 
             if ($lowest !== null && BigDecimal::of($one['price'])->multipliedBy(100)->isLessThan(BigDecimal::of($lowest)->multipliedBy(self::FAR_BELOW))) {
                 return ['price_far_below', $one['by_number'] ? 'moderate' : 'weak', [
-                    Said::of('strategy_presence.signs.price_far_below', ['theirs' => $one['price'].' '.$one['currency'], 'ours' => $lowest.' '.$one['currency']]),
+                    Said::of('strategy_presence.signs.price_far_below', ['theirs' => Written::money($one['price'], $one['currency']), 'ours' => Written::money($lowest, $one['currency'])]),
                     Said::of('strategy_presence.signs.'.($one['by_number'] ? 'same_number' : 'same_name_only')),
                 ]];
             }

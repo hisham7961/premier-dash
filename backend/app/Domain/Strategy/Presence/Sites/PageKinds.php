@@ -28,6 +28,8 @@ final class PageKinds
 
     public const OTHER = 'other';
 
+    public const ALL = [self::HOME, self::PRODUCT, self::CATALOGUE, self::OFFERS, self::POLICY, self::HELP, self::OTHER];
+
     /** Over the path and what is asked behind it. */
     public const NEVER = '(?:/(?:cart|basket|bag|checkouts?|order|orders|pay|payment|account|my-account|login|log-in|signin|sign-in|signup|register|logout|wishlist|compare|admin|wp-admin|wp-login|api|search|'
         .'السلة|سلة|الدفع|حسابي|تسجيل)(?:[/?.#]|$)|[?&](?:add|add-to-cart|remove|action|q|s|sort|filter|session|token)[^=]*=)';

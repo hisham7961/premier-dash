@@ -178,7 +178,7 @@ final readonly class SiteJudge
                 $features = $key === null ? [] : $ours->offers[$key]['features'];
 
                 if ($features !== [] && ($check->found['features_seen'] ?? null) === []) {
-                    $all[] = $this->draft('says_nothing_of_what_sets_it_apart', Severity::LOW, Finding::QUESTION, ['what' => self::called($ours->offers[$key]), 'features' => implode('، ', array_slice($features, 0, 3))], Confidence::MEDIUM, 'words_were_compared', $check, $key);
+                    $all[] = $this->draft('says_nothing_of_what_sets_it_apart', Severity::LOW, Finding::QUESTION, ['what' => self::called($ours->offers[$key]), 'features' => ['en' => implode(', ', array_slice($features, 0, 3)), 'ar' => implode('، ', array_slice($features, 0, 3))]], Confidence::MEDIUM, 'words_were_compared', $check, $key);
                 }
             }
 

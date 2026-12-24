@@ -65,7 +65,7 @@ final readonly class SiteWalk
 
         $this->places->foundOn($who, $place, $version);
         $most = $place->isOurs() ? self::PAGES : self::PAGES_OF_A_PEER;
-        [$pages, $isOver, $told] = [1, false, []];
+        [$pages, $isOver, $told] = [[$home->id => true], false, []];
 
         foreach ([
             'shop' => [PageKinds::pattern(PageKinds::PRODUCT, PageKinds::CATALOGUE, PageKinds::OFFERS), 2],
@@ -76,7 +76,9 @@ final readonly class SiteWalk
                 continue;
             }
 
-            $read = $this->site->follow($version, new LinkRule($patterns, self::PURPOSE, $depth, $most[$what], mayRender: true), $allowance);
+            // What was read before is handed over again and takes no page away from what is left.
+            $upTo = $most[$what] + ($what === 'rest' ? count($pages) : 0);
+            $read = $this->site->follow($version, new LinkRule($patterns, self::PURPOSE, $depth, $upTo, mayRender: true), $allowance);
 
             foreach ($read as $one) {
                 $allowance->heard($one);
@@ -88,19 +90,28 @@ final readonly class SiteWalk
                 }
 
                 $address = $one->page?->address;
-                $address !== null && $this->keep($who, $place, $round, $one, $address) !== null && $pages++;
+                // One page can be reached in more than one of these ways, and it is one page.
+                $address !== null && $pages[$this->keep($who, $place, $round, $one, $address)->id] = true;
             }
 
-            $told[$what] = ['pages' => count($read), 'is_all' => count($read) < $most[$what] && ! $isOver && ! array_any($read, static fn (PageRead $one): bool => ! $one->hasAPage() && $one->state !== PageRead::GONE)];
+            $told[$what] = ['pages' => count($read), 'is_all' => count($read) < $upTo && ! $isOver && ! array_any($read, static fn (PageRead $one): bool => ! $one->hasAPage() && $one->state !== PageRead::GONE)];
         }
 
         $place->update(['round' => $round, 'walked_at' => now(), 'walked' => $told]);
 
-        return ['pages' => $pages, 'is_over' => $isOver, 'answered' => true];
+        return ['pages' => count($pages), 'is_over' => $isOver, 'answered' => true];
     }
 
     private function keep(Knowledge $who, StrategyPresencePlace $place, string $round, PageRead $read, string $address, ?string $kind = null): StrategySiteCheck
     {
+        $one = ['legal_entity_id' => $who->company->id, 'strategy_presence_place_id' => $place->id, 'round' => $round, 'address_digest' => hash('sha256', $address)];
+        $before = $read->reason === Why::KEPT_COPY ? StrategySiteCheck::query()->whateverItNeeds()->where($one)->first() : null;
+
+        // It was read a moment ago in this same round, and that look knows how long it took.
+        if ($before !== null) {
+            return $before;
+        }
+
         $found = $read->version === null ? [] : $this->found->on($read->version, OurSide::of($who));
         $kind ??= PageKinds::of($address);
         // A page with one article and an address that says nothing is the page of that article.
@@ -118,8 +129,8 @@ final readonly class SiteWalk
             ]);
         }
 
-        return StrategySiteCheck::query()->updateOrCreate(
-            ['legal_entity_id' => $who->company->id, 'strategy_presence_place_id' => $place->id, 'round' => $round, 'address_digest' => hash('sha256', $address)],
+        return StrategySiteCheck::query()->whateverItNeeds()->updateOrCreate(
+            $one,
             [
                 'kind' => $kind, 'address' => $address, 'research_page_id' => $page?->id, 'research_version_id' => $read->version?->id,
                 'state' => $read->state, 'reason' => $read->reason, 'status' => $visit?->status > 1 ? $visit->status : null, 'hops' => (int) ($visit->hops ?? 0),

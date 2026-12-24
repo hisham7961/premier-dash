@@ -13,7 +13,14 @@ return [
             'group' => ['figures' => 'The group’s figures'],
             'reports' => ['figures' => 'The group’s figures'],
         ],
-        'strategy' => ['sources' => ['sites' => 'The sites that were read']],
+        'strategy' => [
+            'sources' => ['sites' => 'The sites that were read'],
+            'presence' => ['look' => 'Having a site or channel looked at now'],
+            'presenceSite' => ['look' => 'Having a site or channel looked at now', 'judge' => 'Judging what was found'],
+            'channels' => ['look' => 'Having a site or channel looked at now', 'bring' => 'Bringing statistics of a channel'],
+            'reputation' => ['name' => 'Naming a page by hand', 'judge' => 'Judging what was found'],
+            'presenceAdvice' => ['decide' => 'Taking up advice, drafts and tasks', 'word' => 'Having a draft worded by the assistant'],
+        ],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],
             'tax' => ['consistency' => 'The check of what was charged against these settings'],

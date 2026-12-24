@@ -11,9 +11,9 @@ use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
 use App\Models\StrategyPresencePlace;
 use App\Models\User;
-use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 

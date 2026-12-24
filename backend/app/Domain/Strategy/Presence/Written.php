@@ -13,9 +13,15 @@ final class Written
 {
     public static function money(string $amount, string $currency): string
     {
+        return self::amount($amount, $currency).' '.$currency;
+    }
+
+    /** With the places its currency has, and never fewer than were written. */
+    public static function amount(string $amount, string $currency): string
+    {
         $said = BigDecimal::of($amount)->strippedOfTrailingZeros();
 
-        return $said->toScale(max(0, $said->getScale(), CurrencyPrecision::for($currency))).' '.$currency;
+        return (string) $said->toScale(max(0, $said->getScale(), CurrencyPrecision::for($currency)));
     }
 
     /** A share of a hundred without places, or null where there is nothing to take it of. */

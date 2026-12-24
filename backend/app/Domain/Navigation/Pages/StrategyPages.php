@@ -20,6 +20,12 @@ final class StrategyPages
     public static function all(): array
     {
         return [
+            new Page('strategy.presence', '/strategy/presence', [P::STRATEGY_VIEW], ['strategy.companies.presence.index', 'strategy.companies.presence.findings.index'], parts: ['look' => [P::STRATEGY_MANAGE_WATCHLISTS]]),
+            new Page('strategy.presenceSite', '/strategy/presence/:site', [P::STRATEGY_VIEW], ['strategy.companies.presence.sites.show', 'strategy.companies.presence.sites.pages', 'strategy.companies.presence.findings.index'], parts: ['look' => [P::STRATEGY_MANAGE_WATCHLISTS], 'judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
+            new Page('strategy.channels', '/strategy/channels', [P::STRATEGY_VIEW], ['strategy.companies.presence.channels.index'], parts: ['look' => [P::STRATEGY_MANAGE_WATCHLISTS], 'bring' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.reputation', '/strategy/reputation', [P::STRATEGY_VIEW], ['strategy.companies.presence.mentions.index'], parts: ['name' => [P::STRATEGY_MANAGE_WATCHLISTS], 'judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
+            new Page('strategy.brandScore', '/strategy/brand-score', [P::STRATEGY_VIEW], ['strategy.companies.presence.score.show']),
+            new Page('strategy.presenceAdvice', '/strategy/presence-advice', [P::STRATEGY_VIEW], ['strategy.companies.presence.advice.index'], parts: ['decide' => [P::STRATEGY_PREPARE], 'word' => [P::STRATEGY_PREPARE, P::STRATEGY_USE_AI]]),
             new Page('strategy.sources', '/strategy/sources', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.center.sources.show'], parts: ['sites' => [P::STRATEGY_MANAGE_RESEARCH]]),
             new Page('strategy.site', '/strategy/sources/sites/:host', [P::STRATEGY_VIEW, P::STRATEGY_MANAGE_RESEARCH], ['strategy.center.sources.sites.show']),
             new Page('strategy.readPage', '/strategy/sources/pages/:page', [P::STRATEGY_VIEW, P::STRATEGY_MANAGE_RESEARCH], ['strategy.center.sources.pages.show']),

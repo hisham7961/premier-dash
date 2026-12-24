@@ -46,7 +46,7 @@ final class Places
         }
 
         foreach ($this->peers($who) as $peer) {
-            $kept[] = $this->keep($who, (string) $peer->address, StrategyPresencePlace::SITE, ['name' => $peer->name, 'name_ar' => $peer->name_ar, 'strategy_party_id' => $peer->id, 'needs' => $peer->needs]);
+            $kept[] = $this->keep($who, (string) $peer->address, PublicPlace::of($peer->address)?->isShared === true ? self::kindOf((string) $peer->address) : StrategyPresencePlace::SITE, ['name' => $peer->name, 'name_ar' => $peer->name_ar, 'strategy_party_id' => $peer->id, 'needs' => $peer->needs]);
         }
 
         $kept = array_filter($kept);
@@ -132,13 +132,13 @@ final class Places
     private function peers(Knowledge $who): Collection
     {
         return StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('state', StrategyParty::CONFIRMED)
-            ->whereNotNull('domain')->whereNotNull('address')->whereHas('roles', static fn (Builder $role): Builder => $role->where('role', PartyRole::COMPETITOR))
+            ->whereNotNull('address')->whereHas('roles', static fn (Builder $role): Builder => $role->where('role', PartyRole::COMPETITOR))
             ->orderBy('decided_at')->orderBy('id')->limit(self::MOST_PEERS)->get();
     }
 
     private function brandKey(Knowledge $who, mixed $id): ?string
     {
-        return $id === null ? null : (array_find($who->brands(), static fn ($one): bool => is_array($one->value) && (int) ($one->value['id'] ?? 0) === (int) $id)?->key);
+        return $id === null ? null : (array_find($who->brands(), static fn ($one): bool => is_array($one->value) && (string) ($one->value['id'] ?? '') === (string) $id)?->key);
     }
 
     private static function kindOf(string $address, ?string $said = null): string
