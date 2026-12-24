@@ -110,7 +110,7 @@ the page and not here: [RESEARCH_BUDGET_AND_AI_EVALUATION.md](RESEARCH_BUDGET_AN
 | Notices somebody has read | 90 days, unread ones four times as long | What they were about |
 | **Facts read from public pages, evidence, versions of the profile, of plans, papers and decisions, approvals, briefs, scores, findings and what came of them** | For good | Nothing removes them: no command of the night, and no switch. A correction is a new record beside the old one |
 | Answers of the assistant and of the board | For good. Whoever asked can delete their own conversation | A sitting of the board and its record stay with the decision |
-| Files brought as evidence | For good | The record would point to nothing without them |
+| Files somebody reads into the center, as evidence or as figures of a channel | Not kept at all | The name, the mark of the file and every line that was taken from it, for good |
 
 They grow. What to watch in a backup: `research_page_versions`, `research_observations`, `strategy_evidence` and `audit_logs`.
 
