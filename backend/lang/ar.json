@@ -4,6 +4,8 @@
     "The given data was invalid.": "المعلومات المرسلة غير صحيحة.",
     "Authentication required.": "سجّل الدخول أولاً.",
     "You do not have permission to change this.": "لا تملك صلاحية تعديل هذا.",
+    "This work is somebody else's.": "هذه المهمة مسندة إلى شخص آخر.",
+    "You do not have permission to give this work to somebody.": "لا تملك صلاحية إسناد هذه المهمة.",
     "You do not have permission to view this.": "لا تملك صلاحية الاطلاع على هذا.",
     "That date range is longer than five years. Please narrow it.": "تزيد هذه الفترة على خمس سنوات. اختر فترة أقصر.",
     "Only the owner can change a rule that applies to every company.": "القاعدة التي تسري على كل الشركات لا يغيّرها إلا المالك.",

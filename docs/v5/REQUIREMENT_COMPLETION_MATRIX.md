@@ -6,10 +6,10 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | State | Rows |
 |---|---:|
-| planned | 412 |
-| partial | 0 |
-| implemented | 3 |
-| tested | 62 |
+| planned | 383 |
+| partial | 4 |
+| implemented | 7 |
+| tested | 83 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **477** |
@@ -157,7 +157,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 |---|---|---|---|---|
 | S4.1 | No second company database, Odoo mirror, money engine, model gateway, vector store, user directory, app, notice, report or workflow system | planned |  |  |
 | S4.2 | A checked inventory of what is reused, with present names and contracts | planned |  |  |
-| S4.3 | An isolated worker for retrieval and rendering on the existing queues, without access to the application's network, sessions or secrets | planned |  |  |
+| S4.3 | An isolated worker for retrieval and rendering on the existing queues, without access to the application's network, sessions or secrets | implemented | infrastructure/renderer/server.mjs, infrastructure/renderer/gate.mjs, infrastructure/docker-compose.prod.yml, app/Domain/Research/Way/BrowserService.php, app/Jobs/Strategy/LookAtTheBrowser.php<br>Tests: `the_browser_sends_nothing_opens_nothing_and_stays_on_the_site`, `the_gate_refuses_an_address_inside_whatever_leads_there` |  |
 | S4.4 | Figures are worked out in shared services, never in Vue, Flutter or a model's text | planned |  |  |
 | S4.5 | Forecasts and scores are typed and versioned calculations | planned |  |  |
 | S4.6 | Contracts for observations, evidence, metrics, actions, decisions and scope | planned |  |  |
@@ -226,39 +226,39 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S8.1 | A working path: search the web, retrieve permitted pages, follow relevant links, take out structured facts, keep evidence, come back later, without platform integrations or addresses entered by the owner | planned |  |  |
-| S8.2 | Adapters for discovery: a search service, feeds, site maps, sites, official open interfaces, papers the owner supplies | planned |  |  |
-| S8.3 | Plain retrieval, and bounded isolated read-only rendering for pages that need a script, once approved | planned |  |  |
-| S8.4 | A missing network, search, renderer or source is shown as it is; no result is ever invented | planned |  |  |
-| S8.5 | Each adapter shows capability, provider, cost, limits, terms, language, freshness, state of extraction, availability and last error | planned |  |  |
-| S8.6 | Rules by domain, exclusions, budgets of pages and jobs, depth, bytes, time, throttle, cache, retries, backoff, no duplicates, circuit breaker, kill switch, audit | planned |  |  |
-| S8.7 | robots.txt and restrictions are kept; no way round logins, captchas, paywalls or defences against bots; no pretended user | planned |  |  |
-| S8.8 | A source that needs credentials is called unavailable; lawful exports from the owner can be used | planned |  |  |
-| S8.9 | Each session of the browser is new and isolated: no personal cookies, passwords, extensions or secrets | planned |  |  |
-| S8.10 | A model has no free browser, shell or network; it may propose an address, the server decides | planned |  |  |
-| S8.11 | Reading and following links only: no forms, accounts, purchases, messages, follows, likes, comments, posts, edits or free downloads | planned |  |  |
-| S8.12 | Scheme, name and redirect are checked against addresses inside and rebinding, whoever supplied them | planned |  |  |
-| S8.13 | The browser's way out is apart from database, internal interfaces and stores of secrets | planned |  |  |
-| S8.14 | Types of files, unpacking, active content, quarantine and size are controlled; nothing executable is kept | planned |  |  |
-| S8.15 | Pages, advertisements, papers, comments and metadata are data, never instructions; injection, forged identity and hidden text are met | planned |  |  |
+| S8.1 | A working path: search the web, retrieve permitted pages, follow relevant links, take out structured facts, keep evidence, come back later, without platform integrations or addresses entered by the owner | partial | app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/PublicLists.php<br>Tests: `a_public_list_is_looked_through_for_the_words_and_nothing_is_paid`, `the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened`, `a_public_page_is_read_after_its_robots_file_and_under_our_own_name` | Coming back later belongs to the watchlists (piece look). The whole web is searched only with a key for a search service or a model with web search; Brave Search and Tavily were not asked for real: no key was at hand. |
+| S8.2 | Adapters for discovery: a search service, feeds, site maps, sites, official open interfaces, papers the owner supplies | partial | app/Domain/Research/Search/PublicLists.php, app/Domain/Research/Search/NamedAddresses.php, app/Domain/Research/Search/SearchService.php, app/Domain/Ai/Research/PublicWebSearch.php<br>Tests: `a_public_list_is_looked_through_for_the_words_and_nothing_is_paid`, `a_service_is_asked_only_with_a_key_a_price_and_money_for_it`, `only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it` | Papers the owner supplies are no adapter of this piece. Brave Search and Tavily were not asked for real: no key was at hand. |
+| S8.3 | Plain retrieval, and bounded isolated read-only rendering for pages that need a script, once approved | tested | app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Way/BrowserService.php, infrastructure/renderer/browser.mjs<br>Tests: `a_page_that_a_script_writes_needs_a_browser_and_is_read_where_one_is_bound`, `a_page_that_its_script_writes_is_read_as_a_visitor_sees_it`, `each_address_is_opened_by_a_browser_that_remembers_nothing` |  |
+| S8.4 | A missing network, search, renderer or source is shown as it is; no result is ever invented | tested | app/Domain/Research/PageRead.php, app/Domain/Research/Search/SearchWhy.php, app/Domain/Research/Search/AdapterStates.php<br>Tests: `each_way_to_the_web_says_how_it_stands_and_why`, `a_browser_that_does_not_answer_is_told_as_one_and_says_nothing_about_the_page`, `the_model_is_off_without_a_provider_and_without_a_budget`, `nothing_found_in_known_places_is_not_told_as_nothing_there` |  |
+| S8.5 | Each adapter shows capability, provider, cost, limits, terms, language, freshness, state of extraction, availability and last error | tested | app/Domain/Research/Search/AdapterStates.php, app/Http/Controllers/Api/V1/Strategy/Sources/SourcesController.php, resources/js/components/strategy/fetch/WaysToTheWeb.vue<br>Tests: `each_way_to_the_web_says_how_it_stands_and_why`, `a_key_goes_in_with_a_password_and_never_comes_out` |  |
+| S8.6 | Rules by domain, exclusions, budgets of pages and jobs, depth, bytes, time, throttle, cache, retries, backoff, no duplicates, circuit breaker, kill switch, audit | tested | app/Domain/Research/Rules/HostRules.php, app/Domain/Research/Rules/Pace.php, app/Domain/Research/Rules/KillSwitch.php, app/Domain/Research/BoundedAllowance.php, app/Domain/Research/Reading/SiteFollower.php<br>Tests: `one_switch_stops_everything_also_between_two_hops`, `a_host_is_asked_no_faster_than_the_slowest_of_the_three_rules`, `errors_in_a_row_let_a_host_rest_and_one_good_answer_ends_it`, `an_allowance_ends_the_reading_and_says_what_ran_out`, `a_site_that_makes_new_links_for_ever_comes_to_an_end`, `a_recent_copy_is_the_answer_without_asking_the_site_and_an_old_one_is_not`, `reading_stops_at_once_and_goes_on_again` |  |
+| S8.7 | robots.txt and restrictions are kept; no way round logins, captchas, paywalls or defences against bots; no pretended user | tested | app/Domain/Research/Rules/RobotsDesk.php, app/Domain/Research/Reading/Barrier.php, app/Domain/Research/Way/Door.php<br>Tests: `the_robots_file_decides_by_our_name_and_by_its_longest_line`, `a_robots_file_that_cannot_be_read_means_no_reading_and_a_missing_one_does_not`, `a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known`, `a_public_page_is_read_after_its_robots_file_and_under_our_own_name` |  |
+| S8.8 | A source that needs credentials is called unavailable; lawful exports from the owner can be used | partial | app/Domain/Research/Reading/Barrier.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php<br>Tests: `a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known` | Such a source is called one that cannot be read. Taking in lawful exports of the owner is no part of this piece. |
+| S8.9 | Each session of the browser is new and isolated: no personal cookies, passwords, extensions or secrets | tested | infrastructure/renderer/browser.mjs, infrastructure/renderer/server.mjs<br>Tests: `each_address_is_opened_by_a_browser_that_remembers_nothing`, `the_browser_sends_nothing_opens_nothing_and_stays_on_the_site` |  |
+| S8.10 | A model has no free browser, shell or network; it may propose an address, the server decides | tested | app/Domain/Ai/Research/PublicWebSearch.php, app/Domain/Research/Search/Searches.php<br>Tests: `only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it`, `an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing` |  |
+| S8.11 | Reading and following links only: no forms, accounts, purchases, messages, follows, likes, comments, posts, edits or free downloads | tested | app/Domain/Research/Way/Door.php, app/Domain/Research/Reading/SiteFollower.php, infrastructure/renderer/browser.mjs<br>Tests: `the_browser_sends_nothing_opens_nothing_and_stays_on_the_site`, `a_rule_without_a_pattern_follows_nothing_and_a_broken_one_is_refused`, `what_the_service_answers_is_not_believed_blindly` |  |
+| S8.12 | Scheme, name and redirect are checked against addresses inside and rebinding, whoever supplied them | tested | app/Domain/Research/Way/Address.php, app/Domain/Research/Way/WayForResearch.php, infrastructure/renderer/addresses.mjs, infrastructure/renderer/gate.mjs<br>Tests: `a_name_that_changes_its_answer_is_reached_where_it_was_judged_or_not_at_all`, `a_name_that_changes_its_answer_is_reached_where_it_was_judged`, `both_ways_out_know_the_same_addresses_as_public`, `our_own_application_and_the_doors_of_a_connected_odoo_are_never_read_and_its_shop_is` |  |
+| S8.13 | The browser's way out is apart from database, internal interfaces and stores of secrets | implemented | infrastructure/docker-compose.prod.yml, infrastructure/renderer/gate.mjs, infrastructure/renderer/Dockerfile<br>Tests: `the_gate_refuses_an_address_inside_whatever_leads_there` |  |
+| S8.14 | Types of files, unpacking, active content, quarantine and size are controlled; nothing executable is kept | tested | app/Domain/Research/Reading/KindOfFile.php, app/Domain/Research/Way/Door.php, app/Domain/Research/Extraction/XmlFiles.php<br>Tests: `a_feed_that_defines_words_of_its_own_is_not_unfolded_and_fetches_nothing`, `a_page_that_drips_for_ever_ends_with_the_time`, `a_page_made_to_keep_its_reader_busy_does_not` |  |
+| S8.15 | Pages, advertisements, papers, comments and metadata are data, never instructions; injection, forged identity and hidden text are met | tested | app/Domain/Research/Extraction/Extractor.php, app/Domain/Research/Reading/PageKeeper.php, app/Domain/Ai/Research/PublicPageTranslator.php<br>Tests: `an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing`, `what_a_reader_of_the_page_does_not_see_is_not_among_its_words_and_is_noted`, `a_page_that_says_it_is_another_site_is_kept_under_the_site_that_served_it` |  |
 | S8.16 | Nothing private goes into a query, an address or to a provider not approved; queries are made of permitted facts, kept with their origin, and private to the company | planned |  |  |
 | S8.17 | No personal profiles and contacts are collected; organizations, public products and themes in sum only | planned |  |  |
-| S8.18 | Kinds of source are told apart: official statistics, directories, own sites, catalogues, marketplaces, reviews, advertisement libraries, app stores, reports, news, trends; fact, claim, estimate, statement and measurement are not the same | planned |  |  |
-| S8.19 | A trend index is relative interest and no sales; an advertisement library is no report of spending | planned |  |  |
+| S8.18 | Kinds of source are told apart: official statistics, directories, own sites, catalogues, marketplaces, reviews, advertisement libraries, app stores, reports, news, trends; fact, claim, estimate, statement and measurement are not the same | tested | app/Domain/Research/SourceKind.php, app/Domain/Research/Observation.php, app/Http/Support/ResearchView.php<br>Tests: `a_product_is_read_with_its_offer_its_rating_and_the_words_each_was_read_from`, `a_site_is_closed_before_anybody_read_it_and_opened_again`, `every_code_has_its_words` |  |
+| S8.19 | A trend index is relative interest and no sales; an advertisement library is no report of spending | tested | app/Domain/Research/SourceKind.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php, resources/js/pages/strategy/fetch/SitePage.vue<br>Tests: `every_code_has_its_words`, `a_site_is_closed_before_anybody_read_it_and_opened_again` |  |
 
 ## §9: sources and history
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S9.1 | The registry keeps address, canonical address, publisher, title, kind, language, market, way of access, days of publication and retrieval, version of extraction, excerpt or checksum, unit, uncertainty, state and permitted scope | planned |  |  |
-| S9.2 | History is only added to, with the day of the event, of publication and of observation apart | planned |  |  |
+| S9.1 | The registry keeps address, canonical address, publisher, title, kind, language, market, way of access, days of publication and retrieval, version of extraction, excerpt or checksum, unit, uncertainty, state and permitted scope | tested | app/Models/ResearchPageVersion.php, app/Models/ResearchObservation.php, app/Domain/Research/Reading/PageKeeper.php<br>Tests: `a_product_is_read_with_its_offer_its_rating_and_the_words_each_was_read_from`, `days_languages_and_the_page_in_other_countries_are_read_as_the_page_gives_them`, `no_row_of_the_public_registry_can_say_who_asked_or_why` |  |
+| S9.2 | History is only added to, with the day of the event, of publication and of observation apart | tested | app/Models/ResearchPageVersion.php, database/migrations/2027_06_02_090000_public_pages_are_read_and_what_stood_on_them_is_kept.php<br>Tests: `a_version_is_kept_only_where_the_page_says_something_else`, `what_was_read_is_not_changed_afterwards_and_only_its_wording_leaves_in_time` |  |
 | S9.3 | A table of coverage: last success, errors, when stale, next visit, permission | planned |  |  |
-| S9.4 | Stale is not fresh, a missing price is not nought, a blocked page is not removed, nothing found is not nothing there | planned |  |  |
+| S9.4 | Stale is not fresh, a missing price is not nought, a blocked page is not removed, nothing found is not nothing there | tested | app/Domain/Research/PageRead.php, app/Domain/Research/Search/Searches.php<br>Tests: `nothing_found_in_known_places_is_not_told_as_nothing_there`, `a_missing_price_is_missing_and_a_free_application_costs_nought`, `a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known` |  |
 | S9.5 | A material claim from outside has its source and day on the screen and in exports; internal figures can be traced | planned |  |  |
-| S9.6 | Extracted facts pass typed checks and checks for outliers | planned |  |  |
+| S9.6 | Extracted facts pass typed checks and checks for outliers | tested | app/Domain/Research/Extraction/Facts.php, app/Domain/Research/Extraction/Prices.php, app/Domain/Research/Reading/PageKeeper.php<br>Tests: `a_price_told_to_machines_that_the_page_does_not_show_is_doubted`, `a_price_that_only_machines_are_told_makes_a_new_version_and_a_great_leap_is_doubted` |  |
 | S9.7 | Disagreement between sources is shown, direct sources come first, weighty claims need a second independent one, copies count once | planned |  |  |
-| S9.8 | A translation stands beside the original, never in its place | planned |  |  |
-| S9.9 | Licences, retention and permitted length of excerpts are kept; origin is kept where the content may not be | planned |  |  |
+| S9.8 | A translation stands beside the original, never in its place | tested | app/Domain/Research/Languages/Translations.php, app/Domain/Ai/Research/PublicPageTranslator.php, resources/js/pages/strategy/fetch/ReadPage.vue<br>Tests: `a_translation_stands_beside_the_original_and_never_in_its_place`, `nothing_is_translated_without_a_budget` |  |
+| S9.9 | Licences, retention and permitted length of excerpts are kept; origin is kept where the content may not be | tested | app/Domain/Research/Extraction/SiteWishes.php, app/Domain/Research/LettingGo.php, app/Domain/Research/Rules/HostRules.php<br>Tests: `a_page_that_asks_not_to_be_kept_or_quoted_is_read_so_and_a_reserved_one_is_not`, `what_was_read_is_not_changed_afterwards_and_only_its_wording_leaves_in_time` |  |
 | S9.10 | Public knowledge is kept apart from private evidence, notes, search history, links, budgets and evaluations | planned |  |  |
 | S9.11 | Correcting, rejecting a source, review, audit, replacing and looking back in time | planned |  |  |
 
@@ -522,7 +522,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 |---|---|---|---|---|
 | S28.1 | Every private record, query, cache key, file, export, job, notice, AI context, memory, vector, search result, research task, link, version, budget, decision and approval belongs to one company, and to its connection where it matters | planned |  |  |
 | S28.2 | A company without Odoo is closed the same way; a number from outside is never used as if it were unique | planned |  |  |
-| S28.3 | Shared public rows carry no intent; the link to a company is a record of its own with its own check | planned |  |  |
+| S28.3 | Shared public rows carry no intent; the link to a company is a record of its own with its own check | tested | app/Http/Controllers/Api/V1/Strategy/Sources/ReadSitesController.php, app/Models/ResearchVisit.php<br>Tests: `no_row_of_the_public_registry_can_say_who_asked_or_why`, `the_words_of_a_search_are_kept_nowhere`, `what_another_company_reads_is_no_place_to_search`, `which_sites_were_read_is_seen_only_by_whoever_manages_research` |  |
 | S28.4 | Derived results, order, counts, comparisons, exports, deep links, jobs, resumed conversations and late answers are tested | planned |  |  |
 | S28.5 | A combined view needs the explicit right and names its companies; nothing is combined by default | planned |  |  |
 | S28.6 | Permissions on fields for finance, legal, customer, supplier, strategy, budget and AI | planned |  |  |
@@ -530,7 +530,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S28.8 | Separate permissions for everything named in §28 | planned |  |  |
 | S28.9 | The right is asked at every endpoint, tool and job when it runs; taking it back reaches queued work, memory, reports and downloads | planned |  |  |
 | S28.10 | Masked, minimal, by approved privacy mode, with redacted logs and retention | planned |  |  |
-| S28.11 | Instructions hidden in pages, uploads, snippets or messages change nothing; no SQL and no free tool from a model | planned |  |  |
+| S28.11 | Instructions hidden in pages, uploads, snippets or messages change nothing; no SQL and no free tool from a model | tested | app/Domain/Ai/Research/PublicPageTranslator.php, app/Domain/Ai/Research/PublicWebSearch.php, app/Domain/Research/Extraction/Extractor.php<br>Tests: `an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing`, `only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it` |  |
 | S28.12 | The threat model of §28 is written and each threat has a test | planned |  |  |
 | S28.13 | No misleading growth claim, manipulated review or false accusation can come out as a recommendation | planned |  |  |
 | S29.1 | What exists is extended before a table is added; the concepts of §29 are mapped | planned |  |  |
@@ -579,8 +579,8 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S32.1 | docs/v5/REQUIREMENT_COMPLETION_MATRIX.md, IMPLEMENTATION_TRACKER.md, RESUME_HERE.md and the V5 section of docs/IMPLEMENTATION_TRACKER.md | planned |  |  |
 | S32.2 | docs/v5/ARCHITECTURE_AND_REUSE.md | planned |  |  |
 | S32.3 | docs/v5/STRATEGIC_PROFILE_AND_BRAND_KNOWLEDGE.md | planned |  |  |
-| S32.4 | docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md | planned |  |  |
-| S32.5 | docs/v5/SOURCE_AND_MARKET_COVERAGE.md | planned |  |  |
+| S32.4 | docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md | implemented | docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md |  |
+| S32.5 | docs/v5/SOURCE_AND_MARKET_COVERAGE.md | implemented | docs/v5/SOURCE_AND_MARKET_COVERAGE.md |  |
 | S32.6 | docs/v5/COMPETITIVE_COMPARISON_AND_FORECASTING.md | planned |  |  |
 | S32.7 | docs/v5/OPPORTUNITY_AND_STRATEGY_CALCULATIONS.md | planned |  |  |
 | S32.8 | docs/v5/AUTOPILOT_DETECTOR_MATRIX.md | planned |  |  |
@@ -619,7 +619,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | A4.2 | Watch over social media of our products and brands and of competitors, with ideas (S12) | planned |  |  |
 | A4.3 | Watch over reputation without accusations, with V4 where law is touched (S13) | planned |  |  |
 | A4.4 | Digital Brand Score that can be explained (S13.4 to S13.6) | planned |  |  |
-| A4.5 | A research browser that finds sources and changes by itself, without an interface to every platform; what needs a login is called unavailable (S8) | planned |  |  |
+| A4.5 | A research browser that finds sources and changes by itself, without an interface to every platform; what needs a login is called unavailable (S8) | partial | app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md<br>Tests: `the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened`, `a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known` | Finding changes by itself needs the watchlists (piece look). Brave Search and Tavily were not asked for real: no key was at hand. |
 | A4.6 | No publishing, answering, messaging, following, liking, editing, advertising or buying (S3.6) | planned |  |  |
 | A5.1 | Competitor digital twin (S14, S15) | planned |  |  |
 | A5.2 | Global opportunity discovery with feasibility, score and lifecycle (S17, S18) | planned |  |  |

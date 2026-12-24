@@ -731,5 +731,265 @@
    "test_a_page_held_for_one_company_says_for_which",
    "test_an_adviser_has_their_own_pages_and_those_they_were_given_under_what_they_are_engaged_for"
   ]
+ },
+ "S4.3": {
+  "state": "implemented",
+  "evidence": "infrastructure/renderer/server.mjs, infrastructure/renderer/gate.mjs, infrastructure/docker-compose.prod.yml, app/Domain/Research/Way/BrowserService.php, app/Jobs/Strategy/LookAtTheBrowser.php",
+  "tests": [
+   "the_browser_sends_nothing_opens_nothing_and_stays_on_the_site",
+   "the_gate_refuses_an_address_inside_whatever_leads_there"
+  ],
+  "notes": "The containers were never built or started: no Docker ran where this was made. The service and its gate were run as programs, with the cell of the browser on. Retrieval runs in the worker of the existing queue `research`."
+ },
+ "S8.1": {
+  "state": "partial",
+  "evidence": "app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/PublicLists.php",
+  "tests": [
+   "a_public_list_is_looked_through_for_the_words_and_nothing_is_paid",
+   "the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened",
+   "a_public_page_is_read_after_its_robots_file_and_under_our_own_name"
+  ],
+  "remaining": "Coming back later belongs to the watchlists (piece look). The whole web is searched only with a key for a search service or a model with web search; Brave Search and Tavily were not asked for real: no key was at hand."
+ },
+ "S8.2": {
+  "state": "partial",
+  "evidence": "app/Domain/Research/Search/PublicLists.php, app/Domain/Research/Search/NamedAddresses.php, app/Domain/Research/Search/SearchService.php, app/Domain/Ai/Research/PublicWebSearch.php",
+  "tests": [
+   "a_public_list_is_looked_through_for_the_words_and_nothing_is_paid",
+   "a_service_is_asked_only_with_a_key_a_price_and_money_for_it",
+   "only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it"
+  ],
+  "remaining": "Papers the owner supplies are no adapter of this piece. Brave Search and Tavily were not asked for real: no key was at hand."
+ },
+ "S8.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Way/BrowserService.php, infrastructure/renderer/browser.mjs",
+  "tests": [
+   "a_page_that_a_script_writes_needs_a_browser_and_is_read_where_one_is_bound",
+   "a_page_that_its_script_writes_is_read_as_a_visitor_sees_it",
+   "each_address_is_opened_by_a_browser_that_remembers_nothing"
+  ],
+  "notes": "The containers were never built or started: no Docker ran where this was made. The service and its gate were run as programs, with the cell of the browser on."
+ },
+ "S8.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/PageRead.php, app/Domain/Research/Search/SearchWhy.php, app/Domain/Research/Search/AdapterStates.php",
+  "tests": [
+   "each_way_to_the_web_says_how_it_stands_and_why",
+   "a_browser_that_does_not_answer_is_told_as_one_and_says_nothing_about_the_page",
+   "the_model_is_off_without_a_provider_and_without_a_budget",
+   "nothing_found_in_known_places_is_not_told_as_nothing_there"
+  ]
+ },
+ "S8.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Search/AdapterStates.php, app/Http/Controllers/Api/V1/Strategy/Sources/SourcesController.php, resources/js/components/strategy/fetch/WaysToTheWeb.vue",
+  "tests": [
+   "each_way_to_the_web_says_how_it_stands_and_why",
+   "a_key_goes_in_with_a_password_and_never_comes_out"
+  ],
+  "notes": "On the web and in the interface. No screen of the phone is part of this piece."
+ },
+ "S8.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Rules/HostRules.php, app/Domain/Research/Rules/Pace.php, app/Domain/Research/Rules/KillSwitch.php, app/Domain/Research/BoundedAllowance.php, app/Domain/Research/Reading/SiteFollower.php",
+  "tests": [
+   "one_switch_stops_everything_also_between_two_hops",
+   "a_host_is_asked_no_faster_than_the_slowest_of_the_three_rules",
+   "errors_in_a_row_let_a_host_rest_and_one_good_answer_ends_it",
+   "an_allowance_ends_the_reading_and_says_what_ran_out",
+   "a_site_that_makes_new_links_for_ever_comes_to_an_end",
+   "a_recent_copy_is_the_answer_without_asking_the_site_and_an_old_one_is_not",
+   "reading_stops_at_once_and_goes_on_again"
+  ],
+  "notes": "The budgets of jobs and of money for a company are in the piece spend; this one takes an `Allowance` and keeps to it."
+ },
+ "S8.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Rules/RobotsDesk.php, app/Domain/Research/Reading/Barrier.php, app/Domain/Research/Way/Door.php",
+  "tests": [
+   "the_robots_file_decides_by_our_name_and_by_its_longest_line",
+   "a_robots_file_that_cannot_be_read_means_no_reading_and_a_missing_one_does_not",
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known",
+   "a_public_page_is_read_after_its_robots_file_and_under_our_own_name"
+  ]
+ },
+ "S8.8": {
+  "state": "partial",
+  "evidence": "app/Domain/Research/Reading/Barrier.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php",
+  "tests": [
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
+  ],
+  "remaining": "Such a source is called one that cannot be read. Taking in lawful exports of the owner is no part of this piece."
+ },
+ "S8.9": {
+  "state": "tested",
+  "evidence": "infrastructure/renderer/browser.mjs, infrastructure/renderer/server.mjs",
+  "tests": [
+   "each_address_is_opened_by_a_browser_that_remembers_nothing",
+   "the_browser_sends_nothing_opens_nothing_and_stays_on_the_site"
+  ],
+  "notes": "The containers were never built or started: no Docker ran where this was made. The service and its gate were run as programs, with the cell of the browser on."
+ },
+ "S8.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Research/PublicWebSearch.php, app/Domain/Research/Search/Searches.php",
+  "tests": [
+   "only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it",
+   "an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing"
+  ]
+ },
+ "S8.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Way/Door.php, app/Domain/Research/Reading/SiteFollower.php, infrastructure/renderer/browser.mjs",
+  "tests": [
+   "the_browser_sends_nothing_opens_nothing_and_stays_on_the_site",
+   "a_rule_without_a_pattern_follows_nothing_and_a_broken_one_is_refused",
+   "what_the_service_answers_is_not_believed_blindly"
+  ]
+ },
+ "S8.12": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Way/Address.php, app/Domain/Research/Way/WayForResearch.php, infrastructure/renderer/addresses.mjs, infrastructure/renderer/gate.mjs",
+  "tests": [
+   "a_name_that_changes_its_answer_is_reached_where_it_was_judged_or_not_at_all",
+   "a_name_that_changes_its_answer_is_reached_where_it_was_judged",
+   "both_ways_out_know_the_same_addresses_as_public",
+   "our_own_application_and_the_doors_of_a_connected_odoo_are_never_read_and_its_shop_is"
+  ]
+ },
+ "S8.13": {
+  "state": "implemented",
+  "evidence": "infrastructure/docker-compose.prod.yml, infrastructure/renderer/gate.mjs, infrastructure/renderer/Dockerfile",
+  "tests": [
+   "the_gate_refuses_an_address_inside_whatever_leads_there"
+  ],
+  "notes": "The gate is tested. The two sealed networks stand in the compose file, which was checked for its form only. The containers were never built or started: no Docker ran where this was made. The service and its gate were run as programs, with the cell of the browser on."
+ },
+ "S8.14": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Reading/KindOfFile.php, app/Domain/Research/Way/Door.php, app/Domain/Research/Extraction/XmlFiles.php",
+  "tests": [
+   "a_feed_that_defines_words_of_its_own_is_not_unfolded_and_fetches_nothing",
+   "a_page_that_drips_for_ever_ends_with_the_time",
+   "a_page_made_to_keep_its_reader_busy_does_not"
+  ]
+ },
+ "S8.15": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Extraction/Extractor.php, app/Domain/Research/Reading/PageKeeper.php, app/Domain/Ai/Research/PublicPageTranslator.php",
+  "tests": [
+   "an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing",
+   "what_a_reader_of_the_page_does_not_see_is_not_among_its_words_and_is_noted",
+   "a_page_that_says_it_is_another_site_is_kept_under_the_site_that_served_it"
+  ]
+ },
+ "S8.18": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/SourceKind.php, app/Domain/Research/Observation.php, app/Http/Support/ResearchView.php",
+  "tests": [
+   "a_product_is_read_with_its_offer_its_rating_and_the_words_each_was_read_from",
+   "a_site_is_closed_before_anybody_read_it_and_opened_again",
+   "every_code_has_its_words"
+  ]
+ },
+ "S8.19": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/SourceKind.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php, resources/js/pages/strategy/fetch/SitePage.vue",
+  "tests": [
+   "every_code_has_its_words",
+   "a_site_is_closed_before_anybody_read_it_and_opened_again"
+  ],
+  "notes": "`SourceKind::limitsOf()` says it for each kind; whoever draws a finding from such a source shows it."
+ },
+ "S9.1": {
+  "state": "tested",
+  "evidence": "app/Models/ResearchPageVersion.php, app/Models/ResearchObservation.php, app/Domain/Research/Reading/PageKeeper.php",
+  "tests": [
+   "a_product_is_read_with_its_offer_its_rating_and_the_words_each_was_read_from",
+   "days_languages_and_the_page_in_other_countries_are_read_as_the_page_gives_them",
+   "no_row_of_the_public_registry_can_say_who_asked_or_why"
+  ],
+  "notes": "The permitted scope is no column: a public row has none, and what a company makes of it is evidence of that company."
+ },
+ "S9.2": {
+  "state": "tested",
+  "evidence": "app/Models/ResearchPageVersion.php, database/migrations/2027_06_02_090000_public_pages_are_read_and_what_stood_on_them_is_kept.php",
+  "tests": [
+   "a_version_is_kept_only_where_the_page_says_something_else",
+   "what_was_read_is_not_changed_afterwards_and_only_its_wording_leaves_in_time"
+  ]
+ },
+ "S9.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/PageRead.php, app/Domain/Research/Search/Searches.php",
+  "tests": [
+   "nothing_found_in_known_places_is_not_told_as_nothing_there",
+   "a_missing_price_is_missing_and_a_free_application_costs_nought",
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
+  ]
+ },
+ "S9.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Extraction/Facts.php, app/Domain/Research/Extraction/Prices.php, app/Domain/Research/Reading/PageKeeper.php",
+  "tests": [
+   "a_price_told_to_machines_that_the_page_does_not_show_is_doubted",
+   "a_price_that_only_machines_are_told_makes_a_new_version_and_a_great_leap_is_doubted"
+  ]
+ },
+ "S9.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Languages/Translations.php, app/Domain/Ai/Research/PublicPageTranslator.php, resources/js/pages/strategy/fetch/ReadPage.vue",
+  "tests": [
+   "a_translation_stands_beside_the_original_and_never_in_its_place",
+   "nothing_is_translated_without_a_budget"
+  ],
+  "notes": "Tested with an invented model. No real one was asked."
+ },
+ "S9.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Extraction/SiteWishes.php, app/Domain/Research/LettingGo.php, app/Domain/Research/Rules/HostRules.php",
+  "tests": [
+   "a_page_that_asks_not_to_be_kept_or_quoted_is_read_so_and_a_reserved_one_is_not",
+   "what_was_read_is_not_changed_afterwards_and_only_its_wording_leaves_in_time"
+  ]
+ },
+ "S28.3": {
+  "state": "tested",
+  "evidence": "app/Http/Controllers/Api/V1/Strategy/Sources/ReadSitesController.php, app/Models/ResearchVisit.php",
+  "tests": [
+   "no_row_of_the_public_registry_can_say_who_asked_or_why",
+   "the_words_of_a_search_are_kept_nowhere",
+   "what_another_company_reads_is_no_place_to_search",
+   "which_sites_were_read_is_seen_only_by_whoever_manages_research"
+  ]
+ },
+ "S28.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Research/PublicPageTranslator.php, app/Domain/Ai/Research/PublicWebSearch.php, app/Domain/Research/Extraction/Extractor.php",
+  "tests": [
+   "an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing",
+   "only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it"
+  ],
+  "notes": "For pages and what a search returns. Uploads and messages are met by the shared document pipeline."
+ },
+ "S32.4": {
+  "state": "implemented",
+  "evidence": "docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md",
+  "tests": []
+ },
+ "S32.5": {
+  "state": "implemented",
+  "evidence": "docs/v5/SOURCE_AND_MARKET_COVERAGE.md",
+  "tests": []
+ },
+ "A4.5": {
+  "state": "partial",
+  "evidence": "app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md",
+  "tests": [
+   "the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened",
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
+  ],
+  "remaining": "Finding changes by itself needs the watchlists (piece look). Brave Search and Tavily were not asked for real: no key was at hand."
  }
 }
