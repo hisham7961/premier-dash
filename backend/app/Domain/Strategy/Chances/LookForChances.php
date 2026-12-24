@@ -131,7 +131,7 @@ final readonly class LookForChances
     /** @return iterable<StrategyOpportunity> */
     private function notWorkedOutSince(Knowledge $who, CarbonImmutable $since): iterable
     {
-        return StrategyOpportunity::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->whereIn('stage', StrategyOpportunity::OPEN)
+        return StrategyOpportunity::query()->whateverItNeeds()->with('legalEntity')->where('legal_entity_id', $who->company->id)->whereIn('stage', StrategyOpportunity::OPEN)
             ->where(static fn ($either) => $either->whereNull('worked_at')->orWhere('worked_at', '<', $since))->lazyById(100);
     }
 }

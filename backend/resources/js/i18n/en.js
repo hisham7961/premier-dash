@@ -15207,6 +15207,20 @@ export default {
                         closed: 'Incident closed',
                         judged: 'Said whether an alarm was right',
                     },
+                    opportunity: {
+                        begun: 'Opportunity entered',
+                        changed: 'Opportunity changed',
+                        said: 'Something said about an opportunity',
+                        evidence: 'Evidence added to an opportunity',
+                        joined: 'Two opportunities joined',
+                        moved: 'Opportunity moved to another stage, or a step asked for',
+                        look_asked: 'Asked to look for opportunities now',
+                        measured: 'Figure of an opportunity entered',
+                        reviewed: 'Opportunity reviewed',
+                    },
+                    paper: {
+                        written: 'Version of a feasibility paper written',
+                    },
                     remedy: {
                         started: 'Remedy begun',
                         done: 'Remedy done',

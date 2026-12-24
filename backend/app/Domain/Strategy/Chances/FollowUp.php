@@ -90,7 +90,7 @@ final readonly class FollowUp
         $problems = array_keys(array_filter([
             'not_followed_now' => ! in_array($one->stage, self::FOLLOWED, true),
             'measure_not_found' => $point === null,
-            'part_not_shown' => $version !== null && ! $this->score->mayRead($by, $who->company, $version->needs),
+            'part_not_shown' => $version !== null && ! $this->score->mayRead($by, (int) $who->company->id, $version->needs),
             'measured_by_itself' => ($measure['metric'] ?? null) !== null,
             'day_not_over' => $on >= $this->clock->today($who->company)->toDateString(),
             'is_known_already' => $point !== null && $this->isKnown($one, $key, $on),
@@ -125,7 +125,7 @@ final readonly class FollowUp
         $version = self::agreed($one);
         $problems = array_keys(array_filter([
             'not_followed_now' => ! in_array($one->stage, $isTheEnd ? [StrategyOpportunity::OUTCOME_REVIEW, StrategyOpportunity::ABANDONED] : self::FOLLOWED, true),
-            'part_not_shown' => $version !== null && ! $this->score->mayRead($by, $who->company, $version->needs),
+            'part_not_shown' => $version !== null && ! $this->score->mayRead($by, (int) $who->company->id, $version->needs),
             'lesson_missing' => $isTheEnd && (trim((string) ($says['lesson'] ?? '')) === '' || ($says['outcome'] ?? null) === null),
             'day_is_over' => ($says['next_review_on'] ?? null) !== null && $says['next_review_on'] <= $today,
             'day_missing' => ! $isTheEnd && ($says['next_review_on'] ?? null) === null && ($says['chosen'] ?? null) !== 'stop',

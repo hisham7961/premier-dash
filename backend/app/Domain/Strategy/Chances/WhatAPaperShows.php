@@ -21,7 +21,7 @@ use App\Models\StrategyOpportunity;
  * A paper that lacks something essential recommends nothing. One that lacks nothing says whether what the company
  * asked for is met, by the figures it was given: that is no promise that it will come true.
  */
-final readonly class PaperReading
+final readonly class WhatAPaperShows
 {
     public const DO_NOTHING = 'do_nothing';
 
@@ -167,7 +167,7 @@ final readonly class PaperReading
      *
      * @return array<string, mixed>
      */
-    public static function law(LegalStanding $law, string $country, string $on): array
+    public static function law(LegalStanding $law, ?string $country, string $on): array
     {
         return [
             'country' => $country, 'state' => $law->state, 'on' => $on, 'as_of' => $law->asOf, 'digest' => self::digestOf($law),

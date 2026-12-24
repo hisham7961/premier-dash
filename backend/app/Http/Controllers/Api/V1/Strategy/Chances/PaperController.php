@@ -8,7 +8,7 @@ use App\Domain\Intelligence\Feasibility\InvalidProjectPlan;
 use App\Domain\Strategy\Chances\ChanceScore;
 use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\PaperDesk;
-use App\Domain\Strategy\Chances\PaperReading;
+use App\Domain\Strategy\Chances\WhatAPaperShows;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Support\ArtifactClass;
@@ -47,15 +47,15 @@ final class PaperController extends Controller
             ->when($state === 'draft', static fn (Builder $all): Builder => $all->whereDoesntHave('versions', static fn (Builder $its): Builder => $its->whereIn('id', $steps('waiting'))->orWhereIn('id', $steps('approved'))))
             ->orderByDesc('updated_at')->orderByDesc('id')->paginate(self::PER_PAGE);
 
-        return response()->json(['data' => array_map($this->answer->paperRow(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map($this->answer->paperRow(...), $page->items()), 'meta' => ['total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(), 'withheld' => $this->answer->isWithheld($request->user(), $entity)]]);
     }
 
     /** The measures and the figures a paper may name. */
     public function choices(Request $request, LegalEntity $entity, CompanyFigures $figures, ChanceScore $score): JsonResponse
     {
-        $may = array_values(array_filter(CompanyFigures::ids(), static fn (string $id): bool => $score->mayRead($request->user(), $entity, $figures->needs($entity, [$id]))));
+        $may = array_values(array_filter(CompanyFigures::ids(), static fn (string $id): bool => $score->mayRead($request->user(), (int) $entity->id, $figures->needs($entity, [$id]))));
 
-        return response()->json(['data' => ['criteria' => array_map(static fn (string $one): array => Words::coded('measures', $one), PaperReading::CRITERIA), 'metrics' => $may]]);
+        return response()->json(['data' => ['criteria' => array_map(static fn (string $one): array => Words::coded('measures', $one), WhatAPaperShows::CRITERIA), 'metrics' => $may]]);
     }
 
     public function show(Request $request, LegalEntity $entity, StrategyPaper $paper): JsonResponse

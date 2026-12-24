@@ -13,7 +13,6 @@ use App\Domain\Strategy\Approval\HearsItIsNotAskedAnyMore;
 use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Ports\LegalStanding;
-use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\Approval;
 use App\Models\StrategyOpportunity;
@@ -31,7 +30,7 @@ final readonly class StageApproval implements ApprovedRecord, HearsItIsNotAskedA
     public const TABLE = 'strategy_opportunity_moves';
 
     public function __construct(
-        private ApprovalGate $gate, private Stages $stages, private ChanceScore $score, private EvidenceDesk $evidence, private ReadsTheLaw $law, private CompanyKnowledge $knowledge, private EntityClock $clock,
+        private ApprovalGate $gate, private Stages $stages, private ChanceScore $score, private EvidenceDesk $evidence, private LawOfThePlace $law, private CompanyKnowledge $knowledge, private EntityClock $clock,
     ) {}
 
     /**
@@ -85,15 +84,15 @@ final readonly class StageApproval implements ApprovedRecord, HearsItIsNotAskedA
         $company = $one->legalEntity()->firstOrFail();
         $version = $record->paperVersion()->withoutGlobalScopes()->first();
         $newest = $record->paper_version_id === null ? null : $this->stages->version($one);
-        $law = $this->law->standing($company, $one->country ?? $company->country_code ?? 'BH');
+        $law = $this->law->standing($one);
 
         return array_keys(array_filter([
             'not_waiting' => $record->state !== StrategyOpportunityMove::WAITING || $record->round !== $one->round,
-            'part_not_shown' => ! $this->score->mayRead($by, $company, array_values(array_unique([...$one->needs, ...$record->needs, ...$version?->needs ?? []]))),
+            'part_not_shown' => ! $this->score->mayRead($by, (int) $company->id, array_values(array_unique([...$one->needs, ...$record->needs, ...$version?->needs ?? []]))),
             'written_on_an_older_one' => $version !== null && ((int) $newest?->id !== (int) $version->id || PaperDesk::digest($version, (int) $version->version) !== $version->digest),
             'something_is_lacking' => $version !== null && $version->gaps !== [],
             'law_blocks_it' => $law->state === LegalStanding::BLOCKED,
-            'law_is_read_otherwise_now' => $version !== null && $law->state !== LegalStanding::NOT_PERMITTED && $law->state !== LegalStanding::BLOCKED && ($version->law['digest'] ?? null) !== PaperReading::digestOf($law),
+            'law_is_read_otherwise_now' => $version !== null && $law->state !== LegalStanding::NOT_PERMITTED && $law->state !== LegalStanding::BLOCKED && ($version->law['digest'] ?? null) !== WhatAPaperShows::digestOf($law),
             'evidence_corrected' => in_array(EvidenceDesk::CORRECTED, $version === null ? $this->evidence->staleUnder($one) : [...$this->evidence->staleUnder($one), ...$this->evidence->staleUnder($version)], true),
             'left_out_by_the_profile' => WhyUs::leftOutBy($this->knowledge->of($company), $one->country, $one->titled['en'] ?? '', $one->titled['ar'] ?? '') !== null,
             'its_day_is_over' => $record->due_on !== null && $record->due_on->toDateString() < $this->clock->today($company)->toDateString(),

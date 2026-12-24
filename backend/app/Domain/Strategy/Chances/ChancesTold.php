@@ -119,11 +119,17 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
         $ones = One::query()->where('legal_entity_id', $company->id)
             ->where(static fn (Builder $either): Builder => $either->whereRaw("lower(titled->>'en') like ?", [$like])->orWhereRaw("lower(titled->>'ar') like ?", [$like]))
             ->orderByDesc('last_seen_on')->orderByDesc('id')->limit($limit)->get()
-            ->map(static fn (One $one): Found => new Found('chances.opportunity', (int) $one->id, $one->titled[app()->getLocale()] ?? $one->titled['en'], ChancePages::one($one), ChanceWords::of('stages', $one->stage)));
+            ->map(self::found(...));
         $papers = StrategyPaper::query()->where('legal_entity_id', $company->id)->whereRaw('lower(name) like ?', [$like])->orderByDesc('id')->limit($limit)->get()
             ->map(static fn (StrategyPaper $one): Found => new Found('chances.paper', (int) $one->id, $one->name, ChancePages::paper($one), Said::of('strategy_chances.paper')));
 
         return $ones->concat($papers)->take($limit)->values()->all();
+    }
+
+    /** One opportunity as a search and a plan name it. */
+    public static function found(One $one): Found
+    {
+        return new Found('chances.opportunity', (int) $one->id, $one->titled[app()->getLocale()] ?? $one->titled['en'], ChancePages::one($one), ChanceWords::of('stages', $one->stage));
     }
 
     public function part(BriefAsk $ask): ?BriefPart

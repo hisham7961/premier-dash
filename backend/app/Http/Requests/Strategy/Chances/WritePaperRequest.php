@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Strategy\Chances;
 
 use App\Domain\Intelligence\Feasibility\AmountBasis;
-use App\Domain\Strategy\Chances\PaperReading;
+use App\Domain\Strategy\Chances\WhatAPaperShows;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -61,7 +61,7 @@ final class WritePaperRequest extends FormRequest
             'content.roadmap.*.done_when' => ['required', 'string', 'min:3', 'max:500'],
             'content.criteria' => ['sometimes', 'array', 'max:10'],
             'content.criteria.*' => ['array:measure,at_least,at_most'],
-            'content.criteria.*.measure' => ['required', 'distinct', Rule::in(PaperReading::CRITERIA)],
+            'content.criteria.*.measure' => ['required', 'distinct', Rule::in(WhatAPaperShows::CRITERIA)],
             'content.criteria.*.at_least' => ['required_without:content.criteria.*.at_most', 'nullable', 'string', 'regex:/^-?\d{1,15}(\.\d{1,3})?$/D'],
             'content.criteria.*.at_most' => ['required_without:content.criteria.*.at_least', 'nullable', 'string', 'regex:/^-?\d{1,15}(\.\d{1,3})?$/D'],
             'content.risks' => ['sometimes', 'array', 'max:20'],

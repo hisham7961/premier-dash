@@ -8,7 +8,6 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Ports\LegalStanding;
-use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyEvidenceLink;
@@ -34,7 +33,7 @@ final readonly class Stages
     /** Conditions that rest on the paper, which only those who may see money read. */
     private const OF_THE_PAPER = ['paper', 'no_gaps', 'paper_budget', 'yes_stands'];
 
-    public function __construct(private ReadsTheLaw $law, private EvidenceDesk $evidence, private EntityClock $clock, private ChanceScore $score) {}
+    public function __construct(private LawOfThePlace $law, private EvidenceDesk $evidence, private EntityClock $clock, private ChanceScore $score) {}
 
     /** @return list<string> every stage it could be taken to from here by a person */
     public static function from(string $stage): array
@@ -98,7 +97,7 @@ final readonly class Stages
         $needs = ['law' => [Permissions::LEGAL_VIEW]] + array_fill_keys(self::OF_THE_PAPER, $version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]) + ['money' => [Permissions::STRATEGY_VIEW_FINANCE], 'nothing_left_out' => array_values(array_unique(array_merge([], ...array_map(static fn ($left): array => $left->needs, $who->exclusions()))))];
 
         return array_map(function (string $key, bool $isMet) use ($needs, $reader, $who): array {
-            $isWithheld = $reader !== null && ! $this->score->mayRead($reader, $who->company, $needs[$key] ?? []);
+            $isWithheld = $reader !== null && ! $this->score->mayRead($reader, (int) $who->company->id, $needs[$key] ?? []);
 
             return ['key' => $key, 'said' => Said::of('strategy_chances.conditions.'.$key), 'is_met' => $isWithheld ? null : $isMet, 'withheld' => $isWithheld];
         }, array_keys($its), $its);
@@ -138,7 +137,7 @@ final readonly class Stages
 
     private function lawWasRead(One $one, Knowledge $who): bool
     {
-        return ! in_array($this->law->standing($who->company, $one->country ?? $who->company->country_code ?? 'BH')->state, [LegalStanding::NOT_RESEARCHED, LegalStanding::OFF, LegalStanding::NOT_PERMITTED], true);
+        return ! in_array($this->law->standing($one)->state, [LegalStanding::NOT_RESEARCHED, LegalStanding::OFF, LegalStanding::NOT_PERMITTED], true);
     }
 
     /** At least one figure came in, or somebody wrote down that none will. */

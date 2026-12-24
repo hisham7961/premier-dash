@@ -48,7 +48,7 @@ final class WorkOutChancesAgain implements ShouldBeUniqueUntilProcessing, Should
         $turns->workFor($this->entityId, static function (LegalEntity $company) use ($score, $knowledge, $clock): void {
             $who = $knowledge->of($company);
 
-            foreach (StrategyOpportunity::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->whereIn('stage', StrategyOpportunity::OPEN)->whereNull('worked_at')->lazyById(100) as $one) {
+            foreach (StrategyOpportunity::query()->whateverItNeeds()->with('legalEntity')->whereIn('stage', StrategyOpportunity::OPEN)->whereNull('worked_at')->lazyById(100) as $one) {
                 try {
                     $score->assess($one, $who, $clock->today($company));
                 } catch (Throwable $e) {

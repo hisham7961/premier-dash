@@ -9,13 +9,11 @@ use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Ports\LegalStanding;
-use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\Score;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Scoring\ScoreModel;
-use App\Models\LegalEntity;
 use App\Models\StrategyOpportunity;
 use App\Models\StrategyOpportunitySign;
 use App\Models\StrategyPaperVersion;
@@ -54,7 +52,7 @@ final class ChanceScore
     /** @var array<string, array<string, ScoreModel|int>> */
     private array $inForce = [];
 
-    public function __construct(private readonly ScoreDesk $scores, private readonly ReadsTheLaw $law, private readonly EvidenceDesk $evidence) {}
+    public function __construct(private readonly ScoreDesk $scores, private readonly LawOfThePlace $law, private readonly EvidenceDesk $evidence) {}
 
     public static function model(): ScoreModel
     {
@@ -74,7 +72,7 @@ final class ChanceScore
         $paper = StrategyPaperVersion::query()->whateverItNeeds()->where('legal_entity_id', $one->legal_entity_id)
             ->whereHas('paper', static fn ($paper) => $paper->whateverItNeeds()->where('opportunity_id', $one->id)->where('round', $one->round))->orderByDesc('id')->first();
         $says = $one->says;
-        $law = $this->law->standing($who->company, $one->country ?? $who->company->country_code ?? 'BH');
+        $law = $this->law->standing($one);
         $stale = $this->evidence->staleUnder($one);
         [$finance, $tooDear] = self::finance($who, $says['cost'] ?? null, $paper);
         $inputs = [
@@ -115,9 +113,10 @@ final class ChanceScore
     }
 
     /** The score as one reader may see it. A part they may not see is told as such and counts as not known to them. */
-    public function forReader(StrategyOpportunity $one, LegalEntity $company, User $reader): Score
+    public function forReader(StrategyOpportunity $one, User $reader): Score
     {
-        [$by, $version] = $this->inForce[$company->id] ??= $this->scores->inForce(self::MODEL, $company);
+        $company = (int) $one->legal_entity_id;
+        [$by, $version] = $this->inForce[$company] ??= $this->scores->inForce(self::MODEL, $one->loadMissing('legalEntity')->legalEntity);
 
         return ScoreDesk::weigh($by, $version, self::told(array_map(
             fn (array $part): array => $this->mayRead($reader, $company, $part['needs']) ? $part : self::missing('not_shown'), $one->inputs === [] ? array_map(static fn (): array => self::missing('not_worked_out'), self::WEIGHTS) : $one->inputs,
@@ -125,10 +124,10 @@ final class ChanceScore
     }
 
     /** @param  list<string>  $needs */
-    public function mayRead(User $reader, LegalEntity $company, array $needs): bool
+    public function mayRead(User $reader, int $company, array $needs): bool
     {
         foreach ($needs as $permission) {
-            if (! CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id)) {
+            if (! CompanyAuthority::holdsForEntity($reader, $permission, $company)) {
                 return false;
             }
         }
@@ -154,7 +153,7 @@ final class ChanceScore
     private static function profitability(array $says, ?StrategyPaperVersion $paper): array
     {
         $needs = [Permissions::STRATEGY_VIEW_FINANCE];
-        $return = $paper === null ? null : PaperReading::value($paper->figures, 'roi');
+        $return = $paper === null ? null : WhatAPaperShows::value($paper->figures, 'roi');
 
         if ($return !== null) {
             return self::known(self::within($return), [...$needs, ...$paper->needs]);

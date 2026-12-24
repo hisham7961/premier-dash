@@ -14,9 +14,9 @@ use App\Domain\Strategy\Chances\ChancesTold;
 use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\Finders\Answer;
 use App\Domain\Strategy\Chances\FollowUp;
+use App\Domain\Strategy\Chances\LawOfThePlace;
 use App\Domain\Strategy\Chances\Stages;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
-use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -37,14 +37,14 @@ use App\Models\User;
 final readonly class ChanceAnswer
 {
     public function __construct(
-        private ChanceScore $score, private ScoreDesk $scores, private Stages $stages, private EvidenceDesk $evidence, private ReadsTheLaw $law, private StrategyTasks $tasks, private ApprovalGate $gate, private ChancesTold $told,
+        private ChanceScore $score, private ScoreDesk $scores, private Stages $stages, private EvidenceDesk $evidence, private LawOfThePlace $law, private StrategyTasks $tasks, private ApprovalGate $gate, private ChancesTold $told,
     ) {}
 
     /** @return array<string, mixed> one of a list */
     public function row(One $one, LegalEntity $company, User $reader, ?Score $score = null): array
     {
-        $score ??= $this->score->forReader($one, $company, $reader);
-        $why = array_values(array_filter($one->why_us, fn (array $its): bool => $this->score->mayRead($reader, $company, $its['needs'])))[0] ?? null;
+        $score ??= $this->score->forReader($one, $reader);
+        $why = array_values(array_filter($one->why_us, fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])))[0] ?? null;
 
         return [
             'id' => (int) $one->id, 'title' => $one->titled['en'], 'title_ar' => $one->titled['ar'], 'type' => Words::coded('types', $one->type), 'scope' => Words::coded('scopes', $one->scope), 'country' => $one->country,
@@ -60,9 +60,9 @@ final readonly class ChanceAnswer
     public function whole(One $one, Knowledge $who, User $reader): array
     {
         $company = $who->company;
-        $score = $this->score->forReader($one, $company, $reader);
+        $score = $this->score->forReader($one, $reader);
         $may = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
-        $law = $this->law->standing($company, $one->country ?? $company->country_code ?? 'BH');
+        $law = $this->law->standing($one);
         $waiting = $one->moves()->where('state', Move::WAITING)->with(['approval', 'person', 'madeBy', 'paperVersion'])->first();
         $first = $one->says['first_step']['said'] ?? null;
 
@@ -70,7 +70,7 @@ final readonly class ChanceAnswer
             ...$this->row($one, $company, $reader, $score), 'revision' => (int) $one->revision,
             'score' => $score, 'score_about' => Said::of('strategy_chances.about'), 'trend' => $this->scores->trend(ChanceScore::MODEL, $company, $one),
             'confidence' => ['level' => $one->confidence['level'], 'because' => Said::allFromKept($one->confidence['because'])],
-            'why_us' => array_values(array_map(static fn (array $its): Said => Said::fromKept($its['said']), array_filter($one->why_us, fn (array $its): bool => $this->score->mayRead($reader, $company, $its['needs'])))),
+            'why_us' => array_values(array_map(static fn (array $its): Said => Said::fromKept($its['said']), array_filter($one->why_us, fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])))),
             'first_step' => $first === null ? null : Said::fromKept($first),
             'offers' => array_values(array_map(static fn ($offer): array => ['key' => $offer->key, 'name' => $offer->name('en'), 'name_ar' => $offer->name('ar')], array_filter($who->offers(), static fn ($offer): bool => in_array($offer->key, $one->offer_keys, true)))),
             'says' => array_map(fn (string $field): array => $this->says($field, $one->says[$field] ?? null, $company, $reader), ChanceDesk::FIELDS),
@@ -93,7 +93,7 @@ final readonly class ChanceAnswer
     public function followUp(One $one, LegalEntity $company, User $reader): array
     {
         $agreed = FollowUp::agreed($one);
-        $isShown = $agreed === null || $this->score->mayRead($reader, $company, $agreed->needs);
+        $isShown = $agreed === null || $this->score->mayRead($reader, (int) $company->id, $agreed->needs);
         $read = ! $isShown || $agreed === null ? collect() : $one->readings()->where('round', $one->round)->with('readBy')->get()->keyBy(static fn (StrategyOpportunityReading $its): string => $its->measure.'|'.$its->days_to->toDateString());
 
         return [
@@ -129,7 +129,7 @@ final readonly class ChanceAnswer
     /** @return array<string, mixed> one version, to the letter */
     public function version(StrategyPaperVersion $version, LegalEntity $company, User $reader, ?StrategyPaper $paper = null): array
     {
-        $isShown = fn (array $its): bool => $this->score->mayRead($reader, $company, $its['needs']);
+        $isShown = fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs']);
         $content = $version->content;
         $people = User::query()->whereKey(array_filter([$content['responsible_id'] ?? null, ...array_column($content['roadmap'] ?? [], 'person_id')]))->pluck('name', 'id');
         $verdict = $version->verdict;
@@ -170,7 +170,7 @@ final readonly class ChanceAnswer
                 $of = ['question' => ['value' => $check['question'], 'label' => Words::of('questions', $label)]];
 
                 // The state of a question about figures somebody may not see would tell them of the figures.
-                return $this->score->mayRead($reader, $company, $check['needs'])
+                return $this->score->mayRead($reader, (int) $company->id, $check['needs'])
                     ? [...$of, 'answer' => Words::coded('answers', $check['state']), 'why' => $check['why'] === null ? null : Said::fromKept($check['why']), 'until' => $check['until'], 'came' => in_array($check['state'], Answer::ANSWERED, true) ? $check['came'] : null]
                     : [...$of, 'answer' => Words::coded('answers', 'withheld'), 'why' => Said::of('strategy_chances.looked.withheld'), 'until' => null, 'came' => null];
             }, $look->checks),
@@ -209,7 +209,7 @@ final readonly class ChanceAnswer
         $needs = in_array($field, ChanceDesk::OF_MONEY, true) ? [Permissions::STRATEGY_VIEW_FINANCE] : [];
 
         // Before anything else: whether somebody said something about money is about money.
-        if (! $this->score->mayRead($reader, $company, [...$needs, ...$its['needs'] ?? []])) {
+        if (! $this->score->mayRead($reader, (int) $company->id, [...$needs, ...$its['needs'] ?? []])) {
             return [...$of, 'state' => 'withheld', 'why' => Said::of('strategy_chances.missing.not_shown')];
         }
 

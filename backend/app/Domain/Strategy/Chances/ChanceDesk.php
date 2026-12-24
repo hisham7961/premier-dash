@@ -138,7 +138,7 @@ final readonly class ChanceDesk
         $needs = array_values(array_unique([...(in_array($field, self::OF_MONEY, true) ? [Permissions::STRATEGY_VIEW_FINANCE] : []), ...$evidence->flatMap(static fn (StrategyEvidence $kept): array => $kept->needs)->all()]));
         $problems = [
             ...($evidence->count() !== count($ids) ? ['evidence_not_found'] : []),
-            ...($this->score->mayRead($by, $who->company, $needs) ? [] : ['money_not_yours']),
+            ...($this->score->mayRead($by, (int) $who->company->id, $needs) ? [] : ['money_not_yours']),
             ...($ids === [] && in_array($says['basis'] ?? null, self::SHOWN, true) ? ['basis_needs_evidence'] : []),
             ...(isset($says['low'], $says['high']) && bccomp($says['low'], $says['high'], 3) > 0 ? ['low_above_high'] : []),
         ];
@@ -233,7 +233,7 @@ final readonly class ChanceDesk
             'nobody_answers' => $takesAYes && $to !== One::AWAITING && ($asked['person_id'] ?? null) === null,
             // Turning something down costs nothing and asks nobody.
             'no_yes_for_this' => $takesAYes && in_array($to, [One::REJECTED, One::DEFERRED, One::ABANDONED], true),
-            'money_not_yours' => ($sum !== null || $to === One::AWAITING) && ! $this->score->mayRead($by, $who->company, [Permissions::STRATEGY_VIEW_FINANCE]),
+            'money_not_yours' => ($sum !== null || $to === One::AWAITING) && ! $this->score->mayRead($by, (int) $who->company->id, [Permissions::STRATEGY_VIEW_FINANCE]),
         ]));
         $problems = in_array('no_such_step', $problems, true) ? ['no_such_step'] : [...$problems, ...$this->notHere($who, $asked['person_id'] ?? null, $one)];
 
@@ -261,7 +261,7 @@ final readonly class ChanceDesk
             $evidence !== null && $this->evidence->attach($held, $evidence, EvidenceKind::SUPPORTS);
             $version = $to === One::AWAITING ? $this->stages->version($held) : null;
 
-            if ($version !== null && ! $this->score->mayRead($by, $who->company, $version->needs)) {
+            if ($version !== null && ! $this->score->mayRead($by, (int) $who->company->id, $version->needs)) {
                 return ['part_not_shown'];
             }
 
@@ -355,7 +355,7 @@ final readonly class ChanceDesk
         return match (true) {
             $person === null => [],
             $one === null || ! WhoCanOwn::isOne($one, $who) => ['person_not_here'],
-            $of !== null && ! $this->score->mayRead($one, $who->company, $of->needs) => ['person_may_not_see_it'],
+            $of !== null && ! $this->score->mayRead($one, (int) $who->company->id, $of->needs) => ['person_may_not_see_it'],
             default => [],
         };
     }

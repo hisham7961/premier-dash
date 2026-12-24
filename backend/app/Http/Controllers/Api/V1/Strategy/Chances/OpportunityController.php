@@ -44,9 +44,9 @@ final class OpportunityController extends Controller
     private const PER_PAGE = 25;
 
     /** Ranked by priority as each reader sees it, which only works over all of them at once. */
-    private const RANKED_AT_MOST = 1000;
+    public const RANKED_AT_MOST = 1000;
 
-    private const ON_A_BOARD = 12;
+    public const ON_A_BOARD = 12;
 
     /** Somebody else was there first, or it waits for somebody: look again and save again. */
     private const CONFLICTS = ['somebody_was_faster', 'somebody_wrote_a_newer_one', 'waits_for_an_answer', 'look_is_under_way', 'is_known_already'];
@@ -72,7 +72,7 @@ final class OpportunityController extends Controller
             $rows = $found->forPage($page, $perPage)->get()->map(fn (One $one): array => $this->answer->row($one, $entity, $reader))->all();
         }
 
-        return response()->json(['data' => $rows, 'meta' => ['total' => $total, 'page' => $page, 'pages' => max(1, (int) ceil($total / $perPage)), 'withheld' => $this->answer->isWithheld($reader, $entity), 'look' => $this->newestLook($entity, $reader)]]);
+        return response()->json(['data' => $rows, 'meta' => ['total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'last_page' => max(1, (int) ceil($total / $perPage)), 'withheld' => $this->answer->isWithheld($reader, $entity), 'look' => $this->newestLook($entity, $reader)]]);
     }
 
     /** The same by stages, the first of each. */
@@ -191,11 +191,11 @@ final class OpportunityController extends Controller
     /** What was learned, the newest first, with what it was said about before it began. */
     public function lessons(Request $request, LegalEntity $entity): JsonResponse
     {
-        $page = StrategyOpportunityReview::query()->where('kind', StrategyOpportunityReview::OUTCOME)->whereHas('opportunity')->with(['opportunity.owner', 'writtenBy'])->orderByDesc('id')->paginate(self::PER_PAGE);
+        $page = StrategyOpportunityReview::query()->where('kind', StrategyOpportunityReview::OUTCOME)->whereHas('opportunity')->with(['opportunity.owner', 'opportunity.legalEntity', 'writtenBy'])->orderByDesc('id')->paginate(self::PER_PAGE);
 
         return response()->json([
             'data' => array_map(fn (StrategyOpportunityReview $one): array => [...ChanceAnswer::review($one), 'opportunity' => $this->answer->row($one->opportunity, $entity, $request->user())], $page->items()),
-            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()],
+            'meta' => ['total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(), 'withheld' => $this->answer->isWithheld($request->user(), $entity)],
         ]);
     }
 
@@ -234,7 +234,7 @@ final class OpportunityController extends Controller
         $stage = $asked['stage'] ?? 'open';
         $like = '%'.addcslashes(mb_strtolower(trim((string) ($asked['words'] ?? ''))), '%_\\').'%';
 
-        return One::query()->with('owner')
+        return One::query()->with(['owner', 'legalEntity'])
             ->when($stage === 'open', static fn (Builder $all): Builder => $all->whereIn('stage', One::OPEN))
             ->when($stage === 'settled', static fn (Builder $all): Builder => $all->whereIn('stage', One::SETTLED)->whereNull('joined_to_id'))
             ->when(in_array($stage, One::STAGES, true), static fn (Builder $all): Builder => $all->where('stage', $stage))
@@ -252,7 +252,7 @@ final class OpportunityController extends Controller
      */
     private function ranked(array $all, LegalEntity $entity, User $reader): array
     {
-        $scored = array_map(fn (One $one): array => [$one, $this->score->forReader($one, $entity, $reader)], array_values($all));
+        $scored = array_map(fn (One $one): array => [$one, $this->score->forReader($one, $reader)], array_values($all));
         usort($scored, static fn (array $a, array $b): int => match (true) {
             $a[1]->value === null && $b[1]->value === null => bccomp($b[1]->coverage, $a[1]->coverage, 4),
             $a[1]->value === null => 1,

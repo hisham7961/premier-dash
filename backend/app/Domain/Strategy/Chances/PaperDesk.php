@@ -11,7 +11,6 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Figures\CompanyFigures;
-use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Watching\WhoCanOwn;
 use App\Models\StrategyEvidence;
@@ -27,8 +26,8 @@ use Illuminate\Support\Facades\DB;
 final readonly class PaperDesk
 {
     public function __construct(
-        private PaperReading $reading,
-        private ReadsTheLaw $law,
+        private WhatAPaperShows $reading,
+        private LawOfThePlace $law,
         private EvidenceDesk $evidence,
         private CompanyFigures $figures,
         private FigureRead $read,
@@ -52,13 +51,13 @@ final readonly class PaperDesk
             return [...$problems, ...$wrong];
         }
 
-        $country = $of->country ?? $who->company->country_code ?? 'BH';
-        $law = $this->law->standing($who->company, $country);
+        $country = LawOfThePlace::country($of);
+        $law = $this->law->standing($of);
         $content = [...$content, 'measures' => array_map(fn (array $one): array => [...$one, 'baseline' => $this->baseline($who, $one)], array_values($content['measures'] ?? []))];
         $gaps = $this->reading->gaps($content, $figures, $law);
         $says = [
             'language' => $language, 'content' => $content, 'figures' => $figures, 'gaps' => $gaps, 'verdict' => $this->reading->verdict($who, $of, $content, $figures, $gaps, $law),
-            'law' => PaperReading::law($law, $country, $this->clock->today($who->company)->toDateString()), 'engine_version' => $figures['alternatives'][$figures['chosen']]['engine_version'] ?? null,
+            'law' => WhatAPaperShows::law($law, $country, $this->clock->today($who->company)->toDateString()), 'engine_version' => $figures['alternatives'][$figures['chosen']]['engine_version'] ?? null,
             'profile_version_id' => $who->versionId,
         ];
 
@@ -148,7 +147,7 @@ final readonly class PaperDesk
         $unknown = array_diff($metrics, CompanyFigures::ids()) !== [];
         $needs = $unknown ? [] : $this->figures->needs($who->company, $metrics);
 
-        if ($unknown || ! $this->score->mayRead($by, $who->company, $needs)) {
+        if ($unknown || ! $this->score->mayRead($by, (int) $who->company->id, $needs)) {
             $problems[] = 'measure_not_found';
         }
 
@@ -161,7 +160,7 @@ final readonly class PaperDesk
         }
 
         $chosen = array_filter($content['alternatives'], static fn (array $one): bool => $one['is_chosen'] ?? false);
-        $problems = [...$problems, ...(count($chosen) > 1 ? ['one_way_is_chosen'] : []), ...(in_array(PaperReading::DO_NOTHING, array_column($content['alternatives'], 'key'), true) ? [] : ['doing_nothing_is_a_way'])];
+        $problems = [...$problems, ...(count($chosen) > 1 ? ['one_way_is_chosen'] : []), ...(in_array(WhatAPaperShows::DO_NOTHING, array_column($content['alternatives'], 'key'), true) ? [] : ['doing_nothing_is_a_way'])];
 
         return [array_values(array_unique([Permissions::STRATEGY_VIEW_FINANCE, ...$of->needs, ...$needs, ...$evidence->flatMap(static fn (StrategyEvidence $one): array => $one->needs)->all()])), array_values(array_unique($problems))];
     }
