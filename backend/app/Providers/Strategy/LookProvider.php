@@ -14,10 +14,12 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Discovery\GoesOnLooking;
 use App\Domain\Strategy\Discovery\LooksByItself;
 use App\Domain\Strategy\Discovery\Relevance;
+use App\Domain\Strategy\Ports\KnowsWhoIsNamed;
 use App\Domain\Strategy\Scoring\ScoreModels;
 use App\Domain\Strategy\Watching\HearsForTheResearch;
 use App\Domain\Strategy\Watching\LookInTheCenter;
 use App\Domain\Strategy\Watching\WatchesByItself;
+use App\Jobs\Strategy\FollowJoinedParty;
 use App\Jobs\Strategy\MatchFindsAgain;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,7 +29,11 @@ final class LookProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->afterResolving(ScoreModels::class, static fn (ScoreModels $models) => $models->register(Relevance::model()));
-        $this->app->bind(HearsForTheResearch::class, static fn (): HearsForTheResearch => new HearsForTheResearch(static fn (int $company) => MatchFindsAgain::dispatch($company)));
+        $this->app->bind(KnowsWhoIsNamed::class, NamesOnRecord::class);
+        $this->app->bind(HearsForTheResearch::class, static fn (): HearsForTheResearch => new HearsForTheResearch(
+            static fn (int $company) => MatchFindsAgain::dispatch($company),
+            static fn (int $company, int $went) => FollowJoinedParty::dispatch($company, $went),
+        ));
         $this->app->tag([GoesOnLooking::class, LooksByItself::class, WatchesByItself::class], TakesATurn::class);
         $this->app->tag([HearsForTheResearch::class], HearsOfAChange::class);
         $this->app->tag([LookInTheCenter::class], [TellsTheTower::class, SaysWhatWaits::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class]);

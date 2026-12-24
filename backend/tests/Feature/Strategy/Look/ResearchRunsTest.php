@@ -16,7 +16,9 @@ use App\Domain\Strategy\Discovery\LooksByItself;
 use App\Domain\Strategy\Discovery\ResearchRuns;
 use App\Domain\Strategy\Discovery\SourcesCompared;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Parties\PublicPlace;
+use App\Domain\Strategy\Watching\Watchlists;
 use App\Models\StrategyFind;
 use App\Models\StrategyParty;
 use App\Models\StrategyResearchRun;
@@ -79,6 +81,26 @@ final class ResearchRunsTest extends TestCase
         $this->look($this->ours, new Aim('competitor'));
         $this->assertSame($read, count($this->asked()), 'What a person refused is not read again.');
         $this->assertSame(StrategyFind::REJECTED, $this->finds($this->ours)['shop.example.test']->decision());
+    }
+
+    /** Two sites turn out to be of one firm. What is known and followed of the one that went goes on under the one that stayed. */
+    #[Test]
+    public function what_was_found_and_is_followed_of_somebody_goes_on_under_whoever_they_were_joined_with(): void
+    {
+        $this->web(['one.test/' => self::shopPage('Lamia Beauty', self::SHOP, ['Velvet Lipstick' => '4.500']), 'two.test/' => self::shopPage('Dalal Cosmetics', self::SHOP, ['Silk Lipstick' => '4.700'])]);
+        $this->searchFinds(['' => ['https://one.test/', 'https://two.test/']]);
+        $this->look($this->ours, new Aim('competitor', languages: ['en']));
+        [$stays, $goes] = [$this->finds($this->ours)['one.test'], $this->finds($this->ours)['two.test']];
+        $lists = app(Watchlists::class);
+        $list = $this->unattended($this->ours, fn () => $lists->make($this->known($this->ours), ['name' => 'Dalal', 'about' => 'party', 'strategy_party_id' => $goes->strategy_party_id], $this->owner));
+        [$item, $problems] = $this->unattended($this->ours, fn (): array => $lists->follow($list, $this->known($this->ours), ['kind' => 'site', 'name' => 'Their shop', 'address' => 'https://two.test/', 'strategy_party_id' => $goes->strategy_party_id], $this->owner));
+        $this->assertSame([], $problems);
+
+        $this->unattended($this->ours, fn () => app(PartyBook::class)->merge($stays->party, $goes->party, $this->owner, 'One firm'));
+
+        $this->assertSame(array_fill(0, 3, $stays->strategy_party_id), $this->unattended($this->ours, static fn (): array => [$goes->refresh()->strategy_party_id, $list->refresh()->strategy_party_id, $item->refresh()->strategy_party_id]));
+        $this->unattended($this->ours, fn () => app(FindsDesk::class)->decide($goes, StrategyFind::CONFIRMED, $this->owner, null));
+        $this->assertSame([StrategyFind::CONFIRMED, StrategyFind::CONFIRMED], array_map(static fn (StrategyFind $one): string => $one->decision(), array_values($this->finds($this->ours))));
     }
 
     #[Test]
