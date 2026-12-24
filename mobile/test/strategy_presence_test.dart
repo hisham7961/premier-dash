@@ -1,0 +1,632 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
+
+import 'legal_screen.dart';
+import 'strategy_screen.dart';
+
+const _at = '/strategy/companies/1/presence';
+
+const _pages = {
+  'legal.overview': 'open',
+  'legal.inbox': 'open',
+  'strategy.knowledge': 'open',
+  'strategy.assets': 'open',
+  'strategy.presence': 'open',
+  'strategy.presenceSite': 'open',
+  'strategy.channels': 'open',
+  'strategy.reputation': 'open',
+  'strategy.brandScore': 'open',
+  'strategy.presenceAdvice': 'open',
+};
+
+/// Everything somebody who works with the public presence may do.
+const _mayAll = [
+  'strategy.view',
+  'strategy.manage_watchlists',
+  'strategy.evaluate_sources',
+  'strategy.prepare',
+  'strategy.use_ai',
+];
+
+/// The answers of the server to every page of the piece.
+Map<String, Object> _answers() => {
+  _at: centerAnswer('presence'),
+  '$_at/sites/1': centerAnswer('presence-sites-one'),
+  '$_at/sites/1/pages': centerAnswer('presence-sites-one-pages'),
+  '$_at/findings': centerAnswer('presence-findings'),
+  '$_at/findings/2': centerAnswer('presence-findings-one'),
+  '$_at/channels': centerAnswer('presence-channels'),
+  '$_at/channels/2': centerAnswer('presence-channels-one'),
+  '$_at/channels/2/posts': centerAnswer('presence-channels-one-posts'),
+  '$_at/channels/2/exports': centerAnswer('presence-channels-one-exports'),
+  '$_at/channels/3': centerAnswer('presence-channels-3'),
+  '$_at/channels/3/exports': centerAnswer('presence-channels-one-exports'),
+  '$_at/mentions': centerAnswer('presence-mentions'),
+  '$_at/mentions/1': centerAnswer('presence-mentions-one'),
+  '$_at/score': centerAnswer('presence-score'),
+  '$_at/advice': centerAnswer('presence-advice'),
+  '$_at/advice/1': centerAnswer('presence-advice-one'),
+  '$_at/advice/1/people': centerAnswer('presence-advice-one-people'),
+  '$_at/evidence': centerAnswer('presence-evidence'),
+};
+
+Map<String, dynamic> _changed(String name, void Function(Map<String, dynamic> data) change) {
+  final answer = centerAnswer(name);
+  change(answer['data'] as Map<String, dynamic>);
+
+  return answer;
+}
+
+/// A list of the server with only those rows of it that [holds] is true of.
+Map<String, dynamic> _only(String name, bool Function(Map<String, dynamic> row) holds) {
+  final answer = centerAnswer(name);
+  final rows = [
+    for (final row in answer['data'] as List)
+      if (holds(row as Map<String, dynamic>)) row,
+  ];
+
+  return {
+    ...answer,
+    'data': rows,
+    'meta': {...answer['meta'] as Map, 'total': rows.length},
+  };
+}
+
+Future<LegalScreen> _open(
+  WidgetTester tester,
+  String page, {
+  Map<String, String> at = const {},
+  Map<String, Object> answers = const {},
+  List<String> permissions = _mayAll,
+  String locale = 'en',
+  Size size = const Size(390, 9000),
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+}) => openStrategy(
+  tester,
+  page: (auth, filters) => strategyModule(page)!.opens(auth, filters, at),
+  pages: _pages,
+  answers: {..._answers(), ...answers},
+  permissions: permissions,
+  locale: locale,
+  size: size,
+  textScale: textScale,
+  brightness: brightness,
+);
+
+Iterable<Asked> _sent(LegalScreen screen) => screen.asked.where((one) => one.method != 'GET');
+
+const _everyPage = <(String, Map<String, String>)>[
+  ('strategy.presence', {}),
+  ('strategy.presenceSite', {'site': '1'}),
+  ('strategy.presenceSite', {'site': '1', 'tab': 'answers'}),
+  ('strategy.presenceSite', {'site': '1', 'tab': 'pages'}),
+  ('strategy.presenceSite', {'site': '1', 'tab': 'beside'}),
+  ('strategy.presenceSite', {'site': '1', 'finding': '2'}),
+  ('strategy.channels', {}),
+  ('strategy.channels', {'channel': '2'}),
+  ('strategy.channels', {'channel': '2', 'tab': 'beside'}),
+  ('strategy.channels', {'channel': '2', 'tab': 'own'}),
+  ('strategy.channels', {'channel': '2', 'tab': 'postsOf'}),
+  ('strategy.channels', {'channel': '3'}),
+  ('strategy.channels', {'channel': '3', 'tab': 'own'}),
+  ('strategy.channels', {'channel': '3', 'tab': 'voices'}),
+  ('strategy.reputation', {}),
+  ('strategy.reputation', {'mention': '1'}),
+  ('strategy.brandScore', {}),
+  ('strategy.presenceAdvice', {}),
+  ('strategy.presenceAdvice', {'advice': '1'}),
+];
+
+void main() {
+  group('every page', () {
+    testWidgets('reads from right to left, narrow, with large text and in the dark', (
+      tester,
+    ) async {
+      for (final (page, at) in _everyPage) {
+        final screen = await _open(
+          tester,
+          page,
+          at: at,
+          locale: 'ar',
+          size: const Size(320, 24000),
+          textScale: 1.6,
+          brightness: Brightness.dark,
+        );
+        expect(tester.takeException(), isNull, reason: '$page $at');
+        expect(screen.driftingFigures(), isEmpty, reason: '$page $at');
+        for (final line in screen.lines) {
+          expect(
+            line,
+            isNot(matches(RegExp(r'strategy\.\w+\.|\bnull\b|\{\w+\}'))),
+            reason: '$page $at',
+          );
+        }
+      }
+    });
+
+    testWidgets('offers nothing to somebody who may only read', (tester) async {
+      for (final (page, at) in _everyPage) {
+        final screen = await _open(tester, page, at: at, permissions: const ['strategy.view']);
+        for (final act in const [
+          'Look now',
+          'Set aside',
+          'Name a page',
+          'Dealt with',
+          'Note where it was taken up',
+          'Take it up',
+          'Drop it',
+          'Edit the draft',
+          'Write a draft',
+          'Have it worded',
+          'Open a task',
+          'Actions',
+        ]) {
+          expect(screen.lines, isNot(contains(act)), reason: '$page $at');
+        }
+        expect(find.byTooltip('Actions'), findsNothing, reason: '$page $at');
+      }
+    });
+
+    testWidgets('says what went wrong, and shows no figure in its place', (tester) async {
+      for (final (page, at) in _everyPage) {
+        final screen = await _open(
+          tester,
+          page,
+          at: at,
+          answers: {for (final path in _answers().keys) path: 500},
+        );
+        expect(tester.takeException(), isNull, reason: '$page $at');
+        expect(screen.lines, isNot(contains('0')), reason: '$page $at');
+        expect(screen.lines, contains('Try again'), reason: '$page $at');
+      }
+    });
+
+    testWidgets('sends nothing out and offers nothing that would', (tester) async {
+      for (final (page, at) in _everyPage) {
+        final screen = await _open(tester, page, at: at);
+        for (final act in const ['Publish', 'Post', 'Send', 'Schedule', 'Reply']) {
+          expect(screen.lines, isNot(contains(act)), reason: '$page $at');
+        }
+        expect(_sent(screen), isEmpty, reason: '$page $at');
+      }
+    });
+  });
+
+  group('the presence', () {
+    testWidgets('of a company whose profile names nothing leads to the profile', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.presence',
+        answers: {
+          _at: _changed('presence', (data) {
+            data['sites'] = <dynamic>[];
+            data['channels'] = <dynamic>[];
+          }),
+        },
+      );
+      expect(screen.says('names no site and no channel yet'), isTrue);
+      expect(screen.lines, isNot(contains('Our sites')));
+      expect(screen.asked.where((one) => one.path.endsWith('/findings')), isEmpty);
+    });
+
+    testWidgets('says how a site answers out of how many visits, or how the last look went', (
+      tester,
+    ) async {
+      final known = await _open(tester, 'strategy.presence');
+      expect(known.says('83%'), isTrue);
+      expect(known.says('of 6 visits'), isTrue);
+
+      final unknown = await _open(
+        tester,
+        'strategy.presence',
+        answers: {
+          _at: _changed('presence', (data) {
+            final site = (data['sites'] as List).single as Map<String, dynamic>;
+            site['state'] = 'blocked';
+            (site['answered'] as Map)['percent'] = null;
+            data['score'] = null;
+          }),
+        },
+      );
+      expect(unknown.says('%'), isFalse);
+      expect(unknown.lines, contains('Could not be read'));
+      expect(unknown.lines, contains('Too little is known for one'));
+    });
+
+    testWidgets('lists what is open first, says so, and shows all of it on demand', (tester) async {
+      final screen = await _open(tester, 'strategy.presence');
+      Asked asked() => screen.asked.lastWhere((one) => one.path.endsWith('/findings'));
+      expect(asked().query, containsPair('state', 'open'));
+      expect(screen.lines, contains('State: Open'));
+
+      await screen.tap('Show all');
+      expect(asked().query, containsPair('state', 'all'));
+    });
+
+    testWidgets('a list with a second page has a way to it', (tester) async {
+      final answer = centerAnswer('presence-findings');
+      answer['meta'] = {'total': 60, 'page': 1, 'pages': 2};
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1'},
+        answers: {'$_at/findings': answer},
+      );
+      await screen.tap('Load more');
+      expect(screen.asked.last.query, containsPair('page', '2'));
+      expect(screen.asked.last.query, containsPair('place', '1'));
+    });
+  });
+
+  group('one site', () {
+    testWidgets('a page that was not read says so of what it lacks', (tester) async {
+      final answer = centerAnswer('presence-sites-one-pages');
+      final page = (answer['data'] as List).first as Map<String, dynamic>;
+      page
+        ..['build'] = null
+        ..['milliseconds'] = null
+        ..['state'] = 'failed';
+      answer['data'] = [page];
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1', 'tab': 'pages'},
+        answers: {'$_at/sites/1/pages': answer},
+      );
+      expect(screen.times('Not known'), 2);
+      expect(screen.lines, isNot(contains('Nothing')));
+    });
+
+    testWidgets('is asked to be looked at once, and nothing is said to have been found', (
+      tester,
+    ) async {
+      final answer = Completer<Object>();
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1'},
+        answers: {'POST $_at/places/1/look': (Asked _) => answer.future},
+      );
+      await tester.tap(find.text('Look now'));
+      await tester.pump();
+      await tester.tap(find.text('Look now'), warnIfMissed: false);
+      await screen.settle();
+      expect(_sent(screen), hasLength(1));
+      answer.complete((
+        202,
+        {
+          'data': {'is_queued': true},
+        },
+      ));
+      await screen.settle();
+      expect(screen.says('It is being looked at'), isTrue);
+    });
+
+    testWidgets('a finding is set aside with a reason', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1', 'finding': '2'},
+        answers: {
+          'POST $_at/findings/2/decision': {'data': <String, dynamic>{}},
+        },
+      );
+      expect(screen.lines, contains('Fact'));
+      await screen.tap('Set aside');
+      await screen.tap('Set aside');
+      expect(_sent(screen), isEmpty);
+      await screen.enter('Reason', 'Agreed with the shop');
+      await screen.tap('Set aside');
+      expect(_sent(screen).single.body, {
+        'decision': 'set_aside',
+        'because': 'Agreed with the shop',
+      });
+    });
+
+    testWidgets('a question of law keeps the path of the page it was taken up on', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1', 'finding': '2'},
+        answers: {
+          '$_at/findings/2': _changed(
+            'presence-findings-one',
+            (data) => data['asks_the_law'] = true,
+          ),
+          'PUT $_at/findings/2/law-link': {'data': <String, dynamic>{}},
+        },
+      );
+      expect(screen.lines, contains('Open the compliance center'));
+      await screen.tap('Note where it was taken up');
+      await screen.enter(
+        'Address of the page in the compliance center',
+        'https://dash.example.test/legal/rules/4?tab=notes',
+      );
+      await screen.tap('Note where it was taken up');
+      expect(_sent(screen).single.body, {'link': '/legal/rules/4?tab=notes'});
+    });
+  });
+
+  group('a channel', () {
+    testWidgets('a reaction that is hidden is unknown and not nought', (tester) async {
+      final screen = await _open(tester, 'strategy.channels', at: const {'channel': '2'});
+      expect(screen.lines, contains('210'));
+      expect(screen.times('Not known'), 2);
+      expect(screen.lines, isNot(contains('0')));
+    });
+
+    testWidgets('stands beside a competitor only where the two compare', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2', 'tab': 'beside'},
+      );
+      expect(screen.says('Views'), isTrue);
+      expect(screen.says('Likes'), isFalse);
+
+      final apart = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2', 'tab': 'beside'},
+        answers: {
+          '$_at/channels/2': _changed('presence-channels-one', (data) {
+            final peer = (data['beside_peers'] as List).single as Map<String, dynamic>;
+            for (final one in peer['reactions'] as List) {
+              (one as Map)['compares'] = false;
+            }
+          }),
+        },
+      );
+      expect(apart.says('Views'), isFalse);
+      expect(apart.lines, isNot(contains('410')));
+    });
+
+    testWidgets('posts of a competitor are asked for at their own channel', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2', 'tab': 'postsOf'},
+        answers: {'$_at/channels/5/posts': centerAnswer('presence-channels-one-posts')},
+      );
+      expect(screen.says('None shown'), isTrue);
+      await screen.tap('Filters');
+      await screen.tap('Whose posts');
+      await screen.tap('Quay Films');
+      await screen.tap('Apply');
+      expect(screen.asked.last.path, '$_at/channels/5/posts');
+      expect(screen.asked.last.query, isNot(contains('of')));
+    });
+  });
+
+  group('the reputation', () {
+    testWidgets('takes up what a link asks for and says how strong the signs are', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.reputation',
+        at: const {'issue': 'any', 'state': 'open'},
+      );
+      expect(screen.asked.last.query, containsPair('issue', 'any'));
+      expect(screen.says('Weak signs'), isTrue);
+      expect(screen.says('About delivery: 2 pages on 2 sites'), isTrue);
+      expect(screen.lines, contains('State: To look at'));
+    });
+
+    testWidgets('no word of the page accuses anybody', (tester) async {
+      for (final at in const [
+        <String, String>{},
+        {'mention': '1'},
+      ]) {
+        final screen = await _open(tester, 'strategy.reputation', at: at);
+        for (final line in screen.lines) {
+          expect(line.toLowerCase(), isNot(matches(RegExp('imitat|counterfeit|fake|fraud|steal'))));
+        }
+      }
+    });
+
+    testWidgets('a page is named, and one of our own is refused with the reason', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.reputation',
+        answers: {
+          'POST $_at/mentions': (
+            422,
+            {
+              'message': 'Refused',
+              'problems': ['is_our_own_page'],
+              'details': [
+                {'en': 'This is one of our own pages.', 'ar': 'هذه من صفحاتنا.'},
+              ],
+            },
+          ),
+        },
+      );
+      await screen.tap('Name a page');
+      await screen.enter('Address', 'https://rosalie.example.test');
+      await screen.tap('Read the page');
+      expect(_sent(screen).single.body, {'address': 'https://rosalie.example.test'});
+      expect(screen.lines, contains('This is one of our own pages.'));
+    });
+
+    testWidgets('a mention is dealt with', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.reputation',
+        at: const {'mention': '1'},
+        answers: {
+          'POST $_at/mentions/1/decision': {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap('Dealt with');
+      await screen.tap('Dealt with');
+      expect(_sent(screen).single.body, {'state': 'looked_at'});
+    });
+  });
+
+  group('the brand score', () {
+    testWidgets('says all six parts with their weight, and that it is no opinion', (tester) async {
+      final screen = await _open(tester, 'strategy.brandScore');
+      expect(screen.asked.where((one) => one.path.endsWith('/score')).single.query, {'days': '90'});
+      expect(screen.says('neither sales nor what people think'), isTrue);
+      expect(screen.times('Weight'), 6);
+      expect(screen.lines, contains('Our shop'));
+      await screen.tap('30 days');
+      expect(screen.asked.last.query, {'days': '30'});
+    });
+
+    testWidgets('under its least coverage it has a reason and no value', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.brandScore',
+        answers: {
+          '$_at/score': _changed('presence-score', (data) {
+            final score = data['score'] as Map<String, dynamic>;
+            score
+              ..['value'] = null
+              ..['coverage'] = '40.00'
+              ..['why_none'] = {
+                'key': 'x',
+                'text': 'Less than 60% of it is known.',
+                'text_ar': 'المعروف أقل من 60%.',
+              };
+            final part = (score['parts'] as List).first as Map<String, dynamic>;
+            part
+              ..['value'] = null
+              ..['missing'] = {
+                'key': 'y',
+                'text': 'No address was looked at.',
+                'text_ar': 'لم يُنظر في عنوان.',
+              };
+            data['trend'] = null;
+            data['kept_id'] = null;
+          }),
+        },
+      );
+      expect(screen.lines, contains('Less than 60% of it is known.'));
+      expect(screen.lines, contains('No address was looked at.'));
+      expect(screen.lines, contains('Not known'));
+      expect(screen.says('84.6'), isFalse);
+      expect(screen.lines, isNot(contains('Open the evidence')));
+    });
+
+    testWidgets('draws only days that were worked out the same way', (tester) async {
+      Map<String, dynamic> days(List<int> versions) => _changed('presence-score', (data) {
+        (data['trend'] as Map<String, dynamic>)['points'] = [
+          for (final (at, version) in versions.indexed)
+            {
+              'on': '2027-06-0${at + 1}',
+              'value': '8$at.00',
+              'coverage': '100.00',
+              'model_version': version,
+            },
+        ];
+      });
+      final one = await _open(
+        tester,
+        'strategy.brandScore',
+        answers: {
+          '$_at/score': days([1, 1, 1, 1]),
+        },
+      );
+      expect(find.byType(TrendChart), findsOneWidget);
+      expect(one.says('From 80 on 1 Jun 2027 to 83 on 4 Jun 2027'), isTrue);
+
+      final other = await _open(
+        tester,
+        'strategy.brandScore',
+        answers: {
+          '$_at/score': days([1, 1, 2, 2]),
+        },
+      );
+      expect(find.byType(TrendChart), findsNothing);
+      expect(other.lines, contains('Another method from here on'));
+    });
+  });
+
+  group('the advice', () {
+    testWidgets('of one site is that of the company it was opened on', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceAdvice',
+        at: const {'place': '1'},
+        answers: {'/strategy/companies/2/presence/advice': _only('presence-advice', (_) => false)},
+      );
+      expect(screen.asked.last.query, containsPair('place', '1'));
+      expect(screen.asked.last.query, containsPair('state', 'live'));
+      expect(screen.lines, contains('Only for one site.'));
+
+      await screen.tap('First Trading');
+      await screen.tap('Second Retail');
+      expect(screen.asked.last.path, '/strategy/companies/2/presence/advice');
+      expect(screen.asked.last.query, isNot(contains('place')));
+      expect(screen.lines, isNot(contains('Only for one site.')));
+    });
+
+    testWidgets('names its effect as supposed, and its draft is copied and not sent', (
+      tester,
+    ) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+        call,
+      ) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+
+        return null;
+      });
+      final screen = await _open(tester, 'strategy.presenceAdvice', at: const {'advice': '1'});
+      expect(screen.lines, contains('Supposed and not measured.'));
+      await screen.tap('Copy the draft');
+      expect(copied, startsWith('Do you know Rose shampoo 250 ml?'));
+      expect(_sent(screen), isEmpty);
+    });
+
+    testWidgets('is taken up, and somebody quicker is told', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceAdvice',
+        at: const {'advice': '1'},
+        answers: {
+          'POST $_at/advice/1/state': (
+            409,
+            {
+              'message': 'Refused',
+              'problems': ['not_from_here'],
+              'details': [
+                {'en': 'Somebody was quicker.', 'ar': 'سبقك أحد.'},
+              ],
+            },
+          ),
+        },
+      );
+      await screen.tap('Take it up');
+      expect(_sent(screen).single.body, {'state': 'taken'});
+      expect(screen.lines, contains('Somebody was quicker.'));
+    });
+
+    testWidgets('becomes a task of somebody by a number', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceAdvice',
+        at: const {'advice': '1'},
+        answers: {
+          'POST $_at/advice/1/task': (
+            201,
+            {
+              'data': {'task_id': 40},
+            },
+          ),
+        },
+      );
+      await screen.tap('Open a task');
+      await screen.tap('Who does it');
+      await screen.tap('Noura Invented');
+      await screen.tap('Open a task');
+      expect(_sent(screen).single.body, {'assigned_to': 3});
+    });
+  });
+}
