@@ -205,6 +205,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'a parameter, nothing is written, and what comes out names which record and never '
                 .'what it says.',
         ],
+        'Domain/Strategy/Center/StrategySwitch.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The door of the strategic center asks for which of the companies somebody named, and was '
+                .'found to hold, it is on. That is before the request is held to them, so the scope is still '
+                .'what they chose elsewhere. It is given the ids, answers with those of them, and says nothing else.',
+        ],
         'Console/Commands/PruneLegalDocuments.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The nightly schedule has to learn which entities hold a document whose '
@@ -675,7 +681,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
         }
 
         sort($callers);
-        self::assertSame(['Domain/Legal/Work/Inbox.php', 'Http/Controllers/Api/V1/Legal/LegalChoiceController.php'], $callers);
+        self::assertSame([
+            'Domain/Legal/Work/Inbox.php', 'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
+            // For which of their companies the strategic center is on, by name. No figure is on that page.
+            'Http/Controllers/Api/V1/Strategy/Center/SwitchController.php',
+        ], $callers);
         self::assertStringContainsString(
             "'forms' => \$entities->runOverGranted(\$request->user(), self::formsHeld(...)),",
             (string) file_get_contents(app_path('Http/Controllers/Api/V1/Legal/LegalChoiceController.php')),

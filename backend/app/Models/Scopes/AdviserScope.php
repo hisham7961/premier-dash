@@ -28,13 +28,22 @@ final class AdviserScope implements Scope
 {
     public function apply(Builder $builder, Model $model): void
     {
-        if (! AdviserAssignments::decidesAbout($model->getTable())) {
+        $ofTheStrategy = str_starts_with($model->getTable(), 'strategy_');
+
+        if (! $ofTheStrategy && ! AdviserAssignments::decidesAbout($model->getTable())) {
             return;
         }
 
         $reader = app(LegalEntityContext::class)->user() ?? app(EngagementInForce::class)->holder();
 
         if ($reader === null || ! $reader->isFromOutside()) {
+            return;
+        }
+
+        // No engagement reaches into the strategic center, by whatever way somebody came.
+        if ($ofTheStrategy) {
+            $builder->whereRaw('1 = 0');
+
             return;
         }
 

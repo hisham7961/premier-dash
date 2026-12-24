@@ -91,6 +91,8 @@ and held by `ModuleBoundaryTest`.
 | `Quality` | The Data Quality Center's conditions | `Analytics`, `Business`, `Money`, `Odoo`, `Reconciliation`, `Tax` |
 | `Reconciliation` | What Odoo and the mirror each make the money add up to | `Money`, `Odoo`, `Sync` |
 | `Reporting` | Report definitions, record sources, PDF/XLSX/CSV exporters, export jobs | `Access`, `Analytics`, `Budgeting`, `Business`, `Intelligence`, `Money`, `Quality`, `Tax` |
+| `Research` | V5's public retrieval, for law as for strategy: addresses and rules for hosts, reading, rendering, search, extraction, pages with their versions, public observations, visits, and the limits of all of it as a port. Its rows are shared and name nobody | — |
+| `Strategy` | V5's Strategic Intelligence Center: the switch, the profile of a company in versions, evidence, scores, outside parties, and the ports and interfaces its parts meet in | `Access`, `Approvals`, `Intelligence`, `Money` |
 | `Support` | Redaction, figure formatting, data versioning | `Money` |
 | `Sync` | Jobs, checkpoints, cursors, mappers, error capture | `Business`, `Money`, `Odoo`, `Tax` |
 | `Tax` | Tax categories, classification, registration consistency | `Access` |
@@ -113,6 +115,13 @@ rests on what one person put up and another approved. Everything else keeps comp
 apart as before. It reads the mirrored ledgers through `Reporting\Statements`, and what the registers
 of legal entities know comes to it through two ports answered in `app/Providers/Consolidation`, so it
 imports neither `Legal` nor `Odoo`.
+
+`Strategy` works no money out: a figure comes from the engines through `Strategy\Figures`, and nothing in
+it reads a mirrored table. It imports neither `Legal` nor `Ai` nor `Odoo`; what they know comes through the
+ports in `Strategy\Ports`, answered in `app/Providers/Strategy`, each with an answer of its own while nobody
+stands behind it. `Research` knows of neither officer, and no row of it says who asked or why. While the
+parts of both are being built, what else they may come to import stands in `ModuleBoundaryTest`, under
+`STILL_TO_COME`.
 
 **This table was wrong in both directions until the pre-V4 review.** It had nine rows for a tree
 with seventeen directories — silent about `Intelligence` and `Ai`, the two largest — and the

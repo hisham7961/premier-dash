@@ -11,6 +11,7 @@ use App\Providers\LegalServiceProvider;
 use App\Providers\NotificationServiceProvider;
 use App\Providers\OdooServiceProvider;
 use App\Providers\RecoveryServiceProvider;
+use App\Providers\StrategyServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -24,4 +25,5 @@ return [
     NotificationServiceProvider::class,
     OdooServiceProvider::class,
     RecoveryServiceProvider::class,
+    StrategyServiceProvider::class,
 ];

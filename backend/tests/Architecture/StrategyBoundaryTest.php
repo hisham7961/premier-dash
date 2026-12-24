@@ -1,0 +1,196 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Standing;
+use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\ReadWithItsNeeds;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ReadsTheLegalCode;
+use Tests\TestCase;
+
+/**
+ * What the strategic center and the public research under it may never do, whoever adds to them.
+ *
+ * `ModuleBoundaryTest` holds which modules they may name. This holds what could be done without naming one.
+ */
+final class StrategyBoundaryTest extends TestCase
+{
+    use ReadsTheLegalCode;
+    use RefreshDatabase;
+
+    private const PLACES = ['Domain/Strategy', 'Domain/Research', 'Providers/Strategy', 'Http/Controllers/Api/V1/Strategy', 'Http/Resources/Strategy', 'Http/Requests/Strategy'];
+
+    /** Who is in a set of books, which everything here is told apart by. It is no figure. */
+    private const NAMES_THE_BOOKS = ['companies'];
+
+    /**
+     * Tables of the center that conclude nothing from what a reader might not see, so that no row of them
+     * says which permissions it takes.
+     */
+    private const CONCLUDES_NOTHING = [
+        'strategy_companies' => 'whether the center is on',
+        'strategy_evidence_links' => 'two numbers, and the evidence behind one says what it takes',
+        'strategy_score_models' => 'weights somebody approved',
+    ];
+
+    #[Test]
+    public function nothing_in_them_reaches_odoo(): void
+    {
+        $found = [];
+
+        foreach ($this->code() as $path => $code) {
+            foreach (self::waysOut($code) as $way) {
+                $found[] = $path.' '.$way;
+            }
+        }
+
+        $this->assertSame([], $found);
+    }
+
+    /** A figure comes from the engines, which know what may be added to what. */
+    #[Test]
+    public function nothing_in_them_reads_a_mirrored_table(): void
+    {
+        $mirrored = array_values(array_filter(
+            Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false),
+            static fn (string $table): bool => ! in_array($table, self::NAMES_THE_BOOKS, true) && Schema::hasColumns($table, ['odoo_id', 'synced_at']),
+        ));
+        $this->assertGreaterThan(20, count($mirrored));
+
+        $models = array_filter($this->models(), static fn (string $model): bool => in_array((new $model)->getTable(), $mirrored, true));
+        $this->assertGreaterThan(20, count($models));
+
+        $found = [];
+
+        foreach ($this->code() as $path => $code) {
+            foreach ($models as $model) {
+                if (preg_match('/\buse '.preg_quote($model, '/').'\b/', $code) === 1) {
+                    $found[] = $path.' reads '.class_basename($model);
+                }
+            }
+
+            preg_match_all('/(?:table|from|[jJ]oin)\(\s*[\'"](\w+)/', $code, $named);
+            $found = [...$found, ...array_map(static fn (string $table): string => $path.' reads '.$table, array_intersect($named[1], $mirrored))];
+        }
+
+        $this->assertSame([], $found);
+    }
+
+    /** A public page is read by `Research`, behind its rules for hosts. */
+    #[Test]
+    public function the_center_opens_no_address_itself(): void
+    {
+        $found = array_keys(array_filter($this->code(), static fn (string $code, string $path): bool => ! str_starts_with($path, 'Domain/Research/')
+            && preg_match('/\bHttp::|\bGuzzleHttp\b|\bcurl_\w+\(|\bfsockopen\(|file_get_contents\(\s*[\'"]https?:/', $code) === 1, ARRAY_FILTER_USE_BOTH));
+
+        $this->assertSame([], $found);
+    }
+
+    /** Pages of the public are shared, and one that said for whom it was read would tell the others. */
+    #[Test]
+    public function nothing_in_research_knows_a_company(): void
+    {
+        foreach (Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false) as $table) {
+            if (preg_match('/^research_(?:pages|page_versions|observations|hosts)$/', $table) === 1) {
+                $this->assertSame([], array_intersect(Schema::getColumnListing($table), ['company_id', 'legal_entity_id', 'user_id', 'asked_by', 'odoo_connection_id']), $table);
+            }
+        }
+
+        $knows = array_keys(array_filter(Arr::where($this->code(), static fn (string $code, string $path): bool => str_starts_with($path, 'Domain/Research/')),
+            static fn (string $code): bool => preg_match('/App\\\\Domain\\\\(?:Legal|Strategy|Ai)\b/', $code) === 1));
+
+        $this->assertSame([], $knows);
+    }
+
+    #[Test]
+    public function every_table_of_the_center_is_of_one_company_and_says_what_it_takes(): void
+    {
+        $models = [];
+
+        foreach ($this->models() as $model) {
+            $models[(new $model)->getTable()] = $model;
+        }
+
+        $tables = array_values(array_filter(
+            Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false),
+            static fn (string $table): bool => str_starts_with($table, 'strategy_'),
+        ));
+        $this->assertGreaterThanOrEqual(8, count($tables));
+
+        foreach ($tables as $table) {
+            $of = Arr::first(Schema::getColumns($table), static fn (array $column): bool => $column['name'] === 'legal_entity_id');
+            $this->assertNotNull($of, $table.' does not say whose it is');
+            $this->assertFalse($of['nullable'], $table.' may leave open whose it is');
+
+            $uses = class_uses_recursive($models[$table] ?? $this->fail($table.' has no model'));
+            $this->assertContains(LegalEntityScoped::class, $uses, $table);
+
+            if (! isset(self::CONCLUDES_NOTHING[$table])) {
+                $this->assertContains(ReadWithItsNeeds::class, $uses, $table);
+                $this->assertTrue(Schema::hasColumn($table, 'needs'), $table);
+            }
+        }
+
+        $this->assertSame([], array_diff(array_keys(self::CONCLUDES_NOTHING), $tables));
+    }
+
+    /** The files are loaded by their names, so a sentence that is there in one language only is a key in the other. */
+    #[Test]
+    public function every_sentence_of_the_center_is_there_in_both_languages(): void
+    {
+        $files = array_map(basename(...), glob(lang_path('en/strategy_*.php')) ?: []);
+        $this->assertSame($files, array_map(basename(...), glob(lang_path('ar/strategy_*.php')) ?: []));
+        $this->assertContains('strategy_core.php', $files);
+
+        foreach ($files as $file) {
+            [$english, $arabic] = [Arr::dot(require lang_path('en/'.$file)), Arr::dot(require lang_path('ar/'.$file))];
+            $this->assertSame([], array_diff_key($english, $arabic) + array_diff_key($arabic, $english), $file);
+
+            foreach ($english as $key => $sentence) {
+                preg_match_all('/:([a-z_]+)/', (string) $sentence, $here);
+                preg_match_all('/:([a-z_]+)/', (string) $arabic[$key], $there);
+                $this->assertSame([], array_diff(array_unique($here[1]), $there[1]), $file.' '.$key);
+            }
+        }
+
+        foreach (['sections' => Section::ALL, 'standing' => Standing::ALL] as $list => $codes) {
+            $this->assertSame([], array_diff($codes, array_keys((array) trans('strategy_core.'.$list))), $list);
+        }
+    }
+
+    /** @return array<string, string> by its place under `app/`, without its comments */
+    private function code(): array
+    {
+        $code = [];
+
+        foreach (self::PLACES as $place) {
+            if (! is_dir(app_path($place))) {
+                continue;
+            }
+
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path($place), \FilesystemIterator::SKIP_DOTS)) as $file) {
+                $code[str_replace(app_path().'/', '', $file->getPathname())] = self::withoutItsComments((string) file_get_contents($file->getPathname()));
+            }
+        }
+
+        $this->assertGreaterThan(70, count($code), 'The modules were not found, so this reads nothing.');
+
+        return $code;
+    }
+
+    /** @return list<class-string<Model>> */
+    private function models(): array
+    {
+        $models = array_map(static fn (string $file): string => 'App\\Models\\'.basename($file, '.php'), glob(app_path('Models/*.php')) ?: []);
+
+        return array_values(array_filter($models, static fn (string $model): bool => is_subclass_of($model, Model::class) && ! (new \ReflectionClass($model))->isAbstract()));
+    }
+}

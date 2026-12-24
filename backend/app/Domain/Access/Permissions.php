@@ -646,6 +646,38 @@ final class Permissions
 
     public const BOOKS_EXPORT = 'books.export';
 
+    /*
+     * The Strategic Intelligence Center. All of them rest on the first, none is on a role, and an
+     * adviser from outside reaches no page of it.
+     */
+    public const STRATEGY_VIEW = 'strategy.view';
+
+    public const STRATEGY_MANAGE_PROFILE = 'strategy.manage_profile';
+
+    public const STRATEGY_MANAGE_ASSETS = 'strategy.manage_assets';
+
+    public const STRATEGY_MANAGE_WATCHLISTS = 'strategy.manage_watchlists';
+
+    public const STRATEGY_VIEW_SOURCES = 'strategy.view_sources';
+
+    public const STRATEGY_VIEW_FINANCE = 'strategy.view_finance';
+
+    public const STRATEGY_USE_AI = 'strategy.use_ai';
+
+    public const STRATEGY_EVALUATE_SOURCES = 'strategy.evaluate_sources';
+
+    public const STRATEGY_PREPARE = 'strategy.prepare';
+
+    public const STRATEGY_APPROVE = 'strategy.approve';
+
+    public const STRATEGY_EXPORT = 'strategy.export';
+
+    public const STRATEGY_VIEW_PORTFOLIO = 'strategy.view_portfolio';
+
+    public const STRATEGY_MANAGE_RESEARCH = 'strategy.manage_research';
+
+    public const STRATEGY_ADMINISTER = 'strategy.administer';
+
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
      *
@@ -705,6 +737,19 @@ final class Permissions
             self::LEGAL_VIEW_ADVERSE_EVENTS => self::LEGAL_VIEW,
             self::LEGAL_VIEW_PRIVILEGED => self::LEGAL_VIEW,
             self::ADMIN_APPROVE_PRIVATE_ODOO => self::ADMIN_MANAGE_ODOO,
+            self::STRATEGY_MANAGE_PROFILE => self::STRATEGY_VIEW,
+            self::STRATEGY_MANAGE_ASSETS => self::STRATEGY_VIEW,
+            self::STRATEGY_MANAGE_WATCHLISTS => self::STRATEGY_VIEW,
+            self::STRATEGY_VIEW_SOURCES => self::STRATEGY_VIEW,
+            self::STRATEGY_VIEW_FINANCE => self::STRATEGY_VIEW,
+            self::STRATEGY_USE_AI => self::STRATEGY_VIEW,
+            self::STRATEGY_EVALUATE_SOURCES => self::STRATEGY_VIEW,
+            self::STRATEGY_PREPARE => self::STRATEGY_VIEW,
+            self::STRATEGY_APPROVE => self::STRATEGY_VIEW,
+            self::STRATEGY_EXPORT => self::STRATEGY_VIEW,
+            self::STRATEGY_VIEW_PORTFOLIO => self::STRATEGY_VIEW,
+            self::STRATEGY_MANAGE_RESEARCH => self::STRATEGY_VIEW,
+            self::STRATEGY_ADMINISTER => self::STRATEGY_VIEW,
         ];
     }
 
@@ -1050,6 +1095,21 @@ final class Permissions
             self::TAX_APPROVE_RETURNS => ['tax', 'Approve returns', 'اعتماد الإقرارات', true, 'Approve a return somebody else prepared. Approving one sends nothing.', 'اعتماد إقرار أعدّه شخص آخر. والاعتماد لا يُرسل شيئاً.'],
             self::TAX_EXPORT => ['tax', 'Export tax information', 'تصدير المعلومات الضريبية', true, 'Take tax out of here in a file: a report, a working paper, a return or a package that carries it. Needs the permission to export as well.', 'إخراج المعلومات الضريبية في ملف: تقرير أو ورقة عمل أو إقرار أو حزمة تتضمنها. ويحتاج أيضاً إلى صلاحية التصدير.'],
             self::TAX_APPROVE_SETTINGS => ['tax', 'Approve changes to tax settings', 'اعتماد تغيير الإعدادات الضريبية', true, 'Decide on a change to a registration or a tax setting that somebody else asked for. Only the owner holds it until the owner gives it.', 'البتّ في تغيير على تسجيل أو إعداد ضريبي طلبه شخص آخر. ولا يملكها إلا المالك حتى يمنحها.'],
+
+            self::STRATEGY_VIEW => ['strategy', 'View the strategic center', 'عرض مركز الذكاء الاستراتيجي', false, 'Open the Strategic Intelligence Center for the companies this person holds whole: every book of the company, and not one of two. Figures, sources and drafts inside it ask for their own permissions.', 'فتح مركز الذكاء الاستراتيجي للشركات التي بين يدي هذا الشخص بكل دفاترها، لا بدفتر واحد من اثنين. وللأرقام والمصادر والمسودات داخله صلاحياتها.'],
+            self::STRATEGY_MANAGE_PROFILE => ['strategy', 'Manage the company profile', 'إدارة ملف الشركة وعلاماتها', false, 'Write down what the company is: activities, brands, offers, markets, goals and limits, and approve a version of it for the center to work from.', 'كتابة ما هي الشركة: أنشطتها وعلاماتها وما تعرضه وأسواقها وأهدافها وحدودها، واعتماد نسخة منه يعمل عليها المركز.'],
+            self::STRATEGY_MANAGE_ASSETS => ['strategy', 'Manage digital assets', 'إدارة الأصول الرقمية', false, 'The company\'s own websites, shops, social accounts and application pages, and what may be read there.', 'مواقع الشركة ومتاجرها وحساباتها الاجتماعية وصفحات تطبيقاتها، وما يجوز قراءته فيها.'],
+            self::STRATEGY_MANAGE_WATCHLISTS => ['strategy', 'Manage watchlists and ask for research', 'إدارة قوائم المتابعة وطلب البحث', false, 'Choose what is followed on the public web and what is left out, and ask for research. It spends out of the budget for research.', 'اختيار ما يُتابع على الويب العام وما يُستثنى، وطلب البحث. ويُصرف ذلك من ميزانية البحث.'],
+            self::STRATEGY_VIEW_SOURCES => ['strategy', 'View sources and research runs', 'عرض المصادر وعمليات البحث', false, 'Which public pages were read, what was searched for, when, and what could not be read.', 'الصفحات العامة التي قُرئت، وما بُحث عنه ومتى، وما تعذّرت قراءته.'],
+            self::STRATEGY_VIEW_FINANCE => ['strategy', 'View finance in the strategic center', 'عرض الأرقام المالية في المركز', true, 'Figures out of the books inside the center: in papers, plans, findings and scores. Each figure also needs the permission it needs everywhere else.', 'الأرقام المأخوذة من الدفاتر داخل المركز: في الدراسات والخطط والملاحظات والدرجات. ولكل رقم أيضاً صلاحيته المطلوبة في غير هذا الموضع.'],
+            self::STRATEGY_USE_AI => ['strategy', 'Use the strategic assistant', 'استخدام المساعد الاستراتيجي', false, 'Ask the strategic officer and have finished work put into words. Needs the permission to use the assistant as well.', 'سؤال المسؤول الاستراتيجي وصياغة ما اكتمل من عمل بالكلمات. ويحتاج أيضاً إلى صلاحية استخدام المساعد.'],
+            self::STRATEGY_EVALUATE_SOURCES => ['strategy', 'Confirm sources, parties and matches', 'تأكيد المصادر والأطراف والمطابقات', false, 'Say that a public source, a competitor, a supplier or a matched product is really what it was taken for, or turn it down.', 'الحكم بأن مصدراً عاماً أو منافساً أو مورّداً أو منتجاً مطابقاً هو فعلاً ما ظُنّ، أو رفضه.'],
+            self::STRATEGY_PREPARE => ['strategy', 'Prepare opportunities, plans and decisions', 'إعداد الفرص والخطط والقرارات', false, 'Draft opportunities, plans, decisions and the tasks that follow from them. Nothing drafted counts until it is approved.', 'صياغة الفرص والخطط والقرارات وما يتبعها من مهام. ولا يُعتدّ بمسودة حتى تُعتمد.'],
+            self::STRATEGY_APPROVE => ['strategy', 'Approve strategy', 'اعتماد الاستراتيجية', true, 'Approve a plan, a decision or the next stage of an opportunity, with its budget and its assumptions. Approving one carries nothing out.', 'اعتماد خطة أو قرار أو المرحلة التالية من فرصة، بميزانيتها وافتراضاتها. والاعتماد لا ينفّذ شيئاً.'],
+            self::STRATEGY_EXPORT => ['strategy', 'Export from the strategic center', 'تصدير من المركز الاستراتيجي', true, 'Take a paper, a plan, a comparison or a briefing out of here in a file. Needs the permission to export as well.', 'إخراج دراسة أو خطة أو مقارنة أو إحاطة في ملف. ويحتاج أيضاً إلى صلاحية التصدير.'],
+            self::STRATEGY_VIEW_PORTFOLIO => ['strategy', 'View several companies side by side', 'عرض عدة شركات جنباً إلى جنب', true, 'The companies this person holds whole, beside one another. Needs the permission to combine companies as well.', 'الشركات التي بين يدي هذا الشخص بكل دفاترها، جنباً إلى جنب. ويحتاج أيضاً إلى صلاحية عرض الشركات مجتمعة.'],
+            self::STRATEGY_MANAGE_RESEARCH => ['strategy', 'Manage research budgets and providers', 'إدارة ميزانيات البحث ومزوّديه', true, 'How much research may cost, who provides it, and stopping it.', 'كم يجوز أن يكلّف البحث، ومن يقدّمه، وإيقافه.'],
+            self::STRATEGY_ADMINISTER => ['strategy', 'Administer the strategic center', 'إدارة المركز الاستراتيجي', true, 'Turn the center on or off, for everybody and for each company, and set what the officer may do, what is guarded and how much each part of a score weighs.', 'تشغيل المركز أو إيقافه للجميع ولكل شركة، وتحديد ما يجوز للمسؤول الاستراتيجي، وما يُحرس، ووزن كل جزء من الدرجات.'],
         ];
     }
 
