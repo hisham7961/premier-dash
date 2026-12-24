@@ -201,6 +201,30 @@ void main() {
       expect(screen.lines, contains('Each currency by itself'));
     });
 
+    testWidgets('laid beside one another are not looked for in another company', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.plans',
+        at: const {'compare': '1,2'},
+        answers: {
+          '/strategy/companies/2/plans': {
+            'data': <dynamic>[],
+            'meta': {'total': 0, 'page': 1, 'per_page': 25, 'last_page': 1},
+          },
+        },
+      );
+      expect(find.byType(CompareCards), findsOneWidget);
+
+      await screen.tap('First Trading');
+      await screen.tap('Second Retail');
+      expect(find.byType(CompareCards), findsNothing);
+      expect(
+        screen.asked.map((one) => one.path),
+        isNot(contains('/strategy/companies/2/plan-comparison')),
+      );
+      expect(screen.says('There is no plan yet.'), isTrue);
+    });
+
     testWidgets('a draft is made from a question', (tester) async {
       final screen = await _open(
         tester,
