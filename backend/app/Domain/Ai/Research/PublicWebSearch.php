@@ -143,15 +143,15 @@ final class PublicWebSearch implements FindsPages
         $most = $choice->profile->per_request_ceiling;
 
         if ($allowance instanceof RunAllowance) {
-            return $this->budgets->takeOver((int) $allowance->receipt(), $choice->model, self::TOKENS_READ, self::TOKENS_BACK, self::SEARCHES, $most)
-                ?? $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, $most, $allowance->errand);
+            return $this->budgets->takeOver((int) $allowance->receipt(), $choice->model, self::TOKENS_READ, self::TOKENS_BACK, self::SEARCHES, ceiling: $most)
+                ?? $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, ceiling: $most, for: $allowance->errand);
         }
 
         if ($this->budgets->budgetsFor($payer) === []) {
             throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'No budget bounds what this search may cost.');
         }
 
-        return $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, $most);
+        return $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, ceiling: $most);
     }
 
     private function choice(): ?Choice

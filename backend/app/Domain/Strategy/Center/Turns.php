@@ -6,7 +6,6 @@ namespace App\Domain\Strategy\Center;
 
 use App\Domain\Access\Book;
 use App\Domain\Access\CompanyAuthority;
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Strategy\Contracts\Change;
@@ -45,7 +44,7 @@ final readonly class Turns
         private StrategySwitch $switch,
         private WorkTurns $turns,
         private LegalEntityContext $entities,
-        private CompanyContext $companies,
+        private InsideOneCompany $inside,
         private EntityClock $clock,
         private Changes $changes,
     ) {}
@@ -74,7 +73,7 @@ final readonly class Turns
      */
     public function due(LegalEntity $company): array
     {
-        return $this->inside($company, function () use ($company): array {
+        return $this->inside->run($company, function () use ($company): array {
             $now = CarbonImmutable::now($this->clock->zoneOf($company)['zone']);
             $due = [];
 
@@ -99,7 +98,7 @@ final readonly class Turns
     /** Take one, unless the center was turned off or paused meanwhile or somebody else has it. */
     public function take(int $entityId, string $name, string $slot): ?WorkTurn
     {
-        return $this->inside($entityId, function () use ($entityId, $name, $slot): ?WorkTurn {
+        return $this->inside->run($entityId, function () use ($entityId, $name, $slot): ?WorkTurn {
             $company = LegalEntity::query()->find($entityId);
 
             if ($company === null || ! $this->switch->worksFor($company)) {
@@ -138,7 +137,7 @@ final readonly class Turns
     /** Tell the parts that the mirror of a company has read something new since they last heard. */
     public function tellOfSync(LegalEntity $company): bool
     {
-        return $this->inside($company, function () use ($company): bool {
+        return $this->inside->run($company, function () use ($company): bool {
             $accounts = Company::query()->whereKey(CompanyAuthority::companiesBehind((int) $company->id))->pluck('odoo_connection_id')->filter()->unique()->all();
             $read = $accounts === [] ? null : SyncRun::query()->whereIn('odoo_connection_id', $accounts)
                 ->whereIn('status', ['succeeded', 'partial'])->whereNotNull('finished_at')->orderByDesc('finished_at')->value('finished_at');
@@ -187,25 +186,12 @@ final readonly class Turns
      */
     public function workFor(int $companyId, \Closure $work): void
     {
-        $this->inside($companyId, function () use ($companyId, $work): void {
+        $this->inside->run($companyId, function () use ($companyId, $work): void {
             $company = LegalEntity::query()->find($companyId);
 
             if ($company !== null && $this->switch->worksFor($company)) {
                 $work($company);
             }
         });
-    }
-
-    /**
-     * @template T
-     *
-     * @param  \Closure(): T  $work
-     * @return T
-     */
-    private function inside(LegalEntity|int $company, \Closure $work): mixed
-    {
-        $id = $company instanceof LegalEntity ? (int) $company->id : $company;
-
-        return $this->entities->runOnly($id, fn (): mixed => $this->companies->runOver(CompanyAuthority::companiesBehind($id), $work));
     }
 }

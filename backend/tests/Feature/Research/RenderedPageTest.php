@@ -118,6 +118,34 @@ final class RenderedPageTest extends TestCase
     }
 
     #[Test]
+    public function what_a_browser_asks_by_itself_goes_nowhere(): void
+    {
+        $this->web(['shop.example.test/' => ['body' => 'Said']]);
+        $this->theBrowserRuns();
+        // Its maker's news, and whatever the next release of it thinks of: nobody let the page through to them.
+        file_put_contents($this->folder.'/tries.mjs', strtr(<<<'JS'
+            import { connect } from 'node:net';
+            import { wayOut } from '%SERVICE%/way.mjs';
+
+            const way = await wayOut('http://127.0.0.1:%GATE%', 'https://shop.example.test/');
+            const to = (host) => new Promise((resolve) => {
+                const line = connect(Number(new URL(way.at).port), '127.0.0.1', () => line.write(`CONNECT ${host} HTTP/1.1\r\nHost: ${host}\r\n\r\n`));
+                line.once('data', (said) => { resolve(Number(said.toString().split(' ')[1])); line.destroy(); });
+                line.once('error', () => resolve(0));
+            });
+            const said = [await to('shop.example.test:443'), await to('home.example.test:443'), await to('SHOP.example.test.:443'), await to('shop.example.test:8443')];
+            way.letThrough('https://home.example.test/lib.js');
+            said.push(await to('home.example.test:443'));
+            way.close();
+            said.push(await to('shop.example.test:443'));
+            process.stdout.write(JSON.stringify(said));
+            JS, ['%SERVICE%' => (string) realpath(self::service()), '%GATE%' => (string) $this->gate]));
+
+        self::assertSame('[200,403,200,403,200,0]', shell_exec('node '.escapeshellarg($this->folder.'/tries.mjs')));
+        self::assertSame([['what' => 'not_a_public_name', 'host' => 'shop.example.test']], array_map(static fn (array $one): array => ['what' => $one['what'], 'host' => $one['host']], array_slice($this->gateSaid(), 1)));
+    }
+
+    #[Test]
     public function the_browser_sends_nothing_opens_nothing_and_stays_on_the_site(): void
     {
         $this->web(['shop.example.test/greedy' => ['body' => self::page(<<<'JS'
