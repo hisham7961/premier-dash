@@ -1,0 +1,573 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
+import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart';
+
+import 'legal_screen.dart';
+import 'strategy_screen.dart';
+
+const _at = '/strategy/companies/7/officer';
+const _pages = {
+  'strategy.officer': 'open',
+  'strategy.workspace': 'open',
+  'strategy.tower': 'open',
+  'strategy.briefings': 'open',
+  'strategy.plans': 'open',
+  'strategy.decisions': 'open',
+  'strategy.decision': 'open',
+};
+
+/// An answer of the server with something about it put in another state. The fixture stays as it is.
+Json _answer(String name, [void Function(Json data)? change]) {
+  final answer = jsonDecode(jsonEncode(centerAnswer(name))) as Json;
+  change?.call(answer['data'] as Json);
+
+  return answer;
+}
+
+Map<String, Object> _answers() => {
+  _at: _answer('officer'),
+  '$_at/runs': _answer2('officer-runs'),
+  '$_at/runs/30': _answer('officer-runs-one'),
+  '$_at/mandates': _answer2('officer-mandates'),
+  '$_at/mandates/5': _oneMandate(5),
+  '$_at/mandates/3': _oneMandate(3),
+  '$_at/workspace': _answer('officer-workspace'),
+  '/ai/conversations': _answer2('conversations'),
+  '/ai/conversations/7001': _answer('conversation'),
+  '/ai/capabilities': {
+    'data': {
+      'ask_about': {'kinds': <String>[], 'intents': <String, dynamic>{}},
+    },
+  },
+};
+
+/// One whose `data` is a list.
+Json _answer2(String name) => jsonDecode(jsonEncode(centerAnswer(name))) as Json;
+
+Json _oneMandate(int id) => {
+  'data': rowsOf(centerAnswer('officer-mandates')['data']).firstWhere((one) => one['id'] == id),
+};
+
+Future<LegalScreen> _open(
+  WidgetTester tester,
+  String page, {
+  Map<String, String> at = const {},
+  Map<String, Object> answers = const {},
+  Map<String, String> pages = _pages,
+  String locale = 'en',
+  Size size = const Size(390, 12000),
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+}) => openStrategy(
+  tester,
+  page: (auth, filters) {
+    filters.strategy
+      ..remember(mapOf(centerAnswer('center-companies')['data']))
+      ..chooseCompany(7);
+
+    return strategyModule(page)!.opens(auth, filters, at);
+  },
+  companies: centerAnswer('center-companies'),
+  pages: pages,
+  answers: {..._answers(), ...answers},
+  locale: locale,
+  size: size,
+  textScale: textScale,
+  brightness: brightness,
+);
+
+Iterable<Asked> _sent(LegalScreen screen) => screen.asked.where((one) => one.method != 'GET');
+
+Json _spoken(int conversation) => {
+  'data': {
+    'conversation': {'id': conversation, 'title': 'Standing', 'message_count': 2},
+    'question': {'id': 1, 'role': 'user', 'state': 'answered', 'content': 'How?'},
+    'message': {
+      'id': 2,
+      'role': 'assistant',
+      'state': 'answered',
+      'blocks': [
+        {'type': 'paragraph', 'text': 'It stands well.'},
+      ],
+    },
+  },
+};
+
+const _moved = (
+  409,
+  {
+    'message': 'Refused',
+    'problems': ['state_moved'],
+    'details': [
+      {'code': 'state_moved', 'en': 'It moved meanwhile.', 'ar': 'تغيّر في الأثناء.'},
+    ],
+  },
+);
+
+void main() {
+  testWidgets('every page reads from right to left, narrow, with large text and in the dark', (
+    tester,
+  ) async {
+    for (final (page, at) in const [
+      ('strategy.officer', <String, String>{}),
+      ('strategy.officer', {'run': '30'}),
+      ('strategy.officer', {'mandate': '5'}),
+      ('strategy.officer', {'mandate': '3'}),
+      ('strategy.workspace', <String, String>{}),
+      ('strategy.workspace', {'conversation': '7001'}),
+    ]) {
+      final screen = await _open(
+        tester,
+        page,
+        at: at,
+        locale: 'ar',
+        // A page that opens another is drawn as a picture on the way, which has an end at 16,384.
+        size: Size(320, page == 'strategy.officer' ? 30000 : 12000),
+        textScale: 1.6,
+        brightness: Brightness.dark,
+      );
+      expect(tester.takeException(), isNull, reason: '$page $at');
+      expect(screen.driftingFigures(), isEmpty, reason: '$page $at');
+      for (final line in screen.lines) {
+        expect(
+          line,
+          isNot(matches(RegExp(r'strategy\.\w+\.|\bnull\b|\{\w+\}'))),
+          reason: '$page $at',
+        );
+      }
+    }
+  });
+
+  // ─── The adviser ───
+
+  testWidgets('the day says first what asks for a yes, then what did not succeed and why', (
+    tester,
+  ) async {
+    final screen = await _open(tester, 'strategy.officer');
+    final lines = screen.lines;
+
+    expect(lines, contains('It is working'));
+    expect(screen.says('Pieces of work begun: 7. Minutes of work: 34.'), isTrue);
+    final order = [
+      'Asks before it goes on',
+      'Not done, or only in part',
+      'Being done',
+      'Done',
+    ].map(lines.indexOf).toList();
+    expect(order, everyElement(isNonNegative));
+    expect(order, [...order]..sort());
+    expect(screen.says('It is tried again, three times at most.'), isTrue);
+    expect(screen.says('Tried 3 times'), isTrue);
+    expect(screen.says('What came of it rests on records that are not open to you.'), isTrue);
+
+    // The rest is opened by whoever looks for it.
+    expect(lines, isNot(contains('Going on with research runs')));
+    await screen.tap('Left out (1)');
+    expect(screen.says('Somebody was asked and said no.'), isTrue);
+    expect(screen.says('Answered by Khaled Al Mutairi'), isTrue);
+  });
+
+  testWidgets('a piece of work goes ahead or is left out by whoever may answer it', (tester) async {
+    for (final (label, yes) in const [('Go ahead', true), ('Leave it out', false)]) {
+      final screen = await _open(
+        tester,
+        'strategy.officer',
+        answers: {
+          'POST $_at/steps/18/answer': {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap(label);
+      expect(_sent(screen).single.body, {'yes': yes});
+      expect(screen.asked.where((one) => one.path == _at), hasLength(2));
+    }
+
+    final reader = await _open(
+      tester,
+      'strategy.officer',
+      answers: {
+        _at: _answer('officer', (officer) => mapOf(officer['may'])['answer_steps'] = false),
+      },
+    );
+    expect(reader.lines, contains('Asks before it goes on'));
+    expect(reader.lines, isNot(contains('Go ahead')));
+  });
+
+  testWidgets('it is paused until a day, and what does not go stands where it was asked', (
+    tester,
+  ) async {
+    final screen = await _open(tester, 'strategy.officer', answers: {'POST $_at/pause': _moved});
+    await screen.tap('Pause');
+    expect(_sent(screen), isEmpty);
+    await screen.enter('Reason', 'Stocktaking');
+    await screen.tap('Pause');
+    expect(_sent(screen).single.body, {'because': 'Stocktaking'});
+    expect(screen.says('It moved meanwhile.'), isTrue);
+  });
+
+  testWidgets('paused, it says since when, by whom and why, and can go on', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.officer',
+      answers: {
+        _at: _answer('officer', (officer) {
+          officer['state'] = 'paused';
+          officer['pause'] = {
+            'since': '2026-12-20T09:00:00+03:00',
+            'until': null,
+            'by': 'Noura Al Sabah',
+            'because': 'We count the stock.',
+          };
+          mapOf(officer['may']).addAll({'pause': false, 'resume': true});
+        }),
+        'POST $_at/resume': {'data': <String, dynamic>{}},
+      },
+    );
+    expect(screen.lines, containsAll(['Paused', 'Until somebody lets it go on']));
+    expect(screen.lines, containsAll(['Noura Al Sabah', 'We count the stock.']));
+    expect(screen.lines, isNot(contains('Pause')));
+    await screen.tap('Let it go on');
+    await screen.tap('Let it go on');
+    expect(_sent(screen).single.path, '$_at/resume');
+  });
+
+  testWidgets('stopped, it has no mandate, and the usual one is not said to hold', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.officer',
+      answers: {
+        _at: _answer('officer', (officer) {
+          officer.addAll({
+            'state': 'stopped',
+            'is_usual': true,
+            'mandate': null,
+            'proposed': null,
+            'today': null,
+            'pause': {
+              'since': '2026-12-20T09:00:00+03:00',
+              'until': null,
+              'by': null,
+              'because': null,
+            },
+          });
+          mapOf(officer['lists'])['alone'] = <dynamic>[];
+          officer['may'] = {'administer': false, 'propose': false, 'answer_steps': false};
+        }),
+        '$_at/mandates': {'data': <dynamic>[]},
+      },
+    );
+    expect(screen.lines, contains('Stopped'));
+    expect(screen.says('It has no mandate since it was stopped.'), isTrue);
+    expect(screen.says('the usual one holds'), isFalse);
+    expect(screen.lines, contains('Nothing. It does no work by itself now.'));
+    expect(screen.says('Nothing yet. Each piece of work is listed here'), isTrue);
+    expect(screen.lines, isNot(contains('Until somebody lets it go on')));
+    expect(screen.lines, isNot(contains('Earlier mandates')));
+    expect(find.byType(FilledButton), findsNothing);
+  });
+
+  testWidgets('a mandate stands word for word and is approved by the fingerprint of it', (
+    tester,
+  ) async {
+    final proposed = mapOf(mapOf(centerAnswer('officer')['data'])['proposed']);
+    for (final (page, at) in const [
+      ('strategy.officer', <String, String>{}),
+      ('strategy.officer', {'mandate': '5'}),
+    ]) {
+      final screen = await _open(
+        tester,
+        page,
+        at: at,
+        answers: {
+          'POST $_at/mandates/5/approve': {'data': <String, dynamic>{}},
+        },
+      );
+      for (final line in listOf(mapOf(proposed['in_words'])['text'])) {
+        expect(screen.lines, contains('$line'));
+      }
+      expect(screen.says('It may open tasks when somebody says yes'), isTrue);
+      await screen.tap('Approve');
+      expect(_sent(screen), isEmpty);
+      await screen.tap('Approve');
+      expect(_sent(screen).single.body, {'digest': mapOf(proposed['approval'])['digest']});
+    }
+  });
+
+  testWidgets('refusing a mandate says why, and one’s own is only taken back', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.officer',
+      answers: {'POST $_at/mandates/5/refuse': _moved},
+    );
+    await screen.tap('Refuse');
+    await screen.tap('Refuse');
+    expect(_sent(screen), isEmpty);
+    await screen.enter('Reason', 'Too much at once');
+    await screen.tap('Refuse');
+    expect(mapOf(_sent(screen).single.body)['note'], 'Too much at once');
+    expect(screen.says('It moved meanwhile.'), isTrue);
+
+    final own = await _open(
+      tester,
+      'strategy.officer',
+      answers: {
+        _at: _answer(
+          'officer',
+          (officer) =>
+              mapOf(mapOf(officer['proposed'])['approval'])
+                  .addAll({'may_answer': false, 'may_take_back': true}),
+        ),
+        'POST $_at/mandates/5/withdraw': {'data': <String, dynamic>{}},
+      },
+    );
+    expect(own.lines, isNot(contains('Approve')));
+    expect(own.lines, contains('Somebody else who administers the center decides about it.'));
+    await own.tap('Take back');
+    await own.tap('Take back');
+    expect(_sent(own).single.path, '$_at/mandates/5/withdraw');
+  });
+
+  testWidgets('names are told only where they were sent, and the others are counted', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.officer',
+      answers: {
+        _at: _answer('officer', (officer) {
+          final mandate = mapOf(officer['mandate']);
+          mandate['responsible'] = {'id': 3, 'name': null, 'may_answer_for_it': false};
+          mandate['hears'] = [
+            {'id': 3, 'name': null},
+            {'id': 5, 'name': 'Noura Al Sabah'},
+          ];
+        }),
+      },
+    );
+    expect(screen.lines, contains('The name is not shown to you'));
+    expect(screen.lines, contains('Noura Al Sabah, Others whose names are not shown to you: 1'));
+    expect(screen.says('May no longer administer the center.'), isTrue);
+  });
+
+  testWidgets('what is only not in the mandate is told apart from what none can allow', (
+    tester,
+  ) async {
+    final screen = await _open(tester, 'strategy.officer');
+    await screen.tap(screen.lines.firstWhere((line) => line.startsWith('Never does (')));
+    final lines = screen.lines;
+
+    expect(screen.times('Not in the mandate of this company'), 1);
+    expect(
+      lines[lines.indexOf('Not in the mandate of this company') + 2],
+      'Tasks in this platform',
+    );
+    // Things under one reason stand under it once.
+    expect(lines.where((line) => line == 'No mandate can allow this.'), hasLength(1));
+    expect(
+      lines.where((line) => line == 'People decide and do this outside this platform.'),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('a day out of the list opens on a page of its own, and one that is gone says so', (
+    tester,
+  ) async {
+    final screen = await _open(tester, 'strategy.officer');
+    expect(screen.says('Begun: 25, Minutes: 71'), isTrue);
+    await screen.tap('21 Dec 2026');
+    expect(screen.asked.where((one) => one.path == '$_at/runs/30'), hasLength(1));
+    expect(screen.lines, contains('What it did on 21 Dec 2026'));
+
+    final gone = await _open(
+      tester,
+      'strategy.officer',
+      at: const {'run': '30'},
+      answers: {'$_at/runs/30': 404},
+    );
+    expect(gone.lines, contains('That day is not on record for this company.'));
+  });
+
+  testWidgets('without the right to the center’s records nothing of the adviser is drawn', (
+    tester,
+  ) async {
+    final screen = await _open(tester, 'strategy.officer', answers: {_at: 403});
+    expect(screen.lines, isNot(contains('Now')));
+    expect(screen.lines, isNot(contains('Its mandate')));
+  });
+
+  // ─── The workspace ───
+
+  testWidgets('a question to begin with is asked with the company in view', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      answers: {'POST /ai/conversations/ask': _spoken(80)},
+    );
+    expect(screen.asked.last.query, {'about': 'strategy_company:7'});
+    await screen.tap('What changed in the last 30 days?');
+
+    final asked = mapOf(_sent(screen).single.body);
+    expect(asked, {
+      'question': 'What changed in the last 30 days?',
+      'context': {'kind': 'strategy_company', 'id': '7'},
+      'entities': [7],
+      'companies': [1],
+    });
+    expect(screen.lines, contains('It stands well.'));
+    // It stands among the earlier ones once it was answered.
+    expect(screen.asked.where((one) => one.path == '/ai/conversations').length, greaterThan(1));
+  });
+
+  testWidgets('without a model the reason and the pages that need none stand there', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      answers: {
+        '$_at/workspace': _answer('officer-workspace', (place) {
+          place['may_ask'] = false;
+          place['why_not'] = {
+            'key': 'not_set_up',
+            'en': 'No approved model is set up.',
+            'ar': 'لا نموذج معتمدًا بعد.',
+          };
+        }),
+      },
+      pages: const {
+        'strategy.officer': 'open',
+        'strategy.workspace': 'open',
+        'strategy.plans': 'open',
+      },
+    );
+    expect(screen.lines, containsAll(['Nothing can be asked now', 'No approved model is set up.']));
+    expect(screen.lines, containsAll(['Plans', 'Strategy adviser']));
+    expect(screen.lines, isNot(contains('Decision board')));
+    await screen.tap('What changed in the last 30 days?');
+    expect(_sent(screen), isEmpty);
+    expect(find.byType(ConversationScreen), findsNothing);
+
+    // What was asked before is read all the same, and nothing can be written there.
+    await screen.tap('What waits for a decision, and until when?');
+    expect(find.byType(TextField), findsNothing);
+    expect(screen.says('Two matters wait.'), isTrue);
+    expect(screen.lines, contains('No approved model is set up.'));
+  });
+
+  testWidgets(
+    'a conversation that is gone is told, and a title that is withheld is no lack of one',
+    (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.workspace',
+        at: const {'conversation': '7001'},
+        answers: {'/ai/conversations/7001': 404, 'POST /ai/conversations/ask': _spoken(80)},
+      );
+      expect(screen.lines, contains('This conversation is not there any more'));
+      await screen.enter('Ask about the strategy of this company', 'How do we stand?');
+      await screen.tap('Ask');
+      expect(mapOf(_sent(screen).single.body)['conversation_id'], isNull);
+    },
+  );
+
+  // ─── Answers of the adviser ───
+
+  testWidgets('a line of an answer is marked as what it is, and the draft offered is made once', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      at: const {'conversation': '7001'},
+      pages: const {'strategy.workspace': 'open'},
+      answers: {
+        'POST /strategy/companies/7/decisions': {
+          'data': {'id': 12},
+        },
+      },
+    );
+    for (final mark in const ['Draft', 'Suggestion', 'Approved decision']) {
+      expect(screen.lines, contains(mark));
+    }
+    expect(screen.lines, contains('Plan for Oman 2027'));
+
+    await screen.tap('Create the draft');
+    final sent = _sent(screen).single;
+    expect(sent.path, '/strategy/companies/7/decisions');
+    expect(mapOf(sent.body)['question'], 'Move the spring campaign?');
+    expect(screen.lines, isNot(contains('Create the draft')));
+    expect(screen.says('The draft is made.'), isTrue);
+  });
+
+  testWidgets('the assistant leads into the workspace, and a talk about strategy goes on there', (
+    tester,
+  ) async {
+    Future<LegalScreen> assistant(
+      Widget Function(AuthController auth, FiltersController filters) page,
+      String state,
+    ) => openStrategy(
+      tester,
+      page: (auth, filters) => page(auth, filters),
+      pages: {'strategy.workspace': state},
+      companies: centerAnswer('center-companies'),
+      answers: {
+        ..._answers(),
+        '/ai/status': {
+          'data': {'ready': true, 'blockers': <String>[]},
+        },
+      },
+    );
+
+    final list = await assistant(
+      (auth, filters) => AssistantScreen(auth: auth, filters: filters),
+      'open',
+    );
+    await list.tap('Questions about strategy: the strategic workspace');
+    expect(list.asked.map((one) => one.path), contains('$_at/workspace'));
+
+    final closed = await assistant(
+      (auth, filters) => AssistantScreen(auth: auth, filters: filters),
+      'off',
+    );
+    expect(closed.says('the strategic workspace'), isFalse);
+
+    final talk = await assistant(
+      (auth, filters) => ConversationScreen(auth: auth, filters: filters, conversation: 7001),
+      'open',
+    );
+    await talk.tap('Go on in the strategic workspace');
+    expect(talk.asked.map((one) => one.path), contains('$_at/workspace'));
+    // The same conversation, with its company in view.
+    expect(talk.asked.where((one) => one.path == '/ai/conversations/7001'), hasLength(2));
+    expect(talk.lines, contains('About Rosalie Trading'));
+  });
+
+  testWidgets('a short table marks its lines as well', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      at: const {'conversation': '7001'},
+      answers: {
+        '/ai/conversations/7001': _answer('conversation', (talk) {
+          final table = rowsOf(rowsOf(talk['messages'])[1]['blocks'])[1];
+          (table['columns'] as List).removeWhere(
+            (column) => const {'says', 'on'}.contains(mapOf(column)['key']),
+          );
+        }),
+      },
+    );
+    expect(find.byType(Table), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Table), matching: find.widgetWithText(StatusChip, 'Draft')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    expect(screen.lines, contains('Plan for Oman 2027'));
+  });
+}

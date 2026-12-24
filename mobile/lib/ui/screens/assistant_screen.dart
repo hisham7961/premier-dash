@@ -39,6 +39,7 @@ import 'customers_screen.dart';
 import 'legal/answer_offer.dart';
 import 'legal/legal_basis.dart';
 import 'legal/legal_links.dart';
+import 'legal/paper_pieces.dart' show LinkText;
 import 'record_detail_screens.dart';
 import 'reports_screen.dart';
 import 'suppliers_screen.dart';
@@ -97,6 +98,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
               icon: const Icon(Icons.add_comment_outlined, size: 18),
               label: Text(strings('assistant.new')),
             ),
+            if (legalLink(
+                  context,
+                  '/strategy/workspace',
+                  auth: widget.auth,
+                  filters: widget.filters,
+                )
+                case final open?)
+              LinkText(strings('strategy.cso.fromAssistant'), onTap: open),
             const SizedBox(height: 16),
 
             if (opening.conversations.isEmpty)
@@ -166,6 +175,10 @@ class ConversationAbout {
     required this.goneBody,
     required this.keep,
     this.mayListen = true,
+    this.inView = const {},
+    this.body,
+    this.placeholder,
+    this.closed,
   });
 
   /// `{kind, id, range}`, sent with every question. The server holds it against this reader.
@@ -174,6 +187,12 @@ class ConversationAbout {
 
   /// What stands there before anything was asked.
   final String opener;
+
+  /// What an answer covers, under that. The assistant's own words without it.
+  final String? body;
+
+  /// What stands in the empty box. The assistant's own words without it.
+  final String? placeholder;
 
   /// Said where the conversation the page kept was deleted. The next question begins another.
   final String goneTitle;
@@ -185,6 +204,12 @@ class ConversationAbout {
 
   /// Whether this reader may ask by voice there.
   final bool mayListen;
+
+  /// Whose records are read, `{entities, companies}`, where that is not left to what the reader chose for the app.
+  final Map<String, dynamic> inView;
+
+  /// Why nothing can be asked now. What was asked before is read all the same.
+  final String? closed;
 }
 
 class ConversationScreen extends StatefulWidget {
@@ -194,6 +219,7 @@ class ConversationScreen extends StatefulWidget {
     required this.filters,
     this.conversation,
     this.about,
+    this.first,
     this.microphone,
     this.speaker,
   });
@@ -204,6 +230,9 @@ class ConversationScreen extends StatefulWidget {
 
   /// Null for a conversation about whatever the reader asks.
   final ConversationAbout? about;
+
+  /// A question somebody chose on the page this was opened from. It is asked at once.
+  final String? first;
 
   /// The microphone and the voice, injectable so the screen can be tested without a device.
   /// Null means the real ones, built on first use — a recorder is not created until somebody
@@ -284,6 +313,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
     _id = _kept = widget.conversation;
     if (_id != null) _load();
     _loadLimits();
+    if (widget.first case final question? when !_isClosed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _question.text = question;
+        _ask();
+      });
+    }
   }
 
   /// What the server will take. Asked once, on open: the answer decides which file types the
@@ -334,12 +370,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   Speaker get _voiceOut => _speaker ??= widget.speaker ?? DeviceSpeaker();
 
+  /// Nothing can be asked now, and what was asked before is only read.
+  bool get _isClosed => widget.about?.closed != null;
+
   /// Whether the microphone is offered at all.
   ///
   /// Two separate facts the screen must not conflate: the owner's gateway has a model approved
   /// to hear confidential audio, and nothing is already in flight. A button that is always
   /// there and always refuses is worse than no button.
-  bool get _hears => _voice.input && widget.about?.mayListen != false;
+  bool get _hears => !_isClosed && _voice.input && widget.about?.mayListen != false;
 
   bool get _canListen => _hears && !_sending && !_transcribing && !_uploading;
 
@@ -565,10 +604,28 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if (await about.keep(conversation)) _kept = conversation;
   }
 
+  /// Where a conversation about strategy goes on with its company in view. It stays the one it is.
+  Future<void> Function()? _strategyAt(BuildContext context) {
+    if (widget.about != null || _sending) return null;
+    if (!_messages.any((turn) => turn.answeredBy?['agent'] == 'strategy_officer')) return null;
+    final company = _messages
+        .map((turn) => turn.askedAbout)
+        .where((about) => about?.kind == 'strategy_company')
+        .lastOrNull
+        ?.id;
+
+    return legalLink(
+      context,
+      '/strategy/workspace?${company == null ? '' : 'entity=$company&'}conversation=$_id',
+      auth: widget.auth,
+      filters: widget.filters,
+    );
+  }
+
   /// Sends what is written, or one of the questions the server offers about this subject.
   Future<void> _ask({String? intent}) async {
     final asked = intent == null ? _question.text.trim() : _offers.labelFor(intent);
-    if (asked.length < 2 || _sending) return;
+    if (asked.length < 2 || _sending || _isClosed) return;
 
     // Shown straight away so the screen answers the tap, and replaced by the server's own
     // record of the turn when it comes back. On failure it is taken away again and the
@@ -601,6 +658,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         question: intent == null ? asked : null,
         intent: intent,
         context: widget.about?.context,
+        inView: widget.about?.inView ?? const {},
         conversation: _id,
         attachments: _carried.toList(),
       );
@@ -988,7 +1046,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                   : widget.about?.opener ?? strings('assistant.openerTitle'),
                               body: _isGone
                                   ? widget.about!.goneBody
-                                  : strings('assistant.openerBody'),
+                                  : widget.about?.body ?? strings('assistant.openerBody'),
                             ),
                           ),
                         for (final message in _messages)
@@ -1008,7 +1066,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             reading: _reading == message.id,
                           ),
                         if (widget.about?.context['kind'] case final String kind
-                            when !_sending && _loadFailure == null)
+                            when !_sending && !_isClosed && _loadFailure == null)
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -1020,6 +1078,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 ),
                             ],
                           ),
+                        if (_strategyAt(context) case final open?)
+                          LinkText(strings('strategy.cso.goOnThere'), onTap: open),
                       ],
                     ),
             ),
@@ -1037,7 +1097,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 ),
               ),
 
-            AttachmentBar(files: _files, carried: _carried, onToggle: _carry, onManage: _manage),
+            if (widget.about?.closed case final why?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                child: Text(
+                  why,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.warning),
+                ),
+              ),
+
+            if (!_isClosed)
+              AttachmentBar(files: _files, carried: _carried, onToggle: _carry, onManage: _manage),
 
             // While the microphone is live the screen says so, in words, with a clock and a
             // dot that moves with the reader's own voice.
@@ -1072,83 +1142,84 @@ class _ConversationScreenState extends State<ConversationScreen> {
             else if (_transcribed)
               TranscriptNote(heardAs: _heardAs),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  // Only where the server accepts files at all. A paperclip that leads to a
-                  // refusal is worse than no paperclip.
-                  if (_limits.usable)
-                    IconButton(
-                      tooltip: strings('assistant.attach'),
-                      // Held to a 44pt tap target but no wider: two icons and a button either
-                      // side of the box left the box itself too narrow to read a question in.
-                      visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                      padding: EdgeInsets.zero,
-                      onPressed: _sending || _uploading ? null : _attach,
-                      icon: _uploading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.attach_file_rounded, size: 20),
-                    ),
-                  // Only where the owner's gateway has a model approved to hear confidential
-                  // audio. A microphone that is always there and always refuses is worse than
-                  // none, so the button is absent rather than disabled.
-                  //
-                  // It starts a recording and never ends one. While the microphone is live the
-                  // strip above owns both ways out, because one recording with two stop
-                  // buttons in two places is how a reader ends up pressing neither.
-                  if (_hears && !_listening)
-                    IconButton(
-                      tooltip: strings('assistant.speak'),
-                      visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                      padding: EdgeInsets.zero,
-                      onPressed: _canListen ? _listen : null,
-                      icon: const Icon(Icons.mic_rounded, size: 20),
-                    ),
-                  Expanded(
-                    child: TextField(
-                      controller: _question,
-                      enabled: !_sending,
-                      minLines: 1,
-                      maxLines: 4,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _ask(),
-                      decoration: InputDecoration(
-                        hintText: strings('assistant.placeholder'),
-                        border: const OutlineInputBorder(),
-                        isDense: true,
+            if (!_isClosed)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // Only where the server accepts files at all. A paperclip that leads to a
+                    // refusal is worse than no paperclip.
+                    if (_limits.usable)
+                      IconButton(
+                        tooltip: strings('assistant.attach'),
+                        // Held to a 44pt tap target but no wider: two icons and a button either
+                        // side of the box left the box itself too narrow to read a question in.
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                        padding: EdgeInsets.zero,
+                        onPressed: _sending || _uploading ? null : _attach,
+                        icon: _uploading
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.attach_file_rounded, size: 20),
+                      ),
+                    // Only where the owner's gateway has a model approved to hear confidential
+                    // audio. A microphone that is always there and always refuses is worse than
+                    // none, so the button is absent rather than disabled.
+                    //
+                    // It starts a recording and never ends one. While the microphone is live the
+                    // strip above owns both ways out, because one recording with two stop
+                    // buttons in two places is how a reader ends up pressing neither.
+                    if (_hears && !_listening)
+                      IconButton(
+                        tooltip: strings('assistant.speak'),
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                        padding: EdgeInsets.zero,
+                        onPressed: _canListen ? _listen : null,
+                        icon: const Icon(Icons.mic_rounded, size: 20),
+                      ),
+                    Expanded(
+                      child: TextField(
+                        controller: _question,
+                        enabled: !_sending,
+                        minLines: 1,
+                        maxLines: 4,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _ask(),
+                        decoration: InputDecoration(
+                          hintText: widget.about?.placeholder ?? strings('assistant.placeholder'),
+                          border: const OutlineInputBorder(),
+                          isDense: true,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    // The app's filled buttons are full-width by theme (`Size.fromHeight`),
-                    // which beside a field means infinite width and no layout at all. Here
-                    // the label sizes it and only the tap target is held to a minimum, so a
-                    // longer word — or a reader at 1.5× text — still gets a whole button.
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(64, 50),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      // The app's filled buttons are full-width by theme (`Size.fromHeight`),
+                      // which beside a field means infinite width and no layout at all. Here
+                      // the label sizes it and only the tap target is held to a minimum, so a
+                      // longer word — or a reader at 1.5× text — still gets a whole button.
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 50),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      onPressed: _sending ? null : _ask,
+                      child: _sending
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                            )
+                          : Text(strings('assistant.send')),
                     ),
-                    onPressed: _sending ? null : _ask,
-                    child: _sending
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                          )
-                        : Text(strings('assistant.send')),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Text(
@@ -1570,6 +1641,8 @@ class AnswerBlockView extends StatelessWidget {
                                         style: theme.textTheme.bodyMedium,
                                       ),
                                     )
+                                  : column.kind == 'mark'
+                                  ? _Mark(row[column.key])
                                   : Text(
                                       row[column.key] ?? '',
                                       style: theme.textTheme.bodyMedium,
@@ -1827,9 +1900,16 @@ class _WideRow extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
 
-    final named = block.columns.where((column) => column.kind != 'metric');
+    final marks = [
+      for (final column in block.columns)
+        if (column.kind == 'mark') row[column.key],
+    ];
+    final named = block.columns.where((column) => !const {'metric', 'mark'}.contains(column.kind));
     final measured = block.columns.where((column) => column.kind == 'metric');
-    final title = named.map((column) => row[column.key] ?? '').where((cell) => cell.isNotEmpty);
+    final cells = named.map((column) => row[column.key] ?? '').where((cell) => cell.isNotEmpty);
+    // A line that carries a mark names one thing: its name, what it is, and the rest under it.
+    final title = marks.isEmpty ? cells : cells.take(1);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -1838,9 +1918,20 @@ class _WideRow extends StatelessWidget {
         children: [
           if (title.isNotEmpty)
             Text(
-              Formats(Localizations.localeOf(context).languageCode).facts(title),
+              formats.facts(title),
               style: theme.textTheme.titleSmall,
               textDirection: directionOf(title.first),
+            ),
+          for (final mark in marks)
+            Padding(padding: const EdgeInsets.only(top: 4), child: _Mark(mark)),
+          if (marks.isNotEmpty && cells.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                formats.facts(cells.skip(1)),
+                style: theme.textTheme.bodySmall,
+                textDirection: directionOf(cells.elementAt(1)),
+              ),
             ),
           const SizedBox(height: 4),
           for (final column in measured)
@@ -1864,6 +1955,20 @@ class _WideRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What a line of the strategic center is: a suggestion, a forecast, a draft, a decision that was approved, what was
+/// carried out or measured. It stands apart from the name, so that none is taken for another.
+class _Mark extends StatelessWidget {
+  const _Mark(this.words);
+
+  final String? words;
+
+  @override
+  Widget build(BuildContext context) => switch (words) {
+    null || '' => const SizedBox.shrink(),
+    final mark => Align(alignment: AlignmentDirectional.centerStart, child: StatusChip(mark)),
+  };
 }
 
 class _Measured extends StatelessWidget {

@@ -69,7 +69,7 @@ that are open are asked for again before anything is drawn.
 | `parts/words.dart` | A coded value, a day and a count as text, `codedChip`, `PartsBelow`, `ListNote` |
 | `parts/law_link.dart` | `LawQuestion`: the way to the compliance center, and where a question was taken up there |
 | `parts/listing.dart` | `CenterList`: a list that is searched, narrowed and read by page; `CenterTabs` |
-| `parts/record.dart` | `RecordSection`: one record, or that it is not here |
+| `parts/record.dart` | `RecordSection`: one record, or that it is not here, in the words of its page where it has some |
 | `parts/told.dart` | `FiguresOf`: figures under one another and why one is missing; days, moments, counts and shares as text |
 | `parts/asked_acts.dart` | `pressAct` and `askAct`: a button that sends once, or asks in a sheet first; `doneOrReadAgain` reads the page again where the server refuses because something changed; `noteAsk` |
 | `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
@@ -91,6 +91,10 @@ page asks again. A line over time is `TrendChart`, a ranking `BarList`, a row `R
 What waits for a decision is `WaitingRequest` (`planning_decisions.dart`): it sends back the fingerprint of
 what was shown, asks for the password where the server wants it, and offers nobody a decision on what they
 asked for themselves.
+
+There is one assistant. A page that lets somebody ask opens `ConversationScreen(about: ConversationAbout(…))` with whom it
+is about and whose records are read (`inView`), a question to begin with (`first`), and why nothing can be asked
+(`closed`), in which case what was asked before is only read. A line of an answer that carries a mark draws it as a chip.
 
 ## Tests
 

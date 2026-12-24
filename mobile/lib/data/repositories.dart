@@ -483,8 +483,9 @@ class AssistantRepository {
   /// counts as ready.
   Future<AssistantStatus> status() async => AssistantStatus.from(await _api.get('/ai/status'));
 
-  Future<List<Conversation>> conversations() async {
-    final body = await _api.get('/ai/conversations');
+  /// [about] is what they were asked about, as `strategy_company:3`. All of them without it.
+  Future<List<Conversation>> conversations({String? about}) async {
+    final body = await _api.get('/ai/conversations', query: {'about': ?about});
     return ((body['data'] as List?) ?? const [])
         .whereType<Map>()
         .map((row) => Conversation.from(row.cast<String, dynamic>()))
@@ -624,16 +625,21 @@ class AssistantRepository {
   /// question. The sentence is then written on the server, which is what keeps this handset
   /// and the browser asking the model the same thing — and means no prose composed here is
   /// ever handed to a model.
+  ///
+  /// [inView] is whose records are read, `{entities, companies}`, where the subject says so itself and does not
+  /// leave it to what was chosen elsewhere.
   Future<({Conversation conversation, ChatMessage question, ChatMessage message})> ask({
     String? question,
     Map<String, dynamic>? context,
     String? intent,
     int? conversation,
     List<int> attachments = const [],
+    Map<String, dynamic> inView = const {},
   }) async {
     final body = await _api.post(
       '/ai/conversations/ask',
       body: {
+        ...inView,
         'question': ?question,
         'context': ?context,
         'intent': ?intent,

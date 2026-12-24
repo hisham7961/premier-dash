@@ -141,6 +141,8 @@ and `reader_pages_test.dart` the addresses with the table of the server.
 | The control tower of several companies | A table with a column for each company, all four questions under one another | A card for each company, one question at a time, with what presses at any of them first. The same lines stand on every card, and what is said leads to its page as it does there |
 | The control tower on a dashboard | What presses at each company | The same, with the button into the center under it |
 | Asking on about a brief | A conversation inside the page of the meeting | The assistant's own page, opened from the meeting, about that company and the days of the brief. It is the same conversation, and what stands in it can be read while the assistant is not ready |
+| The workspace | The conversation inside the page, with the questions to begin with | The questions and what was asked before on the page; the conversation is the assistant's own page, opened from there with the company in view. Without a model or the right it can be read and not written in |
+| Another day of the adviser, an earlier mandate | Opened in the place of the last day, or in its row | A page of its own under the same address. An earlier mandate stands there word for word |
 | The law that is looked for by itself | Parts of the page of official sources, chosen above it | Pages of their own, opened from the page of official sources; what one company wants opens from its legal officer as well |
 
 ### What stays on the web
@@ -172,6 +174,7 @@ column by column. The page on the phone says so where somebody would look for it
 | Opportunity | Judging a side of it, with a range, a list of risks and the evidence behind it; joining two that are the same | Twelve forms, each with rows of its own, and evidence that is chosen out of what is kept |
 | Feasibility papers | Writing a paper and a new version of it | It is written part by part over the figures the server works out after each part, and kept only at the end |
 | Uses of capital | Writing one and changing it: its amount, or the plan it is worked out from, and what it rests on | The amounts come out of offers and papers, or out of a plan by months that is made on the web |
+| Strategy adviser | Writing a new mandate | Eleven duties, four limits, quiet hours and the people who hear are weighed beside one another. Every line of one is read on the phone, and it is approved, refused or taken back there |
 | What is written down over several companies | Writing a what if or an arrangement between companies, and changing what stands in any record | A choice for every company and every option beside one another. A choice of companies and an order are kept, renamed, moved on and set aside on both, and options are tied and untied on both |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and

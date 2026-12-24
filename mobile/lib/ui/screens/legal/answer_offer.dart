@@ -1,10 +1,11 @@
-/// What an answer offers to make: a file, or the first draft of a contract. Nothing is made until the
+/// What an answer offers to make: a file, the first draft of a contract, or a draft in the strategic center. Nothing is made until the
 /// reader presses, and then it is their own request, checked like any other. A file is kept in their
 /// export history, and a draft opens on its page.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/strategy/strategy_desk.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
@@ -33,9 +34,21 @@ class AnswerOffer extends StatefulWidget {
 class _AnswerOfferState extends State<AnswerOffer> with Acts {
   bool _made = false;
 
-  /// The two things that are made this way, and whose they are. Any other address is not called.
-  late final _address = RegExp(r'^/legal/entities/(\d+)/(advisor-packs|contract-texts)$')
-      .firstMatch('${widget.offer['path']}');
+  /// Where the draft this offer made in the strategic center stands. It is not made a second time.
+  String? _drafted;
+
+  /// The things that are made this way, and whose they are. Any other address is not called.
+  late final _address = const [
+    r'^/legal/entities/(\d+)/(advisor-packs|contract-texts)$',
+    r'^/strategy/companies/(\d+)/(plans|opportunities|decisions)$',
+  ].map((address) => RegExp(address).firstMatch('${widget.offer['path']}')).nonNulls.firstOrNull;
+
+  /// Where a draft of the strategic center opens once it is made.
+  String? get _opensAt => const {
+    'plans': '/strategy/plans',
+    'opportunities': '/strategy/pipeline',
+    'decisions': '/strategy/decisions',
+  }[_address?[2]];
 
   bool get _isDraft => _address?[2] == 'contract-texts';
 
@@ -53,6 +66,24 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
       auth: widget.auth,
       filters: widget.filters,
     )?.call();
+  }
+
+  Future<void> Function()? _open(BuildContext context) =>
+      legalLink(context, _drafted, auth: widget.auth, filters: widget.filters);
+
+  Future<void> _draft(int company) async {
+    final said = Strings.of(context)('strategy.cso.phone.drafted');
+    final done = await act(() async {
+      final answer = await StrategyDesk.ofCompany(
+        widget.auth.api,
+        company,
+      ).post(_address![2]!, _asked);
+      _drafted = '$_opensAt/${mapOf(answer['data'])['id']}?entity=$company';
+    });
+    if (!done || !mounted) return;
+
+    sayDone(context, said);
+    await _open(context)?.call();
   }
 
   Future<void> _make(int entity) async {
@@ -129,6 +160,10 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
           const SizedBox(height: 8),
           if (offer['can_make'] != true)
             ProseText(saidOf(strings, offer['why_not']) ?? '', style: theme.textTheme.bodyMedium)
+          else if (_drafted != null)
+            _open(context) == null
+                ? ProseText(strings('strategy.cso.phone.drafted'))
+                : LinkText(strings('strategy.cso.phone.openDraft'), onTap: _open(context))
           else
             Wrap(
               spacing: 12,
@@ -137,11 +172,18 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
               children: [
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: busy ? null : () => _isDraft ? _begin(entity) : _make(entity),
+                  onPressed: busy
+                      ? null
+                      : () => switch (_opensAt) {
+                          null => _isDraft ? _begin(entity) : _make(entity),
+                          _ => _draft(entity),
+                        },
                   child: busy
                       ? const PressedMark()
                       : Text(
-                          _isDraft
+                          _opensAt != null
+                              ? strings('assistant.offer.draft')
+                              : _isDraft
                               ? strings('legal.contractText.begin.draftDo')
                               : strings('assistant.offer.make'),
                         ),

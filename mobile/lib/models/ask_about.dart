@@ -137,6 +137,7 @@ class AskedAboutChip {
   const AskedAboutChip({
     required this.kind,
     required this.label,
+    this.id,
     this.reference,
     this.start,
     this.end,
@@ -145,6 +146,9 @@ class AskedAboutChip {
 
   final String kind;
   final String label;
+
+  /// The number of the record, where it was about one.
+  final String? id;
   final String? reference;
   final String? start;
   final String? end;
@@ -166,6 +170,7 @@ class AskedAboutChip {
     return AskedAboutChip(
       kind: '${map['kind'] ?? ''}',
       label: '${map['label'] ?? ''}',
+      id: map['id'] == null ? null : '${map['id']}',
       reference: map['reference'] == null ? null : '${map['reference']}',
       start: range['start'] == null ? null : '${range['start']}',
       end: range['end'] == null ? null : '${range['end']}',
