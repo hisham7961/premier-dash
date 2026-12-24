@@ -22,7 +22,13 @@ class StrategyOpportunitySign extends Model
 
     public const FAINT = 'faint';
 
-    public const STRENGTHS = [self::STRONG, self::FAIR, self::FAINT];
+    /** Kept beside the figures, and given only to whoever may read customers. */
+    public const LARGEST_CUSTOMER = 'largest_customer';
+
+    /** Growth that is nearly all of one customer. */
+    public const THIN = 'thin';
+
+    public const STRENGTHS = [self::STRONG, self::FAIR, self::FAINT, self::THIN];
 
     protected $attributes = ['figures' => '{}', 'limitations' => '[]', 'is_material' => true];
 

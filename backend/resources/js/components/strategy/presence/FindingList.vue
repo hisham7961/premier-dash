@@ -15,7 +15,7 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const word = (key) => t(`strategy.presence.findings.${key}`);
-const list = useStrategyList((ask, params) => ask('/presence/findings', { ...params, ...(props.site === null ? {} : { place: props.site }) }), ['state', 'severity', 'nature'], { also: () => props.site });
+const list = useStrategyList((ask, params) => ask('/presence/findings', { ...params, ...(props.site === null ? {} : { place: props.site }) }), ['state', 'severity', 'nature'], { also: () => props.site, opens: { state: 'all' } });
 
 const any = { value: '', label: t('strategy.presence.any') };
 const filters = computed(() => [
@@ -38,7 +38,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </script>
 
 <template>
-  <PresenceList :title="word('title')" :subtitle="word('subtitle')" :list="list" :filters="filters" :none="word('none')" :none-so="word('noneSo')">
+  <PresenceList :title="word('title')" :subtitle="word('subtitle')" :list="list" :filters="filters" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('open')">
     <RowList :rows="rows"><template #aside="{ row }"><SeverityChip :severity="row.severity" /></template></RowList>
   </PresenceList>
 </template>

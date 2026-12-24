@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
@@ -39,7 +39,8 @@ const center = useStrategyApi();
 const word = (key, values) => t(`strategy.board.inbox.${key}`, values);
 const day = (value) => formatDate(value, locale.value);
 // Everything that is open to the reader stands there at first: what nobody holds is in no list of "mine".
-const { resource, rows: entries, meta, filters, set, clear, isNarrowed } = useStrategyList((ask, params) => ask('/inbox', { whose: 'all', ...params }), ['whose', 'shown', 'severity', 'kind']);
+const list = useStrategyList((ask, params) => ask('/inbox', { whose: 'all', ...params }), ['whose', 'shown', 'severity', 'kind'], { opens: { shown: 'all' } });
+const { resource, rows: entries, meta, filters, set } = list;
 
 const kindNames = computed(() => new Map((meta.value?.counts.by_kind ?? []).map(({ kind, name, count }) => [kind, { name: sentenceOf(name, locale.value), count }])));
 const every = { value: '', label: t('strategy.board.all') };
@@ -100,9 +101,7 @@ const groups = computed(() => SEVERITIES.map((severity) => ({
     <SaidLines v-if="meta && !meta.is_whole" class="lacks" tone="danger" :said="meta.could_not_say" />
     <p v-if="meta?.counts.overdue > 0" class="late">{{ tn('strategy.board.inbox.overdue', meta.counts.overdue) }}</p>
     <RefusalNote :reasons="refusals" />
-    <NothingYet v-if="groups.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : meta?.is_whole === false ? word('noneKnown') : word('none')">
-      <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.board.showAll') }}</UiButton>
-    </NothingYet>
+    <NothingHere v-if="groups.length === 0" :list="list" :none="meta?.is_whole === false ? word('noneKnown') : word('none')" :opens-with="word('now')" />
     <section v-for="group in groups" :key="group.severity" class="group">
       <h3><SeverityChip :severity="group.severity" /></h3>
       <RowList :rows="group.rows">

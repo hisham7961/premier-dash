@@ -139,6 +139,21 @@ final class WhatADecisionCoversTest extends TestCase
     }
 
     #[Test]
+    public function advice_that_was_done_and_is_seen_again_is_proposed_anew_under_nobodys_name(): void
+    {
+        $this->shopWith(price: '2.900');
+        $this->present($this->ours);
+        $this->lookAround();
+        $id = $this->say('GET', 'advice?area=site')->json('data.0.id');
+        $this->say('POST', "advice/$id/state", ['state' => 'taken'])->assertOk();
+        $done = $this->say('POST', "advice/$id/state", ['state' => 'done', 'because' => 'The price is right now.'])->assertOk();
+        $this->assertNotNull($done->json('data.decided_by'));
+
+        $this->weekLater('2027-07-20');
+        $this->say('GET', "advice/$id")->assertOk()->assertJsonPath('data.state.value', 'proposed')->assertJsonPath('data.decided_by', null)->assertJsonPath('data.decided_at', null)->assertJsonPath('data.because', null);
+    }
+
+    #[Test]
     public function the_mark_for_the_law_stays_on_words_that_need_it_and_somebody_works_from(): void
     {
         $this->shopWith(price: '2.900');

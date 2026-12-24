@@ -41,11 +41,16 @@ final class RivalController extends Controller
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
         $asked = $request->validate([
-            'state' => ['sometimes', Rule::in(['live', ...StrategyParty::STATES])], 'kind' => ['sometimes', Rule::in([...StrategyRival::KINDS, 'open'])],
+            'state' => ['sometimes', Rule::in(['live', 'all', ...StrategyParty::STATES])], 'kind' => ['sometimes', Rule::in([...StrategyRival::KINDS, 'open'])],
             'words' => ['sometimes', 'string', 'max:100'], 'country' => ['sometimes', 'regex:/^[A-Z]{2}$/'],
         ]);
         $state = $asked['state'] ?? 'live';
-        $page = ($state === 'live' ? RivalBook::followed() : RivalBook::all()->where('state', $state))
+        $page = (match ($state) {
+            'live' => RivalBook::followed(),
+            // One that was joined to another is that other, and is none beside it.
+            'all' => RivalBook::all()->where('state', '!=', StrategyParty::MERGED),
+            default => RivalBook::all()->where('state', $state),
+        })
             ->when(isset($asked['country']), static fn (Builder $some): Builder => $some->whereJsonContains('markets', $asked['country']))
             ->when(isset($asked['words']), static fn (Builder $some): Builder => $some->where(static function (Builder $any) use ($asked): void {
                 $like = '%'.addcslashes($asked['words'], '%_\\').'%';

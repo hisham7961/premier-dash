@@ -188,6 +188,11 @@ class OutlookList extends StatelessWidget {
         title: t('title'),
         start: start,
         ask: (filters, page) => reader.repository.outlooks(filters, page, rival: rival),
+        opening: Opening(
+          'state',
+          all: 'all',
+          said: rivalSays(context, 'words.outlook_states.current'),
+        ),
         filters: [
           FormAsk.choice(
             'kind',
@@ -200,11 +205,10 @@ class OutlookList extends StatelessWidget {
               'to_watch',
             ]),
           ),
-          FormAsk.choice(
-            'state',
-            t('state'),
-            choicesOf(strings, 'outlook_states', ['settled', 'replaced']),
-          ),
+          FormAsk.choice('state', t('state'), [
+            ...choicesOf(strings, 'outlook_states', ['settled', 'replaced']),
+            ('all', strings('app.all'), null),
+          ]),
         ],
         none: (_, {required isNarrowed}) =>
             isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),

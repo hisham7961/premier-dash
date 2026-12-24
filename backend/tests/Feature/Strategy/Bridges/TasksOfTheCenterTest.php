@@ -133,7 +133,7 @@ final class TasksOfTheCenterTest extends TestCase
     #[Test]
     public function work_the_center_opened_by_itself_waits_for_whoever_may_give_it(): void
     {
-        [$id] = app(StrategyTasks::class)->open($this->record, self::ACTION, new TaskAsk('Look at this'), null);
+        [$id] = $this->unattended(fn (): array => app(StrategyTasks::class)->open($this->record, self::ACTION, new TaskAsk('Look at this'), null));
 
         $this->assertNotNull($id);
         $this->assertSame([['bridges.task_nobody_holds', $id]], $this->waitingFor($this->giver));
@@ -193,12 +193,12 @@ final class TasksOfTheCenterTest extends TestCase
     {
         $party = $this->party([]);
         $ask = fn (string $title, ?string $day, ?User $by, ?User $for = null): array => app(StrategyTasks::class)->open($party, self::LOOK, new TaskAsk($title, null, $day), $by, $for);
-        [$id] = $ask('Look', null, null);
+        [$id] = $this->unattended(fn (): array => $ask('Look', null, null));
         $written = fn (): int => DB::table('audit_logs')->where('subject_id', $id)->where('action', 'legal.task.assigned')->count();
         $row = fn (): array => array_values(Task::query()->withoutGlobalScopes()->findOrFail($id)->only(['assigned_to', 'title']));
 
         // The nightly pass finds its own again, and has nothing to say about it.
-        $this->assertSame([$id, []], $ask('Look', null, null));
+        $this->assertSame([$id, []], $this->unattended(fn (): array => $ask('Look', null, null)));
         // Nobody held it: it is the worker's now, with the day that was asked for, and it is written down.
         $this->assertSame([$id, []], $this->as($this->giver, fn (): array => $ask('Look', '2030-05-01', $this->giver, $this->worker)));
         $this->assertSame([(int) $this->worker->id, 'Look'], $row());
@@ -274,6 +274,12 @@ final class TasksOfTheCenterTest extends TestCase
     private function waitingFor(User $reader, ?LegalEntity $of = null): array
     {
         return array_map(static fn (Waiting $one): array => [$one->kind, $one->recordId], $this->waits($reader, $of));
+    }
+
+    /** In the company it is about, as the nightly pass does. */
+    private function unattended(\Closure $work): mixed
+    {
+        return app(LegalEntityContext::class)->runOnly((int) $this->entity->id, $work);
     }
 
     private function as(User $reader, \Closure $work): mixed

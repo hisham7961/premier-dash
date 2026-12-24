@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Markets;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
+use App\Domain\Intelligence\Feasibility\MoneyOut;
 use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Intelligence\Feasibility\ProjectFigures;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
@@ -222,8 +223,12 @@ final readonly class EntryDesk
             $say('ask_open', true, ['ask' => Said::of('strategy_markets.asks.'.$ask)]);
         }
 
-        foreach ($this->againstTheLimits($who, $version, $base['lowest_cash'] ?? []) as $kind => $isPassed) {
-            $isPassed === false || $say($isPassed === null ? 'limit_not_compared' : 'more_than_the_limit', false, ['limit' => Said::of('strategy_markets.limits.'.$kind)]);
+        $asExpected = $this->againstTheLimits($who, $version, MoneyOut::in(['base' => $cases['base']]));
+
+        foreach ($this->againstTheLimits($who, $version, MoneyOut::in($cases)) as $kind => $isPassed) {
+            $isPassed === false || $say(match (true) {
+                $isPassed === null => 'limit_not_compared', $asExpected[$kind] === true => 'more_than_the_limit', default => 'more_than_the_limit_in_one_case',
+            }, false, ['limit' => Said::of('strategy_markets.limits.'.$kind)]);
         }
 
         self::isNegative($base['net_cash'] ?? []) && $say('money_does_not_come_back', false);
@@ -261,10 +266,9 @@ final readonly class EntryDesk
     /**
      * The most money that is out at once, beside each limit in money the profile names.
      *
-     * @param  array<string, mixed>  $lowest
      * @return array<string, bool|null> whether it goes beyond, by the kind of the limit; null where nobody can say
      */
-    private function againstTheLimits(Knowledge $who, StrategyMarketEntryVersion $version, array $lowest): array
+    private function againstTheLimits(Knowledge $who, StrategyMarketEntryVersion $version, MoneyOut $out): array
     {
         $all = [];
 
@@ -276,14 +280,7 @@ final readonly class EntryDesk
             }
 
             $most = $this->money->put($who, (string) $limit['amount'], $limit['currency'], $version->figures['currency'], $this->clock->today($who->company));
-            $isPassed = match (true) {
-                ($lowest['value'] ?? null) === null => null,
-                // Nothing is ever out, so no limit is reached at any rate.
-                ! self::isNegative($lowest) => false,
-                $most === null => null,
-                default => BigDecimal::of($lowest['value'])->abs()->isGreaterThan($most['amount']),
-            };
-            $all[$limit['kind']][] = $isPassed;
+            $all[$limit['kind']][] = $out->isMoreThan($most['amount'] ?? null);
         }
 
         // Of two limits of one kind the one that is passed is told, and then one nobody can hold it against.

@@ -106,6 +106,14 @@ final readonly class Address
         return hash('sha256', $this->url);
     }
 
+    /** `www.` and the name without it are one site; so is a part of it under its name. */
+    public function isOfOneSiteWith(self $other): bool
+    {
+        [$a, $b] = array_map(static fn (string $host): string => (string) preg_replace('/^www\./', '', $host), [$this->host, $other->host]);
+
+        return $a === $b || str_ends_with($a, '.'.$b) || str_ends_with($b, '.'.$a);
+    }
+
     /** Whether it looks like one of the addresses a site can go on making for ever. */
     public function hasNoEnd(): bool
     {

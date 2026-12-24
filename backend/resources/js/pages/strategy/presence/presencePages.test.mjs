@@ -137,6 +137,17 @@ test('advice that was proposed again says who had answered it before, and nobody
     assert.ok(text.includes('The page was written.') && !text.includes('Proposed by'));
 });
 
+test('advice names a person only for a state that person gave it', async () => {
+    const as = async (state) => {
+        const one = fixture('presence-advice-one');
+        one.data = { ...one.data, state, decided_by: 'Noura Invented', decided_at: '2027-06-01T08:00:00Z' };
+
+        return (await open('presence-advice?advice=1', { answers: { '/presence/advice/1': one } })).text();
+    };
+    has(await as({ value: 'done', label: { text: 'Done', text_ar: 'أُنجزت' } }), ['Done by Noura Invented']);
+    assert.ok(!(await as({ value: 'proposed', label: { text: 'Proposed', text_ar: 'مقترحة' } })).includes('Proposed by'));
+});
+
 test('no act of these pages publishes, sends, answers, follows or schedules anything outside', () => {
     const buttons = readdirSync(new URL('../../../components/strategy/presence/', import.meta.url)).map((name) => readFileSync(new URL(`../../../components/strategy/presence/${name}`, import.meta.url), 'utf8')).join('\n');
     assert.doesNotMatch(buttons, /center\.(?:post|put|patch)\([^)]*(?:publish|schedule|repl(?:y|ies)|follow|send|contact)/i);

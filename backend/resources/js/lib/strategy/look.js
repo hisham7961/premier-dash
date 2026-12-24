@@ -46,3 +46,10 @@ export const whereOf = ({ language, country }, locale) => formatList([languageNa
 
 /** Only an address of the web is a link, whatever was kept as one. */
 export const webAddress = (address) => (/^https?:\/\//i.test(address ?? '') ? address : null);
+
+/** How many addresses of a followed word came with the answer and how many are kept, where that is fewer than all. */
+export function shownOf(now) {
+    const [n, all] = [now?.pages?.length ?? 0, now?.known ?? 0];
+
+    return n > 0 && n < all ? { n, all } : null;
+}
