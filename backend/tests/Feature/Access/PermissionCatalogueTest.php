@@ -45,7 +45,6 @@ final class PermissionCatalogueTest extends TestCase
         // part it names. That part takes its line out, and none is left when the center is finished.
         'strategy.manage_profile' => 'asked for first by the profile of the company',
         'strategy.manage_assets' => 'asked for first by the register of digital assets',
-        'strategy.use_ai' => 'asked for first by the strategic officer',
         'strategy.prepare' => 'asked for first by opportunities and plans',
         'strategy.export' => 'asked for first by the papers of the decision board',
     ];

@@ -9,6 +9,7 @@ metrics() { for w in metrics dimensions; do o=--$w; [ $w = metrics ] && o=; php 
 doc()     { php artisan premier:metrics-doc 2>&1 | tail -1; }
 corpus()  { php artisan premier:ai-corpus --check 2>&1 | tail -1; }
 phone()   { cd ../mobile && /opt/flutter/bin/dart format . 2>&1 | tail -1; }
+python3 ../tools/v5/phone_waits.py
 for n in openapi words metrics doc corpus phone; do $n > $O/$n.txt 2>&1 & done
 wait
 cat $O/{openapi,words,metrics,doc,corpus,phone}.txt

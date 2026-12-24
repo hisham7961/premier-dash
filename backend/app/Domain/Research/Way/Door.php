@@ -129,6 +129,7 @@ final class Door
     /** In a word of ours. What a client says can hold a name inside the network or a sign-in to a proxy. */
     private static function whatBroke(Throwable $e): string
     {
+        // @redaction-exempt: one number is read from it, and none of its words are kept.
         $code = preg_match('/cURL error (\d+)/', $e->getMessage(), $said) === 1 ? (int) $said[1] : 0;
 
         return match ($code) {
