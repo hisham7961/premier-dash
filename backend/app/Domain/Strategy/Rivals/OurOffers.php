@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -42,7 +43,7 @@ final readonly class OurOffers
     {
         $books = $this->books->of($who->company);
 
-        return [$books->currency ?? $books->inOdoo[0]['currency'] ?? null, $books->inOdoo[0]['company_id'] ?? null];
+        return [$books->currency ?? $books->inOdoo[0]['currency'] ?? null, WhoseRates::of((int) $who->company->id)];
     }
 
     /**

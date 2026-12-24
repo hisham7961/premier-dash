@@ -17,15 +17,16 @@ final class AdapterDesk
 
     public function __construct(private readonly AuditLogger $audit) {}
 
+    /** How one way stands. Looking at one that nobody has touched yet writes nothing down. */
     public function of(string $key): ResearchAdapter
     {
-        return ResearchAdapter::query()->firstOrCreate(['key' => $key], ['is_on' => in_array($key, self::FREE, true)]);
+        return ResearchAdapter::query()->firstOrNew(['key' => $key], self::untouched($key));
     }
 
     /** @param  array{is_on?: bool, service?: ?string, secret?: ?string, price?: ?string, searches_a_day?: ?int}  $said */
     public function change(string $key, array $said, User $by): ResearchAdapter
     {
-        $one = $this->of($key);
+        $one = $this->kept($key);
         $before = $one->getAttributes();
 
         // The key of one service is no key of another.
@@ -65,7 +66,7 @@ final class AdapterDesk
     /** Counts one asking towards the day, and says no when the day has had as many as are allowed. */
     public function counts(string $key): bool
     {
-        $one = $this->of($key);
+        $one = $this->kept($key);
         $today = now()->toDateString();
         ResearchAdapter::query()->whereKey($one->id)->where(static fn ($query) => $query->whereNull('day')->orWhere('day', '!=', $today))
             ->update(['day' => $today, 'asked_that_day' => 0]);
@@ -77,11 +78,23 @@ final class AdapterDesk
 
     public function wentWell(string $key): void
     {
-        ResearchAdapter::query()->whereKey($this->of($key)->id)->update(['last_success_at' => now()]);
+        ResearchAdapter::query()->whereKey($this->kept($key)->id)->update(['last_success_at' => now()]);
     }
 
     public function wentWrong(string $key, string $why): void
     {
-        ResearchAdapter::query()->whereKey($this->of($key)->id)->update(['last_error_at' => now(), 'last_error' => $why]);
+        ResearchAdapter::query()->whereKey($this->kept($key)->id)->update(['last_error_at' => now(), 'last_error' => $why]);
+    }
+
+    /** The row to write to, made where there was none. */
+    private function kept(string $key): ResearchAdapter
+    {
+        return ResearchAdapter::query()->firstOrCreate(['key' => $key], self::untouched($key));
+    }
+
+    /** @return array{is_on: bool} */
+    private static function untouched(string $key): array
+    {
+        return ['is_on' => in_array($key, self::FREE, true)];
     }
 }

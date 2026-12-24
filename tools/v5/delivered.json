@@ -328,6 +328,125 @@
    "the_entitys_own_country_is_read_as_it_was_before_there_was_a_second"
   ]
  },
+ "N2.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Discovery/Discoveries.php, app/Domain/Legal/Discovery/OfficialHosts.php, app/Jobs/LookForTheLaw.php, app/Console/Commands/LookForLaw.php, app/Http/Controllers/Api/V1/Legal/LawDiscoveryController.php, resources/js/components/legal/search/FoundPages.vue, resources/js/components/legal/search/PlaceWalks.vue",
+  "tests": [
+   "the_site_of_a_public_body_is_walked_and_what_speaks_of_the_law_is_kept_as_observed",
+   "a_second_walk_knows_what_it_found_before",
+   "the_places_whose_turn_has_come_are_walked_unless_somebody_turned_that_off",
+   "a walk says what it read, what is new, what was known and what was refused with the reason",
+   "a page found by itself stands apart from the sources on record and says it is only observed",
+   "a_walk_that_could_read_no_site_says_so_and_is_made_again_the_next_day",
+   "pages_that_could_not_be_kept_give_way_to_those_nobody_tried_yet",
+   "the_sites_of_a_place_take_turns_and_one_a_walk_did_not_come_to_is_named"
+  ],
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
+ },
+ "N2.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Discovery/ObservedReading.php, app/Jobs/CheckLegalSource.php, app/Console/Commands/CheckLegalSources.php, app/Providers/Strategy/LawIsToldToTheCenter.php, resources/js/components/legal/search/SearchRules.vue, resources/js/components/legal/source/ChangeRows.vue, resources/js/pages/legal/ChangePage.vue",
+  "tests": [
+   "a_text_that_changes_is_noticed_and_told_with_how_its_source_stands",
+   "while_a_limit_holds_a_look_is_put_off_and_not_written_down_as_a_failure",
+   "a page found by itself stands apart from the sources on record and says it is only observed",
+   "a_found_source_goes_on_being_watched_once_it_is_accepted_until_its_reading_is_decided_on",
+   "a_watched_text_that_is_sent_on_to_the_body_of_another_place_keeps_its_own_words"
+  ],
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
+ },
+ "N2.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Fetch/SourceFetcher.php, app/Domain/Research/Reading/WholeFiles.php, app/Domain/Legal/Discovery/ObservedDays.php, app/Domain/Legal/Discovery/OfficialHosts.php, resources/js/components/legal/search/FoundSource.vue",
+  "tests": [
+   "the_site_of_a_public_body_is_walked_and_what_speaks_of_the_law_is_kept_as_observed",
+   "a_paper_is_read_and_one_that_is_only_pictures_waits_for_a_person",
+   "the days of a found text stay four days, and one it does not give is said to be missing",
+   "a_day_that_is_plainly_said_is_kept_with_its_sentence",
+   "any_other_day_beside_the_words_is_a_doubt_with_its_sentence_and_no_day",
+   "where_the_operator_names_the_sites_a_way_on_to_another_is_not_taken",
+   "an_accepted_source_is_followed_to_the_bodies_of_its_own_place_and_of_no_other"
+  ],
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
+ },
+ "N2.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Packs/Research/DraftAgainstLaw.php, app/Http/Controllers/Api/V1/Legal/RuleResearchController.php, resources/js/components/legal/search/BesideTheLaw.vue, resources/js/components/legal/law/DraftsFromTexts.vue",
+  "tests": [
+   "drafts_are_laid_beside_the_approved_rule_and_the_comparison_changes_nothing",
+   "every_draft_names_the_stored_text_and_the_words_it_stands_on",
+   "a draft stands beside the approved rule it would replace, and changes nothing by it",
+   "several_approved_rules_on_the_matter_are_named_and_none_is_picked",
+   "a_rule_approved_for_a_later_day_is_told_with_its_day"
+  ],
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
+ },
+ "N2.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Discovery/ObservedSources.php, app/Domain/Legal/SourceRegistry.php, database/migrations/2027_06_17_090000_the_law_is_looked_for_where_public_bodies_publish_it.php, resources/js/components/legal/search/FoundSource.vue, resources/js/pages/legal/SourcePage.vue",
+  "tests": [
+   "an_observed_text_reaches_no_draft_no_rule_and_no_answer_without_its_standing",
+   "an_observed_source_cannot_be_allowed_or_called_official_in_the_database",
+   "taking_one_up_makes_it_a_proposal_that_still_has_to_be_reviewed",
+   "what_a_model_wrote_never_governs_until_a_person_answers_for_it",
+   "taking one up says what it is and makes a proposal of it",
+   "setting one aside asks for a reason, and it can be put back"
+  ],
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
+ },
+ "N2.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Discovery/CompanyLawResearch.php, app/Http/Controllers/Api/V1/Legal/CompanyLawResearchController.php, app/Models/LegalDiscovery.php, resources/js/components/legal/search/CompanySearch.vue, resources/js/components/legal/search/PlaceWalks.vue",
+  "tests": [
+   "a_company_asks_on_its_own_account_and_no_other_company_reads_that_it_did",
+   "what_a_company_leaves_out_is_not_looked_for_on_its_account",
+   "one_that_is_set_aside_is_not_found_again_and_can_be_put_back",
+   "what a company wants is said in words, and what it asked for leads to the walk",
+   "leaving every subject open is sent as all of them and not as none",
+   "a_found_source_says_which_walk_came_upon_it_and_what_it_can_be_taken_up_as",
+   "a_page_in_a_language_the_company_did_not_name_is_left_out_of_its_walk_and_of_no_other",
+   "who_asked_for_a_company_stands_on_the_trail_of_that_company_alone",
+   "a_company_that_took_back_its_leave_to_pay_is_charged_nothing_for_what_still_waited"
+  ],
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
+ },
+ "N2.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Discovery/Discoveries.php, app/Domain/Legal/Discovery/LawAllowances.php, app/Domain/Legal/Officer/Steps/LawCoverage.php",
+  "tests": [
+   "the_day_of_the_installation_ends_the_walk_and_nothing_is_ever_paid",
+   "a_site_nobody_says_is_a_public_bodys_is_not_read_and_a_refused_one_neither"
+  ]
+ },
+ "N2.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Discovery/LawAllowances.php, app/Domain/Legal/Discovery/LawLimits.php, app/Domain/Ai/Research/PublicWebSearch.php, app/Http/Controllers/Api/V1/Legal/LawResearchController.php, resources/js/components/legal/search/SearchRules.vue",
+  "tests": [
+   "a_search_for_a_company_is_charged_to_its_budget_for_the_law",
+   "the_day_of_the_installation_ends_the_walk_and_nothing_is_ever_paid",
+   "the_operators_list_narrows_it_and_empty_narrows_nothing",
+   "the limits of the day stand beside what today has taken, and nothing paid is hidden",
+   "only what was changed of the limits is sent",
+   "a site is named official for a place, and one that is ruled out asks for none"
+  ],
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
+ },
+ "N2.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Fetch/SourceFetcher.php, app/Domain/Ai/Research/SourceFinder.php, app/Domain/Ai/Attachments/PublicPaper.php, app/Providers/Strategy/LawfindProvider.php",
+  "tests": [
+   "an_observed_text_reaches_no_draft_no_rule_and_no_answer_without_its_standing",
+   "a_search_is_told_a_place_a_subject_and_a_language_and_nothing_else",
+   "nobody_else_writes_what_a_model_is_sent"
+  ]
+ },
+ "N2.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Fetch/FetchOutcome.php, app/Domain/Legal/Fetch/SourceFetcher.php",
+  "tests": [
+   "what_the_site_does_not_want_read_is_not_got_round"
+  ]
+ },
  "N3.1": {
   "state": "tested",
   "evidence": "app/Domain/Access/AdviserAssignments.php, app/Models/Scopes/AdviserScope.php, resources/js/components/legal/advisors/AssignedPart.vue, resources/js/lib/outsider.js, mobile/lib/ui/screens/legal/assigned_pieces.dart",
@@ -860,13 +979,16 @@
  },
  "D09": {
   "state": "tested",
-  "evidence": "app/Domain/Research/Limits/RunAllowance.php, app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
+  "evidence": "app/Domain/Research/Limits/RunAllowance.php, app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php, mobile/lib/ui/screens/strategy/spend/budget_screen.dart",
   "tests": [
    "without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on",
    "tokens_the_run_and_the_day_are_bounds_of_their_own",
-   "one_company_never_spends_the_budget_of_another"
+   "one_company_never_spends_the_budget_of_another",
+   "a budget that waits is approved as it was read",
+   "offers no act to somebody who may only read",
+   "says by which method the others are expected where one is too young"
   ],
-  "notes": "Limits by company, kind of work, watchlist and provider. The phone page is wave C."
+  "notes": "Limits by company, kind of work, watchlist and provider. On the phone a budget is answered, taken back and ended, and research is paused; it is asked for on the web."
  },
  "D12": {
   "state": "partial",
@@ -926,10 +1048,13 @@
  },
  "S4.8": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Markets/EntryDesk.php, app/Http/Support/MarketDesk.php, resources/js/pages/strategy/markets/EntryPage.vue, resources/js/pages/strategy/markets/MarketPage.vue",
+  "evidence": "app/Domain/Strategy/Markets/LawOfMarkets.php, app/Domain/Strategy/Markets/EntryDesk.php, app/Http/Support/MarketDesk.php, resources/js/pages/strategy/markets/EntryPage.vue, resources/js/pages/strategy/markets/MarketPage.vue",
   "tests": [
    "the_law_is_read_each_time_and_a_paper_it_blocks_is_never_ready",
-   "a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was"
+   "a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was",
+   "a_market_of_several_countries_is_held_back_by_each_of_them_by_name_and_one_that_names_none_by_that",
+   "what_is_clear_in_a_country_is_not_told_as_clear_in_a_part_of_it",
+   "a paper that was called ready says what holds it back now, and the law is told of every market"
   ]
  },
  "S5.1": {
@@ -1397,12 +1522,14 @@
  },
  "S8.5": {
   "state": "tested",
-  "evidence": "app/Domain/Research/Search/AdapterStates.php, app/Http/Controllers/Api/V1/Strategy/Sources/SourcesController.php, resources/js/components/strategy/fetch/WaysToTheWeb.vue",
+  "evidence": "app/Domain/Research/Search/AdapterStates.php, app/Http/Controllers/Api/V1/Strategy/Sources/SourcesController.php, resources/js/components/strategy/fetch/WaysToTheWeb.vue, mobile/lib/ui/screens/strategy/fetch/sources_screens.dart",
   "tests": [
    "each_way_to_the_web_says_how_it_stands_and_why",
-   "a_key_goes_in_with_a_password_and_never_comes_out"
+   "a_key_goes_in_with_a_password_and_never_comes_out",
+   "say how each way stands, what it costs and why it is not ready",
+   "say of a list that it leads to what public bodies publish"
   ],
-  "notes": "On the web and in the interface. No screen of the phone is part of this piece."
+  "notes": "On the web, in the interface and on the phone. A key is entered on the web."
  },
  "S8.6": {
   "state": "tested",
@@ -2190,10 +2317,11 @@
  },
  "S16.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Markets/PlaceBook.php, app/Domain/Strategy/Markets/MarketFacts.php, app/Http/Support/MarketDesk.php, resources/js/pages/strategy/markets/MarketPage.vue",
+  "evidence": "app/Domain/Strategy/Markets/LawOfMarkets.php, app/Domain/Strategy/Markets/PlaceBook.php, app/Domain/Strategy/Markets/MarketFacts.php, app/Http/Support/MarketDesk.php, resources/js/pages/strategy/markets/MarketPage.vue",
   "tests": [
    "the_law_is_read_each_time_and_a_paper_it_blocks_is_never_ready",
-   "two sources that disagree both stand there, and a line that goes on is called an estimate"
+   "two sources that disagree both stand there, and a line that goes on is called an estimate",
+   "what_is_clear_in_a_country_is_not_told_as_clear_in_a_part_of_it"
   ]
  },
  "S16.3": {
@@ -2203,7 +2331,9 @@
    "a_fact_says_what_it_counts_and_is_replaced_and_never_changed",
    "official_numbers_are_asked_only_when_somebody_turned_them_on_and_a_corrected_one_takes_the_place_of_the_earlier",
    "a number is written down with its source, and official numbers are only asked for",
-   "two sources that disagree both stand there, and a line that goes on is called an estimate"
+   "two sources that disagree both stand there, and a line that goes on is called an estimate",
+   "what_was_counted_stands_before_what_is_supposed_or_is_to_come_and_a_guess_in_a_score_is_called_one",
+   "two_things_that_were_counted_are_two_numbers_and_one_source_that_says_something_new_has_corrected_itself"
   ]
  },
  "S16.4": {
@@ -2213,7 +2343,10 @@
    "markets_of_the_profile_are_followed_and_a_neighbour_in_the_region_is_only_suggested_with_its_reason",
    "customers_from_a_country_the_profile_does_not_name_speak_for_it_and_only_whoever_may_read_sales_is_told",
    "a_market_is_a_place_or_a_part_of_one_and_says_what_it_is",
-   "a suggested market is followed at once and set aside only with a reason"
+   "a suggested market is followed at once and set aside only with a reason",
+   "a_market_nobody_decided_on_ends_with_what_spoke_for_it_and_a_followed_one_says_that_it_did",
+   "naming_a_market_that_a_reader_may_not_see_makes_it_theirs_and_says_nothing_of_the_one_before",
+   "a_part_of_a_country_the_company_sells_in_can_be_set_aside_and_the_country_itself_not"
   ]
  },
  "S16.5": {
@@ -2223,7 +2356,11 @@
    "markets_stand_beside_each_other_by_what_is_known_of_both_and_nothing_is_filled_in",
    "a_fact_says_what_it_counts_and_is_replaced_and_never_changed",
    "a market too little is known of has no score, and nobody looking is not no competition",
-   "chosen markets are asked for by name, and a filter goes to the server"
+   "chosen markets are asked for by name, and a filter goes to the server",
+   "prices_and_costs_are_laid_beside_each_other_only_where_somebody_said_of_what_and_it_is_the_same",
+   "markets_stand_in_the_order_of_the_points_that_are_sure_and_nothing_missing_lifts_one",
+   "currencies_are_turned_at_the_rate_of_the_books_of_the_company_and_an_amount_without_one_is_told",
+   "the order of markets says what is sure and what is assumed, and what is withheld or left out is told"
   ]
  },
  "S16.6": {
@@ -2231,7 +2368,8 @@
   "evidence": "app/Domain/Strategy/Markets/OfferFit.php, app/Domain/Strategy/Markets/GapFinder.php, resources/js/components/strategy/markets/MarketOffers.vue",
   "tests": [
    "an_offer_is_tried_at_the_prices_seen_there_and_the_engine_says_what_is_left",
-   "a price that was tried shows what is left, and says that it is not kept"
+   "a price that was tried shows what is left, and says that it is not kept",
+   "the_prices_seen_for_an_offer_are_those_of_the_same_goods_in_the_same_pack_and_none_that_is_supposed"
   ],
   "remaining": "Stock and capacity are shown as the company profile tells them. What stands in the warehouse is not joined in, and nobody works out how much more could be sold."
  },
@@ -2268,7 +2406,8 @@
    "a_paper_is_worked_out_by_the_engine_says_what_holds_it_back_and_is_ready_only_when_all_is_settled",
    "the_law_is_read_each_time_and_a_paper_it_blocks_is_never_ready",
    "what_a_paper_asks_for_is_given_out_as_work_on_the_one_task_board",
-   "a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was"
+   "a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was",
+   "a_paper_is_called_ready_on_the_version_its_reader_had_and_says_when_it_no_longer_is"
   ]
  },
  "S16.11": {
@@ -2277,7 +2416,8 @@
   "tests": [
    "a_paper_is_worked_out_by_the_engine_says_what_holds_it_back_and_is_ready_only_when_all_is_settled",
    "a_series_goes_on_by_source_and_a_growth_may_fall_below_nought",
-   "other numbers are worked out beside the paper and forgotten, and a refusal is told in its own words"
+   "other numbers are worked out beside the paper and forgotten, and a refusal is told in its own words",
+   "currencies_are_turned_at_the_rate_of_the_books_of_the_company_and_an_amount_without_one_is_told"
   ]
  },
  "S16.12": {
@@ -2294,7 +2434,8 @@
   "evidence": "app/Domain/Strategy/Markets/EntryDesk.php, app/Http/Controllers/Api/V1/Strategy/Markets/MarketEntryController.php, resources/js/pages/strategy/markets/EntryPage.vue",
   "tests": [
    "a_paper_is_worked_out_by_the_engine_says_what_holds_it_back_and_is_ready_only_when_all_is_settled",
-   "a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was"
+   "a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was",
+   "a_paper_is_called_ready_on_the_version_its_reader_had_and_says_when_it_no_longer_is"
   ]
  },
  "S16.14": {
@@ -2302,7 +2443,10 @@
   "evidence": "app/Domain/Strategy/Markets/GapFinder.php, app/Domain/Strategy/Markets/GapDesk.php, resources/js/pages/strategy/markets/GapsPage.vue, resources/js/components/strategy/markets/GapRecord.vue",
   "tests": [
    "what_is_asked_for_is_a_gap_with_what_speaks_against_it_and_a_decision_stays",
-   "what speaks against a gap stands beside what speaks for it, and a decision needs its reason"
+   "what speaks against a gap stands beside what speaks for it, and a decision needs its reason",
+   "a_gap_takes_what_its_facts_take_and_what_is_withheld_is_told_as_withheld",
+   "a_count_is_told_with_what_was_counted_and_demand_of_long_ago_with_its_day",
+   "sold_out_elsewhere_is_said_of_pages_of_others_only_and_ends_when_the_thing_is_back"
   ]
  },
  "S17.1": {
@@ -2325,7 +2469,8 @@
    "test_a_question_that_breaks_holds_up_none_of_the_others",
    "test_a_look_that_ran_out_of_time_goes_on_where_it_stopped_and_loses_and_repeats_nothing",
    "test_what_the_other_parts_found_is_heard_day_by_day_and_a_silent_day_is_asked_for_again",
-   "every page is whole in both languages, and no figure drifts in an Arabic sentence"
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "test_a_line_that_grew_by_one_order_alone_is_no_opportunity_and_one_that_grew_by_many_is"
   ],
   "notes": "Looked at once a day and whenever somebody asks.",
   "remaining": ""
@@ -2347,7 +2492,9 @@
   "evidence": "app/Domain/Strategy/Chances/ChanceBook.php, tests/Feature/Strategy/Chances/WhatIsFoundTest.php, resources/js/components/strategy/chances/ChanceHistory.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
   "tests": [
    "test_what_was_turned_down_stays_down_until_something_much_larger_is_seen_and_then_it_says_what",
-   "every page is whole in both languages, and no figure drifts in an Arabic sentence"
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "test_what_was_seen_of_one_that_was_joined_is_nothing_new_to_the_one_it_was_joined_to",
+   "test_what_the_profile_leaves_out_since_stays_closed_whatever_is_seen_and_whoever_asks"
   ],
   "notes": "The step names the sign that reopened it.",
   "remaining": ""
@@ -2369,7 +2516,9 @@
   "evidence": "app/Domain/Strategy/Chances/ChanceScore.php, tests/Feature/Strategy/Chances/WhatPeopleDoWithItTest.php, resources/js/components/strategy/chances/ChanceList.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
   "tests": [
    "test_the_highest_priority_comes_first_and_the_board_and_the_filters_agree_with_the_list",
-   "a place in the order says how much is known, and the filters of the list are asked for"
+   "a place in the order says how much is known, and the filters of the list are asked for",
+   "test_what_it_brings_and_what_it_costs_are_set_against_each_other_only_over_the_same_time",
+   "test_a_customer_who_stopped_buying_shows_no_demand"
   ],
   "notes": "Weights are changed by a company through the approval all scores share.",
   "remaining": ""
@@ -2414,7 +2563,9 @@
   "tests": [
    "test_from_the_first_thought_to_what_was_learned",
    "test_two_that_are_the_same_become_one_and_a_task_goes_to_somebody_of_the_company",
-   "somebody who may only look is shown no act"
+   "somebody who may only look is shown no act",
+   "test_work_begins_only_while_the_law_the_evidence_and_the_profile_still_allow_it",
+   "test_a_yes_to_begin_is_given_only_while_the_paper_it_rests_on_holds"
   ],
   "notes": "The center opens tasks here only; completed takes something that shows it.",
   "remaining": ""
@@ -2433,12 +2584,18 @@
  },
  "S18.5": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Chances/WhatAPaperShows.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/PaperMoney.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Chances/WhatAPaperShows.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/PaperMoney.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs, tests/Feature/Strategy/Chances/WhatAPaperMayRecommendTest.php",
   "tests": [
    "test_the_figures_are_those_of_the_engine_and_what_is_wrong_with_a_plan_is_said_at_its_field",
-   "the ways stand beside each other with doing nothing among them, and an assumption is called one"
+   "the ways stand beside each other with doing nothing among them, and an assumption is called one",
+   "test_nothing_is_recommended_while_the_cash_of_a_way_is_not_known_and_the_line_is_named",
+   "test_the_money_needed_is_that_of_the_case_that_takes_the_most",
+   "test_a_worse_case_that_is_no_worse_than_the_plan_leaves_the_outcome_open",
+   "test_a_yearly_return_that_decides_nothing_meets_no_condition",
+   "test_ways_are_compared_only_over_the_same_months_in_one_currency_and_the_one_that_brings_more_is_named",
+   "test_money_that_was_never_out_is_back_and_money_that_never_comes_back_is_not"
   ],
-  "notes": "All figures come from the project engine; what is needed is the lowest cash of the worse case.",
+  "notes": "All figures come from the project engine; what is needed is the lowest cash of whichever case takes the most.",
   "remaining": ""
  },
  "S18.6": {
@@ -2454,10 +2611,11 @@
  },
  "S18.7": {
   "state": "tested",
-  "evidence": "app/Providers/Strategy/FeasibilityFile.php, app/Domain/Reporting/Definition/ReportPackages.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/PaperVersions.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
+  "evidence": "app/Providers/Strategy/FeasibilityFile.php, app/Domain/Reporting/Definition/ReportPackages.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/PaperVersions.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs, tests/Feature/Strategy/Chances/WhatAPaperMayRecommendTest.php",
   "tests": [
    "test_a_paper_is_taken_along_in_both_languages_and_as_two_kinds_of_file",
-   "what law, money and evidence are not open to a reader is said and not shown"
+   "what law, money and evidence are not open to a reader is said and not shown",
+   "test_the_file_names_every_month_nobody_knows_and_all_that_the_figures_rest_on"
   ],
   "notes": "PDF and XLSX.",
   "remaining": ""
@@ -2963,35 +3121,43 @@
  },
  "S22.3": {
   "state": "tested",
-  "evidence": "app/Domain/Intelligence/Feasibility/CapitalOrder.php, app/Domain/Strategy/Group/CapitalBeside.php, app/Domain/Strategy/Group/CapitalScore.php, app/Domain/Strategy/Group/CommonGround.php, resources/js/components/strategy/group/LaidOptions.vue, resources/js/components/strategy/group/OptionTies.vue, resources/js/components/strategy/group/CommonGround.vue, resources/js/pages/strategy/group/groupPages.test.mjs",
+  "evidence": "app/Domain/Intelligence/Feasibility/CapitalOrder.php, app/Domain/Strategy/Group/CapitalBeside.php, app/Domain/Strategy/Group/CapitalScore.php, app/Domain/Strategy/Group/CommonGround.php, resources/js/components/strategy/group/LaidOptions.vue, resources/js/components/strategy/group/OptionTies.vue, resources/js/components/strategy/group/CommonGround.vue, resources/js/pages/strategy/group/groupPages.test.mjs, app/Domain/Strategy/Group/TiesOfOptions.php",
   "tests": [
    "ties_between_companies_hold_the_order_and_count_one_investment_once",
    "two_that_look_like_one_investment_are_named_and_not_joined",
    "where_companies_meet_is_told_out_of_what_each_reader_may_see_of_both",
    "an order says why each stands where it does, is asked for as the address says, and is written down only when it is kept",
-   "how two options belong together is written and removed with a reason"
+   "how two options belong together is written and removed with a reason",
+   "what_went_ahead_in_one_company_takes_nothing_more_in_another",
+   "an_investment_is_followed_over_options_nobody_chose",
+   "a_proposal_says_what_stands_otherwise_since_and_what_was_not_in_it",
+   "without_a_sum_an_option_is_not_said_to_fit_into_one",
+   "where_companies_meet_is_told_as_a_guess_until_somebody_confirmed_it_in_each"
   ],
   "notes": "Order, spread, dependency, conflict, double investment, common ground. Server and web are tested; the pages of the phone come after them."
  },
  "S22.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Group/Scenario.php, app/Domain/Strategy/Group/GroupDesk.php, app/Domain/Strategy/Group/BetweenThem.php, resources/js/components/strategy/group/ScenarioRecord.vue, resources/js/components/strategy/group/CollaborationRecord.vue, resources/js/components/strategy/group/WhatPlanningLacks.vue, resources/js/pages/strategy/group/OptionPage.vue, resources/js/pages/strategy/group/groupPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Group/Scenario.php, app/Domain/Strategy/Group/GroupDesk.php, app/Domain/Strategy/Group/BetweenThem.php, resources/js/components/strategy/group/ScenarioRecord.vue, resources/js/components/strategy/group/CollaborationRecord.vue, resources/js/components/strategy/group/WhatPlanningLacks.vue, resources/js/pages/strategy/group/OptionPage.vue, resources/js/pages/strategy/group/groupPages.test.mjs, app/Domain/Strategy/Group/TiesOfOptions.php",
   "tests": [
    "a_scenario_shows_each_company_by_itself_and_what_is_not_in_it",
    "a_proposal_is_kept_as_it_was_and_says_what_changed_since",
    "two_companies_do_nothing_together_before_the_law_between_them_was_read",
    "a use of capital is written with an amount and where it is from, and nothing of the way that was not chosen",
-   "noting that an option went ahead says that no money moves, and asks for the reason"
+   "noting that an option went ahead says that no money moves, and asks for the reason",
+   "a_what_if_adds_only_what_is_open_and_each_investment_once"
   ],
   "notes": "Planned companies, going on, adjusting, stopping, arrangements, scenarios. Server and web are tested; the pages of the phone come after them."
  },
  "S22.5": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Group/ReportsOfTheGroup.php, app/Domain/Strategy/Group/Performance.php, app/Domain/Intelligence/Proportion.php, resources/js/components/strategy/group/PerformanceBeside.vue, resources/js/components/strategy/group/ReportsOfTheGroup.vue, resources/js/pages/strategy/group/groupPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Group/ReportsOfTheGroup.php, app/Domain/Strategy/Group/Performance.php, app/Domain/Intelligence/Proportion.php, resources/js/components/strategy/group/PerformanceBeside.vue, resources/js/components/strategy/group/ReportsOfTheGroup.vue, resources/js/pages/strategy/group/groupPages.test.mjs, app/Domain/Strategy/Group/TiesOfOptions.php",
   "tests": [
    "each_company_stands_by_itself_and_two_accounts_are_not_added",
    "a_finished_report_adds_and_says_what_kind_it_is_and_which_companies_are_in_it",
-   "figures stand in the currency of each company, two books apart, and no sum of all is made up"
+   "figures stand in the currency of each company, two books apart, and no sum of all is made up",
+   "a_company_asks_for_one_investment_once_and_no_sum_is_told_of_what_does_not_go_together",
+   "a_what_if_adds_only_what_is_open_and_each_investment_once"
   ],
   "notes": "Sums only out of finished reports of a group, a dealing is written once. Server and web are tested; the pages of the phone come after them."
  },
@@ -3032,7 +3198,9 @@
    "a_reader_of_one_company_learns_nothing_of_another",
    "ties_between_companies_hold_the_order_and_count_one_investment_once",
    "a_report_that_holds_another_company_is_not_there_and_does_not_hint_at_it",
-   "a proposal stays as it was made, and a record with a company out of sight is told as not here"
+   "a proposal stays as it was made, and a record with a company out of sight is told as not here",
+   "a_kept_proposal_rests_on_the_companies_of_its_record_and_tells_of_no_other",
+   "what_several_companies_have_with_one_another_is_in_the_trail_for_whoever_holds_them_all"
   ],
   "notes": "By order, count, sum, name, refusal, trail, file. Server and web are tested; the pages of the phone come after them."
  },

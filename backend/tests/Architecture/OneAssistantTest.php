@@ -53,7 +53,8 @@ final class OneAssistantTest extends TestCase
             $asking = 0;
 
             foreach (self::filesOf(dirname(__DIR__, 3).'/'.$client, $kind) as $code) {
-                $asking += preg_match_all('#^(?!\s*(?:\*|//)).*[\'"`][^\'"`]*/(?:ask|chat)[\'"`]#m', $code);
+                // A statement that nobody can prove yet is asked of a person, and no model hears of it.
+                $asking += preg_match_all('#^(?!\s*(?:\*|//)).*[\'"`](?!facts/)[^\'"`]*/(?:ask|chat)[\'"`]#m', $code);
             }
 
             self::assertSame(1, $asking, "{$client} asks at an address of its own");
