@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Models\Invoice;
@@ -32,7 +33,7 @@ use Illuminate\Support\Collection;
  * None of these makes a total wrong. All of them make a question unanswerable, which is why they are
  * reported as confirmed and not as warnings: the link is demonstrably absent, not merely suspicious.
  */
-final class UnresolvedDocumentRelationships extends MirrorCheck
+final class UnresolvedDocumentRelationships extends MirrorCheck implements KeptForItsAccount
 {
     public function key(): string
     {

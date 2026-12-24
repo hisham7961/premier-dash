@@ -1615,13 +1615,14 @@ export const decisions = {
 /*
  * The two centres that look at the mirror rather than through it.
  *
- * `dataQuality` contacts nothing: every check reads rows already here, which is why the page
- * costs nothing to open and can be refreshed whenever a figure looks wrong. `reconciliation`
+ * `quality` contacts nothing: every check reads rows already here. Those that read whole tables ran
+ * after the last reading that changed something, and `again` has them run now. `reconciliation`
  * does contact Odoo, read-only, which is why running one is a POST with an explicit
  * confirmation rather than something a page load does on its own.
  */
 export const quality = {
     report: (params, signal) => api.get('/admin/data-quality', { params, signal }),
+    again: () => api.post('/admin/data-quality/again'),
 };
 
 export const reconciliation = {

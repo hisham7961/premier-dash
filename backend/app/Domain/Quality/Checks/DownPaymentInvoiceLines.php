@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Models\InvoiceItem;
@@ -46,7 +47,7 @@ use App\Models\InvoiceItem;
  * separate — one asks whether a row is a line of the document at all, this one asks whether a line
  * of the document moved any goods.
  */
-final class DownPaymentInvoiceLines extends MirrorCheck
+final class DownPaymentInvoiceLines extends MirrorCheck implements KeptForItsAccount
 {
     public function key(): string
     {

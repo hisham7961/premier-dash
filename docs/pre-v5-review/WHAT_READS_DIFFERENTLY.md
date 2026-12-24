@@ -15,6 +15,7 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | What-if | Break-even is slightly different everywhere, because the margin is no longer rounded first. In a period of reversals neither margin nor break-even is given |
 | Subscriptions | What ended on the first day of a period belongs to its opening; running contracts have no completed lifetime; renewals in another currency are in the total at today's rate |
 | Several figures that read as certain | Read as estimated: what is left of a budget, cash that rests on assumptions, simulated figures |
+| Products, brands and customers on the sales page | A sale in another currency between midnight and 03:00 in Kuwait takes the rate of its day in Kuwait. A customer written in two ways is always given the same name |
 
 ## Goods
 | Where | What changed |
@@ -22,6 +23,7 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | Quantity to order, days of cover, cost of the order | Reckoned in the product's own unit and the unit it is bought in, after the supplier's discount |
 | Rankings, comparisons, forecast, a product's page | By quantity in the product's own unit. Where two units do not convert, no quantity is given |
 | Low stock | Longer: products that are sold out are in it |
+| Lists by what a product is worth | A product whose worth is not known stands last, where it stood as if it were worth nothing |
 | Expiring lots | Only what is still on the shelf. Lots that Odoo ties to no company appear |
 | Purchases by month, company, supplier | A corrected order moves with its lines at once |
 | Sales and purchases by brand | Brands given by hand count at once. Where no brand rule is active this can be a large change |
@@ -70,6 +72,13 @@ Every entry of a menu, tile, row and link follows the rights of whoever looks, o
 | A page of which a part is closed | Opens, and names the part and the permission it needs |
 | A name that leads to a page the reader may not open | Is text and no link |
 | Notices about planned cash and orders to place | Go to whoever also holds "View dashboard", because their page needs it. The list of what waits still holds them |
+
+## Kept answers and long files
+| Where | What changed |
+|---|---|
+| Data Quality Center and what needs attention | The heavy checks of the mirror are worked out after a synchronisation that changed something. The page says as of when, says that something changed since, and offers "Check again now" |
+| Legal control tower | Taxes and readiness of a company can be up to ten minutes old and say when they were worked out. Whatever changes a record they rest on has them worked out anew |
+| Registers over 3,000 lines, packages of evidence | Are written by a worker. Whoever asked is told so and finds the file among the exports |
 
 ## The assistant
 | Where | What changed |

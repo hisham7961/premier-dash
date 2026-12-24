@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Domain\Tax\TaxClassification;
@@ -34,7 +35,7 @@ use Illuminate\Support\Facades\DB;
  * None of this is corrected here. A tax figure that cannot be built is reported as unavailable,
  * which is the whole point of the condition being on this page.
  */
-final class UnavailableTaxData extends MirrorCheck
+final class UnavailableTaxData extends MirrorCheck implements KeptForItsAccount
 {
     private const EXAMPLES = 10;
 

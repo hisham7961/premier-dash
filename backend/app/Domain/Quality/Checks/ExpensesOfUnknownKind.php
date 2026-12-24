@@ -7,6 +7,7 @@ namespace App\Domain\Quality\Checks;
 use App\Domain\Analytics\UnknownExpenses;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Domain\Support\Figures;
@@ -20,7 +21,7 @@ use Brick\Math\RoundingMode;
  * estimate for as long as one stands in its period. This says how much that is, of how much, and where a
  * kind can be proposed.
  */
-final class ExpensesOfUnknownKind extends MirrorCheck
+final class ExpensesOfUnknownKind extends MirrorCheck implements KeptForItsAccount
 {
     /** Of all expenses, the share from which a figure of a known kind is no longer much to go by. */
     private const MUCH = '10';

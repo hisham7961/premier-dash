@@ -27,6 +27,12 @@ abstract class MirrorCheck implements QualityCheck
         return null;
     }
 
+    /** For a check whose findings are kept ({@see KeptForItsAccount}): most rest on nothing but the records. */
+    public function restsOn(): string
+    {
+        return '';
+    }
+
     /** @return array{en: string, ar: string} */
     abstract protected function remediation(): array;
 

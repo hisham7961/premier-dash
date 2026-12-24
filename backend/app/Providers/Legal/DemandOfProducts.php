@@ -15,6 +15,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Abc\AbcEngine;
 use App\Domain\Intelligence\Abc\AbcEntry;
 use App\Domain\Intelligence\Abc\AbcThresholds;
+use App\Domain\Intelligence\Abc\KeptRanking;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
@@ -43,6 +44,7 @@ final readonly class DemandOfProducts implements ProductsInDemand
     public function __construct(
         private CompanyContext $scope,
         private AbcEngine $ranking,
+        private KeptRanking $kept,
         private InventoryMetrics $stock,
         private ReorderEngine $purchases,
     ) {}
@@ -58,6 +60,17 @@ final readonly class DemandOfProducts implements ProductsInDemand
 
         $context = $this->about($companies, $year, self::currencyOf($companies));
 
+        // Why it cannot be said may be over in a moment, and is not kept.
+        return new ProductSales(...$this->kept->remember('products sold', $context, $this->scope->user(), function () use ($companies, $year, $context): array {
+            $sold = $this->ranked($companies, $year, $context);
+
+            return [get_object_vars($sold), $sold->withheld === null];
+        }));
+    }
+
+    /** @param  list<int>  $companies */
+    private function ranked(array $companies, DateRange $year, MetricContext $context): ProductSales
+    {
         try {
             $query = AnalyticsQuery::fromArray([
                 'metrics' => [self::SALES], 'dimensions' => ['product'], 'sort' => self::SALES, 'direction' => 'desc', 'totals' => true,

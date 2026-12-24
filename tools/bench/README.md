@@ -48,6 +48,12 @@ A dashboard keeps its answer for some minutes, so its figure is that of a kept o
 nothing kept, which is what the first reader after those minutes waits for. `all.sh` does that for the
 pages that keep something, and the results have a table for it.
 
+Every page is asked with the 512 MB one request of the release has (`infrastructure/php/php.ini`), so a page
+that would fail for want of memory ends the run instead of being measured as a slow one.
+
+What the checks of data quality found is kept in the database and not in the cache, so the first request of the
+data quality page works it out and the next ones read it. To time the first again, empty `quality_findings_kept`.
+
 A statement that has run for two minutes is ended, and the page that asked it is named as failed with that
 reason, so that one page without an end does not hold up the hours of the others. `PATIENCE=300` in the
 environment gives it five.

@@ -338,9 +338,9 @@ class KpiService
      * What a cached figure is addressed by.
      *
      * Everything that decided the figure is in here, because a cache of money is only safe while
-     * its key names all of it. The settings version moves when the owner changes a target or a
-     * stock rule, and when a sync cycle finishes — so a figure never outlives the arrival of the
-     * rows behind it, or of a corrected exchange rate, which arrives the same way. The registry
+     * its key names all of it. The version moves when the owner changes a target or a stock rule,
+     * and when a reading of one of these accounts changed a record, so a figure never outlives the
+     * arrival of the rows behind it, or of a corrected exchange rate, which arrives the same way. The registry
      * fingerprint moves when a release changes what a metric means. `fingerprint()` carries the
      * company scope, the date range, the reporting currency and the tax basis. And the hash of
      * the reader's own permissions means two people with different access can never be served
@@ -357,7 +357,7 @@ class KpiService
         $permissions = $context->user?->authorityOnRecord() ?? [];
         sort($permissions);
 
-        return 'kpi:v'.KpiCacheVersion::current().':m'.MetricRegistry::version().':'.$view.':'
+        return 'kpi:v'.KpiCacheVersion::ofCompanies($context->companyIds).':m'.MetricRegistry::version().':'.$view.':'
             .$context->fingerprint(substr(hash('sha256', implode(',', $permissions)), 0, 12));
     }
 

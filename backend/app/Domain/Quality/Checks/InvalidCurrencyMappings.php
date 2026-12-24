@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  * round away fils on every invoice. A currency whose `decimal_places` is null is reported, because
  * the renderer falls back to two and nothing on screen would show that it had.
  */
-final class InvalidCurrencyMappings extends MirrorCheck
+final class InvalidCurrencyMappings extends MirrorCheck implements KeptForItsAccount
 {
     /**
      * The mirrored tables that carry a currency code with money beside it, and what a reader calls them.
@@ -88,6 +89,12 @@ final class InvalidCurrencyMappings extends MirrorCheck
     protected function retryAction(): ?string
     {
         return 'api.v1.admin.sync.run';
+    }
+
+    /** How many decimals a currency has may be set for the whole platform. */
+    public function restsOn(): string
+    {
+        return md5((string) json_encode(config('premier.currency_decimals')));
     }
 
     public function run(QualityScope $scope): array

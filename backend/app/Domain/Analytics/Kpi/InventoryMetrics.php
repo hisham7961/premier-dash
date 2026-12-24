@@ -372,6 +372,9 @@ class InventoryMetrics
             })
             ->joinLateral($this->lowStockRule(), 't_rule')
             ->whereRaw('COALESCE(oh.qty, 0) <= t_rule.low_stock_qty')
+            // More than the highest amount anybody set is under none of them, so its own is not looked for.
+            ->where(DB::raw('COALESCE(oh.qty, 0)'), '<=', DB::table('inventory_thresholds')->where('is_active', true)->selectRaw('max(low_stock_qty)')
+                ->where(static fn ($for) => $for->whereNull('company_id')->orWhereIn('company_id', $companyIds)))
             ->where(static fn ($known) => $known
                 ->whereNotNull('oh.qty')
                 ->orWhere(static fn ($none) => $none

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Models\InvoiceItem;
@@ -49,7 +50,7 @@ use Illuminate\Support\Facades\DB;
  * question about it. The condition was expressible there and nothing watched it; the owner reported
  * the gap against §13's P1 and this is its closure.
  */
-final class InvalidUnitConversions extends MirrorCheck
+final class InvalidUnitConversions extends MirrorCheck implements KeptForItsAccount
 {
     private const EXAMPLES = 10;
 

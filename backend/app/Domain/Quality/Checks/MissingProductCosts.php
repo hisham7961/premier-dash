@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 
@@ -24,7 +25,7 @@ use App\Domain\Quality\QualityScope;
  * nothing is not a data quality problem, and reporting every unsold product would bury the handful
  * that are costing the owner a margin figure.
  */
-final class MissingProductCosts extends MirrorCheck
+final class MissingProductCosts extends MirrorCheck implements KeptForItsAccount
 {
     /** How far back a sale counts as recent enough for a missing cost to matter. */
     private const DAYS = 365;

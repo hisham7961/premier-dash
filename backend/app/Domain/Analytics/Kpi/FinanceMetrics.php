@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
+use App\Domain\Support\ReadOnce;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\Scopes\CompanyScope;
@@ -423,7 +424,11 @@ class FinanceMetrics
             return $profit;
         }
 
-        $costed = $this->ledgerQuery($context)->cogs()->distinct()->pluck('company_id')->map(intval(...))->all();
+        // Several figures of one page rest on it, and all of them on the same companies and days.
+        $costed = ReadOnce::of(
+            'companies with a cost of goods in the books, of '.implode(',', $context->companyIds).' in '.$context->range->key(),
+            fn (): array => $this->ledgerQuery($context)->cogs()->distinct()->pluck('company_id')->map(intval(...))->all(),
+        );
 
         return GoodsWithoutCost::weigh($profit, array_values(array_diff($context->companyIds, $costed)), $context);
     }

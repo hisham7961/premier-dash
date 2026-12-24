@@ -29,6 +29,8 @@
 /// pull-to-refresh here free, and why the screen carries no warning before it.
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
@@ -88,6 +90,44 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
   /// whose subject is whether the figures can be trusted.
   DateTime? _refreshedAt;
 
+  bool _starting = false;
+  bool _notStarted = false;
+
+  /// Looks again while a turn is under way. It ends by itself after five minutes: a turn that takes longer is
+  /// seen on the next visit.
+  Timer? _waiting;
+  int _looks = 0;
+
+  bool get _beingWorkedOut =>
+      mapOf(mapOf(_view.currentState?.value?['data'])['worked_out'])['being_worked_out'] == true;
+
+  Future<void> _again() async {
+    setState(() {
+      _starting = true;
+      _notStarted = false;
+      _looks = 0;
+    });
+    try {
+      await QualityRepository(widget.auth.api).again();
+      if (!mounted) return;
+      await _view.currentState?.refresh();
+    } catch (_) {
+      if (mounted) setState(() => _notStarted = true);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  void _follow() {
+    _waiting?.cancel();
+    if (!_beingWorkedOut || _looks >= 60) return;
+    _waiting = Timer(const Duration(seconds: 5), () {
+      if (!mounted) return;
+      _looks++;
+      _view.currentState?.refresh();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -96,6 +136,7 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
 
   @override
   void dispose() {
+    _waiting?.cancel();
     widget.filters.removeListener(_reload);
     super.dispose();
   }
@@ -159,6 +200,7 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
           onLoaded: (_) {
             if (!mounted) return;
             setState(() => _refreshedAt = DateTime.now().toUtc());
+            _follow();
           },
           builder: (context, payload, state) => _Body(
             report: mapOf(payload['data']),
@@ -166,6 +208,9 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
             group: _group,
             severity: _severity,
             refreshedAt: _refreshedAt,
+            starting: _starting,
+            notStarted: _notStarted,
+            onAgain: _again,
             onFilters: _openFilters,
             open: (link) =>
                 legalLink(context, link, auth: widget.auth, filters: widget.filters) ??
@@ -184,6 +229,9 @@ class _Body extends StatelessWidget {
     required this.group,
     required this.severity,
     required this.refreshedAt,
+    required this.starting,
+    required this.notStarted,
+    required this.onAgain,
     required this.onFilters,
     required this.open,
   });
@@ -193,6 +241,9 @@ class _Body extends StatelessWidget {
   final String group;
   final String? severity;
   final DateTime? refreshedAt;
+  final bool starting;
+  final bool notStarted;
+  final VoidCallback onAgain;
   final VoidCallback onFilters;
 
   /// Opens the page a finding is put right on. Null where this reader has none.
@@ -306,6 +357,11 @@ class _Body extends StatelessWidget {
         if (_scopeLine(scope, strings, formats) case final String line) ...[
           const SizedBox(height: 10),
           Text(line, style: small),
+        ],
+
+        if (mapOf(report['worked_out']) case final worked when worked['at'] != null) ...[
+          const SizedBox(height: 10),
+          _WorkedOut(worked: worked, starting: starting, notStarted: notStarted, onAgain: onAgain),
         ],
 
         // The current selection, on the screen behind the sheet that changes it.
@@ -437,6 +493,50 @@ String? _note(Map<String, dynamic> meta, bool arabic) {
 }
 
 /// What is being shown, and the one control that changes it.
+/// As of when, for the checks that go through every record: they ran after the last reading that changed
+/// something and not when this screen was opened.
+class _WorkedOut extends StatelessWidget {
+  const _WorkedOut({
+    required this.worked,
+    required this.starting,
+    required this.notStarted,
+    required this.onAgain,
+  });
+
+  final Map<String, dynamic> worked;
+  final bool starting;
+  final bool notStarted;
+  final VoidCallback onAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted);
+    final underWay = worked['being_worked_out'] == true;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          strings('quality.workedOutAt', {'at': isolated(formats.dateTime('${worked['at']}'))}),
+          style: small,
+        ),
+        if (underWay || worked['changed_since'] == true)
+          Text(strings(underWay ? 'quality.beingWorkedOut' : 'quality.changedSince'), style: small),
+        if (notStarted)
+          Text(strings('quality.againFailed'), style: small?.copyWith(color: colors.negative)),
+        TextButton(
+          onPressed: underWay || starting ? null : onAgain,
+          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+          child: Text(strings('quality.again')),
+        ),
+      ],
+    );
+  }
+}
+
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.group,
