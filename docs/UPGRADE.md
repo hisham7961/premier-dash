@@ -414,7 +414,7 @@ role had it and on the person where the person differs from the role.
   was made.
 - **What is read without these.** That a company has a registration for some tax, and in the calendar the
   day it ends, though not which tax, its number or its state. A notice says no more than that to anybody.
-  The balance of a tax account in the trial balance, the ledger and the balance sheet. Tax certificates,
+  Tax certificates,
   penalties and the file on transfer pricing, which keep the permissions they had.
 - **One thing is wider than before.** A registration can be written in the tax settings and in the company's
   own file, and one permission now covers both. Whoever could change it in one of them can ask for a
@@ -422,6 +422,39 @@ role had it and on the person where the person differs from the role.
 - **Advisers from outside** read what is assigned to them. An engagement that names the tax pages or the
   corporate file lets registrations be assigned, one that opens the accounts opens amounts of tax, and one that allows
   copies allows files with tax in them where either of the two is open.
+
+### Who may open journal lines
+
+The lines of the ledger have seven permissions of their own. The migration `2027_05_06_090000` adds them and
+gives them to nobody: no role has them, and until an owner gives them only an owner opens what they guard.
+Each can be given for one company, and is asked for the company of the line, also where two companies share
+an account.
+
+| Permission | Opens | Rests on |
+|---|---|---|
+| `finance.view_journal_details` | the lines behind a figure, an invoice or an amount of a group, each kind with the permission for that kind | `finance.view` |
+| `finance.view_tax_journals` | lines on tax accounts, settlements and entries made by hand among them | `finance.view_tax` |
+| `finance.view_stock_journals` | lines on the accounts named as stock valuation | `inventory.view_valuation` |
+| `finance.view_cost_of_sales` | the accounts and lines behind cost of sales | `finance.view_expenses` |
+| `finance.view_sensitive_accounts` | equity, owners' accounts, dividends, loans and their interest | `finance.view` |
+| `finance.view_reconciliations` | the amounts where this platform is compared with Odoo, each with what the figure costs elsewhere | `finance.view` |
+| `finance.export_sensitive_journals` | any of the above in a file | `reports.export` |
+
+**Before you upgrade, look through who works with these, and give them what they need afterwards:**
+
+- The trial balance, the general ledger, the balance sheet and the cash flow statement state every account.
+  They are refused whole to whoever lacks one of the kinds, and the page says which permission is missing.
+  The same holds for the figures of a group, the approval of an entry of a group, and the packages for an
+  auditor and for the year.
+- Profit and loss keeps the permissions it had. Without `finance.view_cost_of_sales` it states cost of sales
+  as one amount and names no account behind it.
+- An invoice is read as before. Its journal lines are a separate matter and take
+  `finance.view_journal_details`.
+- Where lines are left out, the page says how many and of which kinds, that the view may be incomplete, and
+  gives no balance.
+- A file asks again when it is taken, and a standing delivery each time it is sent.
+- Name the accounts of stock and of loans on the accounts page. One that nobody named is of no kind, and is
+  counted and not shown.
 
 ### Who decides, and who counts as a second person
 

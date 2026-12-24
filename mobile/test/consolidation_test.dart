@@ -1018,6 +1018,34 @@ void main() {
       },
     );
 
+    final closed = await _open(
+      tester,
+      '$_page/reports/7/lines/11',
+      answers: {
+        _group: {'data': _groupOf()},
+        '$_group/reports/7/lines/11/parts': {
+          'data': [
+            {...part(1, '2026-01-01', '2026-02-14'), 'has_entries': false},
+          ],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'per_page': 50,
+            'total': 1,
+            'line': line,
+            'entries_need': {'en': 'Ask an owner for it.', 'ar': 'اطلبها من أحد المالكين.'},
+            'report': {
+              'id': 7,
+              'kind': _formal,
+              'period': {'from': '2026-01-01', 'to': '2026-03-31'},
+            },
+          },
+        },
+      },
+    );
+    expect(closed.times(en('consolidation.line.entriesClosed')), 1);
+    expect(closed.times('Ask an owner for it.'), 1);
+
     final (first, last) = ('2026-01-01', '2026-02-14');
     expect(page.times('${Formats('en').date(first)} – ${Formats('en').date(last)}'), 1);
 

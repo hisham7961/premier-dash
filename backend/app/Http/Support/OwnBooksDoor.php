@@ -13,6 +13,7 @@ use App\Domain\Legal\Books\BooksInTurn;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Domain\Reporting\Statements\ProfitAndLoss;
 use App\Domain\Reporting\Statements\Statement;
 use App\Domain\Reporting\Statements\StatementLine;
 use App\Models\LegalAccountingImport;
@@ -176,9 +177,19 @@ final class OwnBooksDoor
         ];
     }
 
-    /** A statement without the accounts that are closed to this reader, and without every total they are part of. */
+    /**
+     * A statement without the accounts that are closed to this reader, and without every total they are part of.
+     *
+     * Whoever reads a profit and loss as they read one of a company on Odoo is shown what came of the cost
+     * of sales, and the accounts behind it with the permission for those.
+     */
     public static function drawnFor(User $reader, LegalEntity $entity, Statement $statement): Statement
     {
+        if ($statement->kind === FinancialStatements::PROFIT_AND_LOSS && ! self::may($reader, Permissions::BOOKS_VIEW_STATEMENTS, (int) $entity->id)
+            && ! $reader->hasPermission(Permissions::FINANCE_VIEW_COST_OF_SALES)) {
+            $statement = ProfitAndLoss::withoutCostOfSalesInDetail($statement, $reader);
+        }
+
         $closed = self::seesTheClosed($reader, (int) $entity->id) ? [] : AccountsClosed::of((int) $entity->id);
         $isClosed = static fn (StatementLine $line): bool => $line->level === StatementLine::ACCOUNT
             && array_filter($closed, static fn (string $one): bool => str_starts_with($line->key, 'account:'.substr($one, 5).'|')) !== [];

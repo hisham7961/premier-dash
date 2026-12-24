@@ -1021,19 +1021,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         /*
         | The journal lines behind a financial figure — V3 §26's drilldown into source
-        | transactions. `finance.view` opens the endpoint, as it does for invoices and payments,
-        | and `LedgerDisclosure` then narrows the ROWS to the account segments the caller's five
-        | finance permissions actually open. The narrowing is the security boundary, not this
-        | gate: a single gate on a list of every journal line would hand a reader entitled to
-        | expenses the whole chart of accounts by paging through it.
-        |
-        | The consequence of pairing them, worth knowing before an administrator builds a custom
-        | role: a role granting `finance.view_expenses` and NOT `finance.view` is refused here,
-        | even though the catalogue says it may view expenses. Every system role grants both, and
-        | so should any custom role meant to reach this list.
+        | transactions. The permission for journal lines opens the endpoint, and `LedgerDisclosure`
+        | then narrows the ROWS to the kinds of account that are open for the company of each line.
+        | The narrowing is the security boundary, not this gate: a single gate on a list of every
+        | journal line would hand a reader entitled to expenses the whole chart of accounts by
+        | paging through it.
         */
         Route::get('ledger/entry-lines', [LedgerController::class, 'entryLines'])
-            ->middleware('permission:finance.view')->name('ledger.entry-lines');
+            ->middleware('permission:'.Permissions::FINANCE_VIEW_JOURNAL_DETAILS)->name('ledger.entry-lines');
 
         /*
         | One report over companies of several Odoo accounts: the only place where their figures are
@@ -1110,9 +1105,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('/', [ConsolidationReportController::class, 'store'])->middleware('throttle:analytics')->name('store');
                         Route::get('{run}', [ConsolidationReportController::class, 'show'])->name('show');
                         Route::get('{run}/lines/{line}/parts', [ConsolidationReportController::class, 'parts'])->name('parts');
-                        Route::get('{run}/parts/{part}/entries', [ConsolidationReportController::class, 'entries'])->name('entries');
+                        Route::get('{run}/parts/{part}/entries', [ConsolidationReportController::class, 'entries'])
+                            ->middleware(array_map(static fn (string $key): string => 'permission:'.$key, GroupAccess::entries()))->name('entries');
                         Route::post('{run}/export', [ConsolidationReportController::class, 'export'])
-                            ->middleware(['permission:'.Permissions::REPORTS_EXPORT, 'throttle:exports', 'guardrail:export.produce,'.RunFile::VIEW])->name('export');
+                            ->middleware([...array_map(static fn (string $key): string => 'permission:'.$key, GroupAccess::files()), 'throttle:exports', 'guardrail:export.produce,'.RunFile::VIEW])->name('export');
                     });
                 });
             });

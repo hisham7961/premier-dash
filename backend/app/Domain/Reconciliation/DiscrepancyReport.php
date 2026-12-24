@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reconciliation;
 
 use App\Models\ReconciliationRun;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,11 +33,11 @@ final class DiscrepancyReport
 
     /**
      * @param  list<int>  $companyIds
-     * @param  string|null  $withheldTax  why this reader may not take amounts of tax away, said on their
-     *                                    rows in place of the amounts
+     * @param  (Closure(string, int): ?string)|null  $withheld  why the amounts of a measure in a company are kept
+     *                                                          from this reader, said on the row in their place
      * @return iterable<list<string>> the header row, then one row per comparison
      */
-    public static function rows(ReconciliationRun $run, array $companyIds, ?string $withheldTax = null): iterable
+    public static function rows(ReconciliationRun $run, array $companyIds, ?Closure $withheld = null): iterable
     {
         yield self::COLUMNS;
 
@@ -56,7 +57,7 @@ final class DiscrepancyReport
             ->orderBy('r.period_start')
             ->orderBy('r.currency_code')
             ->select([
-                'r.measure', 'r.currency_code', 'r.period_start', 'r.period_end', 'r.status',
+                'r.measure', 'r.company_id', 'r.currency_code', 'r.period_start', 'r.period_end', 'r.status',
                 'r.source_value', 'r.local_value', 'r.difference', 'r.tolerance',
                 'r.source_records', 'r.local_records', 'r.note',
                 'c.name as company_name', 'o.name as connection_name',
@@ -64,8 +65,8 @@ final class DiscrepancyReport
             ->cursor();
 
         foreach ($rows as $row) {
-            $withheld = $row->measure === FinancialMeasure::TAXES ? $withheldTax : null;
-            $amount = static fn (mixed $value): string => $withheld !== null || $value === null ? '' : (string) $value;
+            $why = $withheld === null ? null : $withheld((string) $row->measure, (int) $row->company_id);
+            $amount = static fn (mixed $value): string => $why !== null || $value === null ? '' : (string) $value;
 
             yield [
                 (string) $row->measure,
@@ -82,7 +83,7 @@ final class DiscrepancyReport
                 $row->tolerance === null ? '' : (string) $row->tolerance,
                 $row->source_records === null ? '' : (string) $row->source_records,
                 $row->local_records === null ? '' : (string) $row->local_records,
-                $withheld ?? (string) ($row->note ?? ''),
+                $why ?? (string) ($row->note ?? ''),
             ];
         }
     }

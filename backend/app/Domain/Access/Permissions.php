@@ -190,6 +190,27 @@ final class Permissions
     /** The second person's yes to it. Nobody approves what they said themselves, whatever else they hold. */
     public const FINANCE_APPROVE_CLASSIFICATION = 'finance.approve_classification';
 
+    /**
+     * What the owner decided to give out one by one, for named companies: the lines of the ledger that
+     * say more than a figure on a page does.
+     *
+     * Reading an invoice, a tax page or the value of the stock opens none of it. Each of these rests on
+     * the permission for the figure itself, and none is on a role: {@see self::overJournals()}.
+     */
+    public const FINANCE_VIEW_TAX_JOURNALS = 'finance.view_tax_journals';
+
+    public const FINANCE_VIEW_STOCK_JOURNALS = 'finance.view_stock_journals';
+
+    public const FINANCE_VIEW_COST_OF_SALES = 'finance.view_cost_of_sales';
+
+    public const FINANCE_VIEW_SENSITIVE_ACCOUNTS = 'finance.view_sensitive_accounts';
+
+    public const FINANCE_VIEW_RECONCILIATIONS = 'finance.view_reconciliations';
+
+    public const FINANCE_VIEW_JOURNAL_DETAILS = 'finance.view_journal_details';
+
+    public const FINANCE_EXPORT_SENSITIVE_JOURNALS = 'finance.export_sensitive_journals';
+
     // Inventory
     public const INVENTORY_VIEW = 'inventory.view';
 
@@ -667,6 +688,13 @@ final class Permissions
             self::FINANCE_APPROVE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
             self::FINANCE_CLASSIFY_ACCOUNTS => self::FINANCE_VIEW_EXPENSES,
             self::FINANCE_APPROVE_CLASSIFICATION => self::FINANCE_VIEW_EXPENSES,
+            self::FINANCE_VIEW_TAX_JOURNALS => self::FINANCE_VIEW_TAX,
+            self::FINANCE_VIEW_STOCK_JOURNALS => self::INVENTORY_VIEW_VALUATION,
+            self::FINANCE_VIEW_COST_OF_SALES => self::FINANCE_VIEW_EXPENSES,
+            self::FINANCE_VIEW_SENSITIVE_ACCOUNTS => self::FINANCE_VIEW,
+            self::FINANCE_VIEW_RECONCILIATIONS => self::FINANCE_VIEW,
+            self::FINANCE_VIEW_JOURNAL_DETAILS => self::FINANCE_VIEW,
+            self::FINANCE_EXPORT_SENSITIVE_JOURNALS => self::REPORTS_EXPORT,
             // V4 §4 and §5: the two classes of content inside the Legal Center that the owner
             // may not want every reader of it to see. Each is a refinement INSIDE the centre,
             // not a separate authority — "may see the beneficial owners" has no meaning for a
@@ -804,6 +832,25 @@ final class Permissions
             self::TAX_APPROVE_SETTINGS,
             self::FINANCE_CLASSIFY_ACCOUNTS,
             self::FINANCE_APPROVE_CLASSIFICATION,
+            ...self::overJournals(),
+        ];
+    }
+
+    /**
+     * The ones over the lines of the ledger that are given one by one.
+     *
+     * @return list<string>
+     */
+    public static function overJournals(): array
+    {
+        return [
+            self::FINANCE_VIEW_TAX_JOURNALS,
+            self::FINANCE_VIEW_STOCK_JOURNALS,
+            self::FINANCE_VIEW_COST_OF_SALES,
+            self::FINANCE_VIEW_SENSITIVE_ACCOUNTS,
+            self::FINANCE_VIEW_RECONCILIATIONS,
+            self::FINANCE_VIEW_JOURNAL_DETAILS,
+            self::FINANCE_EXPORT_SENSITIVE_JOURNALS,
         ];
     }
 
@@ -919,6 +966,13 @@ final class Permissions
             self::FINANCE_APPROVE_CONSOLIDATION => ['finance', 'Approve group consolidation', 'اعتماد توحيد المجموعة', true, 'Approve or refuse what somebody else prepared for the group: its members, its policy, its accounts and its adjustments. Nobody approves their own, the owner included.', 'اعتماد ما أعدّه شخص آخر للمجموعة أو رفضه: أعضاؤها وسياستها وحساباتها وتسوياتها. ولا يعتمد أحد ما أعدّه بنفسه، والمالك كذلك.'],
             self::FINANCE_CLASSIFY_ACCOUNTS => ['finance', 'Say what kind an expense is', 'تحديد صنف المصروف', false, 'Propose what kind of expense an account is for where Odoo does not say it: a cost of sales, everyday, other, or depreciation. It counts once somebody else agrees, and nothing is written to Odoo.', 'اقتراح صنف المصروف الذي يخصه حساب لم يحدد أودو صنفه: تكلفة مبيعات أو مصروف معتاد أو مصروف آخر أو إهلاك. ولا يُحتسب إلا بموافقة شخص آخر، ولا يُكتب شيء في أودو.'],
             self::FINANCE_APPROVE_CLASSIFICATION => ['finance', 'Agree to the kind of an expense', 'اعتماد صنف المصروف', true, 'Agree or refuse when somebody else says what kind of expense an account is for. It moves amounts between the cost of sales, the operating expenses and what is of no known kind.', 'الموافقة أو الرفض حين يحدد شخص آخر صنف المصروف الذي يخصه حساب. وينقل ذلك مبالغ بين تكلفة المبيعات والمصروفات التشغيلية وما لم يُعرف صنفه.'],
+            self::FINANCE_VIEW_TAX_JOURNALS => ['finance', 'View tax journal lines', 'عرض بنود قيود الضريبة', true, 'The journal lines posted to tax accounts, from an invoice, a settlement or an entry made by hand. The tax pages and their amounts do not open them.', 'بنود القيود المرحَّلة إلى حسابات الضريبة، من فاتورة أو تسوية أو قيد يدوي. ولا تفتحها صفحات الضريبة ولا مبالغها.'],
+            self::FINANCE_VIEW_STOCK_JOURNALS => ['finance', 'View stock valuation entries', 'عرض قيود تقييم المخزون', true, 'The journal lines on the accounts named as stock valuation. The value of the stock itself needs "View inventory valuation".', 'بنود القيود على الحسابات المسمّاة لتقييم المخزون. أما قيمة المخزون نفسها فتحتاج إلى «عرض تقييم المخزون».'],
+            self::FINANCE_VIEW_COST_OF_SALES => ['finance', 'View cost of sales in detail', 'عرض تفاصيل تكلفة المبيعات', true, 'The accounts and journal lines behind the cost of what was sold. The total and gross profit stay with "View profit and margin", so whoever sees revenue and gross profit can work out the total.', 'الحسابات وبنود القيود التي تقف خلف تكلفة ما بيع. ويبقى الإجمالي ومجمل الربح مع «عرض الأرباح والهوامش»، فمن يرى الإيراد ومجمل الربح يستطيع حساب الإجمالي.'],
+            self::FINANCE_VIEW_SENSITIVE_ACCOUNTS => ['finance', 'View owners\' and loan accounts', 'عرض حسابات الملّاك والقروض', true, 'Capital and other equity, partners\' current accounts, drawings, dividends and loans. With the other permissions on journal lines it opens the balance sheet, the trial balance, the general ledger and the cash flow statement.', 'رأس المال وسائر حقوق الملكية، وجاري الشركاء، والمسحوبات، وتوزيعات الأرباح، والقروض. ومع بقية صلاحيات بنود القيود تفتح الميزانية العمومية وميزان المراجعة ودفتر الأستاذ العام وقائمة التدفقات النقدية.'],
+            self::FINANCE_VIEW_RECONCILIATIONS => ['finance', 'View amounts compared with Odoo', 'عرض مبالغ المقارنة مع أودو', true, 'The two amounts and the difference where the platform is compared with Odoo. Each figure also needs its own permission. Whether the two agree is shown without it.', 'المبلغان والفرق بينهما حيث تُقارن المنصة بأودو. ويحتاج كل رقم أيضاً إلى صلاحيته. أما تطابقهما أو اختلافهما فيظهر من دونها.'],
+            self::FINANCE_VIEW_JOURNAL_DETAILS => ['finance', 'View journal lines', 'عرض بنود القيود', true, 'The journal lines behind a figure or an invoice: the entry, the account, the wording and the other party. Which lines appear still depends on the permission for each kind of account.', 'بنود القيود خلف رقم أو فاتورة: القيد والحساب والبيان والطرف المقابل. ويبقى ظهور كل بند مرهوناً بصلاحية نوع حسابه.'],
+            self::FINANCE_EXPORT_SENSITIVE_JOURNALS => ['finance', 'Export sensitive journals', 'تصدير القيود الحساسة', true, 'Take away in a file what the permissions on journal lines, on cost of sales, on owners\' accounts and on the comparison with Odoo open on a page. Asked again whenever the file is downloaded.', 'أخذ ما تفتحه على الشاشة صلاحيات بنود القيود وتكلفة المبيعات وحسابات الملّاك والمقارنة مع أودو في ملف. وتُطلب من جديد عند كل تنزيل للملف.'],
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.', 'الكميات المتوفرة وحركات المخزون وتنبيهات النقص.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.', 'قيمة المخزون محسوبةً على التكلفة.'],

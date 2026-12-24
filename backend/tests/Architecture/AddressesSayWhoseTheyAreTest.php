@@ -32,6 +32,7 @@ final class AddressesSayWhoseTheyAreTest extends TestCase
         'GET legal/tax-registrations' => 'a list over the companies it names, and the permission is needed for every one of them',
         'GET legal/tax-settlements' => 'a list over the companies it names, and the permission is needed for every one of them',
         'GET tax/settings' => 'a list of companies that leaves out each its reader may not read',
+        'GET ledger/entry-lines' => 'a list over the chosen companies: the permission is needed for all of them, and each kind of line for the company the line is of',
         'GET tax/consistency' => 'one figure over the chosen companies, and the permission is needed for all of them',
     ];
 

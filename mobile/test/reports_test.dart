@@ -372,6 +372,22 @@ void main() {
       );
     });
 
+    testWidgets('a report that needs another permission is named with what it takes', (
+      tester,
+    ) async {
+      await open(tester, ReportsScreen(auth: auth, filters: filters));
+      await tester.tap(find.text('Choose a report').first);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.textContaining('Ask an owner to give it to you'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+
+      expect(find.text('Reports that need another permission'), findsOneWidget);
+      expect(find.textContaining('Ask an owner to give it to you'), findsOneWidget);
+    });
+
     testWidgets('a report opened from a link runs under the reader\'s own filters', (tester) async {
       await open(tester, ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'));
 

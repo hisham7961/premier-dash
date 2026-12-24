@@ -85,7 +85,9 @@ made of. One that does not reconcile says so above its figures. A report is neve
   be approved.
 - A figure is shown to whoever holds **every** company added into it, because a total less what somebody
   knows is the books of the company they were not given. The group itself is known to whoever holds one.
-- The amounts take the permissions of a balance sheet besides, and a file takes `reports.export`.
+- The amounts take the permissions of a balance sheet besides, those for tax, stock, cost of sales and the
+  owners' accounts among them. The entries behind an amount take `finance.view_journal_details`, and a file
+  takes `reports.export` and `finance.export_sensitive_journals`.
 - The three open no company, no account and no page beside these.
 
 ## 7. Withheld, and why

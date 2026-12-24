@@ -326,6 +326,8 @@ final class FinancialStatementsTest extends TestCase
             Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES,
             Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_RECEIVABLES,
             Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
+            // And what the accounts of tax, stock and the owners cost, which each rest on a permission of their own.
+            Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION, ...Permissions::overJournals(),
         ];
         $url = '/api/v1/reports/%s?range=custom&start=2026-11-01&end=2026-11-30';
 

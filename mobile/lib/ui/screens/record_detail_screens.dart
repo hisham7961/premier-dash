@@ -11,21 +11,22 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
+import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/ask_about.dart';
+import '../../models/duties.dart' show saidOf;
 import '../../models/metric.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../../core/money.dart';
 import '../widgets/metrics.dart';
 import '../widgets/performance.dart';
+import '../widgets/primitives.dart';
+import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'legal/crossing_link.dart';
 import 'legal/product_markets_card.dart';
-import '../widgets/primitives.dart';
-import '../widgets/states.dart';
 
 /// Which endpoint a detail screen reads.
 enum RecordKind { order, invoice, product, payment, delivery }
@@ -378,37 +379,40 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           if (ledger['partial'] == true) ...[
             const SizedBox(height: 8),
             _Unavailable(
-              title: strings('ledger.balanceShown'),
-              body: strings('ledger.partial', {
+              title: strings('ledger.partial', {
                 'shown': ledger['lines_shown'],
                 'total': ledger['lines_in_entry'],
               }),
+              body: saidOf(strings, ledger['incomplete']) ?? '',
             ),
           ],
           const SizedBox(height: 4),
           for (final line in lines.whereType<Map>())
             _LedgerLine(line: line.cast<String, dynamic>(), decimals: decimals),
-          const Divider(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  strings('ledger.balanceShown'),
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+          // A balance is a statement about a whole entry, and none comes with a part of one.
+          if (ledger['balance_shown'] != null) ...[
+            const Divider(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    strings('ledger.balanceShown'),
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              MoneyText(
-                ledger['balance_shown'],
-                currency: '${ledger['currency'] ?? ''}',
-                decimals: decimals,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(width: 12),
+                MoneyText(
+                  ledger['balance_shown'],
+                  currency: '${ledger['currency'] ?? ''}',
+                  decimals: decimals,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
