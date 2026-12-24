@@ -29,6 +29,7 @@ use App\Domain\Strategy\Said;
 use App\Models\StrategyOpportunity;
 use App\Models\StrategyOpportunityLook;
 use App\Models\StrategyParty;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -206,6 +207,55 @@ final class WhatIsFoundTest extends TestCase
         $this->laterBy(1);
         $this->findChances();
         self::assertSame(['Sell more of Product 2', 1], [$this->chance('more_of_product')->titled['en'], $this->unattended($this->ours, static fn (): int => StrategyOpportunity::query()->where('idea', 'more_of_product')->count())]);
+    }
+
+    public function test_growth_out_of_one_customer_is_told_as_that_weighs_less_and_names_them_only_to_whoever_may_read_customers(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $its = $this->mirror('ours');
+        [$lone, $broad] = $products = array_map(static fn (int $n): int => $its->product('Product '.$n), range(1, 5));
+        [$first, $second, $third] = array_map($its->partner(...), ['Harbour Trading', 'Palm House', 'Blue Door']);
+
+        foreach (['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'] as $month) {
+            foreach ($products as $n => $product) {
+                $its->order("O/{$month}/10/{$n}", $month.'-10', [['product' => $product]], ['partner' => $first]);
+                $its->order("O/{$month}/20/{$n}", $month.'-20', [['product' => $product]], ['partner' => $second]);
+            }
+        }
+
+        // Each stood at 600 over ninety days. The one gains 1200, all of it from one; the other 900: 500, 300 and 100.
+        foreach ([[$lone, $first, 12], [$broad, $first, 5], [$broad, $second, 3], [$broad, $third, 1]] as $at => [$product, $who, $orders]) {
+            foreach (range(1, $orders) as $n) {
+                $its->order("MORE/{$at}/{$n}", '2026-06-'.sprintf('%02d', $n), [['product' => $product]], ['partner' => $who]);
+            }
+        }
+
+        $this->linesKnowTheirProducts();
+        $its->readEverything();
+        $this->findChances();
+        $blind = $this->another(array_values(array_diff(self::READS_ALL, [P::SALES_VIEW_CUSTOMERS])));
+        $told = function (string $name, ?User $by = null): array {
+            $rows = array_values(array_filter($this->callAs($by ?? $this->insider, 'GET', $this->chancesAt())->assertOk()->json('data'), static fn (array $row): bool => str_contains($row['title'], $name)));
+
+            return $this->callAs($by ?? $this->insider, 'GET', $this->chancesAt('/'.$rows[0]['id']))->assertOk()->json('data');
+        };
+        [$one, $many] = [$told('Product 1'), $told('Product 2')];
+        self::assertStringContainsString('out of one customer', $one['signs'][0]['title']);
+        self::assertStringContainsString('Customers who bought more of it: 1. The largest of them brought 100.0% of what was added, and without that customer', $one['signs'][0]['body']);
+        self::assertStringNotContainsString('one customer', $many['signs'][0]['title']);
+        self::assertStringContainsString('Customers who bought more of it: 3. The largest of them brought 55.6% of what was added.', $many['signs'][0]['body']);
+        $demand = static fn (array $its): string => array_column($its['score']['parts'], 'value', 'key')['demand'];
+        self::assertLessThan((float) $demand($many), (float) $demand($one));
+
+        self::assertStringContainsString('Harbour Trading', $one['signs'][0]['body']);
+        self::assertStringContainsString('Harbour Trading', $one['signs'][0]['body_ar']);
+
+        foreach (['Product 1' => '1. The largest of them brought 100.0%', 'Product 2' => '3. The largest of them brought 55.6%'] as $name => $words) {
+            $seen = $told($name, $blind);
+            self::assertStringContainsString($words, $seen['signs'][0]['body']);
+            self::assertStringNotContainsString('Harbour Trading', (string) json_encode($seen));
+        }
     }
 
     public function test_a_customer_who_stopped_buying_shows_no_demand(): void

@@ -4,12 +4,11 @@ import { computed, useId } from 'vue';
 import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { countryName } from '../../../lib/countries.js';
@@ -20,13 +19,11 @@ import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow } from '../../../composables/useKnow.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
-import { useStrategyView } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
 const know = useKnow();
 const ids = useId();
-const { isNarrowed } = useStrategyView();
-const list = useStrategyList((ask, params) => ask('/brands', params), ['state', 'q']);
+const list = useStrategyList((ask, params) => ask('/brands', params), ['state', 'q'], { opens: { state: 'all' } });
 const { busy, refusals, decide } = useDecisions(() => list.resource.load());
 const word = (key, more) => t(`strategy.know.brands.${key}`, more);
 
@@ -51,7 +48,7 @@ defineExpose({ reload: () => list.resource.load() });
       <UiField :label="word('state')" :for-id="`${ids}-state`"><UiSelect :id="`${ids}-state`" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField>
     </FilterBar>
     <ResourceState :resource="list.resource">
-      <NothingYet v-if="list.rows.value.length === 0" :text="word(list.isNarrowed.value || isNarrowed ? 'noneSo' : 'none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('clear') }}</UiButton></NothingYet>
+      <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" />
         <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => `/strategy/brands/${row.id}`">

@@ -79,6 +79,15 @@ class _PortfolioRecordsScreenState extends State<PortfolioRecordsScreen> {
             ask: (filters, page) => desk.heard(
               () => desk.repository.records({...filters, if (_withAside) 'set_aside': '1'}, page),
             )(),
+            opening: _withAside
+                ? null
+                : Opening.beside(
+                    said: told(context, 'records.inUse'),
+                    whole: (filters) => desk.heard(
+                      () => desk.repository.records({...filters, 'set_aside': '1'}, 1),
+                    )(),
+                    lead: () => setState(() => _withAside = true),
+                  ),
             row: (one) => _row(context, desk, one),
             none: (_, {required isNarrowed}) => told(
               context,

@@ -496,10 +496,10 @@ class FreshnessBanners extends StatelessWidget {
     if (seconds == null) return '—';
     final (unit, amount) = Formats.age(seconds);
     return switch (unit) {
-      'second' => strings('freshness.secondsAgo', {'n': amount}),
-      'minute' => strings('freshness.minutesAgo', {'n': amount}),
-      'hour' => strings('freshness.hoursAgo', {'n': amount}),
-      _ => strings('freshness.daysAgo', {'n': amount}),
+      'second' => strings.plural('freshness.secondsAgo', amount),
+      'minute' => strings.plural('freshness.minutesAgo', amount),
+      'hour' => strings.plural('freshness.hoursAgo', amount),
+      _ => strings.plural('freshness.daysAgo', amount),
     };
   }
 }

@@ -6,7 +6,7 @@ they hold, and never from what there is.
 
 | What | Tables |
 |---|---|
-| An opportunity from its first sign to what was learned: why it fits, what people said of it, the parts of its score and its blockers; `round` counts how often it was taken up | `strategy_opportunities` |
+| An opportunity from its first sign to what was learned: why it fits, what people said of it, the parts of its score and its blockers; `round` counts how often it was taken up, and `newest_signs` which sign each question gives now, the only ones that count in the score | `strategy_opportunities` |
 | What was seen, with its figures, days, method and size; the database refuses a change of one | `strategy_opportunity_signs` |
 | Each look, with what every question came to; the needs of a question stand beside its answer, so that the look itself is told to everybody and an answer only to those who may see its figures | `strategy_opportunity_looks` |
 | Each step to another stage, each sum and outside act somebody asked for, each reopening with the sign it follows; only one that waits can still be answered | `strategy_opportunity_moves` |

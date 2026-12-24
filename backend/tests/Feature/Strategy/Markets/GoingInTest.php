@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Markets;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Intelligence\Feasibility\MoneyOut;
 use App\Domain\Strategy\Markets\EntryDesk;
 use App\Domain\Strategy\Markets\MarketsTold;
 use App\Domain\Strategy\Ports\LegalStanding;
@@ -239,6 +240,37 @@ final class GoingInTest extends TestCase
         // The budget is in euros, for which our books have no rate: that is told, and does not stand as kept.
         $holds = array_column($this->ready($this->market, $plan)['holds_back'], 'is_in_the_way', 'what');
         $this->assertSame([false, false], [$holds['limit_not_compared'], array_key_exists('figures_not_known', $holds)]);
+    }
+
+    #[Test]
+    public function a_limit_is_held_against_the_case_that_takes_the_most_money_and_not_against_the_expected_one_alone(): void
+    {
+        $holds = fn (array $plan): array => array_values(array_intersect(array_column($this->ready($this->market, $plan)['holds_back'], 'what'), ['more_than_the_limit', 'more_than_the_limit_in_one_case', 'limit_not_compared']));
+        $limited = fn (string $budget) => $this->weAre($this->ours, more: [Section::LIMITS => [self::says('limit:budget', ['kind' => 'budget', 'amount' => $budget, 'currency' => 'KWD'])]]);
+        // 1000 go out in the first month, and every month brings 400: 600 are out at most. With half of the sales a month
+        // brings 100 and 900 are out; with goods at four times the price it takes 200 more, four times: 1800.
+        $plan = static fn (array $changes): array => [...self::plan(), 'cases' => ['worst' => ['changes' => $changes, 'why' => 'Dearer goods']]];
+
+        foreach ([['899', '-50', ['more_than_the_limit_in_one_case']], ['900', '-50', []]] as [$budget, $sales, $told]) {
+            $limited($budget);
+            $this->assertSame($told, $holds($plan(['revenue' => $sales])), $budget);
+        }
+
+        foreach ([['1799', ['more_than_the_limit_in_one_case']], ['1800', []], ['600', ['more_than_the_limit_in_one_case']], ['599', ['more_than_the_limit']]] as [$budget, $told]) {
+            $limited($budget);
+            $this->assertSame($told, $holds($plan(['variable_cost' => '300'])), $budget);
+        }
+    }
+
+    #[Test]
+    public function a_case_nobody_knows_leaves_the_limit_open_unless_another_passes_it_already(): void
+    {
+        $case = static fn (?string $lowest): array => ['figures' => ['lowest_cash' => ['value' => $lowest]]];
+        $open = MoneyOut::in(['base' => $case('-1000.000'), 'worst' => $case(null), 'best' => null]);
+        $this->assertSame([null, true, null, null], [$open->most(), $open->isMoreThan('999'), $open->isMoreThan('1000'), $open->isMoreThan(null)]);
+        $never = MoneyOut::in(['base' => $case('0.000'), 'worst' => $case('12.000')]);
+        $this->assertSame(['0.000', false], [$never->most(), $never->isMoreThan(null)]);
+        $this->assertSame([null, null], [MoneyOut::in([])->most(), MoneyOut::in([])->isMoreThan('1')]);
     }
 
     /**

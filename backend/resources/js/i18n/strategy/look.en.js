@@ -370,6 +370,7 @@ export default {
         new: 'New at the last search',
         read: 'Read',
         waiting: 'Named and not read yet',
+        shownOf: '{n} of {all} are shown here.',
         references: 'Records of the compliance center',
         asOf: 'As of',
     },

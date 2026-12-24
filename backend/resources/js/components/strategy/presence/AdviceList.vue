@@ -16,7 +16,7 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.presence.advice.${key}`, values);
-const list = useStrategyList((ask, params) => ask('/presence/advice', params), ['state', 'area', 'asks_the_law', 'place']);
+const list = useStrategyList((ask, params) => ask('/presence/advice', params), ['state', 'area', 'asks_the_law', 'place'], { opens: { state: 'all' } });
 const any = { value: '', label: t('strategy.presence.any') };
 const filters = computed(() => [
     { key: 'state', label: t('strategy.presence.state'), options: [{ value: '', label: word('live') }, ...['proposed', 'taken', 'done', 'dropped', 'past', 'all'].map((value) => ({ value, label: word(value) }))] },
@@ -35,7 +35,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </script>
 
 <template>
-  <PresenceList :title="word('title')" :list="list" :filters="filters" :none="word('none')" :none-so="t('strategy.presence.findings.noneSo')">
+  <PresenceList :title="word('title')" :list="list" :filters="filters" :none="word('none')" :none-so="t('strategy.presence.findings.noneSo')" :opens-with="word('live')">
     <p v-if="list.filters.value.place" class="note">{{ word('ofOneSite') }} <UiButton size="sm" variant="ghost" @click="list.set({ place: null })">{{ word('ofAll') }}</UiButton></p>
     <RowList :rows="rows" />
   </PresenceList>

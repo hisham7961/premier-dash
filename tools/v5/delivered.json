@@ -404,7 +404,7 @@
  },
  "N2.6": {
   "state": "tested",
-  "evidence": "app/Domain/Legal/Discovery/CompanyLawResearch.php, app/Http/Controllers/Api/V1/Legal/CompanyLawResearchController.php, app/Models/LegalDiscovery.php, resources/js/components/legal/search/CompanySearch.vue, resources/js/components/legal/search/PlaceWalks.vue, mobile/lib/ui/screens/legal/company_law_search_screen.dart, mobile/lib/ui/screens/legal/place_walks.dart",
+  "evidence": "app/Domain/Legal/Discovery/CompanyLawResearch.php, app/Http/Controllers/Api/V1/Legal/CompanyLawResearchController.php, app/Models/LegalDiscovery.php, resources/js/components/legal/search/CompanySearch.vue, resources/js/components/legal/search/PlaceWalks.vue, app/Domain/Research/NamedLinks.php, app/Domain/Research/Reading/SiteFollower.php",
   "tests": [
    "a_company_asks_on_its_own_account_and_no_other_company_reads_that_it_did",
    "what_a_company_leaves_out_is_not_looked_for_on_its_account",
@@ -415,11 +415,11 @@
    "a_page_in_a_language_the_company_did_not_name_is_left_out_of_its_walk_and_of_no_other",
    "who_asked_for_a_company_stands_on_the_trail_of_that_company_alone",
    "a_company_that_took_back_its_leave_to_pay_is_charged_nothing_for_what_still_waited",
-   "a company chooses what is looked for, and none chosen is all of them",
-   "a link opens the walk it names, and one that is gone says so",
-   "what a company wants goes from the page once its reader may no longer read it"
+   "a_site_map_that_cannot_be_read_while_the_front_page_can_is_told_and_does_not_look_like_everything_was_listed",
+   "a_site_map_that_names_more_than_is_kept_or_stands_on_another_host_is_told_as_not_read_whole",
+   "a_feed_that_names_more_than_is_kept_is_told_as_not_read_whole"
   ],
-  "notes": "On the web and on the phone."
+  "notes": "On the web. The same on the phone is built with the pages of the phone."
  },
  "N2.7": {
   "state": "tested",
@@ -2237,7 +2237,9 @@
    "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
    "each_thing_takes_the_permission_that_is_named_for_it",
    "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published",
-   "the_mark_for_the_law_stays_on_words_that_need_it_and_somebody_works_from"
+   "the_mark_for_the_law_stays_on_words_that_need_it_and_somebody_works_from",
+   "advice_that_was_done_and_is_seen_again_is_proposed_anew_under_nobodys_name",
+   "advice names a person only for a state that person gave it"
   ]
  },
  "S11.11": {
@@ -2719,13 +2721,15 @@
  },
  "S16.10": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Markets/EntryDesk.php, resources/js/pages/strategy/markets/EntryPage.vue, resources/js/components/strategy/markets/EntryPaper.vue, resources/js/components/strategy/markets/EntryAsks.vue",
+  "evidence": "app/Domain/Strategy/Markets/EntryDesk.php, resources/js/pages/strategy/markets/EntryPage.vue, resources/js/components/strategy/markets/EntryPaper.vue, resources/js/components/strategy/markets/EntryAsks.vue, app/Domain/Intelligence/Feasibility/MoneyOut.php",
   "tests": [
    "a_paper_is_worked_out_by_the_engine_says_what_holds_it_back_and_is_ready_only_when_all_is_settled",
    "the_law_is_read_each_time_and_a_paper_it_blocks_is_never_ready",
    "what_a_paper_asks_for_is_given_out_as_work_on_the_one_task_board",
    "a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was",
-   "a_paper_is_called_ready_on_the_version_its_reader_had_and_says_when_it_no_longer_is"
+   "a_paper_is_called_ready_on_the_version_its_reader_had_and_says_when_it_no_longer_is",
+   "a_limit_is_held_against_the_case_that_takes_the_most_money_and_not_against_the_expected_one_alone",
+   "a_case_nobody_knows_leaves_the_limit_open_unless_another_passes_it_already"
   ]
  },
  "S16.11": {
@@ -2758,13 +2762,14 @@
  },
  "S16.14": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Markets/GapFinder.php, app/Domain/Strategy/Markets/GapDesk.php, resources/js/pages/strategy/markets/GapsPage.vue, resources/js/components/strategy/markets/GapRecord.vue",
+  "evidence": "app/Domain/Strategy/Markets/GapFinder.php, app/Domain/Strategy/Markets/GapDesk.php, resources/js/pages/strategy/markets/GapsPage.vue, resources/js/components/strategy/markets/GapRecord.vue, tests/Feature/Strategy/Markets/WhatMarketsTellTest.php",
   "tests": [
    "what_is_asked_for_is_a_gap_with_what_speaks_against_it_and_a_decision_stays",
    "what speaks against a gap stands beside what speaks for it, and a decision needs its reason",
    "a_gap_takes_what_its_facts_take_and_what_is_withheld_is_told_as_withheld",
    "a_count_is_told_with_what_was_counted_and_demand_of_long_ago_with_its_day",
-   "sold_out_elsewhere_is_said_of_pages_of_others_only_and_ends_when_the_thing_is_back"
+   "sold_out_elsewhere_is_said_of_pages_of_others_only_and_ends_when_the_thing_is_back",
+   "a_gap_of_what_was_ordered_and_not_delivered_ends_when_the_books_show_it_delivered_and_comes_back_with_its_cause"
   ]
  },
  "S17.1": {
@@ -2780,7 +2785,7 @@
  },
  "S17.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Chances/FindsChances.php, app/Domain/Strategy/Chances/LookForChances.php, app/Domain/Strategy/Chances/Finders/WhereWePlanToBe.php, tests/Feature/Strategy/Chances/WhatIsFoundTest.php, resources/js/components/strategy/chances/ChanceLook.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Chances/FindsChances.php, app/Domain/Strategy/Chances/LookForChances.php, app/Domain/Strategy/Chances/Finders/WhereWePlanToBe.php, tests/Feature/Strategy/Chances/WhatIsFoundTest.php, resources/js/components/strategy/chances/ChanceLook.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs, app/Domain/Intelligence/Insights/Watch/LinesOfSales.php, app/Domain/Strategy/Chances/ChanceBook.php, app/Domain/Strategy/Chances/ChanceScore.php, tests/Feature/Strategy/Chances/WhoStandsBehindTheGrowthTest.php",
   "tests": [
    "test_two_products_bought_together_are_an_opportunity_and_it_is_found_once",
    "test_nothing_is_found_in_books_that_were_not_read_and_nobody_is_told_that_there_was_nothing",
@@ -2788,7 +2793,11 @@
    "test_a_look_that_ran_out_of_time_goes_on_where_it_stopped_and_loses_and_repeats_nothing",
    "test_what_the_other_parts_found_is_heard_day_by_day_and_a_silent_day_is_asked_for_again",
    "every page is whole in both languages, and no figure drifts in an Arabic sentence",
-   "test_a_line_that_grew_by_one_order_alone_is_no_opportunity_and_one_that_grew_by_many_is"
+   "test_a_line_that_grew_by_one_order_alone_is_no_opportunity_and_one_that_grew_by_many_is",
+   "test_growth_out_of_one_customer_is_told_as_that_weighs_less_and_names_them_only_to_whoever_may_read_customers",
+   "test_growth_that_many_brought_is_told_as_theirs_also_where_somebody_else_stopped_buying",
+   "test_a_small_order_of_a_second_customer_makes_growth_nobody_elses_and_opens_nothing_that_was_turned_down",
+   "test_what_a_question_says_now_counts_and_not_the_strongest_it_ever_said"
   ],
   "notes": "Looked at once a day and whenever somebody asks.",
   "remaining": ""
@@ -2902,7 +2911,7 @@
  },
  "S18.5": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Chances/WhatAPaperShows.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/PaperMoney.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs, tests/Feature/Strategy/Chances/WhatAPaperMayRecommendTest.php",
+  "evidence": "app/Domain/Strategy/Chances/WhatAPaperShows.php, tests/Feature/Strategy/Chances/YesToAPaperTest.php, resources/js/components/strategy/chances/PaperMoney.vue, resources/js/pages/strategy/chances/chancesPages.test.mjs, tests/Feature/Strategy/Chances/WhatAPaperMayRecommendTest.php, app/Domain/Strategy/Chances/StageApproval.php, app/Domain/Strategy/Chances/ChanceDesk.php",
   "tests": [
    "test_the_figures_are_those_of_the_engine_and_what_is_wrong_with_a_plan_is_said_at_its_field",
    "the ways stand beside each other with doing nothing among them, and an assumption is called one",
@@ -2911,7 +2920,13 @@
    "test_a_worse_case_that_is_no_worse_than_the_plan_leaves_the_outcome_open",
    "test_a_yearly_return_that_decides_nothing_meets_no_condition",
    "test_ways_are_compared_only_over_the_same_months_in_one_currency_and_the_one_that_brings_more_is_named",
-   "test_money_that_was_never_out_is_back_and_money_that_never_comes_back_is_not"
+   "test_money_that_was_never_out_is_back_and_money_that_never_comes_back_is_not",
+   "test_a_condition_that_is_not_met_reads_the_same_to_whoever_may_not_read_the_law_known_or_not",
+   "test_a_yes_that_the_law_stands_in_the_way_of_is_refused_in_one_way_whether_it_was_read_or_not",
+   "test_a_paper_whose_last_day_is_over_says_so_and_nothing_is_asked_for_or_begun_on_it",
+   "test_while_the_work_goes_on_money_is_asked_for_and_agreed_to_only_until_the_last_day_of_the_paper",
+   "test_before_anybody_agreed_nothing_is_asked_for_on_a_paper_whose_last_day_is_over",
+   "test_the_return_and_the_money_of_a_paper_count_until_its_last_day_and_the_score_says_when_they_no_longer_do"
   ],
   "notes": "All figures come from the project engine; what is needed is the lowest cash of whichever case takes the most.",
   "remaining": ""
@@ -3309,7 +3324,9 @@
   "tests": [
    "uses_of_money_are_worked_out_side_by_side_and_nothing_is_paid",
    "money is compared with the cash there is, and nothing is paid here",
-   "money_is_approved_only_with_the_work_of_its_own_plan_and_up_to_what_was_approved"
+   "money_is_approved_only_with_the_work_of_its_own_plan_and_up_to_what_was_approved",
+   "a_ceiling_in_another_currency_is_neither_kept_nor_passed_and_one_that_is_passed_is_said",
+   "whether an amount keeps to a ceiling in another currency is said to be not known"
   ],
   "notes": "Within one company; the group is another piece. Server and web are tested."
  },
@@ -4098,7 +4115,7 @@
  },
  "S27.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Watching/WatchVisits.php, app/Domain/Strategy/Watching/PagesCompared.php, app/Domain/Strategy/Watching/Watchlists.php, resources/js/pages/strategy/look/WatchlistPage.vue, resources/js/pages/strategy/look/WatchedPage.vue, mobile/lib/ui/screens/strategy/look/watch_screens.dart, app/Http/Support/LookView.php",
+  "evidence": "app/Domain/Strategy/Watching/WatchVisits.php, app/Domain/Strategy/Watching/PagesCompared.php, app/Domain/Strategy/Watching/Watchlists.php, resources/js/pages/strategy/look/WatchlistPage.vue, resources/js/pages/strategy/look/WatchedPage.vue, resources/js/components/strategy/look/ValueBeside.vue",
   "tests": [
    "a_price_that_moved_is_told_with_what_it_was_and_weighed_by_its_share",
    "a_price_that_is_gone_from_the_page_is_no_price_of_nought",
@@ -4108,9 +4125,8 @@
    "a_price_in_another_currency_is_told_with_both_and_without_a_share",
    "what_a_followed_word_named_waits_until_it_was_read_and_is_told_when_it_cannot_be",
    "what_a_list_leaves_out_is_left_out_of_its_searches_and_below_that_site_too",
-   "what is not on the page any more says so, and is no nought",
-   "a suggestion is taken up where it stands",
-   "a_followed_word_shows_the_addresses_of_its_pages_and_how_many_are_kept_beside_what_the_last_search_found"
+   "a_followed_word_keeps_the_four_hundred_addresses_it_saw_last_whatever_their_keys_are",
+   "the addresses of a followed word say how many of all that are kept are shown"
   ]
  },
  "S27.3": {

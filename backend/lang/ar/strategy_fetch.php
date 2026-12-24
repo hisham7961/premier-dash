@@ -149,6 +149,7 @@ return [
         'says_it_is_another_site' => 'تدّعي أنها موقع آخر',
         'links_without_end' => 'تؤدي إلى عناوين لا تنتهي',
         'longer_than_is_kept' => 'أطول مما يُحفظ منها',
+        'lists_what_stands_elsewhere' => 'تذكر صفحات على عنوان آخر للموقع نفسه',
         'part_of_it_not_readable' => 'تعذّرت قراءة جزء منها',
         'still_loading_when_read' => 'كانت ما تزال تُحمَّل حين انتهى وقتها',
     ],

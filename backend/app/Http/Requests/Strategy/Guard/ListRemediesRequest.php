@@ -19,7 +19,7 @@ final class ListRemediesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'state' => ['sometimes', 'required', 'string', Rule::in(['going', ...StrategyRemedy::STATES])],
+            'state' => ['sometimes', 'required', 'string', Rule::in(['going', 'all', ...StrategyRemedy::STATES])],
             'whose' => ['sometimes', 'required', 'string', Rule::in(['mine'])],
             'per_page' => ['sometimes', 'required', 'integer', 'between:10,100'],
             'page' => ['sometimes', 'required', 'integer', 'min:1', 'max:1000'],

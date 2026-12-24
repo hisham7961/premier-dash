@@ -28,8 +28,8 @@ final class CapitalOptionsController extends Controller
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
-        $state = $request->validate(['state' => ['sometimes', Rule::in(['open', ...StrategyCapitalOption::STATES])], 'page' => ['sometimes', 'integer', 'min:1']])['state'] ?? 'open';
-        $page = StrategyCapitalOption::query()->whereIn('state', $state === 'open' ? StrategyCapitalOption::OPEN : [$state])->latest('updated_at')->latest('id')->paginate(self::PER_PAGE);
+        $state = $request->validate(['state' => ['sometimes', Rule::in(['open', 'all', ...StrategyCapitalOption::STATES])], 'page' => ['sometimes', 'integer', 'min:1']])['state'] ?? 'open';
+        $page = StrategyCapitalOption::query()->when($state !== 'all', static fn ($some) => $some->whereIn('state', $state === 'open' ? StrategyCapitalOption::OPEN : [$state]))->latest('updated_at')->latest('id')->paginate(self::PER_PAGE);
 
         return response()->json([
             'data' => array_map(static fn (StrategyCapitalOption $one): array => GroupAnswer::option($one), $page->items()),

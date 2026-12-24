@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Chances;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Feasibility\AmountBasis;
+use App\Domain\Intelligence\Feasibility\MoneyOut;
 use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Intelligence\Feasibility\ProjectFigures;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
@@ -13,6 +14,7 @@ use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyOpportunity;
+use App\Models\StrategyPaperVersion;
 
 /**
  * What a feasibility paper comes to: the figures of every way in it, what it lacks, and whether its own conditions
@@ -37,6 +39,9 @@ final readonly class WhatAPaperShows
 
     /** Nothing is recommended. */
     public const OPEN = 'open';
+
+    /** Its last day is over, whatever it came to. */
+    public const OUT_OF_DATE = 'out_of_date';
 
     public function __construct(private ProjectEngine $engine) {}
 
@@ -77,6 +82,14 @@ final readonly class WhatAPaperShows
         $kept = json_decode(json_encode(array_map(static fn (ProjectFigures $one): array => $one->jsonSerialize(), $worked), JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
 
         return [['chosen' => $chosen, 'alternatives' => $kept, 'needed' => self::needed($kept[$chosen] ?? null)], []];
+    }
+
+    /** @param  string  $today  the day it is for its company */
+    public static function isOver(StrategyPaperVersion $version, string $today): bool
+    {
+        $until = $version->content['until'] ?? null;
+
+        return $until !== null && $until < $today;
     }
 
     /** @param  array<string, mixed>  $content */
@@ -162,14 +175,14 @@ final readonly class WhatAPaperShows
      * @param  array<string, mixed>  $content
      * @param  array<string, mixed>  $figures
      * @param  list<array<string, mixed>>  $gaps
-     * @return array{state: string, because: list<array{said: array<string, mixed>, needs: list<string>}>, criteria: list<array<string, mixed>>}
+     * @return array{state: string, because: list<array{said: array<string, mixed>, needs: list<string>}>, but_for_the_law: list<array{said: array<string, mixed>, needs: list<string>}>, criteria: list<array<string, mixed>>} and what speaks for or against it with the law left aside, known or not
      */
     public function verdict(Knowledge $who, StrategyOpportunity $of, array $content, array $figures, array $gaps, LegalStanding $law): array
     {
         $criteria = array_map(static fn (array $one): array => [...$one, 'came_to' => self::decides($figures, $one['measure']), 'is_met' => self::isMet($figures, $one)], $content['criteria'] ?? []);
 
-        if ($gaps !== []) {
-            return ['state' => self::OPEN, 'because' => [], 'criteria' => $criteria];
+        if (array_filter($gaps, static fn (array $one): bool => $one['key'] !== 'law_not_known') !== []) {
+            return ['state' => self::OPEN, 'because' => [], 'but_for_the_law' => [], 'criteria' => $criteria];
         }
 
         $against = array_map(static fn (array $one): array => ['said' => Said::of('strategy_chances.against.criterion', ['measure' => Said::of('strategy_chances.measures.'.$one['measure'])])->toKept(), 'needs' => []],
@@ -178,14 +191,21 @@ final readonly class WhatAPaperShows
         $isShort = array_filter($content['capacity'], static fn (array $one): bool => $one['is_enough'] === false) !== [];
         $against = [
             ...$against,
-            ...($law->state === LegalStanding::BLOCKED ? [['said' => Said::of('strategy_chances.blockers.law')->toKept(), 'needs' => [Permissions::LEGAL_VIEW]]] : []),
             ...($leftOut === null ? [] : [['said' => Said::of('strategy_chances.blockers.left_out', ['name' => array_map(strval(...), WhyUs::named($leftOut))])->toKept(), 'needs' => $leftOut->needs]]),
             ...($isShort ? [['said' => Said::of('strategy_chances.against.capacity')->toKept(), 'needs' => []]] : []),
         ];
 
+        $beside = self::bringMore($content, $figures);
+        $aside = $against === [] ? [] : [...$against, ...$beside];
+
+        if ($gaps !== []) {
+            return ['state' => self::OPEN, 'because' => [], 'but_for_the_law' => $aside, 'criteria' => $criteria];
+        }
+
+        $against = [...($law->state === LegalStanding::BLOCKED ? [['said' => Said::of('strategy_chances.blockers.law')->toKept(), 'needs' => [Permissions::LEGAL_VIEW]]] : []), ...$against];
         $because = $against === [] ? [['said' => Said::of('strategy_chances.for.criteria', ['count' => count($criteria)])->toKept(), 'needs' => []]] : $against;
 
-        return ['state' => $against === [] ? self::GO : self::NO_GO, 'because' => [...$because, ...self::bringMore($content, $figures)], 'criteria' => $criteria];
+        return ['state' => $against === [] ? self::GO : self::NO_GO, 'because' => [...$because, ...$beside], 'but_for_the_law' => $aside, 'criteria' => $criteria];
     }
 
     /**
@@ -311,15 +331,9 @@ final readonly class WhatAPaperShows
      */
     private static function needed(?array $chosen): ?array
     {
-        $lowest = array_map(static fn (array $case): ?string => $case['figures']['lowest_cash']['value'] ?? null, array_values(array_filter($chosen['cases'] ?? [])));
+        $most = MoneyOut::in($chosen['cases'] ?? [])->most();
 
-        if ($lowest === [] || in_array(null, $lowest, true)) {
-            return null;
-        }
-
-        $least = array_reduce($lowest, static fn (string $least, string $one): string => bccomp($one, $least, 3) < 0 ? $one : $least, '0.000');
-
-        return ['amount' => bcsub('0', $least, 3), 'currency' => $chosen['currency']];
+        return $most === null ? null : ['amount' => $most, 'currency' => $chosen['currency']];
     }
 
     /**
