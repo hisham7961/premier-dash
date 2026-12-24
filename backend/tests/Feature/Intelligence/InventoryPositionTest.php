@@ -87,18 +87,21 @@ final class InventoryPositionTest extends TestCase
     public function of_what_odoo_keeps_no_stock_of_no_quantity_is_told_and_the_reason_is(): void
     {
         DB::table('products')->update(['is_storable' => false, 'product_type' => 'service']);
-        self::assertTrue($this->read()->convertible, 'a line of stock says that it is counted, whatever its kind says');
+        self::assertTrue($this->read()->isReadable(), 'a line of stock says that it is counted, whatever its kind says');
 
         DB::table('inventory_balances')->delete();
         $position = $this->read();
 
-        self::assertFalse($position->convertible);
+        self::assertFalse($position->isReadable());
+        self::assertSame(['readable' => false], array_intersect_key($position->jsonSerialize(), array_flip(['readable', 'on_hand', 'position', 'free'])));
+        // What was ordered of it is known from the orders.
+        self::assertSame(['40.0000', '25.0000'], [(string) $position->outstandingDemand->toScale(4), (string) $position->incoming->toScale(4)]);
         self::assertStringContainsString('Odoo keeps no stock of this product', (string) $position->reason);
         self::assertStringContainsString('لا يحتفظ أودو بمخزون لهذا المنتج', (string) $position->reasonAr);
 
         // What is counted and has no line is an empty shelf, which is an answer.
         DB::table('products')->update(['is_storable' => true, 'product_type' => 'consu']);
-        self::assertSame(['0.000', true], [$this->figure($this->read(), 'on_hand'), $this->read()->convertible]);
+        self::assertSame(['0.000', true], [$this->figure($this->read(), 'on_hand'), $this->read()->isReadable()]);
     }
 
     #[Test]
