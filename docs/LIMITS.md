@@ -362,6 +362,12 @@ not fit is not made, and says so.
 | Words kept round one fact | 300 characters | `premier.research.excerpt_length` | They are cut. A page that asks for less gets less |
 | Facts read out of one page | 1,000 | `Facts::AT_MOST` | The rest is left out |
 | How long the words of a page are kept after it was last seen so | 180 days | `premier.research.keep_days`, `RESEARCH_KEEP_DAYS` | The words go. The facts, their short excerpts and the mark of the text stay |
+| Opening a page in the browser | 20 seconds | `premier.research.render_seconds`, `RESEARCH_RENDER_SECONDS` | What stands by then is the page, and where nothing does the reading failed |
+| Requests one page may make in the browser | 120 | `premier.research.render_requests` | The rest is refused, and the page is read as it stands |
+| Site maps and feeds looked into for one walk through a site | 5 | `SiteFollower::MOST_LISTS` | The walk goes on along the links of the pages |
+| Words of one search | 200 characters | `Words::LONGEST` | The search is not made |
+| Public lists looked through for one search | 12 | `PublicLists::MOST_LISTS` | The rest is not looked through, those for the country and the language come first |
+| Lines translated of one page in one go | 60 | `Translations::MOST` | The rest is translated when it is asked again |
 | How long the list of visits is kept | 90 days | `premier.research.visit_days` | Older lines are deleted at night |
 
 ## 12. What has no ceiling
