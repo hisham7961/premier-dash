@@ -134,6 +134,7 @@ final class PaidResearchOfACompanyTest extends TestCase
 
         CarbonImmutable::setTestNow('2027-01-31 21:30:00'); // The first of February there, and still January in London.
         $this->assertTrue($run->take(Allowance::MONEY, 2 * self::CENT));
+        $this->assertFalse($this->research($this->ours, 'run-3')->take(Allowance::MONEY, self::CENT));
         $this->assertTrue($run->take(Allowance::PAGES, 2));
         $this->assertFalse($run->take(Allowance::PAGES, 1));
     }

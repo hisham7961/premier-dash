@@ -38,7 +38,7 @@ final readonly class ResearchPurse implements PaysForResearch
 
         return match (true) {
             $paid instanceof AiSpend => (int) $paid->id,
-            $paid instanceof AiBudget => $this->full($paid),
+            $paid instanceof AiBudget => self::usedUp($paid),
             default => new UsedUp(Allowance::MONEY, $this->keeper->budgetsFor(null, $errand) === [] || $payer === null ? UsedUp::NO_BUDGET : UsedUp::SOURCE_NOT_PAID, then: ResearchBudget::GO_ON_FREE),
         };
     }
@@ -106,7 +106,8 @@ final readonly class ResearchPurse implements PaysForResearch
         return $payer?->is_active ? $payer : null;
     }
 
-    private function full(AiBudget $budget): UsedUp
+    /** What somebody approved to follow, now that this budget has no room. Inside the scope of the company. */
+    public static function usedUp(AiBudget $budget): UsedUp
     {
         $research = $budget->research_budget_id === null ? null : ResearchBudget::query()->find($budget->research_budget_id);
         $begins = CarbonImmutable::parse($budget->windowStart());
@@ -123,6 +124,7 @@ final readonly class ResearchPurse implements PaysForResearch
                 AiBudget::MONTHLY => $begins->addMonth(),
                 default => null,
             },
+            $research?->provider,
         );
     }
 }

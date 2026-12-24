@@ -19,6 +19,12 @@ final readonly class PagesFound
     /** The spending limit does not reach another answer. */
     public const AT_THE_LIMIT = 'at_the_limit';
 
+    /** No spending limit stands over whoever would pay. */
+    public const NO_SPENDING_LIMIT = 'no_spending_limit';
+
+    /** All research on the web stands still, and somebody has to let it go on. */
+    public const RESEARCH_STANDS_STILL = 'research_stands_still';
+
     /** It was asked and nothing came back. */
     public const NO_ANSWER = 'no_answer';
 

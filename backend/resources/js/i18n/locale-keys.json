@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 18346,
-    "web_count": 16341,
+    "count": 18347,
+    "web_count": 16342,
     "handset_count": 13494,
     "keys": [
         "abc.bandCount",
@@ -17720,6 +17720,7 @@
         "strategy.spend.advice.better_in.cost",
         "strategy.spend.advice.better_in.quality",
         "strategy.spend.advice.better_in.speed",
+        "strategy.spend.advice.measuredOn",
         "strategy.spend.advice.note",
         "strategy.spend.advice.now",
         "strategy.spend.advice.proposed",

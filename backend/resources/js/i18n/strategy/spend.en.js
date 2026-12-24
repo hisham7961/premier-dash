@@ -91,6 +91,6 @@ export default {
         title: 'Which model is asked first', note: 'The benchmark compares models on the same questions. Nothing changes until somebody accepts a proposal.',
         work: 'Work', now: 'Asked first', proposed: 'Proposed', why: 'What the benchmark says', accept: 'Ask it first', accepted: 'It is asked first from now on.',
         acceptTitle: 'Ask {model} first?', acceptBody: 'The models that were asked before stay behind it in the same order.',
-        better_in: { quality: 'Answers better', cost: 'Costs less', speed: 'Answers faster' }, right: '{share}% right in {answers} answers',
+        better_in: { quality: 'Answers better', cost: 'Costs less', speed: 'Answers faster' }, right: '{share}% right in {answers} answers', measuredOn: 'Measured on {date}',
     },
 };

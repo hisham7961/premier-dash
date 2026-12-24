@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Research\Limits;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
 use App\Models\ResearchPause;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,35 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ResearchBudgets
 {
-    public function __construct(private EntityClock $clock, private PaysForResearch $ledger, private AuditLogger $audit) {}
-
-    /**
-     * Those that bind this errand today, the narrowest first.
-     *
-     * @return Collection<int, ResearchBudget>
-     */
-    public function binding(Errand $errand): Collection
-    {
-        return $this->inForce($errand->companyId)
-            ->filter(static fn (ResearchBudget $one): bool => $one->module === null || $one->module === $errand->module)
-            ->filter(static fn (ResearchBudget $one): bool => $one->watchlist_id === null || (int) $one->watchlist_id === $errand->watchlistId)
-            ->sortByDesc(static fn (ResearchBudget $one): int => (int) ($one->watchlist_id !== null) * 4 + (int) ($one->module !== null) * 2 + (int) ($one->provider !== null))
-            ->values();
-    }
-
-    /** @return Collection<int, ResearchBudget> */
-    public function inForce(int $companyId): Collection
-    {
-        $budgets = ResearchBudget::query()->where('legal_entity_id', $companyId)->where('state', ResearchBudget::IN_FORCE)->orderBy('id')->get();
-
-        if ($budgets->every(static fn (ResearchBudget $one): bool => $one->until === null)) {
-            return $budgets;
-        }
-
-        $today = $this->clock->today(LegalEntity::query()->findOrFail($companyId))->toDateString();
-
-        return $budgets->filter(static fn (ResearchBudget $one): bool => $one->until === null || $one->until->toDateString() >= $today)->values();
-    }
+    public function __construct(private PaysForResearch $ledger, private AuditLogger $audit) {}
 
     /**
      * A new version that waits for a yes. Inside the transaction of whoever asks for that yes.
@@ -105,10 +75,8 @@ final readonly class ResearchBudgets
         $budget->update(['state' => ResearchBudget::IN_FORCE, 'approval_id' => $decided->id, 'decided_by' => $by->id, 'decided_at' => now()]);
         $this->ledger->putInForce($budget);
 
-        // It stood still because the one before was used up. This one is the answer to that.
-        ResearchPause::query()->where('legal_entity_id', $budget->legal_entity_id)->whereNull('resumed_at')->where('cause', '<>', ResearchPause::BY_A_PERSON)
-            ->when($budget->module !== null, static fn ($pauses) => $pauses->where('module', $budget->module))
-            ->update(['resumed_at' => now(), 'resumed_by' => $by->id]);
+        // It stood still because the one before was used up. This one is the answer to that, and to nothing else that is.
+        $this->goesOn($budget, $by, static fn (Builder $pauses): Builder => $pauses->where('module', $budget->module)->where('watchlist_id', $budget->watchlist_id)->where('provider', $budget->provider));
     }
 
     /** Nobody is asked about it any more. */
@@ -130,9 +98,21 @@ final readonly class ResearchBudgets
 
             $held->update(['state' => ResearchBudget::ENDED, 'ended_by' => $by->id, 'ended_at' => now()]);
             $this->ledger->putOutOfForce($held);
+            $this->goesOn($held, $by, static fn (Builder $pauses): Builder => $pauses->where('research_budget_id', $held->id));
             $this->audit->log('research.budget_ended', $held, [], ['legal_entity_id' => (int) $held->legal_entity_id, 'version' => (int) $held->version], $by);
 
             return true;
         });
+    }
+
+    /**
+     * What a used up budget had stopped goes on. What a person stopped does not.
+     *
+     * @param  \Closure(Builder<ResearchPause>): Builder<ResearchPause>  $which
+     */
+    private function goesOn(ResearchBudget $budget, User $by, \Closure $which): void
+    {
+        $which(ResearchPause::query()->where('legal_entity_id', $budget->legal_entity_id)->whereNull('resumed_at')->where('cause', '<>', ResearchPause::BY_A_PERSON))
+            ->update(['resumed_at' => now(), 'resumed_by' => $by->id]);
     }
 }

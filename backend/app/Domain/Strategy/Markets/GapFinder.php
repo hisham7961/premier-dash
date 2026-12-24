@@ -115,7 +115,8 @@ final readonly class GapFinder
      */
     private function soldOutElsewhere(Knowledge $who): array
     {
-        $seen = StrategyEvidence::query()->where('kind', EvidenceKind::PUBLIC_OBSERVATION)->where('observed_at', '>=', $this->clock->today($who->company)->subDays(self::DAYS))
+        $today = $this->clock->today($who->company);
+        $seen = StrategyEvidence::query()->where('kind', EvidenceKind::PUBLIC_OBSERVATION)->where('observed_at', '>=', $today->subDays(self::DAYS)->utc())
             ->whereRaw("source->>'what' = 'availability' and source->>'read_as' in ('out_of_stock', 'discontinued')")->orderBy('id')->limit(500)->get();
         $found = [];
 
@@ -129,7 +130,7 @@ final readonly class GapFinder
                     'could' => [Said::of('strategy_markets.gaps.we_have', ['what' => self::nameOf($offer)])],
                     'against' => [Said::of('strategy_markets.gaps.may_be_back'), Said::of('strategy_markets.gaps.name_alone')],
                     'confidence' => Confidence::of(Confidence::LOW, Said::of('strategy_markets.gaps.name_alone')),
-                    'seen_from' => $of->min('observed_at')->toDateString(), 'seen_to' => $of->max('observed_at')->toDateString(), 'needs' => array_values(array_unique(array_merge(...$of->pluck('needs')->all()))),
+                    'seen_from' => $of->min('observed_at')->setTimezone($today->timezone)->toDateString(), 'seen_to' => $of->max('observed_at')->setTimezone($today->timezone)->toDateString(), 'needs' => array_values(array_unique(array_merge(...$of->pluck('needs')->all()))),
                 ];
             }
         }

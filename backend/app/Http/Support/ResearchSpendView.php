@@ -13,13 +13,14 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Research\Allowance;
+use App\Domain\Research\Limits\BudgetsInForce;
 use App\Domain\Research\Limits\Consumption;
-use App\Domain\Research\Limits\ResearchBudgets;
 use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Limits\Unit;
 use App\Domain\Strategy\Ports\BooksOfACompany;
+use App\Domain\Strategy\Spend\BudgetDesk;
 use App\Models\AiBudget;
 use App\Models\AiProvider;
 use App\Models\AiSpend;
@@ -49,7 +50,7 @@ final readonly class ResearchSpendView
 
     public function __construct(
         private Consumption $consumption,
-        private ResearchBudgets $budgets,
+        private BudgetsInForce $budgets,
         private ResearchPauses $pauses,
         private BudgetKeeper $keeper,
         private BooksOfACompany $books,
@@ -64,7 +65,7 @@ final readonly class ResearchSpendView
         $month = $today->startOfMonth();
         $spend = $this->spendSince($company, $today->subDays(self::OVER_DAYS)->min($month), $zone);
         $thisMonth = $spend->filter(static fn (object $row): bool => $row->day >= $month->toDateString());
-        $inForce = $this->budgets->inForce((int) $company->id);
+        $inForce = $this->budgets->of((int) $company->id);
         $usage = $this->usageSince($company, $today->subDays(self::OVER_DAYS)->min($month));
 
         return [
@@ -98,13 +99,13 @@ final readonly class ResearchSpendView
     {
         $today = $this->clock->today($company);
         $spend = $this->spendSince($company, $today->startOfMonth(), $this->clock->zoneOf($company)['zone']);
-        $inForce = $this->budgets->inForce((int) $company->id);
+        $inForce = $this->budgets->of((int) $company->id);
 
         return [
             'company' => ['id' => (int) $company->id, 'name' => $company->displayName('en'), 'name_ar' => $company->displayName('ar')],
             ...array_intersect_key($this->money($company, $spend, $spend, $inForce, $today), array_flip(['is_allowed', 'limit', 'left', 'fraction', 'spent'])),
             'pages' => $this->units($company, $inForce, collect(), $today)[0]['month'],
-            'is_paused' => ResearchPause::query()->where('legal_entity_id', $company->id)->whereNull('resumed_at')->exists(),
+            'is_paused' => $this->pauses->everywhere() !== null || $this->pauses->open((int) $company->id)->whereNull('provider')->exists(),
             'waiting' => ResearchBudget::query()->where('legal_entity_id', $company->id)->where('state', ResearchBudget::WAITING)->count(),
         ];
     }
@@ -335,10 +336,10 @@ final readonly class ResearchSpendView
     private function pausesOf(LegalEntity $company): array
     {
         $everywhere = $this->pauses->everywhere();
-        $open = ResearchPause::query()->where('legal_entity_id', $company->id)->whereNull('resumed_at')->with('pausedBy')->orderBy('id')->get();
+        $open = $this->pauses->open((int) $company->id)->with('pausedBy')->orderBy('id')->get();
         $told = static fn (ResearchPause $one): array => [
             'id' => (int) $one->id, 'what' => $one->what, 'cause' => $one->cause, 'module' => $one->module === null ? null : self::module($one->module),
-            'because' => $one->because, 'by' => $one->pausedBy?->name, 'since' => $one->paused_at->toIso8601String(),
+            'work' => ['name' => BudgetDesk::workOf($one, 'en'), 'name_ar' => BudgetDesk::workOf($one, 'ar')], 'because' => $one->because, 'by' => $one->pausedBy?->name, 'since' => $one->paused_at->toIso8601String(),
         ];
 
         return [
@@ -366,11 +367,11 @@ final readonly class ResearchSpendView
     /** @return Collection<int, object{module: string, provider: string, day: string, charged: string, reported: string, held: string, calls: int, tokens: int}> */
     private function spendSince(LegalEntity $company, CarbonImmutable $from, string $zone): Collection
     {
-        return AiSpend::query()->where('legal_entity_id', $company->id)->whereIn('state', [AiSpend::RESERVED, AiSpend::SETTLED])
+        return AiSpend::query()->where('legal_entity_id', $company->id)->counted()
             ->where('reserved_at', '>=', $from->utc())
             ->selectRaw("module, provider, to_char((reserved_at at time zone 'UTC') at time zone ?, 'YYYY-MM-DD') as day, sum(".AiSpend::CHARGE.') as charged,
-                sum(case when cost_known then coalesce(actual_cost, estimated_cost) else 0 end) as reported, sum(case when state = ? then estimated_cost else 0 end) as held,
-                count(*) as calls, sum('.AiSpend::TOKENS.') as tokens', [$zone, AiSpend::RESERVED])
+                sum(case when cost_known then coalesce(actual_cost, estimated_cost) else 0 end) as reported, sum(case when state = ? and reserved_at >= ? then estimated_cost else 0 end) as held,
+                count(*) as calls, sum('.AiSpend::TOKENS.') as tokens', [$zone, AiSpend::RESERVED, AiSpend::givenUpBefore()])
             ->groupByRaw('1, 2, 3')->toBase()->get();
     }
 

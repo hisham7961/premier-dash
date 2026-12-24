@@ -11,6 +11,9 @@ final readonly class ClauseWorded
 
     public const AT_THE_LIMIT = 'at_the_limit';
 
+    /** A model is only asked under a limit that somebody set for whoever asks. */
+    public const NO_SPENDING_LIMIT = 'no_spending_limit';
+
     public const NO_ANSWER = 'no_answer';
 
     public const UNREADABLE = 'answer_unreadable';

@@ -14,6 +14,7 @@ return [
             'reports' => ['figures' => 'The group’s figures'],
         ],
         'strategy' => [
+            'knowledge' => ['imports' => 'Tables and papers of the company'],
             'sources' => ['sites' => 'The sites that were read'],
             'expansion' => ['manage' => 'Choosing which markets are followed', 'prepare' => 'Plans and what they ask for'],
             'entry' => ['prepare' => 'Plans and what they ask for'],

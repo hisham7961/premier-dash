@@ -1,0 +1,1115 @@
+{
+ "data": {
+  "may": {
+   "profile": true,
+   "assets": true
+  },
+  "sections": [
+   {
+    "value": "identity",
+    "name": "Identity",
+    "name_ar": "الهوية"
+   },
+   {
+    "value": "activities",
+    "name": "Activities",
+    "name_ar": "الأنشطة"
+   },
+   {
+    "value": "brands",
+    "name": "Brands",
+    "name_ar": "العلامات التجارية"
+   },
+   {
+    "value": "offers",
+    "name": "Products and services",
+    "name_ar": "المنتجات والخدمات"
+   },
+   {
+    "value": "markets",
+    "name": "Markets",
+    "name_ar": "الأسواق"
+   },
+   {
+    "value": "segments",
+    "name": "Customers",
+    "name_ar": "العملاء"
+   },
+   {
+    "value": "channels",
+    "name": "Sales channels",
+    "name_ar": "قنوات البيع"
+   },
+   {
+    "value": "positioning",
+    "name": "Positioning",
+    "name_ar": "التموضع"
+   },
+   {
+    "value": "goals",
+    "name": "Goals",
+    "name_ar": "الأهداف"
+   },
+   {
+    "value": "limits",
+    "name": "Limits",
+    "name_ar": "الحدود"
+   },
+   {
+    "value": "exclusions",
+    "name": "Exclusions",
+    "name_ar": "المستثنيات"
+   },
+   {
+    "value": "assets",
+    "name": "Digital assets",
+    "name_ar": "الأصول الرقمية"
+   },
+   {
+    "value": "aliases",
+    "name": "Other names",
+    "name_ar": "الأسماء الأخرى"
+   },
+   {
+    "value": "operations",
+    "name": "How the company works",
+    "name_ar": "طريقة العمل"
+   }
+  ],
+  "standings": [
+   {
+    "value": "verified_internal",
+    "name": "From the company’s own records",
+    "name_ar": "من سجلات الشركة"
+   },
+   {
+    "value": "owner_stated",
+    "name": "Stated by the company",
+    "name_ar": "أفادت به الشركة"
+   },
+   {
+    "value": "observed_public",
+    "name": "Seen on a public page",
+    "name_ar": "شوهد على صفحة عامة"
+   },
+   {
+    "value": "inferred",
+    "name": "Concluded from other facts",
+    "name_ar": "مستنتج من حقائق أخرى"
+   },
+   {
+    "value": "estimated",
+    "name": "Estimated",
+    "name_ar": "تقديري"
+   },
+   {
+    "value": "unknown",
+    "name": "Not known",
+    "name_ar": "غير معروف"
+   },
+   {
+    "value": "conflicting",
+    "name": "Sources disagree",
+    "name_ar": "المصادر مختلفة"
+   }
+  ],
+  "readiness": [
+   {
+    "value": "ready",
+    "name": "The profile says enough for this.",
+    "name_ar": "في ملف الشركة ما يكفي لهذا."
+   },
+   {
+    "value": "exploratory",
+    "name": "The profile leaves things open, so the result is broad.",
+    "name_ar": "في ملف الشركة أمور مفتوحة، فالنتيجة عامة."
+   },
+   {
+    "value": "missing",
+    "name": "The profile does not say enough for a result about this company.",
+    "name_ar": "ليس في ملف الشركة ما يكفي لنتيجة تخصّها."
+   }
+  ],
+  "activities": [
+   {
+    "value": "trading",
+    "name": "Product trading and distribution",
+    "name_ar": "تجارة وتوزيع المنتجات"
+   },
+   {
+    "value": "retail",
+    "name": "Retail",
+    "name_ar": "البيع بالتجزئة"
+   },
+   {
+    "value": "wholesale",
+    "name": "Wholesale",
+    "name_ar": "البيع بالجملة"
+   },
+   {
+    "value": "ecommerce",
+    "name": "E-commerce",
+    "name_ar": "التجارة الإلكترونية"
+   },
+   {
+    "value": "services",
+    "name": "Services",
+    "name_ar": "الخدمات"
+   },
+   {
+    "value": "saas",
+    "name": "SaaS and subscriptions",
+    "name_ar": "البرمجيات كخدمة والاشتراكات"
+   },
+   {
+    "value": "software",
+    "name": "Software and applications",
+    "name_ar": "البرمجيات والتطبيقات"
+   },
+   {
+    "value": "projects",
+    "name": "Projects and contracts",
+    "name_ar": "المشاريع والعقود"
+   },
+   {
+    "value": "cosmetics",
+    "name": "Cosmetics and personal care",
+    "name_ar": "مستحضرات التجميل والعناية الشخصية"
+   },
+   {
+    "value": "food_supplements",
+    "name": "Food supplements",
+    "name_ar": "المكمّلات الغذائية"
+   },
+   {
+    "value": "import_export",
+    "name": "Import and export",
+    "name_ar": "الاستيراد والتصدير"
+   },
+   {
+    "value": "hosting",
+    "name": "Hosting and data centres",
+    "name_ar": "الاستضافة ومراكز البيانات"
+   },
+   {
+    "value": "mobile_apps",
+    "name": "Mobile applications",
+    "name_ar": "تطبيقات الهاتف"
+   },
+   {
+    "value": "logistics",
+    "name": "Logistics and delivery",
+    "name_ar": "الخدمات اللوجستية والتوصيل"
+   },
+   {
+    "value": "digital_services",
+    "name": "Digital services",
+    "name_ar": "الخدمات الرقمية"
+   }
+  ],
+  "states": [
+   {
+    "value": "proposed",
+    "name": "Waits for confirmation",
+    "name_ar": "ينتظر التأكيد"
+   },
+   {
+    "value": "confirmed",
+    "name": "Confirmed",
+    "name_ar": "مؤكد"
+   },
+   {
+    "value": "refused",
+    "name": "Refused",
+    "name_ar": "مرفوض"
+   },
+   {
+    "value": "archived",
+    "name": "Archived",
+    "name_ar": "مؤرشف"
+   }
+  ],
+  "fact_states": [
+   {
+    "value": "proposed",
+    "name": "Waits for confirmation",
+    "name_ar": "ينتظر التأكيد"
+   },
+   {
+    "value": "confirmed",
+    "name": "Confirmed",
+    "name_ar": "مؤكد"
+   },
+   {
+    "value": "refused",
+    "name": "Refused",
+    "name_ar": "مرفوض"
+   },
+   {
+    "value": "superseded",
+    "name": "Replaced",
+    "name_ar": "استُبدل"
+   },
+   {
+    "value": "withdrawn",
+    "name": "Withdrawn",
+    "name_ar": "سُحب"
+   }
+  ],
+  "origins": [
+   {
+    "value": "books",
+    "name": "The books",
+    "name_ar": "الدفاتر"
+   },
+   {
+    "value": "register",
+    "name": "A register",
+    "name_ar": "السجلات"
+   },
+   {
+    "value": "derived",
+    "name": "Worked out from the books",
+    "name_ar": "مستنتج من الدفاتر"
+   },
+   {
+    "value": "person",
+    "name": "A person",
+    "name_ar": "شخص"
+   },
+   {
+    "value": "import",
+    "name": "A file",
+    "name_ar": "ملف"
+   },
+   {
+    "value": "public",
+    "name": "A public page",
+    "name_ar": "صفحة عامة"
+   },
+   {
+    "value": "model",
+    "name": "A model",
+    "name_ar": "نموذج ذكاء اصطناعي"
+   }
+  ],
+  "roles": [
+   {
+    "value": "owner",
+    "name": "Owner",
+    "name_ar": "مالك"
+   },
+   {
+    "value": "own_label",
+    "name": "Own label",
+    "name_ar": "علامة خاصة"
+   },
+   {
+    "value": "licensee",
+    "name": "Licensee",
+    "name_ar": "مرخص له"
+   },
+   {
+    "value": "agent",
+    "name": "Agent",
+    "name_ar": "وكيل"
+   },
+   {
+    "value": "exclusive_distributor",
+    "name": "Exclusive distributor",
+    "name_ar": "موزع حصري"
+   },
+   {
+    "value": "distributor",
+    "name": "Distributor",
+    "name_ar": "موزع"
+   },
+   {
+    "value": "reseller",
+    "name": "Reseller",
+    "name_ar": "بائع"
+   }
+  ],
+  "offer_kinds": [
+   {
+    "value": "product",
+    "name": "Product",
+    "name_ar": "منتج"
+   },
+   {
+    "value": "service",
+    "name": "Service",
+    "name_ar": "خدمة"
+   },
+   {
+    "value": "plan",
+    "name": "Subscription plan",
+    "name_ar": "خطة اشتراك"
+   },
+   {
+    "value": "family",
+    "name": "Product family",
+    "name_ar": "عائلة منتجات"
+   },
+   {
+    "value": "package",
+    "name": "Package",
+    "name_ar": "باقة"
+   },
+   {
+    "value": "app",
+    "name": "App",
+    "name_ar": "تطبيق"
+   }
+  ],
+  "periods": [
+   {
+    "value": "day",
+    "name": "Day",
+    "name_ar": "يوم"
+   },
+   {
+    "value": "week",
+    "name": "Week",
+    "name_ar": "أسبوع"
+   },
+   {
+    "value": "month",
+    "name": "Month",
+    "name_ar": "شهر"
+   },
+   {
+    "value": "year",
+    "name": "Year",
+    "name_ar": "سنة"
+   }
+  ],
+  "asset_kinds": [
+   {
+    "value": "website",
+    "name": "Website",
+    "name_ar": "موقع"
+   },
+   {
+    "value": "store",
+    "name": "Online store",
+    "name_ar": "متجر إلكتروني"
+   },
+   {
+    "value": "product_page",
+    "name": "Product page",
+    "name_ar": "صفحة منتج"
+   },
+   {
+    "value": "instagram",
+    "name": "Instagram",
+    "name_ar": "إنستغرام"
+   },
+   {
+    "value": "facebook",
+    "name": "Facebook",
+    "name_ar": "فيسبوك"
+   },
+   {
+    "value": "tiktok",
+    "name": "TikTok",
+    "name_ar": "تيك توك"
+   },
+   {
+    "value": "snapchat",
+    "name": "Snapchat",
+    "name_ar": "سناب شات"
+   },
+   {
+    "value": "youtube",
+    "name": "YouTube",
+    "name_ar": "يوتيوب"
+   },
+   {
+    "value": "x",
+    "name": "X",
+    "name_ar": "إكس"
+   },
+   {
+    "value": "linkedin",
+    "name": "LinkedIn",
+    "name_ar": "لينكدإن"
+   },
+   {
+    "value": "marketplace",
+    "name": "Marketplace",
+    "name_ar": "سوق إلكتروني"
+   },
+   {
+    "value": "app_store",
+    "name": "App Store",
+    "name_ar": "آب ستور"
+   },
+   {
+    "value": "google_play",
+    "name": "Google Play",
+    "name_ar": "غوغل بلاي"
+   },
+   {
+    "value": "other",
+    "name": "Other address",
+    "name_ar": "عنوان آخر"
+   },
+   {
+    "value": "alias",
+    "name": "Other name",
+    "name_ar": "اسم آخر"
+   },
+   {
+    "value": "keyword",
+    "name": "Keyword",
+    "name_ar": "كلمة بحث"
+   }
+  ],
+  "asset_roles": [
+   {
+    "value": "official",
+    "name": "Official",
+    "name_ar": "رسمي"
+   },
+   {
+    "value": "reseller",
+    "name": "Of a reseller",
+    "name_ar": "يخص بائعا"
+   }
+  ],
+  "audiences": [
+   {
+    "value": "consumer",
+    "name": "Consumers",
+    "name_ar": "الأفراد"
+   },
+   {
+    "value": "business",
+    "name": "Businesses",
+    "name_ar": "الشركات"
+   }
+  ],
+  "how_often": [
+   {
+    "value": "never",
+    "name": "Never",
+    "name_ar": "لا يُقرأ"
+   },
+   {
+    "value": "day",
+    "name": "Every day",
+    "name_ar": "كل يوم"
+   },
+   {
+    "value": "week",
+    "name": "Every week",
+    "name_ar": "كل أسبوع"
+   },
+   {
+    "value": "month",
+    "name": "Every month",
+    "name_ar": "كل شهر"
+   }
+  ],
+  "look_states": [
+   {
+    "value": "read",
+    "name": "Read",
+    "name_ar": "قُرئ"
+   },
+   {
+    "value": "unchanged",
+    "name": "Read, nothing new",
+    "name_ar": "قُرئ ولا جديد"
+   },
+   {
+    "value": "refused",
+    "name": "The site does not allow it",
+    "name_ar": "الموقع لا يسمح"
+   },
+   {
+    "value": "blocked",
+    "name": "The site blocked the visit",
+    "name_ar": "حجب الموقع الزيارة"
+   },
+   {
+    "value": "needs_a_browser",
+    "name": "It can be read only in a browser",
+    "name_ar": "لا يُقرأ إلا في متصفح"
+   },
+   {
+    "value": "gone",
+    "name": "The page is no longer there",
+    "name_ar": "الصفحة لم تعد موجودة"
+   },
+   {
+    "value": "failed",
+    "name": "It could not be read",
+    "name_ar": "تعذرت القراءة"
+   },
+   {
+    "value": "paused",
+    "name": "Reading this site is paused",
+    "name_ar": "قراءة هذا الموقع متوقفة"
+   },
+   {
+    "value": "over_budget",
+    "name": "Today’s allowance is used up",
+    "name_ar": "استُنفد الحد المسموح لليوم"
+   }
+  ],
+  "models": [
+   {
+    "value": "sells_goods",
+    "name": "Sells goods",
+    "name_ar": "بيع البضائع"
+   },
+   {
+    "value": "services",
+    "name": "Sells services",
+    "name_ar": "بيع الخدمات"
+   },
+   {
+    "value": "subscriptions",
+    "name": "Subscriptions",
+    "name_ar": "اشتراكات"
+   },
+   {
+    "value": "licences",
+    "name": "Licences",
+    "name_ar": "تراخيص"
+   },
+   {
+    "value": "projects",
+    "name": "Projects",
+    "name_ar": "مشاريع"
+   },
+   {
+    "value": "commission",
+    "name": "Commission",
+    "name_ar": "عمولات"
+   },
+   {
+    "value": "advertising",
+    "name": "Advertising",
+    "name_ar": "إعلانات"
+   },
+   {
+    "value": "rent",
+    "name": "Rent",
+    "name_ar": "تأجير"
+   }
+  ],
+  "segments": [
+   {
+    "value": "consumer",
+    "name": "Consumers",
+    "name_ar": "الأفراد"
+   },
+   {
+    "value": "business",
+    "name": "Businesses",
+    "name_ar": "الشركات"
+   },
+   {
+    "value": "public_body",
+    "name": "Public bodies",
+    "name_ar": "جهات حكومية"
+   },
+   {
+    "value": "other",
+    "name": "Others",
+    "name_ar": "آخرون"
+   }
+  ],
+  "channels": [
+   {
+    "value": "own_site",
+    "name": "Own site",
+    "name_ar": "موقع خاص"
+   },
+   {
+    "value": "shop",
+    "name": "Shop",
+    "name_ar": "متجر"
+   },
+   {
+    "value": "marketplace",
+    "name": "Marketplace",
+    "name_ar": "سوق إلكتروني"
+   },
+   {
+    "value": "app",
+    "name": "App",
+    "name_ar": "تطبيق"
+   },
+   {
+    "value": "social",
+    "name": "Social networks",
+    "name_ar": "شبكات اجتماعية"
+   },
+   {
+    "value": "wholesale",
+    "name": "Wholesale",
+    "name_ar": "جملة"
+   },
+   {
+    "value": "distributor",
+    "name": "Distributors",
+    "name_ar": "موزعون"
+   },
+   {
+    "value": "direct",
+    "name": "Direct sales",
+    "name_ar": "بيع مباشر"
+   },
+   {
+    "value": "other",
+    "name": "Other",
+    "name_ar": "أخرى"
+   }
+  ],
+  "positions": [
+   {
+    "value": "statement",
+    "name": "Positioning",
+    "name_ar": "التموضع"
+   },
+   {
+    "value": "value_proposition",
+    "name": "Why customers choose it",
+    "name_ar": "سبب اختيار العملاء"
+   },
+   {
+    "value": "differentiator",
+    "name": "What sets it apart",
+    "name_ar": "ما يميزها"
+   },
+   {
+    "value": "price_level",
+    "name": "Price level",
+    "name_ar": "مستوى السعر"
+   },
+   {
+    "value": "peers",
+    "name": "Peers",
+    "name_ar": "الشركات المماثلة"
+   },
+   {
+    "value": "reach",
+    "name": "Reach",
+    "name_ar": "النطاق"
+   }
+  ],
+  "price_levels": [
+   {
+    "value": "low",
+    "name": "Below the market",
+    "name_ar": "أقل من السوق"
+   },
+   {
+    "value": "middle",
+    "name": "With the market",
+    "name_ar": "في مستوى السوق"
+   },
+   {
+    "value": "high",
+    "name": "Above the market",
+    "name_ar": "أعلى من السوق"
+   },
+   {
+    "value": "premium",
+    "name": "Premium",
+    "name_ar": "فاخر"
+   }
+  ],
+  "limits": [
+   {
+    "value": "budget",
+    "name": "Budget for growth",
+    "name_ar": "ميزانية النمو"
+   },
+   {
+    "value": "working_capital",
+    "name": "Working capital",
+    "name_ar": "رأس المال العامل"
+   },
+   {
+    "value": "capacity",
+    "name": "Capacity",
+    "name_ar": "الطاقة الاستيعابية"
+   },
+   {
+    "value": "risk",
+    "name": "Risk",
+    "name_ar": "المخاطرة"
+   }
+  ],
+  "risk_levels": [
+   {
+    "value": "low",
+    "name": "Low",
+    "name_ar": "منخفض"
+   },
+   {
+    "value": "medium",
+    "name": "Medium",
+    "name_ar": "متوسط"
+   },
+   {
+    "value": "high",
+    "name": "High",
+    "name_ar": "مرتفع"
+   }
+  ],
+  "exclusions": [
+   {
+    "value": "market",
+    "name": "A country",
+    "name_ar": "دولة"
+   },
+   {
+    "value": "party",
+    "name": "A company or person",
+    "name_ar": "شركة أو شخص"
+   },
+   {
+    "value": "domain",
+    "name": "A site",
+    "name_ar": "موقع"
+   },
+   {
+    "value": "activity",
+    "name": "An activity",
+    "name_ar": "نشاط"
+   }
+  ],
+  "market_states": [
+   {
+    "value": "present",
+    "name": "Sells there",
+    "name_ar": "تبيع فيها"
+   },
+   {
+    "value": "planned",
+    "name": "Plans to sell there",
+    "name_ar": "تخطط للبيع فيها"
+   }
+  ],
+  "operations": [
+   {
+    "value": "best_sellers",
+    "name": "Best sellers",
+    "name_ar": "الأكثر مبيعا"
+   },
+   {
+    "value": "price_band",
+    "name": "Range of prices",
+    "name_ar": "نطاق الأسعار"
+   },
+   {
+    "value": "suppliers",
+    "name": "Suppliers",
+    "name_ar": "الموردون"
+   },
+   {
+    "value": "stock",
+    "name": "Stock",
+    "name_ar": "المخزون"
+   },
+   {
+    "value": "lead_time",
+    "name": "Supply times",
+    "name_ar": "مدد التوريد"
+   },
+   {
+    "value": "capacity",
+    "name": "Capacity",
+    "name_ar": "الطاقة الاستيعابية"
+   },
+   {
+    "value": "logistics",
+    "name": "Logistics",
+    "name_ar": "الشحن والتوصيل"
+   },
+   {
+    "value": "manufacturing",
+    "name": "Manufacturing",
+    "name_ar": "التصنيع"
+   },
+   {
+    "value": "marketing",
+    "name": "Marketing",
+    "name_ar": "التسويق"
+   },
+   {
+    "value": "costs",
+    "name": "Costs",
+    "name_ar": "التكاليف"
+   },
+   {
+    "value": "places",
+    "name": "Places",
+    "name_ar": "المواقع"
+   }
+  ],
+  "import_kinds": [
+   {
+    "value": "offers",
+    "name": "Products and services",
+    "name_ar": "منتجات وخدمات"
+   },
+   {
+    "value": "assets",
+    "name": "Digital assets and names",
+    "name_ar": "أصول رقمية وأسماء"
+   },
+   {
+    "value": "statements",
+    "name": "Statements about the company",
+    "name_ar": "بيانات عن الشركة"
+   }
+  ],
+  "import_states": [
+   {
+    "value": "read",
+    "name": "Waits to be taken in",
+    "name_ar": "ينتظر الاعتماد"
+   },
+   {
+    "value": "taken",
+    "name": "Taken in",
+    "name_ar": "اعتُمد"
+   },
+   {
+    "value": "dropped",
+    "name": "Dropped",
+    "name_ar": "أُسقط"
+   }
+  ],
+  "row_states": [
+   {
+    "value": "new",
+    "name": "New",
+    "name_ar": "جديد"
+   },
+   {
+    "value": "known",
+    "name": "On record already",
+    "name_ar": "مسجل من قبل"
+   },
+   {
+    "value": "differs",
+    "name": "Differs from the record",
+    "name_ar": "يخالف المسجل"
+   },
+   {
+    "value": "problem",
+    "name": "Cannot be read",
+    "name_ar": "لا يمكن قراءته"
+   }
+  ],
+  "columns": [
+   {
+    "value": "name",
+    "name": "Name",
+    "name_ar": "الاسم"
+   },
+   {
+    "value": "name_ar",
+    "name": "Arabic name",
+    "name_ar": "الاسم بالعربية"
+   },
+   {
+    "value": "kind",
+    "name": "Kind",
+    "name_ar": "النوع"
+   },
+   {
+    "value": "brand",
+    "name": "Brand",
+    "name_ar": "العلامة التجارية"
+   },
+   {
+    "value": "family",
+    "name": "Family",
+    "name_ar": "العائلة"
+   },
+   {
+    "value": "category",
+    "name": "Category",
+    "name_ar": "الفئة"
+   },
+   {
+    "value": "sku",
+    "name": "Item code",
+    "name_ar": "رمز المنتج"
+   },
+   {
+    "value": "gtin",
+    "name": "Barcode",
+    "name_ar": "الباركود"
+   },
+   {
+    "value": "unit",
+    "name": "Unit",
+    "name_ar": "الوحدة"
+   },
+   {
+    "value": "pack",
+    "name": "Pack",
+    "name_ar": "العبوة"
+   },
+   {
+    "value": "price",
+    "name": "Price",
+    "name_ar": "السعر"
+   },
+   {
+    "value": "currency",
+    "name": "Currency",
+    "name_ar": "العملة"
+   },
+   {
+    "value": "country",
+    "name": "Country",
+    "name_ar": "الدولة"
+   },
+   {
+    "value": "address",
+    "name": "Address",
+    "name_ar": "العنوان"
+   },
+   {
+    "value": "language",
+    "name": "Language",
+    "name_ar": "اللغة"
+   },
+   {
+    "value": "role",
+    "name": "Official or of a reseller",
+    "name_ar": "رسمي أو يخص بائعا"
+   },
+   {
+    "value": "section",
+    "name": "Part of the profile",
+    "name_ar": "قسم الملف"
+   },
+   {
+    "value": "key",
+    "name": "Statement",
+    "name_ar": "البيان"
+   },
+   {
+    "value": "text",
+    "name": "Text",
+    "name_ar": "النص"
+   },
+   {
+    "value": "amount",
+    "name": "Amount",
+    "name_ar": "المبلغ"
+   }
+  ],
+  "purposes": [
+   {
+    "value": "research",
+    "name": "Research on the web",
+    "name_ar": "البحث في الويب"
+   },
+   {
+    "value": "matching",
+    "name": "Finding competitors",
+    "name_ar": "تحديد المنافسين"
+   },
+   {
+    "value": "comparison",
+    "name": "Comparing products and prices",
+    "name_ar": "مقارنة المنتجات والأسعار"
+   },
+   {
+    "value": "presence",
+    "name": "Digital presence",
+    "name_ar": "الحضور الرقمي"
+   },
+   {
+    "value": "market",
+    "name": "Studying a market",
+    "name_ar": "دراسة سوق"
+   },
+   {
+    "value": "opportunity",
+    "name": "Finding opportunities",
+    "name_ar": "اكتشاف الفرص"
+   },
+   {
+    "value": "autopilot",
+    "name": "Business autopilot",
+    "name_ar": "المتابعة الآلية للأعمال"
+   },
+   {
+    "value": "planning",
+    "name": "Strategic plans",
+    "name_ar": "الخطط الاستراتيجية"
+   },
+   {
+    "value": "board",
+    "name": "Executive decisions",
+    "name_ar": "القرارات التنفيذية"
+   }
+  ],
+  "changes": [
+   {
+    "value": "entered",
+    "name": "Entered",
+    "name_ar": "أُدخل"
+   },
+   {
+    "value": "confirm",
+    "name": "Confirmed",
+    "name_ar": "أُكِّد"
+   },
+   {
+    "value": "refuse",
+    "name": "Refused",
+    "name_ar": "رُفض"
+   },
+   {
+    "value": "archive",
+    "name": "Archived",
+    "name_ar": "أُرشف"
+   },
+   {
+    "value": "restore",
+    "name": "Brought back",
+    "name_ar": "أُعيد"
+   },
+   {
+    "value": "changed",
+    "name": "Changed",
+    "name_ar": "عُدِّل"
+   },
+   {
+    "value": "role_given",
+    "name": "A role was added",
+    "name_ar": "أُضيفت صفة"
+   },
+   {
+    "value": "role_changed",
+    "name": "A role was changed",
+    "name_ar": "عُدِّلت صفة"
+   },
+   {
+    "value": "role_taken_back",
+    "name": "A role was withdrawn",
+    "name_ar": "سُحبت صفة"
+   },
+   {
+    "value": "supported",
+    "name": "Also shown by another source",
+    "name_ar": "أيّده مصدر آخر"
+   }
+  ]
+ }
+}

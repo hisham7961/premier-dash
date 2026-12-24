@@ -84,6 +84,7 @@ return [
         'service_allows_no_more' => 'The service allows no more searches for now.',
         'no_model_with_search' => 'No model that can search the web is connected.',
         'no_budget' => 'No budget allows for it.',
+        'research_stands_still' => 'All research on the web is paused, so no model is asked for it.',
         'nobody_answers_for_the_cost' => 'Whoever turned it on no longer has an account here, or no longer decides on this. Somebody who does has to turn it on anew.',
         'words_may_not_go_out' => 'These words may not leave: they are empty, too long, or hold an address or a long number.',
         'only_free_ways_were_asked' => 'Only the ways that cost nothing were to be asked.',

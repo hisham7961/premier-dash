@@ -92,6 +92,7 @@ return [
         'exclusions' => 'المستثنيات',
         'assets' => 'الأصول الرقمية',
         'aliases' => 'الأسماء الأخرى',
+        'operations' => 'طريقة العمل',
     ],
 
     'gaps' => [

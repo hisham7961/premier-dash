@@ -16,6 +16,7 @@ use App\Domain\Legal\Monitoring\Watch\PaidResearch;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\Steps\LawCoverage;
 use App\Domain\Legal\Packs\Research\PlaceResearch;
+use App\Domain\Research\Limits\ResearchPauses;
 use App\Jobs\CheckLegalSource;
 use App\Jobs\LookForLegalSources;
 use App\Jobs\ResearchPlaceRules;
@@ -34,12 +35,14 @@ use App\Models\LegalRuleResearchRun;
 use App\Models\LegalSource;
 use App\Models\LegalSourceFind;
 use App\Models\LegalSourceSearch;
+use App\Models\ResearchPause;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LegalRuleHarness;
@@ -300,6 +303,30 @@ final class SourcesLookedForTest extends TestCase
         $this->searched();
         $spend = AiSpend::query()->where('state', AiSpend::SETTLED)->sole();
         self::assertSame(['0.050000', (int) $this->asker->id], [(string) $spend->actual_cost, (int) $spend->user_id]);
+    }
+
+    #[Test]
+    public function a_search_is_paid_for_only_under_a_limit_and_while_research_goes_on_also_when_its_turn_comes(): void
+    {
+        $pauses = app(ResearchPauses::class);
+        $ends = [
+            PagesFound::NO_SPENDING_LIMIT => [fn () => $this->limit->update(['is_enabled' => false]), fn () => $this->limit->update(['is_enabled' => true])],
+            PagesFound::RESEARCH_STANDS_STILL => [fn () => $pauses->everywhereIs(ResearchPause::RESEARCH, $this->payer, 'A look at it'), fn () => $pauses->everywhereIs(null, $this->payer)],
+        ];
+
+        foreach ($ends as $why => [$take, $giveBack]) {
+            $this->actingAs($this->asker)->postJson($this->address(), ['topic' => 'value_added_tax'])->assertSuccessful();
+            $take();
+            $search = LegalSourceSearch::query()->latest('id')->firstOrFail();
+            app(SourceSearches::class)->carryOut((int) $search->id);
+            self::assertSame([LegalSourceSearch::STOPPED, $why], [$search->refresh()->state, $search->why]);
+            self::assertTrue(Lang::has('legal_source_search.why.'.$why, 'ar') && Lang::has('legal_source_search.problems.'.$why, 'ar'));
+            $this->actingAs($this->asker)->postJson($this->address(), ['topic' => 'value_added_tax'])->assertStatus(422)->assertJsonPath('problems', [$why]);
+            $giveBack();
+        }
+
+        self::assertSame(0, AiSpend::query()->count());
+        Http::assertNothingSent();
     }
 
     #[Test]

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Markets;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
@@ -36,7 +37,7 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
 
     private const MOST_FACTS = 6;
 
-    public function __construct(private MarketBook $book) {}
+    public function __construct(private MarketBook $book, private EntityClock $clock) {}
 
     public function cards(TowerAsk $ask): array
     {
@@ -59,9 +60,10 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
     {
         $may = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
         $waiting = [];
+        $zone = $this->clock->today($company)->timezone;
 
         foreach (StrategyMarket::query()->with('place')->where('state', StrategyMarket::SUGGESTED)->orderBy('id')->limit(self::MOST_WAITING)->get() as $market) {
-            $waiting[] = new Waiting('markets.suggested', (int) $market->id, Said::of('strategy_markets.waits.market', ['market' => $this->book->nameOf($market)]), Severity::LOW, $market->created_at->toDateString(), MarketLinks::market((int) $market->id), isTheirs: $may(Permissions::STRATEGY_MANAGE_WATCHLISTS));
+            $waiting[] = new Waiting('markets.suggested', (int) $market->id, Said::of('strategy_markets.waits.market', ['market' => $this->book->nameOf($market)]), Severity::LOW, $market->created_at->setTimezone($zone)->toDateString(), MarketLinks::market((int) $market->id), isTheirs: $may(Permissions::STRATEGY_MANAGE_WATCHLISTS));
         }
 
         foreach (StrategyMarketGap::query()->where('state', StrategyMarketGap::SUGGESTED)->orderBy('id')->limit(self::MOST_WAITING)->get() as $gap) {
@@ -109,19 +111,20 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
     public function part(BriefAsk $ask): ?BriefPart
     {
         [$from, $to] = [$ask->days->start->startOfDay(), $ask->days->end->endOfDay()];
+        $zone = $from->timezone;
         $all = static fn (Builder $query): Builder => $ask->reader === null ? $query->whateverItNeeds() : $query;
         $facts = [];
 
-        foreach ($all(StrategyMarket::query())->with('place')->where('state', StrategyMarket::SUGGESTED)->whereBetween('created_at', [$from, $to])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $market) {
-            $facts[] = new BriefFact(Said::of('strategy_markets.brief.market', ['market' => $this->book->nameOf($market)]), Severity::LOW, $market->created_at->toDateString(), needs: $market->needs, link: MarketLinks::market((int) $market->id));
+        foreach ($all(StrategyMarket::query())->with('place')->where('state', StrategyMarket::SUGGESTED)->whereBetween('created_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $market) {
+            $facts[] = new BriefFact(Said::of('strategy_markets.brief.market', ['market' => $this->book->nameOf($market)]), Severity::LOW, $market->created_at->setTimezone($zone)->toDateString(), needs: $market->needs, link: MarketLinks::market((int) $market->id));
         }
 
         foreach ($all(StrategyMarketGap::query())->where('state', '!=', StrategyMarketGap::SET_ASIDE)->whereBetween('first_seen_on', [$from->toDateString(), $to->toDateString()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $gap) {
             $facts[] = new BriefFact(Said::of('strategy_markets.brief.gap', ['what' => self::subject($gap)]), $gap->state === StrategyMarketGap::CONFIRMED ? Severity::MEDIUM : Severity::LOW, $gap->first_seen_on->toDateString(), needs: $gap->needs, link: MarketLinks::gap((int) $gap->id));
         }
 
-        foreach ($all(StrategyMarketEntry::query())->where('state', StrategyMarketEntry::READY)->whereBetween('decided_at', [$from, $to])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $entry) {
-            $facts[] = new BriefFact(Said::of('strategy_markets.brief.entry', ['what' => $entry->name]), Severity::MEDIUM, $entry->decided_at->toDateString(), needs: $entry->needs, link: MarketLinks::entry((int) $entry->id));
+        foreach ($all(StrategyMarketEntry::query())->where('state', StrategyMarketEntry::READY)->whereBetween('decided_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $entry) {
+            $facts[] = new BriefFact(Said::of('strategy_markets.brief.entry', ['what' => $entry->name]), Severity::MEDIUM, $entry->decided_at->setTimezone($zone)->toDateString(), needs: $entry->needs, link: MarketLinks::entry((int) $entry->id));
         }
 
         // Nobody looks at every market every day, so silence here is not told as "nothing happened".

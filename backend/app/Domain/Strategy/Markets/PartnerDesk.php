@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Markets;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Parties\PartyBook;
@@ -42,7 +43,7 @@ final readonly class PartnerDesk
 
     public const CONTACTS = ['form', 'email', 'phone', 'page'];
 
-    public function __construct(private PartyBook $parties, private ScoreDesk $scores, private AuditLogger $audit) {}
+    public function __construct(private PartyBook $parties, private ScoreDesk $scores, private AuditLogger $audit, private EntityClock $clock) {}
 
     /** @return Builder<StrategyParty> everybody with one of these roles who was not merged into another */
     public static function all(): Builder
@@ -141,7 +142,7 @@ final readonly class PartnerDesk
                 ($sheet->handles ?? []) === [] => Said::of('strategy_markets.partners.range_not_known'),
                 default => self::share(count($handled), count($offers)),
             },
-            'settled' => self::settled($checks),
+            'settled' => self::settled($checks, $this->clock->today($who->company)->toDateString()),
         ], $who->company, array_values(array_filter([
             $checks->get('authority')?->answer === 'no' ? Said::of('strategy_markets.partners.may_not_speak_for_it') : null,
             $checks->get('no_conflict')?->answer === 'no' ? Said::of('strategy_markets.partners.has_a_conflict') : null,
@@ -202,9 +203,9 @@ final readonly class PartnerDesk
     }
 
     /** @param  Collection<string, StrategyPartnerCheck>  $checks */
-    private static function settled(Collection $checks): string|Said
+    private static function settled(Collection $checks, string $today): string|Said
     {
-        $answered = $checks->filter(static fn (StrategyPartnerCheck $one): bool => $one->answer !== 'unknown' && self::isInForce($one, now()->toDateString()));
+        $answered = $checks->filter(static fn (StrategyPartnerCheck $one): bool => $one->answer !== 'unknown' && self::isInForce($one, $today));
 
         // Out of every point and not of the answered ones: one yes is not a partner who was looked into.
         return $answered->isEmpty() ? Said::of('strategy_markets.partners.nothing_settled') : self::share($answered->where('answer', 'yes')->count(), count(StrategyPartnerCheck::POINTS));

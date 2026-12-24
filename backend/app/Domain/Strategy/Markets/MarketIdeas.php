@@ -137,7 +137,7 @@ final readonly class MarketIdeas
         return StrategyEvidence::query()->where('kind', EvidenceKind::PUBLIC_OBSERVATION)->whereNotNull('place')
             // A number of a statistical office exists for every country and speaks for none.
             ->whereRaw("coalesce(source->>'method', '') <> 'series'")
-            ->where('observed_at', '>=', $this->clock->today($who->company)->subDays(self::EVIDENCE_DAYS))
+            ->where('observed_at', '>=', $this->clock->today($who->company)->subDays(self::EVIDENCE_DAYS)->utc())
             ->groupBy('place')->havingRaw('count(*) >= ?', [self::LEAST_SEEN])->toBase()->selectRaw('place, count(*) as seen')->pluck('seen', 'place')
             ->map(static fn (mixed $seen): array => [WithReasons::kept(Said::of('strategy_markets.because.seen_in_public', ['count' => (int) $seen, 'days' => self::EVIDENCE_DAYS]))])->all();
     }

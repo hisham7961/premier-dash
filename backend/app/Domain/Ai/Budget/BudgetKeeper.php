@@ -8,9 +8,12 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Gateway\Charged;
+use App\Domain\Research\Allowance;
+use App\Domain\Research\Limits\BudgetsInForce;
 use App\Domain\Research\Limits\Ceilings;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchPauses;
+use App\Domain\Research\Limits\UsedUp;
 use App\Models\AiBudget;
 use App\Models\AiModel;
 use App\Models\AiSpend;
@@ -19,6 +22,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -51,9 +55,6 @@ use Throwable;
  */
 final class BudgetKeeper
 {
-    /** A hold older than this was abandoned by a request that died. */
-    private const STALE_HOLD_MINUTES = 15;
-
     /** Said where nobody approved that this company pays for it, which no waiting changes. */
     public const NOTHING_ALLOWS_FOR_IT = [
         'en' => 'No approved research budget of this company allows for this paid source.',
@@ -66,6 +67,12 @@ final class BudgetKeeper
         'ar' => 'البحث متوقف مؤقتًا لهذه الشركة، فلا يُدفع عنه شيء إلى أن يُستأنف.',
     ];
 
+    /** Said where nobody is waiting for it and the hours that were approved for such work are over. */
+    public const OUTSIDE_THE_HOURS = [
+        'en' => 'This research works only in the hours that were approved for it, and goes on when they begin again.',
+        'ar' => 'يعمل هذا البحث في الساعات المعتمدة له فقط، ويستأنف حين تبدأ من جديد.',
+    ];
+
     /** Said where the ceiling for one request is what refused, and not a budget that is spent. */
     public const MORE_THAN_ONE_MAY_COST = [
         'en' => 'This would cost more than one request to the assistant may. Waiting will not help; ask for less, or have the ceiling raised.',
@@ -76,10 +83,13 @@ final class BudgetKeeper
 
     private readonly ResearchPauses $pauses;
 
-    public function __construct(?Ceilings $ceilings = null, ?ResearchPauses $pauses = null)
+    private readonly BudgetsInForce $research;
+
+    public function __construct(?Ceilings $ceilings = null, ?ResearchPauses $pauses = null, ?BudgetsInForce $research = null)
     {
         $this->ceilings = $ceilings ?? new Ceilings;
         $this->pauses = $pauses ?? app(ResearchPauses::class);
+        $this->research = $research ?? app(BudgetsInForce::class);
     }
 
     /**
@@ -103,7 +113,8 @@ final class BudgetKeeper
         ?Errand $for = null,
     ): Reservation {
         if ($for !== null) {
-            $this->mustNotStandStill($for);
+            $this->mustNotStandStill($for, $model);
+            $this->mustBeInItsHours($for);
         }
 
         $row = [
@@ -118,7 +129,7 @@ final class BudgetKeeper
             return self::opened($row, '0');
         }
 
-        $budgets = $this->budgetsFor($user, $for);
+        $budgets = $this->budgetsFor($user, $for, $model->provider?->key);
         $estimate = $this->estimate($model, $promptTokens, $completionTokens, $budgets !== [] || $ceiling !== null, $webSearches);
         self::mustStayUnder($ceiling, BigDecimal::of($estimate));
 
@@ -132,10 +143,10 @@ final class BudgetKeeper
             return self::opened($row, $estimate);
         }
 
-        return DB::transaction(function () use ($budgets, $row, $estimate, $for): Reservation {
+        return $this->orWhatFollows($for, function () use ($budgets, $row, $estimate, $for): Reservation {
             $this->sweepStaleHolds();
 
-            $this->mustFit($budgets, BigDecimal::of($estimate), tokens: (int) ($row['tokens_held'] ?? 0), runKey: $for?->runKey);
+            $this->mustFit($budgets, BigDecimal::of($estimate), tokens: (int) ($row['tokens_held'] ?? 0), for: $for);
 
             return self::opened($row, $estimate);
         });
@@ -182,14 +193,15 @@ final class BudgetKeeper
         }
 
         $for = $row->errand();
+        $this->mustNotStandStill($for, $model);
         $estimate = $this->estimate($model, $promptTokens, $completionTokens, true, $webSearches);
         $wanted = BigDecimal::max($estimate, (string) $row->estimated_cost);
         self::mustStayUnder($ceiling, BigDecimal::of($estimate));
         $this->mustBeAllowed($for, $model, $estimate);
 
-        DB::transaction(function () use ($row, $model, $for, $wanted, $promptTokens, $completionTokens, $webSearches): void {
+        $this->orWhatFollows($for, function () use ($row, $model, $for, $wanted, $promptTokens, $completionTokens, $webSearches): void {
             $tokens = $promptTokens + $completionTokens;
-            $this->mustFit($this->budgetsFor($row->user, $for, $model->provider?->key), $wanted, (int) $row->id, $tokens, $for->runKey);
+            $this->mustFit($this->budgetsFor($row->user, $for, $model->provider?->key), $wanted, (int) $row->id, $tokens, $for);
             $row->forceFill([
                 'state' => AiSpend::RESERVED, 'settled_at' => null, 'ai_model_id' => $model->id, 'provider' => $model->provider?->key,
                 'estimated_cost' => self::held($wanted), 'tokens_held' => $tokens, 'units' => ['searches' => $webSearches],
@@ -206,21 +218,62 @@ final class BudgetKeeper
             ->update(['state' => AiSpend::RELEASED]);
     }
 
-    /** Whether a budget somebody approved for this company, and for this kind of work, names the provider among what it pays for. */
+    /** Whether the narrowest budget somebody approved for this work names the provider among what it pays for, and one of them holds the money. */
     public function allows(Errand $for, string $provider): bool
     {
-        $theirs = array_filter($this->budgetsFor(null, $for, $provider), static fn (AiBudget $one): bool => $one->research_budget_id !== null && $one->period === AiBudget::MONTHLY);
-        // The narrowest one that speaks of money decides what it is spent on. All of them bound how much.
-        usort($theirs, static fn (AiBudget $a, AiBudget $b): int => $b->narrowness() <=> $a->narrowness());
-
-        return in_array($provider, $theirs[0]->paid_sources ?? [], true);
+        return app(LegalEntityContext::class)->runOnly($for->companyId, fn (): bool => $this->research->pays($for, $provider))
+            && array_any($this->budgetsFor(null, $for, $provider), static fn (AiBudget $one): bool => $one->research_budget_id !== null && $one->period === AiBudget::MONTHLY);
     }
 
     /** Work over the company's own records goes on. @throws AiGatewayException */
-    private function mustNotStandStill(Errand $for): void
+    private function mustNotStandStill(Errand $for, AiModel $model): void
     {
-        if (! $for->isInternal() && app(LegalEntityContext::class)->runOnly($for->companyId, fn () => $this->pauses->holding($for, isReading: false)) !== null) {
-            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'Research is paused for this company.', said: self::RESEARCH_IS_PAUSED);
+        $by = $for->isInternal() ? null
+            : app(LegalEntityContext::class)->runOnly($for->companyId, fn () => $this->pauses->holding($for, isReading: false, provider: $model->provider?->key));
+
+        if ($by !== null) {
+            $source = $by === true ? null : $by->provider;
+
+            throw new AiGatewayException(
+                AiFailure::BUDGET_EXCEEDED,
+                $source === null ? 'Research is paused for this company.' : 'The budget of this company for '.$source.' is used up and says to stop.',
+                said: $source === null ? self::RESEARCH_IS_PAUSED : null,
+                usedUp: new UsedUp(Allowance::MONEY, UsedUp::PAUSED, source: $source),
+            );
+        }
+    }
+
+    /** Asked where a question begins. One that has begun may end after them. @throws AiGatewayException */
+    private function mustBeInItsHours(Errand $for): void
+    {
+        $no = $for->isInternal() ? null : app(LegalEntityContext::class)->runOnly($for->companyId, fn (): ?UsedUp => $this->research->outsideTheHours($for));
+
+        if ($no !== null) {
+            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'It is outside the hours approved for this research.', said: self::OUTSIDE_THE_HOURS, usedUp: $no);
+        }
+    }
+
+    /**
+     * Holds the money, or refuses. Where the budget of a company refused, what somebody approved to follow is
+     * carried out after the refusal has taken everything else back, so that it stays.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $hold
+     * @return T
+     *
+     * @throws AiGatewayException
+     */
+    private function orWhatFollows(?Errand $for, Closure $hold): mixed
+    {
+        try {
+            return DB::transaction($hold);
+        } catch (AiGatewayException $e) {
+            if ($for !== null && $e->usedUp !== null) {
+                app(LegalEntityContext::class)->runOnly($for->companyId, fn () => $this->pauses->carryOut($for, $e->usedUp));
+            }
+
+            throw $e;
         }
     }
 
@@ -270,15 +323,21 @@ final class BudgetKeeper
         }
 
         $for = $reservation->row->errand();
-        $budgets = $this->budgetsFor($user, $for);
+        $budgets = $this->budgetsFor($user, $for, $model->provider?->key);
         $next = $this->estimate($model, $promptTokens, $completionTokens, $budgets !== [] || $ceiling !== null);
         $inAll = $reservation->charged()->plus($next);
         self::mustStayUnder($ceiling, $inAll);
 
+        if ($for !== null) {
+            // Somebody may have ended the budget or stopped the research since the last call.
+            $this->mustNotStandStill($for, $model);
+            $this->mustBeAllowed($for, $model, $next);
+        }
+
         $tokens = (int) $reservation->promptTokens() + (int) $reservation->completionTokens() + $promptTokens + $completionTokens;
 
-        DB::transaction(function () use ($budgets, $reservation, $inAll, $for, $tokens): void {
-            $this->mustFit($budgets, $inAll, $reservation->id(), $tokens, $for?->runKey);
+        $this->orWhatFollows($for, function () use ($budgets, $reservation, $inAll, $for, $tokens): void {
+            $this->mustFit($budgets, $inAll, $reservation->id(), $tokens, $for);
             $reservation->row->forceFill(['estimated_cost' => self::held($inAll), ...$for === null ? [] : ['tokens_held' => $tokens]])->save();
         });
 
@@ -353,21 +412,24 @@ final class BudgetKeeper
      *
      * @throws AiGatewayException
      */
-    private function mustFit(array $budgets, BigDecimal $wanted, ?int $except = null, int $tokens = 0, ?string $runKey = null): void
+    private function mustFit(array $budgets, BigDecimal $wanted, ?int $except = null, int $tokens = 0, ?Errand $for = null): void
     {
-        $full = $this->firstWithoutRoom($budgets, $wanted, $except, $tokens, $runKey);
+        $full = $this->firstWithoutRoom($budgets, $wanted, $except, $tokens, $for?->runKey);
 
         if ($full === null) {
             return;
         }
 
         $limit = BigDecimal::of((string) $full->limit_usd);
+        // What is more than the whole of it says nothing of how much of it is used up.
+        $isUsedUp = $for !== null && ! $wanted->isGreaterThan($limit) && ($full->limit_tokens === null || $tokens <= $full->limit_tokens);
 
         throw new AiGatewayException(
             AiFailure::BUDGET_EXCEEDED,
             'The '.$full->period.' AI budget of '.$limit->toScale(6, RoundingMode::HalfUp)
-                .' USD is spent: '.$this->spentIn($full, $except, $runKey)->toScale(6, RoundingMode::HalfUp).' already committed.'
+                .' USD is spent: '.$this->spentIn($full, $except, $for?->runKey)->toScale(6, RoundingMode::HalfUp).' already committed.'
                 .($except === null ? '' : ' This question needs '.self::held($wanted).' in all.'),
+            usedUp: $isUsedUp ? app(LegalEntityContext::class)->runOnly($for->companyId, static fn (): UsedUp => ResearchPurse::usedUp($full)) : null,
         );
     }
 
@@ -515,8 +577,8 @@ final class BudgetKeeper
     }
 
     /**
-     * The budgets that apply to this user: the installation's, and their own. For an errand also those of
-     * the company it is for and the ceilings over it.
+     * The budgets that apply to this user: the installation's, and their own for the assistant. For an errand
+     * those of the company it is for and the ceilings over it stand in the place of their own.
      *
      * All apply at once. The tightest one refuses first, which is the behaviour the owner
      * expects from setting several numbers.
@@ -532,7 +594,7 @@ final class BudgetKeeper
             ->where('is_enabled', true)
             ->where(static function ($query) use ($user, $for, $over): void {
                 $query->where('scope', AiBudget::GLOBAL)
-                    ->when($user !== null, static fn ($any) => $any->orWhere(static fn ($own) => $own->where('scope', AiBudget::PER_USER)->where('user_id', $user?->id)))
+                    ->when($user !== null && $for === null, static fn ($any) => $any->orWhere(static fn ($own) => $own->where('scope', AiBudget::PER_USER)->where('user_id', $user?->id)))
                     ->when($for !== null, static fn ($any) => $any->orWhere('legal_entity_id', $for?->companyId)->orWhereIn('research_ceiling_id', $over));
             })
             ->orderBy('id')
@@ -563,23 +625,21 @@ final class BudgetKeeper
     /** @return Builder<AiSpend> */
     private function rowsIn(AiBudget $budget, ?string $runKey = null): Builder
     {
-        $query = AiSpend::query()
-            // A hold that has not settled is money that is going to be gone, so it counts the
-            // same as money already spent. Counting only settled rows is how a burst of
-            // concurrent requests passes a limit none of them individually exceeded.
-            ->whereIn('state', [AiSpend::RESERVED, AiSpend::SETTLED]);
+        $query = AiSpend::query()->counted();
 
         // A run has its own bound from its first call to its last, whichever month they fall in.
         $budget->period === AiBudget::PER_RUN
             ? $query->where('run_key', (string) $runKey)
-            : $query->where('reserved_at', '>=', $budget->windowStart());
+            // The ledger is kept in UTC, and midnight of the company is another moment there.
+            : $query->where('reserved_at', '>=', $budget->windowStart()->utc());
 
         foreach (['legal_entity_id', 'module', 'watchlist_id', 'provider'] as $bounds) {
             $query->when($budget->getAttribute($bounds) !== null, static fn ($rows) => $rows->where($bounds, $budget->getAttribute($bounds)));
         }
 
         if ($budget->scope === AiBudget::PER_USER) {
-            $query->where('user_id', $budget->user_id);
+            // Of the assistant. What this person let a company spend on research is on the account of the company.
+            $query->where('user_id', $budget->user_id)->whereNull('legal_entity_id');
         }
 
         if ($budget->research_ceiling_id !== null) {
@@ -604,7 +664,7 @@ final class BudgetKeeper
     {
         $stale = static fn () => AiSpend::query()
             ->where('state', AiSpend::RESERVED)
-            ->where('reserved_at', '<', CarbonImmutable::now()->subMinutes(self::STALE_HOLD_MINUTES));
+            ->where('reserved_at', '<', AiSpend::givenUpBefore());
 
         $stale()->where(static fn ($row) => $row->whereNotNull('prompt_tokens')->orWhereNotNull('completion_tokens')->orWhereNotNull('call_id'))
             ->update(['state' => AiSpend::SETTLED, 'cost_known' => false, 'settled_at' => CarbonImmutable::now()]);

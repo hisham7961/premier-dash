@@ -14,6 +14,7 @@ return [
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
         'strategy' => [
+            'knowledge' => ['imports' => 'جداول الشركة وأوراقها'],
             'sources' => ['sites' => 'المواقع التي قُرئت'],
             'expansion' => ['manage' => 'اختيار الأسواق المتابَعة', 'prepare' => 'الخطط وما تحتاجه'],
             'entry' => ['prepare' => 'الخطط وما تحتاجه'],

@@ -156,6 +156,7 @@ return [
         'gives_a_figure' => 'What you asked for holds a figure. Leave amounts, days and numbers out, and fill them in afterwards.',
         'no_model' => 'No model can be asked now.',
         'at_the_limit' => 'The money set aside for models is used up for now.',
+        'no_spending_limit' => 'No spending limit of the assistant applies to you. A model is only asked under one.',
         'no_answer' => 'The model gave no answer. Try again later.',
         'answer_unreadable' => 'What the model answered could not be used. Try again, or write the clause yourself.',
         'model_gave_a_figure' => 'The model wrote a figure nobody gave it, so its answer was thrown away. Ask again, and say that amounts and periods stay open.',
