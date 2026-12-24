@@ -85,13 +85,14 @@ class _CenterListState extends State<CenterList> {
       ? ask.choices.any((one) => one.$1 == value)
       : RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value);
 
-  /// What one filter is set to, in words: one of its choices, or a day.
+  /// What one filter is set to, in words: one of its choices, or a day. A choice nobody has named is told
+  /// as such and never by the key it travels under.
   String _said(FormAsk ask, String value) {
     final name = ask.isChoice
         ? ask.choices.where((one) => one.$1 == value).firstOrNull?.$2
         : formatsOf(context).date(value);
 
-    return '${ask.label}: ${name ?? value}';
+    return '${ask.label}: ${name ?? '…'}';
   }
 
   void _narrow(Map<String, String> filters) => setState(

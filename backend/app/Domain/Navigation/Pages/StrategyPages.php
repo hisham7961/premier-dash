@@ -20,6 +20,11 @@ final class StrategyPages
     public static function all(): array
     {
         return [
+            new Page('strategy.tower', '/strategy', [P::STRATEGY_VIEW], ['strategy.companies.office.tower']),
+            new Page('strategy.briefing', '/strategy/briefing', [P::STRATEGY_VIEW], ['strategy.companies.office.today', 'strategy.companies.office.settings.show']),
+            new Page('strategy.office', '/strategy/office', [P::STRATEGY_VIEW], ['strategy.companies.office.meetings.index'], parts: ['ask' => [P::AI_USE, P::STRATEGY_USE_AI], 'speak' => [P::AI_USE, P::AI_USE_VOICE, P::STRATEGY_USE_AI]]),
+            new Page('strategy.briefings', '/strategy/briefings', [P::STRATEGY_VIEW], ['strategy.companies.office.briefs.index', 'strategy.companies.office.sent'], parts: ['write' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.brief', '/strategy/briefings/:brief', [P::STRATEGY_VIEW], ['strategy.companies.office.briefs.show'], parts: ['follow' => [P::STRATEGY_PREPARE], 'word' => [P::STRATEGY_USE_AI], 'file' => [P::STRATEGY_EXPORT, P::REPORTS_EXPORT]]),
             new Page('strategy.presence', '/strategy/presence', [P::STRATEGY_VIEW], ['strategy.companies.presence.index', 'strategy.companies.presence.findings.index'], parts: ['look' => [P::STRATEGY_MANAGE_WATCHLISTS]]),
             new Page('strategy.presenceSite', '/strategy/presence/:site', [P::STRATEGY_VIEW], ['strategy.companies.presence.sites.show', 'strategy.companies.presence.sites.pages', 'strategy.companies.presence.findings.index'], parts: ['look' => [P::STRATEGY_MANAGE_WATCHLISTS], 'judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
             new Page('strategy.channels', '/strategy/channels', [P::STRATEGY_VIEW], ['strategy.companies.presence.channels.index'], parts: ['look' => [P::STRATEGY_MANAGE_WATCHLISTS], 'bring' => [P::STRATEGY_PREPARE]]),

@@ -136,7 +136,7 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
         [$from, $to] = [$ask->days->start->toDateString(), $ask->days->end->toDateString()];
         $title = Said::of('strategy_rivals.brief.title');
         $changes = $this->changes($from, $to, $ask->reader === null)->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE])
-            ->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit(self::MOST_FACTS)->get();
+            ->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get();
 
         if ($changes->isNotEmpty()) {
             return BriefPart::of('rivals', $title, $changes->map(static fn (StrategyRivalChange $one): BriefFact => new BriefFact(

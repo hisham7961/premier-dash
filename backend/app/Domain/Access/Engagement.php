@@ -122,6 +122,8 @@ final class Engagement
         'daily_summary',
         'executive_brief',
         'strategy_incident',
+        'strategy_brief',
+        'strategy_brief_critical',
         'scheduled_report',
         'large_order',
         'large_payment',
