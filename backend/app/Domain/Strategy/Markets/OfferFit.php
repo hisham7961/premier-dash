@@ -10,7 +10,6 @@ use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Profile\Knowledge;
-use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyMarket;
@@ -68,7 +67,7 @@ final readonly class OfferFit
      */
     public function capacity(Knowledge $who): array
     {
-        return array_values(array_filter([...$who->limits(), ...$who->section(Section::OPERATIONS)], static fn (Statement $one): bool => $one->saysSomething() && is_array($one->value) && in_array($one->value['kind'] ?? null, self::CAPACITY, true)));
+        return array_values(array_filter($who->limits(), static fn (Statement $one): bool => $one->saysSomething() && is_array($one->value) && in_array($one->value['kind'] ?? null, self::CAPACITY, true)));
     }
 
     /**

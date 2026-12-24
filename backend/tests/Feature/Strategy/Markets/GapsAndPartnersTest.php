@@ -6,8 +6,10 @@ namespace Tests\Feature\Strategy\Markets;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Markets\MarketsAtWork;
+use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Profile\Section;
 use App\Models\StrategyPartnerCheck;
+use App\Models\StrategyParty;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -94,6 +96,29 @@ final class GapsAndPartnersTest extends TestCase
         // Neither does the table take a yes without a paper.
         $this->expectException(QueryException::class);
         DB::transaction(fn () => $this->unattended($this->ours, fn () => StrategyPartnerCheck::query()->create(['legal_entity_id' => $this->ours->id, 'strategy_party_id' => $party, 'point' => 'vetted', 'answer' => 'yes', 'answered_by' => $this->insider->id])));
+    }
+
+    #[Test]
+    public function two_possible_partners_that_are_one_keep_what_was_settled_of_either(): void
+    {
+        $this->weAre($this->ours);
+        $this->named('OM');
+        [$stays, $goes] = array_map(fn (string $name): int => $this->say('POST', 'partners', ['name' => $name, 'role' => 'distributor', 'why' => 'Met at a fair'])->assertCreated()->json('data.id'), ['Harbour Supply', 'Harbour Trading']);
+        $this->say('PUT', "partners/{$stays}/checks/quality", ['answer' => 'yes', 'note' => 'We tried it'])->assertOk();
+        $this->say('PUT', "partners/{$stays}/checks/terms", ['answer' => 'yes'])->assertOk();
+        $this->travel(1)->minutes();
+        $this->say('PUT', "partners/{$goes}/checks/terms", ['answer' => 'no', 'note' => 'They asked for more'])->assertOk();
+        $this->say('PUT', "partners/{$goes}/checks/quality", ['answer' => 'unknown'])->assertOk();
+        $this->say('PUT', "partners/{$goes}/checks/capacity", ['answer' => 'yes'])->assertOk();
+        $this->say('PATCH', "partners/{$goes}", ['handles' => ['rose cream']])->assertOk();
+
+        $this->unattended($this->ours, fn () => app(PartyBook::class)->merge(StrategyParty::query()->findOrFail($stays), StrategyParty::query()->findOrFail($goes), $this->owner, 'One firm'));
+
+        $told = $this->say('GET', "partners/{$stays}")->assertOk()->json('data');
+        $answers = array_column(array_map(static fn (array $one): array => [$one['point'], $one['answer']['value'] ?? null], $told['checks']), 1, 0);
+        // The later answer counts, and one nobody settled takes the place of none.
+        $this->assertSame(['yes', 'no', 'yes', ['rose cream']], [$answers['quality'], $answers['terms'], $answers['capacity'], $told['handles']]);
+        $this->say('GET', 'partners')->assertJsonPath('meta.total', 1);
     }
 
     #[Test]

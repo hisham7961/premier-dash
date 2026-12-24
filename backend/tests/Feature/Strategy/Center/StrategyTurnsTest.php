@@ -26,6 +26,8 @@ use App\Models\SyncRun;
 use App\Models\WorkTurn;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -39,9 +41,14 @@ final class StrategyTurnsTest extends TestCase
     use RefreshDatabase;
     use StrategyWorld;
 
+    /** Holds the parts of a test and no part of the center: here it is asked how turns are taken, not whose there are. */
+    private Container $parts;
+
     protected function setUp(): void
     {
         parent::setUp();
+        $this->parts = new Container;
+        $this->app->when(Turns::class)->needs(ContainerContract::class)->give(fn (): Container => $this->parts);
         $this->openTheStrategy();
         $this->travelTo('2027-06-01 09:00:00');
     }
@@ -234,7 +241,7 @@ final class StrategyTurnsTest extends TestCase
 
     private function part(string $name, Closure $work, ?string $slot = '2027-06-01', string $queue = 'strategy'): void
     {
-        $this->app->instance($name, new class($name, $work, $slot, $queue) implements TakesATurn
+        $this->parts->instance($name, new class($name, $work, $slot, $queue) implements TakesATurn
         {
             public function __construct(private string $name, private Closure $work, private ?string $slot, private string $queue) {}
 
@@ -258,7 +265,7 @@ final class StrategyTurnsTest extends TestCase
                 return ($this->work)($turn);
             }
         });
-        $this->app->tag($name, TakesATurn::class);
+        $this->parts->tag($name, TakesATurn::class);
     }
 
     /**
