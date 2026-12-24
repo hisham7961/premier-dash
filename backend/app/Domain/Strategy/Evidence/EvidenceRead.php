@@ -10,6 +10,6 @@ use Illuminate\Support\Collection;
 /** The evidence of one record as one reader may see it. That something was left out is said; what it was is not. */
 final readonly class EvidenceRead
 {
-    /** @param  Collection<int, StrategyEvidence>  $rows  each with its `role` to the record */
+    /** @param  Collection<int, StrategyEvidence>  $rows  each with its `role` to the record, and `stale` where it was corrected or is out of date */
     public function __construct(public Collection $rows, public bool $withheld) {}
 }
