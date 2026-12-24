@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Intelligence\QueryEngine;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\SalesOrder;
@@ -101,6 +104,40 @@ final class InsightReadingMemoTest extends TestCase
         self::assertSame('100.000', $second->decimal());
         self::assertGreaterThan(0, $afterFirst, 'the first reading has to actually ask the database');
         self::assertSame($afterFirst, $afterSecond, 'the repeat was answered from the memo, not the database');
+    }
+
+    /** Both are added up from the lines of the confirmed orders, so one reading of those lines gives both. */
+    #[Test]
+    public function the_revenue_and_the_margin_of_a_period_come_of_one_reading(): void
+    {
+        $user = $this->userWithEverything([$this->alpha->id]);
+        $context = $this->context($user, '2026-03-01', '2026-03-31');
+        $apart = [];
+
+        foreach (['revenue', 'margin_percent'] as $metric) {
+            $result = app(QueryEngine::class)->run(AnalyticsQuery::fromArray(['metrics' => [$metric], 'totals' => true], $user, $context->range), $context);
+            iterator_to_array($result->rows, false);
+            $apart[$metric] = $result->totals[$metric]->jsonSerialize();
+        }
+
+        $reading = app(Reading::class);
+        $revenue = $reading->total('revenue', $context, $user);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $margin = $reading->total('margin_percent', $context, $user);
+        $asked = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        self::assertSame(0, $asked);
+        self::assertSame($apart, ['revenue' => $revenue->jsonSerialize(), 'margin_percent' => $margin->jsonSerialize()]);
+    }
+
+    #[Test]
+    public function whoever_may_not_have_the_margin_is_given_the_revenue(): void
+    {
+        $user = $this->userWith([Permissions::SALES_VIEW], [$this->alpha->id]);
+
+        self::assertSame('100.000', app(Reading::class)->total('revenue', $this->context($user, '2026-03-01', '2026-03-31'), $user)->decimal());
     }
 
     #[Test]

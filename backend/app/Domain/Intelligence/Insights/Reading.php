@@ -8,6 +8,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Support\DataVersion;
@@ -46,6 +47,9 @@ use Brick\Math\RoundingMode;
  */
 final class Reading
 {
+    /** Both from the lines of the confirmed orders. */
+    private const OF_ONE_READING = ['revenue', 'margin_percent'];
+
     /** @var array<string, Metric> */
     private array $totals = [];
 
@@ -73,8 +77,9 @@ final class Reading
             return $this->totals[$key];
         }
 
+        $metrics = $this->askedWith($metric, $user);
         $result = $this->engine->run(
-            AnalyticsQuery::fromArray(['metrics' => [$metric], 'totals' => true], $user, $context->range),
+            AnalyticsQuery::fromArray(['metrics' => $metrics, 'totals' => true], $user, $context->range),
             $context,
         );
 
@@ -83,7 +88,24 @@ final class Reading
             // No per-row work to do here.
         }
 
-        return $this->totals[$key] = $result->totals[$metric] ?? Metric::unavailable('data_not_available');
+        foreach ($metrics as $one) {
+            $this->totals[$this->key($context, $user, $one)] = $result->totals[$one] ?? Metric::unavailable('data_not_available');
+        }
+
+        return $this->totals[$key];
+    }
+
+    /**
+     * What is read in the same breath: figures added up from the same lines, which one reading gives together.
+     * Never one this reader may not have, for which the engine would refuse them all.
+     *
+     * @return list<string>
+     */
+    private function askedWith(string $metric, User $user): array
+    {
+        return in_array($metric, self::OF_ONE_READING, true)
+            ? array_values(array_filter(self::OF_ONE_READING, static fn (string $one): bool => $one === $metric || $user->hasPermission(MetricRegistry::get($one)->permission)))
+            : [$metric];
     }
 
     /**
