@@ -52,12 +52,13 @@ class Strings {
 
   /// A counted label, in the form the count calls for.
   ///
-  /// Arabic counts in four shapes, not two: one (`نتيجة واحدة`), two (`نتيجتان`), a few — 3 to 10, and
-  /// also 103, 1007 — which takes the broken plural (`7 نتائج`), and everything else,
-  /// which takes the singular after the number (`441 نتيجة`). English only needs one and
-  /// many. `key` is the many form; `key + 'Zero'`, `key + 'One'`, `key + 'Two'` and `key + 'Few'`
-  /// are used where the table has them, so a string that needs no zero, dual or few form simply
-  /// omits it. Arabic has a real zero category — "لا عملاء", not "0 عميل" — and the web dictionary
+  /// Arabic counts in five shapes, not two: one (`نتيجة واحدة`), two (`نتيجتان`), a few — 3 to 10, and
+  /// also 103, 1007 — which takes the broken plural (`7 نتائج`), many — 11 to 99, and also 111 —
+  /// which takes the singular in the accusative (`15 عنصرًا`), and the round hundreds with what
+  /// follows them closely, which take the bare singular (`100 عنصر`). English only needs one and
+  /// the rest. `key` is the last form; `key + 'Zero'`, `key + 'One'`, `key + 'Two'`, `key + 'Few'`
+  /// and `key + 'Many'` are used where the table has them, so a string that is written alike in two
+  /// of them simply omits one. Arabic has a real zero category — "لا عملاء", not "0 عميل" — and the web dictionary
   /// carries it too, so the two clients agree on an empty count.
   /// The count is grouped once, here, and isolated in Arabic, rather than at seventy-odd call
   /// sites.
@@ -73,7 +74,7 @@ class Strings {
   /// Grouping applies to both, because four figures read as `1,234` in either language and the
   /// web client has grouped them all along.
   ///
-  /// The *category* is still chosen from the integer, above: `count` decides which of the five
+  /// The *category* is still chosen from the integer, above: `count` decides which of the six
   /// Arabic shapes the sentence takes, and only the text substituted into it is formatted. An
   /// explicit `n` in `args` still wins, because it is spread last — a caller that has already
   /// formatted its own count keeps it.
@@ -94,6 +95,7 @@ class Strings {
     if (isArabic && within >= 3 && within <= 10) {
       return variant('Few') ?? call(key, arguments);
     }
+    if (isArabic && within >= 11) return variant('Many') ?? call(key, arguments);
     return call(key, arguments);
   }
 

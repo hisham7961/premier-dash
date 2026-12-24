@@ -105,6 +105,19 @@ const Map<String, String> partsEn = {
   'strategy.parts.chart.cell': '{up}, {across}',
   'strategy.parts.chart.cellSays': '{up}, {across}: {count}',
   'strategy.parts.chart.showAll': 'Show all',
+  'strategy.parts.lawLink.title': 'A question of law',
+  'strategy.parts.lawLink.asks':
+      'The compliance center answers this. Nothing about the law is decided here.',
+  'strategy.parts.lawLink.open': 'Open the compliance center',
+  'strategy.parts.lawLink.taken': 'Where it was taken up',
+  'strategy.parts.lawLink.note': 'Note where it was taken up',
+  'strategy.parts.lawLink.change': 'Change the link',
+  'strategy.parts.lawLink.noteTitle': 'Where the compliance center took it up',
+  'strategy.parts.lawLink.link': 'Address of the page in the compliance center',
+  'strategy.parts.lawLink.linkHint': 'Open the matter there and copy its address.',
+  'strategy.parts.lawLink.noted': 'The link is kept.',
+  'strategy.parts.lawLink.away': 'Take the link away',
+  'strategy.parts.lawLink.isAway': 'The link is gone.',
 };
 
 const Map<String, String> partsAr = {
@@ -209,4 +222,16 @@ const Map<String, String> partsAr = {
   'strategy.parts.chart.cell': '{up}، {across}',
   'strategy.parts.chart.cellSays': '{up}، {across}: {count}',
   'strategy.parts.chart.showAll': 'عرض الكل',
+  'strategy.parts.lawLink.title': 'سؤال قانوني',
+  'strategy.parts.lawLink.asks': 'يجيب عن هذا مركز الامتثال، ولا يُحسم هنا أي شأن قانوني.',
+  'strategy.parts.lawLink.open': 'افتح مركز الامتثال',
+  'strategy.parts.lawLink.taken': 'حيث نُظر فيه',
+  'strategy.parts.lawLink.note': 'سجّل أين نُظر فيه',
+  'strategy.parts.lawLink.change': 'غيّر الرابط',
+  'strategy.parts.lawLink.noteTitle': 'أين نظر فيه مركز الامتثال',
+  'strategy.parts.lawLink.link': 'عنوان الصفحة في مركز الامتثال',
+  'strategy.parts.lawLink.linkHint': 'افتح الموضوع هناك وانسخ عنوانه.',
+  'strategy.parts.lawLink.noted': 'حُفظ الرابط.',
+  'strategy.parts.lawLink.away': 'أزل الرابط',
+  'strategy.parts.lawLink.isAway': 'أُزيل الرابط.',
 };

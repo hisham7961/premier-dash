@@ -79,6 +79,10 @@ return [
     'severity' => ['critical' => 'حرجة', 'high' => 'عالية', 'medium' => 'متوسطة', 'low' => 'منخفضة'],
     'urgency' => ['now' => 'الآن', 'soon' => 'قريباً', 'later' => 'حين يتسع الوقت'],
     'states' => ['open' => 'مفتوحة', 'taken' => 'لدى أحد يتولاها', 'snoozed' => 'مؤجلة', 'muted' => 'صامتة', 'settled' => 'لم تعد موجودة', 'closed' => 'مغلقة'],
+    'account' => [
+        'forecast' => 'توقعات :name', 'forecasts' => ['within' => 'ضمن المتوقع', 'outside' => 'خارج المتوقع'], 'incidents' => 'رأي الناس في الحوادث',
+        'too_few' => 'لا يكفي ما روجع من التوقعات للحكم عليها، وعدده :count', 'nobody_judged' => 'لم يقيّم أحد أي حادثة بعد.',
+    ],
     'verdicts' => ['right' => 'كان في محله', 'false_alarm' => 'تنبيه خاطئ', 'known' => 'معروف من قبل'],
     'outcomes' => ['reached' => 'نجحت', 'partly' => 'نجحت جزئياً', 'missed' => 'لم يتغير شيء', 'worse' => 'ساء الحال', 'unknown' => 'لا يمكن الجزم'],
     'proposal_states' => ['suggested' => 'اقترحها المركز', 'proposed' => 'تنتظر الموافقة', 'adopted' => 'اعتُمدت وطُبّقت', 'refused' => 'رُفضت', 'withdrawn' => 'سُحبت'],
