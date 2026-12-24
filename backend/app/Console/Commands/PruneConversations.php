@@ -25,7 +25,7 @@ class PruneConversations extends Command
         }
 
         if ($this->option('dry-run')) {
-            $told = $kept->outlook($days);
+            $told = $kept->dueNow($days);
             $this->info("[dry-run] {$told['would_go']} conversation(s) past {$days} days, {$told['still_needed']} more still needed.");
 
             return self::SUCCESS;

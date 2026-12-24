@@ -18,6 +18,8 @@ use App\Models\StrategyDecision;
 use App\Models\StrategyMeeting;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\DeadlockException;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -77,6 +79,12 @@ final class HowLongAConversationIsKeptTest extends TestCase
         return AiConversation::query()->orderBy('id')->pluck('id')->all();
     }
 
+    private function manyOld(int $many): void
+    {
+        $said = '2026-05-01 08:00:00';
+        DB::table('ai_conversations')->insert(array_fill(0, $many, ['user_id' => $this->insider->id, 'company_ids' => '[]', 'last_message_at' => $said, 'created_at' => $said, 'updated_at' => $said]));
+    }
+
     #[Test]
     public function without_a_period_nothing_ends_however_old_it_is(): void
     {
@@ -96,9 +104,14 @@ final class HowLongAConversationIsKeptTest extends TestCase
         $this->talk('2026-07-14 08:00:00', $this->owner);
 
         $told = $this->callAs($this->owner, 'GET', self::WAY.'/outlook?days=30')->assertOk();
-        $told->assertExactJson(['data' => ['days' => null, 'least' => 30, 'most' => 3650, 'outlook' => ['days' => 30, 'before' => '2026-06-15', 'would_go' => 1, 'still_needed' => 0, 'first_night' => '2026-07-16']]]);
+        $told->assertExactJson(['data' => ['days' => null, 'least' => 30, 'most' => 3650, 'outlook' => ['days' => 30, 'before' => '2026-06-16', 'would_go' => 2, 'still_needed' => 0, 'first_night' => '2026-07-16', 'a_night' => 5000]]]);
         self::assertCount(3, $this->left());
         self::assertNull(app(ConversationsKept::class)->days());
+
+        // The night that was named takes what was counted.
+        $this->keep(30);
+        CarbonImmutable::setTestNow('2026-07-15 23:40:00');
+        self::assertSame(['gone' => 2, 'could_not' => 0, 'left' => 0], app(ConversationsKept::class)->takeAway());
     }
 
     #[Test]
@@ -165,6 +178,66 @@ final class HowLongAConversationIsKeptTest extends TestCase
         self::assertSame(['gone' => 2, 'could_not' => 0, 'left' => 1], $kept->takeAway(2));
         self::assertSame([$third->id], $this->left());
         self::assertSame(['gone' => 1, 'could_not' => 0, 'left' => 0], $kept->takeAway(2));
+    }
+
+    #[Test]
+    public function a_period_that_is_lifted_or_made_longer_while_the_night_runs_holds_from_the_next_piece_on(): void
+    {
+        foreach ([null, 365] as $to) {
+            $this->manyOld(201);
+            $this->keep(30);
+            $heard = false;
+            AuditLog::created(function (AuditLog $entry) use (&$heard, $to): void {
+                if (! $heard && $entry->action === ConversationsKept::TAKEN) {
+                    $heard = true;
+                    app(ConversationsKept::class)->set($to, 'Not after all', $this->owner);
+                }
+            });
+
+            self::assertSame(['gone' => 200, 'could_not' => 0, 'left' => 0], app(ConversationsKept::class)->takeAway());
+            self::assertCount(1, $this->left());
+            AiConversation::query()->toBase()->delete();
+        }
+    }
+
+    #[Test]
+    public function every_piece_a_night_took_is_on_the_trail_also_when_the_night_does_not_come_to_its_end(): void
+    {
+        $this->manyOld(205);
+        $this->keep(30);
+        $taken = 0;
+        $stops = true;
+        // The third conversation of the second piece: the two before it come back with it.
+        DB::listen(static function (QueryExecuted $asked) use (&$taken, &$stops): void {
+            if ($stops && str_starts_with($asked->sql, 'delete from "ai_conversations"') && ++$taken === 203) {
+                $stops = false;
+                throw new DeadlockException('The worker was stopped.');
+            }
+        });
+        $told = static fn (): array => AuditLog::query()->where('action', ConversationsKept::TAKEN)->orderBy('id')->get()->map(static fn (AuditLog $one): int => $one->context['gone'])->all();
+
+        try {
+            app(ConversationsKept::class)->takeAway();
+            self::fail('It came to its end.');
+        } catch (DeadlockException) {
+            self::assertSame([5, [200]], [count($this->left()), $told()]);
+        }
+
+        app(ConversationsKept::class)->takeAway();
+        self::assertSame([0, [200, 5]], [count($this->left()), $told()]);
+    }
+
+    #[Test]
+    public function whoever_has_one_that_is_long_past_the_period_reads_the_night_that_comes(): void
+    {
+        $this->talk('2026-01-01 08:00:00');
+        $this->keep(30);
+        $day = fn (): ?string => $this->callAs($this->insider, 'GET', '/api/v1/ai/conversations')->json('data.0.goes_on');
+
+        self::assertSame('2026-07-16', $day());
+        // One in the morning, before the night has begun its work.
+        CarbonImmutable::setTestNow('2026-07-15 22:00:00');
+        self::assertSame('2026-07-16', $day());
     }
 
     #[Test]

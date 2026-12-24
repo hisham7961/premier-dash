@@ -104,7 +104,7 @@ class AiChatController extends Controller
                 fn (AiConversation $row): array => [
                     ...$this->summary($row, $allowed),
                     // The day it goes if nobody writes in it again, and what keeps it beyond that.
-                    'goes_on' => $this->kept->goesOn($row),
+                    'goes_on' => $this->kept->goesOn($row, isset($needed[(int) $row->id])),
                     'needed_for' => $needed[(int) $row->id] ?? null,
                 ],
             )->all(),

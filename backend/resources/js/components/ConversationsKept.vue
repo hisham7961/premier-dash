@@ -87,13 +87,15 @@ async function save() {
 const now = computed(() => (held.value.days === null ? word('always') : tn('ai.kept.days', held.value.days, { n: held.value.days })));
 const day = (one) => formatDate(one, locale.value);
 const would = computed(() => {
-    const { days: period, before, would_go: go, still_needed: needed, first_night: night } = outlook.value;
+    const { days: period, before, would_go: go, still_needed: needed, first_night: night, a_night: most } = outlook.value;
     if (period === null) return [word('noneGoes')];
 
-    return [
-        go === 0 ? word('nothingGoes', { day: day(before) }) : tn('ai.kept.goes', go, { n: go, day: day(before), night: day(night) }),
-        ...(needed > 0 ? [tn('ai.kept.stays', needed, { n: needed })] : []),
-    ];
+    const when = { n: go, day: day(before), night: day(night), most };
+    if (go > 0) {
+        return [go > most ? word('goesByAndBy', when) : tn('ai.kept.goes', go, when), ...(needed > 0 ? [tn('ai.kept.stays', needed, { n: needed })] : [])];
+    }
+
+    return needed > 0 ? [word('noneTheFirstNight'), tn('ai.kept.onlyStays', needed, { n: needed, day: day(before) })] : [word('nothingGoes', { day: day(before) })];
 });
 </script>
 

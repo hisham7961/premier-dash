@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Ai\Chat\ConversationsKept;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Legal\Monitoring\Watch\WatchTurn;
@@ -289,7 +290,7 @@ Schedule::command('premier:grade-correspondence')
 
 // What was said with the assistant, where somebody set how long that is kept. Without a period it does nothing.
 Schedule::command('premier:prune-conversations')
-    ->dailyAt('02:40')
+    ->dailyAt(ConversationsKept::AT)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('prune-conversations')
     ->withoutOverlapping(60)
