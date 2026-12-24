@@ -16,7 +16,7 @@ final readonly class Finding
      * @param  array{en: string, ar: string}  $titled
      * @param  array{en: string, ar: string}  $told
      * @param  array{en: string, ar: string}  $method
-     * @param  array{en: string, ar: string}|null  $lookAt
+     * @param  array{said: array{en: string, ar: string}|null, where: array<string, mixed>|null}|null  $lookAt  what to look at, and the page with the records
      * @param  array<string, mixed>  $figures
      * @param  array<string, string>  $limits
      * @param  list<array{en: string, ar: string}>  $limitations
@@ -51,7 +51,7 @@ final readonly class Finding
 
         return new self(
             $question, self::severity($question, $found->severity), $found->direction, $found->title, $found->body,
-            $found->method ?? ['en' => '', 'ar' => ''], $found->action, $found->figures, $limits, array_values(array_filter($found->limitations, is_array(...))),
+            $found->method ?? ['en' => '', 'ar' => ''], $found->action === null && $found->where === null ? null : ['said' => $found->action, 'where' => $found->where], $found->figures, $limits, array_values(array_filter($found->limitations, is_array(...))),
             $needs, $question->forEach ? $found->subject : null, isset($period['start'], $period['end']) ? DateRange::of($period['start'], $period['end']) : $days,
             $asOf, $bookId, $book,
         );

@@ -58,7 +58,7 @@ final readonly class OtherParts
 
         return new Finding(
             $question, $fact->severity, 'flat', $said, ['en' => $in('body', 'en'), 'ar' => $in('body', 'ar')], ['en' => $in('method', 'en'), 'ar' => $in('method', 'ar')],
-            null, array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
+            $fact->link === null ? null : ['said' => null, 'where' => ['route' => $fact->link]], array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
             $section.':'.substr(hash('sha256', json_encode($fact->said->toKept(), JSON_THROW_ON_ERROR)), 0, 24), $days,
         );
     }

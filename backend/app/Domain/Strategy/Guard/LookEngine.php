@@ -163,7 +163,7 @@ final class LookEngine
         // A first reading that is under way is nothing anybody has to repair.
         $isOnlyArriving = array_filter($bad, static fn (SourceStanding $one): bool => $one->state !== SourceStanding::ARRIVING) === [];
         $finding = new Finding(
-            $question, $isOnlyArriving ? 'low' : 'high', 'flat', $say('title'), $say('body'), $say('method'), $say('action'),
+            $question, $isOnlyArriving ? 'low' : 'high', 'flat', $say('title'), $say('body'), $say('method'), ['said' => $say('action'), 'where' => null],
             ['sources' => array_values(array_map(static fn (SourceStanding $one): array => $one->toKept(), $bad))], [], [], [], null, $days, self::asOf($bad),
         );
         [$incident, $what] = $this->incidents->record($who, $operational, $run, [$finding], []);

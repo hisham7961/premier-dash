@@ -97,6 +97,19 @@ final readonly class Due
         return null;
     }
 
+    /** It should have looked an hour ago and did not: the queue is behind, or its worker is not running. */
+    public static function isLate(StrategyGuardian $guardian, CarbonImmutable $now): bool
+    {
+        if (! $guardian->is_on) {
+            return false;
+        }
+
+        $turn = Recurrence::turn($guardian->cadence, $now, $guardian->on_since?->setTimezone($now->getTimezone()), $guardian->hour, $guardian->weekday, $guardian->month_day);
+
+        return ($turn !== null && $turn->slot !== $guardian->last_slot && max($turn->dueAt, $guardian->on_since ?? $turn->dueAt)->lessThan($now->subHour()))
+            || $guardian->asked_at?->lessThan(now()->subHour()) === true;
+    }
+
     /** @return array{slot: string, because: string, heard: list<string>, schedule: string|null}|null */
     private function why(StrategyGuardian $guardian, CarbonImmutable $now): ?array
     {

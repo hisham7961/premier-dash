@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Strategy\Guard;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
+use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Guard\ChangeOfAGuardian;
+use App\Domain\Strategy\Guard\ForecastBook;
+use App\Domain\Strategy\Guard\GuardianDesk;
+use App\Domain\Strategy\Guard\Learning;
+use App\Domain\Strategy\Guard\Questions;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Strategy\Guard\ProposeLimitsRequest;
+use App\Http\Requests\Strategy\Guard\SetGuardianRequest;
+use App\Http\Resources\Strategy\GuardAnswer;
+use App\Http\Support\Refusal;
+use App\Models\LegalEntity;
+use App\Models\StrategyForecast;
+use App\Models\StrategyGuardian;
+use App\Models\StrategyGuardianProposal;
+use App\Models\StrategyGuardRun;
+use App\Models\StrategyIncident;
+use App\Models\StrategyRemedy;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** The guardians of a company: how they stand, how they watch, and what is asked of them. */
+final class GuardiansController extends Controller
+{
+    private const RUNS = 20;
+
+    public function __construct(private readonly GuardianDesk $desk, private readonly CompanyKnowledge $knowledge, private readonly EntityClock $clock, private readonly Questions $questions) {}
+
+    public function index(LegalEntity $entity, StrategySwitch $switch): JsonResponse
+    {
+        $guardians = $this->desk->of($this->knowledge->of($entity));
+        $now = $this->now($entity);
+        $last = StrategyGuardRun::query()->whereIn('id', StrategyGuardRun::query()->selectRaw('max(id)')->groupBy('guardian_id'))->get()->keyBy('guardian_id');
+        $open = StrategyIncident::query()->whereIn('state', StrategyIncident::LIVE)->selectRaw('guardian, severity, count(*) as many')->groupBy('guardian', 'severity')->toBase()->get();
+        $count = static fn ($rows): object => (object) $rows->groupBy('severity')->map(static fn ($of): int => (int) $of->sum('many'))->all();
+        $newest = $last->sortByDesc('started_at')->first();
+
+        return response()->json(['data' => [
+            'is_working' => $switch->worksFor($entity),
+            'open' => $count($open),
+            'withheld' => IncidentsController::withheld(),
+            'last_look_at' => $guardians->max('looked_at')?->toIso8601String(),
+            'data_as_of' => $newest?->data_as_of?->toIso8601String(),
+            'sources' => GuardAnswer::sources($newest->coverage ?? []),
+            'remedies_going' => StrategyRemedy::query()->whereIn('state', [StrategyRemedy::WAITING, StrategyRemedy::APPROVED, StrategyRemedy::UNDERWAY])->count(),
+            'guardians' => $guardians->map(fn (StrategyGuardian $one): array => [
+                ...GuardAnswer::guardian($one, $now, $last->get($one->id)), 'open' => $count($open->where('guardian', $one->guardian)),
+            ])->values()->all(),
+        ]]);
+    }
+
+    public function show(Request $request, LegalEntity $entity, string $guardian, Learning $learning): JsonResponse
+    {
+        $one = $this->one($entity, $guardian);
+        $runs = $one->runs()->orderByDesc('id')->limit(self::RUNS)->get();
+        $metric = ForecastBook::OF[$guardian] ?? null;
+
+        return response()->json(['data' => [
+            ...GuardAnswer::guardian($one, $this->now($entity), $runs->first()),
+            'settings' => GuardAnswer::settings($one, $this->questions),
+            'told_to' => User::query()->whereKey($one->told_to)->orderBy('name')->get()->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => $person->name])->all(),
+            'latest' => $runs->isEmpty() ? null : GuardAnswer::run($runs->first(), true),
+            'runs' => $runs->map(static fn (StrategyGuardRun $run): array => GuardAnswer::run($run, false))->all(),
+            'learned' => $learning->scoreOf($one),
+            'forecasts' => $metric === null || StrategyForecast::query()->where('guardian_id', $one->id)->doesntExist() ? null : ['metric' => $metric, ...ForecastBook::reliability((int) $entity->id, $metric)],
+            'proposals' => $one->proposals()->with('proposedBy')->orderByDesc('id')->limit(10)->get()->map(GuardAnswer::proposal(...))->all(),
+            'versions' => $one->versions()->with('changedBy')->orderByDesc('version')->limit(self::RUNS)->get()->map(GuardAnswer::version(...))->all(),
+        ]]);
+    }
+
+    public function update(SetGuardianRequest $request, LegalEntity $entity, string $guardian): JsonResponse
+    {
+        [$one, $problems] = $this->desk->set($this->one($entity, $guardian), $request->settings(), $request->validated('because'), $request->user());
+
+        return $one === null ? Refusal::because($problems, 'strategy_guard') : response()->json(['data' => [
+            ...GuardAnswer::guardian($one, $this->now($entity), null), 'settings' => GuardAnswer::settings($one, $this->questions),
+        ]]);
+    }
+
+    /** What a guardian looks for is asked for here and holds once it is approved. */
+    public function propose(ProposeLimitsRequest $request, LegalEntity $entity, string $guardian, ChangeOfAGuardian $changes): JsonResponse
+    {
+        $one = $this->one($entity, $guardian);
+        $suggested = $request->has('suggestion_id') ? $one->proposals()->findOrFail($request->integer('suggestion_id')) : null;
+        [$proposal, $problems] = $changes->propose($one, $request->settings(), $request->validated('because'), $request->user(), $suggested);
+
+        return $proposal === null ? Refusal::because($problems, 'strategy_guard') : response()->json(['data' => GuardAnswer::proposal($proposal)], 201);
+    }
+
+    /** What the center suggested is not wanted. It is not suggested again on the same judgements. */
+    public function dismiss(Request $request, LegalEntity $entity, StrategyGuardianProposal $proposal, AuditLogger $audit): JsonResponse
+    {
+        if ($proposal->state !== StrategyGuardianProposal::SUGGESTED) {
+            return Refusal::because(['not_in_this_state'], 'strategy_guard');
+        }
+
+        $proposal->forceFill(['state' => StrategyGuardianProposal::WITHDRAWN])->save();
+        $audit->log('strategy.guardian.suggestion_dismissed', $proposal, ['state' => ['from' => StrategyGuardianProposal::SUGGESTED, 'to' => StrategyGuardianProposal::WITHDRAWN]], actor: $request->user());
+
+        return response()->json(['data' => GuardAnswer::proposal($proposal)]);
+    }
+
+    public function look(Request $request, LegalEntity $entity, string $guardian): JsonResponse
+    {
+        $one = $this->one($entity, $guardian);
+
+        if (! $one->is_on) {
+            return Refusal::because(['guardian_is_off'], 'strategy_guard');
+        }
+
+        $this->desk->lookNow($one, $request->user());
+
+        return response()->json(['data' => GuardAnswer::guardian($one->refresh(), $this->now($entity), null)], 202);
+    }
+
+    public function run(LegalEntity $entity, StrategyGuardRun $run): JsonResponse
+    {
+        return response()->json(['data' => GuardAnswer::run($run, true)]);
+    }
+
+    private function one(LegalEntity $entity, string $guardian): StrategyGuardian
+    {
+        return $this->desk->one($this->knowledge->of($entity), $guardian);
+    }
+
+    private function now(LegalEntity $entity): CarbonImmutable
+    {
+        return CarbonImmutable::now($this->clock->zoneOf($entity)['zone']);
+    }
+}
