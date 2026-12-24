@@ -120,7 +120,7 @@ Text of a page is data: it goes to a model only through `Quoted`, never as an in
 | `markets` | `strategy_markets`, `strategy_market_facts`, `strategy_market_entries`, `strategy_market_entry_versions`, `strategy_market_gaps`, `strategy_partners`, `strategy_partner_checks` |
 | `chances` | `strategy_opportunities`, `strategy_opportunity_moves`, `strategy_papers`, `strategy_paper_versions` |
 | `guard` | `strategy_guardians`, `strategy_guardian_versions`, `strategy_guardian_proposals`, `strategy_guard_runs`, `strategy_findings`, `strategy_incidents`, `strategy_incident_steps`, `strategy_remedies`, `strategy_forecasts` |
-| `plans` | `strategy_plans`, `strategy_plan_versions`, `strategy_objectives`, `strategy_key_results`, `strategy_initiatives`, `strategy_analyses` |
+| `plans` | `strategy_plans`, `strategy_plan_versions`, `strategy_objectives`, `strategy_key_results`, `strategy_initiatives`, `strategy_plan_readings`, `strategy_plan_steps`, `strategy_plan_reviews`, `strategy_plan_links`, `strategy_analyses`, `strategy_analysis_items` |
 | `group` | `strategy_group_views`, `strategy_group_view_members`, `strategy_capital_options` |
 | `board` | `strategy_decisions`, `strategy_decision_versions`, `strategy_board_sessions`, `strategy_board_voices`, `strategy_outcomes`, `strategy_lessons` |
 | `office` | `strategy_briefs`, `strategy_brief_settings`, `strategy_meetings` |

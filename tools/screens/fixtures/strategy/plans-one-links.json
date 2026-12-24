@@ -1,0 +1,65 @@
+{
+ "data": {
+  "items": [
+   {
+    "item": "theme",
+    "key": "growth",
+    "name": "Grow in the region"
+   },
+   {
+    "item": "theme",
+    "key": "loyal",
+    "name": "Customers who come back"
+   },
+   {
+    "item": "objective",
+    "key": "more-sales",
+    "name": "Bring sales back"
+   },
+   {
+    "item": "objective",
+    "key": "loyal-ones",
+    "name": "Customers who buy again"
+   },
+   {
+    "item": "initiative",
+    "key": "campaign",
+    "name": "Autumn campaign"
+   },
+   {
+    "item": "initiative",
+    "key": "shop",
+    "name": "A shop in Bahrain"
+   },
+   {
+    "item": "initiative",
+    "key": "club",
+    "name": "A club for customers"
+   }
+  ],
+  "links": [
+   {
+    "id": 1,
+    "item": "initiative",
+    "item_key": "shop",
+    "role": {
+     "value": "serves",
+     "label": {
+      "key": "serves",
+      "text": "Serves it",
+      "text_ar": "يخدمها"
+     }
+    },
+    "record": {
+     "id": 4,
+     "kind": "opportunity",
+     "title": "A corner in the harbour mall",
+     "link": "/strategy/opportunities/4",
+     "about": null
+    },
+    "because": "The rent is half",
+    "withheld": false
+   }
+  ]
+ }
+}

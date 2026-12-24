@@ -139,17 +139,15 @@ final class CurrencyMembershipTest extends TestCase
 
         foreach ($sources as $path => $source) {
             foreach (explode("\n", $source) as $number => $line) {
-                if (! str_contains($line, "'size:3'")) {
-                    continue;
-                }
+                $byShape = str_contains($line, "'size:3'") || (str_starts_with($path, 'Http/Requests/') && str_contains($line, 'regex:/^[A-Z]{3}$/'));
 
-                if (! str_contains($line, 'codeRules()') && ! str_contains($line, "exists('currencies'")) {
+                if ($byShape && ! str_contains($line, 'codeRules()') && ! str_contains($line, "exists('currencies'")) {
                     $offenders[] = $path.':'.($number + 1).' — '.trim($line);
                 }
             }
         }
 
-        self::assertSame([], $offenders, 'these check a currency code by shape alone');
+        self::assertSame([], $offenders, 'these check a currency code by shape alone: `Currency::codeRules()` asks for one of the books, `CurrencyInUse` for one some country pays in');
     }
 
     /** @return array<string, string> */

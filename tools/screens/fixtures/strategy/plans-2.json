@@ -1,0 +1,489 @@
+{
+ "data": {
+  "id": 2,
+  "name": "Stay at home and go online",
+  "state": {
+   "value": "draft",
+   "label": {
+    "key": "strategy_plans.states.draft",
+    "text": "Being written",
+    "text_ar": "قيد الكتابة"
+   }
+  },
+  "instead_of": {
+   "id": 1,
+   "name": "Two countries in a year"
+  },
+  "question": null,
+  "started_by": "Dana Salem",
+  "started_at": "2026-07-15T09:00:00+00:00",
+  "version_in_force": null,
+  "shown": {
+   "version": 1,
+   "state": {
+    "value": "draft",
+    "label": {
+     "key": "strategy_plans.version_states.draft",
+     "text": "Draft",
+     "text_ar": "مسودة"
+    }
+   },
+   "summary": "We bring sales back to where they were and open in one more country, with one shop and no debt.",
+   "starts_on": "2026-07-01",
+   "ends_on": "2027-06-30",
+   "owner": {
+    "id": 3,
+    "name": "Dana Salem"
+   },
+   "countries": [
+    "KW"
+   ],
+   "objectives": 2,
+   "initiatives": 1,
+   "budget": [
+    {
+     "amount": "6000.000",
+     "currency": "KWD",
+     "decimals": 3
+    }
+   ]
+  },
+  "drafts": 1,
+  "waiting_version": null,
+  "results": null,
+  "late": 0,
+  "has_open_review": false,
+  "ended": null,
+  "versions": [
+   {
+    "version": 1,
+    "state": {
+     "value": "draft",
+     "label": {
+      "key": "strategy_plans.version_states.draft",
+      "text": "Draft",
+      "text_ar": "مسودة"
+     }
+    },
+    "origin": {
+     "value": "person",
+     "label": {
+      "key": "strategy_plans.origins.person",
+      "text": "Written by a person",
+      "text_ar": "كتبها شخص"
+     }
+    },
+    "written_on": null,
+    "because": "The permit is not sure.",
+    "made_by": "Dana Salem",
+    "made_at": "2026-07-15T09:00:00+00:00",
+    "decided_by": null,
+    "decided_at": null
+   }
+  ],
+  "version": {
+   "version": 1,
+   "state": {
+    "value": "draft",
+    "label": {
+     "key": "strategy_plans.version_states.draft",
+     "text": "Draft",
+     "text_ar": "مسودة"
+    }
+   },
+   "origin": {
+    "value": "person",
+    "label": {
+     "key": "strategy_plans.origins.person",
+     "text": "Written by a person",
+     "text_ar": "كتبها شخص"
+    }
+   },
+   "written_on": null,
+   "revision": 2,
+   "name": "Stay at home and go online",
+   "language": "en",
+   "summary": "We bring sales back to where they were and open in one more country, with one shop and no debt.",
+   "because": "The permit is not sure.",
+   "trade_off": "We stay in one country for another year.",
+   "starts_on": "2026-07-01",
+   "ends_on": "2027-06-30",
+   "owner": {
+    "id": 3,
+    "name": "Dana Salem"
+   },
+   "countries": [
+    "KW"
+   ],
+   "segment_keys": [],
+   "offer_keys": [
+    "offer:cream"
+   ],
+   "segments": [],
+   "offers": [
+    {
+     "key": "offer:cream",
+     "text": "Rose cream",
+     "text_ar": "Rose cream"
+    }
+   ],
+   "themes": [
+    {
+     "key": "growth",
+     "why": "Sales at home fell by a tenth in a year.",
+     "name": "Grow in the region",
+     "priority": 1
+    },
+    {
+     "key": "loyal",
+     "why": null,
+     "name": "Customers who come back",
+     "priority": 2
+    }
+   ],
+   "assumptions": [
+    {
+     "key": "steady",
+     "was": {
+      "low": null,
+      "high": null,
+      "meta": {
+       "records": 1,
+       "currencies": [
+        "KWD"
+       ]
+      },
+      "basis": null,
+      "state": "ok",
+      "value": {
+       "money": "9000.000000",
+       "currency": "KWD"
+      },
+      "detail": null,
+      "reason": null,
+      "basisAr": null,
+      "detailAr": null,
+      "saidInFull": false
+     },
+     "over": "month",
+     "text": "Sales at home stay about as they are",
+     "basis": {
+      "value": "observed",
+      "label": {
+       "key": "strategy_plans.basis.observed",
+       "text": "Observed",
+       "text_ar": "مرصود"
+      }
+     },
+     "metric": "net_invoiced_sales",
+     "source": "Our own invoices",
+     "was_on": "2026-06-30",
+     "expected": "9000",
+     "tolerance": "10",
+     "evidence_ids": [],
+     "figure": {
+      "key": "strategy_plans.in_words",
+      "text": "Invoiced sales after credit notes",
+      "text_ar": "المبيعات المفوترة بعد إشعارات الخصم"
+     }
+    },
+    {
+     "key": "permit",
+     "text": "The permit for the shop takes three months",
+     "basis": {
+      "value": "assumed",
+      "label": {
+       "key": "strategy_plans.basis.assumed",
+       "text": "Assumed",
+       "text_ar": "مفترض"
+      }
+     },
+     "source": null,
+     "evidence_ids": [],
+     "figure": null
+    }
+   ],
+   "risks": [
+    {
+     "key": "late",
+     "text": "The permit comes late",
+     "answer": "Sell online in Bahrain until it is there",
+     "effect": "high",
+     "person_id": 3,
+     "likelihood": "medium",
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     }
+    },
+    {
+     "key": "rate",
+     "text": "The supplier raises prices",
+     "answer": null,
+     "effect": "medium",
+     "person_id": null,
+     "likelihood": "high",
+     "person": null
+    },
+    {
+     "key": "staff",
+     "text": "Nobody is found to run the shop",
+     "answer": "Move one of ours for half a year",
+     "effect": "medium",
+     "person_id": null,
+     "likelihood": "low",
+     "person": null
+    }
+   ],
+   "objectives": [
+    {
+     "key": "more-sales",
+     "name": "Bring sales back",
+     "theme_key": "growth",
+     "why": "Rent rises in spring.",
+     "due_on": "2027-06-30",
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     },
+     "key_results": [
+      {
+       "key": "sales",
+       "objective_key": "more-sales",
+       "name": "Sales in a month",
+       "measure": "metric",
+       "metric": "net_invoiced_sales",
+       "over": "month",
+       "better": "up",
+       "unit": "money",
+       "currency": "KWD",
+       "note": null,
+       "person": {
+        "id": 3,
+        "name": "Dana Salem"
+       },
+       "figure": {
+        "key": "strategy_plans.in_words",
+        "text": "Invoiced sales after credit notes",
+        "text_ar": "المبيعات المفوترة بعد إشعارات الخصم"
+       },
+       "how_it_is_worked_out": null,
+       "baseline": {
+        "state": "ok",
+        "value": "9000.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "records": 1,
+         "currencies": [
+          "KWD"
+         ]
+        }
+       },
+       "baseline_on": "2026-06-30",
+       "target": "11000",
+       "target_on": "2027-06-30"
+      },
+      {
+       "key": "shops",
+       "objective_key": "more-sales",
+       "name": "Shops open",
+       "measure": "counted",
+       "metric": null,
+       "over": "day",
+       "better": "up",
+       "unit": "shops",
+       "currency": null,
+       "note": null,
+       "person": {
+        "id": 3,
+        "name": "Dana Salem"
+       },
+       "figure": null,
+       "how_it_is_worked_out": null,
+       "baseline": {
+        "state": "ok",
+        "value": "1"
+       },
+       "baseline_on": "2026-07-01",
+       "target": "3",
+       "target_on": "2027-06-30"
+      }
+     ]
+    },
+    {
+     "key": "loyal-ones",
+     "name": "Customers who buy again",
+     "theme_key": "loyal",
+     "why": null,
+     "due_on": "2027-03-31",
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     },
+     "key_results": [
+      {
+       "key": "again",
+       "objective_key": "loyal-ones",
+       "name": "Members of the club",
+       "measure": "counted",
+       "metric": null,
+       "over": "day",
+       "better": "up",
+       "unit": "members",
+       "currency": null,
+       "note": null,
+       "person": {
+        "id": 3,
+        "name": "Dana Salem"
+       },
+       "figure": null,
+       "how_it_is_worked_out": null,
+       "baseline": {
+        "state": "ok",
+        "value": "120"
+       },
+       "baseline_on": "2026-07-01",
+       "target": "600",
+       "target_on": "2027-03-31"
+      }
+     ]
+    }
+   ],
+   "initiatives": [
+    {
+     "key": "online",
+     "name": "An online shop",
+     "what": null,
+     "theme_key": null,
+     "objective_keys": [
+      "more-sales"
+     ],
+     "country": null,
+     "means": [],
+     "waits_for": [],
+     "milestones": [],
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     },
+     "starts_on": "2026-08-01",
+     "due_on": "2026-12-31",
+     "money_is_withheld": false,
+     "budget": {
+      "amount": "6000",
+      "currency": "KWD",
+      "basis": {
+       "value": "assumed",
+       "label": {
+        "key": "strategy_plans.basis.assumed",
+        "text": "Assumed",
+        "text_ar": "مفترض"
+       }
+      },
+      "source": null
+     },
+     "budget_id": null,
+     "project": null,
+     "figures": null,
+     "engine_version": null
+    }
+   ],
+   "budget": [
+    {
+     "amount": "6000.000",
+     "currency": "KWD",
+     "decimals": 3
+    }
+   ],
+   "steps": [],
+   "question": null,
+   "reasons": [],
+   "law": {
+    "KW": {
+     "state": "partly_known",
+     "said": {
+      "key": "strategy_core.law.partly_known",
+      "text": "Part of it is on record, and part is still open.",
+      "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+     },
+     "blockers": [],
+     "conditions": [
+      {
+       "key": "strategy_plans.in_words",
+       "text": "Invented condition a",
+       "text_ar": "Invented condition a"
+      }
+     ],
+     "costs": [],
+     "references": [],
+     "as_of": null,
+     "oldest_on": null
+    }
+   },
+   "open": [
+    {
+     "what": "law_partly_known",
+     "said": {
+      "key": "strategy_plans.open.law_partly_known",
+      "text": "Kuwait: part of the law is still open.",
+      "text_ar": "الكويت: جزء من المتطلبات القانونية لم يُحسم بعد."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "profile_says_too_little",
+     "said": {
+      "key": "strategy_plans.open.profile_says_too_little",
+      "text": "The company profile does not say enough for a plan yet.",
+      "text_ar": "ملف الشركة لا يكفي بعد لإعداد خطة."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "objective_nobody_works_for",
+     "said": {
+      "key": "strategy_plans.open.objective_nobody_works_for",
+      "text": "Objectives no work serves: 1.",
+      "text_ar": "أهداف لا يخدمها أي عمل: 1."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "rests_on_assumptions",
+     "said": {
+      "key": "strategy_plans.open.rests_on_assumptions",
+      "text": "Assumptions without a source: 1.",
+      "text_ar": "افتراضات بلا مصدر: 1."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "profile_is_newer",
+     "said": {
+      "key": "strategy_plans.open.profile_is_newer",
+      "text": "The company profile has changed since this was written.",
+      "text_ar": "تغيّر ملف الشركة منذ كتابة هذه النسخة."
+     },
+     "is_in_the_way": false
+    }
+   ],
+   "withheld": false,
+   "made_by": "Dana Salem",
+   "made_at": "2026-07-15T09:00:00+00:00",
+   "submitted_by": null,
+   "submitted_at": null,
+   "decided_by": null,
+   "decided_at": null,
+   "decision_note": null,
+   "read_out_of_profile": 1,
+   "digest": null,
+   "may": {
+    "write": true,
+    "withdraw": false,
+    "answer": false,
+    "is_among_its_writers": true
+   }
+  }
+ }
+}

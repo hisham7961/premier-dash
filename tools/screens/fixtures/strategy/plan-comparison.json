@@ -1,0 +1,370 @@
+{
+ "data": {
+  "plans": [
+   {
+    "id": 1,
+    "name": "Two countries in a year",
+    "version": 1,
+    "state": "in_force",
+    "starts_on": "2026-07-01",
+    "ends_on": "2027-06-30",
+    "countries": [
+     "KW",
+     "BH"
+    ],
+    "budget": [
+     {
+      "amount": "12000.000",
+      "currency": "BHD",
+      "decimals": 3
+     },
+     {
+      "amount": "4500.000",
+      "currency": "KWD",
+      "decimals": 3
+     }
+    ],
+    "money_is_withheld": false,
+    "work_without_a_budget": 1,
+    "goals": [
+     {
+      "name": "Sales in a month",
+      "metric": "net_invoiced_sales",
+      "over": "month",
+      "unit": "money",
+      "currency": "KWD",
+      "target": "12000",
+      "target_on": "2027-06-30"
+     },
+     {
+      "name": "Members of the club",
+      "metric": null,
+      "over": "day",
+      "unit": "members",
+      "currency": null,
+      "target": "600",
+      "target_on": "2027-03-31"
+     },
+     {
+      "name": "Shops open",
+      "metric": null,
+      "over": "day",
+      "unit": "shops",
+      "currency": null,
+      "target": "3",
+      "target_on": "2027-06-30"
+     }
+    ],
+    "work": [
+     {
+      "name": "Autumn campaign",
+      "due_on": "2026-09-30",
+      "currency": null,
+      "cases": null
+     },
+     {
+      "name": "A shop in Bahrain",
+      "due_on": "2027-03-31",
+      "currency": "KWD",
+      "cases": {
+       "base": {
+        "name": null,
+        "figures": {
+         "npv": {
+          "meta": {
+           "discount_rate": {
+            "on": "2026-07-01",
+            "source": "What the owner asks of money",
+            "percent": "8"
+           }
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "12863.060",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "roi": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "126.67",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "net_cash": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "15200.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "lowest_cash": {
+          "meta": {
+           "month": "2026-11-01",
+           "number": 2
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-13400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "payback_months": {
+          "meta": {
+           "month": "2027-10-01",
+           "number": 13,
+           "first_back_in": 13
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "12.31",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         }
+        }
+       },
+       "best": {
+        "name": null,
+        "figures": {
+         "npv": {
+          "meta": {
+           "discount_rate": {
+            "on": "2026-07-01",
+            "source": "What the owner asks of money",
+            "percent": "8"
+           }
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "26997.495",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "roi": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "255.00",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "net_cash": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "30600.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "lowest_cash": {
+          "meta": {
+           "month": "2026-11-01",
+           "number": 2
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-13400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "payback_months": {
+          "meta": {
+           "month": "2027-06-01",
+           "number": 9,
+           "first_back_in": 9
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "8.70",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         }
+        }
+       },
+       "worst": {
+        "name": null,
+        "figures": {
+         "npv": {
+          "meta": {
+           "discount_rate": {
+            "on": "2026-07-01",
+            "source": "What the owner asks of money",
+            "percent": "8"
+           }
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-8094.548",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "roi": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-61.88",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "net_cash": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-7425.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "lowest_cash": {
+          "meta": {
+           "month": "2027-02-01",
+           "number": 5
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-15500.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "payback_months": {
+          "meta": {
+           "why": "never_within_the_plan",
+           "short_by": "7425.000",
+           "first_back_in": null
+          },
+          "state": "unavailable",
+          "value": null,
+          "detail": "The money does not come back within the months of this plan.",
+          "reason": "data_not_available",
+          "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة."
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "A club for customers",
+      "due_on": "2026-08-31",
+      "currency": null,
+      "cases": null
+     }
+    ],
+    "risks": {
+     "count": 3,
+     "by_effect": {
+      "high": 1,
+      "medium": 2
+     }
+    },
+    "assumptions": {
+     "count": 2,
+     "assumed": 1
+    },
+    "law": {
+     "BH": {
+      "state": "partly_known",
+      "said": {
+       "key": "strategy_core.law.partly_known",
+       "text": "Part of it is on record, and part is still open.",
+       "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+      }
+     },
+     "KW": {
+      "state": "partly_known",
+      "said": {
+       "key": "strategy_core.law.partly_known",
+       "text": "Part of it is on record, and part is still open.",
+       "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+      }
+     }
+    },
+    "in_the_way": [],
+    "trade_off": "The second brand waits a year."
+   },
+   {
+    "id": 2,
+    "name": "Stay at home and go online",
+    "version": 1,
+    "state": "draft",
+    "starts_on": "2026-07-01",
+    "ends_on": "2027-06-30",
+    "countries": [
+     "KW"
+    ],
+    "budget": [
+     {
+      "amount": "6000.000",
+      "currency": "KWD",
+      "decimals": 3
+     }
+    ],
+    "money_is_withheld": false,
+    "work_without_a_budget": 0,
+    "goals": [
+     {
+      "name": "Sales in a month",
+      "metric": "net_invoiced_sales",
+      "over": "month",
+      "unit": "money",
+      "currency": "KWD",
+      "target": "11000",
+      "target_on": "2027-06-30"
+     },
+     {
+      "name": "Members of the club",
+      "metric": null,
+      "over": "day",
+      "unit": "members",
+      "currency": null,
+      "target": "600",
+      "target_on": "2027-03-31"
+     },
+     {
+      "name": "Shops open",
+      "metric": null,
+      "over": "day",
+      "unit": "shops",
+      "currency": null,
+      "target": "3",
+      "target_on": "2027-06-30"
+     }
+    ],
+    "work": [
+     {
+      "name": "An online shop",
+      "due_on": "2026-12-31",
+      "currency": null,
+      "cases": null
+     }
+    ],
+    "risks": {
+     "count": 3,
+     "by_effect": {
+      "high": 1,
+      "medium": 2
+     }
+    },
+    "assumptions": {
+     "count": 2,
+     "assumed": 1
+    },
+    "law": {
+     "KW": {
+      "state": "partly_known",
+      "said": {
+       "key": "strategy_core.law.partly_known",
+       "text": "Part of it is on record, and part is still open.",
+       "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+      }
+     }
+    },
+    "in_the_way": [],
+    "trade_off": "We stay in one country for another year."
+   }
+  ],
+  "note": {
+   "key": "strategy_plans.compared.note",
+   "text": "Nothing here is ranked. What is given up for what is the decision itself.",
+   "text_ar": "لا يوجد ترتيب هنا. فما يُتنازل عنه مقابل ماذا هو القرار نفسه."
+  }
+ }
+}

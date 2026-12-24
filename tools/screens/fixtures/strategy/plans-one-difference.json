@@ -1,0 +1,46 @@
+{
+ "data": {
+  "from": 1,
+  "to": 2,
+  "changes": [
+   {
+    "part": "key_results",
+    "key": "sales",
+    "name": "Sales in a month",
+    "how": "changed",
+    "fields": [
+     {
+      "field": "target",
+      "was": "12000",
+      "now": "10000"
+     }
+    ],
+    "is_material": true
+   },
+   {
+    "part": "assumptions",
+    "key": "steady",
+    "name": "Sales at home stay about as they are",
+    "how": "changed",
+    "fields": [
+     {
+      "field": "expected",
+      "was": "9000",
+      "now": "7600.000"
+     }
+    ],
+    "is_material": true
+   }
+  ],
+  "easier_targets": [
+   {
+    "key": "sales",
+    "name": "Sales in a month",
+    "was": "12000 2027-06-30",
+    "now": "10000 2027-06-30"
+   }
+  ],
+  "is_material": true,
+  "withheld": false
+ }
+}
