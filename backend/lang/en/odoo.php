@@ -31,7 +31,7 @@ return [
         'links_without' => '; :names would be left with no company at all',
         'links_first' => 'This connection is still named by live legal company links (:count):without. End them in the Legal & Compliance Center, or purge this connection\'s data, which removes them along with the companies they point at.',
         'links_first_without' => ', and :names would be left with no company at all',
-        'legal_records' => 'Legal records rest on the rows of \':name\' and would lose what they are about: :what. They are kept, so its data cannot be purged. Disable the connection instead: nothing is read from Odoo for it again, and every row stays where it is.',
+        'legal_records' => 'Records that are kept rest on the rows of \':name\' and would lose what they are about: :what. They are kept, so its data cannot be purged. Disable the connection instead: nothing is read from Odoo for it again, and every row stays where it is.',
     ],
 
     'protocol_pairing_impossible' => 'That Odoo version does not have that endpoint, so every call would answer 404. Choose a protocol the version has, or correct the version.',

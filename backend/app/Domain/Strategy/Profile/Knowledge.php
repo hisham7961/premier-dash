@@ -27,6 +27,7 @@ final readonly class Knowledge implements JsonSerializable
      * @param  int|null  $versionId  of `strategy_profile_versions`, null for version 0
      * @param  array<string, list<Statement>>  $sections  by {@see Section}
      * @param  list<string>  $withheld  the sections of which something was left out for this reader
+     * @param  PublicNow|null  $public  who is asked whether a mark still stands. Without it nothing may be named outside
      */
     public function __construct(
         public LegalEntity $company,
@@ -35,6 +36,7 @@ final readonly class Knowledge implements JsonSerializable
         public string $digest,
         array $sections = [],
         public array $withheld = [],
+        private ?PublicNow $public = null,
     ) {
         if (array_diff(array_keys($sections), Section::ALL) !== []) {
             throw new InvalidArgumentException('A profile has no such section: '.implode(', ', array_diff(array_keys($sections), Section::ALL)));
@@ -57,6 +59,12 @@ final readonly class Knowledge implements JsonSerializable
     public function section(string $section): array
     {
         return $this->sections[$section] ?? throw new InvalidArgumentException("A profile has no section '{$section}'.");
+    }
+
+    /** @return array<string, list<Statement>> every one of them that says something */
+    public function sections(): array
+    {
+        return array_filter($this->sections);
     }
 
     /** @return list<Statement> */
@@ -179,7 +187,8 @@ final readonly class Knowledge implements JsonSerializable
     }
 
     /**
-     * The words that may be sent to somebody outside, such as a search.
+     * The words that may be sent to somebody outside, such as a search: those this version may name, as far as
+     * their marks still stand at the moment they are asked for.
      *
      * @return list<PublicTerm>
      */
@@ -197,7 +206,7 @@ final readonly class Knowledge implements JsonSerializable
             }
         }
 
-        return $terms;
+        return $terms === [] || $this->public === null ? [] : $this->public->among($this->company, $terms);
     }
 
     /** The same without the statements this reader may not see, and with the sections they were in. */
@@ -214,7 +223,7 @@ final readonly class Knowledge implements JsonSerializable
             }
         }
 
-        return new self($this->company, $this->versionId, $this->version, $this->digest, $sections, array_values(array_unique($withheld)));
+        return new self($this->company, $this->versionId, $this->version, $this->digest, $sections, array_values(array_unique($withheld)), $this->public);
     }
 
     /**

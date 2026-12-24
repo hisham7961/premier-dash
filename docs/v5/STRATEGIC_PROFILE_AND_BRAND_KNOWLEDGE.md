@@ -14,7 +14,13 @@ in [data/know.md](data/know.md).
 
 What somebody says never writes over what the books say, and neither does a page. Two voices that disagree stand
 side by side as a conflict until a person decides. The books and the registers are one voice, so a newer reading
-of them follows the older one and is no conflict.
+of them follows the older one and is no conflict. Whoever decides ends only what they may see; what waits out of
+their sight goes on waiting. What a person writes over a brand or an offer found in the books is their word from then
+on, and is told as stated by the company. Where something holds that somebody may not see, they are told so in the same
+words whatever they say of it.
+
+Of products, brands, plans and countries the largest are read. Where there are more, the reading and the range of prices
+say how many of how many.
 
 ## 2. One statement
 
@@ -34,7 +40,8 @@ decided it and why, and the evidence it rests on.
 
 What was said is never changed: the database refuses it. A correction is a new statement that names the one it
 replaces. What a person turned down is not proposed again on the same basis; another basis is new evidence, and
-it is.
+it is. Newer figures that were turned down are asked again after 90 days, and never with the same figures. What is
+answered after "nobody knows" has a place of its own.
 
 ## 3. Versions
 
@@ -49,7 +56,8 @@ A brand of the installation can stand in several companies, each with its own ro
 agent, exclusive distributor, distributor or reseller, for a country and for days. **No role is concluded from
 sales.** That a brand is sold is known from the books; what the company is to it, a person says. The proof is a
 document or a registration of the compliance center. Whoever may not open that is told that there is one, and not
-which. Two companies with the same brand and the same item code have a row each and see nothing of the other.
+which. It proves the role as long as it is in force; from the day after it is told as lapsed. A role is told until its
+last day, also by a version that was made before. Two companies with the same brand and the same item code have a row each and see nothing of the other.
 
 ## 5. Offers and prices
 
@@ -57,28 +65,32 @@ Products, services, plans, families, packages and apps. A product found in two a
 where its barcode is the same, or its item code and its name. Two rows with one number and two names are shown as
 a doubt. What the company asks is a statement of its own; the average it was paid comes from the books and is shown
 beside it, never in its place. Where our own page shows another price than the one that was said, the profile
-names no price and says that sources disagree.
+names no price and says that sources disagree. The same amount is the same price, whichever page it stands on and whether
+or not the page names the measure.
 
 ## 6. Addresses, names and words
 
 An address is brought into one form, and its kind is read from its site. The front page of a network, a post and
 a share button name nobody and are refused. That an address is ours is the word of whoever entered it. Two things
 can stand beside that word: a confirmed site of ours links to it, or a registration number of the company is on
-its pages. An account found on a site waits for a person like everything else, and one that was turned down stays
+its pages. Each is kept with the day it was last seen, and ends when that site is archived or is no longer ours. An account found on a site waits for a person like everything else, and one that was turned down stays
 turned down. The page of a reseller is followed and is not counted as ours. No password, no key and no right to
 post is asked for anywhere.
 
 ## 7. Evidence somebody brings
 
 - **Tables** (CSV or XLSX, up to 2000 rows) of offers, addresses or statements. Each row is shown with what would become
-  of it: new, known, different from the record, or not readable and why. Headings that are not known are named by a person.
+  of it: new, known, different from the record or from a row above it, not readable and why, or beside something this reader may not
+  see. A table with limits in it shows them to whoever brought it and to whoever may read limits. Headings that are not known are named by a person.
   Rows that are taken in wait for confirmation. The same file is refused the second time.
 - **Papers** such as catalogues, product sheets and brand guides go through the one pipeline of documents with its scan and
   its reading of pictures. A paper says nothing by itself: a person reads it and names it as what a statement rests on.
 
 ## 8. What may leave the platform
 
-A statement goes into a public search only where a person marked it so. Goals, limits, exclusions and how the company works
+A statement goes into a public search only where a person marked it so. The version says which may, and the mark is asked
+for again when the words are: taken back, or with the record archived or called otherwise, it does not leave. A mark belongs
+to the name it was put on, and a new name is marked anew. Goals, limits, exclusions and how the company works
 never can be, and nothing that takes a further permission to read can.
 
 ## 9. When it is looked at again

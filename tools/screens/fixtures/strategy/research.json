@@ -1,0 +1,245 @@
+{
+ "data": {
+  "readiness": {
+   "purpose": "research",
+   "state": "ready",
+   "gaps": []
+  },
+  "is_exploratory": false,
+  "kinds": [
+   {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   {
+    "code": "manufacturer",
+    "en": "Manufacturer",
+    "ar": "مصنّع"
+   },
+   {
+    "code": "distributor",
+    "en": "Distributor",
+    "ar": "موزع"
+   },
+   {
+    "code": "partner",
+    "en": "Partner",
+    "ar": "شريك"
+   },
+   {
+    "code": "marketplace",
+    "en": "Marketplace",
+    "ar": "سوق إلكتروني"
+   },
+   {
+    "code": "product",
+    "en": "Similar product",
+    "ar": "منتج مشابه"
+   },
+   {
+    "code": "market",
+    "en": "Market",
+    "ar": "سوق"
+   },
+   {
+    "code": "report",
+    "en": "Report",
+    "ar": "تقرير"
+   },
+   {
+    "code": "app",
+    "en": "App",
+    "ar": "تطبيق"
+   },
+   {
+    "code": "trend",
+    "en": "Trend",
+    "ar": "اتجاه"
+   },
+   {
+    "code": "source",
+    "en": "Source",
+    "ar": "مصدر"
+   }
+  ],
+  "public_words": [
+   {
+    "key": "brand:1",
+    "section": "brands",
+    "en": "Rosalie",
+    "ar": null
+   },
+   {
+    "key": "offer:1",
+    "section": "offers",
+    "en": "Lipstick",
+    "ar": "أحمر شفاه"
+   },
+   {
+    "key": "offer:2",
+    "section": "offers",
+    "en": "Face cream",
+    "ar": "كريم الوجه"
+   },
+   {
+    "key": "activity:1",
+    "section": "activities",
+    "en": "Cosmetics retail",
+    "ar": "بيع مستحضرات التجميل"
+   }
+  ],
+  "ways": [
+   {
+    "key": "plain",
+    "does": "read",
+    "provider": null,
+    "state": "ready",
+    "reason": null,
+    "is_on": true,
+    "last_success_at": "2026-12-25T09:25:28+00:00",
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "limits": {
+     "bytes": 4194304,
+     "seconds": 20,
+     "seconds_between": 0,
+     "pages_a_day": 300
+    },
+    "read_by_an_older_version": 0,
+    "is_held": false
+   },
+   {
+    "key": "browser",
+    "does": "render",
+    "provider": null,
+    "state": "not_ready",
+    "reason": {
+     "code": "browser_is_not_set_up",
+     "en": "No browser is set up on this server.",
+     "ar": "لم يُجهَّز متصفح على هذا الخادم."
+    },
+    "is_on": true,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "limits": {
+     "seconds": 20,
+     "requests": 120
+    },
+    "is_held": false
+   },
+   {
+    "key": "lists",
+    "does": "search",
+    "provider": null,
+    "state": "not_ready",
+    "reason": {
+     "code": "no_lists_entered",
+     "en": "No public list has been entered yet.",
+     "ar": "لم تُدخل أي قائمة عامة بعد."
+    },
+    "is_on": true,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "lists": 0,
+    "languages": [],
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   },
+   {
+    "key": "named",
+    "does": "search",
+    "provider": null,
+    "state": "ready",
+    "reason": null,
+    "is_on": true,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   },
+   {
+    "key": "service",
+    "does": "search",
+    "provider": null,
+    "state": "off",
+    "reason": {
+     "code": "turned_off",
+     "en": "It is turned off.",
+     "ar": "موقوف."
+    },
+    "is_on": false,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": true,
+    "service": null,
+    "has_key": false,
+    "terms": null,
+    "finds": [],
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   },
+   {
+    "key": "model",
+    "does": "search",
+    "provider": null,
+    "state": "off",
+    "reason": {
+     "code": "turned_off",
+     "en": "It is turned off.",
+     "ar": "موقوف."
+    },
+    "is_on": false,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": true,
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   }
+  ],
+  "limits": {
+   "usual": {
+    "searches": 8,
+    "pages": 40,
+    "sites": 12,
+    "renders": 3
+   },
+   "most": {
+    "searches": 20,
+    "pages": 100,
+    "sites": 30,
+    "renders": 10
+   }
+  }
+ }
+}

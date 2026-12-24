@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Profile\Books\FactsFromTheBooks;
 use App\Domain\Strategy\Profile\Books\Looked;
 use App\Domain\Strategy\Profile\Facts\FactBook;
+use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\ProductBrand;
 use App\Models\StrategyBrand;
@@ -182,5 +183,41 @@ final class WhatTheBooksSayTest extends TestCase
         self::assertSame('100.0', $this->fact($this->ours, 'operations', 'operation:suppliers')?->value['items'][0]['share'] ?? null);
         $seen = $this->callAs($this->insider, 'GET', "/api/v1/strategy/companies/{$this->ours->id}/facts?state=all")->assertOk();
         self::assertStringNotContainsString('Invented supplier', (string) $seen->getContent());
+    }
+
+    #[Test]
+    public function the_first_of_a_long_list_are_told_as_the_first_of_it(): void
+    {
+        $books = $this->mirror('ours');
+        $customer = $books->partner('Invented customer', ['country_code' => 'KW', 'is_supplier' => false]);
+        $lines = [];
+
+        // Sold once each for 1000, 999 and so on to 931, so that the sixtieth of them is the one for 941.
+        foreach (range(0, 69) as $at) {
+            $lines[] = ['product' => $books->product('Invented thing '.$at), 'subtotal' => (1000 - $at).'.000', 'ordered' => '1'];
+        }
+
+        $books->order('S/1', '2027-05-10', $lines, ['partner' => $customer]);
+        DB::statement('UPDATE sales_order_items i SET product_id = p.id FROM products p WHERE p.odoo_connection_id = i.odoo_connection_id AND p.odoo_id = i.product_odoo_id');
+        $told = array_map(static fn (Said $one): string => $one->in('en'), $this->look($this->ours)->couldNot());
+
+        self::assertContains('Read in part: products. The first 60 of 70 were read.', $told);
+        $band = $this->unattended($this->ours, static fn () => StrategyProfileFact::query()->whereLike('key', 'operation:price_band%')->firstOrFail());
+        self::assertSame(['941.000', '1000.000', 60, 70], [$band->value['figures']['low'], $band->value['figures']['high'], $band->value['figures']['products'], $band->value['figures']['of']]);
+        self::assertStringContainsString('Products compared: 60 of 70', Said::fromKept($band->found_as)->in('en'));
+    }
+
+    #[Test]
+    public function a_segment_is_confirmed_without_the_share_it_was_concluded_from(): void
+    {
+        $this->sell($this->mirror('ours'));
+        DB::table('partners')->update(['is_company' => true]);
+        $this->look($this->ours);
+        $found = $this->unattended($this->ours, static fn () => StrategyProfileFact::query()->where('section', 'segments')->firstOrFail());
+        self::assertSame([], $this->unattended($this->ours, fn (): array => app(FactBook::class)->decide($this->ours, $found, true, $this->insider)));
+
+        $reader = $this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]);
+        $told = $this->callAs($reader, 'GET', "/api/v1/strategy/companies/{$this->ours->id}/facts/{$found->id}")->assertOk()->assertJsonPath('data.key', 'segment:business')->assertJsonPath('data.evidence.withheld', true);
+        self::assertDoesNotMatchRegularExpression('/100[.,]0|share/i', (string) $told->getContent());
     }
 }

@@ -9,13 +9,11 @@ import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { PROPOSAL_TONES, spanOf } from '../../../lib/strategy/guard.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
-import { useGuardAct } from '../../../composables/useGuardAct.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ guardian: { type: Object, required: true } });
 const emit = defineEmits(['done']);
 const { t, tn, locale } = useI18n();
-const { desk } = useGuardAct();
 const word = (key, values) => t(`strategy.guard.guardian.${key}`, values);
 const at = (value) => formatDateTime(value, locale.value);
 const who = (one) => isolateFigures(t(`strategy.guard.incident.${one.by ? 'by' : 'byCenter'}`, { name: one.by, at: at(one.at) }));
@@ -33,7 +31,7 @@ const runs = computed(() => props.guardian.runs.map((one) => ({
 <template>
   <CenterRegion v-if="asked.length > 0" :title="word('asked')">
     <RowList :rows="asked">
-      <template #acts="{ row }"><DecisionBar v-if="row.one.state === 'proposed'" :act="() => null" :approval="{ id: row.one.approval_id, status: 'pending', may_decide: false }" :desk="desk" @done="emit('done')" /></template>
+      <template #acts="{ row }"><DecisionBar v-if="row.one.state === 'proposed'" :act="() => null" :approval="{ id: row.one.approval_id, status: 'pending', may_decide: false }" @done="emit('done')" /></template>
     </RowList>
   </CenterRegion>
   <CenterRegion framed :title="word('runs')"><DataTable :columns="columns" :rows="runs" :state="runs.length === 0 ? 'empty' : 'ready'" :empty-text="word('noRuns')" :most="5" /></CenterRegion>

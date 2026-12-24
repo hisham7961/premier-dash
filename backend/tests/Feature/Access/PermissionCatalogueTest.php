@@ -43,8 +43,6 @@ final class PermissionCatalogueTest extends TestCase
         Permissions::NOTIFICATIONS_MANAGE_RULES => 'Everybody decides on their own alerts and nobody on those of somebody else, so there is nothing for it to open.',
         // The strategic center is built in parts, and the first thing that asks for one of these is in the
         // part it names. That part takes its line out, and none is left when the center is finished.
-        'strategy.manage_watchlists' => 'asked for first by the watchlists',
-        'strategy.evaluate_sources' => 'asked for first by the assessment of a source',
         'strategy.export' => 'asked for first by the papers of the decision board',
     ];
 

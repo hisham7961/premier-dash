@@ -165,7 +165,8 @@ final class ConnectionRetention
 
     /**
      * Legal work that rests on a mirrored row and is evidence: a product's file in a market, a
-     * recall, what a shipment was, the invoice behind an agreement, what was filed and paid.
+     * recall, what a shipment was, the invoice behind an agreement, what was filed and paid. And what
+     * the guardians of the strategic center found in a set of books, with what was decided about it.
      *
      * Their keys restrict, so a purge stops at the first of them. They are counted beforehand and
      * the purge is refused in words, instead of failing with the database's. Nothing here deletes
@@ -197,6 +198,7 @@ final class ConnectionRetention
         ['legal_tax_liability_events', 'company_id', 'companies', 'assessments and other changes to a tax'],
         ['legal_standing_tasks', 'company_id', 'companies', 'repeating tasks'],
         ['consolidation_group_companies', 'company_id', 'companies', 'consolidation groups'],
+        ['strategy_incidents', 'book_id', 'companies', 'incidents of the autopilot'],
     ];
 
     /**

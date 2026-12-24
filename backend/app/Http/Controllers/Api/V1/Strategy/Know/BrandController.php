@@ -50,10 +50,11 @@ final class BrandController extends Controller
         $alive = [StrategyBrand::PROPOSED, StrategyBrand::CONFIRMED];
         $of = static fn (string $model) => $model::query()->with(['statedBy', 'decidedBy', 'brand'])->where('legal_entity_id', $entity->id)->where('strategy_brand_id', $brand->id)->whereIn('state', $alive)->orderBy('id')->limit(100)->get();
         $roles = StrategyBrandRole::query()->with(['statedBy', 'withdrawnBy'])->where('strategy_brand_id', $brand->id)->orderByDesc('id')->get();
+        $proofs = $working->proofsOf($entity, $roles);
 
         return response()->json(['data' => [
             ...KnowAnswer::brand($brand->load(['statedBy', 'decidedBy']), $working->rolesOf($entity)[(int) $brand->id] ?? []),
-            'rights' => $roles->map(fn (StrategyBrandRole $one): array => self::right($one, $register, $entity, $reader))->all(),
+            'rights' => $roles->map(fn (StrategyBrandRole $one): array => self::right($one, $proofs[(int) $one->id], $register, $entity, $reader))->all(),
             'offers' => $of(StrategyOffer::class)->map(KnowAnswer::offer(...))->all(), 'assets' => $of(StrategyAsset::class)->map(KnowAnswer::asset(...))->all(),
             'evidence' => EvidenceAnswer::of($evidence->of($brand, $reader)), 'history' => self::history($brand),
         ]]);
@@ -65,7 +66,7 @@ final class BrandController extends Controller
         [$brand, $isNew] = $brands->enter($entity, $said, Origin::PERSON, $request->user(), [self::theirWord($request->user(), $said['name'])], isPublic: (bool) ($said['is_public'] ?? false));
 
         if (! $isNew) {
-            return Refusal::because(['said_already'], 'strategy_know');
+            return Refusal::because([$brand->mayBeReadBy($request->user()) ? 'said_already' : 'holds_out_of_sight'], 'strategy_know');
         }
 
         $this->audit->log('strategy.brand.entered', $brand, context: ['legal_entity_id' => (int) $entity->id], actor: $request->user());
@@ -82,7 +83,7 @@ final class BrandController extends Controller
             $other = $brands->known($entity, null, $said['folded']);
 
             if ($other !== null && $other->id !== $brand->id) {
-                return Refusal::because(['said_already'], 'strategy_know');
+                return Refusal::because([$other->mayBeReadBy($request->user()) ? 'said_already' : 'holds_out_of_sight'], 'strategy_know');
             }
         }
 
@@ -134,14 +135,17 @@ final class BrandController extends Controller
         return response()->json(['data' => KnowAnswer::brand(StrategyBrand::query()->with(['statedBy', 'decidedBy'])->findOrFail($brand->id), $roles)], $status);
     }
 
-    /** @return array<string, mixed> */
-    private static function right(StrategyBrandRole $one, KnowsTheRegister $register, LegalEntity $company, User $reader): array
+    /**
+     * @param  array{is_proven: bool, proven_until: string|null, has_lapsed: bool}  $proof
+     * @return array<string, mixed>
+     */
+    private static function right(StrategyBrandRole $one, array $proof, KnowsTheRegister $register, LegalEntity $company, User $reader): array
     {
         [$type, $id] = $one->proof() ?? [null, null];
 
         return [
             'id' => (int) $one->id, 'role' => $one->role, 'country' => $one->country, 'from' => $one->valid_from?->toDateString(), 'to' => $one->valid_to?->toDateString(),
-            'is_proven' => $one->isProven(), 'proof' => $type === null ? null : $register->proof($company, $type, $id, $reader), 'note' => $one->note,
+            ...$proof, 'proof' => $type === null ? null : $register->proof($company, $type, $id, $reader), 'note' => $one->note,
             'stated_by' => KnowAnswer::person($one->statedBy), 'withdrawn_by' => KnowAnswer::person($one->withdrawnBy), 'withdrawn_at' => $one->withdrawn_at?->toIso8601String(),
         ];
     }

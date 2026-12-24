@@ -3,6 +3,15 @@
 library;
 
 const strategyStillToCome = <String>{
+  'strategy.research',
+  'strategy.run',
+  'strategy.finds',
+  'strategy.find',
+  'strategy.watchlists',
+  'strategy.watchlist',
+  'strategy.watched',
+  'strategy.coverage',
+  'strategy.exclusions',
   'strategy.onboarding',
   'strategy.knowledge',
   'strategy.assets',
@@ -11,5 +20,11 @@ const strategyStillToCome = <String>{
   'strategy.sources',
   'strategy.site',
   'strategy.readPage',
+  'strategy.guard',
+  'strategy.guardian',
+  'strategy.incidents',
+  'strategy.incident',
+  'strategy.remedies',
+  'strategy.forecasts',
   'strategy.budget',
 };

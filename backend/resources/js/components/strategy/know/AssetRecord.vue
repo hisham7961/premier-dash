@@ -17,8 +17,9 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { countryName, languageName } from '../../../lib/countries.js';
-import { formatDateTime, formatFacts } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatFacts } from '../../../lib/format.js';
 import { shortAddress } from '../../../lib/strategy/know.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { registerActs, useRegisterForms } from '../../../composables/useRegisterForms.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -58,6 +59,8 @@ const belongs = computed(() => [
     { key: 'because', label: t('strategy.know.fact.because'), value: one.value.because },
     { key: 'note', label: t('strategy.know.form.note'), value: one.value.note },
 ]);
+/** What else shows that it is ours, with the day it was last seen. */
+const shownBy = computed(() => one.value.supported_by.map((by) => (by.on ? word('seenOn', { said: sentenceOf(by, locale.value), day: formatDate(by.on, locale.value) }) : sentenceOf(by, locale.value))));
 const looks = computed(() => [
     { key: 'every', label: word('every'), value: know.nameOf('how_often', one.value.looked_every) },
     { key: 'last', label: word('last'), value: one.value.looked_at ? formatDateTime(one.value.looked_at, locale.value) : word('neverLooked'), sentence: true },
@@ -78,7 +81,7 @@ const looks = computed(() => [
       </RecordHead>
       <PageSection v-if="!isWord" :title="word('whose')">
         <p class="says">{{ word(one.role === 'reseller' ? 'whoseReseller' : one.is_supported ? 'whoseSupported' : 'whoseWord') }}</p>
-        <SaidLines :said="one.supported_by" />
+        <SaidLines :said="shownBy" />
       </PageSection>
       <PageSection :title="word('belongs')"><FactList :facts="belongs" /></PageSection>
       <PageSection v-if="!isWord" :title="word('look')" :subtitle="word('noPassword')"><FactList :facts="looks" /></PageSection>
