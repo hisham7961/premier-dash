@@ -205,6 +205,21 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'a parameter, nothing is written, and what comes out names which record and never '
                 .'what it says.',
         ],
+        'Domain/Research/Limits/Ceilings.php::over' => [
+            'kinds' => ['derives'],
+            'why' => 'A ceiling over several companies binds the research of each, and the run of one company has only that '
+                .'one in scope. It finds the ceilings the named company is under, and no other company comes out.',
+        ],
+        'Domain/Research/Limits/Ceilings.php::companiesUnder' => [
+            'kinds' => ['derives'],
+            'why' => 'Which companies are bound together, to add up what they took and to decide whether somebody holds all of '
+                .'them. Whoever does not is not told that the ceiling is there.',
+        ],
+        'Domain/Research/Limits/Consumption.php::pagesUnder' => [
+            'kinds' => ['derives'],
+            'why' => 'How many pages the companies under one ceiling read this month, to know whether one of them may read '
+                .'another. One number comes out, and the run is told yes or no.',
+        ],
         'Domain/Strategy/Center/StrategySwitch.php::among' => [
             'kinds' => ['enumerates'],
             'why' => 'The door of the strategic center asks for which of the companies somebody named, and was '

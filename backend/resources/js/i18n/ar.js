@@ -15823,6 +15823,15 @@ export default {
                     cancelled: 'إيقاف تقرير',
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
+                research: {
+                    paused: 'أُوقف البحث مؤقتًا لكل الشركات',
+                    resumed: 'استُؤنف البحث لكل الشركات',
+                    company_paused: 'أُوقف البحث مؤقتًا لشركة',
+                    company_resumed: 'استُؤنف البحث لشركة',
+                    free_limits_changed: 'غُيّرت حدود القراءة المجانية',
+                    ceiling_set: 'حُدّد سقف مشترك للبحث',
+                    budget_ended: 'أُنهيت ميزانية بحث',
+                },
                 strategy: {
                     center: {
                         turned_on: 'شُغّل المركز الاستراتيجي',
@@ -16551,6 +16560,7 @@ export default {
                     subscription_source_probed: 'الاستعلام عن اشتراك أودو',
                 },
                 ai: {
+                    advice_accepted: 'جُعل نموذج اقترحه الاختبار أولًا',
                     budget_saved: 'حفظ ميزانية المساعد',
                     gateway_configured: 'إعداد اتصال المساعد',
                     gateway_probed: 'اختبار اتصال المساعد',
