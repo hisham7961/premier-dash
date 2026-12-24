@@ -15332,6 +15332,9 @@ export default {
                     inbox: {
                         marked: 'Something in the decision center seen or put off',
                     },
+                    words: {
+                        asked: 'Finished record given to a model for wording',
+                    },
                     board: {
                         called: 'Board called about a decision',
                         marked: 'Recommendation of the board marked',
@@ -15372,6 +15375,14 @@ export default {
                     center: {
                         turned_on: 'Strategic center turned on',
                         turned_off: 'Strategic center turned off',
+                    },
+                    officer: {
+                        paused: 'Strategy adviser paused',
+                        resumed: 'Strategy adviser let go on',
+                        stopped: 'Strategy adviser stopped',
+                        began_anew: 'Strategy adviser started again',
+                        step_allowed: 'Work of the strategy adviser allowed',
+                        step_left_out: 'Work of the strategy adviser turned down',
                     },
                     company: {
                         turned_on: 'Strategic center turned on for a company',

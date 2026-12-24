@@ -74,12 +74,18 @@ class AiChatController extends Controller
     /** This reader's conversations, newest activity first. */
     public function index(Request $request): JsonResponse
     {
+        // One history. A page that is about one record shows the part of it that was asked about that record.
+        $asked = $request->validate(['about' => ['sometimes', 'string', 'max:64', 'regex:/^('.implode('|', AskedAbout::kinds()).'):[A-Za-z0-9_.-]+$/D']]);
+        $about = isset($asked['about']) ? explode(':', $asked['about'], 2) : null;
+
         $allowed = $this->scope($request)->ids();
 
         $rows = AiConversation::query()
             ->with('firstQuestion.sources')
             ->where('user_id', $request->user()->id)
             ->where('is_archived', $request->boolean('archived'))
+            ->when($about !== null, static fn ($some) => $some->whereHas('messages', static fn ($its) => $its
+                ->where('asked_about->kind', $about[0])->where('asked_about->id', $about[1])))
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->limit(100)

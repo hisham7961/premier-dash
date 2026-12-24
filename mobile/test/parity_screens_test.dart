@@ -356,6 +356,26 @@ void main() {
       expect(client.calls.where((call) => call.$1 == 'PATCH'), isEmpty);
     });
 
+    testWidgets('an amount is sent as it was meant, in whichever digits it was typed', (
+      tester,
+    ) async {
+      final client = _Client();
+      final (auth, filters) = await _session(client);
+
+      await _pump(tester, TargetsScreen(auth: auth, filters: filters));
+      await tester.tap(find.text('Edit').first);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+
+      await tester.enterText(find.byType(TextField).first, '١٬٢٥٠٫٥');
+      await tester.tap(find.text('Save'));
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(client.calls.where((call) => call.$1 == 'PATCH'), hasLength(1));
+      expect(client.bodies.last.values, contains('1250.5'));
+    });
+
     testWidgets('deleting asks first, and only then sends the DELETE', (tester) async {
       final client = _Client();
       final (auth, filters) = await _session(client);

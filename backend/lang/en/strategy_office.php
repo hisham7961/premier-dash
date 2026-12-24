@@ -15,6 +15,7 @@ return [
         'plans' => 'Plans and goals',
         'board' => 'Decisions',
         'chances' => 'Opportunities',
+        'officer' => 'Strategy adviser',
         'rivals' => 'Competitors',
         'presence' => 'Sites, channels and reputation',
         'markets' => 'Markets',
