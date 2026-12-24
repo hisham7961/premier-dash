@@ -8,10 +8,10 @@ use App\Domain\Quality\Finding;
 use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
-use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Documents whose lines do not add up to the document — asked the same way of invoices and orders.
@@ -39,7 +39,7 @@ use Illuminate\Support\Collection;
  */
 abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
 {
-    /** Name at most this many documents; the rest are counted. */
+    /** Name at most this many documents of a company. All of them are counted. */
     private const EXAMPLES = 10;
 
     /** Below this the gap is not worth reading at all, in any currency. */
@@ -76,23 +76,8 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
         $verifiedAt = $this->mirrorWrittenAt($scope->connectionIds());
         $rows = $this->gaps($scope);
 
-        $empty = [];
-        $short = [];
-
-        foreach ($rows as $row) {
-            $gap = BigDecimal::of((string) $row->document_total)->abs()
-                ->minus(BigDecimal::of((string) $row->line_total)->abs());
-
-            if ($gap->abs()->isLessThanOrEqualTo($this->tolerance((int) $row->decimal_places, (int) $row->lines))) {
-                continue;
-            }
-
-            if ((int) $row->lines === 0) {
-                $empty[] = $row;
-            } else {
-                $short[] = $row;
-            }
-        }
+        $empty = $rows->where('is_empty', true)->all();
+        $short = $rows->where('is_empty', false)->all();
 
         $findings = [];
 
@@ -125,14 +110,20 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
     }
 
     /**
-     * One row per document whose lines do not already agree with it to the thousandth.
+     * The documents whose lines differ from them by more than rounding: the largest gaps of each company
+     * by name, and on each of those how many there are in all.
      *
      * The sums are taken in Postgres `numeric`, which is exact, and compared against a noise floor
-     * written as a decimal literal rather than a float, so nothing in this query rounds money.
+     * written as a decimal literal rather than a float, so nothing in this query rounds money. They are
+     * counted there too, because a mirror that was cut off can hold a hundred thousand of them.
      */
     private function gaps(QualityScope $scope): Collection
     {
-        return $this->documents($scope)
+        $gap = 'abs(abs(t.'.$this->totalColumn().') - abs(coalesce(sum(l.price_subtotal), 0)))';
+        // One smallest unit of the document's currency for each line, and one more.
+        $rounding = 'round(power(10::numeric, -greatest(0, least(6, coalesce(cur.decimal_places, 2)))), 6) * (count(l.id) + 1)';
+
+        $documents = $this->documents($scope)
             ->leftJoin($this->lineTable().' as l', function (JoinClause $join): void {
                 $join->on('l.'.$this->lineKey(), '=', 't.id')
                     ->whereNull('l.removed_at');
@@ -143,17 +134,21 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
             ->whereNull('t.removed_at')
             ->whereIn('t.'.$this->stateColumn(), $this->states())
             ->selectRaw('t.id, t.company_id, t.name, t.currency_code, t.'.$this->dateColumn().' as happened_on,
-                coalesce(cur.decimal_places, 2) as decimal_places,
                 t.'.$this->totalColumn().' as document_total,
-                count(l.id) as lines,
-                coalesce(sum(l.price_subtotal), 0) as line_total')
+                count(l.id) as lines, count(l.id) = 0 as is_empty,
+                coalesce(sum(l.price_subtotal), 0) as line_total, '.$gap.' as gap')
             ->groupBy('t.id', 't.company_id', 't.name', 't.currency_code', 't.'.$this->dateColumn(),
                 't.'.$this->totalColumn())
             ->groupByRaw('coalesce(cur.decimal_places, 2)')
-            ->havingRaw('abs(abs(t.'.$this->totalColumn().') - abs(coalesce(sum(l.price_subtotal), 0))) >= '
-                .self::NOISE)
-            ->orderByRaw('abs(abs(t.'.$this->totalColumn().') - abs(coalesce(sum(l.price_subtotal), 0))) desc')
-            ->limit(500)
+            ->havingRaw($gap.' >= '.self::NOISE.' and '.$gap.' > '.$rounding);
+
+        $ranked = DB::query()->fromSub($documents, 'd')->selectRaw('d.*,
+            count(*) over (partition by d.company_id, d.is_empty) as in_all,
+            row_number() over (partition by d.company_id, d.is_empty order by d.gap desc, d.id) as place');
+
+        return DB::query()->fromSub($ranked, 'r')
+            ->where('r.place', '<=', self::EXAMPLES)
+            ->orderByDesc('r.gap')->orderBy('r.id')
             ->get();
     }
 
@@ -174,18 +169,9 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
         return $scope->table($this->documentTable());
     }
 
-    /** One smallest unit of the currency per line, plus one, in exact decimals. */
-    private function tolerance(int $decimals, int $lines): BigDecimal
-    {
-        return BigDecimal::one()->dividedBy(
-            BigDecimal::of(10)->power(max(0, min(6, $decimals))),
-            6,
-        )->multipliedBy($lines + 1);
-    }
-
     /**
-     * @param  list<object>  $rows
-     * @return array<int, list<object>>
+     * @param  array<array-key, object>  $rows
+     * @return array<int, non-empty-list<object>>
      */
     private function byCompany(array $rows): array
     {
@@ -198,7 +184,7 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
         return $grouped;
     }
 
-    /** @param  list<object>  $documents */
+    /** @param  non-empty-list<object>  $documents  the largest of them */
     private function report(
         QualityScope $scope,
         int $companyId,
@@ -208,7 +194,7 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
     ): Finding {
         $examples = [];
 
-        foreach (array_slice($documents, 0, self::EXAMPLES) as $row) {
+        foreach ($documents as $row) {
             $examples[] = [
                 'document' => (string) $row->name,
                 'happened_on' => $row->happened_on === null ? null : (string) $row->happened_on,
@@ -220,7 +206,7 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
         }
 
         $connectionId = $scope->connectionOf($companyId);
-        $count = count($documents);
+        $count = (int) $documents[0]->in_all;
 
         $title = $empty
             ? [

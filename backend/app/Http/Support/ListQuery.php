@@ -35,7 +35,26 @@ final class ListQuery
         string $defaultSort,
         string $defaultDirection = 'desc',
         string $tiebreaker = 'id',
+        ?int $total = null,
     ): LengthAwarePaginator {
+        return self::ordered($query, $request, $sortable, $defaultSort, $defaultDirection, $tiebreaker)
+            ->paginate(perPage: self::perPage($request), total: $total)
+            ->withQueryString();
+    }
+
+    /**
+     * The query in the order the request asks for.
+     *
+     * @param  array<string, string>  $sortable
+     */
+    public static function ordered(
+        Builder $query,
+        Request $request,
+        array $sortable,
+        string $defaultSort,
+        string $defaultDirection = 'desc',
+        string $tiebreaker = 'id',
+    ): Builder {
         $requested = (string) $request->string('sort', $defaultSort);
         $column = $sortable[$requested] ?? $sortable[$defaultSort];
 
@@ -43,16 +62,21 @@ final class ListQuery
             ? 'asc'
             : 'desc';
 
-        $perPage = min(
+        return $query->orderBy($column, $direction)->orderBy($tiebreaker, 'desc');
+    }
+
+    /** How many rows there are from the first of the list to the last of the page asked for. */
+    public static function reach(Request $request): int
+    {
+        return max($request->integer('page', 1), 1) * self::perPage($request);
+    }
+
+    private static function perPage(Request $request): int
+    {
+        return min(
             max($request->integer('per_page', self::DEFAULT_PER_PAGE), 1),
             self::MAX_PER_PAGE,
         );
-
-        return $query
-            ->orderBy($column, $direction)
-            ->orderBy($tiebreaker, 'desc')
-            ->paginate(perPage: $perPage)
-            ->withQueryString();
     }
 
     /**

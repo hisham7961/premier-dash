@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Sync;
 
 use App\Domain\Analytics\Support\FirstReading;
+use App\Domain\Business\AccountsThatCarryTax;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
@@ -626,6 +627,31 @@ final class SyncRunner
     }
 
     /**
+     * Write a page, and with it which accounts its taxes stand on: who may open the lines of an account
+     * rests on that, so nobody may read the one without the other.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  list<string>  $uniqueBy
+     * @param  list<string>  $update
+     */
+    private function put(string $table, array $rows, array $uniqueBy, array $update): int
+    {
+        if (! in_array($table, AccountsThatCarryTax::WRITTEN_BY, true)) {
+            return MirrorWrite::put($table, $rows, $uniqueBy, $update);
+        }
+
+        return DB::transaction(function () use ($table, $rows, $uniqueBy, $update): int {
+            $changed = MirrorWrite::put($table, $rows, $uniqueBy, $update);
+
+            if ($changed > 0) {
+                AccountsThatCarryTax::arrived((int) $this->connection->id, array_column($rows, 'odoo_id'));
+            }
+
+            return $changed;
+        });
+    }
+
+    /**
      * Say that figures of this account rest on something else now, where they do.
      *
      * At once and not at the end of the step: a step that is cut off has written its pages, and the next
@@ -923,7 +949,7 @@ final class SyncRunner
                 $this->recordsInserted += count($chunk) - $existing;
             }
 
-            $this->changed(MirrorWrite::put($mapper->table(), $chunk, $uniqueBy, $update));
+            $this->changed($this->put($mapper->table(), $chunk, $uniqueBy, $update));
             $this->recordsWritten += count($chunk);
         }
     }

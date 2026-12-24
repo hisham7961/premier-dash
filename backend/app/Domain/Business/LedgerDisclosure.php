@@ -52,6 +52,9 @@ use Illuminate\Support\Facades\DB;
  * is closed to them. For everybody else they are counted as {@see self::UNCLASSIFIED}, so a list says
  * that they are there.
  *
+ * An account of the balance sheet that nobody has looked at for taxes yet is of no kind either
+ * ({@see AccountsThatCarryTax}): it may turn out to be a tax account.
+ *
  * ## The company of the line
  *
  * An account two companies share is kept once, so what it is named as counts for both. The permission
@@ -200,17 +203,20 @@ final class LedgerDisclosure
      * Narrow a ledger query to these segments, whichever company its lines are of.
      *
      * No segment at all gives no line. The caller refuses such a reader outright, because an empty list
-     * and a refusal are different answers.
+     * and a refusal are different answers. All of them is every line there is, and nothing is asked of any.
      *
      * @param  list<string>  $segments  Segment ids, already checked against the reader.
      */
     public static function narrow(Builder $query, array $segments): Builder
     {
-        $known = array_values(array_intersect([...array_keys(self::segments()), self::UNCLASSIFIED], $segments));
+        $every = array_keys(self::names());
+        $known = array_values(array_intersect($every, $segments));
 
-        return $known === []
-            ? $query->whereRaw('1 = 0')
-            : $query->whereIn(DB::raw(self::kindOf($query->getModel()->getTable())), $known);
+        return match (true) {
+            $known === [] => $query->whereRaw('1 = 0'),
+            $known === $every => $query,
+            default => $query->whereIn(DB::raw(self::kindOf($query->getModel()->getTable())), $known),
+        };
     }
 
     /**
@@ -232,32 +238,98 @@ final class LedgerDisclosure
     }
 
     /**
-     * What of these lines stays closed: how many, by kind, and never what they say.
+     * The first lines of a list, in its order, that are open for the company of each.
+     *
+     * Each company is asked for as many as the page reaches to, and the page is cut from those: a company
+     * alone is read along the index of its days, all of them together are not. The answer is the query
+     * for the lines of them all, which the caller puts in order and cuts as it would the whole list.
      *
      * @param  array<string, list<int>>  $byCompany  as {@see self::visibleByCompany()} answers
-     * @return list<array{segment: string, label: string, label_ar: string, lines: int}>
+     * @param  \Closure(Builder): Builder  $order  puts a list in the order of the page
+     * @param  int  $reach  how many lines there are up to the end of the page
      */
-    public static function withheldOf(Builder $query, array $byCompany): array
+    public static function first(Builder $query, array $byCompany, \Closure $order, int $reach): Builder
     {
-        $table = $query->getModel()->getTable();
-        $counted = $query->toBase()
-            ->reorder()
-            ->selectRaw(self::kindOf($table).' as segment, '.$table.'.company_id as company, count(*) as lines')
-            ->groupByRaw('1, 2')
-            ->get();
-        $closed = [];
+        $model = $query->getModel();
+        $firsts = null;
 
-        foreach ($counted as $row) {
-            if (! in_array((int) $row->company, $byCompany[$row->segment] ?? [], true)) {
-                $closed[$row->segment] = ($closed[$row->segment] ?? 0) + (int) $row->lines;
+        foreach (self::sameFor($byCompany) as [$companies, $segments]) {
+            foreach ($companies as $company) {
+                $of = $order(self::narrow((clone $query)->setEagerLoads([])->where($model->qualifyColumn('company_id'), $company), $segments))
+                    ->select($model->getQualifiedKeyName())->limit($reach)->toBase();
+                $one = DB::query()->fromSub($of, 'of_one');
+                $firsts = $firsts === null ? $one : $firsts->unionAll($one);
             }
         }
 
+        return $firsts === null
+            ? $query->whereRaw('1 = 0')
+            : $model->newQueryWithoutScopes()->setEagerLoads($query->getEagerLoads())->whereIn($model->getQualifiedKeyName(), $firsts);
+    }
+
+    /**
+     * How many of these lines are of which kind and of which company, in one reading.
+     *
+     * What a reader is shown, how many that is and what is said to be missing are all taken from it, so the
+     * three cannot come to differ. The lines are added up by account first, because all but the
+     * taxes themselves are of the kind of their account.
+     *
+     * @return array<string, array<int, int>> kind → company → lines
+     */
+    public static function countedByKind(Builder $query): array
+    {
+        $table = $query->getModel()->getTable();
+        $of = array_map(static fn (string $column): string => $table.'.'.$column, ['company_id', 'accounting_account_id', 'internal_group', 'account_type']);
+        $byAccount = $query->toBase()
+            ->reorder()
+            ->select($of)
+            ->selectRaw(self::isATax($table).' as is_a_tax, count(*) as lines')
+            ->groupBy($of)
+            ->groupByRaw('is_a_tax');
+        $counted = [];
+
+        foreach (DB::query()->fromSub($byAccount, 'line')
+            ->selectRaw(self::asWords(self::kinds('line', 'line.is_a_tax')).' as kind, line.company_id as company, sum(line.lines) as lines')
+            ->groupByRaw('1, 2')->get() as $row) {
+            $counted[$row->kind ?? self::UNCLASSIFIED][(int) $row->company] = (int) $row->lines;
+        }
+
+        return $counted;
+    }
+
+    /**
+     * How many of the counted lines these segments open.
+     *
+     * @param  array<string, array<int, int>>  $counted  as {@see self::countedByKind()} answers
+     * @param  array<string, list<int>>  $byCompany  as {@see self::visibleByCompany()} answers
+     */
+    public static function openOf(array $counted, array $byCompany): int
+    {
+        $open = 0;
+
+        foreach ($byCompany as $kind => $companies) {
+            $open += array_sum(array_intersect_key($counted[$kind] ?? [], array_flip($companies)));
+        }
+
+        return $open;
+    }
+
+    /**
+     * What of the counted lines stays closed: how many, by kind, and never what they say.
+     *
+     * @param  array<string, array<int, int>>  $counted  as {@see self::countedByKind()} answers
+     * @param  array<string, list<int>>  $byCompany  as {@see self::visibleByCompany()} answers
+     * @return list<array{segment: string, label: string, label_ar: string, lines: int}>
+     */
+    public static function withheldOf(array $counted, array $byCompany): array
+    {
         $withheld = [];
 
         foreach (self::names() as $id => $segment) {
-            if (isset($closed[$id])) {
-                $withheld[] = ['segment' => $id, 'label' => $segment['label'], 'label_ar' => $segment['label_ar'], 'lines' => $closed[$id]];
+            $closed = array_sum(array_diff_key($counted[$id] ?? [], array_flip($byCompany[$id] ?? [])));
+
+            if ($closed > 0) {
+                $withheld[] = ['segment' => $id, 'label' => $segment['label'], 'label_ar' => $segment['label_ar'], 'lines' => $closed];
             }
         }
 
@@ -299,13 +371,32 @@ final class LedgerDisclosure
      */
     public static function segmentOf(string $line): string
     {
+        return self::asWords(self::kinds($line, self::isATax($line)));
+    }
+
+    /** @param  array<string, string>  $kinds  what makes a line one of each */
+    private static function asWords(array $kinds): string
+    {
         $when = '';
 
-        foreach (self::kinds($line) as $segment => $condition) {
-            $when .= " when {$condition} then '{$segment}'";
+        foreach ($kinds as $segment => $condition) {
+            $when .= " when {$condition} then ".($segment === self::UNCLASSIFIED ? 'null' : "'{$segment}'");
         }
 
         return "(case{$when} end)";
+    }
+
+    /**
+     * Whether a line is itself a tax Odoo worked out on a document.
+     *
+     * Not asked of a line on an account that carries none ({@see AccountsThatCarryTax}). It is on every
+     * other, and on one nobody has looked at yet.
+     */
+    private static function isATax(string $line): string
+    {
+        return "(({$line}.accounting_account_id in (select id from accounting_accounts where carries_tax is false)) is not true"
+            ." and exists (select 1 from invoice_taxes as taxed where taxed.odoo_connection_id = {$line}.odoo_connection_id"
+            ." and taxed.odoo_id = {$line}.odoo_id))";
     }
 
     /** The same with a name for a line of no kind, for a reading that has to say what such a line costs. */
@@ -330,14 +421,20 @@ final class LedgerDisclosure
      * every chart. A line without a type answers to none of the conditions on types. Nothing of a
      * request ever stands in here: every word in it is a constant.
      *
+     * What rests on the account is asked as a set of accounts and not line by line: there are some hundred
+     * of them and some million lines.
+     *
+     * @param  string  $isATax  what says that the line is itself a tax
      * @return array<string, string>
      */
-    private static function kinds(string $line): array
+    private static function kinds(string $line, string $isATax): array
     {
         $in = static fn (array $words): string => "('".implode("', '", $words)."')";
-        $named = static fn (string $table, string $column, array $words): string => "exists (select 1 from {$table} as given"
-            ." where given.accounting_account_id = {$line}.accounting_account_id and given.{$column} in {$in($words)})";
+        $named = static fn (string $table, string $column, array $words): string => "{$line}.accounting_account_id in (select given.accounting_account_id"
+            ." from {$table} as given where given.{$column} in {$in($words)})";
         $traded = $in([AccountingEntryLine::RECEIVABLE_TYPE, AccountingEntryLine::PAYABLE_TYPE, ...AccountingEntryLine::LIQUIDITY_TYPES]);
+        $ofTheBalance = "{$line}.internal_group in ('asset', 'liability') and coalesce({$line}.account_type, '') not in {$traded}";
+        $carries = static fn (string $said): string => "{$line}.accounting_account_id in (select id from accounting_accounts where carries_tax is {$said})";
 
         return [
             'owners' => "{$line}.internal_group = 'equity' or "
@@ -345,12 +442,9 @@ final class LedgerDisclosure
             // The second half is the settlements and the entries made by hand on a tax account. Only on the
             // balance sheet: a tax nobody can reclaim is posted on the expense account itself, and makes
             // the rent there no tax.
-            'tax' => "exists (select 1 from invoice_taxes as taxed where taxed.odoo_connection_id = {$line}.odoo_connection_id"
-                ." and taxed.odoo_id = {$line}.odoo_id) or ({$line}.internal_group in ('asset', 'liability')"
-                ." and coalesce({$line}.account_type, '') not in {$traded} and {$line}.accounting_account_id in ("
-                .'select carrier.accounting_account_id from invoice_taxes as tax join accounting_entry_lines as carrier'
-                .' on carrier.odoo_connection_id = tax.odoo_connection_id and carrier.odoo_id = tax.odoo_id'
-                .' where carrier.accounting_account_id is not null))',
+            'tax' => "{$isATax} or ({$ofTheBalance} and {$carries('true')})",
+            // Whether it carries one nobody has looked at yet, so what else it is named as opens nothing.
+            self::UNCLASSIFIED => "{$ofTheBalance} and {$carries('null')}",
             'stock' => $named('account_roles', 'role', [AccountRoles::STOCK_VALUATION]),
             'payroll' => "{$line}.internal_group = 'expense' and "
                 .$named('expense_account_categories', 'category', [ExpenseCategory::PAYROLL]),

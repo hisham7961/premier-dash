@@ -45,7 +45,7 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
      */
     public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false, ?array $documents = null, array $without = []): Collection
     {
-        return $this->lines($onSales, $companies, $from, $to, $documents)
+        $read = fn (array $books): Collection => $this->lines($onSales, $books, $from, $to, $documents)
             ->when($without !== [], static fn (Builder $others): Builder => $others->whereIntegerNotInRaw('f.invoice_id', $without))
             ->when($onSales, static fn (Builder $sold): Builder => $sold->whereNotExists(static fn (Builder $declared): Builder => $declared
                 ->from('tax_category_assignments as declared')
@@ -55,6 +55,10 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
             ->groupByRaw(self::CODE.', f.invoice_date, f.company_id')
             ->orderBy('f.invoice_date')
             ->get();
+
+        return $naming || $documents !== null || $without !== []
+            ? $read($companies)
+            : BooksReadTogether::rows('tax charged on '.($onSales ? 'sales' : 'purchases'), $companies, $from, $to, $read);
     }
 
     /**
@@ -65,11 +69,15 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
      */
     public function onPurchases(array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection
     {
-        return $this->apart($companies, $from, $to, $documents)
+        $read = fn (array $books): Collection => $this->apart($books, $from, $to, $documents)
             ->selectRaw('f.part, f.code, f.invoice_date as date, f.company_id, '.self::added(self::BOUGHT, $naming))
             ->groupBy('f.part', 'f.code', 'f.invoice_date', 'f.company_id')
             ->orderBy('f.invoice_date')
             ->get();
+
+        return $naming || $documents !== null
+            ? $read($companies)
+            : BooksReadTogether::rows('tax on purchases by part', $companies, $from, $to, $read);
     }
 
     /**
@@ -149,8 +157,8 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
 
     public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null, array $without = []): int
     {
-        return DB::table('invoices as document')
-            ->whereIn('document.company_id', $companies)
+        $read = static fn (array $books): Collection => DB::table('invoices as document')
+            ->whereIn('document.company_id', $books)
             ->when($documents !== null, static fn (Builder $those): Builder => $those->whereIntegerInRaw('document.id', $documents))
             ->when($without !== [], static fn (Builder $others): Builder => $others->whereIntegerNotInRaw('document.id', $without))
             ->whereNull('document.removed_at')
@@ -162,7 +170,13 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
                 ->from('invoice_taxes as line')
                 ->whereColumn('line.invoice_id', 'document.id')
                 ->whereNull('line.removed_at'))
-            ->count();
+            ->groupBy('document.company_id')
+            ->selectRaw('document.company_id, count(*) as documents')
+            ->get();
+
+        return (int) ($documents !== null || $without !== []
+            ? $read($companies)
+            : BooksReadTogether::rows('no tax lines on '.($onSales ? 'sales' : 'purchases'), $companies, $from, $to, $read))->sum('documents');
     }
 
     /**

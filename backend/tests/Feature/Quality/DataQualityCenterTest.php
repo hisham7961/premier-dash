@@ -485,6 +485,33 @@ final class DataQualityCenterTest extends TestCase
         self::assertGreaterThan(0, $short);
     }
 
+    /** The mirror can lack the lines of any number of documents, and the sentence names that number. */
+    #[Test]
+    public function every_document_without_lines_is_counted_and_the_ten_with_the_largest_gap_are_named(): void
+    {
+        DB::statement(<<<'SQL'
+            insert into invoices (odoo_connection_id, odoo_id, company_id, name, move_type, state, payment_state, invoice_date, date, currency_code,
+                                  amount_untaxed, amount_tax, amount_total, amount_residual, company_currency_code, synced_at, created_at, updated_at)
+            select ?, 2000000 + n, case when n <= 620 then ?::bigint else ? end, 'GAP/' || n, 'out_invoice', 'posted', 'not_paid', current_date, current_date, 'KWD',
+                   100 + n, 0, 100 + n, 0, 'KWD', now(), now(), now()
+              from generate_series(1, 645) as n
+            SQL, [$this->connection->id, $this->first->id, $this->second->id]);
+
+        $found = [];
+
+        foreach ((new IncompleteInvoiceLines)->run($this->scope()) as $finding) {
+            $found[$finding->companyId] = $finding->evidence;
+        }
+
+        self::assertSame([$this->second->id, $this->first->id], array_keys($found));
+        self::assertSame(620, $found[$this->first->id]['documents']);
+        self::assertSame(25, $found[$this->second->id]['documents']);
+        self::assertSame(
+            ['GAP/620', 'GAP/619', 'GAP/618', 'GAP/617', 'GAP/616', 'GAP/615', 'GAP/614', 'GAP/613', 'GAP/612', 'GAP/611'],
+            array_column($found[$this->first->id]['examples'], 'document'),
+        );
+    }
+
     #[Test]
     public function an_invoice_whose_lines_sum_within_the_currencys_rounding_is_clean(): void
     {

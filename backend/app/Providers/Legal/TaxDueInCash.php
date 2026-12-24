@@ -42,28 +42,41 @@ final readonly class TaxDueInCash implements TaxLiabilitySource
         // The companies are settled by whoever asked for the statement, an alert or a queued report
         // among them, and an entity is reached only through a verified link with one of those.
         return $this->entities->runUnscoped(function () use ($context, $horizon): array {
-            $found = [];
+            $books = [];
 
             foreach (Company::query()->whereKey($context->companyIds)->orderBy('id')->get() as $book) {
                 $entity = EntityBooks::entityOf($book);
 
-                if (! $entity instanceof LegalEntity) {
-                    continue;
-                }
-
-                $offered = TaxEntriesOffered::in((int) $book->id);
-
-                foreach ($this->balances->fallingDue(
-                    $entity, $book, $horizon->from->toDateString(), $horizon->to()->toDateString(), $context->user,
-                ) as $row) {
-                    foreach (self::parts($row) as $part) {
-                        $found[] = self::liability($row, $part, (int) $book->id, count($found), $context->can(Permissions::LEGAL_VIEW), $offered->for($row) !== []);
-                    }
+                if ($entity instanceof LegalEntity) {
+                    $books[(int) $book->id] = [$book, $entity];
                 }
             }
 
-            return $found;
+            return BooksReadTogether::during(array_keys($books), fn (): array => $this->ofEach($books, $context, $horizon));
         });
+    }
+
+    /**
+     * @param  array<int, array{0: Company, 1: LegalEntity}>  $books
+     * @return list<TaxLiability>
+     */
+    private function ofEach(array $books, MetricContext $context, Horizon $horizon): array
+    {
+        $found = [];
+
+        foreach ($books as $company => [$book, $entity]) {
+            $offered = TaxEntriesOffered::in($company);
+
+            foreach ($this->balances->fallingDue(
+                $entity, $book, $horizon->from->toDateString(), $horizon->to()->toDateString(), $context->user,
+            ) as $row) {
+                foreach (self::parts($row) as $part) {
+                    $found[] = self::liability($row, $part, $company, count($found), $context->can(Permissions::LEGAL_VIEW), $offered->for($row) !== []);
+                }
+            }
+        }
+
+        return $found;
     }
 
     /**
