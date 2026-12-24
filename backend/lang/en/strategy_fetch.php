@@ -71,6 +71,7 @@ return [
     // Why a search was not made, or what it leaves open.
     'search' => [
         'turned_off' => 'It is turned off.',
+        'browser_is_not_set_up' => 'No browser is set up on this server.',
         'no_lists_entered' => 'No public list has been entered yet.',
         'no_list_for_this_language_or_place' => 'It does not cover this language, place or kind of page.',
         'list_address_not_usable' => 'The address of the list cannot be used.',
@@ -178,5 +179,14 @@ return [
         'opinion' => 'Opinion',
         'measurement' => 'Counted by the site',
         'estimate' => 'Estimate',
+    ],
+
+    // Why something was not saved.
+    'not_saved' => 'Nothing was saved.',
+    'problems' => [
+        'list_address_not_usable' => 'The address of the list cannot be used.',
+        'list_is_there_already' => 'This list has been entered already.',
+        'list_has_no_place_for_the_words' => 'An open search needs {words} in its address, where the words belong. No other list may have it.',
+        'not_a_name' => 'This is not the name of a public site.',
     ],
 ];

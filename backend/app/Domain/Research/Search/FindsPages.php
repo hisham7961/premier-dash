@@ -14,6 +14,9 @@ interface FindsPages
     /** One of the keys of `ResearchAdapter`. */
     public function key(): string;
 
+    /** Whom it asks, by name, or null where it asks nobody outside of the lists and sites themselves. */
+    public function provider(): ?string;
+
     /** Why it cannot be asked now, or null. A code with its words in `strategy_fetch`. */
     public function whyNot(): ?string;
 

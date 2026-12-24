@@ -49,6 +49,11 @@ final class SearchService implements FindsPages
         return ResearchAdapter::SERVICE;
     }
 
+    public function provider(): ?string
+    {
+        return self::SERVICES[$this->desk->of($this->key())->service]['name'] ?? null;
+    }
+
     public function whyNot(): ?string
     {
         $one = $this->desk->of($this->key());

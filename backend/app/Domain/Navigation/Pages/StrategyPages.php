@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Navigation\Pages;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Navigation\Page;
 
 /**
@@ -18,6 +19,8 @@ final class StrategyPages
     /** @return list<Page> */
     public static function all(): array
     {
-        return [];
+        return [
+            new Page('strategy.sources', '/strategy/sources', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.center.sources.show'], parts: ['sites' => [P::STRATEGY_MANAGE_RESEARCH]]),
+        ];
     }
 }

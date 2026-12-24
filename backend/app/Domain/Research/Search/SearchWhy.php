@@ -11,6 +11,8 @@ final class SearchWhy
 {
     public const TURNED_OFF = 'turned_off';
 
+    public const NOT_SET_UP = 'browser_is_not_set_up';
+
     public const NO_LISTS = 'no_lists_entered';
 
     public const NO_LIST_FOR_THIS = 'no_list_for_this_language_or_place';

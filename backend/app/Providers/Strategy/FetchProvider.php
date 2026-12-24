@@ -21,6 +21,7 @@ use App\Domain\Research\Rules\OwnSystems;
 use App\Domain\Research\Rules\Pace;
 use App\Domain\Research\Rules\RobotsDesk;
 use App\Domain\Research\Search\AdapterDesk;
+use App\Domain\Research\Search\AdapterStates;
 use App\Domain\Research\Search\NamedAddresses;
 use App\Domain\Research\Search\PublicLists;
 use App\Domain\Research\Search\Searches;
@@ -46,6 +47,10 @@ final class FetchProvider extends ServiceProvider
             $app->make(KillSwitch::class), $app->make(HostRules::class),
             [$app->make(PublicLists::class), $app->make(NamedAddresses::class)],
             [$app->make(SearchService::class), $app->make(PublicWebSearch::class)],
+        ));
+        $this->app->bind(AdapterStates::class, static fn (Application $app): AdapterStates => new AdapterStates(
+            $app->make(KillSwitch::class), $app->make(AdapterDesk::class), $app->make(BrowserService::class),
+            [$app->make(PublicLists::class), $app->make(NamedAddresses::class), $app->make(SearchService::class), $app->make(PublicWebSearch::class)],
         ));
         $this->app->bind(PageReader::class, static fn (Application $app): PageReader => new WebPageReader(
             $app->make(KillSwitch::class), $app->make(HostRules::class), $app->make(RobotsDesk::class), $app->make(Pace::class),

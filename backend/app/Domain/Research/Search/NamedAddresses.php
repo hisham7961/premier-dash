@@ -33,6 +33,11 @@ final class NamedAddresses implements FindsPages
         return ResearchAdapter::NAMED;
     }
 
+    public function provider(): ?string
+    {
+        return null;
+    }
+
     public function whyNot(): ?string
     {
         return $this->desk->of($this->key())->is_on ? null : SearchWhy::TURNED_OFF;

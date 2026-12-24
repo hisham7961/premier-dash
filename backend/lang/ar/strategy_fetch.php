@@ -71,6 +71,7 @@ return [
     // Why a search was not made, or what it leaves open.
     'search' => [
         'turned_off' => 'موقوف.',
+        'browser_is_not_set_up' => 'لم يُجهَّز متصفح على هذا الخادم.',
         'no_lists_entered' => 'لم تُدخل أي قائمة عامة بعد.',
         'no_list_for_this_language_or_place' => 'لا يغطي هذه اللغة أو هذا المكان أو هذا النوع من الصفحات.',
         'list_address_not_usable' => 'عنوان القائمة غير صالح للاستعمال.',
@@ -178,5 +179,14 @@ return [
         'opinion' => 'رأي',
         'measurement' => 'محسوب من الموقع',
         'estimate' => 'تقدير',
+    ],
+
+    // Why something was not saved.
+    'not_saved' => 'لم يُحفظ شيء.',
+    'problems' => [
+        'list_address_not_usable' => 'عنوان القائمة غير صالح للاستعمال.',
+        'list_is_there_already' => 'هذه القائمة مُدخلة من قبل.',
+        'list_has_no_place_for_the_words' => 'يحتاج البحث المفتوح إلى {words} في عنوانه حيث توضع الكلمات، ولا يجوز ذلك في غيره.',
+        'not_a_name' => 'هذا ليس اسم موقع عام.',
     ],
 ];

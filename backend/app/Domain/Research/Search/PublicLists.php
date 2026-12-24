@@ -41,6 +41,11 @@ final class PublicLists implements FindsPages
         return ResearchAdapter::LISTS;
     }
 
+    public function provider(): ?string
+    {
+        return null;
+    }
+
     public function whyNot(): ?string
     {
         return match (true) {

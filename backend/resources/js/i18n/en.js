@@ -15028,6 +15028,12 @@ export default {
                     paused: 'Reading of the public web paused',
                     resumed: 'Reading of the public web resumed',
                     host_changed: 'Rules for a website changed',
+                    adapter_changed: 'Reading of the public web: a way in changed',
+                    key_kept: 'A key for a search service kept',
+                    key_forgotten: 'A key for a search service forgotten',
+                    list_added: 'Public list added',
+                    list_changed: 'Public list turned on or off',
+                    list_removed: 'Public list removed',
                 },
                 admin: {
                     brand_created: 'Brand created',

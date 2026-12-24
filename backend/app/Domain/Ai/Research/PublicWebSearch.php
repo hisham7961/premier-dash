@@ -52,6 +52,11 @@ final class PublicWebSearch implements FindsPages
         return ResearchAdapter::MODEL;
     }
 
+    public function provider(): ?string
+    {
+        return $this->choice()?->model->name;
+    }
+
     public function whyNot(): ?string
     {
         if (! $this->desk->of($this->key())->is_on) {
