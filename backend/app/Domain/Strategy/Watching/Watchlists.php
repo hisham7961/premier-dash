@@ -170,6 +170,11 @@ final readonly class Watchlists
         return [];
     }
 
+    public function askedToLook(StrategyWatchItem $item, User $by): void
+    {
+        $this->audit->log('strategy.watch_item.looked', $item, actor: $by);
+    }
+
     /** The one the center keeps for its suggestions. */
     public function ofTheCenter(Knowledge $who): StrategyWatchlist
     {

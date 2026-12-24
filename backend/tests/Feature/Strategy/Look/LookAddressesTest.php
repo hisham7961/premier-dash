@@ -66,6 +66,24 @@ final class LookAddressesTest extends TestCase
     }
 
     #[Test]
+    public function a_worker_carries_out_what_was_asked_and_nothing_where_the_center_is_off(): void
+    {
+        $this->actingAs($this->owner);
+        $this->postJson($this->at('research/runs'), ['kind' => 'competitor', 'words' => ['cosmetics']])->assertCreated();
+        $run = $this->unattended($this->ours, fn () => StrategyResearchRun::query()->firstOrFail());
+        $this->assertSame([StrategyResearchRun::FINISHED, (int) $this->owner->id], [$run->state, (int) $run->asked_by]);
+
+        $list = $this->postJson($this->at('watchlists'), self::LIST)->assertCreated()->json('data.id');
+        $item = $this->postJson($this->at("watchlists/{$list}/items"), ['kind' => 'site', 'name' => 'Lamia', 'address' => 'https://shop.example.test/'])->assertCreated()->json('data.id');
+        $this->postJson($this->at("watched/{$item}/look"))->assertStatus(202);
+        $this->getJson($this->at('watched/'.$item))->assertOk()->assertJsonPath('data.visits', 1)->assertJsonPath('data.stands.code', 'fresh')->assertJsonFragment(['about' => 'Lipstick', 'value' => '5']);
+
+        $this->turnFor($this->ours, false);
+        LookAgain::dispatchSync((int) $this->ours->id, $item, (int) $this->owner->id);
+        $this->assertSame(1, $this->unattended($this->ours, fn () => StrategyWatchItem::query()->find($item)->visits));
+    }
+
+    #[Test]
     public function a_find_is_opened_with_its_reasons_and_decided_about(): void
     {
         $this->look($this->ours, new Aim('competitor', words: ['cosmetics']));

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\CompanyAuthority;
-use App\Domain\Access\CompanyContext;
-use App\Domain\Access\LegalEntityContext;
-use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Watching\WatchVisits;
 use App\Models\StrategyWatchItem;
@@ -42,15 +39,15 @@ final class LookAgain implements ShouldBeUniqueUntilProcessing, ShouldQueue
         return 900;
     }
 
-    public function handle(WatchVisits $visits, CompanyKnowledge $knowledge, StrategySwitch $switch): void
+    public function handle(Turns $turns, WatchVisits $visits, CompanyKnowledge $knowledge): void
     {
-        app(LegalEntityContext::class)->runOnly($this->entityId, fn (): mixed => app(CompanyContext::class)->runOver(CompanyAuthority::companiesBehind($this->entityId), function () use ($visits, $knowledge, $switch): void {
-            $item = StrategyWatchItem::query()->with(['watchlist', 'legalEntity'])->find($this->itemId);
+        $turns->workFor($this->entityId, function ($company) use ($visits, $knowledge): void {
+            $item = StrategyWatchItem::query()->whateverItNeeds()->with('watchlist')->find($this->itemId);
 
-            if ($item !== null && $switch->worksFor($item->legalEntity)) {
-                $visits->visit($item, $knowledge->of($item->legalEntity), User::query()->find($this->userId));
+            if ($item !== null) {
+                $visits->visit($item, $knowledge->of($company), User::query()->find($this->userId));
             }
-        }));
+        });
     }
 
     /** Its turn comes as it would have come without this. */

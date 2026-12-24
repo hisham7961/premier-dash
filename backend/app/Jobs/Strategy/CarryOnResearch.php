@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\CompanyAuthority;
-use App\Domain\Access\CompanyContext;
-use App\Domain\Access\LegalEntityContext;
-use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Discovery\ResearchRuns;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\StrategyResearchRun;
-use Closure;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -52,18 +48,12 @@ final class CarryOnResearch implements ShouldBeUniqueUntilProcessing, ShouldQueu
         return 1800;
     }
 
-    public function handle(ResearchRuns $runs, CompanyKnowledge $knowledge, StrategySwitch $switch): void
+    public function handle(Turns $turns, ResearchRuns $runs, CompanyKnowledge $knowledge): void
     {
-        $this->inside(function () use ($runs, $knowledge, $switch): void {
-            $run = StrategyResearchRun::query()->with(['legalEntity', 'askedBy'])->find($this->runId);
+        $turns->workFor($this->entityId, function ($company) use ($runs, $knowledge): void {
+            $run = StrategyResearchRun::query()->whateverItNeeds()->with('askedBy')->find($this->runId);
 
-            if ($run === null || ! $switch->worksFor($run->legalEntity)) {
-                return;
-            }
-
-            $run = $runs->carryOn($run, $knowledge->of($run->legalEntity), now()->addMinutes(self::MINUTES));
-
-            if ($run->state === StrategyResearchRun::RUNNING) {
+            if ($run !== null && $runs->carryOn($run, $knowledge->of($company), now()->addMinutes(self::MINUTES))->state === StrategyResearchRun::RUNNING) {
                 self::dispatch($this->entityId, $this->runId);
             }
         });
@@ -71,18 +61,12 @@ final class CarryOnResearch implements ShouldBeUniqueUntilProcessing, ShouldQueu
 
     public function failed(?Throwable $e): void
     {
-        $this->inside(function (): void {
-            $run = StrategyResearchRun::query()->find($this->runId);
+        app(Turns::class)->workFor($this->entityId, function (): void {
+            $run = StrategyResearchRun::query()->whateverItNeeds()->find($this->runId);
 
             if ($run !== null) {
                 app(ResearchRuns::class)->wasCutOff($run);
             }
         });
-    }
-
-    /** @param  Closure(): void  $work */
-    private function inside(Closure $work): void
-    {
-        app(LegalEntityContext::class)->runOnly($this->entityId, fn (): mixed => app(CompanyContext::class)->runOver(CompanyAuthority::companiesBehind($this->entityId), $work));
     }
 }

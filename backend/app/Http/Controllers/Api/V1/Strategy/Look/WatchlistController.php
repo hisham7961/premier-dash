@@ -38,7 +38,7 @@ final class WatchlistController extends Controller
         return response()->json([
             'data' => $lists->map(static fn (StrategyWatchlist $one): array => LookView::list($one, $items->get($one->id, collect())->all()))->all(),
             'meta' => [
-                'owners' => WhoCanOwn::of($entity), 'about' => LookView::all('list_about', StrategyWatchlist::ABOUT), 'kinds' => LookView::all('watched', StrategyWatchItem::KINDS), 'states' => LookView::all('list_states', StrategyWatchlist::STATES),
+                'owners' => WhoCanOwn::of($this->knowledge->of($entity)), 'about' => LookView::all('list_about', StrategyWatchlist::ABOUT), 'kinds' => LookView::all('watched', StrategyWatchItem::KINDS), 'states' => LookView::all('list_states', StrategyWatchlist::STATES),
                 'priorities' => LookView::all('priorities', StrategyWatchlist::PRIORITIES), 'tells_from' => LookView::all('tells_from', StrategyWatchlist::TELLS_FROM), 'stands' => LookView::all('stands', HowItStands::ALL),
             ],
         ]);
@@ -173,6 +173,6 @@ final class WatchlistController extends Controller
 
         $owner = isset($said['owner_id']) ? User::query()->find($said['owner_id']) : null;
 
-        return isset($said['owner_id']) && ($owner === null || ! WhoCanOwn::isOne($owner, $entity)) ? Refusal::because(['unknown_owner'], 'strategy_look') : null;
+        return isset($said['owner_id']) && ($owner === null || ! WhoCanOwn::isOne($owner, $this->knowledge->of($entity))) ? Refusal::because(['unknown_owner'], 'strategy_look') : null;
     }
 }

@@ -118,7 +118,7 @@ final readonly class WatchVisits
         }
 
         $now = WatchedValue::ofPage($page, $item->only);
-        $changes = $item->now === null || $item->now['version'] === $now['version'] ? [] : WhatChanged::between($item->now, $now, (string) ($item->threshold ?? $list->threshold));
+        $changes = $item->now === null || $item->now['version'] === $now['version'] ? [] : PagesCompared::between($item->now, $now, (string) ($item->threshold ?? $list->threshold));
 
         return $this->look($item, $list, $who, $now, $read->state, $read->reason, $changes, $page->facts, $read->at);
     }

@@ -711,6 +711,8 @@ final class LegalEntityScopeOptOutTest extends TestCase
         sort($callers);
         self::assertSame([
             'Domain/Legal/Work/Inbox.php',
+            // Whether words that are to leave name another of the reader's own companies. Yes or no comes out.
+            'Domain/Strategy/Discovery/QuerySanitiser.php',
             // Whether somebody who was found outside is another of the reader's own companies: their names and
             // numbers on the register, and no figure.
             'Domain/Strategy/Parties/PartyBook.php',

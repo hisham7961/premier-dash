@@ -16,7 +16,7 @@ use Brick\Math\RoundingMode;
  *
  * @phpstan-import-type Fact from WatchedValue
  */
-final class WhatChanged
+final class PagesCompared
 {
     private const OF = [
         'price' => 'price', 'low_price' => 'price', 'high_price' => 'price', 'amount' => 'price', 'availability' => 'availability', 'rating' => 'reviews', 'reviews' => 'reviews',

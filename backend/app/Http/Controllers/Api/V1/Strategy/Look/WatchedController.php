@@ -67,7 +67,7 @@ final class WatchedController extends Controller
         $said = $request->says();
         $owner = isset($said['owner_id']) ? User::query()->find($said['owner_id']) : null;
 
-        if (isset($said['owner_id']) && ($owner === null || ! WhoCanOwn::isOne($owner, $entity))) {
+        if (isset($said['owner_id']) && ($owner === null || ! WhoCanOwn::isOne($owner, $this->knowledge->of($entity)))) {
             return Refusal::because(['unknown_owner'], 'strategy_look');
         }
 
@@ -102,6 +102,7 @@ final class WatchedController extends Controller
             return Refusal::because(['list_is_not_followed'], 'strategy_look', 409);
         }
 
+        $this->lists->askedToLook($one, $request->user());
         LookAgain::dispatch((int) $entity->id, $item, (int) $request->user()->id);
 
         return response()->json(['data' => LookView::item($one)], 202);

@@ -15193,6 +15193,7 @@ export default {
                         turned: 'Watchlist paused, stopped or resumed',
                     },
                     watch_item: {
+                        looked: 'Asked to look at something followed ahead of time',
                         added: 'Something added to a watchlist',
                         changed: 'How something is followed changed',
                         turned: 'Following something paused, stopped or resumed',
