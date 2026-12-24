@@ -47,7 +47,7 @@ final readonly class AnalysisAnswer
         return [
             'id' => (int) $one->id, 'place' => PlanAnswer::coded('places', $one->place), 'state' => PlanAnswer::coded('point_states', $one->state), 'found_by' => $one->found_by,
             // What a person wrote stays in their words and language. What an engine found is said in both.
-            'text' => $one->text, 'language' => $one->language, 'said' => $one->said === null ? null : Said::fromKept($one->said), 'says' => array_diff_key($one->says ?? [], ['figures' => 1]) ?: null, 'figures' => $one->says['figures'] ?? null,
+            'text' => $one->text, 'language' => $one->language, 'said' => $one->said === null ? null : Said::fromKept($one->said), 'says' => array_diff_key($one->says ?? [], ['figures' => 1]) ?: null, 'figures' => PlanAnswer::worked($one->says['figures'] ?? null),
             'weight' => $one->weight, 'standing' => $one->standing, 'on' => PlanAnswer::day($one->on_day), 'replaced_by' => $one->replaced_by_id === null ? null : (int) $one->replaced_by_id,
             'decided_by' => $one->decidedBy?->name, 'decided_at' => $one->decided_at?->toIso8601String(), 'decided_because' => $one->decided_because,
         ];

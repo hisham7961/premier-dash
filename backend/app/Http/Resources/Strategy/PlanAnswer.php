@@ -203,7 +203,7 @@ final readonly class PlanAnswer
      * @param  array<string, mixed>|null  $figures
      * @return array<string, mixed>|null
      */
-    private static function worked(?array $figures, bool $isLine): ?array
+    public static function worked(?array $figures, bool $isLine = false): ?array
     {
         if ($figures === null) {
             return null;

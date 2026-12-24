@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Strategy\Planning;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Strategy\Center\CenterSearch;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Evidence\EvidenceRead;
 use App\Domain\Strategy\Figures\CompanyFigures;
@@ -42,7 +43,7 @@ final class PlanMaterialController extends Controller
 
     public function __construct(private readonly PlanFinder $find, private readonly PlanLinks $links) {}
 
-    public function show(Request $request, LegalEntity $entity, CompanyFigures $figures): JsonResponse
+    public function show(Request $request, LegalEntity $entity, CompanyFigures $figures, CenterSearch $search): JsonResponse
     {
         $who = $this->find->knows($entity, $request);
         $reader = PlanFinder::reader($request);
@@ -60,7 +61,7 @@ final class PlanMaterialController extends Controller
                 'id' => (int) $one->id, 'measure' => $one->measure, 'scope' => $one->scope, 'member' => $one->member_label, 'from' => $one->period_start->toDateString(), 'to' => $one->period_end->toDateString(), 'amount' => $one->amount, 'currency' => $one->currency,
             ])->all(),
             'parties' => StrategyParty::query()->where('state', StrategyParty::CONFIRMED)->orderBy('name')->limit(200)->get()->map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name])->all(),
-            'can_hang' => $this->links->kindNames(),
+            'can_hang' => array_map($search->called(...), $this->links->kindNames()),
         ]]);
     }
 

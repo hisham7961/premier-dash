@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 interface HangsOnAPlan
 {
-    /** Its lasting name, such as `opportunity`. */
+    /** Its lasting name, such as `opportunity`: the one the search finds these records under, because that is how one is chosen. */
     public function kind(): string;
 
     /** @return class-string<Model> */

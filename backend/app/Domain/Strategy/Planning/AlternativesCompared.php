@@ -20,7 +20,7 @@ use Brick\Math\BigDecimal;
  */
 final readonly class AlternativesCompared
 {
-    private const FIGURES = ['net_cash', 'lowest_cash', 'npv', 'payback', 'return_on_investment'];
+    private const FIGURES = ['net_cash', 'lowest_cash', 'npv', 'payback_months', 'roi'];
 
     public function __construct(private PlanStanding $standing) {}
 
