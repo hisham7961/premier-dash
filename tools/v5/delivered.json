@@ -1,13 +1,15 @@
 {
  "P5.2": {
   "state": "partial",
-  "evidence": "app/Domain/Access/ComparedWithOdoo.php, app/Domain/Reconciliation/DiscrepancyReport.php, app/Http/Controllers/Api/V1/Admin/ReconciliationController.php, app/Domain/Quality/Checks/OdooReconciliationDiscrepancies.php, app/Domain/Reporting/Definition/RecordSource.php",
+  "evidence": "backend/resources/js/pages/SalesPage.vue, backend/resources/js/pages/AbcPage.vue, backend/resources/js/pages/OutlookPage.vue, backend/app/Http/Support/NoticeRows.php, mobile/lib/ui/screens/shell_screen.dart, mobile/lib/ui/screens/outlook_screen.dart, mobile/lib/ui/screens/analytics_screens.dart, mobile/lib/ui/widgets/own_page.dart, mobile/lib/ui/widgets/reading.dart",
   "tests": [
-   "every_figure_compared_with_odoo_says_what_it_costs",
-   "the_comparison_says_that_a_figure_differs_and_its_amounts_only_to_whoever_may_open_them",
-   "the_report_of_that_comparison_and_its_finding_keep_the_same_amounts"
+   "a page of which a section is closed opens, names the section, and does not ask for it",
+   "what leads out of the legal center asks whether its reader may follow it",
+   "a closed section stands in its place by its name and is not asked for",
+   "another company chosen with an answer on its way does not show that answer",
+   "no page leaves anything of the first company under the name of the second"
   ],
-  "remaining": "The finding about the comparison with Odoo is corrected and tested. The other lanes hand in theirs."
+  "remaining": "The web and the phone of this lane are done; the pieces of P5.2 of the other lanes are theirs to mark."
  },
  "P15.1": {
   "state": "partial",
@@ -493,6 +495,71 @@
    "a_month_of_a_hundred_entries_is_not_complete_for_being_many",
    "the_checks_name_what_they_found_and_the_months_they_could_not_look_at",
    "a_statement_leaves_as_a_file_only_with_the_right_to_take_it_out"
+  ]
+ },
+ "N9.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Navigation/PageRegistry.php, backend/app/Domain/Navigation/PageAccess.php, backend/app/Http/Resources/UserResource.php, backend/app/Http/Controllers/Api/V1/SearchController.php, backend/resources/js/composables/useOpenable.js, backend/resources/js/components/SideNav.vue, backend/resources/js/lib/legalModules.js, backend/resources/js/router.js, mobile/lib/models/reader_pages.dart, mobile/lib/models/records.dart, mobile/lib/ui/screens/shell_screen.dart, mobile/lib/ui/screens/legal/legal_modules.dart, mobile/lib/ui/screens/legal/legal_links.dart, mobile/lib/ui/screens/search_screen.dart, mobile/lib/ui/screens/dashboards_screen.dart, mobile/lib/ui/widgets/ranking.dart, mobile/lib/ui/screens/notice_pieces.dart, mobile/lib/ui/screens/consolidation/group_links.dart",
+  "tests": [
+   "test_each_page_asks_for_what_the_addresses_it_opens_with_ask_for",
+   "test_whoever_is_offered_a_page_is_answered_by_the_address_it_opens_with_and_nobody_else_is",
+   "whatever leads somewhere asks whether its reader may follow it",
+   "no list of pages in this client names a permission",
+   "test_a_notice_keeps_its_words_and_loses_the_way_to_a_page_that_is_closed",
+   "has the same pages at the same addresses as the server",
+   "is what the server named, whatever permission stands beside it",
+   "nothing that leads to a page asks for a permission in order to offer it",
+   "is what this app asked for before, on a server of the release before",
+   "an engagement opens the same pages as on the web, but for the ones named here"
+  ]
+ },
+ "N9.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Navigation/PageAccess.php, backend/resources/js/components/ClosedPart.vue, backend/resources/js/pages/ForbiddenPage.vue, backend/lang/en/pages.php, backend/lang/ar/pages.php, mobile/lib/ui/widgets/own_page.dart, mobile/lib/ui/screens/analytics_screens.dart, mobile/lib/ui/screens/reports_screen.dart, mobile/lib/ui/screens/legal/thresholds_screen.dart, mobile/lib/ui/screens/legal/tax_settings_screen.dart, mobile/lib/l10n/strings.dart",
+  "tests": [
+   "test_a_closed_page_is_absent_and_one_with_a_closed_section_names_it_and_what_it_needs",
+   "test_somebody_who_follows_an_address_to_a_closed_page_is_told_what_it_needs_and_whom_to_ask",
+   "a page of which a section is closed opens, names the section, and does not ask for it",
+   "an address that leads to a closed page names what is missing, or that one of several would do",
+   "a right taken away takes the open page away, and says what it needs",
+   "a closed section stands in its place by its name and is not asked for",
+   "a tax page names the permission its reader is missing"
+  ]
+ },
+ "N9.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Navigation/PageAccess.php, backend/app/Http/Middleware/EnsurePermission.php",
+  "tests": [
+   "test_no_service_asks_the_table_whether_something_is_allowed",
+   "test_the_page_is_offered_and_the_lock_is_asked_all_the_same"
+  ]
+ },
+ "N9.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Access/AuthorityMark.php, backend/app/Http/Middleware/StampAuthority.php, backend/resources/js/api/client.js, backend/resources/js/stores/auth.js, backend/resources/js/composables/useOwnRights.js, backend/resources/js/composables/useResource.js, mobile/lib/core/api_client.dart, mobile/lib/state/app_state.dart, mobile/lib/app.dart, mobile/lib/ui/widgets/reading.dart, mobile/lib/ui/widgets/own_page.dart",
+  "tests": [
+   "test_the_mark_changes_with_a_role_a_company_and_a_grant_and_with_nothing_else",
+   "an answer given under other rights is dropped, the reader is read again, and it is asked for once more",
+   "a page that is taken away while it is open closes, and says what it needs and whom to ask",
+   "another company chosen at the top reads the reader again, and a page that is still theirs stays",
+   "a tab that was left alone for a while asks who this is before its menus are believed",
+   "what was read under other rights is read once more, and what was written is not written twice",
+   "is dropped, the menus are read again, and it is asked for once more",
+   "says what was written once, and never writes it again",
+   "is not shown where the rights could not be read",
+   "when the app is looked at after a while, and not at every glance",
+   "another company chosen with an answer on its way does not show that answer",
+   "a page that stays theirs keeps what was typed, and asks for its figures again",
+   "a server of the release before is asked nothing it does not know"
+  ]
+ },
+ "N9.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Navigation/PageAccess.php, backend/app/Domain/Access/Permissions.php, backend/app/Domain/Access/AuthorityMark.php",
+  "tests": [
+   "test_each_page_asks_for_what_the_addresses_it_opens_with_ask_for",
+   "test_a_page_held_for_one_company_says_for_which",
+   "test_an_adviser_has_their_own_pages_and_those_they_were_given_under_what_they_are_engaged_for"
   ]
  }
 }

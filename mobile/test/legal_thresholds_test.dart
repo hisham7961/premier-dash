@@ -141,6 +141,8 @@ void main() {
       '/legal/entities/1/thresholds': position,
       '/legal/entities/1/thresholds/forecast': forecast ?? _quiet,
     },
+    // Whoever may read the figures the projection is made of.
+    permissions: const ['legal.view', 'finance.view'],
     locale: locale,
     entities: entities,
     textScale: textScale,

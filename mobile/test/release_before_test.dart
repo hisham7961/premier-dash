@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'reader_pages.dart' as server;
 import 'what_the_phone_offers.dart' show asksOf, partsOf, rowsOf;
 
 void main() {
@@ -28,7 +29,16 @@ void main() {
     final rows = before['rows'] as Map<String, dynamic>;
 
     expect(rows, isNotEmpty);
-    expect(still(rowsOf('.'), rows), rows);
+    final now = rowsOf('.');
+    expect(now.keys, containsAll(rows.keys));
+    for (final MapEntry(key: name, value: was) in rows.entries) {
+      final [asked, screen] = (was as List<dynamic>).cast<String?>();
+      final [page, opens] = now[name]!;
+      expect(opens, screen, reason: name);
+      // A release that named the pages names the same one, and one before that named the permission.
+      if (page == asked) continue;
+      expect({...server.asksOf(page!)}, {?asked, ...?server.askedSince[name]}, reason: name);
+    }
   });
 
   test('every part of its legal centre opens the same screen', () {

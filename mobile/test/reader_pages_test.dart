@@ -8,6 +8,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
@@ -177,6 +178,35 @@ void main() {
         expect(serverPages, contains(id), reason: id);
       }
     });
+  });
+
+  test('nothing that leads to a page asks for a permission in order to offer it', () {
+    // Choosing several companies at once and saving a file are acts, and no page of their own.
+    const acts = {'reports.view_combined', 'reports.export'};
+
+    for (final file in const [
+      'screens/shell_screen.dart',
+      'screens/settings_screen.dart',
+      'screens/search_screen.dart',
+      'screens/named_pages.dart',
+      'screens/dashboards_screen.dart',
+      'screens/notice_pieces.dart',
+      'screens/account_pieces.dart',
+      'screens/legal/legal_modules.dart',
+      'screens/legal/legal_nav.dart',
+      'screens/legal/legal_links.dart',
+      'screens/legal/legal_records.dart',
+      'screens/legal/legal_pages.dart',
+      'screens/legal/portal_screen.dart',
+      'screens/legal/report_line.dart',
+      'screens/consolidation/group_links.dart',
+      'widgets/ranking.dart',
+    ]) {
+      final asked = RegExp(r"\b(?:can|may|canAt|canSomewhere)\('([\w.]+)'")
+          .allMatches(File('lib/ui/$file').readAsStringSync());
+
+      expect({for (final one in asked) one[1]!}.difference(acts), isEmpty, reason: file);
+    }
   });
 
   group('a page', () {
