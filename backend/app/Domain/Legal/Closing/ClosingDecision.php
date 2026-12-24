@@ -19,6 +19,7 @@ use App\Models\ApprovalEvent;
 use App\Models\ClosingException;
 use App\Models\ClosingPeriod;
 use App\Models\ClosingVersion;
+use App\Models\LegalEntity;
 use App\Models\User;
 use Closure;
 use LogicException;
@@ -183,14 +184,26 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, HoldsItsR
         ], actor: $by, companyId: $exception->book()->companyId);
     }
 
-    /** The period: its review, its signature, its reopening and what was accepted as missing all meet there. */
+    /**
+     * The period: its review, its signature, its reopening and what was accepted as missing all meet there.
+     *
+     * Of books kept here the company comes first. An entry is booked while the company is held for that, so it
+     * waits for a signature that has begun and then finds its days closed. Held shared, because a record that
+     * only names the company has nothing to wait for.
+     */
     public function hold(Approval $request): void
     {
         $period = $this->period($request);
 
-        if ($period !== null) {
-            HeldRow::now($period);
+        if ($period === null) {
+            return;
         }
+
+        if ($period->company_id === null) {
+            LegalEntity::query()->withoutGlobalScopes()->whereKey($period->legal_entity_id)->sharedLock()->first(['id']);
+        }
+
+        HeldRow::now($period);
     }
 
     public function changedSince(Approval $request, User $by, string $act): array
@@ -212,6 +225,14 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, HoldsItsR
 
         if ($request->operation === ClosingApproval::COUNTERSIGN && ! $this->firstStands($request)) {
             return ['first_signature_gone'];
+        }
+
+        // What came into books kept here after they were looked at. Those of Odoo can move at any time, and
+        // what was signed for them says so by itself.
+        if ($period->company_id === null
+            && in_array(ClosingApproval::subjectOf($request), [ClosingApproval::REVIEW, ClosingApproval::APPROVE], true)
+            && ! hash_equals((string) $request->subject_version, $this->readiness->stateNow($period))) {
+            return ['state_moved'];
         }
 
         return match (ClosingApproval::subjectOf($request)) {

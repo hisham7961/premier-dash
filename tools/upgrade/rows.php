@@ -30,6 +30,8 @@ const ON_PURPOSE = [
     'odoo_capabilities' => [['probed_at'], 'which Odoo is asked for again at the next synchronisation'],
     // Not the upgrade: a rehearsal that signs in between two steps to see whether somebody is still known.
     'personal_access_tokens' => [['last_used_at', 'updated_at'], 'used since then'],
+    // Nor this: the older release runs between two steps, and counts an error it meets once more.
+    'platform_error_groups' => [['occurrences', 'last_seen_at', 'updated_at'], 'met once more by the release that ran in between'],
     'sync_checkpoints' => [['cursor_write_date', 'backfill_complete', 'full_import_completed_at', 'full_import_provider', 'full_import_mode',
         'consecutive_failures', 'last_failure_kind', 'last_error_code'], 'read again from the beginning, because more is kept of each'],
     // Where the release of Odoo does not say it. The older release wrote nought.
