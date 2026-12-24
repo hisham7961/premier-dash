@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Spend;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Research\Allowance;
 use App\Domain\Research\Limits\Unit;
+use App\Domain\Strategy\Approval\RequestsWaiting;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Models\AiBudget;
@@ -63,6 +64,16 @@ final class BudgetIsAskedForTest extends TestCase
 
         $this->assertTrue($this->research($this->ours, 'after')->take(Allowance::MONEY, 1000));
         $this->assertSame([[(int) $this->ours->id, Change::BUDGET, (int) $asked['id']]], $ear->heard);
+    }
+
+    #[Test]
+    public function a_budget_that_waits_stands_among_what_waits_for_whoever_may_answer_it(): void
+    {
+        $asked = $this->ask()->assertCreated()->json('data');
+        $waits = app(RequestsWaiting::class)->waiting($this->ours, $this->colleague);
+
+        $this->assertCount(1, $waits);
+        $this->assertSame((int) ResearchBudget::query()->findOrFail($asked['id'])->approval_id, $waits[0]->recordId);
     }
 
     #[Test]
