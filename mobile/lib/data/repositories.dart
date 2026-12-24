@@ -1026,10 +1026,7 @@ class ExportsRepository {
 }
 
 /// What the Reports Centre needs before it can offer anything.
-typedef ReportsCatalogue = ({
-  List<ReportCategory> categories,
-  List<String> ranges,
-});
+typedef ReportsCatalogue = ({List<ReportCategory> categories, List<String> ranges});
 
 /// The Reports Centre: the catalogue, running one, keeping a setup, and standing deliveries.
 ///
