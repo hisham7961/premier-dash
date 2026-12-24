@@ -7,20 +7,25 @@ namespace App\Domain\Intelligence\Insights\Watch;
 use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Intelligence\DimensionRegistry;
+use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\QueryEngine;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\MoneySum;
 use App\Domain\Support\Figures;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 
 /**
  * One line of the sales by itself: a product, a category, a market or a team that sells. What is lost in one
  * is easily hidden in the total by what is won in another.
  *
  * It tells of the lines that fell, or, turned round, of those that grow while they are still small and
- * that nobody decided to grow.
+ * that nobody decided to grow. A line that grew by one order alone did not grow: that is one order.
  */
 final class LinesOfSales extends MonthByMonth
 {
@@ -86,7 +91,60 @@ final class LinesOfSales extends MonthByMonth
 
         usort($found, static fn (array $a, array $b): int => $b['is']->minus($b['was'])->abs()->compareTo($a['is']->minus($a['was'])->abs()));
 
-        return array_map(fn (array $one): Insight => $this->told($one, $context), array_slice($found, 0, (int) $this->at('at_most')));
+        $told = [];
+
+        foreach ($found as $one) {
+            if (count($told) === (int) $this->at('at_most')) {
+                break;
+            }
+
+            if (! $this->rising || $this->growsWithoutItsLargestOrder($one, $context)) {
+                $told[] = $this->told($one, $context);
+            }
+        }
+
+        return $told;
+    }
+
+    /** @param  array{key: string, name: string, was: BigDecimal, is: BigDecimal, change: BigDecimal, share: BigDecimal}  $one */
+    private function growsWithoutItsLargestOrder(array $one, MetricContext $context): bool
+    {
+        $largest = $this->largestOrder($one['key'], $context);
+
+        if ($largest === null) {
+            $this->couldNotCompare($this->dimension.':'.$one['key']);
+
+            return false;
+        }
+
+        $change = $this->reading->change($one['is']->minus($largest), $one['was']);
+
+        return $change !== null && $change->isGreaterThanOrEqualTo($this->limit('percent'));
+    }
+
+    /** What the largest order brought this line, in the currency of the question, or null where that cannot be told. */
+    private function largestOrder(string $key, MetricContext $context): ?BigDecimal
+    {
+        $source = FactSource::SALES_LINES;
+        $by = DimensionRegistry::get($this->dimension)->for($source);
+        $currency = FactSource::currencyColumn($source);
+        // Orders of one currency are laid beside each other as they are, and the largest of each is converted.
+        $largest = FactSource::query($source, $context, $by['joins'] ?? [])->whereRaw("({$by['key']})::text = ?", [$key])
+            ->selectRaw("distinct on (f.company_id, {$currency}) f.company_id as company, {$currency} as currency, sum(f.price_subtotal) as amount, min(".FactSource::dateExpression($source).') as day')
+            ->groupByRaw("f.company_id, {$currency}, f.sales_order_id")->orderByRaw("f.company_id, {$currency}, sum(f.price_subtotal) desc")->get();
+        $most = null;
+
+        foreach ($largest as $order) {
+            $sum = (new MoneySum((string) $context->reportingCurrency, CurrencyConverter::make()))->add((string) $order->amount, (string) $order->currency, CarbonImmutable::parse($order->day), (int) $order->company);
+
+            if (! $sum->isComplete()) {
+                return null;
+            }
+
+            $most = $most === null || $sum->total()->amount->isGreaterThan($most) ? $sum->total()->amount : $most;
+        }
+
+        return $most;
     }
 
     private function isWorthSaying(BigDecimal $change, BigDecimal $share): bool

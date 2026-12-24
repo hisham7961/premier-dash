@@ -232,6 +232,7 @@ final readonly class ChanceDesk
             'evidence_missing' => $to === One::COMPLETED && trim((string) ($asked['evidence'] ?? '')) === '',
             'nobody_answers' => $takesAYes && $to !== One::AWAITING && ($asked['person_id'] ?? null) === null,
             // Turning something down costs nothing and asks nobody.
+            'left_out_by_the_profile' => StagesOfAnOpportunity::isTakenUpAgain($one->stage, $to) && WhyUs::leftOutBy($who, $one->country, $one->titled['en'] ?? '', $one->titled['ar'] ?? '') !== null,
             'no_yes_for_this' => $takesAYes && in_array($to, [One::REJECTED, One::DEFERRED, One::ABANDONED], true),
             'money_not_yours' => ($sum !== null || $to === One::AWAITING) && ! $this->score->mayRead($by, (int) $who->company->id, [Permissions::STRATEGY_VIEW_FINANCE]),
         ]));
@@ -253,6 +254,7 @@ final readonly class ChanceDesk
 
             if (StagesOfAnOpportunity::isTakenUpAgain($held->stage, $to)) {
                 $move = $this->book->open($held, Move::REOPENED, $to, Said::of('strategy_chances.taken_up_again'), null, $asked['because'], (int) $by->id);
+                $this->audit->log('strategy.opportunity.moved', $held, ['from' => $move->from_stage, 'to' => $move->to_stage, 'state' => $move->state], actor: $by);
 
                 return [];
             }

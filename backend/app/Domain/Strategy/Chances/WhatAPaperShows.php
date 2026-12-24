@@ -44,9 +44,10 @@ final readonly class WhatAPaperShows
      * The figures of every way that has a plan.
      *
      * @param  array<string, mixed>  $content
+     * @param  int|null  $whoseRates  the company in Odoo at whose rates amounts are turned
      * @return array{0: array<string, mixed>, 1: list<string>} and what is wrong with the plans
      */
-    public function figures(array $content): array
+    public function figures(array $content, ?int $whoseRates): array
     {
         $worked = [];
         $problems = [];
@@ -63,7 +64,7 @@ final readonly class WhatAPaperShows
             }
 
             if ($problems === []) {
-                $worked[$one['key']] = $this->engine->work(ProjectPlan::of($one['plan']));
+                $worked[$one['key']] = $this->engine->work(ProjectPlan::of($one['plan']), $whoseRates);
             }
         }
 
@@ -92,6 +93,21 @@ final readonly class WhatAPaperShows
         return $value === null ? null : (string) $value;
     }
 
+    /** The same where something may be decided by it: a yearly return the engine doubts is no figure to go by. */
+    private static function decides(array $figures, string $name): ?string
+    {
+        if ($name !== 'irr') {
+            return self::value($figures, $name);
+        }
+
+        $base = $figures['alternatives'][$figures['chosen'] ?? '']['cases']['base'] ?? [];
+        $moves = array_values(array_filter(array_column($base['months'] ?? [], 'cash'), static fn (?string $cash): bool => $cash !== null && bccomp($cash, '0', 6) !== 0));
+        // Several rates can be right, or it is what the money costs and not what it earns.
+        $isDoubted = ($base['figures']['irr']['meta']['sign_changes'] ?? 0) > 1 || ($moves !== [] && bccomp($moves[0], '0', 6) > 0);
+
+        return $isDoubted ? null : self::value($figures, $name);
+    }
+
     /**
      * What is lacking before anybody can recommend something.
      *
@@ -108,14 +124,17 @@ final readonly class WhatAPaperShows
         $lacks = [
             'nothing_chosen' => $figures['chosen'] === self::DO_NOTHING,
             'no_figures' => $chosen === null && $figures['chosen'] !== self::DO_NOTHING,
-            'counts_as_nought' => ($chosen['counts_as_nought'] ?? []) !== [],
+            'counts_as_nought' => array_filter([$chosen, $figures['alternatives'][self::DO_NOTHING] ?? null], static fn (?array $way): bool => ($way['counts_as_nought'] ?? []) !== []) !== [],
+            'cash_not_known' => ($notKnown = self::cashNotKnown($content, $figures)) !== [],
+            'ways_not_alike' => self::notAlike($figures),
+            'cases_not_in_order' => $chosen !== null && self::areOutOfOrder($chosen),
             'no_worse_case' => $chosen !== null && ($chosen['cases']['worst'] ?? null) === null,
             'nothing_but_assumptions' => $rests !== [] && array_keys($rests) === [AmountBasis::ASSUMED],
             'no_evidence' => ($content['evidence_ids'] ?? []) === [],
             'capacity_not_known' => ($content['capacity'] ?? []) === [] || array_filter($content['capacity'], static fn (array $one): bool => ($one['is_enough'] ?? null) === null) !== [],
             'tax_not_settled' => ($content['tax']['is_settled'] ?? null) === null,
             'no_criteria' => ($content['criteria'] ?? []) === [],
-            'criterion_without_figure' => $chosen !== null && array_filter($content['criteria'] ?? [], static fn (array $one): bool => self::value($figures, $one['measure']) === null && ! self::neverComes($figures, $one['measure'])) !== [],
+            'criterion_without_figure' => $chosen !== null && array_filter($content['criteria'] ?? [], static fn (array $one): bool => self::isMet($figures, $one) === null) !== [],
             'no_risks' => ($content['risks'] ?? []) === [],
             'no_stops' => ($content['stops'] ?? []) === [],
             'no_roadmap' => ($content['roadmap'] ?? []) === [],
@@ -125,7 +144,7 @@ final readonly class WhatAPaperShows
             'budget_below_need' => $budget !== null && $needed !== null && ($budget['currency'] !== $needed['currency'] || bccomp($budget['amount'], $needed['amount'], 3) < 0),
             'no_last_day' => ($content['until'] ?? null) === null,
         ];
-        $gaps = array_map(static fn (string $key): array => self::said($key), array_keys(array_filter($lacks)));
+        $gaps = array_map(static fn (string $key): array => self::said($key, $key === 'cash_not_known' ? ['lines' => ['en' => implode(', ', $notKnown), 'ar' => implode('، ', $notKnown)]] : []), array_keys(array_filter($lacks)));
 
         // Whoever wrote it may not read the law, which says nothing of whether somebody looked into it.
         if ($law->state === LegalStanding::NOT_PERMITTED) {
@@ -147,7 +166,7 @@ final readonly class WhatAPaperShows
      */
     public function verdict(Knowledge $who, StrategyOpportunity $of, array $content, array $figures, array $gaps, LegalStanding $law): array
     {
-        $criteria = array_map(static fn (array $one): array => [...$one, 'came_to' => self::value($figures, $one['measure']), 'is_met' => self::isMet($figures, $one)], $content['criteria'] ?? []);
+        $criteria = array_map(static fn (array $one): array => [...$one, 'came_to' => self::decides($figures, $one['measure']), 'is_met' => self::isMet($figures, $one)], $content['criteria'] ?? []);
 
         if ($gaps !== []) {
             return ['state' => self::OPEN, 'because' => [], 'criteria' => $criteria];
@@ -164,7 +183,9 @@ final readonly class WhatAPaperShows
             ...($isShort ? [['said' => Said::of('strategy_chances.against.capacity')->toKept(), 'needs' => []]] : []),
         ];
 
-        return ['state' => $against === [] ? self::GO : self::NO_GO, 'because' => $against === [] ? [['said' => Said::of('strategy_chances.for.criteria', ['count' => count($criteria)])->toKept(), 'needs' => []]] : $against, 'criteria' => $criteria];
+        $because = $against === [] ? [['said' => Said::of('strategy_chances.for.criteria', ['count' => count($criteria)])->toKept(), 'needs' => []]] : $against;
+
+        return ['state' => $against === [] ? self::GO : self::NO_GO, 'because' => [...$because, ...self::bringMore($content, $figures)], 'criteria' => $criteria];
     }
 
     /**
@@ -185,38 +206,128 @@ final readonly class WhatAPaperShows
         return hash('sha256', json_encode([$law->state, $law->blockers, $law->conditions, array_map(static fn ($one): array => [$one->type, $one->id, $one->version], $law->references)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
     }
 
-    /** It was worked out, and the answer is that it does not happen within the plan. */
-    private static function neverComes(array $figures, string $measure): bool
+    /**
+     * The lines without which the cash of a way is not known, in any case that was described of it.
+     *
+     * @return list<string>
+     */
+    private static function cashNotKnown(array $content, array $figures): array
     {
-        return in_array($measure, ['payback_months', 'break_even_month'], true) && self::value($figures, 'net_cash') !== null;
+        $names = [];
+
+        foreach ($content['alternatives'] as $way) {
+            $lines = array_column($way['plan']['lines'] ?? [], null, 'key');
+
+            foreach (array_filter($figures['alternatives'][$way['key']]['cases'] ?? []) as $case) {
+                foreach (['net_cash', 'lowest_cash'] as $name) {
+                    if (($case['figures'][$name]['value'] ?? null) === null) {
+                        $missing = array_unique(array_column($case['figures'][$name]['meta']['unknown'] ?? [], 'line'));
+                        array_push($names, ...($missing === [] ? [$way['title']] : array_map(static fn (string $key): string => $way['title'].': '.($lines[$key]['name'] ?? $key), $missing)));
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($names));
     }
 
+    /** Ways are laid beside each other only in one currency, from one month on, over as many months and at one rate. */
+    private static function notAlike(array $figures): bool
+    {
+        $terms = array_map(static fn (array $way): string => implode('|', [
+            $way['currency'], substr((string) $way['starts_on'], 0, 7), $way['months'], ($way['discount_rate']['percent'] ?? null) === null ? '' : bcadd((string) $way['discount_rate']['percent'], '0', 6),
+        ]), $figures['alternatives'] ?? []);
+
+        return count(array_unique($terms)) > 1;
+    }
+
+    /** A worse case that leaves as much as the plan, or a better one that leaves no more, is none. */
+    private static function areOutOfOrder(array $way): bool
+    {
+        $of = static fn (string $case, string $name): ?string => $way['cases'][$case]['figures'][$name]['value'] ?? null;
+        $isAsPlanned = static fn (string $case): bool => $of($case, 'net_cash') !== null
+            && array_filter(['net_cash', 'lowest_cash', 'profit'], static fn (string $name): bool => $of($case, $name) !== $of('base', $name)) === [];
+
+        return ($way['cases_in_order'] ?? null) === false || $isAsPlanned('worst') || $isAsPlanned('best');
+    }
+
+    /**
+     * The ways that were not chosen and bring more than the one that was. It is said beside the outcome and decides
+     * nothing: there may be a reason to go the other way.
+     *
+     * @return list<array{said: array<string, mixed>, needs: list<string>}>
+     */
+    private static function bringMore(array $content, array $figures): array
+    {
+        $said = [];
+        $of = static fn (string $way, string $name): ?string => $figures['alternatives'][$way]['cases']['base']['figures'][$name]['value'] ?? null;
+
+        foreach ($content['alternatives'] as $way) {
+            foreach ($way['key'] === $figures['chosen'] ? [] : ['npv', 'net_cash'] as $name) {
+                [$its, $ours] = [$of($way['key'], $name), $of($figures['chosen'], $name)];
+
+                if ($its !== null && $ours !== null && bccomp($its, $ours, 3) > 0) {
+                    $currency = ' '.$figures['alternatives'][$way['key']]['currency'];
+                    $said[] = ['said' => Said::of('strategy_chances.beside.brings_more', [
+                        'way' => $way['title'], 'measure' => Said::of('strategy_chances.measures.'.$name), 'its' => $its.$currency, 'ours' => $ours.$currency,
+                    ])->toKept(), 'needs' => []];
+
+                    break;
+                }
+            }
+        }
+
+        return $said;
+    }
+
+    /** Null where nothing can be told of it. */
     private static function isMet(array $figures, array $one): ?bool
     {
-        $value = self::value($figures, $one['measure']);
+        $value = self::decides($figures, $one['measure']);
 
         if ($value === null) {
-            return self::neverComes($figures, $one['measure']) ? false : null;
+            $why = $figures['alternatives'][$figures['chosen'] ?? '']['cases']['base']['figures'][$one['measure']]['meta']['why'] ?? null;
+
+            // It was worked out, and the answer is that it does not happen within the plan.
+            if (in_array($why, ['never_within_the_plan', 'never_covers_its_costs'], true)) {
+                return false;
+            }
+
+            if ($why !== 'nothing_was_out') {
+                return null;
+            }
+
+            // Money that was never out is back from the beginning.
+            $value = '0';
         }
 
         return (($one['at_least'] ?? null) === null || bccomp($value, $one['at_least'], 6) >= 0) && (($one['at_most'] ?? null) === null || bccomp($value, $one['at_most'], 6) <= 0);
     }
 
     /**
-     * The most money that is out at once, in the worse case where somebody described one.
+     * The most money that is out at once, in whichever case takes the most. Not known where one of them is not.
      *
      * @return array{amount: string, currency: string}|null
      */
     private static function needed(?array $chosen): ?array
     {
-        $lowest = ($chosen['cases']['worst'] ?? $chosen['cases']['base'] ?? null)['figures']['lowest_cash']['value'] ?? null;
+        $lowest = array_map(static fn (array $case): ?string => $case['figures']['lowest_cash']['value'] ?? null, array_values(array_filter($chosen['cases'] ?? [])));
 
-        return $lowest === null ? null : ['amount' => bccomp($lowest, '0', 3) < 0 ? bcmul($lowest, '-1', 3) : '0.000', 'currency' => $chosen['currency']];
+        if ($lowest === [] || in_array(null, $lowest, true)) {
+            return null;
+        }
+
+        $least = array_reduce($lowest, static fn (string $least, string $one): string => bccomp($one, $least, 3) < 0 ? $one : $least, '0.000');
+
+        return ['amount' => bcsub('0', $least, 3), 'currency' => $chosen['currency']];
     }
 
-    /** @return array{key: string, said: array<string, mixed>, needs: list<string>} */
-    private static function said(string $key): array
+    /**
+     * @param  array<string, string|array{en: string, ar: string}>  $with
+     * @return array{key: string, said: array<string, mixed>, needs: list<string>}
+     */
+    private static function said(string $key, array $with = []): array
     {
-        return ['key' => $key, 'said' => Said::of('strategy_chances.gaps.'.$key)->toKept(), 'needs' => []];
+        return ['key' => $key, 'said' => Said::of('strategy_chances.gaps.'.$key, $with)->toKept(), 'needs' => []];
     }
 }

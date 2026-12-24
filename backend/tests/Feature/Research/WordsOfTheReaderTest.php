@@ -27,7 +27,7 @@ final class WordsOfTheReaderTest extends TestCase
         $constants = static fn (string $class): array => array_values(array_filter((new ReflectionClass($class))->getConstants(), is_string(...)));
         $of = $constants(Observation::class);
         $natures = [Observation::FACT, Observation::STATEMENT, Observation::CLAIM, Observation::OPINION, Observation::MEASUREMENT, Observation::ESTIMATE];
-        $doubts = [Observation::SHOWS_ANOTHER_PRICE, Observation::FAR_FROM_BEFORE, Observation::SAID_TWICE_DIFFERENTLY];
+        $doubts = [Observation::SHOWS_ANOTHER_PRICE, Observation::FAR_FROM_BEFORE, Observation::SAID_TWICE_DIFFERENTLY, Observation::WITHOUT_TAX];
         self::assertCount(count($of) - 8, [...$natures, ...$doubts], 'a new nature or doubt needs a word, a new method a place in this sum');
 
         $codes = [

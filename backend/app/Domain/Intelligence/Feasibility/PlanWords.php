@@ -107,7 +107,7 @@ final class PlanWords
             $ar[] = $saidAr.' '.self::named($names, $lines, 'الشهر', 'وغيرها', '، ').'.';
         }
 
-        $noRate = array_intersect([MonthlyAmounts::NO_RATE, MonthlyAmounts::NO_RATE_DAY], array_keys($byReason)) !== [];
+        $noRate = array_intersect([MonthlyAmounts::NO_RATE, MonthlyAmounts::NO_RATE_DAY, MonthlyAmounts::NOBODYS_RATES], array_keys($byReason)) !== [];
 
         return Metric::missing(
             $noRate ? Unavailable::MISSING_EXCHANGE_RATE : Unavailable::NOBODY_RECORDED_IT,
@@ -199,6 +199,10 @@ final class PlanWords
             MonthlyAmounts::NO_RATE_DAY => [
                 "Nobody said the exchange rates of which day turn into {$plan->currency}:",
                 "لم يُحدَّد يوم أسعار الصرف للتحويل إلى {$plan->currency} لـ:",
+            ],
+            MonthlyAmounts::NOBODYS_RATES => [
+                "The books of the company do not stand in one Odoo account, so nobody can say whose exchange rates turn into {$plan->currency}:",
+                "دفاتر الشركة ليست في حساب Odoo واحد، فلا يُعرف بأي أسعار صرف يكون التحويل إلى {$plan->currency} لـ:",
             ],
             MonthlyAmounts::NO_LIFE => [
                 'Nobody said over how many months this outlay wears out:',

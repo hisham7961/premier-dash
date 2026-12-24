@@ -167,8 +167,8 @@ final class WhatPlansTellTest extends TestCase
         $this->say('POST', "plans/{$plan}/links", [...$its, 'item_key' => 'nowhere'])->assertStatus(422)->assertJsonPath('problems.0', 'item_not_there');
         $link = $this->say('POST', "plans/{$plan}/links", $its)->assertCreated()->assertJsonPath('data.links.0.record.title', 'Pier Cosmetics')->json('data.links.0.id');
         $this->assertSame('Growth', $this->readingAs($this->insider, fn (): array => app(PlanLinks::class)->of(StrategyParty::query()->findOrFail($party)))[0]['name']);
-        $named = collect($this->say('GET', 'plan-material')->assertOk()->json('data.can_hang'))->firstWhere('key', 'company')['text'] ?? '';
-        $this->assertNotContains($named, ['', 'company']);
+        $kinds = array_column($this->say('GET', 'plan-material')->assertOk()->json('data.can_hang'), 'text', 'key');
+        $this->assertNotContains($kinds['company'] ?? '', ['', 'company']);
         $this->say('DELETE', "plans/{$plan}/links/{$link}")->assertOk()->assertJsonPath('data.links', []);
     }
 

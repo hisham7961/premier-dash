@@ -35,7 +35,7 @@ return [
     'missing' => [
         'no_fit' => 'Nothing in the approved profile speaks for it yet.', 'no_profile' => 'The profile of the company was not approved yet.', 'nobody_said' => 'Nobody has said anything about this yet.', 'not_shown' => 'This rests on figures you do not see.',
         'not_worked_out' => 'This has not been worked out yet.', 'no_demand' => 'Nothing found shows demand, and nobody has judged it.', 'no_value_or_cost' => 'The least it may bring and the most it may cost are not both known.',
-        'two_currencies' => 'The two sums are in different currencies.', 'no_cost' => 'Nobody has said what it costs.', 'no_budget' => 'The profile names no budget to compare with.', 'no_window' => 'No day is known by which it has to be used.',
+        'two_periods' => 'What it may bring and what it may cost are told over different times.', 'two_currencies' => 'The two sums are in different currencies.', 'no_cost' => 'Nobody has said what it costs.', 'no_budget' => 'The profile names no budget to compare with.', 'no_window' => 'No day is known by which it has to be used.',
         'no_evidence' => 'Nothing was found for it yet.', 'law_not_researched' => 'The law of the country was not looked at.', 'law_not_permitted' => 'This rests on legal records you do not see.', 'law_off' => 'The legal part is switched off for this company.',
     ],
     'blockers' => [
@@ -47,6 +47,7 @@ return [
         'demand' => 'Demand', 'fit' => 'Fits the company', 'profitability' => 'Return on what it costs', 'ability' => 'Ability to do it', 'finance' => 'Within the budget', 'law' => 'Law', 'competition' => 'Room beside competitors', 'timing' => 'Timing', 'risk' => 'Low risk', 'evidence' => 'Evidence',
     ]],
     'gaps' => [
+        'cash_not_known' => 'The cash is not known, because an amount or its exchange rate is missing: :lines', 'ways_not_alike' => 'The ways cannot be compared: they differ in currency, first month, length or discount rate.', 'cases_not_in_order' => 'The worse case is not worse than the plan, or the better one not better.',
         'nothing_chosen' => 'No way is chosen besides doing nothing.', 'no_figures' => 'The chosen way has no figures.', 'counts_as_nought' => 'Something in the plan has no amount and counts as nought.', 'no_worse_case' => 'Nobody described what happens if it goes worse.',
         'nothing_but_assumptions' => 'Every amount is an assumption.', 'no_evidence' => 'No evidence is named.', 'capacity_not_known' => 'It is not known whether the capacity is enough.', 'tax_not_settled' => 'Nobody has said whether tax was looked at.',
         'no_criteria' => 'Nobody has said what has to be met to go ahead.', 'criterion_without_figure' => 'Something asked for has no figure to be measured by.', 'no_risks' => 'No risks are named.', 'no_stops' => 'Nobody has said when to stop.',
@@ -55,13 +56,14 @@ return [
     ],
     'against' => ['law_not_shown' => 'Whether the law allows it is not shown to you, so you see no outcome.', 'criterion' => 'What was asked of this is not met: :measure', 'capacity' => 'The capacity is not enough.'],
     'for' => ['criteria' => 'Every condition that was set (:count) is met by the figures given. That is no promise that they come true.'],
+    'beside' => ['brings_more' => 'By these figures ":way" brings more. :measure: :its against :ours.'],
     'measures' => ['npv' => 'Value today', 'irr' => 'Yearly return', 'roi' => 'Return on the money put in', 'payback_months' => 'Months until the money is back', 'break_even_month' => 'Month in which it carries itself', 'lowest_cash' => 'Lowest cash', 'net_cash' => 'Cash at the end', 'profit' => 'Profit'],
     'conditions' => [
         'owner' => 'Somebody answers for it.', 'evidence' => 'Something stands behind it.', 'fit' => 'It is said why it fits the company.', 'review_day' => 'A day to look at it again is set.', 'nothing_left_out' => 'The profile does not leave it out.',
         'demand' => 'Demand is judged, or it is said why nobody knows.', 'competition' => 'Competition is judged, or it is said why nobody knows.', 'capability' => 'Ability and effort are judged, or it is said why nobody knows.',
         'money' => 'Value and cost are judged, or it is said why nobody knows.', 'risks' => 'Risks are named, or it is said why nobody knows.', 'law' => 'The law of the country was looked at.', 'alternatives' => 'Other ways are named.',
         'paper' => 'There is a feasibility paper with figures.', 'no_gaps' => 'The paper lacks nothing.', 'paper_budget' => 'The paper names a budget.', 'evidence_holds' => 'No evidence it rests on was corrected.',
-        'yes_stands' => 'The approval stands: for the newest paper, and its last day is not over.', 'measured' => 'A figure came in, or somebody wrote down how it went.', 'lesson' => 'What was learned is written down.',
+        'law_stands' => 'The law does not forbid it and reads as it did in the paper.', 'evidence_still_holds' => 'No evidence it rests on was corrected.', 'yes_stands' => 'The approval stands: for the newest paper, and its last day is not over.', 'measured' => 'A figure came in, or somebody wrote down how it went.', 'lesson' => 'What was learned is written down.',
     ],
     'reopened' => 'Opened again by something new: :what', 'taken_up_again' => 'Taken up again by somebody.', 'joined' => 'Joined to: :title', 'sign' => ':title', 'paper' => 'Feasibility paper',
     'not_read' => ['not_over' => 'The days until :on are not over.', 'not_yet' => 'The books of these days were not read to the end yet. It is asked again.', 'not_one_number' => 'There is no single figure for these days.', 'other_currency' => 'The figure came in in another currency than the one agreed.'],
@@ -120,14 +122,18 @@ return [
         'lacks_nothing_left_out' => 'The approved profile leaves this out.', 'lacks_demand' => 'Judge demand first, or say why nobody knows.', 'lacks_competition' => 'Judge competition first, or say why nobody knows.', 'lacks_capability' => 'Judge ability and effort first, or say why nobody knows.',
         'lacks_money' => 'Judge value and cost first, or say why nobody knows.', 'lacks_risks' => 'Name the risks first, or say why nobody knows.', 'lacks_law' => 'The law of the country has to be looked at first.', 'lacks_alternatives' => 'Name the other ways first.', 'lacks_paper' => 'It takes a feasibility paper with figures first.',
         'lacks_no_gaps' => 'The paper still lacks something.', 'lacks_paper_budget' => 'The paper names no budget.', 'lacks_evidence_holds' => 'Evidence it rests on was corrected. Look at it first.', 'lacks_yes_stands' => 'There is no approval that stands for the newest paper.',
-        'lacks_measured' => 'No figure came in and nobody wrote down how it went.', 'lacks_lesson' => 'Write down what was learned first.',
+        'lacks_law_stands' => 'The law forbids it, or reads differently since the paper was written.', 'lacks_evidence_still_holds' => 'Evidence it rests on was corrected. Look at it first.', 'lacks_measured' => 'No figure came in and nobody wrote down how it went.', 'lacks_lesson' => 'Write down what was learned first.',
     ],
     'file' => [
         'title' => 'Feasibility paper: :name', 'columns' => ['section' => 'Section', 'item' => 'Item', 'detail' => 'Detail', 'amount' => 'Amount', 'currency' => 'Currency', 'basis' => 'Rests on', 'source' => 'Source'],
         'sections' => [
-            'about' => 'About the paper', 'summary' => 'Summary', 'verdict' => 'Outcome', 'gaps' => 'What is lacking', 'ways' => 'Ways', 'lines' => 'Amounts and assumptions', 'cases' => 'Figures', 'months' => 'Cash by month', 'capacity' => 'Capacity', 'law' => 'Law and tax',
+            'rests_on' => 'What the figures rest on', 'about' => 'About the paper', 'summary' => 'Summary', 'verdict' => 'Outcome', 'gaps' => 'What is lacking', 'ways' => 'Ways', 'lines' => 'Amounts and assumptions', 'cases' => 'Figures', 'months' => 'Cash by month', 'capacity' => 'Capacity', 'law' => 'Law and tax',
             'roadmap' => 'Steps', 'criteria' => 'Conditions to go ahead', 'risks' => 'Risks', 'stops' => 'When to stop', 'measures' => 'How it is measured', 'evidence' => 'Evidence',
         ],
+        'in_month' => 'In month :n', 'each_month' => 'Each month from :from to :to', 'changes_by' => 'Changes by :percent%, months between one change and the next: :every', 'paid_after' => 'Months until the money moves: :n', 'useful_life' => 'Useful life in months: :n',
+        'period' => 'Months of the plan', 'months_from' => ':n, from :on', 'discount_rate' => 'Discount rate', 'exchange_rate' => 'Exchange rate', 'sales_later' => 'Months the sales begin later: :n', 'not_described' => 'Nobody described it',
+        'is_enough' => ['yes' => 'Enough', 'no' => 'Not enough', 'unknown' => 'Not known whether it is enough'], 'is_met' => ['yes' => 'Met', 'no' => 'Not met', 'unknown' => 'Not known whether it is met'],
+        'kinds' => ['revenue' => 'Sales', 'variable_cost' => 'Costs that rise with sales', 'fixed_cost' => 'Fixed costs', 'outlay' => 'Money put in', 'working_capital' => 'Stock and working capital', 'residual' => 'What is got for it at the end'],
         'cases' => ['base' => 'Expected', 'best' => 'Better', 'worst' => 'Worse'],
         'version' => 'Version', 'opportunity' => 'Opportunity', 'written' => 'Written', 'review' => 'State of review', 'reviewed' => ['draft' => 'Draft, not approved', 'waiting' => 'Waiting for approval', 'approved' => 'This version is approved', 'older' => 'A newer version exists'], 'chosen' => 'chosen',
         'not_known' => 'Not known', 'at_the_start' => 'At the start', 'tax_settled' => 'Tax was looked at', 'tax_open' => 'Tax is still open', 'not_shown' => 'Not shown', 'answers' => 'Answers for it', 'budget' => 'Budget', 'until' => 'Until',

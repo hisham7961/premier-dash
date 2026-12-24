@@ -100,6 +100,93 @@ final class WhatIsFoundTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('problems', ['left_out_by_the_profile']);
     }
 
+    public function test_what_the_profile_leaves_out_since_stays_closed_whatever_is_seen_and_whoever_asks(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $this->baskets(6);
+        $this->findChances();
+        $one = $this->act($this->callAs($this->insider, 'GET', $this->chancesAt('/'.$this->chance('bundle')->id))->json('data'), 'POST', '/moves', ['to' => 'rejected', 'because' => 'We stop with oud.']);
+        $this->profiled([...self::usualProfile(), Section::EXCLUSIONS => [self::says('exclusion:oud', ['kind' => 'activity', 'name' => 'Oud oil', 'name_ar' => 'دهن العود'])]]);
+        $this->baskets(28, '2026-05');
+        $this->laterBy(1);
+        $this->findChances();
+        $now = $this->callAs($this->insider, 'GET', $this->chancesAt('/'.$one['id']))->json('data');
+        self::assertSame(['rejected', 1, 2], [$now['stage']['value'], $now['round'], count($now['signs'])], 'What was seen is kept, and opens nothing.');
+        $again = ['revision' => $now['revision'], 'to' => 'qualify', 'because' => 'Let us try.'];
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), $again)->assertUnprocessable()->assertJsonPath('problems', ['left_out_by_the_profile']);
+        $this->profiled(self::usualProfile());
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), $again)->assertOk()->assertJsonPath('data.stage.value', 'qualify');
+    }
+
+    public function test_what_was_seen_of_one_that_was_joined_is_nothing_new_to_the_one_it_was_joined_to(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $this->baskets(6);
+        $old = $this->act($this->begun(['title' => 'Rose and oud in one box']), 'POST', '/moves', ['to' => 'rejected', 'because' => 'We pack nothing together.']);
+        $this->findChances();
+        $this->act($this->callAs($this->insider, 'GET', $this->chancesAt('/'.$this->chance('bundle')->id))->json('data'), 'POST', '/join', ['into' => $old['id'], 'because' => 'The same case.']);
+        $now = fn (): array => $this->callAs($this->insider, 'GET', $this->chancesAt('/'.$old['id']))->json('data');
+        $this->laterBy(1);
+        $this->findChances();
+        self::assertSame(['rejected', 1, 1], [$now()['stage']['value'], $now()['round'], count($now()['signs'])]);
+
+        // Five times as many orders are something new, and open it.
+        $this->baskets(28, '2026-05');
+        $this->laterBy(1);
+        $this->findChances();
+        self::assertSame(['discover', 2], [$now()['stage']['value'], $now()['round']]);
+    }
+
+    public function test_a_line_that_grew_by_one_order_alone_is_no_opportunity_and_one_that_grew_by_many_is(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $its = $this->mirror('ours');
+        $products = array_map(static fn (int $n): int => $its->product('Product '.$n), range(1, 5));
+
+        foreach (['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'] as $month) {
+            foreach ($products as $n => $product) {
+                $its->order("O/{$month}/10/{$n}", $month.'-10', [['product' => $product]]);
+                $its->order("O/{$month}/20/{$n}", $month.'-20', [['product' => $product]]);
+            }
+        }
+
+        $its->order('LARGE', '2026-06-12', array_fill(0, 12, ['product' => $products[0]]));
+        $this->linesKnowTheirProducts();
+        $its->readEverything();
+        $this->findChances();
+        self::assertSame('nothing', $this->answers()['growing_product']);
+
+        foreach (range(1, 12) as $n) {
+            $its->order('MANY/'.$n, '2026-06-'.sprintf('%02d', $n), [['product' => $products[1]]]);
+        }
+
+        $this->linesKnowTheirProducts();
+        $this->laterBy(1);
+        $this->findChances();
+        self::assertSame(['Sell more of Product 2', 1], [$this->chance('more_of_product')->titled['en'], $this->unattended($this->ours, static fn (): int => StrategyOpportunity::query()->where('idea', 'more_of_product')->count())]);
+    }
+
+    public function test_a_customer_who_stopped_buying_shows_no_demand(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $its = $this->mirror('ours');
+        [$soap, $who] = [$its->product('Soap'), $its->partner('Al Noor Trading')];
+
+        foreach (['2026-05-20', '2026-05-27', '2026-06-03'] as $day) {
+            $its->order('N/'.$day, $day, [['product' => $soap]], ['partner' => $who]);
+        }
+
+        $this->linesKnowTheirProducts();
+        $its->readEverything();
+        $this->findChances();
+        $parts = array_column($this->callAs($this->insider, 'GET', $this->chancesAt('/'.$this->chance('win_back')->id))->json('data.score.parts'), null, 'key');
+        self::assertSame([null, 'strategy_chances.missing.no_demand'], [$parts['demand']['value'], $parts['demand']['missing']['key']]);
+    }
+
     public function test_nothing_is_found_in_books_that_were_not_read_and_nobody_is_told_that_there_was_nothing(): void
     {
         $this->chancesFrom();
@@ -276,9 +363,12 @@ final class WhatIsFoundTest extends TestCase
             'titled' => ['en' => 'Win back', 'ar' => 'استعادة عميل'], 'party_id' => $party->id, 'found_on' => '2026-07-06', 'last_seen_on' => '2026-07-06', 'confidence' => ['level' => 'unknown', 'because' => []],
         ]));
         [$first, $second] = [$make($goes), $make($stays)];
+        $before = $this->begun();
+        $this->unattended($this->ours, static fn (): int => StrategyOpportunity::query()->whereKey($before['id'])->update(['stage' => 'rejected', 'joined_to_id' => $first->id]));
         $this->unattended($this->ours, fn () => app(ChancesHear::class)->changed($this->ours, new Change(Change::PARTY, now(), 'strategy_parties', $goes->id, ['party:'.$stays->id])));
         [$first, $second] = $this->unattended($this->ours, static fn (): array => [$first->refresh(), $second->refresh()]);
         self::assertSame([$second->id, 'rejected'], [(int) $first->joined_to_id, $first->stage]);
         self::assertSame('discover', $second->stage);
+        self::assertSame((int) $second->id, (int) $this->unattended($this->ours, static fn (): mixed => StrategyOpportunity::query()->findOrFail($before['id'])->joined_to_id), 'What was joined to it before goes along.');
     }
 }

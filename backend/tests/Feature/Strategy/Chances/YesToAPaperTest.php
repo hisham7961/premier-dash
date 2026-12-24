@@ -10,16 +10,24 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Chances\ChancesTold;
 use App\Domain\Strategy\Chances\PaperDesk;
 use App\Domain\Strategy\Contracts\TowerAsk;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Evidence\EvidenceDraft;
+use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
+use App\Models\StrategyEvidence;
 use App\Models\StrategyOpportunityReading;
 use App\Models\StrategyPaperVersion;
+use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\ChancesInACompany;
 use Tests\TestCase;
 
@@ -126,6 +134,55 @@ final class YesToAPaperTest extends TestCase
         $no = $this->callAs($answers, 'POST', $this->chancesAt($move.'/refuse'), ['digest' => $one['waits_for']['digest'], 'note' => 'Not this year.'])->assertOk()->json('data');
         self::assertSame(['rejected', 'refused'], [$no['stage']['value'], $no['moves'][0]['state']['value']]);
         $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable();
+    }
+
+    public function test_work_begins_only_while_the_law_the_evidence_and_the_profile_still_allow_it(): void
+    {
+        $one = $this->begunOn($this->asked());
+        $to = fn (?User $by = null): TestResponse => $this->callAs($by ?? $this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), ['revision' => $this->read($one)['revision'], 'to' => 'in_progress']);
+        $blind = $this->another([...self::READS_ALL, P::STRATEGY_APPROVE]);
+
+        foreach ([LegalStanding::BLOCKED, LegalStanding::PARTLY_KNOWN] as $state) {
+            $this->theLawIs($state);
+            $to()->assertUnprocessable()->assertJsonPath('problems', ['lacks_law_stands']);
+        }
+
+        $this->theLawIs(LegalStanding::BLOCKED);
+        $this->laterBy(1);
+        $this->findChances();
+        $to($blind)->assertUnprocessable()->assertJsonPath('problems', ['lacks_something_not_shown']);
+
+        $this->theLawIs();
+        $this->profiled([...self::usualProfile(), Section::EXCLUSIONS => [self::says('exclusion:kw', ['kind' => 'market', 'name' => 'KW'])]]);
+        $to()->assertUnprocessable()->assertJsonPath('problems', ['lacks_nothing_left_out']);
+
+        $this->profiled(self::usualProfile());
+        $this->laterBy(1);
+        $this->findChances();
+        $under = $one['evidence']['rows'][0]['id'];
+        $corrects = fn (): StrategyEvidence => $this->unattended($this->ours, fn (): StrategyEvidence => app(EvidenceDesk::class)->keep($this->ours, new EvidenceDraft(
+            EvidenceKind::STATEMENT, ['text' => 'Nobody asks for it any more.', 'by' => $this->insider->name, 'language' => 'en'], Standing::OWNER_STATED, supersedes: $under,
+        )));
+        DB::beginTransaction();
+        $corrects();
+        $to()->assertUnprocessable()->assertJsonPath('problems', ['lacks_evidence_still_holds']);
+        DB::rollBack();
+        $to($blind)->assertOk()->assertJsonPath('data.stage.value', 'in_progress');
+    }
+
+    public function test_a_yes_to_begin_is_given_only_while_the_paper_it_rests_on_holds(): void
+    {
+        $one = $this->begunOn($this->asked(['until' => '2026-07-08']));
+        $one = $this->act($one, 'POST', '/moves', ['to' => 'in_progress', 'because' => 'Sign the lease.', 'is_outside' => true, 'person_id' => $this->insider->id]);
+        $yes = fn (): TestResponse => $this->callAs($this->another(), 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/approve'), ['digest' => $one['waits_for']['digest']]);
+        $this->theLawIs(LegalStanding::PARTLY_KNOWN);
+        $yes()->assertUnprocessable()->assertJsonPath('problems', ['law_is_read_otherwise_now']);
+        $this->theLawIs();
+        $this->travel(3)->days();
+        $yes()->assertUnprocessable()->assertJsonPath('problems', ['lacks_yes_stands']);
+        $this->travelBack();
+        $this->travelTo('2026-07-08 08:00:00');
+        $yes()->assertOk()->assertJsonPath('data.stage.value', 'in_progress');
     }
 
     public function test_whoever_may_not_read_the_law_changes_nothing_of_it_and_learns_nothing_of_it(): void
@@ -255,12 +312,18 @@ final class YesToAPaperTest extends TestCase
     }
 
     /** @return array<string, mixed> one that waits for the yes to its paper */
-    private function asked(): array
+    private function asked(array $changes = []): array
     {
         $one = $this->toPlan($this->begun());
-        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one))->assertCreated();
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one, $changes))->assertCreated();
 
         return $this->act($this->act($this->read($one), 'POST', '/moves', ['to' => 'plan']), 'POST', '/moves', ['to' => 'awaiting_approval']);
+    }
+
+    /** @return array<string, mixed> the same with the yes given */
+    private function begunOn(array $one): array
+    {
+        return $this->callAs($this->another(), 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/approve'), ['digest' => $one['waits_for']['digest']])->assertOk()->json('data');
     }
 
     /** @return array<string, mixed> */

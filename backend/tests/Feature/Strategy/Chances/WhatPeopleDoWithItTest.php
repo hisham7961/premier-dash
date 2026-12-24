@@ -87,6 +87,25 @@ final class WhatPeopleDoWithItTest extends TestCase
         self::assertSame(['discover', 1, [$unknown['id']]], $board['discover']);
     }
 
+    public function test_what_it_brings_and_what_it_costs_are_set_against_each_other_only_over_the_same_time(): void
+    {
+        $one = $this->begun();
+        $parts = function (array $value, array $cost) use (&$one): array {
+            foreach (['value' => $value, 'cost' => $cost] as $field => $its) {
+                $one = $this->act($one, 'PUT', '/says/'.$field, ['state' => 'known', 'basis' => 'assumed', 'currency' => 'KWD', ...$its]);
+            }
+
+            return array_map(static fn (array $part): ?string => $part['value'] ?? ($part['missing']['key'] ?? null), array_intersect_key(array_column($one['score']['parts'], null, 'key'), ['profitability' => 1, 'finance' => 1]));
+        };
+        $two = 'strategy_chances.missing.two_periods';
+        self::assertSame(['profitability' => $two, 'finance' => $two], $parts(['low' => '3000', 'over_months' => 36], ['low' => '1500', 'over_months' => 1]));
+        self::assertSame(['profitability' => $two, 'finance' => $two], $parts(['low' => '3000', 'over_months' => null], ['low' => '1500', 'over_months' => 1]));
+        // Twice the money over the same year, and 1500 of a budget of 9000.
+        self::assertSame(['profitability' => '100', 'finance' => '100'], $parts(['low' => '3000', 'over_months' => 12], ['low' => '1500', 'over_months' => 12]));
+        // What one month alone takes is above the budget, whatever the others take.
+        self::assertSame(['profitability' => $two, 'finance' => '0'], $parts(['low' => '30000', 'over_months' => 36], ['low' => '9001', 'over_months' => 1]));
+    }
+
     public function test_two_that_are_the_same_become_one_and_a_task_goes_to_somebody_of_the_company(): void
     {
         [$one, $other] = [$this->begun(), $this->begun(['title' => 'Open in Kuwait'])];
