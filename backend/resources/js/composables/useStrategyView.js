@@ -9,7 +9,7 @@ import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api/client.js';
 import { addressIn, namedIn, strategy } from '../api/strategy.js';
-import { inAddress as namesOf } from '../lib/strategy/filters.js';
+import { inAddress as namesOf, companiesIn } from '../lib/strategy/filters.js';
 import { useStrategyStore } from '../stores/strategy.js';
 import { fromTheFirstPage } from './useLegalScope.js';
 import { useResource } from './useResource.js';
@@ -115,7 +115,8 @@ export function useStrategyAddress() {
         if (onTheirWay > 0 || page.value === null) return;
         const { of, takes } = page.value;
         store.read(of === 'center' ? {} : route.query, takes, { alone: of === 'either' });
-        if (['either', 'group'].includes(of) && typeof route.query.entities === 'string') store.chooseSeveral(route.query.entities.split(',').map(Number).filter((id) => Number.isInteger(id) && id > 0));
+        const several = ['either', 'group'].includes(of) ? companiesIn(route.query.entities) : null;
+        if (several !== null) store.chooseSeveral(several);
     }, { immediate: true, flush: 'sync' });
 
     const wanted = computed(() => {

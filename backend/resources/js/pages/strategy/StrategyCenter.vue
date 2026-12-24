@@ -8,32 +8,24 @@
  */
 import { computed, onScopeDispose } from 'vue';
 import CenterFrame from '../../components/center/CenterFrame.vue';
-import CenterNav from '../../components/center/CenterNav.vue';
 import ClosedCenter from '../../components/strategy/ClosedCenter.vue';
 import PageBody from '../../components/PageBody.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import StrategyNav from '../../components/strategy/StrategyNav.vue';
 import ViewBar from '../../components/strategy/ViewBar.vue';
 import { strategy as api } from '../../api/strategy.js';
-import { useNamedPages } from '../../composables/useNamedPages.js';
-import { useOpenable } from '../../composables/useOpenable.js';
 import { useStrategyAddress } from '../../composables/useStrategyView.js';
-import { STRATEGY_CENTER, strategyNavigation } from '../../lib/strategy/center.js';
 import { whyClosed } from '../../lib/refusals.js';
 import { useStrategyStore } from '../../stores/strategy.js';
-import { useRoute } from 'vue-router';
 import { useI18n } from '../../i18n/index.js';
 
 const store = useStrategyStore();
-const route = useRoute();
-const opens = useOpenable();
 const { locale } = useI18n();
-const { ofStrategy } = useNamedPages();
 const { page, forget } = useStrategyAddress();
 
 store.enter();
 onScopeDispose(store.leave);
 
-const groups = computed(() => strategyNavigation(opens, route.path));
 const isOpenNow = computed(() => store.state === 'ready' && store.company !== null && store.isOpenFor(store.company));
 /** One search over the records of the company in view, and over every page by its name. */
 const ask = computed(() => (isOpenNow.value ? (params, signal) => api.search(store.company.id, params, signal) : null));
@@ -57,7 +49,7 @@ const closed = computed(() => {
 
 <template>
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
-    <template #nav><CenterNav :center="STRATEGY_CENTER" :groups="groups" :ask="ask" :named="ofStrategy" even-one /></template>
+    <template #nav><StrategyNav :ask="ask" /></template>
     <template v-if="isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0" #bar><ViewBar :page="page" /></template>
     <template v-if="closed" #instead>
       <PageBody>
