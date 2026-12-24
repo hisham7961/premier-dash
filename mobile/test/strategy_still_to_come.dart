@@ -8,4 +8,6 @@ const strategyStillToCome = <String>{
   'strategy.office',
   'strategy.briefings',
   'strategy.brief',
+  'strategy.officer',
+  'strategy.assistant',
 };

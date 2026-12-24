@@ -928,6 +928,16 @@
   "notes": "Server and web are tested.",
   "remaining": "The pages on the phone."
  },
+ "D01": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Officer/Mandates.php, app/Domain/Strategy/Officer/Material.php, app/Jobs/Strategy/TakeATurn.php, app/Domain/Ai/Agents/AgentRegistry.php",
+  "tests": [
+   "what_is_due_is_done_by_its_day_its_weight_and_what_it_spends",
+   "what_needs_a_person_is_a_closed_list_and_no_mandate_can_let_the_officer_do_it",
+   "a_question_on_strategy_goes_to_the_adviser_and_one_of_law_or_sales_does_not"
+  ],
+  "remaining": "The page is not built."
+ },
  "D02": {
   "state": "partial",
   "evidence": "app/Domain/Strategy/Discovery/LooksByItself.php, app/Domain/Strategy/Watching/WatchesByItself.php, app/Domain/Strategy/Watching/WatchVisits.php, resources/js/pages/strategy/look/WatchedPage.vue, resources/js/pages/strategy/look/CoveragePage.vue",
@@ -1070,6 +1080,59 @@
   ],
   "remaining": "Sites, channels, reputation, score and advice stand from the database to the web and the phone. The browser and the profile it leans on are rows of their own pieces."
  },
+ "S3.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Agents/AgentRegistry.php, app/Domain/Ai/Agents/StrategyTasks.php, app/Domain/Ai/Tools/Strategy/StrategyTools.php, app/Domain/Strategy/Officer/Rounds.php",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "no_specialist_names_a_tool_that_does_not_exist",
+   "every_tool_answers_in_both_languages_and_writes_nothing",
+   "a_worker_that_dies_loses_nothing_and_does_nothing_twice"
+  ]
+ },
+ "S3.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Duties.php, app/Domain/Strategy/Officer/Rounds.php, app/Providers/Strategy/TasksWithinTheMandate.php",
+  "tests": [
+   "every_piece_of_unattended_work_has_its_duty_and_its_name_in_both_languages",
+   "a_duty_that_is_left_off_is_not_done_also_where_it_already_waits",
+   "a_task_is_opened_unasked_for_only_where_the_mandate_lets_it_and_so_often_in_a_day"
+  ]
+ },
+ "S3.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Research/Limits/ResearchPauses.php",
+  "tests": [
+   "what_is_due_is_done_by_its_day_its_weight_and_what_it_spends",
+   "a_limit_of_the_day_leaves_the_rest_for_tomorrow_and_says_so",
+   "what_is_asked_first_waits_for_a_yes_while_the_rest_goes_on_and_a_yes_ends_with_the_right_to_it"
+  ]
+ },
+ "S3.4": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Officer/Kinds.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php",
+  "tests": [
+   "every_line_says_what_it_is_and_names_what_it_names",
+   "a_draft_is_an_offer_with_the_words_it_would_send_and_no_figure_of_a_model"
+  ],
+  "remaining": "The server tells them apart in every line. The tags on the page come with it."
+ },
+ "S3.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Material.php, app/Domain/Strategy/Officer/Terms.php, app/Http/Guardrails/GuardedGrant.php",
+  "tests": [
+   "what_needs_a_person_is_a_closed_list_and_no_mandate_can_let_the_officer_do_it",
+   "a_mandate_is_asked_for_by_one_person_and_approved_by_another_with_a_password"
+  ]
+ },
+ "S3.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/RemindsOfWhatWaits.php, app/Domain/Notifications/NotificationTypes.php",
+  "tests": [
+   "who_hears_is_reminded_once_outside_the_quiet_hours_and_only_of_what_they_may_answer",
+   "what_waits_for_an_answer_and_a_mandate_nobody_answers_for_stand_where_everybody_looks"
+  ]
+ },
  "S3.8": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Board/DecisionApproval.php, app/Domain/Strategy/Board/DecisionDigest.php, app/Domain/Strategy/Board/WhatChanged.php, tests/Feature/Strategy/Board/ADecisionLivesTest.php, resources/js/pages/strategy/board/RequestPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/decisions_screens.dart, mobile/test/strategy_board_test.dart",
@@ -1087,6 +1150,25 @@
   ],
   "notes": "Server, web and phone are tested.",
   "remaining": ""
+ },
+ "S3.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Http/Resources/Strategy/OfficerAnswer.php",
+  "tests": [
+   "one_that_breaks_is_said_to_have_failed_and_the_others_go_on_and_it_is_tried_three_times",
+   "what_is_asked_first_waits_for_a_yes_while_the_rest_goes_on_and_a_yes_ends_with_the_right_to_it",
+   "whoever_may_not_see_every_figure_is_told_that_a_piece_was_done_and_not_what_it_came_to"
+  ]
+ },
+ "S3.10": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Officer/MandateDesk.php, app/Domain/Strategy/Officer/Pausing.php, routes/strategy/cso.php, app/Http/Controllers/Api/V1/Strategy/Officer/MandateController.php",
+  "tests": [
+   "a_pause_holds_at_once_for_what_waits_in_the_queue_and_for_what_is_being_done",
+   "stopping_ends_the_day_and_the_mandate_and_only_an_approved_one_begins_again",
+   "a_mandate_is_asked_for_by_one_person_and_approved_by_another_with_a_password"
+  ],
+  "remaining": "The server is tested. The page is not built."
  },
  "S4.1": {
   "state": "tested",
@@ -3852,6 +3934,16 @@
   "notes": "Server and web are tested.",
   "remaining": "The pages on the phone."
  },
+ "S26.14": {
+  "state": "partial",
+  "evidence": "app/Http/Controllers/Api/V1/Strategy/Officer/WorkspaceController.php, app/Http/Controllers/Api/V1/AiChatController.php",
+  "tests": [
+   "the_history_of_the_workspace_is_the_part_of_the_one_history_that_is_about_this_company",
+   "the_workspace_opens_for_whoever_may_ask_and_names_the_right_that_is_missing",
+   "without_a_provider_nothing_is_worded_and_the_workspace_says_that_it_is_not_set_up"
+  ],
+  "remaining": "The page, its way from the main assistant and the offer of a draft in AnswerOffer.vue."
+ },
  "S27.1": {
   "state": "tested",
   "evidence": "app/Models/StrategyWatchlist.php, app/Models/StrategyWatchItem.php, app/Domain/Strategy/Watching/Watchlists.php, resources/js/pages/strategy/look/WatchlistsPage.vue, resources/js/pages/strategy/look/WatchlistPage.vue, mobile/lib/ui/screens/strategy/look/watch_screens.dart, mobile/lib/ui/screens/strategy/look/watch_forms.dart",
@@ -3977,6 +4069,16 @@
    "every_declared_permission_exists_in_a_migrated_database"
   ],
   "notes": "Which of them no address asks for yet is listed in PermissionCatalogueTest and shrinks with the pieces."
+ },
+ "S28.10": {
+  "state": "partial",
+  "evidence": "app/Domain/Ai/Privacy/Minimiser.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php, app/Domain/Ai/Wording/StrategyWriter.php, docs/v5/data/cso.md, docs/LIMITS.md",
+  "tests": [
+   "whoever_a_lookup_calls_by_name_is_declared_and_leaves_as_a_reference",
+   "a_text_holds_what_the_record_holds_and_the_names_leave_as_references",
+   "an_answer_closes_with_the_right_it_rested_on_with_the_center_and_with_the_company"
+  ],
+  "remaining": "Masking, the least that is sent and the privacy modes are tested. Conversations have no end of their own: they are kept until their owner deletes them, as before V5, and nobody has set a period."
  },
  "S28.11": {
   "state": "tested",
@@ -4114,6 +4216,16 @@
    "has the pages of the web, in its order, or says why one stays there"
   ],
   "notes": "The web half with the table of addresses, and the half of the phone."
+ },
+ "X32.1": {
+  "state": "partial",
+  "evidence": "app/Domain/Ai/Agents/ExecutiveRoles.php, app/Domain/Ai/Tools/Strategy/StrategyTools.php, app/Models/StrategyOfficerStep.php, app/Models/StrategyOfficerMandate.php",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "the_history_of_the_workspace_is_the_part_of_the_one_history_that_is_about_this_company",
+   "what_waits_in_the_queue_does_nothing_once_the_center_is_off"
+  ],
+  "remaining": "Lasting names, declared tools, memory by company, approvals, schedules, states and tasks are there. The page is not built."
  },
  "X33.1": {
   "state": "partial",
