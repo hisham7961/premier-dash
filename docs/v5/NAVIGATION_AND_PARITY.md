@@ -157,11 +157,15 @@ column by column. The page on the phone says so where somebody would look for it
 | Markets, one market | Adding a market and changing what it is; entering and replacing a number; costs and trying a price | A dozen fields that depend on the kind of market. A number is copied out of a report with its definition, its years and its address. What somebody said is written down on both |
 | Expansion, one paper | Writing and revising a paper, and trying other numbers on it | Its lines are a table with a column for each month |
 | Partners, one partner | Adding a business and describing it | What it handles, its risks and its contact are copied from its own pages |
+| Opportunity | Judging a side of it, with a range, a list of risks and the evidence behind it; joining two that are the same | Twelve forms, each with rows of its own, and evidence that is chosen out of what is kept |
+| Feasibility papers | Writing a paper and a new version of it | It is written part by part over the figures the server works out after each part, and kept only at the end |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
 addresses are confirmed, refused, archived and brought back on both. A market is followed and set aside, a gap is
 entered and judged, a paper on going in is made ready and its open points are given out as tasks, and the ten points
-of a partner are answered on both.
+of a partner are answered on both. An opportunity is written down, moved on, put off, turned down, approved with the
+password, refused and taken back on both, and so are its next step, its tasks, its evidence, the figures somebody
+counted and what was learned. A paper is read on both and taken along as a file.
 
 From the settings of the center the web also leads to the companies and their books and to the providers of AI.
 Both are set up on the web alone, as before.
