@@ -1,0 +1,64 @@
+{
+ "data": {
+  "free_limits": {
+   "pages": {
+    "run": 60,
+    "day": 400,
+    "month": 6000
+   },
+   "bytes": {
+    "run": 150000000,
+    "day": 1000000000,
+    "month": 15000000000
+   },
+   "seconds": {
+    "run": 1800,
+    "day": 14400,
+    "month": 220000
+   },
+   "renders": {
+    "run": 10,
+    "day": 60,
+    "month": 900
+   },
+   "searches": {
+    "run": 20,
+    "day": 120,
+    "month": 1800
+   }
+  },
+  "pause": null,
+  "ceilings": [
+   {
+    "id": 1,
+    "name": "Both companies in the Gulf",
+    "reaches_all": false,
+    "companies": [
+     {
+      "id": 7,
+      "name": "Rosalie Trading",
+      "name_ar": "روزالي للتجارة"
+     },
+     {
+      "id": 9,
+      "name": "Quiet Studio",
+      "name_ar": "الاستوديو الهادئ"
+     }
+    ],
+    "module": null,
+    "provider": null,
+    "month_usd": "80.0000",
+    "month_pages": 9000,
+    "is_on": true,
+    "because": null,
+    "by": "Omar Nassar",
+    "since": "2027-01-04T09:30:00+00:00"
+   }
+  ],
+  "may": {
+   "administer": true,
+   "set_ceilings": true,
+   "reach_all": true
+  }
+ }
+}

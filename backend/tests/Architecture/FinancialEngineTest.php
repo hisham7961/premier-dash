@@ -244,6 +244,8 @@ final class FinancialEngineTest extends TestCase
      * @var array<string, string>
      */
     private const FLOAT_IS_NOT_MONEY = [
+        // The part of a research budget that is spent, for a bar. The amounts beside it are decimal strings.
+        'Http/Support/ResearchSpendView.php' => 'a share of a limit',
         // An insight's rank among other insights. It orders a list for a reader; it is never
         // shown, exported or added to anything. The figures the insight reports are decimal
         // strings alongside it.

@@ -43,9 +43,14 @@ final class Prices
             return $mayBeFree ? ['number' => '0', 'currency' => $currency] : null;
         }
 
+        // A number of a program reads in one way only, and is a price where it is no larger than one can be.
+        if (! is_string($price)) {
+            return preg_match('/^\d{1,15}(?:\.\d{1,6})?$/D', $written) === 1 ? ['number' => $written, 'currency' => $currency] : null;
+        }
+
         // What a program is told is written with a point for the decimals. Three of them are also how a
         // thousand is written, which is asked below like any other text.
-        if (! is_string($price) || preg_match('/^\d{1,15}(?:\.(?:\d{1,2}|\d{4,6}))?$/', $written) === 1) {
+        if (preg_match('/^\d{1,15}(?:\.(?:\d{1,2}|\d{4,6}))?$/', $written) === 1) {
             return ['number' => $written, 'currency' => $currency];
         }
 

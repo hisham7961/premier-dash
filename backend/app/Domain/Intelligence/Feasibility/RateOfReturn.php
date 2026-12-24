@@ -88,7 +88,9 @@ final class RateOfReturn
      * Every yearly rate in per cent, lowest first, at which the money is worth nothing today.
      *
      * With one change of sign there is one such rate or it lies outside the span. With more there may be
-     * several or none, and they are looked for in steps of about one per cent a year.
+     * several or none, and they are looked for in steps of about one per cent a year. Where both ends of a step
+     * lie on one side of nought and the value turns between them, it is looked at where it turns: two rates may
+     * lie closer together than a step.
      *
      * @param  array<int, BigDecimal>  $flows
      * @return list<BigDecimal>
@@ -112,6 +114,7 @@ final class RateOfReturn
         }
 
         $rates = [];
+        $slopes = null;
         $left = $marks[0];
         $signLeft = self::presentValue($flows, $left)->getSign();
 
@@ -126,12 +129,51 @@ final class RateOfReturn
                 $rates[] = self::yearlyPercent($right);
             } elseif ($signLeft !== 0 && $signLeft !== $signRight) {
                 $rates[] = self::yearlyPercent(self::between($flows, $left, $right, $signLeft));
+            } elseif ($signLeft !== 0 && $changes > 1 && ($turn = self::turnTowardsNought($slopes ??= self::slopes($flows), $left, $right, $signLeft)) !== null) {
+                $there = self::presentValue($flows, $turn);
+
+                if ($there->abs()->isLessThan('0.0000000001')) {
+                    $rates[] = self::yearlyPercent($turn);
+                } elseif ($there->getSign() !== $signLeft) {
+                    $rates[] = self::yearlyPercent(self::between($flows, $left, $turn, $signLeft));
+                    $rates[] = self::yearlyPercent(self::between($flows, $turn, $right, -$signLeft));
+                }
             }
 
             [$left, $signLeft] = [$right, $signRight];
         }
 
         return array_reverse($rates);
+    }
+
+    /**
+     * How the value changes with the factor of a month, up to a multiple above nought: its sign is what counts.
+     *
+     * @param  array<int, BigDecimal>  $flows
+     * @return array<int, BigDecimal>
+     */
+    private static function slopes(array $flows): array
+    {
+        $slopes = [];
+
+        foreach ($flows as $month => $flow) {
+            $slopes[$month] = $flow->multipliedBy($month);
+        }
+
+        return $slopes;
+    }
+
+    /**
+     * Where the value comes nearest to nought between two factors at which it has the same sign, or null where
+     * it does not turn towards nought and away again between them.
+     *
+     * @param  array<int, BigDecimal>  $slopes
+     */
+    private static function turnTowardsNought(array $slopes, BigDecimal $left, BigDecimal $right, int $sign): ?BigDecimal
+    {
+        return self::presentValue($slopes, $left)->getSign() === -$sign && self::presentValue($slopes, $right)->getSign() === $sign
+            ? self::between($slopes, $left, $right, -$sign)
+            : null;
     }
 
     /** @param array<int, BigDecimal> $flows */

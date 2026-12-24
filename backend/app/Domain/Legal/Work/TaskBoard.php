@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * The only thing that writes a task.
@@ -266,7 +267,8 @@ final class TaskBoard
             $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
             $task->company_id === null ? null : (int) $task->company_id,
             (string) $task->kind,
-            $task->subject,
+            // Whoever hands it on may not open it themselves, and the person named is asked all the same.
+            $task->subject ?? (self::subjects()->kind((string) $task->kind) === null ? null : $task->subject()->withoutGlobalScopes()->first()),
         ) ?: self::against(self::askedForIn($task), $person);
     }
 
@@ -343,6 +345,38 @@ final class TaskBoard
 
             return $change();
         });
+    }
+
+    /**
+     * Several changes of one task as one: all of them are made on the row as it stands, or none is.
+     *
+     * Whoever calls asks its questions again inside, because the row can have been handed on since it was looked
+     * up, and writes the trail there.
+     *
+     * @param  Closure(Task): list<string>  $changes  what stands in the way, or nothing
+     * @return list<string>
+     */
+    public function together(Task $task, Closure $changes): array
+    {
+        DB::beginTransaction();
+
+        try {
+            HeldRow::now($task);
+            $problems = $changes($task);
+        } catch (Throwable $failed) {
+            DB::rollBack();
+
+            throw $failed;
+        }
+
+        if ($problems === []) {
+            DB::commit();
+        } else {
+            DB::rollBack();
+            $task->refresh();
+        }
+
+        return $problems;
     }
 
     /**

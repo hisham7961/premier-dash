@@ -15,12 +15,15 @@ return [
 
     'law' => [
         'activity_not_verified' => 'The activity ":activity" is not a verified activity of this company, so what a licence allows it there has to be confirmed.',
-        'not_permitted' => ':about: not permitted. :text',
-        'capped' => ':about: permitted up to :percent%. :text',
-        'depends' => ':about: permitted under limits. :text',
-        'open' => ':about: looked into, and the answer is still open.',
-        'asked' => ':about: :text',
-        'risk' => 'Possible risk: :text',
+        'not_permitted' => ':about: not permitted. :text (read on :day)',
+        'capped' => ':about: permitted up to :percent%. :text (read on :day)',
+        'depends' => ':about: permitted under limits. :text (read on :day)',
+        'open' => ':about: looked into on :day, and the answer is still open.',
+        'asked' => ':about: :text (read on :day)',
+        'risk' => 'Possible risk: :text (read on :day)',
+        'cost' => ':about, as read on :day',
+        'read_long_ago' => 'Some of this was last read on :day, more than :days days ago. Whether it has changed since is not known.',
+        'only_above' => 'No approved rules of :place itself are on record. The rules named here are those of what it is part of.',
         'missing' => [
             'nobody_has_researched_it' => ':about: nobody has researched it.',
             'nobody_has_reviewed_it' => ':about: researched, and nobody has reviewed it yet.',
@@ -59,6 +62,7 @@ return [
         'untitled' => 'Work on a strategy record',
         'yours' => 'To do: :title',
         'nobody_holds' => 'Nobody holds this work: :title',
+        'left_behind' => 'Whoever holds this work can no longer do it: :title',
     ],
 
     'problems' => [
@@ -77,6 +81,7 @@ return [
         'only_whoever_gives_it_may' => 'Calling this work off or moving its day is for whoever may give it out.',
         'target_on_is_no_day' => 'The day it is wanted by is no date.',
         'not_a_date' => 'The day it is wanted by is no date.',
+        'one_is_open_already' => 'Work of this kind is open on this record already, and it is not as it was asked for here.',
         'title_is_blank' => 'Say in a few words what there is to do.',
         'blocked_states_no_reason' => 'Say what is holding it up.',
         'this_kind_closes_on_evidence' => 'Say what was done before it is closed.',

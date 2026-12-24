@@ -410,6 +410,15 @@ return [
         'at_risk_days' => (int) env('LEGAL_AT_RISK_DAYS', 14),
 
         /*
+         * For how many days what somebody read about a country, and somebody else reviewed, counts as
+         * current when the strategic center asks whether anything stands in the way there. Older than
+         * that it is still told, with its day, and nothing is called clear on it. Chosen here: a year,
+         * because laws of tax and trade usually change with one. The rules approved in force have days
+         * of their own and do not age by this.
+         */
+        'research_current_days' => (int) env('LEGAL_RESEARCH_CURRENT_DAYS', 365),
+
+        /*
          * How many months back duties of periods that had ended before anybody looked are put on the
          * list. A distance chosen here and no period any law states, so the page says how far back
          * it was looked.

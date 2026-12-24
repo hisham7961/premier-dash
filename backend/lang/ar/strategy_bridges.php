@@ -14,12 +14,15 @@ return [
 
     'law' => [
         'activity_not_verified' => 'النشاط ":activity" ليس من الأنشطة المؤكدة لهذه الشركة، فيلزم التأكد مما يسمح به الترخيص هناك.',
-        'not_permitted' => ':about: غير مسموح. :text',
-        'capped' => ':about: مسموح حتى :percent%. :text',
-        'depends' => ':about: مسموح ضمن حدود. :text',
-        'open' => ':about: جرى بحثه ولم يُحسم الجواب بعد.',
-        'asked' => ':about: :text',
-        'risk' => 'خطر محتمل: :text',
+        'not_permitted' => ':about: غير مسموح. :text (بحسب ما قُرئ في :day)',
+        'capped' => ':about: مسموح حتى :percent%. :text (بحسب ما قُرئ في :day)',
+        'depends' => ':about: مسموح ضمن حدود. :text (بحسب ما قُرئ في :day)',
+        'open' => ':about: جرى بحثه في :day ولم يُحسم الجواب بعد.',
+        'asked' => ':about: :text (بحسب ما قُرئ في :day)',
+        'risk' => 'خطر محتمل: :text (بحسب ما قُرئ في :day)',
+        'cost' => ':about، بحسب ما قُرئ في :day',
+        'read_long_ago' => 'بعض ما ورد هنا قُرئ آخر مرة في :day، أي قبل أكثر من :days يومًا، ولا يُعرف إن كان قد تغيّر منذ ذلك الحين.',
+        'only_above' => 'لا توجد قواعد معتمدة خاصة بـ:place نفسها. القواعد المذكورة هنا هي قواعد ما تتبعه.',
         'missing' => [
             'nobody_has_researched_it' => ':about: لم يبحثه أحد.',
             'nobody_has_reviewed_it' => ':about: جرى بحثه ولم يراجعه أحد بعد.',
@@ -58,6 +61,7 @@ return [
         'untitled' => 'مهمة على سجل استراتيجي',
         'yours' => 'مطلوب منك: :title',
         'nobody_holds' => 'مهمة لم تُسند إلى أحد: :title',
+        'left_behind' => 'مهمة لم يعد بإمكان المسندة إليه تنفيذها: :title',
     ],
 
     'problems' => [
@@ -76,6 +80,7 @@ return [
         'only_whoever_gives_it_may' => 'إلغاء المهمة أو تغيير موعدها لمن يملك صلاحية إسنادها.',
         'target_on_is_no_day' => 'الموعد المطلوب ليس تاريخاً.',
         'not_a_date' => 'الموعد المطلوب ليس تاريخاً.',
+        'one_is_open_already' => 'توجد مهمة مفتوحة من هذا النوع على هذا السجل، وتفاصيلها تختلف عما طُلب هنا.',
         'title_is_blank' => 'اكتب بإيجاز ما المطلوب.',
         'blocked_states_no_reason' => 'اذكر ما الذي يعطلها.',
         'this_kind_closes_on_evidence' => 'اذكر ما الذي أُنجز قبل إغلاقها.',

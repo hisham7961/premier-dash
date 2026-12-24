@@ -52,28 +52,33 @@ final class XmlFiles
     {
         $top = SchemaTree::elements($page, '/*/*[local-name() = "channel"]')[0] ?? SchemaTree::elements($page, '/*')[0];
         $title = PlainWords::line(self::child($top, 'title'), 500);
-        $all = SchemaTree::elements($page, '//*[local-name() = "item" or local-name() = "entry"]');
+        // Only where a feed has them. Entries inside entries would have each read the whole rest again.
+        $all = SchemaTree::elements($page, '/*/*[local-name() = "item" or local-name() = "entry"]|/*/*[local-name() = "channel"]/*[local-name() = "item"]');
         $links = [];
         $lines = [(string) $title];
         $newest = null;
 
         foreach (array_slice($all, 0, self::MOST_ENTRIES) as $entry) {
             $name = PlainWords::line(self::child($entry, 'title'), 300);
-            $day = Facts::day(self::child($entry, 'pubDate') ?? self::child($entry, 'published') ?? self::child($entry, 'date') ?? self::child($entry, 'updated'));
+            $day = Facts::day(self::child($entry, 'pubDate') ?? self::child($entry, 'published') ?? self::child($entry, 'date'));
+            // An old entry with a corrected word is no news of today.
+            $edited = Facts::day(self::child($entry, 'updated') ?? self::child($entry, 'modified'));
             $to = $address->to(self::linkOf($page, $entry));
             $about = self::child($entry, 'videoId') === null ? 'entry' : 'video';
             $item = $facts->newItem();
             $more = ['publishedOn' => $day, 'excerpt' => $name];
             $facts->say($item, $about, $name, 'title', $name, Observation::FEED, $more);
             $facts->say($item, $about, $name, 'published', $day, Observation::FEED, $more);
+            // Beside a day of its own it says little: a film is "updated" with every view.
+            $facts->say($item, $about, $name, 'modified', $day === null ? $edited : null, Observation::FEED, $more);
             $facts->say($item, $about, $name, 'address', $to?->url, Observation::FEED, $more);
-            $views = SchemaTree::elements($page, './/*[local-name() = "statistics"]/@views/..', $entry)[0] ?? null;
+            $views = SchemaTree::elements($page, './*[local-name() = "group"]/*[local-name() = "community"]/*[local-name() = "statistics" and @views]', $entry)[0] ?? null;
             $facts->say($item, $about, $name, 'views', null, Observation::FEED, [...$more, 'number' => Facts::count($views?->getAttribute('views')), 'nature' => Observation::MEASUREMENT]);
             $lines[] = trim($day.' '.$name);
-            $newest = max($newest, $day);
+            $newest = max($newest, $day, $edited);
 
             if ($to !== null) {
-                $links[$to->url] = ['to' => $to->url, 'text' => $name === null ? null : mb_substr($name, 0, 160), 'rel' => 'entry', 'on' => $day];
+                $links[$to->url] = ['to' => $to->url, 'text' => $name === null ? null : mb_substr($name, 0, 160), 'rel' => 'entry', 'on' => $day ?? $edited];
             }
         }
 

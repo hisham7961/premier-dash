@@ -20,6 +20,9 @@ final class HostRules
     private const SAID = ['with_subdomains', 'closed_paths', 'may_render', 'kind', 'publisher', 'licence', 'terms_address',
         'excerpt_length', 'keep_days', 'keeps_wording', 'seconds_between', 'pages_a_day'];
 
+    /** A door of ours stands behind each language of its site as well: `/ar/web`, `/en_US/my`. */
+    private const LANGUAGE = '~^/[a-z]{2,3}(?:[_-][a-z0-9]{2,4})?(?:@[a-z]+)?(?=/)~i';
+
     public function __construct(private readonly OwnSystems $own, private readonly AuditLogger $audit) {}
 
     public function of(string $host): ResearchHost
@@ -35,7 +38,8 @@ final class HostRules
     public function whyNot(Address $address): ?array
     {
         foreach ($this->own->doors() as $host => $paths) {
-            if ($address->host === $host && array_any($paths, static fn (string $path): bool => self::isUnder($address->path, $path))) {
+            if ($address->host === $host && array_any($paths, static fn (string $path): bool => self::isUnder($address->path, $path)
+                || self::isUnder((string) preg_replace(self::LANGUAGE, '', $address->path), $path))) {
                 return [PageRead::REFUSED, Why::OWN_SYSTEM];
             }
         }
@@ -60,6 +64,33 @@ final class HostRules
         }
 
         return null;
+    }
+
+    /**
+     * Everything {@see self::whyNot()} refuses, as a list for a program that judges beside us and has no
+     * database: `/` is the whole site, `under` takes in every name below it.
+     *
+     * @return list<array{host: string, under: bool, paths: list<string>, languages: bool}>
+     */
+    public function closed(): array
+    {
+        $all = [];
+
+        foreach ($this->own->doors() as $host => $paths) {
+            $all[] = ['host' => (string) $host, 'under' => false, 'paths' => $paths, 'languages' => true];
+        }
+
+        foreach ((array) config('premier.research.never_hosts') as $never) {
+            $all[] = ['host' => (string) $never, 'under' => true, 'paths' => ['/'], 'languages' => false];
+        }
+
+        foreach (ResearchHost::query()->where('standing', '!=', ResearchHost::OPEN)->orWhereJsonLength('closed_paths', '>', 0)->orderBy('id')->get() as $rule) {
+            $paths = $rule->standing === ResearchHost::OPEN
+                ? array_map(static fn (string $path): string => '/'.trim($path, '/'), array_values((array) $rule->closed_paths)) : ['/'];
+            $all[] = ['host' => $rule->host, 'under' => (bool) $rule->with_subdomains, 'paths' => $paths, 'languages' => false];
+        }
+
+        return $all;
     }
 
     public function exclude(ResearchHost $host, string $because, User $by): void

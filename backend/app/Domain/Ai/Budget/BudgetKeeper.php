@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Budget;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Gateway\Charged;
+use App\Domain\Research\Limits\Ceilings;
+use App\Domain\Research\Limits\Errand;
+use App\Domain\Research\Limits\ResearchPauses;
 use App\Models\AiBudget;
 use App\Models\AiModel;
 use App\Models\AiSpend;
+use App\Models\ResearchCeiling;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -49,17 +54,41 @@ final class BudgetKeeper
     /** A hold older than this was abandoned by a request that died. */
     private const STALE_HOLD_MINUTES = 15;
 
+    /** Said where nobody approved that this company pays for it, which no waiting changes. */
+    public const NOTHING_ALLOWS_FOR_IT = [
+        'en' => 'No approved research budget of this company allows for this paid source.',
+        'ar' => 'لا توجد ميزانية بحث معتمدة لهذه الشركة تسمح بهذا المصدر المدفوع.',
+    ];
+
+    /** Said while somebody has the research standing still, which only somebody ends. */
+    public const RESEARCH_IS_PAUSED = [
+        'en' => 'Research is paused for this company, so nothing is paid for it until somebody lets it go on.',
+        'ar' => 'البحث متوقف مؤقتًا لهذه الشركة، فلا يُدفع عنه شيء إلى أن يُستأنف.',
+    ];
+
     /** Said where the ceiling for one request is what refused, and not a budget that is spent. */
     public const MORE_THAN_ONE_MAY_COST = [
         'en' => 'This would cost more than one request to the assistant may. Waiting will not help; ask for less, or have the ceiling raised.',
         'ar' => 'سيكلّف هذا أكثر مما يُسمح به للطلب الواحد إلى المساعد. الانتظار لا يُجدي؛ اطلب أقل، أو يُرفع السقف.',
     ];
 
+    private readonly Ceilings $ceilings;
+
+    private readonly ResearchPauses $pauses;
+
+    public function __construct(?Ceilings $ceilings = null, ?ResearchPauses $pauses = null)
+    {
+        $this->ceilings = $ceilings ?? new Ceilings;
+        $this->pauses = $pauses ?? app(ResearchPauses::class);
+    }
+
     /**
      * Hold the estimated cost of a call, or refuse.
      *
      * @param  int  $webSearches  how often the model may search the web for it, which is charged by the search
      * @param  string|null  $ceiling  the most one request may cost, where the owner set that for its routing profile
+     * @param  Errand|null  $for  the company and the work it is for. Then it is paid only where a budget a
+     *                            person approved for that company allows for the provider, and never by default
      *
      * @throws AiGatewayException
      */
@@ -71,60 +100,147 @@ final class BudgetKeeper
         ?string $purpose = null,
         int $webSearches = 0,
         ?string $ceiling = null,
+        ?Errand $for = null,
     ): Reservation {
+        if ($for !== null) {
+            $this->mustNotStandStill($for);
+        }
+
+        $row = [
+            'ai_model_id' => $model->id, 'user_id' => $user->id, 'state' => AiSpend::RESERVED, 'purpose' => $purpose,
+            ...$for === null ? [] : [...self::whose($for), 'provider' => $model->provider?->key, 'tokens_held' => $promptTokens + $completionTokens],
+            ...$webSearches === 0 ? [] : ['units' => ['searches' => $webSearches]],
+        ];
+
         // The mock provider is free and local. Nothing is held for it, so development and the
         // test suite never need a budget configured — and never spend anything either.
         if ($model->provider?->isMock() ?? false) {
-            return new Reservation(
-                AiSpend::query()->create([
-                    'ai_model_id' => $model->id,
-                    'user_id' => $user->id,
-                    'state' => AiSpend::RESERVED,
-                    'estimated_cost' => '0',
-                    'purpose' => $purpose,
-                    'reserved_at' => CarbonImmutable::now(),
-                ]),
-                '0',
-            );
+            return self::opened($row, '0');
         }
 
-        $budgets = $this->budgetsFor($user);
+        $budgets = $this->budgetsFor($user, $for);
         $estimate = $this->estimate($model, $promptTokens, $completionTokens, $budgets !== [] || $ceiling !== null, $webSearches);
         self::mustStayUnder($ceiling, BigDecimal::of($estimate));
+
+        if ($for !== null) {
+            $this->mustBeAllowed($for, $model, $estimate);
+        }
 
         if ($budgets === []) {
             // Nothing is capped, so nothing is held — but the call is still recorded, because a
             // budget set tomorrow should be able to say what last month cost.
-            return new Reservation(
-                AiSpend::query()->create([
-                    'ai_model_id' => $model->id,
-                    'user_id' => $user->id,
-                    'state' => AiSpend::RESERVED,
-                    'estimated_cost' => $estimate,
-                    'purpose' => $purpose,
-                    'reserved_at' => CarbonImmutable::now(),
-                ]),
-                $estimate,
-            );
+            return self::opened($row, $estimate);
         }
 
-        return DB::transaction(function () use ($budgets, $model, $user, $estimate, $purpose): Reservation {
+        return DB::transaction(function () use ($budgets, $row, $estimate, $for): Reservation {
             $this->sweepStaleHolds();
 
-            $this->mustFit($budgets, BigDecimal::of($estimate));
+            $this->mustFit($budgets, BigDecimal::of($estimate), tokens: (int) ($row['tokens_held'] ?? 0), runKey: $for?->runKey);
 
-            return new Reservation(
-                AiSpend::query()->create([
-                    'ai_model_id' => $model->id,
-                    'user_id' => $user->id,
-                    'state' => AiSpend::RESERVED,
-                    'estimated_cost' => $estimate,
-                    'purpose' => $purpose,
-                    'reserved_at' => CarbonImmutable::now(),
-                ]),
-                $estimate,
-            );
+            return self::opened($row, $estimate);
         });
+    }
+
+    /**
+     * Pay for one call of a source that is no model, as a search service: held and settled in one, at the
+     * price somebody wrote down. It counts whatever comes of the call.
+     *
+     * @return AiSpend|AiBudget|null the row, or the budget without room for it, or null where none allows for it
+     */
+    public function pay(Errand $for, string $cost, string $provider, User $payer): AiSpend|AiBudget|null
+    {
+        return DB::transaction(function () use ($for, $cost, $provider, $payer): AiSpend|AiBudget|null {
+            $this->sweepStaleHolds();
+
+            if (! $this->allows($for, $provider)) {
+                return null;
+            }
+
+            $full = $this->firstWithoutRoom($this->budgetsFor($payer, $for, $provider), BigDecimal::of($cost), runKey: $for->runKey);
+
+            return $full ?? AiSpend::query()->create([
+                ...self::whose($for), 'provider' => $provider, 'user_id' => $payer->id, 'state' => AiSpend::SETTLED, 'purpose' => 'research_search',
+                'estimated_cost' => self::held(BigDecimal::of($cost)), 'units' => ['searches' => 1], 'reserved_at' => CarbonImmutable::now(), 'settled_at' => CarbonImmutable::now(),
+            ]);
+        });
+    }
+
+    /**
+     * A model does what {@see self::pay()} has paid for already: the same row, held once and not twice, and
+     * settled or closed like any other. Null where the row is no such payment.
+     *
+     * @throws AiGatewayException where the model may cost more than was paid and there is no room for the rest
+     */
+    public function takeOver(int $paid, AiModel $model, User $user, int $promptTokens, int $completionTokens, int $webSearches = 0): ?Reservation
+    {
+        $row = AiSpend::query()->whereKey($paid)->where('state', AiSpend::SETTLED)->whereNull('ai_model_id')->whereNotNull('run_key')->where('cost_known', false)->first();
+
+        if ($row === null) {
+            return null;
+        }
+
+        $for = $row->errand();
+        $estimate = $this->estimate($model, $promptTokens, $completionTokens, true, $webSearches);
+        $wanted = BigDecimal::max($estimate, (string) $row->estimated_cost);
+        $this->mustBeAllowed($for, $model, $estimate);
+
+        DB::transaction(function () use ($row, $model, $user, $for, $wanted, $promptTokens, $completionTokens, $webSearches): void {
+            $tokens = $promptTokens + $completionTokens;
+            $this->mustFit($this->budgetsFor($user, $for, $model->provider?->key), $wanted, (int) $row->id, $tokens, $for->runKey);
+            $row->forceFill([
+                'state' => AiSpend::RESERVED, 'settled_at' => null, 'ai_model_id' => $model->id, 'user_id' => $user->id, 'provider' => $model->provider?->key,
+                'estimated_cost' => self::held($wanted), 'tokens_held' => $tokens, 'units' => ['searches' => $webSearches],
+            ])->save();
+        });
+
+        return new Reservation($row, self::held($wanted));
+    }
+
+    /** Whether a budget somebody approved for this company, and for this kind of work, names the provider among what it pays for. */
+    public function allows(Errand $for, string $provider): bool
+    {
+        $theirs = array_filter($this->budgetsFor(null, $for, $provider), static fn (AiBudget $one): bool => $one->research_budget_id !== null && $one->period === AiBudget::MONTHLY);
+        // The narrowest one that speaks of money decides what it is spent on. All of them bound how much.
+        usort($theirs, static fn (AiBudget $a, AiBudget $b): int => $b->narrowness() <=> $a->narrowness());
+
+        return in_array($provider, $theirs[0]->paid_sources ?? [], true);
+    }
+
+    /** Work over the company's own records goes on. @throws AiGatewayException */
+    private function mustNotStandStill(Errand $for): void
+    {
+        if (! $for->isInternal() && app(LegalEntityContext::class)->runOnly($for->companyId, fn () => $this->pauses->holding($for, isReading: false)) !== null) {
+            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'Research is paused for this company.', said: self::RESEARCH_IS_PAUSED);
+        }
+    }
+
+    /** @throws AiGatewayException */
+    private function mustBeAllowed(Errand $for, AiModel $model, string $estimate): void
+    {
+        // What runs on this server and is priced at nothing is paid by nobody.
+        if ($model->costKnown() && BigDecimal::of($estimate)->isZero()) {
+            return;
+        }
+
+        if (! $this->allows($for, (string) $model->provider?->key)) {
+            throw new AiGatewayException(
+                AiFailure::BUDGET_EXCEEDED,
+                'No approved research budget of this company allows for '.$model->provider?->key.'.',
+                said: self::NOTHING_ALLOWS_FOR_IT,
+            );
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private static function whose(Errand $for): array
+    {
+        return ['legal_entity_id' => $for->companyId, 'module' => $for->module, 'watchlist_id' => $for->watchlistId, 'run_key' => $for->runKey];
+    }
+
+    /** @param  array<string, mixed>  $row */
+    private static function opened(array $row, string $estimate): Reservation
+    {
+        return new Reservation(AiSpend::query()->create([...$row, 'estimated_cost' => $estimate, 'reserved_at' => CarbonImmutable::now()]), $estimate);
     }
 
     /**
@@ -143,14 +259,17 @@ final class BudgetKeeper
             return;
         }
 
-        $budgets = $this->budgetsFor($user);
+        $for = $reservation->row->errand();
+        $budgets = $this->budgetsFor($user, $for);
         $next = $this->estimate($model, $promptTokens, $completionTokens, $budgets !== [] || $ceiling !== null);
         $inAll = $reservation->charged()->plus($next);
         self::mustStayUnder($ceiling, $inAll);
 
-        DB::transaction(function () use ($budgets, $reservation, $inAll): void {
-            $this->mustFit($budgets, $inAll, $reservation->id());
-            $reservation->row->forceFill(['estimated_cost' => self::held($inAll)])->save();
+        $tokens = (int) $reservation->promptTokens() + (int) $reservation->completionTokens() + $promptTokens + $completionTokens;
+
+        DB::transaction(function () use ($budgets, $reservation, $inAll, $for, $tokens): void {
+            $this->mustFit($budgets, $inAll, $reservation->id(), $tokens, $for?->runKey);
+            $reservation->row->forceFill(['estimated_cost' => self::held($inAll), ...$for === null ? [] : ['tokens_held' => $tokens]])->save();
         });
 
         $reservation->goesOnWith($next);
@@ -224,24 +343,39 @@ final class BudgetKeeper
      *
      * @throws AiGatewayException
      */
-    private function mustFit(array $budgets, BigDecimal $wanted, ?int $except = null): void
+    private function mustFit(array $budgets, BigDecimal $wanted, ?int $except = null, int $tokens = 0, ?string $runKey = null): void
+    {
+        $full = $this->firstWithoutRoom($budgets, $wanted, $except, $tokens, $runKey);
+
+        if ($full === null) {
+            return;
+        }
+
+        $limit = BigDecimal::of((string) $full->limit_usd);
+
+        throw new AiGatewayException(
+            AiFailure::BUDGET_EXCEEDED,
+            'The '.$full->period.' AI budget of '.$limit->toScale(6, RoundingMode::HalfUp)
+                .' USD is spent: '.$this->spentIn($full, $except, $runKey)->toScale(6, RoundingMode::HalfUp).' already committed.'
+                .($except === null ? '' : ' This question needs '.self::held($wanted).' in all.'),
+        );
+    }
+
+    /** @param  list<AiBudget>  $budgets */
+    private function firstWithoutRoom(array $budgets, BigDecimal $wanted, ?int $except = null, int $tokens = 0, ?string $runKey = null): ?AiBudget
     {
         foreach ($budgets as $budget) {
             // Everyone reserving against this budget queues here. Without the lock, two
             // readers see the same remaining balance and both spend it.
             $locked = AiBudget::query()->whereKey($budget->id)->lockForUpdate()->firstOrFail();
-            $spent = $this->spentIn($locked, $except);
-            $limit = BigDecimal::of((string) $locked->limit_usd);
 
-            if ($spent->plus($wanted)->isGreaterThan($limit)) {
-                throw new AiGatewayException(
-                    AiFailure::BUDGET_EXCEEDED,
-                    'The '.$locked->period.' AI budget of '.$limit->toScale(6, RoundingMode::HalfUp)
-                        .' USD is spent: '.$spent->toScale(6, RoundingMode::HalfUp).' already committed.'
-                        .($except === null ? '' : ' This question needs '.self::held($wanted).' in all.'),
-                );
+            if ($this->spentIn($locked, $except, $runKey)->plus($wanted)->isGreaterThan((string) $locked->limit_usd)
+                || ($locked->limit_tokens !== null && $this->tokensIn($locked, $except, $runKey) + $tokens > $locked->limit_tokens)) {
+                return $locked;
             }
         }
+
+        return null;
     }
 
     /** @throws AiGatewayException */
@@ -371,69 +505,80 @@ final class BudgetKeeper
     }
 
     /**
-     * The budgets that apply to this user: the installation's, and their own.
+     * The budgets that apply to this user: the installation's, and their own. For an errand also those of
+     * the company it is for and the ceilings over it.
      *
-     * Both apply at once. The tighter one refuses first, which is the behaviour the owner
-     * expects from setting two numbers.
+     * All apply at once. The tightest one refuses first, which is the behaviour the owner
+     * expects from setting several numbers.
      *
-     * @return list<AiBudget>
+     * @param  string|null  $provider  who would be paid, where that is known. A budget for another one does not bind
+     * @return list<AiBudget> in one order for everybody, because they are locked in it
      */
-    public function budgetsFor(User $user): array
+    public function budgetsFor(?User $user, ?Errand $for = null, ?string $provider = null): array
     {
+        $over = $for === null ? [] : $this->ceilings->over($for->companyId)->modelKeys();
+
         return AiBudget::query()
             ->where('is_enabled', true)
-            ->where(function ($query) use ($user): void {
+            ->where(static function ($query) use ($user, $for, $over): void {
                 $query->where('scope', AiBudget::GLOBAL)
-                    ->orWhere(function ($inner) use ($user): void {
-                        $inner->where('scope', AiBudget::PER_USER)->where('user_id', $user->id);
-                    });
+                    ->when($user !== null, static fn ($any) => $any->orWhere(static fn ($own) => $own->where('scope', AiBudget::PER_USER)->where('user_id', $user?->id)))
+                    ->when($for !== null, static fn ($any) => $any->orWhere('legal_entity_id', $for?->companyId)->orWhereIn('research_ceiling_id', $over));
             })
+            ->orderBy('id')
             ->get()
+            ->filter(static fn (AiBudget $one): bool => $one->binds($for, $provider))
+            ->values()
             ->all();
     }
 
     /** Everything held or spent in this budget's current window, less one row where one is named. */
-    private function spentIn(AiBudget $budget, ?int $except = null): BigDecimal
+    private function spentIn(AiBudget $budget, ?int $except = null, ?string $runKey = null): BigDecimal
     {
-        $rows = $this->rowsIn($budget)->where('id', '<>', $except);
-        $total = BigDecimal::zero();
+        return BigDecimal::of((string) ($this->rowsIn($budget, $runKey)->when($except !== null, static fn ($rows) => $rows->where('id', '<>', $except))
+            ->sum(DB::raw(AiSpend::CHARGE)) ?: '0'));
+    }
 
-        foreach ($rows as $row) {
-            $total = $total->plus($row->charge());
-        }
-
-        return $total;
+    private function tokensIn(AiBudget $budget, ?int $except = null, ?string $runKey = null): int
+    {
+        return (int) $this->rowsIn($budget, $runKey)->when($except !== null, static fn ($rows) => $rows->where('id', '<>', $except))->sum(DB::raw(AiSpend::TOKENS));
     }
 
     /** The part of the committed total that is an estimate rather than a measurement. */
     private function unmeasuredIn(AiBudget $budget): BigDecimal
     {
-        $total = BigDecimal::zero();
-
-        foreach ($this->rowsIn($budget) as $row) {
-            if (! $row->cost_known) {
-                $total = $total->plus($row->charge());
-            }
-        }
-
-        return $total;
+        return BigDecimal::of((string) ($this->rowsIn($budget)->where('cost_known', false)->sum(DB::raw(AiSpend::CHARGE)) ?: '0'));
     }
 
-    /** @return Collection<int, AiSpend> */
-    private function rowsIn(AiBudget $budget): Collection
+    /** @return Builder<AiSpend> */
+    private function rowsIn(AiBudget $budget, ?string $runKey = null): Builder
     {
         $query = AiSpend::query()
             // A hold that has not settled is money that is going to be gone, so it counts the
             // same as money already spent. Counting only settled rows is how a burst of
             // concurrent requests passes a limit none of them individually exceeded.
-            ->whereIn('state', [AiSpend::RESERVED, AiSpend::SETTLED])
-            ->where('reserved_at', '>=', $budget->windowStart());
+            ->whereIn('state', [AiSpend::RESERVED, AiSpend::SETTLED]);
+
+        // A run has its own bound from its first call to its last, whichever month they fall in.
+        $budget->period === AiBudget::PER_RUN
+            ? $query->where('run_key', (string) $runKey)
+            : $query->where('reserved_at', '>=', $budget->windowStart());
+
+        foreach (['legal_entity_id', 'module', 'watchlist_id', 'provider'] as $bounds) {
+            $query->when($budget->getAttribute($bounds) !== null, static fn ($rows) => $rows->where($bounds, $budget->getAttribute($bounds)));
+        }
 
         if ($budget->scope === AiBudget::PER_USER) {
             $query->where('user_id', $budget->user_id);
         }
 
-        return $query->get();
+        if ($budget->research_ceiling_id !== null) {
+            $ceiling = ResearchCeiling::query()->findOrFail($budget->research_ceiling_id);
+            $under = $this->ceilings->companiesUnder($ceiling);
+            $under === null ? $query->whereNotNull('legal_entity_id') : $query->whereIn('legal_entity_id', $under);
+        }
+
+        return $query;
     }
 
     /**

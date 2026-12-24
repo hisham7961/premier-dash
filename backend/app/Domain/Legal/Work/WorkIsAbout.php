@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Work;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
@@ -12,6 +13,7 @@ use App\Models\BooksAuditFinding;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalAuditRemediationRequest;
+use App\Models\Scopes\NeedsScope;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,7 +46,7 @@ final readonly class WorkIsAbout
      * @param  list<string>  $openChecks
      * @param  list<int>  $companies
      */
-    private function __construct(private array $kinds, private array $closedAreas, private array $openChecks, private array $companies) {}
+    private function __construct(private array $kinds, private array $closedAreas, private array $openChecks, private array $companies, private ?User $reader) {}
 
     public static function to(?User $reader): self
     {
@@ -56,6 +58,7 @@ final readonly class WorkIsAbout
             )),
             $reader === null ? [] : app(OpenChecks::class)->openTo($reader),
             $reader === null ? [] : CompanyContext::openTo($reader),
+            $reader,
         );
     }
 
@@ -160,6 +163,11 @@ final readonly class WorkIsAbout
             (new LegalAuditRemediationRequest)->getMorphClass() => LegalAuditRemediationRequest::query()->where(fn (Builder $either): Builder => $either
                 ->whereNull('books_audit_finding_id')
                 ->orWhereIn('books_audit_finding_id', $this->findings()->select('books_audit_findings.id'))),
+            // A record that names what its reader has to hold keeps its words on the work about it too.
+            ...array_map(
+                fn (string $record): Builder => NeedsScope::openTo($record::query(), $this->reader, $this->reader === null ? [] : LegalEntityContext::grantedTo($this->reader)),
+                app(TaskSubjects::class)->withNeeds(),
+            ),
         ];
     }
 

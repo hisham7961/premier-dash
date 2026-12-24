@@ -133,6 +133,55 @@ final class TasksOfTheCenterApiTest extends TestCase
         $this->assertSame(Task::OPEN, Task::query()->withoutGlobalScopes()->findOrFail($this->task)->state);
     }
 
+    #[Test]
+    public function a_change_of_a_task_is_made_whole_and_written_down_or_not_at_all(): void
+    {
+        $before = DB::table('audit_logs')->count();
+        // Blocked without a reason is refused, and the day that came with it is not moved either.
+        $this->tell($this->giver, ['state' => Task::BLOCKED, 'target_on' => '2030-05-01'])->assertStatus(422)->assertJsonPath('details.0.code', 'blocked_states_no_reason');
+        $this->assertSame([Task::OPEN, null], array_values(Task::query()->withoutGlobalScopes()->findOrFail($this->task)->only(['state', 'target_on'])));
+        $this->assertSame($before, DB::table('audit_logs')->count());
+
+        $this->tell($this->giver, ['state' => Task::DONE, 'target_on' => '2030-05-01'])->assertOk()
+            ->assertJsonPath('data.state', Task::DONE)->assertJsonPath('data.target_on', '2030-05-01');
+        $this->assertSame($before + 1, DB::table('audit_logs')->count());
+    }
+
+    #[Test]
+    public function whoever_held_a_task_until_a_moment_ago_no_longer_says_how_it_goes(): void
+    {
+        $other = $this->holding('ours', [Permissions::STRATEGY_VIEW]);
+        $isHandedOn = false;
+        // Handed on after it was looked up and before the change is made.
+        Task::retrieved(function (Task $task) use (&$isHandedOn, $other): void {
+            if (! $isHandedOn) {
+                $isHandedOn = true;
+                DB::table('tasks')->where('id', $task->id)->update(['assigned_to' => $other->id]);
+            }
+        });
+
+        $this->tell($this->worker, ['state' => Task::DONE])->assertForbidden();
+        $this->assertTrue($isHandedOn);
+        $this->assertSame([Task::OPEN, null], array_values(Task::query()->withoutGlobalScopes()->findOrFail($this->task)->only(['state', 'completed_by'])));
+        $this->tell($other, ['state' => Task::DONE])->assertOk();
+    }
+
+    #[Test]
+    public function a_task_in_the_name_of_a_closed_account_is_listed_as_nobodys_and_says_so(): void
+    {
+        $this->actingAs($this->giver)->getJson($this->at('?whose=nobody'))->assertOk()->assertJsonPath('data', []);
+        $this->actingAs($this->giver)->getJson($this->at())->assertJsonPath('data.0.holder_can_do_it', true);
+        $this->worker->forceFill(['is_active' => false])->save();
+
+        foreach (['', '?whose=nobody'] as $asked) {
+            $this->actingAs($this->giver)->getJson($this->at($asked))->assertOk()
+                ->assertJsonPath('data.0.id', $this->task)->assertJsonPath('data.0.assignee_name', $this->worker->name)->assertJsonPath('data.0.holder_can_do_it', false);
+        }
+
+        $this->tell($this->giver, ['state' => Task::CANCELLED])->assertOk()->assertJsonPath('data.holder_can_do_it', null);
+        $this->actingAs($this->giver)->getJson($this->at('?whose=nobody&state=settled'))->assertOk()->assertJsonPath('data', []);
+    }
+
     /** @param  list<string>  $permissions */
     private function holding(string $books, array $permissions): User
     {

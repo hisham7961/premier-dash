@@ -6,6 +6,8 @@ namespace App\Domain\Research\Way;
 
 use App\Domain\Research\PageRead;
 use App\Domain\Research\RendersPages;
+use App\Domain\Research\Rules\HostRules;
+use App\Domain\Research\Rules\RobotsDesk;
 use App\Domain\Research\Search\AdapterDesk;
 use App\Domain\Research\Why;
 use App\Domain\Support\CappedBody;
@@ -31,13 +33,16 @@ final class BrowserService implements RendersPages
         'no_connection' => [PageRead::FAILED, Why::NO_CONNECTION],
         'certificate' => [PageRead::FAILED, Why::CERTIFICATE],
         'not_an_address' => [PageRead::REFUSED, Why::NOT_AN_ADDRESS],
+        'closed' => [PageRead::REFUSED, Why::PATH_CLOSED],
+        'robots' => [PageRead::REFUSED, Why::ROBOTS],
+        'goes_round' => [PageRead::FAILED, Why::TOO_MANY_REDIRECTS],
         'busy' => [PageRead::PAUSED, Why::BROWSER_BUSY],
     ];
 
     /** Its own overhead: a page with every sign written out as six, and what stands round it. */
     private const ROOM = 7;
 
-    public function __construct(private readonly AdapterDesk $desk) {}
+    public function __construct(private readonly AdapterDesk $desk, private readonly HostRules $rules, private readonly RobotsDesk $robots) {}
 
     public static function isSetUp(): bool
     {
@@ -64,6 +69,8 @@ final class BrowserService implements RendersPages
             $answer = $this->service($seconds + 10)->withOptions($body->options())->post('/render', [
                 'address' => $address->url, 'agent' => Door::signature(), 'seconds' => $seconds,
                 'bytes' => $most, 'requests' => (int) config('premier.research.render_requests'),
+                // A page can ask for any address, and is given none that would not be read here either.
+                'closed' => ['hosts' => $this->rules->closed(), 'robots' => $this->robots->kept($this->rules->of($address->host))->lines ?? []],
             ]);
             $told = json_decode((string) $body->of($answer), true, 8);
         } catch (Throwable) {
@@ -92,7 +99,7 @@ final class BrowserService implements RendersPages
         $headers = array_filter((array) ($told['headers'] ?? []), is_string(...));
 
         // What it hands over is a page that has been read, in the letters of this program.
-        return new Arrival($at, null, (int) ($told['status'] ?? 0), $told['html'], ['content-type' => 'text/html; charset=utf-8'] + $headers, bytes: $bytes, milliseconds: $took);
+        return new Arrival($at, null, (int) ($told['status'] ?? 0), $told['html'], ['content-type' => 'text/html; charset=utf-8'] + $headers, bytes: $bytes, milliseconds: $took, isWhole: ($told['complete'] ?? false) === true);
     }
 
     /** Whether it answers, and whether it keeps its pages in a cell. Asked by a job, because only the worker reaches it. */

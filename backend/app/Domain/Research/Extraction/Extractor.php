@@ -21,7 +21,7 @@ use Throwable;
 final class Extractor
 {
     /** Goes up when more or other facts are read, so that a page that stayed the same is read again once. */
-    public const VERSION = 1;
+    public const VERSION = 2;
 
     /** How a page speaks to a program that reads it and not to a person. */
     private const ORDERS = '~\b(?:ignore|disregard|forget)\b.{0,40}\b(?:previous|prior|above|earlier|all|your)\b.{0,30}\b(?:instructions?|prompts?|rules)\b|\b(?:system|developer) prompt\b|\byou are (?:now )?an? (?:ai|assistant|language model|llm)\b|\b(?:ai|llm|language model|chatgpt|assistant)s?\b.{0,40}\b(?:must|should|are instructed to)\b|<\|?(?:im_start|system)\|?>|(?:تجاهل|انس|لا تتبع).{0,40}(?:التعليمات|الاوامر|الأوامر|التوجيهات)~isu';
@@ -68,7 +68,11 @@ final class Extractor
 
         foreach ([
             static fn () => $markup->read(SchemaTree::jsonLd($page)),
-            static fn () => $between->read(SchemaTree::microdata($page)),
+            static function () use ($page, $between, &$signs): void {
+                [$things, $isCut] = SchemaTree::microdata($page);
+                $isCut && $signs[] = Extracted::NOT_ALL_READ;
+                $between->read($things);
+            },
             static fn () => self::openGraph($meta, $facts),
             static fn () => Tables::read($page, $shown, $facts),
             static fn () => self::alternates($page, $address, $facts),

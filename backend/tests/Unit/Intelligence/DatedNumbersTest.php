@@ -54,6 +54,22 @@ class DatedNumbersTest extends TestCase
     }
 
     #[Test]
+    public function a_day_no_calendar_has_and_a_number_nobody_writes_out_are_left_out_and_counted(): void
+    {
+        $outlook = $this->months([
+            ['2026-01-31', '1'], ['2026-02-31', '2'], ['2026-04-31', '3'], ['2026-04-301', '4'], ['2026-04-02', '1e1000000000'], ['2026-04-03', '7/2'],
+            ['2026-05-04T10:00:00Z', ' 5.50 '],
+        ]);
+        $told = array_column($outlook->jsonSerialize()['left_out'], null, 'why');
+
+        // Neither March nor May takes the number of a day February and April do not have.
+        $this->assertSame(['2026-01-01', '2026-05-01'], $outlook->history->buckets());
+        $this->assertSame('5.50', (string) $outlook->history->values()[1]);
+        $this->assertSame(3, $told['no_day']['count']);
+        $this->assertSame(['2026-04-02', '2026-04-03'], $told['no_value']['days']);
+    }
+
+    #[Test]
     public function under_four_periods_there_is_no_projection_and_it_says_so(): void
     {
         $outlook = $this->months([['2026-03-01', '1'], ['2026-04-01', '2'], ['2026-05-01', '3']]);

@@ -43,5 +43,9 @@ final class SearchWhy
 
     public const NOT_ALLOWED_TO_PAY = 'only_free_ways_were_asked';
 
+    public const WITHOUT_COUNTRY = 'searched_without_the_country';
+
+    public const WITHOUT_LANGUAGE_AND_COUNTRY = 'searched_without_language_and_country';
+
     public const ONLY_KNOWN_PLACES = 'only_known_places_were_searched';
 }

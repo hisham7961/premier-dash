@@ -748,6 +748,16 @@
    "nothing_in_the_center_writes_to_anybody_outside"
   ]
  },
+ "D09": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Limits/RunAllowance.php, app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
+  "tests": [
+   "without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on",
+   "tokens_the_run_and_the_day_are_bounds_of_their_own",
+   "one_company_never_spends_the_budget_of_another"
+  ],
+  "notes": "Limits by company, kind of work, watchlist and provider. The phone page is wave C."
+ },
  "S4.1": {
   "state": "tested",
   "evidence": "tests/Architecture/StrategyBoundaryTest.php, tests/Architecture/ModuleBoundaryTest.php, app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Ports/OwnBooksFigures.php",
@@ -791,6 +801,98 @@
   "tests": [
    "every_entry_of_a_piece_is_given_what_is_known_of_the_company"
   ]
+ },
+ "S5.1": {
+  "state": "partial",
+  "evidence": "backend/resources/js/lib/strategy/center.js, backend/resources/js/components/SideNav.vue",
+  "tests": [
+   "what somebody may not open is not in their navigation, and without a page there is no way in"
+  ],
+  "remaining": "The control tower itself, which the entry opens. Until it stands the entry opens the first page its reader may."
+ },
+ "S5.2": {
+  "state": "partial",
+  "evidence": "backend/resources/js/lib/strategy/sitemap.js, backend/resources/js/i18n/strategy/web.en.js",
+  "tests": [
+   "every group has its name in both languages, and a page stands in the group and place the map gives it",
+   "the document of the navigation names every page of the map at the address it has"
+  ],
+  "remaining": "The pages, which come with their pieces. Groups, places and addresses stand."
+ },
+ "S5.3": {
+  "state": "partial",
+  "evidence": "backend/resources/js/lib/strategy/pages/, backend/resources/js/components/strategy/TowerCard.vue, backend/resources/js/components/strategy/LawCard.vue",
+  "tests": [
+   "every page has its name in both languages, and the server knows it at the same address",
+   "a card of the tower that knows nothing is no good news, and leads only where its reader may go",
+   "the law is told as it stands, with what is known of its costs and never a total"
+  ],
+  "remaining": "The summaries on the pages of the pieces. The parts they are drawn with stand."
+ },
+ "S5.4": {
+  "state": "tested",
+  "evidence": "backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/resources/js/components/strategy/ViewBar.vue, backend/resources/js/components/strategy/SeveralCompanies.vue",
+  "tests": [
+   "somebody_chooses_between_their_own_companies_and_is_told_which_are_closed_to_them_and_which_are_off",
+   "somebody who may not compare is offered one company at a time",
+   "several companies are named, cost their permissions, and are never taken from what is chosen elsewhere"
+  ]
+ },
+ "S5.5": {
+  "state": "tested",
+  "evidence": "backend/resources/js/lib/strategy/filters.js, backend/resources/js/components/strategy/ViewSheet.vue, backend/app/Domain/Strategy/Center/WhatToNarrowBy.php",
+  "tests": [
+   "what a page is narrowed to is taken up by the button, together, and stands in its address",
+   "a_page_can_be_narrowed_to_what_the_approved_profile_names_and_this_reader_may_see"
+  ],
+  "notes": "Each page says which it takes."
+ },
+ "S5.6": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Strategy/Center/CenterSearch.php",
+  "tests": [
+   "the_search_asks_every_part_about_the_company_in_view_and_groups_what_they_find"
+  ],
+  "remaining": "Each piece tags what it can be searched for. The search and its rights stand."
+ },
+ "S5.7": {
+  "state": "partial",
+  "evidence": "backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/resources/js/components/strategy/SavedViews.vue, backend/app/Models/StrategySavedView.php",
+  "tests": [
+   "a view is saved with its page and what it is narrowed to, and opened at its address",
+   "a_saved_view_is_its_owners_and_belongs_to_one_company",
+   "an address that names nobody is written out, so that it can be handed on"
+  ],
+  "remaining": "Conversations, which come with the workspace of the strategic officer."
+ },
+ "S5.8": {
+  "state": "tested",
+  "evidence": "backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/routes/strategy/web.php",
+  "tests": [
+   "an answer about the company that was left is dropped when it comes late",
+   "nothing of the first company stays while the second is still thinking",
+   "behind_the_door_the_named_company_is_in_scope_and_no_other_whatever_was_chosen"
+  ]
+ },
+ "S5.9": {
+  "state": "partial",
+  "evidence": "backend/resources/js/components/strategy/, backend/resources/js/i18n/strategy/",
+  "tests": [
+   "the same in Arabic, with the sentence of the server in its own words",
+   "every page has its name in both languages, and the server knows it at the same address"
+  ],
+  "remaining": "The pages of the pieces, each to be looked at. The frame and every shared part were, in both languages, light and dark, at 1280 and 375 pixels."
+ },
+ "S5.10": {
+  "state": "partial",
+  "evidence": "backend/resources/js/components/strategy/ChartFigure.vue, backend/resources/js/components/strategy/ScatterPlot.vue, backend/resources/js/components/strategy/StepMatrix.vue, backend/resources/js/components/strategy/CompareTable.vue, backend/resources/js/components/strategy/ScoreCard.vue",
+  "tests": [
+   "a point with one unknown value is in the list and not in the picture",
+   "a chart is one of the application",
+   "things side by side: one that is not known says so in its own cell",
+   "a score says its share, what stands in the way beside a high value, and leaves a missing part unknown"
+  ],
+  "remaining": "The pages of the pieces that use them."
  },
  "S5.11": {
   "state": "tested",
@@ -1043,6 +1145,102 @@
   ],
   "remaining": "Pages and what is read off them come with piece fetch and budgets with spend. The rule that holds them apart reads their tables once they are merged."
  },
+ "S23.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Limits/ResearchBudgets.php, app/Domain/Strategy/Spend/BudgetDesk.php, app/Domain/Strategy/Spend/CeilingDesk.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php, tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php",
+  "tests": [
+   "a_budget_for_one_kind_of_work_or_one_watchlist_bounds_nothing_else",
+   "research_keeps_to_the_hours_of_the_company_and_to_the_last_day_that_was_approved",
+   "money_in_another_currency_is_kept_as_it_was_said_and_bounds_in_dollars_at_the_rate_of_the_day",
+   "what_one_company_spent_is_missing_for_the_others_under_the_same_ceiling"
+  ],
+  "notes": "The form on the page has every part but the choice of a watchlist, which the server takes; the list to choose from comes with the watchlists."
+ },
+ "S23.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Limits/FreeLimits.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
+  "tests": [
+   "without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on"
+  ],
+  "notes": "Paid search and paid models are off for each company until a budget that names them is approved."
+ },
+ "S23.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Limits/RunAllowance.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
+  "tests": [
+   "without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on",
+   "while_research_is_paused_nobody_pays_for_it_and_work_over_own_records_goes_on"
+  ],
+  "notes": "Nothing in the code subscribes, signs up or buys. A missing key of a search service is the business of the adapters of piece fetch."
+ },
+ "S23.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Routing/ModelAdvice.php, app/Domain/Ai/Routing/Router.php, tests/Feature/Ai/ModelAdviceTest.php",
+  "tests": [
+   "a_model_that_clearly_answers_better_is_proposed_and_put_first_by_a_person_alone",
+   "with_too_few_answers_it_says_that_it_cannot_propose",
+   "one_that_keeps_data_less_safe_or_is_behind_in_arabic_is_never_proposed",
+   "one_that_may_not_see_such_data_is_not_proposed"
+  ],
+  "notes": "The size of the context is asked by the router and not weighed in the proposal. Sorting and summing up have no benchmark, which is said."
+ },
+ "S23.5": {
+  "state": "tested",
+  "evidence": "app/Http/Support/ResearchSpendView.php, resources/js/pages/strategy/spend/BudgetPage.vue, tests/Feature/Strategy/Spend/BudgetPageTest.php",
+  "tests": [
+   "what_the_provider_reported_and_what_is_our_estimate_are_told_apart",
+   "copies_that_were_there_already_repeated_tries_and_failures_are_counted"
+  ],
+  "notes": "Kept copies, retries and failures are counted from what the piece fetch reports through heard()."
+ },
+ "S23.6": {
+  "state": "partial",
+  "evidence": "app/Domain/Research/Limits/Consumption.php, tests/Feature/Strategy/Spend/BudgetIsAskedForTest.php",
+  "tests": [
+   "nobody_reaches_a_budget_of_a_company_they_do_not_hold",
+   "one_company_never_spends_the_budget_of_another"
+  ],
+  "notes": "Budgets, use and cost stay with the company. Prompts, caches, vectors and results belong to the pieces fetch, know and cso.",
+  "remaining": "Budgets, use and cost stay with the company. Prompts, caches, vectors and results belong to the pieces fetch, know and cso."
+ },
+ "S23.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
+  "tests": [
+   "two_who_reach_for_the_last_cent_do_not_both_get_it",
+   "the_ledger_is_locked_before_it_is_added_up",
+   "a_search_that_was_paid_stays_paid_when_what_comes_after_it_fails",
+   "a_month_that_ends_while_a_run_goes_on_charges_each_month_with_its_own_calls",
+   "when_it_is_used_up_the_research_does_what_was_approved"
+  ],
+  "notes": "What it means to leave the rest for the next day is said to the caller (usedUp()->again); the caller queues it."
+ },
+ "S23.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
+  "tests": [
+   "a_provider_that_is_not_among_the_paid_sources_is_never_asked_instead"
+  ],
+  "notes": "What data may go to a provider is held by the router as before."
+ },
+ "S23.9": {
+  "state": "partial",
+  "evidence": "app/Http/Support/ResearchSpendView.php, tests/Feature/Strategy/Spend/BudgetPageTest.php",
+  "tests": [
+   "what_the_month_comes_to_is_said_with_its_method_and_not_from_a_few_days",
+   "what_the_provider_reported_and_what_is_our_estimate_are_told_apart"
+  ],
+  "notes": "Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet.",
+  "remaining": "Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet."
+ },
+ "S23.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Limits/ResearchPauses.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php",
+  "tests": [
+   "reading_can_stand_still_for_one_company_or_for_all_while_the_rest_goes_on"
+  ],
+  "notes": "Reading only, one company, or all."
+ },
  "S28.3": {
   "state": "tested",
   "evidence": "app/Http/Controllers/Api/V1/Strategy/Sources/ReadSitesController.php, app/Models/ResearchVisit.php",
@@ -1143,11 +1341,21 @@
   "evidence": "docs/v5/SOURCE_AND_MARKET_COVERAGE.md",
   "tests": []
  },
- "S32.11": {
-  "state": "implemented",
-  "evidence": "docs/v5/NAVIGATION_AND_PARITY.md",
+ "S32.9": {
+  "state": "partial",
+  "evidence": "docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md",
   "tests": [],
-  "notes": "The phone half: what it does otherwise, what stays on the web, Android and iOS. The web half is of the piece web."
+  "notes": "The first half stands. The half on the evaluation of answers is written by piece cso.",
+  "remaining": "The first half stands. The half on the evaluation of answers is written by piece cso."
+ },
+ "S32.11": {
+  "state": "tested",
+  "evidence": "docs/v5/NAVIGATION_AND_PARITY.md",
+  "tests": [
+   "the document of the navigation names every page of the map at the address it has",
+   "has the pages of the web, in its order, or says why one stays there"
+  ],
+  "notes": "The web half with the table of addresses, and the half of the phone."
  },
  "X33.1": {
   "state": "partial",
@@ -1159,6 +1367,13 @@
   ],
   "remaining": "The pages of the pieces on the phone. What Android and iOS cannot do is said in the document."
  },
+ "A1.1": {
+  "state": "tested",
+  "evidence": "backend/resources/js/i18n/en.js, backend/resources/js/i18n/ar.js, backend/resources/js/components/SideNav.vue",
+  "tests": [
+   "what somebody may not open is not in their navigation, and without a page there is no way in"
+  ]
+ },
  "A4.5": {
   "state": "partial",
   "evidence": "app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md",
@@ -1167,5 +1382,26 @@
    "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
   ],
   "remaining": "Finding changes by itself needs the watchlists (piece look). Brave Search and Tavily were not asked for real: no key was at hand."
+ },
+ "A6.1": {
+  "state": "partial",
+  "evidence": "backend/resources/js/lib/strategy/center.js, backend/resources/js/lib/strategy/sitemap.js",
+  "tests": [
+   "what somebody may not open is not in their navigation, and without a page there is no way in",
+   "the document of the navigation names every page of the map at the address it has"
+  ],
+  "remaining": "The control tower and the pages of the pieces."
+ },
+ "A6.2": {
+  "state": "partial",
+  "evidence": "backend/resources/js/pages/strategy/StrategyCenter.vue, backend/resources/js/components/strategy/",
+  "tests": [
+   "somebody_chooses_between_their_own_companies_and_is_told_which_are_closed_to_them_and_which_are_off",
+   "what a page is narrowed to is taken up by the button, together, and stands in its address",
+   "the_search_asks_every_part_about_the_company_in_view_and_groups_what_they_find",
+   "a view is saved with its page and what it is narrowed to, and opened at its address",
+   "a point with one unknown value is in the list and not in the picture"
+  ],
+  "remaining": "The pages of the pieces. Companies, filters, search, address, saved views and the charts with their captions stand."
  }
 }

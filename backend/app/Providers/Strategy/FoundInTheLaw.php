@@ -27,6 +27,22 @@ final class FoundInTheLaw
     /** Whether something that matters is not known, so that nothing in the way does not mean clear. */
     public bool $isOpen = false;
 
+    /** The oldest day on which something that is told here was read. */
+    private ?string $oldest = null;
+
+    public function restsOn(string $day): void
+    {
+        if ($day !== '' && ($this->oldest === null || $day < $this->oldest)) {
+            $this->oldest = $day;
+        }
+    }
+
+    /** The oldest day of what is told here where that is before the day named, so that it may have changed since. */
+    public function oldestBefore(string $day): ?string
+    {
+        return $this->oldest !== null && $this->oldest < $day ? $this->oldest : null;
+    }
+
     public function condition(Said $said, bool $open = false): void
     {
         $this->conditions[] = $said;
@@ -41,6 +57,6 @@ final class FoundInTheLaw
 
     public function standing(string $state, string $asOf): LegalStanding
     {
-        return new LegalStanding($state, $this->blockers, $this->conditions, $this->costs, $this->references, $asOf);
+        return new LegalStanding($state, $this->blockers, $this->conditions, $this->costs, $this->references, $asOf, $this->oldest);
     }
 }
