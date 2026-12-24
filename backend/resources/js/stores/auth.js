@@ -11,7 +11,7 @@ import { auth as authApi } from '../api/endpoints.js';
 import { setToken, getToken, setForbiddenHandler, setRequestEntity, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
 import { remainingMs } from '../lib/session.js';
-import { engagementFor } from '../lib/outsider.js';
+import { engagementFor, isGiven } from '../lib/outsider.js';
 import { resetReaderScopedStores } from './readerScoped.js';
 import { useFilterStore } from './filters.js';
 import { useLegalEntityStore } from './legalEntities.js';
@@ -64,6 +64,13 @@ export const useAuthStore = defineStore('auth', {
          * another, so everything drawn for them is drawn from this one. Null for everybody who works here.
          */
         engagement: (state) => (state.user?.from_outside ? engagementFor(state.user.engagements ?? [], null, useFilterStore().entity) : null),
+        /**
+         * Whether a figure or a list over the whole entity may be asked for, by the name it is given
+         * under. It always may by whoever works here, whose permissions decide.
+         */
+        opensWhole() {
+            return (given) => !this.isFromOutside || isGiven(this.engagement, given);
+        },
         permissions() {
             return this.engagement?.permissions ?? this.user?.permissions ?? [];
         },

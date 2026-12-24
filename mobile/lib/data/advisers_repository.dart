@@ -87,6 +87,20 @@ class EngagementsRepository {
     ))['data'],
   );
 
+  /// What the adviser was given to see, taken back and past ones too, and what can be given.
+  Future<Json> assigned(int id) => _api.get('${_of(id)}/assignments');
+
+  /// Records of one [kind] that can be given, by at least two letters of their name.
+  Future<List<Json>> assignable(int id, String kind, String words) async => words.length < 2
+      ? const []
+      : rowsOf(
+          (await _api.get('${_of(id)}/assignable', query: {'kind': kind, 'q': words}))['data'],
+        );
+
+  Future<void> assign(int id, Json body) => _api.post('${_of(id)}/assignments', body: body);
+  Future<void> takeAssignedBack(int id, int assignment, String reason) =>
+      _api.post('${_of(id)}/assignments/$assignment/end', body: {'reason': reason});
+
   Future<void> ask(int id, Json body) => _api.post('${_of(id)}/reviews', body: body);
   Future<void> askNoLonger(int id, int review) =>
       _api.post('${_of(id)}/reviews/$review/withdrawal', body: const {});
@@ -165,6 +179,10 @@ class PortalRepository {
 
   Future<Json> log({int page = 1}) =>
       _api.get('$_portal/activity', query: {'page': page, 'per_page': 20});
+
+  /// A room of papers that was assigned to them, and where a copy of one of its papers is fetched.
+  Future<Json> room(int id) => _withMeta(_api.get('$_portal/rooms/$id'));
+  String roomCopy(int id, int paper) => '$_portal/rooms/$id/documents/$paper/copy';
 
   Future<Json> review(int id) => _withMeta(_api.get('$_portal/reviews/$id'));
   String reviewFile(int id) => '$_portal/reviews/$id/file';

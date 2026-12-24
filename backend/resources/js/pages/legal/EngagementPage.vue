@@ -1,6 +1,6 @@
 <script setup>
 /*
- * One adviser's engagement for one entity: until when it stands and what it opens, what they were
+ * One adviser's engagement for one entity: until when it stands, what they were given to see, what they were
  * asked, what they ask for, the notes and papers between the two sides, and everything they did.
  *
  * Whose engagement it is stands in the address, so a link opens it whichever entity was read before.
@@ -8,6 +8,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActivityList from '../../components/legal/advisors/ActivityList.vue';
+import AssignedPart from '../../components/legal/advisors/AssignedPart.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import DocumentRows from '../../components/legal/documents/DocumentRows.vue';
@@ -223,6 +224,8 @@ const looking = ref(false);
           <ReviewRows :reviews="reviews.over" :entity="entity" />
         </FoldedPart>
       </PageSection>
+
+      <AssignedPart :entity="entity" :engagement="Number(id)" :open="mayEnd" @changed="record.load()" />
 
       <PageSection :title="t(mayEnd ? 'legal.adviser.scope' : 'legal.adviser.scopeWas')">
         <EngagementScope :terms="held" :choices="meta.choices" :over="!mayEnd" />

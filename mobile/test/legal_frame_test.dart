@@ -361,8 +361,9 @@ void main() {
     });
 
     test('offers an adviser from outside the parts they are engaged for and no other', () {
-      Set<LegalModule> offered(List<String> areas) => {
-        for (final pages in legalNavigation((_) => true, engagedFor: areas).values) ...pages,
+      Set<LegalModule> offered(List<String> areas, {List<String> given = wholePages}) => {
+        for (final pages in legalNavigation((_) => true, engagedFor: areas, given: given).values)
+          ...pages,
       };
 
       expect(offered(const []), isEmpty);
@@ -377,6 +378,28 @@ void main() {
           for (final module in LegalModule.values)
             if (module.engagedArea == part) module,
         }, reason: part);
+      }
+      // A page about the whole entity is given by its name. The lists of records are there without it.
+      expect(offered([...parts], given: const []), {
+        LegalModule.calendar,
+        LegalModule.filings,
+        LegalModule.documents,
+        LegalModule.correspondence,
+        LegalModule.risks,
+        LegalModule.cases,
+      });
+      final registers = File('../backend/app/Domain/Access/AdviserAssignments.php')
+          .readAsStringSync();
+      for (final name in {for (final module in LegalModule.values) ?module.givenAs}) {
+        expect(registers, contains("'$name' => ["), reason: name);
+        expect(
+          offered([...parts], given: [name]),
+          containsAll([
+            for (final module in LegalModule.values)
+              if (module.givenAs == name) module,
+          ]),
+          reason: name,
+        );
       }
       // What decides, watches or spends is nobody's from outside, whatever they are engaged for.
       expect(

@@ -66,7 +66,13 @@ Future<void> Function()? legalLink(
   final reader = entity == null ? auth.user : auth.user?.under(entity);
   if (reader == null ||
       !_alsoAsks(address.path).every(reader.canSomewhere) ||
-      !module.opensTo(reader.canSomewhere, reader.engagedFor, area: _readIn(address.path))) {
+      !module.opensTo(
+        reader.canSomewhere,
+        reader.engagedFor,
+        given: reader.givenPages,
+        area: _readIn(address.path),
+        oneRecord: _givenByItself(address.path),
+      )) {
     return null;
   }
 
@@ -147,6 +153,10 @@ List<String> _alsoAsks(String path) => switch (path) {
   _ => const [],
 };
 
+/// Whether an address is of one record that is given to an adviser by itself, though the list it is
+/// on is a page about the whole entity: a duty, or one version of a rule.
+bool _givenByItself(String path) => RegExp(r'^/legal/(status|rules/versions)/\d+$').hasMatch(path);
+
 /// The part of the center an adviser from outside reads a page in, where it is not the part of the
 /// list it stands behind. Nothing for a page that no engagement opens.
 String? _readIn(String path) {
@@ -181,7 +191,7 @@ Future<void> Function()? _ownPage(
 
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PortalScreen.pageAt(address.path, auth: auth, filters: filters),
+        builder: (_) => PortalScreen.pageAt('$address', auth: auth, filters: filters),
       ),
     );
   };

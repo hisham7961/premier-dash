@@ -143,6 +143,8 @@ class AuditLogger
         'advisor.engagement_requested',
         'advisor.engaged',
         'advisor.engagement_ended',
+        'advisor.assigned',
+        'advisor.assignment_ended',
         'advisor.refused',
         'advisor.report_downloaded',
         'advisor.standing_recorded',
@@ -250,6 +252,19 @@ class AuditLogger
             // belongs to, whether or not the caller remembered either.
             $context += ['legal_entity_id' => $entityId];
             $companyId ??= self::companyFor($entityId, $subject);
+        }
+
+        // Whose record it is, or whose figures are in the file, where the caller did not say: what is
+        // filed under nobody is read by everybody who reads the trail.
+        $companyId ??= $subject === null ? null : self::companyOf($subject, $subject->getAttributes());
+
+        if ($subject instanceof ReportExport) {
+            $companyId ??= count($subject->companyIds()) === 1 ? $subject->companyIds()[0] : null;
+            // Several of either, and the entry is read by whoever holds them all.
+            $context += ($context['filters'] ?? null) !== null ? [] : array_filter([
+                'companies' => count($subject->companyIds()) > 1 ? $subject->companyIds() : [],
+                'legal_entity_ids' => count($subject->legalEntityIds()) > 1 ? $subject->legalEntityIds() : [],
+            ]);
         }
 
         // What a run of the legal officer does, it does on somebody's authority and not by their hand.

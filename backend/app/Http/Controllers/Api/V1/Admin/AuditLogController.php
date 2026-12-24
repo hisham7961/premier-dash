@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Console\Commands\CheckAuditTrail;
 use App\Domain\Access\CompanyContext;
-use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\TrailReaders;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Http\Controllers\Controller;
@@ -24,12 +24,14 @@ use Illuminate\Support\Arr;
  * up is not a trail. Entries were already passed through the redactor on the way in, so what
  * is stored — and therefore what is served here — holds no secrets to leak.
  *
- * The permission opens the trail and not other people's records. An entry about a company or a
- * legal entity is shown to somebody who can reach it; what was done to accounts, roles and the
- * platform itself belongs to no company and is shown to everybody who may read the trail.
+ * The permission opens the trail and not other people's records: {@see TrailReaders} says whose an
+ * entry is.
  */
 final class AuditLogController extends Controller
 {
+    /** Where an act on somebody's account says which companies it opens to them. */
+    private const COMPANIES_OF_AN_ACCOUNT = ['admin.user_created' => ['company_ids'], 'admin.company_access_changed' => ['before', 'after']];
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     public function index(Request $request): JsonResponse
@@ -80,7 +82,7 @@ final class AuditLogController extends Controller
                 'ip' => $log->ip,
                 'user_agent' => $log->user_agent,
                 'changes' => $log->changes,
-                'context' => $log->context,
+                'context' => self::saidTo($request->user(), $log),
                 'created_at' => $log->created_at->toIso8601String(),
             ])->all(),
             'meta' => [
@@ -102,15 +104,29 @@ final class AuditLogController extends Controller
     /** @return Builder<AuditLog> */
     private function readableBy(User $reader): Builder
     {
-        if ($reader->is_owner) {
-            return AuditLog::query();
+        return TrailReaders::readableBy($reader, $this->companies->grantedIds());
+    }
+
+    /**
+     * What an entry adds to the act, less the numbers of companies this reader does not hold. An act on
+     * an account is told to everybody who reads the trail; which other companies it opens is not.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function saidTo(User $reader, AuditLog $log): ?array
+    {
+        $said = $log->context;
+
+        foreach (self::COMPANIES_OF_AN_ACCOUNT[$log->action] ?? [] as $field) {
+            if (is_array($said[$field] ?? null)) {
+                $named = CompanyContext::heldBy($reader, array_map(intval(...), $said[$field]));
+                $left = count($said[$field]) - count($named);
+                $said[$field] = $named;
+                $said = $left === 0 ? $said : ['other_companies' => max($left, $said['other_companies'] ?? 0)] + $said;
+            }
         }
 
-        return AuditLog::query()->where(fn (Builder $entries) => $entries
-            ->whereIn('legal_entity_id', LegalEntityContext::grantedTo($reader))
-            ->orWhere(fn (Builder $others) => $others
-                ->whereNull('legal_entity_id')
-                ->where(fn (Builder $company) => $company->whereNull('company_id')->orWhereIn('company_id', $this->companies->grantedIds()))));
+        return $said;
     }
 
     /**

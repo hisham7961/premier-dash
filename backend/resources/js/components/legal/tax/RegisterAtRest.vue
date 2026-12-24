@@ -15,6 +15,7 @@ import { useEntityResource } from '../../../composables/useLegalScope.js';
 import { useResting } from '../../../composables/useResting.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -29,7 +30,10 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const word = (key, params) => t(`legal.atRest.${key}`, params);
 
-const rests = useResting(props.register);
+const resting = useResting(props.register);
+const auth = useAuthStore();
+/** It is read from the tax figures of the whole entity. */
+const rests = computed(() => resting.value && auth.opensWhole('tax_position'));
 const answer = useEntityResource(async (entity, signal) => (rests.value && !props.of ? api.registers(entity, signal) : null), () => `${props.register} ${rests.value}`);
 const state = computed(() => props.of ?? (answer.data.value?.data ?? []).find(({ key, on }) => key === props.register && !on) ?? null);
 

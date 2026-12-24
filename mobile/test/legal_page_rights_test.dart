@@ -92,35 +92,59 @@ void main() {
       ).allMatches(web('router.js')))
         page[2]!: page[1]!.replaceAll(RegExp(r'\([^)]*\)'), ''),
     };
-    final parts = {
-      for (final part in RegExp(
-        r'^    (\w+): \[([^\]]*)\]',
-        multiLine: true,
-      ).allMatches(web('lib/outsider.js')))
-        part[1]!: {
-          for (final page in RegExp("'([^']+)'").allMatches(part[2]!)) addresses[page[1]!]!,
-        },
-    };
+    Map<String, Set<String>> named(String list) {
+      final source = web('lib/outsider.js');
+      final from = source.indexOf('export const $list = {');
+
+      return {
+        for (final part in RegExp(
+          r'^    (\w+): \[([^\]]*)\]',
+          multiLine: true,
+        ).allMatches(source.substring(from, source.indexOf('\n};', from))))
+          part[1]!: {
+            for (final page in RegExp("'([^']+)'").allMatches(part[2]!)) addresses[page[1]!]!,
+          },
+      };
+    }
+
+    final parts = named('PAGES');
+    final byName = named('GIVEN_AS');
     expect(parts.length, greaterThan(6), reason: 'the list was not read');
+    expect(byName.length, greaterThan(6), reason: 'the names were not read');
 
     for (final MapEntry(key: part, value: pages) in parts.entries) {
-      expect(
-        await _opened(
-          tester,
-          permissions,
-          engagements: [
-            engagement({
-              'areas': [part],
-              'permissions': [...permissions],
-            }),
-          ],
-        ),
-        {
-          for (final MapEntry(key: address, value: at) in _pages.entries)
-            if (pages.contains(at) && !_notToAnAdviser.contains(at)) address,
-        },
-        reason: 'engaged for $part',
-      );
+      // With every page about the whole entity given, with none of them, and with one at a time.
+      for (final given in [
+        wholePages,
+        const <String>[],
+        for (final one in byName.keys) [one],
+      ]) {
+        final shut = {
+          for (final MapEntry(key: name, value: at) in byName.entries)
+            if (!given.contains(name)) ...at,
+        };
+        if (given.length == 1 && pages.intersection(byName[given.single]!).isEmpty) continue;
+
+        expect(
+          await _opened(
+            tester,
+            permissions,
+            engagements: [
+              engagement({
+                'areas': [part],
+                'pages': given,
+                'permissions': [...permissions],
+              }),
+            ],
+          ),
+          {
+            for (final MapEntry(key: address, value: at) in _pages.entries)
+              if (pages.contains(at) && !shut.contains(at) && !_notToAnAdviser.contains(at))
+                address,
+          },
+          reason: 'engaged for $part, given $given',
+        );
+      }
     }
   });
 }

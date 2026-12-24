@@ -145,7 +145,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
     <EachCompany v-if="every" :meta="meta" :address="register.address" :figures="each" />
 
     <ResourceState :resource="resource" :rows="6">
-      <NothingYet v-if="none" :text="t(closed ? 'legal.filing.notOpen' : viewed ? 'legal.view.nothing' : 'legal.filing.none')">
+      <NothingYet v-if="none" :text="t(closed ? 'legal.filing.notOpen' : viewed ? 'legal.view.nothing' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.filing.none')">
         <UiButton v-if="mayOpen" variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
       </NothingYet>
       <PageSection v-else :title="t('legal.filing.register')" framed>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Concerns\SendsExportedFiles;
 use App\Http\Controllers\Controller;
 use App\Http\Support\FilingPresenter;
+use App\Http\Support\Refusal;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFormLayout;
@@ -71,6 +73,11 @@ class FilingDocumentController extends Controller
         $user = self::reader($request);
 
         $carries = $document->made_from['carries'] ?? [];
+
+        // To an adviser a return can be given to read and not to take away.
+        if ($user->isFromOutside() && ! app(AdviserAssignments::class)->mayTakeACopyOf($user, 'filing', (int) $document->legal_filing_id)) {
+            return Refusal::because(['copy_not_allowed'], 'legal_advisers', 403);
+        }
 
         if (! ReportPackages::permits(ReportPackages::FILING, $user, $carries)) {
             // They may be reading what it says on the page: a file of it takes a permission more.

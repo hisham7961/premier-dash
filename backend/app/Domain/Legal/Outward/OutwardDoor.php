@@ -116,7 +116,7 @@ final class OutwardDoor
             ...$reasons,
             ...($caller->user === null ? [] : $this->whyNotThem($act, $caller->user)),
             ...($carrier === null ? ['no_connector'] : ($caller->user === null ? [] : $carrier->unmet($act, $caller->user))),
-            $this->whyNotApproved($act, $approvalId),
+            $this->whyNotApproved($act, $approvalId, $caller),
         ])));
     }
 
@@ -169,7 +169,7 @@ final class OutwardDoor
         ]));
     }
 
-    private function whyNotApproved(OutwardAct $act, ?int $approvalId): ?string
+    private function whyNotApproved(OutwardAct $act, ?int $approvalId, OutwardCaller $caller): ?string
     {
         if ($act->payload === null) {
             return 'approval_missing';
@@ -186,6 +186,8 @@ final class OutwardDoor
             $approval->status !== Approval::APPROVED && $approval->status !== Approval::PENDING => 'approval_ended',
             $approval->hasExpired() => 'approval_expired',
             $approval->status === Approval::PENDING => 'approval_waiting',
+            // Whoever gave it and now asks for the act was told above what they may not do themselves.
+            (int) $approval->decided_by !== (int) $caller->user?->id && ! $this->approvals->stillGivenBy($approval) => 'approval_giver_may_not_any_more',
             default => null,
         };
     }
@@ -223,6 +225,7 @@ final class OutwardDoor
             'already_consumed' => 'approval_spent',
             'digest_mismatch' => 'approval_of_something_else',
             'not_approved' => 'approval_waiting',
+            'approver_may_not_any_more' => 'approval_giver_may_not_any_more',
             default => 'approval_missing',
         };
     }

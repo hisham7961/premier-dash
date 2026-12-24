@@ -124,7 +124,8 @@ final readonly class SourceCoverage
                 ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
                 ->whereNull('consumed_at')
                 ->where('payload_digest', $digest)
-                ->first();
+                ->get()
+                ->first(fn (Approval $open): bool => $open->isPending() || $this->gate->stillGivenBy($open));
 
             if (! $approval instanceof Approval) {
                 [$approval, $problems] = $this->requestCertification($jurisdiction, $by, $note);

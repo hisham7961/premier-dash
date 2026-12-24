@@ -1104,6 +1104,11 @@ export const legalAdvisers = {
     activity: (entity, engagement, params, signal) => api.get(engagementAt(entity, engagement, '/activity'), { params, signal }),
     askable: (entity, engagement, params) => api.get(engagementAt(entity, engagement, '/askable'), { params }),
     ask: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/reviews'), body),
+    /** What the adviser was given to see: records one by one, and pages about the whole entity by name. */
+    assigned: (entity, engagement, signal) => api.get(engagementAt(entity, engagement, '/assignments'), { signal }),
+    assignable: (entity, engagement, params) => api.get(engagementAt(entity, engagement, '/assignable'), { params }),
+    assign: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/assignments'), body),
+    takeAssignedBack: (entity, engagement, assignment, body) => api.post(engagementAt(entity, engagement, `/assignments/${assignment}/end`), body),
     withdrawQuestion: (entity, engagement, review) => api.post(engagementAt(entity, engagement, `/reviews/${review}/withdrawal`), {}),
     writeNote: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/notes'), body),
     answer: (entity, engagement, request, body) => api.post(engagementAt(entity, engagement, `/requests/${request}/answer`), body),
@@ -1129,6 +1134,11 @@ export const myEngagement = {
     papers: (entity, signal) => api.get(portalAt(entity, '/documents'), { signal }),
     bring: (entity, { file, ...said }) => upload(portalAt(entity, '/documents'), { file, ...said }),
     paperFile: (entity, paper) => api.raw(portalAt(entity, `/documents/${paper}/download`)),
+    reportFile: (entity, report) => api.raw(portalAt(entity, `/reports/${report}/file`)),
+    /** A room of papers that was assigned to them, entered without a link. */
+    room: (entity, room, signal) => api.get(portalAt(entity, `/rooms/${room}`), { signal }),
+    roomPaper: (entity, room, paper) => api.raw(portalAt(entity, `/rooms/${room}/documents/${paper}`)),
+    roomCopy: (entity, room, paper) => api.raw(portalAt(entity, `/rooms/${room}/documents/${paper}/copy`)),
 };
 
 const roomAt = (entity, room, rest = '') => `/legal/entities/${entity}/data-rooms/${room}${rest}`;

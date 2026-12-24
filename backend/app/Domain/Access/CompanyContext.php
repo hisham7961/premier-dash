@@ -233,6 +233,20 @@ final class CompanyContext
     }
 
     /**
+     * Those of these companies that `$reader` holds themselves, for a page about somebody else's access.
+     *
+     * An owner holds every one of them, a company that was taken out of the platform as well: what
+     * somebody was given stays given while it is out.
+     *
+     * @param  list<int>  $companyIds
+     * @return list<int>
+     */
+    public static function heldBy(User $reader, array $companyIds): array
+    {
+        return $reader->is_owner ? $companyIds : array_values(array_intersect($companyIds, self::givenTo($reader)));
+    }
+
+    /**
      * The companies one named person can open, without touching this request's own scope.
      *
      * @return list<int>

@@ -13,6 +13,7 @@ use App\Domain\Notifications\NoticeAccess;
 use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
 use App\Jobs\SendPushNotification;
+use App\Models\AdviserAssignment;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -22,6 +23,7 @@ use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EngagesAnAdviser;
@@ -52,6 +54,9 @@ final class AdviserHearsOfTheirPartTest extends TestCase
 
     private UserLegalEntityAccess $engagement;
 
+    /** @var array<string, int> the number of the record of each kind that was given */
+    private array $numbers = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -71,16 +76,28 @@ final class AdviserHearsOfTheirPartTest extends TestCase
         $place = Jurisdiction::query()->create(['code' => 'ZY', 'level' => 'country', 'country_code' => 'ZY', 'name' => 'Synthetic Place', 'name_ar' => 'مكان تجريبي', 'timezone' => 'Asia/Kuwait', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN]);
         $soon = CarbonImmutable::parse('2027-01-19')->toDateString();
         $paper = $this->paper($this->entity, $soon);
-        $this->duty($this->entity, $place, null, $soon, ['due_document_id' => $paper->id]);
-        $this->risk($this->entity, $soon);
-        $this->matter($this->entity, ['action_deadline' => $soon]);
-        $this->registration($this->entity, $soon);
+        $given = [
+            'obligation' => $this->duty($this->entity, $place, null, $soon, ['due_document_id' => $paper->id]),
+            'risk' => $this->risk($this->entity, $soon),
+            'case' => $this->matter($this->entity, ['action_deadline' => $soon]),
+            'registration' => $this->registration($this->entity, $soon),
+            'document' => $paper,
+        ];
         $clerk = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]);
         $parts = [];
+        // Engaged for a part and given nothing of it: there is no day to tell them of.
+        $waits = $this->adviserFromOutside(name: 'Lantern waits');
+        $this->engage($waits, $this->entity, ['areas' => Engagement::AREAS] + self::EVERYTHING);
 
         foreach (['obligations', 'cases', 'documents', 'corporate', 'filings', 'reports'] as $area) {
             $parts[$area] = $this->adviserFromOutside(name: 'Lantern '.$area);
-            $this->engage($parts[$area], $this->entity, ['areas' => [$area]] + self::EVERYTHING);
+            $engagement = $this->engage($parts[$area], $this->entity, ['areas' => [$area]] + self::EVERYTHING);
+
+            foreach ($given as $kind => $record) {
+                if (AdviserAssignment::AREA_OF[$kind] === $area) {
+                    $this->assign($engagement, $kind, (int) $record->id);
+                }
+            }
         }
 
         $this->artisan('notifications:evaluate')->assertSuccessful();
@@ -91,6 +108,7 @@ final class AdviserHearsOfTheirPartTest extends TestCase
         self::assertEqualsCanonicalizing(['risk', 'case'], $this->daysToldTo($parts['cases']));
         self::assertSame(['document'], $this->daysToldTo($parts['documents']));
         self::assertSame(['registration'], $this->daysToldTo($parts['corporate']));
+        self::assertSame([], $this->daysToldTo($waits));
         self::assertSame([], $this->daysToldTo($parts['filings']));
         self::assertSame([], $this->daysToldTo($parts['reports']));
     }
@@ -100,6 +118,8 @@ final class AdviserHearsOfTheirPartTest extends TestCase
     public function what_is_handed_out_and_what_is_read_are_the_same_answer(): void
     {
         $records = [null, 'closing', 'approval', Engagement::WORK, ...Engagement::daysUnder(Engagement::AREAS)];
+
+        $this->gives($this->engagement);
 
         foreach ([['tax'], ['documents', 'cases'], Engagement::AREAS] as $areas) {
             $this->engagement->update(['areas' => $areas]);
@@ -145,9 +165,11 @@ final class AdviserHearsOfTheirPartTest extends TestCase
     {
         $sister = $this->legalEntity(null, ['name' => 'Harbour Holding', 'name_ar' => 'هاربر القابضة']);
         $this->engagement->update(['areas' => ['documents']]);
-        $this->engage($this->adviser, $sister, ['areas' => ['cases']]);
+        $theirs = $this->engage($this->adviser, $sister, ['areas' => ['cases']]);
 
-        foreach ([$this->entity, $sister] as $entity) {
+        foreach ([[$this->entity, $this->engagement], [$sister, $theirs]] as [$entity, $engagement]) {
+            $this->gives($engagement);
+
             foreach (['document', 'case'] as $record) {
                 app(NotificationDispatcher::class)->dispatch($this->said(NotificationTypes::LEGAL_DEADLINE_APPROACHING, $record, $entity->id.':'.$record, null, (int) $entity->id), $this->window());
             }
@@ -161,6 +183,7 @@ final class AdviserHearsOfTheirPartTest extends TestCase
     public function a_part_that_is_shut_takes_its_notices_with_it(): void
     {
         $this->engagement->update(['areas' => ['cases', 'documents']]);
+        $this->gives($this->engagement);
         foreach (['case', 'document'] as $record) {
             app(NotificationDispatcher::class)->dispatch($this->said(NotificationTypes::LEGAL_DEADLINE_APPROACHING, $record, $record), $this->window());
         }
@@ -205,6 +228,7 @@ final class AdviserHearsOfTheirPartTest extends TestCase
     public function taking_a_matter_on_is_for_the_business(): void
     {
         $this->engagement->update(['areas' => ['obligations']]);
+        $this->gives($this->engagement);
         $officer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
         $this->app->instance(LegalNotices::class, new class implements LegalNotices
         {
@@ -262,6 +286,27 @@ final class AdviserHearsOfTheirPartTest extends TestCase
         return array_values(Notification::query()->where('user_id', $person->id)->orderBy('id')->get()->map(static fn (Notification $one): string => (string) ($one->data['kind'] ?? $one->type))->all());
     }
 
+    /**
+     * One record of each kind that has a day, and each page about the whole entity that has some. What the
+     * engagement does not name stays closed, given or not.
+     */
+    private function gives(UserLegalEntityAccess $engagement): void
+    {
+        $entity = LegalEntity::query()->withoutGlobalScopes()->findOrFail($engagement->legal_entity_id);
+        $duty = $this->dutyOf($entity);
+        $this->numbers = ['duty' => (int) $duty->id, 'document' => (int) $this->paper($entity, null)->id, 'letter' => 72, 'case' => 73, 'risk' => 74, 'registration' => 75, 'act' => 76, 'dividend' => 77, 'agreement' => 78, 'rule' => 79, 'change' => 80, 'evidence' => DB::table('legal_obligation_evidence')->insertGetId([
+            'legal_obligation_id' => $duty->id, 'legal_entity_id' => $engagement->legal_entity_id, 'kind' => 'document', 'reference' => 'Receipt', 'recorded_at' => now(),
+        ])];
+
+        foreach (['obligation' => 'duty', 'document' => 'document', 'letter' => 'letter', 'case' => 'case', 'risk' => 'risk', 'registration' => 'registration'] as $kind => $day) {
+            $this->assign($engagement, $kind, $this->numbers[$day]);
+        }
+
+        foreach (['governance', 'corporate_file', 'law'] as $page) {
+            $this->assign($engagement, AdviserAssignment::REGISTER, $page);
+        }
+    }
+
     /** @return list<string> */
     private function readableByThem(): array
     {
@@ -275,7 +320,7 @@ final class AdviserHearsOfTheirPartTest extends TestCase
     {
         Notification::query()->create($more + [
             'user_id' => $this->adviser->id, 'legal_entity_id' => $this->entity->id, 'company_id' => $this->company->id, 'type' => $type, 'severity' => 'info',
-            'title' => 'Something', 'body' => 'Something', 'dedupe_key' => $key, 'data' => array_filter(['kind' => $record]),
+            'title' => 'Something', 'body' => 'Something', 'dedupe_key' => $key, 'data' => array_filter(['kind' => $record, 'record_id' => $this->numbers[$record] ?? null]),
         ]);
     }
 
@@ -288,7 +333,7 @@ final class AdviserHearsOfTheirPartTest extends TestCase
             severity: 'info',
             title: 'Something',
             titleAr: 'شيء ما',
-            data: array_filter(['kind' => $record]),
+            data: array_filter(['kind' => $record, 'record_id' => $this->numbers[$record] ?? null]),
             onlyForUserId: $only,
             ageExempt: true,
             announceOnFirstRun: true,

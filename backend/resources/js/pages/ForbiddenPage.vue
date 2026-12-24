@@ -16,6 +16,7 @@ import StateBlock from '../components/StateBlock.vue';
 import { asWritten } from '../lib/bilingual.js';
 import { formatList } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
+import { isInTheirPart } from '../lib/outsider.js';
 import { useAuthStore } from '../stores/auth.js';
 
 const { t, tn, locale } = useI18n();
@@ -30,8 +31,11 @@ const attempted = computed(() => {
     return typeof next === 'string' && next.startsWith('/') ? next : null;
 });
 
+/** For an adviser: a page of a kind they are engaged for, of which nothing was given to them. */
+const isTheirPart = computed(() => auth.isFromOutside && attempted.value !== null && isInTheirPart(auth.engagement, router.resolve(attempted.value).name));
+
 const why = computed(() => {
-    if (auth.isFromOutside) return t('legal.portal.notPartBody');
+    if (auth.isFromOutside) return t(isTheirPart.value ? 'legal.portal.assigned.askFor' : 'legal.portal.notPartBody');
 
     const asked = attempted.value === null ? [] : [router.resolve(attempted.value).meta.permission ?? []].flat();
     const missing = asked.filter((one) => !auth.canSomewhere(one)).map((one) => t(`permissions.named.${one}`, {}, ''));
@@ -47,7 +51,7 @@ const why = computed(() => {
         <StateBlock
             page
             state="forbidden"
-            :title="t(auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
+            :title="t(isTheirPart ? 'legal.portal.assigned.none' : auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
             :body="why"
             :retryable="false"
         />

@@ -75,6 +75,18 @@ class ReportExport extends Model
     }
 
     /**
+     * The companies whose figures are in this file, as the request that asked for it recorded them.
+     *
+     * @return list<int>
+     */
+    public function companyIds(): array
+    {
+        $companies = is_array($this->filters) ? $this->filters['companies'] ?? [] : [];
+
+        return array_values(array_unique(array_map(intval(...), array_filter((array) $companies, is_numeric(...)))));
+    }
+
+    /**
      * The legal entities this file is about, as the request that asked for it recorded them.
      *
      * @return list<int>

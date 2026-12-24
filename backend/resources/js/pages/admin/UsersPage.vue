@@ -48,13 +48,13 @@ import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatList } from '../../lib/format.js';
+import { companiesHeld } from '../../lib/companiesHeld.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { linesOf } from '../../lib/refusals.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const { data, state, load } = useResource(() => admin.users({ include_deactivated: 1 }));
 
@@ -96,6 +96,15 @@ const form = ref({
 const roleOptions = computed(() =>
     roles.value.map((role) => ({ value: role.id, label: locale.value === 'ar' ? role.name_ar : role.name })),
 );
+
+// What somebody has besides is said on the form that cannot show it, because saving leaves it as it is.
+const companyHint = computed(() => {
+    const others = editing.value?.other_companies ?? 0;
+
+    return others > 0
+        ? tn('admin.users.keepsOtherCompanies', others)
+        : form.value.company_ids.length > 0 ? null : t('admin.users.noCompanyHint');
+});
 
 const columns = computed(() => [
     { key: 'name', label: t('admin.users.name') },
@@ -301,7 +310,7 @@ onMounted(load);
                         stale the day Odoo turns up another company.
                     -->
                     <span v-if="row.implicit_companies">{{ t('admin.users.allCompanies') }}</span>
-                    <bdi v-else-if="row.companies.length">{{ formatList(row.companies.map((c) => c.name), locale) }}</bdi>
+                    <bdi v-else-if="companiesHeld(row, tn, locale)">{{ companiesHeld(row, tn, locale) }}</bdi>
                     <span v-else class="muted">{{ t('admin.users.noCompany') }}</span>
                 </template>
                 <template #cell-status="{ row }">
@@ -419,7 +428,7 @@ onMounted(load);
                 <UiField
                     :label="t('admin.users.companies')"
                     :error="errors.company_ids"
-                    :hint="form.company_ids.length ? null : t('admin.users.noCompanyHint')"
+                    :hint="companyHint"
                 >
                     <div class="companies">
                         <UiSwitch

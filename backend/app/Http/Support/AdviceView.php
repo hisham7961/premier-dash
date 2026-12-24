@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Advisers\WhatMayBeAsked;
 use App\Domain\Legal\Closing\AdviceAwaited;
@@ -49,7 +50,7 @@ final class AdviceView
             'engagement_id' => (int) $review->engagement_id,
             'state' => $review->state,
             'state_label' => Words::name('legal_advisers.review_state.'.$review->state),
-            'subject' => self::subject($review, $now),
+            'subject' => self::subject($review, $now, self::isClosedTo($reader, $review)),
             'question' => $review->question,
             'wanted_by' => $review->wanted_by?->toDateString(),
             'asked_by' => $review->askedBy?->name,
@@ -101,7 +102,7 @@ final class AdviceView
             'kind_label' => Words::name('legal_advisers.request_kind.'.$request->kind),
             'title' => $request->title,
             'detail' => $request->detail,
-            'about' => $about === null ? null : self::subject($request, $about),
+            'about' => $about === null || self::isClosedTo($reader, $request) ? null : self::subject($request, $about),
             // The period that waits for the answer, to whoever may open those books. Whoever works here
             // and may not is still told that one does, because answering it is work on that period.
             'closing' => $closing,
@@ -149,14 +150,28 @@ final class AdviceView
         return $row->withdrawn_because === null ? null : Words::text('legal_advisers.withdrawn_because.'.$row->withdrawn_because);
     }
 
+    /** Whether what a question or a request is about is not open to this adviser any more. For whoever works here it always is. */
+    private static function isClosedTo(?User $reader, LegalAdviceReview|LegalAdviceRequest $row): bool
+    {
+        return $reader?->isFromOutside() === true && $row->subject_kind !== null
+            && ! app(AdviserAssignments::class)->opens($reader, (string) $row->subject_kind, (int) $row->subject_id);
+    }
+
     /**
      * What it is about, named from the record as it is now or as it was when it was asked.
      *
      * @return array<string, mixed>
      */
-    private static function subject(LegalAdviceReview|LegalAdviceRequest $row, ?AdviceSubject $now): array
+    private static function subject(LegalAdviceReview|LegalAdviceRequest $row, ?AdviceSubject $now, bool $closed = false): array
     {
         $kind = (string) $row->subject_kind;
+
+        // What they said of it stays theirs to read. What the record is called went with the record.
+        if ($closed) {
+            return ['kind' => $kind, 'kind_label' => Words::name('legal_advisers.subject.'.$kind), 'id' => (int) $row->subject_id, 'closed' => true]
+                + array_fill_keys(['title', 'title_ar', 'period', 'from', 'until', 'due_on', 'version', 'format', 'made_at'], null) + ['gone' => false];
+        }
+
         $facts = $now->facts ?? (array) ($row->getAttribute('subject_facts') ?? []);
         $name = $now?->record instanceof ReportExport ? ExportNames::of($now->record) : null;
 
@@ -164,6 +179,7 @@ final class AdviceView
             'kind' => $kind,
             'kind_label' => Words::name('legal_advisers.subject.'.$kind),
             'id' => (int) $row->subject_id,
+            'closed' => false,
             'title' => $name['en'] ?? $now?->title,
             'title_ar' => $name['ar'] ?? $now?->titleAr,
             'gone' => $now === null,

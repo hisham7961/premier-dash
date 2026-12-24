@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Models\AdviserAssignment;
 use App\Models\AdvisorStanding;
 use App\Models\Approval;
 use App\Models\LegalAdviceReview;
@@ -47,6 +48,7 @@ final class Reviews
         private readonly Standings $standings,
         private readonly WhatMayBeAsked $asked,
         private readonly Vouching $vouching,
+        private readonly Assignments $assignments,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -80,6 +82,9 @@ final class Reviews
                 'wanted_by' => $given['wanted_by'] ?? null,
                 'state' => LegalAdviceReview::OPEN,
             ]);
+
+            // Whoever is asked about a record has to be able to read it, and a report is a file.
+            $this->opens($by, $engagement, $review);
 
             // A task has one title, so it is written for whoever has to do it.
             $language = $adviser->locale === 'en' ? 'en' : 'ar';
@@ -183,6 +188,7 @@ final class Reviews
                 'withdrawn_because' => $because,
             ]);
             $this->settleTask($review, Task::CANCELLED, $by);
+            $this->assignments->endWithTheQuestion($by, $review->loadMissing('engagement')->engagement, (string) $review->subject_kind, (int) $review->subject_id);
 
             if ($review->approval_id !== null) {
                 $this->gate->supersede((int) $review->approval_id, $by);
@@ -217,9 +223,23 @@ final class Reviews
                     $isHere && ! $isShut => null,
                     $isShut => $this->withdraw($by, $review, LegalAdviceReview::NOT_OPENED),
                     $now === null || $subject === null || self::isAsked($now, $subject) => $this->withdraw($by, $review, LegalAdviceReview::ENGAGEMENT_ENDED),
-                    default => $review->update(['engagement_id' => $now->id]),
+                    default => $this->movesTo($now, $review, $by),
                 };
             });
+    }
+
+    /** A question that goes on under the next engagement goes on with its record. */
+    private function movesTo(UserLegalEntityAccess $now, LegalAdviceReview $review, ?User $by): void
+    {
+        $review->update(['engagement_id' => $now->id]);
+        $this->opens($by, $now, $review);
+    }
+
+    private function opens(?User $by, UserLegalEntityAccess $engagement, LegalAdviceReview $review): void
+    {
+        $this->assignments->give($by, $engagement->loadMissing('user'), (string) $review->subject_kind, (int) $review->subject_id, [
+            'origin' => AdviserAssignment::ASKED_ABOUT, 'copy' => $review->subject_kind === AdviceSubject::REPORT, 'purpose' => $review->question,
+        ]);
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Support\ArtifactClass;
+use App\Models\AdviserAssignment;
 use App\Models\Company;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -287,7 +288,9 @@ final class TaxWorkpaperTest extends TestCase
         $this->aQuarterOfSales();
         $working = $this->kept();
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->entity, ['areas' => ['tax'], 'opens_accounting' => true, 'may_take_copies' => true]);
+        $engagement = $this->engage($adviser, $this->entity, ['areas' => ['tax'], 'opens_accounting' => true, 'may_take_copies' => true]);
+        $this->ask($adviser, 'GET', "tax-workings/{$working}")->assertForbidden()->assertJsonPath('error', 'not_assigned');
+        $this->assign($engagement, AdviserAssignment::REGISTER, 'tax_position');
         $adviser = $adviser->fresh();
         self::assertNull(TaxWorkpapers::whatIsMissing('vat_return', $adviser), 'they hold every permission it asks for');
 

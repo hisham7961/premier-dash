@@ -144,6 +144,7 @@ class AdminUser {
     required this.reportingCurrency,
     required this.role,
     required this.companies,
+    this.otherCompanies = 0,
     required this.impliesEveryCompany,
     required this.permissionOverrides,
   });
@@ -183,6 +184,10 @@ class AdminUser {
   final AdminRole? role;
   final List<AdminCompany> companies;
 
+  /// How many more this account opens, which whoever reads this does not hold themselves. They are
+  /// counted and not named, and saving the form leaves them as they are.
+  final int otherCompanies;
+
   /// Company access is implied by ownership rather than granted row by row. See the library
   /// comment: an empty [companies] on the owner's row is correct, and a screen that reads
   /// only the list reports that the account which sees everything sees nothing.
@@ -208,6 +213,7 @@ class AdminUser {
     reportingCurrency: raw['reporting_currency'] == null ? null : '${raw['reporting_currency']}',
     role: mapOrNull(raw['role']) == null ? null : AdminRole.from(mapOf(raw['role'])),
     companies: AdminCompany.listFrom(raw['companies']),
+    otherCompanies: (raw['other_companies'] as num?)?.toInt() ?? 0,
     impliesEveryCompany: raw['implicit_companies'] == true,
     permissionOverrides: PermissionOverride.listFrom(raw['permission_overrides']),
   );

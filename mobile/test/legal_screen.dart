@@ -60,6 +60,19 @@ Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const 
   'meta': {'registered': entities.length, 'planned': 0},
 };
 
+/// The names pages about the whole entity are given to an adviser under, as the server has them.
+const wholePages = [
+  'compliance_standing',
+  'tax_position',
+  'tax_registrations',
+  'tax_thresholds',
+  'corporate_file',
+  'governance',
+  'risk_picture',
+  'law',
+  'report:requirements',
+];
+
 /// An engagement as `/auth/me` names it to the adviser from outside it was given to: with the first
 /// of [legalEntities], for its papers, and standing.
 Map<String, dynamic> engagement([Map<String, dynamic> over = const {}]) => {
@@ -72,6 +85,9 @@ Map<String, dynamic> engagement([Map<String, dynamic> over = const {}]) => {
   'from': '2026-01-01',
   'until': '2026-12-31',
   'areas': const ['documents'],
+  // Every page about the whole entity that can be given by name, unless a test says which.
+  'pages': wholePages,
+  'pages_to_take': const <String>[],
   'opens': const <String>[],
   'copies': false,
   'ended_at': null,

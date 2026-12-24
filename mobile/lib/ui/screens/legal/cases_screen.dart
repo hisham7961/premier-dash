@@ -383,7 +383,13 @@ class _Rows extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
         child: StateBlock(
           state: LoadState.empty,
-          body: strings(narrowed ? 'legal.case.noneMatch' : 'legal.case.noneRecorded'),
+          body: strings(
+            narrowed
+                ? 'legal.case.noneMatch'
+                : desk.fromOutside
+                ? 'legal.portal.assigned.none'
+                : 'legal.case.noneRecorded',
+          ),
         ),
       );
     }

@@ -59,6 +59,7 @@ class LegalNav extends StatelessWidget {
       (permission) => auth.user?.canSomewhere(permission) ?? false,
       off: auth.user?.partsOff ?? const [],
       engagedFor: auth.user?.engagedFor,
+      given: auth.user?.givenPages,
     );
 
     // One page is nothing to choose between.

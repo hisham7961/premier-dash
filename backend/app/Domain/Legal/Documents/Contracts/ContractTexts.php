@@ -268,7 +268,8 @@ final readonly class ContractTexts
             return [null, $problems];
         }
 
-        if (in_array($stands, [Words::APPROVED, Words::AWAITING_APPROVAL], true)) {
+        // Approved by somebody who may not any more, a draft cannot go to be signed on it and is asked about again.
+        if ($stands === Words::AWAITING_APPROVAL || ($stands === Words::APPROVED && $latest->approval !== null && $this->approvals->stillGivenBy($latest->approval))) {
             return [null, [$stands === Words::APPROVED ? 'already_approved' : 'already_asked']];
         }
 

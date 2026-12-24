@@ -53,6 +53,49 @@ const whatAVerdictIs =
 
 // ─── What an adviser is asked ───
 
+/// What was given to an adviser: a letter, until told otherwise.
+Json given([Json over = const {}]) => {
+  'id': 21,
+  'kind': 'letter',
+  'kind_label': named('A letter', 'رسالة'),
+  'subject_id': 12,
+  'page': null,
+  'title': 'The bank asks for the renewed licence',
+  'title_ar': 'البنك يطلب الرخصة المجددة',
+  'to': '/legal/correspondence/12?entity=1',
+  'purpose': 'To draft the reply.',
+  'copies': false,
+  'from': '2026-12-20T08:00:00Z',
+  'until': '2026-12-31T20:59:59Z',
+  'state': 'standing',
+  'state_label': named('Open to the adviser', 'متاح للمستشار'),
+  'because': null,
+  'given_by': 'Reem Example',
+  'given_at': '2026-12-20T08:00:00Z',
+  'ended_at': null,
+  'ended_by': null,
+  'ended_because': null,
+  ...over,
+};
+
+/// `GET …/engagements/{engagement}/assignments`.
+Json assigned([List<Json> rows = const []]) => {
+  'data': rows,
+  'meta': {
+    'choices': {
+      'kinds': [
+        {...option('letter', 'A letter', 'رسالة'), 'area': 'documents'},
+        {...option('case', 'A case', 'قضية'), 'area': 'cases'},
+      ],
+      'pages': [
+        {...option('law', 'The law in force', 'القانون الساري'), 'area': 'rules'},
+      ],
+    },
+    'may_be_given': ['documents'],
+    'may_allow_copies': true,
+  },
+};
+
 /// A question about one record, waiting for its answer.
 Json review([Json over = const {}]) => {
   'id': 7,
@@ -165,6 +208,7 @@ Json start({
 }) => {
   'data': {
     ...(terms ?? engagement()),
+    'assigned': const <Json>[],
     'reviews': reviews,
     'requests': requests,
     'contacts': [

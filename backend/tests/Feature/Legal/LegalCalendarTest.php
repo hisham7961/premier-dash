@@ -216,13 +216,17 @@ final class LegalCalendarTest extends TestCase
     {
         $this->matter($this->entity, ['action_deadline' => '2027-01-12', 'hearing_on' => '2027-01-13']);
         $this->registration($this->entity, '2027-01-15');
-        $this->paper($this->entity, '2027-01-16');
+        $given = $this->paper($this->entity, '2027-01-16');
+        $this->paper($this->entity, '2027-01-17', ['title' => 'Another paper']);
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->entity, ['areas' => ['obligations', 'documents']]);
+        $engagement = $this->engage($adviser, $this->entity, ['areas' => ['obligations', 'documents']]);
+        self::assertSame([], $this->calendar($adviser)['data']['entries']);
+        $this->assign($engagement, 'document', (int) $given->id);
 
         $seen = $this->calendar($adviser);
 
         self::assertSame(['document'], array_values(array_unique(array_map(static fn (array $e): string => $e['kind']['code'], $seen['data']['entries']))));
+        self::assertStringNotContainsString('Another paper', (string) json_encode($seen));
         self::assertSame(count($seen['data']['entries']), $seen['meta']['counts']['entries']);
         self::assertSame(['duty', 'evidence', 'document', 'letter'], array_column($seen['meta']['kinds'], 'code'));
 

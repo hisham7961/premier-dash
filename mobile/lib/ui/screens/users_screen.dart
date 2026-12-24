@@ -333,9 +333,13 @@ class _UserRow extends StatelessWidget {
 
     final companies = user.impliesEveryCompany
         ? strings('users.everyCompany')
-        : user.companies.isEmpty
+        : user.companies.isEmpty && user.otherCompanies == 0
         ? strings('users.noCompanies')
-        : user.companies.map((c) => c.name).join('، ');
+        : [
+            for (final company in user.companies) company.name,
+            if (user.otherCompanies > 0)
+              strings.plural('permissions.otherCompanies', user.otherCompanies),
+          ].join('، ');
 
     return Opacity(
       // A deactivated account is drawn, and drawn as inactive. The alternative the web

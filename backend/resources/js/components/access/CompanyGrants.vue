@@ -38,6 +38,8 @@ watch(() => props.person, () => { list.clear(); list.load(); }, { immediate: tru
 
 const holder = computed(() => list.data.value.data.user);
 const grants = computed(() => list.data.value.data.grants);
+/** For companies the reader does not hold: that there are some, and neither what nor where. */
+const others = computed(() => list.data.value.data.other_grants ?? 0);
 const offers = computed(() => (props.may ? list.data.value?.meta.can_give ?? [] : []));
 /** An owner holds everything, and an adviser what an engagement opens. Neither is given anything here. */
 const isGivenHere = computed(() => !holder.value.is_owner && !holder.value.from_outside);
@@ -76,6 +78,7 @@ const give = () => ({
           <UiButton variant="secondary" size="sm" @click="dialog.ask(takeBack(grant, holder))">{{ shared('takeBack') }}</UiButton>
         </template>
       </RowList>
+      <p v-if="others > 0" class="others">{{ tn('permissions.otherGrants', others) }}</p>
       <details v-if="over.length > 0" class="over">
         <summary>{{ tn('legal.closing.people.over', over.length) }}</summary>
         <RowList :rows="over" />
@@ -86,6 +89,7 @@ const give = () => ({
 </template>
 
 <style scoped>
+.others { margin: 12px 0 0; font-size: 13.5px; color: var(--text-muted); }
 .over { margin-block-start: 12px; }
 .over summary { width: fit-content; margin-block-end: 8px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
 .over summary:hover { color: var(--text); }

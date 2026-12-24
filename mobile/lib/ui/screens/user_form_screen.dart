@@ -366,6 +366,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
               title: strings('users.companies'),
               subtitle: existing != null && existing.impliesEveryCompany
                   ? strings('users.ownerCompanies')
+                  : existing != null && existing.otherCompanies > 0
+                  ? strings.plural('users.keepsOtherCompanies', existing.otherCompanies)
                   : strings('users.companiesHint'),
               child: existing != null && existing.impliesEveryCompany
                   // The owner's reach is implied by `is_owner` and computed by

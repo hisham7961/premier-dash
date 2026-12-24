@@ -37,6 +37,7 @@ final class ApprovalWords
         'given_for_something_else' => ['It was tried for something it was not given for.', 'حاول أحدهم استخدامه في غير ما مُنح له.'],
         'expired' => ['This approval has run out.', 'انتهت مدة هذا الاعتماد.'],
         'taken_back' => ['This approval was taken back.', 'سُحب هذا الاعتماد بعد منحه.'],
+        'approver_may_not_any_more' => ['Whoever approved this may not approve it any more. Ask for the approval again.', 'من منح هذا الاعتماد لم يعد مخوّلاً بمنحه. اطلب الاعتماد من جديد.'],
         'already_taken_back' => ['This was taken back already.', 'سبق سحب هذا الاعتماد.'],
         'not_yours_to_take_back' => ['Only whoever gave this, or an owner, can take it back.', 'لا يسحب هذا إلا من منحه أو مالك المنشأة.'],
         'stays_as_it_was_given' => ['An approval of this kind is not taken back. What was done on it is corrected by a new act.', 'لا يُسحب اعتماد من هذا النوع، ويُصحَّح ما جرى بناءً عليه بإجراء جديد.'],

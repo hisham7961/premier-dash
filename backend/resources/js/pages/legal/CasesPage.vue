@@ -34,7 +34,8 @@ import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
 const router = useRouter();
-const mayWrite = computed(() => useAuthStore().can('legal.manage_obligations'));
+const auth = useAuthStore();
+const mayWrite = computed(() => auth.can('legal.manage_obligations'));
 
 /* ── The file ──────────────────────────────────────────────────────────────────────────── */
 
@@ -150,7 +151,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
         </template>
       </FilterBar>
       <ResourceState :resource="list.resource">
-        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed ? 'legal.case.noneMatch' : 'legal.case.noneRecorded')" :retryable="false" />
+        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed ? 'legal.case.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.case.noneRecorded')" :retryable="false" />
         <div v-else class="framed">
           <DataTable :columns="columns" :rows="rows" :row-to="page">
             <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>

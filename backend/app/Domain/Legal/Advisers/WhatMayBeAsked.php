@@ -20,7 +20,7 @@ use App\Models\UserLegalEntityAccess;
  */
 final readonly class WhatMayBeAsked
 {
-    public function __construct(private EngagementInForce $engagements, private OpensReports $reports) {}
+    public function __construct(private EngagementInForce $engagements, private OpensReports $reports, private Assignments $assignments) {}
 
     /** @return list<string> why this record cannot be put to an adviser on these terms, or nothing */
     public function under(UserLegalEntityAccess $engagement, AdviceSubject $subject): array
@@ -44,6 +44,7 @@ final readonly class WhatMayBeAsked
 
         return match (true) {
             $standing === null || (int) $standing->id !== (int) $review->engagement_id => ['asked_under_an_ended_engagement'],
+            ! $this->assignments->stands($standing, (string) $review->subject_kind, (int) $review->subject_id) => ['record_no_longer_opened'],
             $subject !== null && $this->under($standing, $subject) !== [] => ['record_no_longer_opened'],
             default => [],
         };

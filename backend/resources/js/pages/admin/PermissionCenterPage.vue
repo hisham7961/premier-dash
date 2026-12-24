@@ -50,6 +50,7 @@ import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { asWritten } from '../../lib/bilingual.js';
+import { companiesHeld } from '../../lib/companiesHeld.js';
 import { formatList, formatNumber } from '../../lib/format.js';
 import {
     DENY,
@@ -64,6 +65,7 @@ import {
 import { linesOf } from '../../lib/refusals.js';
 
 const { t, tn, locale } = useI18n();
+const companiesOf = (of) => companiesHeld(of, tn, locale.value);
 const auth = useAuthStore();
 const ui = useUiStore();
 
@@ -108,7 +110,7 @@ const opens = (row) => wouldOpen(row, rows.value, chosenState);
 
 const person = computed(() => sheet.data.value?.data?.user ?? null);
 const rows = computed(() => sheet.data.value?.data?.permissions ?? []);
-const reach = computed(() => sheet.data.value?.data?.reach ?? { companies: [], connections: [] });
+const reach = computed(() => sheet.data.value?.data?.reach ?? { companies: [], other_companies: 0, connections: [] });
 /*
  * The tally counts what is ON THE SCREEN, not what is in the database.
  *
@@ -170,7 +172,7 @@ const filterOptions = computed(() => [
 ]);
 
 const shown = computed(() => rows.value.filter((row) => {
-    if (filter.value === HELD) return wouldHold(row) || row.companies.length > 0;
+    if (filter.value === HELD) return wouldHold(row) || companiesOf(row) !== '';
     if (filter.value === DECIDED) return chosenState(row) !== INHERIT;
     if (filter.value === SENSITIVE) return row.sensitive;
 
@@ -216,7 +218,7 @@ const nameOf = (row) => (locale.value === 'ar' ? row.label_ar : row.label);
 /** How it stands with every edit applied: for every company, for some of them, held in vain, or not. */
 function standingOf(row) {
     if (opens(row)) return { tone: 'positive', label: t('permissions.allowed') };
-    if (row.companies.length > 0) return { tone: 'info', label: t('permissions.byCompany.some') };
+    if (companiesOf(row) !== '') return { tone: 'info', label: t('permissions.byCompany.some') };
 
     return wouldHold(row) ? { tone: 'warning', label: t('permissions.inert') } : { tone: 'neutral', label: t('permissions.notAllowed') };
 }
@@ -224,7 +226,7 @@ function standingOf(row) {
 /** What a word cannot say: the companies it was given for, or what it opens nothing without. */
 function whyOf(row) {
     if (opens(row)) return null;
-    if (row.companies.length > 0) return t('permissions.byCompany.only', { companies: formatList(row.companies.map(({ name }) => asWritten(name)), locale.value) });
+    if (companiesOf(row) !== '') return t('permissions.byCompany.only', { companies: companiesOf(row) });
     if (!wouldHold(row)) return null;
 
     const needed = rows.value.filter(({ key }) => row.refines.includes(key)).map(nameOf);
@@ -360,10 +362,10 @@ async function save() {
             <!-- The other half of the answer. -->
             <UiCard padded>
                 <h2 class="t-h4 reach__title">{{ t('permissions.reachTitle') }}</h2>
-                <p v-if="reach.companies.length === 0" class="t-body reach__none">
+                <p v-if="companiesOf(reach) === ''" class="t-body reach__none">
                     {{ t('permissions.reachNone') }}
                 </p>
-                <ul v-else class="reach">
+                <ul v-else-if="reach.companies.length > 0" class="reach">
                     <li v-for="connection in reach.connections" :key="connection.id">
                         <p class="reach__connection"><bdi>{{ connection.name }}</bdi></p>
                         <ul class="reach__companies">
@@ -374,6 +376,7 @@ async function save() {
                         </ul>
                     </li>
                 </ul>
+                <p v-if="reach.other_companies > 0" class="t-body reach__none">{{ tn('permissions.otherCompanies', reach.other_companies) }}</p>
                 <p v-if="note" class="t-caption reach__note">{{ note }}</p>
             </UiCard>
 

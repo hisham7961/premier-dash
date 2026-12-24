@@ -32,7 +32,9 @@ export const fromOutside = (areas, ...may) => ({
         id: 41, name: 'Salem Example', from_outside: true, is_owner: false, permissions: [], companies: [], selected_company_ids: [],
         security: { must_change_password: false, two_factor_enabled: true }, preferences: { locale: 'en', reporting_currency: 'KWD' },
         engagements: [{
-            id: 4, state: 'standing', areas, permissions: ['legal.view', ...may],
+            id: 4, state: 'standing', areas, permissions: ['legal.view', ...may.filter((one) => !one.startsWith('page:'))],
+            // Pages about the whole entity that were given by name, said here as `page:tax_position`.
+            pages: may.filter((one) => one.startsWith('page:')).map((one) => one.slice(5)), pages_to_take: [],
             entity: { id: 1, name: 'First Trading Company W.L.L.', name_ar: 'شركة الأولى للتجارة ذ.م.م' },
         }],
     },

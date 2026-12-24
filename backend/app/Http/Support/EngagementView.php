@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AdviserInvitations;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
@@ -54,6 +55,9 @@ final class EngagementView
             'entity' => $names[(int) $one->legal_entity_id],
             // What the clients draw their pages from while this engagement is the one chosen.
             'permissions' => $one->stands() ? Engagement::keysOf($one) : [],
+            // The pages about the whole entity that were given by name. The others hold what was given one by one.
+            'pages' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one) : [],
+            'pages_to_take' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one, toTake: true) : [],
         ])->all();
     }
 

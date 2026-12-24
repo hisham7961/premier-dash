@@ -293,7 +293,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute(5)->by($request->user()
                 ? 'user:'.$request->user()->getAuthIdentifier()
-                : 'email:'.mb_strtolower((string) $request->input('email'))),
+                : 'email:'.mb_strtolower(self::spoken($request, 'email'))),
             Limit::perMinute(20)->by('ip:'.$request->ip()),
         ]);
 
@@ -309,7 +309,7 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('two-factor', fn (Request $request) => [
-            Limit::perMinute(10)->by('challenge:'.substr((string) $request->input('challenge_token'), 0, 16)),
+            Limit::perMinute(10)->by('challenge:'.substr(self::spoken($request, 'challenge_token'), 0, 16)),
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 
