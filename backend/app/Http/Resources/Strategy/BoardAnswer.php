@@ -146,7 +146,7 @@ final class BoardAnswer
             'approval_id' => $one->approval_id === null ? null : (int) $one->approval_id, 'submitted_by' => self::person($one->submittedBy), 'submitted_at' => $one->submitted_at?->toIso8601String(),
             'decided_by' => self::person($one->decidedBy), 'decided_at' => $one->decided_at?->toIso8601String(), 'decided_note' => $one->decided_note,
             'void_because' => $one->void_because === null ? null : self::changes($one->void_because, $company, $reader),
-            'lacks_for_approval' => $one->state === StrategyDecisionVersion::DRAFT ? Refusal::notes(DecisionWriting::notReadyForApproval($one, app(EntityClock::class)->today($one->legalEntity)->toDateString()), 'strategy_board') : [],
+            'lacks_for_approval' => $one->state === StrategyDecisionVersion::DRAFT ? Refusal::notes(DecisionWriting::notReadyForApproval($one, app(EntityClock::class)->today($one->legalEntity()->firstOrFail())->toDateString()), 'strategy_board') : [],
         ];
     }
 

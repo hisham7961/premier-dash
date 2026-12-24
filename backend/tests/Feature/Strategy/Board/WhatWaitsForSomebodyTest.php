@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Strategy\Board;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Board\Calibrations;
+use App\Domain\Strategy\Contracts\SaysWhatWaits;
+use App\Domain\Strategy\Contracts\Proposal;
+use App\Domain\Strategy\Contracts\Severity;
+use App\Domain\Strategy\Contracts\TheBoard;
+use App\Domain\Strategy\Said;
+use App\Http\Resources\Strategy\BoardAnswer;
+use App\Models\Approval;
+use App\Models\LegalEntity;
+use App\Models\StrategyCalibration;
+use App\Models\StrategyDecision;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
+use RuntimeException;
+use Tests\Support\SitsWithTheBoard;
+use Tests\TestCase;
+
+/** The decision center: what waits, for whom, each thing once, and the answers it passes on. */
+final class WhatWaitsForSomebodyTest extends TestCase
+{
+    use RefreshDatabase;
+    use SitsWithTheBoard;
+
+    #[Test]
+    public function a_request_is_one_entry_for_whoever_decides_it_and_leads_to_its_answer(): void
+    {
+        $this->theBoardIsReady();
+        $asked = $this->asked($this->opened());
+        $mine = $this->callAs($this->approver, 'GET', $this->at('inbox'))->assertOk()->assertJsonPath('meta.is_whole', true)->json();
+        $its = collect($mine['data'])->where('kind', 'board.approval')->firstWhere('record_id', $asked);
+
+        $this->assertSame(['board.approval', true], [$its['kind'], $its['is_yours']]);
+        $this->assertEqualsCanonicalizing(['approve', 'refuse'], array_column($its['answers'], 'act'));
+        $this->assertCount(1, array_filter($mine['data'], static fn (array $one): bool => str_contains((string) json_encode($one), 'shop in the north')), 'Each thing once.');
+
+        // Whoever asked sees that it waits, and is offered no answer to it.
+        $theirs = collect($this->callAs($this->insider, 'GET', $this->at('inbox?whose=others'))->assertOk()->json('data'))->where('kind', 'board.approval')->firstWhere('record_id', $asked);
+        $this->assertSame([], array_values(array_filter($theirs['answers'], static fn (array $one): bool => $one['act'] === 'approve')));
+
+        $approve = array_column($its['answers'], 'address', 'act')['approve'];
+        $digest = $this->callAs($this->approver, 'GET', $this->at('requests/'.$asked))->assertOk()->json('data.digest');
+        $this->callAs($this->approver, 'POST', $approve, ['seen_digest' => $digest])->assertOk();
+        $this->assertNull(collect($this->callAs($this->approver, 'GET', $this->at('inbox?whose=all'))->json('data'))->where('kind', 'board.approval')->firstWhere('record_id', $asked));
+    }
+
+    /** Without the legal center: what a decision does not rest on is no reason to be refused, and what it rests on is one. */
+    #[Test]
+    public function somebody_without_the_legal_center_approves_here_what_does_not_rest_on_the_law(): void
+    {
+        $this->theBoardIsReady(approver: [P::STRATEGY_APPROVE], writer: array_values(array_diff(self::WRITES, [P::LEGAL_VIEW])));
+        $asked = $this->asked($this->opened(['options' => [self::north(['countries' => []])]]));
+        $this->callAs($this->approver, 'GET', '/api/v1/legal/approvals')->assertForbidden();
+        $this->callAs($this->approver, 'GET', $this->at('requests/'.$asked))->assertOk()->assertJsonPath('data.may_answer', true);
+        $this->answers($asked)->assertOk();
+    }
+
+    #[Test]
+    public function an_approver_who_may_not_see_what_it_rests_on_is_told_that_it_is_there_and_cannot_say_yes(): void
+    {
+        $this->theBoardIsReady();
+        $asked = $this->asked($this->opened());
+        $blind = $this->userWith([P::STRATEGY_VIEW, P::STRATEGY_APPROVE], [$this->books['ours']->id]);
+        $this->callAs($blind, 'GET', $this->at('requests/'.$asked))->assertDontSee('shop in the north');
+        $digest = (string) Approval::query()->findOrFail($asked)->payload_digest;
+        $this->callAs($blind, 'POST', $this->at("requests/{$asked}/approve"), ['seen_digest' => $digest])->assertForbidden();
+        $this->assertSame('pending', Approval::query()->findOrFail($asked)->status);
+
+        // Nor is a request of another company there.
+        $this->callAs($this->insider, 'GET', $this->at('requests/'.$asked, $this->ownBooks))->assertNotFound();
+    }
+
+    #[Test]
+    public function a_part_that_fails_is_said_and_the_others_still_tell(): void
+    {
+        $this->theBoardIsReady();
+        $this->opened();
+        $this->app->bind('breaks', static fn (): SaysWhatWaits => new class implements SaysWhatWaits
+        {
+            public function waiting(LegalEntity $company, User $reader): array
+            {
+                throw new RuntimeException('It is broken.');
+            }
+        });
+        $this->app->tag(['breaks'], SaysWhatWaits::class);
+        $this->callAs($this->insider, 'GET', $this->at('inbox?whose=all'))->assertOk()->assertJsonPath('meta.is_whole', false)->assertJsonPath('data.0.kind', 'board.decision');
+    }
+
+    #[Test]
+    public function what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off(): void
+    {
+        $this->theBoardIsReady();
+        $decision = $this->opened(['severity' => 'medium']);
+        $mark = ['kind' => 'board.decision', 'record_id' => $decision->id, 'put_off_until' => '2027-02-12', 'note' => 'After the fair'];
+        $shown = fn (): int => count($this->callAs($this->insider, 'GET', $this->at('inbox?whose=all&kind=board.decision'))->assertOk()->json('data'));
+        $this->assertSame(1, $shown());
+        $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), [...$mark, 'put_off_until' => '2027-02-10'])->assertUnprocessable()->assertJsonPath('problems', ['the_day_has_gone']);
+        $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), $mark)->assertOk();
+        $this->assertSame(0, $shown());
+
+        $this->callAs($this->insider, 'PATCH', $this->at('decisions/'.$decision->id), ['severity' => 'critical'])->assertOk();
+        $this->assertSame(1, $shown());
+        $this->callAs($this->insider, 'PATCH', $this->at('decisions/'.$decision->id), ['severity' => 'medium'])->assertOk();
+        $this->assertSame(0, $shown());
+        $this->travelTo('2027-02-12 09:00:00');
+        $this->assertSame(1, $shown());
+        $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), [...$mark, 'record_id' => 999999])->assertUnprocessable()->assertJsonPath('problems', ['it_does_not_wait']);
+
+        // With its holder gone it waits for whoever prepares decisions, and what one person put off is not put off for them.
+        $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), [...$mark, 'put_off_until' => '2027-03-01'])->assertOk();
+        $this->callAs($this->approver, 'GET', $this->at('inbox?whose=others&kind=board.decision'))->assertJsonCount(0, 'data');
+        $this->insider->update(['is_active' => false]);
+        $this->callAs($this->approver, 'GET', $this->at('inbox?whose=others&kind=board.decision'))->assertJsonCount(1, 'data');
+    }
+
+    /** The same thing brought twice is one question, and so is one somebody makes of what waits. */
+    #[Test]
+    public function what_another_part_brings_is_one_question_and_is_heard_before_anybody_wrote_a_word(): void
+    {
+        $this->theBoardIsReady();
+        $brings = fn (): int => $this->unattended($this->ours, fn (): int => app(TheBoard::class)->propose($this->known(), new Proposal('market_shift', Said::of('strategy_board.asked.something', ['kind' => 'Invented']), Severity::HIGH, 'invented:7', '/strategy', options: [self::north()])));
+        $id = $brings();
+        $this->assertSame($id, $brings());
+        $this->follow();
+        $decision = $this->decision($id);
+        $this->assertSame('under_review', $decision->state);
+        $this->assertSame('opportunity', $decision->sessions()->withoutGlobalScopes()->sole()->because);
+        $this->callAs($this->insider, 'GET', $this->at('decisions/'.$id))->assertOk()->assertJsonPath('data.version.version', 1);
+        $this->assertSame(1, StrategyDecision::query()->withoutGlobalScopes()->count());
+    }
+
+    /** Five marks and half of them "wrong" suggest it, somebody decides it, and a mark that is taken back counts no more. */
+    #[Test]
+    public function marks_make_recommendations_less_sure_only_after_a_yes_and_only_while_they_stand(): void
+    {
+        $this->theBoardIsReady(approver: [P::STRATEGY_APPROVE, P::STRATEGY_ADMINISTER]);
+        $session = $this->heard($this->opened());
+        $people = array_map(fn (): User => $this->userWith([P::STRATEGY_VIEW, ...self::WRITES], [$this->books['ours']->id]), range(1, 5));
+
+        foreach ($people as $at => $one) {
+            $this->callAs($one, 'PUT', $this->at("board-sessions/{$session->id}/mark"), ['mark' => $at < 3 ? 'wrong' : 'useful', 'because' => 'Seen before'])->assertOk();
+        }
+
+        $sure = fn (): bool => $this->unattended($this->ours, fn (): bool => app(Calibrations::class)->isLessSure((int) $this->ours->id, 'investment'));
+        $its = StrategyCalibration::query()->withoutGlobalScopes()->sole();
+        $this->assertSame(['suggested', false], [$its->state, $sure()]);
+        $this->callAs($this->approver, 'PUT', $this->at('calibrations/'.$its->id), ['is_taken' => true, 'note' => 'They are right'])->assertOk();
+        $this->assertTrue($sure());
+
+        // Four marks are too few, whichever way they point, and those of somebody who is gone do not count.
+        $people[1]->update(['is_active' => false]);
+        $this->assertFalse($sure());
+        $people[1]->update(['is_active' => true]);
+        $this->assertTrue($sure());
+        $this->callAs($people[0], 'DELETE', $this->at("board-sessions/{$session->id}/mark"))->assertSuccessful();
+        $this->assertSame(['ended', false], [$its->refresh()->state, $sure()]);
+
+        // Said again, it is suggested again, and somebody has to say yes again.
+        $this->callAs($people[0], 'PUT', $this->at("board-sessions/{$session->id}/mark"), ['mark' => 'wrong', 'because' => 'After all'])->assertOk();
+        $this->assertFalse($sure());
+    }
+
+    #[Test]
+    public function the_center_tells_of_decisions_on_its_other_surfaces_and_in_what_it_answers_for(): void
+    {
+        $this->theBoardIsReady();
+        $this->opened();
+        $told = $this->callAs($this->insider, 'GET', $this->at('accountability'))->assertOk()->json('data');
+        $this->assertNull($told['could_not_say']);
+        $this->assertSame([0, 0, 0], array_column($told['decisions']['counts'], 'count'));
+        $this->callAs($this->insider, 'GET', $this->at('board-material'))->assertOk()->assertJsonPath('data.goals.0.key', 'goal:1');
+        $this->callAs($this->insider, 'GET', $this->at('decisions?state=live'))->assertOk()->assertJsonCount(1, 'data');
+        $this->callAs($this->insider, 'GET', $this->at('decisions/people'))->assertOk();
+    }
+
+    /** Every kind that has an answer here has the address of it, with the parameter it takes. */
+    #[Test]
+    public function every_answer_the_list_offers_is_an_address_that_is_there(): void
+    {
+        foreach ((new ReflectionClass(BoardAnswer::class))->getConstant('ANSWERS') as $kind => $answers) {
+            foreach ($answers as $act => [$name, $parameter, $method]) {
+                $route = Route::getRoutes()->getByName('api.v1.strategy.companies.'.$name);
+                $this->assertNotNull($route, "{$kind} {$act}");
+                $this->assertContains($method, $route->methods(), $name);
+                $this->assertContains($parameter, $route->parameterNames(), $name);
+            }
+        }
+    }
+}

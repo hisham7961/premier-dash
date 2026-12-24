@@ -191,6 +191,8 @@ final readonly class DecisionDesk implements TheBoard
                 $held->touch();
             }
 
+            $this->audit->log('strategy.decision.written', $version, ['revision' => ['from' => $revision, 'to' => $version->revision]], ['version' => $version->version], actor: $by);
+
             return [];
         });
     }
@@ -216,12 +218,6 @@ final readonly class DecisionDesk implements TheBoard
             $company = $held->legalEntity()->firstOrFail();
             $session = $version->sessionHeard();
             $problems = DecisionWriting::notReadyForApproval($version, $this->clock->today($company)->toDateString());
-
-            if (self::sits($version)) {
-                $problems[] = 'the_board_is_sitting';
-            } elseif ($session === null) {
-                $problems[] = 'the_board_was_not_heard';
-            }
 
             if ($problems !== []) {
                 return $problems;
@@ -313,7 +309,9 @@ final readonly class DecisionDesk implements TheBoard
 
             if ($held->isDirty()) {
                 $with = $holder === null ? [] : ['name' => $holder->name];
+                $told = array_values(array_diff(array_keys($held->getDirty()), ['updated_at']));
                 $held->save();
+                $this->audit->log('strategy.decision.changed', $held, [], ['fields' => $told], actor: $by);
                 Lifecycle::step($held, $holder === null ? 'changed' : 'given', $by, with: $with);
             }
 

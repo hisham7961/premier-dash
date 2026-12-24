@@ -142,6 +142,8 @@ final class SessionsController extends Controller
             'needs' => Packet::together([$given->needsOf(array_keys($given->facts)), $result->needs ?? [], ...$voices->map(static fn ($one): array => $one->needs ?? [])->all()]),
         ]);
 
+        $audit->log('strategy.board.words_kept', $session, [], ['model' => $told->model, 'voice' => $voice, 'language' => $told->language], actor: $reader);
+
         return response()->json(['data' => BoardAnswer::words($row)], 201);
     }
 

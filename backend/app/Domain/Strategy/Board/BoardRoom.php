@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Board;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -26,7 +27,7 @@ final readonly class BoardRoom
     /** Whoever held it has died by then. */
     public const MINUTES = 10;
 
-    public function __construct(private PacketMaker $maker, private ScoreDesk $scores, private Calibrations $calibrations, private Lifecycle $lifecycle) {}
+    public function __construct(private PacketMaker $maker, private ScoreDesk $scores, private Calibrations $calibrations, private Lifecycle $lifecycle, private AuditLogger $audit) {}
 
     /**
      * @param  string  $because  one of `StrategyBoardSession::BECAUSE`
@@ -65,6 +66,7 @@ final readonly class BoardRoom
                 Lifecycle::step($held, 'board_called', $by, $version->version);
             }
 
+            $this->audit->log('strategy.board.called', $session, [], ['because' => $because, 'version' => $version->version], actor: $by);
             $decision->setRawAttributes($held->refresh()->getAttributes(), true);
 
             return [$session, []];

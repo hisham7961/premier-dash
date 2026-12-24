@@ -39,6 +39,12 @@ class StrategyBoardSession extends Model
         return ['packet' => 'array', 'versions' => 'array', 'missing' => 'array', 'attempts' => 'integer', 'started_at' => 'immutable_datetime', 'finished_at' => 'immutable_datetime'];
     }
 
+    /** @return BelongsTo<LegalEntity, $this> */
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     /** @return BelongsTo<StrategyDecision, $this> */
     public function decision(): BelongsTo
     {

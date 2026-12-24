@@ -6,6 +6,9 @@ namespace App\Domain\Strategy\Approval;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Strategy\Board\BoardPages;
+use App\Domain\Strategy\Board\DecisionApproval;
+use App\Domain\Strategy\Board\Packet;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\Waiting;

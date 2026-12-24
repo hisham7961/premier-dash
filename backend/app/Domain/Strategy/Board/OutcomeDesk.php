@@ -112,15 +112,24 @@ final readonly class OutcomeDesk
     /** @return array{0: StrategyLesson|null, 1: list<string>} */
     public function learn(StrategyDecision $decision, string $text, string $language, User $by): array
     {
-        if (! in_array($decision->state, [StrategyDecision::CLOSED, StrategyDecision::OUTCOME_MEASURED, StrategyDecision::REJECTED], true)) {
-            return [null, ['not_in_this_state']];
-        }
+        return DB::transaction(function () use ($decision, $text, $language, $by): array {
+            $held = Lifecycle::hold($decision);
 
-        $its = StrategyLesson::query()->whateverItNeeds()->where('decision_id', $decision->id)->where('text', $text)->first() ?? StrategyLesson::query()->create([
-            'legal_entity_id' => $decision->legal_entity_id, 'decision_id' => $decision->id, 'kind' => $decision->kind, 'text' => $text, 'language' => $language, 'written_by' => $by->id, 'needs' => $decision->needs ?? [],
-        ]);
+            if (! in_array($held->state, [StrategyDecision::CLOSED, StrategyDecision::OUTCOME_MEASURED, StrategyDecision::REJECTED], true)) {
+                return [null, ['not_in_this_state']];
+            }
 
-        return [$its, []];
+            $its = StrategyLesson::query()->whateverItNeeds()->where('decision_id', $held->id)->where('text', $text)->first();
+
+            if ($its === null) {
+                $its = StrategyLesson::query()->create([
+                    'legal_entity_id' => $held->legal_entity_id, 'decision_id' => $held->id, 'kind' => $held->kind, 'text' => $text, 'language' => $language, 'written_by' => $by->id, 'needs' => $held->needs ?? [],
+                ]);
+                $this->audit->log('strategy.board.lesson_written', $its, [], ['decision' => (int) $held->id], actor: $by);
+            }
+
+            return [$its, []];
+        });
     }
 
     /** @param  string  $to  approved or retired */

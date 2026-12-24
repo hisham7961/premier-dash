@@ -53,8 +53,8 @@ final class BoardProvider extends ServiceProvider
         // The board does not hear itself as evidence.
         $others = static fn (Application $app): array => array_values(array_filter([...$app->tagged(SpeaksInABrief::class)], static fn (object $one): bool => ! $one instanceof BoardTold));
         $this->app->when([PacketMaker::class, BoardFollow::class])->needs('$parts')->give($others);
-        $this->app->when(BoardFollow::class)->needs('$hold')->give(static fn (): \Closure => static fn (int $company, int $session) => HoldTheBoard::dispatch($company, $session));
-        $this->app->when(BoardHears::class)->needs('$lookAgain')->give(static fn (): \Closure => static fn (int $company) => LookAtDecisionsAgain::dispatch($company)->delay(now()->addMinutes(5)));
+        $this->app->when(BoardFollow::class)->needs(\Closure::class)->give(static fn (): \Closure => static fn (int $company, int $session) => HoldTheBoard::dispatch($company, $session));
+        $this->app->when(BoardHears::class)->needs(\Closure::class)->give(static fn (): \Closure => static fn (int $company) => LookAtDecisionsAgain::dispatch($company)->delay(now()->addMinutes(5)));
         $this->app->when(Inbox::class)->needs('$parts')->giveTagged(SaysWhatWaits::class);
         $this->app->when(AccountabilityController::class)->needs('$parts')->giveTagged(AnswersForItself::class);
 

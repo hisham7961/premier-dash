@@ -176,6 +176,11 @@ final readonly class DecisionWriting
     public static function notReadyForApproval(StrategyDecisionVersion $version, string $today): array
     {
         return array_values(array_filter([
+            match (true) {
+                DecisionDesk::sits($version) => 'the_board_is_sitting',
+                $version->sessionHeard() === null => 'the_board_was_not_heard',
+                default => null,
+            },
             $version->chosen === null || ! in_array($version->chosen, array_column($version->options, 'key'), true) ? 'nothing_is_chosen' : null,
             trim((string) $version->because) === '' ? 'no_reason_for_the_choice' : null,
             $version->responsible_id === null ? 'nobody_is_responsible' : null,

@@ -43,6 +43,12 @@ class StrategyDecisionVersion extends Model
         return ['options' => 'array', 'weights' => 'array', 'assumptions' => 'array', 'measure' => 'array', 'writers' => 'array', 'void_because' => 'array', 'version' => 'integer', 'revision' => 'integer', 'holds_until' => 'immutable_date', 'submitted_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime', 'voided_at' => 'immutable_datetime'];
     }
 
+    /** @return BelongsTo<LegalEntity, $this> */
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     /** @return BelongsTo<StrategyDecision, $this> */
     public function decision(): BelongsTo
     {

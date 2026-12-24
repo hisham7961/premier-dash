@@ -102,7 +102,7 @@ final class DecisionsController extends Controller
     /** Whoever could hold a decision or answer for it. */
     public function people(LegalEntity $entity): JsonResponse
     {
-        return response()->json(['data' => User::query()->where('is_active', true)->orderBy('name')->get()
+        return response()->json(['data' => User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides'])->orderBy('name')->get()
             ->filter(static fn (User $one): bool => CompaniesInReach::whyNot($one, (int) $entity->id) === null && CompanyAuthority::holdsForEntity($one, Permissions::STRATEGY_VIEW, (int) $entity->id))
             ->map(static fn (User $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'may_approve' => CompanyAuthority::holdsForEntity($one, Permissions::STRATEGY_APPROVE, (int) $entity->id)])->values()->all()]);
     }

@@ -50,6 +50,7 @@ final readonly class Calibrations
             $row = StrategyRecommendationMark::query()->create([
                 'legal_entity_id' => $held->legal_entity_id, 'session_id' => $held->id, 'kind' => $held->decision()->whateverItNeeds()->value('kind'), 'mark' => $mark, 'because' => $because, 'by_id' => $by->id, 'needs' => $held->needs ?? [],
             ]);
+            $this->audit->log('strategy.board.marked', $held, ['mark' => ['from' => $its?->mark, 'to' => $mark]], [], actor: $by);
             $this->look((int) $held->legal_entity_id, $row->kind);
 
             return [$row, []];
@@ -66,6 +67,7 @@ final readonly class Calibrations
             }
 
             $its->forceFill(['taken_back_at' => now()])->save();
+            $this->audit->log('strategy.board.marked', $session, ['mark' => ['from' => $its->mark, 'to' => null]], [], actor: $by);
             $this->look((int) $its->legal_entity_id, $its->kind);
 
             return true;
@@ -113,7 +115,7 @@ final readonly class Calibrations
      */
     private static function standing(int $company, string $kind): Collection
     {
-        return StrategyRecommendationMark::query()->whateverItNeeds()->with('by')->where('legal_entity_id', $company)->where('kind', $kind)->whereNull('taken_back_at')->orderBy('id')->get()
+        return StrategyRecommendationMark::query()->whateverItNeeds()->with(['by.role.permissions', 'by.permissionOverrides'])->where('legal_entity_id', $company)->where('kind', $kind)->whereNull('taken_back_at')->orderBy('id')->get()
             ->filter(static fn (StrategyRecommendationMark $one): bool => $one->by->is_active && CompanyAuthority::holdsForEntity($one->by, Permissions::STRATEGY_VIEW, $company))->values();
     }
 

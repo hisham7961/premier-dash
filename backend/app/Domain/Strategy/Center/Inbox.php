@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Center;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Approval\ApprovedRecords;
 use App\Domain\Strategy\Approval\RequestsWaiting;
@@ -40,7 +41,7 @@ final readonly class Inbox
     public const SHOWN = ['now', 'put_off', 'all'];
 
     /** @param  iterable<SaysWhatWaits>  $parts */
-    public function __construct(private iterable $parts, private EntityClock $clock, private ApprovedRecords $records) {}
+    public function __construct(private iterable $parts, private EntityClock $clock, private ApprovedRecords $records, private AuditLogger $audit) {}
 
     /**
      * @return array{entries: list<InboxEntry>, could_not_say: int} how many parts failed to answer
@@ -91,10 +92,11 @@ final readonly class Inbox
             return ['it_does_not_wait'];
         }
 
-        StrategyInboxMark::query()->updateOrCreate(
+        $mark = StrategyInboxMark::query()->updateOrCreate(
             ['legal_entity_id' => $company->id, 'user_id' => $reader->id, 'kind' => $kind, 'record_id' => $record],
             ['seen_at' => now(), 'put_off_until' => $putOffUntil, 'severity' => $entry->severity, 'note' => $note],
         );
+        $this->audit->log('strategy.inbox.marked', $mark, [], ['kind' => $kind, 'put_off_until' => $putOffUntil], actor: $reader);
 
         return [];
     }

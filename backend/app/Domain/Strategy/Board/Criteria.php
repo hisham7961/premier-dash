@@ -187,7 +187,7 @@ final class Criteria
 
         $keys = array_map(static fn (Fact $one): string => $one->key, $goals);
         $served = count(array_intersect($keys, array_map(static fn (string $one): string => 'goal.'.$one, $option['serves'] ?? [])));
-        $value = (string) BigRational::of(50 * $served)->dividedBy(count($keys))->plus(50)->toScale(2, RoundingMode::HALF_UP);
+        $value = (string) BigRational::of(50 * $served)->dividedBy(count($keys))->plus(50)->toScale(2, RoundingMode::HalfUp);
 
         return new Mark($value, Said::of('strategy_board.marks.goals.serves', ['served' => $served, 'of' => count($keys)]), $keys);
     }

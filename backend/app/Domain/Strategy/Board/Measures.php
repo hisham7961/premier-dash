@@ -50,7 +50,7 @@ final readonly class Measures
 
         return [[
             'metric' => $given['metric'], 'name' => $isOwn ? $given['name'] : null, 'unit' => $isOwn ? $given['unit'] ?? null : null,
-            'expected' => (string) BigDecimal::of($given['expected'])->toScale(6, RoundingMode::HALF_UP),
+            'expected' => (string) BigDecimal::of($given['expected'])->toScale(6, RoundingMode::HalfUp),
             'currency' => $before === null ? null : $before['metric']?->money()?->currency,
             'higher_is_better' => (bool) $given['higher_is_better'], 'tolerance' => (string) ($given['tolerance'] ?? '10'), 'from' => $given['from'], 'to' => $given['to'],
             'before' => $before === null ? null : self::kept($before), 'needs' => $needs,
@@ -101,12 +101,12 @@ final readonly class Measures
     {
         $expected = BigDecimal::of($measure['expected']);
         $variance = BigDecimal::of($after)->minus($expected);
-        $span = $expected->abs()->multipliedBy($measure['tolerance'])->dividedBy(100, 6, RoundingMode::HALF_UP);
+        $span = $expected->abs()->multipliedBy($measure['tolerance'])->dividedBy(100, 6, RoundingMode::HalfUp);
         $isWithin = $variance->abs()->isLessThanOrEqualTo($span);
 
         return [
-            'variance' => (string) $variance->toScale(6, RoundingMode::HALF_UP),
-            'off_percent' => $expected->isZero() ? null : (string) $variance->multipliedBy(100)->dividedBy($expected->abs(), 2, RoundingMode::HALF_UP),
+            'variance' => (string) $variance->toScale(6, RoundingMode::HalfUp),
+            'off_percent' => $expected->isZero() ? null : (string) $variance->multipliedBy(100)->dividedBy($expected->abs(), 2, RoundingMode::HalfUp),
             'outcome' => $isWithin ? StrategyOutcome::AS_EXPECTED : ($variance->isPositive() === (bool) $measure['higher_is_better'] ? StrategyOutcome::BETTER : StrategyOutcome::WORSE),
         ];
     }

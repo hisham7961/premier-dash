@@ -86,6 +86,12 @@ class StrategyDecision extends Model
         return $this->hasMany(StrategyLesson::class, 'decision_id');
     }
 
+    /** @return BelongsTo<LegalEntity, $this> */
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function holder(): BelongsTo
     {

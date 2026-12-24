@@ -52,7 +52,7 @@ final class NumbersInWords
 
     private static function rounded(string $number, int $places): string
     {
-        return (string) BigDecimal::of($number)->toScale($places, RoundingMode::HALF_UP);
+        return (string) BigDecimal::of($number)->toScale($places, RoundingMode::HalfUp);
     }
 
     /** @return list<string> */
