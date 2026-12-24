@@ -16,7 +16,7 @@ final readonly class SourceReading
      * @param  list<string>  $flags  what the text tried to say to an assistant
      * @param  list<int>  $pictures  pages that are pictures, so that what stands on them is not among the words
      * @param  list<string>  $asBefore  the same document in the words earlier readers would have kept of it,
-     *                                 where they differ: what is on record from then is compared with these
+     *                                  where they differ: what is on record from then is compared with these
      */
     private function __construct(
         public string $state,
