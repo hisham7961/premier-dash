@@ -10,6 +10,7 @@ use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Rivals\RivalBook;
 use App\Domain\Strategy\Rivals\RivalsAtWork;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -28,7 +29,7 @@ final class LookAtRivals implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 600;
 
-    public function __construct(public readonly int $entityId, public readonly ?int $partyId = null)
+    public function __construct(public readonly int $entityId, public readonly ?int $partyId = null, public readonly ?int $askedBy = null)
     {
         $this->onQueue($partyId === null ? 'strategy' : 'research');
         $this->afterCommit();
@@ -61,7 +62,7 @@ final class LookAtRivals implements ShouldBeUnique, ShouldQueue
                 return;
             }
 
-            $party === null || $work->read($who, $until, $party);
+            $party === null || $work->read($who, $until, $party, $this->askedBy === null ? null : User::query()->find($this->askedBy));
             $work->think($who, $until, $party);
         });
     }

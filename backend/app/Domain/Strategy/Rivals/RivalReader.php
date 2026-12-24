@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Rivals;
 
-use App\Domain\Research\Allowance;
+use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
@@ -34,7 +34,7 @@ final readonly class RivalReader
      * @param  CarbonImmutable|null  $notSince  only pages nobody has tried since then
      * @return array{read: int, unchanged: int, not_read: int, changes: list<int>, found: int, is_over: bool}
      */
-    public function look(Knowledge $who, StrategyParty $party, Allowance $allowance, int $maxAge = 86_400, ?\DateTimeImmutable $until = null, ?CarbonImmutable $notSince = null, int $most = RivalBook::MOST_PAGES): array
+    public function look(Knowledge $who, StrategyParty $party, RunAllowance $allowance, int $maxAge = 86_400, ?\DateTimeImmutable $until = null, ?CarbonImmutable $notSince = null, int $most = RivalBook::MOST_PAGES): array
     {
         $told = ['read' => 0, 'unchanged' => 0, 'not_read' => 0, 'changes' => [], 'found' => 0, 'is_over' => false];
         $seen = [];
@@ -49,6 +49,7 @@ final readonly class RivalReader
             }
 
             $read = $this->pages->read(new PageRequest($page->address, self::PURPOSE, $maxAge, mayRender: true), $allowance);
+            $allowance->heard($read);
 
             // Out of allowance, nothing was tried, and the page keeps its place in the queue.
             if ($read->state === PageRead::OVER_BUDGET || $read->state === PageRead::PAUSED) {

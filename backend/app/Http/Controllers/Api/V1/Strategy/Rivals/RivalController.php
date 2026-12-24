@@ -81,7 +81,7 @@ final class RivalController extends Controller
         $party = $this->book->name($this->desk->knows($entity), $request->validated(), $by);
 
         return $party instanceof Said
-            ? response()->json(['message' => $party->in('en'), 'message_ar' => $party->in('ar'), 'problems' => [['code' => 'is_ours', 'en' => $party->in('en'), 'ar' => $party->in('ar')]]], 422)
+            ? response()->json(['message' => __('strategy_rivals.not_saved', locale: 'en'), 'message_ar' => __('strategy_rivals.not_saved', locale: 'ar'), 'problems' => ['is_ours'], 'details' => [['code' => 'is_ours', 'en' => $party->in('en'), 'ar' => $party->in('ar')]]], 422)
             : response()->json(['data' => $this->whole($party, $request)], 201);
     }
 
@@ -123,7 +123,7 @@ final class RivalController extends Controller
     }
 
     /** Read their pages now, in the background. */
-    public function read(LegalEntity $entity, int $party): JsonResponse
+    public function read(Request $request, LegalEntity $entity, int $party): JsonResponse
     {
         $found = $this->desk->party($party);
 
@@ -135,7 +135,7 @@ final class RivalController extends Controller
             return Refusal::because(['no_page_to_read'], 'strategy_rivals');
         }
 
-        LookAtRivals::dispatch((int) $entity->id, (int) $found->id);
+        LookAtRivals::dispatch((int) $entity->id, (int) $found->id, (int) RivalDesk::reader($request)->id);
 
         return response()->json(['data' => ['is_queued' => true, 'said' => Said::of('strategy_rivals.reading_soon')]], 202);
     }

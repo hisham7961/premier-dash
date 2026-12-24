@@ -63,7 +63,7 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
             return [new TowerCard('rivals.changes', $title, TowerCard::UNKNOWN, Said::of('strategy_rivals.tower.nothing_read'), coverage: $coverage, link: RivalLinks::ALL)];
         }
 
-        $count = $this->changes($ask->days->from->toDateString(), $ask->days->to->toDateString())->where('weight', StrategyRivalChange::MATERIAL)->count();
+        $count = $this->changes($ask->days->start->toDateString(), $ask->days->end->toDateString())->where('weight', StrategyRivalChange::MATERIAL)->count();
 
         return [new TowerCard(
             'rivals.changes', $title, $count > 0 ? TowerCard::WATCH : TowerCard::GOOD,
@@ -125,7 +125,7 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
 
     public function part(BriefAsk $ask): ?BriefPart
     {
-        [$from, $to] = [$ask->days->from->toDateString(), $ask->days->to->toDateString()];
+        [$from, $to] = [$ask->days->start->toDateString(), $ask->days->end->toDateString()];
         $title = Said::of('strategy_rivals.brief.title');
         $changes = $this->changes($from, $to, $ask->reader === null)->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE])
             ->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit(self::MOST_FACTS)->get();
