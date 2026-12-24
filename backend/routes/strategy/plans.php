@@ -16,7 +16,7 @@ return [
     'company' => static function (): void {
         $prepare = 'permission:'.Permissions::STRATEGY_PREPARE;
         $approve = 'permission:'.Permissions::STRATEGY_APPROVE;
-        $yes = [$approve, 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::STRATEGY_PLAN_APPROVE];
+        $yes = [$approve, 'permission:'.Permissions::STRATEGY_VIEW_FINANCE, 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::STRATEGY_PLAN_APPROVE];
 
         Route::name('plans.')->group(static function () use ($prepare, $approve, $yes): void {
             Route::get('plans', [PlanController::class, 'index'])->name('index');
@@ -39,7 +39,7 @@ return [
                 Route::prefix('versions/{version}')->name('versions.')->group(static function () use ($prepare, $approve, $yes): void {
                     Route::patch('/', [PlanController::class, 'save'])->middleware($prepare)->name('update');
                     Route::post('submit', [PlanController::class, 'submit'])->middleware($prepare)->name('submit');
-                    Route::post('approve', [PlanController::class, 'approve'])->middleware([...(array) $yes, 'permission:'.Permissions::STRATEGY_VIEW_FINANCE])->name('approve');
+                    Route::post('approve', [PlanController::class, 'approve'])->middleware($yes)->name('approve');
                     Route::post('refuse', [PlanController::class, 'refuse'])->middleware($approve)->name('refuse');
                     Route::post('withdraw', [PlanController::class, 'withdraw'])->middleware($prepare)->name('withdraw');
                     Route::post('leave', [PlanController::class, 'leave'])->middleware($prepare)->name('leave');
