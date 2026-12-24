@@ -78,6 +78,8 @@ final class WidgetKind
 
     public const LEGAL_STANDING = 'legal_standing';
 
+    public const STRATEGY_TOWER = 'strategy_tower';
+
     /**
      * key => definition.
      *
@@ -301,6 +303,17 @@ final class WidgetKind
                 'permission' => Permissions::LEGAL_VIEW,
                 'source' => 'legal.control-tower',
                 'size' => ['w' => 2, 'h' => 1],
+            ],
+            // What presses in the control tower of each company, and the way to it.
+            self::STRATEGY_TOWER => [
+                'shape' => self::SHAPE_PANEL,
+                'label' => 'Strategic control tower',
+                'label_ar' => 'برج التحكم الاستراتيجي',
+                'description' => 'What needs somebody or wants watching at each company, inside it and outside, and the way to each.',
+                'description_ar' => 'ما يحتاج إلى إجراء أو متابعة في كل شركة، داخلها وخارجها، والطريق إلى كل منها.',
+                'permission' => Permissions::STRATEGY_VIEW,
+                'source' => 'strategy.control-tower',
+                'size' => ['w' => 2, 'h' => 2],
             ],
         ];
     }

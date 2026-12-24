@@ -15461,6 +15461,19 @@ export default {
                         changed: 'How something is followed changed',
                         turned: 'Following something paused, stopped or resumed',
                     },
+                    brief_settings: {
+                        changed: 'Changed when and how briefs are told',
+                    },
+                    meeting: {
+                        opened: 'Opened a morning meeting',
+                        held_in: 'Kept the conversation of a morning meeting',
+                        report_added: 'Laid a report beside a morning meeting',
+                        ended: 'Ended a morning meeting',
+                    },
+                    brief: {
+                        acknowledged: 'Acknowledged a brief',
+                        decision_brought: 'Brought a decision forward from a brief',
+                    },
                     capital_option: {
                         written: 'Use of capital written down',
                         changed: 'Use of capital changed',

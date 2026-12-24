@@ -11,11 +11,13 @@ use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Rivals\RivalBook;
+use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use App\Models\AppSetting;
 use App\Models\Jurisdiction;
 use App\Models\StrategyBoardSession;
 use App\Models\StrategyBoardVoice;
+use App\Models\StrategyBrief;
 use App\Models\StrategyCompany;
 use App\Models\StrategyDecision;
 use App\Models\StrategyDecisionVersion;
@@ -46,6 +48,7 @@ trait SeedsTheStrategyCorpus
             $this->whatIsKnown($by);
             $this->thePlan($by);
             $this->theDecision($by);
+            $this->theBrief();
         });
     }
 
@@ -106,5 +109,17 @@ trait SeedsTheStrategyCorpus
         foreach ([['market', 'north', []], ['finance', 'leave', ['north']]] as [$voice, $for, $against]) {
             StrategyBoardVoice::query()->create($its + ['session_id' => $session->id, 'voice' => $voice, 'position' => StrategyBoardVoice::FOR, 'option_key' => $for, 'against' => $against]);
         }
+    }
+
+    private function theBrief(): void
+    {
+        $said = static fn (string $words): array => Said::of('strategy_plans.in_words', ['words' => $words])->toKept();
+        $fact = ['key' => str_repeat('b', 12), 'said' => $said(StrategyEvaluationCases::BRIEFED), 'severity' => 'high', 'on' => '2026-06-30', 'figure' => null, 'link' => null, 'evidence_ids' => [], 'needs' => []];
+        StrategyBrief::query()->create([
+            'legal_entity_id' => $this->legalPersons['plan']->id, 'kind' => 'daily', 'slot' => '2026-06-30_2026-06-30', 'edition' => 1, 'days_from' => '2026-06-30', 'days_to' => '2026-06-30', 'charts' => [],
+            'sections' => [['section' => 'guard', 'title' => $said('Guarding'), 'nothing_changed' => false, 'facts' => [$fact]]],
+            'coverage' => ['asked' => 2, 'silent' => [], 'failed' => [$said('Presence')], 'lines_failed' => false, 'sources' => [], 'profile_version' => null],
+            'digest' => hash('sha256', 'invented'), 'because' => StrategyBrief::BY_SCHEDULE, 'made_at' => now(),
+        ]);
     }
 }

@@ -879,7 +879,7 @@ final class AgentRegistry
                 permissions: [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_USE_AI],
                 tools: [
                     'strategy_overview', 'strategy_waiting', 'strategy_changes', 'strategy_find', 'strategy_profile', 'strategy_competitors',
-                    'strategy_markets', 'strategy_opportunities', 'strategy_incidents', 'strategy_plans', 'strategy_decisions', 'strategy_costs', 'strategy_adviser',
+                    'strategy_markets', 'strategy_opportunities', 'strategy_incidents', 'strategy_plans', 'strategy_decisions', 'strategy_briefs', 'strategy_costs', 'strategy_adviser',
                     'strategy_portfolio', 'strategy_draft', 'query_metrics', 'data_freshness',
                 ],
                 capabilities: ['supports_tools'],

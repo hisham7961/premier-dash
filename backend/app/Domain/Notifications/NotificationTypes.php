@@ -98,6 +98,12 @@ final class NotificationTypes
     /** What waits in the strategic center for the one who is told, longer than its company allows. */
     public const STRATEGY_REMINDER = 'strategy_reminder';
 
+    /** A brief of the strategic center that its reader asked to be told of. */
+    public const STRATEGY_BRIEF = 'strategy_brief';
+
+    /** Something grave in a company, told between two briefs. */
+    public const STRATEGY_BRIEF_CRITICAL = 'strategy_brief_critical';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -551,6 +557,31 @@ final class NotificationTypes
                 'description_ar' => 'أمر في المركز الاستراتيجي ينتظرك منذ مدة أطول مما يسمح به تفويض مستشار الاستراتيجية. يصلك مرة في اليوم على الأكثر، ولا يصل في ساعات الهدوء لدى الشركة.',
                 'push_body' => 'Something in the strategic center waits for you.',
                 'push_body_ar' => 'أمر في المركز الاستراتيجي ينتظرك.',
+                'about' => 'legal_entity',
+            ],
+            self::STRATEGY_BRIEF => [
+                'name' => 'Brief of the strategic center',
+                'name_ar' => 'موجز المركز الاستراتيجي',
+                'permission' => Permissions::STRATEGY_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A daily, weekly, monthly, quarterly or annual brief you asked for is ready. When and which is set in the strategic center.',
+                'description_ar' => 'أصبح جاهزًا موجز طلبته، يوميًا كان أو أسبوعيًا أو شهريًا أو فصليًا أو سنويًا. ويُضبط نوعه وموعده في المركز الاستراتيجي.',
+                'push_body' => 'A brief is ready to read.',
+                'push_body_ar' => 'أصبح أحد الموجزات جاهزًا للقراءة.',
+                'about' => 'legal_entity',
+            ],
+            self::STRATEGY_BRIEF_CRITICAL => [
+                'name' => 'Critical event of a company',
+                'name_ar' => 'حدث حرج في شركة',
+                'permission' => Permissions::STRATEGY_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'Something grave was found between two briefs. Where nobody answers, it goes on to whoever is named for it and then to whoever administers the center.',
+                'description_ar' => 'وُجد أمر خطير بين موجزين. وإن لم يستجب أحد انتقل إلى من سُمّي لذلك، ثم إلى من يدير المركز.',
+                'push_body' => 'Something needs your attention now.',
+                'push_body_ar' => 'هناك ما يحتاج إلى انتباهك الآن.',
+                'escalates_to' => Permissions::STRATEGY_ADMINISTER,
                 'about' => 'legal_entity',
             ],
             self::STRATEGY_WATCH_CHANGE => [

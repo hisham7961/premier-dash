@@ -112,7 +112,7 @@ return [
         'nothing_changed' => 'لا جديد.',
         'needs_a_person' => 'بعد موافقة شخص فقط',
         'market_entry' => 'خطة لدخول سوق',
-        'titles' => ['decisions' => 'القرارات',
+        'titles' => ['briefs' => 'الموجزات', 'decisions' => 'القرارات',
             'overview' => 'وضع الشركة', 'waiting' => 'ما ينتظر ردًا', 'changes' => 'ما حدث', 'find' => 'نتائج البحث', 'profile' => 'المعروف عن الشركة',
             'competitors' => 'المنافسون', 'markets' => 'الأسواق', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث والمعالجات', 'plans' => 'الخطط والأهداف',
             'costs' => 'تكاليف البحث', 'adviser' => 'مستشار الاستراتيجية', 'portfolio' => 'مقارنة الشركات', 'draft' => 'مسودة',
@@ -122,7 +122,7 @@ return [
         ],
         'states' => ['good' => 'جيد', 'watch' => 'يحتاج متابعة', 'act' => 'يحتاج إجراءً الآن', 'plain' => 'للاطلاع', 'unknown' => 'غير معروف'],
         'budget_states' => ['in_force' => 'سارية', 'waiting' => 'بانتظار الموافقة'],
-        'counts' => ['decisions' => 'القرارات', 'waiting' => 'ما ينتظر ردًا', 'waiting_for_you' => 'ما ينتظر ردك', 'competitors' => 'المنافسون المتابَعون', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث المفتوحة'],
+        'counts' => ['briefs' => 'الموجزات', 'decisions' => 'القرارات', 'waiting' => 'ما ينتظر ردًا', 'waiting_for_you' => 'ما ينتظر ردك', 'competitors' => 'المنافسون المتابَعون', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث المفتوحة'],
         'notes' => [
             'held_back' => 'جزء من هذا محجوب لأنه يستند إلى سجلات لا يحق لك الاطلاع عليها.',
             'did_not_answer' => 'لم يستجب جزء من المركز الاستراتيجي، فهذه الصورة غير مكتملة.',

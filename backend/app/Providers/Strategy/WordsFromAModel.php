@@ -12,6 +12,8 @@ use App\Domain\Ai\Wording\StrategyWriter;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Strategy\Board\BoardPaper;
+use App\Domain\Strategy\Office\BriefRead;
+use App\Domain\Strategy\Office\OfficeTold;
 use App\Domain\Strategy\Ports\CanBeWorded;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\ToWord;
@@ -38,7 +40,8 @@ final readonly class WordsFromAModel implements PutsIntoWords
             $finished instanceof StrategyPlanVersion => self::plan($finished),
             $finished instanceof StrategyPresenceAdvice => [self::advice($finished), $finished->needs ?? []],
             $finished instanceof BoardPaper => [self::meeting($finished), []],
-            // A brief comes as this reader may read it, so nothing in it is more than they may see.
+            // It comes as this reader may read it, so nothing in it is more than they may see.
+            $finished instanceof BriefRead => [self::brief($finished), []],
             $finished instanceof JsonSerializable => [self::record($finished), []],
             default => [null, []],
         };
@@ -114,10 +117,18 @@ final readonly class WordsFromAModel implements PutsIntoWords
         return new ToWord($paper->companyId, 'record', $told, array_values($options), 'words:meeting:'.$paper->sessionId);
     }
 
+    /** A brief, the gravest first, and what it could not know as a sentence of its own. */
+    private static function brief(BriefRead $read): ToWord
+    {
+        $told = [OfficeTold::titleOf($read->brief), $read->inOneSentence(), ...array_column($read->facts(), 'said'), ...$read->gaps()];
+
+        return new ToWord((int) $read->brief->legal_entity_id, 'record', $told, self::namesIn($told), 'words:brief:'.$read->brief->id);
+    }
+
     private static function record(JsonSerializable $finished): ?ToWord
     {
         $its = get_object_vars($finished);
-        $company = $its['companyId'] ?? $its['brief']->legal_entity_id ?? null;
+        $company = $its['companyId'] ?? null;
         $sentences = self::sentences($finished);
 
         return $company === null || $sentences === [] ? null

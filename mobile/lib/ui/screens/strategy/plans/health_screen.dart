@@ -123,6 +123,7 @@ class HealthScreen extends StatelessWidget {
                 for (final one in points) {'bucket': one['on'], 'value': one['value']},
               ],
               decimals: 0,
+              unit: Strings.of(context)('metric.pointsUnit'),
               grain: 'day',
             ),
           if (isWithheld(trend['withheld'])) PageNote(withheldNote(context)),

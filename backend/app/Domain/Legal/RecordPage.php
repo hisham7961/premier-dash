@@ -93,6 +93,7 @@ use App\Models\ProductSafetyDocument;
 use App\Models\ProductSiteCertificate;
 use App\Models\RelatedParty;
 use App\Models\StrategyBoardResult;
+use App\Models\StrategyBrief;
 use App\Models\StrategyCapitalOption;
 use App\Models\StrategyDecision;
 use App\Models\StrategyDecisionVersion;
@@ -270,6 +271,7 @@ final class RecordPage
             // Every treaty is on one page, and this one is open on it.
             $record instanceof TaxTreaty => '/legal/cross-border/treaties?treaty='.$record->id,
             // What is told of a company in the strategic center names it, as the page remembers the last one that was read.
+            $record instanceof StrategyBrief => '/strategy/briefings/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyDecision => '/strategy/decisions/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyDecisionVersion => '/strategy/decisions/'.$record->decision_id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyBoardResult => '/strategy/war-room/'.$record->session_id.'?entity='.$record->legal_entity_id,

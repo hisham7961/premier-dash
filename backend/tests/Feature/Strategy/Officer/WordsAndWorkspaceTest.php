@@ -19,6 +19,7 @@ use App\Models\AiSpend;
 use App\Models\LegalEntity;
 use App\Models\StrategyBoardResult;
 use App\Models\StrategyBoardVoice;
+use App\Models\StrategyBrief;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -154,6 +155,32 @@ final class WordsAndWorkspaceTest extends TestCase
 
         self::assertNull(app(PutsIntoWords::class)->about(new \stdClass, $this->asker, 'en'));
         self::assertSame(0, AiSpend::query()->count());
+    }
+
+    #[Test]
+    public function a_brief_is_told_with_what_it_could_not_know(): void
+    {
+        $this->switchTheAssistantOn();
+        $this->budgetFor($this->ours, ['paid_sources' => ['scripted']]);
+        $this->bindTheScript(['Sales fell.']);
+        $said = static fn (string $words): array => Said::of('strategy_plans.in_words', ['words' => $words])->toKept();
+        $fact = static fn (string $key, string $words, array $needs = []): array => ['key' => $key, 'said' => $said($words), 'severity' => 'high', 'on' => '2027-05-31', 'figure' => null, 'link' => null, 'evidence_ids' => [], 'needs' => $needs];
+        $brief = $this->unattended($this->ours, fn (): StrategyBrief => StrategyBrief::query()->create([
+            'legal_entity_id' => $this->ours->id, 'kind' => 'daily', 'slot' => '2027-05-31_2027-05-31', 'edition' => 1, 'days_from' => '2027-05-31', 'days_to' => '2027-05-31', 'charts' => [],
+            'sections' => [['section' => 'guard', 'title' => $said('Guarding'), 'nothing_changed' => false, 'facts' => [$fact('a', 'Sales of soap fell'), $fact('b', 'A thing of the owner', ['users.manage'])]]],
+            'coverage' => ['asked' => 3, 'silent' => [$said('Markets')], 'failed' => [$said('Presence'), null], 'lines_failed' => false, 'sources' => [], 'profile_version' => null],
+            'digest' => hash('sha256', 'invented'), 'because' => StrategyBrief::BY_SCHEDULE, 'made_at' => now(),
+        ]));
+
+        $this->actingAs($this->asker)->postJson('/api/v1/strategy/companies/'.$this->ours->id.'/office/briefs/'.$brief->id.'/words', ['language' => 'en'])
+            ->assertOk()->assertJsonPath('data.text', 'Sales fell.');
+        $sent = $this->wordsSentToTheModel();
+
+        foreach (['Sales of soap fell', 'nothing is known of it: Presence.', 'Other parts that failed while this was written: 1.', 'these days: Markets.'] as $told) {
+            self::assertStringContainsString($told, $sent);
+        }
+
+        self::assertStringNotContainsString('A thing of the owner', $sent);
     }
 
     #[Test]

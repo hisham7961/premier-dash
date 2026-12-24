@@ -112,7 +112,7 @@ return [
         'nothing_changed' => 'Nothing changed.',
         'needs_a_person' => 'Only after approval by a person',
         'market_entry' => 'Plan to enter a market',
-        'titles' => ['decisions' => 'Decisions',
+        'titles' => ['briefs' => 'Briefs', 'decisions' => 'Decisions',
             'overview' => 'How the company stands', 'waiting' => 'What waits for an answer', 'changes' => 'What happened', 'find' => 'What was found', 'profile' => 'What is known of the company',
             'competitors' => 'Competitors', 'markets' => 'Markets', 'opportunities' => 'Opportunities', 'incidents' => 'Incidents and remedies', 'plans' => 'Plans and goals',
             'costs' => 'Research costs', 'adviser' => 'The strategy adviser', 'portfolio' => 'Companies side by side', 'draft' => 'Draft',
@@ -122,7 +122,7 @@ return [
         ],
         'states' => ['good' => 'Good', 'watch' => 'To watch', 'act' => 'Act now', 'plain' => 'For information', 'unknown' => 'Not known'],
         'budget_states' => ['in_force' => 'In force', 'waiting' => 'Waits for approval'],
-        'counts' => ['decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
+        'counts' => ['briefs' => 'Briefs', 'decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
         'notes' => [
             'held_back' => 'Part of this is held back, because it rests on records you may not see.',
             'did_not_answer' => 'Part of the strategic center did not answer, so this is not complete.',
