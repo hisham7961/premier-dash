@@ -12,7 +12,7 @@ use App\Domain\Support\Figures;
 use App\Models\User;
 
 /** Expenses that grew while the income of the same days did not grow with them. */
-final class CostsOutgrowRevenue extends Watcher
+final class CostsOutgrowRevenue extends MonthByMonth
 {
     protected const USUAL = ['percent' => '5', 'points' => '10', 'urgent' => '30'];
 

@@ -14,7 +14,7 @@ use App\Domain\Support\Figures;
 use App\Models\User;
 
 /** Sales forecast clearly below what the same number of months brought last, before the fall is there. */
-final class SalesAhead extends Watcher
+final class SalesAhead extends MonthByMonth
 {
     protected const USUAL = ['days' => '90', 'percent' => '15', 'urgent' => '35', 'worst_error' => '40'];
 

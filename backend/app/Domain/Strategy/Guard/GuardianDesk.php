@@ -39,6 +39,32 @@ final readonly class GuardianDesk
             $its = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('guardian');
         }
 
+        return self::inOrder($its);
+    }
+
+    /**
+     * To read them. One that nobody set and that never looked stands there as it will begin, and is not
+     * written down for being read.
+     *
+     * @return Collection<int, StrategyGuardian>
+     */
+    public function seen(Knowledge $who): Collection
+    {
+        $its = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('guardian');
+
+        foreach (array_diff(Guardians::ALL, $its->keys()->all()) as $one) {
+            $its->put($one, (new StrategyGuardian)->forceFill(['legal_entity_id' => $who->company->id, 'guardian' => $one, 'version' => 1, 'on_since' => now(), 'limits' => [], 'struggles' => [], 'heard' => [], ...Guardians::usual($one)]));
+        }
+
+        return self::inOrder($its);
+    }
+
+    /**
+     * @param  Collection<string, StrategyGuardian>  $its
+     * @return Collection<int, StrategyGuardian>
+     */
+    private static function inOrder(Collection $its): Collection
+    {
         return $its->sortBy(static fn (StrategyGuardian $one): array => [$one->priority, array_search($one->guardian, Guardians::ALL, true)])->values()->toBase()
             ->pipe(static fn ($all): Collection => new Collection($all->all()));
     }
@@ -85,7 +111,11 @@ final readonly class GuardianDesk
     /** Asks for a look now. Whoever asks twice before it was made asked once. */
     public function lookNow(StrategyGuardian $guardian, User $by): void
     {
-        StrategyGuardian::query()->whereKey($guardian->id)->whereNull('asked_at')->update(['asked_at' => now(), 'asked_by' => $by->id]);
+        DB::transaction(function () use ($guardian, $by): void {
+            if (StrategyGuardian::query()->whereKey($guardian->id)->whereNull('asked_at')->update(['asked_at' => now(), 'asked_by' => $by->id]) > 0) {
+                $this->audit->log('strategy.guardian.asked_to_look', $guardian, ['asked_at' => ['from' => null, 'to' => now()->toIso8601String()]], actor: $by);
+            }
+        });
     }
 
     /** @param  list<array{setting: string, was: mixed, now: mixed}>  $changes */

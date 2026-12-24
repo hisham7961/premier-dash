@@ -13,7 +13,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 
 /** Customers the sales rest on who bought clearly less than in the days before, or nothing. */
-final class ImportantCustomersBuyLess extends Watcher
+final class ImportantCustomersBuyLess extends MonthByMonth
 {
     protected const USUAL = ['share' => '5', 'percent' => '30', 'urgent' => '60', 'at_most' => '5'];
 

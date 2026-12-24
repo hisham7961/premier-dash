@@ -13,7 +13,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 
 /** Out of a hundred customers of one span of days, how many ordered again in the next. */
-final class FewerCustomersReturn extends Watcher
+final class FewerCustomersReturn extends MonthByMonth
 {
     protected const USUAL = ['points' => '10', 'urgent' => '25', 'customers' => '10'];
 

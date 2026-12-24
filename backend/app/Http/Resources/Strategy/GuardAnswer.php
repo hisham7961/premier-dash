@@ -78,7 +78,7 @@ final class GuardAnswer
     public static function proposal(StrategyGuardianProposal $one): array
     {
         return [
-            'id' => (int) $one->id, 'state' => $one->state, 'instead_of' => $one->instead_of, 'settings' => $one->settings, 'changes' => self::changes($one->changes), 'learned' => $one->learned,
+            'id' => (int) $one->id, 'state' => $one->state, 'state_said' => Said::of('strategy_guard.proposal_states.'.$one->state), 'instead_of' => $one->instead_of, 'settings' => $one->settings, 'changes' => self::changes($one->changes), 'learned' => $one->learned,
             'because' => $one->because, 'by' => $one->proposedBy?->name, 'approval_id' => $one->approval_id === null ? null : (int) $one->approval_id, 'at' => $one->created_at->toIso8601String(),
         ];
     }
@@ -188,7 +188,7 @@ final class GuardAnswer
             'id' => (int) $one->id, 'metric' => $one->metric, ...self::metricName($one->metric), 'days' => [$one->days_from->toDateString(), $one->days_to->toDateString()], 'made_on' => $one->made_on->toDateString(),
             'expected' => $metric($one->expected), 'low' => $metric($one->low), 'high' => $metric($one->high), 'past' => $metric($one->past), 'method' => $one->method,
             'months_known' => $one->observations, 'times_checked_before' => $one->folds, 'error_percent' => $one->error_percent === null ? null : Watching::plain((string) $one->error_percent),
-            'state' => $one->state, 'actual' => $metric($one->actual), 'off_percent' => $one->off_percent === null ? null : Watching::plain((string) $one->off_percent), 'was_within' => $one->was_within,
+            'state' => $one->state, 'state_said' => Said::of('strategy_guard.forecast_states.'.$one->state), 'actual' => $metric($one->actual), 'off_percent' => $one->off_percent === null ? null : Watching::plain((string) $one->off_percent), 'was_within' => $one->was_within,
             'checked_at' => $one->checked_at?->toIso8601String(),
         ];
     }

@@ -18,7 +18,7 @@ use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /** A target somebody set that the days already gone do not carry. */
-final class BehindTarget extends Watcher
+final class BehindTarget extends MonthByMonth
 {
     protected const USUAL = ['points' => '15', 'urgent' => '35', 'gone' => '30'];
 

@@ -12,7 +12,7 @@ use App\Domain\Support\Figures;
 use App\Models\User;
 
 /** Sales that came down month after month, each step too small to be told by itself. */
-final class SlowingSales extends Watcher
+final class SlowingSales extends MonthByMonth
 {
     protected const USUAL = ['steps' => '3', 'percent' => '10', 'urgent' => '30'];
 

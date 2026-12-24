@@ -19,6 +19,7 @@ use App\Domain\Intelligence\Insights\Watch\LinesOfSales;
 use App\Domain\Intelligence\Insights\Watch\SlowingSales;
 use App\Domain\Intelligence\Insights\Watch\SupplyInTrouble;
 use App\Domain\Intelligence\Insights\Watch\UnfavourableMix;
+use App\Domain\Strategy\Guard\Questions;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -256,5 +257,16 @@ final class WhatTheDetectorsFindTest extends TestCase
         return app(CompanyContext::class)->runOver([$this->books['ours']->id], static fn (): mixed => $detector->tuned($limits)->detect(
             MetricContext::from(app(CompanyContext::class), DateRange::of('2026-06-01', '2026-06-30'), 'KWD'), null,
         ));
+    }
+
+    #[Test]
+    public function every_detector_a_guardian_asks_takes_nobody_as_its_reader(): void
+    {
+        $asked = array_filter(array_map(static fn (string $key): ?AnswersNobody => app(Questions::class)->detector($key), array_keys(app(Questions::class)->all())));
+        $this->assertGreaterThan(20, count($asked));
+
+        foreach ($asked as $one) {
+            $this->assertTrue((new \ReflectionMethod($one, 'detect'))->getParameters()[1]->allowsNull(), $one::class);
+        }
     }
 }

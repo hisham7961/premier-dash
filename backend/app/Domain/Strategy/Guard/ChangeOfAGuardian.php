@@ -15,6 +15,7 @@ use App\Models\Approval;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyGuardianProposal;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -206,7 +207,17 @@ final readonly class ChangeOfAGuardian implements ApprovedRecord, HearsItIsNotAs
     {
         $say = static function (mixed $value) use ($change, $locale): string {
             if (! is_array($value)) {
-                return $change['setting'] === 'sensitivity' ? (string) __('strategy_guard.sensitivity.'.$value, [], $locale) : (string) $value;
+                return match ($change['setting']) {
+                    'sensitivity', 'cadence' => (string) __('strategy_guard.'.$change['setting'].'.'.$value, [], $locale),
+                    'tells_from' => (string) __('strategy_guard.severity.'.$value, [], $locale),
+                    'weekday' => CarbonImmutable::parse('2026-07-05')->addDays((int) $value)->locale($locale ?? app()->getLocale())->dayName,
+                    default => is_bool($value) ? (string) __('strategy_guard.settings.'.($value ? 'yes' : 'no'), [], $locale) : (string) $value,
+                };
+            }
+
+            if ($change['setting'] === 'told_to') {
+                return $value === [] ? (string) __('strategy_guard.settings.as_usual', [], $locale)
+                    : User::query()->withTrashed()->whereKey($value)->orderBy('name')->pluck('name')->implode($locale === 'ar' ? '، ' : ', ');
             }
 
             $lines = [];

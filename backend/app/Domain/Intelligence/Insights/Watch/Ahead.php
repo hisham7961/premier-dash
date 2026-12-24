@@ -40,7 +40,7 @@ final class Ahead
     /** @return array<string, mixed> */
     private function worked(string $metric, int $months, MetricContext $context, ?User $user): array
     {
-        $over = $context->withRange(Watcher::monthsUntil($context, self::LOOKS_BACK));
+        $over = $context->withRange(MonthByMonth::monthsUntil($context, self::LOOKS_BACK));
         $told = $this->outlook->project(AnalyticsQuery::asked(['metrics' => [$metric], 'grain' => 'month', 'totals' => false, 'limit' => self::LOOKS_BACK + 1], $user, $over), $over, 'month', $months);
         $projection = $told['projection'];
         $first = CarbonImmutable::parse($over->range->endDate())->addDay();

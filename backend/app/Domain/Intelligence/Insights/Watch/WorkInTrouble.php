@@ -18,7 +18,7 @@ use Brick\Math\BigDecimal;
  * Deliveries to customers: whether they leave in time, and whether as many leave as come due. What comes due
  * and does not leave is work the company has no room for, whatever the reason.
  */
-final class WorkInTrouble extends Watcher
+final class WorkInTrouble extends MonthByMonth
 {
     public const LATE = 'late_deliveries';
 

@@ -13,7 +13,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 
 /** What the goods sold cost out of every hundred of sales, a little more each month. */
-final class CreepingCost extends Watcher
+final class CreepingCost extends MonthByMonth
 {
     protected const USUAL = ['steps' => '3', 'points' => '2', 'urgent' => '6'];
 

@@ -10,7 +10,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Ports\StrategyTasks;
-use App\Domain\Strategy\Work\TaskAsk;
+use App\Domain\Strategy\Ports\TaskAsk;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyIncident;
 use App\Models\StrategyRemedy;

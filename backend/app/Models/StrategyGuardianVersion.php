@@ -29,6 +29,6 @@ class StrategyGuardianVersion extends Model
     /** @return BelongsTo<User, $this> */
     public function changedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'changed_by');
+        return $this->belongsTo(User::class, 'changed_by')->withTrashed();
     }
 }

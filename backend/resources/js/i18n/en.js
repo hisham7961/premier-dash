@@ -15168,6 +15168,24 @@ export default {
                     party: {
                         decided: 'Outside party confirmed or turned down',
                     },
+                    guardian: {
+                        changed: 'How a guardian watches was changed',
+                        asked_to_look: 'Guardian asked to look now',
+                        suggestion_dismissed: 'Suggested limits of a guardian turned down',
+                    },
+                    incident: {
+                        taken: 'Incident taken',
+                        snoozed: 'Incident put off',
+                        muted: 'Incident silenced',
+                        woken: 'Incident opened again',
+                        closed: 'Incident closed',
+                        judged: 'Said whether an alarm was right',
+                    },
+                    remedy: {
+                        started: 'Remedy begun',
+                        done: 'Remedy done',
+                        dropped: 'Remedy given up',
+                    },
                 },
                 finance: {
                     expense_kind: {

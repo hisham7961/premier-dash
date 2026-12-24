@@ -15,7 +15,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 
 /** The price one supplier takes for one product, up a little each time it is bought. */
-final class CreepingSupplierPrices extends Watcher
+final class CreepingSupplierPrices extends MonthByMonth
 {
     protected const USUAL = ['steps' => '3', 'percent' => '5', 'urgent' => '20', 'at_most' => '5'];
 

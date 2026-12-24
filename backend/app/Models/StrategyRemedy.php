@@ -65,6 +65,6 @@ class StrategyRemedy extends Model
     /** @return BelongsTo<User, $this> */
     public function askedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'asked_by');
+        return $this->belongsTo(User::class, 'asked_by')->withTrashed();
     }
 }

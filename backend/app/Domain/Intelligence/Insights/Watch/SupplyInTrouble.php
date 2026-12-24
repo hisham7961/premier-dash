@@ -20,7 +20,7 @@ use Brick\Math\BigDecimal;
  * What was ordered in the days asked for may still be on its way, so what is incomplete is looked for among
  * the orders of the days before them.
  */
-final class SupplyInTrouble extends Watcher
+final class SupplyInTrouble extends MonthByMonth
 {
     public const LATE = 'late_supply';
 

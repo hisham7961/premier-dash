@@ -32,7 +32,7 @@ use Carbon\CarbonImmutable;
  * They stand beside the detectors of the decision center and not among them, because they look at months
  * in a row and at members of a total, which that page would have to work out each time it is opened.
  */
-abstract class Watcher implements AnswersNobody
+abstract class MonthByMonth implements AnswersNobody
 {
     use HasLimits;
 

@@ -39,7 +39,7 @@ final class GuardiansController extends Controller
 
     public function index(LegalEntity $entity, StrategySwitch $switch): JsonResponse
     {
-        $guardians = $this->desk->of($this->knowledge->of($entity));
+        $guardians = $this->desk->seen($this->knowledge->of($entity));
         $now = $this->now($entity);
         $last = StrategyGuardRun::query()->whereIn('id', StrategyGuardRun::query()->selectRaw('max(id)')->groupBy('guardian_id'))->get()->keyBy('guardian_id');
         $open = StrategyIncident::query()->whereIn('state', StrategyIncident::LIVE)->selectRaw('guardian, severity, count(*) as many')->groupBy('guardian', 'severity')->toBase()->get();
@@ -62,7 +62,7 @@ final class GuardiansController extends Controller
 
     public function show(Request $request, LegalEntity $entity, string $guardian, Learning $learning): JsonResponse
     {
-        $one = $this->one($entity, $guardian);
+        $one = $this->desk->seen($this->knowledge->of($entity))->firstOrFail('guardian', $guardian);
         $runs = $one->runs()->orderByDesc('id')->limit(self::RUNS)->get();
         $metric = ForecastBook::OF[$guardian] ?? null;
 

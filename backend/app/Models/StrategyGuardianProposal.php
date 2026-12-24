@@ -39,6 +39,6 @@ class StrategyGuardianProposal extends Model
     /** @return BelongsTo<User, $this> */
     public function proposedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'proposed_by');
+        return $this->belongsTo(User::class, 'proposed_by')->withTrashed();
     }
 }

@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Guard\GuardFollow;
 use App\Domain\Strategy\Guard\GuardLook;
+use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyGuardRun;
 use App\Models\StrategyIncident;
+use App\Models\User;
 use App\Models\WorkTurn;
 use Carbon\CarbonImmutable;
 
@@ -82,5 +85,39 @@ trait GuardedCompany
         $company ??= $this->ours;
 
         return $this->unattended($company, static fn (): array => array_column(StrategyGuardRun::query()->where('guardian', $which)->orderByDesc('id')->firstOrFail()->checks, 'state', 'question'));
+    }
+
+    /** 1000, 900, 800, 700 by month. */
+    private function salesThatFall(string $books = 'ours'): void
+    {
+        foreach (['2026-03' => 10, '2026-04' => 9, '2026-05' => 8, '2026-06' => 7] as $month => $orders) {
+            for ($order = 0; $order < $orders; $order++) {
+                $this->sold(sprintf('%s-%02d', $month, 6 + 2 * $order), '100.000', books: $books);
+            }
+        }
+    }
+
+    /** The books were read again this minute, and the clock stands `$days` later. */
+    private function laterBy(int $days, string $books = 'ours', bool $readAgain = true): void
+    {
+        $this->travelTo(now()->addDays($days));
+
+        if ($readAgain) {
+            $this->mirror($books)->readEverything();
+        }
+    }
+
+    /** @return list<string> */
+    private function answered(int $request, ?User $by = null): array
+    {
+        $by ??= $this->insider;
+        $asked = Approval::query()->findOrFail($request);
+
+        return $this->readingAs($by, static fn (): array => app(ApprovalGate::class)->approve($request, $by, (string) $asked->payload_digest))[1];
+    }
+
+    private function guardAt(string $path = '', ?LegalEntity $company = null): string
+    {
+        return '/api/v1/strategy/companies/'.($company ?? $this->ours)->id.'/guard'.$path;
     }
 }

@@ -81,6 +81,8 @@ return [
     'states' => ['open' => 'Open', 'taken' => 'Somebody has it', 'snoozed' => 'Put off', 'muted' => 'Muted', 'settled' => 'Not found any more', 'closed' => 'Closed'],
     'verdicts' => ['right' => 'It was right', 'false_alarm' => 'False alarm', 'known' => 'Known already'],
     'outcomes' => ['reached' => 'It worked', 'partly' => 'It worked in part', 'missed' => 'Nothing moved', 'worse' => 'It got worse', 'unknown' => 'It cannot be told'],
+    'proposal_states' => ['suggested' => 'Suggested by the center', 'proposed' => 'Waits for approval', 'adopted' => 'Approved and in force', 'refused' => 'Refused', 'withdrawn' => 'Taken back'],
+    'forecast_states' => ['waiting' => 'The days are not over', 'checked' => 'Compared with what came in', 'unknown' => 'What came in is not known'],
     'remedy_states' => [
         'offered' => 'Suggested', 'waiting' => 'Waiting for approval', 'approved' => 'Approved', 'refused' => 'Refused', 'underway' => 'Under way', 'done' => 'Done, not measured yet', 'measured' => 'Measured', 'dropped' => 'Dropped',
     ],
@@ -140,9 +142,11 @@ return [
         'for' => 'Figures beside it that speak for it: :count.', 'against' => 'Figures beside it that speak against it: :count.', 'other' => 'Other explanations that would look the same: :count.',
         'unknown' => 'Figures beside it that are not known: :count.', 'limited' => 'The data behind it have a limitation that is named with it.',
     ],
+    'cadence' => ['daily' => 'every day', 'weekly' => 'every week', 'monthly' => 'every month', 'quarterly' => 'every quarter'],
     'settings' => [
         'changed' => ':setting: :was, now :now', 'as_usual' => 'as usual', 'sensitivity' => 'Sensitivity', 'limits' => 'Limits', 'left_out' => 'Questions left out', 'look_back_days' => 'Days looked back', 'horizon_days' => 'Days looked ahead',
         'is_on' => 'On', 'cadence' => 'How often', 'hour' => 'Hour', 'weekday' => 'Day of the week', 'month_day' => 'Day of the month', 'hears_changes' => 'Looks after a change', 'rest_hours' => 'Hours between two looks',
+        'yes' => 'yes', 'no' => 'no',
         'opens_tasks' => 'Opens tasks by itself', 'tells_from' => 'Tells from', 'told_to' => 'People it tells', 'quiet_days' => 'Quiet days', 'priority' => 'Priority',
     ],
     'steps' => [

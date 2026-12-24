@@ -22,7 +22,7 @@ use Brick\Math\BigDecimal;
  * It tells of the lines that fell, or, turned round, of those that grow while they are still small and
  * that nobody decided to grow.
  */
-final class LinesOfSales extends Watcher
+final class LinesOfSales extends MonthByMonth
 {
     /** The dimension, and what a reader of its members has to hold. */
     public const BY = ['product', 'category', 'country', 'sales_team'];

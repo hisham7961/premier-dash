@@ -4,21 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Insights;
 
-use App\Domain\Analytics\Kpi\MetricContext;
-use App\Models\User;
-
 /**
  * A detector that can also be asked in unattended work, with nobody behind the question, and whose
  * limits a company may set for itself.
  *
- * Without a reader nothing is held back while it looks. Whoever keeps what comes of it keeps the
+ * Its `detect()` takes null in place of the reader. Without one nothing is held back while it looks. Whoever keeps what comes of it keeps the
  * permissions its reader has to hold beside it: {@see Detector::permission()} and {@see self::alsoNeeds()}.
  */
 interface AnswersNobody extends Detector
 {
-    /** @return list<Insight>|Unavailable */
-    public function detect(MetricContext $context, ?User $user): array|Unavailable;
-
     /** @return array<string, string> its limits as they are where nobody said otherwise */
     public function usual(): array;
 

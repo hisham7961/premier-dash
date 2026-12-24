@@ -20,7 +20,7 @@ use Brick\Math\RoundingMode;
  * margin loses by that is the mix. A category that was not sold before has no margin to keep and adds
  * nothing to it.
  */
-final class UnfavourableMix extends Watcher
+final class UnfavourableMix extends MonthByMonth
 {
     protected const USUAL = ['points' => '1.5', 'urgent' => '5'];
 

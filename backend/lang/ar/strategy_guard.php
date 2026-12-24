@@ -81,6 +81,8 @@ return [
     'states' => ['open' => 'مفتوحة', 'taken' => 'لدى أحد يتولاها', 'snoozed' => 'مؤجلة', 'muted' => 'صامتة', 'settled' => 'لم تعد موجودة', 'closed' => 'مغلقة'],
     'verdicts' => ['right' => 'كان في محله', 'false_alarm' => 'تنبيه خاطئ', 'known' => 'معروف من قبل'],
     'outcomes' => ['reached' => 'نجحت', 'partly' => 'نجحت جزئياً', 'missed' => 'لم يتغير شيء', 'worse' => 'ساء الحال', 'unknown' => 'لا يمكن الجزم'],
+    'proposal_states' => ['suggested' => 'اقترحها المركز', 'proposed' => 'تنتظر الموافقة', 'adopted' => 'اعتُمدت وطُبّقت', 'refused' => 'رُفضت', 'withdrawn' => 'سُحبت'],
+    'forecast_states' => ['waiting' => 'لم تنتهِ الأيام بعد', 'checked' => 'قورنت بما تحقق فعلاً', 'unknown' => 'ما تحقق غير معروف'],
     'remedy_states' => [
         'offered' => 'مقترحة', 'waiting' => 'تنتظر الاعتماد', 'approved' => 'معتمدة', 'refused' => 'مرفوضة', 'underway' => 'جارية', 'done' => 'نُفذت ولم يُقَس أثرها بعد', 'measured' => 'قيس أثرها', 'dropped' => 'تُركت',
     ],
@@ -140,9 +142,11 @@ return [
         'for' => 'أرقام إلى جانبه تؤيده: :count.', 'against' => 'أرقام إلى جانبه تخالفه: :count.', 'other' => 'تفسيرات أخرى تبدو مثله: :count.',
         'unknown' => 'أرقام إلى جانبه غير معروفة: :count.', 'limited' => 'في البيانات التي يقوم عليها قيد مذكور معه.',
     ],
+    'cadence' => ['daily' => 'كل يوم', 'weekly' => 'كل أسبوع', 'monthly' => 'كل شهر', 'quarterly' => 'كل ربع سنة'],
     'settings' => [
-        'changed' => ':setting: كان :was وصار :now', 'as_usual' => 'كالمعتاد', 'sensitivity' => 'الحساسية', 'limits' => 'الحدود', 'left_out' => 'الأسئلة المستبعدة', 'look_back_days' => 'أيام النظر إلى الوراء', 'horizon_days' => 'أيام النظر إلى الأمام',
+        'changed' => ':setting: :was، والآن :now', 'as_usual' => 'كالمعتاد', 'sensitivity' => 'الحساسية', 'limits' => 'الحدود', 'left_out' => 'الأسئلة المستبعدة', 'look_back_days' => 'أيام النظر إلى الوراء', 'horizon_days' => 'أيام النظر إلى الأمام',
         'is_on' => 'التشغيل', 'cadence' => 'التكرار', 'hour' => 'الساعة', 'weekday' => 'يوم الأسبوع', 'month_day' => 'يوم الشهر', 'hears_changes' => 'النظر بعد كل تغير', 'rest_hours' => 'الساعات بين نظرتين',
+        'yes' => 'نعم', 'no' => 'لا',
         'opens_tasks' => 'فتح المهام تلقائياً', 'tells_from' => 'التنبيه ابتداءً من', 'told_to' => 'من يُنبَّه', 'quiet_days' => 'أيام الهدوء', 'priority' => 'الأولوية',
     ],
     'steps' => [

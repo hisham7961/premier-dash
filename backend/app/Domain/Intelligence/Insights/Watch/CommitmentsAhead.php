@@ -26,7 +26,7 @@ use Brick\Math\BigDecimal;
  *
  * It speaks before the money runs short, which is what the forecast of cash tells.
  */
-final class CommitmentsAhead extends Watcher
+final class CommitmentsAhead extends MonthByMonth
 {
     protected const USUAL = ['days' => '60', 'share' => '75', 'urgent' => '95'];
 

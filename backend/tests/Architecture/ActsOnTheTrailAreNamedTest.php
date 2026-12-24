@@ -40,6 +40,7 @@ use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\PlaceFigures;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Providers\OdooServiceProvider;
@@ -92,6 +93,9 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
         ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
+        IncidentDesk::class => [
+            'strategy.incident.taken', 'strategy.incident.snoozed', 'strategy.incident.muted', 'strategy.incident.woken', 'strategy.incident.closed', 'strategy.incident.judged',
+        ],
         SourceChanges::class => ['legal.source_change.accepted', 'legal.source_change.refused'],
         EngagementDecision::class => [EngagementDesk::GIVEN],
         AdviceRequests::class => [AdviceRequests::OPENED, AdviceRequests::ANSWERED, AdviceRequests::CLOSED, AdviceRequests::WITHDRAWN],

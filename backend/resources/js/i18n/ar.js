@@ -15856,6 +15856,24 @@ export default {
                     party: {
                         decided: 'أُكّد طرف خارجي أو رُفض',
                     },
+                    guardian: {
+                        changed: 'تغيّرت طريقة مراقبة حارس',
+                        asked_to_look: 'طُلب من حارس أن ينظر الآن',
+                        suggestion_dismissed: 'رُفضت حدود مقترحة لحارس',
+                    },
+                    incident: {
+                        taken: 'تولّى أحدهم الحادثة',
+                        snoozed: 'أُجّلت الحادثة',
+                        muted: 'أُسكتت الحادثة',
+                        woken: 'أُعيد فتح الحادثة',
+                        closed: 'أُغلقت الحادثة',
+                        judged: 'قيل هل كان التنبيه صحيحاً',
+                    },
+                    remedy: {
+                        started: 'بدأ العمل بالمعالجة',
+                        done: 'أُنجزت المعالجة',
+                        dropped: 'تُركت المعالجة',
+                    },
                 },
                 finance: {
                     expense_kind: {

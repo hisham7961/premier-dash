@@ -25,7 +25,7 @@ use Carbon\CarbonImmutable;
  * Turned to growth it tells only of those that sell clearly more than before: that growth is held back by
  * the shelf and not by the customers.
  */
-final class ShelvesAhead extends Watcher
+final class ShelvesAhead extends MonthByMonth
 {
     protected const USUAL = ['days' => '30', 'urgent_days' => '7', 'at_most' => '5', 'growth' => '30'];
 
