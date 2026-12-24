@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Reading;
 
+use App\Domain\Support\Reading\Folded;
+
 /**
  * One reading of one file, as the upload pipeline hands it over.
  *
@@ -15,11 +17,8 @@ final readonly class DocumentText
     /** The state a reading ends in when words came out. The pipeline's own word for it. */
     public const EXTRACTED = 'extracted';
 
-    /**
-     * What stands where a figure was seen in a picture and could not be read. A label that speaks of it
-     * speaks of nothing known, and never of the next figure on the line.
-     */
-    public const LEFT_OUT = '[?]';
+    /** What stands where a figure was seen in a picture and could not be read. */
+    public const LEFT_OUT = Folded::LEFT_OUT;
 
     /**
      * @param  list<string>  $flags  what the pipeline's scan of the words found

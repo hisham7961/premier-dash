@@ -3,7 +3,7 @@
 L is `backend/app/Domain/Legal`, classes in `App\Domain\Legal\`. Addresses stand under `/api/v1/legal` and cost `legal.view` first.
 
 ## Rules for whoever builds on it
-- `Legal` imports only `Access`, `Approvals`, `Money`, and only `Ai` imports `Legal`. **`Strategy` asks through ports answered in `app/Providers/Strategy`** (`ReadsTheLaw`, `OwnBooksFigures`). What a caller needs beside them is in `Legal` too: `EntityClock` (day), `EntityBooks` (which books speak for an entity), `RecordPage` (address of a record).
+- `Legal` imports only `Access`, `Approvals`, `Money`, and only `Ai` imports `Legal`. **`Strategy` asks through ports answered in `app/Providers/Strategy`** (`ReadsTheLaw`, `OwnBooksFigures`, `BooksOfACompany` for `EntityBooks`). A reference that comes through a port carries its link (`RecordPage`). The day of a company is `Access\EntityClock`.
 - No place is ranked or scored in `Legal` (`ExpansionBoundaryTest`), no rate and no country is written in code (`NoHardcodedCountryRuleTest`). A score of V5 takes legal readiness as a state with its reason; unknown lowers coverage and is never nought or "compliant".
 - `EntityBooks::verifiedCompanies($entity)` are the only books that speak for it. Before a sum `whyNotReadable($companies)`, `whyKeptApart($companies)`, `whyNothingCanBeAdded($companies, $currency, $from)`: a `Metric` with the reason, or null.
 - Day: `app(EntityClock::class)->today($entity)`, `date($entity)`, `asked($entity, ?$day)`; never `now()`.

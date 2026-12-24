@@ -2078,7 +2078,7 @@
  "R8.13": {
   "state": "tested",
   "landed": "reconciliation",
-  "evidence": "A look at a source compares the digest of what the page says, without its layout, with the text in force, and leaves a record whether anything differed or not (app/Jobs/CheckLegalSource.php, app/Domain/Legal/SourceDigest.php). A published page is now reduced to its words first (app/Domain/Legal/Monitoring/HtmlText.php), so a menu that moved is no longer a change of law.",
+  "evidence": "A look at a source compares the digest of what the page says, without its layout, with the text in force, and leaves a record whether anything differed or not (app/Jobs/CheckLegalSource.php, app/Domain/Support/Reading/SourceDigest.php). A published page is now reduced to its words first (app/Domain/Support/Reading/HtmlText.php), so a menu that moved is no longer a change of law.",
   "tests": [
    "an_unchanged_text_is_compared_against_the_version_in_force_and_says_so",
    "a_reformatted_page_is_not_reported_as_an_amendment",
@@ -2088,7 +2088,7 @@
  },
  "R8.14": {
   "state": "tested",
-  "evidence": "app/Domain/Legal/Monitoring/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn. A text recorded from a change is asked for with the same fields as any other, on the page of the change: components/legal/source/WhatToDo.vue, mobile/lib/ui/screens/legal/change_screen.dart. Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "evidence": "app/Domain/Support/Reading/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn. A text recorded from a change is asked for with the same fields as any other, on the page of the change: components/legal/source/WhatToDo.vue, mobile/lib/ui/screens/legal/change_screen.dart. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "a_difference_is_kept_article_by_article_between_two_copies_that_never_change",
    "what was taken out and what was put in is said in words as well as drawn"
@@ -6346,7 +6346,7 @@
  },
  "R22.6": {
   "state": "tested",
-  "evidence": "app/Domain/Legal/Documents/Reading/ValueReader.php proposes numbers, names, dates, end dates and amounts of money into the one fact table (`legal_entity_facts`), each with its page and line, the line itself, a certainty and the reading it came from; a check constraint refuses a value with no place. The document's page shows each beside its passage. An amount is proposed with its currency from every kind of paper but financial statements and audit reports (app/Domain/Legal/Documents/Reading/AmountsInText.php), and not where it is a limit, a rate for each day or written in words only; whoever may not see the amount of a letter is told that one waits and not which. The end of a contract is read in the words contracts use for it in both languages, and a year of accounts or a period of trial that ends in it is not taken for it. The reader of PDFs puts every letter where the page has it (app/Domain/Ai/Attachments/Readers/Pdf/ReadingOrder.php), so an Arabic paper is read in its order with its figures whole; a paper read before that keeps its old words until somebody has it read again. Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "evidence": "app/Domain/Legal/Documents/Reading/ValueReader.php proposes numbers, names, dates, end dates and amounts of money into the one fact table (`legal_entity_facts`), each with its page and line, the line itself, a certainty and the reading it came from; a check constraint refuses a value with no place. The document's page shows each beside its passage. An amount is proposed with its currency from every kind of paper but financial statements and audit reports (app/Domain/Support/Reading/AmountsInText.php), and not where it is a limit, a rate for each day or written in words only; whoever may not see the amount of a letter is told that one waits and not which. The end of a contract is read in the words contracts use for it in both languages, and a year of accounts or a period of trial that ends in it is not taken for it. The reader of PDFs puts every letter where the page has it (app/Domain/Ai/Attachments/Readers/Pdf/ReadingOrder.php), so an Arabic paper is read in its order with its figures whole; a paper read before that keeps its old words until somebody has it read again. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "a_value_carries_the_page_and_line_it_was_read_from_and_the_line_itself",
    "a_value_with_no_place_in_the_document_is_refused_by_the_table",

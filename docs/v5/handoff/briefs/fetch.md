@@ -1,8 +1,8 @@
 # `fetch`: one safe way to read the public web
 Migrations `2027_06_02_*`. Paragraphs §8, §9, §28 (threats). Directive §7, §30. Sheets `ai` (§8), where the way out stands. Documents: rows S32.4 and S32.5.
 
-**Built already** (`ai` §8): judging and pinning an address at each hop (`Support\PublicAddress`, `PublicRequest::optionsFor`) and the ceiling on a body, also a zipped one (`CappedBody`). Reading a page as text (`HtmlText`), comparing two texts and naming days in a text
-(`DatesInText`) exist inside `Legal`, which `Research` may not import: move them to `Support`, do not write them again.
+**Built already** (`ai` §8): judging and pinning an address at each hop (`Support\PublicAddress`, `PublicRequest::optionsFor`) and the ceiling on a body, also a zipped one (`CappedBody`). Reading a page as text, comparing two texts and naming the days and amounts
+in a text are `Support\Reading` (`HtmlText`, `TextComparison`, `DatesInText`, `AmountsInText`, `Folded`): use them, do not write them again.
 
 Build §5 of the architecture page: module `Research`, its five tables, `PageReader`, `SiteReader`, `WebSearch`, `Observations`, host rules, kill switch, visits, and the renderer. Until `spend` is there, `Allowance` has a simple bounded implementation.
 

@@ -6,9 +6,9 @@ namespace App\Domain\Ai\Attachments;
 
 use App\Domain\Ai\Attachments\Recognition\OnRecord;
 use App\Domain\Ai\Attachments\Recognition\PicturesOfPages;
-use App\Domain\Legal\Monitoring\HtmlText;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\SourceReading;
+use App\Domain\Support\Reading\HtmlText;
 use App\Domain\Support\TemporaryFolder;
 use App\Models\AiAttachment;
 use App\Models\LegalSourceText;

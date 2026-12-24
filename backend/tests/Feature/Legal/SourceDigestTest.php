@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
-use App\Domain\Legal\SourceDigest;
+use App\Domain\Support\Reading\SourceDigest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;

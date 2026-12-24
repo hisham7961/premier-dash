@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Reading;
 
+use App\Domain\Support\Reading\DatesInText;
+use App\Domain\Support\Reading\Folded;
+
 /**
  * The clauses worth a person's attention in a contract, and what an authority's letter asks for.
  *

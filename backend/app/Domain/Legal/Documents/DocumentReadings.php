@@ -6,7 +6,6 @@ namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Legal\Documents\Reading\AmountsInText;
 use App\Domain\Legal\Documents\Reading\ClauseReader;
 use App\Domain\Legal\Documents\Reading\DocumentClassifier;
 use App\Domain\Legal\Documents\Reading\DocumentText;
@@ -14,6 +13,7 @@ use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\StatedAmount;
+use App\Domain\Support\Reading\AmountsInText;
 use App\Models\ComplianceRecord;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;

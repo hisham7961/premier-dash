@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Products;
 
-use App\Domain\Legal\Documents\Reading\Folded;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleWords;
+use App\Domain\Support\Reading\Folded;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalMonitoringRun;

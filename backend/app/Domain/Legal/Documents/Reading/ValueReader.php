@@ -6,6 +6,9 @@ namespace App\Domain\Legal\Documents\Reading;
 
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Support\Reading\AmountsInText;
+use App\Domain\Support\Reading\DatesInText;
+use App\Domain\Support\Reading\Folded;
 
 /**
  * The numbers, dates, names, periods and amounts a document states beside a label.

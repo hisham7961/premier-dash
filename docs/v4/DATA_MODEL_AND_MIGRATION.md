@@ -66,7 +66,7 @@ the other record up under the same entity first, as `LegalCostEntries`, `Control
 | Forming, closing, selling and merging a company, and asking a bank for an account | `legal_lifecycle_cases`, `legal_lifecycle_stages`, `legal_entity_successions`, `legal_bank_openings` |
 | Books a company keeps here | `legal_accounting_imports`, `legal_accounting_entries`, `legal_book_rules`, `legal_book_sensitive_accounts` |
 | How far those books are known to be complete: what is expected, what papers show, what is missing, and who said that a month is complete | `legal_book_expectations`, `legal_book_balances`, `legal_book_gaps`, `legal_book_attestations`, `legal_book_earlier_closes` |
-| Who was let in by name, and advisers from outside | `user_legal_entity_access`, `advisor_invitations`, `advisor_account_events`, `advisor_standings`, `legal_advice_requests`, `legal_advice_reviews`, `legal_advice_notes` |
+| Who was let in by name, and advisers from outside | `user_legal_entity_access`, `adviser_assignments`, `advisor_invitations`, `advisor_account_events`, `advisor_standings`, `legal_advice_requests`, `legal_advice_reviews`, `legal_advice_notes` |
 | A permission given to one person for one company, or for the books of one legal entity, and an account given back to somebody who lost their second factor | `user_company_permissions`, `user_entity_permissions`, `account_recoveries` |
 | Rooms of papers opened to somebody outside | `legal_data_rooms`, `legal_data_room_documents`, `legal_data_room_links` |
 | Places, their authorities, their holidays and the exchange rates they publish | `jurisdictions`, `legal_authorities`, `legal_holiday_years`, `legal_holidays`, `legal_exchange_rate_lists`, `legal_exchange_rates` |

@@ -10,10 +10,10 @@ values, `premier:strategy-turns` with its queue lanes, the audit names, and `tes
 - `CompanyKnowledge::of()` for a company without a profile answers a `Knowledge` of version 0 whose gaps say what is missing: never null, never invented. Until piece `know` fills it, a version can be written with `StrategyProfileVersion::make()`.
 - `CompanyFigures` runs for a person (their permissions decide) and for nobody (unattended, `CompanyContext::runOver`): then `needs` of the figure says what a reader will have to hold.
 - A figure of a company on two Odoo accounts is one per account with its name; one total only where the engines allow it, otherwise unavailable with that reason.
-- `Strategy` may not import `Legal`, and three things it needs stand there: `EntityBooks` (which books speak for a company, `whyNothingCanBeAdded`), `EntityClock` (its day), `TaskBoard`. Ask each through a port answered in `app/Providers/Strategy`.
+- `Strategy` may not import `Legal`. The day of a company is `Access\EntityClock`; which books speak for it and why they cannot be added comes through the port `BooksOfACompany` (behind it `Legal\EntityBooks`), tasks through `StrategyTasks`. You write the ports of §4 with an empty answer that says so; `bridges` puts the real ones in.
 - `strategy.company` answers 404 for a company the person may not know, 403 with the reason where they hold only a part of its books, 403 `strategy_is_off`, in this order.
 - `ScoreDesk` is tried with figures worked out by hand: a part missing, coverage under the least, a blocker beside a high value, new weights, two models side by side.
 - `PartyBook` never joins two parties on a name alone, and never takes one of our own brands, assets or companies of the same owner for a stranger.
 - The gate asks by itself whether who said yes may still say it, and one turn once is `Support\WorkTurns`: both are built (`arch` §1, §5).
-- `off` for a page is known for `/legal` only (`ux` §1): add the switch of the center there. New queues need supervisors in `config/horizon.php`.
+- In the first commit too: `PageRegistry::all()` reads `StrategyPages.php`, to which each piece adds its rows, and `Page::capability()`, which knows `off` for `/legal` only (`ux` §1), knows the switch of the center. New queues need supervisors in `config/horizon.php`.
 - Architecture tests: no Odoo client, no writing outside, no `Http::` in `Strategy`, no table read of the mirror in `Strategy`, every public entry of a piece takes `Knowledge`, every `strategy_*` table is of one company.

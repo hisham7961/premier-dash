@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Reading;
 
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Support\Reading\Folded;
 
 /**
  * Which of the twelve kinds a document reads like, or `unclassified`.

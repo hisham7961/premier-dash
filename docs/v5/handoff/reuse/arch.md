@@ -53,7 +53,7 @@ $turns->finish($turn, ['found' => 3]);       // or fail($turn, 'reason_key'), re
 ```
   Failed: again after 10 minutes, 3 times in all. Unfinished for 30 minutes counts as cut off (`cutOffAfterMinutes:` for longer). `finish` answers false to a late worker: write nothing then. `once(…, Closure)` in one; `wasCutOff(…)` in `failed()`.
 - **When**: `Analytics\Support\Recurrence::turn($cadence, $at, $since, $hour, $weekday, $day, $month): ?Turn`; a missed turn is made up for once, within a bound. `$since`: when it was switched on.
-- Clock: `app(Legal\EntityClock::class)->today($entity)`; the business: `Analytics\Support\BusinessTime`.
+- Clock: `app(Access\EntityClock::class)->today($entity)`; the business: `Analytics\Support\BusinessTime`.
 
 ## 6. Reports and exports: `Reporting`
 

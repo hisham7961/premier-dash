@@ -10,6 +10,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Support\Reading\TextComparison;
 use App\Models\Approval;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;

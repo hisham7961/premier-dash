@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Packs\Research;
 
-use App\Domain\Legal\Documents\Reading\DatesInText;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Support\Reading\DatesInText;
 use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 

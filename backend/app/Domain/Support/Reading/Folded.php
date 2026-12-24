@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Documents\Reading;
+namespace App\Domain\Support\Reading;
 
 /**
  * Text as it is matched, which is never the text as it is quoted.
@@ -14,6 +14,12 @@ namespace App\Domain\Legal\Documents\Reading;
  */
 final readonly class Folded
 {
+    /**
+     * What stands where a figure was seen in a picture and could not be read. A label that speaks of it
+     * speaks of nothing known, and never of the next figure on the line.
+     */
+    public const LEFT_OUT = '[?]';
+
     private const LETTERS = [
         'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا',
         'ى' => 'ي', 'ئ' => 'ي', 'ؤ' => 'و', 'ة' => 'ه',

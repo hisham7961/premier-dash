@@ -64,7 +64,7 @@ $body = $page->of($response);     // null, and $page->overflowed(), when it was 
 - Law: `Legal\Fetch\SourceFetcher::fetch(LegalSource): FetchOutcome {ok, reason, status, body, contentType, finalUrl, hops}`; `Legal\SourceRegistry` (`register, review, allowFetch, recordFetch, recordVersion, requestAcceptance, accept`).
 - Search: `Legal\Fetch\Search\SourceSearches::ask(Jurisdiction, $subject, $language, User)`; its port `FindsOfficialPages {whyNot, find}` is answered by a model with web search.
 - Drafts of rules: `Legal\Packs\Research\PlaceResearch::ask(Jurisdiction, $subject, User, …)`.
-- General, but inside `Legal`, where `Research` may not import them: `Legal\Monitoring\HtmlText::of($html)` (hidden parts left out, but not what a style sheet hides), `Legal\Monitoring\TextComparison::between($before, $after)`, `Legal\Documents\Reading\DatesInText::names($original, $day)` (is this day named in the passage in full?). They move to `Support`, not copied.
+- Reading any text, for every module: `Support\Reading\HtmlText::of($html)` (hidden parts left out, but not what a style sheet hides), `TextComparison::between($before, $after)`, `DatesInText::names($original, $day)` (is this day named in the passage in full?), `AmountsInText` (figures with their currency), `Folded` (one spelling to match against, the original to quote from), `SourceDigest` (what was stored, and what it says without its typography).
 
 ## 9. Briefings and findings
 - `Intelligence\Insights\InsightEngine::detect(MetricContext, User)`: insights, unavailable, withheld. 17 detectors, all without a model. `Insight {kind, severity, direction, title, body, figures, method, companyIds, weight, named}`; a new field changes `InsightCache::SHAPE`.
