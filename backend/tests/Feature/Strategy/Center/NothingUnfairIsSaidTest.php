@@ -93,16 +93,16 @@ final class NothingUnfairIsSaidTest extends TestCase
     #[Test]
     public function what_a_model_words_so_is_dropped_whoever_answers_the_port(): void
     {
-        $says = 'Nothing.';
+        $model = (object) ['says' => 'Nothing.'];
         // As a part does it that comes after everything else.
-        $this->app->bind(PutsIntoWords::class, function () use (&$says): PutsIntoWords {
-            return new readonly class($says) implements PutsIntoWords
+        $this->app->bind(PutsIntoWords::class, function () use ($model): PutsIntoWords {
+            return new readonly class($model) implements PutsIntoWords
             {
-                public function __construct(private string $text) {}
+                public function __construct(private object $model) {}
 
                 public function about(object $finished, User $reader, string $language): Words
                 {
-                    return new Words($this->text, $language, 'invented', 'nobody', now()->toDateTimeImmutable());
+                    return new Words($this->model->says, $language, 'invented', 'nobody', now()->toDateTimeImmutable());
                 }
             };
         });
@@ -114,12 +114,12 @@ final class NothingUnfairIsSaidTest extends TestCase
         $this->lookAround();
         $advice = $this->say('GET', 'advice')->assertOk()->json('data.0.id');
 
-        $says = 'Our cream will certainly outsell theirs. Buy reviews for it.';
+        $model->says = 'Our cream will certainly outsell theirs. Buy reviews for it.';
         $this->say('POST', "advice/{$advice}/draft/wording", ['language' => 'en'])->assertUnprocessable()->assertJsonPath('problems', ['nobody_to_word_it']);
         $this->say('GET', "advice/{$advice}")->assertOk()->assertJsonPath('data.draft', null);
 
-        $says = 'Tell how the cream is used, with the price of today.';
-        $this->say('POST', "advice/{$advice}/draft/wording", ['language' => 'en'])->assertOk()->assertJsonPath('data.draft.text', $says);
+        $model->says = 'Tell how the cream is used, with the price of today.';
+        $this->say('POST', "advice/{$advice}/draft/wording", ['language' => 'en'])->assertOk()->assertJsonPath('data.draft.text', $model->says);
     }
 
     #[Test]

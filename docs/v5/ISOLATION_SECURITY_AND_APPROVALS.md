@@ -132,10 +132,9 @@ Those of section 31 of the directive. Each is used where its line begins, and ea
 
 - The packages of the server, of the web client and of the phone are held against the published advisories: the job `dependencies` of the pipeline.
 - The whole history of the repository and every file in it is read for keys and passwords: the job `secrets`.
-- An address, a name or a key of the owner stands in no file. What a test needs is invented.
-- Copies are taken and brought back company by company, and a copy that was brought back is held to the same rights.
+- A copy is taken and brought back in the same pipeline. What one company lost comes back out of it without changing a row that is there, with the center off and its budgets ended: an old copy is no authority.
 
-Held by `EntityRestoreTest::a_record_is_never_hung_from_a_row_that_became_another_entitys`, `EntityRestoreTest::a_row_that_is_there_is_never_changed_back`, `AfterRestoreTest::every_sign_in_that_came_back_with_the_backup_is_ended`.
+Held by `EntityRestoreTest::a_record_is_never_hung_from_a_row_that_became_another_entitys`, `EntityRestoreTest::a_row_that_is_there_is_never_changed_back`, `EntityRestoreTest::the_strategic_center_comes_back_off_and_its_budgets_ended`, `AfterRestoreTest::every_sign_in_that_came_back_with_the_backup_is_ended`.
 
 ## 8. What cannot be shown here
 
