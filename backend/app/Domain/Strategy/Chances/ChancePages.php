@@ -10,9 +10,9 @@ use App\Models\StrategyPaper;
 /** Where the pages of the opportunities are, for whatever points at one. */
 final class ChancePages
 {
-    public const ALL = '/strategy/opportunities';
+    public const ALL = '/strategy/pipeline';
 
-    public const PAPERS = '/strategy/feasibility';
+    public const PAPERS = '/strategy/papers';
 
     public static function all(int $company, string $rest = ''): string
     {

@@ -21,6 +21,7 @@ final class ListPapersRequest extends FormRequest
         return [
             'state' => ['sometimes', Rule::in(['draft', 'waiting', 'approved', 'all'])],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }
 }

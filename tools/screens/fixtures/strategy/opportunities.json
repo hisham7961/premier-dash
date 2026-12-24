@@ -1,0 +1,1092 @@
+{
+    "data": [
+        {
+            "id": 7,
+            "title": "Gift boxes for the holidays",
+            "title_ar": "صناديق هدايا للأعياد",
+            "type": {
+                "value": "product",
+                "label": {
+                    "key": "strategy_chances.types.product",
+                    "text": "Product",
+                    "text_ar": "منتج"
+                }
+            },
+            "scope": {
+                "value": "offer",
+                "label": {
+                    "key": "strategy_chances.scopes.offer",
+                    "text": "A product or service",
+                    "text_ar": "منتج أو خدمة"
+                }
+            },
+            "country": "KW",
+            "stage": {
+                "value": "simulate",
+                "label": {
+                    "key": "strategy_chances.stages.simulate",
+                    "text": "Figures",
+                    "text_ar": "أرقام"
+                }
+            },
+            "round": 1,
+            "reopened": false,
+            "score": {
+                "value": "83.82",
+                "coverage": "85.00",
+                "why_none": null
+            },
+            "blockers": [],
+            "why_us": {
+                "key": "strategy_chances.why_us.planned_market",
+                "text": "The company wants to be in Kuwait.",
+                "text_ar": "تريد الشركة أن تكون في الكويت."
+            },
+            "owner": {
+                "id": 91,
+                "name": "Mariam Al-Sabah"
+            },
+            "next_step": null,
+            "next_step_on": null,
+            "next_review_on": "2026-08-01",
+            "deferred_until": null,
+            "found_on": "2026-07-06",
+            "last_seen_on": "2026-07-06",
+            "found_by": "person",
+            "joined_to": null,
+            "link": "/strategy/pipeline/7?entity=7"
+        },
+        {
+            "id": 2,
+            "title": "Refills at a lower price",
+            "title_ar": "عبوات تعبئة بسعر أقل",
+            "type": {
+                "value": "product",
+                "label": {
+                    "key": "strategy_chances.types.product",
+                    "text": "Product",
+                    "text_ar": "منتج"
+                }
+            },
+            "scope": {
+                "value": "offer",
+                "label": {
+                    "key": "strategy_chances.scopes.offer",
+                    "text": "A product or service",
+                    "text_ar": "منتج أو خدمة"
+                }
+            },
+            "country": "KW",
+            "stage": {
+                "value": "awaiting_approval",
+                "label": {
+                    "key": "strategy_chances.stages.awaiting_approval",
+                    "text": "Waiting for approval",
+                    "text_ar": "بانتظار الموافقة"
+                }
+            },
+            "round": 1,
+            "reopened": false,
+            "score": {
+                "value": "83.82",
+                "coverage": "85.00",
+                "why_none": null
+            },
+            "blockers": [],
+            "why_us": {
+                "key": "strategy_chances.why_us.planned_market",
+                "text": "The company wants to be in Kuwait.",
+                "text_ar": "تريد الشركة أن تكون في الكويت."
+            },
+            "owner": {
+                "id": 91,
+                "name": "Mariam Al-Sabah"
+            },
+            "next_step": null,
+            "next_step_on": null,
+            "next_review_on": "2026-08-01",
+            "deferred_until": null,
+            "found_on": "2026-07-06",
+            "last_seen_on": "2026-07-06",
+            "found_by": "person",
+            "joined_to": null,
+            "link": "/strategy/pipeline/2?entity=7"
+        },
+        {
+            "id": 1,
+            "title": "A shop in Kuwait",
+            "title_ar": "متجر في الكويت",
+            "type": {
+                "value": "market",
+                "label": {
+                    "key": "strategy_chances.types.market",
+                    "text": "Market",
+                    "text_ar": "سوق"
+                }
+            },
+            "scope": {
+                "value": "market",
+                "label": {
+                    "key": "strategy_chances.scopes.market",
+                    "text": "A market",
+                    "text_ar": "سوق"
+                }
+            },
+            "country": "KW",
+            "stage": {
+                "value": "in_progress",
+                "label": {
+                    "key": "strategy_chances.stages.in_progress",
+                    "text": "Under way",
+                    "text_ar": "قيد التنفيذ"
+                }
+            },
+            "round": 1,
+            "reopened": false,
+            "score": {
+                "value": "83.82",
+                "coverage": "85.00",
+                "why_none": null
+            },
+            "blockers": [],
+            "why_us": {
+                "key": "strategy_chances.why_us.planned_market",
+                "text": "The company wants to be in Kuwait.",
+                "text_ar": "تريد الشركة أن تكون في الكويت."
+            },
+            "owner": {
+                "id": 91,
+                "name": "Mariam Al-Sabah"
+            },
+            "next_step": null,
+            "next_step_on": null,
+            "next_review_on": "2026-10-01",
+            "deferred_until": null,
+            "found_on": "2026-07-06",
+            "last_seen_on": "2026-07-06",
+            "found_by": "person",
+            "joined_to": null,
+            "link": "/strategy/pipeline/1?entity=7"
+        },
+        {
+            "id": 4,
+            "title": "Go into Kuwait",
+            "title_ar": "دخول سوق الكويت",
+            "type": {
+                "value": "market",
+                "label": {
+                    "key": "strategy_chances.types.market",
+                    "text": "Market",
+                    "text_ar": "سوق"
+                }
+            },
+            "scope": {
+                "value": "market",
+                "label": {
+                    "key": "strategy_chances.scopes.market",
+                    "text": "A market",
+                    "text_ar": "سوق"
+                }
+            },
+            "country": "KW",
+            "stage": {
+                "value": "discover",
+                "label": {
+                    "key": "strategy_chances.stages.discover",
+                    "text": "Found",
+                    "text_ar": "مكتشفة"
+                }
+            },
+            "round": 1,
+            "reopened": false,
+            "score": {
+                "value": null,
+                "coverage": "35.00",
+                "why_none": {
+                    "key": "strategy_core.score.too_little_known",
+                    "text": "Only 35% of what counts is known, and at least 50% is needed for a score.",
+                    "text_ar": "لا يُعرف من الأوزان سوى 35%، ولا تُحسب درجة بأقل من 50%."
+                }
+            },
+            "blockers": [],
+            "why_us": {
+                "key": "strategy_chances.why_us.planned_market",
+                "text": "The company wants to be in Kuwait.",
+                "text_ar": "تريد الشركة أن تكون في الكويت."
+            },
+            "owner": null,
+            "next_step": null,
+            "next_step_on": null,
+            "next_review_on": null,
+            "deferred_until": null,
+            "found_on": "2026-07-06",
+            "last_seen_on": "2026-09-04",
+            "found_by": "center",
+            "joined_to": null,
+            "link": "/strategy/pipeline/4?entity=7"
+        },
+        {
+            "id": 3,
+            "title": "Offer Rose water and Oud oil together",
+            "title_ar": "عرض Rose water وOud oil معاً",
+            "type": {
+                "value": "product",
+                "label": {
+                    "key": "strategy_chances.types.product",
+                    "text": "Product",
+                    "text_ar": "منتج"
+                }
+            },
+            "scope": {
+                "value": "offer",
+                "label": {
+                    "key": "strategy_chances.scopes.offer",
+                    "text": "A product or service",
+                    "text_ar": "منتج أو خدمة"
+                }
+            },
+            "country": null,
+            "stage": {
+                "value": "discover",
+                "label": {
+                    "key": "strategy_chances.stages.discover",
+                    "text": "Found",
+                    "text_ar": "مكتشفة"
+                }
+            },
+            "round": 1,
+            "reopened": false,
+            "score": {
+                "value": null,
+                "coverage": "35.00",
+                "why_none": {
+                    "key": "strategy_core.score.too_little_known",
+                    "text": "Only 35% of what counts is known, and at least 50% is needed for a score.",
+                    "text_ar": "لا يُعرف من الأوزان سوى 35%، ولا تُحسب درجة بأقل من 50%."
+                }
+            },
+            "blockers": [],
+            "why_us": null,
+            "owner": null,
+            "next_step": null,
+            "next_step_on": null,
+            "next_review_on": null,
+            "deferred_until": null,
+            "found_on": "2026-07-06",
+            "last_seen_on": "2026-07-06",
+            "found_by": "center",
+            "joined_to": null,
+            "link": "/strategy/pipeline/3?entity=7"
+        },
+        {
+            "id": 6,
+            "title": "Sell to hotels",
+            "title_ar": "البيع للفنادق",
+            "type": {
+                "value": "customer_growth",
+                "label": {
+                    "key": "strategy_chances.types.customer_growth",
+                    "text": "Customers",
+                    "text_ar": "عملاء"
+                }
+            },
+            "scope": {
+                "value": "segment",
+                "label": {
+                    "key": "strategy_chances.scopes.segment",
+                    "text": "A group of customers",
+                    "text_ar": "شريحة عملاء"
+                }
+            },
+            "country": "KW",
+            "stage": {
+                "value": "rejected",
+                "label": {
+                    "key": "strategy_chances.stages.rejected",
+                    "text": "Turned down",
+                    "text_ar": "مرفوضة"
+                }
+            },
+            "round": 1,
+            "reopened": false,
+            "score": {
+                "value": null,
+                "coverage": "25.00",
+                "why_none": {
+                    "key": "strategy_core.score.too_little_known",
+                    "text": "Only 25% of what counts is known, and at least 50% is needed for a score.",
+                    "text_ar": "لا يُعرف من الأوزان سوى 25%، ولا تُحسب درجة بأقل من 50%."
+                }
+            },
+            "blockers": [],
+            "why_us": {
+                "key": "strategy_chances.why_us.planned_market",
+                "text": "The company wants to be in Kuwait.",
+                "text_ar": "تريد الشركة أن تكون في الكويت."
+            },
+            "owner": {
+                "id": 91,
+                "name": "Mariam Al-Sabah"
+            },
+            "next_step": null,
+            "next_step_on": null,
+            "next_review_on": null,
+            "deferred_until": null,
+            "found_on": "2026-07-06",
+            "last_seen_on": "2026-07-06",
+            "found_by": "person",
+            "joined_to": null,
+            "link": "/strategy/pipeline/6?entity=7"
+        },
+        {
+            "id": 5,
+            "title": "A second warehouse",
+            "title_ar": "مستودع ثانٍ",
+            "type": {
+                "value": "efficiency",
+                "label": {
+                    "key": "strategy_chances.types.efficiency",
+                    "text": "Efficiency",
+                    "text_ar": "كفاءة"
+                }
+            },
+            "scope": {
+                "value": "company",
+                "label": {
+                    "key": "strategy_chances.scopes.company",
+                    "text": "The whole company",
+                    "text_ar": "الشركة كلها"
+                }
+            },
+            "country": "KW",
+            "stage": {
+                "value": "deferred",
+                "label": {
+                    "key": "strategy_chances.stages.deferred",
+                    "text": "Put off",
+                    "text_ar": "مؤجلة"
+                }
+            },
+            "round": 1,
+            "reopened": false,
+            "score": {
+                "value": null,
+                "coverage": "25.00",
+                "why_none": {
+                    "key": "strategy_core.score.too_little_known",
+                    "text": "Only 25% of what counts is known, and at least 50% is needed for a score.",
+                    "text_ar": "لا يُعرف من الأوزان سوى 25%، ولا تُحسب درجة بأقل من 50%."
+                }
+            },
+            "blockers": [],
+            "why_us": {
+                "key": "strategy_chances.why_us.planned_market",
+                "text": "The company wants to be in Kuwait.",
+                "text_ar": "تريد الشركة أن تكون في الكويت."
+            },
+            "owner": {
+                "id": 91,
+                "name": "Mariam Al-Sabah"
+            },
+            "next_step": null,
+            "next_step_on": null,
+            "next_review_on": "2026-12-01",
+            "deferred_until": "2026-12-01",
+            "found_on": "2026-07-06",
+            "last_seen_on": "2026-07-06",
+            "found_by": "person",
+            "joined_to": null,
+            "link": "/strategy/pipeline/5?entity=7"
+        }
+    ],
+    "meta": {
+        "total": 7,
+        "current_page": 1,
+        "per_page": 25,
+        "last_page": 1,
+        "withheld": false,
+        "look": {
+            "id": 3,
+            "state": {
+                "value": "done",
+                "label": {
+                    "key": "strategy_chances.looks.done",
+                    "text": "Finished",
+                    "text_ar": "انتهى"
+                }
+            },
+            "started_at": "2026-09-04T05:00:00+00:00",
+            "done_at": "2026-09-04T05:00:00+00:00",
+            "by": null,
+            "questions": [
+                {
+                    "question": {
+                        "value": "growing_product",
+                        "label": {
+                            "key": "strategy_chances.questions.growing_product",
+                            "text": "Which products grow?",
+                            "text_ar": "أي المنتجات ينمو؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "held",
+                        "label": {
+                            "key": "strategy_chances.answers.held",
+                            "text": "Waits for the books",
+                            "text_ar": "ينتظر قراءة الدفاتر"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.not_read",
+                        "text": "These were not read recently enough to rest on: sales.",
+                        "text_ar": "لم تُقرأ هذه حديثاً بما يكفي للاعتماد عليها: المبيعات."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "growing_category",
+                        "label": {
+                            "key": "strategy_chances.questions.growing_category",
+                            "text": "Which categories grow?",
+                            "text_ar": "أي الفئات تنمو؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "held",
+                        "label": {
+                            "key": "strategy_chances.answers.held",
+                            "text": "Waits for the books",
+                            "text_ar": "ينتظر قراءة الدفاتر"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.not_read",
+                        "text": "These were not read recently enough to rest on: sales.",
+                        "text_ar": "لم تُقرأ هذه حديثاً بما يكفي للاعتماد عليها: المبيعات."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "growing_country",
+                        "label": {
+                            "key": "strategy_chances.questions.growing_country",
+                            "text": "In which countries do sales grow?",
+                            "text_ar": "في أي الدول تنمو المبيعات؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "held",
+                        "label": {
+                            "key": "strategy_chances.answers.held",
+                            "text": "Waits for the books",
+                            "text_ar": "ينتظر قراءة الدفاتر"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.not_read",
+                        "text": "These were not read recently enough to rest on: sales.",
+                        "text_ar": "لم تُقرأ هذه حديثاً بما يكفي للاعتماد عليها: المبيعات."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "bought_together",
+                        "label": {
+                            "key": "strategy_chances.questions.bought_together",
+                            "text": "What is bought together?",
+                            "text_ar": "ما الذي يُشترى معاً؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "held",
+                        "label": {
+                            "key": "strategy_chances.answers.held",
+                            "text": "Waits for the books",
+                            "text_ar": "ينتظر قراءة الدفاتر"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.not_read",
+                        "text": "These were not read recently enough to rest on: sales.",
+                        "text_ar": "لم تُقرأ هذه حديثاً بما يكفي للاعتماد عليها: المبيعات."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "upcoming_renewals",
+                        "label": {
+                            "key": "strategy_chances.questions.upcoming_renewals",
+                            "text": "Whose renewal is near?",
+                            "text_ar": "من اقترب تجديده؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "does_not_apply",
+                        "label": {
+                            "key": "strategy_chances.answers.does_not_apply",
+                            "text": "Not part of this business",
+                            "text_ar": "ليس من هذا العمل"
+                        }
+                    },
+                    "why": null,
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "customer_inactivity",
+                        "label": {
+                            "key": "strategy_chances.questions.customer_inactivity",
+                            "text": "Who has stopped buying?",
+                            "text_ar": "من توقف عن الشراء؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "held",
+                        "label": {
+                            "key": "strategy_chances.answers.held",
+                            "text": "Waits for the books",
+                            "text_ar": "ينتظر قراءة الدفاتر"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.not_read",
+                        "text": "These were not read recently enough to rest on: sales.",
+                        "text_ar": "لم تُقرأ هذه حديثاً بما يكفي للاعتماد عليها: المبيعات."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "important_customers_buy_less",
+                        "label": {
+                            "key": "strategy_chances.questions.important_customers_buy_less",
+                            "text": "Which important customers buy less?",
+                            "text_ar": "أي العملاء المهمين قلّت مشترياته؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "held",
+                        "label": {
+                            "key": "strategy_chances.answers.held",
+                            "text": "Waits for the books",
+                            "text_ar": "ينتظر قراءة الدفاتر"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.not_read",
+                        "text": "These were not read recently enough to rest on: sales.",
+                        "text_ar": "لم تُقرأ هذه حديثاً بما يكفي للاعتماد عليها: المبيعات."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "excess_inventory",
+                        "label": {
+                            "key": "strategy_chances.questions.excess_inventory",
+                            "text": "What lies in stock too long?",
+                            "text_ar": "ما الذي يطول بقاؤه في المخزون؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "does_not_apply",
+                        "label": {
+                            "key": "strategy_chances.answers.does_not_apply",
+                            "text": "Not part of this business",
+                            "text_ar": "ليس من هذا العمل"
+                        }
+                    },
+                    "why": null,
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "one_supplier",
+                        "label": {
+                            "key": "strategy_chances.questions.one_supplier",
+                            "text": "Does too much hang on one supplier?",
+                            "text_ar": "هل يعتمد الكثير على مورد واحد؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "does_not_apply",
+                        "label": {
+                            "key": "strategy_chances.answers.does_not_apply",
+                            "text": "Not part of this business",
+                            "text_ar": "ليس من هذا العمل"
+                        }
+                    },
+                    "why": null,
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "supplier_price_increase",
+                        "label": {
+                            "key": "strategy_chances.questions.supplier_price_increase",
+                            "text": "Which suppliers became dearer?",
+                            "text_ar": "أي الموردين رفع أسعاره؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "withheld",
+                        "label": {
+                            "key": "strategy_chances.answers.withheld",
+                            "text": "Not shown",
+                            "text_ar": "لا يظهر لك"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.withheld",
+                        "text": "This rests on figures you do not see.",
+                        "text_ar": "يقوم هذا على أرقام لا تظهر لك."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "creeping_supplier_prices",
+                        "label": {
+                            "key": "strategy_chances.questions.creeping_supplier_prices",
+                            "text": "Whose prices creep up?",
+                            "text_ar": "أسعار من ترتفع تدريجياً؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "withheld",
+                        "label": {
+                            "key": "strategy_chances.answers.withheld",
+                            "text": "Not shown",
+                            "text_ar": "لا يظهر لك"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.withheld",
+                        "text": "This rests on figures you do not see.",
+                        "text_ar": "يقوم هذا على أرقام لا تظهر لك."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "late_supply",
+                        "label": {
+                            "key": "strategy_chances.questions.late_supply",
+                            "text": "Who delivers late?",
+                            "text_ar": "من يتأخر في التسليم؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "does_not_apply",
+                        "label": {
+                            "key": "strategy_chances.answers.does_not_apply",
+                            "text": "Not part of this business",
+                            "text_ar": "ليس من هذا العمل"
+                        }
+                    },
+                    "why": null,
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "creeping_cost",
+                        "label": {
+                            "key": "strategy_chances.questions.creeping_cost",
+                            "text": "Do direct costs creep up?",
+                            "text_ar": "هل ترتفع التكاليف المباشرة تدريجياً؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "held",
+                        "label": {
+                            "key": "strategy_chances.answers.held",
+                            "text": "Waits for the books",
+                            "text_ar": "ينتظر قراءة الدفاتر"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.not_read",
+                        "text": "These were not read recently enough to rest on: sales.",
+                        "text_ar": "لم تُقرأ هذه حديثاً بما يكفي للاعتماد عليها: المبيعات."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "planned_markets",
+                        "label": {
+                            "key": "strategy_chances.questions.planned_markets",
+                            "text": "Which markets are planned?",
+                            "text_ar": "أي الأسواق مخطط لها؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "found",
+                        "label": {
+                            "key": "strategy_chances.answers.found",
+                            "text": "Something was found",
+                            "text_ar": "وُجد شيء"
+                        }
+                    },
+                    "why": null,
+                    "until": "2026-09-04",
+                    "came": {
+                        "new": 0,
+                        "more": 0,
+                        "same": 1,
+                        "left_out": 0,
+                        "reopened": 0
+                    }
+                },
+                {
+                    "question": {
+                        "value": "confirmed_parties",
+                        "label": {
+                            "key": "strategy_chances.questions.confirmed_parties",
+                            "text": "Whom could we work with?",
+                            "text_ar": "مع من يمكننا العمل؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "nothing",
+                        "label": {
+                            "key": "strategy_chances.answers.nothing",
+                            "text": "Nothing was found",
+                            "text_ar": "لم يوجد شيء"
+                        }
+                    },
+                    "why": null,
+                    "until": "2026-09-04",
+                    "came": {
+                        "new": 0,
+                        "more": 0,
+                        "same": 0,
+                        "left_out": 0,
+                        "reopened": 0
+                    }
+                },
+                {
+                    "question": {
+                        "value": "outside_markets",
+                        "label": {
+                            "key": "strategy_chances.questions.outside_markets",
+                            "text": "What do the markets show?",
+                            "text_ar": "ماذا تُظهر الأسواق؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "unavailable",
+                        "label": {
+                            "key": "strategy_chances.answers.unavailable",
+                            "text": "Cannot be answered yet",
+                            "text_ar": "لا يمكن الإجابة بعد"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.nobody_told",
+                        "text": "The part that looks at this has not finished a look in these days.",
+                        "text_ar": "الجزء الذي ينظر في هذا لم يُكمل نظره في هذه الأيام."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "outside_rivals",
+                        "label": {
+                            "key": "strategy_chances.questions.outside_rivals",
+                            "text": "What did competitors change?",
+                            "text_ar": "ماذا غيّر المنافسون؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "unavailable",
+                        "label": {
+                            "key": "strategy_chances.answers.unavailable",
+                            "text": "Cannot be answered yet",
+                            "text_ar": "لا يمكن الإجابة بعد"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.nobody_told",
+                        "text": "The part that looks at this has not finished a look in these days.",
+                        "text_ar": "الجزء الذي ينظر في هذا لم يُكمل نظره في هذه الأيام."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "outside_presence",
+                        "label": {
+                            "key": "strategy_chances.questions.outside_presence",
+                            "text": "How are we found online?",
+                            "text_ar": "كيف نظهر على الإنترنت؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "unavailable",
+                        "label": {
+                            "key": "strategy_chances.answers.unavailable",
+                            "text": "Cannot be answered yet",
+                            "text_ar": "لا يمكن الإجابة بعد"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.nobody_told",
+                        "text": "The part that looks at this has not finished a look in these days.",
+                        "text_ar": "الجزء الذي ينظر في هذا لم يُكمل نظره في هذه الأيام."
+                    },
+                    "until": null,
+                    "came": null
+                },
+                {
+                    "question": {
+                        "value": "outside_look",
+                        "label": {
+                            "key": "strategy_chances.questions.outside_look",
+                            "text": "What changed on the pages we follow?",
+                            "text_ar": "ماذا تغيّر في الصفحات التي نتابعها؟"
+                        }
+                    },
+                    "answer": {
+                        "value": "unavailable",
+                        "label": {
+                            "key": "strategy_chances.answers.unavailable",
+                            "text": "Cannot be answered yet",
+                            "text_ar": "لا يمكن الإجابة بعد"
+                        }
+                    },
+                    "why": {
+                        "key": "strategy_chances.looked.nobody_told",
+                        "text": "The part that looks at this has not finished a look in these days.",
+                        "text_ar": "الجزء الذي ينظر في هذا لم يُكمل نظره في هذه الأيام."
+                    },
+                    "until": null,
+                    "came": null
+                }
+            ]
+        },
+        "types": [
+            {
+                "value": "market",
+                "label": {
+                    "key": "strategy_chances.types.market",
+                    "text": "Market",
+                    "text_ar": "سوق"
+                }
+            },
+            {
+                "value": "product",
+                "label": {
+                    "key": "strategy_chances.types.product",
+                    "text": "Product",
+                    "text_ar": "منتج"
+                }
+            },
+            {
+                "value": "service",
+                "label": {
+                    "key": "strategy_chances.types.service",
+                    "text": "Service",
+                    "text_ar": "خدمة"
+                }
+            },
+            {
+                "value": "distribution",
+                "label": {
+                    "key": "strategy_chances.types.distribution",
+                    "text": "Distribution",
+                    "text_ar": "توزيع"
+                }
+            },
+            {
+                "value": "partner",
+                "label": {
+                    "key": "strategy_chances.types.partner",
+                    "text": "Partner",
+                    "text_ar": "شريك"
+                }
+            },
+            {
+                "value": "supplier",
+                "label": {
+                    "key": "strategy_chances.types.supplier",
+                    "text": "Supplier",
+                    "text_ar": "مورد"
+                }
+            },
+            {
+                "value": "digital",
+                "label": {
+                    "key": "strategy_chances.types.digital",
+                    "text": "Online",
+                    "text_ar": "حضور على الإنترنت"
+                }
+            },
+            {
+                "value": "efficiency",
+                "label": {
+                    "key": "strategy_chances.types.efficiency",
+                    "text": "Efficiency",
+                    "text_ar": "كفاءة"
+                }
+            },
+            {
+                "value": "customer_growth",
+                "label": {
+                    "key": "strategy_chances.types.customer_growth",
+                    "text": "Customers",
+                    "text_ar": "عملاء"
+                }
+            },
+            {
+                "value": "competitive_gap",
+                "label": {
+                    "key": "strategy_chances.types.competitive_gap",
+                    "text": "Gap beside competitors",
+                    "text_ar": "فجوة بين المنافسين"
+                }
+            }
+        ],
+        "stages": [
+            {
+                "value": "discover",
+                "label": {
+                    "key": "strategy_chances.stages.discover",
+                    "text": "Found",
+                    "text_ar": "مكتشفة"
+                }
+            },
+            {
+                "value": "qualify",
+                "label": {
+                    "key": "strategy_chances.stages.qualify",
+                    "text": "First look",
+                    "text_ar": "نظرة أولى"
+                }
+            },
+            {
+                "value": "research",
+                "label": {
+                    "key": "strategy_chances.stages.research",
+                    "text": "Research",
+                    "text_ar": "بحث"
+                }
+            },
+            {
+                "value": "evaluate",
+                "label": {
+                    "key": "strategy_chances.stages.evaluate",
+                    "text": "Assessment",
+                    "text_ar": "تقييم"
+                }
+            },
+            {
+                "value": "simulate",
+                "label": {
+                    "key": "strategy_chances.stages.simulate",
+                    "text": "Figures",
+                    "text_ar": "أرقام"
+                }
+            },
+            {
+                "value": "plan",
+                "label": {
+                    "key": "strategy_chances.stages.plan",
+                    "text": "Plan",
+                    "text_ar": "خطة"
+                }
+            },
+            {
+                "value": "awaiting_approval",
+                "label": {
+                    "key": "strategy_chances.stages.awaiting_approval",
+                    "text": "Waiting for approval",
+                    "text_ar": "بانتظار الموافقة"
+                }
+            },
+            {
+                "value": "approved",
+                "label": {
+                    "key": "strategy_chances.stages.approved",
+                    "text": "Approved",
+                    "text_ar": "موافق عليها"
+                }
+            },
+            {
+                "value": "rejected",
+                "label": {
+                    "key": "strategy_chances.stages.rejected",
+                    "text": "Turned down",
+                    "text_ar": "مرفوضة"
+                }
+            },
+            {
+                "value": "deferred",
+                "label": {
+                    "key": "strategy_chances.stages.deferred",
+                    "text": "Put off",
+                    "text_ar": "مؤجلة"
+                }
+            },
+            {
+                "value": "in_progress",
+                "label": {
+                    "key": "strategy_chances.stages.in_progress",
+                    "text": "Under way",
+                    "text_ar": "قيد التنفيذ"
+                }
+            },
+            {
+                "value": "completed",
+                "label": {
+                    "key": "strategy_chances.stages.completed",
+                    "text": "Completed",
+                    "text_ar": "مكتملة"
+                }
+            },
+            {
+                "value": "abandoned",
+                "label": {
+                    "key": "strategy_chances.stages.abandoned",
+                    "text": "Given up",
+                    "text_ar": "متروكة"
+                }
+            },
+            {
+                "value": "outcome_review",
+                "label": {
+                    "key": "strategy_chances.stages.outcome_review",
+                    "text": "Looking back",
+                    "text_ar": "مراجعة النتيجة"
+                }
+            },
+            {
+                "value": "learned",
+                "label": {
+                    "key": "strategy_chances.stages.learned",
+                    "text": "Learned from",
+                    "text_ar": "استُفيد منها"
+                }
+            }
+        ]
+    }
+}

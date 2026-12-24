@@ -1,0 +1,261 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "name": "Gift boxes",
+            "round": 1,
+            "version": 1,
+            "written_on": "2026-07-06T05:00:00+00:00",
+            "by": "Mariam Al-Sabah",
+            "verdict": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_chances.verdicts.open",
+                    "text": "Nothing is recommended: something is lacking",
+                    "text_ar": "لا توصية: ينقص شيء أساسي"
+                },
+                "because": [],
+                "withheld": false
+            },
+            "gaps": {
+                "rows": [
+                    {
+                        "key": "no_figures",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_figures",
+                            "text": "The chosen way has no figures.",
+                            "text_ar": "لا أرقام للطريق المختار."
+                        }
+                    },
+                    {
+                        "key": "no_evidence",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_evidence",
+                            "text": "No evidence is named.",
+                            "text_ar": "لم يُذكر أي دليل."
+                        }
+                    },
+                    {
+                        "key": "capacity_not_known",
+                        "said": {
+                            "key": "strategy_chances.gaps.capacity_not_known",
+                            "text": "It is not known whether the capacity is enough.",
+                            "text_ar": "لا يُعرف إن كانت الطاقة كافية."
+                        }
+                    },
+                    {
+                        "key": "tax_not_settled",
+                        "said": {
+                            "key": "strategy_chances.gaps.tax_not_settled",
+                            "text": "Nobody has said whether tax was looked at.",
+                            "text_ar": "لم يحدد أحد إن كان قد نُظر في الضريبة."
+                        }
+                    },
+                    {
+                        "key": "no_criteria",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_criteria",
+                            "text": "Nobody has said what has to be met to go ahead.",
+                            "text_ar": "لم يحدد أحد ما يجب أن يتحقق للمضي."
+                        }
+                    },
+                    {
+                        "key": "no_risks",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_risks",
+                            "text": "No risks are named.",
+                            "text_ar": "لم تُذكر مخاطر."
+                        }
+                    },
+                    {
+                        "key": "no_stops",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_stops",
+                            "text": "Nobody has said when to stop.",
+                            "text_ar": "لم يحدد أحد متى يُتوقف."
+                        }
+                    },
+                    {
+                        "key": "no_roadmap",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_roadmap",
+                            "text": "There are no steps.",
+                            "text_ar": "لا توجد خطوات."
+                        }
+                    },
+                    {
+                        "key": "no_measures",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_measures",
+                            "text": "Nobody has said how the outcome is measured.",
+                            "text_ar": "لم يحدد أحد كيف تُقاس النتيجة."
+                        }
+                    },
+                    {
+                        "key": "nobody_answers",
+                        "said": {
+                            "key": "strategy_chances.gaps.nobody_answers",
+                            "text": "Nobody answers for it.",
+                            "text_ar": "لا مسؤول عنه."
+                        }
+                    },
+                    {
+                        "key": "no_budget",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_budget",
+                            "text": "No budget is named.",
+                            "text_ar": "لم تُذكر ميزانية."
+                        }
+                    },
+                    {
+                        "key": "no_last_day",
+                        "said": {
+                            "key": "strategy_chances.gaps.no_last_day",
+                            "text": "No last day is named.",
+                            "text_ar": "لم يُحدد آخر يوم."
+                        }
+                    }
+                ],
+                "withheld": false
+            },
+            "review": {
+                "value": "draft",
+                "label": {
+                    "key": "strategy_chances.file.reviewed.draft",
+                    "text": "Draft, not approved",
+                    "text_ar": "مسودة لم يوافق عليها أحد"
+                }
+            },
+            "needed": null,
+            "opportunity": {
+                "id": 7,
+                "title": "Gift boxes for the holidays",
+                "title_ar": "صناديق هدايا للأعياد",
+                "stage": {
+                    "value": "simulate",
+                    "label": {
+                        "key": "strategy_chances.stages.simulate",
+                        "text": "Figures",
+                        "text_ar": "أرقام"
+                    }
+                }
+            },
+            "link": "/strategy/papers/3?entity=7"
+        },
+        {
+            "id": 2,
+            "name": "Refills",
+            "round": 1,
+            "version": 1,
+            "written_on": "2026-07-06T05:00:00+00:00",
+            "by": "Mariam Al-Sabah",
+            "verdict": {
+                "value": "go",
+                "label": {
+                    "key": "strategy_chances.verdicts.go",
+                    "text": "What was asked for is met",
+                    "text_ar": "تحقق ما طُلب"
+                },
+                "because": [
+                    {
+                        "key": "strategy_chances.for.criteria",
+                        "text": "Every condition that was set (1) is met by the figures given. That is no promise that they come true.",
+                        "text_ar": "تتحقق الشروط كلها (1) بالأرقام المعطاة، وليس ذلك وعداً بأنها ستصدق."
+                    }
+                ],
+                "withheld": false
+            },
+            "gaps": {
+                "rows": [],
+                "withheld": false
+            },
+            "review": {
+                "value": "waiting",
+                "label": {
+                    "key": "strategy_chances.file.reviewed.waiting",
+                    "text": "Waiting for approval",
+                    "text_ar": "بانتظار الموافقة"
+                }
+            },
+            "needed": {
+                "amount": "6000.000",
+                "currency": "KWD"
+            },
+            "opportunity": {
+                "id": 2,
+                "title": "Refills at a lower price",
+                "title_ar": "عبوات تعبئة بسعر أقل",
+                "stage": {
+                    "value": "awaiting_approval",
+                    "label": {
+                        "key": "strategy_chances.stages.awaiting_approval",
+                        "text": "Waiting for approval",
+                        "text_ar": "بانتظار الموافقة"
+                    }
+                }
+            },
+            "link": "/strategy/papers/2?entity=7"
+        },
+        {
+            "id": 1,
+            "name": "A shop in Kuwait",
+            "round": 1,
+            "version": 2,
+            "written_on": "2026-07-06T05:00:00+00:00",
+            "by": "Mariam Al-Sabah",
+            "verdict": {
+                "value": "go",
+                "label": {
+                    "key": "strategy_chances.verdicts.go",
+                    "text": "What was asked for is met",
+                    "text_ar": "تحقق ما طُلب"
+                },
+                "because": [
+                    {
+                        "key": "strategy_chances.for.criteria",
+                        "text": "Every condition that was set (1) is met by the figures given. That is no promise that they come true.",
+                        "text_ar": "تتحقق الشروط كلها (1) بالأرقام المعطاة، وليس ذلك وعداً بأنها ستصدق."
+                    }
+                ],
+                "withheld": false
+            },
+            "gaps": {
+                "rows": [],
+                "withheld": false
+            },
+            "review": {
+                "value": "approved",
+                "label": {
+                    "key": "strategy_chances.file.reviewed.approved",
+                    "text": "This version is approved",
+                    "text_ar": "هذه النسخة موافق عليها"
+                }
+            },
+            "needed": {
+                "amount": "6000.000",
+                "currency": "KWD"
+            },
+            "opportunity": {
+                "id": 1,
+                "title": "A shop in Kuwait",
+                "title_ar": "متجر في الكويت",
+                "stage": {
+                    "value": "in_progress",
+                    "label": {
+                        "key": "strategy_chances.stages.in_progress",
+                        "text": "Under way",
+                        "text_ar": "قيد التنفيذ"
+                    }
+                }
+            },
+            "link": "/strategy/papers/1?entity=7"
+        }
+    ],
+    "meta": {
+        "total": 3,
+        "current_page": 1,
+        "per_page": 25,
+        "last_page": 1,
+        "withheld": false
+    }
+}

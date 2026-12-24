@@ -68,8 +68,8 @@ final readonly class ChanceAnswer
         $first = $one->says['first_step']['said'] ?? null;
 
         return [
-            ...$this->row($one, $company, $reader, $score), 'revision' => (int) $one->revision,
-            'score' => $score, 'score_about' => Said::of('strategy_chances.about'), 'trend' => $this->scores->trend(ChanceScore::MODEL, $company, $one),
+            ...$this->row($one, $company, $reader, $score), 'revision' => (int) $one->revision, 'is_settled' => in_array($one->stage, One::SETTLED, true), 'stages' => Words::list('stages', One::STAGES),
+            'score' => $score, 'score_about' => Said::of('strategy_chances.about'), 'score_parts' => array_combine($parts = array_column($score->parts, 'key'), array_map(static fn (string $part): Said => Said::of('strategy_chances.score.parts.'.$part), $parts)), 'trend' => $this->scores->trend(ChanceScore::MODEL, $company, $one),
             'confidence' => ['level' => $one->confidence['level'], 'because' => Said::allFromKept($one->confidence['because'])],
             'why_us' => array_values(array_map(static fn (array $its): Said => Said::fromKept($its['said']), array_filter($one->why_us, fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])))),
             'first_step' => $first === null ? null : Said::fromKept($first),

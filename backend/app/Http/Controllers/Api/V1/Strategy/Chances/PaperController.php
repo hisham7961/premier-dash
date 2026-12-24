@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Chances;
 
+use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Intelligence\Feasibility\InvalidProjectPlan;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Chances\ChanceScore;
 use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\PaperDesk;
@@ -17,6 +19,7 @@ use App\Http\Requests\Strategy\Chances\ExportPaperRequest;
 use App\Http\Requests\Strategy\Chances\ListPapersRequest;
 use App\Http\Requests\Strategy\Chances\WritePaperRequest;
 use App\Http\Resources\Strategy\ChanceAnswer;
+use App\Http\Resources\Strategy\GuardAnswer;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
 use App\Models\StrategyOpportunity;
@@ -45,7 +48,7 @@ final class PaperController extends Controller
         $page = StrategyPaper::query()->whereHas('opportunity')->with('opportunity')
             ->when(in_array($state, ['waiting', 'approved'], true), static fn (Builder $all): Builder => $all->whereHas('versions', static fn (Builder $its): Builder => $its->whereIn('id', $steps($state))))
             ->when($state === 'draft', static fn (Builder $all): Builder => $all->whereDoesntHave('versions', static fn (Builder $its): Builder => $its->whereIn('id', $steps('waiting'))->orWhereIn('id', $steps('approved'))))
-            ->orderByDesc('updated_at')->orderByDesc('id')->paginate(self::PER_PAGE);
+            ->orderByDesc('updated_at')->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));
 
         return response()->json(['data' => array_map(fn (StrategyPaper $one): array => $this->answer->paperRow($one, $entity, $request->user()), $page->items()), 'meta' => ['total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(), 'withheld' => $this->answer->isWithheld($request->user(), $entity)]]);
     }
@@ -55,7 +58,21 @@ final class PaperController extends Controller
     {
         $may = array_values(array_filter(CompanyFigures::ids(), static fn (string $id): bool => $score->mayRead($request->user(), (int) $entity->id, $figures->needs($entity, [$id]))));
 
-        return response()->json(['data' => ['criteria' => array_map(static fn (string $one): array => Words::coded('measures', $one), WhatAPaperShows::CRITERIA), 'metrics' => $may]]);
+        return response()->json(['data' => [
+            'criteria' => Words::list('measures', WhatAPaperShows::CRITERIA), 'metrics' => $may, 'metric_names' => array_map(static fn (string $id): array => ['value' => $id, ...self::nameOf($id)], $may),
+        ]]);
+    }
+
+    /** @return array{name: string, name_ar: string} */
+    private static function nameOf(string $figure): array
+    {
+        if (MetricRegistry::has($figure)) {
+            return GuardAnswer::metricName($figure);
+        }
+        // A figure of a period has its name where the first page has it; the bank balances go by another there.
+        $said = KpiDefinitions::all()[['cash' => 'cash_position'][$figure] ?? $figure];
+
+        return ['name' => $said['name'], 'name_ar' => $said['name_ar']];
     }
 
     public function show(Request $request, LegalEntity $entity, StrategyPaper $paper): JsonResponse

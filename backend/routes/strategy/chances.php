@@ -22,6 +22,7 @@ return [
             Route::post('/', [OpportunityController::class, 'store'])->middleware($prepare)->name('store');
             Route::get('board', [OpportunityController::class, 'board'])->name('board');
             Route::get('choices', [OpportunityController::class, 'choices'])->middleware($prepare)->name('choices');
+            Route::get('evidence', [OpportunityController::class, 'atHand'])->middleware($prepare)->name('evidence.at_hand');
             Route::get('lessons', [OpportunityController::class, 'lessons'])->name('lessons');
             Route::get('looks', [OpportunityController::class, 'looks'])->name('looks.index');
             Route::post('looks', [OpportunityController::class, 'lookNow'])->middleware([$prepare, 'throttle:10,1'])->name('looks.store');

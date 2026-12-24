@@ -39,7 +39,7 @@ final class WritePaperRequest extends FormRequest
             $plan => ['sometimes', 'nullable', 'array:currency,starts_on,months,rates_on,discount_rate,lines,cases'],
             $plan.'.lines' => ["required_with:{$plan}", 'array', 'min:1', 'max:60'],
             $plan.'.lines.*' => ['array'],
-            $plan.'.lines.*.key' => ['required', 'string', 'regex:/^[a-z0-9_]{1,40}$/D'],
+            $plan.'.lines.*.key' => ['required', 'string', 'regex:/^[a-z0-9_-]{1,40}$/D'],
             $plan.'.lines.*.basis' => ['required', Rule::in(AmountBasis::ALL)],
             'content.evidence_ids' => ['sometimes', 'array', 'max:60'],
             'content.evidence_ids.*' => ['integer', 'min:1', 'distinct'],

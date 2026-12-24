@@ -10,6 +10,7 @@ use App\Domain\Strategy\Chances\ChanceScore;
 use App\Domain\Strategy\Chances\ChanceType;
 use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\FollowUp;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Scoring\Score;
 use App\Domain\Strategy\Watching\WhoCanOwn;
@@ -26,8 +27,10 @@ use App\Http\Requests\Strategy\Chances\MoveOpportunityRequest;
 use App\Http\Requests\Strategy\Chances\ReviewOpportunityRequest;
 use App\Http\Requests\Strategy\Chances\SayOfOpportunityRequest;
 use App\Http\Resources\Strategy\ChanceAnswer;
+use App\Http\Resources\Strategy\EvidenceAnswer;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
+use App\Models\StrategyEvidence;
 use App\Models\StrategyOpportunity as One;
 use App\Models\StrategyOpportunityLook;
 use App\Models\StrategyOpportunityMove as Move;
@@ -72,7 +75,7 @@ final class OpportunityController extends Controller
             $rows = $found->forPage($page, $perPage)->get()->map(fn (One $one): array => $this->answer->row($one, $entity, $reader))->all();
         }
 
-        return response()->json(['data' => $rows, 'meta' => ['total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'last_page' => max(1, (int) ceil($total / $perPage)), 'withheld' => $this->answer->isWithheld($reader, $entity), 'look' => $this->newestLook($entity, $reader)]]);
+        return response()->json(['data' => $rows, 'meta' => ['total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'last_page' => max(1, (int) ceil($total / $perPage)), 'withheld' => $this->answer->isWithheld($reader, $entity), ...$this->aboutTheList($entity, $reader)]]);
     }
 
     /** The same by stages, the first of each. */
@@ -84,21 +87,30 @@ final class OpportunityController extends Controller
         return response()->json(['data' => array_map(fn (string $stage): array => [
             'stage' => Words::coded('stages', $stage), 'total' => $byStage->get($stage)?->count() ?? 0,
             'rows' => array_map(fn (array $one): array => $this->answer->row($one[0], $entity, $reader, $one[1]), array_slice($this->ranked($byStage->get($stage)?->all() ?? [], $entity, $reader), 0, self::ON_A_BOARD)),
-        ], One::STAGES), 'meta' => ['withheld' => $this->answer->isWithheld($reader, $entity), 'look' => $this->newestLook($entity, $reader)]]);
+        ], One::STAGES), 'meta' => ['withheld' => $this->answer->isWithheld($reader, $entity), ...$this->aboutTheList($entity, $reader)]]);
     }
 
     /** What may be chosen in the forms. */
     public function choices(Request $request, LegalEntity $entity): JsonResponse
     {
         $who = $this->knowledge->of($entity)->without($request->user());
-        $coded = static fn (string $group, array $values): array => array_map(static fn (string $one): array => Words::coded($group, $one), $values);
 
         return response()->json(['data' => [
-            'types' => $coded('types', ChanceType::ALL), 'scopes' => $coded('scopes', ChanceType::SCOPES), 'stages' => $coded('stages', One::STAGES), 'fields' => $coded('fields', ChanceDesk::FIELDS),
-            'levels' => $coded('levels', array_keys(ChanceScore::LEVELS)), 'abilities' => $coded('levels', ['none', 'partly', 'enough']), 'basis' => $coded('basis', ['verified', 'quoted', 'observed', 'assumed']),
-            'ways' => $coded('ways', FollowUp::WAYS), 'outcomes' => $coded('outcomes', StrategyOpportunityReview::OUTCOMES), 'people' => WhoCanOwn::of($who),
+            'types' => Words::list('types', ChanceType::ALL), 'scopes' => Words::list('scopes', ChanceType::SCOPES), 'stages' => Words::list('stages', One::STAGES), 'fields' => Words::list('fields', ChanceDesk::FIELDS),
+            'levels' => Words::list('levels', array_keys(ChanceScore::LEVELS)), 'abilities' => Words::list('levels', ['none', 'partly', 'enough']), 'basis' => Words::list('basis', ['verified', 'quoted', 'observed', 'assumed']),
+            'ways' => Words::list('ways', FollowUp::WAYS), 'outcomes' => Words::list('outcomes', StrategyOpportunityReview::OUTCOMES), 'people' => WhoCanOwn::of($who),
             'offers' => array_map(static fn ($one): array => ['key' => $one->key, 'name' => $one->name('en'), 'name_ar' => $one->name('ar')], $who->offers()),
         ]]);
+    }
+
+    /** What is kept for the company already and may stand behind something, the newest first. Nothing that was corrected since. */
+    public function atHand(Request $request, LegalEntity $entity, EvidenceDesk $evidence): JsonResponse
+    {
+        $asked = $request->validate(['words' => ['nullable', 'string', 'max:100']]);
+        $found = StrategyEvidence::query()->when(isset($asked['words']), static fn (Builder $query): Builder => $query->whereRaw('(said::text ilike ? or source::text ilike ?)', array_fill(0, 2, '%'.addcslashes($asked['words'], '%_\\').'%')))
+            ->whereNotIn('id', StrategyEvidence::query()->whateverItNeeds()->whereNotNull('supersedes_id')->select('supersedes_id'))->orderByDesc('id')->limit(25)->pluck('id');
+
+        return response()->json(['data' => EvidenceAnswer::of($evidence->among($entity, $found->all(), $request->user()))['rows']]);
     }
 
     public function show(Request $request, LegalEntity $entity, One $opportunity): JsonResponse
@@ -191,7 +203,8 @@ final class OpportunityController extends Controller
     /** What was learned, the newest first, with what it was said about before it began. */
     public function lessons(Request $request, LegalEntity $entity): JsonResponse
     {
-        $page = StrategyOpportunityReview::query()->where('kind', StrategyOpportunityReview::OUTCOME)->whereHas('opportunity')->with(['opportunity.owner', 'opportunity.legalEntity', 'writtenBy'])->orderByDesc('id')->paginate(self::PER_PAGE);
+        $asked = $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'min:1', 'max:100']]);
+        $page = StrategyOpportunityReview::query()->where('kind', StrategyOpportunityReview::OUTCOME)->whereHas('opportunity')->with(['opportunity.owner', 'opportunity.legalEntity', 'writtenBy'])->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? self::PER_PAGE));
 
         return response()->json([
             'data' => array_map(fn (StrategyOpportunityReview $one): array => [...ChanceAnswer::review($one), 'opportunity' => $this->answer->row($one->opportunity, $entity, $request->user())], $page->items()),
@@ -264,6 +277,12 @@ final class OpportunityController extends Controller
     }
 
     /** @return array<string, mixed>|null */
+    /** What a list is narrowed by, and when somebody looked last. */
+    private function aboutTheList(LegalEntity $entity, User $reader): array
+    {
+        return ['look' => $this->newestLook($entity, $reader), 'types' => Words::list('types', ChanceType::ALL), 'stages' => Words::list('stages', One::STAGES)];
+    }
+
     private function newestLook(LegalEntity $entity, User $reader): ?array
     {
         $look = StrategyOpportunityLook::query()->orderByDesc('id')->first();

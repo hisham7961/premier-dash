@@ -7,6 +7,8 @@ namespace Tests\Feature\Strategy\Chances;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Intelligence\Insights\Watch\BoughtTogether;
 use App\Domain\Strategy\Chances\ChanceDesk;
+use App\Models\StrategyOpportunity;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\ChancesInACompany;
 use Tests\TestCase;
@@ -111,7 +113,37 @@ final class WhatPeopleDoWithItTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/"text(_ar)?":"strategy_/', json_encode($choices, JSON_THROW_ON_ERROR), 'Each has its words.');
         $papers = $this->callAs($this->insider, 'GET', $this->chancesAt('/papers/choices'))->assertOk()->json('data');
         self::assertContains('net_invoiced_sales', $papers['metrics']);
+        self::assertSame($papers['metrics'], array_column($papers['metric_names'], 'value'));
+        self::assertNotContains('', array_map(static fn (array $one): string => trim($one['name'].$one['name_ar']), $papers['metric_names']));
         $this->callAs($this->insider, 'GET', $this->chancesAt('/papers'))->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_a_list_says_by_what_it_may_be_narrowed_to_whoever_only_reads(): void
+    {
+        $reader = $this->another([]);
+
+        foreach (['', '/board'] as $list) {
+            $meta = $this->callAs($reader, 'GET', $this->chancesAt($list))->assertOk()->json('meta');
+            self::assertSame(['market', 'product'], array_slice(array_column($meta['types'], 'value'), 0, 2));
+            self::assertSame(StrategyOpportunity::STAGES, array_column($meta['stages'], 'value'));
+            self::assertDoesNotMatchRegularExpression('/"text(_ar)?":"strategy_/', json_encode($meta, JSON_THROW_ON_ERROR));
+        }
+    }
+
+    public function test_evidence_is_found_by_its_words_in_the_company_it_belongs_to_and_can_stand_behind_a_judgement(): void
+    {
+        $one = $this->begun();
+        $one = $this->act($one, 'POST', '/evidence', ['text' => 'Eleven of twenty customers asked for delivery to Kuwait.', 'role' => 'supports']);
+        $found = fn (string $words, ?User $by = null) => $this->callAs($by ?? $this->insider, 'GET', $this->chancesAt('/evidence?words='.urlencode($words)));
+        $rows = $found('eleven of twenty')->assertOk()->json('data');
+        self::assertCount(1, $rows);
+        $found('nobody wrote this')->assertOk()->assertJsonCount(0, 'data');
+        $found('100%')->assertOk()->assertJsonCount(0, 'data');
+        $found('eleven', $this->another([]))->assertForbidden();
+        self::assertNotSame(200, $this->callAs($this->insider, 'GET', $this->chancesAt('/evidence?words=eleven', $this->theirs))->status(), 'A company that is not theirs.');
+
+        $told = $this->act($one, 'PUT', '/says/demand', ['state' => 'known', 'level' => 'high', 'basis' => 'observed', 'evidence_ids' => [$rows[0]['id']]]);
+        self::assertSame('high', array_column($told['says'], null, 'field')['demand']['level']['value']);
     }
 
     public function test_two_products_that_everybody_buys_are_not_a_pair(): void
