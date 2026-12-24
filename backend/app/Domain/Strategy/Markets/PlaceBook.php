@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Markets;
 
 use App\Models\Jurisdiction;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Locale;
 
@@ -58,10 +59,10 @@ final class PlaceBook
         return $region === null ? [] : $this->countries()->filter(static fn (Jurisdiction $one): bool => $one->parent_id === $region->id && $one->country_code !== $country)->keys()->all();
     }
 
-    /** @return list<Jurisdiction> parts of a country that are on the register */
-    public function partsOf(string $country): array
+    /** @return list<Jurisdiction> parts of a country that are on the register, or of every country */
+    public function partsOf(?string $country): array
     {
-        return Jurisdiction::query()->inUse()->where('country_code', $country)->whereNotIn('level', ['country', 'federal', 'economic_bloc'])->orderBy('name')->get()->all();
+        return Jurisdiction::query()->inUse()->when($country !== null, static fn (Builder $query): Builder => $query->where('country_code', $country))->whereNotIn('level', ['country', 'federal', 'economic_bloc'])->orderBy('name')->get()->all();
     }
 
     /** @return array{code: string, name: string, name_ar: string, region: array{code: string, name: string, name_ar: string}|null, currency: string|null, is_on_register: bool} */

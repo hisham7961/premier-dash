@@ -1,0 +1,210 @@
+/*
+ * Markets on the screen: what is not known is never shown as nought, two sources that disagree both stand
+ * there, what speaks against a gap is told as plainly as what speaks for it, a yes takes a paper, nothing
+ * tried is kept, and each reader is shown the acts that are theirs.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { openPage } from '../../../testing/openPage.mjs';
+import { strategyCompanies } from '../../../testing/strategy.mjs';
+
+const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../../tools/screens/fixtures/strategy/${name}.json`, import.meta.url)));
+const ALL = ['strategy.view', 'strategy.view_sources', 'strategy.manage_watchlists', 'strategy.evaluate_sources', 'strategy.prepare'];
+const AT = '/strategy/companies/7';
+const LISTS = ['markets', 'markets/choices', 'markets/places', 'market-papers', 'market-comparison', 'market-entries', 'market-gaps', 'partners'];
+const ONES = { '/markets/3': 'markets-one', '/markets/3/facts': 'markets-one-facts', '/markets/3/series': 'markets-one-series', '/markets/3/offers': 'markets-one-offers', '/market-entries/1': 'market-entries-one', '/market-entries/1/versions/1': 'market-entries-one-versions-one', '/market-gaps/2': 'market-gaps-one', '/partners/1': 'partners-one' };
+const answersOf = (over = {}) => ({
+    '/strategy/center/companies': strategyCompanies(),
+    ...Object.fromEntries(LISTS.map((path) => [`${AT}/${path}`, fixture(path.replaceAll('/', '-'))])),
+    ...Object.fromEntries(Object.entries(ONES).map(([path, name]) => [`${AT}${path}`, fixture(name)])),
+    ...Object.fromEntries(Object.entries(over).map(([path, answer]) => [path.replace(' /', ` ${AT}/`).replace(/^\//, `${AT}/`), answer])),
+});
+const open = (path, { answers = {}, permissions = ALL, ...over } = {}) => openPage(`/strategy/${path}${path.includes('?') ? '&' : '?'}entity=7`, {
+    companies: [{ id: 1, name: 'First Trading' }], selected: [1], permissions, answers: answersOf(answers), ...over,
+});
+const PAGES = ['expansion', 'expansion/1', 'expansion/1?version=1', 'markets', 'markets/3', 'gaps', 'gaps?gap=2', 'partners', 'partners/1'];
+
+const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').map(({ method, path, body }) => [method, path.replace(AT, ''), body]);
+const asked = (page, path) => page.asked.filter((one) => one.method === 'GET' && one.path === AT + path);
+const refused = (status, code, en) => new Response(JSON.stringify({ message: en, message_ar: en, problems: [code], details: [{ code, en, ar: en }] }), { status, headers: { 'Content-Type': 'application/json' } });
+const nothing = { data: [], meta: { total: 0, page: 1, pages: 1 } };
+const LEFT_OPEN = /strategy\.(markets|parts)\.|undefined|\[object|NaN|\{\w+\}/;
+
+test('every page says what the server told, in both languages, and leaves no word open', async () => {
+    for (const locale of ['en', 'ar']) {
+        for (const path of PAGES) {
+            const page = await open(path, { locale });
+            assert.doesNotMatch(page.text(), LEFT_OPEN, `${path} ${locale}`);
+            if (locale === 'ar') assert.deepEqual(page.driftingFigures(), [], path);
+        }
+    }
+});
+
+test('every form can be opened in both languages', async () => {
+    const FORMS = [['markets', 'Add a market', 'إضافة سوق'], ['markets/3', 'Change', 'تعديل'], ['markets/3', 'Add what is known', 'إضافة معلومة'], ['markets/3', 'Write something down', 'تسجيل معلومة'], ['markets/3', 'Try a price: Rose cream', 'تجربة سعر: كريم الورد'],
+        ['markets/3', 'Write a paper', 'كتابة دراسة'], ['expansion/1', 'Try other numbers', 'تجربة أرقام أخرى'], ['expansion/1', 'Write a new version', 'كتابة نسخة جديدة'], ['expansion', 'Choose markets', 'اختيار الأسواق'],
+        ['gaps', 'Add a gap', 'إضافة فجوة'], ['partners', 'Add a business', 'إضافة منشأة'], ['partners/1', 'Change what is known', 'تعديل المعلومات']];
+    for (const [path, ...names] of FORMS) {
+        for (const [at, locale] of ['en', 'ar'].entries()) {
+            const page = await open(path, { locale });
+            const before = page.all('form').length;
+            await page.click(names[at]);
+            assert.ok(page.all('form').length > before, `${path} ${names[at]}`);
+            assert.doesNotMatch(page.text(), LEFT_OPEN, `${path} ${names[at]}`);
+        }
+    }
+});
+
+test('without a right to change something no act is offered', async () => {
+    const reader = { permissions: ['strategy.view'] };
+    for (const [path, acts] of [['markets', ['Add a market', 'Follow', 'Set aside']], ['markets/3', ['Change', 'Add what is known', 'Replace', 'Set aside', 'Write a paper', 'Try a price']], ['expansion/1', ['Try other numbers', 'Write a new version', 'Set aside', 'Give out as a task']],
+        ['gaps', ['Add a gap']], ['gaps?gap=2', ['Confirm', 'Set aside']], ['partners/1', ['Confirm', 'Leave out', 'Answer', 'Change what is known']]]) {
+        const page = await open(path, reader);
+        const buttons = page.all('button').map((one) => one.text().trim());
+        for (const act of acts) assert.ok(!buttons.includes(act), `${path}: ${act}`);
+    }
+});
+
+test('nothing yet, not permitted, and not to be had now each say so', async () => {
+    for (const [path, list, words] of [['markets', '/markets', 'No market is followed yet.'], ['gaps', '/market-gaps', 'No gap is known yet.'], ['partners', '/partners', 'Nobody is on the list yet.']]) {
+        assert.ok((await open(path, { answers: { [list]: nothing } })).text().includes(words), path);
+        assert.ok((await open(`${path}?words=xyz`, { answers: { [list]: nothing } })).text().includes('Show all'), path);
+        const failed = await open(path, { answers: { [list]: refused(500, 'failed', 'Down') } });
+        assert.ok(failed.text().includes('Try again') && !failed.text().includes(words), path);
+        assert.ok(!(await open(path, { answers: { [list]: refused(403, 'forbidden', 'No') } })).text().includes(words), path);
+    }
+    const none = await open('expansion', { answers: { '/market-comparison': { data: { ...fixture('market-comparison').data, order: [], markets: [] }, meta: { total: 0, shown: 0 } }, '/market-entries': nothing } });
+    for (const words of ['There is no market to compare yet.', 'No paper is written yet.']) assert.ok(none.text().includes(words), words);
+    for (const [path, answer, words] of [['markets/3', '/markets/3', 'This market is not here'], ['expansion/1', '/market-entries/1', 'This paper is not here'], ['partners/1', '/partners/1', 'This business is not here']]) {
+        assert.ok((await open(path, { answers: { [answer]: refused(404, 'missing', 'Not found') } })).text().includes(words), path);
+    }
+});
+
+test('a market too little is known of has no score, and nobody looking is not no competition', async () => {
+    const text = (await open('expansion')).text();
+    for (const words of ['63.6 of 100', 'Too little known', 'Two sources disagree', 'Trade magazine', 'Nobody has looked. This does not mean there is no competition.', 'There is no exchange rate for OMR.', 'It is not a chance of success.']) assert.ok(text.includes(words), words);
+    assert.ok(!/(^|\D)0 of 100/.test(text));
+});
+
+test('chosen markets are asked for by name, and a filter goes to the server', async () => {
+    const page = await open('expansion?among=1,3');
+    assert.deepEqual(asked(page, '/market-comparison').at(-1).query.getAll('markets[]'), ['1', '3']);
+    await page.fill('For which offer', 'offer:cream');
+    assert.equal(asked(page, '/market-comparison').at(-1).query.get('offer'), 'offer:cream');
+    const gaps = await open('gaps?of=3');
+    assert.equal(asked(gaps, '/market-gaps').at(-1).query.get('market'), '3');
+    const partners = await open('partners?works_in=OM');
+    assert.equal(asked(partners, '/partners').at(-1).query.get('country'), 'OM');
+});
+
+test('a suggested market is followed at once and set aside only with a reason', async () => {
+    const one = fixture('markets-one');
+    // The answer is that of any market: the page reads its list again.
+    const page = await open('markets', { answers: { 'POST /markets/4/decision': one } });
+    await page.click('Follow: United Arab Emirates');
+    await page.click('Set aside: United Arab Emirates');
+    await page.click('Set aside');
+    assert.equal(sent(page).length, 1, 'nothing is sent without a reason');
+    await page.fill('Reason', 'Too far for now');
+    await page.click('Set aside');
+    assert.deepEqual(sent(page), [['POST', '/markets/4/decision', { decision: 'followed' }], ['POST', '/markets/4/decision', { decision: 'set_aside', because: 'Too far for now' }]]);
+});
+
+test('two sources that disagree both stand there, and a line that goes on is called an estimate', async () => {
+    const text = (await open('markets/3')).text();
+    for (const words of ['Two sources disagree', '7.2%', '9%', 'Trade magazine', 'Dashed years are estimated here and come from no source.', 'Not read yet', 'The law of the place allows it.']) assert.ok(text.includes(words), words);
+});
+
+test('a number is written down with its source, and official numbers are only asked for', async () => {
+    const page = await open('markets/3', { answers: { 'POST /markets/3/facts': { data: fixture('markets-one-facts').data[0] }, 'POST /markets/3/reading': fixture('markets-one') } });
+    await page.click('Read official numbers');
+    await page.click('Add what is known');
+    for (const [label, value] of [['What is measured', 'population'], ['Number', '4800000'], ['How it is known', 'observed'], ['Source', 'Yearbook'], ['Seen on', '2026-12-01']]) await page.fill(label, value);
+    await page.click('Add');
+    const [reading, fact] = sent(page);
+    assert.deepEqual(reading, ['POST', '/markets/3/reading', {}]);
+    assert.equal(fact[1], '/markets/3/facts');
+    for (const [key, value] of Object.entries({ measure: 'population', basis: 'observed', source_name: 'Yearbook', seen_on: '2026-12-01' })) assert.equal(fact[2][key], value, key);
+    assert.equal(Number(fact[2].value), 4800000);
+});
+
+test('a price that was tried shows what is left, and says that it is not kept', async () => {
+    const page = await open('markets/3', { answers: { 'POST /markets/3/offers/offer:cream/margins': fixture('markets-one-margins'), 'POST /markets/3/margins': fixture('markets-one-margins') } });
+    assert.ok(!page.text().includes('This was only tried and is not kept.'));
+    await page.click('Try a price: Rose cream');
+    await page.click('Add a cost');
+    for (const [label, value] of [['Cost', 'Made and sent'], ['Amount', '3.100'], ['How it is known', 'assumed']]) await page.fill(label, value);
+    await page.click('Work it out');
+    assert.equal(sent(page).length, 1);
+    assert.ok(page.text().includes('This was only tried and is not kept.'));
+});
+
+test('a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was', async () => {
+    const page = await open('expansion/1', { answers: { 'POST /market-entries/1/tasks': fixture('market-entries-one'), 'POST /market-entries/1/decision': fixture('market-entries-one') } });
+    const text = page.text();
+    assert.ok(text.indexOf('Has to be settled first') < text.indexOf('What it comes to'));
+    for (const words of ['Not settled yet: Customs.', 'If it goes worse', 'Not available', 'approves nothing', 'Assumed', 'None named']) assert.ok(text.includes(words), words);
+    assert.ok(!page.all('button').some((one) => one.text().includes('Make it ready')));
+    await page.click('Give out as a task: Banking');
+    await page.fill('What has to be done', 'Ask two banks');
+    await page.click('Open the task');
+    const [[, path, body]] = sent(page);
+    assert.deepEqual([path, body.ask, body.detail], ['/market-entries/1/tasks', 'banking', 'Ask two banks']);
+
+    const past = await open('expansion/1?version=1');
+    assert.ok(past.text().includes('As it was written then.'));
+    assert.equal(asked(past, '/market-entries/1/versions/1').length, 1);
+    assert.ok(!past.text().includes('Has to be settled first'));
+
+    const paper = fixture('market-entries-one').data;
+    const free = await open('expansion/1', { answers: { '/market-entries/1': { data: { ...paper, holds_back: paper.holds_back.filter((one) => !one.is_in_the_way) } }, 'POST /market-entries/1/decision': { data: paper } } });
+    await free.click('Make it ready');
+    await free.click('Make it ready');
+    assert.deepEqual(sent(free), [['POST', '/market-entries/1/decision', { decision: 'ready' }]]);
+});
+
+test('other numbers are worked out beside the paper and forgotten, and a refusal is told in its own words', async () => {
+    const page = await open('expansion/1', { answers: { 'POST /market-entries/trial': fixture('market-entries-trial'), 'POST /market-entries/1/versions': refused(409, 'stale', 'Somebody else wrote a version in the meantime.') } });
+    await page.click('Try other numbers');
+    await page.click('Work it out');
+    const [[method, path, body]] = sent(page);
+    assert.deepEqual([method, path], ['POST', '/market-entries/trial']);
+    assert.equal(body.plan.lines.length, fixture('market-entries-one').data.newest.plan.lines.length);
+    assert.ok(page.text().includes('Only tried, and not kept.'));
+    await page.click('Write a new version');
+    await page.click('Keep the version');
+    const revised = sent(page).at(-1)[2];
+    assert.equal(revised.written_on_version, 2);
+    assert.deepEqual(revised.asks.find(({ key }) => key === 'customs'), { key: 'customs', state: 'open', note: 'Which heading the cream falls under' });
+    assert.ok(page.text().includes('Somebody else wrote a version in the meantime.'));
+});
+
+test('what speaks against a gap stands beside what speaks for it, and a decision needs its reason', async () => {
+    const page = await open('gaps?gap=2', { answers: { 'POST /market-gaps/2/decision': fixture('market-gaps-one') } });
+    const text = page.text();
+    for (const words of ['What is asked for', 'What is offered already', 'What we could offer', 'What speaks against it', 'That people ask for it does not say that they would pay for it.', 'Confidence: medium']) assert.ok(text.includes(words), words);
+    await page.click('Confirm');
+    await page.click('Set aside');
+    await page.fill('Reason', 'Not our trade');
+    await page.click('Set aside');
+    assert.deepEqual(sent(page).map(([, , body]) => body), [{ decision: 'confirmed' }, { decision: 'set_aside', because: 'Not our trade' }]);
+    const gap = fixture('market-gaps-one').data;
+    assert.ok((await open('gaps?gap=2', { answers: { '/market-gaps/2': { data: { ...gap, against: [] } } } })).text().includes('That is no sign that nothing does.'));
+});
+
+test('a yes that has run out is not shown as one, a point that takes a paper says so, and nobody can be contacted', async () => {
+    const page = await open('partners/1', { answers: { 'PUT /partners/1/checks/terms': fixture('partners-one'), 'POST /partners/1/decision': fixture('partners-one') } });
+    const text = page.text();
+    for (const words of ['Has run out', '3 of 10 points are settled.', 'Takes a paper or a public register to be answered with yes.', 'They work for a competitor as well.', 'Nothing is sent from here.']) assert.ok(text.includes(words), words);
+    assert.ok(!page.all('a').some((one) => /^(mailto|tel):/.test(one.attributes?.().href ?? one.getAttribute?.('href') ?? '')));
+    await page.click('Answer: Its terms are known');
+    await page.fill('Answer', 'no');
+    await page.click('Save the answer');
+    await page.click('Leave out');
+    await page.fill('Reason', 'Works for a rival');
+    await page.click('Leave out');
+    const [[method, path, answer], [, , decision]] = sent(page);
+    assert.deepEqual([method, path, answer.answer], ['PUT', '/partners/1/checks/terms', 'no']);
+    assert.deepEqual(decision, { decision: 'exclude', because: 'Works for a rival' });
+});

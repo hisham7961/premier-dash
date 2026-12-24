@@ -72,6 +72,7 @@ final class MarketsAreKnownTest extends TestCase
         $this->say('POST', 'markets', ['kind' => 'area', 'jurisdiction_id' => $country->id])->assertJsonPath('problems', ['place_not_on_the_register']);
         $this->say('POST', 'markets', ['kind' => 'area', 'jurisdiction_id' => $town->id])->assertCreated()->assertJsonPath('data.name', 'Port zone')->assertJsonPath('data.country', 'OM');
         $this->say('GET', 'markets/places?country=OM')->assertOk()->assertJsonPath('data.parts.0.id', $town->id)->assertJsonPath('data.countries.0.code', 'OM');
+        $this->say('GET', 'markets/places')->assertJsonPath('data.parts.0.country', 'OM');
 
         $this->say('GET', 'markets?buyers=businesses&model=subscriptions')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $oman);
         $this->say('GET', 'markets?segment=salon')->assertJsonPath('meta.total', 1);
@@ -150,6 +151,8 @@ final class MarketsAreKnownTest extends TestCase
             $this->known($market, ['measure' => 'market_growth', 'value' => $value, 'definition' => 'Yearly', 'source_name' => 'Fair office', 'about_to' => $year.'-12-31'])->assertCreated();
         }
 
+        $this->known($market, ['topic' => 'demand', 'text' => 'Asked for'])->assertCreated();
+        $this->assertSame([5, 1], [$this->say('GET', "markets/{$market}/facts")->json('meta.total'), $this->say('GET', "markets/{$market}/facts?in_words=1")->json('meta.total')]);
         $told = $this->say('GET', "markets/{$market}/series?measure=market_growth")->assertOk()->assertJsonPath('data.unit', 'percent')->json('data.lines');
         $this->assertCount(1, $told);
         $this->assertSame(['2', '0', '-2', '-4'], array_column($told[0]['outlook']['history'], 'value'));

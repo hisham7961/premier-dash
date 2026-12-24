@@ -1,0 +1,3006 @@
+{
+    "data": {
+        "figures": {
+            "currency": "OMR",
+            "starts_on": "2027-03-01",
+            "months": 24,
+            "discount_rate": {
+                "percent": "9",
+                "source": "What the bank asks of us",
+                "on": "2026-12-01"
+            },
+            "rests_on": {
+                "verified": 1,
+                "quoted": 2,
+                "observed": 1,
+                "assumed": 3
+            },
+            "counts_as_nought": [
+                {
+                    "line": "sales",
+                    "name": "Sales of the shop",
+                    "kind": "revenue",
+                    "months": [
+                        [
+                            1,
+                            1
+                        ]
+                    ],
+                    "said": "Sales of the shop: the plan has nothing for month 1, which count as nought.",
+                    "said_ar": "Sales of the shop: لا تذكر الخطة شيئاً عن الشهر 1، وتُحتسب صفراً."
+                },
+                {
+                    "line": "goods",
+                    "name": "Goods sold",
+                    "kind": "variable_cost",
+                    "months": [
+                        [
+                            1,
+                            1
+                        ]
+                    ],
+                    "said": "Goods sold: the plan has nothing for month 1, which count as nought.",
+                    "said_ar": "Goods sold: لا تذكر الخطة شيئاً عن الشهر 1، وتُحتسب صفراً."
+                },
+                {
+                    "line": "duty",
+                    "name": "Customs duty",
+                    "kind": "variable_cost",
+                    "months": [
+                        [
+                            1,
+                            1
+                        ]
+                    ],
+                    "said": "Customs duty: the plan has nothing for month 1, which count as nought.",
+                    "said_ar": "Customs duty: لا تذكر الخطة شيئاً عن الشهر 1، وتُحتسب صفراً."
+                }
+            ],
+            "rates": [],
+            "cases": {
+                "best": {
+                    "case": {
+                        "changes": {
+                            "revenue": "10"
+                        },
+                        "sales_later_months": 0,
+                        "why": "A second fair in spring"
+                    },
+                    "figures": {
+                        "revenue": {
+                            "state": "estimated",
+                            "value": "91080.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "variable_cost": {
+                            "state": "estimated",
+                            "value": "33810.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "contribution": {
+                            "state": "estimated",
+                            "value": "57270.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "contribution_margin": {
+                            "state": "estimated",
+                            "value": "62.88",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "fixed_cost": {
+                            "state": "estimated",
+                            "value": "32400.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "result_before_write_off": {
+                            "state": "estimated",
+                            "value": "24870.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "written_off": {
+                            "state": "estimated",
+                            "value": "4500.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "left_with_the_sale": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "profit": {
+                            "state": "estimated",
+                            "value": "20370.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "outlay": {
+                            "state": "estimated",
+                            "value": "9000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "working_capital": {
+                            "state": "estimated",
+                            "value": "4000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "residual": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "net_cash": {
+                            "state": "estimated",
+                            "value": "11870.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "paid_after_the_plan": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "lowest_cash": {
+                            "state": "estimated",
+                            "value": "-14350.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "number": 1,
+                                "month": "2027-03-01"
+                            }
+                        },
+                        "break_even_month": {
+                            "state": "estimated",
+                            "value": 2,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "number": 2,
+                                "month": "2027-04-01"
+                            }
+                        },
+                        "break_even_revenue": {
+                            "state": "estimated",
+                            "value": "51527.711",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "payback_months": {
+                            "state": "estimated",
+                            "value": "13.59",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "number": 14,
+                                "month": "2028-04-01",
+                                "first_back_in": 14
+                            }
+                        },
+                        "roi": {
+                            "state": "estimated",
+                            "value": "91.31",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "npv": {
+                            "state": "estimated",
+                            "value": "9569.681",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "discount_rate": {
+                                    "percent": "9",
+                                    "source": "What the bank asks of us",
+                                    "on": "2026-12-01"
+                                }
+                            }
+                        },
+                        "irr": {
+                            "state": "estimated",
+                            "value": "84.63",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "sign_changes": 1,
+                                "precision": "0.01",
+                                "rates": [
+                                    "84.63"
+                                ]
+                            }
+                        }
+                    },
+                    "from_profit_to_cash": {
+                        "profit": {
+                            "state": "estimated",
+                            "value": "20370.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "written_off": {
+                            "state": "estimated",
+                            "value": "4500.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "left_with_the_sale": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "outlay": {
+                            "state": "estimated",
+                            "value": "-9000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "working_capital": {
+                            "state": "estimated",
+                            "value": "-4000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "paid_after_the_plan": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        }
+                    },
+                    "months": [
+                        {
+                            "number": 0,
+                            "month": null,
+                            "outlay": "9000.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "0.000",
+                            "working_capital": "4000.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "0.000",
+                            "written_off": "0.000",
+                            "left_with_the_sale": "0.000",
+                            "profit": "0.000",
+                            "cash": "-13000.000",
+                            "cash_so_far": "-13000.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 1,
+                            "month": "2027-03-01",
+                            "outlay": "0.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "-1350.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-1537.500",
+                            "cash": "-1350.000",
+                            "cash_so_far": "-14350.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 2,
+                            "month": "2027-04-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-13210.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 3,
+                            "month": "2027-05-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-12070.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 4,
+                            "month": "2027-06-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-10930.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 5,
+                            "month": "2027-07-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-9790.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 6,
+                            "month": "2027-08-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-8650.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 7,
+                            "month": "2027-09-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-7510.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 8,
+                            "month": "2027-10-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-6370.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 9,
+                            "month": "2027-11-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-5230.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 10,
+                            "month": "2027-12-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-4090.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 11,
+                            "month": "2028-01-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-2950.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 12,
+                            "month": "2028-02-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-1810.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 13,
+                            "month": "2028-03-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "-670.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 14,
+                            "month": "2028-04-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "470.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 15,
+                            "month": "2028-05-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "1610.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 16,
+                            "month": "2028-06-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "2750.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 17,
+                            "month": "2028-07-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "3890.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 18,
+                            "month": "2028-08-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "5030.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 19,
+                            "month": "2028-09-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "6170.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 20,
+                            "month": "2028-10-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "7310.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 21,
+                            "month": "2028-11-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "8450.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 22,
+                            "month": "2028-12-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "9590.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 23,
+                            "month": "2029-01-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "10730.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 24,
+                            "month": "2029-02-01",
+                            "outlay": "0.000",
+                            "revenue": "3960.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2490.000",
+                            "result_before_write_off": "1140.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "952.500",
+                            "cash": "1140.000",
+                            "cash_so_far": "11870.000",
+                            "unknown": []
+                        }
+                    ]
+                },
+                "base": {
+                    "case": {
+                        "changes": [],
+                        "sales_later_months": 0,
+                        "why": null
+                    },
+                    "figures": {
+                        "revenue": {
+                            "state": "estimated",
+                            "value": "82800.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "variable_cost": {
+                            "state": "estimated",
+                            "value": "33810.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "contribution": {
+                            "state": "estimated",
+                            "value": "48990.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "contribution_margin": {
+                            "state": "estimated",
+                            "value": "59.17",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "fixed_cost": {
+                            "state": "estimated",
+                            "value": "32400.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "result_before_write_off": {
+                            "state": "estimated",
+                            "value": "16590.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "written_off": {
+                            "state": "estimated",
+                            "value": "4500.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "left_with_the_sale": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "profit": {
+                            "state": "estimated",
+                            "value": "12090.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "outlay": {
+                            "state": "estimated",
+                            "value": "9000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "working_capital": {
+                            "state": "estimated",
+                            "value": "4000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "residual": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "net_cash": {
+                            "state": "estimated",
+                            "value": "3590.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "paid_after_the_plan": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "lowest_cash": {
+                            "state": "estimated",
+                            "value": "-14350.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "number": 1,
+                                "month": "2027-03-01"
+                            }
+                        },
+                        "break_even_month": {
+                            "state": "estimated",
+                            "value": 2,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "number": 2,
+                                "month": "2027-04-01"
+                            }
+                        },
+                        "break_even_revenue": {
+                            "state": "estimated",
+                            "value": "54760.563",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "payback_months": {
+                            "state": "estimated",
+                            "value": "19.40",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "number": 20,
+                                "month": "2028-10-01",
+                                "first_back_in": 20
+                            }
+                        },
+                        "roi": {
+                            "state": "estimated",
+                            "value": "27.62",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "npv": {
+                            "state": "estimated",
+                            "value": "2019.148",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "discount_rate": {
+                                    "percent": "9",
+                                    "source": "What the bank asks of us",
+                                    "on": "2026-12-01"
+                                }
+                            }
+                        },
+                        "irr": {
+                            "state": "estimated",
+                            "value": "23.87",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "sign_changes": 1,
+                                "precision": "0.01",
+                                "rates": [
+                                    "23.87"
+                                ]
+                            }
+                        }
+                    },
+                    "from_profit_to_cash": {
+                        "profit": {
+                            "state": "estimated",
+                            "value": "12090.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "written_off": {
+                            "state": "estimated",
+                            "value": "4500.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "left_with_the_sale": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "outlay": {
+                            "state": "estimated",
+                            "value": "-9000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "working_capital": {
+                            "state": "estimated",
+                            "value": "-4000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "paid_after_the_plan": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        }
+                    },
+                    "months": [
+                        {
+                            "number": 0,
+                            "month": null,
+                            "outlay": "9000.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "0.000",
+                            "working_capital": "4000.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "0.000",
+                            "written_off": "0.000",
+                            "left_with_the_sale": "0.000",
+                            "profit": "0.000",
+                            "cash": "-13000.000",
+                            "cash_so_far": "-13000.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 1,
+                            "month": "2027-03-01",
+                            "outlay": "0.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "-1350.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-1537.500",
+                            "cash": "-1350.000",
+                            "cash_so_far": "-14350.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 2,
+                            "month": "2027-04-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-13570.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 3,
+                            "month": "2027-05-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-12790.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 4,
+                            "month": "2027-06-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-12010.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 5,
+                            "month": "2027-07-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-11230.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 6,
+                            "month": "2027-08-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-10450.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 7,
+                            "month": "2027-09-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-9670.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 8,
+                            "month": "2027-10-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-8890.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 9,
+                            "month": "2027-11-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-8110.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 10,
+                            "month": "2027-12-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-7330.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 11,
+                            "month": "2028-01-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-6550.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 12,
+                            "month": "2028-02-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-5770.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 13,
+                            "month": "2028-03-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-4990.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 14,
+                            "month": "2028-04-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-4210.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 15,
+                            "month": "2028-05-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-3430.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 16,
+                            "month": "2028-06-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-2650.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 17,
+                            "month": "2028-07-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-1870.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 18,
+                            "month": "2028-08-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-1090.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 19,
+                            "month": "2028-09-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "-310.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 20,
+                            "month": "2028-10-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "470.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 21,
+                            "month": "2028-11-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "1250.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 22,
+                            "month": "2028-12-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "2030.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 23,
+                            "month": "2029-01-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "2810.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 24,
+                            "month": "2029-02-01",
+                            "outlay": "0.000",
+                            "revenue": "3600.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "2130.000",
+                            "result_before_write_off": "780.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "592.500",
+                            "cash": "780.000",
+                            "cash_so_far": "3590.000",
+                            "unknown": []
+                        }
+                    ]
+                },
+                "worst": {
+                    "case": {
+                        "changes": {
+                            "revenue": "-25"
+                        },
+                        "sales_later_months": 2,
+                        "why": "The shop opens late and sells a quarter less"
+                    },
+                    "figures": {
+                        "revenue": {
+                            "state": "estimated",
+                            "value": "56700.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "variable_cost": {
+                            "state": "estimated",
+                            "value": "30870.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "contribution": {
+                            "state": "estimated",
+                            "value": "25830.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "contribution_margin": {
+                            "state": "estimated",
+                            "value": "45.56",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "fixed_cost": {
+                            "state": "estimated",
+                            "value": "32400.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "result_before_write_off": {
+                            "state": "estimated",
+                            "value": "-6570.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "written_off": {
+                            "state": "estimated",
+                            "value": "4500.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "left_with_the_sale": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "profit": {
+                            "state": "estimated",
+                            "value": "-11070.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "outlay": {
+                            "state": "estimated",
+                            "value": "9000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "working_capital": {
+                            "state": "estimated",
+                            "value": "4000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "residual": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "net_cash": {
+                            "state": "estimated",
+                            "value": "-19570.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "paid_after_the_plan": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "lowest_cash": {
+                            "state": "estimated",
+                            "value": "-19570.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "number": 24,
+                                "month": "2029-02-01"
+                            }
+                        },
+                        "break_even_month": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "In the last months of the plan the sales still do not cover the costs.",
+                            "detail_ar": "لا تغطي المبيعات التكاليف في الأشهر الأخيرة من الخطة.",
+                            "meta": {
+                                "why": "never_covers_its_costs"
+                            }
+                        },
+                        "break_even_revenue": {
+                            "state": "estimated",
+                            "value": "71121.951",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "payback_months": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "The money does not come back within the months of this plan.",
+                            "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+                            "meta": {
+                                "why": "never_within_the_plan",
+                                "short_by": "19570.000",
+                                "first_back_in": null
+                            }
+                        },
+                        "roi": {
+                            "state": "estimated",
+                            "value": "-150.54",
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "npv": {
+                            "state": "estimated",
+                            "value": "-19273.428",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                            "meta": {
+                                "discount_rate": {
+                                    "percent": "9",
+                                    "source": "What the bank asks of us",
+                                    "on": "2026-12-01"
+                                }
+                            }
+                        },
+                        "irr": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "The money of this plan only moves one way, so no rate brings it to nothing.",
+                            "detail_ar": "يتحرك المال في هذه الخطة باتجاه واحد فقط، فلا يوجد معدل عائد داخلي.",
+                            "meta": {
+                                "why": "one_direction"
+                            }
+                        }
+                    },
+                    "from_profit_to_cash": {
+                        "profit": {
+                            "state": "estimated",
+                            "value": "-11070.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "written_off": {
+                            "state": "estimated",
+                            "value": "4500.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "left_with_the_sale": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "outlay": {
+                            "state": "estimated",
+                            "value": "-9000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "working_capital": {
+                            "state": "estimated",
+                            "value": "-4000.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        },
+                        "paid_after_the_plan": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "OMR",
+                            "decimals": 3,
+                            "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                            "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                        }
+                    },
+                    "months": [
+                        {
+                            "number": 0,
+                            "month": null,
+                            "outlay": "9000.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "0.000",
+                            "working_capital": "4000.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "0.000",
+                            "written_off": "0.000",
+                            "left_with_the_sale": "0.000",
+                            "profit": "0.000",
+                            "cash": "-13000.000",
+                            "cash_so_far": "-13000.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 1,
+                            "month": "2027-03-01",
+                            "outlay": "0.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "-1350.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-1537.500",
+                            "cash": "-1350.000",
+                            "cash_so_far": "-14350.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 2,
+                            "month": "2027-04-01",
+                            "outlay": "0.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "-1350.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-1537.500",
+                            "cash": "-1350.000",
+                            "cash_so_far": "-15700.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 3,
+                            "month": "2027-05-01",
+                            "outlay": "0.000",
+                            "revenue": "0.000",
+                            "variable_cost": "0.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "0.000",
+                            "result_before_write_off": "-1350.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-1537.500",
+                            "cash": "-1350.000",
+                            "cash_so_far": "-17050.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 4,
+                            "month": "2027-06-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-17170.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 5,
+                            "month": "2027-07-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-17290.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 6,
+                            "month": "2027-08-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-17410.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 7,
+                            "month": "2027-09-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-17530.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 8,
+                            "month": "2027-10-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-17650.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 9,
+                            "month": "2027-11-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-17770.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 10,
+                            "month": "2027-12-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-17890.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 11,
+                            "month": "2028-01-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18010.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 12,
+                            "month": "2028-02-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18130.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 13,
+                            "month": "2028-03-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18250.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 14,
+                            "month": "2028-04-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18370.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 15,
+                            "month": "2028-05-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18490.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 16,
+                            "month": "2028-06-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18610.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 17,
+                            "month": "2028-07-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18730.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 18,
+                            "month": "2028-08-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18850.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 19,
+                            "month": "2028-09-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-18970.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 20,
+                            "month": "2028-10-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-19090.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 21,
+                            "month": "2028-11-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-19210.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 22,
+                            "month": "2028-12-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-19330.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 23,
+                            "month": "2029-01-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-19450.000",
+                            "unknown": []
+                        },
+                        {
+                            "number": 24,
+                            "month": "2029-02-01",
+                            "outlay": "0.000",
+                            "revenue": "2700.000",
+                            "variable_cost": "1470.000",
+                            "fixed_cost": "1350.000",
+                            "working_capital": "0.000",
+                            "residual": "0.000",
+                            "contribution": "1230.000",
+                            "result_before_write_off": "-120.000",
+                            "written_off": "187.500",
+                            "left_with_the_sale": "0.000",
+                            "profit": "-307.500",
+                            "cash": "-120.000",
+                            "cash_so_far": "-19570.000",
+                            "unknown": []
+                        }
+                    ]
+                }
+            },
+            "cases_in_order": true,
+            "sensitivity": [
+                {
+                    "lever": "price",
+                    "moves": [
+                        "revenue"
+                    ],
+                    "steps": [
+                        {
+                            "change_percent": "-20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "-12970.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-13081.918",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The money does not come back within the months of this plan.",
+                                "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+                                "meta": {
+                                    "why": "never_within_the_plan",
+                                    "short_by": "12970.000",
+                                    "first_back_in": null
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "-10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "-4690.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-5531.385",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The money does not come back within the months of this plan.",
+                                "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+                                "meta": {
+                                    "why": "never_within_the_plan",
+                                    "short_by": "4690.000",
+                                    "first_back_in": null
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "11870.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "9569.681",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "13.59",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 14,
+                                    "month": "2028-04-01",
+                                    "first_back_in": 14
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "20150.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "17120.214",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "10.57",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 11,
+                                    "month": "2028-01-01",
+                                    "first_back_in": 11
+                                }
+                            }
+                        }
+                    ],
+                    "net_cash_is_nought_at": {
+                        "state": "estimated",
+                        "value": "-4.3",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    },
+                    "npv_is_nought_at": {
+                        "state": "estimated",
+                        "value": "-2.7",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    }
+                },
+                {
+                    "lever": "volume",
+                    "moves": [
+                        "revenue",
+                        "variable_cost"
+                    ],
+                    "steps": [
+                        {
+                            "change_percent": "-20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "-6208.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-6915.649",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The money does not come back within the months of this plan.",
+                                "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+                                "meta": {
+                                    "why": "never_within_the_plan",
+                                    "short_by": "6208.000",
+                                    "first_back_in": null
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "-10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "-1309.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-2448.250",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The money does not come back within the months of this plan.",
+                                "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+                                "meta": {
+                                    "why": "never_within_the_plan",
+                                    "short_by": "1309.000",
+                                    "first_back_in": null
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "8489.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "6486.547",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "15.45",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 16,
+                                    "month": "2028-06-01",
+                                    "first_back_in": 16
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "13388.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "10953.946",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "12.90",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 13,
+                                    "month": "2028-03-01",
+                                    "first_back_in": 13
+                                }
+                            }
+                        }
+                    ],
+                    "net_cash_is_nought_at": {
+                        "state": "estimated",
+                        "value": "-7.3",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    },
+                    "npv_is_nought_at": {
+                        "state": "estimated",
+                        "value": "-4.5",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    }
+                },
+                {
+                    "lever": "variable_cost",
+                    "moves": [
+                        "variable_cost"
+                    ],
+                    "steps": [
+                        {
+                            "change_percent": "-20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "10352.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "8185.417",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "14.36",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 15,
+                                    "month": "2028-05-01",
+                                    "first_back_in": 15
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "-10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "6971.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "5102.283",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "16.48",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 17,
+                                    "month": "2028-07-01",
+                                    "first_back_in": 17
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "209.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-1063.986",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "23.67",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 24,
+                                    "month": "2029-02-01",
+                                    "first_back_in": 24
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "-3172.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-4147.120",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The money does not come back within the months of this plan.",
+                                "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+                                "meta": {
+                                    "why": "never_within_the_plan",
+                                    "short_by": "3172.000",
+                                    "first_back_in": null
+                                }
+                            }
+                        }
+                    ],
+                    "net_cash_is_nought_at": {
+                        "state": "estimated",
+                        "value": "10.6",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    },
+                    "npv_is_nought_at": {
+                        "state": "estimated",
+                        "value": "6.5",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    }
+                },
+                {
+                    "lever": "fixed_cost",
+                    "moves": [
+                        "fixed_cost"
+                    ],
+                    "steps": [
+                        {
+                            "change_percent": "-20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "10070.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "7950.116",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "14.41",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 15,
+                                    "month": "2028-05-01",
+                                    "first_back_in": 15
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "-10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "6830.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "4984.632",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "16.54",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 17,
+                                    "month": "2028-07-01",
+                                    "first_back_in": 17
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "350.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-946.335",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "23.46",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 24,
+                                    "month": "2029-02-01",
+                                    "first_back_in": 24
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "-2890.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "-3911.819",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The money does not come back within the months of this plan.",
+                                "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+                                "meta": {
+                                    "why": "never_within_the_plan",
+                                    "short_by": "2890.000",
+                                    "first_back_in": null
+                                }
+                            }
+                        }
+                    ],
+                    "net_cash_is_nought_at": {
+                        "state": "estimated",
+                        "value": "11.1",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    },
+                    "npv_is_nought_at": {
+                        "state": "estimated",
+                        "value": "6.8",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    }
+                },
+                {
+                    "lever": "outlay",
+                    "moves": [
+                        "outlay"
+                    ],
+                    "steps": [
+                        {
+                            "change_percent": "-20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "5390.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "3819.148",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "17.09",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 18,
+                                    "month": "2028-08-01",
+                                    "first_back_in": 18
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "-10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "4490.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "2919.148",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "18.24",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 19,
+                                    "month": "2028-09-01",
+                                    "first_back_in": 19
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "10",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "2690.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "1119.148",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "20.55",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 21,
+                                    "month": "2028-11-01",
+                                    "first_back_in": 21
+                                }
+                            }
+                        },
+                        {
+                            "change_percent": "20",
+                            "net_cash": {
+                                "state": "estimated",
+                                "value": "1790.000",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                            },
+                            "npv": {
+                                "state": "estimated",
+                                "value": "219.148",
+                                "currency": "OMR",
+                                "decimals": 3,
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "discount_rate": {
+                                        "percent": "9",
+                                        "source": "What the bank asks of us",
+                                        "on": "2026-12-01"
+                                    }
+                                }
+                            },
+                            "payback_months": {
+                                "state": "estimated",
+                                "value": "21.71",
+                                "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                                "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                                "meta": {
+                                    "number": 22,
+                                    "month": "2028-12-01",
+                                    "first_back_in": 22
+                                }
+                            }
+                        }
+                    ],
+                    "net_cash_is_nought_at": {
+                        "state": "estimated",
+                        "value": "39.9",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    },
+                    "npv_is_nought_at": {
+                        "state": "estimated",
+                        "value": "22.4",
+                        "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                        "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                    }
+                }
+            ],
+            "engine_version": "2",
+            "plan_digest": "2369fb670c9fae5c2d3e166c0fd7ab19f64559bd4b19f0740f7964e29f8083cb"
+        }
+    }
+}

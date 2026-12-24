@@ -67,7 +67,7 @@ final class MarketController extends Controller
         return response()->json(['data' => [
             'countries' => $told->map(fn (array $one): array => [...$one, 'is_left_out' => $this->book->isLeftOut($who, $one['code'])])->values(),
             'regions' => $told->pluck('region')->filter()->unique('code')->values(),
-            'parts' => isset($asked['country']) ? array_map(static fn (Jurisdiction $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'name_ar' => $one->name_ar ?? $one->name, 'level' => $one->level], $places->partsOf($asked['country'])) : [],
+            'parts' => array_map(static fn (Jurisdiction $one): array => ['id' => (int) $one->id, 'country' => $one->country_code, 'name' => $one->name, 'name_ar' => $one->name_ar ?? $one->name, 'level' => $one->level], $places->partsOf($asked['country'] ?? null)),
         ]]);
     }
 

@@ -1,0 +1,87 @@
+{
+    "data": {
+        "countries": [
+            {
+                "code": "BH",
+                "name": "Bahrain",
+                "name_ar": "البحرين",
+                "currency": "BHD",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                },
+                "is_left_out": false
+            },
+            {
+                "code": "KW",
+                "name": "Kuwait",
+                "name_ar": "الكويت",
+                "currency": "KWD",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                },
+                "is_left_out": false
+            },
+            {
+                "code": "OM",
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "currency": "OMR",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                },
+                "is_left_out": false
+            },
+            {
+                "code": "QA",
+                "name": "Qatar",
+                "name_ar": "قطر",
+                "currency": "QAR",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                },
+                "is_left_out": false
+            },
+            {
+                "code": "AE",
+                "name": "United Arab Emirates",
+                "name_ar": "الإمارات العربية المتحدة",
+                "currency": "AED",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                },
+                "is_left_out": false
+            }
+        ],
+        "regions": [
+            {
+                "code": "4BC5C1A1",
+                "name": "Gulf region",
+                "name_ar": "منطقة الخليج"
+            }
+        ],
+        "parts": [
+            {
+                "id": 7,
+                "country": "OM",
+                "name": "Muscat",
+                "name_ar": "مسقط",
+                "level": "emirate"
+            }
+        ]
+    }
+}

@@ -56,7 +56,7 @@ final class PartnerController extends Controller
         $party = $this->partners->name($who, $request->validated(), MarketDesk::reader($request));
 
         if ($party instanceof Said) {
-            return response()->json(['message' => $party->in('en'), 'message_ar' => $party->in('ar'), 'problems' => ['left_out'], 'details' => [['code' => 'left_out', 'message' => $party->in('en'), 'message_ar' => $party->in('ar')]]], 422);
+            return response()->json(['message' => $party->in('en'), 'message_ar' => $party->in('ar'), 'problems' => ['left_out'], 'details' => [['code' => 'left_out', 'en' => $party->in('en'), 'ar' => $party->in('ar')]]], 422);
         }
 
         return response()->json(['data' => $this->whole($who, $entity, (int) $party->id)], $party->wasRecentlyCreated ? 201 : 200);
