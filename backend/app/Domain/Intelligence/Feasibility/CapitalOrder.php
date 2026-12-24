@@ -101,7 +101,7 @@ final readonly class CapitalOrder
         }
 
         try {
-            return Metric::ok($this->converter->convert($money, $currency, $on, $companyId))->asSureAs($amount);
+            return Metric::ok($this->converter->convertAtOneTable($money, $currency, $on, $companyId))->asSureAs($amount);
         } catch (MissingExchangeRateException) {
             return Metric::missing(
                 Unavailable::MISSING_EXCHANGE_RATE,

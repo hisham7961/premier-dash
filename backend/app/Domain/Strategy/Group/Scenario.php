@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Group;
 
-use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Feasibility\CapitalNeed;
@@ -14,6 +13,7 @@ use App\Domain\Intelligence\Feasibility\ProjectCase;
 use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
 use App\Domain\Intelligence\Feasibility\ProjectsTogether;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyCapitalOption;
@@ -119,7 +119,7 @@ final readonly class Scenario
             return [...$row, 'why_none' => Said::of('strategy_group.capital.unknown_because', ['why' => ['en' => $refused->getMessage(), 'ar' => $refused->arabic]])];
         }
 
-        $figures = $this->engine->work($plan, CompanyAuthority::companiesBehind((int) $option->legal_entity_id)[0] ?? null);
+        $figures = $this->engine->work($plan, WhoseRates::of((int) $option->legal_entity_id));
         $case = self::caseOf($choice['case'], [PlanCase::BASE => $figures->base(), PlanCase::BEST => $figures->best(), PlanCase::WORST => $figures->worst()]);
 
         return $case === null
