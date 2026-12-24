@@ -1,0 +1,269 @@
+{
+    "data": [
+        {
+            "id": 23,
+            "kind": "price_differs",
+            "severity": "high",
+            "nature": {
+                "value": "fact",
+                "label": {
+                    "key": "strategy_presence.natures.fact",
+                    "text": "Fact",
+                    "text_ar": "حقيقة"
+                }
+            },
+            "said": {
+                "key": "strategy_presence.found.price_differs",
+                "text": "Rose shampoo 250 ml is shown at 2.900 KWD and stands in the catalogue at 2.500 KWD since 2027-05-01.",
+                "text_ar": "يظهر شامبو الورد 250 مل بسعر 2.900 KWD، وسعره في الكتالوج 2.500 KWD منذ 2027-05-01."
+            },
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.both_were_read",
+                        "text": "The page and the catalogue name the same article, and both amounts were read.",
+                        "text_ar": "تذكر الصفحة والكتالوج الصنف نفسه، وقُرئ المبلغان."
+                    }
+                ]
+            },
+            "address": "https://rosalie.example.test/products/rose",
+            "offer": "offer:1",
+            "country": null,
+            "place": {
+                "id": 54,
+                "host": "rosalie.example.test"
+            },
+            "asks_the_law": false,
+            "law_link": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.finding_states.open",
+                    "text": "Open",
+                    "text_ar": "مفتوحة"
+                }
+            },
+            "first_seen_on": "2027-06-07",
+            "last_seen_on": "2027-06-14",
+            "cleared_on": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null,
+            "link": "/strategy/presence/54?finding=23"
+        },
+        {
+            "id": 22,
+            "kind": "page_is_gone",
+            "severity": "medium",
+            "nature": {
+                "value": "fact",
+                "label": {
+                    "key": "strategy_presence.natures.fact",
+                    "text": "Fact",
+                    "text_ar": "حقيقة"
+                }
+            },
+            "said": {
+                "key": "strategy_presence.found.page_is_gone",
+                "text": "A page that the site links to does not exist: rosalie.example.test/products/lily",
+                "text_ar": "صفحة يشير إليها الموقع غير موجودة: rosalie.example.test/products/lily"
+            },
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.it_was_read",
+                        "text": "It stands on the page as it was read.",
+                        "text_ar": "هذا مكتوب في الصفحة كما قُرئت."
+                    }
+                ]
+            },
+            "address": "https://rosalie.example.test/products/lily",
+            "offer": null,
+            "country": null,
+            "place": {
+                "id": 54,
+                "host": "rosalie.example.test"
+            },
+            "asks_the_law": false,
+            "law_link": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.finding_states.open",
+                    "text": "Open",
+                    "text_ar": "مفتوحة"
+                }
+            },
+            "first_seen_on": "2027-06-07",
+            "last_seen_on": "2027-06-14",
+            "cleared_on": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null,
+            "link": "/strategy/presence/54?finding=22"
+        },
+        {
+            "id": 26,
+            "kind": "claim_for_the_law",
+            "severity": "medium",
+            "nature": {
+                "value": "question",
+                "label": {
+                    "key": "strategy_presence.natures.question",
+                    "text": "Question",
+                    "text_ar": "سؤال"
+                }
+            },
+            "said": {
+                "key": "strategy_presence.found.claim_for_the_law",
+                "text": "The page speaks of an effect on health: \"It cures eczema within a week.\". May it be said like this?",
+                "text_ar": "تتحدث الصفحة عن أثر على الصحة: «It cures eczema within a week.». هل يجوز قول ذلك بهذه الصيغة؟"
+            },
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.words_were_found",
+                        "text": "The words were found on the page. What they mean there is for a person to read.",
+                        "text_ar": "وُجدت الكلمات في الصفحة. أما معناها هناك فيقرؤه شخص."
+                    }
+                ]
+            },
+            "address": "https://rosalie.example.test/products/rose",
+            "offer": null,
+            "country": null,
+            "place": {
+                "id": 54,
+                "host": "rosalie.example.test"
+            },
+            "asks_the_law": true,
+            "law_link": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.finding_states.open",
+                    "text": "Open",
+                    "text_ar": "مفتوحة"
+                }
+            },
+            "first_seen_on": "2027-06-07",
+            "last_seen_on": "2027-06-14",
+            "cleared_on": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null,
+            "link": "/strategy/presence/54?finding=26"
+        },
+        {
+            "id": 24,
+            "kind": "says_nothing_of_what_sets_it_apart",
+            "severity": "low",
+            "nature": {
+                "value": "question",
+                "label": {
+                    "key": "strategy_presence.natures.question",
+                    "text": "Question",
+                    "text_ar": "سؤال"
+                }
+            },
+            "said": {
+                "key": "strategy_presence.found.says_nothing_of_what_sets_it_apart",
+                "text": "The page of Rose shampoo 250 ml says none of what sets it apart: no added colour. Should it?",
+                "text_ar": "لا تذكر صفحة شامبو الورد 250 مل شيئًا مما يميزه: no added colour. هل ينبغي ذلك؟"
+            },
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.words_were_compared",
+                        "text": "The words of the page were compared, and it may say the same in other words.",
+                        "text_ar": "قورنت كلمات الصفحة، وقد تقول المعنى نفسه بكلمات أخرى."
+                    }
+                ]
+            },
+            "address": "https://rosalie.example.test/products/rose",
+            "offer": "offer:1",
+            "country": null,
+            "place": {
+                "id": 54,
+                "host": "rosalie.example.test"
+            },
+            "asks_the_law": false,
+            "law_link": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.finding_states.open",
+                    "text": "Open",
+                    "text_ar": "مفتوحة"
+                }
+            },
+            "first_seen_on": "2027-06-07",
+            "last_seen_on": "2027-06-14",
+            "cleared_on": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null,
+            "link": "/strategy/presence/54?finding=24"
+        },
+        {
+            "id": 25,
+            "kind": "article_not_seen",
+            "severity": "low",
+            "nature": {
+                "value": "question",
+                "label": {
+                    "key": "strategy_presence.natures.question",
+                    "text": "Question",
+                    "text_ar": "سؤال"
+                }
+            },
+            "said": {
+                "key": "strategy_presence.found.article_not_seen",
+                "text": "Lily soap 100 g was on none of the 1 article pages that were read. Should it be?",
+                "text_ar": "لم يظهر صابون الزنبق 100 غ في أي من صفحات الأصناف المقروءة وعددها 1. هل ينبغي أن يظهر؟"
+            },
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.by_number_or_whole_name",
+                        "text": "Articles are matched by their number or their whole name. One under another name is not recognised.",
+                        "text_ar": "تطابَق الأصناف برقمها أو باسمها كاملًا. ما يحمل اسمًا آخر لا يُتعرف عليه."
+                    }
+                ]
+            },
+            "address": null,
+            "offer": "offer:2",
+            "country": null,
+            "place": {
+                "id": 54,
+                "host": "rosalie.example.test"
+            },
+            "asks_the_law": false,
+            "law_link": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.finding_states.open",
+                    "text": "Open",
+                    "text_ar": "مفتوحة"
+                }
+            },
+            "first_seen_on": "2027-06-07",
+            "last_seen_on": "2027-06-14",
+            "cleared_on": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null,
+            "link": "/strategy/presence/54?finding=25"
+        }
+    ],
+    "meta": {
+        "total": 5,
+        "page": 1,
+        "pages": 1
+    }
+}

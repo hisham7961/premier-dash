@@ -1,0 +1,340 @@
+{
+    "data": [
+        {
+            "id": 145,
+            "kind": {
+                "value": "home",
+                "label": {
+                    "key": "strategy_presence.pages.home",
+                    "text": "First page",
+                    "text_ar": "الصفحة الأولى"
+                }
+            },
+            "address": "https://rosalie.example.test/",
+            "title": "Rosalie",
+            "state": "unchanged",
+            "is_down": false,
+            "why": null,
+            "status": 200,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 15,
+            "bytes": 732,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": "en",
+            "build": {
+                "fields": 0,
+                "images": 0,
+                "heading": "Rosalie",
+                "has_search": false,
+                "reads_from": null,
+                "description": "What Rosalie makes",
+                "main_headings": 1,
+                "may_be_listed": true,
+                "other_languages": [
+                    "ar"
+                ],
+                "names_its_address": false,
+                "fits_small_screens": true,
+                "names_its_language": true,
+                "links_without_words": 0,
+                "fields_without_label": 0,
+                "images_without_words": 0
+            },
+            "products": []
+        },
+        {
+            "id": 146,
+            "kind": {
+                "value": "product",
+                "label": {
+                    "key": "strategy_presence.pages.product",
+                    "text": "Article",
+                    "text_ar": "صفحة صنف"
+                }
+            },
+            "address": "https://rosalie.example.test/products/rose",
+            "title": "Rose shampoo 250 ml",
+            "state": "unchanged",
+            "is_down": false,
+            "why": null,
+            "status": 200,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 10,
+            "bytes": 649,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": "en",
+            "build": {
+                "fields": 0,
+                "images": 0,
+                "heading": "Rose shampoo 250 ml",
+                "has_search": false,
+                "reads_from": null,
+                "description": "What Rosalie makes",
+                "main_headings": 1,
+                "may_be_listed": true,
+                "other_languages": [],
+                "names_its_address": false,
+                "fits_small_screens": true,
+                "names_its_language": true,
+                "links_without_words": 0,
+                "fields_without_label": 0,
+                "images_without_words": 0
+            },
+            "products": [
+                {
+                    "gtin": "6291041500213",
+                    "name": "Rose shampoo 250 ml",
+                    "price": {
+                        "per": null,
+                        "place": null,
+                        "until": null,
+                        "amount": "2.900",
+                        "doubts": [],
+                        "currency": "KWD"
+                    },
+                    "availability": "in_stock"
+                }
+            ]
+        },
+        {
+            "id": 147,
+            "kind": {
+                "value": "product",
+                "label": {
+                    "key": "strategy_presence.pages.product",
+                    "text": "Article",
+                    "text_ar": "صفحة صنف"
+                }
+            },
+            "address": "https://rosalie.example.test/products/lily",
+            "title": null,
+            "state": "gone",
+            "is_down": false,
+            "why": {
+                "key": "strategy_fetch.why.not_found",
+                "text": "There is no page at this address.",
+                "text_ar": "لا توجد صفحة على هذا العنوان."
+            },
+            "status": 404,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 9,
+            "bytes": 0,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": null,
+            "build": null,
+            "products": []
+        },
+        {
+            "id": 148,
+            "kind": {
+                "value": "policy",
+                "label": {
+                    "key": "strategy_presence.pages.policy",
+                    "text": "Rules and conditions",
+                    "text_ar": "السياسات والشروط"
+                }
+            },
+            "address": "https://rosalie.example.test/policies/returns",
+            "title": "Returns",
+            "state": "unchanged",
+            "is_down": false,
+            "why": null,
+            "status": 200,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 11,
+            "bytes": 304,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": "en",
+            "build": {
+                "fields": 0,
+                "images": 0,
+                "heading": "Returns",
+                "has_search": false,
+                "reads_from": null,
+                "description": "What Rosalie makes",
+                "main_headings": 1,
+                "may_be_listed": true,
+                "other_languages": [],
+                "names_its_address": false,
+                "fits_small_screens": true,
+                "names_its_language": true,
+                "links_without_words": 0,
+                "fields_without_label": 0,
+                "images_without_words": 0
+            },
+            "products": []
+        },
+        {
+            "id": 149,
+            "kind": {
+                "value": "policy",
+                "label": {
+                    "key": "strategy_presence.pages.policy",
+                    "text": "Rules and conditions",
+                    "text_ar": "السياسات والشروط"
+                }
+            },
+            "address": "https://rosalie.example.test/policies/shipping",
+            "title": "Shipping",
+            "state": "unchanged",
+            "is_down": false,
+            "why": null,
+            "status": 200,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 9,
+            "bytes": 306,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": "en",
+            "build": {
+                "fields": 0,
+                "images": 0,
+                "heading": "Shipping",
+                "has_search": false,
+                "reads_from": null,
+                "description": "What Rosalie makes",
+                "main_headings": 1,
+                "may_be_listed": true,
+                "other_languages": [],
+                "names_its_address": false,
+                "fits_small_screens": true,
+                "names_its_language": true,
+                "links_without_words": 0,
+                "fields_without_label": 0,
+                "images_without_words": 0
+            },
+            "products": []
+        },
+        {
+            "id": 150,
+            "kind": {
+                "value": "policy",
+                "label": {
+                    "key": "strategy_presence.pages.policy",
+                    "text": "Rules and conditions",
+                    "text_ar": "السياسات والشروط"
+                }
+            },
+            "address": "https://rosalie.example.test/policies/privacy",
+            "title": "Privacy policy",
+            "state": "unchanged",
+            "is_down": false,
+            "why": null,
+            "status": 200,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 14,
+            "bytes": 318,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": "en",
+            "build": {
+                "fields": 0,
+                "images": 0,
+                "heading": "Privacy policy",
+                "has_search": false,
+                "reads_from": null,
+                "description": "What Rosalie makes",
+                "main_headings": 1,
+                "may_be_listed": true,
+                "other_languages": [],
+                "names_its_address": false,
+                "fits_small_screens": true,
+                "names_its_language": true,
+                "links_without_words": 0,
+                "fields_without_label": 0,
+                "images_without_words": 0
+            },
+            "products": []
+        },
+        {
+            "id": 151,
+            "kind": {
+                "value": "policy",
+                "label": {
+                    "key": "strategy_presence.pages.policy",
+                    "text": "Rules and conditions",
+                    "text_ar": "السياسات والشروط"
+                }
+            },
+            "address": "https://rosalie.example.test/policies/terms",
+            "title": "Terms of sale",
+            "state": "unchanged",
+            "is_down": false,
+            "why": null,
+            "status": 200,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 16,
+            "bytes": 316,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": "en",
+            "build": {
+                "fields": 0,
+                "images": 0,
+                "heading": "Terms of sale",
+                "has_search": false,
+                "reads_from": null,
+                "description": "What Rosalie makes",
+                "main_headings": 1,
+                "may_be_listed": true,
+                "other_languages": [],
+                "names_its_address": false,
+                "fits_small_screens": true,
+                "names_its_language": true,
+                "links_without_words": 0,
+                "fields_without_label": 0,
+                "images_without_words": 0
+            },
+            "products": []
+        },
+        {
+            "id": 152,
+            "kind": {
+                "value": "help",
+                "label": {
+                    "key": "strategy_presence.pages.help",
+                    "text": "Help and contact",
+                    "text_ar": "المساعدة والتواصل"
+                }
+            },
+            "address": "https://rosalie.example.test/contact",
+            "title": "Contact us",
+            "state": "unchanged",
+            "is_down": false,
+            "why": null,
+            "status": 200,
+            "redirects": 0,
+            "led_to": null,
+            "milliseconds": 10,
+            "bytes": 310,
+            "checked_at": "2027-06-14T06:00:00+00:00",
+            "language": "en",
+            "build": {
+                "fields": 0,
+                "images": 0,
+                "heading": "Contact us",
+                "has_search": false,
+                "reads_from": null,
+                "description": "What Rosalie makes",
+                "main_headings": 1,
+                "may_be_listed": true,
+                "other_languages": [],
+                "names_its_address": false,
+                "fits_small_screens": true,
+                "names_its_language": true,
+                "links_without_words": 0,
+                "fields_without_label": 0,
+                "images_without_words": 0
+            },
+            "products": []
+        }
+    ],
+    "meta": {
+        "total": 8,
+        "from": null
+    }
+}

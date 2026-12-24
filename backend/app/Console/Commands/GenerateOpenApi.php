@@ -1500,6 +1500,7 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.presence.advice.move' => 'Take up a piece of advice, drop it with a reason, or say that it was done.',
         'api.v1.strategy.companies.presence.advice.write' => 'Write the draft of a piece of advice. It stays a draft, and no address publishes one.',
         'api.v1.strategy.companies.presence.advice.word' => 'Have the draft worded by the assistant. It stays a draft for a person to read.',
+        'api.v1.strategy.companies.presence.advice.people' => 'Who could be given a piece of advice as work: people with an active account who reach the company and may see work of its kind, by id and name.',
         'api.v1.strategy.companies.presence.advice.give' => 'Give a piece of advice to somebody as work on the task board.',
         'api.v1.strategy.companies.presence.advice.law_link' => 'Note where the compliance center took a question up, or take the link away.',
         'api.v1.strategy.companies.research.show' => 'What a company has to look for things with: whether its approved profile says enough, which facts would help, the words that may leave, how the web can be searched and read now, and the limits of a run.',

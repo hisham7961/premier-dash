@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Presence;
 
+use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Http\Controllers\Controller;
@@ -26,7 +27,7 @@ use Illuminate\Validation\Rule;
 /** What could be done about it. A draft that comes of it stays a draft: there is no address that publishes one. */
 final class AdviceController extends Controller
 {
-    public function __construct(private readonly AdviceDesk $advice, private readonly StrategyTasks $tasks) {}
+    public function __construct(private readonly PresenceDesk $desk, private readonly AdviceDesk $advice, private readonly StrategyTasks $tasks) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -44,21 +45,29 @@ final class AdviceController extends Controller
 
     public function show(Request $request, LegalEntity $entity, int $advice): JsonResponse
     {
-        return $this->told($request, $advice);
+        return $this->told($request, $entity, $advice);
+    }
+
+    /** Who could do it: people who reach the company and may see work of this kind. */
+    public function people(Request $request, LegalEntity $entity, int $advice): JsonResponse
+    {
+        $found = self::all()->findOrFail($advice);
+
+        return response()->json(['data' => WorkHolder::listed(WorkHolder::people((int) $entity->id, null, AdviceDesk::TASK, $found))]);
     }
 
     public function move(MoveAdviceRequest $request, LegalEntity $entity, int $advice): JsonResponse
     {
         $problems = $this->advice->move(self::all()->findOrFail($advice), $request->validated('state'), $request->validated('because'), PresenceDesk::reader($request));
 
-        return $problems !== [] ? Refusal::because($problems, PresenceDesk::WORDS, 409) : $this->told($request, $advice);
+        return $problems !== [] ? Refusal::because($problems, PresenceDesk::WORDS, 409) : $this->told($request, $entity, $advice);
     }
 
     public function write(WriteDraftRequest $request, LegalEntity $entity, int $advice): JsonResponse
     {
         $this->advice->write(self::all()->findOrFail($advice), $request->validated('text'), $request->validated('language'), PresenceDesk::reader($request));
 
-        return $this->told($request, $advice);
+        return $this->told($request, $entity, $advice);
     }
 
     public function haveItWorded(Request $request, LegalEntity $entity, int $advice): JsonResponse
@@ -66,7 +75,7 @@ final class AdviceController extends Controller
         $language = $request->validate(['language' => ['required', Rule::in(['ar', 'en'])]])['language'];
         $problems = $this->advice->haveItWorded(self::all()->findOrFail($advice), $language, PresenceDesk::reader($request));
 
-        return $problems !== [] ? Refusal::because($problems, PresenceDesk::WORDS) : $this->told($request, $advice);
+        return $problems !== [] ? Refusal::because($problems, PresenceDesk::WORDS) : $this->told($request, $entity, $advice);
     }
 
     public function give(GiveAdviceRequest $request, LegalEntity $entity, int $advice): JsonResponse
@@ -86,15 +95,15 @@ final class AdviceController extends Controller
     {
         $this->advice->linkTheLaw(self::all()->findOrFail($advice), $request->validated('link'), PresenceDesk::reader($request));
 
-        return $this->told($request, $advice);
+        return $this->told($request, $entity, $advice);
     }
 
-    private function told(Request $request, int $id): JsonResponse
+    private function told(Request $request, LegalEntity $entity, int $id): JsonResponse
     {
         $one = self::all()->findOrFail($id);
         $findings = StrategyPresenceFinding::query()->with(['place', 'decidedBy'])->whereKey($one->finding_ids)->orderBy('id')->get();
 
-        return response()->json(['data' => [...PresenceAnswer::advice($one), 'findings' => $findings->map(PresenceAnswer::finding(...))->values(), 'tasks' => $this->tasks->about($one, PresenceDesk::reader($request))]]);
+        return response()->json(['data' => [...PresenceAnswer::advice($one), 'findings' => $findings->map(PresenceAnswer::finding(...))->values(), 'tasks' => $this->tasks->about($one, PresenceDesk::reader($request))], 'meta' => ['called' => $this->desk->called($entity, $one->offer_keys, PresenceDesk::reader($request))]]);
     }
 
     /** @return Builder<StrategyPresenceAdvice> */

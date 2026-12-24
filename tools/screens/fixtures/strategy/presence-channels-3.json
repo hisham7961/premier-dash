@@ -1,0 +1,351 @@
+{
+    "data": {
+        "id": 3,
+        "kind": {
+            "value": "instagram",
+            "label": {
+                "key": "strategy_presence.places.instagram",
+                "text": "Instagram",
+                "text_ar": "إنستغرام"
+            }
+        },
+        "address": "https://www.instagram.com/rosalie.invented/",
+        "host": "instagram.com",
+        "name": "Our pictures",
+        "name_ar": null,
+        "brand": "brand:1",
+        "country": null,
+        "language": null,
+        "said_in": "assets.pictures",
+        "is_followed": true,
+        "state": "blocked",
+        "why": {
+            "key": "strategy_fetch.why.login",
+            "text": "The page is open only to those who sign in.",
+            "text_ar": "الصفحة متاحة لمن يسجّل الدخول فقط."
+        },
+        "tried_at": "2027-06-14T06:00:00+00:00",
+        "read_at": null,
+        "walked_at": null,
+        "certificate_until": null,
+        "withholds": [],
+        "why_not_read": {
+            "key": "strategy_presence.channel.only_with_an_account",
+            "text": "This network shows its posts only to somebody who signs in. Bring your own statistics to see what happens there.",
+            "text_ar": "لا تعرض هذه الشبكة منشوراتها إلا لمن سجّل الدخول. أدخل إحصاءاتكم لترى ما يحدث فيها."
+        },
+        "rhythm": {
+            "since": "2027-05-01",
+            "until": "2027-06-14",
+            "posts": 2,
+            "a_week": "0.3",
+            "last_on": "2027-05-02",
+            "longest_pause_days": 43,
+            "weeks": 7,
+            "weeks_with_a_post": 1,
+            "formats": {
+                "unknown": 2
+            },
+            "topics": {
+                "other": 2
+            },
+            "weekdays": {
+                "6": 1,
+                "7": 1
+            },
+            "languages": {
+                "other": 2
+            },
+            "offers": [],
+            "said": {
+                "key": "strategy_presence.channel.shows_its_last_posts",
+                "text": "The channel shows its last posts only, back to 2027-05-01. What came before is not known.",
+                "text_ar": "تعرض القناة آخر منشوراتها فقط، رجوعًا إلى 2027-05-01. ما قبل ذلك غير معروف."
+            }
+        },
+        "reactions": [
+            {
+                "format": "unknown",
+                "metric": "views",
+                "middle": null,
+                "shown_on": 0,
+                "of": 2,
+                "read_on": null,
+                "said": {
+                    "key": "strategy_presence.channel.hidden",
+                    "text": "Shown on none of 2 posts. It is not known.",
+                    "text_ar": "لا يظهر في أي من 2 منشورًا، فهو غير معروف."
+                }
+            },
+            {
+                "format": "unknown",
+                "metric": "likes",
+                "middle": null,
+                "shown_on": 0,
+                "of": 2,
+                "read_on": null,
+                "said": {
+                    "key": "strategy_presence.channel.hidden",
+                    "text": "Shown on none of 2 posts. It is not known.",
+                    "text_ar": "لا يظهر في أي من 2 منشورًا، فهو غير معروف."
+                }
+            },
+            {
+                "format": "unknown",
+                "metric": "comments",
+                "middle": null,
+                "shown_on": 0,
+                "of": 2,
+                "read_on": null,
+                "said": {
+                    "key": "strategy_presence.channel.hidden",
+                    "text": "Shown on none of 2 posts. It is not known.",
+                    "text_ar": "لا يظهر في أي من 2 منشورًا، فهو غير معروف."
+                }
+            }
+        ],
+        "beside_peers": [],
+        "own_statistics": {
+            "id": 1,
+            "kind": "figures",
+            "file_name": "figures.csv",
+            "is_file_kept": true,
+            "taken_from": "Statistics of the account",
+            "days_from": "2027-05-01",
+            "days_to": "2027-05-02",
+            "rows": 3,
+            "taken": 2,
+            "left_out": [
+                "Username"
+            ],
+            "problems": [
+                {
+                    "line": 4,
+                    "column": "day",
+                    "said": {
+                        "key": "strategy_presence.row_problems.day_not_clear",
+                        "text": "The day cannot be read for certain. Write it as 2026-01-31.",
+                        "text_ar": "لا يمكن قراءة اليوم على وجه اليقين. اكتبه هكذا: 2026-01-31."
+                    }
+                }
+            ],
+            "brought_by": "Test User 3",
+            "brought_at": "2027-06-14T06:00:00+00:00",
+            "totals": [
+                {
+                    "label": {
+                        "key": "strategy_presence.metrics.likes",
+                        "text": "Likes",
+                        "text_ar": "الإعجابات"
+                    },
+                    "metric": "likes",
+                    "value": "95",
+                    "currency": null,
+                    "days": 2,
+                    "is_the_last": false
+                },
+                {
+                    "label": {
+                        "key": "strategy_presence.metrics.reach",
+                        "text": "People reached",
+                        "text_ar": "من وصل إليهم"
+                    },
+                    "metric": "reach",
+                    "value": "1200",
+                    "currency": null,
+                    "days": 1,
+                    "is_the_last": false
+                }
+            ]
+        },
+        "not_known": [],
+        "feedback": [
+            {
+                "export_id": 2,
+                "language": {
+                    "value": "latin",
+                    "label": {
+                        "key": "strategy_presence.languages.latin",
+                        "text": "Latin letters",
+                        "text_ar": "حروف لاتينية"
+                    }
+                },
+                "sample": 4,
+                "with_rating": 4,
+                "rating": "2.25",
+                "rating_of": "5",
+                "tone": [
+                    {
+                        "value": "bad",
+                        "label": {
+                            "key": "strategy_presence.tones.bad",
+                            "text": "Displeased",
+                            "text_ar": "غير راضٍ"
+                        },
+                        "count": 3,
+                        "percent": "75"
+                    },
+                    {
+                        "value": "good",
+                        "label": {
+                            "key": "strategy_presence.tones.good",
+                            "text": "Pleased",
+                            "text_ar": "راضٍ"
+                        },
+                        "count": 1,
+                        "percent": "25"
+                    },
+                    {
+                        "value": "neutral",
+                        "label": {
+                            "key": "strategy_presence.tones.neutral",
+                            "text": "Neither",
+                            "text_ar": "لا هذا ولا ذاك"
+                        },
+                        "count": 0,
+                        "percent": "0"
+                    },
+                    {
+                        "value": "unclear",
+                        "label": {
+                            "key": "strategy_presence.tones.unclear",
+                            "text": "Not clear",
+                            "text_ar": "غير واضح"
+                        },
+                        "count": 0,
+                        "percent": "0"
+                    }
+                ],
+                "themes": [
+                    {
+                        "value": "quality",
+                        "label": {
+                            "key": "strategy_presence.themes.quality",
+                            "text": "quality",
+                            "text_ar": "الجودة"
+                        },
+                        "count": 2,
+                        "percent": "50",
+                        "bad": 1
+                    },
+                    {
+                        "value": "delivery",
+                        "label": {
+                            "key": "strategy_presence.themes.delivery",
+                            "text": "delivery",
+                            "text_ar": "التوصيل"
+                        },
+                        "count": 3,
+                        "percent": "75",
+                        "bad": 3
+                    }
+                ],
+                "confidence": {
+                    "level": "low",
+                    "because": [
+                        {
+                            "key": "strategy_presence.sure.few_voices",
+                            "text": "Only 4 were read. That is a few voices and no picture of all.",
+                            "text_ar": "لم يُقرأ سوى 4. هذه أصوات قليلة لا تمثل الجميع."
+                        }
+                    ]
+                },
+                "days_from": null,
+                "days_to": null
+            },
+            {
+                "export_id": 2,
+                "language": {
+                    "value": "ar",
+                    "label": {
+                        "key": "strategy_presence.languages.ar",
+                        "text": "Arabic",
+                        "text_ar": "العربية"
+                    }
+                },
+                "sample": 1,
+                "with_rating": 1,
+                "rating": "1",
+                "rating_of": "5",
+                "tone": [
+                    {
+                        "value": "bad",
+                        "label": {
+                            "key": "strategy_presence.tones.bad",
+                            "text": "Displeased",
+                            "text_ar": "غير راضٍ"
+                        },
+                        "count": 1,
+                        "percent": "100"
+                    },
+                    {
+                        "value": "good",
+                        "label": {
+                            "key": "strategy_presence.tones.good",
+                            "text": "Pleased",
+                            "text_ar": "راضٍ"
+                        },
+                        "count": 0,
+                        "percent": "0"
+                    },
+                    {
+                        "value": "neutral",
+                        "label": {
+                            "key": "strategy_presence.tones.neutral",
+                            "text": "Neither",
+                            "text_ar": "لا هذا ولا ذاك"
+                        },
+                        "count": 0,
+                        "percent": "0"
+                    },
+                    {
+                        "value": "unclear",
+                        "label": {
+                            "key": "strategy_presence.tones.unclear",
+                            "text": "Not clear",
+                            "text_ar": "غير واضح"
+                        },
+                        "count": 0,
+                        "percent": "0"
+                    }
+                ],
+                "themes": [
+                    {
+                        "value": "service",
+                        "label": {
+                            "key": "strategy_presence.themes.service",
+                            "text": "service",
+                            "text_ar": "الخدمة"
+                        },
+                        "count": 1,
+                        "percent": "100",
+                        "bad": 1
+                    },
+                    {
+                        "value": "delivery",
+                        "label": {
+                            "key": "strategy_presence.themes.delivery",
+                            "text": "delivery",
+                            "text_ar": "التوصيل"
+                        },
+                        "count": 1,
+                        "percent": "100",
+                        "bad": 1
+                    }
+                ],
+                "confidence": {
+                    "level": "low",
+                    "because": [
+                        {
+                            "key": "strategy_presence.sure.few_voices",
+                            "text": "Only 1 were read. That is a few voices and no picture of all.",
+                            "text_ar": "لم يُقرأ سوى 1. هذه أصوات قليلة لا تمثل الجميع."
+                        }
+                    ]
+                },
+                "days_from": null,
+                "days_to": null
+            }
+        ]
+    }
+}

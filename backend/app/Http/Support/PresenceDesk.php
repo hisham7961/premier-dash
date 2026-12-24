@@ -43,6 +43,30 @@ final readonly class PresenceDesk
         return PresencePlaces::ours()->whereIn('kind', StrategyPresencePlace::CHANNELS)->findOrFail($id);
     }
 
+    /**
+     * What the brands and articles are called that an answer names by their keys. One this reader may not see is left out.
+     *
+     * @param  iterable<string>  $keys
+     * @return array<string, array{name: string|null, name_ar: string|null}>|\stdClass
+     */
+    public function called(LegalEntity $company, iterable $keys, User $reader): array|\stdClass
+    {
+        $keys = array_flip(is_array($keys) ? $keys : iterator_to_array($keys, false));
+        $names = [];
+
+        if ($keys !== []) {
+            $who = $this->knows($company);
+
+            foreach ([...$who->brands(), ...$who->offers()] as $one) {
+                if (isset($keys[$one->key]) && $one->saysSomething() && array_all($one->needs, static fn (string $right): bool => $reader->hasPermission($right))) {
+                    $names[$one->key] = ['name' => $one->name('en'), 'name_ar' => $one->name('ar')];
+                }
+            }
+        }
+
+        return $names === [] ? new \stdClass : $names;
+    }
+
     public static function reader(Request $request): User
     {
         $reader = $request->user();

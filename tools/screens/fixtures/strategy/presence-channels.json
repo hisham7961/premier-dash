@@ -1,0 +1,135 @@
+{
+    "data": [
+        {
+            "id": 56,
+            "kind": {
+                "value": "instagram",
+                "label": {
+                    "key": "strategy_presence.places.instagram",
+                    "text": "Instagram",
+                    "text_ar": "إنستغرام"
+                }
+            },
+            "address": "https://www.instagram.com/rosalie.invented/",
+            "host": "instagram.com",
+            "name": "Our pictures",
+            "name_ar": null,
+            "brand": "brand:1",
+            "country": null,
+            "language": null,
+            "said_in": "assets.pictures",
+            "is_followed": true,
+            "state": "blocked",
+            "why": {
+                "key": "strategy_fetch.why.login",
+                "text": "The page is open only to those who sign in.",
+                "text_ar": "الصفحة متاحة لمن يسجّل الدخول فقط."
+            },
+            "tried_at": "2027-06-14T06:00:00+00:00",
+            "read_at": null,
+            "walked_at": null,
+            "certificate_until": null,
+            "withholds": [],
+            "why_not_read": {
+                "key": "strategy_presence.channel.only_with_an_account",
+                "text": "This network shows its posts only to somebody who signs in. Bring your own statistics to see what happens there.",
+                "text_ar": "لا تعرض هذه الشبكة منشوراتها إلا لمن سجّل الدخول. أدخل إحصاءاتكم لترى ما يحدث فيها."
+            },
+            "rhythm": {
+                "since": "2027-05-01",
+                "until": "2027-06-14",
+                "posts": 2,
+                "a_week": "0.3",
+                "last_on": "2027-05-02",
+                "longest_pause_days": 43,
+                "weeks": 7,
+                "weeks_with_a_post": 1,
+                "formats": {
+                    "unknown": 2
+                },
+                "topics": {
+                    "other": 2
+                },
+                "weekdays": {
+                    "6": 1,
+                    "7": 1
+                },
+                "languages": {
+                    "other": 2
+                },
+                "offers": [],
+                "said": {
+                    "key": "strategy_presence.channel.shows_its_last_posts",
+                    "text": "The channel shows its last posts only, back to 2027-05-01. What came before is not known.",
+                    "text_ar": "تعرض القناة آخر منشوراتها فقط، رجوعًا إلى 2027-05-01. ما قبل ذلك غير معروف."
+                }
+            }
+        },
+        {
+            "id": 55,
+            "kind": {
+                "value": "youtube",
+                "label": {
+                    "key": "strategy_presence.places.youtube",
+                    "text": "YouTube",
+                    "text_ar": "يوتيوب"
+                }
+            },
+            "address": "https://www.youtube.com/channel/UCinvented0000000000000",
+            "host": "youtube.com",
+            "name": "Our films",
+            "name_ar": null,
+            "brand": "brand:1",
+            "country": null,
+            "language": null,
+            "said_in": "assets.films",
+            "is_followed": true,
+            "state": "unchanged",
+            "why": null,
+            "tried_at": "2027-06-14T06:00:00+00:00",
+            "read_at": "2027-06-14T06:00:00+00:00",
+            "walked_at": null,
+            "certificate_until": null,
+            "withholds": [],
+            "why_not_read": null,
+            "rhythm": {
+                "since": "2027-05-01",
+                "until": "2027-06-14",
+                "posts": 7,
+                "a_week": "1.1",
+                "last_on": "2027-06-10",
+                "longest_pause_days": 14,
+                "weeks": 7,
+                "weeks_with_a_post": 5,
+                "formats": {
+                    "video": 7
+                },
+                "topics": {
+                    "how_to": 6,
+                    "offer": 1
+                },
+                "weekdays": {
+                    "4": 3,
+                    "6": 1,
+                    "7": 1,
+                    "2": 1,
+                    "5": 1
+                },
+                "languages": {
+                    "latin": 7
+                },
+                "offers": {
+                    "offer:1": 1
+                },
+                "said": {
+                    "key": "strategy_presence.channel.shows_its_last_posts",
+                    "text": "The channel shows its last posts only, back to 2027-05-01. What came before is not known.",
+                    "text_ar": "تعرض القناة آخر منشوراتها فقط، رجوعًا إلى 2027-05-01. ما قبل ذلك غير معروف."
+                }
+            }
+        }
+    ],
+    "meta": {
+        "total": 2
+    }
+}

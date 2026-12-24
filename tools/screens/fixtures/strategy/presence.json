@@ -1,0 +1,148 @@
+{
+    "data": {
+        "readiness": {
+            "purpose": "presence",
+            "state": "exploratory",
+            "gaps": [
+                {
+                    "section": "positioning",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Positioning”.",
+                        "text_ar": "لم يُكتب شيء بعد في «التموضع»."
+                    }
+                }
+            ]
+        },
+        "sites": [
+            {
+                "id": 54,
+                "kind": {
+                    "value": "site",
+                    "label": {
+                        "key": "strategy_presence.places.site",
+                        "text": "Website",
+                        "text_ar": "موقع إلكتروني"
+                    }
+                },
+                "address": "https://rosalie.example.test/",
+                "host": "rosalie.example.test",
+                "name": "Our shop",
+                "name_ar": "متجرنا",
+                "brand": "brand:1",
+                "country": "KW",
+                "language": "en",
+                "said_in": "assets.shop",
+                "is_followed": true,
+                "state": "unchanged",
+                "why": null,
+                "tried_at": "2027-06-14T06:00:00+00:00",
+                "read_at": "2027-06-14T06:00:00+00:00",
+                "walked_at": "2027-06-14T06:00:00+00:00",
+                "certificate_until": "2036-12-21",
+                "withholds": [],
+                "pages_read": 8,
+                "is_walk_whole": true,
+                "answered": {
+                    "percent": "83",
+                    "visits": 6,
+                    "last_on": "2027-06-14",
+                    "said": {
+                        "key": "strategy_presence.availability.only_our_visits",
+                        "text": "Counted over 6 visits of ours. What happened between them is not known.",
+                        "text_ar": "محسوب من 6 زيارة قمنا بها. ما حدث بينها غير معروف."
+                    }
+                },
+                "open_findings": 5,
+                "worst": "high"
+            }
+        ],
+        "channels": [
+            {
+                "id": 55,
+                "kind": {
+                    "value": "youtube",
+                    "label": {
+                        "key": "strategy_presence.places.youtube",
+                        "text": "YouTube",
+                        "text_ar": "يوتيوب"
+                    }
+                },
+                "address": "https://www.youtube.com/channel/UCinvented0000000000000",
+                "host": "youtube.com",
+                "name": "Our films",
+                "name_ar": null,
+                "brand": "brand:1",
+                "country": null,
+                "language": null,
+                "said_in": "assets.films",
+                "is_followed": true,
+                "state": "unchanged",
+                "why": null,
+                "tried_at": "2027-06-14T06:00:00+00:00",
+                "read_at": "2027-06-14T06:00:00+00:00",
+                "walked_at": null,
+                "certificate_until": null,
+                "withholds": [],
+                "why_not_read": null
+            },
+            {
+                "id": 56,
+                "kind": {
+                    "value": "instagram",
+                    "label": {
+                        "key": "strategy_presence.places.instagram",
+                        "text": "Instagram",
+                        "text_ar": "إنستغرام"
+                    }
+                },
+                "address": "https://www.instagram.com/rosalie.invented/",
+                "host": "instagram.com",
+                "name": "Our pictures",
+                "name_ar": null,
+                "brand": "brand:1",
+                "country": null,
+                "language": null,
+                "said_in": "assets.pictures",
+                "is_followed": true,
+                "state": "blocked",
+                "why": {
+                    "key": "strategy_fetch.why.login",
+                    "text": "The page is open only to those who sign in.",
+                    "text_ar": "الصفحة متاحة لمن يسجّل الدخول فقط."
+                },
+                "tried_at": "2027-06-14T06:00:00+00:00",
+                "read_at": null,
+                "walked_at": null,
+                "certificate_until": null,
+                "withholds": [],
+                "why_not_read": {
+                    "key": "strategy_presence.channel.only_with_an_account",
+                    "text": "This network shows its posts only to somebody who signs in. Bring your own statistics to see what happens there.",
+                    "text_ar": "لا تعرض هذه الشبكة منشوراتها إلا لمن سجّل الدخول. أدخل إحصاءاتكم لترى ما يحدث فيها."
+                }
+            }
+        ],
+        "open_findings": {
+            "critical": 0,
+            "high": 1,
+            "medium": 2,
+            "low": 2
+        },
+        "mentions_to_look_at": 2,
+        "advice_to_decide": 9,
+        "score": {
+            "value": "84.64",
+            "coverage": "100.00",
+            "on": "2027-06-14",
+            "change": null,
+            "why_not_compared": {
+                "key": "strategy_core.score.not_compared.other_parts",
+                "text": "Different parts were known at the last two times, so the two are not compared.",
+                "text_ar": "لم تكن الأجزاء المعروفة نفسها في آخر مرتين، فلا تُقارن الدرجتان."
+            }
+        }
+    }
+}

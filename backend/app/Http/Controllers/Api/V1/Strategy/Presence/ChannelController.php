@@ -52,11 +52,13 @@ final class ChannelController extends Controller
         $newest = StrategyChannelImport::query()->with('broughtBy')->where('strategy_presence_place_id', $channel->id)->where('kind', StrategyChannelImport::FIGURES)->orderByDesc('id')->first();
         $feedback = StrategyFeedbackSum::query()->where('strategy_presence_place_id', $channel->id)->orderByDesc('strategy_channel_import_id')->orderByDesc('sample')->get();
 
+        $rhythm = $this->channels->rhythm($who, $channel);
+
         return response()->json(['data' => [
-            ...PresenceAnswer::channel($channel, $this->channels->rhythm($who, $channel)), 'reactions' => $this->channels->reactions($who, $channel), 'beside_peers' => $this->channels->besidePeers($who, $channel),
+            ...PresenceAnswer::channel($channel, $rhythm), 'reactions' => $this->channels->reactions($who, $channel), 'beside_peers' => $this->channels->besidePeers($who, $channel),
             'own_statistics' => $newest === null ? null : PresenceAnswer::import($newest, $this->exports->totals($newest)), 'not_known' => ChannelState::notKnown($newest !== null),
             'feedback' => $feedback->where('strategy_channel_import_id', $feedback->first()?->strategy_channel_import_id)->map(PresenceAnswer::feedback(...))->values(),
-        ]]);
+        ], 'meta' => ['called' => $this->desk->called($entity, array_keys($rhythm['offers'] ?? []), PresenceDesk::reader($request))]]);
     }
 
     public function posts(Request $request, LegalEntity $entity, int $place): JsonResponse
@@ -68,7 +70,9 @@ final class ChannelController extends Controller
         $figures = StrategyChannelFigure::query()->whereIn('strategy_social_post_id', array_map(static fn (StrategySocialPost $one): int => (int) $one->id, $page->items()))->orderBy('seen_on')->orderBy('id')->get()->groupBy('strategy_social_post_id');
 
         return PresenceDesk::list($page, static fn (StrategySocialPost $one): array => PresenceAnswer::post($one, ($figures[$one->id] ?? collect())->keyBy('metric')
-            ->map(static fn (StrategyChannelFigure $row): array => ['value' => (string) $row->value, 'currency' => $row->currency, 'origin' => $row->origin, 'seen_on' => $row->seen_on->toDateString()])->all()));
+            ->map(static fn (StrategyChannelFigure $row): array => ['value' => (string) $row->value, 'currency' => $row->currency, 'origin' => $row->origin, 'seen_on' => $row->seen_on->toDateString()])->all()), [
+                'called' => $this->desk->called($entity, collect($page->items())->flatMap(static fn (StrategySocialPost $one): array => $one->offer_keys), PresenceDesk::reader($request)),
+            ]);
     }
 
     public function exports(Request $request, LegalEntity $entity, int $place): JsonResponse

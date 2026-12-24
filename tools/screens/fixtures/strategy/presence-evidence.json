@@ -1,0 +1,35 @@
+{
+    "data": {
+        "rows": [
+            {
+                "id": 87,
+                "kind": "public_observation",
+                "role": "supports",
+                "said": {
+                    "key": "strategy_presence.found.price_differs",
+                    "text": "Rose shampoo 250 ml is shown at 2.900 KWD and stands in the catalogue at 2.500 KWD since 2027-05-01.",
+                    "text_ar": "يظهر شامبو الورد 250 مل بسعر 2.900 KWD، وسعره في الكتالوج 2.500 KWD منذ 2027-05-01."
+                },
+                "source": null,
+                "quote": "Rose shampoo 250 ml: 2.900 KWD",
+                "page": null,
+                "address": "https://rosalie.example.test/products/rose",
+                "standing": "observed_public",
+                "confidence": null,
+                "value": "2.900",
+                "unit": null,
+                "currency": "KWD",
+                "parts": [],
+                "place": null,
+                "happened_from": null,
+                "happened_to": null,
+                "published_on": null,
+                "observed_at": "2027-06-07T00:00:00+00:00",
+                "fresh_until": null,
+                "limitations": [],
+                "stale": null
+            }
+        ],
+        "withheld": false
+    }
+}

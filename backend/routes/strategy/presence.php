@@ -45,6 +45,7 @@ return [
             Route::get('advice', [AdviceController::class, 'index'])->name('advice.index');
             Route::get('advice/{advice}', [AdviceController::class, 'show'])->name('advice.show');
             Route::middleware($prepare)->group(static function (): void {
+                Route::get('advice/{advice}/people', [AdviceController::class, 'people'])->name('advice.people');
                 Route::post('advice/{advice}/state', [AdviceController::class, 'move'])->name('advice.move');
                 Route::put('advice/{advice}/draft', [AdviceController::class, 'write'])->name('advice.write');
                 Route::post('advice/{advice}/task', [AdviceController::class, 'give'])->name('advice.give');

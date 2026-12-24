@@ -1,0 +1,374 @@
+{
+    "data": [
+        {
+            "id": 17,
+            "address": "https://opinions.example.test/b",
+            "host": "opinions.example.test",
+            "title": null,
+            "kind": {
+                "value": "review",
+                "label": {
+                    "key": "strategy_presence.mention_kinds.review",
+                    "text": "Reviews",
+                    "text_ar": "تقييمات"
+                }
+            },
+            "nature": {
+                "value": "possible_issue",
+                "label": {
+                    "key": "strategy_presence.natures.possible_issue",
+                    "text": "Possible issue",
+                    "text_ar": "مشكلة محتملة"
+                }
+            },
+            "issue": {
+                "value": "concern",
+                "label": {
+                    "key": "strategy_presence.issues.concern",
+                    "text": "A concern is written there",
+                    "text_ar": "كُتبت هناك شكوى"
+                }
+            },
+            "strength": {
+                "value": "weak",
+                "label": {
+                    "key": "strategy_presence.strengths.weak",
+                    "text": "Weak signs",
+                    "text_ar": "علامات ضعيفة"
+                }
+            },
+            "signs": [],
+            "next_step": {
+                "key": "strategy_presence.next.concern",
+                "text": "Read what is written, check it with whoever looks after customers, and decide whether to answer.",
+                "text_ar": "اقرأ المكتوب، وراجعه مع من يخدم العملاء، ثم قرر هل يُرد عليه."
+            },
+            "names": [
+                "brand:1"
+            ],
+            "concerns": [
+                {
+                    "value": "delivery",
+                    "label": {
+                        "key": "strategy_presence.themes.delivery",
+                        "text": "delivery",
+                        "text_ar": "التوصيل"
+                    }
+                }
+            ],
+            "rating": {
+                "value": "2",
+                "of": "5",
+                "count": 10
+            },
+            "price": null,
+            "country": null,
+            "language": null,
+            "published_on": null,
+            "first_seen_on": "2027-06-14",
+            "last_seen_on": "2027-06-14",
+            "found_by": "person",
+            "added_by": null,
+            "party": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.mention_states.open",
+                    "text": "To look at",
+                    "text_ar": "تنتظر النظر"
+                }
+            },
+            "asks_the_law": false,
+            "law_link": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 14,
+            "address": "https://bazaar.example.test/rose",
+            "host": "bazaar.example.test",
+            "title": "Rose shampoo 250 ml",
+            "kind": {
+                "value": "shop",
+                "label": {
+                    "key": "strategy_presence.mention_kinds.shop",
+                    "text": "Shop",
+                    "text_ar": "متجر"
+                }
+            },
+            "nature": {
+                "value": "possible_issue",
+                "label": {
+                    "key": "strategy_presence.natures.possible_issue",
+                    "text": "Possible issue",
+                    "text_ar": "مشكلة محتملة"
+                }
+            },
+            "issue": {
+                "value": "price_far_below",
+                "label": {
+                    "key": "strategy_presence.issues.price_far_below",
+                    "text": "A price far below ours",
+                    "text_ar": "سعر أقل بكثير من سعرنا"
+                }
+            },
+            "strength": {
+                "value": "moderate",
+                "label": {
+                    "key": "strategy_presence.strengths.moderate",
+                    "text": "Some signs",
+                    "text_ar": "بعض العلامات"
+                }
+            },
+            "signs": [
+                {
+                    "key": "strategy_presence.signs.price_far_below",
+                    "text": "It asks 0.900 KWD. Our lowest price is 2.500 KWD.",
+                    "text_ar": "تطلب 0.900 KWD. أقل سعر لدينا 2.500 KWD."
+                },
+                {
+                    "key": "strategy_presence.signs.same_number",
+                    "text": "It is the same article by its trade number.",
+                    "text_ar": "هو الصنف نفسه بحسب رقمه التجاري."
+                }
+            ],
+            "next_step": {
+                "key": "strategy_presence.next.price_far_below",
+                "text": "Compare the article, its size and its day, and ask purchasing whether the price is possible.",
+                "text_ar": "قارن الصنف وحجمه ويومه، واسأل المشتريات هل هذا السعر ممكن."
+            },
+            "names": [
+                "offer:1",
+                "brand:1"
+            ],
+            "concerns": [],
+            "rating": null,
+            "price": {
+                "amount": "0.900",
+                "currency": "KWD"
+            },
+            "country": null,
+            "language": "en",
+            "published_on": null,
+            "first_seen_on": "2027-06-14",
+            "last_seen_on": "2027-06-14",
+            "found_by": "person",
+            "added_by": "Test User 92",
+            "party": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.mention_states.open",
+                    "text": "To look at",
+                    "text_ar": "تنتظر النظر"
+                }
+            },
+            "asks_the_law": true,
+            "law_link": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 16,
+            "address": "https://reviews.example.test/a",
+            "host": "reviews.example.test",
+            "title": null,
+            "kind": {
+                "value": "review",
+                "label": {
+                    "key": "strategy_presence.mention_kinds.review",
+                    "text": "Reviews",
+                    "text_ar": "تقييمات"
+                }
+            },
+            "nature": {
+                "value": "fact",
+                "label": {
+                    "key": "strategy_presence.natures.fact",
+                    "text": "Fact",
+                    "text_ar": "حقيقة"
+                }
+            },
+            "issue": null,
+            "strength": {
+                "value": "strong",
+                "label": {
+                    "key": "strategy_presence.strengths.strong",
+                    "text": "Clear signs",
+                    "text_ar": "علامات واضحة"
+                }
+            },
+            "signs": [],
+            "next_step": {
+                "key": "strategy_presence.next.read_it",
+                "text": "Read it and note whether it matters.",
+                "text_ar": "اقرأها وسجّل هل هي مهمة."
+            },
+            "names": [
+                "brand:1"
+            ],
+            "concerns": [
+                {
+                    "value": "delivery",
+                    "label": {
+                        "key": "strategy_presence.themes.delivery",
+                        "text": "delivery",
+                        "text_ar": "التوصيل"
+                    }
+                }
+            ],
+            "rating": {
+                "value": "4.5",
+                "of": "5",
+                "count": 30
+            },
+            "price": null,
+            "country": null,
+            "language": null,
+            "published_on": null,
+            "first_seen_on": "2027-06-14",
+            "last_seen_on": "2027-06-14",
+            "found_by": "person",
+            "added_by": null,
+            "party": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.mention_states.open",
+                    "text": "To look at",
+                    "text_ar": "تنتظر النظر"
+                }
+            },
+            "asks_the_law": false,
+            "law_link": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 15,
+            "address": "https://paper.example.test/soap",
+            "host": "paper.example.test",
+            "title": "Soap of the week",
+            "kind": {
+                "value": "other",
+                "label": {
+                    "key": "strategy_presence.mention_kinds.other",
+                    "text": "Other page",
+                    "text_ar": "صفحة أخرى"
+                }
+            },
+            "nature": {
+                "value": "fact",
+                "label": {
+                    "key": "strategy_presence.natures.fact",
+                    "text": "Fact",
+                    "text_ar": "حقيقة"
+                }
+            },
+            "issue": null,
+            "strength": {
+                "value": "strong",
+                "label": {
+                    "key": "strategy_presence.strengths.strong",
+                    "text": "Clear signs",
+                    "text_ar": "علامات واضحة"
+                }
+            },
+            "signs": [],
+            "next_step": {
+                "key": "strategy_presence.next.read_it",
+                "text": "Read it and note whether it matters.",
+                "text_ar": "اقرأها وسجّل هل هي مهمة."
+            },
+            "names": [
+                "brand:1"
+            ],
+            "concerns": [],
+            "rating": null,
+            "price": null,
+            "country": null,
+            "language": "en",
+            "published_on": null,
+            "first_seen_on": "2027-06-14",
+            "last_seen_on": "2027-06-14",
+            "found_by": "person",
+            "added_by": "Test User 92",
+            "party": null,
+            "state": {
+                "value": "open",
+                "label": {
+                    "key": "strategy_presence.mention_states.open",
+                    "text": "To look at",
+                    "text_ar": "تنتظر النظر"
+                }
+            },
+            "asks_the_law": false,
+            "law_link": null,
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        }
+    ],
+    "meta": {
+        "total": 4,
+        "page": 1,
+        "pages": 1,
+        "recurring": [
+            {
+                "value": "delivery",
+                "label": {
+                    "key": "strategy_presence.themes.delivery",
+                    "text": "delivery",
+                    "text_ar": "التوصيل"
+                },
+                "sites": 2,
+                "pages": 2
+            }
+        ],
+        "months": [
+            {
+                "month": "2027-01",
+                "pages": 0,
+                "to_ask": 0
+            },
+            {
+                "month": "2027-02",
+                "pages": 0,
+                "to_ask": 0
+            },
+            {
+                "month": "2027-03",
+                "pages": 0,
+                "to_ask": 0
+            },
+            {
+                "month": "2027-04",
+                "pages": 0,
+                "to_ask": 0
+            },
+            {
+                "month": "2027-05",
+                "pages": 0,
+                "to_ask": 0
+            },
+            {
+                "month": "2027-06",
+                "pages": 4,
+                "to_ask": 2
+            }
+        ],
+        "called": {
+            "brand:1": {
+                "name": "Rosalie",
+                "name_ar": "روزالي"
+            },
+            "offer:1": {
+                "name": "Rose shampoo 250 ml",
+                "name_ar": "شامبو الورد 250 مل"
+            }
+        }
+    }
+}

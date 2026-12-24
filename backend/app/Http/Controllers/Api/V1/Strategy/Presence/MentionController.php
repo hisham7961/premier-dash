@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Strategy\Presence;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Parties\PublicPlace;
 use App\Domain\Strategy\Presence\OurSide;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
@@ -27,7 +28,9 @@ use Illuminate\Validation\Rule;
 /** Public pages of others that name the company, and what a person should ask of them. No answer here accuses anybody. */
 final class MentionController extends Controller
 {
-    public function __construct(private readonly PresenceDesk $desk, private readonly Mentions $mentions) {}
+    private const MONTHS = 6;
+
+    public function __construct(private readonly PresenceDesk $desk, private readonly Mentions $mentions, private readonly EntityClock $clock) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -41,12 +44,17 @@ final class MentionController extends Controller
             ->when(isset($asked['words']), static fn (Builder $some): Builder => $some->where(static fn (Builder $any): Builder => $any->where('title', 'ilike', '%'.addcslashes($asked['words'], '%_\\').'%')->orWhere('host', 'ilike', '%'.addcslashes($asked['words'], '%_\\').'%')))
             ->orderByRaw("state <> 'open' or issue is null")->orderByDesc('last_seen_on')->orderByDesc('id')->paginate(50);
 
-        return PresenceDesk::list($page, PresenceAnswer::mention(...), ['recurring' => $this->recurring()]);
+        return PresenceDesk::list($page, PresenceAnswer::mention(...), [
+            'recurring' => $this->recurring(), 'months' => $this->months($entity),
+            'called' => $this->desk->called($entity, collect($page->items())->flatMap(static fn (StrategyMention $one): array => $one->named), PresenceDesk::reader($request)),
+        ]);
     }
 
     public function show(Request $request, LegalEntity $entity, int $mention): JsonResponse
     {
-        return response()->json(['data' => PresenceAnswer::mention(self::all()->findOrFail($mention))]);
+        $found = self::all()->findOrFail($mention);
+
+        return response()->json(['data' => PresenceAnswer::mention($found), 'meta' => ['called' => $this->desk->called($entity, $found->named, PresenceDesk::reader($request))]]);
     }
 
     /** Read in the background. Where the page does not name the company, nothing is kept of it. */
@@ -103,6 +111,25 @@ final class MentionController extends Controller
             ->flatMap(static fn (StrategyMention $one): array => array_map(static fn (string $theme): array => ['theme' => $theme, 'host' => $one->host], $one->concerns))->groupBy('theme')
             ->map(static fn ($same, string $theme): array => ['value' => $theme, 'label' => Said::of('strategy_presence.themes.'.$theme), 'sites' => $same->pluck('host')->unique()->count(), 'pages' => $same->count()])
             ->filter(static fn (array $one): bool => $one['sites'] > 1)->sortByDesc('sites')->values()->all();
+    }
+
+    /**
+     * The pages by the month in which each was seen here for the first time. It says how much was found and not how
+     * much is spoken: more is found where more is looked for.
+     *
+     * @return list<array{month: string, pages: int, to_ask: int}>
+     */
+    private function months(LegalEntity $company): array
+    {
+        $first = $this->clock->today($company)->startOfMonth()->subMonths(self::MONTHS - 1);
+        $seen = StrategyMention::query()->where('state', '!=', StrategyMention::SET_ASIDE)->where('first_seen_on', '>=', $first->toDateString())
+            ->selectRaw("to_char(first_seen_on, 'YYYY-MM') as month, count(*) as pages, count(issue) as to_ask")->groupByRaw("to_char(first_seen_on, 'YYYY-MM')")->toBase()->get()->keyBy('month');
+
+        return array_map(static function (int $on) use ($first, $seen): array {
+            $month = $first->addMonths($on)->format('Y-m');
+
+            return ['month' => $month, 'pages' => (int) ($seen[$month]->pages ?? 0), 'to_ask' => (int) ($seen[$month]->to_ask ?? 0)];
+        }, range(0, self::MONTHS - 1));
     }
 
     /** @return Builder<StrategyMention> */
