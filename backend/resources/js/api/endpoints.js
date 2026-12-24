@@ -293,7 +293,7 @@ export const ai = {
     savePrivacy: (payload) => api.put('/ai/privacy', payload),
     conversationsKept: () => api.get('/ai/conversations-kept'),
     /** What a period would take, before it is set. Null is no end. */
-    conversationsKeptOutlook: (days) => api.get(`/ai/conversations-kept/outlook?days=${days ?? ''}`),
+    conversationsKeptOutlook: (days) => api.get('/ai/conversations-kept/outlook', { params: { days } }),
     keepConversations: (payload) => api.put('/ai/conversations-kept', payload),
     createProvider: (payload) => api.post('/ai/providers', payload),
     updateProvider: (id, payload) => api.put(`/ai/providers/${id}`, payload),

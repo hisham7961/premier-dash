@@ -21,6 +21,7 @@ import '../models/subscriptions.dart';
 import '../models/user_admin.dart';
 import '../models/targets.dart';
 import '../models/what_if.dart';
+import 'open_questions.dart';
 import '../models/reports.dart';
 import '../models/brands.dart';
 import '../models/budgets.dart';
@@ -624,12 +625,17 @@ class AssistantRepository {
   /// question. The sentence is then written on the server, which is what keeps this handset
   /// and the browser asking the model the same thing — and means no prose composed here is
   /// ever handed to a model.
-  Future<({Conversation conversation, ChatMessage question, ChatMessage message})> ask({
+  ///
+  /// [apart] is said where the reader began another conversation on purpose while the first answer
+  /// was still coming. Otherwise a question without a conversation goes into the one that waits for
+  /// its first answer about the same thing, and the answer says that it `joined` it.
+  Future<Answered> ask({
     String? question,
     Map<String, dynamic>? context,
     String? intent,
     int? conversation,
     List<int> attachments = const [],
+    bool apart = false,
   }) async {
     final body = await _api.post(
       '/ai/conversations/ask',
@@ -639,6 +645,7 @@ class AssistantRepository {
         'intent': ?intent,
         'conversation_id': ?conversation,
         if (attachments.isNotEmpty) 'attachment_ids': attachments,
+        if (apart) 'apart': true,
       },
     );
 
@@ -651,6 +658,7 @@ class AssistantRepository {
       // by pressing a button has no text in the composer to rebuild it from.
       question: ChatMessage.from(mapOf(data['question']).cast<String, dynamic>()),
       message: ChatMessage.from(mapOf(data['message']).cast<String, dynamic>()),
+      joined: data['joined'] == true,
     );
   }
 

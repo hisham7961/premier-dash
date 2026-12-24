@@ -28,7 +28,7 @@ class ConversationsKeptController extends Controller
     /** What a period would do. Nothing is saved. */
     public function outlook(Request $request): JsonResponse
     {
-        $days = $request->validate(['days' => ['present', 'nullable', 'integer']])['days'];
+        $days = $request->validate(['days' => ['sometimes', 'nullable', 'integer']])['days'] ?? null;
 
         return match (true) {
             $days !== null && $days < ConversationsKept::LEAST_DAYS => Refusal::because(['too_short'], 'ai_conversations'),

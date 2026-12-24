@@ -19,6 +19,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../data/open_questions.dart';
 import '../../core/api_client.dart';
 import '../../core/voice.dart';
 import '../../core/formats.dart';
@@ -282,7 +283,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void initState() {
     super.initState();
     _id = _kept = widget.conversation;
-    if (_id != null) _load();
+    _id == null ? _pickUp() : _load();
     _loadLimits();
   }
 
@@ -518,6 +519,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _loadFailure = null;
       });
       _followFiles();
+      _pickUp();
     } on ApiException catch (failure) {
       if (!mounted) return;
       setState(() {
@@ -575,37 +577,70 @@ class _ConversationScreenState extends State<ConversationScreen> {
     // words are handed back to the box, because a question that was never asked must not
     // sit in the thread looking as though it was.
     setState(() {
-      _sending = true;
-      _askFailure = null;
       // The transcript has been read and asked, so the caution has done its job.
       _transcribed = false;
       _heardAs = null;
       if (intent == null) _question.clear();
-      _messages = [
-        ..._messages,
-        ChatMessage(
-          id: -1,
-          role: 'user',
-          state: 'pending',
-          content: asked,
-          blocks: const [],
-          sources: const [],
-          pending: true,
+    });
+    final (assistant, conversation, carried) = (widget.auth.assistant, _id, _carried.toList());
+    final context = widget.about?.context;
+    await _follow(
+      widget.auth.openQuestions.put(
+        _place,
+        said: asked,
+        typed: intent == null,
+        conversation: conversation,
+        send: (apart) => assistant.ask(
+          question: intent == null ? asked : null,
+          intent: intent,
+          context: context,
+          conversation: conversation,
+          attachments: carried,
+          apart: apart,
         ),
-      ];
+      ),
+    );
+  }
+
+  /// Where what is asked here is kept while nobody is here.
+  String get _place => OpenQuestions.placeOf(widget.about?.context, widget.filters.companyIds);
+
+  /// What was asked here before somebody left, if its answer was not seen.
+  void _pickUp() {
+    final one = widget.auth.openQuestions.leftAt(_place, _id);
+    if (one == null) return;
+    if (_id != null && one.arrivedIn == _id) return widget.auth.openQuestions.seen(_place, one);
+    // The server has the question already, and the answer not yet.
+    if (_messages.isNotEmpty && _messages.last.role == 'user') {
+      _messages = [..._messages]..removeLast();
+    }
+    unawaited(_follow(one));
+  }
+
+  /// Shows a question that is being answered, and its answer when it comes.
+  Future<void> _follow(OpenQuestion one) async {
+    final place = _place;
+    setState(() {
+      _sending = true;
+      _askFailure = null;
+      _messages = [..._messages, one.pending];
     });
     _toBottom();
 
     try {
-      final answer = await widget.auth.assistant.ask(
-        question: intent == null ? asked : null,
-        intent: intent,
-        context: widget.about?.context,
-        conversation: _id,
-        attachments: _carried.toList(),
-      );
+      final answer = await one.answer;
       unawaited(_keep(answer.conversation.id));
       if (!mounted) return;
+      widget.auth.openQuestions.seen(place, one);
+      if (answer.joined) {
+        // It went into a conversation begun before, and what was said in it is not on the screen.
+        setState(() {
+          _isGone = false;
+          _id = answer.conversation.id;
+          _sending = false;
+        });
+        return await _load();
+      }
       setState(() {
         _isGone = false;
         _id = answer.conversation.id;
@@ -620,17 +655,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _toBottom();
     } on ApiException catch (failure) {
       if (!mounted) return;
+      widget.auth.openQuestions.seen(place, one);
       setState(() {
         _messages = _messages.where((turn) => !turn.pending).toList();
-        if (intent == null) _question.text = asked;
+        if (one.typed) _question.text = one.said;
         _sending = false;
         _askFailure = failure;
       });
     } catch (cause) {
       if (!mounted) return;
+      widget.auth.openQuestions.seen(place, one);
       setState(() {
         _messages = _messages.where((turn) => !turn.pending).toList();
-        if (intent == null) _question.text = asked;
+        if (one.typed) _question.text = one.said;
         _sending = false;
         _askFailure = ApiException(status: 500, code: 'client', message: '$cause');
       });
