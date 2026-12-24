@@ -1,0 +1,144 @@
+{
+ "data": {
+  "id": 4,
+  "kind": "collaboration",
+  "name": "مستودع مشترك",
+  "language": "ar",
+  "state": "under_review",
+  "state_said": {
+   "key": "strategy_group.records.states.under_review",
+   "text": "Under review",
+   "text_ar": "قيد المراجعة"
+  },
+  "version": 2,
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   }
+  ],
+  "written_by": "Mariam Al Saleh",
+  "written_at": "2026-07-10T09:00:00+00:00",
+  "changed_at": "2026-07-10T09:00:00+00:00",
+  "next": [
+   "idea",
+   "agreed",
+   "set_aside"
+  ],
+  "may_be_written": true,
+  "content": {
+   "note": null,
+   "about": "stock",
+   "risks": "لا يعرف بعد من يتحمل التلف.",
+   "sides": [
+    {
+     "gets": "نصف الإيجار",
+     "gives": "مساحة 200 متر",
+     "company_id": 7
+    },
+    {
+     "gets": "مخزن قريب من الميناء",
+     "gives": "نصف الإيجار",
+     "company_id": 11
+    }
+   ],
+   "ends_on": null,
+   "purpose": "تخزين بضاعة الشركتين في مكان واحد لتقليل الإيجار.",
+   "dealings": [
+    {
+     "to": 7,
+     "from": 11,
+     "what": "حصة الإيجار",
+     "basis": "quoted",
+     "every": "month",
+     "amount": "450",
+     "currency": "KWD"
+    }
+   ],
+   "review_on": "2027-03-01",
+   "starts_on": "2026-09-01"
+  },
+  "between": [
+   {
+    "one": 7,
+    "other": 11,
+    "standing": {
+     "state": "partly_known",
+     "said": null,
+     "blockers": [],
+     "conditions": [
+      {
+       "key": "x",
+       "text": "A dealing above 5,000 KWD needs the consent of both boards.",
+       "text_ar": "كل تعامل يزيد على 5,000 KWD يحتاج موافقة مجلسي الإدارة."
+      }
+     ],
+     "costs": [],
+     "references": [],
+     "as_of": null,
+     "oldest_on": null
+    }
+   }
+  ],
+  "said": {
+   "key": "strategy_group.collaboration.signs_nothing",
+   "text": "This is a record of what these companies think of doing together. It signs nothing and tells nobody outside.",
+   "text_ar": "هذا سجل لما تفكر هذه الشركات في عمله معاً. لا يوقّع شيئاً ولا يخبر أحداً في الخارج."
+  }
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

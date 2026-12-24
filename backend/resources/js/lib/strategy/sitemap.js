@@ -10,7 +10,7 @@ export const SITEMAP = {
         'research', 'finds', 'expansion', 'markets', 'gaps', 'competitors', 'comparisons', 'changes',
         'presence', 'channels', 'reputation', 'brandScore', 'watchlists',
     ],
-    opportunities: ['pipeline', 'papers', 'partners', 'plans', 'objectives', 'initiatives', 'analyses'],
+    opportunities: ['pipeline', 'papers', 'partners', 'plans', 'objectives', 'initiatives', 'analyses', 'capitalOptions'],
     autopilot: ['guardians', 'incidents', 'forecasts', 'remediation'],
     executive: ['warRoom', 'decisions', 'office', 'briefings', 'accountability'],
     administration: ['workspace', 'officer', 'sources', 'budget', 'settings'],

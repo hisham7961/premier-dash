@@ -1,0 +1,1507 @@
+{
+ "data": {
+  "companies": [
+   {
+    "is_planned": false,
+    "profile_version": 1,
+    "places": {
+     "countries": [
+      "KW"
+     ],
+     "planned_countries": [],
+     "activities": [
+      {
+       "name": "Cosmetics retail",
+       "name_ar": "بيع مستحضرات التجميل"
+      }
+     ],
+     "models": [
+      {
+       "key": "sells_goods",
+       "name": "Sells goods",
+       "name_ar": "بيع البضائع"
+      }
+     ],
+     "is_known": true,
+     "withheld": []
+    },
+    "planning": {
+     "purpose": "planning",
+     "state": "exploratory",
+     "gaps": [
+      {
+       "section": "limits",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Limits”.",
+        "text_ar": "لم يُكتب شيء بعد في «الحدود»."
+       }
+      }
+     ]
+    },
+    "books": {
+     "currency": "KWD",
+     "why_not_read": null,
+     "why_not_added": null,
+     "count": 1,
+     "kept_here": false
+    },
+    "standing": null,
+    "id": 7,
+    "withheld": false,
+    "parts_that_failed": 0
+   },
+   {
+    "is_planned": false,
+    "profile_version": null,
+    "places": {
+     "countries": [],
+     "planned_countries": [],
+     "activities": [],
+     "models": [],
+     "is_known": false,
+     "withheld": []
+    },
+    "planning": {
+     "purpose": "planning",
+     "state": "missing",
+     "gaps": [
+      {
+       "section": "activities",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Activities”.",
+        "text_ar": "لم يُكتب شيء بعد في «الأنشطة»."
+       }
+      },
+      {
+       "section": "goals",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Goals”.",
+        "text_ar": "لم يُكتب شيء بعد في «الأهداف»."
+       }
+      },
+      {
+       "section": "offers",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Products and services”.",
+        "text_ar": "لم يُكتب شيء بعد في «المنتجات والخدمات»."
+       }
+      },
+      {
+       "section": "markets",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Markets”.",
+        "text_ar": "لم يُكتب شيء بعد في «الأسواق»."
+       }
+      },
+      {
+       "section": "limits",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Limits”.",
+        "text_ar": "لم يُكتب شيء بعد في «الحدود»."
+       }
+      }
+     ]
+    },
+    "books": {
+     "currency": null,
+     "why_not_read": null,
+     "why_not_added": {
+      "key": "strategy_bridges.as_said",
+      "text": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+      "text_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+     },
+     "count": 2,
+     "kept_here": false
+    },
+    "standing": null,
+    "id": 11,
+    "withheld": true,
+    "parts_that_failed": 0
+   },
+   {
+    "is_planned": false,
+    "profile_version": 1,
+    "places": {
+     "countries": [
+      "KW"
+     ],
+     "planned_countries": [],
+     "activities": [
+      {
+       "name": "Cosmetics retail",
+       "name_ar": "بيع مستحضرات التجميل"
+      }
+     ],
+     "models": [
+      {
+       "key": "sells_goods",
+       "name": "Sells goods",
+       "name_ar": "بيع البضائع"
+      }
+     ],
+     "is_known": true,
+     "withheld": []
+    },
+    "planning": {
+     "purpose": "planning",
+     "state": "exploratory",
+     "gaps": [
+      {
+       "section": "limits",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Limits”.",
+        "text_ar": "لم يُكتب شيء بعد في «الحدود»."
+       }
+      }
+     ]
+    },
+    "books": {
+     "currency": null,
+     "why_not_read": {
+      "key": "strategy_bridges.books.none",
+      "text": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "text_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "why_not_added": null,
+     "count": 0,
+     "kept_here": false
+    },
+    "standing": null,
+    "id": 9,
+    "withheld": false,
+    "parts_that_failed": 1
+   },
+   {
+    "is_planned": true,
+    "profile_version": null,
+    "places": {
+     "countries": [],
+     "planned_countries": [],
+     "activities": [],
+     "models": [],
+     "is_known": false,
+     "withheld": []
+    },
+    "planning": {
+     "purpose": "planning",
+     "state": "missing",
+     "gaps": [
+      {
+       "section": "activities",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Activities”.",
+        "text_ar": "لم يُكتب شيء بعد في «الأنشطة»."
+       }
+      },
+      {
+       "section": "goals",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Goals”.",
+        "text_ar": "لم يُكتب شيء بعد في «الأهداف»."
+       }
+      },
+      {
+       "section": "offers",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Products and services”.",
+        "text_ar": "لم يُكتب شيء بعد في «المنتجات والخدمات»."
+       }
+      },
+      {
+       "section": "markets",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Markets”.",
+        "text_ar": "لم يُكتب شيء بعد في «الأسواق»."
+       }
+      },
+      {
+       "section": "limits",
+       "kind": "missing",
+       "statement": null,
+       "said": {
+        "key": "strategy_core.gaps.missing",
+        "text": "Nothing is written yet under “Limits”.",
+        "text_ar": "لم يُكتب شيء بعد في «الحدود»."
+       }
+      }
+     ]
+    },
+    "books": {
+     "currency": null,
+     "why_not_read": {
+      "key": "strategy_bridges.books.none",
+      "text": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "text_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "why_not_added": null,
+     "count": 0,
+     "kept_here": false
+    },
+    "standing": null,
+    "id": 12,
+    "withheld": false,
+    "parts_that_failed": 0
+   }
+  ],
+  "lines": [
+   {
+    "key": "group.capital_asked",
+    "title": {
+     "key": "strategy_group.capital.asked_for",
+     "text": "Capital asked for",
+     "text_ar": "رأس المال المطلوب"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "group.capital_asked",
+       "title": {
+        "key": "strategy_group.capital.asked_for",
+        "text": "Capital asked for",
+        "text_ar": "رأس المال المطلوب"
+       },
+       "figure": {
+        "id": "group.capital_asked",
+        "kind": null,
+        "metric": {
+         "state": "estimated",
+         "value": "28800.000",
+         "currency": "KWD",
+         "decimals": 3,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1). Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1). ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+        },
+        "days": {
+         "preset": "custom",
+         "start": "2026-07-10",
+         "end": "2026-07-10",
+         "days": 1,
+         "granularity": "hour"
+        },
+        "parts": []
+       },
+       "value": null,
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "group.capital_asked",
+       "title": {
+        "key": "strategy_group.capital.asked_for",
+        "text": "Capital asked for",
+        "text_ar": "رأس المال المطلوب"
+       },
+       "figure": {
+        "id": "group.capital_asked",
+        "kind": null,
+        "metric": {
+         "state": "estimated",
+         "value": "250333.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "days": {
+         "preset": "custom",
+         "start": "2026-07-10",
+         "end": "2026-07-10",
+         "days": 1,
+         "granularity": "hour"
+        },
+        "parts": []
+       },
+       "value": null,
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "group.capital_asked",
+       "title": {
+        "key": "strategy_group.capital.asked_for",
+        "text": "Capital asked for",
+        "text_ar": "رأس المال المطلوب"
+       },
+       "figure": {
+        "id": "group.capital_asked",
+        "kind": null,
+        "metric": {
+         "state": "estimated",
+         "value": "1200.000",
+         "currency": "KWD",
+         "decimals": 3,
+         "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: Offer to take the machine down",
+         "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: Offer to take the machine down"
+        },
+        "days": {
+         "preset": "custom",
+         "start": "2026-07-10",
+         "end": "2026-07-10",
+         "days": 1,
+         "granularity": "hour"
+        },
+        "parts": []
+       },
+       "value": null,
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "group.capital_asked",
+       "title": {
+        "key": "strategy_group.capital.asked_for",
+        "text": "Capital asked for",
+        "text_ar": "رأس المال المطلوب"
+       },
+       "figure": {
+        "id": "group.capital_asked",
+        "kind": null,
+        "metric": {
+         "state": "estimated",
+         "value": "22000.000",
+         "currency": "KWD",
+         "decimals": 3,
+         "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس",
+         "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس"
+        },
+        "days": {
+         "preset": "custom",
+         "start": "2026-07-10",
+         "end": "2026-07-10",
+         "days": 1,
+         "granularity": "hour"
+        },
+        "parts": []
+       },
+       "value": null,
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "group.capital_options",
+    "title": {
+     "key": "strategy_group.capital.options_asked",
+     "text": "Options asked for",
+     "text_ar": "الخيارات المطلوبة"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "group.capital_options",
+       "title": {
+        "key": "strategy_group.capital.options_asked",
+        "text": "Options asked for",
+        "text_ar": "الخيارات المطلوبة"
+       },
+       "figure": null,
+       "value": "2",
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "group.capital_options",
+       "title": {
+        "key": "strategy_group.capital.options_asked",
+        "text": "Options asked for",
+        "text_ar": "الخيارات المطلوبة"
+       },
+       "figure": null,
+       "value": "1",
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "group.capital_options",
+       "title": {
+        "key": "strategy_group.capital.options_asked",
+        "text": "Options asked for",
+        "text_ar": "الخيارات المطلوبة"
+       },
+       "figure": null,
+       "value": "1",
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "group.capital_options",
+       "title": {
+        "key": "strategy_group.capital.options_asked",
+        "text": "Options asked for",
+        "text_ar": "الخيارات المطلوبة"
+       },
+       "figure": null,
+       "value": "1",
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/capital-options"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "guard.incidents",
+    "title": {
+     "key": "strategy_guard.tower.title",
+     "text": "Incidents",
+     "text_ar": "الحالات"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "guard.incidents",
+       "title": {
+        "key": "strategy_guard.tower.title",
+        "text": "Incidents",
+        "text_ar": "الحالات"
+       },
+       "figure": null,
+       "value": "3",
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/incidents?entity=7"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "guard.incidents",
+       "title": {
+        "key": "strategy_guard.tower.title",
+        "text": "Incidents",
+        "text_ar": "الحالات"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_guard.tower.never_looked",
+        "text": "The guardians have not looked yet.",
+        "text_ar": "لم ينظر الحراس بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/incidents?entity=11"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "guard.incidents",
+       "title": {
+        "key": "strategy_guard.tower.title",
+        "text": "Incidents",
+        "text_ar": "الحالات"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_guard.tower.never_looked",
+        "text": "The guardians have not looked yet.",
+        "text_ar": "لم ينظر الحراس بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/incidents?entity=9"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "guard.incidents",
+       "title": {
+        "key": "strategy_guard.tower.title",
+        "text": "Incidents",
+        "text_ar": "الحالات"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_guard.tower.never_looked",
+        "text": "The guardians have not looked yet.",
+        "text_ar": "لم ينظر الحراس بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/incidents?entity=12"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "know.completeness",
+    "title": {
+     "key": "strategy_know.card.completeness",
+     "text": "Completeness of the profile (%)",
+     "text_ar": "اكتمال ملف الشركة (%)"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "know.completeness",
+       "title": {
+        "key": "strategy_know.card.completeness",
+        "text": "Completeness of the profile (%)",
+        "text_ar": "اكتمال ملف الشركة (%)"
+       },
+       "figure": null,
+       "value": "45",
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": "100",
+       "link": "/strategy/knowledge"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "know.completeness",
+       "title": {
+        "key": "strategy_know.card.completeness",
+        "text": "Completeness of the profile (%)",
+        "text_ar": "اكتمال ملف الشركة (%)"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_know.card.not_written",
+        "text": "The profile of the company is not written yet.",
+        "text_ar": "لم يُكتب ملف الشركة بعد."
+       },
+       "as_of": null,
+       "coverage": "0",
+       "link": "/strategy/knowledge"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "know.completeness",
+       "title": {
+        "key": "strategy_know.card.completeness",
+        "text": "Completeness of the profile (%)",
+        "text_ar": "اكتمال ملف الشركة (%)"
+       },
+       "figure": null,
+       "value": "45",
+       "why_none": null,
+       "as_of": "2026-07-10",
+       "coverage": "100",
+       "link": "/strategy/knowledge"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "know.completeness",
+       "title": {
+        "key": "strategy_know.card.completeness",
+        "text": "Completeness of the profile (%)",
+        "text_ar": "اكتمال ملف الشركة (%)"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_know.card.not_written",
+        "text": "The profile of the company is not written yet.",
+        "text_ar": "لم يُكتب ملف الشركة بعد."
+       },
+       "as_of": null,
+       "coverage": "0",
+       "link": "/strategy/knowledge"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "look.changes_30",
+    "title": {
+     "key": "strategy_look.portfolio.changes",
+     "text": "Changes worth knowing in 30 days",
+     "text_ar": "التغييرات المهمة خلال 30 يومًا"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "look.changes_30",
+       "title": {
+        "key": "strategy_look.portfolio.changes",
+        "text": "Changes worth knowing in 30 days",
+        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_look.tower.nothing_followed",
+        "text": "Nothing is followed yet.",
+        "text_ar": "لا توجد عناصر متابَعة بعد."
+       },
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/watchlists"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "look.changes_30",
+       "title": {
+        "key": "strategy_look.portfolio.changes",
+        "text": "Changes worth knowing in 30 days",
+        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_look.tower.nothing_followed",
+        "text": "Nothing is followed yet.",
+        "text_ar": "لا توجد عناصر متابَعة بعد."
+       },
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/watchlists"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "look.changes_30",
+       "title": {
+        "key": "strategy_look.portfolio.changes",
+        "text": "Changes worth knowing in 30 days",
+        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_look.tower.nothing_followed",
+        "text": "Nothing is followed yet.",
+        "text_ar": "لا توجد عناصر متابَعة بعد."
+       },
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/watchlists"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "look.changes_30",
+       "title": {
+        "key": "strategy_look.portfolio.changes",
+        "text": "Changes worth knowing in 30 days",
+        "text_ar": "التغييرات المهمة خلال 30 يومًا"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_look.tower.nothing_followed",
+        "text": "Nothing is followed yet.",
+        "text_ar": "لا توجد عناصر متابَعة بعد."
+       },
+       "as_of": "2026-07-10",
+       "coverage": null,
+       "link": "/strategy/watchlists"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "plans.health.unknown_kind",
+    "title": {
+     "key": "strategy_plans.portfolio.health",
+     "text": "Strategic health (kind of business not named)",
+     "text_ar": "الصحة الاستراتيجية (نوع النشاط غير محدد)"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "plans.health.unknown_kind",
+       "title": {
+        "key": "strategy_plans.portfolio.health",
+        "text": "Strategic health (kind of business not named)",
+        "text_ar": "الصحة الاستراتيجية (نوع النشاط غير محدد)"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.portfolio.not_yet",
+        "text": "It has not been worked out yet.",
+        "text_ar": "لم تُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/health"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "plans.health.unknown_kind",
+       "title": {
+        "key": "strategy_plans.portfolio.health",
+        "text": "Strategic health (kind of business not named)",
+        "text_ar": "الصحة الاستراتيجية (نوع النشاط غير محدد)"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.portfolio.not_yet",
+        "text": "It has not been worked out yet.",
+        "text_ar": "لم تُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/health"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "plans.health.unknown_kind",
+       "title": {
+        "key": "strategy_plans.portfolio.health",
+        "text": "Strategic health (kind of business not named)",
+        "text_ar": "الصحة الاستراتيجية (نوع النشاط غير محدد)"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.portfolio.not_yet",
+        "text": "It has not been worked out yet.",
+        "text_ar": "لم تُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/health"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "plans.health.unknown_kind",
+       "title": {
+        "key": "strategy_plans.portfolio.health",
+        "text": "Strategic health (kind of business not named)",
+        "text_ar": "الصحة الاستراتيجية (نوع النشاط غير محدد)"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.portfolio.not_yet",
+        "text": "It has not been worked out yet.",
+        "text_ar": "لم تُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/health"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "plans.in_force",
+    "title": {
+     "key": "strategy_plans.portfolio.in_force",
+     "text": "Plans in force",
+     "text_ar": "خطط سارية"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "plans.in_force",
+       "title": {
+        "key": "strategy_plans.portfolio.in_force",
+        "text": "Plans in force",
+        "text_ar": "خطط سارية"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/plans"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "plans.in_force",
+       "title": {
+        "key": "strategy_plans.portfolio.in_force",
+        "text": "Plans in force",
+        "text_ar": "خطط سارية"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/plans"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "plans.in_force",
+       "title": {
+        "key": "strategy_plans.portfolio.in_force",
+        "text": "Plans in force",
+        "text_ar": "خطط سارية"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/plans"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "plans.in_force",
+       "title": {
+        "key": "strategy_plans.portfolio.in_force",
+        "text": "Plans in force",
+        "text_ar": "خطط سارية"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/plans"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "plans.late",
+    "title": {
+     "key": "strategy_plans.portfolio.late",
+     "text": "Late work",
+     "text_ar": "أعمال متأخرة"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "plans.late",
+       "title": {
+        "key": "strategy_plans.portfolio.late",
+        "text": "Late work",
+        "text_ar": "أعمال متأخرة"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.tower.no_plan",
+        "text": "No plan is in force.",
+        "text_ar": "لا توجد خطة سارية."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/initiatives"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "plans.late",
+       "title": {
+        "key": "strategy_plans.portfolio.late",
+        "text": "Late work",
+        "text_ar": "أعمال متأخرة"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.tower.no_plan",
+        "text": "No plan is in force.",
+        "text_ar": "لا توجد خطة سارية."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/initiatives"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "plans.late",
+       "title": {
+        "key": "strategy_plans.portfolio.late",
+        "text": "Late work",
+        "text_ar": "أعمال متأخرة"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.tower.no_plan",
+        "text": "No plan is in force.",
+        "text_ar": "لا توجد خطة سارية."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/initiatives"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "plans.late",
+       "title": {
+        "key": "strategy_plans.portfolio.late",
+        "text": "Late work",
+        "text_ar": "أعمال متأخرة"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_plans.tower.no_plan",
+        "text": "No plan is in force.",
+        "text_ar": "لا توجد خطة سارية."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/initiatives"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "presence.open",
+    "title": {
+     "key": "strategy_presence.portfolio.open",
+     "text": "Urgent findings on the sites",
+     "text_ar": "ملاحظات عاجلة على المواقع"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "presence.open",
+       "title": {
+        "key": "strategy_presence.portfolio.open",
+        "text": "Urgent findings on the sites",
+        "text_ar": "ملاحظات عاجلة على المواقع"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.no_site",
+        "text": "The profile names no site yet.",
+        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/presence"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "presence.open",
+       "title": {
+        "key": "strategy_presence.portfolio.open",
+        "text": "Urgent findings on the sites",
+        "text_ar": "ملاحظات عاجلة على المواقع"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.no_site",
+        "text": "The profile names no site yet.",
+        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/presence"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "presence.open",
+       "title": {
+        "key": "strategy_presence.portfolio.open",
+        "text": "Urgent findings on the sites",
+        "text_ar": "ملاحظات عاجلة على المواقع"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.no_site",
+        "text": "The profile names no site yet.",
+        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/presence"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "presence.open",
+       "title": {
+        "key": "strategy_presence.portfolio.open",
+        "text": "Urgent findings on the sites",
+        "text_ar": "ملاحظات عاجلة على المواقع"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.no_site",
+        "text": "The profile names no site yet.",
+        "text_ar": "لا يذكر ملف الشركة موقعًا بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/presence"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "presence.score",
+    "title": {
+     "key": "strategy_presence.score.name",
+     "text": "Digital brand score",
+     "text_ar": "مؤشر العلامة الرقمية"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "presence.score",
+       "title": {
+        "key": "strategy_presence.score.name",
+        "text": "Digital brand score",
+        "text_ar": "مؤشر العلامة الرقمية"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.score_none",
+        "text": "Not worked out yet.",
+        "text_ar": "لم يُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/brand-score"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "presence.score",
+       "title": {
+        "key": "strategy_presence.score.name",
+        "text": "Digital brand score",
+        "text_ar": "مؤشر العلامة الرقمية"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.score_none",
+        "text": "Not worked out yet.",
+        "text_ar": "لم يُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/brand-score"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "presence.score",
+       "title": {
+        "key": "strategy_presence.score.name",
+        "text": "Digital brand score",
+        "text_ar": "مؤشر العلامة الرقمية"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.score_none",
+        "text": "Not worked out yet.",
+        "text_ar": "لم يُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/brand-score"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "presence.score",
+       "title": {
+        "key": "strategy_presence.score.name",
+        "text": "Digital brand score",
+        "text_ar": "مؤشر العلامة الرقمية"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_presence.tower.score_none",
+        "text": "Not worked out yet.",
+        "text_ar": "لم يُحسب بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/brand-score"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "rivals.changes",
+    "title": {
+     "key": "strategy_rivals.portfolio.changes",
+     "text": "Important competitor changes in 30 days",
+     "text_ar": "تغييرات المنافسين المهمة خلال 30 يوماً"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "rivals.changes",
+       "title": {
+        "key": "strategy_rivals.portfolio.changes",
+        "text": "Important competitor changes in 30 days",
+        "text_ar": "تغييرات المنافسين المهمة خلال 30 يوماً"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_rivals.tower.nothing_read",
+        "text": "No page of a competitor has been read yet.",
+        "text_ar": "لم تُقرأ صفحة لمنافس بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/changes"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "rivals.changes",
+       "title": {
+        "key": "strategy_rivals.portfolio.changes",
+        "text": "Important competitor changes in 30 days",
+        "text_ar": "تغييرات المنافسين المهمة خلال 30 يوماً"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_rivals.tower.nothing_read",
+        "text": "No page of a competitor has been read yet.",
+        "text_ar": "لم تُقرأ صفحة لمنافس بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/changes"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "rivals.changes",
+       "title": {
+        "key": "strategy_rivals.portfolio.changes",
+        "text": "Important competitor changes in 30 days",
+        "text_ar": "تغييرات المنافسين المهمة خلال 30 يوماً"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_rivals.tower.nothing_read",
+        "text": "No page of a competitor has been read yet.",
+        "text_ar": "لم تُقرأ صفحة لمنافس بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/changes"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "rivals.changes",
+       "title": {
+        "key": "strategy_rivals.portfolio.changes",
+        "text": "Important competitor changes in 30 days",
+        "text_ar": "تغييرات المنافسين المهمة خلال 30 يوماً"
+       },
+       "figure": null,
+       "value": null,
+       "why_none": {
+        "key": "strategy_rivals.tower.nothing_read",
+        "text": "No page of a competitor has been read yet.",
+        "text_ar": "لم تُقرأ صفحة لمنافس بعد."
+       },
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/changes"
+      },
+      "why_none": null
+     }
+    ]
+   },
+   {
+    "key": "rivals.count",
+    "title": {
+     "key": "strategy_rivals.portfolio.count",
+     "text": "Confirmed competitors",
+     "text_ar": "المنافسون المؤكدون"
+    },
+    "of": [
+     {
+      "company_id": 7,
+      "fact": {
+       "key": "rivals.count",
+       "title": {
+        "key": "strategy_rivals.portfolio.count",
+        "text": "Confirmed competitors",
+        "text_ar": "المنافسون المؤكدون"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/competitors"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 11,
+      "fact": {
+       "key": "rivals.count",
+       "title": {
+        "key": "strategy_rivals.portfolio.count",
+        "text": "Confirmed competitors",
+        "text_ar": "المنافسون المؤكدون"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/competitors"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 9,
+      "fact": {
+       "key": "rivals.count",
+       "title": {
+        "key": "strategy_rivals.portfolio.count",
+        "text": "Confirmed competitors",
+        "text_ar": "المنافسون المؤكدون"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/competitors"
+      },
+      "why_none": null
+     },
+     {
+      "company_id": 12,
+      "fact": {
+       "key": "rivals.count",
+       "title": {
+        "key": "strategy_rivals.portfolio.count",
+        "text": "Confirmed competitors",
+        "text_ar": "المنافسون المؤكدون"
+       },
+       "figure": null,
+       "value": "0",
+       "why_none": null,
+       "as_of": null,
+       "coverage": null,
+       "link": "/strategy/competitors"
+      },
+      "why_none": null
+     }
+    ]
+   }
+  ]
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

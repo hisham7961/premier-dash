@@ -10,6 +10,9 @@ use App\Domain\Strategy\Standing;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use App\Models\LegalEntity;
+use App\Models\Scopes\BothOptionsScope;
+use App\Models\Scopes\HoldsAllItsCompaniesScope;
+use App\Models\Scopes\OfAGroupViewScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
@@ -49,6 +52,17 @@ final class StrategyBoundaryTest extends TestCase
         'strategy_guardian_versions' => 'how a guardian was set, and why',
         'strategy_opportunity_looks' => 'what each question came to, and each answer in it says what it takes',
         'strategy_guardian_proposals' => 'limits somebody asks for, or that follow from how alarms were judged',
+        'strategy_group_view_members' => 'which companies a record of several is about, and the record says what it takes',
+    ];
+
+    /**
+     * Records about several companies at once, which no column can say the owner of. Each names the scope that
+     * asks for every company behind it, and `GroupRecordsTest` and `CapitalTest` show what holding one of two opens.
+     */
+    private const OF_SEVERAL = [
+        'strategy_group_views' => HoldsAllItsCompaniesScope::class,
+        'strategy_group_view_versions' => OfAGroupViewScope::class,
+        'strategy_capital_ties' => BothOptionsScope::class,
     ];
 
     /** What the pieces stand on. It says what is known, and concludes nothing itself. */
@@ -178,7 +192,14 @@ final class StrategyBoundaryTest extends TestCase
         ));
         $this->assertGreaterThanOrEqual(8, count($tables));
 
-        foreach ($tables as $table) {
+        foreach (self::OF_SEVERAL as $table => $scope) {
+            $this->assertContains($table, $tables);
+            $this->assertFalse(Schema::hasColumn($table, 'legal_entity_id'), $table.' is of one company');
+            $model = $models[$table] ?? $this->fail($table.' has no model');
+            $this->assertNotEmpty(array_filter((new $model)->getGlobalScopes(), static fn (mixed $one): bool => $one instanceof $scope), $table.' is open to whoever holds one of its companies');
+        }
+
+        foreach (array_diff($tables, array_keys(self::OF_SEVERAL)) as $table) {
             $of = Arr::first(Schema::getColumns($table), static fn (array $column): bool => $column['name'] === 'legal_entity_id');
             $this->assertNotNull($of, $table.' does not say whose it is');
             $this->assertFalse($of['nullable'], $table.' may leave open whose it is');
