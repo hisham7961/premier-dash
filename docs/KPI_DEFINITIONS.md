@@ -154,6 +154,10 @@ Converted at transaction-date rates, then summed.
 
 ---
 
+For a company that is not on Odoo the profit comes out of the entries kept here. It is `estimated` while a
+month in it is not verified, and `unavailable` where something is on record as missing. It is stated as final
+only where every month agrees with its papers or was approved as complete by a person.
+
 ## Total expenses
 
 Σ of posted postings to `internal_group = 'expense'` accounts, accounting-date basis.

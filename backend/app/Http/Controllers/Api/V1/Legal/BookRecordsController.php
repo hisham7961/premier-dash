@@ -28,7 +28,7 @@ final class BookRecordsController extends EntityRecordController
 {
     protected const CATALOGUE = 'legal_books';
 
-    private const MOST = 100;
+    public const MOST = 100;
 
     public function __construct(
         AuditLogger $audit,
@@ -68,6 +68,7 @@ final class BookRecordsController extends EntityRecordController
                 ->map(static fn (LegalAccountingImport $one): array => self::shown($one, $records, $reader))->values()->all(), $lists),
             'meta' => [
                 'rights' => $rights,
+                'at_most' => self::MOST,
                 'waiting' => $rights['view_statements'] || $rights['review'] || $rights['approve'] ? BooksInTurn::waiting($entity) : null,
                 'one_person_reviews_and_approves' => BooksInTurn::oneMayDoBoth($entity),
                 'currency' => $owner->functional_currency,

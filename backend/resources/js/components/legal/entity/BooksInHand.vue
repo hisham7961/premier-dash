@@ -13,6 +13,7 @@ import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { amount, nameOf } from '../../../lib/entityWords.js';
 import { contentsOf, recordName, TONES, wayOf } from '../../../lib/ownBooks.js';
+import { formatNumber } from '../../../lib/format.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -34,6 +35,8 @@ const lists = computed(() => LISTS.map((key) => ({
     })),
 })).filter(({ rows }) => rows.length > 0));
 
+const cut = computed(() => LISTS.some((key) => (hand.data.value?.data[key] ?? []).length >= (hand.data.value?.meta?.at_most ?? Infinity)));
+
 const step = (record, name, more = {}) => dialog.ask({
     title: t(`legal.books.hand.${name}`), body: t(`legal.books.hand.${name}Body`), action: t(`legal.books.hand.${name}`), said: t(`legal.books.hand.${name}Said`),
     send: (sent) => api.bookStep(entityId.value, record.id, name, sent), ...more,
@@ -53,6 +56,7 @@ const more = {
 <template>
   <PageSection v-if="lists.length > 0 || hand.state.value !== 'ready'" :title="t('legal.books.hand.title')" :subtitle="t('legal.books.hand.body')">
     <ResourceState :resource="hand" :rows="2">
+      <p v-if="cut" class="hand__cut">{{ t('legal.books.hand.firstOnly', { n: formatNumber(hand.data.value.meta.at_most, { locale }) }) }}</p>
       <div v-for="list in lists" :key="list.key" class="hand">
         <h3 class="hand__name">{{ list.name }}</h3>
         <RowList :rows="list.rows">
@@ -74,5 +78,6 @@ const more = {
 <style scoped>
 .hand + .hand { margin-block-start: 18px; }
 .hand__name { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.hand__cut { margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .hand__amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 </style>

@@ -142,28 +142,16 @@ class HandPanel extends StatelessWidget {
 
   static const _lists = ['to_approve', 'to_review', 'mine', 'of_others'];
 
-  /// The accounts a draft is put right with are asked for only where one may be.
-  Future<(Json, Json)> _load() async {
-    final hand = await desk.record.booksInHand();
-    final mayChange = _lists
-        .expand((list) => rowsOf(hand[list]))
-        .any((one) => mapOf(one['may'])['change'] == true);
-
-    return (
-      hand,
-      mayChange ? mapOf((await desk.record.bookMonths())['meta']) : const <String, dynamic>{},
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return AsyncSection<(Json, Json)>(
+    return AsyncSection<Json>(
       title: strings('legal.books.hand.title'),
-      load: _load,
+      load: desk.record.booksInHand,
       builder: (context, read) {
-        final (hand, meta) = read;
+        final (hand, meta) = (mapOf(read['data']), mapOf(read['meta']));
+        final most = countOf(meta['at_most']);
         final lists = [
           for (final key in _lists)
             if (rowsOf(hand[key]) case final rows when rows.isNotEmpty) (key, rows),
@@ -174,6 +162,10 @@ class HandPanel extends StatelessWidget {
           title: strings('legal.books.hand.title'),
           note: strings('legal.books.hand.body'),
           rows: [
+            if (most > 0 && lists.any((one) => one.$2.length >= most))
+              SaidInstead(
+                strings('legal.books.hand.firstOnly', {'n': formatsOf(context).count(most)}),
+              ),
             for (final (key, rows) in lists) ...[
               PanelRow(
                 children: [

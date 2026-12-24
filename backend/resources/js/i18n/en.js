@@ -3873,6 +3873,7 @@ export default {
             hand: {
                 title: 'On its way into the books',
                 body: 'Nothing here counts yet. One person prepares, another reviews, and a third approves.',
+                firstOnly: 'The first {n} of a longer list are shown. The rest follow as these are dealt with.',
                 lists: {
                     mine: 'Yours',
                     of_others: 'Drafts of others',

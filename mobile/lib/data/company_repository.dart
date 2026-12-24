@@ -163,7 +163,7 @@ class CompanyRepository {
       _data(_api.post('$_company/books/$id/withdraw', body: {'reason': reason}));
 
   /// Everything on its way into the books that this reader has a part in.
-  Future<Json> booksInHand() => _data(_api.get('$_company/books/records'));
+  Future<Json> booksInHand() => _api.get('$_company/books/records');
 
   /// One step of a record on its way: `hand-in`, `review`, `return`, `approve`.
   Future<Json> bookStep(int id, String step, [Json said = const {}]) =>

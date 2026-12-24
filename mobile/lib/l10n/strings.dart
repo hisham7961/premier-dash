@@ -5613,6 +5613,8 @@ const Map<String, String> _en = {
   'legal.books.hand.title': 'On its way into the books',
   'legal.books.hand.body':
       'Nothing here counts yet. One person prepares, another reviews, and a third approves.',
+  'legal.books.hand.firstOnly':
+      'The first {n} of a longer list are shown. The rest follow as these are dealt with.',
   'legal.books.hand.lists.mine': 'Yours',
   'legal.books.hand.lists.of_others': 'Drafts of others',
   'legal.books.hand.lists.to_review': 'Waiting for review',
@@ -20484,6 +20486,7 @@ const Map<String, String> _ar = {
   'legal.books.entry.hand_in.later': 'لاحقاً، ويبقى مسودة',
   'legal.books.hand.title': 'في طريقها إلى الدفاتر',
   'legal.books.hand.body': 'لا شيء هنا محسوب بعد. شخص يُعدّ، وآخر يراجع، وثالث يعتمد.',
+  'legal.books.hand.firstOnly': 'يُعرض أول {n} من قائمة أطول. ويظهر الباقي كلما أُنجز ما فيها.',
   'legal.books.hand.lists.mine': 'ما أعددته',
   'legal.books.hand.lists.of_others': 'مسودات أعدّها غيرك',
   'legal.books.hand.lists.to_review': 'بانتظار المراجعة',
