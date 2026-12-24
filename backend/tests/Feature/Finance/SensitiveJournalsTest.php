@@ -9,6 +9,7 @@ use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Access\Roles;
 use App\Domain\Business\AccountRoles;
+use App\Domain\Business\AccountsThatCarryTax;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\LedgerDisclosure;
 use App\Domain\Intelligence\Audit\EntryAccounts;
@@ -96,6 +97,8 @@ final class SensitiveJournalsTest extends TestCase
 
         // The tax that Odoo worked out is the eighth line. The ninth was made by hand on the same account.
         $this->taxOn(8);
+        // As the passes after a reading leave the accounts.
+        AccountsThatCarryTax::mark($this->connection->id);
 
         foreach (['1400' => AccountRoles::STOCK_VALUATION, '2500' => AccountRoles::LOAN_RECEIVED, '6300' => AccountRoles::LOAN_INTEREST] as $code => $role) {
             DB::table('account_roles')->insert(['company_id' => $this->first->id, 'accounting_account_id' => $this->account((string) $code), 'role' => $role, 'created_at' => now(), 'updated_at' => now()]);

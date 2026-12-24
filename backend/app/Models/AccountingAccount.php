@@ -25,6 +25,7 @@ class AccountingAccount extends Model
         return [
             'reconcile' => 'boolean',
             'deprecated' => 'boolean',
+            'carries_tax' => 'boolean',
             'odoo_write_date' => 'datetime',
             'odoo_create_date' => 'datetime',
             'synced_at' => 'datetime',

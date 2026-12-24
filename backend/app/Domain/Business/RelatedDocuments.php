@@ -425,7 +425,8 @@ final class RelatedDocuments
             ->where('odoo_connection_id', (int) $invoice->odoo_connection_id)
             ->where('move_odoo_id', $invoice->odoo_id);
 
-        $inEntry = $entry()->count();
+        $counted = LedgerDisclosure::countedByKind($entry());
+        $inEntry = array_sum(array_map(array_sum(...), $counted));
 
         if ($inEntry === 0) {
             return self::noLedgerItems(
@@ -436,7 +437,7 @@ final class RelatedDocuments
         }
 
         $lines = LedgerDisclosure::narrowByCompany($entry()->with('partner:id,name'), $open)->orderBy('id')->get();
-        $withheld = $lines->count() < $inEntry ? LedgerDisclosure::withheldOf($entry(), $open) : [];
+        $withheld = LedgerDisclosure::withheldOf($counted, $open);
         $balance = BigDecimal::zero();
 
         foreach ($lines as $line) {

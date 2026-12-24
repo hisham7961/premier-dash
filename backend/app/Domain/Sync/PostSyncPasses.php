@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync;
 
+use App\Domain\Business\AccountsThatCarryTax;
 use App\Domain\Business\ExpenseKinds\KindsApplied;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\RateCalendar;
@@ -68,6 +69,8 @@ final class PostSyncPasses
             'brands' => $this->assignBrands(),
             'brands_on_lines' => self::brandsOntoLines($this->connection->id),
             'denormalised_dates' => $this->refreshDenormalisedDates(),
+            // After the lines were given their account.
+            'accounts_that_carry_tax' => AccountsThatCarryTax::mark((int) $this->connection->id),
             'rates_of_the_own_currency' => $this->quoteAgainstTheOwnCurrency(),
             'rate_calendar' => $this->rebuildRateCalendar(),
             'uom_tree_factors' => $this->normaliseUnitTree(),
@@ -612,21 +615,30 @@ final class PostSyncPasses
         // changed since. Odoo does not touch a line when somebody gives its account another type,
         // so without this the lines already read keep the old one, those read afterwards carry the
         // new one, and a statement shows one account in two places.
-        $fixed += DB::update(<<<'SQL'
-            UPDATE accounting_entry_lines AS l
-               SET accounting_account_id = a.id,
-                   account_code = a.code,
-                   account_type = a.account_type,
-                   internal_group = a.internal_group
-              FROM accounting_accounts AS a
-             WHERE a.odoo_connection_id = l.odoo_connection_id
-               AND a.odoo_id = l.account_odoo_id
-               AND l.odoo_connection_id = ?
-               AND (l.accounting_account_id IS DISTINCT FROM a.id
-                    OR l.account_code IS DISTINCT FROM a.code
-                    OR l.account_type IS DISTINCT FROM a.account_type
-                    OR l.internal_group IS DISTINCT FROM a.internal_group)
-        SQL, [$connectionId]);
+        $fixed += DB::transaction(static function () use ($connectionId): int {
+            $moved = DB::update(<<<'SQL'
+                UPDATE accounting_entry_lines AS l
+                   SET accounting_account_id = a.id,
+                       account_code = a.code,
+                       account_type = a.account_type,
+                       internal_group = a.internal_group
+                  FROM accounting_accounts AS a
+                 WHERE a.odoo_connection_id = l.odoo_connection_id
+                   AND a.odoo_id = l.account_odoo_id
+                   AND l.odoo_connection_id = ?
+                   AND (l.accounting_account_id IS DISTINCT FROM a.id
+                        OR l.account_code IS DISTINCT FROM a.code
+                        OR l.account_type IS DISTINCT FROM a.account_type
+                        OR l.internal_group IS DISTINCT FROM a.internal_group)
+            SQL, [$connectionId]);
+
+            // A line that brings a tax to an account is not to be read before the account says so.
+            if ($moved > 0) {
+                AccountsThatCarryTax::mark($connectionId);
+            }
+
+            return $moved;
+        });
 
         return $fixed;
     }

@@ -21,11 +21,13 @@
 | Tax and readiness of a company | `Legal\Tower\KeptParts::tax/readiness($scope)`, the one door to both | anything `RestsOn` names changed, at most 10 min |
 | Findings of the heavy checks | `Quality\KeptFindings`, worked out by the job `WorkOutQualityFindings` | the next reading that changed something |
 | What a register lacks | `App\Providers\Legal\WhatRecordsLack` | a record or the trail moved |
+| Whether an account of the chart carries a tax | `accounting_accounts.carries_tax`, `Business\AccountsThatCarryTax` | given with the page that brings a tax, taken back by the pass after a reading. Nothing there means nobody has looked, and the lines are closed |
 | Rates by day | table `currency_rate_days` | a rate changed |
 
 - **One number for each Odoo account.** `KpiCacheVersion::of($connectionIds)` or `::ofCompanies($ids)` in a key; `::changedAt([$account, …])` says when the last record of it really changed. A reading that brought nothing moves neither, and one account leaves the answers of the other alone. What is written by hand moves the number of the installation (`Providers\Intelligence\FiguresRestOn`).
 - Every one of them says **when it was worked out**, and its page shows it.
 - Within one request: `Support\ReadOnce::of($what, $read)`, and under the legal scope `LegalEntityContext::once($what, $read)`, whose key holds the reader and the companies in view. Neither remembers in a request that writes.
+- Lines of the ledger by kind: `LedgerDisclosure::countedByKind()` once, then `openOf()` and `withheldOf()` from its answer, and `first()` for the page. Never `kindOf()` over the whole ledger for each of the three.
 - Only plain arrays can be kept (`cache.serializable_classes` is false). What a key has to hold: `sec` §7.
 - **A long file** is written by a worker: over `EXPORT_INLINE_ROWS` lines the answer is 202 and the file appears among the exports. A new kind of file is made by a class that carries `Reporting\MadeLater` (`makes`, `isStillTheirs`, `finish`); the web takes it with `ExportsMenu`, the phone with `WaitedFile`.
 

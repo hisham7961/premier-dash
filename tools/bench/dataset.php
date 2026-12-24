@@ -1501,6 +1501,12 @@ printf(
 // pick sequential scans over perfectly good indexes while they are missing. Skipping this makes
 // every figure below pessimistic in a way that has nothing to do with the application.
 
+// Which accounts carry a tax is said by the passes after a reading, and nothing here was read. Before the
+// statistics, because the ledger asks it of every account.
+foreach ($connection->table('odoo_connections')->pluck('id') as $id) {
+    App\Domain\Business\AccountsThatCarryTax::mark((int) $id);
+}
+
 echo "\nAnalysing\n";
 $t0 = hrtime(true);
 $connection->statement('vacuum analyze');

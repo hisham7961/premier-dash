@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\AccountingEntryLine;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -147,23 +148,31 @@ final class LedgerController extends Controller
         }
 
         // Counted before the search is applied: how many closed lines hold a word would say that it is there.
-        $withheld = LedgerDisclosure::withheldOf(clone $query, $byCompany);
+        $counted = LedgerDisclosure::countedByKind(clone $query);
+        $withheld = LedgerDisclosure::withheldOf($counted, $byCompany);
 
-        $query
-            ->when($request->filled('search'), function ($q) use ($request): void {
-                $term = '%'.$request->string('search')->trim()->value().'%';
-                $q->where(fn ($inner) => $inner
-                    ->where('name', 'ilike', $term)
-                    ->orWhere('move_name', 'ilike', $term)
-                    ->orWhere('account_code', 'ilike', $term)
-                    // The counterparty is searched through the relation, because the name is not
-                    // denormalised onto this table the way it is on orders and invoices.
-                    ->orWhereHas('partner', fn ($p) => $p->where('name', 'ilike', $term)));
-            });
+        if ($request->filled('search')) {
+            $term = '%'.$request->string('search')->trim()->value().'%';
+            $query->where(fn ($inner) => $inner
+                ->where('name', 'ilike', $term)
+                ->orWhere('move_name', 'ilike', $term)
+                ->orWhere('account_code', 'ilike', $term)
+                // The counterparty is searched through the relation, because the name is not
+                // denormalised onto this table the way it is on orders and invoices.
+                ->orWhereHas('partner', fn ($p) => $p->where('name', 'ilike', $term)));
+            $counted = LedgerDisclosure::countedByKind(clone $query);
+        }
 
-        LedgerDisclosure::narrowByCompany($query, array_intersect_key($byCompany, array_flip($segments)));
-
-        $page = ListQuery::apply($query, $request, self::SORTABLE, 'date');
+        $shown = array_intersect_key($byCompany, array_flip($segments));
+        $page = ListQuery::apply(
+            LedgerDisclosure::first(
+                $query,
+                $shown,
+                static fn (Builder $lines): Builder => ListQuery::ordered($lines, $request, self::SORTABLE, 'date'),
+                ListQuery::reach($request),
+            ),
+            $request, self::SORTABLE, 'date', total: LedgerDisclosure::openOf($counted, $shown),
+        );
 
         return response()->json([
             'data' => collect($page->items())
