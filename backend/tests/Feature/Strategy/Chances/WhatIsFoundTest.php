@@ -31,6 +31,7 @@ use App\Models\StrategyOpportunityLook;
 use App\Models\StrategyParty;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\Support\ChancesInACompany;
 use Tests\TestCase;
@@ -60,6 +61,46 @@ final class WhatIsFoundTest extends TestCase
         self::assertSame('done', $this->findChances()?->came_to['state']);
         self::assertSame($count, $this->unattended($this->ours, static fn (): int => StrategyOpportunity::query()->count()));
         self::assertSame(1, $this->unattended($this->ours, fn (): int => $this->chance('bundle')->signs()->count()));
+    }
+
+    /** A shop, a house of plans, and one that is both. Each is told of what its own kind of business can make something of. */
+    public function test_a_shop_a_house_of_plans_and_one_that_is_both_each_hear_of_their_own_kind(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        // Goods lie in store and are bought together. Eight plans are paid by the month and come up within the month.
+        $goods = function (): void {
+            $this->baskets();
+            $this->mirror('ours')->stock('40', '400.000');
+        };
+        $plans = function (): void {
+            foreach (range(1, 8) as $one) {
+                $order = $this->mirror('ours')->subscription('P/'.$one, ['2026-04-0'.$one => ['3_progress', '50.000']], $this->mirror('ours')->partner('Invented member '.$one));
+                DB::table('sales_orders')->where('id', $order->id)->update(['next_invoice_date' => '2026-07-1'.$one, 'subscription_end_date' => '2026-07-2'.$one]);
+            }
+
+            $this->mirror('ours')->readEverything();
+        };
+        $heard = function (): array {
+            $this->laterBy(1);
+            $this->assertSame('done', $this->findChances()?->came_to['state']);
+            $answers = $this->answers();
+
+            return [$answers['bought_together'], $answers['upcoming_renewals'], $answers['excess_inventory'] === 'does_not_apply'];
+        };
+
+        $this->unattended($this->ours, $plans);
+        $this->assertSame(['nothing', 'found', true], $heard());
+        $this->assertSame([false, true], [$this->chance('bundle') !== null, $this->chance('renewal') !== null]);
+
+        $goods();
+        $this->assertSame(['found', 'found', false], $heard());
+        $this->assertNotNull($this->chance('bundle'));
+
+        DB::table('subscription_observations')->delete();
+        DB::table('sales_order_items')->whereIn('sales_order_id', DB::table('sales_orders')->where('is_subscription', true)->select('id'))->delete();
+        DB::table('sales_orders')->where('is_subscription', true)->delete();
+        $this->assertSame(['found', 'does_not_apply', false], $heard());
     }
 
     public function test_what_was_turned_down_stays_down_until_something_much_larger_is_seen_and_then_it_says_what(): void
