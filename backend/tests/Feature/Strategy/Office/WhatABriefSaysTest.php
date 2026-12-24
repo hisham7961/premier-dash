@@ -98,6 +98,10 @@ final class WhatABriefSaysTest extends TestCase
         $this->assertSame('strategy_office.books.more_day', $sales['said']->key, (string) json_encode(self::said($read)));
         $this->assertSame('50.0', $sales['said']->with['percent']);
         $this->assertNotSame([], $sales['evidence_ids']);
+        $meeting = $this->callAs($this->insider, 'POST', $this->officeAt('/meetings'))->assertCreated();
+        $rows = array_column($meeting->json('data.brief.evidence.rows'), 'id');
+        $this->assertSame([], array_diff(array_merge(...array_column(array_merge(...array_column($meeting->json('data.answers'), 'facts')), 'evidence_ids')), $rows), 'The meeting brings along what its points rest on.');
+        $this->assertContains($sales['evidence_ids'][0], $rows);
         $this->assertNotSame([], $read->lines, 'And the line it stands at the end of.');
         $source = $this->callAs($this->insider, 'GET', $this->officeAt('/briefs/'.$read->brief->id))->assertOk()->json('data.rests_on.sources.0');
         $this->assertSame(['invoices', 'الفواتير', 'up to date'], [$source['source'], $source['name']['text_ar'], $source['state_said']['text']]);

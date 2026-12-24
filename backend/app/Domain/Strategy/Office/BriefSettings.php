@@ -57,6 +57,8 @@ final readonly class BriefSettings
     }
 
     /**
+     * A form sends back what it was given: the day that is kept already is no news, and is taken even once it has gone.
+     *
      * @param  array<string, mixed>  $said  only what changes
      * @return array{0: StrategyBriefSetting, 1: list<string>}
      */
@@ -64,7 +66,9 @@ final readonly class BriefSettings
     {
         $problems = [];
 
-        if (($said['paused_until'] ?? null) !== null && $said['paused_until'] < $this->clock->today(LegalEntity::query()->findOrFail($company))->toDateString()) {
+        $paused = $said['paused_until'] ?? null;
+
+        if ($paused !== null && $paused < $this->today($company) && $paused !== $this->of($company, $person)->paused_until?->toDateString()) {
             $problems[] = 'the_day_has_gone';
         }
 
@@ -99,6 +103,19 @@ final readonly class BriefSettings
 
             return [$setting->refresh(), []];
         });
+    }
+
+    /** Until when nobody writes to them. A pause that is over is none. */
+    public function pausedUntil(StrategyBriefSetting $setting): ?string
+    {
+        $day = $setting->paused_until?->toDateString();
+
+        return $day === null || $day < $this->today((int) $setting->legal_entity_id) ? null : $day;
+    }
+
+    private function today(int $company): string
+    {
+        return $this->clock->today(LegalEntity::query()->findOrFail($company))->toDateString();
     }
 
     /**

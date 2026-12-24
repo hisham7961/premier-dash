@@ -78,14 +78,16 @@ final class OfficeController extends Controller
 
     public function settings(Request $request, LegalEntity $entity, BriefSettings $settings, ChannelRegistry $channels): JsonResponse
     {
-        return response()->json(['data' => [...OfficeAnswer::settings($settings->of((int) $entity->id, $request->user())), 'zone' => $request->user()->effectiveTimezone(), 'channels' => $channels->describe()]]);
+        $its = $settings->of((int) $entity->id, $request->user());
+
+        return response()->json(['data' => [...OfficeAnswer::settings($its, $settings->pausedUntil($its)), 'zone' => $request->user()->effectiveTimezone(), 'channels' => $channels->describe()]]);
     }
 
     public function update(SetBriefingRequest $request, LegalEntity $entity, BriefSettings $settings): JsonResponse
     {
         [$setting, $problems] = $settings->set((int) $entity->id, $request->user(), $request->validated());
 
-        return $problems === [] ? response()->json(['data' => OfficeAnswer::settings($setting)]) : Refusal::because($problems, 'strategy_office');
+        return $problems === [] ? response()->json(['data' => OfficeAnswer::settings($setting, $settings->pausedUntil($setting))]) : Refusal::because($problems, 'strategy_office');
     }
 
     public function people(Request $request, LegalEntity $entity, BriefSettings $settings): JsonResponse
