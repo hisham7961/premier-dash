@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Support\Reading\Folded;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -54,13 +55,19 @@ class TwoFactor
 
     public function verify(string $secret, string $code): bool
     {
-        $code = preg_replace('/\s+/', '', $code) ?? '';
+        $code = self::digitsOf($code);
 
         if ($secret === '' || ! preg_match('/^\d{6}$/', $code)) {
             return false;
         }
 
         return (bool) $this->google2fa->verifyKey($secret, $code, self::WINDOW);
+    }
+
+    /** A code as it was typed or pasted, in the digits of either keyboard. */
+    public static function digitsOf(string $typed): string
+    {
+        return preg_replace('/\s+/', '', Folded::text($typed)) ?? '';
     }
 
     /**
@@ -92,7 +99,7 @@ class TwoFactor
      */
     public function consumeRecoveryCode(User $user, string $candidate): bool
     {
-        $candidate = strtoupper(trim($candidate));
+        $candidate = strtoupper(trim(Folded::text($candidate)));
 
         foreach ((array) ($user->two_factor_recovery_codes ?? []) as $hash) {
             if (is_string($hash) && Hash::check($candidate, $hash)) {
