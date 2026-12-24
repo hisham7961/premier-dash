@@ -80,7 +80,7 @@ final readonly class ResearchSpendView
             'sources' => $this->sources($company, $thisMonth, $usage, $inForce, $month),
             'pauses' => $this->pausesOf($company),
             'budgets' => $this->budgetsOf($company, $inForce, $reader),
-            'choices' => ['modules' => array_map(self::module(...), ResearchModule::ALL), 'sources' => $this->sourcesToChoose()],
+            'choices' => ['modules' => array_map(self::module(...), ResearchModule::ALL), 'sources' => $this->sourcesToChoose(), 'currencies' => array_values(array_unique(array_filter(['USD', $this->books->of($company)->currency])))],
             'may' => [
                 'manage' => $reader->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH),
                 'at_once' => (bool) $reader->is_owner,
