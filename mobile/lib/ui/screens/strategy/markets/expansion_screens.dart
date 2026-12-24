@@ -16,6 +16,7 @@ import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/coded.dart';
 import '../parts/compare.dart';
 import '../parts/decide.dart';
+import '../parts/former.dart';
 import '../parts/listing.dart';
 import '../parts/narrowed.dart';
 import '../parts/said.dart';
@@ -486,6 +487,7 @@ class EntryScreen extends StatelessWidget {
         Align(alignment: AlignmentDirectional.centerStart, child: desk.state(one['state'])),
         if (desk.byAndAt(one['decided_by'], one['decided_at']) case final by?) ProseText(by),
         if (one['decided_because'] case final String why) QuoteText(why),
+        FormerAnswers(one['answered_before']),
         SaidLines(one['note_on_approval'], isQuiet: true),
         // What is decided on is the newest, and that is not what is read here.
         if (desk.mayPrepare && !isPast) _acts(desk, one),

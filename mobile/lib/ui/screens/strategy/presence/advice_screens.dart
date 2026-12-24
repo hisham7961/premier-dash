@@ -16,6 +16,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/asking.dart';
+import '../parts/former.dart';
 import '../parts/law_link.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -190,6 +191,7 @@ class OneAdviceScreen extends StatelessWidget {
         ProseText(t('priority', {'n': countOf(context, one['priority'])})),
         DecidedNote(one),
         if (one['because'] case final String why) QuoteText(why),
+        FormerAnswers(one['answered_before']),
         SaidLines(one['why'], title: t('why')),
         if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
         if (reader.mayPrepare)

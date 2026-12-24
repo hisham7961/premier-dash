@@ -84,13 +84,6 @@ void _takeWhatIsTheApps(FiltersController filters, Map<String, String> said) {
       when currency != filters.currency && RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
     filters.setCurrency(currency);
   }
-  final range = said['range'];
-  if (FiltersController.presets.contains(range) && range != filters.preset) {
-    filters.setPreset(range!);
-  } else if (range == 'custom') {
-    final day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
-    if (!day.hasMatch(said['start'] ?? '') || !day.hasMatch(said['end'] ?? '')) return;
-    final (start, end) = (DateTime.tryParse(said['start']!), DateTime.tryParse(said['end']!));
-    if (start != null && end != null && !end.isBefore(start)) filters.setCustom(start, end);
-  }
+  // Its companies are the center's own, and stand in the address under another name.
+  filters.follow({...said}..remove('companies'));
 }

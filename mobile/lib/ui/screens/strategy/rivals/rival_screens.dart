@@ -136,6 +136,12 @@ class _RivalScreenState extends State<RivalScreen> {
               key,
           confidence: mapOrNull(rival['confidence']),
         ),
+        // It stands with the figure it is about, before what the figure means.
+        if (fit['out_of_date'] != null)
+          NoteBox(
+            tone: Urgency.warning,
+            lines: [?sentenceOf(Strings.of(context), fit['out_of_date'])],
+          ),
         ListNote(t('fitNote')),
       ],
       _KnownSides(rival, onOpen: _go),
@@ -272,27 +278,41 @@ class _Who extends StatelessWidget {
     ];
     final aliases = [for (final one in listOf(rival['aliases'])) isolated('$one')];
     final small = Theme.of(context).textTheme.bodySmall;
+    final terms = mapOf(rival['terms']);
+    final disputed = listOf(terms['disputed']);
+    String termsOf(Json one) => '${word('tax', one['tax'])}. ${word('shipping', one['shipping'])}';
+    Widget said(Json one) => ProseText(
+      t('saidBy', {
+        'name': isolated('${one['by'] ?? t('somebody')}'),
+        'day': dayOf(context, one['at']) ?? strings('strategy.parts.notKnown'),
+      }),
+      style: small,
+    );
 
     return SectionCard(
       title: t('who'),
       child: PartsBelow(spacing: 0, [
         FactRow(t('kind'), value: codedOf(strings, kind)),
-        ProseText(
-          isSaid
-              ? t('saidBy', {
-                  'name': isolated('${kind['said_by'] ?? t('somebody')}'),
-                  'day': dayOf(context, kind['said_at']) ?? strings('strategy.parts.notKnown'),
-                })
-              : t('workedOut'),
-          style: small,
-        ),
+        if (isSaid)
+          said({'by': kind['said_by'], 'at': kind['said_at']})
+        else
+          ProseText(t('workedOut'), style: small),
+        if (sentenceOf(strings, workedKindOfBefore(kind)) case final before?)
+          NoteBox(tone: Urgency.warning, lines: [before]),
         if (isSaid && kind['said_because'] is String)
           QuoteText('${kind['said_because']}')
         else
           SaidLines(kind['because'], isQuiet: true),
         if (isSaid && worked != null && worked != kind['value']) ...[
           FactRow(t('reckoned'), value: word('kinds', worked)),
+          if (sentenceOf(strings, kind['out_of_date']) case final before?)
+            NoteBox(tone: Urgency.warning, lines: [before]),
           SaidLines(kind['worked_out_because'], isQuiet: true),
+        ],
+        for (final other in rowsOf(kind['also_said'])) ...[
+          FactRow(t('alsoSaid'), value: codedOf(strings, other)),
+          said(other),
+          if (other['because'] case final String why) QuoteText(why),
         ],
         FactRow(
           t('markets'),
@@ -303,9 +323,28 @@ class _Who extends StatelessWidget {
         if (rival['scope'] case final String scope) FactRow(t('scope'), value: isolated(scope)),
         FactRow(
           t('terms'),
-          value: '${word('tax', rival['tax'])}. ${word('shipping', rival['shipping'])}',
+          value: [
+            for (final term in const ['tax', 'shipping'])
+              disputed.contains(term)
+                  ? t('twoAnswers', {'said': _answersOn(strings, rival, term)})
+                  : '${word(term, rival[term])}.',
+          ].join(' '),
         ),
-        ProseText(t('termsNote'), style: small),
+        if (terms['said_by'] != null) said({'by': terms['said_by'], 'at': terms['said_at']}),
+        if (disputed.isNotEmpty)
+          NoteBox(tone: Urgency.warning, lines: [t('termsDisputed')])
+        else
+          ProseText(t('termsNote'), style: small),
+        for (final other in rowsOf(terms['also_said'])) ...[
+          FactRow(
+            t('alsoSaid'),
+            value: [
+              termsOf(other),
+              if (other['scope'] case final String scope) isolated(scope),
+            ].join(' '),
+          ),
+          said(other),
+        ],
         if (aliases.isNotEmpty) FactRow(t('aliases'), value: beside(strings, aliases)),
         if (webAddress(rival['address']) case final address?) ...[
           FactRow(t('address'), child: AddressLine(address)),
@@ -321,6 +360,10 @@ class _Who extends StatelessWidget {
     String ask(String key) => rivalSays(context, 'forms.$key');
     final kind = mapOf(rival['kind']);
     final id = idOf(rival['id']);
+    final disputed = listOf(mapOf(rival['terms'])['disputed']);
+    String? both(String term) => disputed.contains(term)
+        ? rivalSays(context, 'overview.twoToSettle', {'said': _answersOn(strings, rival, term)})
+        : null;
 
     return [
       actAsking(
@@ -344,20 +387,23 @@ class _Who extends StatelessWidget {
         body: t('changeTermsNote'),
         action: strings('app.save'),
         held: {
-          for (final key in const ['tax', 'shipping', 'scope']) key: rival[key],
+          // What two answers stand on is left open: whoever saves says which one holds.
+          for (final key in const ['tax', 'shipping', 'scope'])
+            if (!disputed.contains(key)) key: rival[key],
         },
         asks: (_) => [
           FormAsk.choice(
             'tax',
             ask('tax'),
             choicesOf(strings, 'tax', ['included', 'excluded', 'unknown']),
-            hint: ask('hints.tax'),
+            hint: [?both('tax'), ask('hints.tax')].join(' '),
             required: true,
           ),
           FormAsk.choice(
             'shipping',
             ask('shipping'),
             choicesOf(strings, 'shipping', ['included', 'extra', 'unknown']),
+            hint: both('shipping'),
             required: true,
           ),
           FormAsk.words('scope', ask('scope'), hint: ask('hints.scope'), lines: 2),
@@ -367,6 +413,14 @@ class _Who extends StatelessWidget {
     ];
   }
 }
+
+/// The answers that stand against each other on a [term] of their prices, one time each.
+String _answersOn(Strings strings, Json rival, String term) => beside(strings, [
+  for (final said in {
+    for (final one in [rival, ...rowsOf(mapOf(rival['terms'])['also_said'])]) one[term],
+  })
+    if (said != null && said != 'unknown') strings('strategy.rivals.words.$term.$said'),
+]);
 
 /// How much is known of each side of them. What is missing was not seen, which does not mean there is none.
 class _KnownSides extends StatelessWidget {

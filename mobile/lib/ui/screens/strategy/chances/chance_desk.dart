@@ -217,6 +217,7 @@ class PaperRow extends StatelessWidget {
         if (((one['round'] as num?) ?? 1) > 1) t('round', {'n': desk.count(one['round'])}),
         if (one['written_on'] case final String at)
           t('writtenAs', {'n': desk.count(one['version']), 'when': desk.time(at)}),
+        if (one['out_of_date'] != null) sentenceOf(desk.strings, one['out_of_date']),
       ],
       onTap: desk.tap(context, '/strategy/papers/${one['id']}'),
     );

@@ -283,8 +283,12 @@ const Map<String, String> marketsEn = {
   'strategy.markets.partner.wasValid': 'Held until {day}',
   'strategy.markets.partner.ranOut': 'Has run out',
   'strategy.markets.partner.answeredBy': '{name}, {day}',
-  'strategy.markets.partner.papers': 'Papers are added with the company knowledge.',
-  'strategy.markets.partner.toPapers': 'Open it',
+  'strategy.markets.partner.somebody': 'Somebody',
+  'strategy.markets.partner.alsoWritten': 'Written before two were joined',
+  'strategy.markets.partner.alsoSaid':
+      'Answered otherwise before two partners were joined: {what}, by {name} on {day}. {why}',
+  'strategy.markets.partner.papers':
+      'What an answer about this business can rest on: a contract, a licence, a catalogue.',
   'strategy.markets.partner.contact': 'Public business contact',
   'strategy.markets.partner.contactNote':
       'Only what the business publishes itself. Nothing is sent from here.',
@@ -349,6 +353,7 @@ const Map<String, String> marketsEn = {
   'strategy.markets.phone.law': 'Law: {state}',
   'strategy.markets.phone.asLinked': 'as in the link',
   'strategy.markets.phone.noRange': 'No range can be given for these years.',
+  'strategy.markets.phone.earlierYears': 'Years before ({n})',
   'strategy.markets.phone.offerGone': 'An offer the profile no longer has',
   'strategy.markets.phone.setAside': 'Set aside',
   'strategy.markets.phone.gone': 'Suggestions nothing speaks for any more',
@@ -363,8 +368,7 @@ const Map<String, String> marketsEn = {
   'strategy.markets.phone.papersOnTheWeb':
       'A paper is written, revised and tried with other numbers on the web.',
   'strategy.markets.phone.partnersOnTheWeb': 'A business is added on the web.',
-  'strategy.markets.phone.partnerOnTheWeb':
-      'What it handles, its channels, risks and contact are entered on the web.',
+  'strategy.markets.phone.partnerOnTheWeb': 'What it handles, its channels, risks and contact are entered on the web, and a paper is brought there.',
 };
 
 const Map<String, String> marketsAr = {
@@ -641,8 +645,12 @@ const Map<String, String> marketsAr = {
   'strategy.markets.partner.wasValid': 'كانت سارية حتى {day}',
   'strategy.markets.partner.ranOut': 'انتهت صلاحيتها',
   'strategy.markets.partner.answeredBy': '{name}، {day}',
-  'strategy.markets.partner.papers': 'تُضاف المستندات من صفحة معرفة الشركة.',
-  'strategy.markets.partner.toPapers': 'فتح الصفحة',
+  'strategy.markets.partner.somebody': 'شخص ما',
+  'strategy.markets.partner.alsoWritten': 'ما كُتب قبل الضم',
+  'strategy.markets.partner.alsoSaid':
+      'إجابة أخرى قبل ضم شريكين اثنين: {what}، سجّلها {name} في {day}. {why}',
+  'strategy.markets.partner.papers':
+      'ما يمكن أن يستند إليه الجواب عن هذه المنشأة: عقد أو ترخيص أو كتالوج.',
   'strategy.markets.partner.contact': 'وسيلة التواصل العامة',
   'strategy.markets.partner.contactNote': 'ما تنشره المنشأة بنفسها فقط. ولا يُرسل شيء من هنا.',
   'strategy.markets.partner.contactSeen': 'شوهدت على {page} في {day}',
@@ -705,6 +713,7 @@ const Map<String, String> marketsAr = {
   'strategy.markets.phone.law': 'القانون: {state}',
   'strategy.markets.phone.asLinked': 'كما في الرابط',
   'strategy.markets.phone.noRange': 'لا يمكن تحديد مدى لهذه السنوات.',
+  'strategy.markets.phone.earlierYears': 'السنوات الأسبق ({n})',
   'strategy.markets.phone.offerGone': 'عرض لم يعد في ملف الشركة',
   'strategy.markets.phone.setAside': 'الموضوعة جانباً',
   'strategy.markets.phone.gone': 'اقتراحات لم يعد هناك ما يدعمها',
@@ -718,7 +727,7 @@ const Map<String, String> marketsAr = {
   'strategy.markets.phone.papersOnTheWeb': 'تُكتَب الورقة وتُعدَّل وتُجرَّب بأرقام أخرى على الويب.',
   'strategy.markets.phone.partnersOnTheWeb': 'تُضاف المنشأة على الويب.',
   'strategy.markets.phone.partnerOnTheWeb':
-      'تُدخَل على الويب بنوده وقنواته ومخاطره وجهة التواصل معه.',
+      'تُدخَل على الويب بنوده وقنواته ومخاطره وجهة التواصل معه، ومنه تُرفع المستندات.',
   'strategy.markets.units.daysZero': '{n} يوم',
   'strategy.markets.units.daysTwo': 'يومان',
   'strategy.markets.units.daysFew': '{n} أيام',
