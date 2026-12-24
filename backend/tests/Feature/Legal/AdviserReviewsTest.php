@@ -147,6 +147,23 @@ final class AdviserReviewsTest extends TestCase
         $this->says($review, 'reviewed')->assertUnprocessable()->assertJsonPath('problems', ['review_is_settled']);
     }
 
+    #[Test]
+    public function a_report_given_to_them_goes_by_its_name_and_is_the_file_and_nothing_else(): void
+    {
+        [$given, $kept] = [$this->report(), $this->report()];
+        $this->callAs($this->owner, 'POST', $this->desk('/assignments'), ['kind' => 'report', 'subject_ids' => [(int) $given->id]])->assertCreated();
+
+        $listed = $this->callAs($this->owner, 'GET', $this->desk('/assignments'))->assertOk()->json('data');
+        self::assertStringContainsString('Compliance report', (string) json_encode($listed));
+        $file = $this->callAs($this->adviser, 'GET', $this->portal('reports/'.$given->id.'/file'))->assertOk();
+        self::assertStringContainsString('Compliance report-', (string) $file->headers->get('content-disposition'));
+        self::assertSame($given->content_sha256, hash('sha256', $file->streamedContent()));
+
+        $this->callAs($this->adviser, 'GET', $this->portal('reports/'.$kept->id.'/file'))->assertNotFound();
+        $this->engagement->update(['may_take_copies' => false]);
+        $this->callAs($this->adviser, 'GET', $this->portal('reports/'.$given->id.'/file'))->assertForbidden();
+    }
+
     // ── A name under a rule or a report ───────────────────────────────────────────────
 
     #[Test]

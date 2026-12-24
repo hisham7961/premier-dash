@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Access\AdviserAssignments;
 use App\Domain\Legal\Modules\Reports\ComplianceReports;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Reporting\ExportNames;
 use App\Models\AdviserAssignment;
 use App\Models\ReportExport;
 use App\Models\User;
