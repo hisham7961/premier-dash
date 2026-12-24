@@ -50,7 +50,7 @@ trait PlansWorld
             StrategyProfileVersion::make($company, [
                 Section::ACTIVITIES => [self::says('activity:care', 'Personal care')],
                 Section::OFFERS => [self::says('offer:cream', ['name' => 'Rose cream', 'kind' => 'product'])],
-                Section::MARKETS => array_map(static fn (string $country, string $state): Statement => self::says('market:'.strtolower($country), ['country' => $country, 'state' => $state], $country), array_keys($markets), array_values($markets)),
+                Section::MARKETS => array_map(static fn (string $country, string $state): Statement => self::says('market:'.strtolower($country), ['country' => $country, 'state' => $state]), array_keys($markets), array_values($markets)),
                 ...$more,
             ], $this->owner);
 

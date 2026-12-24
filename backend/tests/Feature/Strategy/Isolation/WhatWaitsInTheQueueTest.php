@@ -13,6 +13,10 @@ use App\Domain\Research\SearchAnswer;
 use App\Domain\Research\SearchRequest;
 use App\Domain\Research\WebSearch;
 use App\Domain\Strategy\Contracts\TakesATurn;
+use App\Domain\Strategy\Presence\PresenceAtWork;
+use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Profile\Statement;
+use App\Domain\Strategy\Standing;
 use App\Jobs\Strategy\CarryOnResearch;
 use App\Jobs\Strategy\HoldTheBoard;
 use App\Jobs\Strategy\LookAgain;
@@ -21,10 +25,17 @@ use App\Jobs\Strategy\LookAtAPlace;
 use App\Jobs\Strategy\LookAtMarkets;
 use App\Jobs\Strategy\LookAtRivals;
 use App\Jobs\Strategy\LookAtTheBrowser;
+use App\Jobs\Strategy\MatchFindsAgain;
 use App\Jobs\Strategy\TakeATurn;
 use App\Jobs\Strategy\TakeInAPageAboutUs;
 use App\Jobs\Strategy\TakeInAPublicPage;
+use App\Jobs\Strategy\ThinkOfPresence;
+use App\Jobs\Strategy\WorkOutChancesAgain;
 use App\Jobs\Strategy\WriteABrief;
+use App\Models\ResearchHost;
+use App\Models\ResearchPage;
+use App\Models\ResearchPageVersion;
+use App\Models\StrategyProfileVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -45,6 +56,9 @@ final class WhatWaitsInTheQueueTest extends TestCase
 {
     use FillsTheCenter;
     use RefreshDatabase;
+
+    /** What a kind of work calls whoever asked for it. */
+    private const NAMES_A_PERSON = '/user|asked|person|by$/i';
 
     /** @var \ArrayObject<int, string> what was asked for outside */
     private \ArrayObject $asked;
@@ -125,6 +139,9 @@ final class WhatWaitsInTheQueueTest extends TestCase
         yield 'an address of ours' => [LookAtAnAsset::class, P::STRATEGY_MANAGE_ASSETS];
         yield 'a meeting of the board' => [HoldTheBoard::class, P::STRATEGY_PREPARE];
         yield 'a brief' => [WriteABrief::class, P::STRATEGY_PREPARE];
+        yield 'finds held against what we sell' => [MatchFindsAgain::class, P::STRATEGY_EVALUATE_SOURCES];
+        yield 'what our presence says' => [ThinkOfPresence::class, P::STRATEGY_PREPARE];
+        yield 'opportunities worked out again' => [WorkOutChancesAgain::class, P::STRATEGY_PREPARE];
     }
 
     /** @param  class-string  $kind */
@@ -132,7 +149,7 @@ final class WhatWaitsInTheQueueTest extends TestCase
     #[DataProvider('workSomebodyAsksFor')]
     public function what_somebody_asked_for_is_done_only_while_they_may_still_ask_for_it(string $kind, string $permission): void
     {
-        $everything = [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES, P::STRATEGY_MANAGE_WATCHLISTS, P::STRATEGY_MANAGE_ASSETS, P::STRATEGY_PREPARE];
+        $everything = [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES, P::STRATEGY_MANAGE_WATCHLISTS, P::STRATEGY_MANAGE_ASSETS, P::STRATEGY_EVALUATE_SOURCES, P::STRATEGY_PREPARE];
         $person = $this->letInto($this->userWith($everything, [$this->books['gulf']->id, $this->books['riyadh']->id]));
         $this->fill($this->twoBooks, 100_000);
         $this->askedBy($person);
@@ -160,7 +177,7 @@ final class WhatWaitsInTheQueueTest extends TestCase
 
         foreach (self::kindsOfWork() as [$kind]) {
             foreach ((new \ReflectionMethod($kind, '__construct'))->getParameters() as $one) {
-                if (preg_match('/user|asked|person|by$/i', $one->getName()) === 1) {
+                if (preg_match(self::NAMES_A_PERSON, $one->getName()) === 1) {
                     $named[] = $kind;
                 }
             }
@@ -195,6 +212,25 @@ final class WhatWaitsInTheQueueTest extends TestCase
         DB::table('strategy_board_voices')->delete();
         DB::table('strategy_board_sessions')->update(['called_by' => $person->id]);
         DB::table('strategy_markets')->where('id', 100_001)->update(['kind' => 'country', 'country' => 'KW']);
+        DB::table('strategy_opportunities')->update(['worked_at' => null]);
+        $this->thereIsSomethingToThinkOver();
+    }
+
+    /** A site of ours in the profile, a look at it that has had its time, and a shop that was found and read. */
+    private function thereIsSomethingToThinkOver(): void
+    {
+        $site = new Statement('assets.shop', ['kind' => 'website', 'address' => 'https://quay.example.test/', 'name' => 'Our shop'], Standing::OWNER_STATED);
+        $this->unattended($this->twoBooks, fn () => StrategyProfileVersion::make($this->twoBooks, [Section::ASSETS => [$site]], $this->owner));
+        DB::table('strategy_site_checks')->update(['checked_at' => now()->subDays(PresenceAtWork::KEPT_DAYS + 1)]);
+
+        $address = 'https://harbour.example.test/';
+        $host = ResearchHost::query()->create(['host' => 'harbour.example.test']);
+        $page = ResearchPage::query()->create(['address_digest' => hash('sha256', $address), 'research_host_id' => $host->id, 'address' => $address]);
+        $read = ResearchPageVersion::query()->create([
+            'research_page_id' => $page->id, 'number' => 1, 'because' => 'first', 'kind' => 'html', 'access' => 'plain', 'wording_digest' => hash('sha256', 'words'),
+            'facts_digest' => hash('sha256', 'facts'), 'bytes' => 10, 'extraction' => 1, 'observed_at' => now(),
+        ]);
+        DB::table('strategy_finds')->update(['kind' => 'competitor', 'versions' => json_encode([$read->id])]);
     }
 
     /** @return list<object> of one kind, with each number of a record in the place of every number it takes */
@@ -205,12 +241,14 @@ final class WhatWaitsInTheQueueTest extends TestCase
         }
 
         $given = [];
+        $asks = null;
 
         foreach ((new \ReflectionMethod($kind, '__construct'))->getParameters() as $at => $one) {
+            $asks = $one->allowsNull() && preg_match(self::NAMES_A_PERSON, $one->getName()) === 1 ? $one->getName() : $asks;
             $given[$one->getName()] = match (true) {
                 $at === 0 => $company,
                 $kind === TakeInAPageAboutUs::class && $one->getName() === 'versionId' => null,
-                preg_match('/user|asked|person|by$/i', $one->getName()) === 1 => $person ?? (int) $this->insider->id,
+                preg_match(self::NAMES_A_PERSON, $one->getName()) === 1 => $person ?? (int) $this->insider->id,
                 in_array((string) $one->getType(), ['int', '?int'], true) => $record,
                 $one->getName() === 'address' => 'https://quay.example.test/about-us',
                 $one->getName() === 'recordType' => null,
@@ -220,9 +258,12 @@ final class WhatWaitsInTheQueueTest extends TestCase
             };
         }
 
-        return $kind === TakeInAPublicPage::class
-            ? array_map(static fn (string $type): object => new $kind(...['recordType' => $type] + $given), TakeInAPublicPage::KNOWS)
-            : [new $kind(...$given)];
+        if ($kind === TakeInAPublicPage::class) {
+            return array_map(static fn (string $type): object => new $kind(...['recordType' => $type] + $given), TakeInAPublicPage::KNOWS);
+        }
+
+        // Where nobody has to have asked, it is tried as what follows from a change as well.
+        return [new $kind(...$given), ...($person === null && $asks !== null ? [new $kind(...[$asks => null] + $given)] : [])];
     }
 
     /** @return array<string, int> in which tables of the center a number stands outside the company it is of */

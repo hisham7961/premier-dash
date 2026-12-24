@@ -54,7 +54,18 @@ final readonly class ProductCards
      */
     public function idsOf(int $account, array $numbers): array
     {
-        return DB::table('products')->where('odoo_connection_id', $account)->whereIn('odoo_id', $numbers)->orderBy('id')->pluck('id')->map(intval(...))->all();
+        return array_values($this->rowsOf($account, $numbers));
+    }
+
+    /**
+     * The same, each under its number in the account.
+     *
+     * @param  list<int>  $numbers
+     * @return array<int, int>
+     */
+    public function rowsOf(int $account, array $numbers): array
+    {
+        return DB::table('products')->where('odoo_connection_id', $account)->whereIn('odoo_id', $numbers)->orderBy('id')->pluck('id', 'odoo_id')->map(intval(...))->all();
     }
 
     /**

@@ -15,7 +15,7 @@ globalThis.sessionStorage = {
 };
 
 const { createPinia, setActivePinia } = await import('pinia');
-const { useFilterStore } = await import('./filters.js');
+const { canFollow, useFilterStore } = await import('./filters.js');
 
 function storeFor(search) {
     window.location.search = search;
@@ -38,6 +38,19 @@ test('a link that is followed shows its companies and its days, and only what th
     store.follow({ range: 'custom', start: '2026-02-31', end: '2026-03-01' }, granted, true);
     store.follow({}, granted, true);
     assert.deepEqual([store.companies, store.query.start], [[4, 5], '2026-07-04']);
+});
+
+test('the days of a link come with its companies or not at all', () => {
+    const store = storeFor('');
+    store.setCompanies([1]);
+    const before = [store.query.start, store.query.end, store.query.range];
+    const link = { companies: '4,5', range: 'custom', start: '2026-07-04', end: '2026-07-04' };
+
+    store.follow(link, [{ id: 1 }, { id: 4 }, { id: 5 }], false);
+    store.follow(link, [{ id: 1 }, { id: 4 }], true);
+    assert.deepEqual([store.companies, store.query.start, store.query.end, store.query.range], [[1], ...before]);
+    assert.ok(canFollow('4', [{ id: 4 }], false) && canFollow(undefined, [], false));
+    assert.ok(!canFollow('4,5', [{ id: 4 }, { id: 5 }], false));
 });
 
 test('a link that names a period opens on that period', () => {

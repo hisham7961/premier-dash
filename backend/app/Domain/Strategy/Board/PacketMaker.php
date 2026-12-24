@@ -179,6 +179,7 @@ final readonly class PacketMaker
                     $facts[] = new Fact(
                         $kind.'.'.$one->key, 'profile', Said::of('strategy_board.facts.'.$kind, ['words' => self::wordsOf($one)]), $one->standing, $one->needs,
                         Fact::markOf($one->value, $one->standing, $one->market), on: $one->on, evidenceIds: $one->evidenceIds, link: '/strategy/knowledge?section='.$kind.'s&entity='.$who->company->id,
+                        more: $kind === 'limit' && is_array($one->value) ? array_intersect_key($one->value, ['kind' => 1, 'amount' => 1, 'currency' => 1]) : [],
                     );
                 }
             }

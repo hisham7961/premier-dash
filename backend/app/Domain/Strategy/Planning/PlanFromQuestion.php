@@ -20,7 +20,6 @@ use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Profile\Gap;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Purpose;
-use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyParty;
 use App\Models\StrategyPlanVersion;
@@ -233,7 +232,7 @@ final readonly class PlanFromQuestion
      */
     private function work(array $asked, string $objective, string $theme, CarbonImmutable $today, CarbonImmutable $until, array $checks, array $places, Knowledge $who, \Closure $say): array
     {
-        $selling = array_filter(array_map(static fn (Statement $one): ?string => $one->market, $who->markets('present')));
+        $selling = $who->countries('present');
         $isNewPlace = array_diff($places, $selling) !== [] && $selling !== [];
         $first = $today->addMonthNoOverflow()->min($until);
         $lines = array_values(array_filter(['find_out', MeasuredBy::family($asked['metric']).'_first', MeasuredBy::family($asked['metric']).'_second', $isNewPlace ? 'new_place' : null]));
@@ -267,7 +266,7 @@ final readonly class PlanFromQuestion
     /** @return list<string> where the company sells, by its profile */
     private function ourPlaces(Knowledge $who): array
     {
-        return array_values(array_unique(array_filter(array_map(static fn (Statement $one): ?string => $one->market, $who->markets('present')))));
+        return $who->countries('present');
     }
 
     /** @return list<CarbonImmutable> the end of each quarter on the way, and the day itself */

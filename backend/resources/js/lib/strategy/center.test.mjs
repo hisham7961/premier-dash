@@ -66,6 +66,18 @@ test('what somebody may not open is not in their navigation, and without a page 
     assert.equal(strategyPageAt('/sales') ?? null, null);
 });
 
+test('the main menu has one entry for the law and one for strategy, and every page of either stands behind it', () => {
+    const entries = [...readFileSync(new URL('../../components/SideNav.vue', import.meta.url), 'utf8').matchAll(/\bto: '([^']+)'/g)].map(([, to]) => to);
+    assert.ok(entries.length > 40);
+
+    for (const center of ['/legal', '/strategy']) {
+        assert.deepEqual(entries.filter((to) => to === center || to.startsWith(`${center}/`)), [center]);
+    }
+
+    const elsewhere = [...PAGES.values()].filter(({ id, address }) => id.startsWith('strategy.') && !address.startsWith('/strategy'));
+    assert.deepEqual(elsewhere, []);
+});
+
 test('a page within another is marked in the navigation at the entry it stands behind, whatever its address', () => {
     for (const [path, id] of [['/strategy/watched/4', 'strategy.watchlists'], ['/strategy/exclusions', 'strategy.finds'], ['/strategy/research/runs/1', 'strategy.research']]) {
         assert.equal(strategyPageAt(path)?.id, id, path);

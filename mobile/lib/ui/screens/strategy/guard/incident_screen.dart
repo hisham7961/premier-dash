@@ -19,6 +19,7 @@ import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../planning_decisions.dart' show typedIn;
 import '../parts/asked_acts.dart';
 import '../parts/record.dart';
+import '../parts/hangs.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart';
 import '../strategy_page.dart';
@@ -83,6 +84,12 @@ class _Incident extends StatelessWidget {
         ),
         _why(context),
         WaysCompared(one, desk: desk),
+        HangsOnPlans(
+          one['plans'],
+          withheld: one['plans_withheld'],
+          note: _t(context, 'plansNote'),
+          tap: (link) => desk.tap(context, link),
+        ),
         _findings(context),
         ..._history(context),
       ],

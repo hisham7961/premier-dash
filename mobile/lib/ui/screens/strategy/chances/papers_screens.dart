@@ -152,6 +152,8 @@ class _Paper extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
+        if (one['out_of_date'] != null)
+          NoteBox(tone: Urgency.warning, lines: [?sentenceOf(desk.strings, one['out_of_date'])]),
         if (!isNewest)
           SectionCard(
             child: Column(
