@@ -69,13 +69,23 @@ class _BriefingScreenState extends State<BriefingScreen> {
   Widget _today(BuildContext context, Json today, OfficeDesk desk) {
     final grave = rowsOf(today['grave']);
     final brief = mapOrNull(today['brief']);
+    // How the last look ended. That nothing is listed says something only beside that.
+    final looked = mapOrNull(today['looked']);
 
     return PartsBelow([
-      if (grave.isNotEmpty)
+      if (grave.isNotEmpty || looked != null)
         RowsCard(
           title: say(context, 'briefing.grave'),
-          note: say(context, 'briefing.graveNote'),
+          note: grave.isEmpty ? null : say(context, 'briefing.graveNote'),
           rows: [for (final one in grave) _GraveRow(one, desk: desk)],
+          foot: [
+            if (looked != null) SaidLines(looked['said']),
+            if (looked?['at'] case final last?)
+              ProseText(
+                say(context, 'briefing.lookedAt', {'at': at(context, last)}),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
         ),
       WaitingCard(mapOf(today['waiting']), desk: desk),
       if (brief != null) ...[

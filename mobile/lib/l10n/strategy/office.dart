@@ -64,6 +64,12 @@ const Map<String, String> officeEn = {
   'strategy.office.brief.failedMoreOne': 'One more part failed while this was written.',
   'strategy.office.brief.failedMore': '{n} more parts failed while this was written.',
   'strategy.office.brief.linesFailed': 'The lines over time could not be drawn.',
+  'strategy.office.brief.gapsIn': 'Days or months that are not known in the line of: {names}.',
+  'strategy.office.brief.sourceNotRead': '{name}: {state}.',
+  'strategy.office.brief.morePointsOne':
+      'One more point of this part is left out, because there are too many.',
+  'strategy.office.brief.morePoints':
+      '{n} more points of this part are left out, because there are too many.',
   'strategy.office.brief.notMeans':
       'That nothing is told of them does not mean that nothing happened.',
   'strategy.office.brief.lines': 'Over time',
@@ -136,6 +142,7 @@ const Map<String, String> officeEn = {
       'What the last finished day says, what is critical now, and what waits for you.',
   'strategy.office.briefing.today': 'Today',
   'strategy.office.briefing.settings': 'How I am told',
+  'strategy.office.briefing.lookedAt': 'Last looked {at}',
   'strategy.office.briefing.none':
       'No daily brief has been written yet. It is written every morning for the day before.',
   'strategy.office.briefing.grave': 'Critical in the last two days',
@@ -341,6 +348,12 @@ const Map<String, String> officeAr = {
   'strategy.office.brief.failedMoreFew': 'تعطلت {n} أقسام أخرى أثناء كتابة الموجز.',
   'strategy.office.brief.failedMore': 'تعطل {n} قسمًا آخر أثناء كتابة الموجز.',
   'strategy.office.brief.linesFailed': 'تعذر رسم الخطوط البيانية.',
+  'strategy.office.brief.gapsIn': 'أيام أو أشهر غير معروفة في خط: {names}.',
+  'strategy.office.brief.sourceNotRead': '{name}: {state}.',
+  'strategy.office.brief.morePointsOne': 'نقطة أخرى من هذا القسم لم تُدرج لكثرة النقاط.',
+  'strategy.office.brief.morePointsTwo': 'نقطتان أخريان من هذا القسم لم تُدرجا لكثرة النقاط.',
+  'strategy.office.brief.morePointsFew': '{n} نقاط أخرى من هذا القسم لم تُدرج لكثرتها.',
+  'strategy.office.brief.morePoints': '{n} نقطة أخرى من هذا القسم لم تُدرج لكثرتها.',
   'strategy.office.brief.notMeans': 'عدم ذكر شيء عنها لا يعني أن شيئًا لم يحدث.',
   'strategy.office.brief.lines': 'عبر الوقت',
   'strategy.office.brief.linesNote': 'الفراغ في الخط يوم أو شهر غير معروف، وليس صفرًا.',
@@ -412,6 +425,7 @@ const Map<String, String> officeAr = {
   'strategy.office.briefing.subtitle': 'ما يقوله آخر يوم مكتمل، وما هو حرج الآن، وما ينتظرك.',
   'strategy.office.briefing.today': 'اليوم',
   'strategy.office.briefing.settings': 'كيف أُبلَّغ',
+  'strategy.office.briefing.lookedAt': 'آخر مراجعة {at}',
   'strategy.office.briefing.none': 'لم يُكتب موجز يومي بعد. يُكتب كل صباح عن اليوم السابق.',
   'strategy.office.briefing.grave': 'أمور حرجة في آخر يومين',
   'strategy.office.briefing.graveNote': 'من يتولى أمرًا منها يُنهي السؤال عنه لدى الجميع.',

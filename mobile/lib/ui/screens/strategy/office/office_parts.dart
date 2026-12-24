@@ -324,7 +324,8 @@ class _Line extends StatelessWidget {
 class NotKnownNote extends StatelessWidget {
   const NotKnownNote(this.notKnown, {super.key});
 
-  /// `{silent, silent_without_a_name, failed, failed_without_a_name, lines_failed}`.
+  /// `{silent, silent_without_a_name, failed, failed_without_a_name, lines_failed}`, and in a meeting
+  /// `{lines_with_gaps, sources}` as well.
   final Json notKnown;
 
   @override
@@ -338,6 +339,16 @@ class NotKnownNote extends StatelessWidget {
       0 => null,
       final count => sayMany(context, 'brief.${key}More', count),
     };
+    final missing = [
+      if (sentencesOf(Strings.of(context), listOf(notKnown['lines_with_gaps'])) case final names
+          when names.isNotEmpty)
+        say(context, 'brief.gapsIn', {'names': formats.list(names)}),
+      for (final one in rowsOf(notKnown['sources']))
+        say(context, 'brief.sourceNotRead', {
+          'name': sentence(context, one['name']),
+          'state': sentence(context, one['state_said']),
+        }),
+    ];
     final lines = [
       ?named('silent'),
       ?more('silent'),
@@ -346,11 +357,11 @@ class NotKnownNote extends StatelessWidget {
       if (notKnown['lines_failed'] == true) say(context, 'brief.linesFailed'),
     ];
 
-    return lines.isEmpty
+    return lines.isEmpty && missing.isEmpty
         ? const SizedBox.shrink()
         : NoteBox(
             title: say(context, 'brief.notKnown'),
-            lines: [...lines, say(context, 'brief.notMeans')],
+            lines: [...missing, ...lines, if (lines.isNotEmpty) say(context, 'brief.notMeans')],
           );
   }
 }

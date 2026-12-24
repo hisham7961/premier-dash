@@ -506,6 +506,70 @@ void main() {
     expect(screen.lines, contains('Have one written'));
   });
 
+  testWidgets('that nothing is critical is told beside how the last look ended', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.briefing',
+      answers: {
+        '$_at/today': _answer('office-today', (today) {
+          today
+            ..['grave'] = <Json>[]
+            ..['looked'] = {
+              'state': 'partly',
+              'at': '2026-12-22T05:10:00+00:00',
+              'said': {'key': 'k', 'text': 'Two parts could not be asked.', 'text_ar': 'جزءان'},
+            };
+        }),
+      },
+    );
+    expect(screen.lines, contains('Critical in the last two days'));
+    expect(screen.lines, contains('Two parts could not be asked.'));
+    expect(screen.lines, contains('Last looked 22 Dec 2026, 08:10'));
+  });
+
+  testWidgets(
+    'points that are left out are counted, and a meeting names lines and books with gaps',
+    (tester) async {
+      final brief = await _open(
+        tester,
+        'strategy.brief',
+        at: {'brief': '9'},
+        answers: {
+          '$_at/briefs/9': _answer('office-briefs-one', (brief) {
+            rowsOf(brief['sections']).firstWhere((one) => one['section'] == 'rivals')
+              ..['facts'] = <Json>[]
+              ..['some_are_withheld'] = true
+              ..['more'] = 4;
+          }),
+        },
+      );
+      expect(brief.says('4 more points of this part are left out'), isTrue);
+      final closed = brief.lines.indexOf('Not open to you');
+      expect(brief.lines.sublist(closed), isNot(contains('Competitors')));
+
+      Json said(String words) => {'key': words, 'text': words, 'text_ar': words};
+      final meeting = await _open(
+        tester,
+        'strategy.office',
+        answers: {
+          '$_at/meetings/3': _answer('office-meetings-one', (one) {
+            rowsOf(one['answers']).last['not_known'] = {
+              'silent': <Json>[],
+              'failed': <Json>[],
+              'lines_with_gaps': [said('Net sales')],
+              'sources': [
+                {'source': 'books', 'name': said('Books'), 'state_said': said('out of date')},
+              ],
+            };
+          }),
+        },
+      );
+      expect(meeting.lines, contains('Books: out of date.'));
+      expect(meeting.says('not known in the line of: Net sales.'), isTrue);
+      expect(meeting.says('does not mean that nothing happened'), isFalse);
+    },
+  );
+
   // ─── How somebody is told ───
 
   testWidgets('a rhythm is turned on and off by itself, and its days are the reader’s', (

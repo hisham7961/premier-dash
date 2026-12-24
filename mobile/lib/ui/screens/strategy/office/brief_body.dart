@@ -135,7 +135,9 @@ class BriefBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
     final sections = rowsOf(brief['sections']);
-    bool isTold(Json one) => one['state'] == 'told' && rowsOf(one['facts']).isNotEmpty;
+    // Points can be left out because there are too many. What says so is told, too.
+    bool isTold(Json one) =>
+        one['state'] == 'told' && (rowsOf(one['facts']).isNotEmpty || howMany(one['more']) > 0);
     // A part none of whose points is open to them told something, and not that nothing happened.
     bool isClosed(Json one) =>
         one['state'] == 'withheld' ||
@@ -163,7 +165,11 @@ class BriefBody extends StatelessWidget {
           title: sentence(context, one['title']) ?? '',
           rows: pointsOf(context, brief, rowsOf(one['facts']), desk),
           most: 5,
-          foot: [if (one['some_are_withheld'] == true) const RegionNotes(isWithheld: true)],
+          foot: [
+            if (howMany(one['more']) case final more when more > 0)
+              ProseText(sayMany(context, 'brief.morePoints', more), style: theme.bodySmall),
+            if (one['some_are_withheld'] == true) const RegionNotes(isWithheld: true),
+          ],
         ),
       if (rest.any((one) => one.$2.isNotEmpty))
         SectionCard(
