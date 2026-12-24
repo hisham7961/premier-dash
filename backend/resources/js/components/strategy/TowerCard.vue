@@ -27,7 +27,7 @@ const holds = computed(() => Boolean(props.card.figure) || (props.card.count !==
 </script>
 
 <template>
-  <article class="tower" :class="{ 'tower--act': card.state === 'act' }">
+  <article class="tower">
     <header>
       <h3><router-link v-if="to" :to="to">{{ sentenceOf(card.title, locale) }}</router-link><template v-else>{{ sentenceOf(card.title, locale) }}</template></h3>
       <StatusChip v-if="TONES[card.state]" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
@@ -35,7 +35,7 @@ const holds = computed(() => Boolean(props.card.figure) || (props.card.count !==
     <FactValue v-if="holds" class="tower__figure" :fact="{ figure: card.figure, count: card.count }" />
     <SaidLines :said="card.said" />
     <footer v-if="card.as_of || (card.coverage !== null && card.coverage !== undefined)">
-      <CoverageNote v-if="card.coverage !== null && card.coverage !== undefined" :percent="card.coverage" />
+      <CoverageNote v-if="card.coverage !== null && card.coverage !== undefined" :percent="card.coverage" plain />
       <FreshNote v-if="card.as_of" :as-of="card.as_of" />
     </footer>
   </article>
@@ -43,8 +43,6 @@ const holds = computed(() => Boolean(props.card.figure) || (props.card.count !==
 
 <style scoped>
 .tower { position: relative; display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-/* A shape beside the word: what has to be acted on is found without its colour. */
-.tower--act { border-inline-start: 4px solid var(--danger); }
 .tower header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
 .tower h3 { flex: 1 1 8rem; margin: 0; font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); }
 .tower h3 a { color: inherit; }

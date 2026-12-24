@@ -31,6 +31,6 @@ const lines = computed(() => sentencesOf(props.said ?? [], locale.value));
 .said { max-width: 70ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .said__title { margin: 0 0 2px; font-weight: 600; color: var(--text); }
 .said__line { margin: 0; overflow-wrap: anywhere; }
-.said ul { margin: 0; padding-inline-start: 18px; }
+.said ul { margin: 0; padding-inline-start: 18px; list-style: disc; }
 .said--danger { padding-inline-start: 12px; border-inline-start: 3px solid var(--danger); color: var(--text); }
 </style>

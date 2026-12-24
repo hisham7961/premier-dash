@@ -34,7 +34,9 @@ const columns = computed(() => [
     { key: 'weight', label: word('weightIs'), numeric: true },
     { key: 'contribution', label: word('gives'), numeric: true },
 ]);
-const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, id: part.key, name: props.nameOf(part.key), why: sentenceOf(part.missing, locale.value) })));
+/** Below the table and not in it: a sentence in the narrow first column would stand a word to a line. */
+const missing = computed(() => (props.score.parts ?? []).filter((part) => part.missing).map((part) => `${props.nameOf(part.key)}: ${sentenceOf(part.missing, locale.value)}`).map((line) => ({ text: line, text_ar: line })));
+const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, id: part.key, name: props.nameOf(part.key) })));
 </script>
 
 <template>
@@ -43,7 +45,7 @@ const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, 
       <h3>{{ title }}</h3>
       <p v-if="value !== null" class="score__value">{{ isolateFigures(word('of', { value })) }}</p>
       <p v-else class="score__none">{{ isolateFigures(sentenceOf(score.why_none, locale) ?? word('none')) }}</p>
-      <CoverageNote :percent="score.coverage" />
+      <CoverageNote v-if="value !== null || !score.why_none" :percent="score.coverage" plain />
       <FreshNote v-if="asOf || stale" :as-of="asOf" :stale="stale" />
       <ConfidenceNote v-if="confidence" :confidence="confidence" />
       <slot />
@@ -51,26 +53,21 @@ const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, 
     <SaidLines :said="score.blockers ?? []" :title="word('blockers')" tone="danger" />
     <ExplainNotes v-if="rows.length > 0" class="score__parts" :title="word('parts')" :notes="[word('note')]">
       <DataTable :columns="columns" :rows="rows">
-        <template #cell-name="{ row }">
-          {{ row.name }}
-          <span v-if="row.why" class="score__why">{{ isolateFigures(row.why) }}</span>
-        </template>
         <template #cell-value="{ row }">{{ pointsOf(row.value, locale) ?? word('notKnown') }}</template>
         <template #cell-weight="{ row }">{{ pointsOf(row.weight, locale) }}</template>
         <template #cell-contribution="{ row }">{{ pointsOf(row.contribution, locale) ?? word('notKnown') }}</template>
       </DataTable>
+      <SaidLines :said="missing" :title="t('strategy.parts.gaps')" />
     </ExplainNotes>
   </section>
 </template>
 
 <style scoped>
-.score { display: grid; gap: 14px; min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.score { display: grid; align-content: start; gap: 14px; min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .score__answer { display: grid; gap: 6px; justify-items: start; }
-.score__answer > .cover { width: 100%; }
 .score h3 { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 600; color: var(--text-muted); }
 .score__value { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .score__none { margin: 0; max-width: 60ch; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.score__why { display: block; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
 .score__parts { border-block-end: 0; }
 .score__parts :deep(.explain__body) { max-width: none; padding-inline: 0; padding-block-end: 0; }
 </style>

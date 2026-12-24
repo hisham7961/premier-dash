@@ -72,7 +72,7 @@ tbody tr + tr > * { border-block-start: 1px solid var(--border); }
     tbody tr + tr > * { border-block-start: 0; }
     .compare__line { position: static; width: auto; padding: 12px 14px 2px; font-size: 15px; background: none; }
     td { padding: 10px 14px 12px; }
-    td + td { border-block-start: 1px solid var(--border); }
+    tbody tr > td + td { border-block-start: 1px solid var(--border); }
     .compare__whose { display: block; margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 }
 </style>

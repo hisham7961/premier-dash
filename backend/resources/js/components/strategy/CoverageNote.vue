@@ -9,6 +9,8 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     /** Out of a hundred, or null. */
     percent: { type: [String, Number], default: null },
+    /** In words alone, beside a score or a count: a bar under a figure would be read as that figure. */
+    plain: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -18,7 +20,7 @@ const says = computed(() => (share.value === null ? t('strategy.parts.coverage.u
 
 <template>
   <div class="cover">
-    <ProgressBar v-if="share !== null" :percent="percent" :height="6" aria-hidden="true" />
+    <ProgressBar v-if="share !== null && !plain" :percent="percent" :height="6" aria-hidden="true" />
     <p>{{ isolateFigures(says) }}</p>
   </div>
 </template>
