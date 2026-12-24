@@ -17,6 +17,7 @@ use App\Jobs\CheckLegalSource;
 use App\Models\AiBudget;
 use App\Models\Jurisdiction;
 use App\Models\LegalDiscovery;
+use App\Models\LegalEvidenceRequest;
 use App\Models\LegalHostRule;
 use App\Models\LegalObservedSource;
 use App\Models\LegalResearchErrand;
