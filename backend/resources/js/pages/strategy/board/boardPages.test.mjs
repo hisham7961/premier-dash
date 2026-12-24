@@ -232,6 +232,8 @@ test('money, law and an answer that rest on what is not open are said to be with
         const page = await open(`war-room/1${tab}`, { answers, permissions: ['strategy.view'] });
         assert.match(page.text(), /not see|not open|withheld/i, tab);
         assert.ok(!/KWD/.test(page.text()), tab);
+        // Of voices that are not heard here, it is not told that they agree.
+        if (tab === '?tab=voices') assert.ok(/whether they agree cannot be told/.test(page.text()) && !/None speaks against/.test(page.text()));
         page.close();
     }
     const page = await open('decisions/1', { answers, permissions: ['strategy.view', 'strategy.prepare'] });

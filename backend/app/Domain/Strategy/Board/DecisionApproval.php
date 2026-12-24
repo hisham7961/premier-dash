@@ -12,7 +12,9 @@ use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Said;
 use App\Models\Approval;
+use App\Models\StrategyBoardResult;
 use App\Models\StrategyDecision;
 use App\Models\StrategyDecisionVersion;
 use App\Models\User;
@@ -45,7 +47,49 @@ final readonly class DecisionApproval implements ApprovedRecord, HearsItIsNotAsk
             responsibleId: $record->responsible_id === null ? null : (int) $record->responsible_id,
             until: $record->holds_until?->toDateString(),
             scope: $record->scope === null ? null : mb_substr($record->scope, 0, 250),
+            toKnow: self::whatTheBoardSaid($record),
         );
+    }
+
+    /**
+     * What the board said of the option that was chosen: whether it advised it, what stands in its way and who
+     * spoke against it. It is part of what is signed, so whoever says yes was told.
+     *
+     * @return list<array{said: array<string, mixed>, needs: list<string>}>
+     */
+    private static function whatTheBoardSaid(StrategyDecisionVersion $record): array
+    {
+        $session = $record->session()->whateverItNeeds()->first();
+        $result = $session?->result()->whateverItNeeds()->first();
+
+        if ($result === null) {
+            return [];
+        }
+
+        $names = array_column($result->matrix, 'name', 'key');
+        $its = array_find($result->matrix, static fn (array $one): bool => $one['key'] === $record->chosen);
+        $said = match ($result->recommended) {
+            null => Said::allFromKept($result->why),
+            $record->chosen => [Said::of('strategy_board.before_yes.advised')],
+            default => [Said::of('strategy_board.before_yes.advised_another', ['name' => $names[$result->recommended] ?? $result->recommended])],
+        };
+        $told = array_map(static fn (array $one): array => ['said' => $one, 'needs' => $result->needs ?? []], [...Said::allToKept($said), ...$its['blockers'] ?? []]);
+
+        foreach ($session->voices()->whateverItNeeds()->orderBy('id')->get() as $voice) {
+            if (in_array($record->chosen, $voice->against ?? [], true)) {
+                $told[] = ['said' => Said::of('strategy_board.before_yes.speaks_against_it', ['voice' => Said::of('strategy_board.voices.'.$voice->voice.'.name')])->toKept(), 'needs' => $voice->needs ?? []];
+            }
+        }
+
+        return $told;
+    }
+
+    /** Whether the law stands in the way of what was chosen. As everywhere in the center, nobody says yes past it. */
+    public static function isForbidden(StrategyDecisionVersion $record, ?StrategyBoardResult $result): bool
+    {
+        $its = array_find($result->matrix ?? [], static fn (array $one): bool => $one['key'] === $record->chosen);
+
+        return ($its['marks'][Criteria::LAW]['blocks'] ?? null) !== null;
     }
 
     public function preparers(Model $record): array
@@ -58,12 +102,14 @@ final readonly class DecisionApproval implements ApprovedRecord, HearsItIsNotAsk
         $company = $record->legalEntity()->firstOrFail();
         $result = $record->session()->whateverItNeeds()->first()?->result()->whateverItNeeds()->first();
         $told = $this->changed->since($this->knowledge->of($company), $record);
+        $mayRead = Packet::mayRead($by, (int) $company->id, Packet::together([$result->needs ?? [], $record->measure['needs'] ?? []]));
 
         return array_values(array_filter([
             $record->state === StrategyDecisionVersion::WAITING ? null : 'state_moved',
             $result === null ? 'the_board_was_not_heard' : null,
             // Nobody says yes to what they were not shown.
-            Packet::mayRead($by, (int) $company->id, Packet::together([$result->needs ?? [], $record->measure['needs'] ?? []])) ? null : 'part_not_shown',
+            $mayRead ? null : 'part_not_shown',
+            $mayRead && self::isForbidden($record, $result) ? 'law_stands_in_the_way' : null,
             $told['changed'] === [] ? null : 'changed_since_it_was_asked',
             $told['unanswered'] === [] ? null : 'cannot_be_checked_now',
         ]));
@@ -82,7 +128,8 @@ final readonly class DecisionApproval implements ApprovedRecord, HearsItIsNotAsk
             'state' => $isApproved ? StrategyDecisionVersion::APPROVED : StrategyDecisionVersion::REFUSED, 'decided_by' => $by->id, 'decided_at' => now(), 'decided_note' => $decided->decision_note ?? null,
         ])->save();
         $this->lifecycle->move($decision, $isApproved ? StrategyDecision::APPROVED : StrategyDecision::REJECTED, $isApproved ? 'approved' : 'refused', $by, $record->version, $decided->decision_note ?? null,
-            set: ['look_again' => [], 'holder_id' => $record->responsible_id]);
+            // Another version was agreed on, and nothing of this one has been begun.
+            set: ['look_again' => [], 'holder_id' => $record->responsible_id, ...($isApproved ? ['began_on' => null] : [])]);
         $this->changes->tell($record->legalEntity()->firstOrFail(), new Change(Change::PLAN, now()->toImmutable(), $record->getTable(), (int) $record->id));
     }
 

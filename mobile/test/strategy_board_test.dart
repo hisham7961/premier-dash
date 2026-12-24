@@ -6,6 +6,7 @@ import 'package:premier_dashboard/data/strategy/board_repository.dart';
 import 'package:premier_dashboard/data/strategy/strategy_desk.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/board_words.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_page.dart';
 
@@ -703,12 +704,13 @@ void main() {
         answers: {
           '$_at/board-sessions/1': _but('board-sessions-one-blind', {
             'voices_withheld': true,
-            'do_they_disagree': false,
+            'do_they_disagree': null,
           }),
         },
       );
 
       expect(screen.says('None speaks against the option of another'), isFalse);
+      expect(screen.says('whether they agree cannot be told'), isTrue);
       expect(screen.says('It rests on something you may not see.'), isTrue);
     });
 
@@ -723,6 +725,28 @@ void main() {
       expect(screen.says('The answer rests on something you may not see.'), isTrue);
       expect(screen.says('There is no answer.'), isFalse);
       expect(screen.offers('Say what you think of it'), isFalse);
+    });
+
+    testWidgets('says that some of what the audit found is withheld', (tester) async {
+      final result = _data('board-sessions-one')['result'] as Map<String, dynamic>;
+      final screen = await _open(
+        tester,
+        'boardSession',
+        at: const {'session': '1', 'tab': 'open'},
+        answers: {
+          '$_at/board-sessions/1': _but('board-sessions-one', {
+            'result': {
+              ...result,
+              'gaps': <Object>[],
+              'checks': <Object>[],
+              'checks_withheld': true,
+            },
+          }),
+        },
+      );
+
+      expect(find.byType(RegionNotes), findsOneWidget);
+      expect(screen.says('Nothing of the options is unknown.'), isTrue);
     });
 
     testWidgets('that failed says that nothing was concluded', (tester) async {

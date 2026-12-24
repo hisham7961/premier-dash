@@ -262,6 +262,8 @@ const Map<String, String> boardEn = {
   'strategy.board.voices.notHeard': 'The board has not been heard.',
   'strategy.board.voices.disagree': 'They do not agree',
   'strategy.board.voices.agree': 'None speaks against the option of another',
+  'strategy.board.voices.cannotTell':
+      'Some of them are not open to you, so whether they agree cannot be told',
   'strategy.board.voices.for': 'For: {what}',
   'strategy.board.voices.against': 'Against: {what}',
   'strategy.board.voices.abstains': 'Speaks for no option',
@@ -903,6 +905,7 @@ const Map<String, String> boardAr = {
   'strategy.board.voices.notHeard': 'لم تنتهِ جلسة المجلس.',
   'strategy.board.voices.disagree': 'الأصوات غير متفقة',
   'strategy.board.voices.agree': 'لا يعارض أي منها خيار الآخر',
+  'strategy.board.voices.cannotTell': 'لا يمكنك الاطلاع على بعضها، فلا يُعرف هل تتفق',
   'strategy.board.voices.for': 'مع: {what}',
   'strategy.board.voices.against': 'ضد: {what}',
   'strategy.board.voices.abstains': 'لا يؤيد خياراً',

@@ -7,8 +7,10 @@ namespace App\Domain\Strategy\Board;
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\WhenItWasRead;
+use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyOutcome;
@@ -26,7 +28,7 @@ final readonly class Measures
     /** A figure no book holds, which a person tells with what they rest it on. */
     public const OWN = 'own';
 
-    public function __construct(private CompanyFigures $figures, private WhenItWasRead $reading, private EntityClock $clock) {}
+    public function __construct(private CompanyFigures $figures, private WhenItWasRead $reading, private EntityClock $clock, private BooksOfACompany $books) {}
 
     /**
      * @param  array<string, mixed>  $given  metric, name, unit, expected, currency, higher_is_better, tolerance, from, to
@@ -48,10 +50,18 @@ final readonly class Measures
 
         $before = $isOwn ? null : $this->read($who, $given['metric'], self::before($this->clock->today($who->company), $given['from'], $given['to']));
 
+        // In what it was expected is said by the books, whether or not its days have been read.
+        $isMoney = ! $isOwn && (! MetricRegistry::has($given['metric']) || MetricRegistry::get($given['metric'])->isMoney());
+        $currency = $isMoney ? $before['metric']?->money()?->currency ?? $this->books->of($who->company)->currency : null;
+
+        if ($isMoney && $currency === null) {
+            return [null, ['currency_is_not_known']];
+        }
+
         return [[
             'metric' => $given['metric'], 'name' => $isOwn ? $given['name'] : null, 'unit' => $isOwn ? $given['unit'] ?? null : null,
             'expected' => (string) BigDecimal::of($given['expected'])->toScale(6, RoundingMode::HalfUp),
-            'currency' => $before === null ? null : $before['metric']?->money()?->currency,
+            'currency' => $currency,
             'higher_is_better' => (bool) $given['higher_is_better'], 'tolerance' => (string) ($given['tolerance'] ?? '10'), 'from' => $given['from'], 'to' => $given['to'],
             'before' => $before === null ? null : self::kept($before), 'needs' => $needs,
         ], []];

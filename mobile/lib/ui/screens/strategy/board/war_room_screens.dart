@@ -386,16 +386,19 @@ class _SessionScreenState extends State<SessionScreen> {
             ? ProseText(word('notHeard'))
             : BoardParts([
                 if (isWithheld) const RegionNotes(isWithheld: true),
-                // Among voices of which some are not told, nobody can say that none disagrees.
-                if (disagree || !isWithheld)
-                  Wrap(
-                    children: [
-                      StateChip(
-                        word(disagree ? 'disagree' : 'agree'),
-                        disagree ? Signal.warning : Signal.none,
-                      ),
-                    ],
-                  ),
+                Wrap(
+                  children: [
+                    // Of voices this reader may not hear, nobody can say that they agree.
+                    StateChip(
+                      word(switch (one['do_they_disagree']) {
+                        true => 'disagree',
+                        false when !isWithheld => 'agree',
+                        _ => 'cannotTell',
+                      }),
+                      disagree ? Signal.warning : Signal.none,
+                    ),
+                  ],
+                ),
                 SaidLines(one['agreement_note']),
               ], spacing: 10),
       ),
@@ -580,7 +583,10 @@ class _SessionScreenState extends State<SessionScreen> {
         BoardCard(
           title: word('checks'),
           note: word('checksNote'),
-          children: [SaidLines(result['checks'])],
+          children: [
+            if (result['checks_withheld'] == true) const RegionNotes(isWithheld: true),
+            SaidLines(result['checks']),
+          ],
         ),
         RowsCard(
           title: word('work'),

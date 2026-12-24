@@ -19,6 +19,7 @@ use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Legal\Work\RequestsOutOfReach;
+use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Http\Controllers\Controller;
 use App\Http\Support\BothDigests;
 use App\Http\Support\Consolidation\DecisionWords;
@@ -271,6 +272,10 @@ class LegalApprovalController extends Controller
         // What the ledger checks found is for whoever may see the figures it is about, here as on the close.
         if (is_array($payload) && ClosingApproval::subjectOf($approval) === ClosingApproval::EXCEPTION) {
             return ClosingExceptions::shownTo($reader, $payload);
+        }
+
+        if (is_array($payload) && isset($payload['to_know'])) {
+            return WhatIsApproved::shownTo($reader, $approval->legal_entity_id === null ? null : (int) $approval->legal_entity_id, $payload);
         }
 
         [$list, $number] = self::PAPERS[(string) $approval->operation] ?? [null, null];

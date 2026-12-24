@@ -6,7 +6,6 @@ namespace App\Domain\Strategy\Board;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
-use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Contracts\Proposal;
@@ -225,6 +224,13 @@ final readonly class DecisionDesk implements TheBoard
             }
 
             $version->forceFill(['session_id' => $session->id, 'profile_version_id' => $session->profile_version_id]);
+            $result = $session->result()->whateverItNeeds()->first();
+
+            // Whoever may not read the law is not told of it here. The gate asks it again of whoever says yes.
+            if (DecisionApproval::isForbidden($version, $result) && Packet::mayRead($by, (int) $company->id, $result->needs ?? [])) {
+                return ['law_stands_in_the_way'];
+            }
+
             $told = $this->changed->since($this->knowledge->of($company), $version);
 
             if ($told['changed'] !== []) {
@@ -302,7 +308,7 @@ final readonly class DecisionDesk implements TheBoard
                 return ['not_in_this_state'];
             }
 
-            if ($holder !== null && (! $holder->is_active || ! Packet::mayRead($holder, (int) $held->legal_entity_id, [Permissions::STRATEGY_VIEW, ...$held->needs ?? []]))) {
+            if ($holder !== null && ! Holder::may($holder, $held)) {
                 return ['holder_may_not_see_it'];
             }
 
@@ -399,7 +405,10 @@ final readonly class DecisionDesk implements TheBoard
                 self::approvedOf($held)?->forceFill(['state' => StrategyDecisionVersion::VOID, 'voided_at' => now(), 'void_because' => Said::allToKept([Said::of('strategy_board.changed.reopened_by', ['name' => $by->name])])])->save();
             }
 
-            $this->lifecycle->move($held, StrategyDecision::REOPENED, 'reopened', $by, note: $because, set: ['closed_on' => null, 'closed_note' => null, 'look_again' => [], 'waits' => null]);
+            // What was measured is over with its outcome, and is not measured a second time.
+            $this->lifecycle->move($held, StrategyDecision::REOPENED, 'reopened', $by, note: $because, set: [
+                'closed_on' => null, 'closed_note' => null, 'look_again' => [], 'waits' => null, ...($held->state === StrategyDecision::OUTCOME_MEASURED ? ['began_on' => null] : []),
+            ]);
 
             return [];
         });
