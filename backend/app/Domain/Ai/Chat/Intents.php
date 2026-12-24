@@ -65,6 +65,7 @@ final class Intents
             AskedAbout::REPORT => [self::ANALYSE, self::EXPLAIN_CHANGE],
             AskedAbout::LEGAL_ENTITY => [self::STANDING, self::DUE, self::MISSING, self::RISKS, self::DRAFT_CONTRACT],
             AskedAbout::AGREEMENT => [self::REVIEW],
+            AskedAbout::STRATEGY_COMPANY => [self::EXPLAIN_CHANGE, self::RISKS],
         ];
     }
 

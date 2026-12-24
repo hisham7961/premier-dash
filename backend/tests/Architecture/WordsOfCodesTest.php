@@ -257,6 +257,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.status' => LegalObligation::STATUSES,
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Support/Reading/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),
+            'legal.lawSearch.company.kinds' => self::written('Domain/Legal/Discovery/LawResearchShown.php', '/\'kind\' => .*\'(search)\' : \'(walk)\'/'),
             'legal.lawSearch.found.states' => self::written('Http/Controllers/Api/V1/Legal/ObservedSourceController.php', '/\'(observed|taken_up|set_aside)\' => \[LegalSource/'),
             'legal.change.*By' => array_diff(LegalSourceChange::STATES, [LegalSourceChange::OPEN]),
             'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration|product_paper|site_certificate)\'/'),

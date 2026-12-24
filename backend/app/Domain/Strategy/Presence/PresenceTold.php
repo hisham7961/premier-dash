@@ -126,10 +126,12 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         $title = Said::of('strategy_presence.brief.title');
         $forWhoeverMayRead = $ask->reader === null;
         $findings = Finding::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', Finding::OPEN)->whereIn('severity', [Severity::CRITICAL, Severity::HIGH, Severity::MEDIUM])
-            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->limit(self::MOST_FACTS)->get()
-            ->map(static fn (Finding $one): BriefFact => new BriefFact(Said::fromKept($one->said), $one->severity, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id), matter: 'presence:'.$one->id));
+            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()
+            ->map(static fn (Finding $one): BriefFact => new BriefFact(Said::fromKept($one->said), $one->severity, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id),
+                // One that was cleared and is there again is seen from another day on.
+                about: 'finding:'.$one->id.':'.$one->first_seen_on->toDateString(), matter: 'presence:'.$one->id));
         $mentions = StrategyMention::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', '!=', StrategyMention::SET_ASIDE)
-            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw('issue is null')->orderByDesc('id')->limit(self::MOST_FACTS)->get()
+            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw('issue is null')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()
             ->map(static fn (StrategyMention $one): BriefFact => new BriefFact(
                 $one->issue === null ? Said::of('strategy_presence.brief.named', ['where' => $one->host]) : Said::of('strategy_presence.waits.mention', ['where' => $one->host, 'issue' => Said::of('strategy_presence.issues.'.$one->issue)]),
                 $one->issue === null ? Severity::LOW : Severity::MEDIUM, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::mention((int) $one->id),
@@ -138,7 +140,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         $facts = [...$findings, ...$mentions];
 
         if ($facts !== []) {
-            return BriefPart::of('presence', $title, array_slice($facts, 0, 2 * self::MOST_FACTS));
+            return BriefPart::of('presence', $title, array_slice($facts, 0, $ask->most(2 * self::MOST_FACTS)));
         }
 
         // That nothing is new is only known where every site was gone through in these days or since.

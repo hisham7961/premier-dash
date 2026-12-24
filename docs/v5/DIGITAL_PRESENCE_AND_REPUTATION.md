@@ -66,3 +66,5 @@ scores are compared only under one version with the same parts known. It says no
 Advice follows from what is open. It says what comes first, what it rests on, what it may change as a supposition
 with a direction and without a number, how much work it is and how to see whether it helped. A draft can come with
 it, put together from the profile, written by a person or worded by the assistant. It stays a draft.
+What was done and is still seen after two weeks is proposed again. Nobody has decided about it then: who answered
+last, when and why stands below it as its history, as with a finding or a mention that is open again.

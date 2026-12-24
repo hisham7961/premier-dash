@@ -52,7 +52,7 @@ final readonly class OtherParts
         };
 
         foreach ($this->parts as $speaks) {
-            $part = $speaks instanceof WhatTheGuardiansTell ? null : $ask(static fn (): ?BriefPart => $speaks->part(new BriefAsk($who, $days)));
+            $part = $speaks instanceof WhatTheGuardiansTell ? null : $ask(static fn (): ?BriefPart => $speaks->part(new BriefAsk($who, $days, wantsAll: true)));
 
             if ($part !== null && in_array($part->section, self::FROM_OUTSIDE, true)) {
                 $heard[] = $part->section;
@@ -67,7 +67,8 @@ final readonly class OtherParts
         $found = [];
 
         foreach ($told as [$section, $fact]) {
-            if (Watching::rank($fact->severity) < Watching::rank(Severity::LOW)) {
+            // That something is not known is no finding.
+            if (! $fact->isUnknown && Watching::rank($fact->severity) < Watching::rank(Severity::LOW)) {
                 $one = self::finding($question, $section, $fact, $days);
                 // The same sentence of one matter, in a brief and among what stands, is said once.
                 $found[$one->subject.'|'.$one->titled['en']] ??= $one;

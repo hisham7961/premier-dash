@@ -59,6 +59,12 @@ test('a custom period carries its two dates, and a preset carries none', () => {
     });
 });
 
+test('a subject that brings its own days is asked about in those, and nothing of the screen goes with it', () => {
+    const range = { preset: 'custom', start: '2026-12-20', end: '2026-12-20' };
+
+    assert.deepEqual(askContext({ kind: 'strategy_company', id: '7', range }, filters), { kind: 'strategy_company', id: '7', range });
+});
+
 test('the dashboard is asked about without an id, because no record is behind it', () => {
     const context = askContext({ kind: 'dashboard', id: null }, filters);
 

@@ -54,6 +54,9 @@ final class AskedAbout
     /** A paper filed as a contract. */
     public const AGREEMENT = 'agreement';
 
+    /** A company as the strategic center sees it, asked about from the meeting or a page of the center. */
+    public const STRATEGY_COMPANY = 'strategy_company';
+
     /**
      * The kinds a legal record is behind. What the law says of them has no tax basis and no
      * currency to be shown in, so the sentence above the question claims neither.
@@ -66,7 +69,7 @@ final class AskedAbout
         return [
             self::PRODUCT, self::CUSTOMER, self::SUPPLIER, self::ORDER,
             self::INVOICE, self::DASHBOARD, self::METRIC, self::REPORT,
-            self::LEGAL_ENTITY, self::AGREEMENT,
+            self::LEGAL_ENTITY, self::AGREEMENT, self::STRATEGY_COMPANY,
         ];
     }
 
@@ -189,6 +192,7 @@ final class AskedAbout
             self::REPORT => ['en' => 'report', 'ar' => 'التقرير'],
             self::LEGAL_ENTITY => ['en' => 'legal entity', 'ar' => 'الكيان القانوني'],
             self::AGREEMENT => ['en' => 'contract', 'ar' => 'العقد'],
+            self::STRATEGY_COMPANY => ['en' => 'company in the strategic center', 'ar' => 'الشركة في المركز الاستراتيجي'],
         ];
     }
 }

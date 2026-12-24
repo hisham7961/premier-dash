@@ -25,8 +25,9 @@ import { formatList } from '../lib/format.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
-/* The one panel that says something of its own here. Fetched with the first dashboard that has it. */
+/* The panels that say something of their own here. Each is fetched with the first dashboard that has it. */
 const LegalBrief = defineAsyncComponent(() => import('./legal/LegalBrief.vue'));
+const TowerInShort = defineAsyncComponent(() => import('./strategy/office/TowerInShort.vue'));
 
 const props = defineProps({
     widget: { type: Object, required: true },
@@ -181,6 +182,7 @@ const showTitle = computed(() => ! bare.value || named.value);
 
         <div v-else-if="state === 'panel'" class="widget__panel">
             <LegalBrief v-if="widget.source === 'legal.control-tower'" :companies="widget.companies" />
+            <TowerInShort v-else-if="widget.source === 'strategy.control-tower'" :companies="widget.companies" />
             <p v-else class="widget__panelBody" dir="auto">{{ panelBody }}</p>
             <router-link v-if="route" :to="route" class="widget__go">
                 {{ t('builder.openPanel', { name: kindLabel }) }}

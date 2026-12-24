@@ -122,15 +122,15 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
         $facts = [];
         $read = new \ArrayObject;
 
-        foreach ($all(StrategyMarket::query())->with('place')->where('state', StrategyMarket::SUGGESTED)->whereBetween('created_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $market) {
+        foreach ($all(StrategyMarket::query())->with('place')->where('state', StrategyMarket::SUGGESTED)->whereBetween('created_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $market) {
             $facts[] = new BriefFact(Said::of('strategy_markets.brief.market', ['market' => $this->book->nameOf($market)]), Severity::LOW, $market->created_at->setTimezone($zone)->toDateString(), needs: $market->needs, link: MarketLinks::market((int) $market->id));
         }
 
-        foreach ($all(StrategyMarketGap::query())->whereIn('state', [StrategyMarketGap::SUGGESTED, StrategyMarketGap::CONFIRMED])->whereBetween('first_seen_on', [$from->toDateString(), $to->toDateString()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $gap) {
+        foreach ($all(StrategyMarketGap::query())->whereIn('state', [StrategyMarketGap::SUGGESTED, StrategyMarketGap::CONFIRMED])->whereBetween('first_seen_on', [$from->toDateString(), $to->toDateString()])->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $gap) {
             $facts[] = new BriefFact(Said::of('strategy_markets.brief.gap', ['what' => self::subject($gap)]), $gap->state === StrategyMarketGap::CONFIRMED ? Severity::MEDIUM : Severity::LOW, $gap->first_seen_on->toDateString(), needs: $gap->needs, link: MarketLinks::gap((int) $gap->id), matter: 'gap:'.$gap->id);
         }
 
-        foreach ($all(StrategyMarketEntry::query())->with(['market.place', 'newest'])->where('state', StrategyMarketEntry::READY)->whereBetween('decided_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $entry) {
+        foreach ($all(StrategyMarketEntry::query())->with(['market.place', 'newest'])->where('state', StrategyMarketEntry::READY)->whereBetween('decided_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $entry) {
             $facts[] = new BriefFact(Said::of($this->entries->isStillReady($ask->who, $entry, $read) ? 'strategy_markets.brief.entry' : 'strategy_markets.brief.entry_held', ['what' => $entry->name]), Severity::MEDIUM, $entry->decided_at->setTimezone($zone)->toDateString(), needs: $entry->needs, link: MarketLinks::entry((int) $entry->id));
         }
 

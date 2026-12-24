@@ -39,6 +39,7 @@ import 'legal/control_tower_screen.dart';
 import 'legal/legal_brief.dart';
 import 'outlook_screen.dart';
 import 'reorder_screen.dart';
+import 'strategy/strategy_modules.dart' show wayIntoStrategy;
 import 'subscriptions_screen.dart';
 import 'targets_screen.dart';
 
@@ -742,6 +743,11 @@ class WidgetCard extends StatelessWidget {
       'legal.overview',
       ControlTowerScreen(auth: auth, filters: filters),
     ),
+    // The control tower of the center, or the first page of it that is this reader's.
+    'strategy.control-tower' => switch (wayIntoStrategy(auth.user)) {
+      final way? => _own(way.page, way.opens(auth, filters, const {})),
+      _ => null,
+    },
     _ => null,
   };
 

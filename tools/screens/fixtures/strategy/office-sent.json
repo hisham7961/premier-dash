@@ -1,0 +1,60 @@
+{
+  "data": [
+    {
+      "id": 31,
+      "type": "strategy_brief",
+      "title": "Something at Rosalie Trading needs you now",
+      "title_ar": "أمر في روزالي للتجارة يحتاج إليك الآن",
+      "body": "Sales of the shop fell three weeks in a row, 22% below the weeks before.",
+      "body_ar": "مبيعات المتجر تنخفض منذ ثلاثة أسابيع، أقل بنسبة 22% من الأسابيع السابقة.",
+      "link": "/strategy/briefings/12?entity=7",
+      "sent_at": "2026-12-21T14:01:00+00:00",
+      "read_at": null,
+      "acknowledged_at": null,
+      "acknowledged_by": null,
+      "deliveries": [
+        {
+          "channel": "in_app",
+          "outcome": "accepted",
+          "at": "2026-12-21T14:01:00+00:00"
+        },
+        {
+          "channel": "push",
+          "outcome": "not_configured",
+          "at": "2026-12-21T14:01:00+00:00"
+        },
+        {
+          "channel": "email",
+          "outcome": "failed",
+          "at": "2026-12-21T14:01:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "strategy_brief",
+      "title": "Daily brief of Rosalie Trading is ready",
+      "title_ar": "الموجز اليومي لروزالي للتجارة جاهز",
+      "body": "It is about 20 December 2026.",
+      "body_ar": "يتناول 20 ديسمبر 2026.",
+      "link": "/strategy/briefings/9?entity=7",
+      "sent_at": "2026-12-21T04:00:00+00:00",
+      "read_at": "2026-12-21T05:00:00+00:00",
+      "acknowledged_at": null,
+      "acknowledged_by": null,
+      "deliveries": [
+        {
+          "channel": "in_app",
+          "outcome": "accepted",
+          "at": "2026-12-21T04:00:00+00:00"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "total": 2,
+    "current_page": 1,
+    "per_page": 25,
+    "last_page": 1
+  }
+}

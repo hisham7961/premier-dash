@@ -1,0 +1,126 @@
+{
+  "data": [
+    {
+      "id": 12,
+      "kind": "event",
+      "title": {
+        "key": "strategy_office.titled",
+        "text": "Critical event, 21 December 2026",
+        "text_ar": "حدث حرج، 21 ديسمبر 2026"
+      },
+      "slot": "2026-12-21_2026-12-21",
+      "edition": 1,
+      "from": "2026-12-21",
+      "to": "2026-12-21",
+      "severity": "critical",
+      "because": "event",
+      "made_at": "2026-12-21T14:00:00+00:00",
+      "link": "/strategy/briefings/12?entity=7",
+      "marks": {
+        "seen_at": "2026-12-22T05:10:00+00:00",
+        "acknowledged_at": null,
+        "acknowledged_by": null,
+        "is_mine": false
+      }
+    },
+    {
+      "id": 9,
+      "kind": "daily",
+      "title": {
+        "key": "strategy_office.titled",
+        "text": "Daily brief, 20 December 2026",
+        "text_ar": "الموجز اليومي، 20 ديسمبر 2026"
+      },
+      "slot": "2026-12-20_2026-12-20",
+      "edition": 1,
+      "from": "2026-12-20",
+      "to": "2026-12-20",
+      "severity": null,
+      "because": "schedule",
+      "made_at": "2026-12-21T02:05:00+00:00",
+      "link": "/strategy/briefings/9?entity=7",
+      "marks": {
+        "seen_at": "2026-12-22T05:10:00+00:00",
+        "acknowledged_at": null,
+        "acknowledged_by": null,
+        "is_mine": false
+      }
+    },
+    {
+      "id": 11,
+      "kind": "event",
+      "title": {
+        "key": "strategy_office.titled",
+        "text": "Critical event, 20 December 2026",
+        "text_ar": "حدث حرج، 20 ديسمبر 2026"
+      },
+      "slot": "2026-12-20_2026-12-20",
+      "edition": 1,
+      "from": "2026-12-20",
+      "to": "2026-12-20",
+      "severity": "high",
+      "because": "event",
+      "made_at": "2026-12-20T18:00:00+00:00",
+      "link": "/strategy/briefings/11?entity=7",
+      "marks": {
+        "seen_at": "2026-12-22T05:10:00+00:00",
+        "acknowledged_at": "2026-12-21T07:40:00+00:00",
+        "acknowledged_by": "Hamad Al-Mutairi",
+        "is_mine": false
+      }
+    },
+    {
+      "id": 8,
+      "kind": "weekly",
+      "title": {
+        "key": "strategy_office.titled",
+        "text": "Weekly brief, 13 December 2026 to 19 December 2026",
+        "text_ar": "الموجز الأسبوعي، 13 ديسمبر 2026 إلى 19 ديسمبر 2026"
+      },
+      "slot": "2026-12-13_2026-12-19",
+      "edition": 2,
+      "from": "2026-12-13",
+      "to": "2026-12-19",
+      "severity": null,
+      "because": "schedule",
+      "made_at": "2026-12-20T02:05:00+00:00",
+      "link": "/strategy/briefings/8?entity=7",
+      "marks": {
+        "seen_at": "2026-12-22T05:10:00+00:00",
+        "acknowledged_at": "2026-12-21T07:40:00+00:00",
+        "acknowledged_by": "Hamad Al-Mutairi",
+        "is_mine": false
+      }
+    },
+    {
+      "id": 5,
+      "kind": "monthly",
+      "title": {
+        "key": "strategy_office.titled",
+        "text": "Monthly brief, 1 November 2026 to 30 November 2026",
+        "text_ar": "الموجز الشهري، 1 نوفمبر 2026 إلى 30 نوفمبر 2026"
+      },
+      "slot": "2026-11-01_2026-11-30",
+      "edition": 1,
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "severity": null,
+      "because": "schedule",
+      "made_at": "2026-12-01T02:05:00+00:00",
+      "link": "/strategy/briefings/5?entity=7",
+      "marks": {
+        "seen_at": "2026-12-22T05:10:00+00:00",
+        "acknowledged_at": null,
+        "acknowledged_by": null,
+        "is_mine": false
+      }
+    }
+  ],
+  "meta": {
+    "total": 5,
+    "current_page": 1,
+    "per_page": 25,
+    "last_page": 1,
+    "asked": null
+  }
+}

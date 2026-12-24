@@ -20,6 +20,7 @@ import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
 import '../parts/ways.dart';
+import '../board/report_act.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 import 'look_words.dart';
@@ -53,6 +54,9 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
 
       return [
         ProseText(words('research.subtitle')),
+        if (researchReport(context, auth: widget.auth, filters: widget.filters, subject: subject)
+            case final report?)
+          ActBar(firm: false, first: report),
         AsyncSection<Json>(
           load: repository.research,
           rows: 5,

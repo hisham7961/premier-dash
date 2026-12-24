@@ -131,10 +131,10 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
     {
         $company = $ask->who->company;
         $title = Said::of('strategy_board.brief.title');
-        $steps = $this->news($company, $ask)->with('decision')->orderByDesc('id')->limit(self::IN_A_BRIEF * 4)->get()->unique('decision_id')->filter(static fn (StrategyDecisionStep $one): bool => $one->decision !== null);
+        $steps = $this->news($company, $ask)->with('decision')->orderByDesc('id')->limit($ask->most(self::IN_A_BRIEF * 4))->get()->unique('decision_id')->filter(static fn (StrategyDecisionStep $one): bool => $one->decision !== null);
 
         if ($steps->isNotEmpty()) {
-            return BriefPart::of(self::SECTION, $title, $steps->sortBy(static fn (StrategyDecisionStep $one): array => [Inbox::rank($one->decision->severity), -$one->id])->take(self::IN_A_BRIEF)
+            return BriefPart::of(self::SECTION, $title, $steps->sortBy(static fn (StrategyDecisionStep $one): array => [Inbox::rank($one->decision->severity), -$one->id])->take($ask->most(self::IN_A_BRIEF))
                 ->map(fn (StrategyDecisionStep $one): BriefFact => new BriefFact(
                     Said::of('strategy_board.brief.'.$one->step, ['title' => self::titleOf($one->decision)]), in_array($one->step, ['not_the_same_any_more', 'look_again'], true) ? $one->decision->severity : Severity::LOW,
                     $one->created_at->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString(), needs: $one->needs ?? [], link: BoardPages::decision($one->decision),

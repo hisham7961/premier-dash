@@ -139,9 +139,9 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
         $changes = $this->changes($from, $to, $ask->reader === null)->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE])
             // Somebody who was said to be no competitor is none, whatever was read of them before.
             ->whereHas('party', static fn (Builder $party): Builder => $theirs($party)->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
-            ->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit(self::MOST_FACTS)->get();
+            ->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get();
 
-        $new = $theirs(RivalBook::all())->where('state', StrategyParty::CONFIRMED)->where('decided_at', '>=', $ask->days->utcStart())->where('decided_at', '<', $ask->days->utcEndExclusive())->orderByDesc('decided_at')->limit(self::MOST_FACTS)->get();
+        $new = $theirs(RivalBook::all())->where('state', StrategyParty::CONFIRMED)->where('decided_at', '>=', $ask->days->utcStart())->where('decided_at', '<', $ask->days->utcEndExclusive())->orderByDesc('decided_at')->limit($ask->most(self::MOST_FACTS))->get();
         $facts = [
             ...$changes->map(static fn (StrategyRivalChange $one): BriefFact => new BriefFact(
                 Said::fromKept($one->said), self::SEVERITY[$one->weight], $one->seen_on->toDateString(), needs: $one->needs, link: RivalLinks::change((int) $one->id), matter: 'party:'.$one->strategy_party_id.':'.$one->dimension,
