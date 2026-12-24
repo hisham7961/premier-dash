@@ -55,8 +55,10 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         $today = $this->clock->today($company)->toDateString();
         $told = [];
 
-        // A question whose holder is gone is one nobody holds.
-        foreach ($this->live($company)->where(static fn (Builder $either): Builder => $either->where('holder_id', $reader->id)->when($prepares, static fn (Builder $any): Builder => $any->orWhereNull('holder_id')->orWhereHas('holder', static fn (Builder $who): Builder => $who->where('is_active', false))))
+        // A question whose holder is gone, or may not open it any more, is one nobody holds.
+        $lost = $prepares ? Holder::lost($this->live($company)) : [];
+
+        foreach ($this->live($company)->where(static fn (Builder $either): Builder => $either->where('holder_id', $reader->id)->when($prepares, static fn (Builder $any): Builder => $any->orWhereNull('holder_id')->orWhereIn('id', $lost)))
             ->with('versions')->orderBy('id')->limit(self::AT_MOST)->get() as $one) {
             $version = $one->versions->sortByDesc('version')->first();
             $what = match (true) {

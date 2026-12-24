@@ -1,0 +1,111 @@
+{
+ "data": {
+  "id": 41,
+  "name": "Act on value added tax",
+  "name_ar": null,
+  "title": "Act on value added tax",
+  "url": "https://law.example.test/acts/value-added-tax",
+  "original_language": "en",
+  "language_was_said": true,
+  "review_state": {
+   "code": "observed",
+   "en": "Found by itself, and nobody has said yet what it is",
+   "ar": "وُجد تلقائيًا، ولم يقل أحد بعد ما هو"
+  },
+  "standing": {
+   "code": "observed",
+   "en": "Found by itself. Nobody has said yet what it is, and nothing is cited from it.",
+   "ar": "وُجد تلقائيًا. لم يقل أحد بعد ما هو، ولا يُستشهد بشيء منه."
+  },
+  "kind": {
+   "code": "other_official",
+   "en": "Another official publication",
+   "ar": "منشور رسمي آخر"
+  },
+  "jurisdiction": {
+   "id": 1,
+   "name": "Example Land",
+   "name_ar": "بلد المثال"
+  },
+  "authority": null,
+  "publisher_known_by": {
+   "code": "listed_site",
+   "en": "A person listed it as a public body’s site",
+   "ar": "سمّاه شخص موقعًا لجهة عامة"
+  },
+  "topic": "value_added_tax",
+  "topic_name": {
+   "en": "Tax on sales",
+   "ar": "ضريبة المبيعات"
+  },
+  "how": {
+   "code": "site_map",
+   "en": "In the list of pages the site gives itself",
+   "ar": "في قائمة الصفحات التي يعطيها الموقع"
+  },
+  "published_on": "2026-02-03",
+  "modified_on": null,
+  "effective_on": "2026-03-01",
+  "effective_quote": "This Act takes effect on 1 March 2026.",
+  "effective_doubt": null,
+  "found_at": "2026-12-20T08:00:00+00:00",
+  "read_at": "2026-12-20T08:01:00+00:00",
+  "next_look_at": "2027-01-19T08:00:00+00:00",
+  "not_read": null,
+  "open_changes": 0,
+  "taken_up_by": null,
+  "taken_up_at": null,
+  "set_aside": null,
+  "words": "Article 1. The rate is five percent.",
+  "words_are_cut": false,
+  "versions": [
+   {
+    "id": 9,
+    "read_at": "2026-12-20T08:01:00+00:00",
+    "has_words": true,
+    "published_on": "2026-02-03"
+   }
+  ],
+  "changes": [],
+  "reading": {
+   "why_not": null,
+   "is_under_way": false,
+   "asked": null
+  },
+  "page_id": 77,
+  "walks": [
+   {
+    "id": 7,
+    "jurisdiction_id": 1,
+    "topic": "value_added_tax",
+    "topic_name": {
+     "en": "Tax on sales",
+     "ar": "ضريبة المبيعات"
+    },
+    "asked_at": "2026-12-20T07:59:00+00:00"
+   }
+  ]
+ },
+ "meta": {
+  "may_decide": true,
+  "kinds": [
+   {
+    "code": "ministry",
+    "en": "Ministry",
+    "ar": "وزارة"
+   },
+   {
+    "code": "other_official",
+    "en": "Another official publication",
+    "ar": "منشور رسمي آخر"
+   }
+  ],
+  "trust_tiers": [
+   {
+    "code": "official",
+    "en": "Official",
+    "ar": "رسمي"
+   }
+  ]
+ }
+}

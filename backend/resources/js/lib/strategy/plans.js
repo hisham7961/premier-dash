@@ -39,6 +39,28 @@ export function amountOf(value, { unit, currency, measure }, locale) {
     return measure === 'counted' && unit ? asWritten(`${number(value, locale)} ${unit}`) : number(value, locale);
 }
 
+/** The goal of a version that is known by this key, with what it is counted in. The key stays from one version to the next. */
+export const goalIn = (version, key) => version.objectives.flatMap((objective) => objective.key_results).find((one) => one.key === key) ?? {};
+
+/** What is taken for granted of a figure, counted in what that figure was when the line was written. */
+export const countedIn = (assumption) => ({ currency: assumption?.was?.value?.currency ?? null });
+
+/** What a changed line of a version was (`was`) and is (`now`) counted in. That can have changed with it. */
+export function unitOfChange(version, { part, key, fields }, side) {
+    const changed = Object.fromEntries(fields.map((one) => [one.field, one[side]]));
+    if (part !== 'key_results') {
+        // Another figure can have been counted in something else, and nothing here says in what.
+        return side === 'was' && 'metric' in changed ? {} : countedIn(version.assumptions.find((one) => one.key === key));
+    }
+    const line = goalIn(version, key);
+
+    return {
+        unit: 'unit' in changed ? changed.unit : line.unit,
+        currency: 'currency' in changed ? changed.currency : line.currency,
+        measure: 'metric' in changed ? (changed.metric === null ? 'counted' : 'metric') : line.measure,
+    };
+}
+
 /** The same of a figure, or null where it is not known. */
 export function figureOf(metric, line, locale) {
     if (!isAvailable(metric)) return null;

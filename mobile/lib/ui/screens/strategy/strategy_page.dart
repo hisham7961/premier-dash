@@ -162,7 +162,7 @@ class _StrategyPageState extends State<StrategyPage> {
           group: group,
         ),
         if (group.isNotEmpty)
-          _of(context, (view) => StrategyDesk.ofGroup(widget.auth.api, group, view: view), [
+          _of(context, (view) => StrategyDesk.ofGroup(widget.auth.api, _view.asked, view: view), [
             for (final row in _view.companies)
               if (group.contains(row['id'])) row,
           ])

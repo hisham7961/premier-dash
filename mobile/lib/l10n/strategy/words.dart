@@ -11,6 +11,7 @@ import 'fetch.dart';
 import 'group.dart';
 import 'guard.dart';
 import 'know.dart';
+import 'lawfind.dart';
 import 'look.dart';
 import 'markets.dart';
 import 'office.dart';
@@ -37,6 +38,7 @@ const Map<String, String> strategyEn = {
   ...guardEn,
   ...plansEn,
   ...groupEn,
+  ...lawfindEn,
   ...boardEn,
   ...officeEn,
   ...csoEn,
@@ -57,6 +59,7 @@ const Map<String, String> strategyAr = {
   ...guardAr,
   ...plansAr,
   ...groupAr,
+  ...lawfindAr,
   ...boardAr,
   ...officeAr,
   ...csoAr,

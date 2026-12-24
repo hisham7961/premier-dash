@@ -5,7 +5,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show TextField;
-import 'package:premier_dashboard/ui/screens/legal/company_forms.dart' show figureTyped;
+import 'package:premier_dashboard/models/compliance_forms.dart' show figureTyped;
 
 import 'layout_fit.dart';
 import 'legal_company.dart';

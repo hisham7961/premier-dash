@@ -68,6 +68,9 @@ export const useStrategyStore = defineStore('strategy', () => {
         return open.length > 0 ? open : null;
     });
 
+    /** Those of the choice that are on the list, open or not: the server leaves out whoever is closed and says why. */
+    const asked = computed(() => (group.value === null ? null : several.value.filter((id) => companies.value.some((one) => one.id === id))));
+
     function choose(id) {
         filters.setEntity(id);
         filters.bringIntoView(companies.value.find((one) => one.id === id)?.books ?? []);
@@ -161,7 +164,7 @@ export const useStrategyStore = defineStore('strategy', () => {
     }
 
     return {
-        state: center.state, error: center.error, isOn, companies, company, group, refused, named, isOpenFor,
+        state: center.state, error: center.error, isOn, companies, company, group, asked, refused, named, isOpenFor,
         choose, chooseSeveral, valueOf, narrow, inAddress, inRequest, read, enter, leave, reset,
         reload: () => center.load(),
         forgetNamed: () => { refused.value = null; },

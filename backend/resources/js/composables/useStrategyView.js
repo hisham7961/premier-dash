@@ -19,7 +19,7 @@ const CENTER = { kind: 'center' };
 /** Whom a page of this kind is about now, or null where nobody is chosen for it yet. */
 function scopeOf(store, of) {
     if (of === 'center') return CENTER;
-    if (of !== 'company' && store.group !== null) return { kind: 'group', ids: store.group };
+    if (of !== 'company' && store.group !== null) return { kind: 'group', ids: store.asked };
 
     return of === 'group' || store.company === null ? null : { kind: 'company', id: store.company.id };
 }

@@ -5,12 +5,22 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Board;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Board\Criteria;
+use App\Domain\Strategy\Board\Fact;
+use App\Domain\Strategy\Board\Mark;
+use App\Domain\Strategy\Board\Packet;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Evidence\EvidenceDraft;
+use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Ports\LegalStanding;
+use App\Domain\Strategy\Said;
+use App\Domain\Strategy\Standing;
 use App\Jobs\Strategy\HoldTheBoard;
 use App\Models\StrategyBoardResult;
 use App\Models\StrategyBoardSession;
 use App\Models\StrategyBoardVoice;
 use App\Models\StrategyDecisionVersion;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -147,6 +157,86 @@ final class TheBoardIsHeardTest extends TestCase
         $told->assertOk()->assertJsonPath('data.result', null)->assertJsonPath('data.result_withheld', true)->assertJsonPath('data.voices_withheld', true)->assertJsonPath('data.facts_withheld', true);
         $this->assertArrayNotHasKey('project', collect($told->json('data.version.options'))->firstWhere('key', 'north'));
         $this->assertStringNotContainsString('68.5', (string) $told->getContent());
+    }
+
+    /** Law 50 of 15, goals 100 of 15, ability 50 of 10, reaction 40 of 10 and risk 45 of 10 are 36 of the 60 that are known, which is 60. */
+    #[Test]
+    public function nothing_is_recommended_while_what_the_first_earns_or_whether_the_cash_covers_it_is_not_known(): void
+    {
+        $bare = array_diff_key(self::north(), ['project' => 0]);
+        $why = fn (array $with): array => array_column($this->resultOf($this->heard($this->opened($with)))->why, 'key');
+
+        foreach ([['options' => [$bare]], ['options' => [$bare], 'weights' => ['money' => '0', 'cash' => '0'], 'weights_because' => 'Money is no object']] as $with) {
+            $this->assertSame(['strategy_board.recommendation.money_is_open', 'strategy_board.recommendation.cash_is_open'], $why($with));
+        }
+
+        // What it costs is written, however much it is, and the cash was not read.
+        $this->assertContains('strategy_board.recommendation.cash_is_open', $why(['options' => [[...$bare, 'cost' => ['amount' => '900000000', 'currency' => 'KWD', 'basis' => 'quoted']]]]));
+
+        // 68.5 leads, and the other may come to 76 once its money and its cash are known.
+        $result = $this->resultOf($this->heard($this->opened(['options' => [self::north(), [...$bare, 'key' => 'south', 'name' => 'A shop in the south']]])));
+        $this->assertNull($result->recommended);
+        $this->assertSame(['strategy_board.recommendation.another_may_be_better', 'A shop in the south'], [$result->why[0]['key'], $result->why[0]['with']['others']]);
+    }
+
+    /** A hundred more in a year against what it costs once: 100 - 100,000, 100 - 60, 100 - 100. */
+    #[Test]
+    public function what_a_lever_brings_is_set_against_what_the_option_costs(): void
+    {
+        $version = (new StrategyDecisionVersion)->forceFill(['options' => [['key' => 'ads', 'name' => 'Advertising']]]);
+        $money = static fn (string $cost, string $currency, string $measure = 'cost'): Mark => Criteria::weigh(Packet::of([
+            new Fact('money.ads', 'money', Said::of('strategy_board.facts.cost_alone'), Standing::OWNER_STATED, [P::STRATEGY_VIEW_FINANCE], 'a', more: ['measure' => $measure, 'currency' => 'KWD', 'base' => null, 'lowest_cash' => '-'.$cost]),
+            new Fact('whatif.ads', 'whatif', Said::of('strategy_board.facts.whatif'), Standing::ESTIMATED, [P::FINANCE_VIEW_PROFIT], 'b', more: ['currency' => $currency, 'change' => '100.000000']),
+        ]), $version)[0]->marks[Criteria::MONEY];
+
+        $this->assertSame(['25', '75', '50'], [$money('100000', 'KWD')->value, $money('60', 'KWD')->value, $money('100', 'KWD')->value]);
+        $this->assertNull($money('60', 'USD')->value, 'Two currencies are not set against each other.');
+        $this->assertNull($money('60', 'KWD', 'npv')->value, 'A project that cannot be worked out is not told by a lever.');
+        $this->assertSame(['money.ads', 'whatif.ads'], $money('60', 'KWD')->restsOn);
+    }
+
+    #[Test]
+    public function what_the_writer_calls_verified_is_so_only_with_evidence_that_says_it(): void
+    {
+        $keeps = fn (string $standing): int => $this->unattended($this->ours, fn (): int => (int) app(EvidenceDesk::class)->keep($this->ours, new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => 'A census '.$standing, 'by' => $this->owner->id], $standing))->id);
+        $told = function (array $assumption): array {
+            $told = $this->callAs($this->insider, 'GET', $this->at('board-sessions/'.$this->heard($this->opened(['assumptions' => [['text' => 'A hundred thousand people live there', ...$assumption]]]))->id))->assertOk()->json('data');
+            $says = collect($told['result']['checks'])->contains(static fn (array $one): bool => str_contains($one['text'], 'A hundred thousand people'));
+
+            return [collect($told['facts'])->firstWhere('section', 'assumptions')['standing'], $says, $told['result']['confidence']['level']];
+        };
+
+        $this->assertSame(['owner_stated', true, 'medium'], $told(['basis' => 'verified', 'source' => 'I think so']));
+        $this->assertSame(['owner_stated', true, 'medium'], $told(['basis' => 'verified', 'evidence_ids' => [$keeps(Standing::OWNER_STATED)]]));
+        $this->assertSame(['verified_internal', false, 'high'], $told(['basis' => 'verified', 'evidence_ids' => [$keeps(Standing::VERIFIED_INTERNAL)]]));
+        $this->assertSame(['observed_public', false, 'high'], $told(['basis' => 'observed', 'evidence_ids' => [$keeps(Standing::OBSERVED_PUBLIC)]]));
+    }
+
+    #[Test]
+    public function that_nobody_speaks_against_another_is_told_only_to_whoever_hears_every_voice(): void
+    {
+        $agreed = $this->heard($this->opened());
+        $this->law->state = LegalStanding::BLOCKED;
+        $divided = $this->heard($this->opened());
+        $withoutTheLaw = $this->letInto($this->userWith(array_values(array_diff([P::STRATEGY_VIEW, ...self::WRITES], [P::LEGAL_VIEW])), [$this->books['ours']->id]), $this->ownBooks);
+        $sees = fn (StrategyBoardSession $session, User $reader): ?bool => $this->callAs($reader, 'GET', $this->at('board-sessions/'.$session->id))->assertOk()->json('data.do_they_disagree');
+
+        $this->assertSame([false, true], [$sees($agreed, $this->insider), $sees($divided, $this->insider)]);
+        $this->assertSame([null, null], [$sees($agreed, $withoutTheLaw), $sees($divided, $withoutTheLaw)]);
+    }
+
+    #[Test]
+    public function what_the_audit_found_is_told_to_whoever_may_read_what_it_is_about(): void
+    {
+        $session = $this->heard($this->opened());
+        $sees = fn (User $reader): array => $this->callAs($reader, 'GET', $this->at('board-sessions/'.$session->id))->assertOk()->json('data.result');
+        $whole = $sees($this->owner);
+        $part = $sees($this->letInto($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE, P::LEGAL_VIEW], [$this->books['ours']->id]), $this->ownBooks));
+
+        $this->assertContains('Not known: Net profit', array_column($whole['checks'], 'text'));
+        $this->assertFalse($whole['checks_withheld']);
+        $this->assertSame(['Only one way was written beside leaving things as they are.'], array_column($part['checks'], 'text'));
+        $this->assertTrue($part['checks_withheld']);
     }
 
     private function resultOf(StrategyBoardSession $session): StrategyBoardResult

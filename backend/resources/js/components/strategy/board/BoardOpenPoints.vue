@@ -33,7 +33,7 @@ const give = (title = null) => dialog.ask(() => props.forms.task(`/board-session
       <template v-if="mayPrepare" #acts="{ row }"><UiButton size="sm" :aria-label="word('giveOf', { what: row.name })" @click="give(row.name)">{{ word('give') }}</UiButton></template>
     </RowList>
   </CenterRegion>
-  <CenterRegion v-if="session.result" :title="word('checks')" :subtitle="word('checksNote')"><SaidLines :said="session.result.checks" /></CenterRegion>
+  <CenterRegion v-if="session.result" :title="word('checks')" :subtitle="word('checksNote')" :withheld="session.result.checks_withheld"><SaidLines :said="session.result.checks" /></CenterRegion>
   <CenterRegion v-if="session.result" :title="word('work')">
     <template v-if="mayPrepare" #actions><UiButton size="sm" @click="give()">{{ t('strategy.board.form.task') }}</UiButton></template>
     <WorkRows :tasks="session.work_to_settle" :empty="word('noWork')" />

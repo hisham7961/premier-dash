@@ -1,0 +1,572 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
+    show SeverityCount;
+import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
+import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
+
+import 'legal_screen.dart';
+import 'strategy_screen.dart';
+
+const _at = '/strategy/companies/1/guard';
+const _pages = {
+  'strategy.guard': 'open',
+  'strategy.guardian': 'open',
+  'strategy.incidents': 'open',
+  'strategy.incident': 'open',
+  'strategy.remedies': 'open',
+  'strategy.forecasts': 'open',
+  'legal.inbox': 'open',
+};
+const _all = ['strategy.view', 'strategy.prepare', 'strategy.administer'];
+
+Map<String, dynamic> _of(Object? node) => (node! as Map).cast<String, dynamic>();
+
+Map<String, dynamic> _data(String name, [Map<String, dynamic> over = const {}]) => {
+  'data': {..._of(centerAnswer(name)['data']), ...over},
+};
+
+Map<String, dynamic> _incident([Map<String, dynamic> over = const {}]) =>
+    _data('guard-incidents-one', over);
+
+List<Map<String, dynamic>> _remedies() => [
+  for (final one in _of(_incident()['data'])['remedies'] as List) _of(one),
+];
+
+Map<String, Object> _answers() => {
+  _at: centerAnswer('guard'),
+  '$_at/guardians/revenue': centerAnswer('guard-guardians-revenue'),
+  '$_at/guardians/revenue/people': centerAnswer('guard-guardians-revenue-people'),
+  '$_at/incidents': centerAnswer('guard-incidents'),
+  '$_at/incidents/1': centerAnswer('guard-incidents-one'),
+  '$_at/incidents/1/course': centerAnswer('guard-incidents-one-course'),
+  '$_at/incidents/1/people': centerAnswer('guard-incidents-one-people'),
+  '$_at/remedies': centerAnswer('guard-remedies'),
+  '$_at/forecasts': centerAnswer('guard-forecasts'),
+};
+
+Future<LegalScreen> _open(
+  WidgetTester tester,
+  String page, {
+  Map<String, String> at = const {},
+  Map<String, Object> answers = const {},
+  List<String> permissions = _all,
+  String locale = 'en',
+  Size size = const Size(390, 9000),
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+}) => openStrategy(
+  tester,
+  page: (auth, filters) => strategyModule(page)!.opens(auth, filters, at),
+  pages: _pages,
+  permissions: permissions,
+  answers: {..._answers(), ...answers},
+  locale: locale,
+  size: size,
+  textScale: textScale,
+  brightness: brightness,
+);
+
+Iterable<Asked> _sent(LegalScreen screen) => screen.asked.where((one) => one.method != 'GET');
+
+Map<String, dynamic> _said(String en) => {'text': en, 'text_ar': 'جملة'};
+
+void main() {
+  testWidgets('every page reads from right to left, narrow, with large text and in the dark', (
+    tester,
+  ) async {
+    for (final (page, at) in const [
+      ('strategy.guard', <String, String>{}),
+      ('strategy.guardian', {'guardian': 'revenue'}),
+      ('strategy.incidents', <String, String>{}),
+      ('strategy.incident', {'incident': '1'}),
+      ('strategy.remedies', <String, String>{}),
+      ('strategy.forecasts', <String, String>{}),
+    ]) {
+      final screen = await _open(
+        tester,
+        page,
+        at: at,
+        locale: 'ar',
+        size: const Size(320, 30000),
+        textScale: 1.6,
+        brightness: Brightness.dark,
+      );
+      expect(tester.takeException(), isNull, reason: page);
+      expect(screen.driftingFigures(), isEmpty, reason: page);
+      for (final line in screen.lines) {
+        expect(line, isNot(matches(RegExp(r'strategy\.\w+\.|\bnull\b|\{\w+\}'))), reason: page);
+      }
+    }
+  });
+
+  group('the guardians', () {
+    testWidgets('say what is open, what is put off, what is withheld and when they look', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.guard');
+
+      expect(screen.lines, contains('7'));
+      expect(screen.lines, contains('Critical 1'));
+      expect(screen.lines, contains('One is put off or muted. How grave: Medium.'));
+      expect(screen.lines, contains('One open incident rests on figures you may not see.'));
+      expect(screen.says('Next look: Something changed, and it will look again soon'), isTrue);
+    });
+
+    testWidgets('lead from a count to the incidents of that weight', (tester) async {
+      final screen = await _open(tester, 'strategy.guard');
+      await tester.tap(find.byType(SeverityCount).first);
+      await screen.settle();
+
+      expect(screen.asked.last.path, '$_at/incidents');
+      expect(screen.asked.last.query, containsPair('severity', 'critical'));
+      expect(screen.asked.last.query, containsPair('state', 'live'));
+    });
+
+    testWidgets('do not say that nothing is open where some of it is withheld', (tester) async {
+      final now = _of(centerAnswer('guard')['data']);
+      for (final (withheld, looked, words) in [
+        (0, now['last_look_at'], 'Nothing is open'),
+        (2, now['last_look_at'], '2 open incidents rest on figures you may not see.'),
+        (0, null, 'No guardian has looked yet, so it is not known whether anything is wrong.'),
+      ]) {
+        final screen = await _open(
+          tester,
+          'strategy.guard',
+          answers: {
+            _at: {
+              'data': {
+                ...now,
+                'open': <String, dynamic>{},
+                'put_off': <String, dynamic>{},
+                'withheld': withheld,
+                'last_look_at': looked,
+              },
+            },
+          },
+        );
+        expect(screen.lines, contains(words));
+        expect(screen.lines.contains('Nothing is open'), words == 'Nothing is open');
+      }
+    });
+
+    testWidgets('say that the center does not work for the company now', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.guard',
+        answers: {
+          _at: _data('guard', {'is_working': false}),
+        },
+      );
+      expect(screen.says('The center is not working for this company now.'), isTrue);
+    });
+  });
+
+  group('one guardian', () {
+    testWidgets('shows each question with what came of it, its reason and its limit', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.guardian', at: const {'guardian': 'revenue'});
+
+      expect(screen.lines, contains('Sales against the days before'));
+      expect(screen.lines, contains('Good news'));
+      expect(screen.lines, contains('Told from: by percent: 15 (usual: 10)'));
+      expect(screen.lines, contains('Not asked in this company'));
+      expect(screen.lines, contains('55.5%'));
+      expect(
+        screen.lines,
+        contains('On average 8.4% off, over 5 forecasts. 4 of them came in within their range.'),
+      );
+    });
+
+    testWidgets('asks for the change the center suggests, with a reason', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.guardian',
+        at: const {'guardian': 'revenue'},
+        answers: {
+          'POST $_at/guardians/revenue/proposals': (201, {'data': <String, dynamic>{}}),
+        },
+      );
+      expect(
+        screen.lines,
+        contains(
+          'Of 5 incidents that were judged, 4 were false alarms. Nothing changes until it is approved.',
+        ),
+      );
+
+      await screen.tap('Ask for this change');
+      await screen.enter('Why', 'Too many false alarms');
+      await screen.tap('Ask for this change');
+      expect(_sent(screen).single.body, {'suggestion_id': 9, 'because': 'Too many false alarms'});
+      expect(screen.lines, contains('The change waits for approval'));
+    });
+
+    testWidgets('sends of how it watches only what was changed', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.guardian',
+        at: const {'guardian': 'revenue'},
+        answers: {
+          'PUT $_at/guardians/revenue': {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap('Change how it watches');
+      await screen.enter('Days it stays quiet after an incident was closed', '14');
+      await screen.enter('Why', 'Quieter');
+      await screen.tap('Change how it watches');
+
+      expect(_sent(screen).single.body, {'quiet_days': 14, 'because': 'Quieter'});
+    });
+
+    testWidgets('sends its numbers as the server reads them, and only those that are asked for', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.guardian',
+        at: const {'guardian': 'revenue'},
+        answers: {
+          'PUT $_at/guardians/revenue': {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap('Change how it watches');
+      await screen.enter('Days it stays quiet after an incident was closed', '١٤');
+      await screen.enter('Hours between two looks at least', '99');
+      await screen.tap('Look again after a change');
+      await screen.enter('Why', 'Quieter');
+      await screen.tap('Change how it watches');
+
+      expect(_sent(screen).single.body, {
+        'hears_changes': false,
+        'quiet_days': 14,
+        'because': 'Quieter',
+      });
+    });
+
+    testWidgets('offers nothing to a reader who may only read', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.guardian',
+        at: const {'guardian': 'revenue'},
+        permissions: const ['strategy.view'],
+      );
+      for (final words in const ['Look now', 'Ask for this change', 'Change how it watches']) {
+        expect(screen.lines, isNot(contains(words)));
+      }
+    });
+
+    testWidgets('does not say of a look that was held back that it found nothing', (tester) async {
+      final one = _of(centerAnswer('guard-guardians-revenue')['data']);
+      final run = _of((one['runs'] as List).first);
+      Map<String, dynamic> look(Map<String, dynamic> over) => {
+        'data': {
+          ...one,
+          'runs': [
+            {...run, ...over},
+          ],
+        },
+      };
+      for (final (over, words) in [
+        (<String, dynamic>{}, '0 findings'),
+        (
+          {
+            'counts': {'withheld': 2},
+          },
+          'Not open to you',
+        ),
+        (
+          {
+            'state': 'held',
+            'state_said': _said('Held back'),
+            'counts': {'held': 1},
+          },
+          'Held back',
+        ),
+      ]) {
+        final screen = await _open(
+          tester,
+          'strategy.guardian',
+          at: const {'guardian': 'revenue'},
+          answers: {'$_at/guardians/revenue': look(over)},
+        );
+        expect(screen.lines, contains(words));
+        expect(screen.lines.contains('0 findings'), words == '0 findings');
+      }
+    });
+  });
+
+  group('the incidents', () {
+    testWidgets('open on what is open, say so, and are all there without it', (tester) async {
+      final screen = await _open(tester, 'strategy.incidents');
+      expect(screen.asked.last.query['state'], 'live');
+      expect(screen.lines, contains('State: Open'));
+      expect(screen.lines, contains('100.0% of revenue comes from one customer'));
+      expect(screen.lines, contains('One open incident rests on figures you may not see.'));
+
+      await screen.tap('Show all');
+      expect(screen.asked.last.query['state'], 'all');
+    });
+
+    testWidgets('say what none means', (tester) async {
+      final none = {
+        'data': <dynamic>[],
+        'meta': {'total': 0, 'current_page': 1, 'last_page': 1, 'withheld': 0},
+      };
+      final screen = await _open(tester, 'strategy.incidents', answers: {'$_at/incidents': none});
+      expect(
+        screen.lines,
+        contains('Nothing is open. That holds for what the guardians could look at.'),
+      );
+    });
+  });
+
+  group('an incident', () {
+    testWidgets('tells how grave, how urgent and how sure as three things, and its days', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.incident', at: const {'incident': '1'});
+
+      expect(screen.lines, contains('Revenue is down 12.5%'));
+      expect(screen.lines, contains('High'));
+      expect(screen.lines, contains('3 times, last on 5 Jul 2026'));
+      expect(screen.says('It was raised on 5 Aug 2026 because nobody took it'), isTrue);
+      expect(screen.lines, contains('Approval, step 3 of 6'));
+      expect(screen.lines, contains('One more figure is not shown, because you may not see it.'));
+      expect(screen.lines, contains('+3.3 points'));
+      expect(screen.times('Not known'), greaterThanOrEqualTo(2));
+    });
+
+    testWidgets('draws its figure with a month that is not over, and says what is not known', (
+      tester,
+    ) async {
+      final course = _of(centerAnswer('guard-incidents-one-course')['data']);
+      final points = [for (final point in course['points'] as List) _of(point)];
+      points[3] = {
+        ...points[3],
+        'metric': unavailable('before_coverage', 'It was not read then.', 'لم يُقرأ حينها.'),
+      };
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1/course': {
+            'data': {...course, 'points': points},
+          },
+        },
+      );
+      final chart = tester.widget<TrendChart>(find.byType(TrendChart));
+      expect(chart.points[3]['value'], isNull);
+      expect(chart.partialFrom, 12);
+      expect(chart.currency, 'KWD');
+      expect(screen.lines, contains('October 2025: It was not read then.'));
+      expect(screen.says('48,200.000'), isTrue);
+      expect(screen.says('The last month is not over'), isTrue);
+    });
+
+    testWidgets('where a figure is followed for none says that, and the rest stands', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1/course': {'data': null},
+        },
+      );
+      expect(screen.lines, contains('No figure is followed for this kind of incident.'));
+      expect(screen.lines, contains('What can be done'));
+    });
+
+    testWidgets('is given to somebody who may see it, once', (tester) async {
+      final gate = Completer<Object>();
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {'POST $_at/incidents/1/take': (Asked _) => gate.future},
+      );
+      await screen.tap('Give it to somebody');
+      await screen.tap('To whom');
+      await screen.tap('سعد العتيبي');
+      await screen.tap('Give it to somebody');
+      await tester.tap(find.text('Give it to somebody').last, warnIfMissed: false);
+      gate.complete(_incident());
+      await screen.settle();
+
+      expect(_sent(screen).single.body, {'holder_id': 3});
+      expect(screen.lines, contains('It was given'));
+    });
+
+    testWidgets('that is not found any more is judged or opened, and not closed again', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({'state': 'settled'}),
+        },
+      );
+      expect(screen.lines, contains('Open it again'));
+      expect(screen.lines, contains('Say whether it was right'));
+      expect(screen.lines, isNot(contains('Close it')));
+      expect(screen.lines, isNot(contains('Put it off')));
+    });
+
+    testWidgets('says why it cannot be closed, and reads again what stands', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          'POST $_at/incidents/1/wake': (
+            422,
+            {
+              'message': 'Refused',
+              'problems': ['not_in_this_state'],
+              'details': [
+                {'en': 'It is open already.', 'ar': 'هي مفتوحة.'},
+              ],
+            },
+          ),
+          '$_at/incidents/1': _incident({'state': 'muted'}),
+        },
+      );
+      final before = screen.asked.where((one) => one.path == '$_at/incidents/1').length;
+      await screen.tap('Open it again');
+      expect(screen.lines, contains('It is open already.'));
+      expect(screen.asked.where((one) => one.path == '$_at/incidents/1').length, before + 1);
+    });
+
+    testWidgets('is only read by whoever may not take part', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        permissions: const ['strategy.view'],
+      );
+      expect(screen.says('Taking part in the work needs the permission'), isTrue);
+      for (final words in const ['Choose this way', 'Drop it', 'Mute it', 'Leave it as it is']) {
+        expect(find.widgetWithText(OutlinedButton, words), findsNothing);
+      }
+    });
+
+    testWidgets('that is not there says so', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {'$_at/incidents/1': 404},
+      );
+      expect(screen.lines, contains('This is not here'));
+    });
+  });
+
+  group('the ways of an incident', () {
+    testWidgets('stand beside one another, and one is chosen with its reason', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          'POST $_at/remedies/3/choose': {'data': <String, dynamic>{}},
+        },
+      );
+      expect(screen.lines, contains('1 of 4'));
+      expect(screen.says('50,610.000'), isTrue);
+      expect(screen.lines, contains('Quantity sold +5%'));
+      expect(screen.lines, contains('What a way costs beside this is not known here.'));
+
+      await screen.tap('Choose this way');
+      expect(screen.says('It is sent for approval. Nothing begins before the yes.'), isTrue);
+      await screen.enter('Why this way', 'Prices are low');
+      await screen.tap('Choose this way');
+      expect(_sent(screen).single.body, {'because': 'Prices are low'});
+      expect(screen.lines, contains('It was sent for approval'));
+    });
+
+    testWidgets('say that a figure is withheld, and never that there is none', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({
+            'remedies': [
+              {..._remedies()[2], 'simulated': null, 'simulated_withheld': true},
+              {..._remedies()[3], 'simulated': null, 'simulated_withheld': false},
+            ],
+          }),
+        },
+      );
+      expect(screen.lines, contains('Raise selling prices: You may not see this figure'));
+    });
+
+    testWidgets('that were chosen show their step, their result and what else happened', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.incident', at: const {'incident': '1'});
+
+      expect(screen.lines, contains('Measured, step 3 of 3'));
+      expect(screen.lines, contains('It worked'));
+      expect(screen.lines, contains('+114.3%'));
+      expect(screen.lines, contains('So the result need not come from this work alone.'));
+      expect(screen.lines, contains('Waits for approval, step 1 of 5'));
+      expect(screen.lines, contains('Open the decision center'));
+    });
+
+    test('tell how far the incident came by the work that goes on', () {
+      Map<String, dynamic> with_(List<String> states) => {
+        'remedies': [
+          for (final state in states) {'state': state},
+        ],
+      };
+      expect(stepOf(with_(['offered'])), 'diagnose');
+      expect(stepOf(with_(['measured', 'waiting'])), 'approve');
+      expect(stepOf(with_(['done', 'underway'])), 'measure');
+      expect(stepOf(with_(['measured', 'dropped'])), 'learn');
+    });
+  });
+
+  group('the remedies', () {
+    testWidgets('say what is late, what is measured when, and which are left out', (tester) async {
+      final screen = await _open(tester, 'strategy.remedies');
+
+      expect(screen.lines, contains('Late since 1 Jul 2026'));
+      expect(screen.lines, contains('Is measured on 5 Aug 2026'));
+      expect(screen.says('These are the ones that go on.'), isTrue);
+    });
+  });
+
+  group('the forecasts', () {
+    testWidgets('say what is expected, what came in and how far off', (tester) async {
+      final screen = await _open(tester, 'strategy.forecasts');
+
+      expect(screen.lines, contains('No range: too few months to tell one'));
+      expect(screen.lines, contains('Within the range'));
+      expect(screen.says('Off on average: Too few to say'), isTrue);
+      expect(screen.says('Off on average: 8.4%'), isTrue);
+      expect(screen.lines, contains('−1.9%'));
+    });
+
+    testWidgets('say that there is none yet', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.forecasts',
+        answers: {
+          '$_at/forecasts': {
+            'data': {'figures': <dynamic>[], 'forecasts': <dynamic>[]},
+          },
+        },
+      );
+      expect(screen.says('No forecast has been made yet.'), isTrue);
+    });
+  });
+}

@@ -117,6 +117,16 @@ test('several companies are named, cost their permissions, and are never taken f
     page.close();
 });
 
+test('whoever was chosen and is not open is asked for with the others, and with none open nothing is', async () => {
+    const some = await open('/strategy/probe-either?entities=7,8', { '/strategy/center/companies': strategyCompanies({ off: [8] }) });
+    assert.equal(probes(some)[0].query.get('entities'), '7,8', 'the server says why one is not in the answer');
+    some.close();
+
+    const none = await open('/strategy/probe-either?entities=7,8', { '/strategy/center/companies': strategyCompanies({ off: [7, 8] }) });
+    assert.ok(probes(none).every(({ path }) => !path.startsWith('/strategy/group')));
+    none.close();
+});
+
 test('somebody who may not compare is offered one company at a time', async () => {
     const page = await open('/strategy/probe-either', {}, { permissions: ['strategy.view'] });
     assert.doesNotMatch(page.text(), /Compare side by side/);

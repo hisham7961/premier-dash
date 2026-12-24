@@ -62,11 +62,18 @@ test('work that is late says so with its day, and its calculation shows the wors
 test('a version that waits is approved as it was read, with the target it makes easier said first', async () => {
     const waiting = fixture('plans-one-waiting');
     const page = await open('plans/1?version=2', { answers: { '/plans/1': waiting, 'POST /plans/1/versions/2/approve': fixture('plans-1') } });
-    has(page.text(), ['This version makes a target easier to reach', '12,000 by Jun 30, 2027', '10,000 by Jun 30, 2027']);
+    has(page.text(), ['This version makes a target easier to reach', '12,000 KWD by Jun 30, 2027', '10,000 KWD by Jun 30, 2027']);
     await page.click('Approve');
     has(page.text(), ['It makes these targets easier to reach']);
     await page.click('Approve');
     assert.deepEqual(sent(page), [['POST', '/plans/1/versions/2/approve', { digest: waiting.data.version.digest }]]);
+});
+
+test('what a version changes and what it takes for granted say in which currency they are', async () => {
+    const answers = { '/plans/1': fixture('plans-one-waiting') };
+    has((await open('plans/1?version=2&tab=versions', { answers })).text(), ['it was 12,000 KWD and is now 10,000 KWD', 'it was 9,000 KWD and is now 7,600 KWD']);
+    has((await open('plans/1?version=2&tab=doubts', { answers })).text(), ['expected 7,600 KWD', 'When it was written: 9,000 KWD']);
+    assert.deepEqual((await open('plans/1?version=2&tab=versions', { answers, locale: 'ar' })).driftingFigures(), []);
 });
 
 test('a goal measured in another way is told before the yes, beside the targets that became easier', async () => {

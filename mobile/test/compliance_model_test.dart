@@ -8,6 +8,7 @@ import 'package:premier_dashboard/core/api_client.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/compliance.dart';
 import 'package:premier_dashboard/models/compliance_forms.dart';
+import 'package:premier_dashboard/models/sources.dart' show plainNumber;
 
 import 'compliance_answers.dart' as answers;
 
@@ -29,18 +30,23 @@ void main() {
     const read = {
       '1,250.5': '1250.5',
       '1٬250٫5': '1250.5',
+      '۱۲۵': '125',
       '١٢٬٣٤٥٫٦٧٨': '12345.678',
       '1,250,000': '1250000',
       '-3,000': '-3000',
       '5': '5',
       '': '',
     };
-    read.forEach((typed, figure) => expect(figureTyped(typed), figure, reason: typed));
+    read.forEach((typed, figure) {
+      expect(figureTyped(typed), figure, reason: typed);
+      expect(plainNumber(typed), figure, reason: typed);
+    });
 
     // A hundred and a half to one person, a thousand and five without its comma: the server is
     // asked, and refuses.
     for (final doubtful in const ['100,5', '1,250,5', '12,34,567']) {
       expect(figureTyped(doubtful), doubtful);
+      expect(plainNumber(doubtful), doubtful);
     }
   });
 

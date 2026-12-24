@@ -21,8 +21,11 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'change_screen.dart';
+import 'compliance_pieces.dart' show LinkLine;
 import 'duty_pieces.dart';
+import 'found_pages_screen.dart';
 import 'law_pieces.dart';
+import 'law_search_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
@@ -49,6 +52,27 @@ class SourcesScreen extends StatelessWidget {
       filters: filters,
       follows: const {ViewPart.place},
       regions: (context, subject) => [
+        // What was only found stands on pages of its own, and is not for somebody from outside.
+        if (!desk.fromOutside)
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (words, page) in [
+                    ('found', FoundPagesScreen(auth: auth, filters: filters)),
+                    ('looking', LawSearchScreen(auth: auth, filters: filters)),
+                  ])
+                    LinkLine(
+                      Strings.of(context)('legal.lawSearch.parts.$words'),
+                      () => _open(context, page),
+                    ),
+                ],
+              ),
+            ),
+          ),
         AsyncSection<(Json, Json)>(
           rows: 6,
           panel: true,

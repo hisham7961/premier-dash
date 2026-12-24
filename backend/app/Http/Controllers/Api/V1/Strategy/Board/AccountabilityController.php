@@ -56,6 +56,8 @@ final class AccountabilityController extends Controller
         $waiting = $of(StrategyDecision::class)->where('state', StrategyDecision::CLOSED)->whereNotNull('began_on')->with(['holder', 'askedBy'])->orderBy('id')->get();
         $marks = $of(StrategyRecommendationMark::class)->whereNull('taken_back_at')->toBase()->selectRaw('mark, count(*) as many')->groupBy('mark')->pluck('many', 'mark');
 
+        $evenHidden = static fn (Builder $its): Builder => $its->whateverItNeeds();
+
         return response()->json(['data' => [
             'decisions' => [
                 'counts' => array_map(static fn (string $one): array => ['key' => $one, 'name' => Said::of('strategy_board.outcomes.'.$one), 'count' => (int) ($all[$one] ?? 0)], [StrategyOutcome::AS_EXPECTED, StrategyOutcome::BETTER, StrategyOutcome::WORSE]),
@@ -65,8 +67,8 @@ final class AccountabilityController extends Controller
                 'carried_out' => array_map(static fn (string $key, Closure $asks): array => ['key' => $key, 'name' => Said::of('strategy_board.carried_out.'.$key), 'count' => $asks($of(StrategyDecision::class))->count()], array_keys($ends = [
                     'waits' => static fn (Builder $all): Builder => $all->where('state', StrategyDecision::APPROVED),
                     'underway' => static fn (Builder $all): Builder => $all->where('state', StrategyDecision::IN_PROGRESS),
-                    'done' => static fn (Builder $all): Builder => $all->whereIn('state', [StrategyDecision::CLOSED, StrategyDecision::OUTCOME_MEASURED])->whereNotNull('began_on'),
-                    'dropped' => static fn (Builder $all): Builder => $all->where('state', StrategyDecision::CLOSED)->whereNull('began_on'),
+                    'done' => static fn (Builder $all): Builder => $all->whereIn('state', [StrategyDecision::CLOSED, StrategyDecision::OUTCOME_MEASURED])->where(static fn (Builder $either): Builder => $either->whereNotNull('began_on')->orWhereHas('outcomes', $evenHidden)),
+                    'dropped' => static fn (Builder $all): Builder => $all->where('state', StrategyDecision::CLOSED)->whereNull('began_on')->whereDoesntHave('outcomes', $evenHidden),
                 ]), array_values($ends)),
                 'not_measured_yet' => $waiting->map(static fn (StrategyDecision $one): array => [...BoardAnswer::decision($one), 'waits_for' => $one->waits === null ? null : Said::fromKept($one->waits)])->all(),
             ],

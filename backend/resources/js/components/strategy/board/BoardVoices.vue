@@ -37,7 +37,7 @@ const voices = computed(() => props.session.voices.map((one) => ({
     <NothingYet v-if="session.state !== 'heard'" :text="word('notHeard')" />
     <template v-else>
       <div class="agree">
-        <StatusChip :tone="session.do_they_disagree ? 'warning' : 'neutral'" :label="word(session.do_they_disagree ? 'disagree' : 'agree')" />
+        <StatusChip :tone="session.do_they_disagree ? 'warning' : 'neutral'" :label="word(session.do_they_disagree === null ? 'cannotTell' : session.do_they_disagree ? 'disagree' : 'agree')" />
         <SaidLines :said="session.agreement_note" />
       </div>
       <div class="voices">

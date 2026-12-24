@@ -97,7 +97,7 @@ final readonly class PacketMaker
                 'whatif' => fn (): array => $this->whatIf($who, $version, $days),
                 'law' => fn (): array => $this->law($who, self::countriesOf($version)),
                 'evidence' => fn (): array => $this->evidence($version),
-                'assumptions' => static fn (): array => self::assumptions($version),
+                'assumptions' => fn (): array => $this->assumptions($version),
                 'lessons' => static fn (): array => self::lessons($who, $version),
             ] as $part => $ask) {
                 self::tried($part, $ask, $facts, $missing);
@@ -271,10 +271,12 @@ final readonly class PacketMaker
                     ],
                 );
             } elseif (isset($option['cost'])) {
+                $isAssumed = ($option['cost']['basis'] ?? 'assumed') === 'assumed';
                 $facts[] = new Fact(
                     'money.'.$option['key'], 'money', Said::of('strategy_board.facts.cost_alone', ['option' => $option['name'], 'amount' => $option['cost']['amount'].' '.$option['cost']['currency']]),
-                    ($option['cost']['basis'] ?? 'assumed') === 'assumed' ? Standing::ESTIMATED : Standing::OWNER_STATED, [Permissions::STRATEGY_VIEW_FINANCE], Fact::markOf($option['cost']),
-                    more: ['measure' => 'cost', 'currency' => $option['cost']['currency'], 'base' => null, 'best' => null, 'worst' => null, 'has_worst' => false, 'lowest_cash' => bcmul('-1', $option['cost']['amount'], 6)],
+                    $isAssumed ? Standing::ESTIMATED : Standing::OWNER_STATED, [Permissions::STRATEGY_VIEW_FINANCE], Fact::markOf($option['cost']),
+                    more: ['measure' => 'cost', 'currency' => $option['cost']['currency'], 'base' => null, 'best' => null, 'worst' => null, 'has_worst' => false, 'lowest_cash' => bcmul('-1', $option['cost']['amount'], 6),
+                        'basis' => $isAssumed ? 'assumed' : 'quoted', 'is_backed' => ! $isAssumed && $this->standingOf($version, $option['evidence_ids'] ?? []) !== []],
                 );
             }
         }
@@ -308,7 +310,7 @@ final readonly class PacketMaker
             return new Fact(
                 'whatif.'.$one['key'], 'whatif', Said::of('strategy_board.facts.whatif', ['option' => $one['name']]), $change->isAvailable() ? Standing::ESTIMATED : Standing::UNKNOWN, self::SIMULATED_NEEDS,
                 Fact::markOf($kept($baseline), $one['levers']), $change, $days->startDate(), $days->endDate(), $days->endDate(),
-                more: ['levers' => $one['levers'], 'now' => $baseline['net_profit'], 'then' => $told['scenario']['net_profit'], 'change' => $change->decimal()],
+                more: ['currency' => $change->money()?->currency, 'levers' => $one['levers'], 'now' => $baseline['net_profit'], 'then' => $told['scenario']['net_profit'], 'change' => $change->decimal()],
             );
         }, $with);
     }
@@ -354,18 +356,43 @@ final readonly class PacketMaker
         ))));
     }
 
-    /** @return list<Fact> */
-    private static function assumptions(StrategyDecisionVersion $version): array
+    /**
+     * What the writer called it is a claim. It is told as verified or observed only where evidence of that standing
+     * is laid beside it and still holds, and otherwise as something somebody of the company said.
+     *
+     * @return list<Fact>
+     */
+    private function assumptions(StrategyDecisionVersion $version): array
     {
-        return array_map(static fn (array $one): Fact => new Fact(
-            'assumption.'.$one['key'], 'assumptions', Said::of('strategy_board.facts.assumption', ['words' => $one['text']]),
-            match ($one['basis']) {
-                'verified' => Standing::VERIFIED_INTERNAL,
-                'quoted' => Standing::OWNER_STATED,
-                'observed' => Standing::OBSERVED_PUBLIC,
-                default => Standing::ESTIMATED,
-            }, [], Fact::markOf($one), evidenceIds: $one['evidence_ids'] ?? [], more: ['basis' => $one['basis'], 'source' => $one['source'] ?? null],
-        ), $version->assumptions);
+        return array_map(function (array $one) use ($version): Fact {
+            $held = $this->standingOf($version, $one['evidence_ids'] ?? []);
+            $isBacked = match ($one['basis']) {
+                'verified' => in_array(Standing::VERIFIED_INTERNAL, $held, true),
+                'observed' => array_intersect([Standing::VERIFIED_INTERNAL, Standing::OBSERVED_PUBLIC], $held) !== [],
+                'quoted' => $held !== [],
+                default => false,
+            };
+
+            return new Fact(
+                'assumption.'.$one['key'], 'assumptions', Said::of('strategy_board.facts.assumption', ['words' => $one['text']]),
+                match (true) {
+                    $one['basis'] === 'assumed' => Standing::ESTIMATED,
+                    $isBacked && $one['basis'] === 'verified' => Standing::VERIFIED_INTERNAL,
+                    $isBacked && $one['basis'] === 'observed' => Standing::OBSERVED_PUBLIC,
+                    default => Standing::OWNER_STATED,
+                }, [], Fact::markOf($one), evidenceIds: $one['evidence_ids'] ?? [], more: ['basis' => $one['basis'], 'source' => $one['source'] ?? null, 'is_backed' => $isBacked],
+            );
+        }, $version->assumptions);
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return list<string> how sure each of these is that is there and still holds
+     */
+    private function standingOf(StrategyDecisionVersion $version, array $ids): array
+    {
+        return $ids === [] ? [] : array_values(StrategyEvidence::query()->whateverItNeeds()->where('legal_entity_id', $version->legal_entity_id)
+            ->whereKey(array_diff($ids, array_keys($this->evidence->staleUnder($version))))->pluck('standing')->all());
     }
 
     /** What this company learned from questions of the same kind, where somebody agreed that it is a lesson. @return list<Fact> */

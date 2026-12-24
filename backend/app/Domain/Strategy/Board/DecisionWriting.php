@@ -183,10 +183,12 @@ final readonly class DecisionWriting
             },
             $version->chosen === null || ! in_array($version->chosen, array_column($version->options, 'key'), true) ? 'nothing_is_chosen' : null,
             trim((string) $version->because) === '' ? 'no_reason_for_the_choice' : null,
-            $version->responsible_id === null ? 'nobody_is_responsible' : null,
+            $version->responsible_id === null ? 'nobody_is_responsible' : (Holder::may($version->responsible, $version->decision()->whateverItNeeds()->firstOrFail()) ? null : 'responsible_may_not_see_it'),
             $version->holds_until === null ? 'no_day_it_holds_until' : null,
             $version->holds_until !== null && $version->holds_until->toDateString() < $today ? 'the_day_has_gone' : null,
             $version->measure === null ? 'nothing_it_is_judged_by' : null,
+            // What is known already is no expectation.
+            $version->measure !== null && $version->measure['to'] < $today ? 'its_days_have_gone' : null,
         ]));
     }
 

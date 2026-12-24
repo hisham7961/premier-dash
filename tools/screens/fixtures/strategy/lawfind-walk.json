@@ -1,0 +1,128 @@
+{
+ "data": {
+  "id": 7,
+  "jurisdiction": {
+   "id": 1,
+   "name": "Example Land",
+   "name_ar": "بلد المثال"
+  },
+  "topic": "value_added_tax",
+  "topic_name": {
+   "en": "Tax on sales",
+   "ar": "ضريبة المبيعات"
+  },
+  "state": {
+   "code": "done",
+   "en": "Finished",
+   "ar": "انتهى"
+  },
+  "why": null,
+  "is_under_way": false,
+  "cause": {
+   "code": "person",
+   "en": "Somebody asked",
+   "ar": "طلبه شخص"
+  },
+  "asked_by": "Example officer",
+  "asked_at": "2026-12-20T07:59:00+00:00",
+  "ended_at": "2026-12-20T08:02:00+00:00",
+  "pages": 12,
+  "searches": 1,
+  "observed": 1,
+  "known": 1,
+  "refused": 1,
+  "sites_known": 1,
+  "sites_not_read": 0,
+  "left_over": 0,
+  "sites": [
+   {
+    "host": "law.example.test",
+    "known_by": {
+     "code": "listed_site",
+     "en": "A person listed it as a public body’s site",
+     "ar": "سمّاه شخص موقعًا لجهة عامة"
+    },
+    "pages": 12,
+    "not_read": null
+   }
+  ],
+  "finds": [
+   {
+    "id": 1,
+    "address": "https://law.example.test/acts/value-added-tax",
+    "host": "law.example.test",
+    "title": null,
+    "how": {
+     "code": "site_map",
+     "en": "In the list of pages the site gives itself",
+     "ar": "في قائمة الصفحات التي يعطيها الموقع"
+    },
+    "state": {
+     "code": "observed",
+     "en": "New, and only observed",
+     "ar": "جديد"
+    },
+    "why": null,
+    "source": {
+     "id": 41,
+     "name": "Act on value added tax",
+     "name_ar": null,
+     "review_state": {
+      "code": "observed",
+      "en": "Found by itself, and nobody has said yet what it is",
+      "ar": "وُجد تلقائيًا، ولم يقل أحد بعد ما هو"
+     }
+    }
+   },
+   {
+    "id": 2,
+    "address": "https://law.example.test/acts/old",
+    "host": "law.example.test",
+    "title": null,
+    "how": {
+     "code": "site_map",
+     "en": "In the list of pages the site gives itself",
+     "ar": "في قائمة الصفحات التي يعطيها الموقع"
+    },
+    "state": {
+     "code": "known",
+     "en": "Known already",
+     "ar": "معروف"
+    },
+    "why": null,
+    "source": {
+     "id": 21,
+     "name": "Older act",
+     "name_ar": null,
+     "review_state": {
+      "code": "accepted",
+      "en": "Accepted as a source",
+      "ar": "مقبول"
+     }
+    }
+   },
+   {
+    "id": 3,
+    "address": "https://shop.example.test/law",
+    "host": "shop.example.test",
+    "title": "A law blog",
+    "how": {
+     "code": "search",
+     "en": "A search",
+     "ar": "بحث"
+    },
+    "state": {
+     "code": "refused",
+     "en": "Not kept",
+     "ar": "لم يُحفظ"
+    },
+    "why": {
+     "code": "not_a_public_body",
+     "en": "Nobody has said that a public body publishes on this site.",
+     "ar": "لم يقل أحد إن جهة عامة تنشر في هذا الموقع."
+    },
+    "source": null
+   }
+  ]
+ }
+}
