@@ -25,7 +25,7 @@ const columns = computed(() => [['measure', { primary: true }], ['asked', { nume
 const currency = computed(() => { const way = content.value.alternatives.find((one) => one.is_chosen); return props.shown.figures.alternatives?.[way?.key]?.currency ?? null; });
 const criteria = computed(() => props.shown.criteria.map((one) => ({
     id: one.measure, measure: sentenceOf(one.label, locale.value), asked: criterionOf(one, currency.value, { t, locale: locale.value }), one,
-    came: one.came_to === null ? word(one.is_met === false ? 'never' : 'notWorkedOut') : comesTo(one.measure, one.came_to, currency.value, locale.value),
+    came: one.came_to === null ? word(one.is_met === null ? 'notWorkedOut' : one.is_met ? 'neverOut' : 'never') : comesTo(one.measure, one.came_to, currency.value, locale.value),
 })));
 const met = (one) => (one.is_met === null ? ['neutral', word('metUnknown')] : one.is_met ? ['positive', word('isMet')] : ['danger', word('isNotMet')]);
 </script>

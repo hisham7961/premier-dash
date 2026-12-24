@@ -64,6 +64,8 @@ final readonly class ChancesHear implements HearsOfAChange
                     'state' => StrategyOpportunityMove::MADE, 'said' => Said::of('strategy_chances.joined', ['title' => $kept->titled])->toKept(), 'needs' => $kept->needs,
                 ]);
                 $joined->forceFill(['stage' => StrategyOpportunity::REJECTED, 'joined_to_id' => $kept->id, 'closed_at' => now(), 'revision' => $joined->revision + 1])->save();
+                // Whatever was joined to it before goes along.
+                StrategyOpportunity::query()->whateverItNeeds()->where('legal_entity_id', $company)->where('joined_to_id', $joined->id)->update(['joined_to_id' => $kept->id]);
                 $kept->forceFill(['party_id' => $stays])->save();
             }
         });

@@ -42,16 +42,34 @@ const monthColumns = computed(() => [{ key: 'month', label: word('months.month')
 const costsOf = (one) => ([one.variable_cost, one.fixed_cost].includes(null) ? null : sumDecimalStrings([one.variable_cost, one.fixed_cost], 3));
 const monthRows = computed(() => months.value.map((one) => ({ id: one.number, month: one.month === null ? word('months.begin') : month(one.month), ...Object.fromEntries(MONEY.map((key) => [key, sum(key === 'costs' ? costsOf(one) : one[key])])) })));
 
+/** Months of a line nobody filled in: those that say so, and those left out between two others. */
+function monthsWithout(amounts) {
+    const months = Object.keys(amounts).map(Number);
+    const known = Object.values(amounts).filter((value) => value !== null && value !== '').length;
+
+    return months.length === 0 ? 0 : Math.max(...months) - Math.min(...months) + 1 - known;
+}
+
 /** The months of a line: once, each alike, or as many as there are. */
-function spanOf({ amounts, amount, from, to, currency }) {
+function spanOf({ amounts, amount, from, to, currency, change_percent: change, change_every: every }) {
     const at = amounts ? Object.entries(amounts).filter(([, value]) => value !== '0') : [];
-    if (amounts && at.length !== 1 && new Set(at.map(([, value]) => value)).size !== 1) return tn('strategy.chances.paper.lines.differs', at.length);
+    // Alike only where no month between them is missing, nought or another amount.
+    const isOne = at.length > 0 && new Set(at.map(([, value]) => value)).size === 1 && Number(at.at(-1)[0]) - Number(at[0][0]) + 1 === at.length;
+    if (amounts && !isOne) {
+        const unknown = monthsWithout(amounts);
+
+        return [tn('strategy.chances.paper.lines.differs', at.length, { n: number(at.length) }), unknown > 0 ? tn('strategy.chances.paper.lines.unknown', unknown, { n: number(unknown) }) : null].filter(Boolean).join(' ');
+    }
     const [value, first, last] = amounts ? [at[0][1], Number(at[0][0]), Number(at.at(-1)[0])] : [amount, Number(from), Number(to)];
     const said = value === null || value === undefined ? t('strategy.parts.notKnown') : sumOf({ amount: value, currency }, locale.value);
 
     if (first === 0 && last === 0) return word('lines.atOnce', { sum: said });
 
-    return first === last ? word('lines.once', { sum: said, n: number(first) }) : word('lines.each', { sum: said, from: number(first), to: number(last) });
+    if (first === last) return word('lines.once', { sum: said, n: number(first) });
+
+    const each = word('lines.each', { sum: said, from: number(first), to: number(last) });
+
+    return !amounts && Number(change ?? 0) !== 0 ? `${each} ${tn('strategy.chances.paper.lines.changes', Number(every ?? 1), { percent: number(change), n: number(every ?? 1) })}` : each;
 }
 const lineColumns = computed(() => [['name', { primary: true, prose: true }], ['amount', { prose: true }], ['basis'], ['source', { prose: true }]].map(([key, more]) => ({ key, label: word(`lines.${key}`), ...more })));
 const lineRows = computed(() => (way.value.plan?.lines ?? []).map((line) => ({ ...line, id: line.key, kind: t(`strategy.parts.project.kinds.${line.kind}`), amount: spanOf(line), source: line.source ? asWritten(line.source) : word('lines.noSource') })));

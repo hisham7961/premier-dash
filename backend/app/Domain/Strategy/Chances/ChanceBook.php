@@ -64,9 +64,12 @@ final readonly class ChanceBook
             }
 
             $digest = $sign->digest();
-            $before = $one->signs()->whateverItNeeds()->get(['id', 'finder', 'digest', 'size', 'strength']);
+            // What was seen of one that was joined to this one was seen of this one.
+            $before = StrategyOpportunitySign::query()->whateverItNeeds()->where('legal_entity_id', $one->legal_entity_id)
+                ->whereIn('opportunity_id', StrategyOpportunity::query()->whateverItNeeds()->where('legal_entity_id', $one->legal_entity_id)->where(static fn ($its) => $its->whereKey($one->id)->orWhere('joined_to_id', $one->id))->select('id'))
+                ->get(['id', 'opportunity_id', 'finder', 'digest', 'size', 'strength']);
 
-            if ($before->contains('digest', $digest)) {
+            if ($before->where('opportunity_id', $one->id)->contains('digest', $digest)) {
                 return [self::SAME, $one];
             }
 
@@ -74,7 +77,8 @@ final readonly class ChanceBook
             $isMaterial = $its->isEmpty()
                 || ($sign->size !== null && $its->whereNotNull('size')->isNotEmpty() && bccomp($sign->size, bcmul((string) $its->max('size'), self::MATERIAL, 4), 4) >= 0)
                 || $its->every(static fn (StrategyOpportunitySign $kept): bool => array_search($kept->strength, StrategyOpportunitySign::STRENGTHS, true) > array_search($sign->strength, StrategyOpportunitySign::STRENGTHS, true));
-            $opens = ! $isNew && $isMaterial && in_array($one->stage, StrategyOpportunity::SETTLED, true);
+            $opens = ! $isNew && $isMaterial && in_array($one->stage, StrategyOpportunity::SETTLED, true)
+                && WhyUs::leftOutBy($who, $one->country ?? $sign->country, ...array_values($one->titled), ...array_values($sign->title), ...array_values($sign->titled)) === null;
             $kept = $this->keep($one, $sign, $isMaterial, $opens ? $one->round + 1 : $one->round, $today);
 
             foreach ($this->evidenceOf($who, $sign) as $evidence) {

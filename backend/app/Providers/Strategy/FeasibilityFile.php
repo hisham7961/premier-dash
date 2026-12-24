@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Strategy;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Intelligence\Feasibility\PlanLine;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
@@ -87,9 +88,20 @@ final readonly class FeasibilityFile
             yield $row('ways', $way['title'].($way['is_chosen'] ? ' ('.$line('chosen').')' : ''), $way['what']);
 
             foreach ($way['plan']['lines'] ?? [] as $one) {
-                $amounts = $one['amounts'] ?? null;
-                yield $row('lines', $way['title'].': '.($one['name'] ?? $one['key']), is_array($amounts) ? implode(', ', array_map(strval(...), array_filter($amounts, is_scalar(...)))) : null, is_scalar($one['amount'] ?? null) ? (string) $one['amount'] : null,
-                    $one['currency'] ?? $way['plan']['currency'], $word('basis.'.$one['basis']), $one['source'] ?? null);
+                $about = self::aboutLine($one, $line);
+
+                foreach (self::spansOf($one) as [$from, $to, $amount]) {
+                    yield $row('lines', $way['title'].': '.($one['name'] ?? $one['key']), implode('. ', array_filter([self::monthsOf($from, $to, $line), $amount === null ? $line('not_known') : null, ...$about])), $amount,
+                        $one['currency'] ?? $way['plan']['currency'], $word('basis.'.$one['basis']), $one['source'] ?? null);
+                    // What holds for the whole line is said once.
+                    $about = [];
+                }
+            }
+
+            if (($way['plan'] ?? null) !== null) {
+                foreach (self::restsOn($way['plan'], $told['figures']['alternatives'][$way['key']] ?? [], $line) as [$item, $detail, $source]) {
+                    yield $row('rests_on', $way['title'].': '.$item, $detail, source: $source);
+                }
             }
         }
 
@@ -97,9 +109,11 @@ final readonly class FeasibilityFile
             $title = array_column($content['alternatives'], 'title', 'key')[$key] ?? $key;
 
             foreach (['base', 'best', 'worst'] as $case) {
+                $doubts = self::doubtsOf($figures['cases'][$case]['figures'] ?? [], $locale === 'ar' ? 'basis_ar' : 'basis');
+
                 foreach (array_intersect_key($figures['cases'][$case]['figures'] ?? [], (array) __('strategy_chances.figures', [], $locale)) as $name => $metric) {
                     $isMoney = isset($metric['currency']);
-                    yield $row('cases', $title.', '.$line('cases.'.$case).': '.$word('figures.'.$name), $isMoney ? null : ($metric['value'] === null ? ($metric[$locale === 'ar' ? 'detail_ar' : 'detail'] ?? null) : $metric['value'].($isPercent($name) ? '%' : '')), $isMoney && $metric['value'] !== null ? (string) $metric['value'] : null, $metric['currency'] ?? null);
+                    yield $row('cases', $title.', '.$line('cases.'.$case).': '.$word('figures.'.$name), $isMoney ? null : ($metric['value'] === null ? ($metric[$locale === 'ar' ? 'detail_ar' : 'detail'] ?? null) : $metric['value'].($isPercent($name) ? '%' : '')), $isMoney && $metric['value'] !== null ? (string) $metric['value'] : null, $metric['currency'] ?? null, $doubts[$name] ?? null);
                 }
             }
         }
@@ -112,7 +126,7 @@ final readonly class FeasibilityFile
         }
 
         foreach ($content['capacity'] ?? [] as $one) {
-            yield $row('capacity', $one['what'], implode(' / ', array_filter([$one['has'] ?? null, $one['needs'] ?? null])));
+            yield $row('capacity', $one['what'], implode(' / ', array_filter([$one['has'] ?? null, $one['needs'] ?? null])), basis: $line('is_enough.'.self::answer($one['is_enough'] ?? null)));
         }
 
         yield $row('law', $line(($content['tax']['is_settled'] ?? false) ? 'tax_settled' : 'tax_open'), $content['tax']['text'] ?? null);
@@ -132,7 +146,7 @@ final readonly class FeasibilityFile
         }
 
         foreach ($told['criteria'] as $one) {
-            yield $row('criteria', $one['label'][$text], implode(' / ', array_filter([$one['at_least'] ?? null, $one['at_most'] ?? null], static fn (?string $value): bool => $value !== null)), source: $one['came_to'] === null ? null : $one['came_to'].($isPercent($one['measure']) ? '%' : ''));
+            yield $row('criteria', $one['label'][$text], implode(' / ', array_filter([$one['at_least'] ?? null, $one['at_most'] ?? null], static fn (?string $value): bool => $value !== null)), basis: $line('is_met.'.self::answer($one['is_met'])), source: $one['came_to'] === null ? null : $one['came_to'].($isPercent($one['measure']) ? '%' : ''));
         }
 
         foreach ($content['risks'] ?? [] as $one) {
@@ -156,5 +170,113 @@ final readonly class FeasibilityFile
         if ($told['evidence']['withheld']) {
             yield $row('evidence', null, $line('not_shown'));
         }
+    }
+
+    /**
+     * The amounts of a line, months that are alike together. One nobody filled in stands among them as null. A line
+     * that is given as one amount over some months is told as that.
+     *
+     * @param  array<string, mixed>  $line
+     * @return list<array{0: int, 1: int, 2: string|null}> the first month, the last one and the amount
+     */
+    private static function spansOf(array $line): array
+    {
+        if (! is_array($line['amounts'] ?? null) || $line['amounts'] === []) {
+            return [[(int) ($line['from'] ?? 0), (int) ($line['to'] ?? $line['from'] ?? 0), isset($line['amount']) ? (string) $line['amount'] : null]];
+        }
+
+        $spans = [];
+
+        foreach (PlanLine::of($line)->amounts as $month => $amount) {
+            $last = array_key_last($spans);
+
+            if ($last !== null && $spans[$last][2] === $amount) {
+                $spans[$last][1] = $month;
+            } else {
+                $spans[] = [$month, $month, $amount];
+            }
+        }
+
+        return $spans;
+    }
+
+    private static function monthsOf(int $from, int $to, \Closure $line): string
+    {
+        return match (true) {
+            $to === 0 => $line('at_the_start'),
+            $from === $to => $line('in_month', ['n' => (string) $from]),
+            default => $line('each_month', ['from' => (string) $from, 'to' => (string) $to]),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $one
+     * @return list<string>
+     */
+    private static function aboutLine(array $one, \Closure $line): array
+    {
+        $isGiven = static fn (string $name): bool => is_numeric($one[$name] ?? null) && (float) $one[$name] !== 0.0;
+
+        return array_values(array_filter([
+            $line('kinds.'.$one['kind']),
+            ! is_array($one['amounts'] ?? null) && $isGiven('change_percent') ? $line('changes_by', ['percent' => (string) $one['change_percent'], 'every' => (string) ($one['change_every'] ?? 1)]) : null,
+            $isGiven('cash_after_months') ? $line('paid_after', ['n' => (string) $one['cash_after_months']]) : null,
+            $isGiven('useful_life_months') ? $line('useful_life', ['n' => (string) $one['useful_life_months']]) : null,
+        ]));
+    }
+
+    /**
+     * What the figures of a way rest on besides its lines: its months, the rate, the exchange rates, and what each
+     * case changes and why.
+     *
+     * @param  array<string, mixed>  $plan
+     * @param  array<string, mixed>  $figures
+     * @return Generator<int, array{0: string, 1: string|null, 2: string|null}>
+     */
+    private static function restsOn(array $plan, array $figures, \Closure $line): Generator
+    {
+        yield [$line('period'), $line('months_from', ['n' => (string) $plan['months'], 'on' => (string) $plan['starts_on']]), null];
+        $rate = $plan['discount_rate'] ?? null;
+        yield [$line('discount_rate'), isset($rate['percent']) ? $rate['percent'].'%' : $line('not_known'), isset($rate['percent']) ? implode(', ', array_filter([$rate['source'] ?? null, $rate['on'] ?? null])) : null];
+
+        foreach ($figures['rates'] ?? [] as $one) {
+            yield [$line('exchange_rate'), '1 '.$one['from'].' = '.$one['one_unit'].' '.$one['to'], (string) $one['on']];
+        }
+
+        foreach (['best', 'worst'] as $case) {
+            $its = $plan['cases'][$case] ?? null;
+            $changes = [];
+
+            foreach ($its['changes'] ?? [] as $kind => $percent) {
+                $changes[] = $line('kinds.'.$kind).' '.(str_starts_with((string) $percent, '-') ? '' : '+').$percent.'%';
+            }
+
+            if (($its['sales_later_months'] ?? 0) > 0) {
+                $changes[] = $line('sales_later', ['n' => (string) $its['sales_later_months']]);
+            }
+
+            yield [$line('cases.'.$case), $its === null ? $line('not_described') : implode('. ', array_filter([implode(', ', $changes), $its['why'] ?? null])), null];
+        }
+    }
+
+    /**
+     * What the engine says of a figure beyond what all of them rest on: that it decides nothing, or that money is
+     * still to come after the last month.
+     *
+     * @param  array<string, array<string, mixed>>  $figures
+     * @return array<string, string>
+     */
+    private static function doubtsOf(array $figures, string $basis): array
+    {
+        $said = array_filter(array_map(static fn (array $metric): string => ($metric['value'] ?? null) === null ? '' : (string) ($metric[$basis] ?? ''), $figures));
+        // Every one of them begins with what the whole plan rests on.
+        $plain = $said === [] ? '' : array_reduce($said, static fn (?string $least, string $one): string => $least === null || mb_strlen($one) < mb_strlen($least) ? $one : $least);
+
+        return array_filter(array_map(static fn (string $one): string => str_starts_with($one, $plain) ? trim(mb_substr($one, mb_strlen($plain))) : $one, $said));
+    }
+
+    private static function answer(?bool $its): string
+    {
+        return $its === null ? 'unknown' : ($its ? 'yes' : 'no');
     }
 }
