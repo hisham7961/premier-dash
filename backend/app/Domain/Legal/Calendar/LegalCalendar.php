@@ -74,6 +74,31 @@ final class LegalCalendar
     }
 
     /**
+     * What falls inside a stretch of days, and what fell before it, out of one reading of each kind of record.
+     *
+     * @param  CalendarSpan  $all  the same stretch begun as far back as anybody looks
+     * @param  list<string>  $lookedBack  the kinds asked for what came before
+     * @param  list<string>|null  $kinds
+     * @return array{before: list<CalendarEntry>, within: list<CalendarEntry>} each as {@see between()} has it
+     */
+    public function betweenAndBefore(CalendarSpan $span, CalendarSpan $all, array $lookedBack, ?array $kinds = null): array
+    {
+        $told = ['before' => [], 'within' => []];
+
+        foreach ($this->asked($kinds) as $records) {
+            foreach ($records->between(in_array($records->kind(), $lookedBack, true) ? $all : $span) as $entry) {
+                $told[$entry->on < $span->from ? 'before' : 'within'][] = $entry;
+            }
+        }
+
+        foreach ($told as &$entries) {
+            usort($entries, static fn (CalendarEntry $a, CalendarEntry $b): int => $a->on <=> $b->on);
+        }
+
+        return $told;
+    }
+
+    /**
      * @param  list<string>|null  $kinds
      * @return list<CalendarEntry>
      */

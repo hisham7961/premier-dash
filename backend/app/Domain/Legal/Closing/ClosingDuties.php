@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Closing;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\LegalAccountingImport;
@@ -149,13 +150,13 @@ final class ClosingDuties
     /** @return list<int> */
     public static function whoReviewed(ClosingPeriod $period): array
     {
-        return self::whoGave($period, static fn (Builder $given) => $given->where('operation', '=', ClosingApproval::REVIEW));
+        return self::whoGave($period, 'review', static fn (Builder $given) => $given->where('operation', '=', ClosingApproval::REVIEW));
     }
 
     /** @return list<int> */
     public static function whoApproved(ClosingPeriod $period): array
     {
-        return self::whoGave($period, static fn (Builder $given) => $given->where(static fn (Builder $signed) => $signed
+        return self::whoGave($period, 'approval', static fn (Builder $given) => $given->where(static fn (Builder $signed) => $signed
             ->where('operation', '=', ClosingApproval::APPROVE)
             ->orWhere(static fn (Builder $beside) => $beside
                 ->where('operation', '=', ClosingApproval::COUNTERSIGN)
@@ -168,13 +169,13 @@ final class ClosingDuties
      * @param  Closure(Builder<Approval>): mixed  $ofThatKind
      * @return list<int>
      */
-    private static function whoGave(ClosingPeriod $period, Closure $ofThatKind): array
+    private static function whoGave(ClosingPeriod $period, string $kind, Closure $ofThatKind): array
     {
-        return Approval::query()
+        return app(LegalEntityContext::class)->once('whose '.$kind.' stands on closing period '.$period->id, static fn (): array => Approval::query()
             ->forSubject($period->approvalSubjectType(), (int) $period->id)
             ->standing()
             ->whereNotNull('decided_by')
             ->tap($ofThatKind)
-            ->distinct()->pluck('decided_by')->map(intval(...))->all();
+            ->distinct()->pluck('decided_by')->map(intval(...))->all());
     }
 }

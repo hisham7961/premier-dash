@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Filings;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
@@ -137,7 +138,7 @@ final class FilingDecision implements DecisionRule, HoldsItsRecord, NamesWhoPrep
     private static function filing(Approval $request): ?LegalFiling
     {
         return $request->subject_type === LegalFiling::class && $request->subject_id !== null
-            ? LegalFiling::query()->with(['form', 'company', 'legalEntity'])->find($request->subject_id)
+            ? app(LegalEntityContext::class)->once('filing '.$request->subject_id, static fn (): ?LegalFiling => LegalFiling::query()->with(['form', 'company', 'legalEntity'])->find($request->subject_id))
             : null;
     }
 }

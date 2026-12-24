@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
@@ -558,6 +559,6 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, HoldsItsR
             default => null,
         };
 
-        return $id === null ? null : ClosingPeriod::query()->find($id);
+        return $id === null ? null : app(LegalEntityContext::class)->once('closing period '.$id, static fn (): ?ClosingPeriod => ClosingPeriod::query()->find($id));
     }
 }

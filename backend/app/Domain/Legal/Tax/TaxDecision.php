@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\NamesWhoPrepared;
@@ -79,6 +80,7 @@ final class TaxDecision implements DecisionRule, NamesWhoPrepared
     {
         $class = self::ABOUT[(string) $request->subject_type] ?? null;
 
-        return $class === null || $request->subject_id === null ? null : $class::query()->find($request->subject_id);
+        return $class === null || $request->subject_id === null ? null
+            : app(LegalEntityContext::class)->once($class.' '.$request->subject_id, static fn (): ?Model => $class::query()->find($request->subject_id));
     }
 }

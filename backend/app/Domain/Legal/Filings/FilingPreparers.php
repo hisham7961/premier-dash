@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Filings;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalFiling;
+use App\Models\LegalFilingArtifact;
 use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxPlaceFigure;
 use App\Models\Scopes\LegalEntityScope;
@@ -59,7 +61,9 @@ final class FilingPreparers
 
     private static function statesTheProfitTax(LegalFiling $filing): bool
     {
-        foreach (FilingApproval::documentOf($filing)?->figures?->answer()['lines'] ?? [] as $line) {
+        $document = app(LegalEntityContext::class)->once('the document filing '.$filing->id.' stands on', static fn (): ?LegalFilingArtifact => FilingApproval::documentOf($filing));
+
+        foreach ($document?->figures?->answer()['lines'] ?? [] as $line) {
             if (str_starts_with((string) ($line['from'] ?? ''), CorporateTaxComputation::KIND.'.')) {
                 return true;
             }

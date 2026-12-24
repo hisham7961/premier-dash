@@ -82,6 +82,7 @@ use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
 use App\Domain\Legal\Tax\TradeLines;
+use App\Domain\Legal\Tower\BooksMoved;
 use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\Acts\ProposalDecision;
@@ -107,6 +108,7 @@ use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
+use App\Providers\Legal\BooksMovedSince;
 use App\Providers\Legal\BooksOfDealings;
 use App\Providers\Legal\BooksOfTrade;
 use App\Providers\Legal\BooksSnapshot;
@@ -202,6 +204,7 @@ class LegalServiceProvider extends ServiceProvider
             $app->make(LedgerReview::class),
         ));
         $this->app->bind(ClosingSnapshot::class, BooksSnapshot::class);
+        $this->app->bind(BooksMoved::class, BooksMovedSince::class);
 
         $this->app->scoped(RuleReports::class, RuleReportRows::class);
         $this->app->scoped(LegalReports::class, LegalReportRows::class);

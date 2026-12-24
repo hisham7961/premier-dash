@@ -27,6 +27,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
+use WeakMap;
 
 /**
  * The questions a compliance report answers, each with its columns.
@@ -397,6 +398,8 @@ final readonly class ComplianceReports
         $proof = new ReportColumn('evidence', 'number', 'Documents', 'المستندات', static fn (object $row): int => (int) $row->evidence_count);
         $title = static fn (object $row): array => ['en' => (string) $row->title, 'ar' => (string) ($row->title_ar ?? $row->title)];
 
+        $stands = self::positions();
+
         $columns = match ($dataset) {
             self::REQUIREMENTS => [
                 $module,
@@ -420,10 +423,10 @@ final readonly class ComplianceReports
                 new ReportColumn('reference', 'text', 'Reference', 'المرجع', static fn (ComplianceRecord $row): ?string => $row->definition()?->namesPeople === true ? null : $row->reference),
                 $country,
                 new ReportColumn('status', 'text', 'Status', 'الحالة', static fn (ComplianceRecord $row): array => RecordVocabulary::statusLabels()[$row->status]),
-                new ReportColumn('standing', 'text', 'Standing', 'الوضع', static fn (ComplianceRecord $row): array => RecordVocabulary::standingLabels()[RecordPosition::of($row)->standing]),
+                new ReportColumn('standing', 'text', 'Standing', 'الوضع', static fn (ComplianceRecord $row): array => RecordVocabulary::standingLabels()[$stands($row)->standing]),
                 new ReportColumn('starts_on', 'date', 'From', 'من', static fn (ComplianceRecord $row): ?string => $row->starts_on?->toDateString()),
                 new ReportColumn('ends_on', 'date', 'To', 'إلى', static fn (ComplianceRecord $row): ?string => $row->ends_on?->toDateString()),
-                new ReportColumn('days_left', 'number', 'Days left', 'الأيام المتبقية', static fn (ComplianceRecord $row): ?int => RecordPosition::of($row)->daysLeft),
+                new ReportColumn('days_left', 'number', 'Days left', 'الأيام المتبقية', static fn (ComplianceRecord $row): ?int => $stands($row)->daysLeft),
                 $owner, $proof,
             ],
             self::DATES => [
@@ -450,6 +453,25 @@ final readonly class ComplianceReports
         };
 
         return array_column(array_map(static fn (ReportColumn $column): array => [$column->key, $column], $columns), 1, 0);
+    }
+
+    /**
+     * Where an entry stands, worked out once for each entry and the day once for each company: two columns
+     * ask it of every row, and the registers of a business have tens of thousands.
+     *
+     * @return Closure(ComplianceRecord): RecordPosition
+     */
+    private static function positions(): Closure
+    {
+        /** @var WeakMap<ComplianceRecord, RecordPosition> $known */
+        $known = new WeakMap;
+        $today = [];
+
+        return static function (ComplianceRecord $row) use ($known, &$today): RecordPosition {
+            $day = $today[(int) $row->legal_entity_id] ??= RecordPosition::dayOf($row);
+
+            return $known[$row] ??= RecordPosition::of($row, $day);
+        };
     }
 
     /** @return list<ReportColumn> */

@@ -20,6 +20,7 @@ use App\Domain\Legal\Tower\ChangesInLaw;
 use App\Domain\Legal\Tower\CoverageByKind;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Legal\Tower\GroupMoney;
+use App\Domain\Legal\Tower\KeptParts;
 use App\Domain\Legal\Tower\LicencesInScope;
 use App\Domain\Legal\Tower\MadeOf;
 use App\Domain\Legal\Tower\PenaltiesInScope;
@@ -28,7 +29,6 @@ use App\Domain\Legal\Tower\RecordCompleteness;
 use App\Domain\Legal\Tower\References;
 use App\Domain\Legal\Tower\StandingOfEach;
 use App\Domain\Legal\Tower\StateOfAffairs;
-use App\Domain\Legal\Tower\TaxInScope;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Legal\Tower\TowerWords;
 use App\Domain\Legal\Tower\WaitingToday;
@@ -90,13 +90,12 @@ final readonly class ControlTower
 
     public function __construct(
         private LegalCostLedger $costs,
-        private TaxInScope $tax,
+        private KeptParts $kept,
         private PenaltiesInScope $penalties,
         private LicencesInScope $licences,
         private CasesInScope $cases,
         private ChangesInLaw $changes,
         private RecordCompleteness $completeness,
-        private ReadinessForAudit $readiness,
         private StateOfAffairs $affairs,
         private CoverageByKind $coverageByKind,
         private WaitingToday $today,
@@ -126,16 +125,19 @@ final readonly class ControlTower
         ?Metric $legalCostForecast = null,
         ?User $reader = null,
         ?int $placeId = null,
+        bool $amountsAndReadiness = true,
     ): array {
         $asOf ??= CarbonImmutable::now();
         $scope = TowerScope::read($asOf, $reader, $maySeeFinancialExposure, $placeId);
         $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
+        $notAsked = Metric::unavailable(Unavailable::NOT_YET_MEASURED);
 
         $places = array_values($scope->places());
         $covered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => $place->hasCoverage()));
         $uncovered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => ! $place->hasCoverage()));
 
-        $tax = $this->keptBy('taxPosition', $scope, $this->tax->of(...));
+        $tax = $amountsAndReadiness ? $this->keptBy('taxPosition', $scope, $this->kept->tax(...))
+            : ['estimated' => $notAsked, 'recorded' => $notAsked, 'companies' => []];
         $penalties = $this->keptBy('risks', $scope, $this->penalties->of(...));
         $risks = $this->keptBy('risks', $scope, fn (TowerScope $on): array => ['critical' => $this->criticalRisks($on)]);
         $licences = $this->licences->of($scope);
@@ -145,7 +147,8 @@ final readonly class ControlTower
             'changes' => $this->changes->of($on), 'checks' => $this->sourceChanges($on),
         ]);
         $completeness = $this->completeness->of($scope);
-        $readiness = $this->keptBy('closing', $scope, $this->readiness->of(...));
+        $readiness = $amountsAndReadiness ? $this->keptBy('closing', $scope, $this->kept->readiness(...))
+            : ['figure' => $notAsked, 'companies' => []];
         $affairs = $this->affairs->of($scope, $duties, $licences['companies'], $cases['companies'], [
             StateOfAffairs::RISKS => $this->offFor('risks', $scope),
             StateOfAffairs::DECISIONS => $this->offFor('governance', $scope),
@@ -278,7 +281,9 @@ final readonly class ControlTower
      */
     public function inShort(User $reader, ?CarbonImmutable $asOf = null): array
     {
-        $whole = $this->figures($asOf, false, null, $reader);
+        // A year of every company's books is behind the taxes and the readiness for an audit, and no line
+        // of this page is made of either.
+        $whole = $this->figures($asOf, false, null, $reader, amountsAndReadiness: false);
         $confirmed = count($whole['confirmed_critical']['items']);
         ['rows' => $rows, 'none' => $none] = $whole['attention'];
 
@@ -346,7 +351,7 @@ final readonly class ControlTower
         $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
         $record = $this->completeness->of($scope);
         $missing = array_column($record['figure']->meta['missing_fields'], 'missing_fields', 'id');
-        $readiness = $this->keptBy('closing', $scope, $this->readiness->of(...))['companies'];
+        $readiness = $this->keptBy('closing', $scope, $this->kept->readiness(...))['companies'];
         $companies = [];
 
         foreach ($scope->entities as $id => $entity) {
