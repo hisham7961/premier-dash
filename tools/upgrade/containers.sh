@@ -181,6 +181,7 @@ must upgrade-again compose run --rm -T --no-deps migrate php artisan premier:upg
 rows
 
 step '2, the fifth: the new release starts'
+MET="$(ask 'select coalesce(max(id), 0) from platform_error_events')"
 must up compose up -d --no-build
 well
 
@@ -198,6 +199,10 @@ says audit 'Nothing in the audit log was changed or removed'
 must scans compose exec -T php php artisan premier:read-scans --check
 [ "$(outside -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/legal/entities")" = 200 ] \
     || { echo '   the legal centre does not answer'; exit 1; }
+# Named and not refused: its workers read invented records, which no installation holds.
+echo "   errors it wrote down since it started: $(ask "select count(*) from platform_error_events where id > $MET")"
+ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform_error_events e
+    join platform_error_groups g on g.id = e.platform_error_group_id where e.id > $MET"
 
 # ---------------------------------------------------------------- 7, A. the old release on the new schema
 
