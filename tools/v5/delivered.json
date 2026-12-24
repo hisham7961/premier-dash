@@ -434,7 +434,7 @@
   "tests": [
    "each_permission_opens_its_own_lines_and_the_answer_says_what_is_left_out",
    "no_balance_is_given_while_a_line_is_withheld",
-   "a_line_of_no_known_kind_is_withheld_from_every_reader_and_the_count_says_so"
+   "a_line_of_no_known_kind_is_withheld_from_whoever_lacks_a_kind_and_the_count_says_so"
   ],
   "remaining": ""
  },

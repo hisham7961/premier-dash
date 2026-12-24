@@ -102,6 +102,42 @@ final class CompanyAuthority
             ->values();
     }
 
+    /** Between a permission and the one company it was held for, where it is written down with an answer. */
+    public const FOR_ONE = '@';
+
+    /**
+     * Which of these permissions opened something of what this reader is being shown about these companies.
+     *
+     * For whoever keeps the answer: it closes with the first of them that is taken back. One held for all of
+     * the companies is written as it is. One held for some of them opened their part and no other, so it is
+     * written with each of those companies, `finance.view_tax_journals@12`, and asked again for that one. One
+     * that opened nothing is not in the answer, or it would be closed to the very person it was given to.
+     *
+     * @param  iterable<string>  $permissions
+     * @param  list<int>  $companyIds
+     * @return list<string>
+     */
+    public static function whatOpened(User $user, iterable $permissions, array $companyIds): array
+    {
+        $opened = [];
+
+        foreach ($permissions as $permission) {
+            if ($user->mayReadFiguresOf($permission)) {
+                $opened[] = $permission;
+
+                continue;
+            }
+
+            foreach ($companyIds as $company) {
+                if (array_filter(Permissions::figuresNeed($permission), static fn (string $one): bool => ! self::holds($user, $one, $company)) === []) {
+                    $opened[] = $permission.self::FOR_ONE.$company;
+                }
+            }
+        }
+
+        return array_values(array_unique($opened));
+    }
+
     /**
      * Whether it is held for one legal entity, which is for every company behind it.
      *

@@ -41,6 +41,8 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 |---|---|
 | Profit, turnover and tax base of a company without Odoo | An estimate until its months agree with their papers or are approved as complete. No figure where something is on record as missing |
 | A new entry, file or word on a quiet month | Counts after a second person reviewed it and a third approved it, unless an owner recorded that one person may do both for that company |
+| Turnover, limits, forecasts and scenarios of a company whose own books hold a closed account | No figure for whoever may not see closed accounts, with the permission it takes |
+| The closing package of such books | Asks for the permissions over the statements and over files of the books, and over closed accounts where there is one |
 
 ## People and work
 | Where | What changed |
@@ -61,6 +63,9 @@ Seven permissions over journals are new. They are given by name, for a company, 
 | A list from which lines are left out | Says how many and of which kinds, that the view may be incomplete, and gives no balance |
 | Expenses in the list of entries | Without the cost of sales, which is a kind of its own |
 | Amounts compared with Odoo | Blank, with the reason. That two figures differ is still told |
+| Interest on loans in the profit and loss | One line without an amount and without a name. The totals are the same |
+| Lines on accounts nobody has named | Counted and not shown. Whoever holds the permission of every kind for the company sees them |
+| Answers the assistant gave earlier | Close when a permission that opened part of them is taken back, also one held for a single company |
 
 ## Menus
 Every entry of a menu, tile, row and link follows the rights of whoever looks, on the web and on the phone. No permission was given or taken by this, and no address opened or closed: what is gone from a menu opened on a refusal before.
