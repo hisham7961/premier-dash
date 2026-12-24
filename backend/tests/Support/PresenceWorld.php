@@ -32,18 +32,18 @@ trait PresenceWorld
         return $this->unattended($company, function () use ($company, $with): Knowledge {
             StrategyProfileVersion::make($company, [
                 Section::ACTIVITIES => [$this->states('activities.care', 'Personal care')],
-                Section::BRANDS => [$this->states('brands.rosalie', ['id' => 'b1', 'name' => 'Rosalie', 'name_ar' => 'روزالي', 'role' => 'own_label'], isPublic: true)],
+                Section::BRANDS => [$this->states('brands.rosalie', ['id' => 1, 'name' => 'Rosalie', 'name_ar' => 'روزالي', 'role' => 'own_label'], isPublic: true)],
                 Section::OFFERS => [
-                    $this->states('offers.shampoo', ['name' => 'Rose shampoo 250 ml', 'name_ar' => 'شامبو الورد 250 مل', 'kind' => 'product', 'brand_id' => 'b1', 'gtin' => '6291041500213', 'features' => ['no added colour'],
+                    $this->states('offers.shampoo', ['name' => 'Rose shampoo 250 ml', 'name_ar' => 'شامبو الورد 250 مل', 'kind' => 'product', 'brand_id' => 1, 'gtin' => '6291041500213', 'features' => ['no added colour'],
                         'published' => [['price' => '2.500', 'currency' => 'KWD', 'country' => 'KW', 'on' => '2027-05-01']]]),
-                    $this->states('offers.soap', ['name' => 'Lily soap 100 g', 'name_ar' => 'صابون الزنبق 100 غ', 'kind' => 'product', 'brand_id' => 'b1', 'gtin' => '4006381333931',
+                    $this->states('offers.soap', ['name' => 'Lily soap 100 g', 'name_ar' => 'صابون الزنبق 100 غ', 'kind' => 'product', 'brand_id' => 1, 'gtin' => '4006381333931',
                         'published' => [['price' => '1.250', 'currency' => 'KWD', 'country' => 'KW', 'on' => '2027-05-01']]]),
                 ],
                 Section::MARKETS => [$this->states('markets.kw', ['country' => 'KW', 'state' => 'current'], market: 'KW')],
                 Section::ASSETS => [
-                    $this->states('assets.shop', ['id' => 'a1', 'kind' => 'website', 'address' => self::SHOP, 'name' => 'Our shop', 'name_ar' => 'متجرنا', 'brand_id' => 'b1', 'country' => 'KW', 'language' => 'en']),
-                    $this->states('assets.films', ['id' => 'a2', 'kind' => 'youtube', 'address' => self::FILMS, 'name' => 'Our films', 'brand_id' => 'b1']),
-                    $this->states('assets.pictures', ['id' => 'a3', 'kind' => 'instagram', 'address' => 'https://www.instagram.com/rosalie.invented/', 'name' => 'Our pictures', 'brand_id' => 'b1']),
+                    $this->states('assets.shop', ['id' => 1, 'kind' => 'website', 'address' => self::SHOP, 'name' => 'Our shop', 'name_ar' => 'متجرنا', 'brand_id' => 1, 'country' => 'KW', 'language' => 'en']),
+                    $this->states('assets.films', ['id' => 2, 'kind' => 'youtube', 'address' => self::FILMS, 'name' => 'Our films', 'brand_id' => 1]),
+                    $this->states('assets.pictures', ['id' => 3, 'kind' => 'instagram', 'address' => 'https://www.instagram.com/rosalie.invented/', 'name' => 'Our pictures', 'brand_id' => 1]),
                 ],
                 ...$with,
             ], $this->owner);
