@@ -81,9 +81,7 @@ final readonly class BriefTelling
             return $from === 'none' || BriefMaker::rank($brief->severity) > BriefMaker::rank($from);
         })->modelKeys();
 
-        $knows = $fact['link'] === null ? [] : Notification::query()->where('legal_entity_id', $brief->legal_entity_id)
-            ->where('type', '!=', NotificationTypes::STRATEGY_BRIEF_CRITICAL)->where('created_at', '>=', $brief->made_at->subDays(self::TOLD_ELSEWHERE_DAYS))
-            ->whereRaw("split_part(deep_link, '?', 1) = ?", [(string) strtok($fact['link'], '?')])->pluck('user_id')->all();
+        $knows = self::toldElsewhere($brief)->pluck('user_id')->all();
 
         $this->tell($brief, NotificationTypes::STRATEGY_BRIEF_CRITICAL, self::keyOf($brief), $brief->severity === Severity::CRITICAL ? 'danger' : 'warning', [
             Said::of('strategy_office.notice.event_title', ['company' => self::nameOf($brief)]), Said::fromKept($fact['said']),
@@ -93,7 +91,9 @@ final readonly class BriefTelling
     /** What nobody answered goes on: to who somebody named for it, and at last to who administers the center. */
     public function unanswered(StrategyBrief $brief, CarbonImmutable $now): void
     {
-        $told = Notification::query()->where('legal_entity_id', $brief->legal_entity_id)->where('dedupe_key', self::keyOf($brief))->get(['user_id', 'created_at', 'acknowledged_at'])->keyBy('user_id');
+        $elsewhere = self::toldElsewhere($brief);
+        // Whoever heard of it from the part that found it was told, and an answer given there is an answer.
+        $told = $elsewhere->concat(Notification::query()->where('legal_entity_id', $brief->legal_entity_id)->where('dedupe_key', self::keyOf($brief))->orderBy('id')->get())->keyBy('user_id');
 
         if ($told->isEmpty() || $told->contains(static fn (Notification $one): bool => $one->acknowledged_at !== null)
             || StrategyBriefMark::query()->where('brief_id', $brief->id)->whereNotNull('acknowledged_at')->exists()) {
@@ -102,15 +102,53 @@ final readonly class BriefTelling
 
         $said = [Said::of('strategy_office.notice.unanswered_title', ['company' => self::nameOf($brief)]), Said::fromKept($brief->sections[0]['facts'][0]['said'])];
 
+        $goesOn = $told->min('created_at')->copy()->addHours(self::NOBODY_ANSWERED_HOURS)->lessThanOrEqualTo($now);
+
         foreach (StrategyBriefSetting::query()->where('legal_entity_id', $brief->legal_entity_id)->whereNotNull('stand_in_id')->whereNotNull('answer_within_hours')->whereIn('user_id', $told->keys())->get() as $asks) {
-            if ($told[$asks->user_id]->created_at->copy()->addHours($asks->answer_within_hours)->lessThanOrEqualTo($now) && ! $told->has($asks->stand_in_id)) {
-                $this->tell($brief, NotificationTypes::STRATEGY_BRIEF_CRITICAL, self::keyOf($brief), 'danger', $said, onlyFor: (int) $asks->stand_in_id);
+            if ($told[$asks->user_id]->created_at->copy()->addHours($asks->answer_within_hours)->greaterThan($now) || $told->has($asks->stand_in_id)) {
+                continue;
             }
+
+            $standIn = User::query()->find($asks->stand_in_id);
+
+            if ($standIn !== null && self::mayRead($standIn, (int) $brief->legal_entity_id) && $brief->mayBeReadBy($standIn)) {
+                $this->tell($brief, NotificationTypes::STRATEGY_BRIEF_CRITICAL, self::keyOf($brief), 'danger', $said, onlyFor: (int) $standIn->id);
+
+                continue;
+            }
+
+            // Nobody is asked who may not read it. It goes on at once, and whoever named them hears that.
+            $goesOn = true;
+            $this->tell($brief, NotificationTypes::STRATEGY_BRIEF, self::keyOf($brief).':stand_in:'.$asks->user_id, 'warning', [
+                Said::of('strategy_office.notice.stand_in_title', ['company' => self::nameOf($brief)]), Said::of('strategy_office.notice.stand_in_body'),
+            ], onlyFor: (int) $asks->user_id);
         }
 
-        if ($told->min('created_at')->copy()->addHours(self::NOBODY_ANSWERED_HOURS)->lessThanOrEqualTo($now)) {
-            $this->tell($brief, NotificationTypes::STRATEGY_BRIEF_CRITICAL, self::keyOf($brief).NoticeEscalation::SUFFIX, 'danger', $said, level: 2);
+        if ($goesOn) {
+            $this->tell($brief, NotificationTypes::STRATEGY_BRIEF_CRITICAL, self::keyOf($brief).NoticeEscalation::SUFFIX, 'danger', $said,
+                notFor: $elsewhere->where('level', '>', 1)->pluck('user_id')->map(intval(...))->values()->all(), level: 2);
         }
+    }
+
+    /**
+     * The last notice each person had of the same thing from the part that found it, in the days before it became an event and since.
+     *
+     * @return Collection<int, Notification>
+     */
+    private static function toldElsewhere(StrategyBrief $brief): Collection
+    {
+        $link = $brief->sections[0]['facts'][0]['link'];
+
+        return $link === null ? new Collection : Notification::query()->where('legal_entity_id', $brief->legal_entity_id)
+            ->where('type', '!=', NotificationTypes::STRATEGY_BRIEF_CRITICAL)->where('created_at', '>=', $brief->made_at->subDays(self::TOLD_ELSEWHERE_DAYS))
+            ->whereRaw("split_part(deep_link, '?', 1) = ?", [(string) strtok($link, '?')])->orderBy('id')->get()->toBase()
+            ->filter(static fn (Notification $one): bool => self::withoutTheCompany((string) $one->deep_link) === self::withoutTheCompany($link))->keyBy('user_id')->values();
+    }
+
+    /** One page can hold several things, told apart by what stands behind its address. Whose it is may be named there or not. */
+    private static function withoutTheCompany(string $link): string
+    {
+        return rtrim((string) preg_replace('/([?&])entity=\d+(&|$)/', '$1', $link), '?&');
     }
 
     private static function keyOf(StrategyBrief $brief): string

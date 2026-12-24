@@ -118,11 +118,11 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         $all = static fn (Builder $query): Builder => $ask->reader === null ? $query->whateverItNeeds() : $query;
         $facts = [];
 
-        foreach ($all(StrategyPlanVersion::query())->whereIn('state', [StrategyPlanVersion::IN_FORCE, StrategyPlanVersion::REPLACED])->whereBetween('decided_at', [$ask->days->start->startOfDay()->utc(), $ask->days->end->endOfDay()->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $one) {
+        foreach ($all(StrategyPlanVersion::query())->whereIn('state', [StrategyPlanVersion::IN_FORCE, StrategyPlanVersion::REPLACED])->whereBetween('decided_at', [$ask->days->start->startOfDay()->utc(), $ask->days->end->endOfDay()->utc()])->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $one) {
             $facts[] = new BriefFact(Said::of('strategy_plans.brief.approved', ['plan' => $one->name, 'version' => $one->version]), Severity::MEDIUM, $one->decided_at->toDateString(), link: PlanPages::plan((int) $one->strategy_plan_id));
         }
 
-        foreach ($all(StrategyPlanReview::query())->with(['plan' => static fn ($its) => $its->whateverItNeeds()])->where('state', StrategyPlanReview::OPEN)->whereBetween('on_day', [$from, $to])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $review) {
+        foreach ($all(StrategyPlanReview::query())->with(['plan' => static fn ($its) => $its->whateverItNeeds()])->where('state', StrategyPlanReview::OPEN)->whereBetween('on_day', [$from, $to])->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $review) {
             foreach (array_filter($review->found, static fn (array $point): bool => $point['is_material']) as $point) {
                 if ($ask->reader === null || Needed::holds($ask->reader, $point['needs'], (int) $ask->who->company->id)) {
                     $facts[] = new BriefFact(Said::fromKept($point['said']), Severity::HIGH, $review->on_day->toDateString(), needs: $point['needs'], link: PlanPages::plan((int) $review->strategy_plan_id));
@@ -130,7 +130,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
             }
         }
 
-        foreach ($all(StrategyPlanStep::query())->whereBetween('on_day', [$from, $to])->whereIn('state', [StrategyPlanStep::DONE, StrategyPlanStep::HELD_UP])->whereNull('milestone_key')->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $step) {
+        foreach ($all(StrategyPlanStep::query())->whereBetween('on_day', [$from, $to])->whereIn('state', [StrategyPlanStep::DONE, StrategyPlanStep::HELD_UP])->whereNull('milestone_key')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $step) {
             // A key says which work it is within its own plan, and a draft has no work that was done.
             $name = $all(StrategyInitiative::query())->where('key', $step->initiative_key)->whereHas('version', static fn (Builder $its): Builder => $its->whateverItNeeds()->where('strategy_plan_id', $step->strategy_plan_id)
                 ->whereIn('state', [StrategyPlanVersion::IN_FORCE, StrategyPlanVersion::REPLACED]))->orderByDesc('strategy_plan_version_id')->value('name');
@@ -138,7 +138,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         }
 
         // A day without a word about the work does not mean that nothing was done.
-        return $facts === [] ? null : BriefPart::of('plans', Said::of('strategy_plans.title'), array_slice($facts, 0, self::MOST_FACTS * 2));
+        return $facts === [] ? null : BriefPart::of('plans', Said::of('strategy_plans.title'), array_slice($facts, 0, $ask->most(self::MOST_FACTS * 2)));
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow

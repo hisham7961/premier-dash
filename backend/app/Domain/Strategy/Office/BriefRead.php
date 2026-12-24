@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Office;
 
+use App\Domain\Intelligence\Insights\Watch\SourceStanding;
 use App\Domain\Strategy\Evidence\EvidenceRead;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyBrief;
@@ -78,25 +79,81 @@ final readonly class BriefRead implements JsonSerializable
         ]));
     }
 
-    /** One sentence on what the brief came to for this reader. */
+    /** How many points it does not hold because there are too many, of those this reader may read. */
+    public function more(): int
+    {
+        return array_sum(array_column($this->sections, 'more'));
+    }
+
+    /** Whether something broke while it was written. */
+    public function isBroken(): bool
+    {
+        return $this->brief->coverage['failed'] !== [] || $this->brief->coverage['lines_failed'];
+    }
+
+    /** Whether every part could say something, and none of them that a figure is not known. */
+    public function isAllKnown(): bool
+    {
+        return ! $this->isBroken() && $this->brief->coverage['silent'] === [] && array_all($this->facts(), static fn (array $one): bool => ! $one['is_unknown']);
+    }
+
+    /** @return list<Said> the lines in which a point is not known, by their titles */
+    public function linesWithGaps(): array
+    {
+        return array_values(array_map(static fn (array $one): Said => $one['title'], array_filter($this->lines, static fn (array $one): bool => array_any(
+            array_merge(...array_column($one['lines'], 'points')), static fn (array $point): bool => ! $point['metric']->isAvailable(),
+        ))));
+    }
+
+    /** @return list<array{source: string, state: string, last_read: string|null}> the books that were not read as they should be when it was written */
+    public function sourcesNotRead(): array
+    {
+        return array_values(array_filter($this->brief->coverage['sources'], static fn (array $one): bool => $one['state'] !== SourceStanding::READ));
+    }
+
+    /**
+     * A source in the words the guardians have for it.
+     *
+     * @param  array{source: string, state: string, last_read: string|null}  $kept
+     * @return array<string, mixed>
+     */
+    public static function sourceInWords(array $kept): array
+    {
+        return [...$kept, 'name' => Said::of('strategy_guard.sources.'.$kept['source']), 'state_said' => Said::of('strategy_guard.standing.'.$kept['state'])];
+    }
+
+    /** One sentence on what the brief came to for this reader, and another on what it does not hold. */
     public function inOneSentence(): Said
     {
-        $told = count($this->facts());
-        $quiet = $this->notKnown();
-        $isAllKnown = $this->brief->coverage['silent'] === [] && $this->brief->coverage['failed'] === [] && ! $quiet['lines_failed'];
+        $told = count(array_filter($this->facts(), static fn (array $one): bool => ! $one['is_unknown']));
 
-        return Said::of('strategy_office.came_to.'.match (true) {
-            $told > 0 => 'told',
-            $this->withheld => 'withheld',
-            $isAllKnown && $this->sections !== [] => 'nothing_changed',
-            array_any($this->sections, static fn (array $one): bool => $one['state'] === BriefReader::NOTHING_CHANGED) => 'partly_known',
-            default => 'not_known',
-        }, ['count' => (string) $told]);
+        if ($told === 0) {
+            return Said::of('strategy_office.came_to.'.match (true) {
+                $this->withheld => 'withheld',
+                $this->isAllKnown() && $this->sections !== [] => 'nothing_changed',
+                array_any($this->sections, static fn (array $one): bool => $one['state'] === BriefReader::NOTHING_CHANGED) => 'partly_known',
+                default => 'not_known',
+            });
+        }
+
+        $rest = array_filter([
+            $this->more() > 0 ? Said::of('strategy_office.came_to.more', ['count' => (string) $this->more()]) : null,
+            match (true) {
+                $this->isBroken() => Said::of('strategy_office.came_to.some_failed'),
+                $this->isAllKnown() => null,
+                default => Said::of('strategy_office.came_to.some_not_known'),
+            },
+            $this->withheld ? Said::of('strategy_office.came_to.some_withheld') : null,
+        ]);
+
+        $said = array_reduce($rest, static fn (?Said $before, Said $next): Said => $before === null ? $next : Said::of('strategy_office.came_to.and', ['one' => $before, 'other' => $next]));
+
+        return Said::of('strategy_office.came_to.told', ['count' => (string) $told, 'rest' => $said === null ? '' : Said::of('strategy_office.came_to.rest', ['said' => $said])]);
     }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
-        return ['sections' => $this->sections, 'lines' => $this->lines, 'not_known' => $this->notKnown(), 'came_to' => $this->inOneSentence(), 'withheld' => $this->withheld];
+        return ['sections' => $this->sections, 'lines' => $this->lines, 'not_known' => $this->notKnown(), 'came_to' => $this->inOneSentence(), 'more' => $this->more(), 'withheld' => $this->withheld];
     }
 }

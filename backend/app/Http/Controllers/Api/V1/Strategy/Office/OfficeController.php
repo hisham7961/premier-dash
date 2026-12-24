@@ -8,6 +8,7 @@ use App\Domain\Notifications\Channels\ChannelRegistry;
 use App\Domain\Strategy\Office\BriefKinds;
 use App\Domain\Strategy\Office\BriefReader;
 use App\Domain\Strategy\Office\BriefSettings;
+use App\Domain\Strategy\Office\LastLook;
 use App\Domain\Strategy\Office\Tower;
 use App\Domain\Strategy\Office\WhatWaits;
 use App\Domain\Strategy\Office\WhereItBelongs;
@@ -54,12 +55,12 @@ final class OfficeController extends Controller
         ]]);
     }
 
-    public function today(Request $request, LegalEntity $entity, CompanyKnowledge $knowledge, BriefReader $briefs, BriefSettings $settings, WhatWaits $waits): JsonResponse
+    public function today(Request $request, LegalEntity $entity, CompanyKnowledge $knowledge, BriefReader $briefs, BriefSettings $settings, WhatWaits $waits, LastLook $look): JsonResponse
     {
         $reader = $request->user();
         $last = self::latest(BriefKinds::DAILY);
         [$waiting, $couldNot] = $waits->of($knowledge->of($entity), $reader);
-        $grave = StrategyBrief::query()->where('kind', BriefKinds::EVENT)->where('made_at', '>=', now()->subDays(2))->orderByDesc('id')->limit(10)->get();
+        $grave = LastLook::events((int) $entity->id)->get();
         $marks = $briefs->marks($grave, $reader);
 
         if ($last !== null) {
@@ -69,6 +70,8 @@ final class OfficeController extends Controller
         return response()->json(['data' => [
             'brief' => $last === null ? null : OfficeAnswer::whole($briefs->read($last, $reader, $settings->of((int) $entity->id, $reader)->puts_first), $briefs->marks(collect([$last]), $reader)[$last->id], null),
             'grave' => $grave->map(static fn (StrategyBrief $one): array => [...OfficeAnswer::brief($one, $marks[$one->id]), 'said' => $briefs->read($one, $reader)->facts()[0]['said'] ?? null])->all(),
+            // That the list is empty says something only beside how the last look ended.
+            'looked' => $look->of((int) $entity->id, $grave->isNotEmpty()),
             'waiting' => ['first' => array_slice($waiting, 0, self::WAITING), 'count' => count($waiting), 'parts_that_could_not_say' => $couldNot],
         ]]);
     }
