@@ -30,14 +30,16 @@ return static function (LegalDemoWorld $world): void {
         $one = $again($one);
         $rests = ['evidence_ids' => [$one['evidence']['rows'][0]['id']]];
 
-        foreach ([
+        $says = [
             'fit' => ['text' => 'We buy from the same makers already and our own people deliver.'],
             'demand' => ['level' => 'high', 'basis' => 'observed', ...$rests], 'competition' => ['level' => 'medium'], 'capability' => ['level' => 'enough'], 'effort' => ['level' => 'medium'],
             'value' => ['low' => $low, 'high' => $high, 'currency' => 'KWD', 'over_months' => 12], 'cost' => ['low' => $cost, 'currency' => 'KWD', 'basis' => 'quoted', ...$rests],
             'risks' => ['items' => [['what' => 'The registration takes longer than half a year', 'level' => 'medium', 'answer' => 'Begin with six articles that are registered already'], ['what' => 'يخفض منافس سعره', 'level' => 'low']]],
             'alternatives' => ['items' => [['what' => 'Sell there through a partner', 'because' => 'It costs less and earns less.']]],
-        ] as $field => $says) {
-            $one = $act($one, 'PUT', '/says/'.$field, ['state' => 'known', 'basis' => 'assumed', ...$says]);
+        ];
+        // Before it is researched, why it fits is all that is asked for.
+        foreach ($to === 'research' ? ['fit' => $says['fit']] : $says as $field => $its) {
+            $one = $act($one, 'PUT', '/says/'.$field, ['state' => 'known', 'basis' => 'assumed', ...$its]);
         }
         $one = $act($one, 'PUT', '/says/financing', ['state' => 'unknown', 'text' => 'Nobody has asked the bank yet.']);
 

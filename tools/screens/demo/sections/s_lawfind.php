@@ -1,14 +1,16 @@
 <?php
 
 declare(strict_types=1);
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Jurisdiction;
-use App\Models\LegalSource;
-
 /*
  * Law that is looked for: the public bodies that may be read, one that may not, a walk through one of them,
  * and what it found: observed, taken up by a person, set aside. Every page and every rule is an example and
  * the body belongs to nobody. Beside it the research a company pays for, in shadow.
  */
+
+use App\Models\LegalRule;
+use App\Models\LegalSource;
 
 require_once __DIR__.'/../StrategicCenter.php';
 
@@ -25,6 +27,20 @@ return static function (LegalDemoWorld $world): void {
         'gazette-kw.example/law/import-duties' => ['body' => $law('Value added tax on imports and customs duties (example)', 'Customs duties of five per cent and value added tax are owed on goods that are brought in (example).'), 'headers' => ['Content-Type' => 'text/html; charset=utf-8']],
         'gazette-kw.example/law/labels' => ['body' => $law('Labels on food supplements (example)', 'A label names the maker, the day and the batch, in Arabic (example). Value added tax is part of the price that is shown (example).'), 'headers' => ['Content-Type' => 'text/html; charset=utf-8']],
     ]);
+
+    // Two rules of Oman that two people approved, so that something can be planned there. Of the other places nobody has read the law.
+    $center->on(57, static function () use ($world): void {
+        (function (): void {
+            $oman = $this->place('OM', 'country', 'OM', 'Oman', 'عُمان');
+            foreach ([
+                ['products.registered', 'Food supplements are registered before they are sold (example)', 'تُسجَّل المكملات الغذائية قبل بيعها (مثال)', RuleOutcome::APPLICABILITY, []],
+                ['vat.standard', 'Value added tax on what is sold (example)', 'ضريبة القيمة المضافة على ما يُباع (مثال)', RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'taxable_base' => 'sale_price', 'tax' => 'vat']],
+            ] as $at => [$key, $title, $titleAr, $kind, $outcome]) {
+                $made = $this->approvedRule($oman, $kind, $outcome, key: $key, packCode: 'OM.sales', publish: $at === 1);
+                LegalRule::query()->whereKey($made->legal_rule_id)->update(['title' => $title, 'title_ar' => $titleAr]);
+            }
+        })->call($world);
+    });
 
     $center->on(5, static function () use ($center, $owner): void {
         $kuwait = (int) Jurisdiction::query()->where('country_code', 'KW')->where('level', 'country')->value('id');
