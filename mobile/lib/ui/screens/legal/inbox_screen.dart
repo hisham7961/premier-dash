@@ -591,6 +591,11 @@ class _Recurring extends StatelessWidget {
             }),
             style: small,
           ),
+        if (last['late_since'] case final String due)
+          ProseText(
+            strings('legal.inbox.recurring.late', {'date': isolated(formats.date(due))}),
+            style: small,
+          ),
         // The turn that is open, with whoever has it now.
         if (mapOrNull(row['work']) case final open?) WorkHeld(open, auth: auth, bare: true),
         if (mayWrite)

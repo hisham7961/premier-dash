@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications\Push;
 
+use App\Domain\Support\PublicRequest;
 use App\Domain\Support\Redactor;
 use App\Models\DeviceToken;
 use Illuminate\Support\Facades\Http;
@@ -99,12 +100,12 @@ final class FcmPushTransport implements PushTransport
         }
 
         try {
+            $address = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
+
             $response = Http::withToken($accessToken)
+                ->withOptions(app(PublicRequest::class)->optionsFor($address))
                 ->timeout(15)
-                ->post(
-                    "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send",
-                    ['message' => $this->payload($device, $message)],
-                );
+                ->post($address, ['message' => $this->payload($device, $message)]);
         } catch (Throwable $e) {
             return PushResult::failed(
                 'The request to FCM did not complete: '.Redactor::string($e->getMessage()),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\AnswerUnits;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
@@ -51,15 +52,16 @@ final class ComparisonEngine
         $ranked = $query->dimensions !== [];
         $whole = $ranked ? $query->overWholeSet() : $query;
 
-        $current = $this->engine->run($whole, $context);
-        $comparison = $this->engine->run($whole, $context->withRange($comparisonRange));
+        [$current, $comparison] = $this->engine->runBeside($whole, $context, $context->withRange($comparisonRange));
 
         $totals = [];
 
         foreach ($current->metrics as $metricId) {
-            $totals[$metricId] = Delta::between(
+            $totals[$metricId] = $this->delta(
                 $current->totals[$metricId] ?? Metric::unavailable('data_not_available'),
                 $comparison->totals[$metricId] ?? Metric::unavailable('data_not_available'),
+                $this->kindOf($current->units, $metricId),
+                $this->kindOf($comparison->units, $metricId),
                 // The definition, not a flag off it: `Delta` needs the unit as well as the
                 // direction preference, and this call site used to pass neither — so the totals
                 // row reported a margin's movement differently from the rows beneath it.
@@ -147,7 +149,7 @@ final class ComparisonEngine
         foreach ($current->rows as $row) {
             $key = $row->fingerprint();
             $seen[$key] = true;
-            $rows[] = $this->pair($row, $before[$key] ?? null, $current->metrics, $totals);
+            $rows[] = $this->pair($row, $before[$key] ?? null, $current, $comparison, $totals);
         }
 
         // A group that traded in the earlier period and not in this one is the single most important
@@ -155,7 +157,7 @@ final class ComparisonEngine
         // exactly the customers who stopped buying.
         foreach ($before as $key => $row) {
             if (! isset($seen[$key])) {
-                $rows[] = $this->pair(null, $row, $current->metrics, $totals, $row);
+                $rows[] = $this->pair(null, $row, $current, $comparison, $totals);
             }
         }
 
@@ -248,7 +250,6 @@ final class ComparisonEngine
      * serialise this array straight to a client, and `AnalyticsQueryTool` accepts either shape
      * when it walks rows for the assistant. §6 of `docs/v2/AI_CORE.md` records why.
      *
-     * @param  list<string>  $metrics
      * @param  array<string, Delta>  $totals
      * @return array{
      *     keys: array<string, scalar|null>,
@@ -258,18 +259,25 @@ final class ComparisonEngine
      *     present_in: 'both'|'current_only'|'comparison_only'
      * }
      */
-    private function pair(?ResultRow $now, ?ResultRow $then, array $metrics, array $totals, ?ResultRow $identity = null): array
+    private function pair(?ResultRow $now, ?ResultRow $then, QueryResult $current, QueryResult $comparison, array $totals): array
     {
-        $shape = $identity ?? $now ?? $then;
+        $shape = $now ?? $then;
+        $row = $shape?->fingerprint() ?? '';
         $deltas = [];
 
-        foreach ($metrics as $metricId) {
+        foreach ($current->metrics as $metricId) {
             $definition = MetricRegistry::has($metricId) ? MetricRegistry::get($metricId) : null;
 
             $currentMetric = $now?->metrics[$metricId] ?? $this->emptyLike($then?->metrics[$metricId] ?? null);
             $comparisonMetric = $then?->metrics[$metricId] ?? $this->emptyLike($now?->metrics[$metricId] ?? null);
 
-            $delta = Delta::between($currentMetric, $comparisonMetric, $definition);
+            $delta = $this->delta(
+                $currentMetric,
+                $comparisonMetric,
+                $this->kindOf($current->units, $metricId, $row),
+                $this->kindOf($comparison->units, $metricId, $row),
+                $definition,
+            );
             $share = $this->shareOfChange($delta, $totals[$metricId] ?? null, $definition);
 
             $deltas[$metricId] = [
@@ -328,6 +336,56 @@ final class ComparisonEngine
         }
 
         return (string) $part->multipliedBy(100)->dividedBy($whole, 1, RoundingMode::HalfUp);
+    }
+
+    /**
+     * The change between two figures, withheld where one is in kilograms and the other in pieces.
+     *
+     * @param  array{category: string, unit: string}|null  $now
+     * @param  array{category: string, unit: string}|null  $before
+     */
+    private function delta(Metric $current, Metric $comparison, ?array $now, ?array $before, ?MetricDefinition $definition): Delta
+    {
+        if ($current->isAvailable() && $comparison->isAvailable() && $now !== null && $before !== null && $now['category'] !== $before['category']) {
+            $units = array_unique([$now['unit'], $before['unit']]);
+
+            return Delta::notInOneUnit($current, $comparison, implode(', ', $units), implode('، ', $units), $definition);
+        }
+
+        return Delta::between($current, $comparison, $definition);
+    }
+
+    /**
+     * What kind of unit a figure is counted in: a quantity its own, a price a unit that of its quantity.
+     *
+     * @return array{category: string, unit: string}|null null for a figure that is in no unit
+     */
+    private function kindOf(?AnswerUnits $units, string $metricId, ?string $row = null): ?array
+    {
+        if ($units === null || ! MetricRegistry::has($metricId)) {
+            return null;
+        }
+
+        $definition = MetricRegistry::get($metricId);
+
+        // A share of a quantity in a quantity is a number without a unit.
+        if ($definition->valueType === ValueType::PERCENT) {
+            return null;
+        }
+
+        $parts = $definition->ratio !== null
+            ? [$definition->ratio['numerator'], $definition->ratio['denominator']]
+            : [$metricId, ...array_values($definition->difference ?? [])];
+
+        foreach ($parts as $part) {
+            $category = $row === null ? $units->categoryOfAll($part) : $units->categoryOf($row, $part);
+
+            if ($category !== null) {
+                return ['category' => $category, 'unit' => $units->nameOf($category)];
+            }
+        }
+
+        return null;
     }
 
     private function decimal(Metric $metric): ?BigDecimal

@@ -144,6 +144,17 @@ void main() {
       expect(result.definition('margin_percent')!.aggregation, 'ratio');
     });
 
+    test('keeps what an order of several kinds of unit is worth, and says nothing otherwise', () {
+      final body = _fixture('panel-company-comparison');
+      expect(AnalysisResult.from(body).conditions.orderNote, isEmpty);
+
+      final noted = AnalysisConditions.from({
+        'order_note': {'en': 'By their number alone.', 'ar': 'بحسب العدد وحده.'},
+      });
+      expect(noted.orderNote['en'], 'By their number alone.');
+      expect(noted.orderNote['ar'], isNotEmpty);
+    });
+
     test('carries an estimate reason in both languages', () {
       final result = AnalysisResult.from(_fixture('panel-company-comparison'));
       final profit = result.totals['gross_profit']!;

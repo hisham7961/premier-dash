@@ -48,12 +48,13 @@ final class PostedTax
      * @param  bool  $onSales  the tax on what was sold, or on what was bought
      * @param  bool  $naming  whether each names the tax lines it adds up
      * @param  list<int>|null  $documents  the documents whose tax is meant and no other, or null for all of them
+     * @param  list<int>  $without  documents whose tax is left out
      * @return Collection<int, \stdClass> each with `code`, `date`, `company_id`, `tax` and the `base` it was
      *                                    charged on
      */
-    public static function rows(array $companies, string $from, string $to, bool $onSales, bool $naming = false, ?array $documents = null): Collection
+    public static function rows(array $companies, string $from, string $to, bool $onSales, bool $naming = false, ?array $documents = null, array $without = []): Collection
     {
-        return self::lines()->charged($onSales, $companies, $from, $to, $naming, $documents);
+        return self::lines()->charged($onSales, $companies, $from, $to, $naming, $documents, $without);
     }
 
     /**
@@ -106,9 +107,9 @@ final class PostedTax
      * @param  list<int>  $companies
      * @param  list<int>|null  $documents
      */
-    public static function whyIncomplete(array $companies, string $from, string $to, bool $onSales, ?array $documents = null): ?Metric
+    public static function whyIncomplete(array $companies, string $from, string $to, bool $onSales, ?array $documents = null, array $without = []): ?Metric
     {
-        $missing = self::lines()->missing($onSales, $companies, $from, $to, $documents);
+        $missing = self::lines()->missing($onSales, $companies, $from, $to, $documents, $without);
 
         return $missing === 0 ? null : Metric::unavailable(
             Unavailable::TAX_LINES_NOT_MIRRORED,

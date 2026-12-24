@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\KpiCacheVersion;
+use App\Domain\Sync\PostSyncPasses;
 use App\Http\Controllers\Controller;
+use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductBrandMapping;
+use App\Models\ProductCategory;
+use App\Models\Scopes\ConnectionScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +31,7 @@ use Illuminate\Validation\Rule;
  */
 final class BrandController extends Controller
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly CompanyContext $companies) {}
 
     public function index(): JsonResponse
     {
@@ -35,6 +41,22 @@ final class BrandController extends Controller
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
+
+        // The categories a rule may name, each with the account it is in: only of the accounts this person looks after.
+        $accounts = OdooConnection::query()->whereIn('id', $this->companies->administeredConnectionIds())->orderBy('name')->pluck('name', 'id');
+        $categories = ProductCategory::query()
+            ->withoutGlobalScope(ConnectionScope::class)
+            ->whereIn('odoo_connection_id', $accounts->keys())
+            ->orderBy('odoo_connection_id')
+            ->orderByRaw('coalesce(complete_name, name)')
+            ->get()
+            ->map(static fn (ProductCategory $category): array => [
+                'odoo_connection_id' => $category->odoo_connection_id,
+                'account' => $accounts[$category->odoo_connection_id] ?? null,
+                'number' => (string) $category->odoo_id,
+                'name' => $category->complete_name ?? $category->name,
+            ]);
+        $named = $categories->keyBy(static fn (array $category): string => $category['odoo_connection_id'].':'.$category['number']);
 
         return response()->json([
             'data' => $brands->map(fn (ProductBrand $brand): array => [
@@ -51,6 +73,10 @@ final class BrandController extends Controller
                     'match_type' => $m->match_type,
                     'match_field' => $m->match_field,
                     'match_value' => $m->match_value,
+                    'odoo_connection_id' => $accounts->has($m->odoo_connection_id) ? $m->odoo_connection_id : null,
+                    'category' => $m->match_type === 'category' ? ($named[$m->odoo_connection_id.':'.$m->match_value] ?? null) : null,
+                    // Several accounts have a category of this number and the rule names none of them.
+                    'needs_account' => $m->match_type === 'category' && $m->odoo_connection_id === null,
                     'priority' => $m->priority,
                     'is_active' => $m->is_active,
                 ])->all(),
@@ -58,6 +84,7 @@ final class BrandController extends Controller
             'meta' => [
                 'unassigned_products' => Product::query()->whereNull('product_brand_id')->count(),
                 'match_types' => ['sku_prefix', 'category', 'name_contains', 'explicit'],
+                'categories' => $categories->values()->all(),
             ],
         ]);
     }
@@ -133,6 +160,12 @@ final class BrandController extends Controller
         $data = $request->validate([
             'match_type' => ['required', Rule::in(['sku_prefix', 'category', 'name_contains', 'explicit'])],
             'match_field' => ['nullable', 'string', 'max:60'],
+            // The number of a category is another category in the next account, so a rule on one names it.
+            'odoo_connection_id' => [
+                Rule::requiredIf($request->input('match_type') === 'category'),
+                Rule::prohibitedIf($request->input('match_type') !== 'category'),
+                'integer', Rule::in($this->companies->administeredConnectionIds()),
+            ],
             // The same rule twice is one rule and a second row. Nothing refused it: the table
             // carried no unique key — the 2026_12_25_093000 migration adds one — and this method
             // saved whatever it was handed, so two clicks on a form left two rows in the owner's
@@ -143,7 +176,11 @@ final class BrandController extends Controller
                 'required', 'string', 'max:190',
                 Rule::unique('product_brand_mappings', 'match_value')
                     ->where('product_brand_id', $brand->id)
-                    ->where('match_type', $request->input('match_type')),
+                    ->where('match_type', $request->input('match_type'))
+                    ->where(static fn ($rule) => $request->input('match_type') === 'category'
+                        ? $rule->where('odoo_connection_id', $request->integer('odoo_connection_id'))
+                        : $rule),
+                ...($request->input('match_type') === 'category' ? ['integer'] : []),
             ],
             'priority' => ['sometimes', 'integer', 'min:0', 'max:999'],
         ]);
@@ -151,6 +188,7 @@ final class BrandController extends Controller
         $mapping = new ProductBrandMapping;
         $mapping->product_brand_id = $brand->id;
         $mapping->match_type = $data['match_type'];
+        $mapping->odoo_connection_id = $data['odoo_connection_id'] ?? null;
         $mapping->match_field = $data['match_field'] ?? null;
         $mapping->match_value = $data['match_value'];
         $mapping->priority = $data['priority'] ?? 100;
@@ -188,12 +226,21 @@ final class BrandController extends Controller
             'product_ids.*' => ['integer'],
         ]);
 
-        $count = Product::query()
-            ->whereIn('id', $data['product_ids'])
-            ->update([
+        $products = Product::query()->whereIn('id', $data['product_ids'])->pluck('odoo_connection_id', 'id');
+
+        $count = DB::transaction(static function () use ($products, $brand): int {
+            $count = Product::query()->whereKey($products->keys())->update([
                 'product_brand_id' => $brand->id,
                 'brand_locked' => true,
             ]);
+
+            // Their sales, invoices and purchases carry the brand too, and a report by brand reads it there.
+            foreach ($products->keys()->groupBy(static fn (int $id): int => (int) $products[$id]) as $account => $ids) {
+                PostSyncPasses::brandsOntoLines((int) $account, $ids->all());
+            }
+
+            return $count;
+        });
 
         KpiCacheVersion::bump();
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Legal\Officer\Steps\OfficerStep;
 use App\Models\LegalOfficerItem;
 use App\Models\LegalOfficerMandate;
@@ -60,6 +61,7 @@ final class OfficerRuns
                 'legal_entity_id' => (int) $mandate->legal_entity_id,
                 'legal_officer_mandate_id' => (int) $mandate->id,
                 'slot' => $slot,
+                'due_on' => $cause === LegalOfficerRun::ASKED ? null : Recurrence::dayOf($slot, $mandate->weekday),
                 'cause' => $cause,
                 'granted_by' => $mandate->granted_by,
                 'asked_by' => $cause === LegalOfficerRun::ASKED ? $askedBy : null,

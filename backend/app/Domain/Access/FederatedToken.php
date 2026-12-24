@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Access;
 
 use App\Domain\Platform\IntegrationProvider;
+use App\Domain\Support\PublicRequest;
 use App\Models\PlatformIntegration;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -368,7 +369,8 @@ final class FederatedToken
             self::KEYS_TTL,
             function () use ($provider): array {
                 try {
-                    $response = Http::timeout(5)->retry(2, 200)->get(self::KEYS[$provider]);
+                    $response = Http::withOptions(app(PublicRequest::class)->optionsFor(self::KEYS[$provider]))
+                        ->timeout(5)->retry(2, 200)->get(self::KEYS[$provider]);
                 } catch (Throwable) {
                     return [];
                 }

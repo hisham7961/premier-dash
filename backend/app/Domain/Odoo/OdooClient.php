@@ -57,17 +57,22 @@ final class OdooClient
     /** Whether Odoo has answered a question that takes the account's key, since this client was made. */
     private bool $letIn = false;
 
+    private HostGuard $hostGuard;
+
     public function __construct(
         private readonly HttpFactory $http,
         private readonly OdooConnection $connection,
         private readonly CircuitBreaker $breaker,
-        private readonly HostGuard $hostGuard,
+        HostGuard $hostGuard,
         /*
          * How this account speaks. Defaults to JSON-2, which is what every account spoke before
          * the owner could choose, so a caller that does not care is unchanged.
          */
         private readonly OdooWire $wire = new Json2Wire,
-    ) {}
+    ) {
+        // For this account: an address inside that was opened for it counts here and nowhere else.
+        $this->hostGuard = $hostGuard->forAccount($connection);
+    }
 
     public function apiCallCount(): int
     {
@@ -157,6 +162,12 @@ final class OdooClient
             $startedAt = microtime(true);
 
             try {
+                if ($attempt > 1) {
+                    // Asked again after the wait: what was closed meanwhile is not asked a second time.
+                    $pinned = $this->hostGuard->assertSafe($url);
+                    HostApprovals::assertApproved($this->connection, $url);
+                }
+
                 $response = $this->send($url, $apiKey, $model, $method, $payload, $pinned);
                 $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
@@ -219,6 +230,40 @@ final class OdooClient
         }
 
         return null;
+    }
+
+    /**
+     * What answers at an address inside that was approved and is not open yet, for its test.
+     *
+     * The one request that goes there before it is open, and it carries nothing of the account's: which
+     * release a server is, is asked of it without the key, the login or the name of the database. The
+     * certificate is checked like that of every other request, so an answer of another machine at the same
+     * address is no answer.
+     *
+     * @return array{version: array{server_version: ?string, server_version_info: list<int|string>|null, server_serie: ?string}|null, stats: array<string, mixed>}
+     */
+    public function answersPrivately(): array
+    {
+        $guard = $this->hostGuard;
+        $this->hostGuard = $guard->forAccount($this->connection, onTrial: true);
+        $stats = [];
+
+        try {
+            foreach (VersionQuestion::askedOf($this->connection) as $question) {
+                $pinned = $this->hostGuard->assertSafe($question['url']);
+                $response = $this->dispatch($question['url'], $question['headers'], $question['body'], $pinned, [CURLOPT_CERTINFO => true]);
+                $stats = $response->handlerStats() ?: $stats;
+                $this->apiCallCount++;
+
+                if (($said = VersionQuestion::read($response)) !== null) {
+                    return ['version' => $said, 'stats' => $stats];
+                }
+            }
+        } finally {
+            $this->hostGuard = $guard;
+        }
+
+        return ['version' => null, 'stats' => $stats];
     }
 
     /**
@@ -340,8 +385,9 @@ final class OdooClient
      * @param  array<string, string>  $headers
      * @param  array<string, mixed>|string|null  $body  null is a plain GET, which only the version is asked by
      * @param  list<string>  $pinned  the addresses the guard judged, for `CURLOPT_RESOLVE`
+     * @param  array<int, mixed>  $also  more of cURL's options
      */
-    private function dispatch(string $url, array $headers, array|string|null $body, array $pinned = []): Response
+    private function dispatch(string $url, array $headers, array|string|null $body, array $pinned = [], array $also = []): Response
     {
         try {
             $request = $this->http
@@ -351,6 +397,10 @@ final class OdooClient
                 ->withOptions([
                     // A redirect could leave the allowlisted host.
                     'allow_redirects' => false,
+                    // An outgoing proxy would be handed the name and look it up for itself.
+                    'proxy' => '',
+                    // The authorities every browser knows, or the certificate this one address is known by.
+                    'verify' => $this->hostGuard->checkedAgainst(),
                     // Pinned to the addresses the guard judged, so this request reaches the one
                     // that was examined rather than whatever the name resolves to now. Empty
                     // where there is nothing to pin — DNS checking off, or a literal address.
@@ -361,6 +411,10 @@ final class OdooClient
                     // option would silently become `0` and pin nothing.
                     'curl' => HostGuard::pinnedTo($url, $pinned),
                 ]);
+
+            if ($also !== []) {
+                $request = $request->withOptions(['curl' => HostGuard::pinnedTo($url, $pinned) + $also]);
+            }
 
             if ($body === null) {
                 return $request->get($url);

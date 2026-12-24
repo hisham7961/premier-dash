@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Approval;
+use App\Models\AuditLog;
 use App\Models\Company;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -330,5 +331,20 @@ final class TaxLedgerReleaseTest extends TestCase
         }
 
         self::fail('The database accepted an entry '.$what.'.');
+    }
+
+    #[Test]
+    #[DataProvider('registers')]
+    public function a_figure_taken_off_the_register_is_on_the_trail_like_one_put_on_it(string $register): void
+    {
+        $id = $this->carried($register);
+        $approval = (int) $this->actingAs($this->staff('proposer'))
+            ->postJson($this->stepUrl($register, $id, 'release-approval'), ['reason' => 'Recorded against the wrong year.'])->assertCreated()->json('data.approval_id');
+        $this->grant($approval);
+        $this->actingAs($this->staff('decider'))->postJson($this->stepUrl($register, $id, 'release'), ['approval_id' => $approval])->assertOk();
+
+        $trail = AuditLog::query()->withoutGlobalScopes()->where('subject_type', $this->modelOf($register))->where('subject_id', (string) $id)->pluck('action')->all();
+        self::assertNotSame([], array_filter($trail, static fn (string $what): bool => str_ends_with($what, '.carried')), implode(', ', $trail));
+        self::assertNotSame([], array_filter($trail, static fn (string $what): bool => str_ends_with($what, '.released')), implode(', ', $trail));
     }
 }

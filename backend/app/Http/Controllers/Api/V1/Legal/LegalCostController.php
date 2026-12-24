@@ -87,7 +87,7 @@ class LegalCostController extends Controller
         }
 
         $to = (new EntityClock)->date($entity);
-        $from = $to->subMonths(LegalCostVocabulary::HISTORY_MONTHS)->startOfMonth();
+        $from = $to->startOfMonth()->subMonths(LegalCostVocabulary::HISTORY_MONTHS);
 
         $recorded = $this->ledger->recorded($currency, $from, $to->addYear(), (int) $entity->id);
         $horizon = max(1, min(12, $request->integer('horizon_months') ?: 3));

@@ -36,6 +36,9 @@ use Illuminate\Support\Facades\DB;
  * A tax on sales is charged where the customer is, so for that one the address in the books is a record of
  * the place, as it is at home.
  *
+ * A credit note that nobody placed by itself falls where the document it takes back falls, whenever that was
+ * issued, and is put to the rules as that document.
+ *
  * A document that nothing connects with the country is not asked about, and nothing here is stored.
  */
 final readonly class PlacedDocuments
@@ -51,11 +54,14 @@ final readonly class PlacedDocuments
         private RulesInForce $rules,
     ) {}
 
-    /** @param  list<int>  $companies */
-    public function under(RegisteredPlace $place, LegalEntity $entity, array $companies): DocumentsThere
+    /**
+     * @param  list<int>  $companies
+     * @param  bool  $ofSales  whether only what was sold is meant, and what was bought is not looked for
+     */
+    public function under(RegisteredPlace $place, LegalEntity $entity, array $companies, bool $ofSales = false): DocumentsThere
     {
         [$sales, $open, $saidBy, $withoutACountry, $tooMany] = $this->among($place, $entity, $companies, Invoice::CUSTOMER_TYPES);
-        [$purchases, $openPurchases] = $this->among($place, $entity, $companies, Invoice::SUPPLIER_TYPES);
+        [$purchases, $openPurchases] = $ofSales ? [[], []] : $this->among($place, $entity, $companies, Invoice::SUPPLIER_TYPES);
 
         // A record that names the country of two registrations names neither of them.
         return $place->isOneOfSeveral()
@@ -84,7 +90,7 @@ final readonly class PlacedDocuments
             match (true) {
                 is_string($by) => $there[] = $id,
                 $by === false => null,
-                $document->status === null => $ask[] = $id,
+                $document->status === null => $ask[$id] = (int) ($document->takes_back ?? $id),
                 default => $open[] = $id,
             };
 
@@ -97,7 +103,7 @@ final readonly class PlacedDocuments
 
         $tooMany = $place->tax !== TaxType::SALES && count($ask) > self::MOST_ASKED;
         // For a sales tax only a customer in no country is left, and a rule on another tax does not say where that is.
-        [$placed, $left] = $tooMany || $place->tax === TaxType::SALES ? [[], $ask] : $this->put($ask, $country, $entity, $place);
+        [$placed, $left] = $tooMany || $place->tax === TaxType::SALES ? [[], array_keys($ask)] : $this->put($ask, $country, $entity, $place);
 
         if ($placed !== []) {
             $saidBy[DocumentsThere::BY_A_RULE] = ($saidBy[DocumentsThere::BY_A_RULE] ?? 0) + count($placed);
@@ -133,12 +139,15 @@ final readonly class PlacedDocuments
      * @param  list<string>  $types
      * @return Collection<int, \stdClass> each with its `id`, the country of the other `party` or nothing, what
      *                                    was `stated`, the country of its `fiscal` position where that carries a
-     *                                    tax number, and the `status` and the `answered` country of the rules' answer
+     *                                    tax number, the `status` and the `answered` country of the rules' answer, and the
+     *                                    document it `takes_back` where it is a credit note
      */
     private function connectedWith(string $country, RegisteredPlace $place, LegalEntity $entity, array $companies, array $types): Collection
     {
-        $party = "upper(trim(coalesce(said.customer_country, party.country_code, '')))";
+        $party = "upper(trim(coalesce(said.customer_country, said_first.customer_country, party.country_code, '')))";
         $party = $types === Invoice::CUSTOMER_TYPES ? $party : str_replace('customer_country', 'supplier_country', $party);
+        // What somebody or the rules said of the credit note itself stands before what was said of the document it takes back.
+        $own = "(said.place_of_supply_country is not null or answer.status in ('".CrossBorderVocabulary::DETERMINED."', '".CrossBorderVocabulary::REVIEW_REQUIRED."'))";
         $fiscal = "case when coalesce(trim(fiscal.foreign_vat), '') <> '' then upper(fiscal.country_code) end";
 
         return DB::table('invoices as document')
@@ -155,6 +164,18 @@ final readonly class PlacedDocuments
                 ->where('answer.question', CrossBorderVocabulary::PLACE_OF_SUPPLY)
                 ->whereNull('answer.superseded_by_id'))
             ->leftJoin('jurisdictions as named', 'named.id', '=', 'answer.jurisdiction_id')
+            ->leftJoin('invoices as first', static fn (JoinClause $join) => $join
+                ->on('first.odoo_id', '=', 'document.reversed_entry_odoo_id')->on('first.odoo_connection_id', '=', 'document.odoo_connection_id')
+                ->on('first.company_id', '=', 'document.company_id')->whereNull('first.removed_at'))
+            ->leftJoin('cross_border_facts as said_first', static fn (JoinClause $join) => $join
+                ->on('said_first.invoice_id', '=', 'first.id')->where('said_first.legal_entity_id', $entity->id)
+                ->whereNull('said_first.superseded_by_id')->where('said_first.provenance', '<>', LegalFactKey::AI_PROPOSED))
+            ->leftJoin('cross_border_determinations as answer_first', static fn (JoinClause $join) => $join
+                ->on('answer_first.subject_id', '=', 'first.id')->where('answer_first.legal_entity_id', $entity->id)
+                ->where('answer_first.subject_type', CrossBorderVocabulary::ABOUT_AN_INVOICE)
+                ->where('answer_first.question', CrossBorderVocabulary::PLACE_OF_SUPPLY)
+                ->whereNull('answer_first.superseded_by_id'))
+            ->leftJoin('jurisdictions as named_first', 'named_first.id', '=', 'answer_first.jurisdiction_id')
             ->whereIn('document.company_id', $companies)
             ->whereNull('document.removed_at')
             ->where('document.state', 'posted')
@@ -163,11 +184,14 @@ final readonly class PlacedDocuments
             ->where(static fn (Builder $connected) => $connected
                 ->whereRaw("{$party} in (?, '')", [$country])
                 ->orWhereRaw("{$fiscal} = ?", [$country])
-                ->orWhereRaw('? in (said.place_of_supply_country, said.dispatch_country, said.destination_country, said.storage_country)', [$country])
-                ->orWhereRaw('upper(named.country_code) = ?', [$country])
-                ->orWhereRaw("jsonb_exists(answer.case_put -> 'countries', ?)", [$country]))
+                ->orWhereRaw('? in (said.place_of_supply_country, said.dispatch_country, said.destination_country, said.storage_country, said_first.place_of_supply_country, said_first.dispatch_country, said_first.destination_country, said_first.storage_country)', [$country])
+                ->orWhereRaw('? in (upper(named.country_code), upper(named_first.country_code))', [$country])
+                ->orWhereRaw("(jsonb_exists(answer.case_put -> 'countries', ?) or jsonb_exists(answer_first.case_put -> 'countries', ?))", [$country, $country]))
             ->orderBy('document.id')
-            ->selectRaw("document.id, {$party} as party, {$fiscal} as fiscal, upper(said.place_of_supply_country) as stated, answer.status, upper(named.country_code) as answered")
+            ->selectRaw("document.id, {$party} as party, {$fiscal} as fiscal, first.id as takes_back,
+                upper(case when {$own} then said.place_of_supply_country else said_first.place_of_supply_country end) as stated,
+                case when {$own} then answer.status else coalesce(answer_first.status, answer.status) end as status,
+                upper(case when {$own} then named.country_code else named_first.country_code end) as answered")
             ->get();
     }
 
@@ -177,34 +201,42 @@ final readonly class PlacedDocuments
      * Documents the rules cannot tell apart are asked about once: the same parties, the same kind of supply
      * and the same state of the law.
      *
-     * @param  list<int>  $ids
+     * @param  array<int, int>  $ask  each document, and the one it is asked about: itself, or the one it takes back
      * @return array{0: list<int>, 1: list<int>} those the rules put there, and those they leave open
      */
-    private function put(array $ids, string $country, LegalEntity $entity, RegisteredPlace $place): array
+    private function put(array $ask, string $country, LegalEntity $entity, RegisteredPlace $place): array
     {
-        $cuts = $ids === [] ? null : $this->whereTheLawMoved($country, $entity, $place);
+        $cuts = $ask === [] ? null : $this->whereTheLawMoved($country, $entity, $place);
 
         if ($cuts === null) {
-            return [[], $ids];
+            return [[], array_keys($ask)];
         }
 
         /** @var array<string, array{supply: Supply, ids: list<int>}> $alike */
         $alike = [];
         $known = [$country => true, RegisteredPlaces::homeOf($entity) => true];
 
-        foreach (array_chunk($ids, self::AT_A_TIME) as $some) {
+        $about = [];
+
+        foreach ($ask as $document => $subject) {
+            $about[$subject][] = $document;
+        }
+
+        foreach (array_chunk(array_keys($about), self::AT_A_TIME) as $some) {
             foreach ($this->crossings->named($entity, $some) as $supply) {
                 $day = $supply->on->toDateString();
                 $under = max(array_filter($cuts, static fn (string $from): bool => $from <= $day) ?: [$cuts[0]]);
-                // The law of a third country may have moved on a day that is not among these.
-                $key = json_encode([$under, $supply->values, array_diff_key(self::countriesOf($supply), $known) === [] ? null : $day], JSON_THROW_ON_ERROR);
+                // The law of a third country, or that of earlier days, may have moved on a day that is not among these.
+                $key = json_encode([$under, $supply->values, array_diff_key(self::countriesOf($supply), $known) === [] && $day >= $place->from ? null : $day], JSON_THROW_ON_ERROR);
 
                 $alike[$key] ??= ['supply' => $supply, 'ids' => []];
-                $alike[$key]['ids'][] = $supply->id;
+                array_push($alike[$key]['ids'], ...$about[$supply->id]);
+                unset($about[$supply->id]);
             }
         }
 
-        $there = $open = [];
+        $there = [];
+        $open = array_merge(...array_values($about));
 
         foreach ($alike as ['supply' => $supply, 'ids' => $same]) {
             $answer = Determinations::decide($this->question->put(CrossBorderVocabulary::PLACE_OF_SUPPLY, $supply, $entity));

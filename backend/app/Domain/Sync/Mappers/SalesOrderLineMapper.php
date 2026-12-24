@@ -82,7 +82,7 @@ final class SalesOrderLineMapper extends BaseMapper
             'company_id' => $companyId,
             'product_id' => $productId,
             'product_odoo_id' => OdooValue::id($record['product_id'] ?? null),
-            'product_brand_id' => null, // assigned by the brand-mapping pass after sync
+            // The brand is no answer of Odoo's: `PostSyncPasses::brandsOntoLines()` keeps it, and a second reading leaves it.
             'name' => OdooValue::string($record['name'] ?? null),
             'product_uom_qty' => OdooValue::decimal($record['product_uom_qty'] ?? null),
             // The unit this line was written in. Odoo keeps it on the line, not only on the

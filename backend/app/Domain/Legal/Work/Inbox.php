@@ -314,7 +314,7 @@ final class Inbox
                 'closes_here' => ! in_array($task->kind, [...Task::CLOSES_WITH_ITS_SUBJECT, ...Task::CLOSES_ON_EVIDENCE], true),
                 'may_hand_on' => WorkHolder::mayHandOn($reader, (string) $task->kind),
                 'detail' => $withheld ? null : $task->detail,
-                'what' => Worded::of('task_kind', (string) $task->kind),
+                'what' => TaskSubjects::called((string) $task->kind),
                 'work' => (string) $task->kind,
                 'holder' => $task->assignee === null ? null : [
                     'id' => (int) $task->assignee->id,

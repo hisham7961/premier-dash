@@ -23,7 +23,8 @@ interface LegalReadiness
      * or who has no books yet.
      *
      * `closing` is null where that part of the centre is turned off for the company. A null `waiting`
-     * is a number nobody could give, with the reason in both languages.
+     * is a number nobody could give, with the reason in both languages. `books` is null where the company
+     * keeps none here, and closed where this reader may not know how they stand.
      *
      * @param  list<int>  $companyIds
      * @return array{
@@ -32,6 +33,7 @@ interface LegalReadiness
      *         duties: array{on_record: int, unproved: int, undecided: int, link: string, unproved_link: string, undecided_link: string},
      *         places: array{all: int, without_rules: list<array{name: string, name_ar: string}>, link: string},
      *         record: array{asked: int, missing: list<array{name: string, name_ar: string}>, link: string},
+     *         books: array{is_closed: bool, months: int, short: int, unverified: int, link: string}|null,
      *         closing: array{held_back: int, not_known: int, link: string}|null,
      *     }>,
      *     changes: array{waiting: int|null, because: array{en: string, ar: string}|null, link: string},

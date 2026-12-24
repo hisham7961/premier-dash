@@ -23,9 +23,22 @@ class LegalAccountingImport extends Model
 {
     use LegalEntityScoped;
 
-    /** Read and shown to somebody. It counts for nothing yet. */
+    /** An entry somebody is still writing. */
+    public const DRAFT = 'draft';
+
+    /** A file, read and shown to whoever brought it. */
     public const READ = 'read';
 
+    /** Handed in for review, and from then on read-only. */
+    public const HANDED_IN = 'handed_in';
+
+    /** Reviewed by a second person, and waiting for somebody to approve it. */
+    public const REVIEWED = 'reviewed';
+
+    /** Back with whoever prepared it, with the reason. */
+    public const SENT_BACK = 'sent_back';
+
+    /** Approved. This one state counts, and none of those above does. */
     public const ACCEPTED = 'accepted';
 
     /** Read and never accepted. */
@@ -34,11 +47,19 @@ class LegalAccountingImport extends Model
     /** Accepted once and taken back, with a reason. */
     public const WITHDRAWN = 'withdrawn';
 
-    public const STATES = [self::READ, self::ACCEPTED, self::DISCARDED, self::WITHDRAWN];
+    public const STATES = [
+        self::DRAFT, self::READ, self::HANDED_IN, self::REVIEWED, self::SENT_BACK, self::ACCEPTED, self::DISCARDED, self::WITHDRAWN,
+    ];
+
+    /** With whoever prepares it: it can be changed, handed in or thrown away. */
+    public const IN_HAND = [self::DRAFT, self::READ, self::SENT_BACK];
+
+    /** With somebody else, who reads it and answers. */
+    public const WAITING = [self::HANDED_IN, self::REVIEWED];
 
     public const FILE = 'file';
 
-    /** Two lines of one amount. It counts at once, and only a second entry undoes it. */
+    /** Two lines of one amount. Once it counts, only a second entry undoes it. */
     public const TYPED = 'typed';
 
     public const NOTHING_BOOKED = 'nothing_booked';
@@ -53,7 +74,8 @@ class LegalAccountingImport extends Model
     {
         return [
             'covers_from' => 'date', 'covers_to' => 'date', 'problems' => 'array',
-            'accepted_at' => 'datetime', 'closed_at' => 'datetime',
+            'accepted_at' => 'datetime', 'closed_at' => 'datetime', 'worked_on_by' => 'array',
+            'handed_in_at' => 'datetime', 'reviewed_at' => 'datetime', 'sent_back_at' => 'datetime', 'before_the_rule' => 'boolean',
         ];
     }
 
@@ -69,10 +91,59 @@ class LegalAccountingImport extends Model
         return $this->belongsTo(self::class, 'reverses_id');
     }
 
-    /** The entry that undid this one. */
+    /** The entry that undid this one. One that waits for approval has not. */
     public function reversal(): HasOne
     {
+        return $this->hasOne(self::class, 'reverses_id')->where('state', self::ACCEPTED);
+    }
+
+    /** The entry somebody prepared to undo this one, whether or not it counts yet. */
+    public function reversalAsked(): HasOne
+    {
         return $this->hasOne(self::class, 'reverses_id');
+    }
+
+    /** @return list<int> everybody who wrote in it, the one who prepared it first */
+    public function workers(): array
+    {
+        return array_values(array_unique(array_map(intval(...), array_filter([$this->prepared_by, $this->read_by, ...($this->worked_on_by ?? [])]))));
+    }
+
+    /** What somebody wrote or changed before it was handed in. */
+    public function scopePreparedBy(Builder $query, User $person): Builder
+    {
+        return $query->where(static fn (Builder $own): Builder => $own
+            ->where('prepared_by', $person->id)->orWhereRaw('worked_on_by @> ?::jsonb', [json_encode([(int) $person->id])]));
+    }
+
+    public function isPreparedBy(User $person): bool
+    {
+        return in_array((int) $person->id, $this->workers(), true);
+    }
+
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
+    public function approval(): BelongsTo
+    {
+        return $this->belongsTo(Approval::class);
+    }
+
+    public function preparedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'prepared_by')->withTrashed();
+    }
+
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
+    }
+
+    public function sentBackBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'sent_back_by')->withTrashed();
     }
 
     public function entries(): HasMany

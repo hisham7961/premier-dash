@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Analytics\Support\AnswerUnits;
 use App\Domain\Analytics\Support\Metric;
 use JsonSerializable;
 
@@ -26,6 +27,8 @@ final class QueryResult implements JsonSerializable
         public readonly array $metrics,
         public readonly int $totalGroups,
         public readonly array $meta = [],
+        /** What the quantities were counted in, for whoever sets this answer beside another one. */
+        public readonly ?AnswerUnits $units = null,
     ) {}
 
     /** @return array<string, mixed> */

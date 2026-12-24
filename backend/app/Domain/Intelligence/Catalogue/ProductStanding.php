@@ -332,6 +332,8 @@ final class ProductStanding
             // getting its totals row from the flag's default rather than from asking for it.
             // It does read the row — see the period, previous and change figures above.
             'totals' => true,
-        ], $context->user, $context->range);
+        ], $context->user, $context->range)
+            // The figures of the page stand beside one another and beside the shelf.
+            ->inUnitOfProduct();
     }
 }

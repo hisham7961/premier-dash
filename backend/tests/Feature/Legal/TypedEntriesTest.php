@@ -17,6 +17,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -26,6 +27,7 @@ use Tests\TestCase;
  */
 final class TypedEntriesTest extends TestCase
 {
+    use KeepsBooksByHand;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -48,14 +50,18 @@ final class TypedEntriesTest extends TestCase
         $this->seedPermissions();
         $this->entity = $this->entityOf(null, ['name' => 'Example Consulting', 'formation_date' => '2026-01-10']);
         $this->second = $this->entityOf(null, ['name' => 'Example Components']);
-        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity, $this->second);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::KEEPS_OWN_BOOKS], $this->entity, $this->second);
     }
 
     #[Test]
-    public function an_entry_counts_at_once_and_a_second_one_undoes_it(): void
+    public function an_entry_counts_once_two_others_have_passed_it_and_a_second_one_undoes_it(): void
     {
-        $entry = $this->book(self::SALE)->assertCreated()->json('data');
-        $this->assertSame(['1250.5000', 'AED', 'Bank', '4000', true], [$entry['amount'], $entry['currency'], $entry['debit']['name'], $entry['credit']['code'], $entry['may_be_reversed']]);
+        $written = $this->book(self::SALE)->assertCreated();
+        $entry = $written->json('data');
+        $this->assertSame(['1250.5000', 'AED', 'Bank', '4000', 'draft', false], [$entry['amount'], $entry['currency'], $entry['debit']['name'], $entry['credit']['code'], $entry['state'], $entry['may']['reverse']]);
+        // A draft is in no figure and in no list of what is booked.
+        $this->assertSame(['unknown', null, null], $this->february());
+        $this->counted($written, $this->clerk);
         $this->assertSame(['booked', '1250.50', '0.00'], $this->february());
         // The next entry is offered both of its accounts, and told how many there are.
         $offered = $this->reading('books/months')->json('meta');
@@ -64,7 +70,10 @@ final class TypedEntriesTest extends TestCase
         $reverse = $this->entityUrl($this->entity, 'books/entries/'.$entry['id'].'/reverse');
         $this->actingAs($this->clerk)->postJson($reverse)->assertUnprocessable()->assertJsonPath('problems', ['missing:reason']);
         $this->actingAs($this->clerk)->postJson($reverse, ['reason' => 'x', 'entry_date' => '2026-02-02'])->assertUnprocessable()->assertJsonPath('problems', ['before_the_entry:entry_date']);
-        $undone = $this->actingAs($this->clerk)->postJson($reverse, ['reason' => 'The customer never paid'])->assertCreated()->json('data');
+        $undone = $this->actingAs($this->clerk)->postJson($reverse, ['reason' => 'The customer never paid'])->assertCreated();
+        // It is asked for, and undoes nothing until somebody else has said yes.
+        $this->assertSame(['booked', '1250.50', '0.00'], $this->february());
+        $undone = $this->counted($undone, $this->clerk)->json('data');
 
         $this->assertSame(['Fees', 'Bank', $entry['id']], [$undone['debit']['name'], $undone['credit']['name'], $undone['reverses']['id']]);
         $this->assertSame(['booked', '0.00', '0.00'], $this->february());
@@ -75,7 +84,7 @@ final class TypedEntriesTest extends TestCase
         $this->assertSame([$undone['id'], $entry['id']], array_column($this->reading('books/entries', 'month=2026-02')->json('data.entries'), 'id'));
 
         // Taking it away is not a way round that, on the route of the files or in the database.
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$entry['id'].'/close'), ['reason' => 'x'])
+        $this->bookStep($this->bookPerson(Permissions::BOOKS_APPROVE, $this->entity), $this->entity, $entry['id'], 'withdraw', ['reason' => 'x'])
             ->assertUnprocessable()->assertJsonPath('problems', ['a_typed_entry_is_reversed:import']);
 
         foreach (['update' => ['debit' => '9'], 'delete' => null] as $act => $with) {
@@ -99,7 +108,7 @@ final class TypedEntriesTest extends TestCase
             ->assertJsonPath('problems', ['not_here_yet:entry_date', 'more_decimals_than_the_currency_has:amount']);
         $this->book(['credit_name' => 'BANK', 'credit_type' => 'asset', 'credit_code' => null] + self::SALE)->assertUnprocessable()->assertJsonPath('problems', ['same_account_twice:credit_name']);
 
-        $this->book(self::SALE)->assertCreated();
+        $this->counted($this->book(self::SALE), $this->clerk);
         // One account is of one kind, and one receipt is most often one entry.
         $this->book(['amount' => '5', 'credit_type' => 'liability'] + self::SALE)->assertUnprocessable()->assertJsonPath('problems', ['this_account_is_of_another_kind:credit_type']);
         $this->book(self::SALE)->assertUnprocessable()->assertJsonPath('problems', ['already_here:again']);
@@ -114,20 +123,21 @@ final class TypedEntriesTest extends TestCase
     #[Test]
     public function books_are_written_by_whoever_may_and_never_across_companies(): void
     {
-        $id = $this->book(self::SALE)->assertCreated()->json('data.id');
+        $id = $this->counted($this->book(self::SALE), $this->clerk)->json('data.id');
 
         $reader = $this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $this->entity);
         $this->actingAs($reader)->getJson($this->entityUrl($this->entity, 'books/months'))->assertOk();
         $this->actingAs($reader)->postJson($this->entityUrl($this->entity, 'books/entries'), self::SALE)->assertForbidden();
         $this->actingAs($reader)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => '2026-03', 'source_note' => 'x'])->assertForbidden();
 
-        $noMoney = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], $this->entity);
+        // Keeping the record of a company is not keeping its books, and neither is reading every figure of it.
+        $noMoney = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity);
         $this->actingAs($noMoney)->postJson($this->entityUrl($this->entity, 'books/entries'), self::SALE)->assertForbidden();
 
         // Under the address of another company the entry is not there, and nothing of it is said.
         $this->actingAs($this->clerk)->postJson($this->entityUrl($this->second, 'books/entries/'.$id.'/reverse'), ['reason' => 'x'])->assertNotFound();
         $this->assertSame([], $this->actingAs($this->clerk)->getJson($this->entityUrl($this->second, 'books/entries', 'month=2026-02'))->json('data.entries'));
-        $stranger = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->second);
+        $stranger = $this->granted([Permissions::LEGAL_VIEW, ...self::KEEPS_OWN_BOOKS], $this->second);
         $this->actingAs($stranger)->postJson($this->entityUrl($this->entity, 'books/entries'), self::SALE)->assertNotFound();
         $this->assertSame(1, LegalAccountingImport::query()->withoutGlobalScopes()->count());
 
@@ -138,14 +148,14 @@ final class TypedEntriesTest extends TestCase
         $this->assertStringNotContainsString('Consulting', $trail->toJson());
     }
 
-    /** The same figures ask for the same permissions whoever keeps the books. */
+    /** A month's income and what is left of it ask for what the same report asks for. The entries ask for a right of their own. */
     #[Test]
     public function expenses_and_single_entries_open_with_what_the_same_reports_ask_for(): void
     {
         $this->factOn($this->entity, 'fiscal_period', ['start_month' => 1, 'start_day' => 1]);
-        $this->book(self::SALE)->assertCreated();
-        $salary = $this->book(['entry_date' => '2026-02-20', 'amount' => '777.00', 'description' => 'Salary of the manager', 'debit_name' => 'Salaries', 'debit_type' => 'expense', 'debit_code' => null,
-            'credit_name' => 'Bank', 'credit_type' => 'asset', 'credit_code' => null] + self::SALE)->assertCreated()->json('data.id');
+        $this->counted($this->book(self::SALE), $this->clerk);
+        $salary = $this->counted($this->book(['entry_date' => '2026-02-20', 'amount' => '777.00', 'description' => 'Salary of the manager', 'debit_name' => 'Salaries', 'debit_type' => 'expense', 'debit_code' => null,
+            'credit_name' => 'Bank', 'credit_type' => 'asset', 'credit_code' => null] + self::SALE), $this->clerk)->json('data.id');
         $this->assertSame(['booked', '1250.50', '777.00'], $this->february());
         $this->assertCount(2, $this->reading('books/entries', 'month=2026-02')->json('data.entries'));
 
@@ -153,18 +163,19 @@ final class TypedEntriesTest extends TestCase
         $reader = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity);
         $ask = fn (string $path, string $query = ''): TestResponse => $this->actingAs($reader)->getJson($this->entityUrl($this->entity, $path, $query))->assertOk();
         $needs = ['not_permitted', Permissions::FINANCE_VIEW_EXPENSES];
+        $reads = ['not_permitted', Permissions::BOOKS_VIEW_STATEMENTS];
         $said = static fn (?array $why): array => [$why['reason'] ?? null, $why['meta']['permission'] ?? null];
 
         $months = $ask('books/months');
         $february = collect($months->json('data'))->firstWhere('month', '2026-02');
         $this->assertSame('1250.50', $february['income']['value']);
         $this->assertSame([null, 'not_permitted'], [$february['expenses']['value'] ?? null, $february['expenses']['reason']]);
-        $this->assertSame([$needs, $needs, [], true], [$said($months->json('meta.why_no_expenses')), $said($months->json('meta.why_no_entries')), $months->json('meta.accounts'), $months->json('meta.has_entries')]);
+        $this->assertSame([$needs, $reads, [], true], [$said($months->json('meta.why_no_expenses')), $said($months->json('meta.why_no_entries')), $months->json('meta.accounts'), $months->json('meta.has_entries')]);
 
         $entries = $ask('books/entries', 'month=2026-02')->json('data');
-        $this->assertSame([[], [], $needs], [$entries['entries'], $entries['lines'], $said($entries['why_not'])]);
+        $this->assertSame([[], [], $reads], [$entries['entries'], $entries['lines'], $said($entries['why_not'])]);
         $checks = $ask('books/checks')->json('data');
-        $this->assertSame([[], false, $needs], [$checks['findings'], $checks['clean'], $said($checks['why_not'])]);
+        $this->assertSame([[], false, $reads], [$checks['findings'], $checks['clean'], $said($checks['why_not'])]);
         $twin = $ask('twin')->json('data.position.own_books.currencies.0');
         $this->assertSame(['1250.50', 'not_permitted', 'not_permitted'], [$twin['income']['value'], $twin['expenses']['reason'], $twin['net']['reason']]);
 
@@ -173,18 +184,17 @@ final class TypedEntriesTest extends TestCase
             $this->assertStringNotContainsString('Salar', $answer->getContent());
         }
 
-        // And nobody types, undoes or puts away what they may not read. That is said, and nothing is written.
-        foreach ([['books/entries', self::SALE], ['books/entries/'.$salary.'/reverse', ['reason' => 'x']], ['books/'.$salary.'/close', ['reason' => 'x']], ['books/'.$salary.'/accept', []]] as [$path, $sent]) {
-            $refused = $this->actingAs($reader)->postJson($this->entityUrl($this->entity, $path), $sent)->assertForbidden();
-            $this->assertStringContainsString('View expenses', (string) $refused->json('message'), $path);
-        }
+        // And nobody writes in them for reading money, or undoes and puts away what they may not read.
+        $this->actingAs($reader)->postJson($this->entityUrl($this->entity, 'books/entries'), self::SALE)->assertForbidden();
+        $this->actingAs($reader)->postJson($this->entityUrl($this->entity, 'books/entries/'.$salary.'/reverse'), ['reason' => 'x'])->assertNotFound();
+        $this->callAs($reader, 'POST', $this->entityUrl($this->entity, 'books/'.$salary.'/withdraw'), ['reason' => 'x'])->assertForbidden();
         $this->assertSame(2, LegalAccountingImport::query()->withoutGlobalScopes()->count());
     }
 
     #[Test]
     public function a_month_is_nought_only_once_somebody_has_said_so(): void
     {
-        $this->book(self::SALE)->assertCreated();
+        $this->counted($this->book(self::SALE), $this->clerk);
         $this->assertSame(['2026-06' => 'running', '2026-05' => 'unknown', '2026-04' => 'unknown', '2026-03' => 'unknown', '2026-02' => 'booked', '2026-01' => 'unknown'], $this->states());
 
         $say = fn (array $said): TestResponse => $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), $said);
@@ -192,14 +202,16 @@ final class TypedEntriesTest extends TestCase
         $say(['from' => '2026-02', 'until' => '2026-03', 'source_note' => 'x'])->assertUnprocessable()->assertJsonPath('problems', ['something_was_booked_then:from']);
         $say(['from' => '2026-05', 'until' => '2026-06', 'source_note' => 'x'])->assertUnprocessable()->assertJsonPath('problems', ['that_month_is_not_over:until']);
 
-        $word = $say(['from' => '2026-03', 'until' => '2026-05', 'source_note' => 'The shop was closed'])->assertCreated()->json('data.id');
+        $word = $say(['from' => '2026-03', 'until' => '2026-05', 'source_note' => 'The shop was closed'])->assertCreated();
+        $this->assertSame('unknown', $this->states()['2026-03']);
+        $word = $this->counted($word, $this->clerk)->json('data.id');
         $this->assertSame(['quiet', 'quiet', 'quiet'], array_values(array_intersect_key($this->states(), ['2026-05' => 1, '2026-04' => 1, '2026-03' => 1])));
 
         // An entry that turns up later is what happened, and the word gives way to it.
-        $this->book(['entry_date' => '2026-04-02', 'amount' => '10'] + self::SALE)->assertCreated();
+        $this->counted($this->book(['entry_date' => '2026-04-02', 'amount' => '10'] + self::SALE), $this->clerk);
         $this->assertSame('booked', $this->states()['2026-04']);
 
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$word.'/close'), ['reason' => 'It was open in May'])->assertOk();
+        $this->bookStep($this->bookPerson(Permissions::BOOKS_APPROVE, $this->entity), $this->entity, $word, 'withdraw', ['reason' => 'It was open in May'])->assertOk();
         $this->assertSame(['unknown', 'booked', 'unknown'], array_values(array_intersect_key($this->states(), ['2026-05' => 1, '2026-04' => 1, '2026-03' => 1])));
     }
 
@@ -208,7 +220,7 @@ final class TypedEntriesTest extends TestCase
     public function a_file_over_days_with_typed_entries_says_how_many_there_are(): void
     {
         $this->factOn($this->entity, 'accounting_source', ['label' => 'Example ledger', 'kind' => 'import']);
-        $this->book(self::SALE)->assertCreated();
+        $this->counted($this->book(self::SALE), $this->clerk);
         $file = "Date,Reference,Account code,Account name,Account type,Description,Debit,Credit,Currency\n2026-02-01,A,1100,Bank account,asset,x,5,,AED\n2026-02-28,A,4000,Fees,income,x,,5,AED\n";
 
         $read = $this->actingAs($this->clerk)->post($this->entityUrl($this->entity, 'books'), ['file' => UploadedFile::fake()->createWithContent('books.csv', $file)], ['Accept' => 'application/json'])->assertCreated();
@@ -232,7 +244,7 @@ final class TypedEntriesTest extends TestCase
     {
         $month = collect($this->reading('books/months')->json('data'))->firstWhere('month', '2026-02');
 
-        return [$month['state'], $month['income']['value'], $month['expenses']['value']];
+        return [$month['state'], $month['income']['value'] ?? null, $month['expenses']['value'] ?? null];
     }
 
     /** @return array<string, string> */

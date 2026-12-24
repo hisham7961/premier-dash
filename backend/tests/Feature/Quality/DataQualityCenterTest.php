@@ -88,9 +88,9 @@ final class DataQualityCenterTest extends TestCase
             array_keys($report['counts']),
         );
         self::assertNull($report['methodology']['score']);
-        self::assertSame(31, $report['methodology']['conditions_total']);
+        self::assertSame(32, $report['methodology']['conditions_total']);
         self::assertNotSame('', $report['methodology']['why_no_score']['ar']);
-        self::assertSame(31, $report['methodology']['checks_run']);
+        self::assertSame(32, $report['methodology']['checks_run']);
     }
 
     #[Test]

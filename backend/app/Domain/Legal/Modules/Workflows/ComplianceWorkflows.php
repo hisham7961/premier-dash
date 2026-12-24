@@ -11,6 +11,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Workflows\WorkflowVocabulary as Words;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Support\HeldRow;
 use App\Models\Approval;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRecord;
@@ -246,9 +247,16 @@ final readonly class ComplianceWorkflows
         }
 
         return DB::transaction(function () use ($step, $note, $by): array {
-            $step = ComplianceWorkflowRunStep::query()->lockForUpdate()->findOrFail($step->id);
+            $run = $step->run;
 
-            if ($step->run?->isRunning() !== true) {
+            // The run before its step, here and where it is stopped.
+            if ($run !== null) {
+                HeldRow::now($run);
+            }
+
+            $step = ComplianceWorkflowRunStep::query()->lockForUpdate()->findOrFail($step->id)->setRelation('run', $run);
+
+            if ($run?->isRunning() !== true) {
                 return [null, ['the_run_has_ended']];
             }
 
@@ -275,12 +283,20 @@ final readonly class ComplianceWorkflows
             return [null, ['required:stopped_because']];
         }
 
-        $run->forceFill(['state' => Words::STOPPED, 'ended_at' => now(), 'stopped_because' => trim($because)])->save();
-        $this->audit->log('legal.workflow.run_stopped', $run, [
-            'state' => ['from' => Words::RUNNING, 'to' => Words::STOPPED],
-        ], ['legal_entity_id' => (int) $run->legal_entity_id], $by);
+        return DB::transaction(function () use ($run, $because, $by): array {
+            HeldRow::now($run);
 
-        return [$run->refresh(), []];
+            if (! $run->isRunning()) {
+                return [null, ['the_run_has_ended']];
+            }
+
+            $run->forceFill(['state' => Words::STOPPED, 'ended_at' => now(), 'stopped_because' => trim($because)])->save();
+            $this->audit->log('legal.workflow.run_stopped', $run, [
+                'state' => ['from' => Words::RUNNING, 'to' => Words::STOPPED],
+            ], ['legal_entity_id' => (int) $run->legal_entity_id], $by);
+
+            return [$run->refresh(), []];
+        });
     }
 
     /** @return array<string, mixed> What an approval of a step is bound to, documents included. */

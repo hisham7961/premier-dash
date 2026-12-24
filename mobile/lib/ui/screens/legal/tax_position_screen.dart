@@ -217,6 +217,9 @@ class _Position extends StatelessWidget {
         ),
         if (saysTax)
           _Kinds(classification: mapOf(data['classification']), dated: changed.isNotEmpty),
+        if (rowsOf(mapOf(data['sales_under_another_tax'])['rows']) case final taxed
+            when taxed.isNotEmpty)
+          SalesTaxedAbroad(desk, taxed),
         if (listOf(data['registered_abroad']).isNotEmpty) TaxesAbroad(desk),
         if (saysTax)
           ExplainNotes([

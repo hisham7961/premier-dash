@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Derived;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Books\Completeness;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\ExchangeRates;
@@ -121,6 +122,7 @@ final class OwnBooks
             months: count($months),
             without: $without,
             quiet: $quiet,
+            standings: Completeness::of($entity, $from, $to, [$months, $without, $quiet]),
         );
     }
 
@@ -256,6 +258,18 @@ final class OwnBooks
                 ->map(static fn (object $row): array => ['code' => $row->code, 'name' => $row->name, 'type' => (string) $row->type])->all(),
             $all->getCountForPagination(),
         ];
+    }
+
+    /**
+     * What each account came to in each month up to a day: what it was debited less what it was credited.
+     *
+     * @return Collection<string, Collection<int, object>> by month
+     */
+    public static function moved(int $entityId, string $last): Collection
+    {
+        return LegalAccountingEntry::query()->accepted()->where('legal_accounting_entries.legal_entity_id', $entityId)->whereDate('entry_date', '<=', $last)
+            ->toBase()->selectRaw("to_char(entry_date, 'YYYY-MM') as month, account_code, case when account_code is null then lower(account_name) else '' end as account_name, currency, sum(debit - credit)::text as moved")
+            ->groupByRaw('1, 2, 3, 4')->get()->groupBy('month');
     }
 
     /** The first day anything was booked on, or null where nothing ever was. */

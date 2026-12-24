@@ -668,6 +668,7 @@ class SessionUser {
     this.signInIdentifier,
     required this.permissions,
     this.givenFor = const {},
+    this.givenAt = const {},
     this.onShow,
     required this.companies,
     this.selectedCompanyIds = const [],
@@ -717,6 +718,9 @@ class SessionUser {
 
   /// What was given to them for named companies and not for every one: the companies, by permission.
   final Map<String, Set<int>> givenFor;
+
+  /// The same for the books a legal entity keeps here: the entities, by permission.
+  final Map<String, Set<int>> givenAt;
 
   /// The companies on the screen at the moment it is asked, once for each way they are on it: those
   /// chosen, and those behind the legal entity being read.
@@ -851,6 +855,10 @@ class SessionUser {
         );
   }
 
+  /// Whether they may in the books this one legal entity keeps here.
+  bool canAt(String permission, int entity) =>
+      can(permission) || (givenAt[permission]?.contains(entity) ?? false);
+
   /// Whether they may anywhere at all, which is what opens a page. The page says for which company
   /// it stays closed.
   bool canSomewhere(String permission) =>
@@ -878,6 +886,10 @@ class SessionUser {
       permissions: ((user['permissions'] as List?) ?? const []).map((p) => '$p').toSet(),
       givenFor: {
         for (final MapEntry(:key, :value) in mapOf(user['company_permissions']).entries)
+          key: {for (final id in listOf(value)) idOf(id)},
+      },
+      givenAt: {
+        for (final MapEntry(:key, :value) in mapOf(user['entity_permissions']).entries)
           key: {for (final id in listOf(value)) idOf(id)},
       },
       onShow: onShow,

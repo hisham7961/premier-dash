@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Officer;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Analytics\Support\Turn;
 use App\Domain\Legal\EntityClock;
 use App\Models\LegalEntity;
 use App\Models\LegalOfficerMandate;
@@ -96,15 +97,17 @@ final class OfficerMandates
     /** Whether its moment has come, on the entity's own clock, and its turn has not been taken. */
     public function isDue(LegalOfficerMandate $mandate, LegalEntity $entity, CarbonImmutable $now): bool
     {
-        return $mandate->enabled
-            && Recurrence::isDue((string) $mandate->cadence, $this->there($entity, $now), (int) $mandate->hour, $mandate->weekday)
-            && $this->slotOf($mandate, $entity, $now) !== $mandate->last_slot;
+        return $this->turn($mandate, $entity, $now) !== null;
     }
 
-    /** The name of the turn a moment belongs to, on the entity's own clock. */
-    public function slotOf(LegalOfficerMandate $mandate, LegalEntity $entity, CarbonImmutable $at): string
+    /** The turn to be made now and not taken yet: today's, or the last one where nobody was there to make it. */
+    public function turn(LegalOfficerMandate $mandate, LegalEntity $entity, CarbonImmutable $now): ?Turn
     {
-        return Recurrence::slot((string) $mandate->cadence, $this->there($entity, $at));
+        $turn = $mandate->enabled
+            ? Recurrence::turn((string) $mandate->cadence, $this->there($entity, $now), $mandate->waits_since, (int) $mandate->hour, $mandate->weekday)
+            : null;
+
+        return $turn?->slot === $mandate->last_slot ? null : $turn;
     }
 
     /** When it works next, or null where it was stopped. */

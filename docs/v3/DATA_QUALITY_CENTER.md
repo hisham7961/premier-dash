@@ -90,6 +90,11 @@ condition without a check fails a test, and a check the specification does not n
 | 23 | source schema changes | `SourceSchemaChanges` | Fields that appeared or disappeared since the last probe |
 | 24 | Odoo reconciliation discrepancies | `OdooReconciliationDiscrepancies` | §31's last run — read, never re-run |
 
+Conditions added after V3 are listed in `DataQualityCoverageTest::ADDED_AFTER_V3`. The last of them,
+`OwnBooksCompleteness`, names the months of books kept by hand that are short of something or not verified.
+A company of the legal centre that has no books in Odoo is on this page whichever companies are chosen,
+because it belongs to none of them.
+
 ### What the schema already guarantees, and what that changed
 
 Writing these checks turned up something worth recording: on all thirteen transactional tables,

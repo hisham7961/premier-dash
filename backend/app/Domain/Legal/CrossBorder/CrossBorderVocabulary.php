@@ -72,6 +72,18 @@ final class CrossBorderVocabulary
     public const TRANSFER_PRICING = 'transfer_pricing';
 
     /**
+     * Whether a sale that falls under a registration in another country is also among those taxed at home.
+     *
+     * Asked of the law of the entity's own country and of no other, and worked out for a period, so no
+     * answer is kept for a document.
+     */
+    public const SALE_ABROAD = 'sale_under_a_registration_abroad';
+
+    public const STAYS_AT_HOME = 'stays_in_the_home_base';
+
+    public const LEAVES_HOME = 'leaves_the_home_base';
+
+    /**
      * Where an entity stands in a country's tax law. A rule may indicate each of these from what is on
      * record, and none may settle one, in either direction: that is a qualified person's conclusion.
      */
@@ -103,13 +115,14 @@ final class CrossBorderVocabulary
         self::RESIDENCE => ['residence_indicated', 'no_residence_indicated'],
         self::ECONOMIC_NEXUS => ['nexus_indicated', 'no_nexus_indicated'],
         self::TREATY_ENTITLEMENT => ['entitlement_indicated', 'no_entitlement_indicated'],
+        self::SALE_ABROAD => [self::STAYS_AT_HOME, self::LEAVES_HOME],
     ];
 
     /** @var list<string> */
     public const QUESTIONS = [
         self::PLACE_OF_SUPPLY, self::CUSTOMS_AND_ORIGIN, self::PERMANENT_ESTABLISHMENT,
         self::DATA_TRANSFER_BASIS, self::TRANSFER_PRICING,
-        self::RESIDENCE, self::ECONOMIC_NEXUS, self::TREATY_ENTITLEMENT,
+        self::RESIDENCE, self::ECONOMIC_NEXUS, self::TREATY_ENTITLEMENT, self::SALE_ABROAD,
     ];
 
     /** Asked of a rate and a treaty together, so its answer is a figure and not one of the words above. */

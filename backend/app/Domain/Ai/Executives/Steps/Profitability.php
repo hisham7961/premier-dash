@@ -124,8 +124,10 @@ final readonly class Profitability implements ExecutiveStep
             default => Metric::estimated($profit->money()->minus($tax->money()), $read->saidOfThem('en'), $read->meta(), $read->saidOfThem('ar')),
         };
 
-        if (! $read->isWhole()) {
+        if (! $read->hasSomethingInEveryMonth()) {
             $told->found('own_books_gaps', ['count' => count($read->without)], StepTold::UNKNOWN)->doubt('own_books_gaps');
+        } elseif (! $read->isApproved()) {
+            $told->found('own_books_not_approved', [], StepTold::UNKNOWN)->doubt('own_books_not_approved');
         }
 
         $told->figure('own_income', $read->turnover(), LegalExecutiveStep::MEASURED);

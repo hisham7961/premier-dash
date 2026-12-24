@@ -43,9 +43,10 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
      * What a customer held back is a tax on this business's own profit, paid for it by somebody else. It
      * stands on the same document with the opposite sign and is no part of the tax charged on the sale.
      */
-    public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection
+    public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false, ?array $documents = null, array $without = []): Collection
     {
         return $this->lines($onSales, $companies, $from, $to, $documents)
+            ->when($without !== [], static fn (Builder $others): Builder => $others->whereIntegerNotInRaw('f.invoice_id', $without))
             ->when($onSales, static fn (Builder $sold): Builder => $sold->whereNotExists(static fn (Builder $declared): Builder => $declared
                 ->from('tax_category_assignments as declared')
                 ->whereColumn('declared.tax_id', 'f.tax_id')
@@ -146,11 +147,12 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
         return $bound === [] ? ['0.01', []] : [$sql.' else 0.01 end', $bound];
     }
 
-    public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null): int
+    public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null, array $without = []): int
     {
         return DB::table('invoices as document')
             ->whereIn('document.company_id', $companies)
             ->when($documents !== null, static fn (Builder $those): Builder => $those->whereIntegerInRaw('document.id', $documents))
+            ->when($without !== [], static fn (Builder $others): Builder => $others->whereIntegerNotInRaw('document.id', $without))
             ->whereNull('document.removed_at')
             ->where('document.state', 'posted')
             ->whereIn('document.move_type', self::types($onSales))

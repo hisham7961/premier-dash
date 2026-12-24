@@ -183,6 +183,11 @@ final class Engagement
             $keys = [...$keys, ...(self::CATEGORIES[$category]['keys'] ?? [])];
         }
 
+        // Everything the books of a company on Odoo open with opens the statements of books kept here.
+        if (in_array(self::PAYROLL, $categories, true) && in_array(Permissions::FINANCE_VIEW_BANK_BALANCES, $keys, true)) {
+            $keys[] = Permissions::BOOKS_VIEW_STATEMENTS;
+        }
+
         foreach (self::AREA_KEYS as $area => $opens) {
             $keys = in_array($area, $areas, true) ? [...$keys, ...$opens] : $keys;
         }

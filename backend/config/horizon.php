@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Str;
 
-return [
+$settings = [
 
     /*
     |--------------------------------------------------------------------------
@@ -411,3 +411,20 @@ return [
         '.env',
     ],
 ];
+
+/*
+ * Which of the supervisors run in this container: all of them, unless a server keeps the way to an Odoo
+ * inside its own network to a container that does nothing else (docs/PRIVATE_ODOO.md). Then one container
+ * runs `odoo` and the other `everything-but-odoo`, and only the first is on that network.
+ */
+$ofOdoo = static fn (string $supervisor): bool => $supervisor === 'supervisor-sync';
+$here = match (env('HORIZON_WORKS')) {
+    'odoo' => $ofOdoo,
+    'everything-but-odoo' => static fn (string $supervisor): bool => ! $ofOdoo($supervisor),
+    default => static fn (): bool => true,
+};
+
+$settings['defaults'] = array_filter($settings['defaults'], $here, ARRAY_FILTER_USE_KEY);
+$settings['environments'] = array_map(static fn (array $one): array => array_filter($one, $here, ARRAY_FILTER_USE_KEY), $settings['environments']);
+
+return $settings;

@@ -405,6 +405,7 @@ abstract class TaxLedger
                 'released_at' => CarbonImmutable::now(),
                 'release_note' => $reason,
             ])->save();
+            $this->onTheTrail('released', $live, $by);
 
             return [$live, []];
         });

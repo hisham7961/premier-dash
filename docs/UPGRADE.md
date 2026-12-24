@@ -163,6 +163,11 @@ then the old containers may already have been replaced. That is why section 2 ru
   with every kind of record, the platform asks by itself with the next readings, with the workers running.
   It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **An outgoing proxy.** Requests to Odoo, to official sources, to monitoring, push and sign-in go straight to the
+  address that was judged, and `HTTPS_PROXY` is not used for them. A server that reaches the internet only through
+  a proxy needs a way out for these.
+- **An Odoo inside your own network** stays refused until the server's file allows it and people open its one
+  address: [PRIVATE_ODOO.md](PRIVATE_ODOO.md). Nothing is to be done where every Odoo has a public address.
 - **An Odoo other than 19.** Each release is asked for what it has under the names it uses itself, from this
   release of the platform on. What an older Odoo has under another name is read again by itself with the next
   readings, and what it does not say at all is unknown and no longer nought. Its page under Administration,
@@ -266,12 +271,19 @@ then the old containers may already have been replaced. That is why section 2 ru
   [RUNBOOK.md](RUNBOOK.md) §10. What it finds something in is decided about by whoever holds
   `admin.decide_files`. That permission is new and given to nobody, so it is the owner until somebody else
   is given it.
-- **The own books of a company that is not on Odoo.** Expenses, the net, single entries and the checks of
-  those books now open with what the same reports of a company on Odoo ask for. Somebody who holds
-  `finance.view` alone goes on seeing the income of each month. Whoever types or takes in entries needs
-  `finance.view_expenses`, `finance.view_payroll_expenses`, `finance.view_profit`,
-  `finance.view_receivables`, `finance.view_payables` and `finance.view_bank_balances` as well. No
-  migration gives them: look through who keeps such books before you upgrade.
+- **The own books of a company that is not on Odoo.** Seven permissions of their own say who prepares,
+  records, reviews, approves and exports entries, who reads the statements, and who sees the accounts marked
+  as sensitive. The upgrade gives them to exactly the people and roles that read or wrote these books before,
+  and to nobody else. `books.approve` is given to nobody: until an owner gives it, only an owner approves.
+  From this release on an entry, a file or the word that nothing was booked counts once a second person
+  reviewed it and a third approved it. An owner may say, for one company and with the reason, that one person
+  does both. Whoever prepared an entry never approves it. What counted before goes on counting, is marked as
+  from before this rule with no approver named, and leaves its month not verified until somebody approves
+  that month as complete.
+- **Whether those books are complete.** Each month says one of five things: no data, partial, not verified,
+  agrees with its papers, approved. A profit, a tax base or a statement over months that are not verified is
+  an estimate and says so. Say on the company's page what is to be expected in its books, or approve the
+  months, to have them stand as final. How many entries a month has decides nothing.
 - **Work somebody could not open.** Work given out earlier stays with whoever has it. Where they may not
   open what it is about, its words are withheld from them, or it leaves their list where it is about a letter.
   Give it to somebody else.
@@ -598,6 +610,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
 | `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
 | `2027_04_19_090000` | Nothing: how much of an entry each tax is and which document shows it is deleted, and the older release takes the whole entry for each. A tie that waited for somebody is taken off | Name the entries again after coming forward |
+| `2027_05_05_090000` | Nothing: the seven permissions on books kept by hand are deleted with whom they were given to, for every company and for one | Coming forward again they are given to whoever reads or writes these books then. Give the rest again by hand |
+| `2027_05_05_091000` | Nothing: who reviewed an entry, who has to answer for which company and which accounts are sensitive are deleted. Files that wait go back to being read only, and typed entries that never counted are deleted | Approve what waits before going back |
+| `2027_05_05_092000` | Nothing: what was expected in these books, the balances papers showed, what was noted as missing and who approved a month as complete are deleted | Restore the backup to have them |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
 | `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |

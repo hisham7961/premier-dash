@@ -163,6 +163,9 @@ export function companies(...rows) {
 
 const none = { data: [] };
 
+/** What nobody was given in the books a company keeps here, as the server says it. */
+const noBooksRights = { prepare: false, record: false, review: false, approve: false, export: false };
+
 /** What the pages about company 1 ask for, answered with an empty record unless a test says otherwise. */
 export function recordOf({ company = {}, facts = [], ...over } = {}) {
     const at = '/legal/entities/1';
@@ -187,8 +190,11 @@ export function recordOf({ company = {}, facts = [], ...over } = {}) {
         [`${at}/timeline`]: { data: { events: [], undated: [] }, meta: { total: 0, shown: 0 } },
         [`${at}/changes`]: { data: [], meta: { total: 0, current_page: 1, per_page: 25, last_page: 1, subjects: [] } },
         [`${at}/twin`]: twin(),
-        [`${at}/books`]: { data: [], meta: { source: null, columns: [], account_types: [], note: null } },
-        [`${at}/books/months`]: { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', books: { read_from: 'odoo' }, quiet: [], accounts: [], accounts_in_all: 0, account_types: [] } },
+        [`${at}/books`]: { data: [], meta: { rights: noBooksRights, source: null, columns: [], account_types: [], note: null } },
+        [`${at}/books/months`]: { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', books: { read_from: 'odoo' }, rights: noBooksRights, quiet: [], accounts: [], accounts_in_all: 0, account_types: [] } },
+        [`${at}/books/rights`]: { data: { people: [], grants: [], rule: { one_person_reviews_and_approves: false, because: null, said_by: null }, closed_accounts: null }, meta: { permissions: [], may_give: [], may_say_who_answers: false, accounts: [] } },
+        [`${at}/books/records`]: { data: { mine: [], of_others: [], to_review: [], to_approve: [] } },
+        [`${at}/books/completeness`]: { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', rights: noBooksRights, expected: [], proposed: [], accounts: [] } },
         [`${at}/footprint`]: { data: { from: '2025-12-23', to: '2026-12-22', books: { linked: 0, to_confirm: 0, out_of_reach: 0 }, sides: [] } },
         [`${at}/documents`]: none,
         '/legal/jurisdictions': { data: [{ id: 1, code: 'KW', level: 'country', country_code: 'KW', name: 'Kuwait', name_ar: 'الكويت', parent: null }] },

@@ -116,6 +116,8 @@ final readonly class Evidence implements ExecutiveStep
 
         if (($missing = count($made['read']->without ?? [])) > 0) {
             $told->found('own_books_gaps', ['count' => $missing], StepTold::UNKNOWN)->doubt('own_books_gaps');
+        } elseif ($made['read']?->isApproved() === false) {
+            $told->found('own_books_not_approved', [], StepTold::UNKNOWN)->doubt('own_books_not_approved');
         }
 
         foreach ($failed as $one) {

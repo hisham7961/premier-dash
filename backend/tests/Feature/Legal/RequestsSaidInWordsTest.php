@@ -40,6 +40,37 @@ final class RequestsSaidInWordsTest extends TestCase
     }
 
     #[Test]
+    public function every_operation_can_really_be_put_into_words(): void
+    {
+        $owner = User::factory()->create(['is_owner' => true]);
+
+        foreach (RequestInWords::operations() as $operation) {
+            $request = (new Approval)->forceFill(['operation' => $operation, 'legal_entity_id' => $this->cedar->id, 'payload' => []]);
+
+            self::assertIsList(app(RequestInWords::class)->of($request, [], $owner), $operation);
+        }
+    }
+
+    #[Test]
+    public function a_record_and_a_month_of_books_kept_by_hand_say_what_is_agreed_to(): void
+    {
+        $owner = User::factory()->create(['is_owner' => true]);
+        $said = fn (string $operation, array $asked): string => (string) json_encode(app(RequestInWords::class)->of(
+            (new Approval)->forceFill(['operation' => $operation, 'legal_entity_id' => $this->cedar->id, 'payload' => $asked]), $asked, $owner,
+        ), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+
+        $record = $said(ApprovalOperation::OWN_BOOKS_RECORD, ['kind' => 'typed', 'covers_from' => '2026-03-01', 'covers_to' => '2026-03-31', 'lines' => 4]);
+        self::assertStringContainsString('An entry', $record);
+        self::assertStringContainsString('"count":4', $record);
+
+        $month = $said(ApprovalOperation::OWN_BOOKS_COMPLETE, [
+            'month_from' => '2026-03-01', 'month_to' => '2026-03-31', 'gaps' => 1, 'taken_on' => ['nothing_expected' => null, 'without_paper' => 2],
+        ]);
+        self::assertStringContainsString('Nobody has said what to expect in it.', $month);
+        self::assertStringContainsString('بعض القيود يستند إلى ما ذكره شخص', $month);
+    }
+
+    #[Test]
     public function every_line_and_every_word_is_there_in_both_languages(): void
     {
         $english = (array) __('legal_requests', [], 'en');

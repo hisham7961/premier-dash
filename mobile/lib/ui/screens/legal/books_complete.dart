@@ -1,0 +1,582 @@
+/// How far the books a company keeps here are known to be complete: a year of months, each with how it
+/// stands and why it stands no higher, and what somebody said to expect in them.
+///
+/// A month is complete because of what its papers show and because a person says so. How many entries it
+/// holds decides nothing, so no count is drawn. The web's `BooksComplete.vue` and `MonthEvidence.vue`.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/formats.dart';
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show countOf;
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../widgets/choice_menu.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'books_in_hand.dart';
+import 'choosing.dart';
+import 'common_asks.dart';
+import 'company_months.dart' show MonthScreen;
+import 'company_pieces.dart';
+import 'company_words.dart';
+import 'form_asks.dart' show amountAsk, amountOf;
+import 'paper_pieces.dart';
+
+String _said(Strings strings, String key, [Map<String, Object?>? words]) =>
+    strings('legal.books.complete.$key', words);
+
+String _monthName(BuildContext context, Object? month) =>
+    formatsOf(context).bucket('$month-01', 'month');
+
+String _often(Strings strings, int n) =>
+    n == 1 ? _said(strings, 'everyMonth') : strings.plural('legal.books.complete.every', n);
+
+String _expects(Strings strings, Json one) => _said(strings, 'expects', {
+  'what': _said(strings, 'kinds.${one['kind']}'),
+  'often': _often(strings, countOf(one['every_months'])),
+});
+
+String? _byOn(Strings strings, Object? who, Object? at) => who == null
+    ? null
+    : strings('legal.record.byOn', {'who': named(who), 'on': dayIn(strings, at)});
+
+FormAsk _why(Strings strings, [String name = 'reason', String key = 'legal.shared.why']) =>
+    FormAsk.words(name, strings(key), required: true);
+
+/// A form about a month or what is expected in it. Its words all stand under one name.
+RecordAct _asking(
+  Strings strings,
+  String name,
+  Future<Object> Function(Json said) send, {
+  List<FormAsk> asks = const [],
+  Json held = const {},
+  bool primary = false,
+  bool quiet = false,
+  bool danger = false,
+  String? label,
+}) => RecordAct.asking(
+  label ?? _said(strings, name),
+  () => FormSheet(
+    title: _said(strings, name),
+    body: _said(strings, '${name}Body'),
+    action: _said(strings, name),
+    danger: danger,
+    held: held,
+    asks: (_) => asks,
+    send: send,
+  ),
+  primary: primary,
+  quiet: quiet,
+);
+
+class CompletePanel extends StatefulWidget {
+  const CompletePanel(this.desk, {super.key, required this.onWritten});
+
+  final CompanyDesk desk;
+  final Future<void> Function() onWritten;
+
+  @override
+  State<CompletePanel> createState() => _CompletePanelState();
+}
+
+class _CompletePanelState extends State<CompletePanel> {
+  int? _year;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    key: ValueKey(_year),
+    load: () => widget.desk.record.booksComplete(year: _year),
+    panel: true,
+    builder: (context, read) {
+      final (months, meta) = (rowsOf(read['data']), mapOf(read['meta']));
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [_months(context, months, meta), _expected(context, months, meta)],
+      );
+    },
+  );
+
+  Widget _months(BuildContext context, List<Json> months, Json meta) {
+    final strings = Strings.of(context);
+    final years = listOf(meta['years']);
+
+    return Panel(
+      title: _said(strings, 'title'),
+      note: _said(strings, 'body'),
+      rows: [
+        if (years.length > 1)
+          PanelRow(
+            children: [
+              ChoiceMenu<int>(
+                label: strings('legal.books.months.year'),
+                value: countOf(meta['year']),
+                choices: [for (final year in years) (countOf(year), '$year')],
+                onChanged: (year) => setState(() => _year = year),
+              ),
+            ],
+          ),
+        if (months.isEmpty) SaidInstead(strings('legal.books.months.none')),
+        for (final month in months)
+          PanelRow(
+            onTap: () => openPage<void>(
+              context,
+              MonthScreen(
+                desk: widget.desk,
+                month: '${month['month']}',
+                onWritten: widget.onWritten,
+              ),
+            ),
+            children: [
+              FigureRow(
+                start: Text(
+                  _monthName(context, month['month']),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                end: StandingChip(bookStanding(strings, month)),
+              ),
+              if (_because(strings, month) case final words?)
+                ProseText(words, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+      ],
+    );
+  }
+
+  static String? _because(Strings strings, Json month) {
+    if (rowsOf(month['reasons']).firstOrNull case final first?) return nameOf(strings, first);
+
+    return month['approved_by'] == null
+        ? null
+        : strings('legal.books.hand.approvedBy', {
+            'who': named(month['approved_by']),
+            'on': dayIn(strings, month['approved_at']),
+          });
+  }
+
+  Widget _expected(BuildContext context, List<Json> months, Json meta) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final (expected, proposed) = (rowsOf(meta['expected']), rowsOf(meta['proposed']));
+    final mayReview = mapOf(meta['rights'])['review'] == true;
+    final chosen = <Choice>[
+      for (final month in months) ('${month['month']}', _monthName(context, month['month']), null),
+    ];
+    Future<void> written(Object _) => widget.onWritten();
+    Widget row(Json one, List<String?> about, RecordAct act) => PanelRow(
+      children: [
+        Text(accountName(one), style: Theme.of(context).textTheme.titleSmall),
+        for (final line in about.nonNulls) ProseText(line, style: small),
+        if (mayReview) ActRow([act], done: written),
+      ],
+    );
+
+    return Panel(
+      title: _said(strings, 'expected'),
+      rows: [
+        if (expected.isEmpty) SaidInstead(_said(strings, 'noneExpected')),
+        for (final one in expected)
+          row(one, [
+            _expects(strings, one),
+            _said(strings, 'since', {'month': _monthName(context, one['from'])}),
+            if (one['until'] case final until?)
+              _said(strings, 'until', {'month': _monthName(context, until)}),
+            _byOn(strings, one['said_by'], one['said_at']),
+          ], _noLonger(strings, one, chosen)),
+        if (proposed.isNotEmpty) ...[
+          PanelRow(
+            children: [
+              Text(_said(strings, 'proposed'), style: Theme.of(context).textTheme.labelLarge),
+            ],
+          ),
+          for (final one in proposed)
+            row(one, [
+              _expects(strings, one),
+              strings.plural('legal.books.complete.seenIn', countOf(one['in_months'])),
+            ], _expect(context, chosen, from: one)),
+        ],
+      ],
+      foot: mayReview ? ActRow([_expect(context, chosen)], done: written) : null,
+    );
+  }
+
+  /// Said by a person each time: what the earlier months held is only where the form starts.
+  RecordAct _expect(BuildContext context, List<Choice> chosen, {Json? from}) {
+    final strings = Strings.of(context);
+    final first = from?['from'];
+    final asks = [
+      FormAsk.choice('kind', _said(strings, 'kind'), [
+        for (final kind in const ['entry', 'balance']) (kind, _said(strings, 'kinds.$kind'), null),
+      ], required: true),
+      FormAsk.words('name', strings('legal.books.account')),
+      FormAsk.words('code', strings('legal.books.entry.code')),
+      FormAsk.choice('every_months', _said(strings, 'often'), [
+        for (final n in const [1, 2, 3, 6, 12]) ('$n', _often(strings, n), null),
+      ], required: true),
+      FormAsk.choice(
+        'from',
+        _said(strings, 'first'),
+        [
+          if (first != null && !chosen.any((one) => one.$1 == first))
+            ('$first', _monthName(context, first), null),
+          ...chosen,
+        ],
+        hint: _said(strings, 'firstHint'),
+        required: true,
+      ),
+    ];
+
+    return _asking(
+      strings,
+      'expect',
+      label: from == null ? null : _said(strings, 'expectThis'),
+      asks: asks,
+      held: {
+        'kind': ?from?['kind'],
+        'name': ?from?['name'],
+        'code': ?from?['code'],
+        'every_months': '${from?['every_months'] ?? 1}',
+        'from': ?first,
+      },
+      (said) => widget.desk.record.expectInBooks({
+        ...sendable(asks, said),
+        'every_months': int.parse('${said['every_months']}'),
+      }),
+    );
+  }
+
+  RecordAct _noLonger(Strings strings, Json one, List<Choice> chosen) {
+    final asks = [
+      FormAsk.choice(
+        'last_month',
+        _said(strings, 'last'),
+        chosen,
+        hint: _said(strings, 'lastHint'),
+      ),
+      _why(strings),
+    ];
+
+    return _asking(
+      strings,
+      'noLonger',
+      asks: asks,
+      quiet: true,
+      (said) => widget.desk.record.expectNoLonger(idOf(one['id']), sendable(asks, said)),
+    );
+  }
+}
+
+/// What one month rests on: what was expected and whether it is there, what papers say its accounts
+/// held, and what is noted as missing. Then what the reader may do about it.
+class MonthEvidence extends StatelessWidget {
+  const MonthEvidence(this.desk, this.month, {super.key, required this.onWritten});
+
+  final CompanyDesk desk;
+
+  /// `2026-03`.
+  final String month;
+  final Future<void> Function(Object answer) onWritten;
+
+  static const _gapMarks = {'open': Mark.warning, 'settled': Mark.good};
+
+  Future<(Json, Json)> _load() async {
+    final (books, here) = (
+      desk.record.booksComplete(year: int.parse(month.substring(0, 4))),
+      desk.record.monthComplete(month),
+    );
+    await Future.wait([books, here]);
+
+    return (mapOf((await books)['meta']), await here);
+  }
+
+  String get _lastDay {
+    final [year, number] = [for (final part in month.split('-')) int.parse(part)];
+
+    return Formats.apiDate(DateTime.utc(year, number + 1, 0));
+  }
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<(Json, Json)>(
+    load: _load,
+    panel: true,
+    builder: (context, read) {
+      final (meta, it) = read;
+      final strings = Strings.of(context);
+      final small = Theme.of(context).textTheme.bodySmall;
+      final (rights, may) = (mapOf(meta['rights']), mapOf(it['may']));
+      final (items, balances, gaps) = (
+        rowsOf(it['items']),
+        rowsOf(it['balances']),
+        rowsOf(it['gaps']),
+      );
+      Widget heading(String key) => PanelRow(
+        children: [Text(_said(strings, key), style: Theme.of(context).textTheme.labelLarge)],
+      );
+
+      return Panel(
+        title: _said(strings, 'title'),
+        note: _said(strings, 'body'),
+        rows: [
+          PanelRow(
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StandingChip(bookStanding(strings, it)),
+              ),
+              for (final one in rowsOf(it['reasons'])) ProseText(nameOf(strings, one) ?? ''),
+              if (it['word_is_over'] == true)
+                NoteBox(tone: Urgency.warning, lines: [_said(strings, 'wordIsOver')]),
+              if (it['put_by'] case final who?) Fact(_said(strings, 'putBy'), named(who)),
+              if (_byOn(strings, it['approved_by'], it['approved_at']) case final by?)
+                Fact(_said(strings, 'approvedBy'), by),
+            ],
+          ),
+          if (items.isNotEmpty) heading('expectedHere'),
+          for (final one in items)
+            PanelRow(
+              children: [
+                FigureRow(
+                  start: Text(accountName(one), style: Theme.of(context).textTheme.titleSmall),
+                  end: Icon(
+                    one['met'] == true ? Icons.check_circle_outline : Icons.radio_button_unchecked,
+                    size: 20,
+                    color: markColor(context, one['met'] == true ? Mark.good : Mark.warning),
+                    semanticLabel: _said(strings, one['met'] == true ? 'there' : 'notThere'),
+                  ),
+                ),
+                ProseText(_said(strings, 'kinds.${one['what']}'), style: small),
+                if (one['accepted'] == true) ProseText(_said(strings, 'takenOn'), style: small),
+              ],
+            ),
+          if (balances.isNotEmpty) heading('balances'),
+          for (final one in balances) _balance(context, one, mayWrite: rights['prepare'] == true),
+          if (gaps.isNotEmpty) heading('gaps'),
+          for (final one in gaps) _gap(context, one, rights),
+        ],
+        foot: ActRow([
+          if (may['approve'] == true)
+            _asking(
+              strings,
+              'approve',
+              primary: true,
+              (_) => desk.record.aboutMonth(month, 'approve', {'seen_digest': it['digest']}),
+            ),
+          if (may['put'] == true)
+            _asking(
+              strings,
+              'put',
+              primary: true,
+              (_) => desk.record.aboutMonth(month, 'put-forward'),
+            ),
+          if (rights['prepare'] == true && listOf(meta['accounts']).isNotEmpty)
+            _showBalance(context, meta),
+          if (rights['prepare'] == true || rights['review'] == true)
+            _noteGap(strings, rowsOf(meta['expected']), balances),
+          if (may['take_back'] == true)
+            _asking(
+              strings,
+              'takeBack',
+              asks: [_why(strings)],
+              danger: true,
+              quiet: true,
+              (said) => desk.record.aboutMonth(month, 'withdraw', {'reason': said['reason']}),
+            ),
+        ], done: onWritten),
+      );
+    },
+  );
+
+  Widget _balance(BuildContext context, Json one, {required bool mayWrite}) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    return PanelRow(
+      children: [
+        FigureRow(
+          start: Text(accountName(one), style: theme.textTheme.titleSmall),
+          end: Text(
+            amountText(one['amount'], one['currency']) ?? '',
+            style: theme.textTheme.bodyLarge,
+          ),
+        ),
+        if (one['agrees'] case final bool agrees)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StandingChip((
+              label: _said(strings, agrees ? 'agrees' : 'differs'),
+              mark: agrees ? Mark.good : Mark.warning,
+            )),
+          ),
+        for (final line in [
+          _said(strings, 'on.${one['side']}', {'on': formatsOf(context).date('${one['on']}')}),
+          if (one['off_by'] != null)
+            _said(strings, 'offBy', {'amount': amountText(one['off_by'], one['currency'])}),
+          if (paperName(strings, mapOrNull(one['document'])) case final paper?)
+            strings('legal.books.entry.restsOn', {'what': named(paper)}),
+          _said(strings, 'enteredBy', {'who': named(one['entered_by'])}),
+        ])
+          ProseText(line, style: theme.textTheme.bodySmall),
+        if (mayWrite)
+          ActRow([
+            _asking(
+              strings,
+              'takeBackBalance',
+              asks: [_why(strings)],
+              danger: true,
+              quiet: true,
+              (said) => desk.record.takeBackBalance(idOf(one['id']), {'reason': said['reason']}),
+            ),
+          ], done: onWritten),
+      ],
+    );
+  }
+
+  Widget _gap(BuildContext context, Json one, Json rights) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final (id, state) = (idOf(one['id']), one['state']);
+    final until = [
+      _why(strings),
+      FormAsk.day(
+        'until',
+        _said(strings, 'acceptUntil'),
+        hint: _said(strings, 'acceptUntilHint'),
+        from: DateTime.now(),
+      ),
+    ];
+
+    return PanelRow(
+      children: [
+        FigureRow(
+          start: Text(isolated('${one['what']}'), style: theme.textTheme.titleSmall),
+          end: StandingChip((
+            label: nameOf(strings, one['state_name']) ?? '$state',
+            mark: _gapMarks[state] ?? Mark.none,
+          )),
+        ),
+        for (final line in [
+          _said(strings, 'notedBy', {'who': named(one['opened_by'])}),
+          if (one['settled_how'] case final how?)
+            _said(strings, 'settledBy', {'who': named(one['settled_by']), 'how': named(how)}),
+          if (one['accepted_because'] case final why?)
+            _said(strings, 'acceptedBy', {'who': named(one['accepted_by']), 'why': named(why)}),
+          if (one['accepted_until'] case final day? when one['settled_how'] == null)
+            _said(strings, 'acceptedUntil', {'on': formatsOf(context).date('$day')}),
+        ])
+          ProseText(line, style: theme.textTheme.bodySmall),
+        ActRow([
+          if (rights['review'] == true && state != 'settled')
+            _asking(
+              strings,
+              'settle',
+              asks: [_why(strings, 'how', 'legal.books.complete.how')],
+              quiet: true,
+              (said) => desk.record.aboutGap(id, 'settle', {'how': said['how']}),
+            ),
+          if (rights['approve'] == true && state == 'open')
+            _asking(
+              strings,
+              'accept',
+              asks: until,
+              quiet: true,
+              (said) => desk.record.aboutGap(id, 'accept', sendable(until, said)),
+            ),
+        ], done: onWritten),
+      ],
+    );
+  }
+
+  /// Accounts already in the books are chosen, so that their name is spelled as it is there.
+  RecordAct _showBalance(BuildContext context, Json meta) {
+    final strings = Strings.of(context);
+    final accounts = rowsOf(meta['accounts']);
+    final currency = '${meta['currency'] ?? desk.company['functional_currency'] ?? ''}';
+    final last = [
+      FormAsk.choice(
+        'side',
+        _said(strings, 'side'),
+        [
+          for (final side in const ['debit', 'credit']) (side, strings('legal.books.$side'), null),
+        ],
+        hint: _said(strings, 'sideHint'),
+        required: true,
+      ),
+      Asking(context, desk.auth).paper(
+        desk.id,
+        name: 'evidence_document_id',
+        label: strings('legal.record.paper'),
+        required: true,
+      ),
+    ];
+
+    return _asking(
+      strings,
+      'showBalance',
+      held: const {'side': 'debit'},
+      asks: [
+        pickAsk(
+          'account',
+          strings('legal.books.account'),
+          required: true,
+          choices: [for (final (at, one) in accounts.indexed) ('$at', accountName(one), null)],
+        ),
+        amountAsk(
+          strings,
+          'amount',
+          _said(strings, 'held', {'on': formatsOf(context).date(_lastDay)}),
+          currency: currency,
+          required: true,
+        ),
+        ...last,
+      ],
+      (said) {
+        final account = accounts[int.parse((said['account'] as Choice).$1)];
+
+        return desk.record.showBalance({
+          ...sendable(last, said),
+          ...amountOf(said, 'amount', 'currency'),
+          'code': account['code'],
+          'name': account['name'],
+          'month': month,
+        });
+      },
+    );
+  }
+
+  RecordAct _noteGap(Strings strings, List<Json> expected, List<Json> balances) => _asking(
+    strings,
+    'noteGap',
+    quiet: true,
+    asks: [
+      FormAsk.words('what', _said(strings, 'what'), required: true),
+      FormAsk.choice('about', _said(strings, 'about'), [
+        for (final one in expected)
+          (
+            'expectation_id ${one['id']}',
+            together(strings, [accountName(one), _said(strings, 'kinds.${one['kind']}')]),
+            null,
+          ),
+        for (final one in balances)
+          if (one['agrees'] == false)
+            (
+              'balance_id ${one['id']}',
+              _said(strings, 'differsAt', {'name': accountName(one)}),
+              null,
+            ),
+      ]),
+    ],
+    (said) {
+      final about = '${said['about'] ?? ''}'.split(' ');
+
+      return desk.record.noteGap({
+        'what': said['what'],
+        'month': month,
+        if (about.length == 2) about.first: int.parse(about.last),
+      });
+    },
+  );
+}

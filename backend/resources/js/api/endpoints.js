@@ -409,6 +409,14 @@ export const admin = {
     /* And the narrower one: which account may use a host the installation already allows. */
     approveOdooHost: (id, payload) => api.post(`/admin/odoo/${id}/host-approval`, payload),
     revokeOdooHostApproval: (id, payload) => api.delete(`/admin/odoo/${id}/host-approval`, { body: payload }),
+
+    /* An Odoo inside the company's own network: one address for one account. The server's file allows it, and no route here does. */
+    odooPrivate: (id, options) => api.get(`/admin/odoo/${id}/private-destination`, options),
+    askOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination`, payload),
+    approveOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination/approval`, payload),
+    testOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination/test`, payload),
+    openOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination/activation`, payload),
+    closeOdooPrivate: (id) => api.delete(`/admin/odoo/${id}/private-destination`),
     createOdooConnection: (payload) => api.post('/admin/odoo', payload),
     // What an account holds locally, read before it is removed — the two answers in
     // ConnectionRetention are a decision made with the numbers in hand rather than a click.
@@ -1445,7 +1453,32 @@ export const entityRecord = {
 
         return api.post(recordOf(entity, '/books'), form);
     },
-    acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
+    /** A file that counts, or a word on quiet months, with the reason. */
+    withdrawBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/withdraw`), payload),
+    discardDraft: (entity, one) => api.delete(recordOf(entity, `/books/entries/${one}`)),
+    /** One step of a record on its way: `hand-in`, `review`, `return`, `approve`. */
+    bookStep: (entity, one, step, payload = {}) => api.post(recordOf(entity, `/books/${one}/${step}`), payload),
+    booksInHand: (entity, signal) => api.get(recordOf(entity, '/books/records'), { signal }),
+    changeEntry: (entity, one, payload) => api.put(recordOf(entity, `/books/entries/${one}`), payload),
+    /** How far its books are known to be complete, and what that rests on. */
+    booksComplete: (entity, params, signal) => api.get(recordOf(entity, '/books/completeness'), { params, signal }),
+    monthComplete: (entity, month, signal) => api.get(recordOf(entity, `/books/completeness/${month}`), { signal }),
+    putMonth: (entity, month) => api.post(recordOf(entity, `/books/completeness/${month}/put-forward`), {}),
+    approveMonth: (entity, month, payload) => api.post(recordOf(entity, `/books/completeness/${month}/approve`), payload),
+    takeBackMonth: (entity, month, payload) => api.post(recordOf(entity, `/books/completeness/${month}/withdraw`), payload),
+    expectInBooks: (entity, payload) => api.post(recordOf(entity, '/books/expectations'), payload),
+    expectNoLonger: (entity, one, payload) => api.post(recordOf(entity, `/books/expectations/${one}/end`), payload),
+    showBalance: (entity, payload) => api.post(recordOf(entity, '/books/balances'), payload),
+    takeBackBalance: (entity, one, payload) => api.post(recordOf(entity, `/books/balances/${one}/withdraw`), payload),
+    noteGap: (entity, payload) => api.post(recordOf(entity, '/books/gaps'), payload),
+    settleGap: (entity, one, payload) => api.post(recordOf(entity, `/books/gaps/${one}/settle`), payload),
+    acceptGap: (entity, one, payload) => api.post(recordOf(entity, `/books/gaps/${one}/accept`), payload),
+    /** Who may do what in them. */
+    booksRights: (entity, signal) => api.get(recordOf(entity, '/books/rights'), { signal }),
+    giveBooksRight: (entity, payload) => api.post(recordOf(entity, '/books/rights'), payload),
+    takeBooksRight: (entity, one, payload) => api.post(recordOf(entity, `/books/rights/${one}/revocation`), payload),
+    sayBooksRule: (entity, payload) => api.post(recordOf(entity, '/books/rule'), payload),
+    closeAccount: (entity, payload) => api.post(recordOf(entity, '/books/closed-accounts'), payload),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
     bookMonths: (entity, params, signal) => api.get(recordOf(entity, '/books/months'), { params, signal }),
     bookedIn: (entity, month, signal) => api.get(recordOf(entity, '/books/entries'), { params: { month }, signal }),
@@ -1454,6 +1487,8 @@ export const entityRecord = {
     nothingBooked: (entity, payload) => api.post(recordOf(entity, '/books/quiet-months'), payload),
     /** What its own entries come to, and what the checks of them find. Left without days, over its financial year so far. */
     statement: (entity, statement, over, signal) => api.get(recordOf(entity, `/books/statements/${statement}`), { params: over, signal }),
+    /** Written into a file that is fetched afterwards, by whoever may take these books away. */
+    exportStatement: (entity, which, payload) => api.post(recordOf(entity, `/books/statements/${which}/export`), payload),
     booksChecked: (entity, over, signal) => api.get(recordOf(entity, '/books/checks'), { params: over, signal }),
 
     /** `holds` is `facts`, `evidence` or `duties`. */

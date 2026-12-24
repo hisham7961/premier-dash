@@ -23,11 +23,11 @@ trait KnocksOnDoors
                 continue;
             }
 
-            // The number 1, a year, a letter or a kind of file, whichever the route takes: an address it
+            // The number 1, a year, a month, a letter or a kind of file, whichever the route takes: an address it
             // does not answer to is nobody's door, and knocking on it says nothing.
             $address = preg_replace_callback(
                 '/\{(\w+)\??\}/',
-                static fn (array $part): string => array_values(preg_grep('/^(?:'.($route->wheres[$part[1]] ?? '.+').')$/', ['1', '2026', 'x', 'json']))[0]
+                static fn (array $part): string => array_values(preg_grep('/^(?:'.($route->wheres[$part[1]] ?? '.+').')$/', ['1', '2026', '2026-03', 'x', 'json']))[0]
                     ?? self::fail($route->uri().' takes a '.$part[1].' this test has none of. Add one.'),
                 $route->uri(),
             );

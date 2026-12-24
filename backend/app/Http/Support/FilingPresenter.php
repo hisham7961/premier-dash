@@ -264,14 +264,15 @@ final class FilingPresenter
      */
     private static function lines(LegalFiling $filing, FilingContent $content, ?LegalFilingArtifact $last, RegistrationDisclosure $taxes): array
     {
-        $now = array_column(array_map(static fn (FilingLine $line): array => $line->toArray(), $content->lines), null, 'key');
+        $now = array_column(array_map(static fn (FilingLine $line): array => $line->toArray(), $content->all()), null, 'key');
         /** @var array<string, array<string, mixed>> $made */
         $made = array_column($last?->figures?->answer()['lines'] ?? [], null, 'key');
         [$shown, $other] = $filing->isFiled() && $made !== [] ? [$made, $now] : [$now, $made];
 
         $why = $taxes->why((int) $filing->legal_entity_id);
+        $asks = array_map(static fn (FilingLine $line): string => $line->key, $content->asks);
 
-        return array_values(array_map(static function (array $line) use ($other, $why): array {
+        return array_values(array_map(static function (array $line) use ($other, $why, $asks): array {
             if ($why !== null && FilingFacts::isATaxNumber($line['from'] ?? null)) {
                 return [
                     ...array_diff_key($line, ['from' => true, 'first_day' => true, 'last_day' => true]), 'value' => null, 'required' => false, 'state' => 'withheld',
@@ -292,6 +293,8 @@ final class FilingPresenter
                 // Which days it is of, where they are not the filing's own: the year before, or the day before the first.
                 'days' => $days('en'),
                 'days_ar' => $days('ar'),
+                // Not a field of the form: whoever answers it is owed what it is about.
+                'explains' => in_array($line['key'], $asks, true),
                 'state_label' => $standing['en'] ?? null,
                 'state_label_ar' => $standing['ar'] ?? null,
                 'differs_from' => $differs ? ['state' => $beside['state'], 'value' => $beside['value'], 'currency' => $beside['currency']] : null,
@@ -311,7 +314,7 @@ final class FilingPresenter
     {
         $labels = [];
 
-        foreach ($content->lines as $line) {
+        foreach ($content->all() as $line) {
             $labels[$line->state.':'.$line->key] = ['message' => $line->label, 'message_ar' => $line->labelAr];
         }
 

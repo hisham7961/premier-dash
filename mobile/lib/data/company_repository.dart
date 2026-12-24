@@ -151,14 +151,70 @@ class CompanyRepository {
   /// One file: what it adds up to, its first entries, and why a line of it could not be read.
   Future<Json> book(int id) => _data(_api.get('$_company/books/$id'));
 
-  /// Reads a file and says what is in it. Nothing of it counts until it is accepted.
+  /// Reads a file and says what is in it. Nothing of it counts until it is approved.
   Future<Json> readBooks(ChosenFile file, Json said) => _upload('$_company/books', file, said);
 
-  Future<Json> acceptBooks(int id) => _data(_api.post('$_company/books/$id/accept'));
-
-  /// Puts away a file nobody accepted, or takes one back that was.
+  /// Puts away a file that never counted.
   Future<Json> closeBooks(int id, {String? reason}) =>
       _data(_api.post('$_company/books/$id/close', body: {'reason': ?reason}));
+
+  /// Takes back a file that counts, or a word that nothing was booked.
+  Future<Json> withdrawBooks(int id, String? reason) =>
+      _data(_api.post('$_company/books/$id/withdraw', body: {'reason': reason}));
+
+  /// Everything on its way into the books that this reader has a part in.
+  Future<Json> booksInHand() => _api.get('$_company/books/records');
+
+  /// One step of a record on its way: `hand-in`, `review`, `return`, `approve`.
+  Future<Json> bookStep(int id, String step, [Json said = const {}]) =>
+      _data(_api.post('$_company/books/$id/$step', body: said));
+
+  Future<Json> changeEntry(int id, Json said) =>
+      _data(_api.put('$_company/books/entries/$id', body: said));
+
+  Future<Json> discardDraft(int id) => _api.delete('$_company/books/entries/$id');
+
+  // ─── How far its books are known to be complete ───
+
+  Future<Json> booksComplete({int? year}) =>
+      _api.get('$_company/books/completeness', query: {'year': ?year});
+
+  Future<Json> monthComplete(String month) =>
+      _data(_api.get('$_company/books/completeness/$month'));
+
+  /// `put-forward`, `approve` or `withdraw`.
+  Future<Json> aboutMonth(String month, String act, [Json said = const {}]) =>
+      _data(_api.post('$_company/books/completeness/$month/$act', body: said));
+
+  Future<Json> expectInBooks(Json said) =>
+      _data(_api.post('$_company/books/expectations', body: said));
+
+  Future<Json> expectNoLonger(int id, Json said) =>
+      _data(_api.post('$_company/books/expectations/$id/end', body: said));
+
+  Future<Json> showBalance(Json said) => _data(_api.post('$_company/books/balances', body: said));
+
+  Future<Json> takeBackBalance(int id, Json said) =>
+      _data(_api.post('$_company/books/balances/$id/withdraw', body: said));
+
+  Future<Json> noteGap(Json said) => _data(_api.post('$_company/books/gaps', body: said));
+
+  /// `settle` or `accept`.
+  Future<Json> aboutGap(int id, String act, Json said) =>
+      _data(_api.post('$_company/books/gaps/$id/$act', body: said));
+
+  // ─── Who may do what in them ───
+
+  Future<Json> booksRights() => _api.get('$_company/books/rights');
+
+  Future<Json> giveBooksRight(Json said) => _data(_api.post('$_company/books/rights', body: said));
+
+  Future<Json> takeBooksRight(int id, Json said) =>
+      _data(_api.post('$_company/books/rights/$id/revocation', body: said));
+
+  Future<Json> sayBooksRule(Json said) => _api.post('$_company/books/rule', body: said);
+
+  Future<Json> closeAccount(Json said) => _api.post('$_company/books/closed-accounts', body: said);
 
   /// One year of its own books, month by month, and the accounts anything was booked to.
   Future<Json> bookMonths({int? year}) =>
@@ -168,7 +224,7 @@ class CompanyRepository {
   Future<Json> bookedIn(String month) =>
       _data(_api.get('$_company/books/entries', query: {'month': month}));
 
-  /// Books one entry. It counts at once, and only [reverseEntry] undoes it.
+  /// Writes one entry. It counts once it is approved, and from then on only [reverseEntry] undoes it.
   Future<Json> bookEntry(Json said) => _data(_api.post('$_company/books/entries', body: said));
 
   Future<Json> reverseEntry(int id, Json said) =>
@@ -179,11 +235,18 @@ class CompanyRepository {
   Future<Json> statement(String which, {String? from, String? to}) =>
       _api.get('$_company/books/statements/$which', query: {'from': ?from, 'to': ?to});
 
+  /// Writes one of them into a file over the same days, and says where it is fetched.
+  Future<String> statementFile(String which, Json said) async {
+    final made = await _data(_api.post('$_company/books/statements/$which/export', body: said));
+
+    return '/exports/download/${Uri.parse('${made['download_url']}').pathSegments.lastOrNull}';
+  }
+
   /// What the checks find in its own books over those days.
   Future<Json> booksChecked({String? from, String? to}) =>
       _api.get('$_company/books/checks', query: {'from': ?from, 'to': ?to});
 
-  /// Says that nothing was booked in some months, so that they are nought and no longer unknown.
+  /// Says that nothing was booked in some months. They are nought once that is approved.
   Future<Json> nothingBooked(Json said) =>
       _data(_api.post('$_company/books/quiet-months', body: said));
 

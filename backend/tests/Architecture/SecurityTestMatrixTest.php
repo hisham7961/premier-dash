@@ -59,6 +59,7 @@ final class SecurityTestMatrixTest extends TestCase
 
     /** Classes the folder or the name would take for one, and what they are about. */
     private const ABOUT_SOMETHING_ELSE = [
+        'ApprovalsAtTheSameMomentTest' => 'two people at one request at the same moment, and one press being one request',
         'ApiContractTest' => 'which versions of the phone the server still answers',
         'ContractHeaderSpellingTest' => 'how the phone writes its version',
         'MobileClientContractTest' => 'what the phone sends in the words the server reads',

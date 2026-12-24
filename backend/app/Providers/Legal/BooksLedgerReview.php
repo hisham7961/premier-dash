@@ -7,11 +7,13 @@ namespace App\Providers\Legal;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
+use App\Domain\Legal\Closing\BookClock;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Reporting\Statements\LedgerCoverage;
 use App\Domain\Reporting\Statements\PeriodFigures;
 use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
+use Carbon\CarbonImmutable;
 
 /**
  * The books audit, answered in the closing workspace's own terms.
@@ -42,7 +44,7 @@ final class BooksLedgerReview implements LedgerReview
 
         $report = $this->audit->runForTheBooks(new AuditScope([$company], $range, booksAlone: true));
         $coverage = LedgerCoverage::of($company);
-        $gaps = self::gaps($coverage, $range);
+        $gaps = self::gaps($coverage, $range, BookClock::endOf($period->book(), $range->endDate()));
         $unread = array_filter($report['not_checked'], static fn (array $row): bool => $row['required'] && ! $row['nothing_to_check']);
 
         return [
@@ -105,7 +107,7 @@ final class BooksLedgerReview implements LedgerReview
      *
      * @return list<array{key: string, reason: string, reason_ar: string}>
      */
-    private static function gaps(LedgerCoverage $coverage, DateRange $range): array
+    private static function gaps(LedgerCoverage $coverage, DateRange $range, CarbonImmutable $over): array
     {
         $gaps = [];
         $heldFrom = $coverage->heldFrom?->toDateString();
@@ -126,7 +128,7 @@ final class BooksLedgerReview implements LedgerReview
             ];
         }
 
-        if ($coverage->readSince($range->endDate()) !== true) {
+        if ($coverage->readSince($range->endDate(), $over) !== true) {
             $gaps[] = [
                 'key' => 'books_not_read_since',
                 'reason' => 'The books have not been read from Odoo since this period ended, so entries made on its last days may be missing.',

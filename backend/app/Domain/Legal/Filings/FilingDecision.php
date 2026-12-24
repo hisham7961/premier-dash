@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\DecisionRule;
+use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
 use App\Models\Approval;
 use App\Models\LegalFiling;
@@ -18,7 +19,7 @@ use App\Models\User;
  * figures are worked out again. A signature on a file that has been swapped, or on figures that
  * have moved, is refused rather than recorded.
  */
-final class FilingDecision implements DecisionRule, NamesWhoPrepared
+final class FilingDecision implements DecisionRule, HoldsItsRecord, NamesWhoPrepared
 {
     public const REVIEWED = 'legal.filing_reviewed';
 
@@ -69,6 +70,29 @@ final class FilingDecision implements DecisionRule, NamesWhoPrepared
             ...($filing->status === LegalFiling::IN_REVIEW ? [] : ['not_in_review']),
             ...$this->readiness->problemsAsking($filing, (string) $request->operation),
         ];
+    }
+
+    public function hold(Approval $request): void
+    {
+        $filing = self::filing($request);
+
+        if ($filing !== null) {
+            FilingHeld::now($filing);
+        }
+    }
+
+    /** Handed in, taken back to a draft or given another document while its figures were being worked out again. */
+    public function changedSince(Approval $request, User $by, string $act): array
+    {
+        $filing = self::filing($request);
+
+        return match (true) {
+            $filing === null => ['unknown:filing'],
+            $act !== Approval::APPROVED => [],
+            $filing->status !== LegalFiling::IN_REVIEW => ['not_in_review'],
+            (int) FilingApproval::documentOf($filing)?->id !== (int) ($request->payload['document_id'] ?? 0) => ['document_changed'],
+            default => [],
+        };
     }
 
     /** Whoever opened this version, wrote in it, made a document of it or set the amount it states. */
