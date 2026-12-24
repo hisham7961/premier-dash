@@ -134,6 +134,12 @@ final class WorkTurns
         }
     }
 
+    /** The last turn of this work that is over, whatever came of it. Null where none ever was. */
+    public function last(string $what, WhoseBooks $whose, string $about = ''): ?WorkTurn
+    {
+        return $whose->narrow(WorkTurn::query()->withoutCompanyScope())->where('what', $what)->where('about', $about)->whereNotNull('ended_at')->orderByDesc('taken_at')->orderByDesc('id')->first();
+    }
+
     /**
      * Only by whoever has it. A worker that was taken for dead and comes back late finds that somebody else
      * took the turn, and does not write over what they made of it.

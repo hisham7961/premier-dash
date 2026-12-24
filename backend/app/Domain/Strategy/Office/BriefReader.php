@@ -45,17 +45,20 @@ final readonly class BriefReader
 
         foreach ($brief->sections as $section) {
             $open = array_values(array_filter($section['facts'], fn (array $fact): bool => self::holds($reader, $brief, $fact['needs']) && array_diff($fact['evidence_ids'], array_keys($stale)) === []));
-            $isAll = count($open) === count($section['facts']);
+            // How many more there were is told of those this reader may read, and that there are others as everywhere.
+            $left = $section['more'] ?? [];
+            $theirs = array_filter($left, static fn (array $one): bool => self::holds($reader, $brief, $one['needs']));
+            $isAll = count($open) === count($section['facts']) && count($theirs) === count($left);
             $withheld = $withheld || ! $isAll;
 
             $sections[] = [
                 'section' => $section['section'], 'title' => Said::fromKept($section['title']),
                 'state' => match (true) {
                     $section['nothing_changed'] => self::NOTHING_CHANGED,
-                    $open === [] => self::WITHHELD,
+                    $open === [] && $theirs === [] => self::WITHHELD,
                     default => self::TOLD,
                 },
-                'some_are_withheld' => ! $isAll,
+                'some_are_withheld' => ! $isAll, 'more' => array_sum(array_column($theirs, 'count')),
                 'facts' => array_map(static fn (array $fact): array => self::fact($fact, $stale), $open),
             ];
         }
@@ -129,6 +132,7 @@ final readonly class BriefReader
         return [
             'key' => $fact['key'], 'said' => Said::fromKept($fact['said']), 'severity' => $fact['severity'], 'on' => $fact['on'], 'figure' => $fact['figure'], 'link' => $fact['link'],
             'question' => WhereItBelongs::question($fact['link']), 'evidence_ids' => $fact['evidence_ids'],
+            'is_unknown' => $fact['is_unknown'] ?? false,
             'stale' => in_array(EvidenceDesk::CORRECTED, $why, true) ? EvidenceDesk::CORRECTED : (array_values($why)[0] ?? null),
         ];
     }
