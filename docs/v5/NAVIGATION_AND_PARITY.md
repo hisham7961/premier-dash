@@ -153,6 +153,8 @@ column by column. The page on the phone says so where somebody would look for it
 | Sources and research | Setting up a search service with its key, price and limits; entering a list of one's own | A key is copied out of the contract with the service, and an address out of a browser |
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
+| Competitors | Entering what one saw oneself: an item, a price with its terms, a campaign, a claim or a rating | Eight to twelve fields that are copied from a page or a receipt beside them. Everything else, the terms their prices are read by and the pages that are followed included, is on both |
+| One channel | Bringing the statistics of the account: figures or comments | The table is exported from the account on a computer and is a file there. What came of each table that was brought is on both |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
 | Markets, one market | Adding a market and changing what it is; entering and replacing a number; costs and trying a price | A dozen fields that depend on the kind of market. A number is copied out of a report with its definition, its years and its address. What somebody said is written down on both |
 | Expansion, one paper | Writing and revising a paper, and trying other numbers on it | Its lines are a table with a column for each month |
@@ -166,6 +168,10 @@ entered and judged, a paper on going in is made ready and its open points are gi
 of a partner are answered on both. An opportunity is written down, moved on, put off, turned down, approved with the
 password, refused and taken back on both, and so are its next step, its tasks, its evidence, the figures somebody
 counted and what was learned. A paper is read on both and taken along as a file.
+
+Nothing of research, finds, watchlists and coverage stays on the web. On the phone research is asked for on a sheet and
+its words are shown on the page before anything leaves, what is followed stands with now and before under each other,
+and research that is under way is read again only while its page is the one in view.
 
 From the settings of the center the web also leads to the companies and their books and to the providers of AI.
 Both are set up on the web alone, as before.

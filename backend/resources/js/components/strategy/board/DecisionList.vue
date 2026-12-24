@@ -1,0 +1,63 @@
+<script setup>
+/* The questions of a company with where each stands, the gravest and the soonest first. */
+import { computed } from 'vue';
+import CenterRegion from '../CenterRegion.vue';
+import DataTable from '../../DataTable.vue';
+import FilterBar from '../../legal/FilterBar.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import SeverityChip from '../SeverityChip.vue';
+import StatusChip from '../../StatusChip.vue';
+import TablePager from '../../TablePager.vue';
+import UiButton from '../../UiButton.vue';
+import UiField from '../../UiField.vue';
+import UiSelect from '../../UiSelect.vue';
+import { decisionAt, DECISION_STATES, DECISION_TONES, SEVERITIES, titleOf } from '../../../lib/strategy/board.js';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyList } from '../../../composables/useStrategyList.js';
+
+defineProps({ kinds: { type: Array, default: () => [] } });
+const { t, locale } = useI18n();
+const word = (key) => t(`strategy.board.list.${key}`);
+const { resource, rows: found, meta, filters, set, clear, isNarrowed } = useStrategyList((ask, params) => ask('/decisions', params), ['state', 'kind', 'severity', 'whose']);
+
+const every = computed(() => ({ value: '', label: t('strategy.board.all') }));
+const states = computed(() => [{ value: '', label: word('live') }, { value: 'all', label: word('everything') }, ...DECISION_STATES.map((value) => ({ value, label: t(`strategy.board.states.${value}`) }))]);
+const severities = computed(() => [every.value, ...SEVERITIES.map((value) => ({ value, label: t(`strategy.parts.severity.${value}`) }))]);
+const whose = computed(() => [every.value, ...['mine', 'nobody'].map((value) => ({ value, label: word(value) }))]);
+const columns = computed(() => ['title', 'severity', 'state', 'holder', 'by'].map((key) => ({ key, label: word(key), primary: key === 'title', prose: key === 'title' })));
+const rows = computed(() => found.value.map((one) => ({
+    id: one.id, one, title: titleOf(one, locale.value), kind: sentenceOf(one.kind_name, locale.value), state: sentenceOf(one.state_name, locale.value),
+    holder: asWritten(one.holder?.name) || word('nobody'), by: one.deferred_until ? t('strategy.board.list.until', { day: formatDate(one.deferred_until, locale.value) }) : one.decide_by ? formatDate(one.decide_by, locale.value) : word('noDay'),
+})));
+</script>
+
+<template>
+  <CenterRegion framed :title="word('heading')" :subtitle="word('subtitle')" :resource="resource" :rows="6" :withheld="() => meta?.some_are_withheld === true">
+    <FilterBar class="narrow">
+      <UiField :label="word('state')" for-id="list-state"><UiSelect id="list-state" :options="states" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
+      <UiField v-if="kinds.length > 0" :label="t('strategy.board.form.kind')" for-id="list-kind"><UiSelect id="list-kind" :options="[every, ...kinds]" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
+      <UiField :label="word('severity')" for-id="list-severity"><UiSelect id="list-severity" :options="severities" :model-value="filters.severity" @update:model-value="set({ severity: $event })" /></UiField>
+      <UiField :label="word('whose')" for-id="list-whose"><UiSelect id="list-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
+    </FilterBar>
+    <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
+      <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.board.showAll') }}</UiButton>
+    </NothingYet>
+    <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => decisionAt(row.id)">
+      <template #cell-title="{ row }"><span class="what"><strong>{{ isolateFigures(row.title) }}</strong><span>{{ row.kind }}</span><span v-if="row.one.has_to_be_looked_at" class="what__again">{{ word('again') }}</span></span></template>
+      <template #cell-severity="{ row }"><SeverityChip :severity="row.one.severity" /></template>
+      <template #cell-state="{ row }"><StatusChip :tone="DECISION_TONES[row.one.state]" :label="row.state" /></template>
+    </DataTable>
+    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
+  </CenterRegion>
+</template>
+
+<style scoped>
+.narrow { padding: 14px 16px; }
+.what { display: flex; flex-direction: column; gap: 2px; }
+.what span { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.what .what__again { color: var(--warning-text); }
+</style>

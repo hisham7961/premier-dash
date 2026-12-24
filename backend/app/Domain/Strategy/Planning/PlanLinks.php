@@ -96,7 +96,7 @@ final readonly class PlanLinks
     /** @return list<array{link_id: int, plan_id: int, plan: string, item: string, item_key: string, name: string|null, role: string, link: string}> where a record hangs, for the page of that record */
     public function of(Model $record): array
     {
-        return StrategyPlanLink::query()->with('plan')->where('record_type', $record->getTable())->where('record_id', $record->getKey())->whereNull('ended_at')->orderBy('id')->get()
+        return StrategyPlanLink::query()->with('plan')->whereHas('plan')->where('record_type', $record->getTable())->where('record_id', $record->getKey())->whereNull('ended_at')->orderBy('id')->get()
             ->map(static fn (StrategyPlanLink $one): array => [
                 'link_id' => (int) $one->id, 'plan_id' => (int) $one->strategy_plan_id, 'plan' => $one->plan->name, 'item' => $one->item, 'item_key' => $one->item_key,
                 'name' => array_find(self::itemsOf($one->plan), static fn (array $its): bool => $its['item'] === $one->item && $its['key'] === $one->item_key)['name'] ?? null, 'role' => $one->role, 'link' => PlanPages::plan((int) $one->strategy_plan_id),

@@ -14,6 +14,7 @@ return [
             'reports' => ['figures' => 'The group’s figures'],
         ],
         'strategy' => [
+            'accountability' => ['lessons' => 'Approving lessons'], 'decision' => ['acts' => 'What may be done with the decision'], 'warRoom' => ['calls' => 'Calling the board'],
             'opportunities' => ['acts' => 'Writing and changing opportunities'],
             'opportunity' => ['acts' => 'What may be done about it', 'money' => 'Money and feasibility papers'],
             'paper' => ['acts' => 'Writing a new version', 'files' => 'Taking it as a file'],

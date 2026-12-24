@@ -75,6 +75,7 @@ final class PastOperations
             ->where('created_at', '>=', $from)
             ->whereNotIn('status', [ReportExport::FAILED, ReportExport::CANCELLED])
             ->latest('created_at')
+            ->latest('id')
             ->limit(self::READ)
             ->get(['id', 'report_key', 'format', 'filters', 'created_at']);
 
@@ -118,6 +119,7 @@ final class PastOperations
                 ->orWhereIn('legal_entity_id', $legalEntityIds))
             ->where('decided_at', '>=', $from)
             ->latest('decided_at')
+            ->latest('id')
             ->limit(self::READ)
             ->get();
 
@@ -150,6 +152,7 @@ final class PastOperations
             ->where('to_state', CorrespondenceVocabulary::APPROVED)
             ->where('acted_at', '>=', $from)
             ->latest('acted_at')
+            ->latest('id')
             ->limit(self::READ)
             ->get(['id', 'legal_correspondence_id', 'legal_entity_id', 'acted_at'])
             ->map(static fn (LegalCorrespondenceEvent $event): PastOperation => new PastOperation(
@@ -180,6 +183,7 @@ final class PastOperations
             ->where('created_at', '>=', $from)
             ->where('tool_calls', '>', 0)
             ->latest('created_at')
+            ->latest('id')
             ->limit(self::READ)
             ->get(['id', 'company_ids', 'legal_entity_ids', 'evidence', 'created_at']);
 
@@ -233,6 +237,7 @@ final class PastOperations
                 ->orWhereIn('legal_entity_id', $legalEntityIds))
             ->where('created_at', '>=', $from)
             ->latest('created_at')
+            ->latest('id')
             ->limit(self::READ)
             ->get(['id', 'subject_id', 'company_id', 'legal_entity_id', 'changes', 'created_at']);
 
