@@ -1889,14 +1889,14 @@
   "notes": "What data may go to a provider is held by the router as before."
  },
  "S23.9": {
-  "state": "partial",
-  "evidence": "app/Http/Support/ResearchSpendView.php, tests/Feature/Strategy/Spend/BudgetPageTest.php",
+  "state": "tested",
+  "evidence": "app/Http/Support/ResearchSpendView.php, app/Domain/Research/Search/AdapterStates.php, resources/js/components/strategy/WaysOut.vue, tests/Feature/Strategy/Spend/BudgetPageTest.php",
   "tests": [
    "what_the_month_comes_to_is_said_with_its_method_and_not_from_a_few_days",
-   "what_the_provider_reported_and_what_is_our_estimate_are_told_apart"
+   "what_the_provider_reported_and_what_is_our_estimate_are_told_apart",
+   "each_way_to_search_says_how_it_stands"
   ],
-  "notes": "Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet.",
-  "remaining": "Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet."
+  "notes": "Outage of the model gateway, how each way to search stands and since when it answered, last use, breakdown, what is left and expected use are on the page. The sites that let nobody read are counted on the page of sources, to which it leads."
  },
  "S23.10": {
   "state": "tested",

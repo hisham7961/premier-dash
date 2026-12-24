@@ -68,6 +68,33 @@ test('limits typed in pages are sent as the server reads them, and money only wi
     view.close();
 });
 
+test('a budget for one watchlist is chosen by its name, and is then for no single source', async () => {
+    const view = await open({ 'POST /strategy/companies/7/budgets/now': { data: {} } });
+    await view.click('Set a research budget');
+    assert.doesNotMatch(view.text(), /Only for this watchlist/, 'asked only where the work is the lists');
+    await view.fill('For which work', 'watchlists');
+    await view.fill('Only for this watchlist', '2');
+    await view.fill('Pages in a month', '40');
+    await view.fill('Why it is needed', 'Four shops beside us');
+    await view.click('Approve it now');
+
+    const [{ body }] = sent(view, '/budgets/now');
+    assert.deepEqual([body.module, body.watchlist_id, body.limits], ['watchlists', 2, { pages: { month: 40 } }]);
+    view.close();
+});
+
+test('a list that is used up is named, and so is the list a budget is for', async () => {
+    const list = { id: 2, name: 'Shops beside us', name_ar: null };
+    const view = await open({ '/strategy/companies/7/budget': page((data) => ({
+        ...data, budgets: { ...data.budgets, waiting: data.budgets.waiting.map((one) => ({ ...one, watchlist_id: 2, watchlist: list })) },
+        pauses: { ...data.pauses, used_up: data.pauses.used_up.map((one) => ({ ...one, watchlist: list })) },
+    })) });
+
+    assert.equal(view.text().match(/Shops beside us/g).length, 2);
+    assert.match(view.text(), /ways to search work now/);
+    view.close();
+});
+
 test('a model the benchmark proposes is shown with its figures, and nothing is sent before a person says so', async () => {
     const model = (id, name, share) => ({ id, name, name_ar: name, answers: 40, quality: { share }, measured_on: '2027-01-12' });
     const view = await open({

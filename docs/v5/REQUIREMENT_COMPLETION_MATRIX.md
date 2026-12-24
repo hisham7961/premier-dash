@@ -7,9 +7,9 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | State | Rows |
 |---|---:|
 | planned | 252 |
-| partial | 38 |
+| partial | 37 |
 | implemented | 10 |
-| tested | 177 |
+| tested | 178 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **477** |
@@ -465,7 +465,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S23.6 | Only public knowledge is shared; prompts, caches, vectors, usage and results stay with the company | partial | app/Domain/Research/Limits/Consumption.php, tests/Feature/Strategy/Spend/BudgetIsAskedForTest.php<br>Tests: `nobody_reaches_a_budget_of_a_company_they_do_not_hold`, `one_company_never_spends_the_budget_of_another` | Budgets, use and cost stay with the company. Prompts, caches, vectors and results belong to the pieces fetch, know and cso. |
 | S23.7 | Reserved before it is spent, safe in parallel, settled afterwards; when used up it pauses, goes down, queues or asks | tested | app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php<br>Tests: `two_who_reach_for_the_last_cent_do_not_both_get_it`, `the_ledger_is_locked_before_it_is_added_up`, `a_search_that_was_paid_stays_paid_when_what_comes_after_it_fails`, `a_month_that_ends_while_a_run_goes_on_charges_each_month_with_its_own_calls`, `when_it_is_used_up_the_research_does_what_was_approved` |  |
 | S23.8 | No fall-back to another paid provider and no private data beyond the policy | tested | app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php<br>Tests: `a_provider_that_is_not_among_the_paid_sources_is_never_asked_instead` |  |
-| S23.9 | Outages, unsupported sources, last refresh, breakdown, quota and expected use are shown | partial | app/Http/Support/ResearchSpendView.php, tests/Feature/Strategy/Spend/BudgetPageTest.php<br>Tests: `what_the_month_comes_to_is_said_with_its_method_and_not_from_a_few_days`, `what_the_provider_reported_and_what_is_our_estimate_are_told_apart` | Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet. |
+| S23.9 | Outages, unsupported sources, last refresh, breakdown, quota and expected use are shown | tested | app/Http/Support/ResearchSpendView.php, app/Domain/Research/Search/AdapterStates.php, resources/js/components/strategy/WaysOut.vue, tests/Feature/Strategy/Spend/BudgetPageTest.php<br>Tests: `what_the_month_comes_to_is_said_with_its_method_and_not_from_a_few_days`, `what_the_provider_reported_and_what_is_our_estimate_are_told_apart`, `each_way_to_search_says_how_it_stands` |  |
 | S23.10 | Crawling, one company or all research can be paused; internal analysis goes on | tested | app/Domain/Research/Limits/ResearchPauses.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php<br>Tests: `reading_can_stand_still_for_one_company_or_for_all_while_the_rest_goes_on` |  |
 
 ## §24 and §25: decisions

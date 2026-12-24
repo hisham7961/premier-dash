@@ -148,7 +148,7 @@ final class LookView
         $lively = array_filter($items, static fn (StrategyWatchItem $item): bool => in_array($item->state, [StrategyWatchItem::WATCHED, StrategyWatchItem::SNOOZED], true));
 
         return [
-            'id' => (int) $one->id, ...self::named($one),
+            'id' => (int) $one->id, ...$one->called(),
             'is_the_centers' => $one->isTheCenters(), 'about' => self::said('list_about', $one->about), 'about_key' => $one->about_key, ...self::subject($one, $who), 'party' => $one->party === null ? null : ['id' => (int) $one->party->id, 'name' => $one->party->name],
             'state' => self::said('list_states', $one->state), 'paused_because' => $one->paused_because, 'priority' => self::said('priorities', $one->priority), 'tells_from' => self::said('tells_from', $one->tells_from),
             'threshold' => $one->threshold, 'pages_a_month' => $one->pages_a_month, 'pages_this_month' => array_sum(array_map(static fn (StrategyWatchItem $item): int => ($item->cost['month'] ?? null) === $now->format('Y-m') ? (int) ($item->cost['month_pages'] ?? 0) : 0, $items)),
@@ -165,7 +165,7 @@ final class LookView
         $list = $one->watchlist;
 
         return [
-            'id' => (int) $one->id, 'watchlist_id' => (int) $list->id, 'list' => ['id' => (int) $list->id, ...self::named($list), 'state' => self::said('list_states', $list->state)],
+            'id' => (int) $one->id, 'watchlist_id' => (int) $list->id, 'list' => ['id' => (int) $list->id, ...$list->called(), 'state' => self::said('list_states', $list->state)],
             'kind' => self::said('watched', $one->kind), 'way' => self::said('ways', $one->way), 'name' => $one->name, 'address' => $one->address, 'words' => $one->words, 'country' => $one->country, 'language' => $one->language, 'only' => $one->only,
             'party_id' => $one->strategy_party_id, 'find_id' => $one->strategy_find_id, 'origin' => self::said('origins', $one->origin), 'because' => Said::allFromKept($one->because), 'state' => self::said('item_states', $one->state), 'snoozed_until' => $one->snoozed_until?->toDateString(), 'paused_because' => $one->paused_because,
             'stands' => self::said('stands', HowItStands::of($one, $list, CarbonImmutable::now())), 'last' => ['came_to' => self::said('came_to', self::known('came_to', $one->last_state)), 'reason' => self::why($one->last_reason), 'asked_at' => $one->asked_at?->toIso8601String(), 'failures' => $one->failures],
@@ -231,14 +231,6 @@ final class LookView
     private static function attribute(string $code): array
     {
         return trans()->has('strategy_fetch.attributes.'.$code, 'en', false) ? (array) ResearchView::said('attributes', $code) : ['code' => $code, 'en' => Str::headline($code), 'ar' => Str::headline($code)];
-    }
-
-    /** The list the center keeps for itself has no name of its own. @return array{name: string, name_ar: string|null} */
-    private static function named(StrategyWatchlist $one): array
-    {
-        return $one->isTheCenters()
-            ? ['name' => (string) __('strategy_look.list_of_the_center', locale: 'en'), 'name_ar' => (string) __('strategy_look.list_of_the_center', locale: 'ar')]
-            : ['name' => (string) $one->name, 'name_ar' => null];
     }
 
     /** What a list is about, by its name. A category is its own name, and what the profile holds no more has none. @return array{about_name: string|null, about_name_ar: string|null} */

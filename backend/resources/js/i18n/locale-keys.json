@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 19778,
-    "web_count": 17773,
+    "count": 19781,
+    "web_count": 17776,
     "handset_count": 13508,
     "keys": [
         "abc.bandCount",
@@ -19180,6 +19180,8 @@
         "strategy.spend.ask.tokensMonth",
         "strategy.spend.ask.until",
         "strategy.spend.ask.untilHour",
+        "strategy.spend.ask.watchlist",
+        "strategy.spend.ask.watchlistHint",
         "strategy.spend.ask.whenUsedUp",
         "strategy.spend.beside.company",
         "strategy.spend.beside.freeOnly",
@@ -19220,6 +19222,7 @@
         "strategy.spend.budgets.nowBody",
         "strategy.spend.budgets.nowDone",
         "strategy.spend.budgets.nowTitle",
+        "strategy.spend.budgets.ofOneList",
         "strategy.spend.budgets.onlyFor",
         "strategy.spend.budgets.paid",
         "strategy.spend.budgets.refuse",
