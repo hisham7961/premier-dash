@@ -102,10 +102,16 @@ final readonly class EntriesRead
 
     /**
      * Their income, as the figure a limit is measured on. An entry says it is income and not which of
-     * it is a sale, so all of it counts and the figure says so. It names the months it is short of too.
+     * it is a sale, so all of it counts and the figure says so. It names the months it is short of too, and
+     * where it is short of all of them there is none.
      */
     public function turnover(): Metric
     {
+        // Nought is what somebody's word or an entry says, and never what nobody spoke of.
+        if (! $this->saysAnything()) {
+            return $this->whyNotWhole();
+        }
+
         $money = $this->income->money();
 
         if ($money === null) {

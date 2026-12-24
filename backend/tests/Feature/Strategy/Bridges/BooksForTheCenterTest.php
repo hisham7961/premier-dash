@@ -91,6 +91,25 @@ final class BooksForTheCenterTest extends TestCase
     }
 
     #[Test]
+    public function days_nobody_spoke_of_have_no_turnover_and_a_month_somebody_said_was_quiet_has_one_of_nought(): void
+    {
+        $this->bookTheQuarter();
+        $this->reads($this->clerk);
+
+        // A month without a word, months to come, and days before the company was formed on 10 October.
+        foreach ([['2026-11-01', '2026-11-30'], ['2027-01-01', '2027-03-31'], ['2026-01-01', '2026-09-30']] as [$from, $to]) {
+            $this->assertSame(Unavailable::MONTHS_WITHOUT_ENTRIES, $this->figure('turnover', $from, $to)->reason, $from);
+        }
+
+        $this->assertStringContainsString('before this company was formed', $this->figure('turnover', '2026-01-01', '2026-09-30')->explained()['en']);
+        $this->nothingWasBookedInNovember();
+        $this->reads($this->clerk);
+        $quiet = $this->figure('turnover', '2026-11-01', '2026-11-30');
+        $this->assertSame('0.000', $quiet->decimal());
+        $this->assertStringContainsString('Somebody recorded that nothing was booked', (string) $quiet->basis);
+    }
+
+    #[Test]
     public function what_an_entry_does_not_say_is_told_with_its_own_reason(): void
     {
         $this->bookTheQuarter();

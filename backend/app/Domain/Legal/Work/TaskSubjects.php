@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Work;
 
 use App\Domain\Legal\Worded;
+use App\Models\Concerns\ReadWithItsNeeds;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Contracts\Container\Container;
@@ -23,6 +24,9 @@ final class TaskSubjects
     /** @var array<string, class-string<TaskSubject>> by the name the record has on a piece of work */
     private array $rules = [];
 
+    /** @var array<string, class-string<Model>> the records that say themselves what their reader has to hold */
+    private array $withNeeds = [];
+
     /** @var array<string, TaskKind> */
     private array $kinds = [];
 
@@ -40,6 +44,10 @@ final class TaskSubjects
         $name = (new $record)->getMorphClass();
         $this->rules[$name] = $rule;
 
+        if (in_array(ReadWithItsNeeds::class, class_uses_recursive($record), true)) {
+            $this->withNeeds[$name] = $record;
+        }
+
         foreach ([$kind, ...$more] as $one) {
             if (($this->about[$one->key] ?? $name) !== $name) {
                 throw new InvalidArgumentException("The work called '{$one->key}' is about something else already.");
@@ -48,6 +56,12 @@ final class TaskSubjects
             $this->kinds[$one->key] = $one;
             $this->about[$one->key] = $name;
         }
+    }
+
+    /** @return array<string, class-string<Model>> by the name the record has on a piece of work */
+    public function withNeeds(): array
+    {
+        return $this->withNeeds;
     }
 
     public function kind(?string $key): ?TaskKind

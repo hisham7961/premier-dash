@@ -168,6 +168,50 @@ final class LawForTheCenterTest extends TestCase
     }
 
     #[Test]
+    public function rules_of_the_bloc_above_a_country_are_told_and_leave_the_country_not_researched(): void
+    {
+        $bloc = Jurisdiction::query()->create([
+            'code' => 'XBL', 'level' => 'economic_bloc', 'country_code' => 'XB', 'name' => 'A Bloc', 'name_ar' => 'تكتل', 'coverage_status' => 'reviewed',
+        ]);
+        $this->there->forceFill(['parent_id' => $bloc->id])->save();
+        $this->approvedRule(
+            $bloc, RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'taxable_base' => 'customs_value', 'tax' => TaxType::CUSTOMS], key: 'customs.standard', packCode: 'XBL.customs', topic: 'customs_and_trade',
+        );
+        $this->known(ExpansionDimension::FORMATION_COST, ['amount_low' => '500', 'amount_high' => '500', 'currency' => 'KWD']);
+        $above = $this->standing();
+
+        $this->assertSame(LegalStanding::NOT_RESEARCHED, $above->state);
+        $this->assertContains('strategy_bridges.law.rule_states', $this->keys($above->conditions));
+        $said = collect($above->conditions)->firstWhere('key', 'strategy_bridges.law.only_above');
+        $this->assertSame('No approved rules of Second Island itself are on record. The rules named here are those of what it is part of.', $said?->in('en'));
+        $this->assertStringContainsString('الجزيرة الثانية', (string) $said?->in('ar'));
+
+        // With a rule of its own it is known in part, and nothing speaks of the bloc alone any more.
+        $this->rateInForce();
+        $own = $this->standing();
+        $this->assertSame(LegalStanding::PARTLY_KNOWN, $own->state);
+        $this->assertNotContains('strategy_bridges.law.only_above', $this->keys($own->conditions));
+    }
+
+    #[Test]
+    public function what_was_read_is_told_with_its_day_and_the_standing_names_the_oldest(): void
+    {
+        $this->rateInForce();
+        $this->known(ExpansionDimension::FOREIGN_OWNERSHIP, ['outcome' => ExpansionDimension::NOT_PERMITTED, 'as_of' => '2009-06-01']);
+        $this->known(ExpansionDimension::FORMATION_COST, ['amount_low' => '500', 'amount_high' => '500', 'currency' => 'KWD', 'as_of' => '2026-02-03']);
+        $standing = $this->standing();
+
+        $this->assertStringContainsString('2009-06-01', $standing->blockers[0]->in('en'));
+        $this->assertStringContainsString('2009-06-01', $standing->blockers[0]->in('ar'));
+        $this->assertStringContainsString('2026-02-03', $standing->costs[0]['what']->in('en'));
+        $asked = collect($standing->conditions)->firstWhere('key', 'strategy_bridges.law.asked');
+        $this->assertStringContainsString('2026-02-03', (string) $asked?->in('ar'));
+        // The day the rules were read, and beside it the oldest day of the research.
+        $this->assertSame(['2026-07-15', '2009-06-01'], [$standing->asOf, $standing->jsonSerialize()['oldest_on']]);
+        $this->assertNull($this->standing('ZZ')->oldestOn);
+    }
+
+    #[Test]
     public function an_activity_the_company_is_not_known_to_have_has_to_be_confirmed(): void
     {
         $this->rateInForce();

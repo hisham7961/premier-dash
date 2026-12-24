@@ -38,6 +38,7 @@ final class PlanCase implements JsonSerializable
     /** @param array<string, mixed> $given */
     public static function of(array $given, string $field = 'case'): self
     {
+        PlanLine::onlyNames($given, ['changes', 'sales_later_months', 'why'], $field);
         $changes = [];
 
         foreach ((array) ($given['changes'] ?? []) as $kind => $percent) {
