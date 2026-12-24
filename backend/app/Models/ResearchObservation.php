@@ -17,7 +17,7 @@ class ResearchObservation extends Model
     protected function casts(): array
     {
         return [
-            'doubts' => 'array', 'starts_on' => 'immutable_date', 'ends_on' => 'immutable_date',
+            'doubts' => 'array', 'happened_on' => 'immutable_date', 'valid_until' => 'immutable_date',
             'published_on' => 'immutable_date', 'observed_at' => 'immutable_datetime',
         ];
     }

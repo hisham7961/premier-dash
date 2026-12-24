@@ -9,6 +9,14 @@ final class Letters
 {
     public static function of(string $bytes, string $contentType): ?string
     {
+        $read = self::read($bytes, $contentType);
+
+        // What the page still says of its letters is no longer so, and a parser would believe it.
+        return $read === null ? null : (string) preg_replace('/(<meta\b[^>]{0,200}\bcharset\s*=\s*["\']?\s*)[a-z0-9_:-]+/i', '$1utf-8', $read);
+    }
+
+    private static function read(string $bytes, string $contentType): ?string
+    {
         $bytes = (string) preg_replace('/^\xEF\xBB\xBF/', '', $bytes);
 
         if (mb_check_encoding($bytes, 'UTF-8')) {

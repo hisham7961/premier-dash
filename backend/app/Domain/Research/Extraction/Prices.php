@@ -69,14 +69,14 @@ final class Prices
     /**
      * What a machine is told and what a reader sees are held against each other.
      *
-     * @param  list<Observation>  $facts
-     * @return list<Observation>
+     * @param  list<Fact>  $facts
+     * @return list<Fact>
      */
     public static function heldAgainst(array $facts, string $shown): array
     {
         $seen = [];
 
-        return array_map(static function (Observation $one) use (&$seen, $shown): Observation {
+        return array_map(static function (Fact $one) use (&$seen, $shown): Fact {
             if ($one->attribute !== 'price' || $one->number === null || ! in_array($one->method, [Observation::JSON_LD, Observation::MICRODATA, Observation::OPEN_GRAPH], true)) {
                 return $one;
             }

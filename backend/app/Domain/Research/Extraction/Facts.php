@@ -17,7 +17,7 @@ final class Facts
 
     private int $item = 0;
 
-    /** @var array<string, Observation> */
+    /** @var array<string, Fact> */
     private array $found = [];
 
     public function __construct(private readonly int $excerptLength, public readonly ?string $language = null) {}
@@ -27,7 +27,7 @@ final class Facts
         return ++$this->item;
     }
 
-    /** @param  array<string, mixed>  $more  further parts of an {@see Observation} */
+    /** @param  array<string, mixed>  $more  further parts of a {@see Fact} */
     public function say(int $item, string $about, ?string $named, string $attribute, mixed $said, string $method, array $more = []): void
     {
         $said = Letters::line($said, 1_000);
@@ -37,7 +37,7 @@ final class Facts
         }
 
         $excerpt = $this->excerptLength === 0 ? null : Letters::line($more['excerpt'] ?? $said, min(600, $this->excerptLength));
-        $one = new Observation(...[
+        $one = new Fact(...[
             'language' => $this->language, ...$more,
             'item' => $item, 'about' => $about, 'named' => Letters::line($named, 300), 'attribute' => $attribute,
             'said' => $said, 'method' => $method, 'excerpt' => $excerpt,
@@ -46,7 +46,7 @@ final class Facts
         $this->found[$item."\t".$one->gist()] ??= $one;
     }
 
-    /** @return list<Observation> with a doubt where the same thing is given two values */
+    /** @return list<Fact> with a doubt where the same thing is given two values */
     public function all(): array
     {
         $values = [];
@@ -57,7 +57,7 @@ final class Facts
             }
         }
 
-        return array_values(array_map(static fn (Observation $one): Observation => count(
+        return array_values(array_map(static fn (Fact $one): Fact => count(
             $values[$one->item.$one->attribute.$one->currency.$one->place] ?? [],
         ) > 1 && in_array($one->attribute, ['price', 'rating'], true) ? $one->doubted(Observation::SAID_TWICE_DIFFERENTLY) : $one, $this->found));
     }

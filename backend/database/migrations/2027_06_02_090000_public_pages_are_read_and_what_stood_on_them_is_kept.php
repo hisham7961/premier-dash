@@ -143,8 +143,8 @@ return new class extends Migration
             $table->string('unit', 40)->nullable();
             $table->char('place', 2)->nullable();
             $table->string('language', 16)->nullable();
-            $table->date('starts_on')->nullable();
-            $table->date('ends_on')->nullable();
+            $table->date('happened_on')->nullable();
+            $table->date('valid_until')->nullable();
             $table->date('published_on')->nullable();
             $table->string('nature', 16);
             $table->string('method', 16);

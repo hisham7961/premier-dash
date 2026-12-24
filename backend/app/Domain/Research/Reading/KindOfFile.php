@@ -92,7 +92,7 @@ final readonly class KindOfFile
 
     private static function ofXml(string $body): ?string
     {
-        $start = (string) preg_replace('/^(?:\xEF\xBB\xBF|\s+|<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>\[]*>)+/is', '', substr($body, 0, 65_536));
+        $start = (string) preg_replace('/^(?:\xEF\xBB\xBF|\s+|<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>\[]*(?:\[.*?\]\s*)?>)+/is', '', substr($body, 0, 65_536));
 
         return preg_match('/^<(?:[a-z0-9]+:)?(rss|feed|rdf|urlset|sitemapindex|html)\b/i', $start, $root) !== 1 ? null : match (strtolower($root[1])) {
             'urlset', 'sitemapindex' => self::SITE_MAP,

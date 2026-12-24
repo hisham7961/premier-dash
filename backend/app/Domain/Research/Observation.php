@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Research;
 
-use Carbon\CarbonImmutable;
-
 /**
- * One fact as it stands on a page: what it is about, the words it was read from and how it was read.
+ * One typed fact that stood on a public page, on a day.
  *
- * Facts of one `item` are about the same thing. `doubts` say why a fact is not taken for sure; a fact that
- * could be read in two ways is not here at all.
+ * It names neither who wanted to know nor why, because its row is shared by everybody. `doubts` say why it
+ * is not taken for sure; what could be read in two ways is not here at all.
  */
 final readonly class Observation
 {
@@ -49,45 +47,48 @@ final readonly class Observation
 
     public const SAID_TWICE_DIFFERENTLY = 'page_says_two_things';
 
-    /** @param  list<string>  $doubts */
+    /**
+     * @param  int  $id  of `research_observations`
+     * @param  int  $versionId  of `research_page_versions`
+     * @param  string  $kind  `price, list_price, availability, rating, reviews, name, brand, gtin, published` and so on
+     * @param  string  $about  what the page says it of, in the words of the page
+     * @param  string|null  $value  a decimal where it is a number, otherwise what the page says
+     * @param  string|null  $place  a country by its two letters, only where the page says it
+     * @param  string  $excerpt  the few words it was read from; empty where the site does not let itself be quoted
+     * @param  string  $method  how it was read, one of the methods above
+     * @param  string|null  $happenedOn  a day, and so are the two below
+     * @param  string  $thing  what kind of thing it is about: `product, app, organisation, article, video, entry, row, page, site`
+     * @param  int  $item  the same number for all facts about the same thing on the page
+     * @param  string  $nature  how far the word reaches: a claim is no fact, and an opinion no measurement
+     * @param  string|null  $validUntil  the day until which the page says it holds
+     * @param  string|null  $said  the words of the page, also where `value` is the number read from them
+     * @param  list<string>  $doubts
+     */
     public function __construct(
-        public int $item,
+        public int $id,
+        public int $versionId,
+        public string $kind,
         public string $about,
-        public ?string $named,
-        public string $attribute,
-        public ?string $said,
+        public ?string $value,
+        public ?string $unit,
+        public ?string $currency,
+        public ?string $place,
+        public string $excerpt,
         public string $method,
+        public ?string $happenedOn,
+        public ?string $publishedOn,
+        public string $observedOn,
+        public string $thing = 'page',
+        public int $item = 0,
         public string $nature = self::STATEMENT,
-        public ?string $number = null,
-        public ?string $currency = null,
-        public ?string $unit = null,
-        public ?string $place = null,
         public ?string $language = null,
-        public ?string $startsOn = null,
-        public ?string $endsOn = null,
-        public ?string $publishedOn = null,
-        public ?string $excerpt = null,
+        public ?string $validUntil = null,
+        public ?string $said = null,
         public array $doubts = [],
-        public ?int $id = null,
-        public ?CarbonImmutable $observedAt = null,
     ) {}
 
     public function isSure(): bool
     {
         return $this->doubts === [];
-    }
-
-    public function doubted(string $why): self
-    {
-        return new self(...[...get_object_vars($this), 'doubts' => array_values(array_unique([...$this->doubts, $why]))]);
-    }
-
-    /** What it says, without when it was seen or in which words: two readings are compared by this. */
-    public function gist(): string
-    {
-        return implode("\t", [
-            $this->about, $this->named, $this->attribute, $this->number === null ? $this->said : '', $this->number, $this->currency,
-            $this->unit, $this->place, $this->language, $this->startsOn, $this->endsOn, $this->publishedOn,
-        ]);
     }
 }

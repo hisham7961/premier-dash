@@ -24,6 +24,7 @@ use App\Models\ResearchVisit;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -352,6 +353,15 @@ final class ReadingAPageTest extends TestCase
 
         self::assertSame(PageRead::NEEDS_A_BROWSER, $this->readPage('https://app.example.test/plans')->state, 'nobody asked for the browser');
         self::assertSame([PageRead::READ, 'rendered'], [($read = $this->readPage('https://app.example.test/plans', renders: 1))->state, $read->version?->access]);
+    }
+
+    /** Other parts of the platform stand on the fakes of the client, and are answered through them as well. */
+    #[Test]
+    public function the_fakes_of_the_client_answer_the_reader_too(): void
+    {
+        Http::fake(['shop.example.test/lamp' => Http::response(self::LAMP, 200, ['Content-Type' => 'text/html']), '*' => Http::response('', 404)]);
+
+        self::assertSame([PageRead::READ, 'Lamp'], [($read = $this->readPage('https://shop.example.test/lamp'))->state, $read->version?->title]);
     }
 
     /** What a company looks for is a secret of that company, and these rows are everybody's. */

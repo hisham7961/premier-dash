@@ -142,9 +142,7 @@ final class Door
     /** In a word of ours. What a client says can hold a name inside the network or a sign-in to a proxy. */
     private static function whatBroke(Throwable $e): string
     {
-        for ($code = 0; $e !== null && $code === 0; $e = $e->getPrevious()) {
-            $code = method_exists($e, 'getHandlerContext') ? (int) ($e->getHandlerContext()['errno'] ?? 0) : 0;
-        }
+        $code = preg_match('/cURL error (\d+)/', $e->getMessage(), $said) === 1 ? (int) $said[1] : 0;
 
         return match ($code) {
             CURLE_OPERATION_TIMEOUTED => Why::TIMED_OUT,

@@ -6,8 +6,8 @@ namespace App\Domain\Research\Reading;
 
 use App\Domain\Research\Extraction\Extracted;
 use App\Domain\Research\Extraction\Extractor;
+use App\Domain\Research\Extraction\Fact;
 use App\Domain\Research\Observation;
-use App\Domain\Research\Observations;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\Way\Arrival;
@@ -115,20 +115,18 @@ final class PageKeeper
     }
 
     /**
-     * @param  list<Observation>  $observations
+     * @param  list<Fact>  $observations
      * @return list<array<string, mixed>>
      */
     private function rows(ResearchPageVersion $version, array $observations, ?ResearchPageVersion $last): array
     {
         $before = [];
 
-        foreach ($last === null ? [] : app(Observations::class)->of($last) as $one) {
-            if ($one->attribute === 'price' && $one->number !== null) {
-                $before[$one->about.$one->named.$one->currency.$one->place.$one->unit][] = $one->number;
-            }
+        foreach ($last === null ? [] : $last->observations()->where('attribute', 'price')->whereNotNull('number')->get() as $one) {
+            $before[$one->about.$one->named.$one->currency.$one->place.$one->unit][] = (string) $one->number;
         }
 
-        return array_map(static function (Observation $one) use ($version, $before): array {
+        return array_map(static function (Fact $one) use ($version, $before): array {
             $then = $before[$one->about.$one->named.$one->currency.$one->place.$one->unit] ?? [];
             $isFar = $one->attribute === 'price' && $one->number !== null && $then !== [] && array_all($then, static fn (string $price): bool => bccomp($one->number, bcmul($price, (string) self::FAR, 6), 6) > 0
                 || bccomp(bcmul($one->number, (string) self::FAR, 6), $price, 6) < 0);
@@ -137,7 +135,7 @@ final class PageKeeper
             return [
                 'research_page_version_id' => $version->id, 'item' => $one->item, 'about' => $one->about, 'named' => $one->named, 'attribute' => $one->attribute,
                 'said' => $one->said, 'number' => $one->number, 'currency' => $one->currency, 'unit' => $one->unit, 'place' => $one->place, 'language' => $one->language,
-                'starts_on' => $one->startsOn, 'ends_on' => $one->endsOn, 'published_on' => $one->publishedOn, 'nature' => $one->nature, 'method' => $one->method,
+                'happened_on' => $one->happenedOn, 'valid_until' => $one->validUntil, 'published_on' => $one->publishedOn, 'nature' => $one->nature, 'method' => $one->method,
                 'excerpt' => $one->excerpt, 'doubts' => json_encode($one->doubts), 'digest' => hash('sha256', $one->gist()), 'observed_at' => $version->observed_at,
             ];
         }, $observations);
@@ -146,7 +144,7 @@ final class PageKeeper
     /** What the page says beside its words. In which order, and in which of its parts, is no news. */
     private static function digestOf(Extracted $read): string
     {
-        $gists = array_map(static fn (Observation $one): string => $one->gist(), $read->observations);
+        $gists = array_map(static fn (Fact $one): string => $one->gist(), $read->observations);
         sort($gists);
 
         return hash('sha256', implode("\n", [$read->title, $read->publishedOn, ...array_unique($gists)]));

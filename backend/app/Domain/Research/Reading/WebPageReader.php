@@ -163,13 +163,18 @@ final class WebPageReader implements PageReader
         $no = $arrival->no ?? Barrier::byStatus($arrival);
 
         if ($no !== null) {
-            $no[0] === PageRead::FAILED ? $this->pace->wentWrong($host, $no[1], $arrival->wait()) : $this->pace->wentWell($host);
+            if ($no[0] === PageRead::FAILED && $no[1] !== Why::WAY_OUT) {
+                $this->pace->wentWrong($host, $no[1], $arrival->wait());
+            } elseif ($arrival->status > 0) {
+                $this->pace->wentWell($host);
+            }
 
             return $this->left($page, $host, $no, $arrival);
         }
 
         $this->pace->wentWell($host);
         $read = $this->extracted($arrival, $host);
+        $access = 'plain';
 
         if ($read instanceof Extracted && $read->needsAScript) {
             [$read, $arrival, $access] = $this->rendered($request, $page, $host, $arrival, $allowance);
@@ -179,7 +184,7 @@ final class WebPageReader implements PageReader
             return $this->left($page, $host, $read, $arrival);
         }
 
-        [$version, $previous, $isNew] = $this->keeper->keep($page, $host, $read, $arrival, $access ?? 'plain');
+        [$version, $previous, $isNew] = $this->keeper->keep($page, $host, $read, $arrival, $access);
         $state = $isNew ? PageRead::READ : PageRead::UNCHANGED;
         $this->keeper->note($host, $page, ResearchVisit::PAGE, [$state, null], $arrival);
 
@@ -200,7 +205,7 @@ final class WebPageReader implements PageReader
         $robots = $this->robots->of($host);
 
         return match (true) {
-            $robots === null => [PageRead::REFUSED, Why::ROBOTS_UNREADABLE],
+            is_array($robots) => $robots,
             ! $robots->allows($address->path) => [PageRead::REFUSED, Why::ROBOTS],
             default => $this->pace->turnAt($host, $robots->secondsBetween, $allowance),
         };
@@ -243,7 +248,7 @@ final class WebPageReader implements PageReader
 
         // Within one host the way on belongs to the same turn.
         return $next->host === $host->host
-            ? ($this->robots->of($host)?->allows($next->path) === true ? null : [PageRead::REFUSED, Why::ROBOTS])
+            ? ($this->robots->kept($host)?->allows($next->path) === true ? null : [PageRead::REFUSED, Why::ROBOTS])
             : $this->mayAsk($next, $this->rules->of($next->host), $allowance);
     }
 
@@ -258,6 +263,10 @@ final class WebPageReader implements PageReader
         }
 
         $read = $this->extractor->read($file->kind, $text, $arrival->address, $arrival->headers, $host->excerpt_length ?? (int) config('premier.research.excerpt_length'));
+
+        if ($read === null) {
+            return [PageRead::FAILED, Why::NOT_UNDERSTOOD];
+        }
 
         return $read->isReserved ? [PageRead::REFUSED, Why::RESERVED]
             : ($file->kind === KindOfFile::HTML ? Barrier::onPage($text, $read->wording, $read->isFree) : null) ?? $read;
@@ -296,7 +305,7 @@ final class WebPageReader implements PageReader
     {
         $this->keeper->note($host, $page, ResearchVisit::PAGE, $no, $arrival);
 
-        if (! in_array($no[0], [PageRead::PAUSED, PageRead::OVER_BUDGET], true)) {
+        if (! in_array($no[0], [PageRead::PAUSED, PageRead::OVER_BUDGET], true) && $no[1] !== Why::WAY_OUT) {
             $this->keeper->tell($page, ...$no);
         }
 

@@ -28,15 +28,20 @@ final class Extractor
 
     private const LONGEST_NAME = 500;
 
-    /** @param  array<string, string>  $headers */
-    public function read(string $kind, string $text, Address $address, array $headers, int $excerptLength): Extracted
+    /**
+     * @param  array<string, string>  $headers
+     * @return Extracted|null null where it is written so that nothing can be read out of it
+     */
+    public function read(string $kind, string $text, Address $address, array $headers, int $excerptLength): ?Extracted
     {
         $most = max(1, (int) config('premier.research.max_links'));
 
         if ($kind === KindOfFile::FEED || $kind === KindOfFile::SITE_MAP) {
             $wishes = SiteWishes::of($headers, null);
 
-            return $this->bounded(XmlFiles::read($kind, $text, $address, new Facts(min($excerptLength, $wishes->longestExcerpt ?? $excerptLength)), $most), $wishes);
+            $read = XmlFiles::read($kind, $text, $address, new Facts(min($excerptLength, $wishes->longestExcerpt ?? $excerptLength)), $most);
+
+            return $read === null ? null : $this->bounded($read, $wishes);
         }
 
         if ($kind !== KindOfFile::HTML) {
@@ -45,9 +50,7 @@ final class Extractor
 
         $page = SchemaTree::page($text);
 
-        return $page === null
-            ? new Extracted($kind, '', signs: [Extracted::NOT_ALL_READ])
-            : $this->html($page, $text, $address, $headers, $excerptLength, $most);
+        return $page === null ? null : $this->html($page, $text, $address, $headers, $excerptLength, $most);
     }
 
     /** @param  array<string, string>  $headers */
@@ -239,7 +242,7 @@ final class Extractor
 
         $asks = preg_match('/javascript|جافا ?سكر[يب]/iu', (string) $page->evaluate('string(//noscript)')) === 1;
         $isEmpty = (float) $page->evaluate('count(//*[(@id="root" or @id="app" or @id="__next" or @id="__nuxt" or @id="q-app") and normalize-space(.) = ""])') > 0;
-        $tellsMore = array_any($facts->all(), static fn (Observation $one): bool => in_array($one->method, [Observation::JSON_LD, Observation::MICRODATA], true) && $one->number !== null);
+        $tellsMore = array_any($facts->all(), static fn (Fact $one): bool => in_array($one->method, [Observation::JSON_LD, Observation::MICRODATA], true) && $one->number !== null);
 
         return ! $tellsMore && ($length < 80 || $asks || $isEmpty);
     }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Research\Extraction;
 
-use App\Domain\Research\Observation;
-
 /** What was read out of one page: its words, its facts, where it leads and what is odd about it. */
 final readonly class Extracted
 {
@@ -25,7 +23,7 @@ final readonly class Extracted
     public const NOT_ALL_READ = 'part_of_it_not_readable';
 
     /**
-     * @param  list<Observation>  $observations
+     * @param  list<Fact>  $observations
      * @param  list<array{to: string, text: ?string, rel: string, on?: ?string}>  $links
      * @param  list<string>  $signs
      */

@@ -36,14 +36,12 @@ final class RobotsDesk
         private readonly PageKeeper $keeper,
     ) {}
 
-    /** What the site says, or null where its file could not be read. */
-    public function of(ResearchHost $host): ?Robots
+    /** @return Robots|array{string, string} what the site says, or state and reason where that is not known */
+    public function of(ResearchHost $host): Robots|array
     {
-        if (! $this->isFresh($host)) {
-            $this->read($host);
-        }
+        $no = $this->isFresh($host) ? null : $this->read($host);
 
-        return $this->kept($host);
+        return $no ?? $this->kept($host) ?? [PageRead::REFUSED, Why::ROBOTS_UNREADABLE];
     }
 
     /** What is known without asking: null where nothing is, and where the file could not be read. */
@@ -63,17 +61,24 @@ final class RobotsDesk
         return $host->robots_read_at?->isAfter(now()->subMinutes($minutes)) === true;
     }
 
-    private function read(ResearchHost $host): void
+    /** @return array{string, string}|null why the site was not reached at all, which has nothing to do with its file */
+    private function read(ResearchHost $host): ?array
     {
         $address = Address::of('https://'.$host->host.'/robots.txt');
 
         if ($address === null) {
-            return;
+            return [PageRead::REFUSED, Why::NOT_AN_ADDRESS];
         }
 
         $arrival = $this->door->get($address, self::CEILING, fn (Address $next): ?array => ($why = $this->switch->whyNot()) !== null
             ? [PageRead::PAUSED, $why] : $this->rules->whyNot($next));
         $no = $arrival->no ?? Barrier::byStatus($arrival);
+
+        // Our own switch and our own way out say nothing about the site.
+        if ($no !== null && ($no[0] === PageRead::PAUSED || $no[1] === Why::WAY_OUT)) {
+            return $no;
+        }
+
         [$robots, $text] = match (true) {
             $no === null => $this->said($arrival),
             in_array($no[1], [Why::NOT_FOUND, Why::TAKEN_DOWN], true) => [ResearchHost::ROBOTS_NONE, null],
@@ -86,6 +91,8 @@ final class RobotsDesk
         if ($robots === ResearchHost::ROBOTS_UNREADABLE && ($no[0] ?? '') === PageRead::FAILED) {
             $this->pace->wentWrong($host, $no[1], $arrival->wait());
         }
+
+        return $arrival->no !== null && $arrival->status === 0 ? $no : null;
     }
 
     /** @return array{string, ?string} */

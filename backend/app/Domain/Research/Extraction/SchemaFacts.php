@@ -109,7 +109,7 @@ final class SchemaFacts
         }
 
         $currency = $offer['priceCurrency'] ?? null;
-        $more = ['startsOn' => Facts::day($offer['validFrom'] ?? null), 'endsOn' => Facts::day($offer['priceValidUntil'] ?? $offer['validThrough'] ?? null), 'place' => self::place($offer['eligibleRegion'] ?? $offer['areaServed'] ?? null)];
+        $more = ['happenedOn' => Facts::day($offer['validFrom'] ?? null), 'validUntil' => Facts::day($offer['priceValidUntil'] ?? $offer['validThrough'] ?? null), 'place' => self::place($offer['eligibleRegion'] ?? $offer['areaServed'] ?? null)];
         $prices = ['price' => $offer['price'] ?? null, 'low_price' => $offer['lowPrice'] ?? null, 'high_price' => $offer['highPrice'] ?? null];
         $isFreeAtTimes = $about === 'app';
 

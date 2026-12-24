@@ -18,12 +18,12 @@ final class XmlFiles
     private const MOST_ENTRIES = 200;
 
     /** @param  int  $mostLinks  how many addresses of a site map are kept */
-    public static function read(string $kind, string $xml, Address $address, Facts $facts, int $mostLinks): Extracted
+    public static function read(string $kind, string $xml, Address $address, Facts $facts, int $mostLinks): ?Extracted
     {
         $page = self::page($xml);
 
         if ($page === null) {
-            return new Extracted($kind, '', signs: [Extracted::NOT_ALL_READ]);
+            return null;
         }
 
         return $kind === KindOfFile::SITE_MAP ? self::siteMap($page, $address, $facts, $mostLinks) : self::feed($page, $address, $facts);
