@@ -32,7 +32,7 @@ const at = (name) => ({ path: route.path, query: { ...(route.query.entity ? { en
     <template v-if="open">
       <OpenableLink class="way" :to="at(view)">{{ word(`all.${view}`) }}</OpenableLink>
       <ResponseRecord v-if="open.of === 'response'" :id="open.id" :key="open.id" />
-      <EffectRecord v-else :id="open.id" :key="`${open.of}-${open.id}`" :of="open.of" />
+      <EffectRecord v-else :id="open.id" :key="`${open.of}-${open.id}`" :of="open.of" @chosen="router.push({ ...at('answers'), query: { ...at('answers').query, response: $event.id } })" />
     </template>
     <ChangeList v-else-if="view === 'changes'" />
     <OutlookList v-else-if="view === 'ahead'" />

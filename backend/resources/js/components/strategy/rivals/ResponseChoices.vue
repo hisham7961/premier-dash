@@ -1,7 +1,6 @@
 <script setup>
 /* What could be done about it, doing nothing first, each with what speaks against it and how one would see that it worked. Choosing one opens a task and changes nothing by itself. */
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import CenterRegion from '../CenterRegion.vue';
 import DecisionBar from '../DecisionBar.vue';
 import FactList from '../../legal/FactList.vue';
@@ -16,10 +15,11 @@ const props = defineProps({
     about: { type: Object, required: true },
     suppose: { type: Object, default: null },
 });
+/** `chosen`: with the answer that is on record now. */
+defineEmits(['chosen']);
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const center = useStrategyApi();
-const router = useRouter();
 const word = (key) => t(`strategy.rivals.answers.${key}`);
 const METRICS = ['revenue', 'gross_profit', 'margin_percent', 'qty_ordered', 'recurring_revenue'];
 const factsOf = (one) => ['downside', 'success'].map((key) => ({ key, label: word(key), value: sentenceOf(one[key], locale.value), sentence: true }));
@@ -34,7 +34,6 @@ const actsOn = (one) => (!auth.can('strategy.prepare') ? [] : [{
     ],
 }]);
 const act = (chosen, body) => center.post('/rival-responses', { ...props.about, chosen, ...body, ...(props.suppose ? { suppose: [{ volume: 0, price: 0 }, { volume: Number(props.suppose.volume), price: Number(props.suppose.price ?? 0) }] } : {}) });
-const done = (answer) => { if (answer?.data) router.push(`/strategy/changes?view=answers&response=${answer.data.id}`); };
 </script>
 
 <template>
@@ -44,7 +43,7 @@ const done = (answer) => { if (answer?.data) router.push(`/strategy/changes?view
         <h3>{{ sentenceOf(one.title, locale) }}</h3>
         <p>{{ sentenceOf(one.what, locale) }}</p>
         <FactList :facts="factsOf(one)" />
-        <DecisionBar :acts="actsOn(one)" :act="act" @done="done" />
+        <DecisionBar :acts="actsOn(one)" :act="act" @done="(answer) => $emit('chosen', answer.data)" />
       </li>
     </ol>
   </CenterRegion>

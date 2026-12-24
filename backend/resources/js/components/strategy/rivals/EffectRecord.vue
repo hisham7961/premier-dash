@@ -31,6 +31,7 @@ const props = defineProps({
     of: { type: String, required: true },
     id: { type: String, required: true },
 });
+defineEmits(['chosen']);
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.rivals.effect.${key}`, values);
 /** What somebody supposes in place of the usual cases. */
@@ -98,7 +99,7 @@ const suppose = [
       </CenterRegion>
 
       <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />
-      <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" />
+      <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" @chosen="$emit('chosen', $event)" />
     </template>
   </RecordState>
 </template>

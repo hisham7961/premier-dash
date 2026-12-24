@@ -121,7 +121,7 @@ final readonly class Outlooks
         foreach (array_slice(array_values(array_filter($prices, static fn (StrategyRivalPrice $one): bool => $one->doubts !== [])), -1) as $odd) {
             if ($odd->seen_on->greaterThan($today->subDays(60))) {
                 $found[] = self::one(StrategyRivalOutlook::ANOMALY, 'price', $item, Said::of('strategy_rivals.ahead.odd_price', [
-                    ...self::names($party, $item), 'amount' => self::amount($odd), 'currency' => $odd->currency, 'day' => $odd->seen_on->toDateString(),
+                    ...self::names($party, $item), 'amount' => self::amount($odd), 'currency' => $odd->currency, 'day' => WrittenDay::day($odd->seen_on->toDateString()),
                 ]), ['days' => 1, 'on' => $odd->seen_on->toDateString()], [Said::of('strategy_rivals.ahead.seen_once')], [Said::of('strategy_rivals.ahead.instead.misread'), Said::of('strategy_rivals.ahead.instead.mistake_of_theirs')], Confidence::of(Confidence::LOW, Said::of('strategy_rivals.ahead.in_doubt')));
             }
         }
@@ -135,7 +135,7 @@ final readonly class Outlooks
             'from' => $sure[0]->seen_on->toDateString(), 'to' => end($sure)->seen_on->toDateString(), 'currency' => $sure[0]->currency];
 
         if ($run['moves'] >= self::LEAST_MOVES) {
-            $words = [...self::names($party, $item), 'moves' => $run['moves'], 'percent' => Items::share((string) $run['percent']), 'since' => $run['since']];
+            $words = [...self::names($party, $item), 'moves' => $run['moves'], 'percent' => Items::share((string) $run['percent']), 'since' => WrittenDay::day($run['since'])];
             $way = str_starts_with((string) $run['percent'], '-') ? 'down' : 'up';
             $found[] = self::one(StrategyRivalOutlook::OBSERVED, 'price_run', $item, Said::of('strategy_rivals.ahead.run_'.$way, $words), $basis + ['moves' => $run['moves']], [], [], Confidence::of(Confidence::HIGH, Said::of('strategy_rivals.ahead.seen_on_days', ['days' => $basis['days']])));
             $found[] = self::one(StrategyRivalOutlook::HYPOTHESIS, 'price_run', $item, Said::of('strategy_rivals.ahead.may_go_on_'.$way, self::names($party, $item)), $basis + ['moves' => $run['moves']],
@@ -177,7 +177,7 @@ final readonly class Outlooks
         return self::one(
             StrategyRivalOutlook::FORECAST, 'price', $item,
             Said::of($last['lower'] === null ? 'strategy_rivals.ahead.price_expected' : 'strategy_rivals.ahead.price_expected_between', [
-                ...self::names($party, $item), 'month' => substr($last['bucket'], 0, 7), 'amount' => self::rounded($last['value'], $prices[0]->currency), 'currency' => $prices[0]->currency,
+                ...self::names($party, $item), 'month' => WrittenDay::month($last['bucket']), 'amount' => self::rounded($last['value'], $prices[0]->currency), 'currency' => $prices[0]->currency,
                 'low' => $last['lower'] === null ? '' : self::rounded($last['lower'], $prices[0]->currency), 'high' => $last['upper'] === null ? '' : self::rounded($last['upper'], $prices[0]->currency),
             ]),
             $basis + ['months' => $outlook->history->count()], $limits, [Said::of('strategy_rivals.ahead.instead.article_changed'), Said::of('strategy_rivals.ahead.instead.season')],
@@ -228,15 +228,15 @@ final readonly class Outlooks
 
         // A quarter of the distance either way is what still counts as every so often.
         if (count($starts) < self::LEAST_CAMPAIGNS || max($gaps) - min($gaps) > intdiv($mean, 2)) {
-            return [self::one(StrategyRivalOutlook::TO_WATCH, 'campaigns', null, Said::of(count($starts) === 1 ? 'strategy_rivals.ahead.one_campaign' : 'strategy_rivals.ahead.no_rhythm', [...$who, 'count' => count($starts), 'day' => $starts[count($starts) - 1]]), $basis,
+            return [self::one(StrategyRivalOutlook::TO_WATCH, 'campaigns', null, Said::of(count($starts) === 1 ? 'strategy_rivals.ahead.one_campaign' : 'strategy_rivals.ahead.no_rhythm', [...$who, 'count' => count($starts), 'day' => WrittenDay::day($starts[count($starts) - 1])]), $basis,
                 [Said::of('strategy_rivals.ahead.too_few_campaigns', ['least' => self::LEAST_CAMPAIGNS])], [], Confidence::of(Confidence::UNKNOWN, Said::of('strategy_rivals.ahead.too_few_campaigns', ['least' => self::LEAST_CAMPAIGNS])))];
         }
 
         $last = CarbonImmutable::parse($starts[count($starts) - 1]);
         [$from, $to] = [$last->addDays(min($gaps)), $last->addDays(max($gaps))];
 
-        return $to->lessThan($today) ? [self::one(StrategyRivalOutlook::TO_WATCH, 'campaigns', null, Said::of('strategy_rivals.ahead.rhythm_broken', [...$who, 'day' => $to->toDateString()]), $basis, [Said::of('strategy_rivals.ahead.no_intention')], [], Confidence::of(Confidence::UNKNOWN, Said::of('strategy_rivals.ahead.did_not_come')))]
-            : [self::one(StrategyRivalOutlook::HYPOTHESIS, 'campaigns', null, Said::of('strategy_rivals.ahead.campaigns_repeat', [...$who, 'count' => count($starts), 'days' => $mean, 'from' => $from->toDateString(), 'to' => $to->toDateString()]), $basis,
+        return $to->lessThan($today) ? [self::one(StrategyRivalOutlook::TO_WATCH, 'campaigns', null, Said::of('strategy_rivals.ahead.rhythm_broken', [...$who, 'day' => WrittenDay::day($to->toDateString())]), $basis, [Said::of('strategy_rivals.ahead.no_intention')], [], Confidence::of(Confidence::UNKNOWN, Said::of('strategy_rivals.ahead.did_not_come')))]
+            : [self::one(StrategyRivalOutlook::HYPOTHESIS, 'campaigns', null, Said::of('strategy_rivals.ahead.campaigns_repeat', [...$who, 'count' => count($starts), 'days' => $mean, 'from' => WrittenDay::day($from->toDateString()), 'to' => WrittenDay::day($to->toDateString())]), $basis,
                 [Said::of('strategy_rivals.ahead.start_seen_not_known'), Said::of('strategy_rivals.ahead.no_intention')], [Said::of('strategy_rivals.ahead.instead.chance'), Said::of('strategy_rivals.ahead.instead.stock')],
                 Confidence::of(count($starts) >= 5 ? Confidence::MEDIUM : Confidence::LOW, Said::of('strategy_rivals.ahead.even_distance', ['low' => min($gaps), 'high' => max($gaps)])), from: $from->toDateString(), to: $to->toDateString())];
     }

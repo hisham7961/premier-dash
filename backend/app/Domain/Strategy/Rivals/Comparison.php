@@ -180,7 +180,7 @@ final readonly class Comparison
             $age <= self::FRESH_DAYS || $why[] = Said::of('strategy_rivals.compare.not_seen_lately', ['days' => $age]);
 
             if ($price->valid_until !== null && $price->valid_until->toDateString() < $today) {
-                $why[] = Said::of('strategy_rivals.compare.no_longer_holds', ['day' => $price->valid_until->toDateString()]);
+                $why[] = Said::of('strategy_rivals.compare.no_longer_holds', ['day' => WrittenDay::day($price->valid_until->toDateString())]);
             }
 
             ! ($price->rate_age > 7) || $limits[] = Said::of('strategy_rivals.compare.old_rate', ['days' => $price->rate_age]);
