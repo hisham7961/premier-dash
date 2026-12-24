@@ -157,9 +157,22 @@ column by column. The page on the phone says so where somebody would look for it
 | One channel | Bringing the statistics of the account: figures or comments | The table is exported from the account on a computer and is a file there. What came of each table that was brought is on both |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
 | Decision | Writing how far a question reaches, its options with their money and levers, what is assumed and what counts for how much | Several options are weighed beside one another, and the money of one is a table of lines over months. All of it is read on the phone |
+| One guardian | What it looks for: how sensitive it is, its days, the questions it leaves out and their limits | Every limit is weighed against the usual one beside it. How it watches, a look now and the change the center suggests are on the phone |
+| Plans, one plan | Beginning a plan and writing it: its frame, themes, goals, work, calculation, assumptions and risks; linking a record to a part of it | Parts that are weighed against one another, up to twenty fields each. A draft out of a question, a new version, handing in, approving, refusing, taking back, leaving and ending, a step, a count, a task and setting a review aside are on the phone |
+| One plan: the work on its months | The bars over the months | The list says the same in words, as it does on the web for a screen reader |
+| Analyses, one analysis | Beginning one, changing a point, and points of shares, places, scenarios and capital | Figures that are copied out of a paper together with their source. A point of strengths, surroundings and forces is added on the phone, and suggestions are kept or left out |
+| Markets, one market | Adding a market and changing what it is; entering and replacing a number; costs and trying a price | A dozen fields that depend on the kind of market. A number is copied out of a report with its definition, its years and its address. What somebody said is written down on both |
+| Expansion, one paper | Writing and revising a paper, and trying other numbers on it | Its lines are a table with a column for each month |
+| Partners, one partner | Adding a business and describing it | What it handles, its risks and its contact are copied from its own pages |
+| Opportunity | Judging a side of it, with a range, a list of risks and the evidence behind it; joining two that are the same | Twelve forms, each with rows of its own, and evidence that is chosen out of what is kept |
+| Feasibility papers | Writing a paper and a new version of it | It is written part by part over the figures the server works out after each part, and kept only at the end |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
-addresses are confirmed, refused, archived and brought back on both.
+addresses are confirmed, refused, archived and brought back on both. A market is followed and set aside, a gap is
+entered and judged, a paper on going in is made ready and its open points are given out as tasks, and the ten points
+of a partner are answered on both. An opportunity is written down, moved on, put off, turned down, approved with the
+password, refused and taken back on both, and so are its next step, its tasks, its evidence, the figures somebody
+counted and what was learned. A paper is read on both and taken along as a file.
 
 Nothing of research, finds, watchlists and coverage stays on the web. On the phone research is asked for on a sheet and
 its words are shown on the page before anything leaves, what is followed stands with now and before under each other,

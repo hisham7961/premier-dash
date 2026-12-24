@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
@@ -172,7 +173,12 @@ class BooksRightsPart extends StatelessWidget {
           if (mayGive.contains(one['key'])) ('${one['key']}', nameOf(strings, one) ?? '', null),
       ], required: true),
       FormAsk.words('purpose', said('purpose'), required: true),
-      FormAsk.day('until', said('untilWhen'), hint: said('untilHint'), from: DateTime.now()),
+      FormAsk.day(
+        'until',
+        said('untilWhen'),
+        hint: said('untilHint'),
+        from: Formats.toBusiness(DateTime.now()),
+      ),
     ];
 
     return _asking(

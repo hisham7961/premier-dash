@@ -53,11 +53,13 @@ FormAsk pickAsk(
   );
 }, required: required);
 
-/// Any number of [choices]. Answered with a list of them, or null while there is none.
+/// Any number of [choices], or of what [search] finds. Answered with a list of them, or null while there
+/// is none.
 FormAsk severalAsk(
   String name,
   String label,
   List<Choice> choices, {
+  Finder? search,
   String? hint,
   bool required = false,
 }) => FormAsk.own(
@@ -68,6 +70,7 @@ FormAsk severalAsk(
     hint: hint,
     error: error,
     choices: choices,
+    search: search,
     several: true,
     chosen: [...?(value as List<Choice>?)],
     onChanged: (picked) => onChanged(picked.isEmpty ? null : picked),
@@ -400,11 +403,20 @@ class _ChooseSheetState extends State<_ChooseSheet> {
   void _press(Choice one) {
     if (!widget.several) return Navigator.of(context).pop([one]);
 
+    final wasChosen = _isChosen(one);
+    final all = [
+      for (final other in _chosen)
+        if (other.$1 != one.$1) other,
+      if (!wasChosen) one,
+    ];
     setState(
       () => _chosen = [
-        // In the order of the list, so that the same choice is always written alike.
+        // In the order of the list, so that the same choice is always written alike. What was found by
+        // its words is not in there, and follows as it was chosen.
         for (final choice in widget.choices)
-          if (_isChosen(choice) != (choice.$1 == one.$1)) choice,
+          if (all.any((other) => other.$1 == choice.$1)) choice,
+        for (final other in all)
+          if (!widget.choices.any((choice) => choice.$1 == other.$1)) other,
       ],
     );
   }

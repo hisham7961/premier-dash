@@ -1,0 +1,173 @@
+/// What is expected for the months ahead as it was first said, what came in where they are over, and how
+/// good the forecasts were.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../models/compliance.dart' show Signal;
+import '../../../../models/json.dart';
+import '../../../../models/metric.dart';
+import '../../../../models/papers.dart' show Json, rowsOf;
+import '../../../../state/app_state.dart';
+import '../../../widgets/metrics.dart';
+import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart';
+import '../../legal/compliance_pieces.dart';
+import '../strategy_page.dart';
+import 'guard_words.dart';
+
+class ForecastsScreen extends StatelessWidget {
+  const ForecastsScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) => StrategyPage(
+    page: 'strategy.forecasts',
+    auth: auth,
+    filters: filters,
+    regions: (context, subject) => [
+      ProseText(say(context, 'forecasts.subtitle'), style: Theme.of(context).textTheme.bodySmall),
+      AsyncSection<Json>(
+        load: GuardDesk(auth, filters, subject).repository.forecasts,
+        rows: 6,
+        builder: _parts,
+      ),
+    ],
+  );
+
+  static String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
+      say(context, 'forecasts.$key', args);
+
+  Widget _parts(BuildContext context, Json all) {
+    final told = rowsOf(all['forecasts']);
+    if (told.isEmpty) {
+      return RowsCard(title: _t(context, 'ahead'), empty: _t(context, 'none'));
+    }
+    // They come the latest first. What is nearest is read first of what lies ahead.
+    final ahead = [
+      for (final one in told.reversed)
+        if (one['state'] == 'waiting') one,
+    ];
+    final over = [
+      for (final one in told)
+        if (one['state'] != 'waiting') one,
+    ];
+    final names = {for (final one in told) one['metric']: figureName(context, one)};
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        RowsCard(
+          title: _t(context, 'ahead'),
+          empty: _t(context, 'aheadNone'),
+          most: 12,
+          rows: [for (final one in ahead) _ahead(context, one)],
+        ),
+        RowsCard(
+          title: _t(context, 'over'),
+          empty: _t(context, 'overNone'),
+          most: 12,
+          rows: [for (final one in over) _over(context, one)],
+        ),
+        RowsCard(
+          title: _t(context, 'reliability'),
+          note: _t(context, 'reliabilityNote'),
+          rows: [
+            for (final one in rowsOf(all['figures']))
+              RowTile(
+                title: names[one['metric']] ?? notKnown(context),
+                lines: [
+                  '${_t(context, 'checked')}: ${isolated(countOf(context, one['checked']))}',
+                  if (one['checked'] != 0)
+                    '${_t(context, 'within')}: ${isolated(countOf(context, one['within']))}',
+                  '${_t(context, 'off')}: ${one['off_on_average'] == null ? _t(context, 'tooFew') : shareIn(context, one['off_on_average'])}',
+                ],
+              ),
+          ],
+          foot: [
+            for (final key in const ['kept', 'range', 'basis'])
+              ProseText(_t(context, 'method.$key'), style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _ahead(BuildContext context, Json one) {
+    final (low, high) = (mapOrNull(one['low']), mapOrNull(one['high']));
+
+    return RowTile(
+      title: figureName(context, one),
+      lines: [spanOf(context, one['days'])],
+      children: [
+        FiguresOf(
+          [(_t(context, 'expected'), one['expected'])],
+          kind: one['kind'],
+          beneath: [
+            FigureRow(
+              start: Text(_t(context, 'range'), style: Theme.of(context).textTheme.bodySmall),
+              end: low == null || high == null
+                  ? Text(_t(context, 'noRange'), style: Theme.of(context).textTheme.bodySmall)
+                  : _Range(Metric.from(low), Metric.from(high), kind: one['kind']),
+            ),
+          ],
+        ),
+        ProseText(
+          '${_t(context, 'madeOn')}: ${isolated(dayOf(context, one['made_on']) ?? notKnown(context))}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        ProseText(
+          '${_t(context, 'basis')}: '
+          '${sayMany(context, 'forecasts.basisOf', one['months_known'])}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  Widget _over(BuildContext context, Json one) => RowTile(
+    title: figureName(context, one),
+    chips: [
+      switch (one['was_within']) {
+        true => StateChip(_t(context, 'inside'), Signal.positive),
+        false => StateChip(_t(context, 'outside'), Signal.warning),
+        _ => StateChip(sentence(context, one['state_said']) ?? notKnown(context), Signal.none),
+      },
+    ],
+    lines: [spanOf(context, one['days']), sentence(context, one['waits_for'])],
+    children: [
+      FiguresOf(
+        [(_t(context, 'expected'), one['expected']), (_t(context, 'actual'), one['actual'])],
+        kind: one['kind'],
+        beneath: [
+          FigureRow(
+            start: Text(_t(context, 'offBy'), style: Theme.of(context).textTheme.bodySmall),
+            end: Text(shareIn(context, one['off_percent'])),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+/// Between which figures the outcome is expected.
+class _Range extends StatelessWidget {
+  const _Range(this.low, this.high, {required this.kind});
+
+  final Metric low;
+  final Metric high;
+  final Object? kind;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 6,
+    children: [
+      MetricText(low, kind: kindIn(kind, low)),
+      const ExcludeSemantics(child: Text('–')),
+      MetricText(high, kind: kindIn(kind, high)),
+    ],
+  );
+}

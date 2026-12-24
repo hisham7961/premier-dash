@@ -14,6 +14,7 @@ import '../../../core/api_client.dart';
 import '../../../data/legal_choices.dart';
 import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
@@ -161,23 +162,6 @@ class Box {
 /// Whether the box [key] was answered with one of [said], for a box that hangs on it.
 bool Function(Json answers) answered(String key, Set<String> said) =>
     (answers) => said.contains((answers[key] as Choice?)?.key);
-
-/// A figure as the server reads it, or as it was typed where a comma could mean either thing: `1,5`
-/// is one and a half to one person and fifteen without its comma, so the server is left to refuse it.
-String figureTyped(String typed) {
-  final latin = String.fromCharCodes([
-    for (final code in typed.replaceAll(RegExp(r'\s'), '').runes)
-      switch (code) {
-        >= 0x0660 && <= 0x0669 => code - 0x0660 + 0x30,
-        >= 0x06f0 && <= 0x06f9 => code - 0x06f0 + 0x30,
-        0x066b => 0x2e,
-        0x066c => 0x2c,
-        _ => code,
-      },
-  ]);
-
-  return RegExp(r'^\d{1,3}(,\d{3})+(\.\d+)?$').hasMatch(latin) ? latin.replaceAll(',', '') : latin;
-}
 
 /// Why each box was not taken, by its key, and what is left to say about the whole of it.
 ///

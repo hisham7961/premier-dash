@@ -24,6 +24,11 @@ const Map<String, String> partsEn = {
   'strategy.parts.decision.reasonHint': 'Kept with the decision, for whoever looks it up later.',
   'strategy.parts.decision.done': 'Done.',
   'strategy.parts.notKnown': 'Not known',
+  'strategy.parts.says': '{name}: {value}',
+  'strategy.parts.project.phone.cashSays':
+      'Lowest in {month}, at {amount}. By {last} it comes to {end}.',
+  'strategy.parts.project.phone.cashUnknown':
+      'From {month} on it is not known, because the plan leaves an amount open.',
   'strategy.parts.severity.critical': 'Critical',
   'strategy.parts.severity.high': 'High',
   'strategy.parts.severity.medium': 'Medium',
@@ -48,6 +53,7 @@ const Map<String, String> partsEn = {
   'strategy.parts.evidence.about': 'About {days}',
   'strategy.parts.evidence.corrected': '{when}, corrected since',
   'strategy.parts.evidence.page': 'Page {n}',
+  'strategy.parts.evidence.choose.label': 'What it rests on',
   'strategy.parts.evidence.kinds.internal_figure': 'A figure of the company',
   'strategy.parts.evidence.kinds.public_observation': 'A public page',
   'strategy.parts.evidence.kinds.statement': 'Somebody of the company',
@@ -187,6 +193,11 @@ const Map<String, String> partsAr = {
   'strategy.parts.decision.reasonHint': 'يُحفظ مع القرار لمن يرجع إليه لاحقاً.',
   'strategy.parts.decision.done': 'تم.',
   'strategy.parts.notKnown': 'غير معروف',
+  'strategy.parts.says': '{name}: {value}',
+  'strategy.parts.project.phone.cashSays':
+      'الأدنى في {month} عند {amount}. وبحلول {last} يبلغ {end}.',
+  'strategy.parts.project.phone.cashUnknown':
+      'غير معروف ابتداءً من {month}، لأن الخطة تركت مبلغاً مفتوحاً.',
   'strategy.parts.severity.critical': 'حرج',
   'strategy.parts.severity.high': 'مرتفع',
   'strategy.parts.severity.medium': 'متوسط',
@@ -210,6 +221,7 @@ const Map<String, String> partsAr = {
   'strategy.parts.evidence.about': 'عن {days}',
   'strategy.parts.evidence.corrected': '{when}، وصُحّح بعد ذلك',
   'strategy.parts.evidence.page': 'صفحة {n}',
+  'strategy.parts.evidence.choose.label': 'ما يستند إليه',
   'strategy.parts.evidence.kinds.internal_figure': 'رقم من أرقام الشركة',
   'strategy.parts.evidence.kinds.public_observation': 'صفحة عامة',
   'strategy.parts.evidence.kinds.statement': 'أحد العاملين في الشركة',

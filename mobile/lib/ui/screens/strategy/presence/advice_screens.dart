@@ -5,6 +5,7 @@ library;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -387,7 +388,7 @@ class OneAdviceScreen extends StatelessWidget {
         FormAsk.choice('assigned_to', t('givenTo'), [
           for (final person in people) ('${person['id']}', calledApart(person), null),
         ], hint: t('nobody')),
-        FormAsk.day('until', t('until'), from: DateTime.now()),
+        FormAsk.day('until', t('until'), from: Formats.toBusiness(DateTime.now())),
       ],
       send: (said) async {
         await reader.repository.openTask(id, {

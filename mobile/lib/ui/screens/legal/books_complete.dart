@@ -450,7 +450,7 @@ class MonthEvidence extends StatelessWidget {
         'until',
         _said(strings, 'acceptUntil'),
         hint: _said(strings, 'acceptUntilHint'),
-        from: DateTime.now(),
+        from: Formats.toBusiness(DateTime.now()),
       ),
     ];
 
