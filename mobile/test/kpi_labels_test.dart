@@ -135,11 +135,15 @@ void main() {
 /// `app.delete` reached two delete buttons in the Reports Centre).
 void _keysExistTests() {
   test('every key a screen names is in the table', () {
-    final source = File('lib/l10n/strings.dart').readAsStringSync();
-    final declared = RegExp(
-      r"^  '([^']+)':",
-      multiLine: true,
-    ).allMatches(source).map((match) => match.group(1)!).toSet();
+    // The words of the strategic center stand in files of their own, which the tables take in.
+    final declared = {
+      for (final file in Directory('lib/l10n').listSync(recursive: true).whereType<File>())
+        for (final match in RegExp(
+          r"^  '([^']+)':",
+          multiLine: true,
+        ).allMatches(file.readAsStringSync()))
+          match.group(1)!,
+    };
 
     // The plural variants are reached by suffix, so the base key is what a screen names.
     const suffixes = ['Zero', 'One', 'Two', 'Few'];
@@ -237,6 +241,28 @@ void _builtKeysTests() {
 /// are expected
 /// to be missing from English.
 void _parityTests() {
+  Set<String> without(Set<String> arabic, Set<String> english) => {
+    for (final key in arabic.difference(english))
+      if (!key.endsWith('Zero') && !key.endsWith('Two') && !key.endsWith('Few')) key,
+  };
+
+  test('every key of the strategic center is in both tables of its file', () {
+    for (final file in Directory('lib/l10n/strategy').listSync().whereType<File>()) {
+      final tables = {
+        for (final table in RegExp(
+          r'const Map<String, String> \w+(En|Ar) = (?:<String, String>)?\{(.*?)\};',
+          dotAll: true,
+        ).allMatches(file.readAsStringSync()))
+          table.group(1)!: {
+            for (final key in RegExp(r"^  '([^']+)':", multiLine: true).allMatches(table.group(2)!))
+              key.group(1)!,
+          },
+      };
+      expect(tables['En']!.difference(tables['Ar']!), isEmpty, reason: '${file.path}, in Arabic');
+      expect(without(tables['Ar']!, tables['En']!), isEmpty, reason: '${file.path}, in English');
+    }
+  });
+
   test('every key is in both tables', () {
     final source = File('lib/l10n/strings.dart').readAsStringSync();
     Set<String> keysOf(String table) {
@@ -252,9 +278,7 @@ void _parityTests() {
 
     final english = keysOf('_en');
     final arabic = keysOf('_ar');
-    final arabicOnly = arabic
-        .difference(english)
-        .where((key) => !key.endsWith('Zero') && !key.endsWith('Two') && !key.endsWith('Few'));
+    final arabicOnly = without(arabic, english);
 
     expect(english, isNotEmpty);
     expect(english.difference(arabic), isEmpty, reason: 'missing from the Arabic table');

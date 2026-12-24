@@ -42,6 +42,9 @@ final class EncryptedInTransitTest extends TestCase
         'Domain/Odoo/ProviderFactory.php' => 'hands the connection to OdooClient and opens none',
         'Domain/Platform/SentryForwarder.php' => 'refuses by name: SentryForwarderTest::a_dsn_that_is_not_https_is_refused',
         'Domain/Platform/SentryVerifier.php' => 'the address SentryForwarder has already judged',
+        'Domain/Research/Search/SearchService.php' => 'two addresses written in the class',
+        'Domain/Research/Way/BrowserService.php' => 'the browser beside the platform, inside alone: RenderedPageTest::the_browser_is_asked_inside_and_never_where_an_account_was_let_in',
+        'Domain/Research/Way/Door.php' => 'an address of research begins with https or is none: ReadingAPageTest::an_address_that_is_not_a_public_page_is_refused_before_anything_is_asked',
     ];
 
     /**
@@ -54,6 +57,7 @@ final class EncryptedInTransitTest extends TestCase
      * @var list<string>
      */
     private const NAMES_OF_A_VOCABULARY = [
+        'http://schema.org/False',
         'http://www.w3.org/1999/xhtml', 'http://www.w3.org/1999/xlink',
         'http://www.w3.org/2001/XMLSchema', 'http://www.w3.org/2001/XMLSchema-instance',
         'http://www.xbrl.org/2003/arcrole/summation-item', 'http://www.xbrl.org/2003/instance',

@@ -10,6 +10,7 @@ use App\Domain\Research\Rules\HostRules;
 use App\Domain\Research\Way\BrowserService;
 use App\Domain\Research\Why;
 use App\Domain\Support\PublicAddress;
+use App\Domain\Support\ReservedHosts;
 use App\Models\ResearchAdapter;
 use App\Models\ResearchHost;
 use App\Models\ResearchVisit;
@@ -247,18 +248,29 @@ final class RenderedPageTest extends TestCase
     }
 
     #[Test]
+    public function the_browser_is_asked_inside_and_never_where_an_account_was_let_in(): void
+    {
+        app(ReservedHosts::class)->keep(static fn (string $host): bool => $host === '10.20.30.5');
+
+        foreach (['http://10.20.30.5:3100' => false, 'https://browser.example.com' => false, 'http://8.8.8.8:3100' => false, 'http://169.254.169.254' => false, '' => false, 'http://10.20.30.6:3100' => true, 'http://renderer:3100' => true] as $written => $is) {
+            config(['premier.research.renderer_url' => $written]);
+            self::assertSame($is, BrowserService::isSetUp(), $written);
+        }
+    }
+
+    #[Test]
     public function what_the_service_answers_is_not_believed_blindly(): void
     {
         $this->web(['shop.example.test/lamp' => ['body' => self::page('')]]);
-        config(['premier.research.renderer_url' => 'http://renderer.test']);
-        Http::fake(['renderer.test/*' => Http::response(['status' => 200, 'address' => 'https://other.example.test/lamp', 'html' => '<p>Another site</p>', 'headers' => [], 'bytes' => 10, 'milliseconds' => 5])]);
+        config(['premier.research.renderer_url' => 'http://renderer:3100']);
+        Http::fake(['renderer:3100/*' => Http::response(['status' => 200, 'address' => 'https://other.example.test/lamp', 'html' => '<p>Another site</p>', 'headers' => [], 'bytes' => 10, 'milliseconds' => 5])]);
 
         $read = $this->readPage('https://shop.example.test/lamp', renders: 1);
 
         self::assertSame([PageRead::REFUSED, Why::LED_ELSEWHERE], [$read->state, $read->reason]);
-        Http::assertSent(static fn ($sent): bool => ! str_contains($sent->url(), 'renderer.test')
+        Http::assertSent(static fn ($sent): bool => ! str_contains($sent->url(), 'renderer:3100')
             || array_keys($sent->data()) === ['address', 'agent', 'seconds', 'bytes', 'requests', 'closed']);
-        self::assertCount(1, Http::recorded(static fn ($sent): bool => str_contains($sent->url(), 'renderer.test')
+        self::assertCount(1, Http::recorded(static fn ($sent): bool => str_contains($sent->url(), 'renderer:3100')
             && array_keys($sent->data()) === ['address', 'agent', 'seconds', 'bytes', 'requests', 'closed'] && array_keys($sent['closed']) === ['hosts', 'robots']));
     }
 

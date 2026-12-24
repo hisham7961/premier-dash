@@ -31,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'legal_screen.dart';
 import 'reader_pages.dart';
+import 'strategy_still_to_come.dart';
 
 class _Store extends SecureStore {
   @override
@@ -155,7 +156,7 @@ void main() {
     test('has the same pages at the same addresses as the server', () {
       expect(pageAddresses, {
         for (final MapEntry(key: id, value: page) in serverPages.entries)
-          if (page['address'] != null) id: page['address'],
+          if (page['address'] != null && !strategyStillToCome.contains(id)) id: page['address'],
       });
     });
 

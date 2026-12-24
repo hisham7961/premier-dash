@@ -274,6 +274,7 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 | Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
+| Reviewed research about a country that the strategic center calls something clear on | 365 days | `premier.legal.research_current_days`, `LEGAL_RESEARCH_CURRENT_DAYS` | It is told with its day, as partly known, and nothing is called clear on it |
 | Shortest pause before this platform asks an authority's system about a filing again | 1 hour | `FilingSubmissions::ASKED_AGAIN_AFTER` | Each pause is as long as the filing has waited so far, and never shorter than this |
 | Longest such pause | 24 hours | `FilingSubmissions::ASKED_AGAIN_WITHIN` | The pauses grow no further. It is asked once in this time until there is a decision |
 | Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |

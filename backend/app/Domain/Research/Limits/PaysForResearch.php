@@ -19,6 +19,9 @@ interface PaysForResearch
      */
     public function pay(Errand $errand, int $micros, string $provider): int|UsedUp;
 
+    /** Nobody was asked in the end, so the price of that call counts no more. A receipt that a model took over is that model's. */
+    public function giveBack(int $receipt): void;
+
     /** Whether an approved budget allows for this source, whatever is left of it. */
     public function mayPay(Errand $errand, string $provider): bool;
 

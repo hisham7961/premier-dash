@@ -43,6 +43,12 @@ changed. `cd $W/backend && T_DIR=$PWD T_LIMIT=560 bash $S/tools/t.sh pd_<name> t
 time, since several of you share four processors. A test that stands is changed only where the owner changed what it holds, and your hand-in
 says which and why. Never weaken, skip or delete one to get on.
 
+**Before you hand in, run the guards that something new meets**, once: `tests/Architecture` and
+`tests/Feature/Access/{PermissionCatalogue,PageAccess,EncryptedInTransit}Test.php`, `tests/Feature/Odoo/{ReadOnlyGuarantee,OnlyOdooReachesInside}Test.php`,
+`tests/Feature/Platform/KeyRotationTest.php`. They ask of a table whose it is and where it is described, of a permission whether anything asks for it,
+of a page whether it answers those it is offered to, of a limit whether `docs/LIMITS.md` names it, of a connection who judges its address, of an
+encrypted column whether a new key reaches it. Only `docs/openapi.json` and the list of words may be red: the lead writes those.
+
 No screenshots and no demonstration server unless your brief says so: every page is looked at together at the end.
 
 ## 4. What has gone wrong before

@@ -336,8 +336,8 @@ final class ReadingAPageTest extends TestCase
         $owner = $this->userWith([], isOwner: true);
         $shell = ['body' => '<title>Plans</title><div id="app"></div><script src="/app.js"></script>'];
         $rendered = 0;
-        config(['premier.research.renderer_url' => 'http://renderer.test']);
-        Http::fake(['renderer.test/*' => static function () use (&$rendered) {
+        config(['premier.research.renderer_url' => 'http://renderer:3100']);
+        Http::fake(['renderer:3100/*' => static function () use (&$rendered) {
             $rendered++;
 
             return Http::response(['no' => 'busy']);

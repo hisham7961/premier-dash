@@ -11,8 +11,10 @@ use App\Domain\Navigation\Page;
 use App\Domain\Navigation\PageRegistry;
 use App\Http\Support\NoticeRows;
 use App\Models\AdviserAssignment;
+use App\Models\AppSetting;
 use App\Models\Notification;
 use App\Models\Permission;
+use App\Models\StrategyCompany;
 use App\Models\User;
 use App\Models\UserCompanyPermission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,8 +114,15 @@ final class PageAccessTest extends TestCase
 
     public function test_the_owner_has_every_page_whole_but_those_of_an_adviser(): void
     {
-        $pages = $this->pagesOf($this->userWith([], [], isOwner: true));
+        $owner = $this->userWith([], [], isOwner: true);
         $own = array_filter(PageRegistry::all(), static fn ($page): bool => ! $page->forAdvisers);
+        // The strategic center is off until the owner turns it on. What is off is said and not left out.
+        $off = array_filter($this->pagesOf($owner), static fn (array $page): bool => $page['state'] === 'off');
+        self::assertSame(array_keys(array_filter($own, static fn ($page): bool => $page->capability() === Page::STRATEGY)), array_keys($off));
+
+        AppSetting::set('strategy.center', ['on' => true, 'since' => now()->toIso8601String(), 'by' => $owner->id, 'reason' => null], 'strategy');
+        StrategyCompany::query()->create(['legal_entity_id' => $this->entityOf(null)->id, 'is_on' => true, 'turned_at' => now(), 'turned_by' => $owner->id]);
+        $pages = $this->pagesOf($owner);
 
         self::assertSame(array_keys($own), array_keys($pages));
         self::assertSame(['open'], array_values(array_unique(array_column($pages, 'state'))));
