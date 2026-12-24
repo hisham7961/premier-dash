@@ -43,6 +43,13 @@ final class StrategyPages
             new Page('strategy.incident', '/strategy/incidents/:incident', [P::STRATEGY_VIEW], ['strategy.companies.guard.incidents.show'], parts: ['acts' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.remedies', '/strategy/remediation', [P::STRATEGY_VIEW], ['strategy.companies.guard.remedies.index']),
             new Page('strategy.forecasts', '/strategy/forecasts', [P::STRATEGY_VIEW], ['strategy.companies.guard.forecasts.index']),
+            new Page('strategy.capitalOptions', '/strategy/capital-options', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE], ['strategy.companies.capital_options.index'], parts: ['write' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.capitalOption', '/strategy/capital-options/:option', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE], ['strategy.companies.capital_options.show'], parts: ['write' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.portfolio', '/strategy/portfolio', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED], ['strategy.group.overview', 'strategy.group.ground'], parts: ['export' => [P::STRATEGY_VIEW_FINANCE, P::STRATEGY_EXPORT, P::REPORTS_EXPORT]]),
+            new Page('strategy.portfolioCompare', '/strategy/portfolio/compare', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED, P::STRATEGY_VIEW_FINANCE], ['strategy.group.performance', 'strategy.group.ahead', 'strategy.group.regions'], parts: ['reports' => [P::FINANCE_VIEW_CONSOLIDATION]]),
+            new Page('strategy.portfolioCapital', '/strategy/portfolio/capital', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED, P::STRATEGY_VIEW_FINANCE], ['strategy.group.capital.index'], parts: ['write' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.portfolioRecords', '/strategy/portfolio/records', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED], ['strategy.group.records.index'], parts: ['write' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.portfolioRecord', '/strategy/portfolio/records/:record', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED], ['strategy.group.records.show'], parts: ['write' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.budget', '/strategy/budget', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.budget.show']),
             new Page('strategy.settings', '/strategy/settings', [P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], ['strategy.center.switch.show', 'strategy.center.settings.show']),
         ];

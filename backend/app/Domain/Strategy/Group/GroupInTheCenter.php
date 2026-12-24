@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Strategy\Group;
+
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Feasibility\CapitalOrder;
+use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\BriefFact;
+use App\Domain\Strategy\Contracts\BriefPart;
+use App\Domain\Strategy\Contracts\Found;
+use App\Domain\Strategy\Contracts\IsFoundBySearch;
+use App\Domain\Strategy\Contracts\PortfolioFact;
+use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\SaysWhatWaits;
+use App\Domain\Strategy\Contracts\Severity;
+use App\Domain\Strategy\Contracts\SpeaksInABrief;
+use App\Domain\Strategy\Contracts\StandsInThePortfolio;
+use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Contracts\TowerAsk;
+use App\Domain\Strategy\Contracts\TowerCard;
+use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Figures\Figure;
+use App\Domain\Strategy\Said;
+use App\Models\LegalEntity;
+use App\Models\StrategyCapitalOption;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * What a company asks capital for, where the center speaks about that company.
+ *
+ * A record of several companies is not told here: whoever looks at one of them would learn that there is another.
+ */
+final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower
+{
+    public const OPTIONS = '/strategy/capital-options';
+
+    private const MOST = 20;
+
+    public function __construct(private EntityClock $clock) {}
+
+    public function cards(TowerAsk $ask): array
+    {
+        $company = $ask->who->company;
+
+        if (! self::maySee($company, $ask->reader)) {
+            return [];
+        }
+
+        $asked = $this->asked($company);
+        $unknown = $asked->filter(static fn (StrategyCapitalOption $one): bool => OptionInFigures::of($one)->need->money() === null)->count();
+
+        return [new TowerCard(
+            'group.capital', Said::of('strategy_group.tower.capital'), $unknown > 0 ? TowerCard::WATCH : TowerCard::PLAIN,
+            Said::of('strategy_group.tower.'.match (true) {
+                $asked->isEmpty() => 'nothing_asked',
+                $unknown > 0 => 'asked_and_not_known',
+                default => 'asked',
+            }, ['count' => $asked->count(), 'unknown' => $unknown]),
+            count: $asked->count(), asOf: $this->clock->today($company)->toDateString(), link: self::OPTIONS,
+        )];
+    }
+
+    public function waiting(LegalEntity $company, User $reader): array
+    {
+        if (! self::maySee($company, $reader)) {
+            return [];
+        }
+
+        $decides = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id);
+        $zone = $this->clock->zoneOf($company)['zone'];
+
+        return $this->asked($company)->take(self::MOST)->map(static function (StrategyCapitalOption $one) use ($decides, $zone): Waiting {
+            $begins = OptionInFigures::of($one)->beginsIn($one);
+
+            return new Waiting(
+                'group.capital_option', (int) $one->id, Said::of('strategy_group.waits.option', ['title' => $one->title]), $one->act === StrategyCapitalOption::STOP ? Severity::MEDIUM : Severity::LOW,
+                CarbonImmutable::parse($one->asked_at)->setTimezone($zone)->toDateString(), self::OPTIONS.'/'.$one->id, $begins === null ? null : $begins.'-01', $decides,
+            );
+        })->values()->all();
+    }
+
+    public function find(LegalEntity $company, User $reader, string $words, int $limit): array
+    {
+        $like = '%'.addcslashes($words, '%_\\').'%';
+
+        return ! self::maySee($company, $reader) ? [] : StrategyCapitalOption::query()->where('legal_entity_id', $company->id)->where('title', 'ilike', $like)->orderByDesc('id')->limit($limit)->get()
+            ->map(static fn (StrategyCapitalOption $one): Found => new Found('capital_option', (int) $one->id, $one->title, self::OPTIONS.'/'.$one->id, Said::of('strategy_group.capital.option_states.'.$one->state)))->all();
+    }
+
+    public function part(BriefAsk $ask): ?BriefPart
+    {
+        $company = $ask->who->company;
+
+        if ($ask->reader !== null && ! self::maySee($company, $ask->reader)) {
+            return null;
+        }
+
+        $zone = $this->clock->zoneOf($company)['zone'];
+        $in = [CarbonImmutable::parse($ask->days->startDate(), $zone)->startOfDay()->utc(), CarbonImmutable::parse($ask->days->endDate(), $zone)->endOfDay()->utc()];
+        $rows = StrategyCapitalOption::query()->where('legal_entity_id', $company->id)
+            ->where(static fn (Builder $any): Builder => $any->where(static fn (Builder $its): Builder => $its->where('state', StrategyCapitalOption::ASKED)->whereBetween('asked_at', $in))
+                // One that is over is not written any more, so the day it was last touched is the day it ended.
+                ->orWhere(static fn (Builder $its): Builder => $its->whereIn('state', [StrategyCapitalOption::WENT_AHEAD, StrategyCapitalOption::TURNED_DOWN])->whereBetween('updated_at', $in)))
+            ->orderBy('id')->limit(self::MOST)->get();
+
+        return $rows->isEmpty() ? null : BriefPart::of('group', Said::of('strategy_group.brief.title'), $rows->map(static fn (StrategyCapitalOption $one): BriefFact => new BriefFact(
+            Said::of('strategy_group.brief.'.$one->state, ['title' => $one->title]), Severity::LOW,
+            CarbonImmutable::parse($one->state === StrategyCapitalOption::ASKED ? $one->asked_at : $one->updated_at)->setTimezone($zone)->toDateString(), needs: $one->needs, link: self::OPTIONS.'/'.$one->id,
+        ))->all());
+    }
+
+    public function row(LegalEntity $company, User $reader): PortfolioRow
+    {
+        // Told by what they hold and never by whether there is something, which would be half of the answer.
+        if (! self::maySee($company, $reader)) {
+            return new PortfolioRow($company, [], true);
+        }
+
+        $today = $this->clock->today($company)->toDateString();
+        $asked = $this->asked($company);
+        $needs = $asked->map(static fn (StrategyCapitalOption $one) => OptionInFigures::of($one)->need);
+        $currencies = $asked->map(static fn (StrategyCapitalOption $one): ?string => $one->plan['currency'] ?? $one->currency)->unique()->values();
+        $title = Said::of('strategy_group.capital.asked_for');
+        $fact = static fn (?Figure $figure, ?Said $why): PortfolioFact => new PortfolioFact('group.capital_asked', $title, $figure, whyNone: $why, asOf: $today, link: self::OPTIONS);
+
+        return new PortfolioRow($company, [
+            new PortfolioFact('group.capital_options', Said::of('strategy_group.capital.options_asked'), value: (string) $asked->count(), asOf: $today, link: self::OPTIONS),
+            match (true) {
+                $asked->isEmpty() => $fact(null, Said::of('strategy_group.tower.nothing_asked')),
+                $currencies->count() !== 1 || $currencies[0] === null => $fact(null, Said::of('strategy_group.capital.several_currencies')),
+                default => $fact(new Figure('group.capital_asked', CapitalOrder::together($needs->values()->all(), $currencies[0]), DateRange::of($today, $today), needs: [Permissions::STRATEGY_VIEW_FINANCE]), null),
+            },
+        ]);
+    }
+
+    private static function maySee(LegalEntity $company, User $reader): bool
+    {
+        return CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW_FINANCE, (int) $company->id);
+    }
+
+    /** @return Collection<int, StrategyCapitalOption> */
+    private function asked(LegalEntity $company): Collection
+    {
+        return StrategyCapitalOption::query()->where('legal_entity_id', $company->id)->where('state', StrategyCapitalOption::ASKED)->orderBy('asked_at')->orderBy('id')->get();
+    }
+}
