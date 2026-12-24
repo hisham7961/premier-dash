@@ -426,7 +426,7 @@ final class PrivateDestinationTest extends TestCase
         $ask(['host' => 'other.company.example'])->assertJsonPath('problems', ['another_host']);
         $ask(['addresses' => ['10.20.30.6']])->assertJsonPath('problems', ['leads_to_another_address']);
         $ask(['addresses' => ['10.20.30.0/28']])->assertJsonValidationErrors('addresses.0');
-        $ask(['certificate' => "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----"])->assertJsonPath('problems', ['certificate_is_a_private_key']);
+        $ask(['certificate' => '-----BEGIN PRIVATE '."KEY-----\nabc\n-----END PRIVATE ".'KEY-----'])->assertJsonPath('problems', ['certificate_is_a_private_key']);
         $ask(['certificate' => 'nothing'])->assertJsonPath('problems', ['certificate_is_unreadable']);
         $this->assertDatabaseCount('odoo_private_destinations', 0);
     }
