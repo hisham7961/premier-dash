@@ -166,5 +166,11 @@
         "kinds": ["keyboard"],
         "what": "\"(?:تعديل(?: المسودة)?|Edit(?: the draft)?|Change the draft)\" opens does not close by Escape",
         "why": "What was changed in the draft is not saved yet, so it asks before it goes, and the tour answers no."
+    },
+    {
+        "file": "backend/resources/js/pages/UnreachedPage.vue",
+        "kinds": ["closed"],
+        "what": "",
+        "why": "It stands only while the server does not answer, and leads on as soon as it does."
     }
 ]
