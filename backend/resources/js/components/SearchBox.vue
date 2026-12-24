@@ -10,6 +10,7 @@
  * an empty gap reads as "there are none" and that is a different, untrue statement. And it does
  * not search until there are two characters, because one character matches most of the mirror.
  */
+import { inLocale } from '../lib/bilingual.js';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { search as searchApi } from '../api/endpoints.js';
@@ -47,8 +48,10 @@ const { t, tn, locale } = useI18n();
 const terminology = useTerminologyStore();
 
 const SEARCH_TERMS = { order: 'orders', product: 'products' };
+const groupLabel = (type) => terminology.term(SEARCH_TERMS[type] ?? '', t('search.groups.' + type));
+
 /** A kind of record this client has no word for comes with the server's own. */
-const groupLabel = ({ type, label, label_ar: arabic }) => (label ? (locale.value === 'ar' && arabic) || label : terminology.term(SEARCH_TERMS[type] ?? '', t('search.groups.' + type)));
+const headingOf = (group) => (group.label ? inLocale(group, 'label', locale.value) : groupLabel(group.type));
 
 const term = ref('');
 const open = ref(false);
@@ -217,7 +220,7 @@ defineExpose({ focusField });
         >
             <section v-for="(group, groupIndex) in groups" :key="group.type" class="search__group">
                 <h3 class="search__heading">
-                    {{ groupLabel(group) }}
+                    {{ headingOf(group) }}
                     <span class="search__count">{{ group.total }}</span>
                 </h3>
                 <button
@@ -247,7 +250,7 @@ defineExpose({ focusField });
             </p>
 
             <p v-if="skipped.length > 0" class="search__skipped">
-                {{ t('search.skipped', { groups: skipped.map(groupLabel).join(locale === 'ar' ? '، ' : ', ') }) }}
+                {{ t('search.skipped', { groups: skipped.map(headingOf).join(locale === 'ar' ? '، ' : ', ') }) }}
             </p>
         </div>
     </div>

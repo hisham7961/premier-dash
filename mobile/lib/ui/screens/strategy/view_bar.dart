@@ -1,0 +1,436 @@
+/// What is in view in the center, above every page of it: the company, what the page is narrowed to, and
+/// the views somebody kept. It offers only what the page being read follows.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/api_client.dart';
+import '../../../core/formats.dart';
+import '../../../data/strategy/strategy_desk.dart';
+import '../../../l10n/countries.dart';
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show together;
+import '../../../models/json.dart';
+import '../../../state/app_state.dart';
+import '../../../state/strategy_view.dart';
+import '../../widgets/choice_menu.dart';
+import '../../widgets/primitives.dart';
+import '../legal/act_sheet.dart';
+import '../legal/legal_view.dart' show ChoiceCell;
+import 'saved_views.dart';
+import 'several_companies.dart';
+import 'strategy_modules.dart';
+
+/// What a page can be narrowed to now. Several companies have no brand and no market in common.
+Set<StrategyFilter> takenBy(StrategyModule module, {required bool several}) => {
+  for (final filter in StrategyFilter.values)
+    if (module.takes.contains(filter) && !(several && filter.isOfACompany)) filter,
+};
+
+class ViewBar extends StatefulWidget {
+  const ViewBar({
+    super.key,
+    required this.module,
+    required this.auth,
+    required this.filters,
+    required this.company,
+    required this.group,
+  });
+
+  final StrategyModule module;
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// The company in view, whether it is open or not. Null where the one a link named is not theirs.
+  final Map<String, dynamic>? company;
+
+  /// The several beside one another on a page that can show them.
+  final List<int> group;
+
+  @override
+  State<ViewBar> createState() => _ViewBarState();
+}
+
+class _ViewBarState extends State<ViewBar> with Acts {
+  /// Stands for several companies in the list of them, where every other choice is a number.
+  static const _several = 0;
+
+  /// What the profile of a company names, and whose that is.
+  Map<String, dynamic> _choices = const {};
+  int? _choicesOf;
+  int? _askedOf;
+
+  StrategyView get _view => widget.filters.strategy;
+  bool get _isSeveral => widget.group.isNotEmpty;
+  Set<StrategyFilter> get _takes => takenBy(widget.module, several: _isSeveral);
+
+  int? get _open => switch (widget.company) {
+    final row? when _view.isOpenFor(row) => idOf(row['id']),
+    _ => null,
+  };
+
+  StrategyViewRepository get _repository =>
+      StrategyViewRepository(StrategyDesk.ofCompany(widget.auth.api, _open!));
+
+  @override
+  void initState() {
+    super.initState();
+    _name();
+  }
+
+  @override
+  void didUpdateWidget(ViewBar old) {
+    super.didUpdateWidget(old);
+    _name();
+  }
+
+  /// The names of what a link narrowed the page to. Where nothing is without a name there is nothing to
+  /// ask for until somebody opens the sheet, which also says why it could not be.
+  Future<void> _name() async {
+    final isUnnamed = _takes.any(
+      (filter) => filter.isOfACompany && _view.chosen(filter) != null && _named(filter) == null,
+    );
+    if (!isUnnamed || _open == null || _askedOf == _open) return;
+    _askedOf = _open;
+    try {
+      await _read();
+      if (mounted) setState(() {});
+    } on ApiException {
+      return;
+    }
+  }
+
+  Future<void> _read() async {
+    final id = _open;
+    if (id == null || _choicesOf == id) return;
+    final choices = await _repository.choices();
+    if (id != _open) return;
+    _choices = choices;
+    _choicesOf = id;
+  }
+
+  List<Map<String, dynamic>> _of(StrategyFilter filter) => [
+    if (_choicesOf == _open)
+      for (final row in listOf(_choices[filter.name])) mapOf(row),
+  ];
+
+  Map<String, dynamic>? _named(StrategyFilter filter) {
+    final chosen = _view.chosen(filter);
+
+    return chosen?.named ??
+        _of(filter).where((row) => '${row['value']}' == chosen?.value).firstOrNull;
+  }
+
+  Future<void> _chooseCompany() async {
+    final strings = Strings.of(context);
+    final about = widget.module.about;
+    final compares =
+        about != About.company &&
+        mayCompare(widget.auth) &&
+        _view.companies.where(_view.isOpenFor).length > 1;
+    final chosen = await showChoiceSheet<int>(
+      context,
+      title: strings('strategy.web.view.company'),
+      value: _isSeveral ? _several : (widget.company == null ? null : idOf(widget.company!['id'])),
+      choices: [
+        if (about != About.group)
+          for (final row in _view.companies) (idOf(row['id']), companyTold(strings, row), null),
+        if (compares) (_several, strings('strategy.web.view.several'), null),
+      ],
+    );
+    if (chosen == null || !mounted) return;
+    if (chosen == _several) return chooseSeveral(context, widget.filters);
+
+    _view.chooseCompany(chosen, alone: about != About.company);
+    widget.filters.bringIntoView(
+      StrategyView.booksOf(_view.companies.firstWhere((row) => row['id'] == chosen)),
+    );
+  }
+
+  Future<void> _narrow() async {
+    // What a company is narrowed to is named by its profile. A failure is said on the sheet, which has
+    // the others all the same.
+    var hasFailed = false;
+    if (_takes.any((filter) => filter.isOfACompany)) {
+      final read = await act(_read);
+      hasFailed = !read;
+      if (!mounted) return;
+      setState(() => refusals = const []);
+    }
+    await showSheet<void>(
+      context,
+      _Narrowing(
+        auth: widget.auth,
+        filters: widget.filters,
+        takes: _takes,
+        of: _of,
+        hasFailed: hasFailed,
+      ),
+    );
+  }
+
+  /// Each choice in words. Where none is made, that nothing is left out.
+  List<String> _words(Strings strings) {
+    String of(StrategyFilter filter) => switch (_view.chosen(filter)) {
+      null => '',
+      final chosen when filter == StrategyFilter.country =>
+        countryName(strings, chosen.value) ?? chosen.value,
+      _ => switch (_named(filter)) {
+        final row? => legalEntityName(strings, row),
+        null => strings('strategy.web.view.chosen'),
+      },
+    };
+
+    final words = [
+      for (final filter in _takes)
+        switch (filter) {
+          StrategyFilter.days => _days(strings),
+          StrategyFilter.basis => strings(
+            widget.filters.taxBasis == 'including_tax'
+                ? 'filters.includingTax'
+                : 'filters.excludingTax',
+          ),
+          StrategyFilter.currency => widget.filters.currency ?? '',
+          _ => of(filter),
+        },
+    ].where((word) => word.isNotEmpty);
+
+    return words.isEmpty
+        ? [strings('strategy.web.view.everything')]
+        : [for (final word in words) isolated(word)];
+  }
+
+  String _days(Strings strings) {
+    final (start, end) = (widget.filters.customStart, widget.filters.customEnd);
+    if (widget.filters.preset != 'custom' || start == null || end == null) {
+      return strings('range.${widget.filters.preset}');
+    }
+    final formats = Formats(strings.locale.languageCode);
+
+    return '${formats.date(isoDay(start))} – ${formats.date(isoDay(end))}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final readsOne = widget.module.about == About.company && _view.group.isNotEmpty;
+
+    final cells = [
+      ChoiceCell(
+        label: strings('strategy.web.view.company'),
+        value: switch (widget.company) {
+          _ when _isSeveral => strings('strategy.web.view.severalNow', {
+            'companies': together(strings, [
+              for (final row in _view.companies)
+                if (widget.group.contains(row['id'])) isolated(legalEntityName(strings, row)),
+            ]),
+          }),
+          _ when widget.module.about == About.group => strings('strategy.phone.unnamed'),
+          final row? => companyTold(strings, row),
+          null => strings('strategy.phone.unnamed'),
+        },
+        onTap: _view.companies.length > 1 || widget.company == null ? _chooseCompany : null,
+      ),
+      if (_takes.isNotEmpty && (_isSeveral || _open != null))
+        ChoiceCell(
+          label: strings('strategy.web.view.shownFor'),
+          value: together(strings, _words(strings)),
+          onTap: busy ? null : _narrow,
+        ),
+      if (_open != null)
+        ChoiceCell(
+          label: strings('strategy.web.saved.title'),
+          value: strings('strategy.web.saved.${_isSeveral ? 'title' : 'keep'}'),
+          onTap: () => showSheet<void>(
+            context,
+            SavedViews(
+              module: widget.module,
+              auth: widget.auth,
+              filters: widget.filters,
+              company: _open!,
+              several: _isSeveral,
+            ),
+          ),
+        ),
+    ];
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, cell) in cells.indexed) ...[if (index > 0) const Divider(), cell],
+          if (readsOne)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              child: Text(strings('strategy.web.view.oneHere'), style: small),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a page is narrowed to, chosen together and taken up only by the button, so that a half chosen
+/// span of days asks nothing.
+class _Narrowing extends StatelessWidget {
+  const _Narrowing({
+    required this.auth,
+    required this.filters,
+    required this.takes,
+    required this.of,
+    required this.hasFailed,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final Set<StrategyFilter> takes;
+  final List<Map<String, dynamic>> Function(StrategyFilter filter) of;
+  final bool hasFailed;
+
+  StrategyView get _view => filters.strategy;
+
+  List<(String, String, String?)> _choices(Strings strings, StrategyFilter filter) {
+    if (filter == StrategyFilter.country) {
+      return [
+        for (final MapEntry(key: code, value: name) in countriesOf(strings).entries)
+          (code, name, null),
+      ];
+    }
+    if (filter == StrategyFilter.basis) {
+      return [
+        ('excluding_tax', strings('filters.excludingTax'), null),
+        ('including_tax', strings('filters.includingTax'), null),
+      ];
+    }
+    if (filter == StrategyFilter.currency) {
+      // The ones in use here, and not a list of every currency there is.
+      final used = {
+        auth.user?.reportingCurrency,
+        for (final company in filters.available) company.currency,
+        filters.currency,
+      };
+
+      return [for (final code in used.nonNulls.toList()..sort()) (code, isolated(code), null)];
+    }
+    final named = [
+      for (final row in of(filter))
+        (
+          '${row['value']}',
+          row['is_planned'] == true
+              ? strings('strategy.web.view.planned', {'market': legalEntityName(strings, row)})
+              : legalEntityName(strings, row),
+          null as String?,
+        ),
+    ];
+    final chosen = _view.chosen(filter)?.value;
+
+    return [
+      ...named,
+      // Something the profile no longer names is still what the page is narrowed by.
+      if (chosen != null && !named.any((one) => one.$1 == chosen))
+        (chosen, strings('strategy.web.view.chosen'), null),
+    ];
+  }
+
+  FormAsk _ask(Strings strings, StrategyFilter filter) {
+    final choices = _choices(strings, filter);
+
+    return FormAsk.choice(
+      filter.name,
+      strings('strategy.web.view.filters.${filter.name}'),
+      choices,
+      required: filter == StrategyFilter.basis,
+      hint: filter == StrategyFilter.basis
+          ? null
+          : strings(
+              filter.isOfACompany && choices.isEmpty && !hasFailed
+                  ? 'strategy.web.view.noneNamed'
+                  : 'strategy.web.view.any.${filter.name}',
+            ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key) => strings('strategy.web.view.$key');
+
+    return FormSheet(
+      title: t('shownFor'),
+      body: hasFailed ? t('choicesFailed') : null,
+      action: t('apply'),
+      held: {
+        'days': filters.preset,
+        'from': filters.customStart == null ? null : isoDay(filters.customStart!),
+        'to': filters.customEnd == null ? null : isoDay(filters.customEnd!),
+        'basis': filters.taxBasis,
+        'currency': filters.currency,
+        for (final filter in takes)
+          if (filter.isKeptHere) filter.name: _view.chosen(filter)?.value,
+      },
+      asks: (answers) => [
+        if (takes.contains(StrategyFilter.days)) ...[
+          FormAsk.choice('days', t('filters.days'), [
+            for (final range in [...FiltersController.presets, 'custom'])
+              (range, strings('range.$range'), null),
+          ], required: true),
+          if (answers['days'] == 'custom') ...[
+            FormAsk.day('from', t('filters.from'), required: true),
+            FormAsk.day('to', t('filters.to'), required: true),
+          ],
+        ],
+        for (final filter in takes)
+          if (filter != StrategyFilter.days) _ask(strings, filter),
+      ],
+      wrong: (name, answers) =>
+          name == 'to' &&
+              answers['days'] == 'custom' &&
+              '${answers['to'] ?? ''}'.compareTo('${answers['from'] ?? ''}') < 0
+          ? t('daysWrong')
+          : null,
+      send: (answers) async {
+        _apply(answers);
+
+        return true;
+      },
+    );
+  }
+
+  void _apply(Map<String, dynamic> answers) {
+    if (takes.contains(StrategyFilter.days)) {
+      final range = '${answers['days']}';
+      final (from, to) = (
+        DateTime.tryParse('${answers['from']}'),
+        DateTime.tryParse('${answers['to']}'),
+      );
+      if (range == 'custom' && from != null && to != null) {
+        if (range != filters.preset || from != filters.customStart || to != filters.customEnd) {
+          filters.setCustom(from, to);
+        }
+      } else if (range != filters.preset) {
+        filters.setPreset(range);
+      }
+    }
+    final basis = answers['basis'];
+    if (takes.contains(StrategyFilter.basis) && basis is String && basis != filters.taxBasis) {
+      filters.setTaxBasis(basis);
+    }
+    final currency = answers['currency'] as String?;
+    if (takes.contains(StrategyFilter.currency) && currency != filters.currency) {
+      filters.setCurrency(currency);
+    }
+    _view.narrow({
+      for (final filter in takes)
+        if (filter.isKeptHere)
+          filter: switch (answers[filter.name]) {
+            final String value when value.isNotEmpty => (
+              value: value,
+              named: of(filter).where((row) => '${row['value']}' == value).firstOrNull,
+            ),
+            _ => null,
+          },
+    });
+  }
+}

@@ -27,11 +27,15 @@ final class TasksOfTheCenterApiTest extends TestCase
 
     private const KIND = 'strategy.fixture_action';
 
+    private const OUTSIDE = 'strategy.fixture_outside';
+
     private const GIVES = Permissions::FINANCE_PLAN_CASH;
 
     private User $giver;
 
     private User $worker;
+
+    private RelatedParty $record;
 
     private int $task;
 
@@ -40,15 +44,16 @@ final class TasksOfTheCenterApiTest extends TestCase
         parent::setUp();
         $this->app->afterResolving(KindsOfWork::class, static function (KindsOfWork $kinds): void {
             $kinds->register(new KindOfWork(RelatedParty::class, self::KIND, 'An action', 'إجراء', Permissions::STRATEGY_VIEW, self::GIVES, severalAtOnce: true));
+            $kinds->register(new KindOfWork(RelatedParty::class, self::OUTSIDE, 'A step outside', 'خطوة خارجية', Permissions::STRATEGY_VIEW, self::GIVES, closesOnEvidence: true));
         });
         $this->openTheStrategy();
         $this->giver = $this->holding('ours', [Permissions::STRATEGY_VIEW, self::GIVES]);
         $this->worker = $this->holding('ours', [Permissions::STRATEGY_VIEW]);
-        $record = RelatedParty::query()->withoutLegalEntityScope()->forceCreate([
+        $this->record = RelatedParty::query()->withoutLegalEntityScope()->forceCreate([
             'legal_entity_id' => $this->ours->id, 'name' => 'Example record', 'basis' => 'control', 'provenance' => 'observed',
             'effective_from' => '2026-01-01', 'recorded_at' => now(),
         ]);
-        [$task, $problems] = $this->readingAs($this->giver, fn (): array => app(StrategyTasks::class)->open($record, self::KIND, new TaskAsk('Do it'), $this->giver, $this->worker));
+        [$task, $problems] = $this->readingAs($this->giver, fn (): array => app(StrategyTasks::class)->open($this->record, self::KIND, new TaskAsk('Do it'), $this->giver, $this->worker));
         $this->assertSame([], $problems);
         $this->task = (int) $task;
     }
@@ -68,6 +73,18 @@ final class TasksOfTheCenterApiTest extends TestCase
         $this->actingAs($this->worker)->getJson($this->at())->assertOk()->assertJsonPath('data', []);
         $this->actingAs($this->worker)->getJson($this->at('?state=settled'))->assertOk()->assertJsonPath('data.0.state', Task::DONE);
         $this->tell($this->worker, ['state' => Task::OPEN])->assertStatus(422);
+    }
+
+    #[Test]
+    public function what_is_done_outside_is_finished_only_by_saying_what_shows_it(): void
+    {
+        [$outside] = $this->readingAs($this->giver, fn (): array => app(StrategyTasks::class)->open($this->record, self::OUTSIDE, new TaskAsk('Sign it'), $this->giver, $this->worker));
+        $told = collect($this->actingAs($this->worker)->getJson($this->at('?whose=mine'))->assertOk()->json('data'))->keyBy('id');
+        $this->assertSame([true, false], [$told[$outside]['closes_on_evidence'], $told[$this->task]['closes_on_evidence']]);
+
+        $this->tell($this->worker, ['state' => Task::DONE], $outside)->assertStatus(422)->assertJsonPath('details.0.code', 'this_kind_closes_on_evidence:'.self::OUTSIDE);
+        $this->tell($this->worker, ['state' => Task::DONE, 'note' => 'Signed on 4 May, filed under the agreement.'], $outside)->assertOk()->assertJsonPath('data.state', Task::DONE);
+        $this->tell($this->worker, ['state' => Task::DONE])->assertOk();
     }
 
     #[Test]
@@ -172,9 +189,9 @@ final class TasksOfTheCenterApiTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $said */
-    private function tell(User $by, array $said): TestResponse
+    private function tell(User $by, array $said, ?int $task = null): TestResponse
     {
-        return $this->actingAs($by)->patchJson($this->at("/{$this->task}"), $said);
+        return $this->actingAs($by)->patchJson($this->at('/'.($task ?? $this->task)), $said);
     }
 
     private function at(string $path = ''): string

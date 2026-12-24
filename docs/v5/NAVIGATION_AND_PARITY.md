@@ -1,0 +1,159 @@
+# The Strategic Intelligence Center: where everything is, on the web and on the phone
+
+Both clients show the same pages under the same names, in the same groups and the same order. This file says
+how somebody gets there and what every page has around it. The web is described first; what the phone does
+otherwise is said where it differs.
+
+## How somebody gets there
+
+- **One entry.** The side menu of the web holds one entry, "Strategic Intelligence Center", in a group of its
+  own under the legal center. It opens the first page its reader may open: the control tower, where they may.
+- **Inside.** Pages stand in seven groups. A page its reader may not open is not offered, and a group with
+  nothing left in it is not drawn. The map is `backend/resources/js/lib/strategy/sitemap.js`; a page of a piece
+  is listed in `lib/strategy/pages/<piece>.js` and takes the place the map gives it.
+- **Search.** The box in the center's own navigation finds its records for the company in view, grouped by
+  kind, and its pages by name.
+- **Work that lives elsewhere.** Legal work stays in the legal center, and orders, products, invoices and
+  payments open where they always did. The center leads there and does not repeat them.
+
+| Group | Page | Address | What it answers |
+|---|---|---|---|
+| Overview | Control tower | `/strategy` | What needs attention today, over everything the reader may see |
+|  | Portfolio | `/strategy/portfolio` | The companies beside one another |
+|  | Health | `/strategy/health` | How sound the business is, and what that is made of |
+|  | Coverage | `/strategy/coverage` | What is known, what is missing and what has gone out of date |
+|  | Daily briefing | `/strategy/briefing` | What is new since yesterday |
+| Our business and brands | Onboarding | `/strategy/onboarding` | What the center still has to be told, and the questions for it |
+|  | Knowledge | `/strategy/knowledge` | What is known about the company, each statement with what it rests on |
+|  | Digital assets | `/strategy/assets` | Our sites, shops and accounts, and whether they are ours for certain |
+|  | Brands | `/strategy/brands` | Our brands and what each stands for |
+| Market intelligence | Research | `/strategy/research` | Questions put to public sources, and what came of them |
+|  | Expansion | `/strategy/expansion` | Places and activities that could be entered, with what the legal center says of them |
+|  | Markets | `/strategy/markets` | A country, a category and its demand |
+|  | Gaps | `/strategy/gaps` | What a market asks for and nobody offers |
+|  | Competitors | `/strategy/competitors` | Who competes with us, and in what |
+|  | Comparisons | `/strategy/comparisons` | Us and them, side by side |
+|  | Changes | `/strategy/changes` | What changed at them, and when it was seen |
+|  | Presence | `/strategy/presence` | How we and they show up in public |
+|  | Channels | `/strategy/channels` | Where is sold and spoken |
+|  | Reputation | `/strategy/reputation` | What is said in public |
+|  | Brand score | `/strategy/brand-score` | The score of a brand and its parts |
+|  | Watchlists | `/strategy/watchlists` | What is looked at again, and how often |
+| Opportunities and strategy | Pipeline | `/strategy/pipeline` | Opportunities and the step each is at |
+|  | Papers | `/strategy/papers` | The study behind an opportunity |
+|  | Partners | `/strategy/partners` | Whom it could be done with |
+|  | Plans | `/strategy/plans` | Strategies and their versions |
+|  | Objectives | `/strategy/objectives` | What is to be reached, and how far it is |
+|  | Initiatives | `/strategy/initiatives` | The work that leads there |
+|  | Analyses | `/strategy/analyses` | The analyses a plan rests on |
+| Business Autopilot | Guardians | `/strategy/guardians` | What is watched, and by which rule |
+|  | Incidents | `/strategy/incidents` | What was found, and what was done about it |
+|  | Forecasts | `/strategy/forecasts` | What is expected, within which bounds |
+|  | Remediation | `/strategy/remediation` | Repairs that are proposed, approved and checked |
+| Executive management | War room | `/strategy/war-room` | One matter in view of everybody it concerns |
+|  | Decisions | `/strategy/decisions` | What waits for a decision, and what was decided |
+|  | Executive office | `/strategy/office` | Tasks, meetings and follow-up |
+|  | Briefings | `/strategy/briefings` | Briefings that were written, by day and week |
+|  | Accountability | `/strategy/accountability` | Who took on what, and what became of it |
+| AI and administration | Workspace | `/strategy/workspace` | Conversations about the center |
+|  | Strategic officer | `/strategy/officer` | What the strategic officer found and proposes |
+|  | Sources | `/strategy/sources` | The public pages that are read, and by which rules |
+|  | Budget | `/strategy/budget` | What research may cost, and what it did |
+|  | Settings and permissions | `/strategy/settings` | Whether the center is on, for whom, and by which figures |
+
+A record stands behind its page and under its address, such as `/strategy/brands/12`. A page is in the
+navigation once its piece lists it; until then its address leads to the first page the reader may open. Pages
+with a place here have exactly this address, and `lib/strategy/center.test.mjs` holds this table to the map.
+
+## What every page has around it
+
+- **Above it.** The company and the days in view, the filters the page takes, and the saved views.
+- **On it.** Its answer first and the detail under it. Every figure says its days, where it comes from and as
+  of when. What is not known is said to be, and is never shown as nought.
+- **Beside a statement.** Whether it is on record, stated, seen in public, estimated or not known; how
+  confident it is and why; and what it rests on, for and against, in a sheet of its own.
+- **Beside a score.** Its parts and their weights, how much of what counts is known, and what stands in the way
+  even when the score is high.
+- **Beside a chart.** Its unit and days, a sentence saying what it shows, the same figures as a list, and how
+  to read it, folded.
+- **Lists.** Search, filters and pages are answered by the server and stand in the address.
+- **An act.** Who may not do something is told why. An act that needs approval asks for it in the approvals
+  there are already, and is carried out only after them.
+- **Waiting, empty, withheld, offline, failed, out of date.** Each is said in the same words on every page, and
+  one part of a page that fails leaves the others standing.
+
+The parts are those of `backend/resources/js/components/strategy/`; what each takes is in the README there.
+
+## What is in view
+
+- **Company.** One company is chosen above the page, among those its reader holds. One they hold in part is
+  named with the reason and not opened. The companies of Odoo behind the chosen one come into view in the rest
+  of the application as well.
+- **Several companies.** Only by asking for it, on a page that can compare, with the permission for it. What
+  was chosen elsewhere never adds companies to a comparison.
+- **Filters.** Days, activity, brand, product, category, market, country, tax and currency. A page shows those
+  it takes. What belongs to one company, such as a brand, is dropped when another is chosen.
+- **The address.** Company, days and filters stand in it, so a page can be reloaded, handed on and gone back
+  to. It gives no access: every address asks for its rights again, and the server asks again for each answer.
+- **Late answers.** An answer about the company that was left is dropped, whenever it arrives.
+- **Saved views.** A page and what it is narrowed to, under a name. They belong to one person and one company.
+
+## What stands there while no page can
+
+| State | What is said |
+|---|---|
+| The companies are being read, or could not be | Loading, no connection, or that it failed, with a way to try again |
+| No company is open to the reader | That, and who can change it |
+| The center is off | That it is off, and where to turn it on for whoever may |
+| It is off for this company | The same, by the company's name |
+| The company is held in part | Which company, and that all its books are needed |
+| The address names a company that is not theirs | That it cannot be opened, and the way to their own |
+
+The settings and the pages about the whole center open without a company, and the settings also while the
+center is off, because it is turned on there.
+
+## Languages and screens
+
+English and Arabic are written for both clients in `backend/resources/js/i18n/strategy/` and
+`mobile/lib/l10n/strategy/`, one file for each piece. On a narrow screen the groups open as a sheet, and tables
+become cards. Light, dark and the setting of the device are followed, and so is the wish for less movement.
+
+## What the phone does otherwise
+
+One entry of the menu leads into the center there too, and a page of it is listed in
+`mobile/lib/ui/screens/strategy/pages/<piece>.dart`. `strategy_frame_test.dart` compares that list with the web's,
+and `reader_pages_test.dart` the addresses with the table of the server.
+
+| What | On the web | On the phone |
+| --- | --- | --- |
+| Navigation | A list beside the page | A line at the top that says where you are and opens the list of all groups |
+| Company | A list above the page | The first line of the card above the page |
+| Several companies | A dialog with ticks | A sheet with ticks |
+| What a page is narrowed to | A dialog | A sheet, taken up only by its button |
+| Saved views | Kept, opened, deleted | Kept, opened, deleted, the same ones |
+| Search | Records of the company in view, and pages by name | The same |
+| Tables | Tables | Rows that open, or a card for each when things are compared |
+| Fields of points and grids | Drawn, with a table | Drawn, with the list under them |
+| Settings | Switches, reasons, permissions in words | The same |
+
+### What stays on the web
+
+Only forms of administration may, each named in `strategyWebOnly` (`strategy_modules.dart`) with its reason. The
+test of the frame fails where a page is on the web alone and nothing says why. There is none at present.
+
+From the settings of the center the web also leads to the companies and their books and to the providers of AI.
+Both are set up on the web alone, as before.
+
+### Android and iOS
+
+Both are built from one code, and nothing in the center asks which of the two it runs on.
+
+| What | Android | iOS |
+| --- | --- | --- |
+| Refreshing in the background | None. A page is asked again when it is opened, pulled down, or its company or filters change | The same |
+| Notices | In the list of notices of the app. A message on the lock screen needs the Firebase app of the installation and its library in the app, neither of which is there yet | The same, and an APNs key in the Firebase project |
+| Files | Kept in the cache of the app and handed over by the share sheet | The same. The cache is left out of the backups of the phone |
+| Going back | The gesture or button of the system | The swipe from the edge |
+
+A notice that names a page of the center opens it on both, after the rights and the companies of the reader are
+asked for again.

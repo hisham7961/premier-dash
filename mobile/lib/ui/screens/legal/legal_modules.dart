@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../models/records.dart' show SessionUser;
 import '../../../state/app_state.dart';
+import '../center/center.dart';
 import 'advisers_screen.dart';
 import 'approvals_screen.dart';
 import 'audit_screen.dart';
@@ -68,7 +69,7 @@ enum LegalGroup {
 /// One page of the center. Its name is `legal.modules.<name>`, the same key as on the web.
 ///
 /// Whose each page is, the server says by its [page]. Nothing here asks for a permission.
-enum LegalModule {
+enum LegalModule implements CenterPage<LegalGroup> {
   overview(LegalGroup.overview),
   status(LegalGroup.overview),
   discovery(LegalGroup.overview),
@@ -123,9 +124,14 @@ enum LegalModule {
 
   const LegalModule(this.group);
 
+  @override
   final LegalGroup group;
 
+  @override
+  String get label => 'legal.modules.$name';
+
   /// The id the server and both clients know the page by.
+  @override
   String get page => switch (this) {
     crossBorder => 'legal.cross-border',
     dataRoom => 'legal.data-rooms',
@@ -134,19 +140,15 @@ enum LegalModule {
 
   /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
   /// it to the web's own list.
+  @override
   String get address => this == overview
       ? '/legal'
       : '/legal/${name.replaceAllMapped(RegExp('[A-Z]'), (capital) => '-${capital[0]!.toLowerCase()}')}';
 
   /// The page an address belongs to: its own, or the list the record it names is on.
-  static LegalModule? at(String address) => values
-      .where(
-        (module) =>
-            address == module.address ||
-            (module != overview && address.startsWith('${module.address}/')),
-      )
-      .lastOrNull;
+  static LegalModule? at(String address) => legalCenter.at(address);
 
+  @override
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
     status => StatusScreen(auth: auth, filters: filters),
@@ -202,24 +204,21 @@ const legalWebOnly = <String, String>{
       'follows them and ends them on this app.',
 };
 
+/// The center its frame, its navigation and its search are made of.
+const legalCenter = PagesCenter<LegalGroup, LegalModule>(
+  entry: 'nav.legal',
+  title: 'legal.title',
+  groupLabels: 'legal.groups',
+  groups: LegalGroup.values,
+  pages: LegalModule.values,
+);
+
 /// What this reader can open, group by group, without the pages that are turned off for every company
 /// they can open.
-Map<LegalGroup, List<LegalModule>> legalNavigation(SessionUser? reader) {
-  final groups = <LegalGroup, List<LegalModule>>{};
-
-  for (final group in LegalGroup.values) {
-    final pages = [
-      for (final module in LegalModule.values)
-        if (module.group == group && (reader?.opens(module.page) ?? false)) module,
-    ];
-    if (pages.isNotEmpty) groups[group] = pages;
-  }
-
-  return groups;
-}
+Map<LegalGroup, List<LegalModule>> legalNavigation(SessionUser? reader) =>
+    legalCenter.navigation(reader);
 
 /// The page the one entry of the main menu leads to: the overview, or for somebody who may not open
 /// that the first page of the center they may, as the tax settings are for whoever keeps those and
 /// nothing else of it. Null for whoever may open none.
-LegalModule? wayIntoTheCenter(SessionUser? reader) =>
-    legalNavigation(reader).values.firstOrNull?.firstOrNull;
+LegalModule? wayIntoTheCenter(SessionUser? reader) => legalCenter.wayIn(reader);

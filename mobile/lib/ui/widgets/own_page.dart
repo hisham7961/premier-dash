@@ -127,7 +127,15 @@ class _ClosedPageState extends State<ClosedPage> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    if (_isOff) return const StateBlock(state: LoadState.off);
+    if (_isOff) {
+      final isOfStrategy = widget.page.startsWith('strategy.');
+
+      return StateBlock(
+        state: LoadState.off,
+        title: isOfStrategy ? strings('strategy.web.closed.offTitle') : null,
+        body: isOfStrategy ? strings('strategy.web.closed.offBody') : null,
+      );
+    }
     if (widget.auth.fromOutside) {
       final isNotGiven = widget.auth.user?.isNotGiven(widget.page) ?? false;
 

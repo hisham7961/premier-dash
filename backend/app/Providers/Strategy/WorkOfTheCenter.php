@@ -54,7 +54,7 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
 
             $board->register($kind->record, self::class, new TaskKind(
                 $kind->kind, $kind->name, $kind->nameAr, permission: $kind->permission, givenWith: $kind->givenWith,
-                severalAtOnce: $kind->severalAtOnce, namesSomebody: $kind->namesSomebody,
+                severalAtOnce: $kind->severalAtOnce, namesSomebody: $kind->namesSomebody, closesOnEvidence: $kind->closesOnEvidence,
             ));
         }
     }

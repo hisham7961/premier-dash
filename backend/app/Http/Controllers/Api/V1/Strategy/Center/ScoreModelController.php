@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Center;
 
+use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ChangeOfWeights;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Scoring\ScoreModel;
@@ -62,7 +63,7 @@ final class ScoreModelController extends Controller
         return [
             'id' => (int) $one->id, 'approval_id' => $one->approval_id === null ? null : (int) $one->approval_id, 'version' => $one->instead_of + 1,
             'weights' => $one->weights, 'least_coverage' => $one->least_coverage, 'changes' => $one->changes, 'because' => $one->because,
-            'state' => $one->state, 'by' => $one->proposedBy?->name, 'at' => $one->created_at->toIso8601String(),
+            'state' => $one->state, 'state_said' => Said::of('strategy_core.score.states.'.$one->state), 'by' => $one->proposedBy?->name, 'at' => $one->created_at->toIso8601String(),
         ];
     }
 }

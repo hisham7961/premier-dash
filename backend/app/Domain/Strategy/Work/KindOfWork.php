@@ -15,6 +15,7 @@ final readonly class KindOfWork
      * @param  string  $permission  what whoever does it has to hold, beside the company
      * @param  string  $givenWith  what it takes to give it to somebody
      * @param  bool  $namesSomebody  it has to be given to a person, and does not wait for whoever comes
+     * @param  bool  $closesOnEvidence  it is done outside, and is finished only with a paper or an address that shows it
      */
     public function __construct(
         public string $record,
@@ -25,5 +26,6 @@ final readonly class KindOfWork
         public string $givenWith,
         public bool $severalAtOnce = false,
         public bool $namesSomebody = false,
+        public bool $closesOnEvidence = false,
     ) {}
 }

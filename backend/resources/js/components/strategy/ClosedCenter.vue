@@ -35,8 +35,12 @@ const said = computed(() => ({
 
 <template>
   <StateBlock :state="said[0]" page :title="t(`strategy.web.${said[1]}`, called)" :body="t(`strategy.web.${said[2]}`)">
-    <OpenableLink v-if="['off', 'offForOne'].includes(why) && mayTurn" to="/strategy/settings">{{ t('strategy.web.closed.toSettings') }}</OpenableLink>
+    <OpenableLink v-if="['off', 'offForOne'].includes(why) && mayTurn" class="closed__way" to="/strategy/settings">{{ t('strategy.web.closed.toSettings') }}</OpenableLink>
     <UiButton v-if="why === 'choose'" size="sm" variant="primary" @click="choosing = true">{{ t('strategy.web.several.choose') }}</UiButton>
     <SeveralCompanies v-if="choosing" @close="choosing = false" />
   </StateBlock>
 </template>
+
+<style scoped>
+.closed__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+</style>

@@ -115,8 +115,10 @@ const words = computed(() => {
         <span aria-hidden="true" class="view__caret">&#9662;</span>
       </button>
     </UiField>
-    <UiButton v-if="mayCompare" class="view__saved" @click="naming = true">{{ t('strategy.web.several.choose') }}</UiButton>
-    <SavedViews class="view__saved" :page="page" :several="isSeveral" />
+    <div class="view__acts">
+      <UiButton v-if="mayCompare" @click="naming = true">{{ t('strategy.web.several.choose') }}</UiButton>
+      <SavedViews :page="page" :several="isSeveral" />
+    </div>
 
     <SeveralCompanies v-if="naming" @close="naming = false" />
     <ViewSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />
@@ -133,10 +135,10 @@ const words = computed(() => {
     margin: 0 auto;
     padding: 16px 16px 0;
 }
-.view__company { flex: 1 1 260px; max-width: 420px; }
-.view__shown { flex: 1 1 240px; max-width: 420px; }
+.view__company { flex: 1 1 190px; max-width: 420px; }
+.view__shown { flex: 1 1 190px; max-width: 420px; }
 /* Beside the two lists and not beside their labels. */
-.view__saved { margin-block-start: 26px; }
+.view__acts { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 23px; }
 /* The same boundary, height and ink as `UiSelect`, which it stands beside. */
 .view__open {
     display: flex;
@@ -158,7 +160,10 @@ const words = computed(() => {
 .view__caret { flex: none; color: var(--text-muted); }
 @media (max-width: 599px) {
     .view__company, .view__shown { flex-basis: 100%; max-width: none; }
-    .view__saved { margin-block-start: 0; }
+}
+/* Too narrow for all of it in one line, so the acts stand in a line of their own. */
+@media (max-width: 1259px) {
+    .view__acts { flex-basis: 100%; margin-block-start: 0; }
 }
 @media (min-width: 900px) {
     .view { padding: 20px 32px 0; }

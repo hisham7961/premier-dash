@@ -6,7 +6,7 @@ trap 'rm -rf "$O"' EXIT
 export DB_DATABASE=$D
 part() { local n=$1 at=$SECONDS; shift; { "$@"; [ -z "$QUICK_TIMES" ] || echo "($n: $((SECONDS - at)) s)"; } > "$O/$n" 2>&1; }
 vue()   { cd $W/backend; echo "vue:    $(node $S/tools/vuecheck.mjs $PWD | tail -1)"; node $S/tools/parity.mjs $PWD | head -20 | sed "s/^/words:  /"; node $S/tools/dupkeys.mjs $PWD/resources/js/i18n/en.js $PWD/resources/js/i18n/ar.js 2>/dev/null | head -5 | sed 's/^/twice:  /'; }
-uses()  { cd $W/backend; echo "uses:   $(php $S/tools/usescheck.php $PWD | tail -5)"; php $S/tools/ctorcheck.php $PWD/app | grep -v "new Odoo  \|new API  \|new PDF  \|problem(s)" | sed 's/^/ctor:   /'; }
+uses()  { cd $W/backend; php -d memory_limit=1G $S/tools/nearcheck.php $W/backend | grep -v 'every near name' | sed 's/^/near:   /'; echo "uses:   $(php $S/tools/usescheck.php $PWD | tail -5)"; php -d memory_limit=1G $S/tools/dupkeys.php $PWD app config lang routes database | grep -v 'no key stands twice' | sed 's/^/twice:  /'; php $S/tools/ctorcheck.php $PWD/app | grep -v "new Odoo  \|new API  \|new PDF  \|problem(s)" | sed 's/^/ctor:   /'; }
 calls() { cd $W/backend; php -d memory_limit=2G $S/tools/callcheck.php $PWD "$@" | grep -v "Detector::truncated()\|User::onlyTrashed()\|User::withTrashed()\|RateChoiceTest::\|DataQualityCoverageTest\|files, " | sed 's/^/calls:  /'; }
 callsapp()   { calls app; }
 callsrest()  { calls database routes; }
@@ -17,6 +17,7 @@ build() { cd $W/backend; npm run build 2>&1 | grep -A6 'PARSE_ERROR\|MISSING_EXP
 fresh() { bash $S/tools/fresh.sh $W/backend | sed 's/^/fresh:  /'; }
 dart()  { cd $W/mobile; echo "dart:   $(python3 $S/tools/dartdup.py | tail -1)"; [ -f .dart_tool/package_config.json ] || /opt/flutter/bin/flutter pub get --offline >/dev/null 2>&1
           /opt/flutter/bin/dart analyze lib test 2>&1 | grep -v "root\|superuser\|📎\|^  /$\|^$" | head -30 | sed 's/^/dart:   /'; }
-for n in vue uses callsapp callsrest callstests pint api build fresh dart; do part $n $n & done
+rows()  { cd $W; { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all; } 2>&1 | grep -v 'nothing wrong' | cut -c1-220 | head -12 | sed 's/^/rows:   /'; }
+for n in vue uses callsapp callsrest callstests pint api build fresh dart rows; do part $n $n & done
 wait
-cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart}
+cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart,rows}
