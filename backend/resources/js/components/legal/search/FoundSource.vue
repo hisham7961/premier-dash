@@ -42,7 +42,7 @@ const day = (value) => (value ? formatDate(value, locale.value) : words('notSaid
 const days = computed(() => [
     { key: 'published', label: words('published'), value: day(seen.value.published_on), sentence: true },
     { key: 'modified', label: words('modified'), value: day(seen.value.modified_on), sentence: true },
-    { key: 'effective', label: words('effective'), value: day(seen.value.effective_on), note: seen.value.effective_doubt && said(seen.value.effective_doubt, locale.value), sentence: true },
+    { key: 'effective', label: words('effective'), value: !seen.value.effective_on && seen.value.effective_doubt ? words('notSettled') : day(seen.value.effective_on), note: seen.value.effective_doubt && said(seen.value.effective_doubt, locale.value), sentence: true },
     { key: 'read', label: words('read'), value: seen.value.read_at ? when(seen.value.read_at) : words('notRead'), note: seen.value.not_read && said(seen.value.not_read, locale.value), sentence: true },
 ]);
 
@@ -115,7 +115,7 @@ const form = computed(() => doing.value && {
   <PageSection :title="words('days')">
     <div class="boxed">
       <FactList :facts="days" />
-      <div v-if="seen.effective_quote" class="from"><p>{{ words('quoted') }}</p><QuoteText :passage="{ quote: seen.effective_quote }" /></div>
+      <div v-if="seen.effective_quote" class="from"><p>{{ words(seen.effective_on ? 'quoted' : 'quotedDoubt') }}</p><QuoteText :passage="{ quote: seen.effective_quote }" /></div>
     </div>
   </PageSection>
 

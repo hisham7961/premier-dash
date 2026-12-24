@@ -8404,6 +8404,8 @@ export default {
                 notSaid: 'لا يذكره النص',
                 notRead: 'لم يُقرأ بعد',
                 quoted: 'أُخذ يوم السريان من هذه الجملة',
+                quotedDoubt: 'هذه هي الجملة التي تتكلم عنه',
+                notSettled: 'غير محسوم',
                 how: 'كيف وُجد',
                 publisher: 'من ينشر هناك',
                 came: 'وُجد عن طريق',

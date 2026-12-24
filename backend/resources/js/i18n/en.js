@@ -7925,6 +7925,8 @@ export default {
                 notSaid: 'The text does not say',
                 notRead: 'Not read yet',
                 quoted: 'The day it takes effect was read from this sentence',
+                quotedDoubt: 'This is the sentence that speaks of it',
+                notSettled: 'Not settled',
                 how: 'How it was found',
                 publisher: 'Who publishes there',
                 came: 'Found by',
