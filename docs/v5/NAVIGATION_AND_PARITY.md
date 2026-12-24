@@ -58,7 +58,7 @@ otherwise is said where it differs.
 |  | Briefings | `/strategy/briefings` | Briefings that were written, by day and week |
 |  | Accountability | `/strategy/accountability` | Who took on what, and what became of it |
 | AI and administration | Workspace | `/strategy/workspace` | Questions about one company, and what was asked about it before |
-|  | Strategic officer | `/strategy/officer` | How it stands, what it did day by day, what it may do and its mandate |
+|  | Strategy adviser | `/strategy/officer` | How it stands, what it did day by day, what it may do and its mandate |
 |  | Sources | `/strategy/sources` | The public pages that are read, and by which rules |
 |  | Budget | `/strategy/budget` | What research may cost, and what it did |
 |  | Settings and permissions | `/strategy/settings` | Whether the center is on, for whom, and by which figures |
