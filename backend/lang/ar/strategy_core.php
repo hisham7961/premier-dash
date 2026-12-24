@@ -62,6 +62,20 @@ return [
         'merged' => 'مكرّر لطرف آخر',
     ],
 
+    // Why somebody who was found is not put into the book, or is looked at twice.
+    'party_is_ours' => [
+        'address' => 'هذا العنوان من عناويننا.',
+        'number' => 'هذا الرقم رقمنا.',
+        'name' => 'هذا اسمنا أو اسم إحدى علاماتنا.',
+        'company' => 'هذه :name، وهي من شركاتنا.',
+        'excluded' => 'ملف الشركة يستبعده.',
+        'only_named_like_it' => 'له اسم من أسمائنا وعنوان أو رقم خاص به، فيلزم أن ينظر أحد هل هو لنا.',
+    ],
+    'party_may_be' => [
+        'same_site' => 'لهما الموقع نفسه.',
+        'same_name' => 'لهما الاسم نفسه.',
+    ],
+
     'sections' => [
         'identity' => 'الهوية',
         'activities' => 'الأنشطة',

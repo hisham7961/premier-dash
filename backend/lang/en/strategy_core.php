@@ -67,6 +67,20 @@ return [
         'merged' => 'The same as another',
     ],
 
+    // Why somebody who was found is not put into the book, or is looked at twice.
+    'party_is_ours' => [
+        'address' => 'This address is one of ours.',
+        'number' => 'This number is ours.',
+        'name' => 'This is our own name or one of our own brands.',
+        'company' => 'This is :name, another of our companies.',
+        'excluded' => 'The company profile leaves it out.',
+        'only_named_like_it' => 'It has a name of ours and an address or number of its own. Somebody has to look whether it is ours.',
+    ],
+    'party_may_be' => [
+        'same_site' => 'Both have the same site.',
+        'same_name' => 'Both go by the same name.',
+    ],
+
     'sections' => [
         'identity' => 'Identity',
         'activities' => 'Activities',
