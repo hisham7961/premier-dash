@@ -257,6 +257,8 @@ void main() {
     await _openSheet(tester, filters);
 
     await _takeAccount(tester, 'Premier Group');
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
     await tester.pumpAndSettle();
 
@@ -307,6 +309,34 @@ void main() {
 
     expect(filters.companyIds, {1, 2, 3});
     expect(filters.query['companies'], [1, 2, 3]);
+  });
+
+  testWidgets('several companies together are added up, and a business kept twice is named', (
+    tester,
+  ) async {
+    const added =
+        'What these companies have is added up as it stands. What they sold to each other is still in it.';
+    final filters = _twoAccounts()
+      ..canCombine = true
+      ..keptTwice = const [(one: 1, other: 3)]
+      ..companyIds = {1};
+    await _openSheet(tester, filters);
+    expect(find.text(added), findsNothing, reason: 'one company alone is nothing added up');
+
+    await _takeAccount(tester, 'Premier Group');
+    expect(find.text(added), findsOneWidget);
+    expect(find.textContaining('look like one business'), findsNothing);
+
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Nahda Trading'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Nahda Trading'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        '${isolated('Cedarline')} and ${isolated('Nahda Trading')} look like one business kept in two Odoo accounts. '
+        'Together, its figures are counted twice.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a reader who may not combine chooses between companies', (tester) async {

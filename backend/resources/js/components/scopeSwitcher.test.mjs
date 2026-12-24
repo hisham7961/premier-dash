@@ -34,7 +34,7 @@ globalThis.sessionStorage = {
     setItem(_key, value) { this._v = value; },
 };
 
-const { companyGroups, activeConnectionName } = await import('../stores/filters.js');
+const { companyGroups, activeConnectionName, keptTwiceAmong } = await import('../stores/filters.js');
 
 const COMPONENTS = dirname(fileURLToPath(import.meta.url));
 const SHEET = readFileSync(join(COMPONENTS, 'DateFilterSheet.vue'), 'utf8');
@@ -109,6 +109,17 @@ test('one account is one group, which is what draws no heading at all', () => {
 
     assert.equal(groups.length, 1, 'a heading that is always the same word is noise');
     assert.deepEqual(groups[0].companies.map((c) => c.id), [1, 2]);
+});
+
+test('two chosen companies that look like one business kept in two accounts are named, and no others', () => {
+    const pairs = [{ company_id: 1, other_company_id: 3 }];
+
+    assert.deepEqual(keptTwiceAmong(pairs, BOTH, [1, 2, 3]), [{ one: 'Cedarline', other: 'Nahda Trading' }]);
+    assert.deepEqual(keptTwiceAmong(pairs, BOTH, [1, 2]), [], 'one of the two is not chosen');
+    assert.deepEqual(keptTwiceAmong(pairs, PREMIER, [1, 3]), [], 'one of the two is not theirs to see');
+    assert.deepEqual(keptTwiceAmong(undefined, BOTH, [1, 3]), [], 'a server of the release before says nothing of it');
+    assert.match(SHEET, /v-if="companies\.length > 1"[^>]*>\{\{ t\('filters\.addedUp'\) \}\}/);
+    assert.match(SHEET, /keptTwiceAmong\(auth\.user\?\.companies_kept_twice, auth\.companies, companies\.value\)/);
 });
 
 test('two accounts that happen to share a name stay two groups', () => {

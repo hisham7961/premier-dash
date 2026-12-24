@@ -12,6 +12,7 @@ use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Navigation\PageAccess;
+use App\Http\Support\Consolidation\KeptTwice;
 use App\Http\Support\EngagementView;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -103,7 +104,9 @@ class UserResource extends JsonResource
                 'last_login_at' => $this->last_login_at?->toIso8601String(),
             ],
             // What the switcher offers, under the Odoo account each belongs to.
-            'companies' => CompanySummaryResource::collection($scope->choicesFor($this->resource)),
+            'companies' => CompanySummaryResource::collection($companies = $scope->choicesFor($this->resource)),
+            // Two of them that look like one business: chosen together, its figures are counted twice.
+            'companies_kept_twice' => app(KeptTwice::class)->among($companies),
             /*
              * Whose figures a request that names no company is answered with: the company this
              * reader last chose, or their first. Said here because neither client could know.

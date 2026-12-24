@@ -673,6 +673,7 @@ class SessionUser {
     this.onShow,
     required this.companies,
     this.selectedCompanyIds = const [],
+    this.companiesKeptTwice = const [],
     required this.mustChangePassword,
     required this.twoFactorEnabled,
     this.recoveryCodesLeft,
@@ -735,6 +736,10 @@ class SessionUser {
   /// The ones a request that names no company is answered for: the reader's last choice, or
   /// their first company. Empty from a server too old to say.
   final List<int> selectedCompanyIds;
+
+  /// Pairs of [companies] that look like one business kept in two Odoo accounts. Shown together, its
+  /// figures are counted twice.
+  final List<({int one, int other})> companiesKeptTwice;
   final bool mustChangePassword;
   final bool twoFactorEnabled;
 
@@ -841,6 +846,7 @@ class SessionUser {
       permissions: {for (final key in listOf(chosen?['permissions'])) '$key'},
       companies: companies,
       selectedCompanyIds: selectedCompanyIds,
+      companiesKeptTwice: companiesKeptTwice,
       mustChangePassword: mustChangePassword,
       twoFactorEnabled: twoFactorEnabled,
       recoveryCodesLeft: recoveryCodesLeft,
@@ -965,6 +971,10 @@ class SessionUser {
       selectedCompanyIds: ((user['selected_company_ids'] as List?) ?? const [])
           .whereType<int>()
           .toList(),
+      companiesKeptTwice: [
+        for (final pair in listOf(user['companies_kept_twice']).map(mapOf))
+          (one: idOf(pair['company_id']), other: idOf(pair['other_company_id'])),
+      ],
       mustChangePassword: security['must_change_password'] == true,
       twoFactorEnabled: security['two_factor_enabled'] == true,
       recoveryCodesLeft: (security['recovery_codes_left'] as num?)?.toInt(),
