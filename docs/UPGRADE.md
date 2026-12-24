@@ -299,6 +299,10 @@ Figures and pages that read differently after this release, each with its reason
   expenses has used are lower by it. The Data Quality Center says for each company how much it is. Give the accounts a
   type in Odoo, or propose a kind under Finance, Expense accounts without a kind. That takes two people and two
   new permissions, `finance.classify_accounts` and `finance.approve_classification`, which no role is given.
+- **Long files.** A register of more than 3,000 lines and a package of evidence are written by a worker, on the
+  lane `exports`. Whoever asks is told so at once and finds the file among the exports when it is there. While no
+  worker runs on that lane it waits.
+- **Alerts about a target.** One that is open on the day of the upgrade is announced once more.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ### The invoice lines that have to be read again
