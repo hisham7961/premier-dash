@@ -212,6 +212,12 @@ final class RecordPage
         return $path.(str_contains($path, '?') ? '&' : '?').'entity='.$legalEntityId;
     }
 
+    /** The books of a company, where what is recorded in them is reviewed and approved. */
+    public static function booksOf(int $legalEntityId): string
+    {
+        return self::PAGES[LegalEntity::class].$legalEntityId.'/money';
+    }
+
     /** One engagement as whoever gave it reads it. The adviser has pages of their own. */
     public static function engagement(int $legalEntityId, int $id): string
     {

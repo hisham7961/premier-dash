@@ -482,7 +482,7 @@ final class Inbox
                 'entity_id' => $entity,
                 'company_id' => null,
                 'place_id' => null,
-                'link' => '/legal/entities/'.$entity.'/money',
+                'link' => RecordPage::booksOf($entity),
                 'title' => ['en' => $say('en'), 'ar' => $say('ar')],
                 'is_title_withheld' => false,
                 'about' => null,
