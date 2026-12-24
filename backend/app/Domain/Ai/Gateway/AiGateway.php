@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Gateway;
 
 use App\Domain\Support\PrivateHost;
+use App\Domain\Support\ReservedHosts;
 use Carbon\CarbonImmutable;
 
 /**
@@ -320,6 +321,11 @@ final class AiGateway
         // behind one password. A service of the same deployment (`http://litellm:4000`) is private too.
         if (! PrivateHost::is($host)) {
             return ['ok' => false, 'why' => 'the gateway must be on a private network'];
+        }
+
+        // An address inside that was opened for one Odoo account is that account's alone.
+        if (app(ReservedHosts::class)->has($host)) {
+            return ['ok' => false, 'why' => 'that address was opened for something else'];
         }
 
         if (in_array($port, self::SENSITIVE_PORTS, true)) {

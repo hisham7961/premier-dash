@@ -163,6 +163,11 @@ then the old containers may already have been replaced. That is why section 2 ru
   with every kind of record, the platform asks by itself with the next readings, with the workers running.
   It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **An outgoing proxy.** Requests to Odoo, to official sources, to monitoring, push and sign-in go straight to the
+  address that was judged, and `HTTPS_PROXY` is not used for them. A server that reaches the internet only through
+  a proxy needs a way out for these.
+- **An Odoo inside your own network** stays refused until the server's file allows it and people open its one
+  address: [PRIVATE_ODOO.md](PRIVATE_ODOO.md). Nothing is to be done where every Odoo has a public address.
 - **An Odoo other than 19.** Each release is asked for what it has under the names it uses itself, from this
   release of the platform on. What an older Odoo has under another name is read again by itself with the next
   readings, and what it does not say at all is unknown and no longer nought. Its page under Administration,

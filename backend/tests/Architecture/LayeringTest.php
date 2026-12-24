@@ -138,6 +138,7 @@ final class LayeringTest extends TestCase
     {
         $allowed = [
             'Http/Controllers/Api/V1/Admin/OdooConnectionController.php',
+            'Http/Controllers/Api/V1/Admin/OdooPrivateDestinationController.php',
             'Http/Controllers/Api/V1/Admin/SyncController.php',
             'Http/Middleware/OdooRequestGuard.php',
         ];

@@ -44,11 +44,17 @@ const rights = computed(() => ['may_change', 'may_not_read', 'unanswered']
     .filter((group) => group.models.length > 0));
 
 /** What the button of the next step leads to. A key that is there and lacks its login is not installed again. */
-const todo = computed(() => (next.value?.reason === 'this_odoo_signs_in_with_a_login' ? 'protocol' : next.value?.key));
+const ELSEWHERE = {
+    this_odoo_signs_in_with_a_login: 'protocol',
+    somebody_opened_this_address_inside_the_network: 'inside',
+    this_address_inside_the_network_is_not_open_yet: 'inside',
+};
+const todo = computed(() => ELSEWHERE[next.value?.reason] ?? next.value?.key);
 
 /** What it says. None while what it waits for is being read. */
 const act = computed(() => {
     switch (todo.value) {
+        case 'inside': return t('admin.odoo.setup.act.inside');
         case 'host_authorized': return t('admin.odoo.setup.act.authorise');
         case 'host_approved': return t('admin.odoo.approval.approve');
         case 'credential': return t('admin.odoo.installKey');

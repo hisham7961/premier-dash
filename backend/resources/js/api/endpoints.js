@@ -409,6 +409,14 @@ export const admin = {
     /* And the narrower one: which account may use a host the installation already allows. */
     approveOdooHost: (id, payload) => api.post(`/admin/odoo/${id}/host-approval`, payload),
     revokeOdooHostApproval: (id, payload) => api.delete(`/admin/odoo/${id}/host-approval`, { body: payload }),
+
+    /* An Odoo inside the company's own network: one address for one account. The server's file allows it, and no route here does. */
+    odooPrivate: (id, options) => api.get(`/admin/odoo/${id}/private-destination`, options),
+    askOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination`, payload),
+    approveOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination/approval`, payload),
+    testOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination/test`, payload),
+    openOdooPrivate: (id, payload) => api.post(`/admin/odoo/${id}/private-destination/activation`, payload),
+    closeOdooPrivate: (id) => api.delete(`/admin/odoo/${id}/private-destination`),
     createOdooConnection: (payload) => api.post('/admin/odoo', payload),
     // What an account holds locally, read before it is removed — the two answers in
     // ConnectionRetention are a decision made with the numbers in hand rather than a click.

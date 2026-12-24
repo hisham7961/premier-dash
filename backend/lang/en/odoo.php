@@ -127,6 +127,8 @@ return [
             'the_base_url_names_no_host' => 'This account has no server address yet.',
             'somebody_authorised_this_host_here' => 'Somebody has authorised this address for the installation by name.',
             'the_server_itself_allows_this_host' => 'The settings of the server itself allow this address. Nobody has authorised it here by name.',
+            'somebody_opened_this_address_inside_the_network' => 'Somebody opened this address inside the network for this account.',
+            'this_address_inside_the_network_is_not_open_yet' => 'This address inside the network was asked for and is not open yet. It has to be approved, tested and opened below.',
             'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it on the Odoo accounts page. No file on the server needs editing.',
             'the_port_is_not_allowed_on_this_host' => 'This installation may reach that host, but not the port in this account\'s address. Allow the port with the host on the Odoo accounts page. No file on the server needs editing.',
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
@@ -207,6 +209,59 @@ return [
         'being_read' => ':account is being read right now. A comparison begun now would compare books that are still being written.',
     ],
 
+    // An Odoo inside the company's own network.
+    'private' => [
+        'not_saved' => 'Nothing was changed.',
+        'refused' => [
+            'private_destination_off' => 'The server does not allow the address of [:host] inside the network, or no longer does. Nothing was sent.',
+            'private_destination_not_approved' => 'The address of [:host] inside the network was asked for and is not open yet. Nothing was sent.',
+            'private_destination_changed' => '[:host] leads to another address than the one that was approved. Nothing was sent.',
+            'private_destination_revoked' => 'The way to [:host] inside the network was closed or has run out. Nothing was sent.',
+        ],
+        'ranges' => [
+            'not_a_range' => 'This cannot be read as a range. Write it like 10.20.30.0/28, or 10.20.30.15/32 for one address.',
+            'too_wide' => 'This names more than 256 addresses. Write a range of /24 or smaller, or /120 or smaller for IPv6.',
+            'not_a_private_range' => 'This is not a range that company networks are numbered from.',
+            'holds_what_is_never_reached' => 'An address in this range answers cloud servers about themselves and is never reached. Write a smaller range.',
+        ],
+        'test' => [
+            'passed' => 'Odoo answered at this address with a certificate that is trusted.',
+            'no_odoo_there' => 'Something answered at this address, and it was not an Odoo.',
+        ],
+        'problems' => [
+            'switched_off' => 'The server does not allow an address inside a private network. Whoever runs the server sets that in its settings file; no page can.',
+            'another_host' => 'That is not the host in the address of this account. Correct the address of the account first.',
+            'another_request' => 'This request was replaced or the address of the account has changed. Read it again before you decide.',
+            'closed_already' => 'Nothing is open here any more. Ask for the address again.',
+            'already_approved' => 'This request has been approved already.',
+            'already_open' => 'This address is open already.',
+            'not_approved' => 'Nobody has approved this address yet.',
+            'not_tested' => 'Test the connection first. A test that passed counts for 24 hours.',
+            'asked_for_it_yourself' => 'You asked for this address, so somebody else who may approve it decides.',
+            'not_https' => 'The address has to begin with https and carry no name or password.',
+            'host_is_no_name' => 'Give the account a full host name with a dot, like erp.company.example. A certificate is checked against that name.',
+            'port_of_another_service' => 'This port belongs to databases, remote administration or another service. An Odoo is not there.',
+            'leads_nowhere' => 'This server finds no address for that name. Its name service, or its hosts file, has to know it.',
+            'leads_to_another_address' => 'The name leads to an address that is not among the ones you named. Every address it leads to has to be named.',
+            'outside_the_servers_ranges' => 'The address lies outside the ranges the server allows.',
+            'not_of_a_company' => 'This address is this machine itself, a public one, or another kind that is never opened here.',
+            'metadata' => 'This address answers cloud servers about themselves. It is never reached.',
+            'this_server' => 'This address is the server the platform runs on. It is never reached.',
+            'beside_this_server' => 'This address stands in the network of the platform\'s own services. Whoever runs the server can name it alone, with /32 or /128, where an Odoo or a gateway stands there.',
+            'own_service' => 'A service of the platform itself answers at this address. It is never reached.',
+            'certificate_is_a_private_key' => 'What you pasted holds a private key. It was not kept. Paste the certificate alone, and treat that key as known to others.',
+            'certificate_is_unreadable' => 'No certificate could be read. Paste it whole, with the lines that begin and end it.',
+            'certificate_has_ended' => 'This certificate has ended. Paste the one that is in use.',
+            'certificate_is_a_chain' => 'Paste either the certificate of the server alone or that of your own authority, not both.',
+            'certificate_names_another_host' => 'This certificate is not for the host of this account.',
+            'dns_failure' => 'This server finds no address for that name any more. Nothing was opened.',
+            'private_destination_off' => 'The server no longer allows this address. Nothing was opened.',
+            'private_destination_changed' => 'The name leads to another address than the one that was approved. Ask again with the new one.',
+            'private_destination_revoked' => 'Nothing is open here any more. Ask for the address again.',
+            'private_destination_not_approved' => 'Nobody has approved this address yet.',
+        ],
+    ],
+
     'failure' => [
         /*
          * One entry per category `App\\Domain\\Sync\\SyncFailure` can report. `title` says what
@@ -228,7 +283,23 @@ return [
         ],
         'address_not_public' => [
             'title' => 'The server address leads into a private network',
-            'fix' => 'Give the address at which this Odoo can be reached from the internet. This installation opens no address inside a private network, whoever has authorised it, because a mistyped address could otherwise reach a server nobody meant. Nothing was sent.',
+            'fix' => 'Give the address at which this Odoo can be reached from the internet. Where it stands inside your own network, the server can allow one such address for one account, which is then asked for and approved under Odoo inside your own network. Nothing was sent.',
+        ],
+        'private_destination_off' => [
+            'title' => 'The server does not allow this address inside the network',
+            'fix' => 'Whoever runs the server allows it in the settings file of the server, by a switch and by naming where such an address may lie. No page can do it. Nothing was sent.',
+        ],
+        'private_destination_not_approved' => [
+            'title' => 'This address inside the network is not open yet',
+            'fix' => 'It was asked for. On the page of this account it has to be approved, tested and opened. Nothing was sent.',
+        ],
+        'private_destination_changed' => [
+            'title' => 'The server moved to another address inside the network',
+            'fix' => 'The name leads to an address nobody approved. Give the server a fixed address, or ask for the new one and have it approved. It is never followed by itself. Nothing was sent.',
+        ],
+        'private_destination_revoked' => [
+            'title' => 'The way to this address inside the network is closed',
+            'fix' => 'Somebody closed it, or its time ran out. Ask for the address again on the page of this account. An address on the internet is authorised as a host instead. Nothing was sent.',
         ],
         'forbidden_method' => [
             'title' => 'This platform refused to send that request',

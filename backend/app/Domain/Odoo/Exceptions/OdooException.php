@@ -26,6 +26,7 @@ class OdooException extends RuntimeException
      */
     private const CLOSER = [
         'company_scope', 'endpoint_missing', 'server_unavailable', 'host_not_approved', 'dns_failure', 'address_not_public',
+        'private_destination_off', 'private_destination_not_approved', 'private_destination_changed', 'private_destination_revoked',
     ];
 
     /** The name the advice for this refusal is kept under. Usually the code. */

@@ -1,0 +1,46 @@
+# The gateway in front of an Odoo that stands inside the company's own network. docs/PRIVATE_ODOO.md §5.
+#
+# One upstream, and of it only what the platform reads: the addresses at which Odoo answers programs. The
+# pages of Odoo, its login and its files are not behind this, so whoever got this far would still not see them.
+
+log_format combined_without_query '$remote_addr [$time_local] "$request_method $uri" $status $body_bytes_sent';
+limit_req_zone $binary_remote_addr zone=reading:1m rate=20r/s;
+
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_certificate     /etc/nginx/certificates/gateway.pem;
+    ssl_certificate_key /etc/nginx/certificates/gateway.key;
+    return 444;
+}
+
+server {
+    listen 443 ssl;
+    server_name ${ODOO_GATEWAY_NAME};
+    server_tokens off;
+
+    # The certificate of the gateway carries Odoo's own name, from the company's own authority.
+    ssl_certificate     /etc/nginx/certificates/gateway.pem;
+    ssl_certificate_key /etc/nginx/certificates/gateway.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    client_max_body_size 256k;
+
+    # The path without the query, which can carry a name of a database.
+    access_log /dev/stdout combined_without_query;
+    error_log  /dev/stderr warn;
+
+    location /json/2/ { include /etc/nginx/conf.d/upstream/odoo.conf; }
+    location = /jsonrpc { include /etc/nginx/conf.d/upstream/odoo.conf; }
+    location = /xmlrpc/2/common { include /etc/nginx/conf.d/upstream/odoo.conf; }
+    location = /xmlrpc/2/object { include /etc/nginx/conf.d/upstream/odoo.conf; }
+    location = /web/version { include /etc/nginx/conf.d/upstream/odoo.conf; }
+    location = /web/webclient/version_info { include /etc/nginx/conf.d/upstream/odoo.conf; }
+    location / { return 404; }
+}
+
+server {
+    listen 127.0.0.1:8080;
+    access_log off;
+    location = /up { return 204; }
+}
