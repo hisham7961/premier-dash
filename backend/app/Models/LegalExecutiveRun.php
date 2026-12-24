@@ -62,6 +62,7 @@ class LegalExecutiveRun extends Model
             'seen_at' => 'immutable_datetime',
             'started_at' => 'immutable_datetime',
             'finished_at' => 'immutable_datetime',
+            'conversation_gone_at' => 'immutable_datetime',
         ];
     }
 

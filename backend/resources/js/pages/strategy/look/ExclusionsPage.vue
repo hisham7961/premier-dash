@@ -17,6 +17,8 @@ import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import TheRest from '../../../components/strategy/TheRest.vue';
+import { useTheRest } from '../../../composables/useTheRest.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
 
@@ -29,6 +31,8 @@ const day = (value) => (value ? formatDate(value, locale.value) : null);
 
 const left = useStrategyResource((ask) => ask('/exclusions'));
 const answer = computed(() => left.data.value?.data ?? null);
+const all = computed(() => (answer.value ? [...answer.value.in_force, ...answer.value.lifted] : []));
+const rest = useTheRest(() => all.value, async (page) => { const { data } = await center.get('/exclusions', { page }); return [...data.in_force, ...data.lifted]; }, (one) => one.id ?? one.key);
 const mayWatch = computed(() => auth.can('strategy.manage_watchlists'));
 const dialog = useDialog(() => left.load());
 const add = () => dialog.ask({
@@ -52,11 +56,11 @@ const columns = computed(() => [
     { key: 'by', label: word('by') },
     ...(mayWatch.value ? [{ key: 'act', label: word('act') }] : []),
 ]);
-const rows = computed(() => answer.value.in_force.map((one) => ({
+const rows = computed(() => rest.rows.value.filter((one) => !one.lifted_at).map((one) => ({
     ...one, id: one.id ?? one.key, own: one.from === 'research', kind: said(one.kind, locale.value), because: one.because ?? word('ofTheProfile'),
     by: one.added_by ? word('byOn', { name: one.added_by.name, day: day(one.added_on) }) : day(one.added_on) ?? '–',
 })));
-const lifted = computed(() => answer.value.lifted.map((one) => ({
+const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map((one) => ({
     key: one.id, name: one.name, about: [[said(one.kind, locale.value), one.because].filter(Boolean).join('. '), one.lifted_by ? word('liftedBy', { name: one.lifted_by.name, day: day(one.lifted_at) }) : word('liftedOn', { day: day(one.lifted_at) })],
 })));
 </script>
@@ -75,7 +79,8 @@ const lifted = computed(() => answer.value.lifted.map((one) => ({
         </template>
       </DataTable>
     </CenterRegion>
-    <FoldedPart v-if="answer && lifted.length > 0" :label="word('liftedOnes', { n: formatNumber(lifted.length, { locale }) })"><RowList bare :rows="lifted" /></FoldedPart>
+    <FoldedPart v-if="answer && lifted.length > 0" :label="word('liftedOnes', { n: formatNumber(left.data.value.meta?.lifted ?? lifted.length, { locale }) })"><RowList bare :rows="lifted" /></FoldedPart>
+    <TheRest v-if="answer" :shown="rest.rows.value.filter(({ id }) => id !== null).length" :total="left.data.value.meta?.total ?? 0" :next="rest.next" />
     <LegalDialog :dialog="dialog" />
   </StrategyPage>
 </template>

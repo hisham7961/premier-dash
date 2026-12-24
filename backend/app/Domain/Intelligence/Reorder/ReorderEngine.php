@@ -168,6 +168,26 @@ final class ReorderEngine
     }
 
     /**
+     * Which of these products each company can have on a shelf at all. A product of one account is none of
+     * another, and nought of it there would be a figure about nothing.
+     *
+     * @param  list<int>  $productIds
+     * @param  list<int>  $companyIds
+     * @return array<int, list<int>> by the company
+     */
+    public static function productsOfEach(array $productIds, array $companyIds): array
+    {
+        $found = array_fill_keys($companyIds, []);
+
+        foreach (DB::table('products as p')->join('companies as c', 'c.odoo_connection_id', '=', 'p.odoo_connection_id')
+            ->whereIn('p.id', $productIds)->whereIn('c.id', $companyIds)->orderBy('p.id')->get(['p.id as product', 'c.id as company']) as $row) {
+            $found[(int) $row->company][] = (int) $row->product;
+        }
+
+        return $found;
+    }
+
+    /**
      * What §34 calls the estimated purchase cost, attached only where it can be called reliable.
      *
      * A quantity nobody is being asked to order has no cost, and a cost on a refusal would be a

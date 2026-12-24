@@ -180,6 +180,9 @@ The numbers of an account are chosen on its form. What stands here is where the 
 |---|---|---|---|
 | Files of exports | 48 hours | `premier.exports.retention_hours`, `EXPORT_RETENTION_HOURS` | See section 2 |
 | Notices somebody has read | 90 days | `premier.notifications.retention_days`, `NOTIFICATION_RETENTION_DAYS` | Deleted at 02:45. One nobody has read stays four times as long. 0 keeps all of them |
+| Shortest time conversations with the assistant can be set to stay | 30 days | `ConversationsKept::LEAST_DAYS` | A shorter one is refused with 422. Nothing is set at first, and then they stay until whoever had them deletes them. What was set, on the page of the assistant's settings, is counted from the last word |
+| Longest time they can be set to stay | 3,650 days | `ConversationsKept::MOST_DAYS` | A longer one is refused with 422 |
+| Conversations that end in one night | 5,000 | `ConversationsKept::A_NIGHT` | The next night goes on, and the page says so before a period is set that takes more. One that an open meeting, a review under way or a decision that is not over rests on stays |
 | Occurrences of one fault | 50 | `platform.errors.events_per_group`, `PLATFORM_ERROR_EVENTS_PER_GROUP` | The older ones are deleted at 02:50. The fault keeps its count, and the last occurrence of each person stays |
 | Occurrences of a fault somebody settled | 30 days | `platform.errors.quiet_group_event_days`, `PLATFORM_ERROR_QUIET_DAYS` | The same |
 | The daily runs of the checks on the books | 90 days | `BooksSweep::KEPT_DAYS` | The run is deleted. What it found stays |
@@ -205,6 +208,8 @@ They grow. The first two are the ones to watch in a backup.
 |---|---|---|---|
 | Length of a question | 4,000 characters | `Conversations::MAX_QUESTION` | Refused with 422 |
 | Time for one answer | 90 seconds | `premier.ai.answer_deadline_seconds`, `AI_ANSWER_DEADLINE_SECONDS` | It says that it took too long and asks for a narrower question. Nothing is answered from part of a reading |
+| How long a question waits for the answer to the one before it | 20 seconds | `premier.ai.turn_wait_seconds`, `AI_TURN_WAIT_SECONDS` | Refused with 409 without being asked. The clients put it again |
+| How long a conversation takes in what is asked before its first answer | 10 minutes | `Threads::FIRST_ANSWER_MINUTES` | The next question about the same thing begins another |
 | Longest answer a model is asked for | 3,000 tokens | `premier.ai.answer_max_tokens`, `AI_ANSWER_MAX_TOKENS` | It is shown and says that it was cut short |
 | Turns with the model in one answer | 6 | `Answerer::MAX_TURNS` | It says that it reached no answer |
 | Look-ups in the figures and records in one answer | 12 | `ToolRegistry::CALL_CEILING` | Further ones are refused to the model |

@@ -10,7 +10,7 @@ it has no table. Notices, channels, quiet hours and files are those of the platf
 | A brief of a company: its days, what each part said with the permissions every point takes, the lines under it, which parts could not say or failed, how fresh the books were and which profile it was written of | `strategy_briefs` |
 | Who opened a brief and who took it on | `strategy_brief_marks` |
 | When somebody wants which brief, what stands first for them, what is told between two briefs, who is asked in their place, and which slot they were told of last | `strategy_brief_settings` |
-| A meeting of one person over one brief: which of their conversations with the assistant it is held in and which of their reports lie beside it. What was said stands in the conversation alone | `strategy_meetings` |
+| A meeting of one person over one brief: which of their conversations with the assistant it is held in and which of their reports lie beside it. What was said stands in the conversation alone, and `conversation_gone_at` says when that was deleted | `strategy_meetings` |
 
 The company writes its own briefs at five in the morning on its own clock, whoever reads them. A person is told
 at their own hour, in their own zone. The days a brief is about are days of the company in both cases.

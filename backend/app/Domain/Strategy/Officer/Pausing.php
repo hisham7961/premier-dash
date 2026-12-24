@@ -23,7 +23,8 @@ use Illuminate\Support\Facades\DB;
  * Pausing and stopping the work nobody asked for. Both hold from that moment, also for what waits in the queue
  * and for what is being done: it asks again before each piece. What is there is read as before.
  *
- * A pause is taken off by a person or by its day. What was stopped begins again with a mandate that is approved
+ * A pause is made longer by whoever may set one, never shorter: it would then go on by itself, and going on takes the
+ * password. It is taken off by a person or by its day. What was stopped begins again with a mandate that is approved
  * anew, because the old one was laid down with it.
  */
 final readonly class Pausing
@@ -48,6 +49,10 @@ final readonly class Pausing
         return $this->change($companyId, $by, function (StrategyCompany $row) use ($by, $ends, $because): array {
             if ($row->is_stopped) {
                 return ['it_is_stopped'];
+            }
+
+            if ($row->rests() && $ends !== null && ($row->paused_until === null || $ends < $row->paused_until)) {
+                return ['rests_longer_already'];
             }
 
             $row->forceFill(['is_paused' => true, 'paused_at' => $row->rests() ? $row->paused_at : now(), 'paused_by' => $by->id, 'paused_because' => $because, 'paused_until' => $ends?->utc()])->save();
@@ -83,7 +88,10 @@ final readonly class Pausing
                 return [];
             }
 
-            $row->forceFill(['is_paused' => true, 'is_stopped' => true, 'paused_at' => now(), 'paused_by' => $by->id, 'paused_because' => $because, 'paused_until' => null])->save();
+            $row->forceFill([
+                'pause_before_the_stop' => $row->rests() ? ['at' => $row->paused_at?->toIso8601String(), 'by' => $row->paused_by, 'because' => $row->paused_because, 'until' => $row->paused_until?->toIso8601String()] : null,
+                'is_paused' => true, 'is_stopped' => true, 'paused_at' => now(), 'paused_by' => $by->id, 'paused_because' => $because, 'paused_until' => null,
+            ])->save();
             $open = StrategyOfficerRun::query()->where('legal_entity_id', $row->legal_entity_id)->where('state', StrategyOfficerRun::OPEN)->first();
 
             if ($open !== null) {
@@ -102,7 +110,8 @@ final readonly class Pausing
     }
 
     /**
-     * A mandate was approved: what had been stopped goes on. A pause somebody set stays until it is taken off.
+     * A mandate was approved: what had been stopped goes on. A pause somebody set stays until it is taken off, also one
+     * that was set before the stop.
      *
      * @param  bool  $letsMore  whether it lets something be done that was not done before; that hears what it missed
      */
@@ -111,8 +120,24 @@ final readonly class Pausing
         $row = StrategyCompany::query()->where('legal_entity_id', $companyId)->first();
 
         if ($row?->is_stopped === true) {
+            $before = $row->pause_before_the_stop;
             self::takeOff($row);
+
+            if ($before !== null) {
+                $row->forceFill([
+                    'is_paused' => true, 'paused_at' => CarbonImmutable::parse($before['at'])->utc(), 'paused_because' => $before['because'],
+                    'paused_by' => User::query()->withTrashed()->whereKey($before['by'])->value('id'), 'paused_until' => $before['until'] === null ? null : CarbonImmutable::parse($before['until'])->utc(),
+                ])->save();
+            }
+
             $this->audit->log('strategy.officer.began_anew', $row, actor: $by);
+
+            if ($row->rests()) {
+                return;
+            }
+
+            // The day it was paused until came while it was stopped.
+            $row->is_paused && self::takeOff($row);
             $this->tellAfterwards($companyId);
         } elseif ($letsMore && $row?->is_on === true && ! $row->rests()) {
             $this->tellAfterwards($companyId);
@@ -152,7 +177,7 @@ final readonly class Pausing
 
     private static function takeOff(StrategyCompany $row): void
     {
-        $row->forceFill(['is_paused' => false, 'is_stopped' => false, 'paused_until' => null, 'paused_at' => null, 'paused_by' => null, 'paused_because' => null])->save();
+        $row->forceFill(['is_paused' => false, 'is_stopped' => false, 'paused_until' => null, 'paused_at' => null, 'paused_by' => null, 'paused_because' => null, 'pause_before_the_stop' => null])->save();
     }
 
     private function tellAfterwards(int $companyId): void

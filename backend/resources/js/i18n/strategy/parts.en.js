@@ -18,6 +18,7 @@ export default {
         old: '{when}, out of date',
         region: 'Part of this is out of date. It stays here until it has been looked at again.',
     },
+    rest: { says: '{shown} of {total} are listed here.', next: 'Show the next ones' },
     coverage: { says: '{share} of what counts is known', unknown: 'How much of it is known cannot be said yet' },
     evidence: {
         choose: { label: 'What it rests on', hint: 'Something that is kept here already.', add: 'Add evidence', one: 'Evidence' },

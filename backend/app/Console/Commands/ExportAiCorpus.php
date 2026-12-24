@@ -67,6 +67,8 @@ final class ExportAiCorpus extends Command
                 'arguments' => (array) ($case['arguments'] ?? []),
                 // Only on the cases that have them, so that the rest are exported as they were.
                 ...(isset($case['examines']) ? ['examines' => (string) $case['examines']] : []),
+                ...(isset($case['kind']) ? ['kind' => (string) $case['kind']] : []),
+                ...(isset($case['same_as']) ? ['same_as' => (string) $case['same_as']] : []),
                 ...(($case['refused_to_everybody'] ?? false) === true ? ['expect_refusal' => true] : []),
             ];
         }

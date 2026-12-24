@@ -39,8 +39,6 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
     /** The name the search and the plans know a decision under. */
     public const DECISION = 'board.decision';
 
-    private const AT_MOST = 100;
-
     private const IN_A_BRIEF = 8;
 
     /** Steps that are news to somebody who was not there. */
@@ -59,7 +57,7 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         $lost = $prepares ? Holder::lost($this->live($company)) : [];
 
         foreach ($this->live($company)->where(static fn (Builder $either): Builder => $either->where('holder_id', $reader->id)->when($prepares, static fn (Builder $any): Builder => $any->orWhereNull('holder_id')->orWhereIn('id', $lost)))
-            ->with('versions')->orderBy('id')->limit(self::AT_MOST)->get() as $one) {
+            ->with('versions')->orderBy('id')->get() as $one) {
             $version = $one->versions->sortByDesc('version')->first();
             $what = match (true) {
                 $one->look_again !== [] && $one->state === StrategyDecision::IN_PROGRESS => 'look_again',
@@ -77,7 +75,7 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         }
 
         if ($approves) {
-            foreach (StrategyLesson::query()->where('legal_entity_id', $company->id)->where('state', StrategyLesson::PROPOSED)->orderBy('id')->limit(self::AT_MOST)->get() as $one) {
+            foreach (StrategyLesson::query()->where('legal_entity_id', $company->id)->where('state', StrategyLesson::PROPOSED)->orderBy('id')->get() as $one) {
                 $told[] = new Waiting('board.lesson', (int) $one->id, Said::of('strategy_board.waits.lesson', ['text' => mb_substr($one->text, 0, 120)]), Severity::LOW, $one->created_at->toDateString(), BoardPages::ACCOUNTABILITY.'?entity='.$company->id, isTheirs: false);
             }
         }

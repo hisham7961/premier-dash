@@ -192,7 +192,7 @@ final readonly class MarketBook
             return ['en' => $market->place->name, 'ar' => $market->place->name_ar ?? $market->place->name];
         }
 
-        return $market->name === null ? $this->places->name((string) $market->country) : ['en' => $market->name, 'ar' => $market->name_ar ?? $market->name];
+        return trim((string) $market->name) === '' ? $this->places->name((string) $market->country) : ['en' => $market->name, 'ar' => trim((string) $market->name_ar) === '' ? $market->name : $market->name_ar];
     }
 
     /** Whether the profile leaves a country out. */

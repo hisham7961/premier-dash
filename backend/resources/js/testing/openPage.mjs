@@ -399,6 +399,12 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         /** The route the reader is on now, after whatever the guard decided. */
         where: () => router.currentRoute.value,
 
+        /** Follow a link from anywhere, to another page or to the one that stands already. */
+        async go(to) {
+            await router.push(to);
+            await settle();
+        },
+
         /** The companies chosen at the top, which stands outside the page. */
         companies: () => [...useFilterStore(pinia).companies],
         async choose(ids) {
@@ -410,6 +416,12 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         async narrow(view) {
             useFilterStore(pinia).setLegalView(view);
             await settle();
+        },
+
+        /** Go to another page without waiting for what is still being answered. */
+        async leave(path) {
+            await router.push(path);
+            for (let turn = 0; turn < 5; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0));
         },
 
         /** What has been said in passing, in the corner of the screen. */

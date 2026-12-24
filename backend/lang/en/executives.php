@@ -199,6 +199,7 @@ return [
         'not_asked' => 'Nobody was asked to put this into words.',
         'said' => 'In the words of the specialist',
         'yours_only' => 'The specialist put this into words for whoever asked for the review. Those words are theirs, and the figures here are the same.',
+        'gone' => 'The specialist put this into words, and that conversation is gone. The figures here are the same.',
         'not_permitted' => 'Whoever this ran for may not use the assistant, so there are only the figures.',
         'not_one_book' => 'A specialist is asked only where there is exactly one set of books, so that no answer adds figures from several.',
         'own_books' => 'A specialist answers from books on Odoo, and this entity is not there, so there are only the figures.',

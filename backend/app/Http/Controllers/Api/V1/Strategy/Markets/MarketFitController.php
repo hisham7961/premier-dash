@@ -9,6 +9,7 @@ use App\Domain\Strategy\Markets\MarketFacts;
 use App\Domain\Strategy\Markets\MarketTopic;
 use App\Domain\Strategy\Markets\OfferAtHand;
 use App\Domain\Strategy\Markets\OfferFit;
+use App\Domain\Strategy\Markets\StockAtHand;
 use App\Domain\Strategy\Profile\Purpose;
 use App\Domain\Strategy\Said;
 use App\Http\Controllers\Controller;
@@ -61,6 +62,17 @@ final class MarketFitController extends Controller
             ]], $this->fit->of($who, $found)),
             'meta' => ['readiness' => $who->isReadyFor(Purpose::MARKET), 'capacity' => ($capacity = $this->fit->capacity($who)), 'capacity_is_open' => $capacity === [] ? Said::of('strategy_markets.open.no_capacity_said') : null],
         ]);
+    }
+
+    /** What the warehouse holds of the offers chosen. The rights on the figures are asked where they are read. */
+    public function stock(Request $request, LegalEntity $entity, int $market, StockAtHand $stock): JsonResponse
+    {
+        $this->desk->market($market);
+        $who = $this->desk->knows($entity, $request);
+        $asked = $request->validate(['offers' => ['required', 'array', 'min:1', 'max:'.StockAtHand::MOST], 'offers.*' => ['string', 'max:200', 'distinct']])['offers'];
+        $chosen = array_intersect_key(OfferAtHand::of($who), array_flip($asked));
+
+        return count($chosen) < count($asked) ? Refusal::because(['offer_not_found'], 'strategy_markets') : response()->json(['data' => $stock->of($who, array_values($chosen))]);
     }
 
     public function margins(TryMarginsRequest $request, LegalEntity $entity, int $market, MarketFacts $facts): JsonResponse

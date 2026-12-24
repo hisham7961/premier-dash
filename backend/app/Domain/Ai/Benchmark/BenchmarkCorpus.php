@@ -110,6 +110,16 @@ final class BenchmarkCorpus
     }
 
     /**
+     * How many of these are cases of their own, and not one before asked in the other language.
+     *
+     * @param  list<array<string, mixed>>  $cases
+     */
+    public static function own(array $cases): int
+    {
+        return count(array_filter($cases, static fn (array $case): bool => ! isset($case['same_as'])));
+    }
+
+    /**
      * What each case that looks for one particular failure looks for.
      *
      * @return array<string, string> a {@see LegalFailure} by the case's id

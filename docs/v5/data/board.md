@@ -7,7 +7,7 @@ row of the one gate.
 
 | What | Tables |
 |---|---|
-| A question, its state, who holds it, its day, and where it came from; `origin_key` makes a thing that is brought twice one question | `strategy_decisions` |
+| A question, its state, who holds it, its day, and where it came from; `origin_key` makes a thing that is brought twice one question. `ai_conversation_id` names the conversation it was drafted in, for whoever asked alone, and `conversation_gone_at` when that was deleted | `strategy_decisions` |
 | What was written of it: options, weights, assumptions, the choice, who is responsible, until when it holds and by what it is judged. One draft or request at a time, one that is approved; the database refuses a change of one that was handed in | `strategy_decision_versions` |
 | A meeting of the board about one version, with every fact it was given, frozen, and the parts that could not answer; the database refuses a change of one that was heard | `strategy_board_sessions` |
 | What each of the eight voices said, which facts it was given and which it rests on | `strategy_board_voices` |

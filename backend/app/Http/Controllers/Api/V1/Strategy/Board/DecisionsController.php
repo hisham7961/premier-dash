@@ -46,6 +46,7 @@ use App\Http\Resources\Strategy\BoardAnswer;
 use App\Http\Resources\Strategy\EvidenceAnswer;
 use App\Http\Support\GateWords;
 use App\Http\Support\Refusal;
+use App\Models\AiConversation;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\StrategyDecision;
@@ -118,6 +119,10 @@ final class DecisionsController extends Controller
 
             if (isset($given['holder_id']) && ! $this->mayHold((int) $given['holder_id'], $entity)) {
                 return Refusal::because(['holder_may_not_see_it'], 'strategy_board');
+            }
+
+            if (isset($given['conversation_id'])) {
+                abort_unless(AiConversation::query()->whereKey($given['conversation_id'])->where('user_id', $request->user()->id)->exists(), 404);
             }
 
             [$decision, $problems] = $this->desk->open($this->knowledge->of($entity), $given, $request->user());
@@ -199,11 +204,8 @@ final class DecisionsController extends Controller
         }
 
         $told = $changed->since($this->knowledge->of($entity), $version);
-        $mayRead = Packet::mayRead($request->user(), (int) $entity->id, $told['needs']);
 
-        return response()->json(['data' => [
-            'version' => $version->version, 'is_the_same' => $mayRead ? $told['changed'] === [] && $told['unanswered'] === [] : null, 'changed' => $mayRead ? $told['changed'] : [], 'cannot_be_checked' => $mayRead ? $told['unanswered'] : [], 'withheld' => ! $mayRead,
-        ]]);
+        return response()->json(['data' => ['version' => $version->version, ...WhatChanged::toldTo($request->user(), (int) $entity->id, $told)]]);
     }
 
     public function version(Request $request, LegalEntity $entity, StrategyDecision $decision, int $version): JsonResponse

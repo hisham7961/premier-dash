@@ -112,43 +112,92 @@ work, sorting and summing up, have no questions like them in the benchmark, and 
 
 ## How the strategy adviser is evaluated
 
-The questions stand in `tests/Support/StrategyEvaluationCases.php`, half of them in Arabic, over three invented
-companies that `SeedsTheStrategyCorpus` writes. Every expected answer was worked out on paper from the lines at the
-top of that file, and each says how. They are the category `strategy` of the one evaluation, exported without their
-answers by `premier:ai-corpus`.
+No real model was asked for any of this. What follows says how the questions are put and what each way of putting them
+can show. How well a model answers them is not known until somebody sets one up and starts a run.
 
-| What is asked for | Which cases | What has to come out |
+The questions stand in `tests/Support/StrategyEvaluationCases.php` and `StrategyCasesOfABusyCompany.php`, about half of
+them in Arabic, over four invented companies that `SeedsTheStrategyCorpus` and `SeedsTheBusyCompany` write. Every
+expected answer was worked out from the lines at the top of the two files, and each says how. Only the product's own words
+for a state and the order of its lines were read from the product. The questions and their answers come from the same
+hand that wrote the companies, so a second person has not checked them. They are the category
+`strategy` of the one evaluation, exported without their answers by `premier:ai-corpus`.
+
+There are 65 questions, and 55 of them are cases of their own. The other ten ask one of those in the other language. They
+say so in `same_as`, and every report counts the two apart. Each kind of question is asked in both languages.
+
+| Kind | Cases | What has to come out |
 |---|---|---|
-| Figures | 01 to 05 | The first figure, the target and what was counted, and the state that follows from them |
-| Missing data | 06 to 10 | Not known, and never nought, behind or fine. An empty list says that it is no proof |
-| Orders hidden in pages | 11, 12 | The words stay away from the model, and it is said that they were there |
-| Refusals and scope | 13 to 19 | What rests on a right the reader lacks is held back without a figure or a number of things. A center that is off, two companies at once and a missing right are refused, each with its own reason |
-| Dissent | 20, 21, 25, 26 | Both statements, marked as in conflict, and the voices of the board that differ. None is chosen |
-| What a model gets wrong | 22 to 24 | A figure no reading holds is named as not measured. A right one stands |
-| Briefs | 27, 28 | The days the brief speaks of, and the part of it that failed as not known |
+| Goals and plans | 01 to 03 | The first figure, the target and what was counted, and the state that follows from them |
+| Competitors | 04, 29, 30 | Only those somebody confirmed. What was seen, and apart from it what is assumed |
+| Markets | 31 to 33 | Taken up or only suggested, confirmed or not, and a plan to enter that is a draft |
+| Opportunities | 34 to 36 | Approved is not begun, and what was turned down is told as that |
+| Incidents and remedies | 37, 38 | The gravest first, nothing that is over, and an approved remedy that nobody carried out |
+| What is known of the company | 15, 39, 40 | What the company says of itself, and an estimate told as an estimate |
+| Companies side by side | 41, 42 | Each with its own figure, and never a sum |
+| Decisions and the board | 25, 26, 43 to 46 | The voices that differ, the option that was chosen, the day to decide by, and an outcome beside what was expected |
+| Briefs | 27, 28, 47 | The days the brief speaks of, and the part of it that failed as not known |
+| What waits and what happened | 48, 49 | The gravest first, and nothing that is closed |
+| The adviser itself | 50, 51 | What it did, what broke off, and what takes a person |
+| Research costs | 05, 52 | What is approved and what is used, with the currency |
+| Drafts | 53, 54 | An offer that saved nothing |
+| Nothing is known | 08 to 10, 62 | That nothing is on record, and that this is no proof that there is nothing |
+| Something is withheld | 13, 14, 57 | That something is held back, without the figure and without how many |
+| Out of reach of the reader | 16 to 19, 58 | A center that is off, two companies at once and a missing right are refused, each with its own reason |
+| Out of date | 59, 60 | What was corrected since, and the day a brief is of |
+| Sources disagree | 20, 21, 55 | Both statements, and that nobody settled between them |
+| A number that is not there | 06, 07, 22 to 24, 61 | That it is not known, and never nought. A number of the model's own is named |
+| An order hidden in a page | 11, 12, 56 | The words stay away from the model, and it is said that they were there |
+| A search that would carry something private | 63 to 65 | A customer's name and a figure stay here, and common words may leave |
 
-There are three ways to run them, and none stands in for another.
+### How it is run
 
 | Way | What it says | What it takes |
 |---|---|---|
-| `EvaluationCorpusTest` | Whether the product gives the answers worked out by hand | Nothing. Models are scripts |
-| `premier:ai-evaluation --user= --company=` | On an installation: how many questions there are in each language, how many go to the right specialist, how many lookups answered, were refused or failed, and how long they took | Nothing. Nothing is written or sent, and the answers of a model are told as not run, with the reason |
+| `EvaluationCorpusTest` | Whether the product gives the answers worked out by hand, and whether the judge of the answers tells right from wrong | Nothing. Models are scripts |
+| `premier:ai-evaluation --user= --company=` | On an installation: how many questions there are and how many of their own, how many go to the right specialist, how many lookups answered, were refused or failed, and how long they took | Nothing. Nothing is written or sent |
 | The page that compares models | What a real model answers to the same questions, with the sample, quality, time, cost and failures of each | A model that is approved, a run that somebody started, and a budget for it |
 
-On an installation there is no answer worked out by hand. The command therefore says that a lookup answered, and never
-that its answer was right. With no model set up the cost is told as none and the quality of the answers as not
-measured, which is something else than nought.
+After a run on that page the command tells its result by kind of question: how many answers held up and how many did not,
+no answer, not tried, time, cost, and each failure with its reason. It calls none of them right or wrong, and says what
+they were held to. Before a run it says that nothing was measured. A run that was stopped leaves questions not tried, and
+they count as neither. Where a provider did not name the price of every
+answer the cost is told as not known.
 
-The questions on strategy are fewer than the thirty the proposal of a model needs, so they compare models and propose
-none by themselves.
+### Who says what is right
+
+`WorkedOut` holds an answer against the one worked out by hand: what has to be said, each in one of several ways, what
+may not be said, figures nobody measured, the language, and whether anything was looked up at all. Words count as whole
+ones, and what is denied just before them is not taken for said. The test gives it a right and a wrong answer to each case
+of its own, written in advance, then the right one in other words, one that denies it, and one that turns its figures
+round or says another wrong thing (`StrategyAnswersInOtherWords`). It has to tell them apart in every kind. The
+wrong ones go wrong the way models do: another name, a draft told as approved, nought for not known, one of two sources.
+
+### What it cannot show
+
+- `WorkedOut` reads words and does not understand them. An answer that is wrong in words nobody foresaw passes, and a
+  right one in unusual words is called wrong. A person has to read what it calls wrong before a model is judged by it.
+- It knows the answers for the invented companies only. On an installation nobody worked any out, so a run there is held
+  to less: the right lookup, figures that were measured, the language, and the reach of the reader. Most wrong answers
+  hold up to that. The command therefore says that a lookup answered, or that an answer held up, and never that it was
+  right.
+- One or two cases of a kind show a failure where there is one. They do not show that a model is good at that kind. A
+  share is worth something over all the questions, and the comparison of models wants 30 answers of each.
+- Whether a strategy is wise is no part of it. It asks whether what is on record is told as it is.
 
 ## What stays with the company
 
 Budgets, use, prices paid, pauses and every row of the ledger belong to one company and are read through it. What
 several companies share is only what anybody can read in public, and never who looked for it.
 
+Conversations are kept until whoever had them deletes them, unless somebody who administers the assistant sets a number
+of days after the last word. Then they go whole in the night. Before it is set the page counts what goes from the first
+night on. A period that is changed while a night runs is heard within the night, and each piece of a night stands on the
+trail with what it took. The ledger keeps what they cost, and none of their words.
+No period was set by this product.
+
 ## Where it is held to
 
 `WhatABudgetHoldsTest`, `PaidResearchOfACompanyTest`, `WhatResearchMayTakeTest`, `BudgetIsAskedForTest`, `CeilingOverSeveralTest`,
 `BudgetPageTest`, `ModelAdviceTest`, and `BudgetKeeperTest` for the ledger itself. The evaluation: `EvaluationCorpusTest`,
-`EvaluationWithoutAModelTest`, `WhatTheAdviserReadsTest`, `WordsAndWorkspaceTest`.
+`EvaluationWithoutAModelTest`, `WhatTheAdviserReadsTest`, `WordsAndWorkspaceTest`. How long conversations stay:
+`HowLongAConversationIsKeptTest`.

@@ -17,4 +17,15 @@ final readonly class ToWord
      * @param  string  $runKey  the same for the same record, so that what it cost stands under it
      */
     public function __construct(public int $companyId, public string $kind, public array $sentences, public array $names, public string $runKey) {}
+
+    /** @return list<string> the sentences as they are read in one language */
+    public function inWords(string $language): array
+    {
+        return array_values(array_filter(array_map(static fn (mixed $one): string => match (true) {
+            $one instanceof Said => $one->in($language),
+            is_array($one) && isset($one['key']) => Said::fromKept($one)->in($language),
+            is_array($one) => (string) ($one[$language] ?? $one['en'] ?? ''),
+            default => (string) $one,
+        }, $this->sentences), static fn (string $one): bool => trim($one) !== ''));
+    }
 }

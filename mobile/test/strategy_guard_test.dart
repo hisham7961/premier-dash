@@ -482,7 +482,11 @@ void main() {
       expect(screen.lines, contains('1 of 4'));
       expect(screen.says('50,610.000'), isTrue);
       expect(screen.lines, contains('Quantity sold +5%'));
-      expect(screen.lines, contains('What a way costs beside this is not known here.'));
+      // A cost is the word of whoever wrote it down, an old one is told as old, and the others are not known.
+      expect(screen.says('Written down by Invented Person'), isTrue);
+      expect(screen.says('is an old one now'), isTrue);
+      expect(screen.says('do not change the order'), isTrue);
+      expect(screen.says('Nobody here knows what a way costs.'), isTrue);
 
       await screen.tap('Choose this way');
       expect(screen.says('It is sent for approval. Nothing begins before the yes.'), isTrue);
