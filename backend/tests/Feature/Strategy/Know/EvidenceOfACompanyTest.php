@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Know;
 
 use App\Domain\Access\Permissions as P;
+use App\Models\AiAttachment;
 use App\Models\StrategyAsset;
 use App\Models\StrategyBrand;
 use App\Models\StrategyEvidence;
+use App\Models\StrategyEvidenceImport;
 use App\Models\StrategyOffer;
 use App\Models\StrategyProfileFact;
 use Carbon\CarbonImmutable;
@@ -16,12 +18,14 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KeepsLegalDocuments;
 use Tests\Support\StrategyWorld;
 use Tests\TestCase;
 
 /** Tables and papers a company brings: looked at first, taken in once, and waiting for a person like anything else. */
 final class EvidenceOfACompanyTest extends TestCase
 {
+    use KeepsLegalDocuments;
     use RefreshDatabase;
     use StrategyWorld;
 
@@ -130,6 +134,19 @@ final class EvidenceOfACompanyTest extends TestCase
         $this->callAs($this->insider, 'PUT', $other.'/mapping', [])->assertNotFound();
         $this->callAs($this->insider, 'POST', $other.'/take')->assertNotFound();
         $this->callAs($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]), 'GET', $this->at('evidence-imports'))->assertForbidden();
+    }
+
+    /** Neither file holds a row. What is said of it tells which came first, the scan or the reading. */
+    #[Test]
+    public function a_table_is_opened_only_after_it_was_scanned(): void
+    {
+        $this->connectAScanner();
+        $this->bring('offers', "Name,SKU\n")->assertUnprocessable()->assertJsonPath('problems', ['no_rows']);
+        $this->bring('offers', "EICAR-STANDARD-ANTIVIRUS-TEST-FILE,SKU\n")->assertUnprocessable()->assertJsonMissingPath('problems')->assertJsonValidationErrors('file');
+
+        self::assertSame(0, StrategyEvidenceImport::query()->withoutGlobalScopes()->count());
+        self::assertSame(0, AiAttachment::query()->withoutGlobalScopes()->count());
+        self::assertSame([], Storage::disk('local')->allFiles());
     }
 
     #[Test]
