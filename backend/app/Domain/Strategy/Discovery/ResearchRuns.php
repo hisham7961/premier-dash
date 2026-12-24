@@ -116,7 +116,7 @@ final readonly class ResearchRuns
 
             $this->audit->log('strategy.research.started', $run, ['kind' => $run->kind, 'searches' => count($plan->questions), 'addresses' => count($plan->seeds)], actor: $by);
 
-            return $run;
+            return $run->refresh();
         });
 
         return [$run, [], $plan];
@@ -163,6 +163,38 @@ final readonly class ResearchRuns
         return $isStopped;
     }
 
+    /**
+     * Do not wait for the hour it was put off to, or ask again what nobody had answered. What was done stays done.
+     *
+     * @return bool whether there is anything left to do
+     */
+    public function again(StrategyResearchRun $run, User $by): bool
+    {
+        return DB::transaction(function () use ($run, $by): bool {
+            $held = StrategyResearchRun::query()->lockForUpdate()->findOrFail($run->id);
+
+            if ($held->state === StrategyResearchRun::STOPPED) {
+                return false;
+            }
+
+            if (! in_array($held->state, StrategyResearchRun::OPEN, true)) {
+                $unanswered = $held->steps()->where('state', StrategyResearchStep::NOT_DONE)->whereIn('came_to', [SearchAnswer::NO_PROVIDER, SearchAnswer::FAILED])->get();
+                $held->searches()->whereKey($unanswered->pluck('strategy_search_id')->filter()->all())->update(['state' => StrategySearch::WAITING, 'reason' => null]);
+                $held->steps()->whereKey($unanswered->modelKeys())->update(['state' => StrategyResearchStep::WAITING, 'came_to' => null, 'reason' => null, 'done_at' => null, 'takes' => 0]);
+
+                if ($unanswered->isEmpty()) {
+                    return false;
+                }
+            }
+
+            $held->update(['state' => StrategyResearchRun::WAITING, 'reason' => null, 'again_at' => null, 'ended_at' => null]);
+            $this->audit->log('strategy.research.again', $held, actor: $by);
+            $run->refresh();
+
+            return true;
+        });
+    }
+
     /** For a run whose worker was killed. What it had done stays. */
     public function wasCutOff(StrategyResearchRun $run): void
     {
@@ -205,7 +237,7 @@ final readonly class ResearchRuns
         }
 
         $seeds = $run->aim['seeds'] ?? [];
-        $answer = $this->search->find(new SearchRequest($question->words(), $search->language, $search->country, $search->kind, within: $seeds, mayPay: true), $allowance);
+        $answer = $this->search->find(new SearchRequest($question->words(), $search->language, $search->country, $search->kind, within: $seeds, mayPay: $budget->mayPay(RunAllowance::PAID_SEARCH)), $allowance);
         $budget->heardSearch($answer);
 
         if ($answer->state === SearchAnswer::PAUSED || ($answer->state === SearchAnswer::OVER_BUDGET && $budget->isOver())) {

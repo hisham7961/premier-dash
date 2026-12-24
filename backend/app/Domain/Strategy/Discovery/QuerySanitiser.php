@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Discovery;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Business\NamesInTheBooks;
 use App\Domain\Research\Way\Address;
@@ -49,7 +51,7 @@ final readonly class QuerySanitiser
 
     private const MONEY = 'usd|eur|gbp|kwd|sar|aed|qar|bhd|omr|egp|jod|dollars?|dinars?|riyals?|dirhams?|دولار|دينار|ريال|درهم|جنيه|يورو|percent|million|thousand|بالمئه|بالمائه|مليون|الف';
 
-    public function __construct(private NamesInTheBooks $books, private LegalEntityContext $entities) {}
+    public function __construct(private NamesInTheBooks $books, private LegalEntityContext $entities, private CompanyContext $companies) {}
 
     public function whyNot(Knowledge $who, Question $question): ?string
     {
@@ -160,7 +162,13 @@ final readonly class QuerySanitiser
         }
 
         return ! $rest->isEmpty()
-            && ($this->namesAnotherCompany($who, $rest) || ($this->books->areIn($rest->text) && ! $this->isKnownOutside($who, $rest)));
+            && ($this->namesAnotherCompany($who, $rest) || ($this->isInTheBooks($who, $rest) && ! $this->isKnownOutside($who, $rest)));
+    }
+
+    /** Asked over every book of the company, also those whoever asks may not open: a name they do not know leaves no better for it. */
+    private function isInTheBooks(Knowledge $who, ReadWords $text): bool
+    {
+        return $this->companies->runOver(CompanyAuthority::companiesBehind((int) $who->company->id), fn (): bool => $this->books->areIn($text->text));
     }
 
     private function isSaidIn(ReadWords $text, Statement $one): bool

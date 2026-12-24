@@ -23,8 +23,8 @@ use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Discovery\AskedWord;
 use App\Domain\Strategy\Discovery\Exclusions;
-use App\Domain\Strategy\Discovery\Question;
 use App\Domain\Strategy\Discovery\QuerySanitiser;
+use App\Domain\Strategy\Discovery\Question;
 use App\Domain\Strategy\Discovery\SiteSeen;
 use App\Domain\Strategy\Discovery\Vocabulary;
 use App\Domain\Strategy\Discovery\WhatWasRead;
@@ -136,7 +136,7 @@ final readonly class WatchVisits
             return $this->noAnswer($item, $who, StrategySearch::WITHHELD, QuerySanitiser::NOT_PUBLIC);
         }
 
-        $answer = $this->search->find(new SearchRequest($question->words(), $language, $item->country, $question->kind), $allowance);
+        $answer = $this->search->find(new SearchRequest($question->words(), $language, $item->country, $question->kind, mayPay: $budget->mayPay(RunAllowance::PAID_SEARCH)), $allowance);
         $budget->heardSearch($answer);
 
         if (in_array($answer->state, [SearchAnswer::PAUSED, SearchAnswer::OVER_BUDGET], true)) {

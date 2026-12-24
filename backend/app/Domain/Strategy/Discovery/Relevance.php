@@ -86,7 +86,7 @@ final readonly class Relevance
         $onlyTheName = $activity === [] && $offer === [] && $this->hasOurName($who, $site);
         $against = array_values(array_filter([
             $onlyTheName ? Said::of('strategy_look.against.only_the_name') : null,
-            $inputs['activity'] === '0' && ! $onlyTheName ? Said::of('strategy_look.against.other_activity') : null,
+            $inputs['activity'] === '0' && $offer === [] && ! $onlyTheName ? Said::of('strategy_look.against.other_activity') : null,
             $inputs['model'] === '0' ? Said::of('strategy_look.against.other_way_of_selling') : null,
             $inputs['role'] === '0' ? Said::of('strategy_look.against.other_role', ['role' => Said::of('strategy_look.kinds.'.$kind)]) : null,
             $place === '0' ? Said::of('strategy_look.against.other_place', ['names' => self::places($site->countries())]) : null,
@@ -148,10 +148,13 @@ final readonly class Relevance
         $inText = array_flip($site->text->roots());
         $inHeadings = array_flip($site->headings->roots());
         $repeated = array_flip($site->text->repeated());
+        // Selling, trading and serving is what everybody does. Of a shop for lamps it is the lamps that tell.
+        $ofAnyBusiness = $section === Section::ACTIVITIES ? ReadWords::of(implode(' ', Vocabulary::signsOf('any_business')))->roots() : [];
 
-        return array_values(array_filter(self::open($who, $section), static function (Statement $one) use ($who, $inText, $inHeadings, $repeated): bool {
+        return array_values(array_filter(self::open($who, $section), static function (Statement $one) use ($who, $inText, $inHeadings, $repeated, $ofAnyBusiness): bool {
             foreach (self::namesOf($who, $one) as $name) {
-                $roots = ReadWords::of($name)->roots();
+                $all = ReadWords::of($name)->roots();
+                $roots = array_values(array_diff($all, $ofAnyBusiness)) ?: $all;
 
                 if ($roots === [] || array_diff_key(array_flip($roots), $inText) !== []) {
                     continue;

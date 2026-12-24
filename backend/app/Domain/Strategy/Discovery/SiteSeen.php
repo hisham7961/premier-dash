@@ -58,13 +58,14 @@ final readonly class SiteSeen
     /** @return array{0: string, 1: string} what they call themselves, and whether that is `their_word`, a `title` or only the `domain` */
     public function name(): array
     {
-        $said = array_count_values(array_map(static fn (Observation $one): string => trim($one->about), array_filter(
-            $this->facts, static fn (Observation $one): bool => $one->thing === 'organisation' && $one->kind === 'name' && trim($one->about) !== '',
-        )));
-        arsort($said);
+        // The company a page names as itself, and otherwise the name it gives its whole site.
+        foreach ([static fn (Observation $one): string => $one->thing === 'organisation' && $one->kind === 'name' ? $one->about : '', static fn (Observation $one): string => $one->kind === 'site_name' ? (string) $one->value : ''] as $nameIn) {
+            $said = array_count_values(array_filter(array_map(static fn (Observation $one): string => trim($nameIn($one)), $this->facts)));
+            arsort($said);
 
-        if ($said !== []) {
-            return [mb_substr((string) array_key_first($said), 0, 300), 'their_word'];
+            if ($said !== []) {
+                return [mb_substr((string) array_key_first($said), 0, 300), 'their_word'];
+            }
         }
 
         if ($this->place?->ownDomain() !== null) {

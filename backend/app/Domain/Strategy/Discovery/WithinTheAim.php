@@ -26,7 +26,7 @@ final class WithinTheAim implements Allowance
     public function take(string $unit, int $amount): bool
     {
         if (in_array($unit, self::OF_THE_AIM, true) && ($this->taken[$unit] ?? 0) + $amount > ($this->limits[$unit] ?? 0)) {
-            $this->own = $unit;
+            $this->own = $unit.'_of_this_run';
 
             return false;
         }
