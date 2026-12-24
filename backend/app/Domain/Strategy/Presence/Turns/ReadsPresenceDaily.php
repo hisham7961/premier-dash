@@ -43,8 +43,8 @@ final readonly class ReadsPresenceDaily implements TakesATurn
             return new TurnTold(TurnTold::NOTHING, couldNot: [Said::of('strategy_presence.turn.no_address')]);
         }
 
-        $told = $this->work->read($who, $turn->until);
-        $advice = $this->work->think($who);
+        $told = $this->work->read($who, $turn);
+        $advice = $turn->isStillWanted() ? $this->work->think($who) : 0;
         $counts = ['sites' => $told['sites'], 'pages' => $told['pages'], 'channels' => $told['channels'], 'posts' => $told['posts'], 'found' => $told['found'], 'advice' => $advice];
 
         return new TurnTold(match (true) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Planning;
 
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyPlan;
 
@@ -12,13 +13,15 @@ final readonly class PlansAtWork
 {
     public function __construct(private PlanProgress $progress, private PlanReviewing $reviews, private StrategicHealth $health) {}
 
-    /** @return array{plans: int, read: int, unknown: int, failed?: int} */
-    public function read(Knowledge $who, \DateTimeImmutable $until): array
+    /** @return array{plans: int, read: int, unknown: int, failed?: int, left?: int} */
+    public function read(Knowledge $who, Turn|\DateTimeInterface $until): array
     {
         $told = ['plans' => 0, 'read' => 0, 'unknown' => 0];
 
         foreach (self::inForce() as $plan) {
-            if (now()->toDateTimeImmutable() >= $until) {
+            if (Turn::isOver($until)) {
+                $told['left'] = 1;
+
                 break;
             }
 
@@ -30,19 +33,22 @@ final readonly class PlansAtWork
                 continue;
             }
 
+            isset($read['is_over']) && $told['left'] = 1;
             $told = [...$told, 'plans' => $told['plans'] + 1, 'read' => $told['read'] + $read['read'], 'unknown' => $told['unknown'] + $read['unknown']];
         }
 
         return $told;
     }
 
-    /** @return array{plans: int, open: int, drafts: int, failed?: int} */
-    public function review(Knowledge $who, \DateTimeImmutable $until): array
+    /** @return array{plans: int, open: int, drafts: int, failed?: int, left?: int} */
+    public function review(Knowledge $who, Turn|\DateTimeInterface $until): array
     {
         $told = ['plans' => 0, 'open' => 0, 'drafts' => 0];
 
         foreach (self::inForce() as $plan) {
-            if (now()->toDateTimeImmutable() >= $until) {
+            if (Turn::isOver($until)) {
+                $told['left'] = 1;
+
                 break;
             }
 

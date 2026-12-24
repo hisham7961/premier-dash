@@ -260,6 +260,64 @@ final class DayOfTheOfficerTest extends TestCase
         $this->assertSame([[], 0], [$this->worked, WorkTurn::query()->withoutGlobalScopes()->count()]);
     }
 
+    #[Test]
+    public function only_the_time_spent_at_a_piece_counts_and_what_was_paused_goes_on_the_day_it_is_let(): void
+    {
+        $this->piece('strategy.guard.look', function (): TurnTold {
+            if (count($this->worked) > 1) {
+                return new TurnTold(TurnTold::DONE);
+            }
+
+            $this->travel(4)->minutes();
+            app(Pausing::class)->pause((int) $this->ours->id, null, 'We look at it first.', $this->insider);
+
+            return new TurnTold(TurnTold::PARTLY);
+        }, slot: '2027-06-01');
+        $this->tick();
+        $used = fn (): array => $this->callAs($this->insider, 'GET', $this->officer())->json('data.today.used');
+        $this->assertSame(['steps' => 1, 'minutes' => 4], $used());
+        $this->assertSame([StrategyOfficerStep::WAITING, null], [$this->step('strategy.guard.look')->state, $this->step('strategy.guard.look')->begun_at]);
+
+        $this->travelTo('2027-06-03 05:00:00');
+        $this->callAs($this->insider, 'POST', $this->officer('resume'))->assertOk();
+        $this->assertSame(['steps' => 1, 'minutes' => 4], $used(), 'The days in between are no work.');
+        $this->tick();
+        $this->assertSame([['strategy.guard.look' => StrategyOfficerStep::DONE], null], [$this->states(), $this->limit()]);
+        $this->assertSame(['steps' => 1, 'minutes' => 0], $used());
+    }
+
+    #[Test]
+    public function each_time_a_piece_is_begun_counts_towards_the_most_of_a_day(): void
+    {
+        $this->mandate(['limits' => ['steps_a_day' => 10]]);
+
+        foreach (range(1, 9) as $one) {
+            $this->piece('strategy.test.p'.$one, static fn () => throw new RuntimeException('It broke.'));
+        }
+
+        foreach (range(1, 4) as $round) {
+            $this->tick();
+            $this->travel(11)->minutes();
+        }
+
+        $this->assertSame([10, 'steps_a_day'], [count($this->worked), $this->limit()]);
+    }
+
+    #[Test]
+    public function what_a_change_made_due_is_tried_three_times_like_the_rest(): void
+    {
+        $this->piece('strategy.test.again', static fn () => throw new RuntimeException('It broke.'), slot: static fn (): ?string => null);
+        TakeATurn::go((int) $this->ours->id, app(Rounds::class)->afterAChange((int) $this->ours->id, 'strategy.test.again'));
+
+        foreach (range(1, 4) as $round) {
+            $this->travel(11)->minutes();
+            $this->tick();
+        }
+
+        $this->assertSame([3, StrategyOfficerStep::FAILED], [count($this->worked), $this->step('strategy.test.again')->state]);
+        $this->assertNull(app(Rounds::class)->afterAChange((int) $this->ours->id, 'strategy.test.nobody_does_this'));
+    }
+
     private function limit(): ?string
     {
         $said = $this->callAs($this->insider, 'GET', $this->officer())->json('data.limit_reached.key');

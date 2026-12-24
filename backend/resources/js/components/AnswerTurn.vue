@@ -244,7 +244,9 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                                         from the Latin one above it. The column should line up
                                         with the page; only the text inside needs isolating.
                                     -->
-                                    <span dir="auto">{{ row[column.key] }}</span>
+                                    <!-- What kind of statement a line is, which nobody may miss: a suggestion is no decision. -->
+                                    <StatusChip v-if="column.kind === 'mark' && row[column.key]" :label="row[column.key]" />
+                                    <span v-else dir="auto">{{ row[column.key] }}</span>
                                 </td>
                             </tr>
                         </tbody>

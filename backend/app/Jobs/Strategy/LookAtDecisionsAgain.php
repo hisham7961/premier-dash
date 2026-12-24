@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Strategy\Board\DecisionDesk;
-use App\Domain\Strategy\Center\Turns;
-use App\Models\StrategyDecision;
+use App\Domain\Strategy\Board\LooksAtDecisionsAgain;
+use App\Domain\Strategy\Officer\Rounds;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -37,19 +36,9 @@ final class LookAtDecisionsAgain implements ShouldBeUniqueUntilProcessing, Shoul
         return 1800;
     }
 
-    public function handle(Turns $turns, DecisionDesk $desk): void
+    public function handle(Rounds $rounds): void
     {
-        $turns->workFor($this->entityId, static function ($company) use ($desk): void {
-            StrategyDecision::query()->whateverItNeeds()->where('legal_entity_id', $company->id)
-                ->whereIn('state', [StrategyDecision::AWAITING_APPROVAL, StrategyDecision::APPROVED, StrategyDecision::IN_PROGRESS])->orderBy('id')->get()
-                ->each(static function (StrategyDecision $one) use ($desk): void {
-                    try {
-                        $desk->lookAgain($one);
-                    } catch (Throwable $e) {
-                        report($e);
-                    }
-                });
-        });
+        TakeATurn::go($this->entityId, $rounds->afterAChange($this->entityId, LooksAtDecisionsAgain::NAME));
     }
 
     /** The turn of the next morning looks at all of them again. */

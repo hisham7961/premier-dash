@@ -9,6 +9,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Officer\Duties;
+use App\Domain\Strategy\Officer\HowItStands;
 use App\Domain\Strategy\Officer\MandateDesk;
 use App\Domain\Strategy\Officer\Mandates;
 use App\Domain\Strategy\Officer\Material;
@@ -17,12 +18,10 @@ use App\Domain\Strategy\Officer\Terms;
 use App\Domain\Strategy\Officer\TermsInWords;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
-use App\Models\StrategyCompany;
 use App\Models\StrategyOfficerMandate;
 use App\Models\StrategyOfficerRun;
 use App\Models\StrategyOfficerStep;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /** The shapes in which the officer, its days and its mandates are told. */
@@ -34,24 +33,18 @@ final readonly class OfficerAnswer
     public function officer(LegalEntity $company, User $reader): array
     {
         $id = (int) $company->id;
-        $row = StrategyCompany::query()->where('legal_entity_id', $id)->with('pausedBy')->first();
-        $mandate = $this->mandates->of($id);
+        $stands = HowItStands::of($id, $this->mandates, $this->clock);
+        $row = $stands->row;
+        $mandate = $stands->mandate;
         $proposed = StrategyOfficerMandate::query()->where('legal_entity_id', $id)->where('state', StrategyOfficerMandate::PROPOSED)->first();
         $run = StrategyOfficerRun::query()->where('legal_entity_id', $id)->with(['stoppedBy', 'mandate'])->orderByDesc('on_day')->first();
         $administers = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_ADMINISTER, $id);
         $limit = $run !== null && $run->state === StrategyOfficerRun::OPEN ? Rounds::limitReached($run, $mandate->terms) : null;
 
         return [
-            'state' => match (true) {
-                $row?->is_stopped === true => 'stopped',
-                $row?->rests() === true => 'paused',
-                $mandate->hasEnded => 'mandate_ended',
-                $run === null => 'never_worked',
-                StrategyOfficerStep::query()->where('legal_entity_id', $id)->where('state', StrategyOfficerStep::AT_WORK)->exists() => 'at_work',
-                default => 'rests_until_due',
-            },
+            'state' => $stands->state,
             'pause' => $row?->rests() !== true ? null : [
-                'since' => $row->paused_at?->toIso8601String(), 'until' => $row->paused_until === null ? null : $this->lastDayOf($company, $row->paused_until),
+                'since' => $row->paused_at?->toIso8601String(), 'until' => $stands->pausedUntil,
                 'by' => $row->pausedBy?->name, 'because' => $row->paused_because,
             ],
             'limit_reached' => $limit === null ? null : Said::of('strategy_cso.limits_reached.'.$limit),
@@ -59,7 +52,7 @@ final readonly class OfficerAnswer
             'is_usual' => $mandate->approved === null,
             'terms' => $mandate->terms->toKept(),
             'proposed' => $proposed === null ? null : $this->mandate($proposed, $reader),
-            'lists' => $this->lists($mandate->hasEnded ? null : $mandate->terms),
+            'lists' => $this->lists($stands->terms),
             'today' => $run === null ? null : [...$this->runs(collect([$run]))[0], 'steps' => $this->steps($run, $reader)],
             'may' => [
                 'administer' => $administers,
@@ -194,12 +187,6 @@ final readonly class OfficerAnswer
             'modes' => array_map(static fn (string $one): array => ['key' => $one, ...self::inBoth('modes.'.$one)], Terms::MODES),
             'limits' => array_map(static fn (string $one): array => ['key' => $one, 'least' => Terms::LIMITS[$one][0], 'most' => Terms::LIMITS[$one][1], 'usual' => Terms::LIMITS[$one][2]], array_keys(Terms::LIMITS)),
         ];
-    }
-
-    /** The pause ends with the beginning of a day, so its last day is the one before. */
-    private function lastDayOf(LegalEntity $company, CarbonImmutable $ends): string
-    {
-        return $ends->setTimezone($this->clock->zoneOf($company)['zone'])->subDay()->toDateString();
     }
 
     /** @return array{text: string, text_ar: string} */

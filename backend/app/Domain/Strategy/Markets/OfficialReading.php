@@ -8,6 +8,7 @@ use App\Domain\Research\Allowance;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Statistics\OfficialStatistics;
 use App\Domain\Research\Statistics\WorldBank;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyMarket;
 
@@ -33,12 +34,12 @@ final readonly class OfficialReading
     }
 
     /** @return array{state: string, series: int, not_read: int, numbers: int, new: int, why: string|null} */
-    public function read(Knowledge $who, StrategyMarket $market, Allowance $allowance, \DateTimeImmutable $until): array
+    public function read(Knowledge $who, StrategyMarket $market, Allowance $allowance, Turn|\DateTimeInterface $until): array
     {
         $told = ['state' => self::NOT_READ, 'series' => 0, 'not_read' => 0, 'numbers' => 0, 'new' => 0, 'why' => $this->whyNot()];
 
         foreach ($told['why'] === null ? OfficialStatistics::series() : [] as $series) {
-            if (now()->toDateTimeImmutable() >= $until || ($allowance instanceof RunAllowance && $allowance->isOver())) {
+            if (Turn::isOver($until) || ($allowance instanceof RunAllowance && $allowance->isOver())) {
                 $told['not_read']++;
                 $told['why'] ??= $allowance->why();
 

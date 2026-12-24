@@ -34,8 +34,10 @@ final readonly class ThinksOfMarketsDaily implements TakesATurn
 
     public function take(Turn $turn): TurnTold
     {
-        $told = $this->work->think($this->knowledge->of($turn->company));
+        $told = $this->work->think($this->knowledge->of($turn->company), $turn);
 
-        return new TurnTold(array_sum($told) === 0 ? TurnTold::NOTHING : TurnTold::DONE, [Said::of('strategy_markets.turn.thought', ['markets' => $told['drawn'] + $told['suggested'], 'gaps' => $told['gaps']])], [], $told);
+        return new TurnTold(match (true) {
+            ! $turn->isStillWanted() => TurnTold::PARTLY, array_sum($told) === 0 => TurnTold::NOTHING, default => TurnTold::DONE,
+        }, [Said::of('strategy_markets.turn.thought', ['markets' => $told['drawn'] + $told['suggested'], 'gaps' => $told['gaps']])], [], $told);
     }
 }

@@ -1,0 +1,110 @@
+{
+ "data": {
+  "company": {
+   "id": 7,
+   "name": "Rosalie Trading",
+   "name_ar": "روزالي للتجارة"
+  },
+  "subject": {
+   "kind": "strategy_company",
+   "id": "7"
+  },
+  "in_view": {
+   "entities": [
+    7
+   ],
+   "companies": [
+    1
+   ]
+  },
+  "may_ask": true,
+  "why_not": null,
+  "questions": [
+   {
+    "key": "overview",
+    "en": "How does the company stand, and what needs attention first?",
+    "ar": "ما وضع الشركة، وما الذي يحتاج إلى اهتمام أولًا؟"
+   },
+   {
+    "key": "waiting",
+    "en": "What waits for a decision, and until when?",
+    "ar": "ما الذي ينتظر قرارًا، وحتى متى؟"
+   },
+   {
+    "key": "changes",
+    "en": "What changed in the last 30 days?",
+    "ar": "ما الذي تغيّر خلال آخر 30 يومًا؟"
+   },
+   {
+    "key": "competitors",
+    "en": "What did our competitors change, and what does it mean for us?",
+    "ar": "ما الذي غيّره منافسونا، وماذا يعني لنا؟"
+   },
+   {
+    "key": "markets",
+    "en": "Which markets are worth a closer look, and what is still unknown about them?",
+    "ar": "أي الأسواق يستحق دراسة أقرب، وما الذي لا نعرفه عنها بعد؟"
+   },
+   {
+    "key": "opportunities",
+    "en": "Which opportunities are open, and what is the next step for each?",
+    "ar": "ما الفرص المفتوحة، وما الخطوة التالية لكل منها؟"
+   },
+   {
+    "key": "plans",
+    "en": "Which goals of our plan are behind, and why?",
+    "ar": "أي أهداف خطتنا متأخر، ولماذا؟"
+   },
+   {
+    "key": "missing",
+    "en": "What do you not know about the company that would change your advice?",
+    "ar": "ما الذي لا تعرفه عن الشركة وقد يغيّر نصيحتك؟"
+   }
+  ],
+  "kinds": [
+   {
+    "key": "suggestion",
+    "en": "Suggestion",
+    "ar": "اقتراح"
+   },
+   {
+    "key": "forecast",
+    "en": "Forecast",
+    "ar": "توقّع"
+   },
+   {
+    "key": "draft",
+    "en": "Draft",
+    "ar": "مسودة"
+   },
+   {
+    "key": "approved",
+    "en": "Approved decision",
+    "ar": "قرار معتمد"
+   },
+   {
+    "key": "carried_out",
+    "en": "Carried out",
+    "ar": "نُفّذ"
+   },
+   {
+    "key": "measured",
+    "en": "Measured result",
+    "ar": "نتيجة مقيسة"
+   },
+   {
+    "key": "recorded",
+    "en": "On record",
+    "ar": "مسجّل"
+   },
+   {
+    "key": "seen",
+    "en": "Seen in public",
+    "ar": "رُصد في مصدر عام"
+   }
+  ],
+  "asked_at": "/ai/conversations/ask",
+  "conversations_at": "/ai/conversations?about=strategy_company:7",
+  "officer_page": "/strategy/officer?entity=7"
+ }
+}

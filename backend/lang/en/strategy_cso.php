@@ -54,6 +54,10 @@ return [
         'markets_official' => 'Reading official numbers',
         'chances_look' => 'Looking for opportunities',
         'chances_follow' => 'Working opportunities out again',
+        'chances_again' => 'Weighing opportunities after a change',
+        'board_again' => 'Looking at open decisions again',
+        'presence_think' => 'Working out what our presence shows',
+        'look_match' => 'Matching what was found with the profile',
     ],
 
     'material' => [
@@ -111,6 +115,7 @@ return [
         'voice_for' => 'For: :option',
         'voice_open' => 'Takes no side.',
         'held_an_order' => 'These words were written to give an assistant an order, and are left out here. They can be read on the page.',
+        'adviser_works' => 'It works for this company within its mandate.',
         'nothing_changed' => 'Nothing changed.',
         'needs_a_person' => 'Only after approval by a person',
         'market_entry' => 'Plan to enter a market',
@@ -124,7 +129,7 @@ return [
         ],
         'states' => ['good' => 'Good', 'watch' => 'To watch', 'act' => 'Act now', 'plain' => 'For information', 'unknown' => 'Not known'],
         'budget_states' => ['in_force' => 'In force', 'waiting' => 'Waits for approval'],
-        'counts' => ['briefs' => 'Briefs', 'decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
+        'counts' => ['plans' => 'Plans', 'markets' => 'Markets', 'briefs' => 'Briefs', 'decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
         'notes' => [
             'held_back' => 'Part of this is held back, because it rests on records you may not see.',
             'did_not_answer' => 'Part of the strategic center did not answer, so this is not complete.',
@@ -227,6 +232,8 @@ return [
     ],
 
     'turn' => [
+        'looked_again' => 'What changed was looked at again.',
+        'left' => 'The rest is looked at next time.',
         'reminded' => 'Reminded people of what waits.',
         'quiet' => 'These are quiet hours.',
         'no_time' => 'Not everybody was reached in time.',

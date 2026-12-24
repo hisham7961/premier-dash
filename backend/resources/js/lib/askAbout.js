@@ -37,6 +37,9 @@ export function askContext(subject, filters) {
     // and the tax basis of a page it has nothing to do with.
     if (subject.range) return { kind: subject.kind, id: String(subject.id), range: subject.range };
 
+    // The strategic center has its own days, and what is asked about a company there names them itself.
+    if (subject.kind === 'strategy_company') return { kind: subject.kind, id: String(subject.id) };
+
     const range = { preset: filters.range };
 
     if (filters.range === 'custom') {

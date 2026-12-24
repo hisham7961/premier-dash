@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
 use App\Domain\Research\Observation;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
@@ -116,12 +117,16 @@ final readonly class FindsDesk
     }
 
     /** Work out again how everything nobody has decided about fits, by what the profile says now. Returns how many moved. */
-    public function matchAgain(Knowledge $who): int
+    public function matchAgain(Knowledge $who, ?Turn $turn = null): int
     {
         $moved = 0;
         $isExploratory = $who->isReadyFor(Purpose::RESEARCH)->state !== Readiness::READY;
 
         foreach (StrategyFind::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('state', StrategyFind::SUGGESTED)->with('party')->orderBy('id')->lazyById(100) as $find) {
+            if (Turn::isOver($turn)) {
+                break;
+            }
+
             $site = $find->decision() === StrategyFind::SUGGESTED && $find->kind !== AimKind::MARKET ? $this->read->site($find->versions) : null;
 
             if ($site === null) {

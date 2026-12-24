@@ -35,9 +35,13 @@ final readonly class ReviewsPlansWeekly implements TakesATurn
     public function take(Turn $turn): TurnTold
     {
         $who = $this->knowledge->of($turn->company);
-        $told = $this->work->review($who, $turn->until);
-        $isWeighed = $this->work->weigh($who);
+        $told = $this->work->review($who, $turn);
+        $isWeighed = $turn->isStillWanted() && $this->work->weigh($who);
 
-        return new TurnTold($told['plans'] === 0 && ! isset($told['failed']) && ! $isWeighed ? TurnTold::NOTHING : TurnTold::DONE, [Said::of('strategy_plans.turns.reviewed', ['plans' => $told['plans'], 'open' => $told['open'], 'drafts' => $told['drafts']])], isset($told['failed']) ? [Said::of('strategy_plans.turns.failed', ['count' => $told['failed']])] : [], [...$told, 'health' => $isWeighed ? 1 : 0]);
+        return new TurnTold(match (true) {
+            isset($told['left']) || ! $turn->isStillWanted() => TurnTold::PARTLY, $told['plans'] === 0 && ! isset($told['failed']) && ! $isWeighed => TurnTold::NOTHING, default => TurnTold::DONE,
+        }, [Said::of('strategy_plans.turns.reviewed', ['plans' => $told['plans'], 'open' => $told['open'], 'drafts' => $told['drafts']])], [
+            ...(isset($told['left']) ? [Said::of('strategy_plans.turns.left')] : []), ...(isset($told['failed']) ? [Said::of('strategy_plans.turns.failed', ['count' => $told['failed']])] : []),
+        ], [...$told, 'health' => $isWeighed ? 1 : 0]);
     }
 }
