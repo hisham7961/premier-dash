@@ -5,9 +5,9 @@ export default {
     priorities: { 1: 'أولوية أولى', 2: 'أولوية ثانية', 3: 'أولوية ثالثة' },
     figures: { inventory_value: 'قيمة المخزون', stock_cover_days: 'يكفي المخزون', receipt_on_time_rate: 'ما وصل في موعده', average_receipt_delay: 'متوسط التأخير', cost_of_sales: 'تكلفة المبيعات', operating_expenses: 'المصاريف التشغيلية' },
     says: {
-        days: '{n} يوم', figure: '{name}: {value}', estimated: '{said} (تقدير)', band: 'من {low} إلى {high}، والسعر الأوسط {middle}.',
+        days: '{n} يوم', figure: '{name}: {value}', estimated: '{said} (تقدير)', band: 'من {low} إلى {high}، والسعر الأوسط {middle}.', bandInPart: 'من {low} إلى {high}، والسعر الأوسط {middle}. تشمل المقارنة المنتجات الأعلى إيرادًا: {products} من أصل {of}.',
         per: '{price} لكل {per}', price: 'سعرنا المعلن', every: 'كل {n} × {unit}', everyOne: 'كل {unit}', noRole: 'لم تُحدَّد بعد صفة الشركة فيها', by: 'حتى {day}', measure: 'يُقاس بـ{measure}',
-        everywhere: 'في كل مكان', proven: 'مثبتة بمستند', notProven: 'بلا إثبات', sku: 'رمز الصنف {number}', gtin: 'الباركود {number}', ownWord: 'لنا بحسب قول الشركة', foundOn: 'وُجد في {day}',
+        everywhere: 'في كل مكان', proven: 'مثبتة بمستند', notProven: 'بلا إثبات', hasLapsed: 'انتهى إثباتها', sku: 'رمز الصنف {number}', gtin: 'الباركود {number}', ownWord: 'لنا بحسب قول الشركة', foundOn: 'وُجد في {day}',
     },
     missing: { title: 'هذا غير موجود', body: 'حُذف أو يخص شركة أخرى. ارجع إلى القائمة.' },
     decide: {
@@ -111,7 +111,7 @@ export default {
         groups: { brand: 'العلامة', activity: 'النشاط', role: 'الصفة', country: 'الدولة', language: 'اللغة', audience: 'الجمهور' }, groupless: '{by}: غير محدد', choose: 'اختيار', address: 'العنوان أو الاسم', ours: 'لمن هو', look: 'القراءة',
         ofReseller: 'لأحد البائعين', supported: 'لنا، ويؤيده مصدر آخر', ownWord: 'لنا بحسب قول الشركة', neverLooked: 'لم يُقرأ بعد', none: 'لم يُدخل أي عنوان أو اسم بعد. ابدأ بموقع الشركة.', noneSo: 'لا شيء يطابق ما اخترته.', clear: 'عرض كل المستخدم',
         back: 'كل الأصول الرقمية', open: 'فتح الصفحة', lookNow: 'قراءته الآن', lookStarted: 'تجري قراءة الصفحة. أعد تحميل هذه الصفحة بعد قليل.', called: 'الاسم', whose: 'لمن هو',
-        whoseReseller: 'يخص بائعًا آخر. يُقرأ ولا يُحسب لنا أبدًا.', whoseSupported: 'تقول الشركة إنه لها، ويؤيد ذلك أيضًا:', whoseWord: 'تقول الشركة إنه لها، ولا يؤيد ذلك شيء آخر بعد.', belongs: 'انتماؤه', every: 'تكرار القراءة', last: 'آخر قراءة', went: 'نتيجتها',
+        whoseReseller: 'يخص بائعًا آخر. يُقرأ ولا يُحسب لنا أبدًا.', whoseSupported: 'تقول الشركة إنه لها، ويؤيد ذلك أيضًا:', seenOn: '{said}. آخر مشاهدة في {day}', whoseWord: 'تقول الشركة إنه لها، ولا يؤيد ذلك شيء آخر بعد.', belongs: 'انتماؤه', every: 'تكرار القراءة', last: 'آخر قراءة', went: 'نتيجتها',
     },
     brands: {
         title: 'العلامات والمنتجات', subtitle: 'صفة الشركة في كل علامة، وما تبيعه.', tabs: { brands: 'العلامات', offers: 'المنتجات والخدمات' }, search: 'بحث في العلامات', state: 'الحالة', alive: 'المستخدم وما ينتظر', all: 'الكل', choose: 'اختيار',
@@ -124,7 +124,7 @@ export default {
     },
     brand: {
         title: 'العلامة', roleIs: 'صفة الشركة في هذه العلامة', noRole: 'لم تُحدَّد بعد', roles: 'الصفة حسب الدولة', rolesNote: 'لا تُستنتج الصفة من المبيعات أبدًا. يذكرها شخص ويثبتها مستند.', noRoles: 'لم يذكر أحد بعد صفة الشركة في هذه العلامة.', everywhere: 'في كل مكان',
-        fromTo: 'من {from} إلى {to}', from: 'منذ {from}', to: 'حتى {to}', proof: 'يثبتها: {title}', proofNotOpen: 'يثبتها مستند غير متاح لك', noProof: 'بلا إثبات', saidBy: 'ذكرها {name}', withdrawn: 'سُحبت في {day}', isWithdrawn: 'مسحوبة', isProven: 'مثبتة', notProven: 'غير مثبتة', openProof: 'فتح المستند',
+        fromTo: 'من {from} إلى {to}', from: 'منذ {from}', to: 'حتى {to}', proof: 'يثبتها: {title}', proofNotOpen: 'يثبتها مستند غير متاح لك', noProof: 'بلا إثبات', proofLapsed: 'المستند أو التسجيل المذكور لم يعد ساريًا. حدّد أحدث منه.', saidBy: 'ذكرها {name}', withdrawn: 'سُحبت في {day}', isWithdrawn: 'مسحوبة', isProven: 'مثبتة', notProven: 'غير مثبتة', hasLapsed: 'انتهى إثباتها', openProof: 'فتح المستند',
         offers: 'ما يُباع تحتها', noOffers: 'لم يُدخل منتج أو خدمة لهذه العلامة.', assets: 'أين توجد', noAssets: 'لم يُدخل عنوان أو اسم لهذه العلامة.', about: 'تفاصيلها', otherName: 'اسم آخر', books: 'في الدفاتر', inBooks: 'مرتبطة بعلامة في الدفاتر.', notInBooks: 'غير مرتبطة بعلامة في الدفاتر.',
     },
     form: {

@@ -61,7 +61,7 @@ final class KnowAnswer
             'brand_id' => $one->strategy_brand_id === null ? null : (int) $one->strategy_brand_id, 'brand' => self::named($one->brand), 'offer_id' => $one->strategy_offer_id === null ? null : (int) $one->strategy_offer_id,
             'activity' => $one->activity, 'role' => $one->role, 'country' => $one->country, 'language' => $one->language, 'audience' => $one->audience,
             // The word of whoever entered it, and what else shows it.
-            'is_supported' => $one->supported_by !== [], 'supported_by' => Said::allFromKept($one->supported_by),
+            'is_supported' => $one->supported_by !== [], 'supported_by' => array_map(static fn (array $by): array => [...Said::fromKept($by)->jsonSerialize(), 'on' => $by['on'] ?? null], $one->supported_by),
             'looked_every' => $one->looked_every, 'looked_at' => $one->looked_at?->toIso8601String(), 'look_state' => $one->look_state, 'look_reason' => $one->look_reason,
             'found_from_id' => $one->found_from_id === null ? null : (int) $one->found_from_id, 'note' => $one->note, ...self::decided($one),
         ];

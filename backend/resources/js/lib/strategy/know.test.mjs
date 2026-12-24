@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 const { factWords, groupsOf, periodText, priceText, shortAddress, sidesOf } = await import('./know.js');
-const { roleBody, statementBody } = await import('./knowForms.js');
+const { heldOf, roleBody, statementBody } = await import('./knowForms.js');
 
 const bare = (text) => text?.replace(/[\u2066-\u2069]/g, '');
 const words = { t: (key, more = {}) => [key.split('.').at(-1), ...Object.values(more)].join(' '), locale: 'en', nameOf: (list, code) => (code ? `${list}:${code}` : null) };
@@ -41,4 +41,17 @@ test('a proof is chosen as one thing and sent as two, and a correction names wha
     const body = statementBody({ country: 'KW', state: 'present' }, { section: 'markets', key: null, fact: { id: 7, section: 'markets', key: 'market:KW' } });
     assert.equal(body.instead_of, 7);
     assert.deepEqual([body.section, body.value.country], ['markets', 'KW']);
+});
+
+test('a proof that lapsed is told as that, and a band of prices says of how many products it is', () => {
+    const said = factWords({ section: 'brands', key: 'brand:1', value: { name: 'Dune Rose', role: 'agent', roles: [{ role: 'agent', country: 'KW', is_proven: false, has_lapsed: true }] } }, words);
+    assert.equal(bare(said.text), 'roles:agent, Kuwait, hasLapsed');
+    const band = (more) => bare(factWords({ section: 'operations', key: 'operation:price_band', value: { kind: 'price_band', figures: { low: '1', middle: '2', high: '3', currency: 'KWD', products: 60, ...more } } }, words).text);
+    assert.match(band({}), /^band /);
+    assert.match(band({ of: 70 }), /^bandInPart 60 70 /);
+});
+
+test('a correction opens with the old words and without the mark they had', () => {
+    const held = heldOf({ section: 'segments', key: 'segment:1', value: { kind: 'consumer', name: 'Mothers' }, language: 'en', is_public: true });
+    assert.deepEqual([held.name, held.is_public], ['Mothers', undefined]);
 });

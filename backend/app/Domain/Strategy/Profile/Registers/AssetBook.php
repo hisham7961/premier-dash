@@ -61,6 +61,19 @@ final readonly class AssetBook
     }
 
     /**
+     * The same for a name or a word, which has no address.
+     *
+     * @param  array<string, mixed>  $said  `kind`, `name`, `name_ar`
+     * @return array{0: array{kind: string, address: null, host: null, digest: string}|null, 1: list<string>}
+     */
+    public static function word(array $said): array
+    {
+        $names = WhatIsOurs::folded([$said['name'] ?? null, $said['name_ar'] ?? null]);
+
+        return $names === [] ? [null, ['name_missing']] : [['kind' => $said['kind'], 'address' => null, 'host' => null, 'digest' => hash('sha256', $said['kind'].':'.implode('|', $names))], []];
+    }
+
+    /**
      * @param  array<string, mixed>  $said  `kind`, `address` or `name`, `name_ar`, and what else is known of it
      * @param  list<EvidenceDraft>  $evidence
      * @param  list<Said>  $why
@@ -69,9 +82,7 @@ final readonly class AssetBook
     public function enter(LegalEntity $company, array $said, string $origin, ?User $by, array $evidence = [], array $why = [], bool $isPublic = false): array
     {
         if (in_array($said['kind'] ?? null, StrategyAsset::WORDS, true)) {
-            $names = WhatIsOurs::folded([$said['name'] ?? null, $said['name_ar'] ?? null]);
-            $place = ['kind' => $said['kind'], 'address' => null, 'host' => null, 'digest' => hash('sha256', $said['kind'].':'.implode('|', $names))];
-            $problems = $names === [] ? ['name_missing'] : [];
+            [$place, $problems] = self::word($said);
         } else {
             [$place, $problems] = self::read((string) ($said['address'] ?? ''), $said['kind'] ?? null);
         }
@@ -101,14 +112,18 @@ final readonly class AssetBook
         });
     }
 
-    /** Something besides the word of a person shows that it is theirs. The same is written down once. */
-    public function support(StrategyAsset $asset, Said $by): void
+    /**
+     * Something besides the word of a person shows that it is theirs. The same is written down once, with the
+     * address of ours it was read at and the day it was last read there.
+     */
+    public function support(StrategyAsset $asset, Said $by, StrategyAsset $from, string $on): void
     {
-        $held = $asset->supported_by ?? [];
+        $shown = [...$by->toKept(), 'from' => (int) $from->id];
+        $others = array_values(array_filter($asset->supported_by ?? [], static fn (array $one): bool => array_diff_key($one, ['on' => null]) != $shown));
+        $isNew = count($others) === count($asset->supported_by ?? []);
+        $asset->update(['supported_by' => [...$others, [...$shown, 'on' => $on]]]);
 
-        // In whichever order the database gives the parts of a sentence back.
-        if (array_filter($held, static fn (array $one): bool => $one == $by->toKept()) === []) {
-            $asset->update(['supported_by' => [...$held, $by->toKept()]]);
+        if ($isNew) {
             $this->desk->note($asset, 'supported', null, ['supported_by' => ['from' => null, 'to' => $by->toKept()]]);
         }
     }

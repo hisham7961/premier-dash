@@ -8,6 +8,8 @@ use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Profile\Facts\FactShape;
+use App\Domain\Strategy\Profile\Facts\Origin;
+use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\StrategyAsset;
 use App\Models\StrategyBrand;
@@ -30,6 +32,9 @@ final readonly class RegisterDesk
     private const NOT_TOLD = ['id', 'legal_entity_id', 'folded', 'digest', 'host', 'created_at', 'updated_at', 'decided_by', 'decided_at', 'decided_because', 'stated_by', 'needs', 'why', 'looked_at', 'look_state', 'look_reason'];
 
     private const A_SEASON = 90;
+
+    /** What a brand or an offer is said to be. Whoever writes one of these says it, wherever the row was found. */
+    private const SAID_OF_IT = ['name', 'name_ar', 'kind', 'strategy_brand_id', 'category', 'family', 'sku', 'gtin', 'unit', 'pack', 'period_every', 'period_unit', 'features', 'limits'];
 
     public function __construct(private EvidenceDesk $evidence) {}
 
@@ -97,12 +102,16 @@ final readonly class RegisterDesk
                 'needs' => $to === StrategyBrand::CONFIRMED ? [] : $row->needs,
             ]);
             $this->note($row, $what, $by, because: $because);
+            $this->endsWhatItShowed($row, $by);
 
             return [];
         });
     }
 
     /**
+     * What a person writes over a row is their word from then on, and the mark that it may be named outside
+     * was given to the name it had.
+     *
      * @param  array<string, mixed>  $said  only the columns somebody may change
      * @return list<string>
      */
@@ -111,6 +120,10 @@ final readonly class RegisterDesk
         return $this->held($row, function (Model $row) use ($said, $by): array {
             $before = $row->attributesToArray();
             $row->fill($said);
+
+            if (! array_key_exists('is_public', $said) && $row->isDirty(['name', 'name_ar'])) {
+                $row->is_public = false;
+            }
 
             if ($row->is_public && $row->state !== StrategyBrand::CONFIRMED) {
                 return ['confirm_it_first'];
@@ -128,8 +141,21 @@ final readonly class RegisterDesk
                 return ['nothing_changes'];
             }
 
+            $theirs = $row instanceof StrategyAsset ? [] : array_intersect_key($changes, array_flip(self::SAID_OF_IT));
+
+            if ($theirs !== []) {
+                $row->setAttribute('origin', Origin::PERSON);
+            }
+
             $row->save();
             $this->note($row, 'changed', $by, $changes);
+            $this->endsWhatItShowed($row, $by);
+
+            if ($theirs !== []) {
+                $this->rests(LegalEntity::query()->findOrFail($row->getAttribute('legal_entity_id')), $row, [
+                    new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => (string) $row->getAttribute('name'), 'by' => (int) $by->id], Standing::OWNER_STATED),
+                ]);
+            }
 
             return [];
         });
@@ -142,6 +168,22 @@ final readonly class RegisterDesk
             'legal_entity_id' => $row->getAttribute('legal_entity_id'), 'record_type' => $row->getTable(), 'record_id' => $row->getKey(),
             'what' => $what, 'changes' => $changes, 'because' => $because, 'changed_by' => $by?->id,
         ]);
+    }
+
+    /** An address of ours shows that another is ours as long as it is one itself. */
+    private function endsWhatItShowed(Model $row, User $by): void
+    {
+        if (! $row instanceof StrategyAsset || ($row->state === StrategyAsset::CONFIRMED && $row->role === StrategyAsset::OFFICIAL)) {
+            return;
+        }
+
+        $isOfIt = static fn (array $one): bool => ($one['from'] ?? null) === (int) $row->id;
+
+        foreach (StrategyAsset::query()->whateverItNeeds()->where('legal_entity_id', $row->legal_entity_id)->whereJsonContains('supported_by', [['from' => (int) $row->id]])->lockForUpdate()->get() as $other) {
+            $ended = array_values(array_filter($other->supported_by, $isOfIt));
+            $other->update(['supported_by' => array_values(array_filter($other->supported_by, static fn (array $one): bool => ! $isOfIt($one)))]);
+            $this->note($other, 'support_ended', $by, ['supported_by' => ['from' => $ended[0], 'to' => null]]);
+        }
     }
 
     private function restsOnTheFigure(Model $record, string $metric): bool

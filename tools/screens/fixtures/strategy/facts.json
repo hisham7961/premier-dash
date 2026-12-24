@@ -254,8 +254,8 @@
    "origin": "derived",
    "found_as": {
     "key": "strategy_know.found.segment",
-    "text": "Concluded from how customers are marked in the books. Share of revenue: 100.0%",
-    "text_ar": "استُنتج من تصنيف العملاء في الدفاتر. الحصة من الإيراد: 100.0%"
+    "text": "Concluded from how customers are marked in the books",
+    "text_ar": "استُنتج من تصنيف العملاء في الدفاتر"
    },
    "said_on": "2026-12-20",
    "last_found_on": "2026-12-20",
