@@ -11,12 +11,15 @@ use App\Domain\Research\Allowance;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
+use App\Domain\Research\Way\Address;
+use App\Domain\Research\Why;
 use App\Models\Jurisdiction;
 use App\Models\LegalDiscoveryFind;
 use App\Models\LegalObservedSource;
 use App\Models\LegalSource;
 use App\Models\ResearchPageVersion;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -29,6 +32,15 @@ final readonly class ObservedReading
 {
     public const PURPOSE = 'law';
 
+    /** A source goes on being watched when somebody takes it up and accepts it, until its own reading is decided on. */
+    public const WATCHED = [LegalSource::OBSERVED, LegalSource::PROPOSED, LegalSource::ACCEPTED];
+
+    /** A text in a language the company that asked did not name. It is no word on the page. */
+    public const ANOTHER_LANGUAGE = 'another_language';
+
+    /** Said before anybody is asked, and settled by a person. */
+    public const UNASKED = ['not_an_address', 'law_not_read_there', 'not_a_public_body', 'body_of_another_place'];
+
     /** How long a site that did not answer is left alone, in days, by how often it did not. */
     private const LEFT_ALONE = [1, 1, 3, 7, 14, 30];
 
@@ -39,11 +51,12 @@ final readonly class ObservedReading
         private LawAllowances $allowances,
     ) {}
 
-    /** Whether the source is one the shared reader looks at, because nobody allowed the reading of its own copy yet. */
+    /** Whether the source is one the shared reader looks at, because nobody has decided yet on the reading of its own copy. */
     public static function watches(LegalSource $source): bool
     {
         return ! $source->fetch_allowed && $source->kind !== LegalSource::GOVERNMENT_API
-            && in_array($source->review_state, [LegalSource::OBSERVED, LegalSource::PROPOSED], true) && $source->observation !== null;
+            && in_array($source->review_state, self::WATCHED, true)
+            && $source->observation !== null && $source->observation->reading_decided_at === null;
     }
 
     public static function digestOf(string $address): string
@@ -53,9 +66,10 @@ final readonly class ObservedReading
 
     /**
      * @param  array{address: string, title?: ?string, topic?: ?string, how: string}  $found
+     * @param  list<string>|null  $languages  those a company asked for, or null for every one
      * @return array{state: string, why: ?string, source: ?LegalSource} what became of the address
      */
-    public function first(array $found, Jurisdiction $place, Allowance $allowance): array
+    public function first(array $found, Jurisdiction $place, Allowance $allowance, ?array $languages = null): array
     {
         $address = (string) WebAddress::kept($found['address']);
         $no = $this->whyNot($address, $place);
@@ -70,15 +84,21 @@ final readonly class ObservedReading
             return ['state' => LegalDiscoveryFind::KNOWN, 'why' => null, 'source' => $known];
         }
 
-        $read = $this->read($address, $allowance);
-        $outcome = $this->outcomeOf($read, $address);
+        [$read, $ledTo] = $this->read($address, $place, $allowance);
+        $outcome = $this->outcomeOf($read, $ledTo, $address, $place);
 
         // A paper of pictures is a find as well: somebody has to read it, and it will not become readable by itself.
         if (! $outcome->ok && $outcome->reason !== 'a_picture_of_a_text') {
             return self::refused((string) $outcome->reason);
         }
 
-        $landed = $outcome->ok ? (string) $outcome->finalUrl : $address;
+        $said = self::language($read->version);
+
+        if ($languages !== null && $said !== null && ! in_array($said, $languages, true)) {
+            return self::refused(self::ANOTHER_LANGUAGE);
+        }
+
+        $landed = (string) $outcome->finalUrl;
         $known = self::known($landed);
 
         return $known !== null
@@ -104,8 +124,8 @@ final readonly class ObservedReading
             return false;
         }
 
-        $read = $this->read((string) $source->url, $this->allowances->ofNobody());
-        $outcome = $this->outcomeOf($read, (string) $source->url);
+        [$read, $ledTo] = $this->read((string) $source->url, $source->jurisdiction, $this->allowances->ofNobody());
+        $outcome = $this->outcomeOf($read, $ledTo, (string) $source->url, $source->jurisdiction);
 
         if ($outcome->wasPutOff()) {
             $seen->forceFill(['next_look_at' => now()->addHours(6)])->save();
@@ -123,34 +143,54 @@ final readonly class ObservedReading
     public function whyNot(string $address, Jurisdiction $place): ?string
     {
         $host = WebAddress::host($address);
-        $official = $host === null ? null : $this->hosts->of($host);
 
         return match (true) {
             $host === null => 'not_an_address',
             $this->hosts->isRefused($host) => 'law_not_read_there',
-            $official === null => 'not_a_public_body',
-            ! in_array($official->jurisdictionId, array_map(static fn (Jurisdiction $one): int => (int) $one->id, $place->lineage()), true) => 'body_of_another_place',
+            ! $this->hosts->isOfficial($host) => 'not_a_public_body',
+            ! $this->hosts->publishesFor($host, $place) => 'body_of_another_place',
             default => null,
         };
     }
 
-    private function read(string $address, Allowance $allowance): PageRead
+    /**
+     * What the law holds against an address a site sends on to. It is asked before anybody is asked there.
+     *
+     * @return Closure(Address): ?array{string, string}
+     */
+    public function against(Jurisdiction $place): Closure
     {
-        return $this->reader->read(new PageRequest($address, self::PURPOSE, 3_600, true, true), $allowance);
+        return fn (Address $next): ?array => match ($this->whyNot($next->url, $place)) {
+            null => null,
+            'law_not_read_there' => [PageRead::REFUSED, Why::EXCLUDED],
+            default => [PageRead::REFUSED, Why::LED_ELSEWHERE],
+        };
     }
 
-    private function outcomeOf(PageRead $read, string $address): FetchOutcome
+    /** @return array{0: PageRead, 1: ?string} and where a way on that was refused would have led */
+    private function read(string $address, Jurisdiction $place, Allowance $allowance): array
     {
-        if (! $read->hasAPage()) {
-            return FetchOutcome::ofTheReader($read->state, $read->reason, null, $address, 0);
-        }
+        $against = $this->against($place);
+        $ledTo = null;
+        $read = $this->reader->read(new PageRequest($address, self::PURPOSE, 3_600, true, true, static function (Address $next) use ($against, &$ledTo): ?array {
+            $no = $against($next);
+            $ledTo = $no === null ? null : $next->url;
 
+            return $no;
+        }), $allowance);
+
+        return [$read, $ledTo];
+    }
+
+    private function outcomeOf(PageRead $read, ?string $ledTo, string $address, Jurisdiction $place): FetchOutcome
+    {
         $landed = (string) ($read->page?->address ?? $address);
-
-        // A site may send its reader on, and then the page is somebody else's.
-        return $this->hosts->isOfficial((string) WebAddress::host($landed))
+        $outcome = $read->hasAPage()
             ? FetchOutcome::shown($read->version, $landed)
-            : FetchOutcome::refused('host_moved', null, $landed, 1);
+            : FetchOutcome::ofTheReader($read->state, $read->reason, null, $ledTo ?? $landed, (int) ($ledTo !== null));
+
+        // Also of a copy that is held already, and of a paper nobody could read: what stands on another's site is another's.
+        return $outcome->wasPutOff() || $this->whyNot($landed, $place) === null ? $outcome : FetchOutcome::refused('host_moved', null, $landed, 1);
     }
 
     /** @param  array{address: string, title?: ?string, topic?: ?string, how: string}  $found */

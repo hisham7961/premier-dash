@@ -10,6 +10,7 @@ use App\Domain\Legal\Fetch\Search\WebAddress;
 use App\Domain\Research\Allowance;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\LinkRule;
+use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
 use App\Domain\Research\SearchRequest;
@@ -20,6 +21,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalDiscovery;
 use App\Models\LegalDiscoveryFind;
 use App\Models\LegalEntity;
+use App\Models\LegalObservedSource;
 use App\Models\LegalResearchErrand;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -43,10 +45,27 @@ final readonly class Discoveries
 
     public const CUT_OFF = 'cut_off';
 
+    /** None of the sites of the place gave its page, so nothing is known of what they publish. */
+    public const NO_SITE_READ = 'no_site_read';
+
+    /** How a site stands that this walk did not come to. Its turn is with the next one. */
+    public const NOT_REACHED = 'not_reached';
+
+    public const NOT_WANTED = 'the_company_does_not_want_it';
+
+    /** Sites of one walk, those that waited longest first. */
     private const SITES = 5;
 
     /** New pages read in one walk. The rest is found by the next one. */
     private const READ_AT_ONCE = 12;
+
+    /** Days a page that could not be kept is left alone, by how often that was so. */
+    private const LEFT_ALONE = [3, 7, 14, 30, 60];
+
+    /** Tries after which a site that never gives its page counts as walked. */
+    private const TRIES = 3;
+
+    private const GAVE_ITS_PAGE = [PageRead::READ, PageRead::UNCHANGED];
 
     private const AGAIN_AFTER_DAYS = 30;
 
@@ -55,8 +74,8 @@ final readonly class Discoveries
 
     private const GIVEN_UP_AFTER_MINUTES = 60;
 
-    /** What ends a walk, because nobody can be asked for more. */
-    private const ENDS_IT = [FetchOutcome::PUT_OFF];
+    /** What can be used up while pages are still read. Anything else that is gone ends the walk. */
+    private const ENDS_NO_WALK = [Allowance::RENDERS, Allowance::SEARCHES, Allowance::MONEY];
 
     public function __construct(
         private PageReader $reader,
@@ -86,13 +105,13 @@ final readonly class Discoveries
         }
 
         if ($for !== null && ! $this->companies->wants($for, (int) $place->id, $topic)) {
-            return [null, ['the_company_does_not_want_it']];
+            return [null, [self::NOT_WANTED]];
         }
 
         self::giveUpOnTheLost($place, $topic);
 
         try {
-            $walk = DB::transaction(static function () use ($place, $topic, $by, $for, $byOfficer): LegalDiscovery {
+            [$walk, $errand] = DB::transaction(static function () use ($place, $topic, $by, $for, $byOfficer): array {
                 $walk = LegalDiscovery::query()->create([
                     'jurisdiction_id' => $place->id, 'topic' => $topic, 'state' => LegalDiscovery::WAITING, 'asked_at' => now(),
                     'cause' => match (true) {
@@ -101,17 +120,14 @@ final readonly class Discoveries
                     'asked_by' => $for === null ? $by?->id : null,
                 ]);
 
-                if ($for !== null) {
-                    LegalResearchErrand::query()->create(['legal_entity_id' => $for->id, 'legal_discovery_id' => $walk->id, 'asked_by' => $by?->id, 'by_officer' => $byOfficer, 'asked_at' => now()]);
-                }
-
-                return $walk;
+                return [$walk, $for === null ? null : LegalResearchErrand::query()->create(['legal_entity_id' => $for->id, 'legal_discovery_id' => $walk->id, 'asked_by' => $by?->id, 'by_officer' => $byOfficer, 'asked_at' => now()])];
             });
         } catch (UniqueConstraintViolationException) {
             return [null, ['looked_for_already']];
         }
 
-        $this->audit->log(self::ASKED, $walk, [], ['jurisdiction_id' => (int) $place->id, 'topic' => $topic, 'cause' => $walk->cause], $for === null ? $by : null);
+        // For a company it stands on that company's own trail, with who asked, and nowhere else.
+        $this->audit->log(self::ASKED, $errand ?? $walk, [], ['jurisdiction_id' => (int) $place->id, 'topic' => $topic, 'cause' => $walk->cause, 'legal_discovery_id' => (int) $walk->id], $by);
         LookForTheLaw::dispatch((int) $walk->id, $for === null ? null : (int) $for->id);
 
         return [$walk, []];
@@ -136,32 +152,46 @@ final readonly class Discoveries
             return;
         }
 
-        $allowance = $errand === null ? $this->allowances->ofNobody() : $this->allowances->ofCompany($errand->legalEntity, 'law-discovery:'.$walk->id, $errand->asker, false);
-        $sites = array_slice($this->hosts->ofPlace((int) $walk->jurisdiction_id), 0, self::SITES);
+        // Either can have been taken back while this waited its turn.
+        $no = match (true) {
+            in_array((int) $walk->jurisdiction_id, Jurisdiction::idsSwitchedOff(), true) => 'place_switched_off',
+            $errand !== null && ! $this->companies->wants($errand->legalEntity, (int) $walk->jurisdiction_id, $walk->topic) => self::NOT_WANTED,
+            default => null,
+        };
+        $sites = $no === null ? $this->inTurn($walk) : [];
 
         if ($sites === []) {
-            $this->end($walk, self::NO_OFFICIAL_SITE);
+            $this->end($walk, $no ?? self::NO_OFFICIAL_SITE);
 
             return;
         }
 
+        $allowance = $errand === null ? $this->allowances->ofNobody() : $this->allowances->ofCompany($errand->legalEntity, 'law-discovery:'.$walk->id, $errand->asker, false);
         $walked = [];
         $found = collect();
 
-        foreach ($sites as $site) {
-            [$links, $state] = $this->linksOf($site, $allowance);
+        foreach ($sites as $at => $site) {
+            [$links, $state] = $at < self::SITES ? $this->linksOf($site, $walk->jurisdiction, $allowance) : [[], self::NOT_REACHED];
             $walked[] = ['host' => $site->host, 'known_by' => $site->knownBy, 'state' => $state, 'pages' => count($links)];
             $found = $found->merge($links);
         }
 
+        $isUsedUp = self::isUsedUp($allowance);
         $found = self::worthReading($found, $walk->topic);
 
         if ($walk->topic !== null && $found->count() < self::READ_AT_ONCE) {
             $found = $found->merge($this->searched($walk, $allowance))->unique('digest')->values();
         }
 
-        $why = $this->readThem($walk, $found, $allowance);
-        $walk->forceFill(['sites' => $walked, ...$this->taken($allowance)]);
+        [$why, $left] = $this->readThem($walk, $found, $allowance, $errand);
+        $states = array_diff(array_column($walked, 'state'), [self::NOT_REACHED]);
+        $why ??= match (true) {
+            $isUsedUp => 'limit_reached',
+            array_intersect($states, self::GAVE_ITS_PAGE) !== [] => null,
+            in_array(FetchOutcome::PUT_OFF, $states, true) => 'research_stands_still',
+            default => self::NO_SITE_READ,
+        };
+        $walk->forceFill(['sites' => $walked, 'left_over' => $left, ...$this->taken($allowance)]);
         $this->end($walk, $why);
     }
 
@@ -175,26 +205,41 @@ final readonly class Discoveries
     }
 
     /**
-     * Which subjects of which places nobody has walked the public sites for in a while.
+     * Which subjects of which places have a public site that was not read for them in a while.
+     *
+     * A walk that could read nothing is no walk. Another is made a day later, and a site that never gave its page
+     * is let go after a few tries. One that was put off by a limit of ours is never let go for it.
      *
      * @param  list<array{place: Jurisdiction, subject: string}>  $wanted
-     * @return array{new: list<array{place: Jurisdiction, subject: string}>, rest: list<array{place: Jurisdiction, subject: string}>, under_way: int} `rest` was walked, or has no site to walk
+     * @return array{new: list<array{place: Jurisdiction, subject: string}>, rest: list<array{place: Jurisdiction, subject: string}>, under_way: int, later: int} `rest` was walked, or has no site to walk
      */
     public function notWalked(array $wanted): array
     {
         $this->hosts->forget();
-        $states = LegalDiscovery::query()->whereIn('jurisdiction_id', array_map(static fn (array $one): int => (int) $one['place']->id, $wanted))
-            ->where('asked_at', '>=', now()->subDays(self::AGAIN_AFTER_DAYS))->get(['jurisdiction_id', 'topic', 'state'])
+        $walks = LegalDiscovery::query()->whereIn('jurisdiction_id', array_map(static fn (array $one): int => (int) $one['place']->id, $wanted))
+            ->where('asked_at', '>=', now()->subDays(self::AGAIN_AFTER_DAYS))->latest('id')->get(['jurisdiction_id', 'topic', 'state', 'sites', 'asked_at'])
             ->groupBy(static fn (LegalDiscovery $walk): string => $walk->jurisdiction_id.' '.$walk->topic);
-        $found = ['new' => [], 'rest' => [], 'under_way' => 0];
+        $found = ['new' => [], 'rest' => [], 'under_way' => 0, 'later' => 0];
 
         foreach ($wanted as $one) {
-            $there = $states->get($one['place']->id.' '.$one['subject'])?->pluck('state') ?? collect();
+            $there = $walks->get($one['place']->id.' '.$one['subject']) ?? collect();
 
-            if ($there->intersect(LegalDiscovery::UNDER_WAY)->isNotEmpty()) {
+            if ($there->contains(static fn (LegalDiscovery $walk): bool => $walk->isUnderWay())) {
                 $found['under_way']++;
+
+                continue;
+            }
+
+            $been = self::been($there);
+            $open = array_filter($this->hosts->ofPlace((int) $one['place']->id), static fn (OfficialHost $site): bool => ($been[$site->host]['read'] ?? null) === null && ($been[$site->host]['failed'] ?? 0) < self::TRIES);
+            $isNextInTurn = array_any($open, static fn (OfficialHost $site): bool => ! isset($been[$site->host])) && $been !== [];
+
+            if ($open === []) {
+                $found['rest'][] = $one;
+            } elseif ($there->isEmpty() || $isNextInTurn || $there->first()->asked_at <= now()->subDay()) {
+                $found['new'][] = $one;
             } else {
-                $found[$there->isEmpty() && $this->hosts->ofPlace((int) $one['place']->id) !== [] ? 'new' : 'rest'][] = $one;
+                $found['later']++;
             }
         }
 
@@ -211,20 +256,67 @@ final readonly class Discoveries
             return [];
         }
 
+        // One that could read no site is tried again the next day, behind those that waited longer.
         $last = LegalDiscovery::query()->whereIn('jurisdiction_id', $places)->whereNull('topic')->groupBy('jurisdiction_id')
-            ->selectRaw('jurisdiction_id, max(asked_at) as at')->pluck('at', 'jurisdiction_id');
+            ->selectRaw(<<<'SQL'
+                jurisdiction_id, max(asked_at) as at,
+                max(asked_at) filter (where sites @> '[{"state": "read"}]' or sites @> '[{"state": "unchanged"}]') as read_at
+                SQL)->toBase()->get()->keyBy('jurisdiction_id');
+        $aDayAgo = now()->subDay()->toDateTimeString();
         $before = now()->subDays($limits->limits['days_between_walks'])->toDateTimeString();
-        $waiting = array_filter($places, static fn (int $place): bool => ! isset($last[$place]) || $last[$place] <= $before);
-        usort($waiting, static fn (int $a, int $b): int => [$last[$a] ?? '', $a] <=> [$last[$b] ?? '', $b]);
+        $waiting = array_filter($places, static fn (int $place): bool => ! isset($last[$place]) || ($last[$place]->at <= $aDayAgo && ($last[$place]->read_at === null || $last[$place]->read_at <= $before)));
+        usort($waiting, static fn (int $a, int $b): int => [$last[$a]->at ?? '', $a] <=> [$last[$b]->at ?? '', $b]);
         $order = array_flip(array_slice($waiting, 0, $limits->limits['places_a_day']));
 
         return Jurisdiction::query()->findMany(array_keys($order))->sortBy(static fn (Jurisdiction $one): int => $order[$one->id])->values()->all();
     }
 
-    /** @return array{0: list<array{address: string, title: ?string, how: string, on: ?string}>, 1: string}  the links of a site and how its reading went */
-    private function linksOf(OfficialHost $site, Allowance $allowance): array
+    /**
+     * The sites of the place, the one that waited longest for a walk on this subject first.
+     *
+     * @return list<OfficialHost>
+     */
+    private function inTurn(LegalDiscovery $walk): array
     {
-        $start = $this->reader->read(new PageRequest($site->start ?? 'https://'.$site->host.'/', ObservedReading::PURPOSE, 86_400, true), $allowance);
+        $been = self::been(LegalDiscovery::query()->where('jurisdiction_id', $walk->jurisdiction_id)->where('topic', $walk->topic)
+            ->where('id', '<', $walk->id)->latest('id')->limit(60)->get(['sites', 'asked_at']));
+        $sites = $this->hosts->ofPlace((int) $walk->jurisdiction_id);
+        usort($sites, static fn (OfficialHost $a, OfficialHost $b): int => [$been[$a->host]['asked'] ?? 0, $been[$a->host]['read'] ?? 0] <=> [$been[$b->host]['asked'] ?? 0, $been[$b->host]['read'] ?? 0]);
+
+        return $sites;
+    }
+
+    /**
+     * When each site was last asked and last read, and how often it gave nothing. One no walk came to is not named.
+     *
+     * @param  Collection<int, LegalDiscovery>  $walks  the latest first
+     * @return array<string, array{asked: int, read: ?int, failed: int}>
+     */
+    private static function been(Collection $walks): array
+    {
+        $been = [];
+
+        foreach ($walks as $walk) {
+            foreach ($walk->sites ?? [] as $site) {
+                if ($site['state'] === self::NOT_REACHED) {
+                    continue;
+                }
+
+                $isRead = in_array($site['state'], self::GAVE_ITS_PAGE, true);
+                $been[$site['host']] ??= ['asked' => $walk->asked_at->getTimestamp(), 'read' => null, 'failed' => 0];
+                $been[$site['host']]['read'] ??= $isRead ? $walk->asked_at->getTimestamp() : null;
+                $been[$site['host']]['failed'] += (int) (! $isRead && $site['state'] !== FetchOutcome::PUT_OFF);
+            }
+        }
+
+        return $been;
+    }
+
+    /** @return array{0: list<array{address: string, title: ?string, how: string, on: ?string}>, 1: string}  the links of a site and how its reading went */
+    private function linksOf(OfficialHost $site, Jurisdiction $place, Allowance $allowance): array
+    {
+        $against = $this->reading->against($place);
+        $start = $this->reader->read(new PageRequest($site->start ?? 'https://'.$site->host.'/', ObservedReading::PURPOSE, 86_400, true, against: $against), $allowance);
 
         if ($start->version === null) {
             return [[], (string) FetchOutcome::ofTheReader($start->state, $start->reason, null, $site->host, 0)->reason];
@@ -235,7 +327,7 @@ final readonly class Discoveries
             'title' => isset($link['text']) ? (string) $link['text'] : null,
             'how' => ($link['rel'] ?? null) === 'entry' ? 'feed' : (filled($link['text'] ?? null) ? 'page' : 'site_map'),
             'on' => $link['on'] ?? null,
-        ], $this->sites->named($start->version, new LinkRule([], ObservedReading::PURPOSE, 1, self::READ_AT_ONCE), $allowance)), $start->state];
+        ], $this->sites->named($start->version, new LinkRule([], ObservedReading::PURPOSE, 1, self::READ_AT_ONCE, against: $against), $allowance)), $start->state];
     }
 
     /**
@@ -263,6 +355,11 @@ final readonly class Discoveries
     /** @return list<array<string, mixed>> */
     private function searched(LegalDiscovery $walk, Allowance $allowance): array
     {
+        // The lists of the installation stand on sites of their own. Where the operator named the only ones, none is asked.
+        if (array_filter((array) config('premier.legal.fetch.allowed_hosts', [])) !== []) {
+            return [];
+        }
+
         $words = SubjectWords::toSearch((string) $walk->topic).' '.$walk->jurisdiction->name;
         $answer = $this->web->find(new SearchRequest($words, '', self::country($walk->jurisdiction), SearchRequest::OFFICIAL, 20), $allowance);
 
@@ -275,35 +372,90 @@ final readonly class Discoveries
         ], array_filter($answer->hits, static fn (object $hit): bool => WebAddress::kept($hit->address) !== null)));
     }
 
-    /** @param  Collection<int, array<string, mixed>>  $found */
-    private function readThem(LegalDiscovery $walk, Collection $found, Allowance $allowance): ?string
+    /**
+     * @param  Collection<int, array<string, mixed>>  $found
+     * @return array{0: ?string, 1: int} what ended it early, and how many pages it knows of and did not open
+     */
+    private function readThem(LegalDiscovery $walk, Collection $found, Allowance $allowance, ?LegalResearchErrand $errand): array
     {
+        $languages = $errand === null ? null : $this->companies->of($errand->legalEntity)->languages;
+        $known = LegalObservedSource::query()->whereIn('address_digest', $found->pluck('digest'))->pluck('address_digest')->flip();
+        $before = $this->notKeptBefore($found, $errand);
+        $isLeftAlone = static fn (array $one): bool => isset($before[$one['digest']]) && ! isset($known[$one['digest']]) && $before[$one['digest']]['until'] > now()->getTimestamp();
+        // What was never tried comes first, then what was tried longest ago.
+        $turn = $found->reject($isLeftAlone)->sortBy(static fn (array $one): int => $before[$one['digest']]['at'] ?? 0)->values();
+        $left = $found->count() - $turn->count();
+        $resting = [];
         $read = 0;
+        $why = null;
 
-        foreach ($found as $one) {
-            if ($walk->started_at?->diffInSeconds(now(), true) > self::SECONDS) {
-                return 'took_too_long';
-            }
+        foreach ($turn as $at => $one) {
+            $host = (string) WebAddress::host($one['address']);
+            $isOver = $walk->started_at?->diffInSeconds(now(), true) > self::SECONDS;
 
-            if ($read >= self::READ_AT_ONCE) {
+            if ($isOver || $read >= self::READ_AT_ONCE) {
+                $left += $turn->slice($at)->reject(static fn (array $one): bool => isset($known[$one['digest']]))->count();
+                $why = $isOver ? 'took_too_long' : $why;
+
                 break;
             }
 
-            $became = $this->reading->first($one, $walk->jurisdiction, $allowance);
+            $became = isset($resting[$host]) ? null : $this->reading->first($one, $walk->jurisdiction, $allowance, $languages);
 
-            if (in_array($became['why'], self::ENDS_IT, true)) {
-                return $allowance->why() === null ? 'research_stands_still' : 'limit_reached';
+            if ($became === null || $became['why'] === FetchOutcome::PUT_OFF) {
+                if ($became !== null && self::isUsedUp($allowance)) {
+                    $left += $turn->slice($at)->reject(static fn (array $one): bool => isset($known[$one['digest']]))->count();
+                    $why = 'limit_reached';
+
+                    break;
+                }
+
+                // One site that is left alone for now keeps nobody from the others.
+                $resting[$host] = true;
+                $left++;
+                $why = 'research_stands_still';
+
+                continue;
             }
 
-            $read += (int) ($became['state'] !== LegalDiscoveryFind::KNOWN);
+            $read += (int) ($became['state'] !== LegalDiscoveryFind::KNOWN && ! in_array($became['why'], ObservedReading::UNASKED, true));
             $walk->finds()->firstOrCreate(['address_digest' => $one['digest']], [
-                'address' => (string) WebAddress::kept($one['address']), 'host' => (string) WebAddress::host($one['address']),
+                'address' => (string) WebAddress::kept($one['address']), 'host' => $host,
                 'title' => filled($one['title']) ? mb_substr((string) $one['title'], 0, 300) : null,
                 'how' => $one['how'], 'state' => $became['state'], 'why' => $became['why'], 'legal_source_id' => $became['source']?->id,
             ]);
         }
 
-        return null;
+        return [$why, $left];
+    }
+
+    /**
+     * What earlier walks opened and did not keep, and until when it is left alone.
+     *
+     * A page in a language a company did not name is left alone in the walks of that company alone, for as long as it
+     * asks for the same ones.
+     *
+     * @param  Collection<int, array<string, mixed>>  $found
+     * @return array<string, array{at: int, until: int}>
+     */
+    private function notKeptBefore(Collection $found, ?LegalResearchErrand $errand): array
+    {
+        $said = $errand === null ? null : $this->companies->of($errand->legalEntity)->updated_at;
+
+        return LegalDiscoveryFind::query()->whereIn('address_digest', $found->pluck('digest'))->where('state', LegalDiscoveryFind::REFUSED)
+            ->whereNotIn('why', ObservedReading::UNASKED)
+            ->where(fn ($find) => $find->where('why', '<>', ObservedReading::ANOTHER_LANGUAGE)
+                ->when($errand !== null, fn ($find) => $find->orWhere(fn ($own) => $own->whereIn('legal_discovery_id', $this->companies->walksOf($errand->legalEntity))
+                    ->when($said !== null, static fn ($own) => $own->where('created_at', '>=', $said)))))
+            ->groupBy('address_digest')->selectRaw('address_digest, count(*) as times, extract(epoch from max(created_at))::bigint as at')->toBase()->get()
+            ->mapWithKeys(static fn (object $one): array => [$one->address_digest => [
+                'at' => (int) $one->at, 'until' => (int) $one->at + 86_400 * self::LEFT_ALONE[min((int) $one->times, count(self::LEFT_ALONE)) - 1],
+            ]])->all();
+    }
+
+    private static function isUsedUp(Allowance $allowance): bool
+    {
+        return $allowance->why() !== null && ! in_array($allowance->why(), self::ENDS_NO_WALK, true);
     }
 
     /** @return array<string, int> */
@@ -318,7 +470,8 @@ final readonly class Discoveries
     private function end(LegalDiscovery $walk, ?string $why): void
     {
         $walk->forceFill(['state' => $why === null ? LegalDiscovery::DONE : LegalDiscovery::STOPPED, 'why' => $why, 'ended_at' => now()])->save();
-        $this->audit->log(self::ENDED, $walk, [], ['state' => $walk->state, 'why' => $why, ...$walk->finds()->groupBy('state')->reorder()->selectRaw('state, count(*) as n')->pluck('n', 'state')->all()], $walk->asker);
+        $errand = $this->companies->errandBehind($walk);
+        $this->audit->log(self::ENDED, $errand ?? $walk, [], ['state' => $walk->state, 'why' => $why, ...$walk->finds()->groupBy('state')->reorder()->selectRaw('state, count(*) as n')->pluck('n', 'state')->all()], $errand === null ? $walk->asker : $errand->asker);
     }
 
     private static function country(Jurisdiction $place): ?string

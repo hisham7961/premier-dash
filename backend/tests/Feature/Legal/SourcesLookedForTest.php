@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Gateway\AiSettings;
 use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Legal\Discovery\CompanyLawResearch;
 use App\Domain\Legal\Fetch\Search\KeptPages;
 use App\Domain\Legal\Fetch\Search\PagesFound;
 use App\Domain\Legal\Fetch\Search\SourceFinds;
@@ -31,6 +32,7 @@ use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
 use App\Models\AiSpend;
+use App\Models\AuditLog;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalEntityRegistration;
@@ -392,6 +394,33 @@ final class SourcesLookedForTest extends TestCase
 
         self::assertSame([LegalSourceSearch::DONE, null], [$search->refresh()->state, $search->cost_usd], $search->why.': what a company spent is not on the shared row');
         self::assertSame([(int) $this->entity()->id, ResearchModule::LAW], [(int) AiSpend::query()->sole()->legal_entity_id, AiSpend::query()->sole()->module]);
+    }
+
+    #[Test]
+    public function a_company_that_took_back_its_leave_to_pay_is_charged_nothing_for_what_still_waited(): void
+    {
+        $this->registeredFor('vat');
+        $this->aBudgetForTheLaw();
+        $this->officersTurn($this->asker);
+        $search = LegalSourceSearch::query()->sole();
+        app(CompanyLawResearch::class)->change($this->entity(), ['may_pay' => false], $this->payer);
+        app(SourceSearches::class)->carryOut((int) $search->id, (int) $this->entity()->id);
+
+        self::assertSame([LegalSourceSearch::STOPPED, 'the_company_does_not_want_it', 0], [$search->refresh()->state, $search->why, AiSpend::query()->count()]);
+        self::assertNotSame('legal_source_search.why.'.$search->why, __('legal_source_search.why.'.$search->why));
+    }
+
+    #[Test]
+    public function the_one_language_a_company_named_is_the_one_that_is_searched_in_for_it(): void
+    {
+        $this->registeredFor('vat');
+        $this->aBudgetForTheLaw();
+        app(CompanyLawResearch::class)->change($this->entity(), ['languages' => ['ar']], $this->payer);
+        $this->officersTurn($this->asker);
+
+        self::assertSame('ar', LegalSourceSearch::query()->sole()->language);
+        $entry = AuditLog::query()->where('action', SourceSearches::ASKED)->sole();
+        self::assertSame((int) $this->entity()->id, (int) $entry->context['legal_entity_id'], 'it stands on the trail of the company');
     }
 
     private function aBudgetForTheLaw(): void

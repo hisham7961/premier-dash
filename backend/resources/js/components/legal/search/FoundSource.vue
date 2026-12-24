@@ -53,7 +53,7 @@ const how = computed(() => [
     { key: 'topic', label: t('legal.place.subject'), value: seen.value.topic_name && said(seen.value.topic_name, locale.value) },
     { key: 'came', label: words('came'), value: said(seen.value.how, locale.value), sentence: true },
     { key: 'at', label: words('foundAt'), value: when(seen.value.found_at) },
-    { key: 'next', label: words('next'), value: isObserved.value ? formatDate(seen.value.next_look_at, locale.value) : null },
+    { key: 'next', label: words('next'), value: seen.value.next_look_at && formatDate(seen.value.next_look_at, locale.value) },
     { key: 'language', label: t('legal.source.language'), value: languageName(seen.value.original_language, locale.value), note: seen.value.language_was_said ? null : words('languageGuessed') },
     { key: 'versions', label: words('versionsLabel'), value: tn('legal.lawSearch.one.versions', seen.value.versions.length), sentence: true },
 ]);

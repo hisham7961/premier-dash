@@ -45,6 +45,9 @@ return [
 
     'why' => [
         'no_official_site' => 'No site of a public body of this place is known. Name one, or accept an official source, and it is walked.',
+        'no_site_read' => 'None of the sites could be read, so nothing is known of what they publish. They are tried again another day.',
+        'place_switched_off' => 'This place was switched off before its turn came.',
+        'the_company_does_not_want_it' => 'The company it was asked for took back its wish before its turn came.',
         'research_stands_still' => 'Research on the web was paused, or the site is being left alone for now. What was found before that is kept.',
         'limit_reached' => 'The limit for this work was reached. The next walk goes on from here.',
         'took_too_long' => 'The time for one walk was over. The next walk goes on from here.',
@@ -58,6 +61,8 @@ return [
     ],
 
     'refused' => [
+        'not_reached' => 'One search reads five sites, those that waited longest. The turn of this one comes with the next.',
+        'another_language' => 'It is in a language the company it was looked for did not ask for.',
         'put_off' => 'No site was asked, because research was paused, a limit was reached, or the site is being left alone for now.',
         'not_an_address' => 'Not an address anybody could open.',
         'law_not_read_there' => 'Somebody ruled this site out for the law, or it is outside the sites this installation may read the law from.',
@@ -66,7 +71,9 @@ return [
     ],
 
     'doubt' => [
-        'several_days' => 'The text names more than one day on which it takes effect.',
+        'several_days' => 'The text names more than one day where it speaks of taking effect.',
+        'counted_from_another_day' => 'The day is counted from another one, such as the day of publication, and has to be worked out.',
+        'not_said_plainly' => 'A day stands beside the words on taking effect, and the text does not plainly say that this is the day.',
         'day_or_month' => 'The day is written so that day and month can be read either way.',
     ],
 
@@ -84,6 +91,8 @@ return [
     'against' => [
         'same' => 'It says what the approved rule says',
         'differs' => 'It says something else than the approved rule',
+        'several' => 'Several approved rules speak of this',
+        'later' => 'A rule on this is approved and not yet in force',
         'new' => 'No approved rule says anything on this',
     ],
 
