@@ -47,7 +47,7 @@ Which offer of the company stands there, and at what price, is told to whoever m
 | Delivery is in both, or what it costs is known | Refused, or said where it is not stated |
 | Both are of the same kind of measure, plans as well | Refused: weight and volume have no common price, nor have a price for five users and one that does not say for how many |
 | They are at most 92 days apart, and theirs holds today: it has begun, is not over, was seen in the last 45 days, and the item is still shown | Refused |
-| There is a rate for the day their price was seen | Refused. The recorded price stays beside the converted one |
+| Both are stated in one currency, or there is a rate for the day each was stated on | Refused. The recorded price stays beside the converted one |
 | Their price fits what was read before | Refused until it is read again |
 | Both services cover the same | A person has to say so first |
 
