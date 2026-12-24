@@ -7,11 +7,14 @@ namespace App\Domain\Intelligence\CashFlow;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
 use App\Domain\Money\Money;
 use App\Domain\Support\Figures;
+use App\Domain\Support\KeptAnswer;
 
 /**
  * V3 §35's cash flow forecast: opening cash, what is due in, what is due out, what is left.
@@ -69,16 +72,46 @@ final class CashFlowEngine
         private readonly SupposedCashSchedule $supposed,
         private readonly TaxLiabilitySchedule $taxes,
         private readonly LegalPaymentSchedule $legalCosts,
+        private readonly CashRestsOn $rests,
     ) {}
 
     /** Both bases, named so a request can be validated against them. */
     public const BASES = [Stratum::CONFIRMED, Stratum::EXPECTED];
 
+    /**
+     * The one door to the statement, for the page, the assistant, a report, what needs attention and an alert.
+     *
+     * It reads every open item, every tax falling due and a year of payments, so it is kept for the same
+     * reader while nothing behind it changed, and says when it was worked out. One with a scenario in it is
+     * what somebody only tries: it is worked out for them each time and told to nobody else.
+     */
     public function statement(
         MetricContext $context,
         Horizon $horizon,
         string $basis = Stratum::EXPECTED,
         string $scenario = Scenario::BASE,
+        ?SupposedOutflows $supposing = null,
+    ): CashFlowStatement {
+        // It runs forward from today and never over a chosen period, so whoever brings one is told the same.
+        $context = $context->withRange(DateRange::of($horizon->from, $horizon->to()));
+
+        if ($supposing !== null || ! $context->hasCompanies()) {
+            return $this->workOut($context, $horizon, $basis, $scenario, $supposing);
+        }
+
+        [$kept, $at] = KeptAnswer::of('cash-flow', implode('|', [
+            $this->rests->of($context), $context->fingerprint(),
+            $horizon->from->toIso8601String(), $horizon->days, $horizon->grain, BusinessTime::zone(), $basis, $scenario,
+        ]), fn (): array => $this->workOut($context, $horizon, $basis, $scenario)->toKept());
+
+        return CashFlowStatement::fromKept($kept, $horizon, $at);
+    }
+
+    private function workOut(
+        MetricContext $context,
+        Horizon $horizon,
+        string $basis,
+        string $scenario,
         ?SupposedOutflows $supposing = null,
     ): CashFlowStatement {
         if (! $context->hasCompanies()) {

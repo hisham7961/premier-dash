@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\PostedTax;
@@ -104,6 +105,7 @@ final class TaxReconciliationTest extends TestCase
     {
         $before = $this->table();
         DB::table('invoice_taxes')->where('tax_amount', '50')->update(['tax_amount' => '80', 'tax_amount_company' => '80']);
+        KpiCacheVersion::raise((int) $this->company->odoo_connection_id);
         $after = $this->table();
 
         self::assertSame(['45.000', '75.000'], [$before[TaxMeasures::CHARGED][0], $after[TaxMeasures::CHARGED][0]]);

@@ -51,7 +51,10 @@ class _FakeStore extends SecureStore {
 }
 
 class _CashClient extends http.BaseClient {
-  _CashClient({this.basis});
+  _CashClient({this.basis, this.workedOutAt});
+
+  /// When the server says the statement it kept was worked out.
+  final String? workedOutAt;
 
   /// Overrides the captured statement's own basis, so one fixture can be asked for as both
   /// `expected` — where a scenario shifts a settlement date — and `confirmed`, where it has
@@ -76,6 +79,14 @@ class _CashClient extends http.BaseClient {
     var body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
         ? {'data': <dynamic>[], 'meta': <String, dynamic>{}}
         : _fixture(name);
+
+    if (name == 'cash-flow' && workedOutAt != null) {
+      final data = (body['data'] as Map).cast<String, dynamic>();
+      body = {
+        ...body,
+        'data': {...data, 'worked_out_at': workedOutAt},
+      };
+    }
 
     if (name == 'cash-flow' && basis != null) {
       final data = (body['data'] as Map).cast<String, dynamic>();
@@ -183,13 +194,13 @@ void main() {
     late FiltersController filters;
     late _CashClient client;
 
-    Future<void> start({String? basis}) async {
+    Future<void> start({String? basis, String? workedOutAt}) async {
       SharedPreferences.setMockInitialValues({
         'premier.server_base': 'https://fixtures.test/api/v1',
         'premier.locale': 'ar',
       });
 
-      client = _CashClient(basis: basis);
+      client = _CashClient(basis: basis, workedOutAt: workedOutAt);
       auth = AuthController(store: _FakeStore(), httpClient: client);
       filters = FiltersController();
       await auth.bootstrap(biometricRequired: false);
@@ -278,6 +289,26 @@ void main() {
         findsOneWidget,
         reason: 'a control that is absent has to say why, or the reader looks for it',
       );
+    });
+
+    testWidgets('says since when the statement is kept, and nothing where nobody said', (
+      tester,
+    ) async {
+      final foot = find.textContaining('Mirrored');
+      final since = find.textContaining('The statement was worked out on');
+      Future<void> down() =>
+          tester.scrollUntilVisible(foot, 900, scrollable: find.byType(Scrollable).first);
+
+      await start(workedOutAt: '2026-12-22T05:05:00+00:00');
+      await open(tester);
+      await down();
+      expect(since, findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await start();
+      await open(tester);
+      await down();
+      expect(since, findsNothing);
     });
 
     testWidgets('Arabic names the same things in Arabic', (tester) async {
