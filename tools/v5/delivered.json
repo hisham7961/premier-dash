@@ -821,6 +821,18 @@
   ],
   "notes": "Limits by company, kind of work, watchlist and provider. The phone page is wave C."
  },
+ "D12": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "no act of these pages publishes, sends, answers, follows or schedules anything outside"
+  ],
+  "remaining": "Sites, channels, reputation, score and advice stand from the database to the screen. The browser and the profile it leans on are rows of their own pieces."
+ },
  "S4.1": {
   "state": "tested",
   "evidence": "tests/Architecture/StrategyBoundaryTest.php, tests/Architecture/ModuleBoundaryTest.php, app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Ports/OwnBooksFigures.php",
@@ -1624,6 +1636,255 @@
    "a_role_is_said_by_a_person_and_shown_by_a_paper",
    "an address asks for no password, and is put away with a reason that its history keeps",
    "a_paper_that_is_taken_out_of_force_proves_nothing_from_then_on"
+  ]
+ },
+ "S11.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/Turns/KnocksAtOurSites.php, resources/js/pages/strategy/presence/SitePage.vue, resources/js/components/strategy/presence/SiteStanding.vue",
+  "tests": [
+   "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site nobody visited yet claims nothing"
+  ]
+ },
+ "S11.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/PageFound.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, resources/js/components/strategy/presence/SitePages.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "S11.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Extraction/PageBuild.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, resources/js/components/strategy/presence/SitePages.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "S11.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, resources/js/components/strategy/presence/SiteStanding.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site nobody visited yet claims nothing"
+  ]
+ },
+ "S11.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/PageKinds.php, app/Domain/Strategy/Presence/Sites/SiteWords.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, resources/js/pages/strategy/presence/SitePage.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "S11.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteWalk.php, app/Domain/Strategy/Presence/Sites/PageKinds.php",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account"
+  ],
+  "notes": "Every request goes through the shared reader with its pace and limits, and at most 47 pages of a site are asked for."
+ },
+ "S11.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Domain/Strategy/Presence/Channels/ChannelState.php",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing"
+  ],
+  "notes": "No address answers a rank, traffic, conversion or behaviour; what is not known is named."
+ },
+ "S11.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/OurSide.php, resources/js/components/strategy/presence/FindingList.vue, resources/js/components/strategy/presence/FindingRecord.vue",
+  "tests": [
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "a finding is opened with what it rests on, and is set aside only with a reason"
+  ]
+ },
+ "S11.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, app/Domain/Strategy/Presence/PresencePlaces.php, resources/js/components/strategy/presence/SiteBeside.vue",
+  "tests": [
+   "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site nobody visited yet claims nothing"
+  ]
+ },
+ "S11.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Advice/Adviser.php, app/Domain/Strategy/Presence/Advice/AdviceDesk.php, resources/js/pages/strategy/presence/PresenceAdvicePage.vue, resources/js/components/strategy/presence/AdviceRecord.vue, resources/js/components/strategy/presence/AdviceDraft.vue",
+  "tests": [
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "each_thing_takes_the_permission_that_is_named_for_it",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ]
+ },
+ "S11.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteWords.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/Findings.php, resources/js/components/strategy/LawLink.vue, resources/js/components/strategy/presence/FindingRecord.vue",
+  "tests": [
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read"
+  ]
+ },
+ "S12.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelReader.php, app/Domain/Strategy/Presence/Channels/ChannelState.php, app/Domain/Strategy/Presence/Channels/ChannelExports.php, resources/js/pages/strategy/presence/ChannelsPage.vue, resources/js/components/strategy/presence/ChannelRecord.vue, resources/js/components/strategy/presence/ChannelPosts.vue, resources/js/components/strategy/presence/ChannelVoices.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ]
+ },
+ "S12.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelState.php, app/Models/StrategyChannelFigure.php, resources/js/components/strategy/presence/ChannelStatistics.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ]
+ },
+ "S12.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelState.php, resources/js/components/strategy/presence/ChannelBeside.vue, resources/js/components/strategy/presence/ChannelRecord.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "a reaction of a competitor stands beside ours only where the server says that it compares"
+  ]
+ },
+ "S12.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelExports.php, app/Domain/Strategy/Presence/Channels/ChannelReader.php, resources/js/components/strategy/presence/ChannelVoices.vue",
+  "tests": [
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ],
+  "notes": "Only public feeds and pages are read; names in a brought table are not read and the file with comments is not kept."
+ },
+ "S12.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Advice/Adviser.php, resources/js/components/strategy/presence/AdviceRecord.vue, resources/js/components/strategy/presence/AdviceDraft.vue",
+  "tests": [
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ]
+ },
+ "S12.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelState.php, app/Domain/Strategy/Presence/Advice/Adviser.php, resources/js/components/strategy/presence/ChannelBeside.vue",
+  "tests": [
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "a reaction of a competitor stands beside ours only where the server says that it compares"
+  ]
+ },
+ "S12.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Advice/AdviceDesk.php, routes/strategy/presence.php, resources/js/components/strategy/presence/AdviceDraft.vue",
+  "tests": [
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "no act of these pages publishes, sends, answers, follows or schedules anything outside",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ],
+  "notes": "No code and no address publishes, answers, follows or schedules."
+ },
+ "S12.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelExports.php, resources/js/components/strategy/presence/ChannelStatistics.vue",
+  "tests": [
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ]
+ },
+ "S13.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Reputation/MentionScout.php, app/Domain/Strategy/Presence/Reputation/MentionReader.php, resources/js/pages/strategy/presence/ReputationPage.vue, resources/js/components/strategy/presence/MentionList.vue",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "an_address_written_like_ours_is_a_possible_issue_with_its_signs",
+   "only_names_that_were_marked_public_are_searched_for_and_a_page_somebody_read_is_heard_of",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+  ]
+ },
+ "S13.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Reputation/MentionReader.php, app/Domain/Strategy/Presence/Reputation/Mentions.php, resources/js/components/strategy/presence/MentionRecord.vue, resources/js/components/strategy/LawLink.vue",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "an_address_written_like_ours_is_a_possible_issue_with_its_signs",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+  ]
+ },
+ "S13.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Reputation/Mentions.php, docs/v5/data/presence.md",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is"
+  ],
+  "notes": "No person is kept, ranked or written to, and no address asks anybody to take something down."
+ },
+ "S13.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/presence/ScoreParts.vue",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known",
+   "one brand is asked for with the brand in view, and says that it has no course"
+  ]
+ },
+ "S13.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/presence/ScoreParts.vue",
+  "tests": [
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known"
+  ]
+ },
+ "S13.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Domain/Strategy/Scoring/ScoreTrend.php, resources/js/components/strategy/presence/ScoreCourse.vue, resources/js/lib/strategy/presence.js",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known",
+   "days of another method or of other coverage are on no line together"
+  ]
+ },
+ "S13.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Http/Controllers/Api/V1/Strategy/Presence/PresenceController.php, resources/js/components/strategy/presence/ScoreParts.vue, resources/js/components/strategy/presence/MentionRecord.vue",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "what_was_found_for_one_company_is_not_there_for_another",
+   "one brand is asked for with the brand in view, and says that it has no course",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
   ]
  },
  "S14.1": {
@@ -2446,6 +2707,45 @@
    "the_same_brand_has_another_role_in_another_company",
    "a statement has its evidence, its history and a way to ask somebody",
    "what the profile knows stands with how it is known, and a part with nothing in it says so"
+  ]
+ },
+ "A4.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Turns/ReadsPresenceDaily.php, app/Domain/Strategy/Presence/Turns/KnocksAtOurSites.php, resources/js/pages/strategy/presence/PresencePage.vue, resources/js/pages/strategy/presence/SitePage.vue",
+  "tests": [
+   "the_turns_of_the_day_look_and_tell_what_they_did",
+   "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "A4.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Turns/ReadsPresenceDaily.php, app/Domain/Strategy/Presence/Channels/ChannelReader.php, resources/js/pages/strategy/presence/ChannelsPage.vue, resources/js/pages/strategy/presence/PresenceAdvicePage.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ]
+ },
+ "A4.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Turns/LooksForMentionsWeekly.php, app/Domain/Strategy/Presence/Reputation/Mentions.php, resources/js/pages/strategy/presence/ReputationPage.vue",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "only_names_that_were_marked_public_are_searched_for_and_a_page_somebody_read_is_heard_of",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+  ]
+ },
+ "A4.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known"
   ]
  },
  "A4.5": {
