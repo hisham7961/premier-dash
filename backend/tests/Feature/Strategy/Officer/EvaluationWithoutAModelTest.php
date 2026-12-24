@@ -69,7 +69,7 @@ final class EvaluationWithoutAModelTest extends TestCase
             'categories' => [BenchmarkCategory::STRATEGY], 'company_ids' => [], 'started_by_user_id' => $this->owner->id, 'state' => AiBenchmarkRun::STOPPED, 'finished_at' => '2026-12-01 10:00:00',
         ]);
 
-        // One right in 200 ms, one wrong in 400, one that gave no answer in 900, and the run was stopped after them.
+        // One that held up in 200 ms, one that did not in 400, one that gave no answer in 900, and the run was stopped after them.
         foreach ([['passed', 200, []], ['failed', 400, ['numerical_accuracy' => false, 'tool_selection' => true]], ['errored', 900, []], ['queued', null, null]] as $at => [$state, $ms, $scores]) {
             AiBenchmarkCase::query()->create([
                 'ai_benchmark_run_id' => $run->id, 'case_id' => $cases[$at]['id'], 'category' => BenchmarkCategory::STRATEGY, 'lang' => $cases[$at]['lang'], 'state' => $state, 'latency_ms' => $ms,
@@ -79,15 +79,18 @@ final class EvaluationWithoutAModelTest extends TestCase
 
         [$told] = app(WithoutAModel::class)->run(BenchmarkCategory::STRATEGY, $this->owner, (int) $this->ours->id)['measured'];
 
-        self::assertSame(['invented-model', '2026-12-01', 3, 1, 1, 1, 0.5], [$told['model'], $told['on'], $told['tried'], $told['right'], $told['wrong'], $told['failed'], $told['share_right']]);
+        self::assertSame(['invented-model', '2026-12-01', 3, 1, 1, 1, 0.5], [$told['model'], $told['on'], $told['tried'], $told['held_up'], $told['fell_short'], $told['failed'], $told['share_held_up']]);
         self::assertSame([['median' => 400, 'longest' => 900], '0.004500'], [$told['milliseconds'], $told['cost_usd']]);
         self::assertSame(['numerical_accuracy', null], array_column($told['failures'], 'why'));
         self::assertCount(count($cases) - 3, $told['not_tried']);
         self::assertSame(count($cases), array_sum(array_column($told['kinds'], 'cases')));
+        // An answer that is wrong can hold up to all of it, so nothing here is called right or wrong.
+        self::assertSame([['lookup', 'figures', 'language', 'reach'], 0], [$told['held_to'], preg_match('/right|wrong/', (string) json_encode(array_diff_key($told, ['failures' => null])))]);
         self::assertContains($cases[0]['kind'], array_column($told['kinds'], 'kind'));
 
         $this->artisan('premier:ai-evaluation', ['--user' => $this->owner->id, '--company' => $this->ours->id])
-            ->expectsOutputToContain('invented-model, measured on 2026-12-01: 1 right and 1 wrong of 3 asked, no answer to 1')
+            ->expectsOutputToContain('Nobody judged whether they were right')
+            ->expectsOutputToContain('invented-model, measured on 2026-12-01: 1 held up and 1 did not, of 3 asked, no answer to 1')
             ->expectsOutputToContain('Time: 400 ms in the middle, 900 ms at most. Cost: 0.004500 USD')->assertSuccessful();
         Http::assertNothingSent();
 

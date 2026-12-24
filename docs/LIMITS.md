@@ -182,7 +182,7 @@ The numbers of an account are chosen on its form. What stands here is where the 
 | Notices somebody has read | 90 days | `premier.notifications.retention_days`, `NOTIFICATION_RETENTION_DAYS` | Deleted at 02:45. One nobody has read stays four times as long. 0 keeps all of them |
 | Shortest time conversations with the assistant can be set to stay | 30 days | `ConversationsKept::LEAST_DAYS` | A shorter one is refused with 422. Nothing is set at first, and then they stay until whoever had them deletes them. What was set, on the page of the assistant's settings, is counted from the last word |
 | Longest time they can be set to stay | 3,650 days | `ConversationsKept::MOST_DAYS` | A longer one is refused with 422 |
-| Conversations that end in one night | 5,000 | `ConversationsKept::A_NIGHT` | The next night goes on. One that an open meeting, a review under way or a decision that is not over rests on stays |
+| Conversations that end in one night | 5,000 | `ConversationsKept::A_NIGHT` | The next night goes on, and the page says so before a period is set that takes more. One that an open meeting, a review under way or a decision that is not over rests on stays |
 | Occurrences of one fault | 50 | `platform.errors.events_per_group`, `PLATFORM_ERROR_EVENTS_PER_GROUP` | The older ones are deleted at 02:50. The fault keeps its count, and the last occurrence of each person stays |
 | Occurrences of a fault somebody settled | 30 days | `platform.errors.quiet_group_event_days`, `PLATFORM_ERROR_QUIET_DAYS` | The same |
 | The daily runs of the checks on the books | 90 days | `BooksSweep::KEPT_DAYS` | The run is deleted. What it found stays |

@@ -30,6 +30,9 @@ final readonly class WithoutAModel
 
     public const FAILED = 'failed';
 
+    /** All that a run on an installation holds an answer to. Whether it was right is not among them. */
+    public const HELD_TO = ['lookup', 'figures', 'language', 'reach'];
+
     public function __construct(
         private ToolRegistry $tools, private TaskClassifier $classifier, private StrategyWriter $writer, private CompanyContext $companies, private LegalEntityContext $entities,
     ) {}
@@ -93,7 +96,8 @@ final readonly class WithoutAModel
     /**
      * What was measured before, in the last run of each model over the questions as they are now. An answer is held
      * here to what the program can see for itself: the right lookup, figures that were measured, the language, and the
-     * reach of the reader. That is less than an answer worked out by hand.
+     * reach of the reader. That is less than an answer worked out by hand: one that is wrong passes it, so none is
+     * called right here.
      *
      * @param  list<array<string, mixed>>  $cases
      * @return list<array<string, mixed>>
@@ -106,8 +110,8 @@ final readonly class WithoutAModel
         return array_values($runs->map(static function (AiBenchmarkRun $run) use ($cases): array {
             $came = $run->cases()->whereIn('case_id', array_column($cases, 'id'))->get()->keyBy('case_id')->map(static fn (AiBenchmarkCase $one): array => [
                 'state' => match ($one->state) {
-                    AiBenchmarkCase::PASSED => EvaluationReport::RIGHT,
-                    AiBenchmarkCase::FAILED => EvaluationReport::WRONG,
+                    AiBenchmarkCase::PASSED => EvaluationReport::HELD_UP,
+                    AiBenchmarkCase::FAILED => EvaluationReport::FELL_SHORT,
                     AiBenchmarkCase::ERRORED => EvaluationReport::FAILED,
                     default => EvaluationReport::NOT_TRIED,
                 },
@@ -117,7 +121,7 @@ final readonly class WithoutAModel
                 'cost_micros' => (int) $one->cost_micros > 0 || $run->provider_is_local ? (int) $one->cost_micros : null,
             ])->all();
 
-            return ['model' => $run->model_identifier, 'on' => $run->finished_at?->toDateString(), ...EvaluationReport::of($cases, $came)];
+            return ['model' => $run->model_identifier, 'on' => $run->finished_at?->toDateString(), 'held_to' => self::HELD_TO, ...EvaluationReport::of($cases, $came, [EvaluationReport::HELD_UP, EvaluationReport::FELL_SHORT])];
         })->all());
     }
 

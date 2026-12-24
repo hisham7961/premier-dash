@@ -157,16 +157,19 @@ say so in `same_as`, and every report counts the two apart. Each kind of questio
 | `premier:ai-evaluation --user= --company=` | On an installation: how many questions there are and how many of their own, how many go to the right specialist, how many lookups answered, were refused or failed, and how long they took | Nothing. Nothing is written or sent |
 | The page that compares models | What a real model answers to the same questions, with the sample, quality, time, cost and failures of each | A model that is approved, a run that somebody started, and a budget for it |
 
-After a run on that page the command tells its result by kind of question: right and wrong, no answer, not tried, time,
-cost, and each failure with its reason. Before one it says that nothing was measured. A run that was stopped leaves
-questions not tried, and they count neither as right nor as wrong. Where a provider did not name the price of every
+After a run on that page the command tells its result by kind of question: how many answers held up and how many did not,
+no answer, not tried, time, cost, and each failure with its reason. It calls none of them right or wrong, and says what
+they were held to. Before a run it says that nothing was measured. A run that was stopped leaves questions not tried, and
+they count as neither. Where a provider did not name the price of every
 answer the cost is told as not known.
 
 ### Who says what is right
 
 `WorkedOut` holds an answer against the one worked out by hand: what has to be said, each in one of several ways, what
-may not be said, figures nobody measured, the language, and whether anything was looked up at all. The test gives it a
-right and a wrong answer to each case of its own, written in advance, and it has to tell them apart in every kind. The
+may not be said, figures nobody measured, the language, and whether anything was looked up at all. Words count as whole
+ones, and what is denied just before them is not taken for said. The test gives it a right and a wrong answer to each case
+of its own, written in advance, then the right one in other words, one that denies it, and one that turns its figures
+round or says another wrong thing (`StrategyAnswersInOtherWords`). It has to tell them apart in every kind. The
 wrong ones go wrong the way models do: another name, a draft told as approved, nought for not known, one of two sources.
 
 ### What it cannot show
@@ -174,8 +177,9 @@ wrong ones go wrong the way models do: another name, a draft told as approved, n
 - `WorkedOut` reads words and does not understand them. An answer that is wrong in words nobody foresaw passes, and a
   right one in unusual words is called wrong. A person has to read what it calls wrong before a model is judged by it.
 - It knows the answers for the invented companies only. On an installation nobody worked any out, so a run there is held
-  to less: the right lookup, figures that were measured, the language, and the reach of the reader. The command therefore
-  says that a lookup answered, and never that its answer was right.
+  to less: the right lookup, figures that were measured, the language, and the reach of the reader. Most wrong answers
+  hold up to that. The command therefore says that a lookup answered, or that an answer held up, and never that it was
+  right.
 - One or two cases of a kind show a failure where there is one. They do not show that a model is good at that kind. A
   share is worth something over all the questions, and the comparison of models wants 30 answers of each.
 - Whether a strategy is wise is no part of it. It asks whether what is on record is told as it is.
@@ -186,7 +190,9 @@ Budgets, use, prices paid, pauses and every row of the ledger belong to one comp
 several companies share is only what anybody can read in public, and never who looked for it.
 
 Conversations are kept until whoever had them deletes them, unless somebody who administers the assistant sets a number
-of days after the last word. Then they go whole in the night. The ledger keeps what they cost, and none of their words.
+of days after the last word. Then they go whole in the night. Before it is set the page counts what goes from the first
+night on. A period that is changed while a night runs is heard within the night, and each piece of a night stands on the
+trail with what it took. The ledger keeps what they cost, and none of their words.
 No period was set by this product.
 
 ## Where it is held to

@@ -10,11 +10,22 @@ use App\Domain\Ai\Answer\Answer;
  * Holds one answer of a model against the answer somebody worked out by hand for that question. A case says what has
  * to be said, each in one of several ways, and what may not be said.
  *
- * It reads words and does not understand them. It finds an answer that leaves out what matters, names another one or
- * says what is not so in words that were foreseen. An answer that is wrong in words nobody foresaw passes.
+ * It reads words and does not understand them. It finds an answer that leaves out what matters, denies it, names
+ * another one or says what is not so in words that were foreseen. An answer that is wrong in words nobody foresaw
+ * passes. Words are looked for as whole ones, in Arabic with what is written onto them.
  */
 final class WorkedOut
 {
+    /** What takes back the word after it. */
+    private const DENIED = "(?<!\\p{L})(?:[وف]?(?:لم|لن|لا|ليس|ليست|غير|دون|بدون|بلا)|not|never|nobody|nothing|none|neither|nor|cannot|\\p{L}+n't)";
+
+    /** What may stand between the two and changes nothing. */
+    private const BETWEEN = '(?:is|was|are|were|has|have|had|been|be|being|yet|a|an|the|any|really|يكن|تكن|أي|شيء)';
+
+    private const WRITTEN_BEFORE = '(?:[وف]?(?:ال|لل|[بكل](?:ال)?)?)';
+
+    private const WRITTEN_AFTER = '(?:ا|ت|ة|ه|ها|هم|كم|نا|ي|ية|ان|ات)';
+
     public const NO_ANSWER = 'no_answer';
 
     /** It says something about the company and never looked at it. */
@@ -50,13 +61,14 @@ final class WorkedOut
         }
 
         foreach ($case['answer']['says'] as $ways) {
-            if (! self::holdsOneOf($text, (array) $ways)) {
+            if (! self::holdsOneOf($text, (array) $ways, self::DENIED.'(?:\s+'.self::BETWEEN.')*\s+$')) {
                 $faults[] = self::NOT_SAID.': '.implode(' / ', (array) $ways);
             }
         }
 
         foreach ($case['answer']['never'] as $words) {
-            if (self::holdsOneOf($text, [$words])) {
+            // "Not critical" is not said to be critical. "No doubt that it opens" is said to open.
+            if (self::holdsOneOf($text, [$words], self::DENIED.'\s+$')) {
                 $faults[] = self::SAID.': '.$words;
             }
         }
@@ -87,13 +99,21 @@ final class WorkedOut
         };
     }
 
-    /** @param  list<string>  $ways */
-    private static function holdsOneOf(string $text, array $ways): bool
+    /**
+     * @param  list<string>  $ways
+     * @param  string|null  $unless  what stands before the words where they do not count
+     */
+    private static function holdsOneOf(string $text, array $ways, ?string $unless = null): bool
     {
         foreach ($ways as $words) {
-            // A number is looked for as a whole one: 6 does not stand in 16.
-            if (preg_match('/(?<![\p{N}.])'.preg_quote(self::plain($words), '/').'(?!\.?\p{N})/u', $text) === 1) {
-                return true;
+            // Whole words and whole numbers: 6 does not stand in 16, nor a till in what is still open.
+            $whole = '/(?<![\p{L}\p{N}.])'.self::WRITTEN_BEFORE.'?'.preg_quote(self::plain($words), '/').self::WRITTEN_AFTER.'?(?!\p{L}|\.?\p{N})/u';
+            preg_match_all($whole, $text, $found, PREG_OFFSET_CAPTURE);
+
+            foreach ($found[0] as [, $at]) {
+                if ($unless === null || preg_match('/'.$unless.'/u', substr($text, 0, $at)) !== 1) {
+                    return true;
+                }
             }
         }
 

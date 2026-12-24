@@ -45,6 +45,7 @@ use Tests\Support\AiEvaluationCorpus;
 use Tests\Support\LooksForNames;
 use Tests\Support\SeedsTheLegalCorpus;
 use Tests\Support\SeedsTheStrategyCorpus;
+use Tests\Support\StrategyAnswersInOtherWords;
 use Tests\Support\StrategyEvaluationCases;
 use Tests\TestCase;
 
@@ -370,6 +371,28 @@ final class EvaluationCorpusTest extends TestCase
 
         // The model was a script, so there is neither a time nor a price to tell.
         self::assertSame([null, null, []], [$wrong['milliseconds'], $wrong['cost_usd'], $wrong['not_tried']]);
+    }
+
+    #[Test]
+    public function an_answer_in_other_words_is_called_right_and_one_that_denies_it_or_turns_its_figures_round_wrong(): void
+    {
+        $judged = array_filter(StrategyEvaluationCases::own(), static fn (array $case): bool => ($case['via'] ?? null) !== 'search');
+        self::assertEqualsCanonicalizing(array_map(static fn (array $case): string => substr($case['id'], 9), array_values($judged)), array_map(strval(...), array_keys(StrategyAnswersInOtherWords::ALL)));
+        $misjudged = [];
+
+        foreach ($judged as $case) {
+            app()->setLocale($case['lang']);
+
+            foreach (StrategyAnswersInOtherWords::ALL[substr($case['id'], 9)] as $at => $words) {
+                $faults = WorkedOut::faults($case, $this->asked($case, new Factory, [['calls', $case['tool'], $case['arguments']], ['says', $words]]));
+
+                if (($faults === []) !== ($at === 0)) {
+                    $misjudged[] = $case['id'].($at === 0 ? ' was called wrong' : ' was called right').': '.$words.' '.implode('; ', $faults);
+                }
+            }
+        }
+
+        self::assertSame([], $misjudged, implode("\n", $misjudged));
     }
 
     #[Test]

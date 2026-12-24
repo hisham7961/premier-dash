@@ -53,7 +53,8 @@ final class EvaluateWithoutAModel extends Command
         $this->line($told['milliseconds'] === null ? 'Time: nothing was looked up' : "Time of a lookup: {$told['milliseconds']['median']} ms in the middle, {$told['milliseconds']['longest']} ms at most");
         $this->line('Cost: none, nothing was sent to a model');
         $this->line("Answers of a model: not run ({$model['not_run']} questions). {$model['why']['en']}");
-        $told['measured'] === [] && $this->line('Quality of the answers: nothing was measured');
+        $this->line($told['measured'] === [] ? 'Quality of the answers: nothing was measured'
+            : 'Answers in the last run of each model were held to the lookup, the figures, the language and the reach of the reader. Nobody judged whether they were right');
         array_walk($told['measured'], $this->tellOfAModel(...));
 
         // A question that went elsewhere is a finding of the evaluation. A lookup that broke is a fault here.
@@ -63,10 +64,10 @@ final class EvaluateWithoutAModel extends Command
     /** @param array<string, mixed> $one */
     private function tellOfAModel(array $one): void
     {
-        $this->line("{$one['model']}, measured on {$one['on']}: {$one['right']} right and {$one['wrong']} wrong of {$one['tried']} asked, no answer to {$one['failed']}, not tried: ".count($one['not_tried']));
+        $this->line("{$one['model']}, measured on {$one['on']}: {$one['held_up']} held up and {$one['fell_short']} did not, of {$one['tried']} asked, no answer to {$one['failed']}, not tried: ".count($one['not_tried']));
 
         foreach ($one['kinds'] as $kind) {
-            $this->line(sprintf('  %-42s %d of %d right', StrategyKind::ALL[$kind['kind']] ?? $kind['kind'], $kind['right'], $kind['right'] + $kind['wrong']).($kind['not_tried'] > 0 ? ", not tried: {$kind['not_tried']}" : ''));
+            $this->line(sprintf('  %-42s %d of %d held up', StrategyKind::ALL[$kind['kind']] ?? $kind['kind'], $kind['held_up'], $kind['held_up'] + $kind['fell_short']).($kind['not_tried'] > 0 ? ", not tried: {$kind['not_tried']}" : ''));
         }
 
         $this->line('  Time: '.($one['milliseconds'] === null ? 'not known' : "{$one['milliseconds']['median']} ms in the middle, {$one['milliseconds']['longest']} ms at most").'. Cost: '.($one['cost_usd'] === null ? 'not known' : "{$one['cost_usd']} USD"));
