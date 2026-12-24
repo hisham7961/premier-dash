@@ -20,6 +20,9 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/asking.dart';
 import '../parts/said.dart';
+import '../parts/words.dart';
+
+export '../parts/words.dart';
 
 class RivalReader extends CenterReader {
   RivalReader({required super.auth, required super.filters, required super.subject})
@@ -35,9 +38,6 @@ class RivalReader extends CenterReader {
 /// `strategy.rivals.…` in the words of the reader.
 String rivalSays(BuildContext context, String key, [Map<String, Object?>? args]) =>
     Strings.of(context)('strategy.rivals.$key', args);
-
-/// A coded value of the server, `{value, label}`, or a row that carries the label itself.
-String? codedOf(Strings strings, Object? coded) => sentenceOf(strings, mapOf(coded)['label']);
 
 /// `{amount, currency, decimals}` in one piece that a sentence of either direction leaves as it is.
 String? moneyOf(Object? money) => switch (mapOrNull(money)) {
@@ -59,20 +59,6 @@ String wayOf(Object? percent) => switch (shareOf(percent) ?? 0) {
   < 0 => 'below',
   _ => 'above',
 };
-
-String? dayOf(BuildContext context, Object? day) =>
-    day is String ? formatsOf(context).date(day) : null;
-
-String countOf(BuildContext context, Object? count) => switch (shareOf(count)) {
-  final value? => formatsOf(context).count(value),
-  null => Strings.of(context)('strategy.parts.notKnown'),
-};
-
-/// Several short things on one line, in the order they were said.
-String beside(Strings strings, Iterable<String?> all) => [
-  for (final one in all)
-    if (one != null && one.isNotEmpty) one,
-].join(strings.isArabic ? '، ' : ', ');
 
 /// The keys of one family of words, as a list or a form offers them.
 List<(String, String, String?)> choicesOf(Strings strings, String family, List<String> keys) => [
@@ -99,33 +85,6 @@ Signal signalOfWeight(Object? weight) => switch (weight) {
   'notable' => Signal.info,
   _ => Signal.none,
 };
-
-/// A coded value as a chip.
-Widget codedChip(BuildContext context, Object? coded, Signal Function(Object? value) signal) =>
-    StateChip(codedOf(Strings.of(context), coded) ?? '', signal(mapOf(coded)['value']));
-
-/// Rows under one another in a page of their own.
-class PartsBelow extends StatelessWidget {
-  const PartsBelow(this.children, {super.key, this.spacing = 14});
-
-  final List<Widget> children;
-  final double spacing;
-
-  @override
-  Widget build(BuildContext context) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: spacing, children: children);
-}
-
-/// What a list is about, over it: a [CenterList] has a title and no line under it.
-class ListNote extends StatelessWidget {
-  const ListNote(this.words, {super.key});
-
-  final String words;
-
-  @override
-  Widget build(BuildContext context) =>
-      ProseText(words, style: Theme.of(context).textTheme.bodySmall);
-}
 
 /// A price of theirs as it was recorded, what it came to in the money of the company on that day, and
 /// whatever limits it.
