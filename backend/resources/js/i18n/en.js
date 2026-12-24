@@ -16337,6 +16337,7 @@ export default {
                 },
                 platform_installation: {
                     settled_after_restore: 'Work and sign-ins from before a restore put away',
+                    work_set_aside: 'Work an older release cannot open set aside',
                     upgraded: 'Installation brought to a new release',
                 },
                 platform_integration: {

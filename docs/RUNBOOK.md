@@ -74,6 +74,12 @@ while the assets lived in a volume.
 ```bash
 cd /var/www/premier
 
+# 0. Only from a release with the strategic center to one without it, and still with the newer code: stop what
+#    writes, and set aside the pieces of work the older one cannot open. premier:upgrade brings them back.
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod stop nginx worker scheduler
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod run --rm --no-deps php \
+  php artisan premier:before-older-release --write
+
 # 1. The code, including infrastructure/docker-compose.prod.yml and the nginx configuration.
 git fetch origin
 git checkout <previous-tag>

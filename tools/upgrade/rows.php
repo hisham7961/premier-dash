@@ -27,6 +27,9 @@ const ON_PURPOSE = [
     'permissions' => [['description', 'updated_at'], 'whose description says anew what "View tax" opens'],
     'legal_obligations' => [WORKED_OUT, 'worked out again with the rules in force'],
     'legal_obligation_contributions' => [['legal_rule_version_id', ...WORKED_OUT], 'worked out again with the rules in force'],
+    // Every night does both, and the first evaluation after an upgrade is such a night.
+    'legal_obligation_exceptions' => [['ended_on', 'ended_because', 'updated_at'], 'which ended, because the rule behind it is in force no longer'],
+    'cross_border_determinations' => [['superseded_by_id', 'updated_at'], 'which a newer one follows, worked out with the rules in force'],
     'odoo_capabilities' => [['probed_at'], 'which Odoo is asked for again at the next synchronisation'],
     // Not the upgrade: a rehearsal that signs in between two steps to see whether somebody is still known.
     'personal_access_tokens' => [['last_used_at', 'updated_at'], 'used since then'],
