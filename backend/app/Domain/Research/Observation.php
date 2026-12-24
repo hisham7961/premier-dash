@@ -47,6 +47,8 @@ final readonly class Observation
 
     public const SAID_TWICE_DIFFERENTLY = 'page_says_two_things';
 
+    public const WITHOUT_TAX = 'page_leaves_the_tax_out';
+
     /**
      * @param  int  $id  of `research_observations`
      * @param  int  $versionId  of `research_page_versions`

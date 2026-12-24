@@ -156,6 +156,7 @@ return [
         'page_shows_another_price' => 'تعرض الصفحة للزائر سعرًا آخر',
         'far_from_the_last_reading' => 'بعيد جدًا عن السعر في القراءة السابقة',
         'page_says_two_things' => 'تذكر الصفحة قيمتين مختلفتين',
+        'page_leaves_the_tax_out' => 'تذكره الصفحة دون ضريبة',
     ],
 
     // How a site stands with us.

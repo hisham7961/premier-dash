@@ -28,7 +28,7 @@ class StrategyPresencePlace extends Model
 
     protected function casts(): array
     {
-        return ['is_followed' => 'boolean', 'walked' => 'array', 'tried_at' => 'immutable_datetime', 'read_at' => 'immutable_datetime', 'walked_at' => 'immutable_datetime', 'certificate_until' => 'immutable_datetime'];
+        return ['is_followed' => 'boolean', 'walked' => 'array', 'tried_at' => 'immutable_datetime', 'turn_at' => 'immutable_datetime', 'read_at' => 'immutable_datetime', 'walked_at' => 'immutable_datetime', 'certificate_until' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<StrategyParty, $this> */

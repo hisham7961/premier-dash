@@ -119,16 +119,22 @@ final class SchemaFacts
         // A price for a member, for ten, by the kilo, by the month or in parts is not the price of one.
         $prices = ! self::isForOne($offer) ? [] : ['price' => $offer['price'] ?? null, 'low_price' => $offer['lowPrice'] ?? null, 'high_price' => $offer['highPrice'] ?? null];
         $isFreeAtTimes = $about === 'app';
+        // Without the tax it is not what somebody pays, and not to be laid beside an amount that holds it.
+        $doubts = static fn (array $said): array => in_array($said['valueAddedTaxIncluded'] ?? null, [false, 'false', 'False', 0, '0'], true) ? ['doubts' => [Observation::WITHOUT_TAX]] : [];
+
+        $written = self::listed($offer['priceSpecification'] ?? null);
 
         foreach ($prices as $attribute => $price) {
-            $this->price($item, $about, $name, $attribute, $price, $currency, $isFreeAtTimes, $more);
+            // What the offer leaves open is said where the same amount is written out beside it.
+            $also = array_find($written, static fn (array $one): bool => is_scalar($price) && (string) $price === (string) (is_scalar($one['price'] ?? null) ? $one['price'] : ''));
+            $this->price($item, $about, $name, $attribute, $price, $currency, $isFreeAtTimes, [...$more, ...$doubts($offer + ($also ?? []))]);
         }
 
-        foreach (array_slice(self::isForOne($offer) ? self::listed($offer['priceSpecification'] ?? null) : [], 0, 10) as $one) {
+        foreach (array_slice(self::isForOne($offer) ? $written : [], 0, 10) as $one) {
             $isBefore = preg_match('/(?:ListPrice|StrikethroughPrice|SRP|MSRP)$/i', (string) (is_string($one['priceType'] ?? null) ? $one['priceType'] : '')) === 1;
 
             if (self::isForOne($one)) {
-                $this->price($item, $about, $name, $isBefore ? 'list_price' : 'price', $one['price'] ?? null, $one['priceCurrency'] ?? $currency, $isFreeAtTimes, $more);
+                $this->price($item, $about, $name, $isBefore ? 'list_price' : 'price', $one['price'] ?? null, $one['priceCurrency'] ?? $currency, $isFreeAtTimes, [...$more, ...$doubts($one + ['valueAddedTaxIncluded' => $offer['valueAddedTaxIncluded'] ?? null])]);
             }
         }
 

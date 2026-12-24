@@ -156,6 +156,7 @@ return [
         'page_shows_another_price' => 'The page shows visitors another price',
         'far_from_the_last_reading' => 'Far from the price at the last reading',
         'page_says_two_things' => 'The page gives two values for it',
+        'page_leaves_the_tax_out' => 'The page gives it without tax',
     ],
 
     // How a site stands with us.
