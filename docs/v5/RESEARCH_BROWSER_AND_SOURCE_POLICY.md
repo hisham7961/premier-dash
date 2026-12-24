@@ -105,7 +105,7 @@ forbids keeping or quoting is kept without its words. A site that reserves its t
 - It opens nothing that asks for an account, and says that such a source cannot be read. What the owner may export there lawfully can be given to the center as a file.
 - It does not look for persons, and keeps no profile of one.
 - It answers no captcha, passes no pay wall, and turns away from a guard.
-- It reads no PDF from the web yet, and takes no price out of running text.
+- For the center it reads no PDF of the web, and it takes no price out of running text. The compliance center reads a law that is published as a PDF.
 - It is not a search engine. Without a search service or a model it finds only what the lists and the known sites lead to.
 
 ## 10. Tried on real pages

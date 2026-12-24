@@ -6,7 +6,10 @@ namespace Tests\Feature\Strategy\Chances;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Intelligence\Insights\Watch\BoughtTogether;
+use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Chances\ChanceDesk;
+use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Profile\Section;
 use App\Models\StrategyOpportunity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,6 +48,19 @@ final class WhatPeopleDoWithItTest extends TestCase
         $told = $send('demand', ['state' => 'unknown', 'text' => 'Nobody asked there yet.'])->assertOk()->json('data');
         self::assertSame(['unknown', 'Nobody asked there yet.'], [array_column($told['says'], null, 'field')['demand']['state'], array_column($told['says'], null, 'field')['demand']['text']]);
         $send('demand', ['state' => 'unknown', 'text' => 'Again.'])->assertStatus(409)->assertJsonPath('problems', ['somebody_was_faster']);
+    }
+
+    public function test_an_opportunity_names_the_profile_it_was_weighed_by_and_a_newer_one_has_it_weighed_again(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $by = fn (): ?int => $this->unattended($this->ours, static fn (): ?int => StrategyOpportunity::query()->whateverItNeeds()->findOrFail($one['id'])->profile_version_id);
+        $first = $by();
+        self::assertNotNull($first);
+
+        $newer = $this->profiled([...self::usualProfile(), Section::GOALS => [self::says('goal:shops', ['name' => 'Fewer shops', 'name_ar' => 'متاجر أقل'])]]);
+        $this->unattended($this->ours, fn () => app(Changes::class)->tell($this->ours, new Change(Change::PROFILE, now()->toImmutable(), 'strategy_profile_versions', (int) $newer->id, [Section::GOALS])));
+        self::assertSame((int) $newer->id, $by());
+        self::assertNotSame($first, $by());
     }
 
     public function test_what_was_said_of_money_is_kept_from_whoever_may_not_see_it_and_so_is_whether_anything_was_said(): void
