@@ -96,12 +96,6 @@ class AiBudget extends Model
             && ($this->provider === null || $provider === null || $this->provider === $provider);
     }
 
-    /** How much of the work of a company it names. The most is the narrowest. */
-    public function narrowness(): int
-    {
-        return (int) ($this->watchlist_id !== null) * 4 + (int) ($this->module !== null) * 2 + (int) ($this->provider !== null);
-    }
-
     private function zone(): string
     {
         $company = $this->legal_entity_id === null ? null : $this->legalEntity;

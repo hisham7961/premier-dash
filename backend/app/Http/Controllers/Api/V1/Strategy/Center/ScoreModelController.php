@@ -29,6 +29,8 @@ final class ScoreModelController extends Controller
 
         return response()->json(['data' => array_map(function (ScoreModel $declared) use ($entity, $versions, $waits): array {
             [$model, $version] = $this->desk->inForce($declared->key, $entity);
+            // One that was added after the company set its own weights has none yet, and is asked for like the others.
+            $weights = $model->weights + array_fill_keys(array_keys(array_diff_key($declared->weights, $model->weights)), '0');
 
             return [
                 'key' => $model->key,
@@ -38,7 +40,7 @@ final class ScoreModelController extends Controller
                 'least_coverage' => $model->leastCoverage,
                 'parts' => array_map(static fn (string $part, string $weight): array => [
                     'key' => $part, 'name' => $model->partIn($part, 'en'), 'name_ar' => $model->partIn($part, 'ar'), 'weight' => $weight,
-                ], array_keys($model->weights), array_values($model->weights)),
+                ], array_keys($weights), array_values($weights)),
                 'history' => $versions->get($model->key)?->map(static fn (StrategyScoreModel $one): array => [
                     'version' => $one->version, 'weights' => $one->weights, 'least_coverage' => $one->least_coverage,
                     'because' => $one->because, 'by' => $one->changedBy?->name, 'since' => $one->created_at->toIso8601String(),

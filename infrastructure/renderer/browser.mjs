@@ -1,8 +1,9 @@
 // Opens one address in a browser of its own and gives back the page as it then stands.
 //
 // The browser is started for this address with an empty profile, reaches the web through the gate and
-// through nothing else, and is gone with everything it kept when the page has been read. It may ask and
-// look. It sends no form, answers no question, opens no second window, saves no file.
+// through nothing else, there only the hosts its page was let through to, and is gone with everything it
+// kept when the page has been read. It may ask and look. It sends no form, answers no question, opens no
+// second window, saves no file.
 import { spawn } from 'node:child_process';
 import { X509Certificate, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { closedBy } from './closed.mjs';
+import { wayOut } from './way.mjs';
 
 const program = process.env.RENDERER_BROWSER ?? '/usr/bin/chromium';
 const gate = process.env.RENDERER_GATE ?? 'http://gate:3128';
@@ -36,12 +38,12 @@ export const GRACE = 3_000;
 const trusted = process.env.RENDERER_AUTHORITY
     ? createHash('sha256').update(new X509Certificate(readFileSync(process.env.RENDERER_AUTHORITY)).publicKey.export({ type: 'spki', format: 'der' })).digest('base64') : null;
 
-function flags(profile) {
+function flags(profile, way) {
     const all = [
         '--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`,
         // Also what a page asks of this machine itself goes to the gate, which refuses it.
-        `--proxy-server=${gate}`, '--proxy-bypass-list=<-loopback>',
-        `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${new URL(gate).hostname}`,
+        `--proxy-server=${way.at}`, '--proxy-bypass-list=<-loopback>',
+        `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${new URL(way.at).hostname}`,
         '--disable-quic', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--dns-prefetch-disable', '--no-pings',
         '--disable-extensions', '--disable-component-extensions-with-background-pages', '--disable-component-update', '--disable-background-networking',
         '--disable-sync', '--disable-default-apps', '--disable-client-side-phishing-detection', '--disable-domain-reliability', '--metrics-recording-only',
@@ -105,7 +107,8 @@ function speakTo(child) {
 export async function render(asked) {
     const began = Date.now();
     const profile = await mkdtemp(join(tmpdir(), 'page-'));
-    const child = spawn(program, flags(profile), { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], detached: true, env: { HOME: profile, PATH: process.env.PATH, LANG: 'C.UTF-8', TMPDIR: profile } });
+    const way = await wayOut(gate, asked.address);
+    const child = spawn(program, flags(profile, way), { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], detached: true, env: { HOME: profile, PATH: process.env.PATH, LANG: 'C.UTF-8', TMPDIR: profile } });
     const counts = { requests: 0, refused: 0, bytes: 0 };
     const told = (more) => ({ ...counts, milliseconds: Date.now() - began, ...more });
     const ended = new Promise((_, reject) => {
@@ -120,7 +123,7 @@ export async function render(asked) {
     const gone = new Promise((resolve) => { child.once('exit', resolve).once('error', resolve); });
 
     try {
-        return told(await Promise.race([look(speakTo(child), asked, counts, began), ended, tooLong]));
+        return told(await Promise.race([look(speakTo(child), asked, counts, began, way), ended, tooLong]));
     } catch (error) {
         return told({ no: error.message === TIMED_OUT ? TIMED_OUT : 'broken_off', because: String(error.message).slice(0, 200) });
     } finally {
@@ -130,13 +133,15 @@ export async function render(asked) {
             process.kill(-child.pid, 'SIGKILL');
         } catch { /* it is gone already */ }
 
+        way.close();
+
         // What is still ending would write its folder anew.
         await Promise.race([gone, new Promise((resolve) => { setTimeout(resolve, 2_000); })]);
         await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {});
     }
 }
 
-async function look({ ask, hear }, asked, counts, began) {
+async function look({ ask, hear }, asked, counts, began, way) {
     const site = new URL(asked.address).host;
     const until = began + asked.seconds * 1_000;
     const page = { status: 0, headers: {}, address: asked.address };
@@ -179,6 +184,8 @@ async function look({ ask, hear }, asked, counts, began) {
 
             return false;
         }
+
+        way.letThrough(request.url);
 
         return true;
     };
@@ -258,8 +265,9 @@ async function look({ ask, hear }, asked, counts, began) {
 
     const clock = setInterval(() => {
         const isQuiet = loaded && open.size === 0 && Date.now() - quietSince > 700;
-        // Some pages never fall quiet. What stands after a while without anything new is the page.
-        const isEnough = loaded && Date.now() - quietSince > 3_000;
+        // Some pages never fall quiet. What stands after a while without anything new is the page, and the
+        // while is as long as a slow shop takes to say its prices.
+        const isEnough = loaded && Date.now() - quietSince > 8_000;
         complete = isQuiet;
         (isQuiet || isEnough || Date.now() > until) && finish();
     }, 100);

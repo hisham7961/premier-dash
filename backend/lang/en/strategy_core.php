@@ -74,8 +74,10 @@ return [
         'name' => 'This is our own name or one of our own brands.',
         'company' => 'This is :name, another of our companies.',
         'excluded' => 'The company profile leaves it out.',
+        'withheld' => 'Somebody we know already, on grounds that are not open to you.',
         'only_named_like_it' => 'It has a name of ours and an address or number of its own. Somebody has to look whether it is ours.',
     ],
+    'party_is_merged' => 'This party was joined to another one in the meantime. Decide about the one it was joined to.',
     'party_may_be' => [
         'same_site' => 'Both have the same site.',
         'same_name' => 'Both go by the same name.',
@@ -117,6 +119,8 @@ return [
         'only_now' => 'This is known only as it stands today, and not for days that have passed.',
         'read_back_to' => 'The books have been read back to :day only, so part of this period is missing.',
         'balance_since' => 'The books have been read back to :day only. What was open before then is missing here.',
+        'of_one_of_its_books' => ':name: :text',
+        'not_sure' => 'This figure was worked out from what is known, and part of it is not certain.',
         'not_cut_by_own_books' => 'These books are kept here as plain entries, which say nothing by product, customer or place.',
     ],
 
@@ -134,12 +138,14 @@ return [
         ],
         'a_score' => 'Score',
         'nobody_said' => 'Nothing is known about this part.',
+        'no_weight_yet' => 'It was added after these weights were approved. It does not count until somebody gives it a weight.',
         'too_little_known' => 'Only :coverage% of what counts is known, and at least :least% is needed for a score.',
         'not_compared' => [
             'only_one' => 'There is one score so far, so nothing to compare it with.',
             'one_has_no_value' => 'One of the last two scores has no value, because too little was known.',
             'other_weights' => 'The weights changed between the last two scores, so the two are not compared.',
             'other_parts' => 'Different parts were known at the last two times, so the two are not compared.',
+            'withheld' => 'One of the last two scores rests on something that is not open to you, so the two are not compared.',
         ],
         'changes' => [
             'weight' => ':part: weight :now instead of :was',

@@ -11,10 +11,10 @@ use JsonSerializable;
 final readonly class ScorePart implements JsonSerializable
 {
     /**
-     * @param  string  $weight  what it weighs in this version
+     * @param  string  $weight  what it weighs in this version, `0` where nobody has given it a weight
      * @param  string|null  $value  0 to 100 as a decimal, or null where it is not known
      * @param  string|null  $contribution  what it adds to the value, or null where it adds nothing
-     * @param  Said|null  $missing  why it is not known
+     * @param  Said|null  $missing  why it is not known, or not counted
      */
     public function __construct(
         public string $key,

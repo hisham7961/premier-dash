@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Research\Limits\Errand;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +37,9 @@ class AiSpend extends Model
 
     public const TOKENS = 'case when state = \'settled\' and num_nonnulls(prompt_tokens, completion_tokens) > 0 then coalesce(prompt_tokens, 0) + coalesce(completion_tokens, 0) else coalesce(tokens_held, 0) end';
 
+    /** A hold older than this was abandoned by a request that died. */
+    private const GIVEN_UP_AFTER_MINUTES = 15;
+
     /** The table is `ai_spend`: spend is already a mass noun, and `ai_spends` reads as a verb. */
     protected $table = 'ai_spend';
 
@@ -50,6 +55,25 @@ class AiSpend extends Model
             'settled_at' => 'datetime',
             'units' => 'array',
         ];
+    }
+
+    public static function givenUpBefore(): CarbonImmutable
+    {
+        return CarbonImmutable::now()->subMinutes(self::GIVEN_UP_AFTER_MINUTES);
+    }
+
+    /**
+     * What counts against a budget: money spent, and money held for a call under way, which is going to be
+     * gone. Counting only settled rows is how a burst of requests passes a limit none of them exceeded. A hold
+     * that was given up counts only where an answer had come in before.
+     *
+     * @param  Builder<self>  $rows
+     */
+    public function scopeCounted(Builder $rows): void
+    {
+        $rows->where(static fn (Builder $any) => $any->where('state', self::SETTLED)->orWhere(static fn (Builder $held) => $held->where('state', self::RESERVED)
+            ->where(static fn (Builder $still) => $still->where('reserved_at', '>=', self::givenUpBefore())
+                ->orWhereNotNull('prompt_tokens')->orWhereNotNull('completion_tokens')->orWhereNotNull('call_id'))));
     }
 
     /** @return BelongsTo<AiModel, $this> */

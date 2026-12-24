@@ -25,7 +25,7 @@ final readonly class Consumption
 {
     public function __construct(
         private EntityClock $clock,
-        private ResearchBudgets $budgets,
+        private BudgetsInForce $budgets,
         private FreeLimits $free,
         private Ceilings $ceilings,
     ) {}

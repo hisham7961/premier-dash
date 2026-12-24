@@ -6,6 +6,11 @@ namespace Tests\Feature\Strategy\Parties;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Contracts\HearsOfAChange;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Evidence\EvidenceDraft;
+use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Parties\PartyDraft;
 use App\Domain\Strategy\Parties\PartyRole;
@@ -16,6 +21,8 @@ use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
+use App\Domain\Support\RefusedInBoth;
+use App\Models\LegalEntity;
 use App\Models\StrategyParty;
 use App\Models\StrategyPartyRole;
 use App\Models\StrategyProfileVersion;
@@ -173,6 +180,143 @@ final class PartyBookTest extends TestCase
 
         $role = $this->unattended($this->ours, fn () => StrategyPartyRole::query()->where('strategy_party_id', $party->id)->sole());
         $this->assertSame([$open->key], array_column($role->why, 'key'));
+    }
+
+    #[Test]
+    public function what_a_party_was_concluded_from_is_read_only_by_whoever_may_read_all_of_it(): void
+    {
+        $closed = ['name' => 'Known inside as Amber', 'aliases' => ['Inside name'], 'identifiers' => ['vat' => '77'], 'markets' => ['OM'], 'roles' => [PartyRole::COMPETITOR => [Said::of('strategy_core.because.own_records')]], 'needs' => [P::FINANCE_VIEW_PROFIT], 'confidence' => Confidence::of(Confidence::HIGH, Said::of('strategy_core.because.own_records'))];
+        $told = fn (StrategyParty $one): array => [$one->needs, $one->aliases, $one->identifiers, $one->markets, $one->confidence['level'], array_column($one->confidence['because'], 'key')];
+        $open = [[], [], [], [], Confidence::MEDIUM, ['strategy_core.party_may_be.same_name']];
+
+        // Known to everybody, and found again by what not everybody may see.
+        $its = ['name' => 'Amber House', 'address' => 'https://amber-house.example'];
+        $party = $this->found($its);
+        $this->found($closed + $its);
+        $this->assertSame($open, $told($party->refresh()));
+
+        // The other way round: found again without it, they are known by what that find says, and by their name.
+        $its = ['name' => 'Oud Lane', 'address' => 'https://oud-lane.example'];
+        $hidden = $this->found(['name' => 'Oud Lane'] + $closed + $its);
+        $this->assertSame([P::FINANCE_VIEW_PROFIT], $hidden->needs);
+        $this->assertNull($this->readingAs($this->insider, fn () => StrategyParty::query()->find($hidden->id)));
+        $given = $this->readingAs($this->insider, fn () => app(PartyBook::class)->suggest($this->known(), $this->draft($its)));
+        $this->assertTrue($hidden->is($given));
+        $this->assertSame($open, $told($given));
+        $this->assertSame([[]], $this->readingAs($this->insider, fn () => StrategyPartyRole::query()->where('strategy_party_id', $hidden->id)->pluck('why')->all()));
+    }
+
+    #[Test]
+    public function a_party_a_reader_may_not_read_is_not_handed_to_them_and_they_are_told_that_it_is_known(): void
+    {
+        $its = ['name' => 'Amber House', 'address' => 'https://amber-house.example'];
+        $party = $this->found($its + ['needs' => [P::FINANCE_VIEW_PROFIT]]);
+        $book = app(PartyBook::class);
+        $this->unattended($this->ours, fn () => $book->confirm($party, $this->owner));
+
+        $this->assertNull($this->readingAs($this->insider, fn () => $book->suggest($this->known(), $this->draft($its))));
+        $this->assertSame('strategy_core.party_is_ours.withheld', $this->readingAs($this->insider, fn () => $book->whyLeftOut($this->known(), $this->draft($its)))?->key);
+        $this->assertTrue($party->is($this->readingAs($this->owner, fn () => $book->suggest($this->known(), $this->draft($its)))));
+        $this->assertSame([P::FINANCE_VIEW_PROFIT], $party->refresh()->needs);
+    }
+
+    /** The second person has the page open since before the first one joined them. */
+    #[Test]
+    public function two_people_who_join_the_same_two_parties_leave_one_that_counts(): void
+    {
+        [$one, $other] = [$this->found(['name' => 'One', 'address' => 'https://one.example']), $this->found(['name' => 'Other', 'address' => 'https://other.example'])];
+        $book = app(PartyBook::class);
+        [$oneBefore, $otherBefore] = [$one->fresh(), $other->fresh()];
+        $this->unattended($this->ours, fn () => $book->merge($one, $other, $this->owner, 'One firm'));
+
+        foreach ([
+            fn () => $book->merge($otherBefore, $oneBefore, $this->owner, 'One firm'),
+            fn () => $book->merge($oneBefore, $otherBefore, $this->owner, 'Again'),
+            fn () => $book->confirm($otherBefore, $this->owner),
+            fn () => $book->reject($otherBefore, $this->owner, 'Not them'),
+        ] as $late) {
+            try {
+                $this->unattended($this->ours, $late);
+                $this->fail('What was joined was decided about once more.');
+            } catch (RefusedInBoth $refused) {
+                $this->assertSame([__('strategy_core.party_is_merged', [], 'en'), __('strategy_core.party_is_merged', [], 'ar')], [$refused->getMessage(), $refused->arabic]);
+            }
+        }
+
+        $this->assertSame([[StrategyParty::SUGGESTED, null], [StrategyParty::MERGED, (int) $one->id]], [[$one->refresh()->state, $one->merged_into_id], [$other->refresh()->state, $other->merged_into_id]]);
+        $this->assertTrue($one->is($this->found(['name' => 'Other', 'address' => 'https://other.example'])));
+    }
+
+    #[Test]
+    public function what_a_party_was_and_what_speaks_for_it_goes_to_the_one_it_is_joined_to_and_everybody_hears_of_it(): void
+    {
+        $heard = new class implements HearsOfAChange
+        {
+            /** @var list<Change> */
+            public array $told = [];
+
+            public function changed(LegalEntity $company, Change $change): void
+            {
+                $this->told[] = $change;
+            }
+        };
+        $this->app->instance('a listener', $heard);
+        $this->app->tag('a listener', HearsOfAChange::class);
+        [$site, $name, $records] = array_map(Said::of(...), ['strategy_core.party_may_be.same_site', 'strategy_core.party_may_be.same_name', 'strategy_core.because.own_records']);
+        $stays = $this->found(['name' => 'One', 'address' => 'https://one.example', 'roles' => [PartyRole::COMPETITOR => [$site]]]);
+        $goes = $this->found(['name' => 'Other', 'address' => 'https://other.example', 'roles' => [PartyRole::COMPETITOR => [$name]]]);
+        $this->found(['name' => 'Other', 'address' => 'https://other.example', 'roles' => [PartyRole::SUPPLIER => [$records]], 'needs' => [P::FINANCE_VIEW_PROFIT]]);
+
+        $this->unattended($this->ours, function () use ($stays, $goes): void {
+            $desk = app(EvidenceDesk::class);
+            $desk->attach($goes, $desk->keep($this->ours, new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => 'We buy from them', 'by' => $this->owner->id], Standing::OWNER_STATED, needs: [P::FINANCE_VIEW_PROFIT])), EvidenceKind::CONTRADICTS);
+            app(PartyBook::class)->merge($stays, $goes, $this->owner, 'One firm');
+        });
+
+        $roles = $this->unattended($this->ours, fn () => StrategyPartyRole::query()->where('strategy_party_id', $stays->id)->orderBy('id')->get()
+            ->map(static fn (StrategyPartyRole $one): array => [$one->role, array_column($one->why, 'key'), $one->needs])->all());
+        $this->assertSame([[PartyRole::COMPETITOR, [$site->key, $name->key], []], [PartyRole::SUPPLIER, [$records->key], [P::FINANCE_VIEW_PROFIT]]], $roles);
+
+        $rests = fn ($reader) => $this->readingAs($reader, fn () => app(EvidenceDesk::class)->of($stays, $reader));
+        $this->assertSame([EvidenceKind::CONTRADICTS], $rests($this->owner)->rows->pluck('role')->all());
+        $this->assertSame([0, true], [$rests($this->insider)->rows->count(), $rests($this->insider)->withheld]);
+        $this->assertSame([[Change::PARTY, (int) $goes->id, ['party:'.$stays->id]]], array_map(static fn (Change $one): array => [$one->kind, $one->recordId, $one->about], $heard->told));
+    }
+
+    #[Test]
+    public function a_number_of_ours_is_ours_among_numbers_of_its_kind_and_in_the_country_of_its_register(): void
+    {
+        $this->ours->forceFill(['country_code' => 'KW', 'registration_number' => '10101', 'tax_identification_number' => '300-55'])->save();
+        $number = 'strategy_core.party_is_ours.number';
+
+        foreach ([
+            'our register' => [['register' => '10 101'], ['SA', 'kw'], 'Some shop', $number],
+            'the register of another country' => [['register' => '10101'], ['SA'], 'Some shop', null],
+            'a number a marketplace gave them' => [['marketplace' => '10101'], ['KW'], 'Some shop', null],
+            'our number for tax' => [['vat' => '30055'], [], 'Some shop', $number],
+            'our register as a number for tax' => [['vat' => '10101'], ['KW'], 'Some shop', null],
+            'nobody says where' => [['register' => '10101'], [], 'Some shop', null],
+            'nobody says where, and it has our name' => [['register' => '10101'], [], $this->ours->name, $number],
+        ] as $case => [$identifiers, $markets, $name, $expected]) {
+            $this->assertSame($expected, $this->whyNot(['name' => $name, 'address' => 'https://some-shop.example', 'identifiers' => $identifiers, 'markets' => $markets])?->key, $case);
+        }
+
+        // The same for the other companies of whoever reads.
+        $party = $this->found(['name' => 'Some shop', 'identifiers' => ['register' => '20202'], 'markets' => ['SA']]);
+        $of = fn (string $country): array => array_keys($this->readingAs($this->owner, function () use ($party, $country): array {
+            $this->twoBooks->forceFill(['country_code' => $country, 'registration_number' => '20202'])->save();
+
+            return app(PartyBook::class)->companiesOf($this->owner, [$party]);
+        }));
+        $this->assertSame([[], [(int) $party->id]], [$of('AE'), $of('SA')]);
+    }
+
+    #[Test]
+    public function our_name_at_another_address_stays_a_question_however_often_it_is_found(): void
+    {
+        $its = ['name' => $this->ours->name, 'address' => 'https://another-rosalie.example'];
+        $this->found($its);
+        $this->assertSame(['strategy_core.party_is_ours.only_named_like_it'], array_column($this->found($its)->confidence['because'], 'key'));
     }
 
     #[Test]

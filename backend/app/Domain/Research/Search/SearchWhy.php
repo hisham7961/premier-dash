@@ -37,6 +37,9 @@ final class SearchWhy
 
     public const NO_BUDGET = 'no_budget';
 
+    /** All research on the web stands still, and somebody has to let it go on. */
+    public const STANDS_STILL = 'research_stands_still';
+
     public const NO_PAYER = 'nobody_answers_for_the_cost';
 
     public const NOT_THESE_WORDS = 'words_may_not_go_out';

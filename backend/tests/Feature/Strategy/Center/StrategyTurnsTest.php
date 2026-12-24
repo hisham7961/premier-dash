@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Strategy\Center;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Contracts\TurnTold;
+use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\WorkTurns;
 use App\Jobs\Strategy\TakeATurn;
 use App\Models\LegalEntity;
 use App\Models\StrategyCompany;
@@ -24,6 +29,7 @@ use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -104,6 +110,61 @@ final class StrategyTurnsTest extends TestCase
     }
 
     #[Test]
+    public function a_turn_that_is_handed_the_company_of_another_owner_gets_no_figure_of_it(): void
+    {
+        foreach (['ours' => '100.000', 'theirs' => '9999.000'] as $whose => $amount) {
+            $this->mirror($whose)->invoice('S/1', '2027-05-04', ['untaxed' => $amount]);
+        }
+
+        $may = DateRange::of('2027-05-01', '2027-05-31');
+        $said = [];
+        $this->part('strategy.test.brief', function () use ($may, &$said): TurnTold {
+            $figures = app(CompanyFigures::class);
+
+            foreach (['ours' => $this->ours, 'theirs' => $this->theirs] as $whose => $company) {
+                $said[$whose] = [
+                    $figures->metric($company, 'net_invoiced_sales', $may)->metric->decimal(),
+                    $figures->ask($company, ['metrics' => ['invoiced_revenue']], $may)->totals['invoiced_revenue']->decimal(),
+                    ...array_map(static fn (array $one): ?string => $one['result']->totals['invoiced_revenue']->decimal(), $figures->askEach($company, ['metrics' => ['invoiced_revenue']], $may)),
+                    count($figures->series($company, 'net_invoiced_sales', 'month', $may)),
+                ];
+            }
+
+            return new TurnTold(TurnTold::DONE);
+        });
+
+        $this->take('strategy.test.brief');
+        $this->assertSame(['ours' => ['100.000', '100.000', '100.000', 1], 'theirs' => [null, null, null, 0]], $said);
+    }
+
+    /** Told inside a transaction somebody else opened, they hear of it when that is over and its scope is gone. */
+    #[Test]
+    public function whoever_hears_of_a_change_hears_it_inside_the_company_and_as_nobody_wherever_it_was_told(): void
+    {
+        $heard = [];
+        $this->app->instance('a listener', new class(function () use (&$heard): void {
+            $heard[] = [app(LegalEntityContext::class)->ids(), app(LegalEntityContext::class)->user(), app(CompanyContext::class)->ids()];
+        }) implements HearsOfAChange
+        {
+
+            public function __construct(private Closure $hears) {}
+
+            public function changed(LegalEntity $company, Change $change): void
+            {
+                ($this->hears)();
+            }
+        });
+        $this->app->tag('a listener', HearsOfAChange::class);
+        $tell = fn () => app(Changes::class)->tell($this->ours, new Change(Change::PROFILE, now()->toDateTimeImmutable()));
+
+        $this->unattended($this->ours, $tell);
+        DB::transaction(fn () => $this->unattended($this->ours, $tell));
+        $this->readingAs($this->insider, $tell);
+
+        $this->assertSame(array_fill(0, 3, [[(int) $this->ours->id], null, [(int) $this->books['ours']->id]]), $heard);
+    }
+
+    #[Test]
     public function one_that_was_refused_or_failed_is_tried_again_later_and_three_times_at_most(): void
     {
         $this->part('strategy.test.refused', fn () => new TurnTold(TurnTold::REFUSED, couldNot: [Said::of('strategy_core.figures.only_now')]));
@@ -124,6 +185,21 @@ final class StrategyTurnsTest extends TestCase
         }
 
         $this->assertSame(['strategy.test.refused'], array_map(static fn (array $one): string => $one['part']->name(), app(Turns::class)->due($this->ours)));
+    }
+
+    #[Test]
+    public function a_turn_whose_worker_was_killed_for_the_third_time_is_over_and_on_record_as_failed(): void
+    {
+        $this->part('strategy.test.brief', fn () => new TurnTold(TurnTold::DONE));
+
+        foreach (range(1, 3) as $time) {
+            $this->assertSame($time, app(WorkTurns::class)->claim('strategy.test.brief', Book::ofEntity($this->ours), '2027-06-01')->takes);
+            $this->travel(31)->minutes();
+        }
+
+        $this->assertNull($this->take('strategy.test.brief'));
+        $this->assertSame([WorkTurn::FAILED, 'it_did_not_finish'], [$this->rowOf('strategy.test.brief')->state, $this->rowOf('strategy.test.brief')->why]);
+        $this->assertSame([], app(Turns::class)->due($this->ours));
     }
 
     #[Test]

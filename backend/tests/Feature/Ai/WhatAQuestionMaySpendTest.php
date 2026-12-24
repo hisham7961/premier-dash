@@ -15,6 +15,7 @@ use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\Charged;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Research\ClauseWriter;
+use App\Domain\Ai\Research\RuleDrafter;
 use App\Domain\Ai\Routing\Router;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
@@ -23,6 +24,9 @@ use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Documents\Contracts\ClauseAsked;
+use App\Domain\Legal\Documents\Contracts\ClauseWorded;
+use App\Domain\Legal\Packs\Research\DraftsRead;
+use App\Domain\Legal\Packs\Research\PartOfALaw;
 use App\Models\AiBudget;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
@@ -140,6 +144,24 @@ final class WhatAQuestionMaySpendTest extends TestCase
         (new ClauseWriter(new AiChat($this->paid), new Router, app(BudgetKeeper::class)))->word($asked, $this->reader);
 
         self::assertSame('0.012000', $this->committed($budget));
+    }
+
+    #[Test]
+    public function a_clause_and_a_draft_from_a_law_are_asked_of_a_paid_model_only_under_a_limit(): void
+    {
+        $this->paid = new Factory;
+        $this->paid->fake(['*' => $this->paid->response(['choices' => []], 200, ['x-litellm-response-cost' => '0.012000'])]);
+        $with = [new AiChat($this->paid), new Router, app(BudgetKeeper::class)];
+        $clause = fn (): ?string => (new ClauseWriter(...$with))->word(new ClauseAsked('A service agreement', 'Notice', 'Thirty days in writing.', ['en']), $this->reader)->problem;
+        $draft = fn (): ?string => (new RuleDrafter(...$with))->from(new PartOfALaw('Somewhere', 'Tax', 'en', 'The rate is five percent.'), $this->reader, 'a law')->why;
+
+        self::assertSame([ClauseWorded::NO_SPENDING_LIMIT, DraftsRead::AT_THE_LIMIT], [$clause(), $draft()]);
+        $this->paid->assertNothingSent();
+
+        $this->limit('1.000000');
+        self::assertNotContains(ClauseWorded::NO_SPENDING_LIMIT, [$clause()]);
+        self::assertNotContains(DraftsRead::AT_THE_LIMIT, [$draft()]);
+        $this->paid->assertSentCount(2);
     }
 
     #[Test]
