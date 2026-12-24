@@ -72,10 +72,10 @@ final class Voices
      * @param  list<Weighed>  $options
      * @return list<array<string, mixed>> rows, one per voice. One that fails says so and keeps no other from speaking
      */
-    public static function speak(Packet $packet, array $options, ScoreModel $by, int $version, StrategyDecisionVersion $of): array
+    public static function speak(Packet $packet, array $options, ScoreModel $by, int $version): array
     {
         return array_map(static fn (string $voice): array => self::tried($voice, static fn (): array => $voice === self::AUDIT
-            ? self::audits($packet, $options, $of)
+            ? self::audits($packet, $options)
             : self::one($voice, $packet, $options, $by, $version)), array_keys(self::ANSWERS_FOR));
     }
 
@@ -178,37 +178,47 @@ final class Voices
      * What the packet cannot carry: a proof that is out of date, an assumption nobody backed, a figure that is not there.
      *
      * @param  list<Weighed>  $options
-     * @return array<string, mixed>
+     * @return list<array{said: Said, about: string|null, needs: list<string>}> each with what its reader has to hold
      */
-    private static function audits(Packet $packet, array $options, StrategyDecisionVersion $of): array
+    public static function checks(Packet $packet, array $options): array
     {
-        $rests = [];
-        $given = array_map(static fn (Fact $one): string => $one->key, self::givenTo(self::AUDIT, $packet));
-        $challenges = [];
+        $checks = [];
 
         foreach (self::givenTo(self::AUDIT, $packet) as $one) {
             $said = match (true) {
                 ($one->more['stale'] ?? null) !== null => Said::of('strategy_board.audit.stale', ['what' => $one->said]),
-                $one->section === 'assumptions' && $one->more['basis'] === 'assumed' => Said::of('strategy_board.audit.assumed', ['what' => $one->said]),
+                ($one->more['basis'] ?? null) === 'assumed' => Said::of('strategy_board.audit.assumed', ['what' => $one->said]),
                 $one->section === 'assumptions' && $one->evidenceIds === [] && ($one->more['source'] ?? null) === null => Said::of('strategy_board.audit.without_proof', ['what' => $one->said]),
+                ($one->more['is_backed'] ?? true) === false => Said::of('strategy_board.audit.on_its_writers_word', ['what' => $one->said]),
                 in_array($one->section, ['money', 'law', 'whatif', 'figures'], true) && ! $one->isKnown() => Said::of('strategy_board.audit.not_known', ['what' => $one->said]),
                 default => null,
             };
 
             if ($said !== null) {
-                $challenges[] = $said;
-                $rests[] = $one->key;
+                $checks[] = ['said' => $said, 'about' => $one->key, 'needs' => $one->needs];
             }
         }
 
         foreach ($packet->missing as $one) {
-            $challenges[] = $one['said'];
+            $checks[] = ['said' => $one['said'], 'about' => null, 'needs' => []];
         }
 
         if (count(array_filter($options, static fn (Weighed $one): bool => ! $one->isNothing)) === 1) {
-            $challenges[] = Said::of('strategy_board.audit.one_way_only');
+            $checks[] = ['said' => Said::of('strategy_board.audit.one_way_only'), 'about' => null, 'needs' => []];
         }
 
+        return $checks;
+    }
+
+    /**
+     * @param  list<Weighed>  $options
+     * @return array<string, mixed>
+     */
+    private static function audits(Packet $packet, array $options): array
+    {
+        $checks = self::checks($packet, $options);
+        $given = array_map(static fn (Fact $one): string => $one->key, self::givenTo(self::AUDIT, $packet));
+        [$challenges, $rests] = [array_column($checks, 'said'), array_values(array_filter(array_column($checks, 'about')))];
         $told = Said::of($challenges === [] ? 'strategy_board.audit.nothing_open' : 'strategy_board.audit.open', ['count' => count($challenges)]);
 
         return self::row(self::AUDIT, $packet, StrategyBoardVoice::ABSTAINS, null, [], [], [$told], $challenges, [], Confidence::of(Confidence::MEDIUM, Said::of('strategy_board.audit.what_it_checks')), $rests, $given);

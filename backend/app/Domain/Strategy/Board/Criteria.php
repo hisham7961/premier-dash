@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Board;
 
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Said;
+use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Models\StrategyDecisionVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\BigRational;
@@ -48,6 +49,14 @@ final class Criteria
 
     private const OF_RISK = ['low' => '45', 'medium' => '30', 'high' => '10'];
 
+    /** The weights a question was given, with why, go before those of the company. */
+    public static function by(StrategyDecisionVersion $version, ScoreModel $inForce): ScoreModel
+    {
+        $weights = array_filter([...$inForce->weights, ...$version->weights], static fn (string $one): bool => bccomp($one, '0', 6) > 0);
+
+        return $version->weights === [] || $weights === [] ? $inForce : new ScoreModel($inForce->key, $weights, $inForce->leastCoverage, $inForce->words, $inForce->name);
+    }
+
     /** @return list<Weighed> one per option, in the order they were written */
     public static function weigh(Packet $packet, StrategyDecisionVersion $version): array
     {
@@ -89,6 +98,17 @@ final class Criteria
             };
         }
 
+        // A project that was written out and cannot be worked out is not told by the lever beside it.
+        $isCostAlone = ($project?->more['measure'] ?? null) === 'cost';
+
+        if ($project !== null && ! $isCostAlone) {
+            return new Mark(null, Said::of('strategy_board.marks.money.unknown'), [$project->key]);
+        }
+
+        if ($isCostAlone && ($change = $lever?->more['change'] ?? null) !== null) {
+            return self::moneyLessCost($project, $lever, $change);
+        }
+
         if ($lever !== null && ($change = $lever->more['change'] ?? null) !== null) {
             return match (bccomp($change, '0', 6)) {
                 1 => new Mark('75', Said::of('strategy_board.marks.money.more_profit'), [$lever->key]),
@@ -98,6 +118,22 @@ final class Criteria
         }
 
         return new Mark(null, Said::of('strategy_board.marks.money.'.($project === null && $lever === null ? 'nobody_worked_it_out' : 'unknown')), array_values(array_filter([$project?->key, $lever?->key])));
+    }
+
+    /** What a lever would have brought in twelve months, less what the option costs. */
+    private static function moneyLessCost(Fact $cost, Fact $lever, string $change): Mark
+    {
+        $rests = [$cost->key, $lever->key];
+
+        if (($lever->more['currency'] ?? null) !== $cost->more['currency']) {
+            return new Mark(null, Said::of('strategy_board.marks.money.cost_is_not_in_it'), $rests);
+        }
+
+        return match (bccomp(bcadd($change, $cost->more['lowest_cash'], 6), '0', 6)) {
+            1 => new Mark('75', Said::of('strategy_board.marks.money.more_than_it_costs'), $rests),
+            -1 => new Mark('25', Said::of('strategy_board.marks.money.less_than_it_costs'), $rests),
+            default => new Mark(self::AS_IT_IS, Said::of('strategy_board.marks.money.as_much_as_it_costs'), $rests),
+        };
     }
 
     /** How much of the cash there is would be left at the lowest point. @param  array<string, mixed>  $option */

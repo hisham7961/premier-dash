@@ -8,20 +8,23 @@ use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Scoring\ScoreModel;
-use App\Models\StrategyDecisionVersion;
 use Brick\Math\BigDecimal;
 
 /**
  * What follows from the options side by side, or why nothing does.
  *
- * One is recommended only where it can be defended: nothing stands in its way, the law of its countries is
- * known, enough of the weights is known, and it leads the next one by more than a hair. Everything else is
- * told as "no recommendation can be defended yet", with what is missing.
+ * One is recommended only where it can be defended: nothing stands in its way, what it earns, whether the cash
+ * covers it and the law of its countries are known, enough of the weights is known, no other could come before
+ * it by what is not known of these three, and it leads the next one by more than a hair. Everything else is told
+ * as "no recommendation can be defended yet", with what is missing.
  */
 final readonly class Recommendation
 {
     /** So many points ahead of the next, or the order is a matter of taste. */
     public const LEAST_LEAD = '5';
+
+    /** Without these nothing is recommended, whatever they weigh. */
+    private const HAS_TO_BE_KNOWN = [Criteria::LAW => 'law_is_open', Criteria::MONEY => 'money_is_open', Criteria::CASH => 'cash_is_open'];
 
     /**
      * @param  list<array<string, mixed>>  $matrix
@@ -44,7 +47,7 @@ final readonly class Recommendation
      * @param  list<Weighed>  $options
      * @param  bool  $isLessSure  recommendations of this kind were found wrong often enough
      */
-    public static function from(array $options, ScoreModel $by, int $version, Packet $packet, StrategyDecisionVersion $of, bool $isLessSure = false): self
+    public static function from(array $options, ScoreModel $by, int $version, Packet $packet, bool $isLessSure = false): self
     {
         $matrix = $totals = $gaps = [];
 
@@ -89,8 +92,19 @@ final readonly class Recommendation
             return $none(Said::of('strategy_board.recommendation.not_all_can_be_weighed', ['names' => implode(', ', array_map(static fn (Weighed $one): string => $one->name, $unweighed))]));
         }
 
-        if ($named[$best]->marks[Criteria::LAW]->value === null) {
-            return $none(Said::of('strategy_board.recommendation.law_is_open', ['name' => $named[$best]->name]));
+        $open = static fn (Weighed $one): array => array_filter(self::HAS_TO_BE_KNOWN, static fn (string $criterion): bool => $one->marks[$criterion]->value === null, ARRAY_FILTER_USE_KEY);
+        $lacks = $open($named[$best]);
+
+        if ($lacks !== []) {
+            return $none(...array_map(static fn (string $criterion, string $said): Said => Said::of('strategy_board.recommendation.'.$said, ['name' => $named[$best]->name, 'why' => $named[$best]->marks[$criterion]->why]), array_keys($lacks), array_values($lacks)));
+        }
+
+        $lowest = $named[$best]->ifUnknownWere('0', $by, $version);
+        $mayComeFirst = static fn (string $key): bool => $key !== $best && bccomp($named[$key]->ifUnknownWere('100', $by, $version), $lowest, 2) >= 0;
+        $rivals = array_values(array_filter(array_keys($totals), static fn (string $key): bool => $open($named[$key]) !== [] && $mayComeFirst($key)));
+
+        if ($rivals !== []) {
+            return $none(Said::of('strategy_board.recommendation.another_may_be_better', ['name' => $named[$best]->name, 'others' => implode(', ', array_map(static fn (string $key): string => $named[$key]->name, $rivals))]));
         }
 
         $second = array_keys($totals)[1] ?? null;
@@ -100,7 +114,7 @@ final readonly class Recommendation
             return $none(Said::of('strategy_board.recommendation.too_close', ['first' => $named[$best]->name, 'second' => $named[$second]->name, 'lead' => $lead]));
         }
 
-        $weak = array_values(array_filter($of->assumptions, static fn (array $one): bool => $one['basis'] === 'assumed'));
+        $weak = array_filter($packet->facts, static fn (Fact $one): bool => ($one->more['is_backed'] ?? true) === false);
         $isUpset = array_any($sensitivity, static fn (array $one): bool => $one['first'] !== $best);
         $why = [];
 
@@ -109,9 +123,7 @@ final readonly class Recommendation
             $why[] = Said::of('strategy_board.recommendation.a_weight_turns_it');
         }
 
-        $lowest = $named[$best]->ifUnknownWere('0', $by, $version);
-
-        if (array_any(array_keys($totals), static fn (string $key): bool => $key !== $best && bccomp($named[$key]->ifUnknownWere('100', $by, $version), $lowest, 2) >= 0)) {
+        if (array_any(array_keys($totals), $mayComeFirst)) {
             $why[] = Said::of('strategy_board.recommendation.the_unknown_may_turn_it');
         }
 

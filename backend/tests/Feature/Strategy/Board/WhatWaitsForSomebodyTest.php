@@ -239,4 +239,18 @@ final class WhatWaitsForSomebodyTest extends TestCase
             $this->assertSame([], array_values(array_filter(array_unique($kinds), static fn (string $kind): bool => ! Lang::has('strategy_board.inbox.kinds.'.str_replace('.', '_', $kind), $language, false))), $language);
         }
     }
+
+    #[Test]
+    public function a_question_whose_holder_may_not_open_it_any_more_waits_for_whoever_prepares(): void
+    {
+        $this->theBoardIsReady();
+        $holder = $this->letInto($this->userWith([P::STRATEGY_VIEW, ...self::WRITES], [$this->books['ours']->id]), $this->ownBooks);
+        $decision = $this->opened(['holder_id' => $holder->id, 'severity' => 'critical']);
+        $waits = fn (): bool => collect($this->callAs($this->approver, 'GET', $this->at('inbox?whose=all'))->assertOk()->json('data'))->contains(static fn (array $one): bool => $one['kind'] === 'board.decision' && $one['record_id'] === (int) $decision->id);
+        $listed = fn (): array => array_column($this->callAs($this->approver, 'GET', $this->at('decisions?whose=nobody'))->assertOk()->json('data'), 'id');
+
+        $this->assertSame([false, []], [$waits(), $listed()]);
+        $holder->companies()->detach($this->books['ours']->id);
+        $this->assertSame([true, [(int) $decision->id]], [$waits(), $listed()]);
+    }
 }
