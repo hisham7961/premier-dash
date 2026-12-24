@@ -14,6 +14,7 @@ use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
@@ -101,7 +102,7 @@ final readonly class AnalysisDesk
         }
 
         if ($analysis->kind === StrategyAnalysis::CAPITAL && isset($numbers['project'])) {
-            $figures = $this->engine->work(ProjectPlan::of($numbers['project']));
+            $figures = $this->engine->work(ProjectPlan::of($numbers['project']), WhoseRates::of((int) $who->company->id));
             $numbers = [...$numbers, 'project' => $figures->plan, 'figures' => $figures, 'engine_version' => $figures->engineVersion];
         }
 

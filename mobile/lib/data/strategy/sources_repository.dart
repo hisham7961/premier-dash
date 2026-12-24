@@ -4,8 +4,8 @@ import 'strategy_desk.dart';
 
 /// How the public web is read, for all companies together: the ways to it, the lists, the sites and the
 /// pages that were read.
-class SourcesRepository {
-  const SourcesRepository(this._desk);
+class WebSourcesRepository {
+  const WebSourcesRepository(this._desk);
 
   final StrategyDesk _desk;
 
