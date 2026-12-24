@@ -403,7 +403,7 @@ final class Recorder
         $day = CarbonImmutable::parse($this->day);
 
         try {
-            return [$rates->convert($amount, $this->currency, $day, $this->companyId), $rates->conversionAgeDays($amount->currency, $this->currency, $day, $this->companyId)];
+            return [$rates->convertAtOneTable($amount, $this->currency, $day, $this->companyId), $rates->conversionAgeDays($amount->currency, $this->currency, $day, $this->companyId)];
         } catch (MissingExchangeRateException) {
             return [null, null];
         }

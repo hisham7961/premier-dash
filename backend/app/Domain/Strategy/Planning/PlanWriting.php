@@ -17,6 +17,7 @@ use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Statement;
 use App\Models\Budget;
@@ -282,7 +283,7 @@ final readonly class PlanWriting
         foreach ($given as $at => $one) {
             $keys[] = $key = self::key($one);
             $budget = $one['budget'] ?? null;
-            $project = isset($one['project']) ? $this->engine->work(ProjectPlan::of($one['project'])) : null;
+            $project = isset($one['project']) ? $this->engine->work(ProjectPlan::of($one['project']), WhoseRates::of((int) $draft->legal_entity_id)) : null;
             $problems[] = $budget !== null && in_array($budget['basis'], self::NAMES_ITS_SOURCE, true) && blank($budget['source'] ?? null) ? 'needs_a_source' : null;
             $problems[] = array_any($one['project']['lines'] ?? [], static fn (array $line): bool => in_array($line['basis'] ?? null, self::NAMES_ITS_SOURCE, true) && blank($line['source'] ?? null)) ? 'needs_a_source' : null;
             $problems[] = isset($one['budget_id']) && ! self::budgetsFor($who, $by)->whereKey((int) $one['budget_id'])->exists() ? 'budget_not_found' : null;

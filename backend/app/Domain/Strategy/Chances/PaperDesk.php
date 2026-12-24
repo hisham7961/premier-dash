@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Figures\CompanyFigures;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Watching\WhoCanOwn;
 use App\Models\StrategyEvidence;
@@ -45,7 +46,7 @@ final readonly class PaperDesk
     public function work(Knowledge $who, StrategyOpportunity $of, array $content, string $language, User $by): StrategyPaperVersion|array
     {
         [$needs, $problems] = $this->needs($who, $of, $content, $by);
-        [$figures, $wrong] = $problems === [] ? $this->reading->figures($content) : [[], []];
+        [$figures, $wrong] = $problems === [] ? $this->reading->figures($content, WhoseRates::of((int) $who->company->id)) : [[], []];
 
         if ([...$problems, ...$wrong] !== []) {
             return [...$problems, ...$wrong];

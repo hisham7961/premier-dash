@@ -2984,7 +2984,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::middleware('permission:legal.manage_settings')->group(function (): void {
                         Route::put('/', [LawResearchController::class, 'update'])->middleware('reauth')->name('update');
                         Route::post('sites', [LawResearchController::class, 'listSite'])->middleware('reauth')->name('sites.store');
-                        Route::delete('sites/{site}', [LawResearchController::class, 'removeSite'])->whereNumber('site')->name('sites.destroy');
+                        Route::delete('sites/{site}', [LawResearchController::class, 'removeSite'])->whereNumber('site')->middleware('reauth')->name('sites.destroy');
                     });
                 });
                 Route::prefix('observed-sources')->name('observed-sources.')->group(function (): void {
@@ -2999,7 +2999,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
                 Route::prefix('entities/{entity}/law-research')->name('entities.law-research.')->whereNumber('entity')->group(function (): void {
                     Route::get('/', [CompanyLawResearchController::class, 'show'])->name('show');
-                    Route::put('/', [CompanyLawResearchController::class, 'update'])->middleware('permission:legal.manage_settings')->name('update');
+                    Route::put('/', [CompanyLawResearchController::class, 'update'])->middleware(['permission:legal.manage_settings', 'reauth'])->name('update');
                     Route::post('walks', [CompanyLawResearchController::class, 'look'])->middleware('permission:legal.manage_jurisdictions')->name('walks.store');
                 });
 

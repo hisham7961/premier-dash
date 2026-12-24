@@ -119,6 +119,7 @@ use App\Models\LegalCost;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;
+use App\Models\LegalDiscovery;
 use App\Models\LegalDividendPayment;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
@@ -152,6 +153,7 @@ use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\LegalGuardrailRelease;
 use App\Models\LegalHolidayYear;
+use App\Models\LegalHostRule;
 use App\Models\LegalLifecycleCase;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalMonitoringFinding;
@@ -163,6 +165,7 @@ use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
 use App\Models\LegalObligationOverride;
+use App\Models\LegalObservedSource;
 use App\Models\LegalOfficerItem;
 use App\Models\LegalOfficerMandate;
 use App\Models\LegalOfficerProposal;
@@ -172,6 +175,8 @@ use App\Models\LegalOnboarding;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
 use App\Models\LegalPenaltyEstimate;
+use App\Models\LegalResearchErrand;
+use App\Models\LegalResearchPreference;
 use App\Models\LegalRestatement;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskChange;
@@ -427,6 +432,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'suggestion of the legal officer' => [LegalOfficerProposal::class, 'legal_entity_id'];
         yield 'attempt to do something outside' => [LegalOutwardAttempt::class, 'legal_entity_id'];
         yield 'something done outside' => [LegalOutwardOutcome::class, 'legal_entity_id'];
+
+        yield 'what a company had the law looked for' => [LegalResearchErrand::class, 'legal_entity_id'];
+        yield 'how a company wants the law looked for' => [LegalResearchPreference::class, 'legal_entity_id'];
 
         yield 'question to an adviser' => [LegalAdviceReview::class, 'legal_entity_id'];
         yield 'what an adviser was given to see' => [AdviserAssignment::class, 'legal_entity_id'];
@@ -1003,7 +1011,7 @@ final class LegalEntityIsolationTest extends TestCase
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
-        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class, LegalExchangeRateList::class,
+        LegalDiscovery::class, LegalHostRule::class, LegalObservedSource::class, LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class, LegalExchangeRateList::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
         LegalFormDefinition::class, LegalFormLayout::class, LegalFormLayoutFile::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
     ];
@@ -2331,7 +2339,19 @@ final class LegalEntityIsolationTest extends TestCase
         $this->executiveReviewFor($entity);
         $this->outsidersOf($entity, $obligation, $paper);
         $this->partDecidedFor($entity);
+        $this->lawLookedFor($entity);
         StrategyRecords::makeFor($entity, $this->linkVerifier());
+    }
+
+    /** Where the law is looked for is nobody's own. That this company asked, and how it wants it, is its own. */
+    private function lawLookedFor(LegalEntity $entity): void
+    {
+        $walk = LegalDiscovery::query()->create([
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id, 'topic' => 'employment', 'state' => LegalDiscovery::DONE, 'cause' => LegalDiscovery::FOR_A_COMPANY,
+            'asked_at' => now(), 'ended_at' => now(),
+        ]);
+        LegalResearchErrand::query()->withoutGlobalScopes()->create(['legal_entity_id' => $entity->id, 'legal_discovery_id' => $walk->id, 'asked_at' => now()]);
+        LegalResearchPreference::query()->withoutGlobalScopes()->create(['legal_entity_id' => $entity->id, 'left_out_places' => []]);
     }
 
     /** One part of the centre left on by name, so that nothing here is off because of it. */

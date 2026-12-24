@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Group;
 
-use App\Domain\Access\CompanyAuthority;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Feasibility\AmountBasis;
@@ -14,6 +13,7 @@ use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Intelligence\Feasibility\ProjectFigures;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
 use App\Domain\Money\Money;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyCapitalOption;
 
@@ -34,7 +34,7 @@ final readonly class OptionInFigures
     {
         if ($option->plan !== null) {
             try {
-                $figures = app(ProjectEngine::class)->work(ProjectPlan::of($option->plan), CompanyAuthority::companiesBehind((int) $option->legal_entity_id)[0] ?? null);
+                $figures = app(ProjectEngine::class)->work(ProjectPlan::of($option->plan), WhoseRates::of((int) $option->legal_entity_id));
             } catch (InvalidProjectPlan $refused) {
                 // Taken when it was written, and by the rules of today no plan any more.
                 // @redaction-exempt: our own sentence about one field of a plan. It quotes no record and no fault.

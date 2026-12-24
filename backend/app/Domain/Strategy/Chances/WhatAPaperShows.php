@@ -44,9 +44,10 @@ final readonly class WhatAPaperShows
      * The figures of every way that has a plan.
      *
      * @param  array<string, mixed>  $content
+     * @param  int|null  $whoseRates  the company in Odoo at whose rates amounts are turned
      * @return array{0: array<string, mixed>, 1: list<string>} and what is wrong with the plans
      */
-    public function figures(array $content): array
+    public function figures(array $content, ?int $whoseRates): array
     {
         $worked = [];
         $problems = [];
@@ -63,7 +64,7 @@ final readonly class WhatAPaperShows
             }
 
             if ($problems === []) {
-                $worked[$one['key']] = $this->engine->work(ProjectPlan::of($one['plan']));
+                $worked[$one['key']] = $this->engine->work(ProjectPlan::of($one['plan']), $whoseRates);
             }
         }
 
