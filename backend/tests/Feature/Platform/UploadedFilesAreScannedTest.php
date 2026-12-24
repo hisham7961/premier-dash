@@ -15,6 +15,8 @@ use App\Http\Controllers\Api\V1\Legal\AdviserPortalController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
+use App\Http\Controllers\Api\V1\Strategy\Know\EvidenceImportController;
+use App\Http\Controllers\Api\V1\Strategy\Know\PaperController;
 use App\Models\AiAttachment;
 use App\Models\AuditLog;
 use App\Models\LegalDocument;
@@ -52,6 +54,8 @@ final class UploadedFilesAreScannedTest extends TestCase
         ClosingDocumentController::class.'@store',
         LegalDocumentController::class.'@store',
         SourceTextController::class.'@store',
+        EvidenceImportController::class.'@store',
+        PaperController::class.'@store',
     ];
 
     /** @var resource|null */

@@ -966,7 +966,8 @@
    "a_value_is_read_before_it_is_kept",
    "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
    "the first open question is asked, what was found is one press, and nobody knows is an answer",
-   "once everything is settled the way leads to the version"
+   "once everything is settled the way leads to the version",
+   "an_answer_after_nobody_knows_has_a_place_of_its_own"
   ]
  },
  "S6.3": {
@@ -975,7 +976,8 @@
   "tests": [
    "a_role_is_said_by_a_person_and_shown_by_a_paper",
    "the_same_brand_has_another_role_in_another_company",
-   "a role of a brand is said with its country and its proof, and a role without one says so"
+   "a role of a brand is said with its country and its proof, and a role without one says so",
+   "a_role_is_proven_and_held_until_its_last_day_and_no_longer"
   ]
  },
  "S6.4": {
@@ -1014,7 +1016,9 @@
   "tests": [
    "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
    "who_may_not_read_purchases_is_not_shown_that_suppliers_were_found",
-   "what the profile knows stands with how it is known, and a part with nothing in it says so"
+   "what the profile knows stands with how it is known, and a part with nothing in it says so",
+   "the_first_of_a_long_list_are_told_as_the_first_of_it",
+   "a_segment_is_confirmed_without_the_share_it_was_concluded_from"
   ],
   "notes": "Manufacturing, capacity, logistics and present marketing are what a person says; the books hold no fact for them."
  },
@@ -1025,7 +1029,8 @@
    "limits_are_read_only_by_whoever_may_read_finance",
    "a_value_is_read_before_it_is_kept",
    "the first open question is asked, what was found is one press, and nobody knows is an answer",
-   "once everything is settled the way leads to the version"
+   "once everything is settled the way leads to the version",
+   "whoever_may_not_read_limits_is_told_the_same_whatever_they_say_of_them"
   ]
  },
  "S6.9": {
@@ -1060,7 +1065,8 @@
   "tests": [
    "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
    "what_a_page_says_stands_beside_what_the_books_say_until_somebody_decides",
-   "questions_begin_with_what_is_needed_and_go_on_where_somebody_stopped"
+   "questions_begin_with_what_is_needed_and_go_on_where_somebody_stopped",
+   "what_a_person_writes_over_a_row_of_the_books_is_their_word"
   ]
  },
  "S6.13": {
@@ -1068,7 +1074,8 @@
   "evidence": "app/Domain/Strategy/Profile/Facts/FactBook.php, app/Models/StrategyProfileFact.php",
   "tests": [
    "what_a_page_says_stands_beside_what_the_books_say_until_somebody_decides",
-   "what_was_said_is_not_changed_in_the_database_either"
+   "what_was_said_is_not_changed_in_the_database_either",
+   "a_word_stands_beside_what_the_books_offered_until_somebody_who_sees_both_decides"
   ],
   "notes": "A model reads nothing in this piece."
  },
@@ -1087,7 +1094,8 @@
    "what_a_page_says_stands_beside_what_the_books_say_until_somebody_decides",
    "what_we_ask_is_said_and_a_page_that_asks_something_else_is_a_conflict",
    "finding_out_what_is_right_can_be_given_to_somebody",
-   "two sources that disagree stand beside one another, and one press decides between them"
+   "two sources that disagree stand beside one another, and one press decides between them",
+   "a_page_of_ours_that_shows_the_price_we_said_agrees_with_it"
   ]
  },
  "S6.16": {
@@ -1099,7 +1107,10 @@
    "what_a_person_refused_is_not_proposed_again",
    "whoever may only read sees all of it and nothing to press",
    "two sources that disagree stand beside one another, and one press decides between them",
-   "what was found waits, and many are decided in one press"
+   "what was found waits, and many are decided in one press",
+   "newer_figures_somebody_turned_down_are_asked_again_after_a_season",
+   "a_mark_that_is_taken_back_holds_at_once_whatever_the_version_says",
+   "a_mark_belongs_to_the_name_it_was_put_on"
   ]
  },
  "S6.17": {
@@ -1531,7 +1542,8 @@
   "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Domain/Strategy/Profile/Registers/AssetScout.php",
   "tests": [
    "what_our_site_links_to_is_offered_and_never_taken_for_ours_by_itself",
-   "the_page_of_a_reseller_is_followed_and_is_not_ours"
+   "the_page_of_a_reseller_is_followed_and_is_not_ours",
+   "a_site_shows_that_an_account_is_ours_as_long_as_it_is_ours_itself"
   ]
  },
  "S10.4": {
@@ -1557,7 +1569,8 @@
   "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Providers/Strategy/RegisterForTheProfile.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
   "tests": [
    "a_role_is_said_by_a_person_and_shown_by_a_paper",
-   "an address asks for no password, and is put away with a reason that its history keeps"
+   "an address asks for no password, and is put away with a reason that its history keeps",
+   "a_paper_that_is_taken_out_of_force_proves_nothing_from_then_on"
   ]
  },
  "S19.1": {
@@ -2015,7 +2028,11 @@
    "a_table_is_shown_row_by_row_and_taken_in_once",
    "columns_are_named_by_a_person_where_their_headings_are_not_known",
    "what_is_no_table_and_what_is_of_another_company_is_refused",
-   "rows of a table are seen before they are taken, and columns are named by a person"
+   "rows of a table are seen before they are taken, and columns are named by a person",
+   "two_offers_of_one_barcode_or_one_offer_of_two_prices_are_for_a_person",
+   "two_statements_of_one_place_are_for_a_person_and_a_country_is_taken_only_where_it_is_said_of_one",
+   "an_address_or_a_word_that_stands_twice_is_taken_once",
+   "what_waits_out_of_sight_is_told_as_out_of_sight_and_not_as_what_it_is"
   ]
  },
  "S30.12": {

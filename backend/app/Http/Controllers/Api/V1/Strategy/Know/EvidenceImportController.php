@@ -67,19 +67,22 @@ final class EvidenceImportController extends Controller
             return Refusal::because(['brought_before'], 'strategy_know', 409);
         }
 
-        [$headings, $rows, $problem] = self::read((string) $file->getRealPath(), $format);
-
-        if ($problem !== null) {
-            return Refusal::because([$problem], 'strategy_know');
-        }
-
         $kept = null;
 
         try {
             $kept = $attachments->storeForLegalEntity((int) $entity->id, $request->user(), EntityBooks::verifiedCompanies($entity), $file);
 
+            // Nothing opens the table before it was scanned.
             if (! $kept->hasBeenRead()) {
                 throw $kept->isQuarantined() ? AttachmentRefused::infected() : AttachmentRefused::scannerSilent();
+            }
+
+            [$headings, $rows, $problem] = self::read((string) $file->getRealPath(), $format);
+
+            if ($problem !== null) {
+                $kept->delete();
+
+                return Refusal::because([$problem], 'strategy_know');
             }
 
             // Its words are the rows, and those are kept with the import and read by whoever may read it.
