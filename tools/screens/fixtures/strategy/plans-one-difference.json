@@ -29,7 +29,17 @@
       "now": "7600.000"
      }
     ],
-    "is_material": true
+    "is_material": true,
+    "counted_in": {
+     "was": {
+      "unit": "money",
+      "currency": "KWD"
+     },
+     "now": {
+      "unit": "money",
+      "currency": "KWD"
+     }
+    }
    }
   ],
   "easier_targets": [

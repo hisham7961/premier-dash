@@ -85,6 +85,16 @@ test('a goal measured in another way is told before the yes, beside the targets 
     has(page.text(), ['It makes these targets easier to reach', 'These goals are measured in another way from then on: Sales in a month.']);
 });
 
+test('an assumption that watches another figure now tells what was expected in the currency it was counted in', async () => {
+    const told = structuredClone(fixture('plans-one-difference'));
+    Object.assign(told.data.changes.find(({ part }) => part === 'assumptions'), {
+        fields: [{ field: 'metric', was: { key: 'x', text: 'Sales', text_ar: 'x' }, now: { key: 'x', text: 'Margin', text_ar: 'x' } }, { field: 'expected', was: '9000', now: '40' }],
+        counted_in: { was: { unit: 'money', currency: 'KWD' }, now: { unit: 'percent', currency: null } },
+    });
+    const page = await open('plans/1?version=2&tab=versions', { answers: { '/plans/1': fixture('plans-one-waiting'), '/plans/1/difference': told } });
+    has(page.text(), ['9,000 KWD', '40%']);
+});
+
 test('a goal whose day has passed shows how it stood then and what came later, and a milestone its even way', async () => {
     const told = structuredClone(fixture('plans-one-scorecard'));
     const line = told.data.lines[0];
