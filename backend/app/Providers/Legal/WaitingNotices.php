@@ -51,6 +51,7 @@ final class WaitingNotices
     public const ON_ITS_PAGE = [
         ApprovalOperation::PLANNED_CASH_APPROVE => [Permissions::FINANCE_VIEW],
         ApprovalOperation::REORDER_APPROVE => [Permissions::INVENTORY_VIEW],
+        ApprovalOperation::EXPENSE_KIND_APPROVE => [Permissions::FINANCE_VIEW_EXPENSES],
         ApprovalOperation::TAX_SETTINGS_CHANGE => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_REGISTRATIONS],
         ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => [Permissions::FINANCE_VIEW_CONSOLIDATION],
         ApprovalOperation::CONSOLIDATION_POLICY_APPROVE => [Permissions::FINANCE_VIEW_CONSOLIDATION],

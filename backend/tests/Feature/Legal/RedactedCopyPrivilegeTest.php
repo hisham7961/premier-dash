@@ -59,7 +59,10 @@ final class RedactedCopyPrivilegeTest extends TestCase
         $all = [$this->agreement, $this->copy, $later, $shorter, $other];
         $rooms = array_map(fn (LegalDocument $paper): array => $this->roomBehindALink($paper), $all);
         $adviser = $this->adviserFromOutside()->fresh();
-        $this->engage($adviser, $this->cedar);
+        $engagement = $this->engage($adviser, $this->cedar);
+        foreach ($all as $paper) {
+            $this->assign($engagement, 'document', (int) $paper->id);
+        }
         $colleague = $this->clerk();
         $told = $this->toldOfItsLastDay($colleague, $this->copy);
 

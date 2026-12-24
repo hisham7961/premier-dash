@@ -89,11 +89,13 @@ Widget? pageOfMatter(TaxDesk desk, Object? matter) {
       () => TaxStandingScreen(auth: auth, filters: filters),
     ),
     // Two that are read in another part of the center than the taxes.
-    'treaties' when desk.desk.opens('rules') => TreatiesScreen(auth: auth, filters: filters),
-    'permanent_establishment' when desk.desk.opens('corporate') => PresenceScreen(
+    'treaties' when desk.desk.opens('rules') && desk.desk.opensWhole('law') => TreatiesScreen(
       auth: auth,
       filters: filters,
     ),
+    'permanent_establishment'
+        when desk.desk.opens('corporate') && desk.desk.opensWhole('corporate_file') =>
+      PresenceScreen(auth: auth, filters: filters),
     'registration_monitoring' => behind(LegalModule.thresholds),
     'filing' => behind(LegalModule.filings),
     'payments' || 'refunds' || 'penalties' => behind(LegalModule.taxLedger),

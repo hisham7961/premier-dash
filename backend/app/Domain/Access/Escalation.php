@@ -80,6 +80,38 @@ final class Escalation
     }
 
     /**
+     * The companies somebody has once `$asked` is written over what they had.
+     *
+     * A company is authority: every permission somebody holds opens it. So whoever changes the list
+     * decides only about the companies they hold themselves. One they were never given stays where it
+     * was, because no page shows it to them and so the list they send back leaves it out.
+     *
+     * @param  list<int>  $asked
+     * @param  list<int>  $had
+     * @return list<int>
+     */
+    public static function companiesAfter(User $actor, array $asked, array $had): array
+    {
+        return $actor->is_owner
+            ? array_values(array_unique($asked))
+            : array_values(array_unique([...$asked, ...array_diff($had, CompanyContext::heldBy($actor, $had))]));
+    }
+
+    /**
+     * Those of the companies asked for that `$actor` would open to somebody without holding them.
+     *
+     * @param  list<int>  $asked
+     * @param  list<int>  $had
+     * @return list<int>
+     */
+    public static function companiesBeyond(User $actor, array $asked, array $had): array
+    {
+        $added = array_values(array_diff($asked, $had));
+
+        return array_values(array_diff($added, CompanyContext::heldBy($actor, $added)));
+    }
+
+    /**
      * The first permission on somebody's account that keeps it out of `$actor`'s hands, or null: one
      * that only an owner gives, or one they do not hold as far as the account does. Whoever takes an
      * account over has everything written on it, for one company as well.

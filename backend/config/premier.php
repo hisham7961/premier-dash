@@ -278,6 +278,14 @@ return [
         'answer_deadline_seconds' => (int) env('AI_ANSWER_DEADLINE_SECONDS', 90),
 
         /*
+         * The longest answer a model is asked for, in its own tokens: some two thousand words of
+         * English and half that of Arabic. Always sent, because the money held for a call is worked
+         * out from it, and a call that may write without end cannot be held for. An answer that
+         * reaches it is shown and says that it was cut short.
+         */
+        'answer_max_tokens' => (int) env('AI_ANSWER_MAX_TOKENS', 3000),
+
+        /*
          * The circuit breaker: when to stop asking a gateway that has stopped answering.
          *
          * Timeouts bound one call and nothing bounded the tenth. Four consecutive health

@@ -92,7 +92,7 @@ function drop(index) {
     chosen.value.splice(index, 1);
 }
 
-const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
+const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'unclassified_expenses', 'net_profit'];
 
 async function run() {
     if (!chosen.value.length) return;
@@ -121,7 +121,8 @@ const rows = computed(() => {
     const data = simulated.value;
     if (!data) return [];
 
-    return LINES.map((key) => ({
+    // Expenses of a kind not known are a line only where the engine found any.
+    return LINES.filter((key) => key !== 'unclassified_expenses' || data.baseline?.[key]).map((key) => ({
         key,
         label: t(`whatIf.line.${key}`),
         baseline: data.baseline?.[key] ?? null,

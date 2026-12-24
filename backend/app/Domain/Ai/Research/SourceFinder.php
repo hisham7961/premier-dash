@@ -75,7 +75,7 @@ final class SourceFinder implements FindsOfficialPages
                 return PagesFound::nothing(PagesFound::NO_SEARCHER);
             }
 
-            $held = $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, $purpose, self::SEARCHES);
+            $held = $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, $purpose, self::SEARCHES, ceiling: $choice->profile->per_request_ceiling);
         } catch (AiGatewayException $e) {
             return PagesFound::nothing($e->failure === AiFailure::BUDGET_EXCEEDED ? PagesFound::AT_THE_LIMIT : PagesFound::NO_SEARCHER);
         }
@@ -94,8 +94,8 @@ final class SourceFinder implements FindsOfficialPages
                 // temperature is left out too, because the models that only search refuse one.
                 'web_search_options' => ['search_context_size' => 'medium'],
             ]);
-        } catch (AiGatewayException) {
-            $this->budgets->release($held);
+        } catch (AiGatewayException $e) {
+            $this->budgets->closeAfter($held, $e);
 
             return PagesFound::nothing(PagesFound::NO_ANSWER, $choice->model->gateway_name);
         }

@@ -86,6 +86,7 @@ const _periodLines = [
   'gross_profit',
   'gross_margin_percent',
   'operating_expenses',
+  'unclassified_expenses',
   'net_profit',
 ];
 

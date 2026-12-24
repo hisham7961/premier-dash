@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Packs;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalRuleRegistry;
@@ -212,7 +213,7 @@ final readonly class PathToForce
             // The last one asked for stands in for the ones before it.
             ->orderBy('id')
             ->get()
-            ->reject(static fn (Approval $approval): bool => $approval->hasExpired())
+            ->filter(static fn (Approval $approval): bool => ! $approval->hasExpired() && ($approval->isPending() || app(ApprovalGate::class)->stillGivenBy($approval)))
             ->keyBy('subject_id');
     }
 

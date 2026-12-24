@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Engagement;
@@ -14,6 +15,8 @@ use App\Models\Notification;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as Rows;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Which of a person's notices they may still read, asked again at every reading.
@@ -83,20 +86,37 @@ final class NoticeAccess
      * What an engagement opens to somebody from outside, as {@see Engagement::tells()} says it, asked of what
      * is kept. A kind that is written to one person is on their list because it was theirs, and so is the
      * day of work they were given.
+     *
+     * The day of a record is told while that record is theirs to see. Work is named after what it is about,
+     * so it leaves the list with the record as well.
      */
     private static function openedTo(User $adviser): Closure
     {
         $areas = app(EngagementInForce::class)->areasOf($adviser);
+        $given = app(AdviserAssignments::class);
+        // Kept as text beside what else a notice says.
+        $numbers = static fn (Rows $records): Rows => DB::query()->fromSub($records, 'theirs')->selectRaw('theirs.record::text');
 
-        return static function (Builder $one) use ($areas): void {
-            $one->where('level', 1)->where(static function (Builder $either) use ($areas): void {
-                $either->whereIn('type', Engagement::TELL_WHAT_IS_THEIRS)
-                    ->orWhere(static fn (Builder $day): Builder => $day->whereIn('type', Engagement::TELL_OF_A_DAY)->where('data->kind', Engagement::WORK));
+        return static function (Builder $one) use ($areas, $given, $adviser, $numbers): void {
+            $one->where('level', 1)->where(static function (Builder $either) use ($areas, $given, $adviser, $numbers): void {
+                $either->where(static fn (Builder $theirs): Builder => $theirs
+                    ->where(static fn (Builder $kind): Builder => $kind->whereIn('type', Engagement::TELL_WHAT_IS_THEIRS)
+                        ->orWhere(static fn (Builder $day): Builder => $day->whereIn('type', Engagement::TELL_OF_A_DAY)->where('data->kind', Engagement::WORK)))
+                    // Named after a record that is no longer theirs to see.
+                    ->where(static fn (Builder $named): Builder => $named->whereNull('data->record_id')
+                        ->orWhereNotIn('data->record_id', $numbers($given->workNoLongerOpen($adviser)))));
 
                 foreach ($areas as $entity => $opened) {
-                    $either->orWhere(static fn (Builder $day): Builder => $day->whereIn('type', Engagement::TELL_OF_A_DAY)
-                        ->where('legal_entity_id', $entity)
-                        ->whereIn('data->kind', Engagement::daysUnder($opened)));
+                    foreach (Engagement::daysUnder($opened) as $kind) {
+                        $records = $given->ofTheDay($adviser, $kind);
+
+                        if ($records !== false) {
+                            $either->orWhere(static fn (Builder $day): Builder => $day->whereIn('type', Engagement::TELL_OF_A_DAY)
+                                ->where('legal_entity_id', $entity)
+                                ->where('data->kind', $kind)
+                                ->when($records !== null, static fn (Builder $theirs): Builder => $theirs->whereIn('data->record_id', $numbers($records))));
+                        }
+                    }
                 }
             });
         };

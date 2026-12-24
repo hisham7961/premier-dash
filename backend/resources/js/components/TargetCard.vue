@@ -21,41 +21,44 @@ defineEmits(['edit']);
 
 const { t, tn, locale } = useI18n();
 
-const hasTarget = computed(() => isAvailable(props.target?.target));
+/*
+ * One target for each figure one is set on. A target for sales and a target for profit are two
+ * answers, and the API never adds them.
+ */
+const targets = computed(() => {
+    const each = props.target?.by_metric?.length ? props.target.by_metric : [props.target];
+    return each.filter((one) => one?.metric_key || isAvailable(one?.target)).map(shown);
+});
 
 /*
  * A target can be set and its achievement still be unmeasurable — a missing exchange rate on a
- * multi-currency scope, a dataset never read from Odoo. This card used to answer that with
- * `?? '0'`, which drew an empty bar and a chip reading 0.00%: a reader looking at a target they
- * are in fact meeting would see a flat failure, and nothing on the card said the figure was
- * absent rather than nil. The target itself is real and still worth showing, so the card shows
- * it and states why the progress against it cannot be drawn.
+ * multi-currency scope, a dataset never read from Odoo. The target itself is real and worth
+ * showing, so the card shows it and states why the progress against it cannot be drawn, rather
+ * than an empty bar at 0.00%.
  */
-const hasProgress = computed(() => isAvailable(props.target?.percent));
-const percent = computed(() => props.target?.percent?.value ?? '0');
-const whyNoProgress = computed(() => unavailableText(props.target?.percent, t, locale.value));
+function shown(one) {
+    const hasProgress = isAvailable(one.percent);
+    // How far above or below an even run rate, in percent: nought is exactly on it.
+    const pace = isAvailable(one.pace) ? one.pace.value : null;
+    const sign = pace === null ? null : decimalSign(String(pace));
 
-const tone = computed(() => {
-    const pace = props.target?.pace?.value;
-    if (pace === null || pace === undefined) return 'brand';
-    const sign = decimalSign(String(Number(pace) - 100));
-    if (sign >= 0) return 'positive';
-    return Number(pace) >= 80 ? 'warning' : 'danger';
-});
-
-/* Pace is expressed by the API as achieved ÷ expected-to-date × 100. Over 100 means ahead
-   of an even run rate; the card states which, in words. */
-const paceText = computed(() => {
-    const pace = props.target?.pace?.value;
-    if (pace === null || pace === undefined) return null;
-    const delta = Number(pace) - 100;
-    const formatted = formatPercent(String(Math.abs(delta)), { locale: locale.value, decimals: 1 });
-    return `${formatted} ${delta >= 0 ? t('targets.paceAhead') : t('targets.paceBehind')}`;
-});
+    return {
+        ...one,
+        hasProgress,
+        reached: one.percent?.value ?? '0',
+        why: hasProgress ? null : unavailableText(one.percent, t, locale.value),
+        measuredBy: (locale.value === 'ar' ? one.metric_label_ar : one.metric_label) ?? null,
+        others: (one.without_target ?? []).map((company) => company.name),
+        tone: sign === null ? 'brand' : sign >= 0 ? 'positive' : Number(pace) >= -20 ? 'warning' : 'danger',
+        paceText: sign === null
+            ? null
+            : `${formatPercent(String(pace).replace('-', ''), { locale: locale.value, decimals: 1 })} ${sign >= 0 ? t('targets.paceAhead') : t('targets.paceBehind')}`,
+    };
+}
 
 const periodLabel = computed(() => {
     const period = props.target?.period;
-    if (!period) return null;
+    if (!period?.days_total) return null;
     return tn('targets.daysElapsed', period.days_total, { elapsed: period.days_elapsed, total: period.days_total });
 });
 </script>
@@ -66,26 +69,35 @@ const periodLabel = computed(() => {
             <button v-if="canManage" type="button" class="link" @click="$emit('edit')">{{ t('app.edit') }}</button>
         </template>
 
-        <div v-if="hasTarget" class="target">
-            <div class="target__row">
-                <div>
-                    <p class="t-overline target__caption">{{ t('targets.achieved') }}</p>
-                    <p class="t-metric target__value"><MoneyText :metric="target.achieved" /></p>
-                </div>
-                <div class="target__of">
-                    <p class="t-overline target__caption">{{ t('targets.target') }}</p>
-                    <p class="t-h3 target__secondary"><MoneyText :metric="target.target" /></p>
-                </div>
-            </div>
+        <div v-if="targets.length" class="targets">
+            <section v-for="one in targets" :key="one.metric_key" class="target">
+                <h3 v-if="one.measuredBy" class="t-body-sm target__figure">{{ one.measuredBy }}</h3>
 
-            <ProgressBar v-if="hasProgress" :percent="percent" :tone="tone" :label="t('targets.title')" />
+                <div class="target__row">
+                    <div>
+                        <p class="t-overline target__caption">{{ t('targets.achieved') }}</p>
+                        <p class="t-metric target__value"><MoneyText :metric="one.achieved" /></p>
+                    </div>
+                    <div class="target__of">
+                        <p class="t-overline target__caption">{{ t('targets.target') }}</p>
+                        <p class="t-h3 target__secondary"><MoneyText :metric="one.target" /></p>
+                    </div>
+                </div>
 
-            <div class="target__footer">
-                <StatusChip v-if="hasProgress" :tone="tone" :label="formatPercent(percent, { locale })" />
-                <span v-else class="t-body-sm target__unmeasured">{{ whyNoProgress }}</span>
-                <span v-if="paceText" class="t-body-sm target__pace">{{ paceText }}</span>
-                <span v-if="periodLabel" class="t-body-sm target__period figures">{{ isolateFigures(periodLabel) }}</span>
-            </div>
+                <ProgressBar v-if="one.hasProgress" :percent="one.reached" :tone="one.tone" :label="one.measuredBy ?? t('targets.title')" />
+
+                <div class="target__footer">
+                    <StatusChip v-if="one.hasProgress" :tone="one.tone" :label="formatPercent(one.reached, { locale })" />
+                    <span v-else class="t-body-sm target__unmeasured">{{ one.why }}</span>
+                    <span v-if="one.paceText" class="t-body-sm target__pace">{{ one.paceText }}</span>
+                </div>
+
+                <p v-if="one.others.length" class="t-body-sm target__others">
+                    {{ t('targets.withoutTarget', { names: one.others.join(locale === 'ar' ? '، ' : ', ') }) }}
+                </p>
+            </section>
+
+            <p v-if="periodLabel" class="t-body-sm target__others figures">{{ isolateFigures(periodLabel) }}</p>
         </div>
 
         <p v-else class="t-body-sm target__empty">{{ t('targets.empty') }}</p>
@@ -93,6 +105,24 @@ const periodLabel = computed(() => {
 </template>
 
 <style scoped>
+.targets {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.target + .target {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+.target__figure {
+    margin: 0;
+    color: var(--text);
+    font-weight: 600;
+}
+.target__others {
+    margin: 0;
+    color: var(--text-muted);
+}
 .target {
     display: flex;
     flex-direction: column;
@@ -129,8 +159,7 @@ const periodLabel = computed(() => {
     gap: 12px;
     flex-wrap: wrap;
 }
-.target__pace,
-.target__period {
+.target__pace {
     color: var(--text-muted);
 }
 .target__empty {

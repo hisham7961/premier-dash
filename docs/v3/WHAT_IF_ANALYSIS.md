@@ -59,8 +59,12 @@ cost of sales        costOfSales            posted cost of revenue
 gross profit         grossProfit            revenue − cost of sales
 gross margin         grossMarginPercent     gross ÷ revenue, two decimal places
 operating expenses   operatingExpenses      posted expense, cost of revenue excluded
-net profit           netProfit              gross − operating expenses
+net profit           netProfit              posted income less every posted expense
 ```
+
+Where a company has expenses of a kind not known, a line of their amount stands between the last two. No assumption
+moves it, because nobody has said whether it is running cost or the cost of what was sold. It is taken off the net
+profit of both columns, and break-even is an estimate that names it.
 
 Nothing in this module recomputes revenue its own way. That is not tidiness: an owner who opens the
 simulator and sees a baseline disagreeing with their dashboard has learnt only that one of the two
@@ -96,7 +100,7 @@ cost′    = cost    × volume × purchase_cost
 gross′   = revenue′ − cost′
 margin′  = gross′ ÷ revenue′ × 100
 opex′    = opex × operating_expenses
-net′     = gross′ − opex′
+net′     = gross′ − opex′ − expenses of a kind not known
 ```
 
 Each lever is a percentage change, turned into a factor in one place — `Assumption::factor()` — so
@@ -233,7 +237,9 @@ Break-even revenue is the operating expenses divided by the contribution margin,
 one sensible reading of each: **operating expenses are the fixed costs, cost of sales is wholly
 variable with revenue**. With the fixture's 25,000 of expenses at a 40% margin that is 62,500 — and
 the month sold 100,000, so `distance` is +37,500, read as revenue above break-even; a negative
-distance is the shortfall.
+distance is the shortfall. It is worked out in one division from the amounts themselves, never from a
+margin that was rounded to be shown. Where no cost of sales is posted the whole of the revenue is there to
+carry the expenses, so break-even is the expenses themselves, and the answer says what that rests on.
 
 Both halves of that reading are approximations. Rent and sales commission sit in the same operating
 expenses and only one of them is fixed; some cost of sales is a fixed purchase. So the assumption

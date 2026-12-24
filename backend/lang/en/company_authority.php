@@ -30,6 +30,9 @@ return [
             'role_beyond_your_own' => 'You can only give somebody a role that holds no more than you do.',
             'only_an_owner_gives_this' => 'This role holds the permission “:name”, which only an owner gives. Ask the owner to assign it.',
         ],
+        'company' => [
+            'company_not_held' => 'You can only give access to companies you hold yourself. Ask the owner.',
+        ],
         'password' => [
             'role_beyond_your_own' => 'This account holds a role that holds more than you do. Ask the owner.',
             'permission_not_held' => 'This account holds a permission you do not, so you cannot set its password. Ask the owner.',

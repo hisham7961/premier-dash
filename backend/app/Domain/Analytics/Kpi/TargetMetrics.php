@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Models\Company;
 use App\Models\SalesTarget;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -34,13 +35,27 @@ class TargetMetrics
         private readonly CurrencyConverter $converter,
     ) {}
 
+    /** The figures a target can be set on, first the one a single card speaks of. */
+    private const FIGURES = [
+        'net_invoiced_sales' => ['en' => 'Net invoiced sales', 'ar' => 'صافي المبيعات المفوترة'],
+        'confirmed_orders' => ['en' => 'Confirmed orders', 'ar' => 'الطلبات المؤكدة'],
+        'gross_profit' => ['en' => 'Gross profit (books)', 'ar' => 'إجمالي الربح (حسب الدفاتر)'],
+    ];
+
     /**
      * Progress for the period that contains the context's range end.
+     *
+     * Two targets set on two figures are two answers, never one sum, so each has its own entry in
+     * `by_metric`. What stands beside that list is the first of them, for a card that shows one.
      *
      * @param  'month'|'quarter'|'year'  $periodType
      * @return array{
      *     target: Metric, achieved: Metric, remaining: Metric, percent: Metric,
-     *     period: array<string, mixed>, pace: Metric, metric_key: ?string
+     *     period: array<string, mixed>, pace: Metric,
+     *     metric_key: ?string, metric_label: ?string, metric_label_ar: ?string,
+     *     companies: list<array{id: int, name: string}>,
+     *     without_target: list<array{id: int, name: string}>,
+     *     by_metric: list<array<string, mixed>>
      * }
      */
     public function progress(MetricContext $context, string $periodType = 'month'): array
@@ -53,14 +68,18 @@ class TargetMetrics
             'period' => [],
             'pace' => Metric::unavailable(Unavailable::NO_TARGET_SET),
             'metric_key' => null,
+            'metric_label' => null,
+            'metric_label_ar' => null,
+            'companies' => [],
+            'without_target' => [],
         ];
 
         if (! $context->hasCompanies()) {
-            return [...$blank, 'target' => Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE)];
+            return [...$blank, 'target' => Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE), 'by_metric' => []];
         }
 
         if (! $context->can(Permissions::TARGETS_VIEW)) {
-            return [...$blank, 'target' => Metric::unavailable(Unavailable::NOT_PERMITTED)];
+            return [...$blank, 'target' => Metric::unavailable(Unavailable::NOT_PERMITTED), 'by_metric' => []];
         }
 
         $anchor = $context->range->end;
@@ -76,6 +95,7 @@ class TargetMetrics
             // brand or person, and belongs on its own card rather than in this total.
             ->whereNull('product_brand_id')
             ->whereNull('salesperson_odoo_id')
+            ->orderBy('id')
             ->get();
 
         if ($targets->isEmpty()) {
@@ -86,8 +106,58 @@ class TargetMetrics
                     'start' => $periodStart->toDateString(),
                     'end' => $periodEnd->toDateString(),
                 ],
+                'by_metric' => [],
             ];
         }
+
+        $names = Company::query()->whereIn('id', $context->companyIds)->orderBy('id')->get()
+            ->map(static fn (Company $company): array => ['id' => (int) $company->id, 'name' => $company->displayName()]);
+
+        $each = $targets
+            ->groupBy('metric')
+            ->sortBy(static fn (Collection $group, string $key): int => array_flip(array_keys(self::FIGURES))[$key] ?? count(self::FIGURES))
+            ->map(function (Collection $group, string $key) use ($blank, $names, $context, $periodType, $periodStart, $periodEnd, $anchor): array {
+                $with = $group->pluck('company_id')->map(intval(...))->unique()->values()->all();
+
+                return [
+                    ...$blank,
+                    ...$this->towards($group, $key, $context->withCompanies($with), $periodType, $periodStart, $periodEnd, $anchor),
+                    'metric_key' => $key,
+                    'metric_label' => self::FIGURES[$key]['en'] ?? $key,
+                    'metric_label_ar' => self::FIGURES[$key]['ar'] ?? $key,
+                    'companies' => $names->whereIn('id', $with)->values()->all(),
+                    'without_target' => $names->whereNotIn('id', $with)->values()->all(),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return [...$each[0], 'by_metric' => $each];
+    }
+
+    /**
+     * One figure's targets against what the companies that have one achieved.
+     *
+     * The context holds those companies and no others: what a company without a target sold brings
+     * nobody nearer to theirs.
+     *
+     * @param  Collection<int, SalesTarget>  $targets  all of one metric
+     * @return array<string, mixed>
+     */
+    private function towards(
+        Collection $targets,
+        string $metricKey,
+        MetricContext $context,
+        string $periodType,
+        CarbonImmutable $periodStart,
+        CarbonImmutable $periodEnd,
+        CarbonImmutable $anchor,
+    ): array {
+        $period = [
+            'type' => $periodType,
+            'start' => $periodStart->toDateString(),
+            'end' => $periodEnd->toDateString(),
+        ];
 
         // Targets may be set in each company's own currency; add them in the reporting
         // currency, at the rate for the period start.
@@ -103,13 +173,12 @@ class TargetMetrics
         }
 
         if (! $sum->isComplete()) {
-            return [
-                ...$blank,
-                'target' => Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr()),
-            ];
+            $unconverted = Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
+
+            // A target is set: what is missing is a rate, and every figure that needs it says so.
+            return ['target' => $unconverted, 'achieved' => $unconverted, 'remaining' => $unconverted, 'percent' => $unconverted, 'pace' => $unconverted, 'period' => $period];
         }
 
-        $metricKey = (string) $targets->first()->metric;
         $periodContext = $context->withRange(DateRange::of($periodStart, $periodEnd, $periodType));
         $achieved = $this->achievedFor($periodContext, $metricKey);
 
@@ -126,18 +195,12 @@ class TargetMetrics
             $because = Metric::missingAs($achieved);
 
             return [
-                ...$blank,
                 'target' => Metric::ok($sum->total()),
                 'achieved' => $achieved,
                 'remaining' => $because,
                 'percent' => $because,
                 'pace' => $because,
-                'metric_key' => $metricKey,
-                'period' => [
-                    'type' => $periodType,
-                    'start' => $periodStart->toDateString(),
-                    'end' => $periodEnd->toDateString(),
-                ],
+                'period' => $period,
             ];
         }
 
@@ -148,9 +211,8 @@ class TargetMetrics
             ? Metric::unavailable(Unavailable::NO_TARGET_SET, 'The target for this period is zero.', detailAr: 'الهدف لهذه الفترة صفر.')
             : Metric::ok(
                 $achievedMoney->amount
-                    ->dividedBy($targetMoney->amount, 6, RoundingMode::HalfUp)
                     ->multipliedBy(100)
-                    ->toScale(2, RoundingMode::HalfUp),
+                    ->dividedBy($targetMoney->amount, 2, RoundingMode::HalfUp),
                 ['unit' => 'percent'],
             );
 
@@ -160,11 +222,8 @@ class TargetMetrics
             'remaining' => Metric::ok($targetMoney->minus($achievedMoney))->asSureAs($achieved),
             'percent' => $percent->asSureAs($achieved),
             'pace' => $this->pace($targetMoney, $achievedMoney, $periodStart, $periodEnd, $anchor)->asSureAs($achieved),
-            'metric_key' => $metricKey,
             'period' => [
-                'type' => $periodType,
-                'start' => $periodStart->toDateString(),
-                'end' => $periodEnd->toDateString(),
+                ...$period,
                 'days_elapsed' => (int) $periodStart->diffInDays($anchor) + 1,
                 'days_total' => (int) $periodStart->diffInDays($periodEnd) + 1,
             ],
@@ -191,18 +250,17 @@ class TargetMetrics
             return Metric::unavailable(Unavailable::NO_TARGET_SET);
         }
 
-        $expected = $target->amount
-            ->multipliedBy((string) $elapsed)
-            ->dividedBy((string) $totalDays, 6, RoundingMode::HalfUp);
+        // The share of the target an even pace would have reached: target x elapsed / total.
+        $asked = $target->amount->multipliedBy($elapsed);
+        $expected = $asked->dividedBy($totalDays, 6, RoundingMode::HalfUp);
 
         if ($expected->isZero()) {
             return Metric::unavailable(Unavailable::NO_ACTIVITY);
         }
 
-        $variance = $achieved->amount->minus($expected)
-            ->dividedBy($expected, 6, RoundingMode::HalfUp)
+        $variance = $achieved->amount->multipliedBy($totalDays)->minus($asked)
             ->multipliedBy(100)
-            ->toScale(2, RoundingMode::HalfUp);
+            ->dividedBy($asked, 2, RoundingMode::HalfUp);
 
         return Metric::ok($variance, [
             'unit' => 'percent',

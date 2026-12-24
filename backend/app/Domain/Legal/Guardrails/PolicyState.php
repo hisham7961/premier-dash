@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Guardrails;
 
+use App\Domain\Approvals\ApprovalGate;
 use App\Models\Approval;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
@@ -54,7 +55,7 @@ final class PolicyState
             $approval === null => self::NOT_AGREED,
             $approval->hasExpired() => self::NOT_AGREED,
             $approval->isPending() => self::WAITING,
-            $approval->isUsable() => self::AGREED,
+            $approval->isUsable() && app(ApprovalGate::class)->stillGivenBy($approval) => self::AGREED,
             default => self::NOT_AGREED,
         };
     }

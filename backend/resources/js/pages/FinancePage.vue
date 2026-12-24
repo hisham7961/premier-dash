@@ -48,6 +48,12 @@ const { data, state, load, blocked } = useResource((signal) => analytics.finance
 
 const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);
+/** Expenses nobody has said the kind of. Nearly every company has none, and is shown no figure for them. */
+const hasUnknown = computed(() => {
+    const amount = payload.value?.profitability?.unclassified_expenses?.value;
+
+    return amount !== null && amount !== undefined && Number(amount) !== 0;
+});
 const ageing = computed(() => payload.value?.working_capital?.receivables_ageing ?? null);
 
 /*
@@ -162,11 +168,13 @@ watch(() => filters.query, () => load(), { deep: true });
 
             <section>
                 <h2 class="t-h3 heading">{{ t('finance.profitability') }}</h2>
-                <MetricGrid :columns="5">
+                <MetricGrid :columns="hasUnknown ? 4 : 3">
                     <MetricTile :label="t('finance.cost_of_sales')" :metric="payload?.profitability?.cost_of_sales" icon="purchases" accent="warning" inverted compact />
                     <MetricTile :label="t('finance.gross_profit')" :metric="payload?.profitability?.gross_profit" icon="profit" accent="positive" compact />
                     <MetricTile :label="t('finance.gross_margin_percent')" :metric="payload?.profitability?.gross_margin_percent" kind="percent" icon="percent" accent="positive" />
                     <MetricTile :label="t('finance.operating_expenses')" :metric="payload?.profitability?.operating_expenses" icon="expenses" accent="danger" inverted compact />
+                    <MetricTile :label="t('finance.operating_profit')" :metric="payload?.profitability?.operating_profit" icon="profit" accent="positive" compact />
+                    <MetricTile v-if="hasUnknown" :label="t('finance.unclassified_expenses')" :metric="payload?.profitability?.unclassified_expenses" icon="expenses" accent="warning" inverted compact />
                     <MetricTile
                         :label="t('finance.net_profit')"
                         :metric="payload?.profitability?.net_profit"
@@ -179,7 +187,10 @@ watch(() => filters.query, () => load(), { deep: true });
                     />
                 </MetricGrid>
 
-                <MetricNotes source="kpis" :metrics="['cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit']" />
+                <MetricNotes source="kpis" :metrics="['cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'operating_profit', ...(hasUnknown ? ['unclassified_expenses'] : []), 'net_profit']" />
+                <p v-if="hasUnknown && auth.can('finance.view_expenses')" class="unknown">
+                    <router-link to="/finance/account-kinds">{{ t('accountKinds.give') }}</router-link>
+                </p>
             </section>
 
             <section>
@@ -293,6 +304,7 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
+.unknown { margin: 8px 0 0; font-size: 13.5px; }
 .page__footnote {
     display: flex;
     align-items: center;

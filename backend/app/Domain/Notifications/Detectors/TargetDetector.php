@@ -92,7 +92,19 @@ final class TargetDetector implements Detector
             DateRange::preset('month_to_date', $window->businessToday()),
         );
 
-        $progress = $this->targets->progress($context, 'month');
+        // One alert for each figure a target is set on: they are never one sum.
+        foreach ($this->targets->progress($context, 'month')['by_metric'] as $progress) {
+            yield from $this->forFigure($progress, $context, $window, $user, $companies->ids());
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $progress  one entry of `TargetMetrics::progress()['by_metric']`
+     * @param  list<int>  $companyIds
+     * @return iterable<Candidate>
+     */
+    private function forFigure(array $progress, MetricContext $context, DetectionWindow $window, User $user, array $companyIds): iterable
+    {
         $percent = $progress['percent'];
 
         if (! $percent->isAvailable()) {
@@ -105,7 +117,10 @@ final class TargetDetector implements Detector
         $achieved = $progress['achieved']->money();
         $target = $progress['target']->money();
 
+        $metric = (string) $progress['metric_key'];
+        [$estimate, $estimateAr] = $percent->isEstimated() ? [' What was achieved is an estimate.', ' وما تحقق تقدير.'] : ['', ''];
         $figures = [
+            'metric' => $metric,
             'percent' => $percent->decimal(),
             'achieved' => $achieved?->toDecimalString(),
             'target' => $target?->toDecimalString(),
@@ -120,18 +135,18 @@ final class TargetDetector implements Detector
                 companyId: null,
                 // Once per person per period. A target met on the 10th is not re-announced
                 // on the 11th.
-                dedupeKey: "target_reached:{$periodKey}:month",
+                dedupeKey: "target_reached:{$periodKey}:month:{$metric}",
                 severity: 'success',
                 title: 'Target reached',
                 titleAr: 'تحقق الهدف',
-                body: sprintf('%s%% of this month\'s target.', rtrim(rtrim((string) $percent->decimal(), '0'), '.')),
-                bodyAr: sprintf('%s%% من هدف هذا الشهر.', rtrim(rtrim((string) $percent->decimal(), '0'), '.')),
+                body: sprintf('%s%% of this month\'s target for %s.%s', rtrim(rtrim((string) $percent->decimal(), '0'), '.'), mb_strtolower((string) $progress['metric_label']), $estimate),
+                bodyAr: sprintf('%s%% من هدف هذا الشهر في %s.%s', rtrim(rtrim((string) $percent->decimal(), '0'), '.'), $progress['metric_label_ar'], $estimateAr),
                 data: $figures,
                 deepLink: '/targets',
                 onlyForUserId: (int) $user->id,
                 ageExempt: true,
                 announceOnFirstRun: true,
-                readFrom: $companies->ids(),
+                readFrom: $companyIds,
             );
 
             return;
@@ -158,30 +173,34 @@ final class TargetDetector implements Detector
             type: NotificationTypes::TARGET_AT_RISK,
             companyId: null,
             // Weekly while it stays behind: daily would be nagging, once would be missable.
-            dedupeKey: sprintf('target_at_risk:%s:week%s', $periodKey, $window->businessToday()->format('W')),
+            dedupeKey: sprintf('target_at_risk:%s:week%s:%s', $periodKey, $window->businessToday()->format('W'), $metric),
             severity: 'warning',
             title: 'Target behind pace',
             titleAr: 'الهدف متأخر عن المسار',
             body: sprintf(
-                '%s%% achieved with %d of %d days gone — %s%% behind an even run-rate.',
+                '%s: %s%% achieved with %d of %d days gone, %s%% behind an even run-rate.%s',
+                $progress['metric_label'],
                 rtrim(rtrim((string) $percent->decimal(), '0'), '.'),
                 $daysElapsed,
                 $daysTotal,
                 ltrim((string) $pace->decimal(), '-'),
+                $estimate,
             ),
             bodyAr: sprintf(
-                'تحقق %s%% بعد %d من %d يوماً — بتأخر %s%% عن الوتيرة المتساوية.',
+                '%s: تحقق %s%% بعد %d من %d يوماً، بتأخر %s%% عن الوتيرة المتساوية.%s',
+                $progress['metric_label_ar'],
                 rtrim(rtrim((string) $percent->decimal(), '0'), '.'),
                 $daysElapsed,
                 $daysTotal,
                 ltrim((string) $pace->decimal(), '-'),
+                $estimateAr,
             ),
             data: [...$figures, 'pace' => $pace->decimal(), 'days_elapsed' => $daysElapsed, 'days_total' => $daysTotal],
             deepLink: '/targets',
             onlyForUserId: (int) $user->id,
             ageExempt: true,
             announceOnFirstRun: true,
-            readFrom: $companies->ids(),
+            readFrom: $companyIds,
         );
     }
 }

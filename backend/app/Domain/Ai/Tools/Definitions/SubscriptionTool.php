@@ -233,6 +233,7 @@ final class SubscriptionTool implements AiTool, OpensMore
                 'window' => ['from' => $window['from'], 'to' => $window['to'], 'days' => $window['days']],
                 'currency' => $window['currency'],
                 'total_monthly' => $window['total'],
+                'total_is_complete' => $window['is_complete'],
                 'count' => $window['count'],
                 'customers' => $window['customers'],
                 'overdue' => EngineReading::plain($window['overdue']),
@@ -245,19 +246,24 @@ final class SubscriptionTool implements AiTool, OpensMore
                 'overdue_renewals' => EngineReading::plain($window['overdue_renewals']),
                 'rows_capped_at' => self::MAX_ROWS,
                 'unconvertible' => EngineReading::plain($window['unconvertible']),
+                'without_amount' => $window['without_amount'],
+                'foreign_amounts_converted_on' => $window['converted_on'],
             ],
             classification: $entities === [] ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             entities: $entities,
             sources: $sources,
             note: [
-                'en' => 'A billing date is the date Odoo expects to invoice on, not a promise that '
+                'en' => implode('', array_map(static fn (array $note): string => $note['en'].' ', $window['notes']))
+                    .'A billing date is the date Odoo expects to invoice on, not a promise that '
                     .'the contract will be renewed. Each amount is that contract\'s monthly figure, '
                     .'which is not what its next invoice will come to unless it bills monthly.',
-                'ar' => 'تاريخ الفوترة هو التاريخ الذي يتوقّع أودو أن يُصدر فيه الفاتورة، لا وعداً '
+                'ar' => implode('', array_map(static fn (array $note): string => $note['ar'].' ', $window['notes']))
+                    .'تاريخ الفوترة هو التاريخ الذي يتوقّع أودو أن يُصدر فيه الفاتورة، لا وعداً '
                     .'بتجديد العقد. وكل مبلغ هو الرقم الشهري لذلك العقد، وليس ما ستبلغه فاتورته '
                     .'القادمة إلا إن كان يُفوتر شهرياً.',
             ],
-            direction: 'Do not add the monthly amounts together and call the result expected '
+            direction: 'Where `total_is_complete` is false, say what is missing beside the total. '
+                .'Do not add the monthly amounts together and call the result expected '
                 .'revenue for the window: a contract that bills annually appears once with a '
                 .'monthly figure. Report the count, the window and the total as the three separate '
                 .'things they are, and say that a due date is not a renewal.',
@@ -331,16 +337,27 @@ final class SubscriptionTool implements AiTool, OpensMore
         $seen = [];
 
         foreach ($rows as $row) {
-            $id = $row['customer_odoo_id'] ?? null;
             $name = $row['customer_name'] ?? null;
 
-            if ($id === null || ! is_string($name) || isset($seen[(string) $id])) {
+            if (! is_string($name) || trim($name) === '') {
+                continue;
+            }
+
+            // The account and the number together: two accounts number their customers alike. One nobody
+            // gave a number is known by its name and cannot be cited, but it is a name all the same.
+            $key = $row['customer_key'] ?? null;
+            $id = $key ?? $name;
+
+            if (isset($seen[(string) $id])) {
                 continue;
             }
 
             $seen[(string) $id] = true;
             $entities[] = ['kind' => 'customer', 'id' => $id, 'name' => $name];
-            $sources[] = ['kind' => 'customer', 'id' => $id, 'label' => $name];
+
+            if ($key !== null) {
+                $sources[] = ['kind' => 'customer', 'id' => $key, 'label' => $name];
+            }
         }
 
         return [$entities, $sources];

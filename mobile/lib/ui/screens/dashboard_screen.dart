@@ -402,9 +402,41 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// The target block: how much, how far, and whether that is ahead of an even pace.
+/// The target block: one part for each figure a target is set on, since two of them are never one sum.
 class _TargetCard extends StatelessWidget {
   const _TargetCard({required this.target});
+
+  final Map<String, dynamic> target;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final each = ((target['by_metric'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((one) => one.cast<String, dynamic>())
+        .toList();
+
+    if (each.isEmpty && !Metric.from(target['target']).isAvailable) {
+      return SectionCard(
+        title: strings('dashboard.target'),
+        child: Text(strings('target.none'), style: Theme.of(context).textTheme.bodyMedium),
+      );
+    }
+
+    return Column(
+      children: [
+        for (final (index, one) in (each.isEmpty ? [target] : each).indexed) ...[
+          if (index > 0) const SizedBox(height: 14),
+          _OneTarget(target: one),
+        ],
+      ],
+    );
+  }
+}
+
+/// How much, how far, and whether that is ahead of an even pace.
+class _OneTarget extends StatelessWidget {
+  const _OneTarget({required this.target});
 
   final Map<String, dynamic> target;
 
@@ -414,18 +446,16 @@ class _TargetCard extends StatelessWidget {
     final colors = PremierColors.of(context);
     final formats = Formats(strings.locale.languageCode);
 
-    final goal = Metric.from(target['target']);
     final achieved = Metric.from(target['achieved']);
     final remaining = Metric.from(target['remaining']);
     final percent = Metric.from(target['percent']);
     final pace = Metric.from(target['pace']);
 
-    if (!goal.isAvailable) {
-      return SectionCard(
-        title: strings('dashboard.target'),
-        child: Text(strings('target.none'), style: Theme.of(context).textTheme.bodyMedium),
-      );
-    }
+    final figure = target[strings.isArabic ? 'metric_label_ar' : 'metric_label'] as String?;
+    final others = ((target['without_target'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((company) => '${company['name']}')
+        .toList();
 
     /*
      * A target can be set and the achievement against it still be unmeasurable — a missing
@@ -442,12 +472,15 @@ class _TargetCard extends StatelessWidget {
       strings.or,
       strings('metric.unavailable'),
     );
+    // How far above or below an even pace, in percent: nought is exactly on it.
     final paceValue = double.tryParse('${pace.raw}') ?? 0;
     final daysElapsed = pace.meta['days_elapsed'];
     final daysTotal = pace.meta['days_total'];
 
     return SectionCard(
-      title: strings('dashboard.target'),
+      title: figure == null
+          ? strings('dashboard.target')
+          : '${strings('dashboard.target')}: $figure',
       trailing: hasProgress
           // Through the same formatter as every other figure on this screen. A double's
           // `toStringAsFixed` groups nothing — a four-figure achievement printed
@@ -500,11 +533,11 @@ class _TargetCard extends StatelessWidget {
           if (pace.isAvailable) ...[
             const SizedBox(height: 6),
             Text(
-              paceValue >= 100
-                  ? strings('target.aheadOfPace', {'n': (paceValue - 100).toStringAsFixed(1)})
-                  : strings('target.behindPace', {'n': (100 - paceValue).toStringAsFixed(1)}),
+              paceValue >= 0
+                  ? strings('target.aheadOfPace', {'n': paceValue.toStringAsFixed(1)})
+                  : strings('target.behindPace', {'n': paceValue.abs().toStringAsFixed(1)}),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: paceValue >= 100
+                color: paceValue >= 0
                     ? PremierColors.of(context).positive
                     : PremierColors.of(context).warning,
                 fontWeight: FontWeight.w600,
@@ -514,6 +547,13 @@ class _TargetCard extends StatelessWidget {
           if (daysElapsed != null && daysTotal != null)
             Text(
               strings('target.daysElapsed', {'done': daysElapsed, 'total': daysTotal}),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+            ),
+          if (others.isNotEmpty)
+            Text(
+              strings('target.withoutTarget', {
+                'names': others.join(strings.isArabic ? '، ' : ', '),
+              }),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
             ),
         ],

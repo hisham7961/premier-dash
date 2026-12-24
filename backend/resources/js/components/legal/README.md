@@ -59,12 +59,16 @@ phone the screens stand on each other and the system's own back button does this
 
 ### Letting an adviser in
 
-Somebody from outside the business opens the pages their engagement opens, and no others. The server
+Somebody from outside the business opens what was assigned to them, and nothing else. The server
 answers them from a list (`AdviserDoors`) and writes down every address it refuses, in a log the
 business reads. So a page is opened to them only when **everything** it asks for is on that list: add its
-name to `PAGES` in `lib/outsider.js`, under the part of an engagement that opens it, and open it once
+name to `PAGES` in `lib/outsider.js`, under the part of an engagement it is in, and open it once
 with an adviser's session, looking for answers of 403 and 422.
 
+- An engagement names parts and opens nothing by itself. A list shows the records that were assigned, and says
+  `legal.portal.assigned.none` where there are none. A page that counts over the whole entity is assigned by a
+  name of its own: put it in `GIVEN_AS` as well, and ask `auth.opensWhole(name)` before a page of records asks
+  for such a figure.
 - What the page asks for and an adviser is refused is not asked for: `auth.isFromOutside`. A section
   added later to a page that is open to them is held to the same, and so is every button on it.
 - A link that may lead to another part goes through `useOpenable()`, which gives the address back or

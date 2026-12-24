@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\AbcController;
+use App\Http\Controllers\Api\V1\AccountKindController;
 use App\Http\Controllers\Api\V1\Admin\AccountRecoveryController;
 use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
@@ -61,6 +62,8 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\AdviserAssignedController;
+use App\Http\Controllers\Api\V1\Legal\AdviserAssignmentController;
 use App\Http\Controllers\Api\V1\Legal\AdviserPortalController;
 use App\Http\Controllers\Api\V1\Legal\AdvisorController;
 use App\Http\Controllers\Api\V1\Legal\BookCompletenessController;
@@ -1115,6 +1118,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             });
 
         /*
+        | The expense accounts Odoo gives no kind for. Whoever may see expenses sees them, one person
+        | proposes a kind and another approves it. The company is in the address, because both are
+        | given company by company.
+        */
+        Route::prefix('finance/account-kinds')->name('finance.account-kinds.')->group(function (): void {
+            Route::get('/', [AccountKindController::class, 'index'])
+                ->middleware(['permission:finance.view_expenses', 'throttle:analytics'])->name('index');
+            Route::prefix('{company}')->whereNumber('company')->group(function (): void {
+                Route::post('/', [AccountKindController::class, 'store'])->middleware('permission:finance.classify_accounts')->name('store');
+                Route::prefix('{classification}')->whereNumber('classification')->group(function (): void {
+                    Route::post('approval', [AccountKindController::class, 'approve'])
+                        ->middleware(['permission:finance.view_expenses', 'permission:finance.approve_classification', 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::EXPENSE_KIND_APPROVE])->name('approve');
+                    Route::post('refusal', [AccountKindController::class, 'refuse'])->middleware('permission:finance.view_expenses')->name('refuse');
+                    Route::post('withdrawal', [AccountKindController::class, 'withdraw'])->middleware('permission:finance.view_expenses')->name('withdraw');
+                });
+            });
+        });
+
+        /*
         | Deliveries, receipts and internal transfers. No single permission covers all three:
         | the controller narrows to the kinds the caller holds sales, purchases or inventory
         | permission for. `inventory.view` is the loosest of the three and opens the door.
@@ -1484,7 +1506,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 | a rule's text or under a report is an approval, so each has an address that says
                 | which, and costs the password again.
                 */
-                Route::whereNumber(['entity', 'review', 'note', 'adviceRequest', 'document'])
+                Route::whereNumber(['entity', 'review', 'note', 'adviceRequest', 'document', 'report', 'room', 'paper'])
                     ->prefix('portal/entities/{entity}')->name('portal.')->group(function (): void {
                         Route::get('/', [AdviserPortalController::class, 'show'])->name('show');
                         Route::get('activity', [AdviserPortalController::class, 'activity'])->name('activity');
@@ -1497,6 +1519,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::ADVISER_RULE_SIGN_OFF])->name('reviews.sign-rule');
                         Route::post('reviews/{review}/report-approval', [AdviserPortalController::class, 'approveReport'])
                             ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::ADVISER_REPORT_APPROVAL])->name('reviews.approve-report');
+
+                        // A report and a room that were assigned to them. The papers of a room are read by the room's own rules.
+                        Route::get('reports/{report}/file', [AdviserAssignedController::class, 'report'])->name('reports.file');
+                        Route::get('rooms/{room}', [AdviserAssignedController::class, 'room'])->name('rooms.show');
+                        Route::get('rooms/{room}/documents/{paper}', [AdviserAssignedController::class, 'read'])->name('rooms.documents.read');
+                        Route::get('rooms/{room}/documents/{paper}/copy', [AdviserAssignedController::class, 'take'])->name('rooms.documents.copy');
 
                         Route::get('notes', [AdviserPortalController::class, 'notes'])->name('notes.index');
                         Route::post('notes', [AdviserPortalController::class, 'writeNote'])->name('notes.store');
@@ -1665,7 +1693,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     | Engaging one lets somebody outside the business into its records, so it is an
                     | approval on exact terms and costs the password again, and so does ending it.
                     */
-                    Route::middleware('permission:legal.manage_advisors')->whereNumber(['entity', 'engagement', 'review', 'adviceRequest'])
+                    Route::middleware('permission:legal.manage_advisors')->whereNumber(['entity', 'engagement', 'review', 'adviceRequest', 'assignment'])
                         ->prefix('{entity}/engagements')->name('engagements.')->group(function (): void {
                             Route::get('/', [EngagementController::class, 'index'])->name('index');
                             Route::post('/', [EngagementController::class, 'store'])
@@ -1673,9 +1701,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::get('{engagement}', [EngagementController::class, 'show'])->name('show');
                             Route::get('{engagement}/activity', [EngagementController::class, 'activity'])->name('activity');
                             Route::get('{engagement}/askable', [EngagementController::class, 'askable'])->name('askable');
+                            // What they see of it, one record or one whole page at a time.
+                            Route::get('{engagement}/assignments', [AdviserAssignmentController::class, 'index'])->name('assignments.index');
+                            Route::get('{engagement}/assignable', [AdviserAssignmentController::class, 'assignable'])->name('assignable');
 
                             Route::middleware('reauth')->group(function (): void {
                                 Route::post('{engagement}/end', [EngagementController::class, 'end'])->name('end');
+                                Route::post('{engagement}/assignments', [AdviserAssignmentController::class, 'store'])->name('assignments.store');
+                                Route::post('{engagement}/assignments/{assignment}/end', [AdviserAssignmentController::class, 'end'])->name('assignments.end');
                                 Route::post('{engagement}/reviews', [EngagementController::class, 'ask'])->name('reviews.ask');
                                 Route::post('{engagement}/reviews/{review}/withdrawal', [EngagementController::class, 'withdrawReview'])->name('reviews.withdraw');
                                 Route::post('{engagement}/notes', [EngagementController::class, 'writeNote'])->name('notes.store');

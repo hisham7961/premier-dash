@@ -6,6 +6,7 @@ namespace App\Http\Support;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerWords;
 use App\Domain\Legal\Outward\OutwardActs;
@@ -125,7 +126,7 @@ final class OutwardView
             'decided_at' => $row->decided_at?->toIso8601String(),
             'expires_at' => $row->expires_at?->toIso8601String(),
             // The act itself is done outside. What is done here is to write down that it was.
-            'may_record' => $row->isUsable() && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS),
+            'may_record' => $row->isUsable() && app(ApprovalGate::class)->stillGivenBy($row) && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS),
             'to' => self::approval($row->id)['to'] ?? null,
         ];
     }

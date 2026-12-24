@@ -16,6 +16,7 @@ return [
         'engagement_not_begun' => 'This engagement has not begun yet.',
         'engagement_ended' => 'This engagement has ended, so its pages no longer open for you.',
         'engagement_revoked' => 'This engagement was ended by the business, so its pages no longer open for you.',
+        'not_assigned' => 'Nothing of this kind has been assigned to you.',
         'no_copies' => 'This engagement lets you read here and not take a copy away.',
         'turned_off' => 'The advisers\' pages are turned off for this entity. What you recorded in them is kept.',
     ],
@@ -138,6 +139,54 @@ return [
         'report' => 'Approved by the adviser',
     ],
 
+    'assigned' => [
+        'obligation' => 'An obligation',
+        'filing' => 'A return',
+        'document' => 'A document',
+        'letter' => 'A letter',
+        'data_room' => 'A data room',
+        'case' => 'A case',
+        'risk' => 'A risk',
+        'registration' => 'A registration',
+        'report' => 'A report',
+        'rule_version' => 'A version of a rule',
+        'register' => 'A page about the whole entity',
+    ],
+
+    'page' => [
+        'compliance_standing' => 'Where compliance stands',
+        'tax_position' => 'The tax position',
+        'tax_registrations' => 'Every tax registration',
+        'tax_thresholds' => 'The registration limits',
+        'corporate_file' => 'The entity\'s own file',
+        'governance' => 'Decisions and dividends',
+        'risk_picture' => 'All risks together',
+        'law' => 'The law in force',
+    ],
+
+    'page_means' => [
+        'compliance_standing' => 'Every obligation with its status, the score, what is missing and what no rule covers.',
+        'tax_position' => 'Every tax figure of the entity: the position, its workings, credits, losses, provisions and settlements.',
+        'tax_registrations' => 'All places the entity is registered for tax in, with their numbers.',
+        'tax_thresholds' => 'How near turnover comes to each limit, and what is expected.',
+        'corporate_file' => 'Its identity, owners, capital, places, agreements, books and history. Names stay withheld unless the engagement opens them.',
+        'governance' => 'Every decision of the owners and the management, and what was paid out.',
+        'risk_picture' => 'The grid of every risk, what could have to be paid and the forecast of it.',
+        'law' => 'The rules, their sources and what is about to change. It holds nothing about the business.',
+    ],
+
+    'assignment_state' => [
+        'standing' => 'Open to the adviser',
+        'not_begun' => 'Not begun',
+        'ended' => 'Ended',
+        'taken_back' => 'Taken back',
+    ],
+
+    'assigned_because' => [
+        'asked_about' => 'They were asked about it.',
+        'handed_over' => 'It was handed to them in answer to a request.',
+    ],
+
     'review_state' => [
         'open' => 'Waiting for the adviser',
         'answered' => 'Answered',
@@ -147,7 +196,7 @@ return [
     // Said of a question or a request that ended with an engagement and not by anybody's hand.
     'withdrawn_because' => [
         'engagement_ended' => 'Taken back because the engagement it was asked under ended.',
-        'not_opened' => 'Taken back because the engagement that stands now does not open this record.',
+        'not_opened' => 'Taken back because this record is no longer open to the adviser.',
     ],
 
     'request_kind' => [
@@ -216,6 +265,13 @@ return [
         'reason_missing' => 'Say why it ends.',
         'already_ended' => 'This engagement has already ended.',
 
+        // Giving what an adviser sees.
+        'nothing_chosen' => 'Choose at least one record.',
+        'assigned_after_the_end' => 'The engagement ends before that day. Choose an earlier one.',
+        'one_room_at_a_time' => 'Data rooms are assigned one at a time.',
+        'assignment_already_ended' => 'This was taken back already.',
+        'copy_not_allowed' => 'You may read this here. No copy of it was allowed to you.',
+
         // Inviting.
         'already_accepted' => 'This adviser has already opened their account, so a new link is not made for them.',
         'link_is_an_owners_to_make' => 'The account behind this link can open more than you can. Ask an owner to make the link.',
@@ -254,7 +310,7 @@ return [
         'already_asked_this' => 'The adviser has been asked about this already and has not answered yet.',
         'review_is_settled' => 'This was answered or taken back already.',
         'asked_under_an_ended_engagement' => 'The engagement this was asked under has ended, so it can no longer be answered. The business has to ask you again.',
-        'record_no_longer_opened' => 'Your engagement no longer opens what this is about, so you cannot give a verdict on it. Ask whoever engaged you.',
+        'record_no_longer_opened' => 'What this is about is no longer open to you, so you cannot give a verdict on it. Ask whoever engaged you.',
         'verdict_unknown' => 'Choose one of the three verdicts.',
         'query_says_nothing' => 'Say what has to be answered first.',
         'record_gone' => 'The record this was about is no longer there.',

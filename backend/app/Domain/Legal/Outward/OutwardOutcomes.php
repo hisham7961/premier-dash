@@ -143,6 +143,7 @@ final class OutwardOutcomes
                     'expired' => 'approval_expired',
                     'already_consumed' => 'approval_spent',
                     'digest_mismatch' => 'approval_of_something_else',
+                    'approver_may_not_any_more' => 'approval_giver_may_not_any_more',
                     default => 'approval_waiting',
                 }, $refused)];
             }

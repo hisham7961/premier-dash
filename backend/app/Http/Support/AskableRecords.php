@@ -8,7 +8,9 @@ use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Advisers\OpensReports;
+use App\Domain\Legal\Registry\LegalRecords;
 use App\Domain\Reporting\ExportNames;
+use App\Models\LegalDocument;
 use App\Models\LegalFiling;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
@@ -25,7 +27,11 @@ final class AskableRecords implements OpensReports
 {
     private const MOST = 50;
 
-    public function __construct(private readonly EngagementInForce $engagements) {}
+    public function __construct(
+        private readonly EngagementInForce $engagements,
+        private readonly RecordNames $names,
+        private readonly LegalDocumentView $papers,
+    ) {}
 
     /**
      * The latest records of one kind, as rows to choose from.
@@ -95,6 +101,88 @@ final class AskableRecords implements OpensReports
                 ]))->values()->all(),
             default => [],
         };
+    }
+
+    /** What each kind that is only read, and never put to an adviser as a question, is called in the one list of records. */
+    private const READ_ONLY = ['document' => 'document', 'letter' => 'letter', 'case' => 'case', 'risk' => 'risk', 'registration' => 'registration', 'data_room' => 'data_room'];
+
+    /**
+     * What can be assigned under one engagement, as rows to choose from: whatever can be asked about, and
+     * the papers, letters, cases, risks, registrations and rooms this person may open themselves.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function assignable(string $kind, UserLegalEntityAccess $engagement, User $giver, ?string $words): array
+    {
+        if (! isset(self::READ_ONLY[$kind])) {
+            return $this->of($kind, $engagement, $giver, $words);
+        }
+
+        $rows = LegalRecords::get(self::READ_ONLY[$kind])->model::query()
+            ->where('legal_entity_id', $engagement->legal_entity_id)
+            // One that was replaced is read from the one that took its place.
+            ->when($kind === 'document', static fn (Builder $papers) => $papers->whereNull('superseded_by_id'))
+            ->orderByDesc('id')->limit(500)->pluck('id')->map(intval(...))->all();
+
+        // Looked for in the names this person is shown, so that a search tells nothing of the others.
+        $wanted = mb_strtolower(trim((string) $words));
+        $named = array_filter(
+            $this->openTo($giver, $kind, $rows),
+            static fn (array $name): bool => $wanted === '' || str_contains(mb_strtolower($name['title'].' '.$name['title_ar']), $wanted),
+        );
+        krsort($named);
+
+        return array_map(
+            static fn (int $id): array => self::row($kind, $id, (string) $named[$id]['title'], (string) $named[$id]['title_ar'], []),
+            array_slice(array_keys($named), 0, self::MOST),
+        );
+    }
+
+    /**
+     * Those of these records that this person may open and hand on, with what each is called. The others
+     * are as unknown as a number nobody has.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array{title: ?string, title_ar: ?string}>
+     */
+    public function mayGive(string $kind, array $ids, UserLegalEntityAccess $engagement, User $giver): array
+    {
+        if (isset(self::READ_ONLY[$kind])) {
+            $here = LegalRecords::get(self::READ_ONLY[$kind])->model::query()
+                ->where('legal_entity_id', $engagement->legal_entity_id)->whereKey($ids)->pluck('id')->map(intval(...))->all();
+
+            return $this->openTo($giver, $kind, $here);
+        }
+
+        $found = [];
+
+        foreach ($ids as $id) {
+            $subject = AdviceSubject::find($kind, $id, (int) $engagement->legal_entity_id);
+
+            if ($subject !== null && $subject->mayBeAskedAboutBy($giver)
+                && (! $subject->record instanceof ReportExport || $this->problemsGiving($subject->record, $engagement) === [])) {
+                $found[$id] = ['title' => $subject->title, 'title_ar' => $subject->titleAr];
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, array{title: ?string, title_ar: ?string}>
+     */
+    private function openTo(User $giver, string $kind, array $ids): array
+    {
+        $named = array_filter($this->names->of(self::READ_ONLY[$kind], $ids, $giver), static fn (array $name): bool => $name['title'] !== null);
+
+        if ($kind === 'document') {
+            // Handing a paper on takes being allowed its file.
+            $papers = LegalDocument::query()->whereKey(array_keys($named))->with('attachment')->get()->keyBy('id');
+            $named = array_filter($named, fn (int $id): bool => isset($papers[$id]) && $this->papers->mayHandOn($papers[$id], $giver), ARRAY_FILTER_USE_KEY);
+        }
+
+        return $named;
     }
 
     /**

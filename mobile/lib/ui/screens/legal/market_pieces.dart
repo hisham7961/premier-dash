@@ -31,7 +31,8 @@ extension Rights on AuthController {
   bool opens(LegalModule page) {
     final reader = user;
 
-    return reader != null && page.opensTo(reader.canSomewhere, reader.engagedFor);
+    return reader != null &&
+        page.opensTo(reader.canSomewhere, reader.engagedFor, given: reader.givenPages);
   }
 }
 

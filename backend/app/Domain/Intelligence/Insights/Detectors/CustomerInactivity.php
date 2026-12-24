@@ -146,6 +146,7 @@ final class CustomerInactivity implements Detector
             // other at all.
             weight: round($customer['gaps_missed'], 2),
             subject: (string) $customer['identity'],
+            named: [['kind' => 'customer', 'id' => (string) $customer['identity'], 'name' => $name]],
             action: [
                 'en' => 'Open the customer and read their recent documents before treating the '
                     .'account as lost: an order in draft, or one placed through another company '

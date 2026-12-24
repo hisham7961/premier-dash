@@ -37,12 +37,16 @@ final class CompanyAuthorityController extends Controller
         /** @var User $reader */
         $reader = $request->user();
         $offers = $this->desk->mayGive($reader, $user);
+        $grants = $this->desk->grants($user);
+        // Only for the companies this reader holds. How many there are besides is said, and not where.
+        $shown = $grants->whereIn('company_id', CompanyContext::heldBy($reader, $grants->pluck('company_id')->map(intval(...))->unique()->values()->all()));
         $companies = Company::query()->whereKey(CompanyContext::givenTo($user))->orderBy('sequence')->orderBy('id')->get()->keyBy('id');
 
         return response()->json([
             'data' => [
                 'user' => ['id' => (int) $user->id, 'name' => $user->name, 'is_owner' => (bool) $user->is_owner, 'from_outside' => $user->isFromOutside()],
-                'grants' => $this->desk->grants($user)->map(fn (UserCompanyPermission $grant): array => CompanyGrantView::of($grant, $user))->all(),
+                'grants' => $shown->map(fn (UserCompanyPermission $grant): array => CompanyGrantView::of($grant, $user))->values()->all(),
+                'other_grants' => $grants->count() - $shown->count(),
             ],
             'meta' => [
                 'as_of' => CarbonImmutable::now()->toIso8601String(),
@@ -109,10 +113,11 @@ final class CompanyAuthorityController extends Controller
         /** @var UserCompanyPermission $row */
         $row = UserCompanyPermission::query()->where('user_id', $user->id)->findOrFail($grant);
 
-        $asked = $request->validate(['reason' => ['required', 'string', 'max:500']]);
-
         /** @var User $by */
         $by = $request->user();
+        abort_if(CompanyContext::heldBy($by, [(int) $row->company_id]) === [], 404);
+
+        $asked = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
         [$ended, $problems] = $this->desk->takeBack($by, $row, $asked['reason']);
 

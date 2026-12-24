@@ -202,8 +202,12 @@ class _RegisterState extends State<_Register> {
         child: widget.view.isEmpty
             ? StateBlock(
                 state: LoadState.empty,
-                title: strings('legal.document.emptyTitle'),
-                body: strings('legal.document.emptyBody'),
+                title: widget.desk.fromOutside ? null : strings('legal.document.emptyTitle'),
+                body: strings(
+                  widget.desk.fromOutside
+                      ? 'legal.portal.assigned.none'
+                      : 'legal.document.emptyBody',
+                ),
               )
             : StateBlock(state: LoadState.empty, body: strings('legal.view.nothing')),
       );

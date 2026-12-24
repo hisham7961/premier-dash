@@ -730,7 +730,12 @@ final class ModulePagesTest extends TestCase
         $this->postJson($this->url('compliance-reports/saved'), [...$question, 'name' => 'Permits of this one'])->assertCreated();
 
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->entity(), ['areas' => ['reports']]);
+        $engagement = $this->engage($adviser, $this->entity(), ['areas' => ['reports']]);
+        $this->app['auth']->forgetGuards();
+        // A question over the permits is theirs once that report was given to them by its name.
+        self::assertSame([], $this->actingAs($adviser)->getJson($this->url('compliance-reports'))->assertOk()->json('data.saved'));
+
+        $this->assign($engagement, 'register', 'report:registers');
         $this->app['auth']->forgetGuards();
         $seen = $this->actingAs($adviser)->getJson($this->url('compliance-reports'))->assertOk();
 

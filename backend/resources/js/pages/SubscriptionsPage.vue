@@ -27,6 +27,7 @@ import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import UiCard from '../components/UiCard.vue';
+import { isolateFigures } from '../components/figureText.js';
 import { subscriptions as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { billingPeriodRow, coverageRow } from '../lib/subscriptionCoverage.js';
@@ -465,6 +466,9 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                             <dd><MoneyText :value="renewalTotals.overdue_total" :currency="renewalTotals.currency" /></dd>
                         </div>
                     </dl>
+                    <ul v-if="renewalTotals.notes?.length" class="plain note">
+                        <li v-for="(note, index) in renewalTotals.notes" :key="index">{{ isolateFigures(locale === 'ar' ? note.ar : note.en) }}</li>
+                    </ul>
                 </UiCard>
 
                 <DataTable
@@ -507,7 +511,8 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 <UiCard v-if="renewalTotals?.unconvertible?.length" :title="t('subscriptions.unconvertibleTitle')" padded>
                     <ul class="plain note">
                         <li v-for="(row, index) in renewalTotals.unconvertible" :key="index">
-                            {{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency }) }}
+                            {{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency }) }}:
+                            <MoneyText :value="row.amount" :currency="row.currency" />
                         </li>
                     </ul>
                 </UiCard>

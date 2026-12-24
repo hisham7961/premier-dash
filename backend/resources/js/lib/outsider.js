@@ -1,6 +1,6 @@
 /*
  * What somebody from outside the business may open on the screen: their own pages, their account, and
- * the pages of the center that the engagement they are working under opens.
+ * the pages of the center that they were given under the engagement they are working under.
  *
  * The server answers an adviser from a list of its own (`AdviserDoors`) and writes down every address
  * it refused them, in a log the business reads. So a page stands here only when all it asks for is on
@@ -23,6 +23,24 @@ export const PAGES = {
     reports: ['legal.portal.reports'],
 };
 const IN_A_PART = new Set(Object.values(PAGES).flat());
+
+/**
+ * Pages about the whole entity, by the name each is given under. They count and add up everything, so
+ * one opens where it was given by that name. The other pages of a part show what was given one by one.
+ */
+export const GIVEN_AS = {
+    compliance_standing: ['legal.status'],
+    tax_position: [
+        'legal.taxPosition', 'legal.taxReconciliation', 'legal.taxWorkings', 'legal.taxWorking', 'legal.taxAlternatives', 'legal.otherTaxes',
+        'legal.withholding', 'legal.taxLedger', 'legal.taxLedger.register', 'legal.filing.adjustments',
+    ],
+    tax_registrations: ['legal.taxRegistrations', 'legal.taxStanding', 'legal.taxMatters'],
+    tax_thresholds: ['legal.thresholds'],
+    corporate_file: ['legal.entities', 'legal.entity'],
+    governance: ['legal.governance', 'legal.decision'],
+    law: ['legal.rules', 'legal.pack', 'legal.sources', 'legal.source', 'legal.change', 'legal.jurisdiction'],
+};
+const NAME_OF = Object.fromEntries(Object.entries(GIVEN_AS).flatMap(([given, pages]) => pages.map((page) => [page, given])));
 
 /** Theirs whatever they are engaged for. */
 const ALWAYS = ['notifications', 'settings', 'password', 'forbidden', 'not-found'];
@@ -48,9 +66,16 @@ export function engagementFor(engagements, named, last = null) {
     return named === null ? of(last) ?? engagements[0] ?? null : of(named);
 }
 
-/** Whether an engagement opens this page of the center today. */
-export const opensPage = (engagement, name) => engagement?.state === 'standing'
+/** Whether a page about the whole entity was given under an engagement: `pages` of `/auth/me` names those that were. */
+export const isGiven = (engagement, given) => engagement?.pages?.includes(given) === true;
+
+/** Whether the part of the center a page is in is one the engagement names. */
+export const isInTheirPart = (engagement, name) => engagement?.state === 'standing'
     && engagement.areas.some((area) => PAGES[area]?.includes(name));
+
+/** Whether this page of the center is open to them today. */
+export const opensPage = (engagement, name) => isInTheirPart(engagement, name)
+    && (NAME_OF[name] === undefined || isGiven(engagement, NAME_OF[name]));
 
 /** One that is theirs whatever the engagement opens: about their work, or about their account. */
 const isTheirs = ({ name, meta }) => !IN_A_PART.has(name) && (Boolean(meta.fromOutside) || ALWAYS.includes(name));

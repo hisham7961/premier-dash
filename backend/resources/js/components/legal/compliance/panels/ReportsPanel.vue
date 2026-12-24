@@ -32,6 +32,8 @@ const props = defineProps({
     version: { type: Number, default: 0 },
     /** Only this report, without the choices: the evidence module shows one question. */
     only: { type: String, default: null },
+    /** The report it begins with, where the reader may ask for it. */
+    begins: { type: String, default: null },
 });
 
 const { t, tn, locale } = useI18n();
@@ -39,7 +41,9 @@ const auth = useAuthStore();
 const ui = useUiStore();
 
 const everything = { columns: [], module: '', status: '', jurisdiction_id: '', documents: '', from: '', to: '', others: [] };
-const asked = reactive({ dataset: props.only ?? 'requirements', ...everything });
+/** An adviser begins with the one their page was opened for, and otherwise with the first that was given to them. */
+const first = auth.isFromOutside ? (auth.engagement?.pages ?? []).filter((one) => one.startsWith('report:')).map((one) => one.slice(7)) : ['requirements'];
+const asked = reactive({ dataset: props.only ?? (first.includes(props.begins) ? props.begins : first[0] ?? ''), ...everything });
 const page = ref(1);
 const perPage = ref(50);
 
@@ -79,7 +83,7 @@ const question = computed(() => ({
 }));
 
 const answer = useEntityResource(
-    (entity, signal) => api.report(entity, asked.dataset, { ...question.value, page: page.value, per_page: perPage.value }, signal),
+    async (entity, signal) => asked.dataset === '' ? null : api.report(entity, asked.dataset, { ...question.value, page: page.value, per_page: perPage.value }, signal),
     () => JSON.stringify([asked.dataset, question.value, page.value, perPage.value, props.version]),
 );
 watch([() => JSON.stringify(asked), perPage], () => { page.value = 1; });
@@ -115,6 +119,8 @@ const keep = () => props.actions.ask({
 });
 const forget = (saved) => props.actions.act(`forget-${saved.id}`, () => api.forgetReport(props.entity, saved.id), 'legal.compliance.report.forgotten');
 
+/** Of the reports an adviser was given, a file only of those that were given to take away. */
+const mayTake = computed(() => auth.can('reports.export') && (!auth.isFromOutside || (auth.engagement?.pages_to_take ?? []).includes(`report:${asked.dataset}`)));
 const taking = ref(null);
 const { waited, ready } = useWaitedFile();
 async function fetched(format, name, make) {
@@ -154,7 +160,7 @@ const takeAll = () => fetched('zip', 'evidence-package', () => api.evidencePacka
       <template #actions>
         <div class="acts">
           <UiButton v-if="!only && actions.mayWrite.value" size="sm" :disabled="backwards" @click="keep">{{ t('legal.compliance.report.keep') }}</UiButton>
-          <template v-if="auth.can('reports.export')">
+          <template v-if="mayTake">
             <UiButton v-for="format in known.formats" :key="format" size="sm" :disabled="backwards" :loading="taking === format" :aria-label="t('legal.compliance.report.take', { format: format.toUpperCase() })" @click="take(format)">{{ format.toUpperCase() }}</UiButton>
           </template>
         </div>

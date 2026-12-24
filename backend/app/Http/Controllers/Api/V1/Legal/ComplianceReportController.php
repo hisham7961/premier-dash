@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Access\LegalEntityContext;
@@ -55,17 +56,20 @@ class ComplianceReportController extends Controller
         $reader = $this->reader($request);
         $mayCombine = $reader->hasPermission(Permissions::REPORTS_VIEW_COMBINED);
         $lacks = EvidencePackages::whatIsMissing($reader);
+        // An adviser is offered the reports that were given to them, and is not told what else can be asked.
+        $given = $reader->isFromOutside() ? app(AdviserAssignments::class)->registers($reader) : null;
+        $isGiven = static fn (string $dataset): bool => $given === null || in_array(AdviserAssignments::REPORT.$dataset, $given, true);
 
         return response()->json([
             'data' => [
                 'reports' => array_map(
                     static fn (array $report): array => [...$report, 'statuses' => self::choices($report['statuses'])],
-                    $this->reports->describe(),
+                    array_values(array_filter($this->reports->describe(), static fn (array $report): bool => $isGiven((string) $report['key']))),
                 ),
                 'saved' => ComplianceReportDefinition::query()->where('legal_entity_id', $entity->id)
                     ->with('creator:id,name')->orderBy('name')->get()
                     // Its name was typed for the people here, and may be that of the other entity.
-                    ->reject(static fn (ComplianceReportDefinition $saved): bool => $reader->isFromOutside() && isset($saved->filters['entities']))
+                    ->reject(static fn (ComplianceReportDefinition $saved): bool => ! $isGiven((string) $saved->dataset) || ($reader->isFromOutside() && isset($saved->filters['entities'])))
                     ->map(fn (ComplianceReportDefinition $saved): array => $this->saved($saved, $mayCombine))->values()->all(),
             ],
             'meta' => [

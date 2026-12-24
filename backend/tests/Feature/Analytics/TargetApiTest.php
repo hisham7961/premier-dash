@@ -351,13 +351,14 @@ final class TargetApiTest extends TestCase
         $theirs = $this->target(['company_id' => $this->theirs->id, 'currency_code' => 'AED']);
         $manager = $this->manager();
 
+        // In the same words as a target nobody has.
         $this->actingAs($manager)
             ->patchJson('/api/v1/targets/'.$theirs->id, ['target_amount' => '1'])
-            ->assertForbidden();
+            ->assertNotFound();
 
         $this->actingAs($manager)
             ->deleteJson('/api/v1/targets/'.$theirs->id)
-            ->assertForbidden();
+            ->assertNotFound();
 
         self::assertSame('250000.000000', $theirs->fresh()->target_amount);
     }

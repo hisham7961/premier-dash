@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support\Requests;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Business\ExpenseKinds\ExpenseKind;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Support\Figures;
 use App\Models\Approval;
@@ -12,7 +13,7 @@ use Brick\Math\BigDecimal;
 
 /**
  * What is asked about running the business: money somebody expects that no document holds yet, and what
- * to buy next and how much of it.
+ * to buy next and how much of it. And what kind of expense an account is for.
  */
 final class AboutPlans implements SaysWhatIsAsked
 {
@@ -21,6 +22,7 @@ final class AboutPlans implements SaysWhatIsAsked
         match ((string) $request->operation) {
             ApprovalOperation::PLANNED_CASH_APPROVE => $this->plannedCash($asked, $said),
             ApprovalOperation::REORDER_APPROVE => $this->buying($asked, $said),
+            ApprovalOperation::EXPENSE_KIND_APPROVE => $this->expenseKind($asked, $said),
         };
     }
 
@@ -40,6 +42,18 @@ final class AboutPlans implements SaysWhatIsAsked
         }
 
         $said->typed('note', $asked['note'] ?? null);
+    }
+
+    /** @param array<string, mixed> $asked */
+    private function expenseKind(array $asked, Said $said): void
+    {
+        $kind = ExpenseKind::named((string) ($asked['kind'] ?? ''));
+
+        $said->expenseAccount('expense_account', $asked['account_id'] ?? null)
+            ->words('kind', ['en' => $kind['en'], 'ar' => $kind['ar']])
+            ->days('period', $asked['valid_from'] ?? null, $asked['valid_to'] ?? null)
+            ->typed('why', $asked['reason'] ?? null)
+            ->typed('evidence', $asked['evidence'] ?? null);
     }
 
     /** @param array<string, mixed> $asked */

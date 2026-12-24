@@ -180,6 +180,16 @@ final class Permissions
 
     public const FINANCE_APPROVE_CONSOLIDATION = 'finance.approve_consolidation';
 
+    /**
+     * Saying what kind an expense is where Odoo does not say it. It is a proposal and changes no figure.
+     *
+     * Given for a company, like the yes to it below: one belongs to a chart of accounts.
+     */
+    public const FINANCE_CLASSIFY_ACCOUNTS = 'finance.classify_accounts';
+
+    /** The second person's yes to it. Nobody approves what they said themselves, whatever else they hold. */
+    public const FINANCE_APPROVE_CLASSIFICATION = 'finance.approve_classification';
+
     // Inventory
     public const INVENTORY_VIEW = 'inventory.view';
 
@@ -655,6 +665,8 @@ final class Permissions
             self::FINANCE_VIEW_CONSOLIDATION => self::FINANCE_VIEW,
             self::FINANCE_PREPARE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
             self::FINANCE_APPROVE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
+            self::FINANCE_CLASSIFY_ACCOUNTS => self::FINANCE_VIEW_EXPENSES,
+            self::FINANCE_APPROVE_CLASSIFICATION => self::FINANCE_VIEW_EXPENSES,
             // V4 §4 and §5: the two classes of content inside the Legal Center that the owner
             // may not want every reader of it to see. Each is a refinement INSIDE the centre,
             // not a separate authority — "may see the beneficial owners" has no meaning for a
@@ -790,6 +802,8 @@ final class Permissions
             self::TAX_APPROVE_RETURNS,
             self::TAX_EXPORT,
             self::TAX_APPROVE_SETTINGS,
+            self::FINANCE_CLASSIFY_ACCOUNTS,
+            self::FINANCE_APPROVE_CLASSIFICATION,
         ];
     }
 
@@ -830,6 +844,7 @@ final class Permissions
             self::LEGAL_APPROVE_ACTIONS,
             self::LEGAL_APPROVE_RULES,
             self::FINANCE_APPROVE_CONSOLIDATION,
+            self::FINANCE_APPROVE_CLASSIFICATION,
             self::TAX_REVIEW_CALCULATIONS,
             self::TAX_APPROVE_RETURNS,
             self::TAX_APPROVE_SETTINGS,
@@ -902,6 +917,8 @@ final class Permissions
             self::FINANCE_VIEW_CONSOLIDATION => ['finance', 'View group consolidation', 'عرض توحيد المجموعة', true, 'The books of several companies of a group added together, with what was eliminated and adjusted. It opens no company: the reader must hold every company in it, and hold what one company\'s own balance sheet takes.', 'دفاتر عدة شركات في المجموعة مجموعةً معاً، مع ما استُبعد وما سُوّي. لا تفتح أي شركة: يجب أن تكون كل شركة فيها ضمن صلاحيات القارئ، ومعها ما تتطلبه ميزانية الشركة الواحدة.'],
             self::FINANCE_PREPARE_CONSOLIDATION => ['finance', 'Prepare group consolidation', 'إعداد توحيد المجموعة', true, 'Draft who belongs to the group, the policy, the group accounts and the adjustments, and verify or refuse dealings between its companies. Nothing drafted governs a figure until somebody else approves it, and nothing is written to Odoo.', 'صياغة عضوية المجموعة وسياستها وحساباتها وتسوياتها، وتوثيق التعاملات بين شركاتها أو رفضها. لا تحكم أي مسودة رقماً حتى يعتمدها شخص آخر، ولا يُكتب شيء في أودو.'],
             self::FINANCE_APPROVE_CONSOLIDATION => ['finance', 'Approve group consolidation', 'اعتماد توحيد المجموعة', true, 'Approve or refuse what somebody else prepared for the group: its members, its policy, its accounts and its adjustments. Nobody approves their own, the owner included.', 'اعتماد ما أعدّه شخص آخر للمجموعة أو رفضه: أعضاؤها وسياستها وحساباتها وتسوياتها. ولا يعتمد أحد ما أعدّه بنفسه، والمالك كذلك.'],
+            self::FINANCE_CLASSIFY_ACCOUNTS => ['finance', 'Say what kind an expense is', 'تحديد صنف المصروف', false, 'Propose what kind of expense an account is for where Odoo does not say it: a cost of sales, everyday, other, or depreciation. It counts once somebody else agrees, and nothing is written to Odoo.', 'اقتراح صنف المصروف الذي يخصه حساب لم يحدد أودو صنفه: تكلفة مبيعات أو مصروف معتاد أو مصروف آخر أو إهلاك. ولا يُحتسب إلا بموافقة شخص آخر، ولا يُكتب شيء في أودو.'],
+            self::FINANCE_APPROVE_CLASSIFICATION => ['finance', 'Agree to the kind of an expense', 'اعتماد صنف المصروف', true, 'Agree or refuse when somebody else says what kind of expense an account is for. It moves amounts between the cost of sales, the operating expenses and what is of no known kind.', 'الموافقة أو الرفض حين يحدد شخص آخر صنف المصروف الذي يخصه حساب. وينقل ذلك مبالغ بين تكلفة المبيعات والمصروفات التشغيلية وما لم يُعرف صنفه.'],
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.', 'الكميات المتوفرة وحركات المخزون وتنبيهات النقص.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.', 'قيمة المخزون محسوبةً على التكلفة.'],

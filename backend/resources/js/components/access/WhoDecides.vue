@@ -12,11 +12,12 @@ import ResourceState from '../ResourceState.vue';
 import RowList from '../legal/RowList.vue';
 import { admin as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { companiesHeld } from '../../lib/companiesHeld.js';
 import { formatList } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 import { useResource } from '../../composables/useResource.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, slots) => t(`permissions.decides.${key}`, slots);
 const named = (list) => formatList(list.map(({ name }) => asWritten(name)), locale.value);
 
@@ -29,7 +30,7 @@ const rows = computed(() => held.data.value.data.map((permission) => ({
     name: inLocale(permission, 'label', locale.value),
     about: permission.people.length === 0
         ? [word('nobody')]
-        : permission.people.map((one) => word(`from.${one.source}`, { name: asWritten(one.name), companies: named(one.companies) })),
+        : permission.people.map((one) => word(`from.${one.source}`, { name: asWritten(one.name), companies: companiesHeld(one, tn, locale.value) })),
 })));
 </script>
 

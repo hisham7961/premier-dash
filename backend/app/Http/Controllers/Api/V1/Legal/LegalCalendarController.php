@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\Engagement;
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
@@ -91,14 +91,15 @@ final class LegalCalendarController extends Controller
     }
 
     /**
-     * The kinds of day somebody from outside is given: those of the records their engagement opens.
+     * The kinds of day somebody from outside is given. Which days of them is for the records themselves to
+     * say: one that was not assigned to them has none.
      *
      * @return list<string>|null null for whoever works here
      */
     private function openTo(User $reader, EngagementInForce $engagements): ?array
     {
         return $reader->isFromOutside()
-            ? Engagement::daysUnder($engagements->current($reader)?->areas ?? [])
+            ? app(AdviserAssignments::class)->daysFor($reader, $engagements->current($reader)?->areas ?? [])
             : null;
     }
 }

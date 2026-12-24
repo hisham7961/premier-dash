@@ -56,7 +56,7 @@ final class RiskClosure
         $payload = $this->payload($risk, $to, $note);
         $standing = $this->latest($risk);
 
-        if ($standing instanceof Approval && ($standing->isPending() || $standing->isUsable())) {
+        if ($standing instanceof Approval && $this->approvals->isStillOpen($standing)) {
             if ($standing->payload_digest === ApprovalDigest::of($payload)) {
                 return [null, ['a_closure_is_already_waiting']];
             }
@@ -161,7 +161,7 @@ final class RiskClosure
                 $risk->isClosed() => self::CLOSED,
                 ! $approval instanceof Approval => self::NOTHING_ASKED,
                 $approval->isPending() => self::WAITING,
-                $approval->isUsable() => self::APPROVED,
+                $approval->isUsable() && $this->approvals->stillGivenBy($approval) => self::APPROVED,
                 $approval->status === Approval::REJECTED => self::REFUSED,
                 $approval->isApproved() => self::LAPSED,
                 default => self::NOTHING_ASKED,

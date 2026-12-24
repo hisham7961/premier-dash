@@ -85,7 +85,8 @@ class _FilingsScreenState extends State<FilingsScreen> {
             // They are read with the taxes, which an engagement opens apart from the returns.
             if (auth.may('legal.view_financial_exposure') &&
                 auth.may('tax.view_exposure') &&
-                desk.opens('tax'))
+                desk.opens('tax') &&
+                desk.opensWhole('tax_position'))
               (
                 title: strings('legal.filing.tabs.adjustments'),
                 figure: null,
@@ -185,7 +186,11 @@ class _RegisterState extends State<_Register> with Acts {
               state: LoadState.empty,
               title: said('title'),
               body: widget.view.isEmpty || closed
-                  ? said(closed ? 'notOpen' : 'none')
+                  ? closed
+                        ? said('notOpen')
+                        : widget.desk.fromOutside
+                        ? strings('legal.portal.assigned.none')
+                        : said('none')
                   : strings('legal.view.nothing'),
             ),
           ),

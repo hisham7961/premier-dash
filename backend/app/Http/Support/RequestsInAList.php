@@ -127,6 +127,7 @@ final readonly class RequestsInAList
         ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => [['from', 'day', 'effective_on']],
 
         ApprovalOperation::PLANNED_CASH_APPROVE => [['what', 'typed', 'label'], ['amount', 'money', 'amount', 'currency'], ['on', 'day', 'expected_on']],
+        ApprovalOperation::EXPENSE_KIND_APPROVE => [['from', 'day', 'valid_from']],
         ApprovalOperation::REORDER_APPROVE => [['what', 'typed', 'product'], ['quantity', 'measured', 'quantity', 'unit']],
     ];
 

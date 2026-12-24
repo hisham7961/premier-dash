@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use App\Domain\Access\LinkSecret;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Models\AdviserAssignment;
 use App\Models\AdvisorAccountEvent;
 use App\Models\AdvisorStanding;
 use App\Models\Jurisdiction;
@@ -61,6 +62,30 @@ trait EngagesAnAdviser
             'areas' => ['obligations', 'filings', 'documents'],
             'starts_at' => now()->subWeek(),
             'expires_at' => now()->addMonth(),
+        ]);
+    }
+
+    /**
+     * Give the adviser one record, or one page about the whole entity by its name.
+     *
+     * An engagement in a test opens nothing by itself, as one outside of it does not: a test says what its
+     * adviser was given.
+     *
+     * @param  array<string, mixed>  $terms
+     */
+    private function assign(UserLegalEntityAccess $engagement, string $kind, int|string $subject, array $terms = []): AdviserAssignment
+    {
+        return AdviserAssignment::query()->withoutGlobalScopes()->create($terms + [
+            'legal_entity_id' => $engagement->legal_entity_id,
+            'engagement_id' => $engagement->id,
+            'subject_kind' => $kind,
+            'subject_id' => is_int($subject) ? $subject : null,
+            'register_key' => is_int($subject) ? null : $subject,
+            'origin' => AdviserAssignment::GIVEN,
+            'purpose' => 'To review the filings of one year',
+            'may_take_copy' => (bool) $engagement->may_take_copies,
+            'starts_at' => now()->subDay(),
+            'expires_at' => $engagement->expires_at ?? now()->addMonth(),
         ]);
     }
 

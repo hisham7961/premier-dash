@@ -62,16 +62,23 @@ class SubscriptionCoverage {
 
 /// A currency whose contracts could not be converted, with how many of them there were.
 class UnconvertibleCurrency {
-  const UnconvertibleCurrency({required this.currency, required this.subscriptions});
+  const UnconvertibleCurrency({required this.currency, required this.subscriptions, this.amount});
 
   final String currency;
   final int subscriptions;
+
+  /// What they come to a month in their own currency, where the answer says it.
+  final String? amount;
+
+  /// As many decimals as the server wrote, which are those of the currency.
+  int get places => amount?.contains('.') ?? false ? amount!.split('.').last.length : 0;
 
   factory UnconvertibleCurrency.from(Map<String, dynamic> map) => UnconvertibleCurrency(
     currency: '${map['currency'] ?? 'unknown'}',
     // `count` is read as well as `subscriptions` because the renewals endpoint spelled it
     // that way until the two were brought into line; an older server still answers either.
     subscriptions: ((map['subscriptions'] ?? map['count']) as num?)?.toInt() ?? 0,
+    amount: map['amount']?.toString(),
   );
 }
 

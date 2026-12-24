@@ -136,9 +136,26 @@ const engagement = (over = {}, meta = {}) => ({
     meta: { choices, verdicts: VERDICTS, privileged_notes: { text: 'Between you.', text_ar: 'بينكما.' }, cannot_sign: [], today: '2026-12-22', ...meta },
 });
 
-async function ours(answer, look = () => {}) {
+/** A return, and a page about the whole entity, as `GET …/assignments` lists them. */
+const given = (over = {}) => ({
+    id: 21, kind: 'filing', kind_label: { name: 'A return', name_ar: 'إقرار' }, subject_id: 31, page: null, title: 'Value added tax', title_ar: 'ضريبة القيمة المضافة', to: '/legal/filings/31?entity=1',
+    purpose: 'To check it before it is sent.', copies: false, from: '2026-12-20T08:00:00Z', until: '2027-01-31T20:59:59Z', state: 'standing', state_label: { name: 'Open to the adviser', name_ar: 'متاح للمستشار' },
+    because: null, given_by: 'Reem Example', given_at: '2026-12-20T08:00:00Z', ended_at: null, ended_by: null, ended_because: null, ...over,
+});
+const assigned = (...rows) => ({
+    data: rows,
+    meta: {
+        choices: {
+            kinds: [{ key: 'filing', area: 'filings', name: 'A return', name_ar: 'إقرار' }, { key: 'case', area: 'cases', name: 'A case', name_ar: 'قضية' }],
+            pages: [{ key: 'tax_position', area: 'tax', name: 'The tax position', name_ar: 'المركز الضريبي' }, { key: 'law', area: 'rules', name: 'The law in force', name_ar: 'القانون الساري' }],
+        },
+        may_be_given: ['tax', 'filings'], may_allow_copies: true,
+    },
+});
+
+async function ours(answer, look = () => {}, more = {}) {
     const page = await openPage('/legal/advisors/1/engagements/4', {
-        answers: { ...aroundPapers, '/legal/entities': legalEntities(), [`${DESK}/engagements/4`]: answer },
+        answers: { ...aroundPapers, '/legal/entities': legalEntities(), [`${DESK}/engagements/4`]: answer, [`${DESK}/engagements/4/assignments`]: assigned(), ...more },
     });
     try {
         await look(page);
@@ -159,6 +176,82 @@ test('whoever engaged the adviser reads why a question ended, and offers no way 
 
 test('an answer nothing opened the record for is marked where the business reads it', async () => {
     assert.match(await ours(engagement({ reviews: [answered({ given_outside: OUTSIDE })] })), new RegExp(OUTSIDE.text));
+});
+
+/* ── What they were given to see ──────────────────────────────────────────────────────── */
+
+test('the page of an engagement says what the adviser sees, and that it is nothing until something is assigned', async () => {
+    assert.match(await ours(engagement()), /Nothing has been assigned, so the adviser sees no record of this entity\./);
+
+    const over = given({ id: 22, title: 'Income tax', state: 'taken_back', state_label: { name: 'Taken back', name_ar: 'سُحب' }, to: null, ended_at: '2026-12-21T08:00:00Z', ended_by: 'Huda Example', ended_because: 'It was sent.' });
+    const text = await ours(engagement(), (page) => {
+        assert.equal(page.all('button').filter((one) => one.text() === 'Take back').length, 1);
+        assert.ok(page.all('a').some((one) => one.text().includes('Value added tax')));
+    }, { [`${DESK}/engagements/4/assignments`]: assigned(given(), over) });
+
+    for (const said of ['To check it before it is sent.', 'A return. To be read only', '1 that is over']) assert.ok(text.includes(said), said);
+});
+
+test('a page about the whole entity is assigned by its name, from those the engagement names', async () => {
+    await ours(engagement(), async (page) => {
+        await page.click('Assign records');
+        const kind = page.all('select').find((one) => one.text().includes('A page about the whole entity'));
+        assert.ok(!kind.text().includes('A case'), 'a kind the engagement does not name was offered');
+    });
+});
+
+test('an adviser starts at what was assigned to them, and is told when it is nothing', async () => {
+    const starts = async (rows) => {
+        const page = await openPage('/legal/portal', {
+            answers: {
+                '/auth/me': fromOutside(['tax', 'filings']),
+                [PORTAL]: { data: { ...engagement().data, assigned: rows, contacts: [], closings: [], cannot_sign: [], signs_as: null }, meta: { choices, verdicts: VERDICTS, privileged_notes: { text: 'Between you.', text_ar: 'بينكما.' } } },
+            },
+        });
+        try {
+            return [page.text(), page.all('a').map((one) => one.props.href)];
+        } finally {
+            page.close();
+        }
+    };
+
+    assert.match((await starts([]))[0], /Nothing has been assigned to you yet/);
+    const [text, links] = await starts([given()]);
+    assert.match(text, /What was assigned to you/);
+    assert.ok(links.includes('/legal/filings/31?entity=1'));
+    // The tax figures of the whole entity were not given by name, so nothing leads to them.
+    assert.ok(!links.some((one) => one?.startsWith('/legal/tax-position')));
+});
+
+test('a page that was not assigned says so, and nothing of it is asked for', async () => {
+    const page = await openPage('/legal/tax-position?entity=1', { answers: { '/auth/me': fromOutside(['tax']) } });
+    try {
+        assert.match(page.text(), /Nothing of this kind has been assigned to you\./);
+        assert.ok(!page.asked.some(({ path }) => path?.includes('tax-position')));
+    } finally {
+        page.close();
+    }
+});
+
+test('a room that was assigned is entered signed in, and offers a copy where one may be taken', async () => {
+    const paper = { id: 11, title: 'Trade licence', title_ar: 'الرخصة التجارية', version: 1, issued_on: null, allows: 'download', allows_label: { name: 'Take a copy', name_ar: 'أخذ نسخة' }, download_limit: 2, downloads_left: 2, opens: true };
+    const enters = async (takes) => {
+        const page = await openPage('/legal/portal/rooms/3?entity=1', {
+            answers: {
+                '/auth/me': fromOutside(['documents']),
+                [`${PORTAL}/rooms/3`]: { data: { name: 'Papers for a loan', shared_by: { name: 'First Trading', name_ar: 'الأولى للتجارة' }, purpose: 'To consider a loan', closes_at: '2027-01-20T20:59:59Z', may_take_copies: takes, documents: [paper] }, meta: { limits: { text: 'Whoever opens a paper can photograph it.', text_ar: 'من يفتح مستنداً يستطيع تصويره.' }, recorded: { text: 'Every opening is recorded.', text_ar: 'يُسجَّل كل فتح.' } } },
+            },
+        });
+        try {
+            assert.match(page.text(), /Whoever opens a paper can photograph it\./);
+            return page.all('button').map((one) => one.text());
+        } finally {
+            page.close();
+        }
+    };
+
+    assert.ok((await enters(false)).includes('Read'));
+    assert.equal((await enters(true)).length, (await enters(false)).length + 1);
 });
 
 /* ── Whose account an adviser signs from ──────────────────────────────────────────────── */
@@ -282,7 +375,7 @@ test('an adviser whose account nobody confirmed reads why they cannot sign, and 
             '/auth/me': fromOutside(['tax', 'filings']),
             [PORTAL]: {
                 data: {
-                    ...held, contacts: [], closings: [], cannot_sign: [NOT_YET],
+                    ...held, assigned: [], contacts: [], closings: [], cannot_sign: [NOT_YET],
                     signs_as: { id: 3, body: 'Synthetic Institute', body_ar: 'معهد تجريبي', number: 'SYN-1', valid_from: '2026-01-01', valid_until: null, attested_by: 'Reem Example', attested_at: '2026-10-01T08:00:00Z' },
                 },
                 meta: { choices, verdicts: VERDICTS, privileged_notes: { text: 'Between you.', text_ar: 'بينكما.' } },

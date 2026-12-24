@@ -670,10 +670,11 @@ final class WhatIfSimulationTest extends TestCase
     }
 
     #[Test]
-    public function a_company_with_no_cost_posted_gets_no_simulated_cost_and_no_stand_in_zero(): void
+    public function a_company_with_no_cost_posted_gets_no_simulated_cost_and_keeps_its_result(): void
     {
         // §58: "Never treat missing data as zero." A month with revenue and no cost of sales is
-        // not a month of pure profit, and a simulation cannot invent the cost it would multiply.
+        // not a month sold at no cost, and a simulation cannot invent the cost it would multiply.
+        // What is left after every expense that is posted is known without it.
         DB::table('accounting_entry_lines')->where('account_type', 'expense_direct_cost')->delete();
 
         $data = $this->simulate([['lever' => Lever::SALES_VOLUME, 'change_percent' => 10]])->json('data');
@@ -682,7 +683,12 @@ final class WhatIfSimulationTest extends TestCase
         self::assertSame(Unavailable::NO_COST_BASIS, $data['baseline']['cost_of_sales']['reason']);
         self::assertSame(Unavailable::NO_COST_BASIS, $data['scenario']['cost_of_sales']['reason']);
         self::assertSame(Unavailable::NO_COST_BASIS, $data['scenario']['gross_profit']['reason']);
-        self::assertSame(Unavailable::NO_COST_BASIS, $data['scenario']['net_profit']['reason']);
+        self::assertSame(Unavailable::NO_COST_BASIS, $data['scenario']['gross_margin_percent']['reason']);
+
+        // Income 100,000 less expenses 25,000; a tenth more income leaves the expenses where they are.
+        self::assertSame(['75000.000', '85000.000'], [$data['baseline']['net_profit']['value'], $data['scenario']['net_profit']['value']]);
+        // With no cost of sales, income covers the expenses once it equals them.
+        self::assertSame('25000.000', $data['break_even']['revenue']['value']);
     }
 
     #[Test]

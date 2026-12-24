@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
@@ -81,6 +82,7 @@ final class NotificationDispatcher
         private readonly AuditLogger $audit,
         private readonly PartsAtRest $resting,
         private readonly EngagementInForce $engagements,
+        private readonly AdviserAssignments $assignments,
     ) {}
 
     /**
@@ -348,6 +350,13 @@ final class NotificationDispatcher
     {
         $areas = $this->areasByUser[(int) $adviser->id] ??= $this->engagements->areasOf($adviser);
         $record = $candidate->data['kind'] ?? null;
+        $number = $candidate->data['record_id'] ?? null;
+
+        // A day of a record is told to whoever was given that record. Work is theirs by its own name.
+        if (in_array($candidate->type, Engagement::TELL_OF_A_DAY, true) && $record !== Engagement::WORK
+            && ! (is_string($record) && is_numeric($number) && $this->assignments->opensDay($adviser, $record, (int) $number, $candidate->legalEntityId))) {
+            return false;
+        }
 
         return $candidate->level === 1 && Engagement::tells(
             $candidate->type,

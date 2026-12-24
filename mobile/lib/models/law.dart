@@ -96,6 +96,11 @@ String? toCompare(Strings strings, Json stands) => switch (listOf(stands['to_com
   }),
 };
 
+/// The days of a rule that its passage does not name, or that nobody has written down yet.
+List<String> daysToSettle(Strings strings, Json stands) => [
+  for (final one in rowsOf(stands['days_to_settle'])) ?saidOf(strings, one),
+];
+
 /// When the texts behind a subject were last read against the official ones. The most neglected of
 /// them speaks for all.
 String? lastRead(Strings strings, Json subject) {

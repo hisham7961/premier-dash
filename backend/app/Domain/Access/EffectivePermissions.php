@@ -61,9 +61,12 @@ final class EffectivePermissions
     /**
      * Every permission in the catalogue, with where this person's answer comes from.
      *
+     * `$reader` is told the names of the companies they hold themselves. Where nobody else is asking, it
+     * is the person's own page.
+     *
      * @return list<array<string, mixed>>
      */
-    public static function for(User $user): array
+    public static function for(User $user, ?User $reader = null): array
     {
         $catalogue = Permissions::catalogue();
 
@@ -119,6 +122,7 @@ final class EffectivePermissions
              */
             $inert = $stored && ! $effective ? Permissions::refines($key) : null;
             $companies = $effective ? [] : ($named[$key] ?? []);
+            $shown = CompanyContext::heldBy($reader ?? $user, $companies);
 
             $rows[] = [
                 'key' => $key,
@@ -140,7 +144,9 @@ final class EffectivePermissions
                 'refines' => Permissions::parentsOf($key),
                 'by_company' => in_array($key, Permissions::givenByCompany(), true),
                 'by_an_owner_only' => in_array($key, Permissions::givenByAnOwnerOnly(), true),
-                'companies' => array_map(static fn (int $id): array => ['id' => $id, 'name' => $names[$id]?->displayName()], $companies),
+                'companies' => array_map(static fn (int $id): array => ['id' => $id, 'name' => $names[$id]?->displayName()], $shown),
+                // How many more, which whoever reads this does not hold and is not told the names of.
+                'other_companies' => count($companies) - count($shown),
                 'source' => match (true) {
                     $user->is_owner => self::FROM_OWNER,
                     $outside => $effective ? self::FROM_ENGAGEMENT : self::FROM_NOWHERE,
@@ -204,7 +210,7 @@ final class EffectivePermissions
      *
      * @return array{companies: list<array<string, mixed>>, connections: list<array<string, mixed>>}
      */
-    public static function reach(User $user): array
+    public static function reach(User $user, User $reader): array
     {
         // `with('connection')`, not `loadMissing` on the caller's side: this is a fresh query,
         // so the controller eager-loading the relation does nothing for these instances. Without
@@ -237,8 +243,11 @@ final class EffectivePermissions
                 ->whereIn('id', CompanyContext::givenTo($user))
                 ->orderBy('sequence')
                 ->get();
+        $others = $companies->count();
+        $companies = $companies->whereIn('id', CompanyContext::heldBy($reader, $companies->modelKeys()));
 
         return [
+            'other_companies' => $others - $companies->count(),
             'companies' => $companies->map(fn (Company $company): array => [
                 'id' => $company->id,
                 'name' => $company->displayName(),

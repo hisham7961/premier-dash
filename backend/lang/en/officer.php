@@ -150,6 +150,7 @@ return [
         'approval_waiting' => 'The approval has been asked for and is still waiting for a decision.',
         'approval_ended' => 'The approval was refused or taken back.',
         'approval_expired' => 'The approval has expired. Ask for a new one.',
+        'approval_giver_may_not_any_more' => 'Whoever approved this may not approve it any more. Ask for a new approval.',
         'approval_spent' => 'The approval has been used already. It is good for one time only.',
         'approval_of_something_else' => 'What was approved is not what this would do. Something has changed since, so it needs a new approval.',
         'no_answer' => 'It was handed over and nothing came back, so it is not known whether it arrived. Find out from the other side before anybody tries again.',

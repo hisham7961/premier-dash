@@ -450,6 +450,9 @@ final class ApprovalOperation
 
     public const REORDER_APPROVE = 'inventory.reorder.approve';
 
+    /** What kind of expense an account is for, where Odoo does not say it. One person says it and another agrees. */
+    public const EXPENSE_KIND_APPROVE = 'finance.expense_kind.approve';
+
     /**
      * Say that something brought into the books a company keeps here counts: an entry, a file of them, a
      * reversal, or somebody's word that nothing was booked. Bound to the lines as they were handed in.
@@ -995,6 +998,13 @@ final class ApprovalOperation
                 'ttl_minutes' => null,
                 'qualified_reviewer' => false,
             ],
+            self::EXPENSE_KIND_APPROVE => [
+                'permission' => Permissions::FINANCE_APPROVE_CLASSIFICATION,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => false,
+            ],
             // One go-ahead is for one order. It has no last day, because it is for one quantity: once
             // the shelf asks for another, what was agreed to is not what would be ordered.
             self::REORDER_APPROVE => [
@@ -1069,6 +1079,7 @@ final class ApprovalOperation
     private const ALSO_COSTS = [
         self::PLANNED_CASH_APPROVE => [Permissions::DASHBOARD_VIEW],
         self::REORDER_APPROVE => [Permissions::DASHBOARD_VIEW],
+        self::EXPENSE_KIND_APPROVE => [Permissions::FINANCE_VIEW_EXPENSES],
         self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthorityDesk;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EffectivePermissions;
 use App\Domain\Access\Escalation;
 use App\Domain\Access\OutsideAccounts;
@@ -136,10 +137,13 @@ final class UserAdminController extends Controller
             ->get();
 
         return response()->json([
-            'data' => $users->map(fn (User $user): array => $this->present($user))->all(),
+            'data' => $users->map(fn (User $user): array => $this->present($user, $request->user()))->all(),
             'meta' => [
                 'roles' => Role::query()->orderBy('sort_order')->get(['id', 'key', 'name', 'name_ar', 'is_system']),
-                'companies' => Company::query()->orderBy('sequence')->get(['id', 'name', 'display_name_override']),
+                // What this reader may open to somebody, which is what they hold.
+                'companies' => Company::query()
+                    ->when(! $request->user()->is_owner, static fn ($held) => $held->whereKey(CompanyContext::givenTo($request->user())))
+                    ->orderBy('sequence')->get(['id', 'name', 'display_name_override']),
                 // So the create form can state the minimum rather than discovering it from a
                 // rejection. A policy the person meets by trial and error is a policy that
                 // reads as an obstacle, which is the complaint note ٤ is about.
@@ -163,13 +167,13 @@ final class UserAdminController extends Controller
     {
         $user->loadMissing(['role.permissions', 'companies.connection', 'permissionOverrides']);
 
-        $rows = EffectivePermissions::for($user);
+        $rows = EffectivePermissions::for($user, $request->user());
 
         return response()->json([
             'data' => [
-                'user' => $this->present($user),
+                'user' => $this->present($user, $request->user()),
                 'permissions' => $rows,
-                'reach' => EffectivePermissions::reach($user),
+                'reach' => EffectivePermissions::reach($user, $request->user()),
             ],
             'meta' => [
                 'counts' => EffectivePermissions::summarise($rows),
@@ -191,9 +195,9 @@ final class UserAdminController extends Controller
      * Who may say yes today to what waits for a second person: everybody who holds a permission that
      * only an owner gives, permission by permission, and how they came by it.
      */
-    public function whoDecides(): JsonResponse
+    public function whoDecides(Request $request): JsonResponse
     {
-        $holders = WhoDecides::today();
+        $holders = WhoDecides::today($request->user());
 
         return response()->json([
             'data' => array_map(
@@ -286,7 +290,7 @@ final class UserAdminController extends Controller
             // Always sent, and it may be empty: a company opens its legal entity with it and has no
             // last day, so whoever is let into one legal entity by name and until a day holds none.
             'company_ids' => ['present', 'array'],
-            'company_ids.*' => [Rule::exists('companies', 'id')],
+            'company_ids.*' => self::companyRule($request->user()),
             'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
             'reporting_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
@@ -315,7 +319,7 @@ final class UserAdminController extends Controller
             $user->is_active = true;
             $user->save();
 
-            $user->companies()->sync($data['company_ids']);
+            $user->companies()->sync(self::numbers($data['company_ids']));
             $this->syncOverrides($user, $data['permission_overrides'] ?? []);
 
             /*
@@ -330,7 +334,7 @@ final class UserAdminController extends Controller
             $this->audit->log('admin.user_created', $user, context: [
                 'identifier' => $user->signInLabel(),
                 'role_id' => $user->role_id,
-                'company_ids' => $data['company_ids'],
+                'company_ids' => self::numbers($data['company_ids']),
                 'has_email' => $user->email !== null,
                 'must_change_password' => $user->must_change_password,
             ]);
@@ -343,7 +347,7 @@ final class UserAdminController extends Controller
             // chose. The owner knows what he typed, which is the whole point of the change,
             // and echoing it back would put it in a response body, a browser's memory and
             // possibly a log for no benefit at all.
-            'data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides'])),
+            'data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides']), $request->user()),
             'meta' => [
                 'note' => $user->must_change_password
                     ? 'Hand the password over. The account must change it at first sign-in and cannot reach anything else until it does.'
@@ -462,7 +466,7 @@ final class UserAdminController extends Controller
             'role_id' => ['sometimes', Rule::exists('roles', 'id')],
             'is_active' => ['sometimes', 'boolean'],
             'company_ids' => ['sometimes', 'array'],
-            'company_ids.*' => [Rule::exists('companies', 'id')],
+            'company_ids.*' => self::companyRule($request->user()),
             'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
             'reporting_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
@@ -532,7 +536,9 @@ final class UserAdminController extends Controller
 
             $user->save();
 
-            $lost = array_key_exists('company_ids', $data) ? $user->companies()->sync($data['company_ids'])['detached'] : [];
+            $lost = array_key_exists('company_ids', $data)
+                ? $user->companies()->sync(Escalation::companiesAfter($request->user(), self::numbers($data['company_ids']), $reached['admin.company_access_changed']))['detached']
+                : [];
 
             if (array_key_exists('permission_overrides', $data)) {
                 $this->syncOverrides($user, $data['permission_overrides']);
@@ -587,7 +593,7 @@ final class UserAdminController extends Controller
             $this->audit->log('admin.user_tokens_revoked', $user, context: ['reason' => 'access_changed']);
         }
 
-        return response()->json(['data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides']))]);
+        return response()->json(['data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides']), $request->user())]);
     }
 
     public function destroy(Request $request, User $user): JsonResponse
@@ -677,7 +683,7 @@ final class UserAdminController extends Controller
         });
 
         return response()->json([
-            'data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides'])),
+            'data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides']), $request->user()),
             'meta' => [
                 'temporary_password' => $temporaryPassword,
                 'note' => 'Shown once. The password the account had before it was deactivated no longer works, and this one must be changed at first sign-in.',
@@ -727,27 +733,29 @@ final class UserAdminController extends Controller
     }
 
     /**
-     * @param  list<string>  $keys
-     */
-    /**
      * Refuse any change that would hand out authority the person making it has not got.
      *
      * Two ways to walk up the ladder through this screen: assign somebody a role that holds
      * more than you do, or tick a permission override you do not hold — on a colleague, who
      * then tells you what it says, or on yourself. Both are closed here, and so is editing
-     * your own account's authority at all. The owner is outside the rule.
+     * your own account's authority at all. A company is authority as well: everything somebody
+     * may do, they may do there. The owner is outside the rule.
      *
      * @param  array<string, mixed>  $data
      */
     private function wouldEscalate(User $actor, array $data, ?User $subject): ?JsonResponse
     {
-        $touchesAuthority = array_key_exists('role_id', $data) || array_key_exists('permission_overrides', $data);
+        $had = $subject === null ? [] : self::reach($subject)['admin.company_access_changed'];
+        $asked = array_key_exists('company_ids', $data) ? self::numbers($data['company_ids']) : $had;
+        // A form sends the companies somebody has beside what was changed, and that changes none of them.
+        $otherCompanies = array_diff($asked, $had) !== [] || array_diff($had, Escalation::companiesAfter($actor, $asked, $had)) !== [];
+        $touchesAuthority = $otherCompanies || array_key_exists('role_id', $data) || array_key_exists('permission_overrides', $data);
 
         if ($touchesAuthority && Escalation::isOwnAuthority($actor, subject: $subject)) {
             return response()->json([
                 'error' => 'own_account',
-                'message' => 'You cannot change your own role or permissions. Ask the owner.',
-                'message_ar' => 'لا يمكنك تغيير دورك ولا صلاحياتك. اطلب ذلك من المالك.',
+                'message' => 'You cannot change your own role, permissions or companies. Ask the owner.',
+                'message_ar' => 'لا يمكنك تغيير دورك ولا صلاحياتك ولا الشركات المتاحة لك. اطلب ذلك من المالك.',
             ], 422);
         }
 
@@ -769,7 +777,22 @@ final class UserAdminController extends Controller
             return AuthorityRefusal::toGive($refused);
         }
 
-        return null;
+        return Escalation::companiesBeyond($actor, $asked, $had) === [] ? null : AuthorityRefusal::toOpenACompany();
+    }
+
+    /** @return list<mixed> an owner reaches every company there is, and is told of a number that is none */
+    private static function companyRule(User $actor): array
+    {
+        return $actor->is_owner ? ['integer', Rule::exists('companies', 'id')] : ['integer'];
+    }
+
+    /**
+     * @param  array<array-key, int|string>  $ids
+     * @return list<int>
+     */
+    private static function numbers(array $ids): array
+    {
+        return array_values(array_unique(array_map(intval(...), $ids)));
     }
 
     /**
@@ -901,7 +924,7 @@ final class UserAdminController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function present(User $user): array
+    private function present(User $user, User $reader): array
     {
         /*
          * What this account can actually reach, which for the owner is not what the pivot says.
@@ -929,6 +952,7 @@ final class UserAdminController extends Controller
                 ->orderBy('sequence')
                 ->get(['id', 'name', 'display_name_override'])
             : $user->companies;
+        $shown = CompanyContext::heldBy($reader, $companies->modelKeys());
 
         return [
             'id' => $user->id,
@@ -958,10 +982,12 @@ final class UserAdminController extends Controller
                 'name' => $user->role->name,
                 'name_ar' => $user->role->name_ar,
             ],
-            'companies' => $companies->map(fn (Company $c): array => [
+            'companies' => $companies->whereIn('id', $shown)->map(fn (Company $c): array => [
                 'id' => $c->id,
                 'name' => $c->displayName(),
             ])->values()->all(),
+            // How many more, which whoever reads this does not hold and is not told the names of.
+            'other_companies' => $companies->count() - count($shown),
             'implicit_companies' => $implicit,
             // Each with its direction, because a revoke and a grant look nothing alike to an
             // administrator and the flat list of keys could not tell them apart.

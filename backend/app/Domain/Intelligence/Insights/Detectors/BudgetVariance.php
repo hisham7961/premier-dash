@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetProgress;
+use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -169,6 +170,10 @@ final class BudgetVariance implements Detector
             'status' => $status,
             'spend' => $spend,
             'percent' => $percent,
+            // What an estimate rests on, said beside the figure and not left for the page.
+            'estimate' => $ratio->isEstimated() && $ratio->basisIn('en') !== null
+                ? ['en' => $ratio->basisIn('en'), 'ar' => $ratio->basisIn('ar') ?? $ratio->basisIn('en')]
+                : null,
             'currency' => $context->reportingCurrency,
             // The size of the effect, which for a spending budget is how far past the plan it is
             // and for an earning one is how far short. Both are a distance from a hundred, so one
@@ -259,6 +264,11 @@ final class BudgetVariance implements Detector
             // another's. The budget row's own id is deliberately not used: editing a budget would
             // then unfile a decision an owner had already taken about the same plan.
             subject: $subject['measure'].'/'.$subject['scope'].'/'.$subject['member_key'],
+            named: match ((string) $subject['scope']) {
+                BudgetScope::COMPANY => [['kind' => 'company', 'id' => (int) $subject['company_id'], 'name' => $what]],
+                BudgetScope::BRAND => [['kind' => 'brand', 'id' => (string) $subject['member_key'], 'name' => $what]],
+                default => [],
+            },
             // The budget's period, not the window the reader was looking through.
             period: ['start' => (string) $shape['start'], 'end' => (string) $shape['end']],
             action: [
@@ -285,6 +295,7 @@ final class BudgetVariance implements Detector
                         .'you are looking at.',
                     'ar' => 'مقيسة على فترة الميزانية كاملة، وقد تمتد خارج التواريخ التي تنظر فيها.',
                 ],
+                ...($finding['estimate'] === null ? [] : [$finding['estimate']]),
                 ...($over ? [] : [[
                     'en' => 'Pace is a straight line across the period, not a forecast of trading: '
                         .'a business whose work arrives at the end of a month is behind it all month.',

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\DataRooms;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Models\AdviserAssignment;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;
@@ -37,6 +39,7 @@ final class RoomGuests
         private readonly CapabilityStates $parts,
         private readonly LegalEntityContext $entities,
         private readonly AuditLogger $audit,
+        private readonly EngagementInForce $engagements,
     ) {}
 
     /**
@@ -58,6 +61,35 @@ final class RoomGuests
             return null;
         }
 
+        return $this->through($link, $inside);
+    }
+
+    /**
+     * The same for an adviser the room was assigned to, who is signed in and is told no word. They come in
+     * by the link that was made with the assignment, so the limits, the stamp and the count are the ones of
+     * every other guest. Whether the assignment stands has been asked by the caller.
+     *
+     * @template T
+     *
+     * @param  Closure(LegalDataRoomLink): T  $inside
+     * @return T|null
+     */
+    public function enterAssigned(AdviserAssignment $assignment, Closure $inside): mixed
+    {
+        $link = $assignment->roomLink;
+
+        return $link === null || (int) $link->legal_data_room_id !== (int) $assignment->subject_id
+            ? null : $this->engagements->asAGuest(fn (): mixed => $this->through($link, $inside));
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(LegalDataRoomLink): T  $inside
+     * @return T|null
+     */
+    private function through(LegalDataRoomLink $link, Closure $inside): mixed
+    {
         return $this->entities->runOnly((int) $link->legal_entity_id, function () use ($link, $inside): mixed {
             $why = $this->whyClosed($link);
 
