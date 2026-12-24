@@ -1,7 +1,7 @@
 {
     "data": [
         {
-            "id": 25,
+            "id": 1,
             "kind": "say_one_price",
             "area": "site",
             "priority": 1,
@@ -58,7 +58,7 @@
                 ]
             },
             "place": {
-                "id": 54,
+                "id": 1,
                 "kind": "site",
                 "host": "rosalie.example.test"
             },
@@ -66,7 +66,7 @@
                 "offer:1"
             ],
             "finding_ids": [
-                23
+                2
             ],
             "mention_id": null,
             "asks_the_law": false,
@@ -86,7 +86,7 @@
             "because": null
         },
         {
-            "id": 26,
+            "id": 2,
             "kind": "repair_pages",
             "area": "site",
             "priority": 2,
@@ -143,13 +143,13 @@
                 ]
             },
             "place": {
-                "id": 54,
+                "id": 1,
                 "kind": "site",
                 "host": "rosalie.example.test"
             },
             "offers": [],
             "finding_ids": [
-                22
+                1
             ],
             "mention_id": null,
             "asks_the_law": false,
@@ -169,7 +169,7 @@
             "because": null
         },
         {
-            "id": 27,
+            "id": 3,
             "kind": "ask_about_claims",
             "area": "site",
             "priority": 2,
@@ -181,8 +181,8 @@
             "why": [
                 {
                     "key": "strategy_presence.found.claim_for_the_law",
-                    "text": "The page speaks of an effect on health: \"It cures eczema within a week.\". May it be said like this?",
-                    "text_ar": "تتحدث الصفحة عن أثر على الصحة: «It cures eczema within a week.». هل يجوز قول ذلك بهذه الصيغة؟"
+                    "text": "The page speaks of an effect on health: \"It cures eczema within a week\". May it be said like this?",
+                    "text_ar": "تتحدث الصفحة عن أثر على الصحة: «It cures eczema within a week». هل يجوز قول ذلك بهذه الصيغة؟"
                 }
             ],
             "supposed_effect": {
@@ -226,13 +226,13 @@
                 ]
             },
             "place": {
-                "id": 54,
+                "id": 1,
                 "kind": "site",
                 "host": "rosalie.example.test"
             },
             "offers": [],
             "finding_ids": [
-                26
+                5
             ],
             "mention_id": null,
             "asks_the_law": true,
@@ -252,7 +252,7 @@
             "because": null
         },
         {
-            "id": 37,
+            "id": 13,
             "kind": "look_into_a_mention",
             "area": "reputation",
             "priority": 2,
@@ -316,7 +316,7 @@
             "place": null,
             "offers": [],
             "finding_ids": [],
-            "mention_id": 14,
+            "mention_id": 1,
             "asks_the_law": true,
             "law_link": null,
             "draft": null,
@@ -334,7 +334,7 @@
             "because": null
         },
         {
-            "id": 38,
+            "id": 14,
             "kind": "look_into_a_mention",
             "area": "reputation",
             "priority": 2,
@@ -387,7 +387,7 @@
             "place": null,
             "offers": [],
             "finding_ids": [],
-            "mention_id": 17,
+            "mention_id": 4,
             "asks_the_law": false,
             "law_link": null,
             "draft": null,
@@ -405,7 +405,7 @@
             "because": null
         },
         {
-            "id": 45,
+            "id": 21,
             "kind": "answer_a_concern",
             "area": "reputation",
             "priority": 2,
@@ -489,7 +489,7 @@
             "because": null
         },
         {
-            "id": 30,
+            "id": 6,
             "kind": "show_offers",
             "area": "content",
             "priority": 2,
@@ -581,7 +581,7 @@
             "because": null
         },
         {
-            "id": 28,
+            "id": 4,
             "kind": "say_what_sets_apart",
             "area": "site",
             "priority": 3,
@@ -638,7 +638,7 @@
                 ]
             },
             "place": {
-                "id": 54,
+                "id": 1,
                 "kind": "site",
                 "host": "rosalie.example.test"
             },
@@ -646,7 +646,7 @@
                 "offer:1"
             ],
             "finding_ids": [
-                24
+                3
             ],
             "mention_id": null,
             "asks_the_law": false,
@@ -679,7 +679,7 @@
             "because": null
         },
         {
-            "id": 29,
+            "id": 5,
             "kind": "check_the_range",
             "area": "site",
             "priority": 3,
@@ -736,7 +736,7 @@
                 ]
             },
             "place": {
-                "id": 54,
+                "id": 1,
                 "kind": "site",
                 "host": "rosalie.example.test"
             },
@@ -744,7 +744,7 @@
                 "offer:2"
             ],
             "finding_ids": [
-                25
+                4
             ],
             "mention_id": null,
             "asks_the_law": false,

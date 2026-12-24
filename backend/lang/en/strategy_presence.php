@@ -175,7 +175,7 @@ return [
             'content' => ':some of :of things that a page can say of itself are said: a description, that it fits a telephone, its price as data, the rules of the shop.',
             'rhythm' => 'Something was published in :some of :of weeks.',
             'feedback' => 'The middle of :count ratings that were seen, none of them chosen.',
-            'position' => 'In :some of :of measures we stand at least as well as the middle of up to :peers competitors.',
+            'position' => 'In :some of :of measures we stand at least as well as the middle of the competitors that were read. At most :peers of them have a measure.',
         ],
         'unknown' => [
             'no_address' => 'The profile names no address.', 'not_looked_at' => 'No address was looked at in the last days.', 'no_site' => 'The profile names no site.', 'not_walked' => 'The site was not gone through yet.', 'site_not_read' => 'The site did not allow us to read it.',

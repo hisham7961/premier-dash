@@ -86,7 +86,7 @@ final class PresenceAnswer
             'id' => (int) $one->id, 'address' => $one->address, 'title' => $one->title, 'format' => ['value' => $one->format, 'label' => Said::of('strategy_presence.formats.'.$one->format)], 'language' => $one->language,
             'topics' => array_map(static fn (string $topic): array => ['value' => $topic, 'label' => Said::of('strategy_presence.topics.'.$topic)], $one->topics), 'offers' => $one->offer_keys, 'published_on' => $one->published_on?->toDateString(),
             // One that is not in the list was not shown. It is no nought.
-            'figures' => $figures === [] ? new \stdClass : $figures,
+            'figures' => $figures === [] ? new \stdClass : array_map(self::written(...), $figures),
         ];
     }
 
@@ -100,8 +100,14 @@ final class PresenceAnswer
             'id' => (int) $one->id, 'kind' => $one->kind, 'file_name' => $one->file_name, 'is_file_kept' => $one->attachment_id !== null, 'taken_from' => $one->taken_from, 'days_from' => $one->days_from?->toDateString(), 'days_to' => $one->days_to?->toDateString(),
             'rows' => $one->rows, 'taken' => $one->taken, 'left_out' => $one->left_out, 'problems' => array_map(static fn (array $row): array => ['line' => $row['line'], 'column' => $row['column'], 'said' => Said::of('strategy_presence.row_problems.'.$row['code'])], $one->problems),
             'brought_by' => $one->broughtBy?->name, 'brought_at' => $one->created_at->toIso8601String(),
-            'totals' => array_map(static fn (array $row): array => ['label' => Said::of('strategy_presence.metrics.'.$row['metric']), ...$row], $totals),
+            'totals' => array_map(static fn (array $row): array => ['label' => Said::of('strategy_presence.metrics.'.$row['metric']), ...self::written($row)], $totals),
         ];
+    }
+
+    /** An amount with the places of its currency, and a count without any. @param  array<string, mixed>  $row @return array<string, mixed> */
+    private static function written(array $row): array
+    {
+        return [...$row, 'value' => $row['currency'] === null ? Written::plain((string) $row['value']) : Written::amount((string) $row['value'], $row['currency'])];
     }
 
     /** @return array<string, mixed> */

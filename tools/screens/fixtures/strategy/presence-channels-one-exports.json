@@ -1,80 +1,80 @@
 {
-    "data": [
+  "data": [
+    {
+      "id": 2,
+      "kind": "feedback",
+      "file_name": "feedback.csv",
+      "is_file_kept": false,
+      "taken_from": "Comments of May",
+      "days_from": null,
+      "days_to": null,
+      "rows": 5,
+      "taken": 5,
+      "left_out": [
+        "Name"
+      ],
+      "problems": [],
+      "brought_by": "Noura Invented",
+      "brought_at": "2027-06-14T06:00:00+00:00",
+      "totals": []
+    },
+    {
+      "id": 1,
+      "kind": "figures",
+      "file_name": "figures.csv",
+      "is_file_kept": true,
+      "taken_from": "Statistics of the account",
+      "days_from": "2027-05-01",
+      "days_to": "2027-05-02",
+      "rows": 3,
+      "taken": 2,
+      "left_out": [
+        "Username"
+      ],
+      "problems": [
         {
-            "id": 4,
-            "kind": "feedback",
-            "file_name": "feedback.csv",
-            "is_file_kept": false,
-            "taken_from": "Comments of May",
-            "days_from": null,
-            "days_to": null,
-            "rows": 5,
-            "taken": 5,
-            "left_out": [
-                "Name"
-            ],
-            "problems": [],
-            "brought_by": "Test User 92",
-            "brought_at": "2027-06-14T06:00:00+00:00",
-            "totals": []
+          "line": 4,
+          "column": "day",
+          "said": {
+            "key": "strategy_presence.row_problems.day_not_clear",
+            "text": "The day cannot be read for certain. Write it as 2026-01-31.",
+            "text_ar": "لا يمكن قراءة اليوم على وجه اليقين. اكتبه هكذا: 2026-01-31."
+          }
+        }
+      ],
+      "brought_by": "Noura Invented",
+      "brought_at": "2027-06-14T06:00:00+00:00",
+      "totals": [
+        {
+          "label": {
+            "key": "strategy_presence.metrics.likes",
+            "text": "Likes",
+            "text_ar": "الإعجابات"
+          },
+          "metric": "likes",
+          "value": "95",
+          "currency": null,
+          "days": 2,
+          "is_the_last": false
         },
         {
-            "id": 3,
-            "kind": "figures",
-            "file_name": "figures.csv",
-            "is_file_kept": true,
-            "taken_from": "Statistics of the account",
-            "days_from": "2027-05-01",
-            "days_to": "2027-05-02",
-            "rows": 3,
-            "taken": 2,
-            "left_out": [
-                "Username"
-            ],
-            "problems": [
-                {
-                    "line": 4,
-                    "column": "day",
-                    "said": {
-                        "key": "strategy_presence.row_problems.day_not_clear",
-                        "text": "The day cannot be read for certain. Write it as 2026-01-31.",
-                        "text_ar": "لا يمكن قراءة اليوم على وجه اليقين. اكتبه هكذا: 2026-01-31."
-                    }
-                }
-            ],
-            "brought_by": "Test User 92",
-            "brought_at": "2027-06-14T06:00:00+00:00",
-            "totals": [
-                {
-                    "label": {
-                        "key": "strategy_presence.metrics.likes",
-                        "text": "Likes",
-                        "text_ar": "الإعجابات"
-                    },
-                    "metric": "likes",
-                    "value": "95",
-                    "currency": null,
-                    "days": 2,
-                    "is_the_last": false
-                },
-                {
-                    "label": {
-                        "key": "strategy_presence.metrics.reach",
-                        "text": "People reached",
-                        "text_ar": "من وصل إليهم"
-                    },
-                    "metric": "reach",
-                    "value": "1200",
-                    "currency": null,
-                    "days": 1,
-                    "is_the_last": false
-                }
-            ]
+          "label": {
+            "key": "strategy_presence.metrics.reach",
+            "text": "People reached",
+            "text_ar": "من وصل إليهم"
+          },
+          "metric": "reach",
+          "value": "1200",
+          "currency": null,
+          "days": 1,
+          "is_the_last": false
         }
-    ],
-    "meta": {
-        "total": 2,
-        "page": 1,
-        "pages": 1
+      ]
     }
+  ],
+  "meta": {
+    "total": 2,
+    "page": 1,
+    "pages": 1
+  }
 }

@@ -57,6 +57,7 @@ final class ChannelsTest extends TestCase
         $posts = $this->say('GET', "channels/{$films->id}/posts")->assertOk()->assertJsonCount(4, 'data')->json('data');
         $this->assertSame(['offer:1'], $posts[0]['offers']);
         $this->assertSame([], $posts[2]['figures']);
+        $this->assertSame(['40', null], [$posts[0]['figures']['views']['value'], $posts[0]['figures']['views']['currency']]);
 
         $pictures = $this->placeOf('instagram');
         $this->say('GET', "channels/{$pictures->id}")->assertOk()->assertJsonPath('data.rhythm', null)->assertJsonPath('data.why_not_read.text', __('strategy_presence.channel.only_with_an_account', locale: 'en'))->assertJsonPath('data.reactions', []);
@@ -101,6 +102,9 @@ final class ChannelsTest extends TestCase
         $this->assertSame(['1200', '95'], [$totals['reach']['value'], $totals['likes']['value']]);
         $this->assertArrayNotHasKey('spend', $totals->all());
         $this->assertSame('5.5', $this->unattended($this->ours, static fn (): string => (string) BigDecimal::of(StrategyChannelFigure::query()->whateverItNeeds()->where('metric', 'spend')->sum('value'))->strippedOfTrailingZeros()));
+        // Whoever may see money sees it with the three places of its currency.
+        $this->insider = $this->letInto($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE, P::STRATEGY_PREPARE], [$this->books['ours']->id]));
+        $this->assertSame(['5.500', 'KWD'], array_values(array_intersect_key(collect($this->say('GET', "channels/{$pictures->id}/exports")->assertOk()->json('data.0.totals'))->keyBy('metric')['spend'], ['value' => 1, 'currency' => 1])));
         $this->assertStringNotContainsString('somebody', json_encode(DB::table('strategy_channel_imports')->get()).json_encode(DB::table('strategy_social_posts')->get()));
         $bring('figures', $table)->assertStatus(409)->assertJsonPath('problems.0', 'brought_before');
         $this->say('GET', "channels/{$pictures->id}")->assertOk()->assertJsonPath('data.not_known', [])->assertJsonPath('data.own_statistics.taken_from', 'Statistics of the account');

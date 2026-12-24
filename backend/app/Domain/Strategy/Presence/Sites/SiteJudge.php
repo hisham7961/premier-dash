@@ -298,13 +298,13 @@ final readonly class SiteJudge
 
         foreach ($read as $one) {
             foreach ($one->found['claims'] ?? [] as $claim) {
-                $all[] = $this->draft('claim_for_the_law', Severity::MEDIUM, Finding::QUESTION, ['topic' => Said::of('strategy_presence.claims.'.$claim['topic']), 'words' => $claim['words']],
+                $all[] = $this->draft('claim_for_the_law', Severity::MEDIUM, Finding::QUESTION, ['topic' => Said::of('strategy_presence.claims.'.$claim['topic']), 'words' => rtrim($claim['words'], ' .')],
                     Confidence::MEDIUM, 'words_were_found', $one, subject: $claim['topic'], asksTheLaw: true, country: $one->found['market'] ?? null);
             }
 
             foreach ($one->found['roles'] ?? [] as $role) {
                 if ($role['topic'] === 'exclusive_distributor' && ! $exclusive && $who->brands() !== []) {
-                    $all[] = $this->draft('claims_a_role_the_profile_has_not', Severity::HIGH, Finding::QUESTION, ['words' => $role['words']], Confidence::MEDIUM, 'words_were_found', $one, subject: $role['topic'], asksTheLaw: true);
+                    $all[] = $this->draft('claims_a_role_the_profile_has_not', Severity::HIGH, Finding::QUESTION, ['words' => rtrim($role['words'], ' .')], Confidence::MEDIUM, 'words_were_found', $one, subject: $role['topic'], asksTheLaw: true);
                 }
             }
         }

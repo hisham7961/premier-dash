@@ -1,6 +1,6 @@
 {
     "data": {
-        "id": 23,
+        "id": 2,
         "kind": "price_differs",
         "severity": "high",
         "nature": {
@@ -30,7 +30,7 @@
         "offer": "offer:1",
         "country": null,
         "place": {
-            "id": 54,
+            "id": 1,
             "host": "rosalie.example.test"
         },
         "asks_the_law": false,
@@ -49,6 +49,6 @@
         "decided_by": null,
         "decided_at": null,
         "because": null,
-        "link": "/strategy/presence/54?finding=23"
+        "link": "/strategy/presence/1?finding=2"
     }
 }

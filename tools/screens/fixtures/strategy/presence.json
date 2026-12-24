@@ -18,7 +18,7 @@
         },
         "sites": [
             {
-                "id": 54,
+                "id": 1,
                 "kind": {
                     "value": "site",
                     "label": {
@@ -61,7 +61,7 @@
         ],
         "channels": [
             {
-                "id": 55,
+                "id": 2,
                 "kind": {
                     "value": "youtube",
                     "label": {
@@ -89,7 +89,7 @@
                 "why_not_read": null
             },
             {
-                "id": 56,
+                "id": 3,
                 "kind": {
                     "value": "instagram",
                     "label": {

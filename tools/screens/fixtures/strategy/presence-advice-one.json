@@ -1,150 +1,173 @@
 {
-    "data": {
-        "id": 25,
-        "kind": "say_one_price",
-        "area": "site",
-        "priority": 1,
+  "data": {
+    "id": 1,
+    "kind": "say_one_price",
+    "area": "site",
+    "priority": 1,
+    "said": {
+      "key": "strategy_presence.advice.say_one_price.said",
+      "text": "Bring the prices on rosalie.example.test and in the catalogue together",
+      "text_ar": "وحّد الأسعار بين rosalie.example.test والكتالوج"
+    },
+    "why": [
+      {
+        "key": "strategy_presence.found.price_differs",
+        "text": "Rose shampoo 250 ml is shown at 2.900 KWD and stands in the catalogue at 2.500 KWD since 2027-05-01.",
+        "text_ar": "يظهر شامبو الورد 250 مل بسعر 2.900 KWD، وسعره في الكتالوج 2.500 KWD منذ 2027-05-01."
+      }
+    ],
+    "supposed_effect": {
+      "key": "strategy_presence.advice.say_one_price.supposed",
+      "text": "Fewer people should break off or complain, because they find the price they were told.",
+      "text_ar": "يُفترض أن يقل من يتوقف عن الشراء أو يشتكي، لأنه يجد السعر الذي قيل له."
+    },
+    "effort": {
+      "value": "small",
+      "label": {
+        "key": "strategy_presence.efforts.small",
+        "text": "Little work",
+        "text_ar": "عمل قليل"
+      }
+    },
+    "how_to_measure": {
+      "key": "strategy_presence.advice.say_one_price.measure",
+      "text": "Whether the finding is gone after the next reading.",
+      "text_ar": "هل تختفي الملاحظة بعد القراءة القادمة."
+    },
+    "steps": [
+      {
+        "key": "strategy_presence.advice.say_one_price.step_1",
+        "text": "Decide which of the two prices is right.",
+        "text_ar": "قرر أي السعرين صحيح."
+      },
+      {
+        "key": "strategy_presence.advice.say_one_price.step_2",
+        "text": "Correct the other, and the date until which it is valid.",
+        "text_ar": "صحّح الآخر، ومعه تاريخ سريانه."
+      }
+    ],
+    "confidence": {
+      "level": "high",
+      "because": [
+        {
+          "key": "strategy_presence.sure.both_were_read",
+          "text": "The page and the catalogue name the same article, and both amounts were read.",
+          "text_ar": "تذكر الصفحة والكتالوج الصنف نفسه، وقُرئ المبلغان."
+        }
+      ]
+    },
+    "place": {
+      "id": 1,
+      "kind": "site",
+      "host": "rosalie.example.test"
+    },
+    "offers": [
+      "offer:1"
+    ],
+    "finding_ids": [
+      2
+    ],
+    "mention_id": null,
+    "asks_the_law": false,
+    "law_link": null,
+    "draft": {
+      "text": "Do you know Rose shampoo 250 ml? No added colour. Ask us, or see it on our site.",
+      "language": "en",
+      "by": {
+        "value": "pattern",
+        "label": {
+          "key": "strategy_presence.draft_by.pattern",
+          "text": "Put together from the profile",
+          "text_ar": "جُمعت من ملف الشركة"
+        }
+      },
+      "person": null,
+      "is_published": false
+    },
+    "state": {
+      "value": "proposed",
+      "label": {
+        "key": "strategy_presence.advice_states.proposed",
+        "text": "Proposed",
+        "text_ar": "مقترحة"
+      }
+    },
+    "worked_on": "2027-06-14",
+    "decided_by": null,
+    "decided_at": null,
+    "because": null,
+    "findings": [
+      {
+        "id": 2,
+        "kind": "price_differs",
+        "severity": "high",
+        "nature": {
+          "value": "fact",
+          "label": {
+            "key": "strategy_presence.natures.fact",
+            "text": "Fact",
+            "text_ar": "حقيقة"
+          }
+        },
         "said": {
-            "key": "strategy_presence.advice.say_one_price.said",
-            "text": "Bring the prices on rosalie.example.test and in the catalogue together",
-            "text_ar": "وحّد الأسعار بين rosalie.example.test والكتالوج"
+          "key": "strategy_presence.found.price_differs",
+          "text": "Rose shampoo 250 ml is shown at 2.900 KWD and stands in the catalogue at 2.500 KWD since 2027-05-01.",
+          "text_ar": "يظهر شامبو الورد 250 مل بسعر 2.900 KWD، وسعره في الكتالوج 2.500 KWD منذ 2027-05-01."
         },
-        "why": [
-            {
-                "key": "strategy_presence.found.price_differs",
-                "text": "Rose shampoo 250 ml is shown at 2.900 KWD and stands in the catalogue at 2.500 KWD since 2027-05-01.",
-                "text_ar": "يظهر شامبو الورد 250 مل بسعر 2.900 KWD، وسعره في الكتالوج 2.500 KWD منذ 2027-05-01."
-            }
-        ],
-        "supposed_effect": {
-            "key": "strategy_presence.advice.say_one_price.supposed",
-            "text": "Fewer people should break off or complain, because they find the price they were told.",
-            "text_ar": "يُفترض أن يقل من يتوقف عن الشراء أو يشتكي، لأنه يجد السعر الذي قيل له."
-        },
-        "effort": {
-            "value": "small",
-            "label": {
-                "key": "strategy_presence.efforts.small",
-                "text": "Little work",
-                "text_ar": "عمل قليل"
-            }
-        },
-        "how_to_measure": {
-            "key": "strategy_presence.advice.say_one_price.measure",
-            "text": "Whether the finding is gone after the next reading.",
-            "text_ar": "هل تختفي الملاحظة بعد القراءة القادمة."
-        },
-        "steps": [
-            {
-                "key": "strategy_presence.advice.say_one_price.step_1",
-                "text": "Decide which of the two prices is right.",
-                "text_ar": "قرر أي السعرين صحيح."
-            },
-            {
-                "key": "strategy_presence.advice.say_one_price.step_2",
-                "text": "Correct the other, and the date until which it is valid.",
-                "text_ar": "صحّح الآخر، ومعه تاريخ سريانه."
-            }
-        ],
         "confidence": {
-            "level": "high",
-            "because": [
-                {
-                    "key": "strategy_presence.sure.both_were_read",
-                    "text": "The page and the catalogue name the same article, and both amounts were read.",
-                    "text_ar": "تذكر الصفحة والكتالوج الصنف نفسه، وقُرئ المبلغان."
-                }
-            ]
+          "level": "high",
+          "because": [
+            {
+              "key": "strategy_presence.sure.both_were_read",
+              "text": "The page and the catalogue name the same article, and both amounts were read.",
+              "text_ar": "تذكر الصفحة والكتالوج الصنف نفسه، وقُرئ المبلغان."
+            }
+          ]
         },
+        "address": "https://rosalie.example.test/products/rose",
+        "offer": "offer:1",
+        "country": null,
         "place": {
-            "id": 54,
-            "kind": "site",
-            "host": "rosalie.example.test"
+          "id": 1,
+          "host": "rosalie.example.test"
         },
-        "offers": [
-            "offer:1"
-        ],
-        "finding_ids": [
-            23
-        ],
-        "mention_id": null,
         "asks_the_law": false,
         "law_link": null,
-        "draft": null,
         "state": {
-            "value": "proposed",
-            "label": {
-                "key": "strategy_presence.advice_states.proposed",
-                "text": "Proposed",
-                "text_ar": "مقترحة"
-            }
+          "value": "open",
+          "label": {
+            "key": "strategy_presence.finding_states.open",
+            "text": "Open",
+            "text_ar": "مفتوحة"
+          }
         },
-        "worked_on": "2027-06-14",
+        "first_seen_on": "2027-06-07",
+        "last_seen_on": "2027-06-14",
+        "cleared_on": null,
         "decided_by": null,
         "decided_at": null,
         "because": null,
-        "findings": [
-            {
-                "id": 23,
-                "kind": "price_differs",
-                "severity": "high",
-                "nature": {
-                    "value": "fact",
-                    "label": {
-                        "key": "strategy_presence.natures.fact",
-                        "text": "Fact",
-                        "text_ar": "حقيقة"
-                    }
-                },
-                "said": {
-                    "key": "strategy_presence.found.price_differs",
-                    "text": "Rose shampoo 250 ml is shown at 2.900 KWD and stands in the catalogue at 2.500 KWD since 2027-05-01.",
-                    "text_ar": "يظهر شامبو الورد 250 مل بسعر 2.900 KWD، وسعره في الكتالوج 2.500 KWD منذ 2027-05-01."
-                },
-                "confidence": {
-                    "level": "high",
-                    "because": [
-                        {
-                            "key": "strategy_presence.sure.both_were_read",
-                            "text": "The page and the catalogue name the same article, and both amounts were read.",
-                            "text_ar": "تذكر الصفحة والكتالوج الصنف نفسه، وقُرئ المبلغان."
-                        }
-                    ]
-                },
-                "address": "https://rosalie.example.test/products/rose",
-                "offer": "offer:1",
-                "country": null,
-                "place": {
-                    "id": 54,
-                    "host": "rosalie.example.test"
-                },
-                "asks_the_law": false,
-                "law_link": null,
-                "state": {
-                    "value": "open",
-                    "label": {
-                        "key": "strategy_presence.finding_states.open",
-                        "text": "Open",
-                        "text_ar": "مفتوحة"
-                    }
-                },
-                "first_seen_on": "2027-06-07",
-                "last_seen_on": "2027-06-14",
-                "cleared_on": null,
-                "decided_by": null,
-                "decided_at": null,
-                "because": null,
-                "link": "/strategy/presence/54?finding=23"
-            }
-        ],
-        "tasks": []
-    },
-    "meta": {
-        "called": {
-            "offer:1": {
-                "name": "Rose shampoo 250 ml",
-                "name_ar": "شامبو الورد 250 مل"
-            }
-        }
+        "link": "/strategy/presence/1?finding=2"
+      }
+    ],
+    "tasks": [
+      {
+        "id": 31,
+        "kind": "strategy.presence.advice",
+        "title": "Bring the prices on rosalie.example.test and in the catalogue together",
+        "state": "open",
+        "assigned_to": "Noura Invented",
+        "target_on": "2027-06-30",
+        "is_mine": false
+      }
+    ]
+  },
+  "meta": {
+    "called": {
+      "offer:1": {
+        "name": "Rose shampoo 250 ml",
+        "name_ar": "شامبو الورد 250 مل"
+      }
     }
+  }
 }
