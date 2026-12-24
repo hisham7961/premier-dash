@@ -152,12 +152,9 @@ mixin _Asks<T, W extends StatefulWidget> on State<W>, FollowsReading<W> {
         _isEarlier = false;
       });
       answered(value);
-    } on ApiException catch (cause) {
-      if (!mounted || generation != _generation) return;
-      _hasFailed(cause);
     } catch (cause) {
       if (!mounted || generation != _generation) return;
-      _hasFailed(ApiException(status: 500, code: 'client', message: '$cause'));
+      _hasFailed(refusalIn(cause) ?? ApiException(status: 500, code: 'client', message: '$cause'));
     }
   }
 

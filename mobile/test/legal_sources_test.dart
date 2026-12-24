@@ -796,6 +796,29 @@ void main() {
     expect(page.says('reading it has to be allowed again.'), isTrue);
   });
 
+  testWidgets('a form whose choices the server refuses says so in its place', (tester) async {
+    final page = await _one(
+      tester,
+      permissions: _keeps,
+      answer: wholeSource(),
+      more: {
+        '/legal/sources/coverage': {
+          'data': [placeOnRecord()],
+        },
+        '/legal/authorities': (
+          403,
+          {
+            'code': 'forbidden',
+            'message': 'The authorities are not open to you.',
+            'message_ar': 'الجهات ليست متاحة لك.',
+          },
+        ),
+      },
+    );
+    await page.tap('Correct');
+    expect(page.lines, contains('The authorities are not open to you.'));
+  });
+
   testWidgets('a link to a source or to a changed text opens its page', (tester) async {
     for (final (link, title) in const [
       ('/legal/sources/21', 'Source'),

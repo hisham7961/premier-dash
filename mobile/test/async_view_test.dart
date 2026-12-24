@@ -320,6 +320,22 @@ void main() {
       expect(find.text('Try again'), findsNothing, reason: 'it would be refused again');
     });
 
+    test('questions asked together end with the answer that decides what may stay', () async {
+      ApiException answer(int status, [String code = 'x']) =>
+          ApiException(status: status, code: code, message: code);
+      Future<ApiException?> ended(Future<Object?> asked) =>
+          asked.then<ApiException?>((_) => null, onError: (Object cause) => refusalIn(cause));
+      Future<int> no(Object cause) => Future.error(cause);
+      final yes = Future.value(1);
+
+      expect((await ended((yes, no(answer(403))).wait))!.isForbidden, isTrue);
+      expect((await ended((no(answer(500)), no(answer(403))).wait))!.isForbidden, isTrue);
+      expect((await ended((no(answer(422)), yes, yes).wait))!.isValidation, isTrue);
+      expect((await ended([yes, no(answer(404))].wait))!.status, 404);
+      expect(await ended((no(StateError('ours')), no(answer(500))).wait), isNull);
+      expect(await ended(no(StateError('ours'))), isNull);
+    });
+
     testWidgets('they go on saying that they were not refreshed while it is tried again', (
       tester,
     ) async {
