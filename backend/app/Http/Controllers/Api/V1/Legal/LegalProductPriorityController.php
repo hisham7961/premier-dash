@@ -5,14 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Products\ProductOutlook;
 use App\Domain\Legal\Products\ProductsToSeeTo;
+use App\Domain\Legal\Tower\RestsOn;
+use App\Domain\Support\KeptAnswer;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\Company;
+use App\Models\InventoryThreshold;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\ProductClassification;
+use App\Models\ProductComplianceProfile;
+use App\Models\ProductComplianceRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,7 +37,13 @@ final class LegalProductPriorityController extends Controller
     /** What a page shows before somebody asks for more. */
     private const SHOWN = 5;
 
-    public function index(Request $request, CompanyContext $scope, ProductsToSeeTo $first): JsonResponse
+    /** What the list rests on besides the law, the companies and their books: the files of the products and the stock rules. */
+    public const BESIDES = [
+        'of_a_company' => [ProductComplianceProfile::class, ProductComplianceRecord::class, ProductClassification::class],
+        'of_everybody' => [InventoryThreshold::class],
+    ];
+
+    public function index(Request $request, CompanyContext $scope, LegalEntityContext $entities, ProductsToSeeTo $first, RestsOn $rests): JsonResponse
     {
         $data = $request->validate([
             'legal_entity_id' => ['sometimes', 'nullable', 'integer'],
@@ -47,17 +61,27 @@ final class LegalProductPriorityController extends Controller
         $companies = $scope->companies();
         $asOf = LegalProductController::asOf($data, $entity);
 
-        $accounts = $first->of(
-            $entity === null ? $companies : $companies->whereIn('id', EntityBooks::verifiedCompanies($entity)),
+        $limit = (int) ($data['limit'] ?? self::SHOWN);
+        $of = $entity === null ? $companies : $companies->whereIn('id', EntityBooks::verifiedCompanies($entity));
+
+        // A year of sales, the stock and what each market asks for are behind it, so it is kept until any of them changes.
+        [$answer, $at] = KeptAnswer::of('products-to-see-to', implode('|', [
+            $rests->behind(
+                $of->map(static fn (Company $one): int => (int) $one->id)->values()->all(), $request->user(), self::BESIDES,
+                $entity === null ? $entities->ids() : [(int) $entity->id],
+            ),
+            $entity?->id, $data['jurisdiction_id'] ?? '', $data['as_of'] ?? '', $asOf->toDateString(), BusinessTime::today()->toDateString(), $limit,
+        ]), static fn (): string => json_encode(array_map(self::account(...), $first->of(
+            $of,
             $entity,
             isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null,
             isset($data['as_of']) ? $asOf : null,
-            (int) ($data['limit'] ?? self::SHOWN),
-        );
+            $limit,
+        )), JSON_THROW_ON_ERROR));
 
         return response()->json([
-            'data' => array_map(self::account(...), $accounts),
-            'meta' => ['as_of' => $asOf->toDateString(), 'most' => ProductsToSeeTo::MOST],
+            'data' => json_decode($answer, flags: JSON_THROW_ON_ERROR),
+            'meta' => ['as_of' => $asOf->toDateString(), 'most' => ProductsToSeeTo::MOST, 'worked_out_at' => $at],
         ]);
     }
 

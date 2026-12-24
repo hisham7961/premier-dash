@@ -39,6 +39,9 @@ use JsonSerializable;
  */
 final class CashFlowStatement implements JsonSerializable
 {
+    /** Under which a figure stands among what is kept. */
+    private const A_FIGURE = '#figure';
+
     /**
      * @param  list<array<string, mixed>>  $buckets
      * @param  list<array<string, mixed>>  $shortfalls
@@ -64,6 +67,7 @@ final class CashFlowStatement implements JsonSerializable
         public readonly array $warnings,
         public readonly string $stratum,
         public readonly array $inputs,
+        public readonly ?string $workedOutAt = null,
     ) {}
 
     /**
@@ -222,6 +226,40 @@ final class CashFlowStatement implements JsonSerializable
         );
     }
 
+    /**
+     * Everything of it but the days it was asked for, as plain data to be kept.
+     *
+     * @return array<string, mixed>
+     */
+    public function toKept(): array
+    {
+        return self::plain(array_diff_key(get_object_vars($this), ['horizon' => true, 'workedOutAt' => true]));
+    }
+
+    /** @param  array<string, mixed>  $kept */
+    public static function fromKept(array $kept, Horizon $horizon, string $workedOutAt): self
+    {
+        return new self(...self::figures($kept), horizon: $horizon, workedOutAt: $workedOutAt);
+    }
+
+    private static function plain(mixed $value): mixed
+    {
+        return match (true) {
+            $value instanceof Metric => [self::A_FIGURE => $value->toKept()],
+            is_array($value) => array_map(self::plain(...), $value),
+            default => $value,
+        };
+    }
+
+    private static function figures(mixed $kept): mixed
+    {
+        return match (true) {
+            ! is_array($kept) => $kept,
+            isset($kept[self::A_FIGURE]) => Metric::fromKept($kept[self::A_FIGURE]),
+            default => array_map(self::figures(...), $kept),
+        };
+    }
+
     /** Whether the statement ever goes below nothing on the records alone. §35's liquidity warning. */
     public function hasShortfall(): bool
     {
@@ -277,6 +315,8 @@ final class CashFlowStatement implements JsonSerializable
             'stratum_label' => Stratum::labels()[$this->stratum] ?? null,
             'stratum_definition' => Stratum::definitions()[$this->stratum] ?? null,
             'inputs' => $this->inputs,
+            // Null where it was worked out for this answer alone.
+            'worked_out_at' => $this->workedOutAt,
         ];
     }
 }

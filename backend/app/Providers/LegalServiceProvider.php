@@ -23,6 +23,7 @@ use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
+use App\Domain\Intelligence\CashFlow\CashRestsOn;
 use App\Domain\Intelligence\CashFlow\LegalPaymentSource;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
@@ -138,6 +139,7 @@ use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\TaxInThreePlaces;
 use App\Providers\Legal\TaxLinesOfTheBooks;
 use App\Providers\Legal\TradeInProducts;
+use App\Providers\Legal\WhatCashRestsOn;
 use App\Providers\Legal\WhatIsThere;
 use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
@@ -216,6 +218,7 @@ class LegalServiceProvider extends ServiceProvider
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
         $this->app->bind(LegalPaymentSource::class, LegalCostsInCash::class);
+        $this->app->bind(CashRestsOn::class, WhatCashRestsOn::class);
 
         // What takes something off a tax liability may not take off more than is owed, and what is owed
         // is worked out where the returns, the payments and the books are read together.

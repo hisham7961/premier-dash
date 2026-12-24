@@ -310,6 +310,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'one of them holds, which is what gives a reader of that company the entity as well. '
                 .'What the reader may not see of a tax is still withheld by their own grants.',
         ],
+        'Domain/Legal/Tower/RestsOn.php::behind' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A statement of cash counts the taxes of every entity its books belong to, whether or not its '
+                .'reader may open the entity, so what is kept of it has to move with their records too. It reads '
+                .'which entities those are, by the verified link, and for each table one number that says whether a '
+                .'row is another one. Nothing of a record is read, and only a hash of it all comes out.',
+        ],
         'Console/Commands/RecheckFilings.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The same for filings that were reviewed or approved. It reads three ids a row and '

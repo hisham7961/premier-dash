@@ -140,6 +140,7 @@ class CashStatement {
     this.currency,
     this.currencyDecimals,
     this.synced,
+    this.workedOutAt,
     this.horizonPresets = const [],
     this.grains = const [],
     this.bases = const [],
@@ -211,6 +212,9 @@ class CashStatement {
   /// `currency_decimals`). The chart's tooltip assumed the home currency's three.
   final int? currencyDecimals;
   final String? synced;
+
+  /// Reading it takes seconds, so the server keeps it until something behind it changes.
+  final String? workedOutAt;
   final List<int> horizonPresets;
   final List<String> grains;
   final List<String> bases;
@@ -292,6 +296,7 @@ class CashStatement {
       currency: meta['currency']?.toString(),
       currencyDecimals: meta['currency_decimals'] as int?,
       synced: meta['synced']?.toString(),
+      workedOutAt: data['worked_out_at']?.toString(),
       horizonPresets: listOf(meta['horizon_presets'])
           .map((raw) => (raw as num?)?.toInt() ?? 0)
           .where((days) => days > 0)
