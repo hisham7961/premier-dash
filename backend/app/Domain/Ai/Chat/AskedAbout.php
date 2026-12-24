@@ -61,7 +61,7 @@ final class AskedAbout
      * The kinds a legal record is behind. What the law says of them has no tax basis and no
      * currency to be shown in, so the sentence above the question claims neither.
      */
-    public const LEGAL = [self::LEGAL_ENTITY, self::AGREEMENT, self::STRATEGY_COMPANY];
+    public const LEGAL = [self::LEGAL_ENTITY, self::AGREEMENT];
 
     /** @return list<string> */
     public static function kinds(): array
