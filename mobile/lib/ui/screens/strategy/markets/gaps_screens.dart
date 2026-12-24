@@ -32,31 +32,76 @@ class GapsScreen extends StatelessWidget {
     page: 'strategy.gaps',
     auth: auth,
     filters: filters,
-    parts: (context, desk) => [
-      ProseText(desk.t('gaps.subtitle')),
-      if (desk.mayJudge) ActBar(firm: false, first: _enter(desk)),
-      CenterList(
-        title: desk.t('gaps.title'),
-        search: desk.t('gaps.search'),
-        start: start,
-        filters: [
-          if (desk.markets.isNotEmpty) FormAsk.choice('of', desk.t('form.market'), desk.markets),
-          FormAsk.choice('state', desk.t('entries.state'), desk.options('gap_states')),
-          FormAsk.choice('kind', desk.t('form.gapKind'), desk.options('gap_kinds')),
-          if (desk.offers.isNotEmpty) FormAsk.choice('offer', desk.t('form.offer'), desk.offers),
-        ],
-        ask: desk.repository.gaps,
-        none: (_, {required isNarrowed}) =>
-            nothingHere(desk.strings, isNarrowed: isNarrowed, otherwise: desk.t('gaps.none')),
-        notes: (answer) => [
-          desk.t('gaps.note'),
-          if (mapOf(answer['meta'])['withheld'] == true)
-            desk.strings('strategy.parts.region.withheld'),
-        ],
-        row: (one) => _row(context, desk, one),
-      ),
-    ],
+    parts: (context, desk) => [ProseText(desk.t('gaps.subtitle')), _Gaps(desk, start: start)],
   );
+}
+
+class _Gaps extends StatefulWidget {
+  const _Gaps(this.desk, {required this.start});
+
+  final MarketDesk desk;
+  final Map<String, String> start;
+
+  @override
+  State<_Gaps> createState() => _GapsState();
+}
+
+class _GapsState extends State<_Gaps> {
+  /// What the market of the link is called, where the choices leave it out and its gaps name it.
+  String? _linked;
+
+  MarketDesk get _desk => widget.desk;
+
+  /// The market of the link. What is no number is none.
+  String? get _of => int.tryParse(widget.start['of'] ?? '')?.toString();
+
+  List<(String, String, String?)> get _markets =>
+      _desk.withLinked(_desk.markets, _of, name: _linked);
+
+  Future<Json> _ask(Map<String, String> filters, int page) async {
+    final answer = await _desk.repository.gaps(filters, page);
+    final own = [
+      for (final one in rowsOf(answer['data']))
+        if (mapOrNull(one['market']) case final market? when '${market['id']}' == _of) market,
+    ].firstOrNull;
+    if (mounted && own != null) setState(() => _linked = _desk.name(own));
+
+    return answer;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final desk = _desk;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        if (desk.mayJudge) ActBar(firm: false, first: _enter(desk)),
+        CenterList(
+          title: desk.t('gaps.title'),
+          search: desk.t('gaps.search'),
+          start: widget.start,
+          filters: [
+            if (_markets.isNotEmpty) FormAsk.choice('of', desk.t('form.market'), _markets),
+            FormAsk.choice('state', desk.t('entries.state'), desk.options('gap_states')),
+            FormAsk.choice('kind', desk.t('form.gapKind'), desk.options('gap_kinds')),
+            if (desk.offersWith(widget.start['offer']) case final offers when offers.isNotEmpty)
+              FormAsk.choice('offer', desk.t('form.offer'), offers),
+          ],
+          ask: _ask,
+          none: (_, {required isNarrowed}) =>
+              nothingHere(desk.strings, isNarrowed: isNarrowed, otherwise: desk.t('gaps.none')),
+          notes: (answer) => [
+            desk.t('gaps.note'),
+            if (mapOf(answer['meta'])['withheld'] == true)
+              desk.strings('strategy.parts.region.withheld'),
+          ],
+          row: (one) => _row(context, desk, one),
+        ),
+      ],
+    );
+  }
 
   Widget _row(BuildContext context, MarketDesk desk, Json one) {
     String first(String side) =>
@@ -85,7 +130,7 @@ class GapsScreen extends StatelessWidget {
     body: desk.t('form.enterGapBody'),
     action: desk.t('form.enterGapDo'),
     said: desk.t('form.enterGapDone'),
-    held: {if (int.tryParse(start['of'] ?? '') != null) 'market_id': start['of']},
+    held: {'market_id': ?_of},
     asks: (_) => [
       FormAsk.choice(
         'kind',
@@ -94,7 +139,7 @@ class GapsScreen extends StatelessWidget {
         required: true,
       ),
       FormAsk.words('subject', desk.t('form.gapSubject'), required: true),
-      if (desk.markets.isNotEmpty) FormAsk.choice('market_id', desk.t('form.market'), desk.markets),
+      if (_markets.isNotEmpty) FormAsk.choice('market_id', desk.t('form.market'), _markets),
       if (desk.offers.isNotEmpty) FormAsk.choice('offer_key', desk.t('form.offer'), desk.offers),
       FormAsk.words(
         'asked',

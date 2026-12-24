@@ -49,6 +49,8 @@ class ExpansionScreen extends StatelessWidget {
       _Comparison(desk, start: start),
       CenterList(
         title: desk.t('expansion.papers'),
+        // The page has two things to narrow, so the address names what is of the papers.
+        start: {'state': ?start['papers.state']},
         filters: [FormAsk.choice('state', desk.t('entries.state'), desk.options('entry_states'))],
         ask: desk.repository.entries,
         none: (_, {required isNarrowed}) => nothingHere(
@@ -128,9 +130,10 @@ class _ComparisonState extends State<_Comparison> {
         key: ?widget.start[key],
     },
     filters: [
-      if (_desk.offers.isNotEmpty) FormAsk.choice('offer', _t('forOffer'), _desk.offers),
+      if (_desk.offersWith(widget.start['offer']) case final offers when offers.isNotEmpty)
+        FormAsk.choice('offer', _t('forOffer'), offers),
       FormAsk.choice('relation', _desk.t('ranking.relation'), _desk.options('relations')),
-      ...marketFilters(_desk, _regions),
+      ...marketFilters(_desk, _regions, linked: widget.start['region']),
     ],
     ask: _ask,
     builder: (context, answer, filters, narrow) {

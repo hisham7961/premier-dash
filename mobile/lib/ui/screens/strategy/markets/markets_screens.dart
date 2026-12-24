@@ -130,8 +130,8 @@ class _MarketsState extends State<_Markets> {
       filters: [
         FormAsk.choice('relation', desk.t('ranking.relation'), desk.options('relations')),
         FormAsk.choice('state', desk.t('entries.state'), desk.options('states')),
-        ...marketFilters(desk, _regions),
-        FormAsk.choice('offer', desk.t('form.offer'), desk.offers),
+        ...marketFilters(desk, _regions, linked: widget.start['region']),
+        FormAsk.choice('offer', desk.t('form.offer'), desk.offersWith(widget.start['offer'])),
       ],
       ask: _ask,
       none: (_, {required isNarrowed}) =>
@@ -258,13 +258,15 @@ Map<String, String> regionsOf(MarketDesk desk, List<Json> markets) => {
       '${region['code']}': desk.name(region),
 };
 
-/// What both the list and the comparison are narrowed by.
-List<FormAsk> marketFilters(MarketDesk desk, Map<String, String> regions) => [
+/// What both the list and the comparison are narrowed by. The names of the [regions] come with the answers,
+/// so the one a link names is a choice before any of them is known.
+List<FormAsk> marketFilters(MarketDesk desk, Map<String, String> regions, {String? linked}) => [
   FormAsk.choice('kind', desk.t('form.kind'), desk.options('kinds')),
-  if (regions.isNotEmpty)
-    FormAsk.choice('region', desk.t('list.region'), [
-      for (final MapEntry(key: code, value: name) in regions.entries) (code, name, null),
-    ]),
+  if (desk.withLinked([
+        for (final MapEntry(key: code, value: name) in regions.entries) (code, name, null),
+      ], linked)
+      case final known when known.isNotEmpty)
+    FormAsk.choice('region', desk.t('list.region'), known),
   FormAsk.choice(
     'buyers',
     desk.t('form.buyers'),
@@ -299,11 +301,20 @@ class _Heading extends StatelessWidget {
 }
 
 class MarketScreen extends StatelessWidget {
-  const MarketScreen({super.key, required this.auth, required this.filters, required this.id});
+  const MarketScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.id,
+    this.start = const {},
+  });
 
   final AuthController auth;
   final FiltersController filters;
   final int id;
+
+  /// `said.topic` narrows what was written down in words.
+  final Map<String, String> start;
 
   @override
   Widget build(BuildContext context) => MarketRecordPage(
@@ -461,6 +472,7 @@ class MarketScreen extends StatelessWidget {
     children: [
       CenterList(
         title: desk.t('words.title'),
+        start: {'topic': ?start['said.topic']},
         filters: [FormAsk.choice('topic', desk.t('words.topic'), desk.options('topics'))],
         ask: (filters, page) => desk.repository.words(id, filters, page),
         none: (_, {required isNarrowed}) => desk.t(isNarrowed ? 'words.noneOfThis' : 'words.none'),
@@ -699,6 +711,18 @@ class _SeriesState extends State<_Series> {
     final projection = mapOrNull(outlook['projection']);
     String said(Json point) =>
         desk.number({'value': point['value'], 'unit': unit, 'currency': line['currency']})!;
+    final ahead = [
+      for (final point in rowsOf(outlook['points']))
+        if (point['value'] != null) point,
+    ];
+    String? spanned(Json point) => point['lower'] == null || point['upper'] == null
+        ? null
+        : desk.number({
+            'value': point['lower'],
+            'value_to': point['upper'],
+            'unit': unit,
+            'currency': line['currency'],
+          });
     String year(Json point) => named(desk.formats.bucket(point['bucket'] as String?, 'year'));
 
     return Column(
@@ -727,6 +751,20 @@ class _SeriesState extends State<_Series> {
           ),
           if (listOf(outlook['points']).isNotEmpty)
             ProseText(desk.t('series.estimated'), style: small),
+          // The picture has no room for its figures, so the years ahead are written out.
+          for (final point in ahead)
+            FigureRow(
+              start: ProseText(year(point)),
+              end: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ProseText(said(point), style: Theme.of(context).textTheme.titleSmall),
+                  if (spanned(point) case final span?) ProseText(span, style: small),
+                ],
+              ),
+            ),
+          if (ahead.isNotEmpty && ahead.every((point) => spanned(point) == null))
+            ProseText(desk.t('phone.noRange'), style: small),
           ProseText(desk.t('series.own'), style: small),
           if (projection != null)
             if (inLanguage(

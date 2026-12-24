@@ -82,6 +82,21 @@ class MarketDesk extends CodedWords {
       ('${one['id']}', nameOf(strings, one) ?? '', null),
   ];
 
+  /// [choices] with the one a link names, where it is none of them: a market that was set aside, an offer the
+  /// profile lost, a region no answer named yet. It narrows as it does on the web, and is not left out unsaid.
+  List<(String, String, String?)> withLinked(
+    List<(String, String, String?)> choices,
+    String? linked, {
+    String? name,
+  }) => [
+    ...choices,
+    if (linked != null && linked.isNotEmpty && !choices.any((one) => one.$1 == linked))
+      (linked, name ?? t('phone.asLinked'), null),
+  ];
+
+  List<(String, String, String?)> offersWith(String? linked) =>
+      withLinked(offers, linked, name: t('phone.offerGone'));
+
   /// What an offer is called, or that the profile no longer has it.
   String offer(Object? key) =>
       offers.where((one) => one.$1 == '$key').firstOrNull?.$2 ?? t('phone.offerGone');

@@ -52,6 +52,10 @@ class ChancesRepository {
 
   Future<void> withdraw(int id, int move) => _desk.post('$_at/$id/moves/$move/withdraw');
 
+  /// What is kept for the company and goes by these words. Only for whoever may prepare.
+  Future<List<Json>> evidence(String words) async =>
+      rowsOf((await _desk.read('$_at/evidence', {'words': words}))['data']);
+
   Future<void> addEvidence(int id, Json evidence) => _desk.post('$_at/$id/evidence', evidence);
 
   Future<void> giveTask(int id, Json task) => _desk.post('$_at/$id/tasks', task);

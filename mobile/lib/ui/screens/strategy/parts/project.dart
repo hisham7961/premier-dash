@@ -268,7 +268,8 @@ class ProjectCash extends StatelessWidget {
                   'data': {
                     'history': [
                       for (final one in known)
-                        {'bucket': one['month'], 'value': one['cash_so_far']},
+                        // A plan is no measurement: each month of it is somebody's estimate.
+                        {'bucket': one['month'], 'value': one['cash_so_far'], 'state': 'estimated'},
                     ],
                   },
                   'meta': const {'grain': 'month'},

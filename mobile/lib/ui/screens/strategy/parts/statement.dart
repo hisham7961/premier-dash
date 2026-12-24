@@ -179,6 +179,22 @@ class AddressLine extends StatelessWidget {
   );
 }
 
+/// One piece of evidence as a form offers it: what it says, or whose it is, and its day.
+(String, String, String?) evidenceChoice(Strings strings, Map<String, dynamic> row) {
+  final said =
+      sentenceOf(strings, row['said']) ??
+      row['quote'] as String? ??
+      sentenceOf(strings, row['source']) ??
+      strings('strategy.parts.evidence.kinds.${row['kind']}');
+  final day = row['happened_to'] ?? row['published_on'] ?? row['observed_at'];
+
+  return (
+    '${row['id']}',
+    said,
+    day == null ? null : Formats(strings.locale.languageCode).date('$day'),
+  );
+}
+
 class _Evidence extends StatelessWidget {
   const _Evidence(this.row, {required this.acts});
 

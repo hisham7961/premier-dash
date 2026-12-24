@@ -11,6 +11,12 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
 
+/// The words a link searches for. The addresses of the web call them `words`, the lists of this app `q`.
+String? wordsOfLink(Map<String, String> start) => switch (start['q'] ?? start['words']) {
+  null || '' => null,
+  final words => words,
+};
+
 class CenterList extends StatefulWidget {
   const CenterList({
     super.key,
@@ -66,8 +72,7 @@ class _CenterListState extends State<CenterList> {
     for (final ask in widget.filters)
       // A link can name something that is no choice of this list.
       if (widget.start[ask.name] case final value? when _isChoice(ask, value)) ask.name: value,
-    if (widget.search != null)
-      if (widget.start['q'] case final words? when words.isNotEmpty) 'q': words,
+    if (widget.search != null) 'q': ?wordsOfLink(widget.start),
   };
 
   static bool _isChoice(FormAsk ask, String value) => ask.choices.any((one) => one.$1 == value);

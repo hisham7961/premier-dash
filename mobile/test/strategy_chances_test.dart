@@ -556,6 +556,42 @@ void main() {
       expect(body, containsPair('lesson', 'Count first'));
     });
 
+    testWidgets('is looked back on with what shows the reasons', (tester) async {
+      final found = centerAnswer('opportunities-evidence');
+      final other = {...(found['data'] as List).first as Map, 'id': 77, 'quote': 'The door count'};
+      final screen = await _open(
+        tester,
+        'strategy.opportunity',
+        at: const {'opportunity': '1', 'tab': 'work'},
+        answers: {
+          '$_at/evidence': {
+            'data': [other],
+          },
+          'POST $_at/1/reviews': const {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap('Look back on the way');
+      await screen.enter('Why it went this way', 'Too few came');
+      await screen.tap('What is done now');
+      await screen.tap('Put one thing right');
+      // Its own evidence is offered at once, and the rest of the company's by its words.
+      await screen.tap('What it rests on');
+      await screen.tap('Counted at the door.');
+      expect(screen.lines, contains('4 Sep 2026'));
+      await screen.enter('Search', 'door');
+      await tester.pump(const Duration(seconds: 1));
+      await screen.settle();
+      expect(screen.asked.last.query, containsPair('words', 'door'));
+      await screen.tap('The door count');
+      await screen.tap('Apply');
+      await screen.tap('Look at it again on');
+      await screen.tap('OK');
+      await screen.tap('Save');
+      final body = _sent(screen).single.body! as Map;
+      expect(body, containsPair('kind', 'progress'));
+      expect(body['evidence_ids'], unorderedEquals([9, 77]));
+    });
+
     testWidgets('that is not there says so and nothing else', (tester) async {
       final screen = await _open(
         tester,

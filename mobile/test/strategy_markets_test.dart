@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
@@ -214,6 +215,28 @@ void main() {
       );
     });
 
+    testWidgets('are narrowed by region and by words as an address of the web says', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.markets',
+        at: const {'region': '4BC5C1A1', 'words': 'gulf', 'offer': 'offer:gone'},
+      );
+      expect(
+        screen.asked.lastWhere((one) => one.path == '$_at/markets').query,
+        allOf(
+          containsPair('region', '4BC5C1A1'),
+          containsPair('words', 'gulf'),
+          containsPair('offer', 'offer:gone'),
+        ),
+      );
+      expect(screen.asked.where((one) => one.path == '$_at/markets'), hasLength(1));
+      // What it is narrowed by stands over the list, the region by its name once an answer gives it.
+      expect(screen.lines, contains('Region: Gulf region'));
+      expect(screen.lines, contains('Our offer: An offer the profile no longer has'));
+    });
+
     testWidgets('are followed with one press, and set aside with a reason', (tester) async {
       final screen = await _open(
         tester,
@@ -252,6 +275,44 @@ void main() {
       // Our price is in another currency and there is no rate, so it stands in its own.
       expect(screen.lines, contains('6.000 KWD'));
       expect(screen.lines, contains('Two hundred jars a week'));
+    });
+
+    testWidgets('has the years ahead written out, each with its range or that there is none', (
+      tester,
+    ) async {
+      final plain = await _open(tester, 'strategy.market', at: at);
+      expect(plain.times('4,720,000'), greaterThanOrEqualTo(3));
+      expect(plain.lines, containsAll(['2026', '2027', '2028']));
+      expect(plain.lines, contains('No range can be given for these years.'));
+
+      final answer = centerAnswer('markets-one-series');
+      final outlook = ((answer['data'] as Map)['lines'] as List).first['outlook'] as Map;
+      (outlook['points'] as List).last.addAll({
+        'value': '4810000',
+        'lower': '4650000',
+        'upper': '4990000',
+      });
+      final ranged = await _open(
+        tester,
+        'strategy.market',
+        at: at,
+        answers: {'$_at/markets/3/series': answer},
+      );
+      expect(ranged.lines, contains('4,810,000'));
+      expect(ranged.lines, contains('4,650,000 to 4,990,000'));
+      expect(ranged.lines, isNot(contains('No range can be given for these years.')));
+    });
+
+    testWidgets('narrows what was heard there by the topic in the address', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.market',
+        at: const {...at, 'said.topic': 'demand'},
+      );
+      expect(
+        screen.asked.lastWhere((one) => one.path.endsWith('/facts')).query,
+        containsPair('topic', 'demand'),
+      );
     });
 
     testWidgets('of which nothing is known says that, with no number', (tester) async {
@@ -361,6 +422,21 @@ void main() {
       expect(screen.says('Why Kuwait stands where it does'), isTrue);
     });
 
+    testWidgets('and the papers beneath are each narrowed by what the address says of them', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.expansion',
+        at: const {'region': 'elsewhere', 'papers.state': 'ready'},
+      );
+      Map<String, dynamic> asked(String path) =>
+          screen.asked.lastWhere((one) => one.path == '$_at/$path').query;
+      expect(asked('market-comparison'), containsPair('region', 'elsewhere'));
+      expect(asked('market-entries'), containsPair('state', 'ready'));
+      expect(screen.lines, contains('Region: as in the link'));
+    });
+
     testWidgets('of chosen markets asks for these alone', (tester) async {
       final screen = await _open(tester, 'strategy.expansion', at: const {'among': '1,3'});
       final asked = screen.asked.lastWhere((one) => one.path == '$_at/market-comparison');
@@ -381,6 +457,41 @@ void main() {
       expect(lines, contains('Not settled yet: Customs.'));
       // A figure that is not known says why, and is no nought.
       expect(lines, contains('The money does not come back within the months of this plan.'));
+    });
+
+    for (final cash in ['-1500000', '-15000', '0', '3', '1500000']) {
+      testWidgets('draws a handful of lines when its cash goes from -1500000 to $cash', (
+        tester,
+      ) async {
+        final answer = centerAnswer('market-entries-one');
+        final months = answer['data']['newest']['figures']['cases']['base']['months'] as List;
+        for (final month in months) {
+          (month as Map)['cash_so_far'] = cash;
+        }
+        // The first with a month of its own, since what is spent at the start is not drawn.
+        (months.firstWhere((month) => month['month'] != null) as Map)['cash_so_far'] = '-1500000';
+        await _open(tester, 'strategy.entry', at: at, answers: {'$_at/market-entries/1': answer});
+        final chart = tester.widget<LineChart>(find.byType(LineChart).first).data;
+        final lines = (chart.maxY - chart.minY) / chart.gridData.horizontalInterval!;
+        expect(lines, inInclusiveRange(2, 5));
+      });
+    }
+
+    testWidgets('names the cash of its months as estimates, wherever it is read', (tester) async {
+      await _open(tester, 'strategy.entry', at: at);
+      final said = [
+        for (final one in tester.widgetList<Semantics>(find.byType(Semantics)))
+          if (one.properties.label case final words?)
+            words.replaceAll(RegExp('[\u2066-\u2069]'), ''),
+      ];
+      expect(said, contains('24 estimated periods'));
+      expect(said.where((words) => words.contains('measured')), isEmpty);
+      final drawn = tester.widget<LineChart>(find.byType(LineChart).first).data.lineBarsData.first;
+      expect(
+        drawn.spots.every((spot) => drawn.dotData.checkToShowDot(spot, drawn)),
+        isTrue,
+        reason: 'every month carries the mark of an estimate',
+      );
     });
 
     testWidgets('is made ready as the version that was read, once', (tester) async {
@@ -459,6 +570,42 @@ void main() {
       expect(screen.lines, contains('What speaks against it: It rests on one source.'));
     });
 
+    testWidgets('of a market that is no choice any more are its own, under its name', (
+      tester,
+    ) async {
+      final choices = centerAnswer('markets-choices');
+      ((choices['data'] as Map)['markets'] as List).removeWhere((one) => one['id'] == 1);
+      final screen = await _open(
+        tester,
+        'strategy.gaps',
+        at: const {'of': '1', 'words': 'jar'},
+        answers: {
+          '$_at/markets/choices': choices,
+          'POST $_at/market-gaps': const {'data': <String, dynamic>{}},
+        },
+      );
+      expect(
+        screen.asked.lastWhere((one) => one.path == '$_at/market-gaps').query,
+        allOf(containsPair('market', '1'), containsPair('words', 'jar')),
+      );
+      expect(screen.lines, contains('Market: Kuwait'));
+
+      final empty = await _open(
+        tester,
+        'strategy.gaps',
+        at: const {'of': '99'},
+        answers: {
+          '$_at/market-gaps': const {
+            'data': <dynamic>[],
+            'meta': {'total': 0, 'page': 1, 'pages': 1, 'withheld': false},
+          },
+        },
+      );
+      expect(empty.asked.last.query, containsPair('market', '99'));
+      expect(empty.lines, contains('Market: as in the link'));
+      expect(empty.says('Nothing fits what is chosen above.'), isTrue);
+    });
+
     testWidgets('are confirmed, and one that nobody weighed says so', (tester) async {
       final screen = await _open(
         tester,
@@ -477,7 +624,12 @@ void main() {
 
   group('the partners', () {
     testWidgets('narrow by a country of their own', (tester) async {
-      final screen = await _open(tester, 'strategy.partners', at: const {'works_in': 'OM'});
+      final screen = await _open(
+        tester,
+        'strategy.partners',
+        at: const {'works_in': 'OM', 'words': 'oasis'},
+      );
+      expect(screen.asked.last.query, containsPair('words', 'oasis'));
       expect(screen.asked.last.query, containsPair('country', 'OM'));
       expect(screen.lines, contains('Works in: Not known'));
       expect(screen.says('0 of 100'), isFalse);

@@ -14,6 +14,7 @@ import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
+import '../../legal/choosing.dart' show Choice, severalAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/coded.dart';
@@ -25,7 +26,7 @@ import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/score.dart';
 import '../parts/standing_of.dart';
-import '../parts/statement.dart' show EvidenceList;
+import '../parts/statement.dart' show EvidenceList, evidenceChoice;
 import '../strategy_page.dart';
 import 'chance_desk.dart';
 
@@ -989,6 +990,11 @@ class _Chance extends StatelessWidget {
 
   PageAct _review({required bool isTheEnd}) {
     String t(String key) => desk.t('form.$key');
+    List<Choice> offered(Object? rows) => [
+      for (final row in rowsOf(rows)) evidenceChoice(desk.strings, row),
+    ];
+    // Its own evidence is offered first, and whatever else the company keeps is found by its words.
+    final own = offered(mapOf(one['evidence'])['rows']);
 
     return askingAct(
       t(isTheEnd ? 'outcome' : 'progress'),
@@ -1008,8 +1014,17 @@ class _Chance extends StatelessWidget {
           FormAsk.words('lesson', t('lesson'), hint: t('lessonHint'), lines: 3, required: true),
         ] else
           FormAsk.day('next_review_on', t('nextReviewOn'), required: true),
+        severalAsk(
+          'evidence_ids',
+          desk.strings('strategy.parts.evidence.choose.label'),
+          own,
+          hint: t('reviewEvidence'),
+          search: (words) async =>
+              words.trim().isEmpty ? own : offered(await desk.repository.evidence(words.trim())),
+        ),
       ],
       send: (answers) async {
+        final evidence = answers['evidence_ids'] as List<Choice>?;
         await desk.repository.review(_id, _revision, {
           'kind': isTheEnd ? 'outcome' : 'progress',
           'reasons': [for (final line in '${answers['reasons']}'.split('\n')) ?_typed(line)],
@@ -1017,6 +1032,7 @@ class _Chance extends StatelessWidget {
           if (isTheEnd) 'outcome': answers['outcome'],
           if (isTheEnd) 'lesson': _typed(answers['lesson']),
           if (!isTheEnd) 'next_review_on': answers['next_review_on'],
+          if (evidence != null) 'evidence_ids': [for (final (id, _, _) in evidence) int.parse(id)],
         });
 
         return null;

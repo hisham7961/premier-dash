@@ -44,9 +44,6 @@ class _PipelineScreenState extends State<PipelineScreen> {
 
   late String _view = _views.contains(widget.start['view']) ? widget.start['view']! : 'board';
 
-  /// A link of the web calls the words `words`, and the lists of this app `q`.
-  Map<String, String> get _start => {...widget.start, 'q': ?widget.start['words']};
-
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.opportunities',
@@ -94,7 +91,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
                 if (_view == 'list')
                   _list(desk(both.$2), both.$1)
                 else
-                  _Board(desk(both.$2), both.$1, start: _start),
+                  _Board(desk(both.$2), both.$1, start: widget.start),
               ],
             ),
           ),
@@ -110,7 +107,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
       search: t('search'),
       isNarrowed: desk.isNarrowed,
       // Those that are settled are left out until somebody asks for them, and the list says so.
-      start: {'stage': 'open', ..._start},
+      start: {'stage': 'open', ...widget.start},
       ask: (filters, page) =>
           desk.repository.list({...filters, 'stage': filters['stage'] ?? 'all'}, page),
       filters: [
@@ -204,7 +201,8 @@ class _Board extends StatelessWidget {
       search: t('search'),
       filters: _filters(desk, around),
       start: {
-        for (final name in const ['type', 'whose', 'q']) name: ?start[name],
+        for (final name in const ['type', 'whose']) name: ?start[name],
+        'q': ?wordsOfLink(start),
       },
       ask: desk.repository.board,
       builder: (context, answer, filters, _) {
