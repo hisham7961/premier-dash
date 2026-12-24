@@ -15,7 +15,8 @@ use App\Domain\Research\PageRequest;
  * It stands where the operator's way out for research stands: the reader asks it for a tunnel to the
  * address it judged, and inside the tunnel the site of that name answers over TLS. So everything on the
  * way is the real thing, the pinned address, the certificate, the redirect, the packed body, and only the
- * far end is invented. Every name under `example.test` is a site; one without a page answers 404.
+ * far end is invented. Every name under `example.test` is a site; one without a page answers 404. They all belong to one
+ * house, and where a test needs houses that do not depend on each other there are `one.test`, `two.test` and `three.test`.
  *
  *     $this->web(['shop.example.test/p/1' => ['body' => '<h1>Lamp</h1>']]);
  *     $read = $this->readPage('https://shop.example.test/p/1');
@@ -67,7 +68,7 @@ trait InventedWeb
 
     private function certificateIn(string $folder): void
     {
-        file_put_contents($folder.'/openssl.cnf', "[req]\ndistinguished_name=dn\nx509_extensions=v3\n[dn]\n[v3]\nbasicConstraints=critical,CA:TRUE\nsubjectAltName=DNS:example.test,DNS:*.example.test\n");
+        file_put_contents($folder.'/openssl.cnf', "[req]\ndistinguished_name=dn\nx509_extensions=v3\n[dn]\n[v3]\nbasicConstraints=critical,CA:TRUE\nsubjectAltName=DNS:example.test,DNS:*.example.test,DNS:one.test,DNS:two.test,DNS:three.test\n");
         $options = ['config' => $folder.'/openssl.cnf', 'digest_alg' => 'sha256', 'private_key_bits' => 2_048, 'private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1', 'x509_extensions' => 'v3'];
         $key = openssl_pkey_new($options);
         $signed = openssl_csr_sign(openssl_csr_new(['commonName' => 'example.test'], $key, $options), null, $key, 2, $options);

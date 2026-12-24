@@ -53,7 +53,8 @@ final class CarryOnResearch implements ShouldBeUniqueUntilProcessing, ShouldQueu
         $turns->workFor($this->entityId, function ($company) use ($runs, $knowledge): void {
             $run = StrategyResearchRun::query()->whateverItNeeds()->with('askedBy')->find($this->runId);
 
-            if ($run !== null && $runs->carryOn($run, $knowledge->of($company), now()->addMinutes(self::MINUTES))->state === StrategyResearchRun::RUNNING) {
+            // Whoever is at it goes on with it, and sends the next one.
+            if ($run !== null && ! $runs->isBeingWorkedOn($run) && $runs->carryOn($run, $knowledge->of($company), now()->addMinutes(self::MINUTES))->state === StrategyResearchRun::RUNNING) {
                 self::dispatch($this->entityId, $this->runId);
             }
         });

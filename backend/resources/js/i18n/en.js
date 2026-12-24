@@ -15193,6 +15193,7 @@ export default {
                         added: 'Something added to a watchlist',
                         changed: 'How something is followed changed',
                         turned: 'Following something paused, stopped or resumed',
+                    },
                     guardian: {
                         changed: 'How a guardian watches was changed',
                         asked_to_look: 'Guardian asked to look now',

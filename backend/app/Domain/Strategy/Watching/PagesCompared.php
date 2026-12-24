@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Watching;
 
+use App\Domain\Strategy\Discovery\ReadWords;
 use App\Models\StrategyWatchChange;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -47,6 +48,11 @@ final class PagesCompared
             $changes = [...$changes, ...self::ofOne($was[$key], $one, $threshold)];
         }
 
+        foreach (self::inOtherMoney(array_diff_key($was, $is), array_diff_key($is, $was)) as [$old, $new]) {
+            // No rate is worked out here, so it is told in both and never as a share.
+            $changes[] = [...self::row('price', $new, $old['value'].' '.$old['currency'], $new['value'].' '.$new['currency'], StrategyWatchChange::NOTABLE), 'currency' => null];
+        }
+
         usort($changes, static fn (array $a, array $b): int => self::heaviness($b['weight']) <=> self::heaviness($a['weight']));
         $changes = array_slice($changes, 0, self::ONE_BY_ONE);
         $appeared = array_diff_key($is, $was);
@@ -66,6 +72,35 @@ final class PagesCompared
         return $changes === [] && $before['wording'] !== $now['wording']
             ? [['kind' => 'wording', 'weight' => StrategyWatchChange::MINOR, 'about' => $now['title'] === null ? null : mb_substr((string) $now['title'], 0, 300)]]
             : $changes;
+    }
+
+    /**
+     * The same price of the same thing, told in another currency than before.
+     *
+     * @param  array<string, Fact>  $gone
+     * @param  array<string, Fact>  $came
+     * @return list<array{0: Fact, 1: Fact}>
+     */
+    private static function inOtherMoney(array $gone, array $came): array
+    {
+        $what = static fn (array $one): string => implode('|', [$one['thing'], $one['what'], ReadWords::of($one['about'])->text, $one['unit'], $one['place']]);
+        $prices = static fn (array $facts): array => array_filter($facts, static fn (array $one): bool => $one['currency'] !== null && $one['what'] !== 'list_price' && (self::OF[$one['what']] ?? null) === 'price');
+        [$before, $now, $pairs] = [[], [], []];
+
+        foreach ($prices($gone) as $one) {
+            $before[$what($one)][] = $one;
+        }
+
+        foreach ($prices($came) as $one) {
+            $now[$what($one)][] = $one;
+        }
+
+        foreach (array_intersect_key($now, $before) as $key => $its) {
+            // With several of them on either side nobody can tell which took the place of which.
+            $pairs = count($its) === 1 && count($before[$key]) === 1 ? [...$pairs, [$before[$key][0], $its[0]]] : $pairs;
+        }
+
+        return $pairs;
     }
 
     /**

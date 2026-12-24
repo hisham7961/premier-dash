@@ -9,6 +9,7 @@ use App\Domain\Strategy\Discovery\ReadWords;
 use App\Domain\Strategy\Discovery\SiteSeen;
 use App\Domain\Strategy\Ports\LegalReference;
 use App\Domain\Strategy\Ports\LegalStanding;
+use App\Models\StrategyWatchItem;
 
 /**
  * What a followed subject is at one moment, in the form it is kept and compared in.
@@ -23,6 +24,9 @@ final class WatchedValue
     ];
 
     private const MOST = 300;
+
+    /** What a price is followed by. The price before an offer is none that anybody pays. */
+    private const PRICES = ['price', 'low_price', 'high_price', 'amount'];
 
     /**
      * @param  string|null  $only  the name of the one thing that is followed on the page
@@ -55,6 +59,22 @@ final class WatchedValue
             'title' => $page->versions[0]->title, 'wording' => $page->versions[0]->wording_digest, 'version' => (int) $page->versions[0]->id,
             'facts' => array_slice(array_diff_key($facts, $twice), 0, self::MOST), 'unclear' => count($twice),
         ];
+    }
+
+    /**
+     * Why what is followed on a page cannot be told from it, or null where it can.
+     *
+     * @param  array<string, mixed>  $value  as {@see self::ofPage()} gives it
+     */
+    public static function whyNotSeen(StrategyWatchItem $item, array $value): ?string
+    {
+        $has = static fn (string $field, array $any): bool => array_any($value['facts'], static fn (array $one): bool => in_array($one[$field], $any, true));
+
+        return match (true) {
+            $item->kind === 'price' && ! $has('what', self::PRICES) => $value['unclear'] > 0 ? 'price_is_unclear' : 'price_not_on_the_page',
+            $item->kind === 'product' && ! $has('thing', ['product', 'app']), $item->only !== null && $value['facts'] === [] => 'not_on_the_page',
+            default => null,
+        };
     }
 
     /** @return array{state: string, references: list<string>, as_of: string|null} the state on record and the versions it rests on, and none of its words */
