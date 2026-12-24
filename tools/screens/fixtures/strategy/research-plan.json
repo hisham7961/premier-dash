@@ -1,0 +1,122 @@
+{
+ "data": {
+  "may_begin": true,
+  "problems": [],
+  "is_exploratory": false,
+  "would_help": [],
+  "searches": [
+   {
+    "words": "cosmetics Kuwait",
+    "language": "en",
+    "country": "KW",
+    "origin": [
+     {
+      "text": "cosmetics",
+      "from": {
+       "code": "typed",
+       "en": "Typed by a person",
+       "ar": "كتبه شخص"
+      },
+      "key": null
+     },
+     {
+      "text": "Kuwait",
+      "from": {
+       "code": "place",
+       "en": "The name of a country",
+       "ar": "اسم دولة"
+      },
+      "key": "KW"
+     }
+    ]
+   },
+   {
+    "words": "بيع مستحضرات التجميل متجر إلكتروني الكويت",
+    "language": "ar",
+    "country": "KW",
+    "origin": [
+     {
+      "text": "بيع مستحضرات التجميل",
+      "from": {
+       "code": "profile",
+       "en": "Marked as public in the profile",
+       "ar": "معلّم كمعلومة عامة في ملف الشركة"
+      },
+      "key": "activity:1"
+     },
+     {
+      "text": "متجر إلكتروني",
+      "from": {
+       "code": "vocabulary",
+       "en": "A common word for what is looked for",
+       "ar": "كلمة شائعة لما يجري البحث عنه"
+      },
+      "key": null
+     },
+     {
+      "text": "الكويت",
+      "from": {
+       "code": "place",
+       "en": "The name of a country",
+       "ar": "اسم دولة"
+      },
+      "key": "KW"
+     }
+    ]
+   },
+   {
+    "words": "Cosmetics retail online store Kuwait",
+    "language": "en",
+    "country": "KW",
+    "origin": [
+     {
+      "text": "Cosmetics retail",
+      "from": {
+       "code": "profile",
+       "en": "Marked as public in the profile",
+       "ar": "معلّم كمعلومة عامة في ملف الشركة"
+      },
+      "key": "activity:1"
+     },
+     {
+      "text": "online store",
+      "from": {
+       "code": "vocabulary",
+       "en": "A common word for what is looked for",
+       "ar": "كلمة شائعة لما يجري البحث عنه"
+      },
+      "key": null
+     },
+     {
+      "text": "Kuwait",
+      "from": {
+       "code": "place",
+       "en": "The name of a country",
+       "ar": "اسم دولة"
+      },
+      "key": "KW"
+     }
+    ]
+   }
+  ],
+  "addresses": [
+   "https://shop.example.test/"
+  ],
+  "limits": {
+   "searches": 8,
+   "pages": 40,
+   "sites": 12,
+   "renders": 3
+  },
+  "stopped": [
+   {
+    "text": "lipstick for 45,000 KWD",
+    "why": {
+     "code": "words_hold_a_figure",
+     "en": "The words hold a figure or an amount. They were not sent.",
+     "ar": "الكلمات فيها رقم أو مبلغ، فلم تُرسل."
+    }
+   }
+  ]
+ }
+}

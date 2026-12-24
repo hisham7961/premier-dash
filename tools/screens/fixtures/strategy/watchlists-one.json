@@ -1,0 +1,666 @@
+{
+ "data": {
+  "id": 2,
+  "name": "Rivals in Kuwait",
+  "name_ar": null,
+  "is_the_centers": false,
+  "about": {
+   "code": "brand",
+   "en": "A brand",
+   "ar": "علامة تجارية"
+  },
+  "about_key": "brand:1",
+  "about_name": "Rosalie",
+  "about_name_ar": null,
+  "party": null,
+  "state": {
+   "code": "watched",
+   "en": "Followed",
+   "ar": "قيد المتابعة"
+  },
+  "paused_because": null,
+  "priority": {
+   "code": "normal",
+   "en": "Normal",
+   "ar": "عادية"
+  },
+  "tells_from": {
+   "code": "major",
+   "en": "Only major changes",
+   "ar": "التغييرات الكبرى فقط"
+  },
+  "threshold": "5.00",
+  "pages_a_month": 300,
+  "pages_this_month": 1,
+  "pages_expected": 85,
+  "countries": [
+   "KW"
+  ],
+  "languages": [
+   "en",
+   "ar"
+  ],
+  "left_out": [
+   "ads.example.test"
+  ],
+  "follows_suggestions": true,
+  "owner": {
+   "id": 2,
+   "name": "Noura Al-Salem"
+  },
+  "version": 1,
+  "items": 3,
+  "stands": {
+   "not_seen_yet": 2,
+   "fresh": 1
+  },
+  "changed_at": "2026-12-25T09:25:28+00:00",
+  "followed": [
+   {
+    "id": 5,
+    "watchlist_id": 2,
+    "list": {
+     "id": 2,
+     "name": "Rivals in Kuwait",
+     "name_ar": null,
+     "state": {
+      "code": "watched",
+      "en": "Followed",
+      "ar": "قيد المتابعة"
+     }
+    },
+    "kind": {
+     "code": "word",
+     "en": "Word",
+     "ar": "كلمة"
+    },
+    "way": {
+     "code": "search",
+     "en": "By searching for what is new",
+     "ar": "بالبحث عن الجديد"
+    },
+    "name": "cosmetics",
+    "address": null,
+    "words": "cosmetics",
+    "country": null,
+    "language": "en",
+    "only": null,
+    "party_id": null,
+    "find_id": null,
+    "origin": {
+     "code": "seed",
+     "en": "Added by a person",
+     "ar": "أضافه شخص"
+    },
+    "because": [],
+    "state": {
+     "code": "watched",
+     "en": "Followed",
+     "ar": "قيد المتابعة"
+    },
+    "snoozed_until": null,
+    "paused_because": null,
+    "stands": {
+     "code": "not_seen_yet",
+     "en": "Not seen yet",
+     "ar": "لم يُشاهد بعد"
+    },
+    "last": {
+     "came_to": null,
+     "reason": null,
+     "asked_at": null,
+     "failures": 0
+    },
+    "seen_at": null,
+    "changed_at": null,
+    "next_at": "2026-12-24T09:25:28+00:00",
+    "every_hours": 48,
+    "asked_hours": null,
+    "priority": {
+     "code": "normal",
+     "en": "Normal",
+     "ar": "عادية"
+    },
+    "own_priority": null,
+    "threshold": "5.00",
+    "own_threshold": null,
+    "owner": {
+     "id": 2,
+     "name": "Noura Al-Salem"
+    },
+    "visits": 0,
+    "changes": 0,
+    "cost": {
+     "pages": 0,
+     "searches": 0,
+     "renders": 0,
+     "paid": {},
+     "pages_expected": 15
+    }
+   },
+   {
+    "id": 6,
+    "watchlist_id": 2,
+    "list": {
+     "id": 2,
+     "name": "Rivals in Kuwait",
+     "name_ar": null,
+     "state": {
+      "code": "watched",
+      "en": "Followed",
+      "ar": "قيد المتابعة"
+     }
+    },
+    "kind": {
+     "code": "site",
+     "en": "Site",
+     "ar": "موقع"
+    },
+    "way": {
+     "code": "page",
+     "en": "By reading its page",
+     "ar": "بقراءة صفحته"
+    },
+    "name": "A shop that is gone",
+    "address": "https://gone.example.test/",
+    "words": null,
+    "country": null,
+    "language": "en",
+    "only": null,
+    "party_id": null,
+    "find_id": null,
+    "origin": {
+     "code": "seed",
+     "en": "Added by a person",
+     "ar": "أضافه شخص"
+    },
+    "because": [],
+    "state": {
+     "code": "watched",
+     "en": "Followed",
+     "ar": "قيد المتابعة"
+    },
+    "snoozed_until": null,
+    "paused_because": null,
+    "stands": {
+     "code": "cannot",
+     "en": "Cannot be followed",
+     "ar": "تتعذر متابعته"
+    },
+    "last": {
+     "came_to": {
+      "code": "blocked",
+      "en": "The site did not let us in",
+      "ar": "لم يسمح لنا الموقع بالدخول"
+     },
+     "reason": {
+      "code": "asks_for_a_guard",
+      "en": "The site asks for a check that only a person passes.",
+      "ar": "يطلب الموقع اختبارًا لا يجتازه إلا إنسان."
+     },
+     "asked_at": "2026-12-24T08:00:00+00:00",
+     "failures": 3
+    },
+    "seen_at": "2026-12-02T08:00:00+00:00",
+    "changed_at": null,
+    "next_at": "2026-12-24T09:25:28+00:00",
+    "every_hours": 72,
+    "asked_hours": null,
+    "priority": {
+     "code": "normal",
+     "en": "Normal",
+     "ar": "عادية"
+    },
+    "own_priority": null,
+    "threshold": "5.00",
+    "own_threshold": null,
+    "owner": {
+     "id": 2,
+     "name": "Noura Al-Salem"
+    },
+    "visits": 0,
+    "changes": 0,
+    "cost": {
+     "pages": 4,
+     "searches": 0,
+     "renders": 0,
+     "paid": {},
+     "pages_expected": 10
+    }
+   },
+   {
+    "id": 4,
+    "watchlist_id": 2,
+    "list": {
+     "id": 2,
+     "name": "Rivals in Kuwait",
+     "name_ar": null,
+     "state": {
+      "code": "watched",
+      "en": "Followed",
+      "ar": "قيد المتابعة"
+     }
+    },
+    "kind": {
+     "code": "price",
+     "en": "Price",
+     "ar": "سعر"
+    },
+    "way": {
+     "code": "page",
+     "en": "By reading its page",
+     "ar": "بقراءة صفحته"
+    },
+    "name": "Velvet Lipstick at Lamia",
+    "address": "https://shop.example.test/",
+    "words": null,
+    "country": null,
+    "language": "en",
+    "only": null,
+    "party_id": null,
+    "find_id": null,
+    "origin": {
+     "code": "seed",
+     "en": "Added by a person",
+     "ar": "أضافه شخص"
+    },
+    "because": [],
+    "state": {
+     "code": "watched",
+     "en": "Followed",
+     "ar": "قيد المتابعة"
+    },
+    "snoozed_until": null,
+    "paused_because": null,
+    "stands": {
+     "code": "fresh",
+     "en": "Seen on time",
+     "ar": "شوهد في موعده"
+    },
+    "last": {
+     "came_to": {
+      "code": "read",
+      "en": "Read",
+      "ar": "قُرئ"
+     },
+     "reason": null,
+     "asked_at": "2026-12-25T09:25:28+00:00",
+     "failures": 0
+    },
+    "seen_at": "2026-12-25T09:25:28+00:00",
+    "changed_at": "2026-12-25T09:25:28+00:00",
+    "next_at": "2026-12-25T21:25:28+00:00",
+    "every_hours": 12,
+    "asked_hours": null,
+    "priority": {
+     "code": "normal",
+     "en": "Normal",
+     "ar": "عادية"
+    },
+    "own_priority": null,
+    "threshold": "5.00",
+    "own_threshold": null,
+    "owner": {
+     "id": 2,
+     "name": "Noura Al-Salem"
+    },
+    "visits": 2,
+    "changes": 1,
+    "cost": {
+     "pages": 1,
+     "searches": 0,
+     "renders": 0,
+     "paid": {},
+     "pages_expected": 60
+    }
+   },
+   {
+    "id": 1,
+    "watchlist_id": 2,
+    "list": {
+     "id": 2,
+     "name": "Rivals in Kuwait",
+     "name_ar": null,
+     "state": {
+      "code": "watched",
+      "en": "Followed",
+      "ar": "قيد المتابعة"
+     }
+    },
+    "kind": {
+     "code": "competitor",
+     "en": "Competitor",
+     "ar": "منافس"
+    },
+    "way": {
+     "code": "page",
+     "en": "By reading its page",
+     "ar": "بقراءة صفحته"
+    },
+    "name": "Lamia Beauty",
+    "address": "https://shop.example.test/",
+    "words": null,
+    "country": null,
+    "language": "en",
+    "only": null,
+    "party_id": 1,
+    "find_id": 1,
+    "origin": {
+     "code": "suggestion",
+     "en": "Suggested by the center",
+     "ar": "اقترحه المركز"
+    },
+    "because": [
+     {
+      "key": "strategy_look.why.activity",
+      "text": "Its pages are about Cosmetics retail.",
+      "text_ar": "تتحدث صفحاته عن بيع مستحضرات التجميل."
+     },
+     {
+      "key": "strategy_look.why.offer",
+      "text": "It offers Lipstick.",
+      "text_ar": "يقدّم أحمر شفاه."
+     }
+    ],
+    "state": {
+     "code": "suggested",
+     "en": "Suggested",
+     "ar": "مقترح"
+    },
+    "snoozed_until": null,
+    "paused_because": null,
+    "stands": {
+     "code": "suggested",
+     "en": "Suggested",
+     "ar": "مقترح"
+    },
+    "last": {
+     "came_to": null,
+     "reason": null,
+     "asked_at": null,
+     "failures": 0
+    },
+    "seen_at": null,
+    "changed_at": null,
+    "next_at": null,
+    "every_hours": 168,
+    "asked_hours": null,
+    "priority": {
+     "code": "normal",
+     "en": "Normal",
+     "ar": "عادية"
+    },
+    "own_priority": null,
+    "threshold": "5.00",
+    "own_threshold": null,
+    "owner": null,
+    "visits": 0,
+    "changes": 0,
+    "cost": {
+     "pages": 0,
+     "searches": 0,
+     "renders": 0,
+     "paid": {},
+     "pages_expected": 5
+    }
+   }
+  ],
+  "latest_changes": [
+   {
+    "id": 1,
+    "item_id": 4,
+    "item": "Velvet Lipstick at Lamia",
+    "watched": {
+     "code": "price",
+     "en": "Price",
+     "ar": "سعر"
+    },
+    "kind": {
+     "code": "price",
+     "en": "Price",
+     "ar": "السعر"
+    },
+    "weight": {
+     "code": "major",
+     "en": "Major",
+     "ar": "كبير"
+    },
+    "said": {
+     "key": "strategy_look.changed.price_fell",
+     "text": "Velvet Lipstick went from 5.000 to 4.000 KWD, down 20%.",
+     "text_ar": "انخفض سعر Velvet Lipstick من 5.000 إلى 4.000 KWD، بنقص 20%."
+    },
+    "about": "Velvet Lipstick",
+    "before": "5",
+    "now": "4",
+    "unit": null,
+    "currency": "KWD",
+    "place": null,
+    "percent": "-20.00",
+    "how_many": 1,
+    "names": [],
+    "doubts": [],
+    "happened_on": null,
+    "published_on": null,
+    "seen_before_at": "2026-12-24T09:25:27+00:00",
+    "observed_at": "2026-12-25T09:25:28+00:00",
+    "address": null,
+    "decimals": 3
+   }
+  ]
+ },
+ "meta": {
+  "owners": [
+   {
+    "id": 2,
+    "name": "Noura Al-Salem"
+   },
+   {
+    "id": 3,
+    "name": "Fahad Al-Mutairi"
+   }
+  ],
+  "about": [
+   {
+    "code": "company",
+    "en": "The whole company",
+    "ar": "الشركة كلها"
+   },
+   {
+    "code": "brand",
+    "en": "A brand",
+    "ar": "علامة تجارية"
+   },
+   {
+    "code": "category",
+    "en": "A category",
+    "ar": "فئة"
+   },
+   {
+    "code": "product",
+    "en": "A product",
+    "ar": "منتج"
+   },
+   {
+    "code": "market",
+    "en": "A market",
+    "ar": "سوق"
+   },
+   {
+    "code": "party",
+    "en": "Somebody outside",
+    "ar": "جهة خارجية"
+   }
+  ],
+  "kinds": [
+   {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   {
+    "code": "product",
+    "en": "Product",
+    "ar": "منتج"
+   },
+   {
+    "code": "price",
+    "en": "Price",
+    "ar": "سعر"
+   },
+   {
+    "code": "brand",
+    "en": "Brand",
+    "ar": "علامة تجارية"
+   },
+   {
+    "code": "site",
+    "en": "Site",
+    "ar": "موقع"
+   },
+   {
+    "code": "channel",
+    "en": "Channel",
+    "ar": "قناة"
+   },
+   {
+    "code": "category",
+    "en": "Category",
+    "ar": "فئة"
+   },
+   {
+    "code": "market",
+    "en": "Market",
+    "ar": "سوق"
+   },
+   {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   {
+    "code": "partner",
+    "en": "Partner",
+    "ar": "شريك"
+   },
+   {
+    "code": "opportunity",
+    "en": "Opportunity",
+    "ar": "فرصة"
+   },
+   {
+    "code": "word",
+    "en": "Word",
+    "ar": "كلمة"
+   },
+   {
+    "code": "law",
+    "en": "Law of a country",
+    "ar": "قانون دولة"
+   }
+  ],
+  "states": [
+   {
+    "code": "watched",
+    "en": "Followed",
+    "ar": "قيد المتابعة"
+   },
+   {
+    "code": "paused",
+    "en": "Paused",
+    "ar": "متوقفة مؤقتًا"
+   },
+   {
+    "code": "stopped",
+    "en": "Stopped",
+    "ar": "أُوقفت"
+   }
+  ],
+  "priorities": [
+   {
+    "code": "high",
+    "en": "High",
+    "ar": "عالية"
+   },
+   {
+    "code": "normal",
+    "en": "Normal",
+    "ar": "عادية"
+   },
+   {
+    "code": "low",
+    "en": "Low",
+    "ar": "منخفضة"
+   }
+  ],
+  "tells_from": [
+   {
+    "code": "none",
+    "en": "No notices",
+    "ar": "بلا إشعارات"
+   },
+   {
+    "code": "minor",
+    "en": "Every change",
+    "ar": "كل تغيير"
+   },
+   {
+    "code": "notable",
+    "en": "Changes worth knowing",
+    "ar": "التغييرات المهمة"
+   },
+   {
+    "code": "major",
+    "en": "Only major changes",
+    "ar": "التغييرات الكبرى فقط"
+   }
+  ],
+  "stands": [
+   {
+    "code": "fresh",
+    "en": "Seen on time",
+    "ar": "شوهد في موعده"
+   },
+   {
+    "code": "stale",
+    "en": "Not seen for too long",
+    "ar": "لم يُشاهد منذ مدة طويلة"
+   },
+   {
+    "code": "not_seen_yet",
+    "en": "Not seen yet",
+    "ar": "لم يُشاهد بعد"
+   },
+   {
+    "code": "cannot",
+    "en": "Cannot be followed",
+    "ar": "تتعذر متابعته"
+   },
+   {
+    "code": "held",
+    "en": "Waits for budget",
+    "ar": "بانتظار الميزانية"
+   },
+   {
+    "code": "suggested",
+    "en": "Suggested",
+    "ar": "مقترح"
+   },
+   {
+    "code": "snoozed",
+    "en": "Resting",
+    "ar": "مؤجل"
+   },
+   {
+    "code": "paused",
+    "en": "Paused",
+    "ar": "متوقف مؤقتًا"
+   },
+   {
+    "code": "stopped",
+    "en": "Stopped",
+    "ar": "أُوقف"
+   }
+  ]
+ }
+}

@@ -28,6 +28,7 @@ otherwise is said where it differs.
 |  | Digital assets | `/strategy/assets` | Our sites, shops and accounts, and whether they are ours for certain |
 |  | Brands | `/strategy/brands` | Our brands and what each stands for |
 | Market intelligence | Research | `/strategy/research` | Questions put to public sources, and what came of them |
+|  | Finds | `/strategy/finds` | Who and what was found outside, how well it fits, and what was decided about it |
 |  | Expansion | `/strategy/expansion` | Places and activities that could be entered, with what the legal center says of them |
 |  | Markets | `/strategy/markets` | A country, a category and its demand |
 |  | Gaps | `/strategy/gaps` | What a market asks for and nobody offers |

@@ -1,0 +1,559 @@
+{
+ "data": {
+  "id": 4,
+  "watchlist_id": 2,
+  "list": {
+   "id": 2,
+   "name": "Rivals in Kuwait",
+   "name_ar": null,
+   "state": {
+    "code": "watched",
+    "en": "Followed",
+    "ar": "قيد المتابعة"
+   }
+  },
+  "kind": {
+   "code": "price",
+   "en": "Price",
+   "ar": "سعر"
+  },
+  "way": {
+   "code": "page",
+   "en": "By reading its page",
+   "ar": "بقراءة صفحته"
+  },
+  "name": "Velvet Lipstick at Lamia",
+  "address": "https://shop.example.test/",
+  "words": null,
+  "country": null,
+  "language": "en",
+  "only": null,
+  "party_id": null,
+  "find_id": null,
+  "origin": {
+   "code": "seed",
+   "en": "Added by a person",
+   "ar": "أضافه شخص"
+  },
+  "because": [],
+  "state": {
+   "code": "watched",
+   "en": "Followed",
+   "ar": "قيد المتابعة"
+  },
+  "snoozed_until": null,
+  "paused_because": null,
+  "stands": {
+   "code": "fresh",
+   "en": "Seen on time",
+   "ar": "شوهد في موعده"
+  },
+  "last": {
+   "came_to": {
+    "code": "read",
+    "en": "Read",
+    "ar": "قُرئ"
+   },
+   "reason": null,
+   "asked_at": "2026-12-25T09:25:28+00:00",
+   "failures": 0
+  },
+  "seen_at": "2026-12-25T09:25:28+00:00",
+  "changed_at": "2026-12-25T09:25:28+00:00",
+  "next_at": "2026-12-25T21:25:28+00:00",
+  "every_hours": 12,
+  "asked_hours": null,
+  "priority": {
+   "code": "normal",
+   "en": "Normal",
+   "ar": "عادية"
+  },
+  "own_priority": null,
+  "threshold": "5.00",
+  "own_threshold": null,
+  "owner": {
+   "id": 2,
+   "name": "Noura Al-Salem"
+  },
+  "visits": 2,
+  "changes": 1,
+  "cost": {
+   "pages": 1,
+   "searches": 0,
+   "renders": 0,
+   "paid": {},
+   "pages_expected": 60
+  },
+  "now": {
+   "title": "Lamia Beauty",
+   "unclear": 0,
+   "facts": [
+    {
+     "attribute": {
+      "code": "name",
+      "en": "Name",
+      "ar": "الاسم"
+     },
+     "about": "Matte Lipstick",
+     "value": "Matte Lipstick",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": []
+    },
+    {
+     "attribute": {
+      "code": "name",
+      "en": "Name",
+      "ar": "الاسم"
+     },
+     "about": "Velvet Lipstick",
+     "value": "Velvet Lipstick",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": []
+    },
+    {
+     "attribute": {
+      "code": "price",
+      "en": "Price",
+      "ar": "السعر"
+     },
+     "about": "Matte Lipstick",
+     "value": "4",
+     "unit": null,
+     "currency": "KWD",
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "decimals": 3
+    },
+    {
+     "attribute": {
+      "code": "availability",
+      "en": "Availability",
+      "ar": "التوفر"
+     },
+     "about": "Matte Lipstick",
+     "value": "in_stock",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "said": {
+      "code": "in_stock",
+      "en": "in stock",
+      "ar": "متوفر"
+     }
+    },
+    {
+     "attribute": {
+      "code": "availability",
+      "en": "Availability",
+      "ar": "التوفر"
+     },
+     "about": "Velvet Lipstick",
+     "value": "in_stock",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "said": {
+      "code": "in_stock",
+      "en": "in stock",
+      "ar": "متوفر"
+     }
+    },
+    {
+     "attribute": {
+      "code": "price",
+      "en": "Price",
+      "ar": "السعر"
+     },
+     "about": "Velvet Lipstick",
+     "value": "4",
+     "unit": null,
+     "currency": "KWD",
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "decimals": 3
+    }
+   ]
+  },
+  "before": {
+   "title": "Lamia Beauty",
+   "unclear": 0,
+   "facts": [
+    {
+     "attribute": {
+      "code": "name",
+      "en": "Name",
+      "ar": "الاسم"
+     },
+     "about": "Matte Lipstick",
+     "value": "Matte Lipstick",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": []
+    },
+    {
+     "attribute": {
+      "code": "name",
+      "en": "Name",
+      "ar": "الاسم"
+     },
+     "about": "Velvet Lipstick",
+     "value": "Velvet Lipstick",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": []
+    },
+    {
+     "attribute": {
+      "code": "price",
+      "en": "Price",
+      "ar": "السعر"
+     },
+     "about": "Matte Lipstick",
+     "value": "4",
+     "unit": null,
+     "currency": "KWD",
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "decimals": 3
+    },
+    {
+     "attribute": {
+      "code": "availability",
+      "en": "Availability",
+      "ar": "التوفر"
+     },
+     "about": "Matte Lipstick",
+     "value": "in_stock",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "said": {
+      "code": "in_stock",
+      "en": "in stock",
+      "ar": "متوفر"
+     }
+    },
+    {
+     "attribute": {
+      "code": "availability",
+      "en": "Availability",
+      "ar": "التوفر"
+     },
+     "about": "Velvet Lipstick",
+     "value": "in_stock",
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "said": {
+      "code": "in_stock",
+      "en": "in stock",
+      "ar": "متوفر"
+     }
+    },
+    {
+     "attribute": {
+      "code": "price",
+      "en": "Price",
+      "ar": "السعر"
+     },
+     "about": "Velvet Lipstick",
+     "value": "5",
+     "unit": null,
+     "currency": "KWD",
+     "place": null,
+     "valid_until": null,
+     "published_on": null,
+     "doubts": [],
+     "decimals": 3
+    }
+   ]
+  },
+  "link": null,
+  "history": [
+   {
+    "id": 1,
+    "item_id": 4,
+    "item": null,
+    "watched": null,
+    "kind": {
+     "code": "price",
+     "en": "Price",
+     "ar": "السعر"
+    },
+    "weight": {
+     "code": "major",
+     "en": "Major",
+     "ar": "كبير"
+    },
+    "said": {
+     "key": "strategy_look.changed.price_fell",
+     "text": "Velvet Lipstick went from 5.000 to 4.000 KWD, down 20%.",
+     "text_ar": "انخفض سعر Velvet Lipstick من 5.000 إلى 4.000 KWD، بنقص 20%."
+    },
+    "about": "Velvet Lipstick",
+    "before": "5",
+    "now": "4",
+    "unit": null,
+    "currency": "KWD",
+    "place": null,
+    "percent": "-20.00",
+    "how_many": 1,
+    "names": [],
+    "doubts": [],
+    "happened_on": null,
+    "published_on": null,
+    "seen_before_at": "2026-12-24T09:25:27+00:00",
+    "observed_at": "2026-12-25T09:25:28+00:00",
+    "address": "https://shop.example.test/",
+    "decimals": 3
+   }
+  ],
+  "searches": []
+ },
+ "meta": {
+  "owners": [
+   {
+    "id": 2,
+    "name": "Noura Al-Salem"
+   },
+   {
+    "id": 3,
+    "name": "Fahad Al-Mutairi"
+   }
+  ],
+  "about": [
+   {
+    "code": "company",
+    "en": "The whole company",
+    "ar": "الشركة كلها"
+   },
+   {
+    "code": "brand",
+    "en": "A brand",
+    "ar": "علامة تجارية"
+   },
+   {
+    "code": "category",
+    "en": "A category",
+    "ar": "فئة"
+   },
+   {
+    "code": "product",
+    "en": "A product",
+    "ar": "منتج"
+   },
+   {
+    "code": "market",
+    "en": "A market",
+    "ar": "سوق"
+   },
+   {
+    "code": "party",
+    "en": "Somebody outside",
+    "ar": "جهة خارجية"
+   }
+  ],
+  "kinds": [
+   {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   {
+    "code": "product",
+    "en": "Product",
+    "ar": "منتج"
+   },
+   {
+    "code": "price",
+    "en": "Price",
+    "ar": "سعر"
+   },
+   {
+    "code": "brand",
+    "en": "Brand",
+    "ar": "علامة تجارية"
+   },
+   {
+    "code": "site",
+    "en": "Site",
+    "ar": "موقع"
+   },
+   {
+    "code": "channel",
+    "en": "Channel",
+    "ar": "قناة"
+   },
+   {
+    "code": "category",
+    "en": "Category",
+    "ar": "فئة"
+   },
+   {
+    "code": "market",
+    "en": "Market",
+    "ar": "سوق"
+   },
+   {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   {
+    "code": "partner",
+    "en": "Partner",
+    "ar": "شريك"
+   },
+   {
+    "code": "opportunity",
+    "en": "Opportunity",
+    "ar": "فرصة"
+   },
+   {
+    "code": "word",
+    "en": "Word",
+    "ar": "كلمة"
+   },
+   {
+    "code": "law",
+    "en": "Law of a country",
+    "ar": "قانون دولة"
+   }
+  ],
+  "states": [
+   {
+    "code": "watched",
+    "en": "Followed",
+    "ar": "قيد المتابعة"
+   },
+   {
+    "code": "paused",
+    "en": "Paused",
+    "ar": "متوقفة مؤقتًا"
+   },
+   {
+    "code": "stopped",
+    "en": "Stopped",
+    "ar": "أُوقفت"
+   }
+  ],
+  "priorities": [
+   {
+    "code": "high",
+    "en": "High",
+    "ar": "عالية"
+   },
+   {
+    "code": "normal",
+    "en": "Normal",
+    "ar": "عادية"
+   },
+   {
+    "code": "low",
+    "en": "Low",
+    "ar": "منخفضة"
+   }
+  ],
+  "tells_from": [
+   {
+    "code": "none",
+    "en": "No notices",
+    "ar": "بلا إشعارات"
+   },
+   {
+    "code": "minor",
+    "en": "Every change",
+    "ar": "كل تغيير"
+   },
+   {
+    "code": "notable",
+    "en": "Changes worth knowing",
+    "ar": "التغييرات المهمة"
+   },
+   {
+    "code": "major",
+    "en": "Only major changes",
+    "ar": "التغييرات الكبرى فقط"
+   }
+  ],
+  "stands": [
+   {
+    "code": "fresh",
+    "en": "Seen on time",
+    "ar": "شوهد في موعده"
+   },
+   {
+    "code": "stale",
+    "en": "Not seen for too long",
+    "ar": "لم يُشاهد منذ مدة طويلة"
+   },
+   {
+    "code": "not_seen_yet",
+    "en": "Not seen yet",
+    "ar": "لم يُشاهد بعد"
+   },
+   {
+    "code": "cannot",
+    "en": "Cannot be followed",
+    "ar": "تتعذر متابعته"
+   },
+   {
+    "code": "held",
+    "en": "Waits for budget",
+    "ar": "بانتظار الميزانية"
+   },
+   {
+    "code": "suggested",
+    "en": "Suggested",
+    "ar": "مقترح"
+   },
+   {
+    "code": "snoozed",
+    "en": "Resting",
+    "ar": "مؤجل"
+   },
+   {
+    "code": "paused",
+    "en": "Paused",
+    "ar": "متوقف مؤقتًا"
+   },
+   {
+    "code": "stopped",
+    "en": "Stopped",
+    "ar": "أُوقف"
+   }
+  ]
+ }
+}
