@@ -28,6 +28,11 @@ class StrategyEvidence extends Model
         ];
     }
 
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     public function links(): HasMany
     {
         return $this->hasMany(StrategyEvidenceLink::class);
