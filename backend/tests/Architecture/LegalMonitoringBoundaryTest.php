@@ -199,7 +199,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
 
             if (str_starts_with($path, 'Jobs/')) {
                 self::assertTrue(
-                    preg_match('/->(run(Only|UpkeepOf)|carryOut)\(\s*\$this->legalEntityId,|->runOver\(\[(\(int\) )?\$\w+->(companyId|company_id)\]/', $code) === 1,
+                    preg_match('/->(run(Only|UpkeepOf)|carryOut|workFor)\(\s*\$this->legalEntityId,|->runOver\(\[(\(int\) )?\$\w+->(companyId|company_id)\]/', $code) === 1,
                     $path.' reads records without saying whose',
                 );
                 self::assertStringNotContainsString('runUnscoped', $code, $path.' was handed one subject and could read them all');
@@ -218,6 +218,11 @@ final class LegalMonitoringBoundaryTest extends TestCase
         foreach (['Jobs/WatchLegalEntity.php', 'Jobs/RunBooksAudit.php', 'Console/Commands/WatchLegalEntities.php', 'Console/Commands/PruneLegalDocuments.php'] as $known) {
             self::assertContains($known, $held);
         }
+
+        // Work for the strategic center is handed to its turns, which hold it to the one company before anything of it runs.
+        $center = self::code('Domain/Strategy/Center');
+        self::assertMatchesRegularExpression('/function workFor\(int \$companyId,[^{]+\{\s*\$this->inside->run\(\$companyId,/', $center['Domain/Strategy/Center/Turns.php']);
+        self::assertMatchesRegularExpression('/function run\(.+?->runOnly\(\$id,/s', $center['Domain/Strategy/Center/InsideOneCompany.php']);
 
         foreach (self::PUBLIC_KNOWLEDGE as $path) {
             self::assertDoesNotMatchRegularExpression('/LegalEntity\b|LegalObligation|LegalDocument|LegalCase|LegalRisk/', self::code('Jobs', 'Console/Commands')[$path], $path);

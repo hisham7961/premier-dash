@@ -16,15 +16,18 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Contracts\TellsWhatStands;
 use App\Domain\Strategy\Guard\ApprovalOfARemedy;
 use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\GuardFollow;
 use App\Domain\Strategy\Guard\GuardHears;
 use App\Domain\Strategy\Guard\GuardLook;
 use App\Domain\Strategy\Guard\HowTheGuardiansDid;
+use App\Domain\Strategy\Guard\IncidentOnAPlan;
 use App\Domain\Strategy\Guard\OtherParts;
 use App\Domain\Strategy\Guard\RemedyDesk;
 use App\Domain\Strategy\Guard\WhatTheGuardiansTell;
+use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Work\KindOfWork;
 use App\Domain\Strategy\Work\KindsOfWork;
 use App\Models\StrategyRemedy;
@@ -37,11 +40,12 @@ final class GuardProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Ahead::class);
-        $this->app->bind(OtherParts::class, static fn (Application $app): OtherParts => new OtherParts($app->tagged(SpeaksInABrief::class)));
+        $this->app->bind(OtherParts::class, static fn (Application $app): OtherParts => new OtherParts($app->tagged(SpeaksInABrief::class), $app->tagged(TellsWhatStands::class)));
 
         $this->app->tag([GuardLook::class, GuardFollow::class], TakesATurn::class);
         $this->app->tag(GuardHears::class, HearsOfAChange::class);
         $this->app->tag(HowTheGuardiansDid::class, AnswersForItself::class);
+        $this->app->tag(IncidentOnAPlan::class, HangsOnAPlan::class);
 
         foreach ([SaysWhatWaits::class, TellsTheTower::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class] as $surface) {
             $this->app->tag(WhatTheGuardiansTell::class, $surface);

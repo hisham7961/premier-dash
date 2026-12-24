@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFormerAnswers;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Something people could do, and a draft for it. Nothing of it is carried out by the platform. */
 class StrategyPresenceAdvice extends Model
 {
+    use KeepsFormerAnswers;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 

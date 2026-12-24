@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Board\BoardRoom;
 use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Center\WhoAsked;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -32,9 +34,13 @@ final class HoldTheBoard implements ShouldQueue
         $turns->workFor($this->entityId, function ($company) use ($room, $knowledge): void {
             $session = $room->claim($this->sessionId);
 
-            if ($session !== null) {
-                $room->hold($knowledge->of($company), $session);
+            if ($session === null) {
+                return;
             }
+
+            WhoAsked::stillMay($session->called_by === null ? null : (int) $session->called_by, (int) $company->id, Permissions::STRATEGY_PREPARE)
+                ? $room->hold($knowledge->of($company), $session)
+                : $room->failed((int) $session->id);
         });
     }
 

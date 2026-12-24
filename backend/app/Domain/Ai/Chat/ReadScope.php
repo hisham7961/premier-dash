@@ -77,6 +77,7 @@ final readonly class ReadScope
         public array $byCompany,
         public bool $isOwner,
         public array $byEntity = [],
+        private ?User $reader = null,
     ) {}
 
     /**
@@ -98,6 +99,7 @@ final readonly class ReadScope
             $reader->companyPermissions(),
             (bool) $reader->is_owner,
             $reader->entityPermissions(),
+            $reader,
         );
     }
 
@@ -119,6 +121,7 @@ final readonly class ReadScope
             $reader->companyPermissions(),
             (bool) $reader->is_owner,
             $reader->entityPermissions(),
+            $reader,
         );
     }
 
@@ -172,14 +175,20 @@ final readonly class ReadScope
             // it spoke of nobody, so an answer that needed the legal centre is not shown on it.
             ?? ($entities === null && $message->restsOnRecordsOfACompany() ? self::LEGAL_ENTITY : null)
             ?? $this->refuses($companies, [], $entities ?? [], $message->requiredPermissions())
-            ?? (self::areOn($message->strategicCenters()) ? null : self::LEGAL_ENTITY)
+            ?? ($this->areOpen($message->strategicCenters()) ? null : self::LEGAL_ENTITY)
             ?? (self::opens($message->legalPapers()) ? null : self::PAPER);
     }
 
-    /** @param list<int> $entityIds */
-    private static function areOn(array $entityIds): bool
+    /**
+     * What is told of a strategic center is told of the whole company, whichever of its books were on show then.
+     *
+     * @param  list<int>  $entityIds
+     */
+    private function areOpen(array $entityIds): bool
     {
-        return $entityIds === [] || array_diff($entityIds, app(StrategySwitch::class)->among($entityIds)) === [];
+        return $entityIds === [] || ($this->reader !== null
+            && array_diff($entityIds, app(StrategySwitch::class)->among($entityIds)) === []
+            && array_diff($entityIds, CompanyAuthority::whereStrategyIsOpen($this->reader)) === []);
     }
 
     /**

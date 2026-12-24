@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\DB;
  * One incident for one thing, however often it is found and by whatever.
  *
  * What is found again is the same incident with newer figures. It becomes news when it is new, when it got
- * worse, or when it comes back after it was over; everything else is written down and disturbs nobody.
+ * worse, when it comes back after it was over, or when something happened in it that it did not hold yet;
+ * everything else is written down and disturbs nobody.
  */
 final readonly class IncidentBook
 {
@@ -28,10 +29,22 @@ final readonly class IncidentBook
 
     public const BACK = 'back';
 
+    /** The same matter, and something in it that nobody was told of. */
+    public const MORE = 'more';
+
     /** The day it was put off to has come: whoever put it off is reminded. */
     public const DUE = 'due';
 
     public const SAME = 'same';
+
+    /** Two parts that read one page tell one move, and seldom on one day. The same figure in as many days is the same move. */
+    private const ONE_FIGURE_WITHIN_DAYS = 7;
+
+    /** Where a move has no figure, it is only taken for the same one when both saw it at nearly the same time. */
+    private const ONE_MOVE_WITHIN_DAYS = 2;
+
+    /** So many of what is new are named in the history and in the notice. */
+    private const NAMED_AT_MOST = 3;
 
     public function __construct(private Diagnosis $diagnosis) {}
 
@@ -54,22 +67,33 @@ final readonly class IncidentBook
                 'subject' => $first->subject, 'book_id' => $first->bookId, 'key' => $first->key($company), 'state' => StrategyIncident::OPEN,
                 'severity' => $first->severity, 'first_severity' => $first->severity, 'opened_at' => $now, 'last_changed_at' => $now, 'seen_times' => 0, 'reopened_times' => 0,
             ]);
+            [$events, $more] = self::happened($incident->events, $findings);
+            $hasMore = ! $isNew && $more !== [];
+
+            // What was judged stays judged. What is new since then is what the incident is about now.
+            if ($hasMore && $incident->state === StrategyIncident::CLOSED) {
+                [$events] = self::happened(array_map(static fn (array $one): array => [...$one, 'is_judged' => true], $incident->events), $findings);
+            }
+
+            $over = array_column(array_filter($events, static fn (array $one): bool => $one['is_judged'] ?? false), 'id');
+            $findings = array_values(array_filter($findings, static fn (Finding $one): bool => $one->event === null || ! in_array($one->event['id'], $over, true))) ?: $findings;
+            $first = $findings[0];
             $was = $isNew ? null : $incident->severity;
             $digest = hash('sha256', implode('|', array_map(static fn (Finding $one): string => $one->digest(), $findings)));
             $changed = $isNew || $digest !== $incident->digest;
             $isWorse = ! $isNew && Watching::rank($first->severity) < Watching::rank($was);
-            $what = $isNew ? self::NEW : $this->whatItIsNow($incident, $isWorse, $guardian, $now);
+            $what = $isNew ? self::NEW : $this->whatItIsNow($incident, $isWorse, $hasMore, $guardian, $now);
 
             // What was closed stands as it was judged, so that worse means worse than that and not than yesterday.
             if ($incident->state === StrategyIncident::CLOSED) {
-                $incident->forceFill(['seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now])->save();
+                $incident->forceFill(['seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now, 'events' => $events])->save();
 
                 return [$incident, $what];
             }
 
             $incident->forceFill([
                 // It stands here until somebody was told, whatever becomes of the look that found it.
-                'news' => $what === self::SAME || ($incident->news === self::DUE && $what !== self::WORSE) ? $incident->news : $what,
+                'news' => $what === self::SAME || ($incident->news === self::DUE && ! in_array($what, [self::WORSE, self::MORE], true)) || $incident->news === self::MORE ? $incident->news : $what,
                 'severity' => $first->severity,
                 'urgency' => self::urgency($first),
                 'direction' => $first->direction,
@@ -80,7 +104,7 @@ final readonly class IncidentBook
                 'missing' => self::missing($findings),
                 'objective' => Said::of('strategy_guard.guardians.'.$guardian->guardian.'.objective')->toKept(),
                 'detectors' => array_values(array_unique([...$incident->detectors ?? [], ...array_map(static fn (Finding $one): string => $one->question->key, $findings)])),
-                'digest' => $digest, 'on_day' => $first->days->endDate(), 'data_as_of' => $first->asOf,
+                'digest' => $digest, 'events' => $events, 'on_day' => $first->days->endDate(), 'data_as_of' => $first->asOf,
                 'seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now,
                 'profile_version_id' => $who->versionId,
                 // Whoever may not see one of the figures behind it does not get the incident with its sentence.
@@ -92,7 +116,7 @@ final readonly class IncidentBook
                 $this->keep($incident, $run, $findings);
             }
 
-            $this->write($incident, $what, $was);
+            $this->write($incident, $what, $was, $hasMore ? $more : []);
 
             return [$incident, $what];
         });
@@ -138,7 +162,7 @@ final readonly class IncidentBook
     }
 
     /** Turns the state where that is due and says what this is to whoever is told of news. */
-    private function whatItIsNow(StrategyIncident $incident, bool $isWorse, StrategyGuardian $guardian, CarbonImmutable $now): string
+    private function whatItIsNow(StrategyIncident $incident, bool $isWorse, bool $hasMore, StrategyGuardian $guardian, CarbonImmutable $now): string
     {
         $isQuiet = $incident->quiet_until !== null && $incident->quiet_until->isAfter($now);
 
@@ -146,17 +170,17 @@ final readonly class IncidentBook
             return self::SAME;
         }
 
-        if ($incident->state === StrategyIncident::SNOOZED && (! $isQuiet || $isWorse)) {
+        if ($incident->state === StrategyIncident::SNOOZED && (! $isQuiet || $isWorse || $hasMore)) {
             $incident->forceFill(['state' => $incident->holder_id === null ? StrategyIncident::OPEN : StrategyIncident::TAKEN, 'quiet_until' => null]);
 
-            return $isWorse ? self::WORSE : self::DUE;
+            return $hasMore ? self::MORE : ($isWorse ? self::WORSE : self::DUE);
         }
 
         if ($incident->state === StrategyIncident::CLOSED) {
-            // Somebody said it was no alarm, or that they know. The same thing again is not asked again.
+            // Somebody said it was no alarm, or that they know. The same thing again is not asked again, and what they never saw is.
             $isDone = in_array($incident->verdict, [StrategyIncident::FALSE_ALARM, StrategyIncident::KNOWN], true);
 
-            if (! $isWorse && ($isQuiet || $isDone)) {
+            if (! $isWorse && ! $hasMore && ($isQuiet || $isDone)) {
                 return self::SAME;
             }
         }
@@ -165,20 +189,78 @@ final readonly class IncidentBook
             $wasLately = $incident->state === StrategyIncident::SETTLED && $incident->closed_at?->addDays($guardian->quiet_days)->isAfter($now);
             $incident->forceFill([
                 'state' => StrategyIncident::OPEN, 'reopened_times' => $incident->reopened_times + 1, 'closed_at' => null, 'closed_why' => null, 'closed_by' => null,
-                'quiet_until' => null, 'escalated_at' => null, 'verdict' => null, 'verdict_by' => null, 'verdict_at' => null,
-                // It is judged afresh, and what was said of it before still teaches the guardian something.
-                'judged_before' => $incident->verdict === null ? $incident->judged_before
-                    : [...$incident->judged_before, ['verdict' => $incident->verdict, 'at' => $incident->verdict_at?->toIso8601String(), 'detectors' => $incident->detectors]],
+                'quiet_until' => null, 'escalated_at' => null, ...self::judgedAfresh($incident),
             ]);
 
             // What comes and goes around its limit is opened again and told once.
-            return $isWorse ? self::WORSE : ($wasLately && $incident->told_at !== null ? self::SAME : self::BACK);
+            return $hasMore ? self::MORE : ($isWorse ? self::WORSE : ($wasLately && $incident->told_at !== null ? self::SAME : self::BACK));
         }
 
-        return $isWorse && $incident->state !== StrategyIncident::SNOOZED ? self::WORSE : self::SAME;
+        return $hasMore ? self::MORE : ($isWorse && $incident->state !== StrategyIncident::SNOOZED ? self::WORSE : self::SAME);
     }
 
-    private function write(StrategyIncident $incident, string $what, ?string $was): void
+    /**
+     * One that is open again was judged by nobody. What was said of it before still teaches the guardian something.
+     *
+     * @return array<string, mixed>
+     */
+    public static function judgedAfresh(StrategyIncident $incident): array
+    {
+        return ['verdict' => null, 'verdict_by' => null, 'verdict_at' => null, 'judged_before' => $incident->verdict === null ? $incident->judged_before
+            : [...$incident->judged_before, ['verdict' => $incident->verdict, 'at' => $incident->verdict_at?->toIso8601String(), 'by' => $incident->verdict_by, 'detectors' => $incident->detectors]]];
+    }
+
+    /**
+     * What this matter holds by now, and what of the findings it did not hold yet.
+     *
+     * @param  list<array{id: string, part: string, on: string|null, came_to: string|null, is_judged?: bool}>  $held
+     * @param  list<Finding>  $findings
+     * @return array{list<array{id: string, part: string, on: string|null, came_to: string|null, is_judged?: bool}>, list<Finding>}
+     */
+    private static function happened(array $held, array $findings): array
+    {
+        [$events, $more] = [$held, []];
+
+        foreach ($findings as $one) {
+            if ($one->event === null || in_array($one->event['id'], array_column($events, 'id'), true)) {
+                continue;
+            }
+
+            // Whoever judged the one judged the other: it is one move that two parts saw.
+            $twin = array_find($held, static fn (array $other): bool => self::isOneMove($other, $one->event));
+            $events[] = $twin === null ? $one->event : [...$one->event, 'is_judged' => $twin['is_judged'] ?? false];
+
+            if ($twin === null) {
+                $more[] = $one;
+            }
+        }
+
+        return [$events, $more];
+    }
+
+    /**
+     * @param  array{id: string, part: string, on: string|null, came_to: string|null}  $one
+     * @param  array{id: string, part: string, on: string|null, came_to: string|null}  $other
+     */
+    private static function isOneMove(array $one, array $other): bool
+    {
+        if ($one['part'] === $other['part'] || $one['on'] === null || $other['on'] === null) {
+            return false;
+        }
+
+        $days = abs(CarbonImmutable::parse($one['on'])->diffInDays(CarbonImmutable::parse($other['on'])));
+
+        if ($one['came_to'] === null || $other['came_to'] === null) {
+            return $days <= self::ONE_MOVE_WITHIN_DAYS;
+        }
+
+        [[$much, $currency], [$muchToo, $currencyToo]] = array_map(static fn (string $came): array => explode(' ', $came, 2), [$one['came_to'], $other['came_to']]);
+
+        return $days <= self::ONE_FIGURE_WITHIN_DAYS && $currency === $currencyToo && bccomp($much, $muchToo, 6) === 0;
+    }
+
+    /** @param  list<Finding>  $more  what it did not hold before */
+    private function write(StrategyIncident $incident, string $what, ?string $was, array $more): void
     {
         $reopened = $incident->wasChanged('reopened_times');
 
@@ -189,6 +271,12 @@ final readonly class IncidentBook
             default => null,
         };
 
+        if ($more !== []) {
+            $titles = array_values(array_unique(array_map(static fn (Finding $one): array => $one->titled, $more), SORT_REGULAR));
+            $named = static fn (string $locale, string $between): string => implode($between, array_column(array_slice($titles, 0, self::NAMED_AT_MOST), $locale)).(count($titles) > self::NAMED_AT_MOST ? ' (+'.(count($titles) - self::NAMED_AT_MOST).')' : '');
+            self::step($incident, self::MORE, ['what' => ['en' => $named('en', '; '), 'ar' => $named('ar', '؛ ')]]);
+        }
+
         if ($was !== null && $was !== $incident->severity) {
             self::step($incident, Watching::rank($incident->severity) < Watching::rank($was) ? 'worse' : 'eased', ['was' => self::severitySaid($was), 'now' => self::severitySaid($incident->severity)]);
         }
@@ -197,10 +285,12 @@ final readonly class IncidentBook
     /** @param  list<Finding>  $findings */
     private function keep(StrategyIncident $incident, StrategyGuardRun $run, array $findings): void
     {
-        $known = $incident->findings()->withoutGlobalScopes()->orderByDesc('id')->limit(20)->get(['detector', 'digest'])->unique('detector')->pluck('digest', 'detector');
+        $known = $incident->findings()->withoutGlobalScopes()->orderByDesc('id')->limit(100)->get(['detector', 'digest']);
+        [$known, $kept] = [$known->unique('detector')->pluck('digest', 'detector'), $known->pluck('digest')->all()];
 
         foreach ($findings as $one) {
-            if (($known[$one->question->key] ?? null) === $one->digest()) {
+            // One question that tells several things of one matter keeps each of them once.
+            if (($known[$one->question->key] ?? null) === $one->digest() || ($one->event !== null && in_array($one->digest(), $kept, true))) {
                 continue;
             }
 

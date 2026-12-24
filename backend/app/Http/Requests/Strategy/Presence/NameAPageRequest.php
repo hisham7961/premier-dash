@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Strategy\Presence;
 
+use App\Http\Requests\Strategy\PublicPage;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** A page of somebody else, given by hand to be read once. */

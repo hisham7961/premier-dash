@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFormerAnswers;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A country, a part of one, a segment, a niche or an online market, as one company looks at it. */
 class StrategyMarket extends Model
 {
+    use KeepsFormerAnswers;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 

@@ -15,6 +15,21 @@ that is not there, and when an engine is not used where the line says. That a te
 
 Held by `StrategyBoundaryTest::every_table_of_the_center_is_of_one_company_and_says_what_it_takes`, `EveryTableIsIsolatedTest::every_table_is_held_by_its_model_or_is_written_down_here`, `StrategyDoorsTest::a_reader_of_one_of_two_books_is_told_why_the_company_is_closed_to_them_also_while_it_is_off`, `GroupRecordsTest::what_rests_on_figures_needs_the_right_to_them`.
 
+Every way in is asked with records of other companies that carry the same names, brands, offers, addresses and numbers in Odoo. The lists come from the tree, so an address, a job, a notice, a
+file or a tool that is added later is asked as well.
+
+| Way in | Held by |
+|---|---|
+| A record under an address, and its number in a form or a filter | `EveryAddressOfTheCenterTest::the_record_of_another_company_is_answered_as_one_that_never_was_at_every_address`, `EveryAddressOfTheCenterTest::the_number_of_another_companys_record_says_no_more_in_a_form_or_a_filter_than_one_that_never_was` |
+| The door of every address, for a stranger, an adviser, one of several sets of books, somebody without the right, and while the center is off | `TheDoorOfEveryAddressTest::every_address_about_a_company_has_the_same_answer_for` |
+| A list, an order, a count, a comparison, and the pages over several companies | `TheDoorOfEveryAddressTest::what_other_companies_have_moves_no_answer_about_this_one_and_none_over_several` |
+| Pages outside the center, and answering its requests there | `NothingOfTheCenterElsewhereTest::no_other_page_tells_anything_of_the_center_to_whoever_it_is_closed_to`, `NothingOfTheCenterElsewhereTest::a_request_of_the_center_is_answered_by_nobody_who_holds_only_part_of_the_books` |
+| Work that waits in the queue | `WhatWaitsInTheQueueTest::work_that_names_the_records_of_another_company_reaches_none_of_them`, `WhatWaitsInTheQueueTest::work_for_a_company_the_center_was_turned_off_for_meanwhile_does_nothing`, `WhatWaitsInTheQueueTest::what_somebody_asked_for_is_done_only_while_they_may_still_ask_for_it` |
+| A notice, when it is told and when it is read later | `WhatIsToldOfACompanyTest::a_notice_goes_to_whoever_holds_every_set_of_books_of_the_company_and_to_nobody_else`, `WhatIsToldOfACompanyTest::a_notice_is_gone_with_one_set_of_books_or_with_the_right_and_is_there_again_with_it` |
+| A file that was made earlier | `FilesOfTheCenterTest::a_file_is_handed_out_only_while_its_reader_holds_the_whole_company_and_the_center_is_open_for_it` |
+| The tools of the assistant, and an answer that was kept | `WhatTheAssistantReadsOfACompanyTest::no_tool_of_the_center_reads_a_company_for`, `WhatTheAssistantReadsOfACompanyTest::an_answer_on_the_center_stays_only_with_whoever_still_holds_every_set_of_books_of_the_company` |
+| A budget two workers reach for at the same moment | `TwoWorkersAtOnceTest::two_workers_together_never_take_more_than_a_budget_or_a_ceiling_holds` |
+
 ## 2. The threats of the specification
 
 Each in the words of section 28 of [MASTER_V5.md](../specifications/MASTER_V5.md).

@@ -7,6 +7,7 @@ namespace App\Http\Requests\Strategy\Markets;
 use App\Domain\Strategy\Markets\MarketFacts;
 use App\Domain\Strategy\Markets\MarketTopic;
 use App\Http\Requests\Strategy\CurrencyInUse;
+use App\Http\Requests\Strategy\PublicPage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,7 +37,7 @@ final class EnterMarketFactRequest extends FormRequest
             'published_on' => ['nullable', 'date_format:Y-m-d'],
             'seen_on' => ['required', 'date_format:Y-m-d'],
             'source_name' => ['nullable', 'string', 'max:200'],
-            'address' => ['nullable', 'string', 'max:2048', new PublicAddressOnly],
+            'address' => ['nullable', 'string', 'max:2048', new PublicPage],
             'evidence_id' => ['nullable', 'integer', 'min:1'],
             'instead_of' => ['nullable', 'integer', 'min:1'],
         ];

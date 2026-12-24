@@ -12,6 +12,7 @@ use App\Models\StrategyInitiative;
 use App\Models\StrategyObjective;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanLink;
+use App\Models\StrategyPlanStep;
 use App\Models\StrategyPlanVersion;
 use App\Models\User;
 use Illuminate\Contracts\Container\Container;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class PlanLinks
 {
+    private const MOST_PLANS = 50;
+
     public function __construct(private Container $app, private AuditLogger $audit) {}
 
     /**
@@ -93,12 +96,18 @@ final readonly class PlanLinks
         })->values()->all();
     }
 
-    /** @return list<array{link_id: int, plan_id: int, plan: string, item: string, item_key: string, name: string|null, role: string, link: string}> where a record hangs, for the page of that record */
+    /**
+     * Where a record hangs and how far that is, for the page of that record. That a piece of work is done says nothing
+     * about the record: whether an incident is over is found out by whoever looks.
+     *
+     * @return list<array{link_id: int, plan_id: int, plan: string, plan_state: array{value: string, label: Said}, item: string, item_key: string, name: string|null, stands: array{value: string, label: Said, on: string|null, due_on: string|null}|null, role: string, link: string}>
+     */
     public function of(Model $record): array
     {
         return StrategyPlanLink::query()->with('plan')->whereHas('plan')->where('record_type', $record->getTable())->where('record_id', $record->getKey())->whereNull('ended_at')->orderBy('id')->get()
             ->map(static fn (StrategyPlanLink $one): array => [
-                'link_id' => (int) $one->id, 'plan_id' => (int) $one->strategy_plan_id, 'plan' => $one->plan->name, 'item' => $one->item, 'item_key' => $one->item_key,
+                'link_id' => (int) $one->id, 'plan_id' => (int) $one->strategy_plan_id, 'plan' => $one->plan->name, 'plan_state' => ['value' => $one->plan->state, 'label' => Said::of('strategy_plans.states.'.$one->plan->state)],
+                'item' => $one->item, 'item_key' => $one->item_key, 'stands' => $one->item === StrategyPlanLink::INITIATIVE ? self::stands($one->plan, $one->item_key) : null,
                 'name' => array_find(self::itemsOf($one->plan), static fn (array $its): bool => $its['item'] === $one->item && $its['key'] === $one->item_key)['name'] ?? null, 'role' => $one->role, 'link' => PlanPages::plan((int) $one->strategy_plan_id),
             ])->all();
     }
@@ -112,6 +121,31 @@ final readonly class PlanLinks
             ...array_map(static fn (array $one): array => ['item' => StrategyPlanLink::THEME, 'key' => $one['key'], 'name' => $one['name']], $version->themes),
             ...$version->objectives()->orderBy('position')->get()->map(static fn (StrategyObjective $one): array => ['item' => StrategyPlanLink::OBJECTIVE, 'key' => $one->key, 'name' => $one->name])->all(),
             ...$version->initiatives()->orderBy('position')->get()->map(static fn (StrategyInitiative $one): array => ['item' => StrategyPlanLink::INITIATIVE, 'key' => $one->key, 'name' => $one->name])->all(),
+        ];
+    }
+
+    /** On how many plans it hangs that this reader may not see. */
+    public function withheld(Model $record): int
+    {
+        return StrategyPlanLink::query()->whereDoesntHave('plan')->where('record_type', $record->getTable())->where('record_id', $record->getKey())->whereNull('ended_at')->count();
+    }
+
+    /** @return list<array{plan_id: int, plan: string, item: string, key: string, name: string}> every place of a plan that goes on, as this reader may see them */
+    public static function places(Knowledge $who): array
+    {
+        return StrategyPlan::query()->where('legal_entity_id', $who->company->id)->whereNotIn('state', [StrategyPlan::ENDED, StrategyPlan::REPLACED])->with('inForce')->orderByDesc('id')->limit(self::MOST_PLANS)->get()
+            ->flatMap(static fn (StrategyPlan $plan): array => array_map(static fn (array $one): array => ['plan_id' => (int) $plan->id, 'plan' => $plan->name, ...$one], self::itemsOf($plan)))->values()->all();
+    }
+
+    /** @return array{value: string, label: Said, on: string|null, due_on: string|null} how far a piece of work is, by the last that was said of it */
+    private static function stands(StrategyPlan $plan, string $key): array
+    {
+        $newest = PlanProgress::newest($plan)[$key] ?? null;
+        $state = $newest['state'] ?? StrategyPlanStep::NOT_BEGUN;
+
+        return [
+            'value' => $state, 'label' => Said::of('strategy_plans.steps_of_work.'.$state), 'on' => $newest['on'] ?? null,
+            'due_on' => $plan->inForce?->initiatives()->where('key', $key)->first()?->due_on?->toDateString(),
         ];
     }
 

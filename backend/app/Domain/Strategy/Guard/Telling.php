@@ -11,6 +11,7 @@ use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Profile\Knowledge;
+use App\Domain\Strategy\Said;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyIncident;
 
@@ -124,10 +125,11 @@ final readonly class Telling
         ], $person);
     }
 
-    /** It is new, it is worse than what was told, or it came back after the quiet days of its guardian. */
+    /** It is new, it is worse than what was told, or it came back after the quiet days of its guardian, or something happened that was not told. */
     private static function isNews(StrategyIncident $incident, StrategyGuardian $guardian): bool
     {
         return $incident->told_at === null
+            || $incident->news === IncidentBook::MORE
             || ($incident->told_severity !== null && Watching::rank($incident->severity) < Watching::rank($incident->told_severity))
             || $incident->told_at->addDays($guardian->quiet_days)->isPast();
     }
@@ -154,9 +156,14 @@ final readonly class Telling
      */
     private static function alone(StrategyIncident $incident, ?string $putOffTo = null): array
     {
+        $isMore = $incident->news === IncidentBook::MORE;
+        // The headline is the gravest of it. What is new about it is named beside that.
+        $more = $isMore ? $incident->steps()->withoutGlobalScopes()->where('step', IncidentBook::MORE)->orderByDesc('id')->first() : null;
+        $body = $more === null ? $incident->told : ['en' => Said::fromKept($more->said)->in('en'), 'ar' => Said::fromKept($more->said)->in('ar')];
+
         return [
-            'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:{$incident->severity}".($putOffTo === null ? '' : ':due:'.$putOffTo), 'severity' => self::SAYS[$incident->severity],
-            'title' => $incident->titled['en'], 'titleAr' => $incident->titled['ar'], 'body' => $incident->told['en'], 'bodyAr' => $incident->told['ar'],
+            'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:{$incident->severity}".($putOffTo === null ? '' : ':due:'.$putOffTo).($isMore ? ':more:'.count($incident->events) : ''), 'severity' => self::SAYS[$incident->severity],
+            'title' => $incident->titled['en'], 'titleAr' => $incident->titled['ar'], 'body' => $body['en'], 'bodyAr' => $body['ar'],
             'deepLink' => GuardPages::incident($incident),
         ];
     }

@@ -21,6 +21,8 @@ final readonly class Finding
      * @param  array<string, string>  $limits
      * @param  list<array{en: string, ar: string}>  $limitations
      * @param  list<string>  $needs
+     * @param  array{id: string, part: string, on: string|null, came_to: string|null}|null  $event  which time of its matter this is, where one
+     *                                                                                              matter comes more than once: each time is told once
      */
     public function __construct(
         public Question $question,
@@ -39,6 +41,7 @@ final readonly class Finding
         public ?CarbonImmutable $asOf = null,
         public ?int $bookId = null,
         public ?string $book = null,
+        public ?array $event = null,
     ) {}
 
     /**
@@ -86,7 +89,7 @@ final readonly class Finding
             }
         }
 
-        return hash('sha256', implode('|', [$this->question->key, $this->severity, $size ?? json_encode($this->titled, JSON_THROW_ON_ERROR)]));
+        return hash('sha256', implode('|', [$this->question->key, $this->severity, $size ?? json_encode($this->titled, JSON_THROW_ON_ERROR), ...($this->event === null ? [] : [$this->event['id']])]));
     }
 
     private static function severity(Question $question, string $severity): string

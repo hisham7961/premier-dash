@@ -6,7 +6,6 @@ declare(strict_types=1);
 return [
     'not_saved' => 'لم يتغير شيء.',
     'not_found' => 'لم يُعثر على ذلك.',
-    'not_a_public_page' => 'اكتب العنوان الكامل لصفحة عامة يبدأ بـ https://.',
     'not_a_page_of_the_law' => 'اكتب عنوان صفحة في مركز الامتثال، مثل /legal/risks.',
 
     'problems' => [

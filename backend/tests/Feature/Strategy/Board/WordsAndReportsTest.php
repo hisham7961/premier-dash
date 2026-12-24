@@ -6,16 +6,33 @@ namespace Tests\Feature\Strategy\Board;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Board\NumbersInWords;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Evidence\EvidenceDraft;
+use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Markets\MarketFacts;
+use App\Domain\Strategy\Markets\MarketTopic;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\Words;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Said;
+use App\Domain\Strategy\Standing;
+use App\Models\ReportExport;
 use App\Models\StrategyBoardWords;
 use App\Models\StrategyFind;
+use App\Models\StrategyMarket;
+use App\Models\StrategyMarketFact;
+use App\Models\StrategyParty;
+use App\Models\StrategyRivalChange;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\SitsWithTheBoard;
 use Tests\Support\StrategyRecords\Look;
+use Tests\Support\StrategyRecords\Markets;
+use Tests\Support\StrategyRecords\Presence;
+use Tests\Support\StrategyRecords\Rivals;
 use Tests\TestCase;
 
 /** What leaves the board as words of a model or as a file, and what is kept back. */
@@ -103,6 +120,100 @@ final class WordsAndReportsTest extends TestCase
         $this->assertStringContainsString('Rows were left out', $text);
         $this->report(['from' => '2025-01-01'])->assertUnprocessable();
         $this->callAs($this->approver, 'POST', $this->at('research-report', $this->ownBooks), ['from' => '2027-06-01', 'to' => '2027-06-02', 'format' => 'csv'])->assertCreated();
+    }
+
+    #[Test]
+    public function what_changed_at_competitors_and_in_markets_leaves_with_its_source_and_the_day_it_was_read(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, ...self::EXPORTS]);
+        (new Rivals)->makeFor($this->ours, $this->owner);
+        (new Markets)->makeFor($this->ours, $this->owner);
+        (new Presence)->makeFor($this->ours, $this->owner);
+        // The change was read on a page, on the evening of the 30th in London and already the 31st in Kuwait.
+        $this->unattended($this->ours, function (): void {
+            $desk = app(EvidenceDesk::class);
+            $change = StrategyRivalChange::query()->sole();
+            $change->update(['said' => Said::of('strategy_guard.incident', ['title' => 'Invented soap costs more'])->toKept(), 'weight' => 'material']);
+            $kept = $desk->keep($this->ours, new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => 'Seen', 'by' => (int) $this->owner->id, 'address' => 'https://quay.example.test/soap'], Standing::OBSERVED_PUBLIC, Said::of('strategy_guard.incident', ['title' => 'Seen']), observedAt: CarbonImmutable::parse('2027-01-30 22:00:00')));
+            $desk->attach($change, $kept, EvidenceKind::SUPPORTS);
+        });
+        $this->travelTo('2027-06-02 09:00:00');
+        $days = ['from' => '2027-01-31', 'to' => '2027-01-31'];
+        $rows = $this->rowsOf((string) $this->report($days)->assertCreated()->json('data.download_url'));
+        $by = array_column($rows, null, 0);
+
+        $this->assertSame(['Changed at a competitor', '2027-01-31', 'Quay Goods', '', 'Major', 'Invented soap costs more', 'https://quay.example.test/soap', '2027-01-31'], $by['Changed at a competitor']);
+        $this->assertSame(['Seen of a market', '2027-01-31', 'Invented niche', 'Demand. Invented'], [$by['Seen of a market'][0], $by['Seen of a market'][1], $by['Seen of a market'][2], $by['Seen of a market'][5]]);
+        $this->assertSame(['Invented need', 'Not decided yet'], [$by['Gap in a market'][2], $by['Gap in a market'][4]]);
+        $this->assertSame(['quay.example.test', 'https://quay.example.test/about', '2027-01-31'], [$by['Our name elsewhere'][2], $by['Our name elsewhere'][6], $by['Our name elsewhere'][7]]);
+
+        // Whoever was said to be no competitor leaves no line, and another company's file has none of this.
+        $this->unattended($this->ours, fn () => StrategyParty::query()->where('name', 'Quay Goods')->update(['state' => StrategyParty::REJECTED, 'decided_because' => 'Not one']));
+        $this->assertNotContains('Changed at a competitor', array_column($this->rowsOf((string) $this->report($days)->json('data.download_url')), 0));
+    }
+
+    #[Test]
+    public function the_name_of_a_competitor_takes_its_own_right_when_the_file_is_made_and_when_it_is_opened(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, ...self::EXPORTS, P::STRATEGY_VIEW_SOURCES]);
+        (new Rivals)->makeFor($this->ours, $this->owner);
+        $this->unattended($this->ours, static fn () => StrategyParty::query()->where('name', 'Quay Goods')->update(['needs' => json_encode([P::STRATEGY_VIEW_SOURCES])]));
+        $this->travelTo('2027-06-02 09:00:00');
+        $days = ['from' => '2027-01-31', 'to' => '2027-01-31'];
+        $made = $this->report($days)->assertCreated()->assertJsonPath('data.some_are_withheld', false);
+        $address = (string) $made->json('data.download_url');
+        $this->assertContains('Quay Goods', array_column($this->rowsOf($address), 2));
+        $this->assertContains(P::STRATEGY_VIEW_SOURCES, ReportExport::query()->withoutGlobalScopes()->findOrFail($made->json('data.id'))->filters['relies_on']);
+
+        // Whoever does not hold it gets no line of that competitor, neither its name nor its address, and is told so.
+        $this->unattended($this->ours, static fn () => StrategyParty::query()->whateverItNeeds()->where('name', 'Quay Goods')->update(['needs' => json_encode([P::STRATEGY_ADMINISTER])]));
+        $rows = $this->rowsOf((string) $this->report($days)->assertCreated()->assertJsonPath('data.some_are_withheld', true)->json('data.download_url'));
+        $this->assertNotContains('Changed at a competitor', array_column($rows, 0));
+        $this->assertStringContainsString('Rows were left out', implode(' ', array_column($rows, 0)));
+    }
+
+    #[Test]
+    public function a_line_says_how_sure_it_is_for_which_year_and_on_which_day_its_page_was_last_read(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, ...self::EXPORTS]);
+        (new Rivals)->makeFor($this->ours, $this->owner);
+        (new Markets)->makeFor($this->ours, $this->owner);
+        $this->travelTo('2027-06-02 09:00:00');
+        $this->unattended($this->ours, function (): void {
+            StrategyParty::query()->where('name', 'Quay Goods')->update(['state' => StrategyParty::SUGGESTED, 'decided_by' => null, 'decided_at' => null]);
+            $desk = app(EvidenceDesk::class);
+
+            foreach (['2026-12-01 08:00:00', '2027-01-31 08:00:00'] as $at) {
+                $desk->attach(StrategyRivalChange::query()->sole(), $desk->keep($this->ours, new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => 'Seen '.$at, 'by' => (int) $this->owner->id, 'address' => 'https://quay.example.test/soap'], Standing::OBSERVED_PUBLIC, Said::of('strategy_guard.incident', ['title' => 'Seen']), observedAt: CarbonImmutable::parse($at))), EvidenceKind::SUPPORTS);
+            }
+
+            $enter = fn (array $with): StrategyMarketFact => app(MarketFacts::class)->enter(app(CompanyKnowledge::class)->of($this->ours), StrategyMarket::query()->firstOrFail(), ['measure' => array_key_first(MarketTopic::MEASURES), 'currency' => 'KWD', 'seen_on' => '2027-06-01', 'basis' => 'assumed', 'nature' => 'estimate', 'about_from' => '2031-01-01', 'about_to' => '2031-12-31', 'definition' => 'Our own guess', ...$with], $this->owner);
+            $enter(['value' => '400000', 'instead_of' => $enter(['value' => '9000000'])->id]);
+        });
+
+        $moved = array_column($this->rowsOf((string) $this->report(['from' => '2027-01-31', 'to' => '2027-01-31'])->json('data.download_url')), null, 0)['Changed at a competitor'];
+        $this->assertSame(['Minor. Not decided yet', 'https://quay.example.test/soap', '2027-01-31'], [$moved[4], $moved[6], $moved[7]]);
+        $seen = array_values(array_filter($this->rowsOf((string) $this->report()->json('data.download_url')), static fn (array $row): bool => $row[0] === 'Seen of a market'));
+        $this->assertSame([
+            ['Assumed. Estimate. Another number has taken its place', 'Market size: 9000000 KWD. For 2031', 'No page is named', ''],
+            ['Assumed. Estimate', 'Market size: 400000 KWD. For 2031', 'No page is named', ''],
+        ], array_map(static fn (array $row): array => array_slice($row, 4), $seen));
+    }
+
+    /** @return list<list<string>> the lines of a file, as a table reads them */
+    private function rowsOf(string $address): array
+    {
+        $file = $this->callAs($this->insider, 'GET', $address)->assertOk();
+        $held = fopen('php://memory', 'r+b');
+        fwrite($held, (string) ($file->streamedContent() ?: $file->getContent()));
+        rewind($held);
+        $rows = [];
+
+        while (($row = fgetcsv($held, escape: '')) !== false) {
+            $rows[] = array_map(strval(...), $row);
+        }
+
+        return $rows;
     }
 
     /** @param  array<string, string>  $with */

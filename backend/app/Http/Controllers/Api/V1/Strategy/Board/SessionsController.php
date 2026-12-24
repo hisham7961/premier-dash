@@ -10,6 +10,7 @@ use App\Domain\Strategy\Board\BoardRoom;
 use App\Domain\Strategy\Board\Calibrations;
 use App\Domain\Strategy\Board\NumbersInWords;
 use App\Domain\Strategy\Board\Packet;
+use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\SeatsOfTheBoard;
 use App\Domain\Strategy\Ports\StrategyTasks;
@@ -26,7 +27,6 @@ use App\Models\LegalEntity;
 use App\Models\StrategyBoardSession;
 use App\Models\StrategyBoardWords;
 use App\Models\StrategyDecision;
-use App\Models\User;
 use App\Providers\Strategy\BoardProvider;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -83,7 +83,7 @@ final class SessionsController extends Controller
             return Refusal::because([$session->state === StrategyBoardSession::HEARD ? 'part_not_shown' : 'the_board_was_not_heard'], 'strategy_board');
         }
 
-        $for = $request->validated('for_id') === null ? null : User::query()->where('is_active', true)->find($request->validated('for_id'));
+        $for = CompaniesInReach::person($request->validated('for_id'), (int) $entity->id);
 
         if ($request->validated('for_id') !== null && $for === null) {
             return Refusal::because(['holder_may_not_see_it'], 'strategy_board');

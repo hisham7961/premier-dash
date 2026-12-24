@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Notifications\Candidate;
@@ -217,6 +218,7 @@ final class GivenNotices
                 $task->target_on?->toDateString(),
                 $page ?? '/legal/inbox?task='.$task->id,
                 $task->wasGivenByTheOfficer(),
+                array_filter([app(TaskSubjects::class)->kind((string) $task->kind)?->permission]),
             );
         }
 
@@ -285,7 +287,7 @@ final class GivenNotices
      * @param  array<string, mixed>  $data
      * @param  array{en: string, ar: string}|null  $called
      */
-    private function notice(string $what, string $key, int $to, array $data, ?LegalEntity $entity, ?Company $company, ?array $called, ?User $by, CarbonImmutable $at, ?string $day, string $page, bool $byTheOfficer = false): Candidate
+    private function notice(string $what, string $key, int $to, array $data, ?LegalEntity $entity, ?Company $company, ?array $called, ?User $by, CarbonImmutable $at, ?string $day, string $page, bool $byTheOfficer = false, array $needs = []): Candidate
     {
         $said = static function (string $locale) use ($what, $entity, $company, $called, $by, $at, $day, $byTheOfficer): string {
             $say = static fn (string $part, array $with): string => (string) __('monitoring.given.'.$part, $with, $locale);
@@ -323,6 +325,8 @@ final class GivenNotices
             legalEntityId: $entity === null ? null : (int) $entity->id,
             // Work about one of the entity's companies is news for whoever still holds that one.
             companyDecides: $company !== null,
+            // Work of another part is news for as long as its holder may read of it there.
+            alsoRequires: array_values($needs),
         );
     }
 }

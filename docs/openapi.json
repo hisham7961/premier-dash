@@ -94369,9 +94369,10 @@
                 },
                 "x-required-permissions": [
                     "strategy.view",
-                    "strategy.manage_profile"
+                    "strategy.manage_profile",
+                    "strategy.evaluate_sources"
                 ],
-                "description": "Requires: strategy.view, strategy.manage_profile. The owner account holds every permission implicitly.",
+                "description": "Requires: strategy.view, strategy.manage_profile, strategy.evaluate_sources. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -94419,9 +94420,10 @@
                 },
                 "x-required-permissions": [
                     "strategy.view",
-                    "strategy.manage_profile"
+                    "strategy.manage_profile",
+                    "strategy.evaluate_sources"
                 ],
-                "description": "Requires: strategy.view, strategy.manage_profile. The owner account holds every permission implicitly.",
+                "description": "Requires: strategy.view, strategy.manage_profile, strategy.evaluate_sources. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, 20,1",
                 "requestBody": {
                     "required": true,

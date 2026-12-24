@@ -84,7 +84,7 @@ export default {
         take: 'Take it in', takeBody: 'The new rows go to the lists and wait there until somebody confirms them.', taken: 'The table was taken in.', drop: 'Drop it', dropBody: 'Nothing of it is used.', dropped: 'The table was dropped.', toWhatWaits: 'Confirm what came of it',
     },
     papers: {
-        title: 'Papers', note: 'Catalogues, product sheets and brand guidelines. A statement can name the paper it rests on.', none: 'No paper was brought yet.', bring: 'Bring a paper', bringTitle: 'Bring a paper', bringAct: 'Bring it', bringBody: 'Its text is read, also from scans. It is seen only by those who may write the profile.',
+        title: 'Papers', note: 'Catalogues, product sheets and brand guidelines. A statement can name the paper it rests on.', none: 'No paper was brought yet.', bring: 'Bring a paper', bringTitle: 'Bring a paper', bringAct: 'Bring it', bringBody: 'Its text is read, also from scans, and shown only to those who may write the profile.',
         brought: 'The paper is here. Reading it can take a few minutes.', file: 'File', name: 'Title', nameHint: 'Leave it empty to use the name of the file.', pages: 'Pages', broughtAt: 'Brought on', state: 'Text', read: 'Read', notRead: 'Not read yet', back: 'All papers',
         notReadYet: 'The text of this paper is not read yet. That can take a few minutes.', again: 'Look again', numbers: 'Barcodes in it', numbersNote: 'Each with the line it stands in, and the product that has it here.', gtin: 'Barcode', line: 'Line', offer: 'Our product', openOffer: 'Open the product', notHere: 'Not on record',
         words: 'Its text', isCut: 'Only the beginning is shown.', noWords: 'No text was found in this paper.',

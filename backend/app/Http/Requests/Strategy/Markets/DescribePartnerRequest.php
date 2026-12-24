@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Strategy\Markets;
 
 use App\Domain\Strategy\Markets\PartnerDesk;
+use App\Http\Requests\Strategy\PublicPage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,7 @@ final class DescribePartnerRequest extends FormRequest
             'note' => ['nullable', 'string', 'max:4000'],
             'contact_kind' => ['nullable', 'required_with:contact,contact_page,contact_seen_on', Rule::in(PartnerDesk::CONTACTS)],
             'contact' => ['nullable', 'required_with:contact_kind', 'string', 'max:300'],
-            'contact_page' => ['nullable', 'required_with:contact_kind', 'string', 'max:2048', new PublicAddressOnly],
+            'contact_page' => ['nullable', 'required_with:contact_kind', 'string', 'max:2048', new PublicPage],
             'contact_seen_on' => ['nullable', 'required_with:contact_kind', 'date_format:Y-m-d', 'before_or_equal:tomorrow'],
         ];
     }

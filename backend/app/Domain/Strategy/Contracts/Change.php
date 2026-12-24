@@ -30,6 +30,9 @@ final readonly class Change
     /** Two parties of the book are one. `recordId` is the one that goes, and `about` names the one that stays as `party:<number>`. */
     public const PARTY = 'party';
 
+    /** Before the code of a country in `about`. None at all says that nobody knows which. */
+    public const IN_COUNTRY = 'country:';
+
     public const KINDS = [self::PROFILE, self::SYNC, self::PUBLIC, self::LAW, self::PLAN, self::BUDGET, self::EVIDENCE, self::PARTY];
 
     /**
@@ -43,4 +46,12 @@ final readonly class Change
         public ?int $recordId = null,
         public array $about = [],
     ) {}
+
+    /** Whether what rests on this country may be touched by it. */
+    public function mayTouch(?string $country): bool
+    {
+        $named = array_filter($this->about, static fn (string $one): bool => str_starts_with($one, self::IN_COUNTRY));
+
+        return $named === [] || ($country !== null && in_array(self::IN_COUNTRY.strtoupper($country), $named, true));
+    }
 }

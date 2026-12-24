@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace\Memory;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\RequestsOutOfReach;
@@ -13,6 +15,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
 use App\Models\Scopes\ApprovalScope;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What was decided: by the company itself, and by a person here about something of the company's.
@@ -31,7 +34,10 @@ final readonly class DecisionsInMemory implements MemoryStore
 
     public function events(LegalEntity $entity, User $reader, string $zone): array
     {
-        $asked = static fn () => Approval::query()->withoutGlobalScope(ApprovalScope::class)->where('approvals.legal_entity_id', $entity->id);
+        // What the strategy center asked is remembered by whoever its pages are open to.
+        $isOpen = in_array((int) $entity->id, CompanyAuthority::whereStrategyIsOpen($reader), true);
+        $asked = static fn () => Approval::query()->withoutGlobalScope(ApprovalScope::class)->where('approvals.legal_entity_id', $entity->id)
+            ->when(! $isOpen, static fn (Builder $theirs): Builder => $theirs->whereNotIn('approvals.operation', ApprovalOperation::OF_STRATEGY));
 
         return [
             'decision_asked' => $asked()->where('approvals.status', Approval::PENDING)

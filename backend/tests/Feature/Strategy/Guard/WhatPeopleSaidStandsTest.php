@@ -125,6 +125,21 @@ final class WhatPeopleSaidStandsTest extends TestCase
     }
 
     #[Test]
+    public function an_incident_somebody_wakes_is_judged_by_nobody_and_the_last_verdict_still_teaches(): void
+    {
+        $this->salesThatFall();
+        $this->look();
+        $at = '/incidents/'.$this->incident('sales_fall')->id;
+        $this->callAs($this->insider, 'POST', $this->guardAt($at.'/close'), ['verdict' => 'known', 'note' => 'It is summer'])->assertOk();
+        $this->callAs($this->insider, 'POST', $this->guardAt($at.'/wake'))->assertOk()->assertJsonPath('data.verdict', null);
+
+        $woken = $this->incident('sales_fall');
+        $this->assertSame([null, null, 'known', (int) $this->insider->id], [$woken->verdict, $woken->verdict_by, $woken->judged_before[0]['verdict'], $woken->judged_before[0]['by']]);
+        $score = $this->readingAs($this->insider, fn (): array => app(Learning::class)->scoreOf($this->guardian('revenue')));
+        $this->assertSame([1, 1], [$score['judged'], $score['known']]);
+    }
+
+    #[Test]
     public function a_day_is_the_day_of_the_company_and_not_of_the_server(): void
     {
         $this->salesThatFall();

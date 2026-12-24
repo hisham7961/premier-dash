@@ -115,7 +115,7 @@ final class AssetController extends Controller
             return Refusal::because([$asset->address === null ? 'has_no_address' : 'confirm_it_first'], 'strategy_know');
         }
 
-        LookAtAnAsset::dispatch((int) $entity->id, (int) $asset->id);
+        LookAtAnAsset::dispatch((int) $entity->id, (int) $asset->id, (int) $request->user()->id);
         $this->audit->log('strategy.asset.looked_at', $asset, context: ['legal_entity_id' => (int) $entity->id], actor: $request->user());
 
         return response()->json(['data' => KnowAnswer::asset($asset->load(['statedBy', 'decidedBy']))], 202);

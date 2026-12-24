@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support\StrategyRecords;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use App\Models\StrategyFinding;
 use App\Models\StrategyForecast;
@@ -40,7 +42,7 @@ final class Guard implements OneOfEach
             $its = ['legal_entity_id' => $company->id];
             $words = ['en' => 'Invented', 'ar' => 'Invented'];
             $said = ['key' => 'strategy_guard.not_a_cause', 'with' => []];
-            $sure = ['level' => 'low', 'reasons' => [], 'score' => null];
+            $sure = ['level' => 'low', 'because' => [$said]];
             $days = ['days_from' => '2027-01-01', 'days_to' => '2027-01-31'];
 
             // A second one of a guardian there may not be, so a company that has its guardians keeps them.
@@ -68,7 +70,7 @@ final class Guard implements OneOfEach
                 'way' => 'do_nothing', 'rank' => 1, 'weight' => 'nothing', 'risk' => 'low', 'effort' => 'low', 'role' => 'owner', 'titled' => $said, 'told' => $said, 'expected' => $said,
                 'measure_days' => 30, 'digest' => str_repeat('a', 64),
             ]);
-            StrategyForecast::query()->create($of + $days + ['metric' => 'revenue', 'made_on' => '2027-01-01', 'expected' => [], 'method' => 'invented', 'observations' => 6, 'folds' => 3]);
+            StrategyForecast::query()->create($of + $days + ['metric' => 'revenue', 'made_on' => '2027-01-01', 'expected' => Metric::ok(Money::of('100', 'KWD'))->toKept(), 'method' => 'invented', 'observations' => 6, 'folds' => 3]);
         });
     }
 }
