@@ -195,7 +195,7 @@ final class StrategyTurnsTest extends TestCase
 
         $this->assertNull($this->take('strategy.test.brief'));
         $this->assertSame([WorkTurn::FAILED, 'it_did_not_finish'], [$this->rowOf('strategy.test.brief')->state, $this->rowOf('strategy.test.brief')->why]);
-        $this->assertSame([], app(Turns::class)->due($this->ours));
+        $this->assertSame([], $this->due());
     }
 
     #[Test]
