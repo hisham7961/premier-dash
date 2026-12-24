@@ -132,6 +132,29 @@ final class ReadingOurSitesTest extends TestCase
     }
 
     #[Test]
+    public function how_a_page_is_made_and_until_when_the_site_proves_who_it_is_are_told_with_how_many_pages(): void
+    {
+        $this->certificateDays = 5;
+        $this->travelBack();
+        $bare = '<!doctype html><html><head><title>Lily soap 100 g</title></head><body><p>A soap for every day.</p><img src="/a.png"><img src="/b.png" alt="A bar of soap"><form><input name="size"></form></body></html>';
+        $this->web($this->shop(['rosalie.example.test/products/lily' => ['body' => $bare], 'rosalie.example.test/products/rose' => ['body' => str_replace('Rose shampoo 250 ml</title>', 'Lily soap 100 g</title>', $this->article('Rose shampoo 250 ml', '6291041500213', '2.500'))]]));
+        $this->present($this->ours);
+        $this->lookAround();
+
+        $found = collect($this->say('GET', 'findings')->assertOk()->json('data'))->keyBy('kind');
+        $this->assertSame('high', $found['certificate_ends']['severity']);
+        $this->assertStringContainsString(now()->addDays(5)->toDateString(), $found['certificate_ends']['said']['text']);
+        $this->assertStringContainsString('1 of 2 article pages', $found['no_product_data']['said']['text']);
+        $this->assertStringContainsString('1 of 2 pictures', $found['images_without_words']['said']['text']);
+        $this->assertStringContainsString('1 of 1 fields', $found['fields_without_label']['said']['text']);
+        $this->assertArrayHasKey('pages_share_a_title', $found->all());
+        // One page of eight is not what somebody has to hear of first.
+        $this->assertArrayNotHasKey('pages_without_description', $found->all());
+        $page = collect($this->say('GET', 'sites/'.$this->placeOf('site')->id.'/pages')->json('data'))->firstWhere('address', 'https://rosalie.example.test/products/lily');
+        $this->assertSame([null, false, 2, 1], [$page['build']['description'], $page['build']['fits_small_screens'], $page['build']['images'], $page['build']['images_without_words']]);
+    }
+
+    #[Test]
     public function a_profile_without_an_address_begins_nothing_and_says_so(): void
     {
         $this->web([]);
