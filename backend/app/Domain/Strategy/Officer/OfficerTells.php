@@ -32,7 +32,7 @@ use Illuminate\Support\Collection;
 /** What the officer says of itself where everybody looks: whether it works, what it waits for, what it could not do. */
 final readonly class OfficerTells implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, TellsTheTower
 {
-    private const SECTION = 'officer';
+    public const SECTION = 'officer';
 
     /** So many days before a mandate ends somebody has to know. */
     private const ENDS_SOON = 7;

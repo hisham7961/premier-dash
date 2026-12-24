@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools\Definitions;
 
+use App\Domain\Ai\Tools\Strategy\StrategyGround;
 use App\Domain\Ai\Tools\Strategy\StrategyLines;
 use App\Domain\Ai\Tools\Strategy\StrategyTool;
+use App\Domain\Strategy\Center\InTurn;
 use App\Domain\Strategy\Office\BriefKinds;
 use App\Domain\Strategy\Office\BriefReader;
 use App\Domain\Strategy\Office\OfficePages;
 use App\Domain\Strategy\Office\OfficeTold;
 use App\Domain\Strategy\Officer\Kinds;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyBrief;
@@ -21,7 +24,10 @@ final class StrategyBriefsTool extends StrategyTool
 {
     private const EARLIER = 5;
 
-    public function __construct(private readonly BriefReader $briefs) {}
+    public function __construct(StrategyGround $ground, InTurn $inTurn, CompanyKnowledge $knowledge, private readonly BriefReader $briefs)
+    {
+        parent::__construct($ground, $inTurn, $knowledge);
+    }
 
     public function key(): string
     {

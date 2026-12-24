@@ -11,7 +11,7 @@ final class StrategyTasks
 
     public const ALL = [
         self::OVERVIEW, 'strategy_competitors', 'strategy_markets', 'strategy_opportunities', 'strategy_incidents',
-        'strategy_plans', 'strategy_decisions', 'strategy_portfolio', 'strategy_costs', 'strategy_adviser',
+        'strategy_plans', 'strategy_decisions', 'strategy_briefs', 'strategy_portfolio', 'strategy_costs', 'strategy_adviser',
     ];
 
     /** Each word names the strategic center and nothing the other specialists answer about. */
@@ -22,6 +22,7 @@ final class StrategyTasks
         'strategy_costs' => ['research budget', 'research cost', 'cost of the research', 'ميزانية البحث', 'تكلفة البحث', 'تكاليف البحث'],
         'strategy_adviser' => ['strategy adviser', 'strategy advisor', 'strategic adviser', 'strategic advisor', 'مستشار الاستراتيجية', 'المستشار الاستراتيجي'],
         'strategy_decisions' => ['decision board', 'strategic decision', 'war room', 'لوحة القرارات', 'القرارات الاستراتيجية', 'قرار استراتيجي', 'غرفة القرار'],
+        'strategy_briefs' => ['last brief', 'daily brief', 'weekly brief', 'monthly brief', 'quarterly brief', 'executive brief', 'latest brief', 'الموجز', 'موجز اليوم'],
         'strategy_competitors' => ['competitor', 'our competition', 'our rivals', 'المنافسين', 'المنافسون', 'منافسينا', 'منافسونا', 'منافسين لنا', 'منافس جديد'],
         'strategy_opportunities' => ['strategic opportunit', 'business opportunit', 'growth opportunit', 'new opportunit', 'our opportunit', 'فرص النمو', 'فرصة نمو', 'فرص جديدة', 'فرصة جديدة', 'الفرص الاستراتيجية', 'فرص الأعمال'],
         'strategy_incidents' => ['guardian', 'open incident', 'business incident', 'incidents are open', 'الحوادث المفتوحة', 'حوادث الأعمال', 'الحارس', 'الحراس'],

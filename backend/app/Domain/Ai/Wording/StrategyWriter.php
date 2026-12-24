@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Wording;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Answer\FigureCheck;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Budget\BudgetKeeper;
@@ -34,7 +35,7 @@ final readonly class StrategyWriter
 
     private const MOST_LETTERS = 24_000;
 
-    public function __construct(private AiChat $chat, private Router $router, private BudgetKeeper $budgets) {}
+    public function __construct(private AiChat $chat, private Router $router, private BudgetKeeper $budgets, private AuditLogger $audit) {}
 
     /**
      * Why nothing is put into words here, and no question on strategy is answered, or null.
@@ -86,6 +87,9 @@ final readonly class StrategyWriter
         } catch (AiGatewayException) {
             return null;
         }
+
+        // What was asked for and by whom. What it says is no matter for the trail.
+        $this->audit->log('strategy.words.asked', null, [], ['legal_entity_id' => $asked->companyId, 'kind' => $asked->kind, 'language' => $language, 'model' => $choice->model->gateway_name], actor: $reader);
 
         try {
             $answer = $this->chat->complete($choice->model->gateway_name, $messages, ['max_tokens' => self::TOKENS_BACK, 'temperature' => 0]);
