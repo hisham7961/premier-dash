@@ -169,6 +169,8 @@ final class ReportDefinition implements JsonSerializable
          * @var list<string>
          */
         public readonly array $ledgerSegments = [],
+        /** Whether it lists the entries themselves and not only what each account comes to. */
+        public readonly bool $listsEntries = false,
         /** What kind of thing the finished file is, printed on it: one of `ArtifactClass`. */
         public readonly string $artifactClass = ArtifactClass::MANAGEMENT_REPORT,
         /**
@@ -336,7 +338,7 @@ final class ReportDefinition implements JsonSerializable
 
         return array_values(array_unique([
             ...array_merge(...array_map(Permissions::figuresNeed(...), $behind)),
-            ...$this->segmentPermissions(),
+            ...$this->journalPermissions(),
             ...MetricRegistry::permissionsBehind($this->metrics),
             ...DimensionPermissions::behind($this->dimensions),
         ]));
@@ -351,7 +353,7 @@ final class ReportDefinition implements JsonSerializable
             }
         }
 
-        $lacks = $user->firstMissing($this->segmentPermissions());
+        $lacks = $user->firstMissing($this->journalPermissions());
 
         // One whose every figure is closed to somebody is closed to them itself.
         return $lacks !== null || $this->permits($user)
@@ -373,7 +375,7 @@ final class ReportDefinition implements JsonSerializable
      */
     public function laysOpenJournals(): bool
     {
-        return array_intersect([...$this->declaredBehind(), ...$this->segmentPermissions()], Permissions::overJournals()) !== [];
+        return array_intersect([...$this->declaredBehind(), ...$this->journalPermissions()], Permissions::overJournals()) !== [];
     }
 
     /**
@@ -385,7 +387,7 @@ final class ReportDefinition implements JsonSerializable
     public function closedByJournals(User $user): array
     {
         $lacks = array_values(array_filter(
-            [...array_merge(...array_map(Permissions::figuresNeed(...), $this->declaredBehind())), ...$this->segmentPermissions()],
+            [...array_merge(...array_map(Permissions::figuresNeed(...), $this->declaredBehind())), ...$this->journalPermissions()],
             static fn (string $permission): bool => ! $user->hasPermission($permission),
         ));
 
@@ -393,9 +395,12 @@ final class ReportDefinition implements JsonSerializable
     }
 
     /** @return list<string> */
-    private function segmentPermissions(): array
+    private function journalPermissions(): array
     {
-        return array_values(array_column(array_intersect_key(LedgerDisclosure::segments(), array_flip($this->ledgerSegments)), 'permission'));
+        return [
+            ...array_values(array_column(array_intersect_key(LedgerDisclosure::segments(), array_flip($this->ledgerSegments)), 'permission')),
+            ...($this->listsEntries ? [Permissions::FINANCE_VIEW_JOURNAL_DETAILS] : []),
+        ];
     }
 
     /** Whether this reader may have it as a file, which takes more than running it. */
@@ -422,7 +427,7 @@ final class ReportDefinition implements JsonSerializable
             return false;
         }
 
-        if (array_diff($this->ledgerSegments, LedgerDisclosure::visibleTo($user)) !== []) {
+        if ($user->firstMissing($this->journalPermissions()) !== null) {
             return false;
         }
 

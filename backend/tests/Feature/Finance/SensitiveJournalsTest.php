@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
 
@@ -37,6 +38,7 @@ use Tests\TestCase;
  */
 final class SensitiveJournalsTest extends TestCase
 {
+    use LooksForAFigure;
     use RefreshDatabase;
     use SignsInAfresh;
 
@@ -232,7 +234,7 @@ final class SensitiveJournalsTest extends TestCase
         foreach (self::WHOLE as $report) {
             $refused = $this->actingAs($lacksStock)->getJson('/api/v1/reports/'.$report.'?'.http_build_query($of))->assertForbidden();
             self::assertStringContainsString(P::catalogue()[P::FINANCE_VIEW_STOCK_JOURNALS][1], (string) $refused->json('message'), $report);
-            self::assertStringNotContainsString('110', (string) $refused->getContent());
+            self::assertFigureNowhere('110', $refused->json());
             $this->actingAs($holdsAll)->getJson('/api/v1/reports/'.$report.'?'.http_build_query($of))->assertOk();
         }
 

@@ -626,7 +626,7 @@ final class ReportCatalogue
                 ledgerSegments: self::WHOLE_LEDGER,
                 formats: ReportDefinition::DATA_FORMATS,
                 // Every line of it is a journal line, with its wording and its other party.
-                alsoRequires: Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
+                listsEntries: true,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
                 needsPeriod: true,
             ),
