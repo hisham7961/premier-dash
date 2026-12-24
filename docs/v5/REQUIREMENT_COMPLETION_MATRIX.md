@@ -6,10 +6,10 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | State | Rows |
 |---|---:|
-| planned | 432 |
-| partial | 3 |
+| planned | 428 |
+| partial | 6 |
 | implemented | 0 |
-| tested | 42 |
+| tested | 43 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **477** |
@@ -26,14 +26,14 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | P16.1 | P2 kept: JSON-2, JSON-RPC, XML-RPC, discovery and manual choice of version and protocol, credentials per account, optional database, host approval, guided setup, fields, capabilities, 303 answers, preflight, several accounts | planned |  |  |
 | P16.2 | V5 reads from accounts of different supported Odoo releases at the same time | planned |  |  |
 | P16.3 | No release and no second account is called tested live on the ground of invented data; exact instructions for setting up and diagnosing accounts | planned |  |  |
-| P17.1 | Legal control tower and morning summary measured before and after, faster without a staler or wrong figure | planned |  |  |
-| P17.2 | Calendar and the list of what waits for a decision, the same | planned |  |  |
+| P17.1 | Legal control tower and morning summary measured before and after, faster without a staler or wrong figure | partial | app/Domain/Legal/Tower/KeptParts.php, app/Domain/Legal/Tower/RestsOn.php, app/Domain/Legal/Tower/BooksMoved.php, app/Providers/Legal/BooksMovedSince.php, app/Domain/Legal/ControlTower.php, app/Domain/Legal/Tower/DutiesInScope.php, app/Domain/Analytics/Support/Metric.php<br>Tests: `what_is_kept_is_told_again_as_it_was_and_says_since_when`, `whatever_is_written_about_a_company_and_by_whoever_moves_that_company_and_no_other`, `the_law_a_rate_and_a_setting_move_every_company`, `every_table_the_two_parts_read_is_named_in_what_they_rest_on`, `the_morning_works_out_no_year_of_books_and_no_state_of_affairs`, `the amounts say when a year of books was last read for them` | The morning summary keeps its budget on a quiet machine. The control tower asks about 2.3 s of work for 28 companies against 2.0 s: what waits for a decision, the possible penalties and the completeness of the records are read company by company. |
+| P17.2 | Calendar and the list of what waits for a decision, the same | partial | app/Domain/Legal/Calendar/CalendarView.php, app/Domain/Legal/Calendar/LegalCalendar.php, app/Domain/Legal/Calendar/Dates/ModuleDates.php, app/Domain/Legal/Modules/Due/DueItems.php, app/Domain/Legal/Work/Inbox.php, app/Domain/Approvals/ApprovalGate.php<br>Tests: `the_days_read_for_a_calendar_are_the_days_of_the_due_list_with_the_same_words_and_owner`, `a_register_that_grows_is_counted_whole_and_asks_the_database_nothing_more`, `fifty_decisions_more_that_wait_are_counted_and_ask_the_database_nothing_more` | What waits for a decision is at its budget in work and over it on the clock. The calendar asks about 1.3 s for some 17,000 days against 1.0 s, spread over fourteen kinds of record. |
 | P17.3 | Products to see to first, the same | planned |  |  |
-| P17.4 | Large packages of evidence and registers as files, the same | planned |  |  |
+| P17.4 | Large packages of evidence and registers as files, the same | tested | app/Domain/Reporting/MadeLater.php, app/Providers/Legal/ComplianceReportFiles.php, app/Providers/Legal/EvidencePackages.php, app/Jobs/RunReportExport.php, app/Http/Controllers/Api/V1/Legal/ComplianceReportController.php, resources/js/composables/useWaitedFile.js, resources/js/components/WaitedFile.vue, mobile/lib/ui/screens/legal/compliance_reports.dart<br>Tests: `a_long_file_is_waited_for_and_says_how_it_stands_until_it_is_there`, `a_file_that_waited_holds_what_the_same_file_holds_where_nobody_waits`, `a_large_package_of_evidence_waits_in_the_same_way`, `a_permission_taken_away_while_the_file_waits_stops_it_and_says_so`, `a_file_that_waited_is_thrown_away_after_its_time`, `a file that takes long is watched where it was asked for, saved when it is there, and says why where it stops`, `that takes long says how it stands, and why where it stops` | A worker still needs its time for a package of 40,000 rows, most of it for printing; nobody waits for it. |
 | P17.5 | Cash flow, the same | planned |  |  |
 | P17.6 | Sales of a year added up, and the customers list, the same | planned |  |  |
 | P17.7 | What needs attention and the Data Quality Center, the same | planned |  |  |
-| P17.8 | Measured on the same data as before, never on a smaller set; caches carry company, connection, rights and version | planned |  |  |
+| P17.8 | Measured on the same data as before, never on a smaller set; caches carry company, connection, rights and version | partial | app/Domain/Legal/Tower/RestsOn.php, app/Domain/Legal/Tower/KeptParts.php<br>Tests: `two_readers_share_a_part_only_as_one_and_the_same_reader`, `the_books_move_the_companies_of_their_own_account_when_they_are_read_again`, `only_plain_data_is_kept_and_nothing_a_reader_could_be_known_by`, `what_is_kept_is_not_told_to_whoever_may_no_longer_see_the_taxes` | Shown for the legal side; the version of the books is one number for the whole installation until each account has its own. |
 | P18.1 | What only the owner or an outside party can supply is listed, and what depends on it stays off, restricted or marked unverified | planned |  |  |
 | P19.1 | docs/pre-v5-review holds REVIEW_AND_REMEDIATION, OWNER_DECISIONS, PERFORMANCE_RESULTS and READINESS_DECISION; no critical defect is concealed; the stabilized checkpoint is pushed | planned |  |  |
 

@@ -3080,7 +3080,8 @@ const Map<String, String> _en = {
   'legal.problem.approval:digest_mismatch': 'The letter is not the one that was approved.',
   'legal.problem.approval:expired': 'The approval has run out. Ask for it again.',
   'legal.problem.approval:already_consumed': 'This approval was already used.',
-  'legal.problem.approval:approver_may_not_any_more': 'Whoever approved this may not approve it any more. Ask for the approval again.',
+  'legal.problem.approval:approver_may_not_any_more':
+      'Whoever approved this may not approve it any more. Ask for the approval again.',
   'legal.problem.approval:unknown:approval': 'That approval is not one of this letter’s.',
   'legal.problem.not_a_draft': 'Only a draft can be changed.',
   'legal.problem.unfinished:text': 'Some places are still to be written. Finish them first.',
@@ -7006,8 +7007,7 @@ const Map<String, String> _en = {
   'legal.tower.onNoRuleOne': '1 duty rests on a rule nobody has approved, or that has ended',
   'legal.tower.placesWithRules': 'Places with approved rules: {covered} of {total}',
   'legal.tower.asOfLine': 'As at {date}',
-  'legal.tower.workedOutAt':
-      'Taxes and readiness for an audit were worked out on {when}, and are worked out again when anything behind them changes.',
+  'legal.tower.workedOutAt': 'Taxes and readiness for an audit were worked out on {when}, and are worked out again when anything behind them changes.',
   'legal.tower.everyDuty': 'Every duty and what it rests on',
   'legal.tower.needsYou': 'Needs you',
   'legal.tower.yours': 'Waiting for you',
@@ -18042,7 +18042,8 @@ const Map<String, String> _ar = {
   'legal.problem.approval:digest_mismatch': 'الرسالة ليست هي التي اعتُمدت.',
   'legal.problem.approval:expired': 'انتهت صلاحية الاعتماد. اطلبه من جديد.',
   'legal.problem.approval:already_consumed': 'استُعمل هذا الاعتماد من قبل.',
-  'legal.problem.approval:approver_may_not_any_more': 'من منح هذا الاعتماد لم يعد مخوّلاً بمنحه. اطلب الاعتماد من جديد.',
+  'legal.problem.approval:approver_may_not_any_more':
+      'من منح هذا الاعتماد لم يعد مخوّلاً بمنحه. اطلب الاعتماد من جديد.',
   'legal.problem.approval:unknown:approval': 'ذلك الاعتماد لا يخص هذه الرسالة.',
   'legal.problem.not_a_draft': 'لا يمكن تغيير غير المسودة.',
   'legal.problem.unfinished:text': 'توجد مواضع لم تُكتب بعد. أكملها أولاً.',

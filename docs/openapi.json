@@ -23697,6 +23697,16 @@
                             }
                         }
                     },
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
                     },
@@ -32480,7 +32490,7 @@
         "/api/v1/legal/entities/{entity}/compliance-reports/evidence-package": {
             "post": {
                 "operationId": "legalEntitiesComplianceReportsPackage",
-                "summary": "Everything the registers of one legal entity rest on, as one package: the requirements, the entries, the controls and the evidence as the page lists them, every assessment and every test of a control there has been, and who opened each original and when. The originals are not in it; each is named by its fingerprint. It costs `legal.view_sensitive_parties` and `legal.view_financial_exposure`, because it is given whole or not at all, and both are asked again at the download.",
+                "summary": "Everything the registers of one legal entity rest on, as one package: the requirements, the entries, the controls and the evidence as the page lists them, every assessment and every test of a control there has been, and who opened each original and when. The originals are not in it; each is named by its fingerprint. It costs `legal.view_sensitive_parties` and `legal.view_financial_exposure`, because it is given whole or not at all, and both are asked again at the download. A large one is written by a worker and answers 202, as a report does.",
                 "tags": [
                     "Analytics"
                 ],
@@ -32497,6 +32507,16 @@
                 "responses": {
                     "201": {
                         "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -32549,7 +32569,7 @@
         "/api/v1/legal/entities/{entity}/compliance-reports/exports": {
             "post": {
                 "operationId": "legalEntitiesComplianceReportsExport",
-                "summary": "The same report as a file, with the same columns, through the one export path: its row, a link that ends with the retention period, and an audit entry on every download. The entity and every permission its rows needed are checked again at the download.",
+                "summary": "The same report as a file, with the same columns, through the one export path: its row, a link that ends with the retention period, and an audit entry on every download. The entity and every permission its rows needed are checked again at the download. Where there is more to read than a reader is made to wait for, 202 and a row to ask after at `/exports/{export}`: `queued`, `running`, `completed` with the link, or `failed` with the reason.",
                 "tags": [
                     "Exports"
                 ],
@@ -32566,6 +32586,16 @@
                 "responses": {
                     "201": {
                         "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
                         "content": {
                             "application/json": {
                                 "schema": {
