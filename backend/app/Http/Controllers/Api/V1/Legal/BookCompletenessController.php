@@ -14,6 +14,7 @@ use App\Domain\Legal\Books\MonthStanding;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityClock;
 use App\Http\Support\OwnBooksDoor;
+use App\Http\Support\SensitiveAccounts;
 use App\Http\Support\Words;
 use App\Models\LegalBookAttestation;
 use App\Models\LegalBookBalance;
@@ -287,7 +288,7 @@ final class BookCompletenessController extends EntityRecordController
     /** @return \Closure(?string, ?string): bool whether an account may be named to this reader */
     private function namesFor(User $reader, int $entity): \Closure
     {
-        $closed = OwnBooksDoor::seesTheClosed($reader, $entity) ? [] : AccountsClosed::of($entity);
+        $closed = SensitiveAccounts::closedTo($reader, $entity);
 
         return static fn (?string $code, ?string $name): bool => ! in_array(AccountsClosed::nameOf($code, $name), $closed, true);
     }

@@ -16437,6 +16437,8 @@ export default {
             group: { asset: 'Assets', liability: 'Liabilities', equity: 'Equity', income: 'Income', expense: 'Expenses' },
             saved: 'Role saved',
             takenBack: 'Role taken back',
+            booksHere: 'These books are kept here, so an account has no role. Mark the ones that only some people may see.',
+            opensWith: 'Their entries take “{right}”.',
             empty: 'No account here could have one of these roles.',
             meaning: 'What each role means',
         },

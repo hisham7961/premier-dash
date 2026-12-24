@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/company_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
@@ -17,8 +18,10 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'books_rights.dart' show closedAccountRows;
 import 'choosing.dart';
 import 'compliance_pieces.dart';
+import 'paper_pieces.dart';
 import 'searched_list.dart' show SearchField;
 
 /// Opens them over a page, which is read again afterwards: some of what it says may wait for them.
@@ -88,7 +91,7 @@ class _AccountRolesScreenState extends State<AccountRolesScreen> {
     final found = accounts.where(_isFound).toList();
     String number(Object? n) => isolated(formatsOf(context).count(n as num?));
 
-    return RowsCard(
+    final card = RowsCard(
       title: named(data['company_name']),
       note: strings('accounts.roles.named', {
         'n': number(meta['named']),
@@ -131,6 +134,33 @@ class _AccountRolesScreenState extends State<AccountRolesScreen> {
         ),
       ],
     );
+    final here = rowsOf(data['books_kept_here']);
+
+    if (here.isEmpty) return card;
+
+    // An account of books kept here has no role: it is marked by itself.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        if (data['company_id'] != null) card,
+        for (final book in here)
+          Card(
+            child: FoldedPart(
+              title: named(book['entity_name']),
+              said: strings('accounts.roles.booksHere'),
+              rows: true,
+              children: closedAccountRows(
+                context,
+                closed: rowsOf(book['closed_accounts']),
+                accounts: rowsOf(book['accounts']),
+                close: CompanyRepository(widget.auth.api, idOf(book['entity_id'])).closeAccount,
+                done: () => SectionedPage.refresh(context),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -169,7 +199,11 @@ class _AccountState extends State<_Account> with Acts {
             (
               '${role['id']}',
               _labelOf(role),
-              inLanguage(strings, role['description'], role['description_ar']),
+              [
+                ?inLanguage(strings, role['description'], role['description_ar']),
+                if (mapOrNull(role['opens_with']) case final opens?)
+                  _t('opensWith', {'right': inLanguage(strings, opens['name'], opens['name_ar'])}),
+              ].join(' '),
             ),
       ],
     );

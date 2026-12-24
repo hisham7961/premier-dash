@@ -4441,6 +4441,8 @@ const Map<String, String> _en = {
   'accounts.roles.group.expense': 'Expenses',
   'accounts.roles.saved': 'Role saved',
   'accounts.roles.takenBack': 'Role taken back',
+  'accounts.roles.booksHere': 'These books are kept here, so an account has no role. Mark the ones that only some people may see.',
+  'accounts.roles.opensWith': 'Their entries take “{right}”.',
   'accounts.roles.empty': 'No account here could have one of these roles.',
   'legal.tax.title': 'Tax position',
   'legal.tax.periodQuarter': 'Q{quarter} {year}',
@@ -19450,6 +19452,9 @@ const Map<String, String> _ar = {
   'accounts.roles.group.expense': 'مصروفات',
   'accounts.roles.saved': 'حُفظ الدور',
   'accounts.roles.takenBack': 'أُلغي الدور',
+  'accounts.roles.booksHere':
+      'تُمسك هذه الدفاتر هنا، فلا دور لحساباتها. حدّد الحسابات التي لا يراها إلا بعض الأشخاص.',
+  'accounts.roles.opensWith': 'وتتطلب قيودها صلاحية «{right}».',
   'accounts.roles.empty': 'لا حساب هنا يصلح له أحد هذه الأدوار.',
   'legal.tax.title': 'الموقف الضريبي',
   'legal.tax.periodQuarter': 'الربع {quarter} {year}',

@@ -71,3 +71,22 @@ test('a role that does not fit is refused in words and nothing is changed', asyn
         assert.deepEqual(page.driftingFigures(), []);
     });
 });
+
+test('the accounts of books kept here are marked on the same page, and a role says which right opens it', async () => {
+    const answer = sheet();
+    answer.meta.roles[1].opens_with = { kind: 'Owners and loans', permission: 'x', name: 'See owners and loans', name_ar: 'رؤية الملّاك والقروض' };
+    answer.data.books_kept_here = [{
+        entity_id: 4, entity_name: 'Kept By Hand', closed_accounts: [{ id: 1, code: null, name: 'Salaries', marked_by: 'Mona', marked_at: '2026-02-01T08:00:00Z' }],
+        accounts: [{ code: null, name: 'Rent', type: 'expense' }],
+    }];
+
+    await open('/admin/accounts?side=roles', { '/admin/account-roles': answer, 'POST /legal/entities/4/books/closed-accounts': { data: {} } }, {}, async (page) => {
+        assert.match(page.text(), /Their entries take “See owners and loans”\./);
+        assert.match(page.text(), /Kept By Hand/);
+        assert.match(page.text(), /Salaries/);
+
+        await page.fire(page.all('button').find((one) => one.text().includes('Remove the mark')), 'click');
+        await page.fire(page.all('button').filter((one) => one.text().includes('Remove the mark')).at(-1), 'click');
+        assert.deepEqual(page.asked.find(({ method }) => method === 'POST')?.body, { code: null, name: 'Salaries', sensitive: false });
+    });
+});

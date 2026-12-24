@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Models\Approval;
 use App\Models\AuditLog;
+use App\Models\Company;
 use App\Models\LegalAccountingImport;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -124,6 +125,30 @@ final class WhoDoesWhatInTheBooksTest extends TestCase
         $this->assertSame([$everything->id, $approver->id], array_values(LegalAccountingImport::query()->withoutGlobalScopes()->findOrFail($id)->only(['prepared_by', 'accepted_by'])));
     }
 
+    /** Three records wait: two for whoever reviews, one for whoever approves, and each is told of theirs in one line. */
+    #[Test]
+    public function what_waits_in_these_books_is_one_line_for_whoever_may_answer_it(): void
+    {
+        $clerk = $this->bookPerson(Permissions::BOOKS_PREPARE, $this->entity);
+        [$reviews, $approves] = [$this->bookPerson(Permissions::BOOKS_REVIEW, $this->entity), $this->bookPerson(Permissions::BOOKS_APPROVE, $this->entity)];
+        $ids = array_map(fn (int $amount): int => (int) $this->write($clerk, ['amount' => $amount.'.00'] + self::SALE)->assertCreated()->json('data.id'), range(1, 3));
+        $lines = fn (User $of): array => array_values(array_filter(
+            $this->callAs($of, 'GET', '/api/v1/legal/inbox')->assertOk()->json('data'), static fn (array $one): bool => str_starts_with($one['key'], 'books:'),
+        ));
+
+        array_map(fn (int $id): TestResponse => $this->bookStep($clerk, $this->entity, $id, 'hand-in')->assertOk(), $ids);
+        $this->assertSame('3 records of these books wait for your review.', $lines($reviews)[0]['title']['en']);
+        $this->bookStep($reviews, $this->entity, $ids[0], 'review')->assertOk();
+
+        $this->assertSame([['2 records of these books wait for your review.'], ['One record of these books waits for your approval.'], []], array_map(
+            static fn (array $some): array => array_column(array_column($some, 'title'), 'en'), [$lines($reviews), $lines($approves), $lines($clerk)],
+        ));
+        $line = $lines($approves)[0];
+        $this->assertSame(['books:'.$this->entity->id, 'decision', (int) $this->entity->id], [$line['key'], $line['kind']['code'], $line['entity']['id']]);
+        $this->assertStringStartsWith('/legal/entities/'.$this->entity->id.'/money', $line['link']);
+        $this->assertNotContains('decision', array_map(static fn (array $one): string => explode(':', $one['key'])[0], $this->callAs($approves, 'GET', '/api/v1/legal/inbox')->json('data')));
+    }
+
     #[Test]
     public function one_person_reviews_and_approves_only_where_an_owner_said_so_for_that_company(): void
     {
@@ -231,6 +256,12 @@ final class WhoDoesWhatInTheBooksTest extends TestCase
 
         $this->callAs($clerk, 'POST', self::bookAt($this->entity, 'closed-accounts'), ['name' => 'Salaries'])->assertForbidden();
         $this->callAs($owner, 'POST', self::bookAt($this->entity, 'closed-accounts'), ['name' => 'Salaries'])->assertOk()->assertJsonPath('data.closed_accounts.0.name', 'Salaries');
+
+        // The page that gives the accounts of Odoo their roles says these as well, to whoever may say them here.
+        $this->callAs($owner, 'GET', '/api/v1/admin/account-roles')->assertOk()
+            ->assertJsonPath('data.books_kept_here.0.entity_id', (int) $this->entity->id)->assertJsonPath('data.books_kept_here.0.closed_accounts.0.name', 'Salaries');
+        $settings = $this->granted([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_SETTINGS], $this->entity);
+        $this->callAs($settings, 'GET', '/api/v1/admin/account-roles')->assertOk()->assertJsonPath('data.books_kept_here', []);
 
         $entries = $this->as($clerk, 'entries', 'month=2026-02')->assertOk();
         $this->assertSame([1, true], [count($entries->json('data.entries')), $entries->json('data.closed')]);
