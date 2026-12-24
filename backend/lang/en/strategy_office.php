@@ -13,6 +13,7 @@ return [
         'books' => 'How the business did',
         'guard' => 'What the guardians found',
         'plans' => 'Plans and goals',
+        'board' => 'Decisions',
         'chances' => 'Opportunities',
         'rivals' => 'Competitors',
         'presence' => 'Sites, channels and reputation',

@@ -30,7 +30,7 @@ final readonly class BriefSettings
     ];
 
     /** What a brief of a company is made of, by the names its parts speak under and a reader puts in their own order. */
-    public const SECTIONS = ['books', 'guard', 'plans', 'chances', 'rivals', 'presence', 'markets', 'look', 'know'];
+    public const SECTIONS = ['books', 'guard', 'plans', 'board', 'chances', 'rivals', 'presence', 'markets', 'look', 'know'];
 
     public function __construct(private EntityClock $clock, private AuditLogger $audit) {}
 
