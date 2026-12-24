@@ -13,6 +13,7 @@ use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\StrategyEvidence;
+use App\Models\StrategyEvidenceSighting;
 use App\Models\StrategyProfileVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
@@ -130,6 +131,84 @@ final class EvidenceDeskTest extends TestCase
         $keep('Closed on Fridays', corrects: (int) $rows[1]->id);
         $this->assertCount(1, $heard->told);
         $this->assertSame([(int) $record->id], $this->unattended($this->ours, fn () => $desk->restingOn($this->ours, (int) $rows[1]->id, 'strategy_profile_versions')));
+    }
+
+    #[Test]
+    public function what_is_seen_again_unchanged_holds_from_the_day_it_was_last_seen(): void
+    {
+        $this->travelTo('2027-06-20 09:00:00');
+        $desk = app(EvidenceDesk::class);
+        $seen = fn (string $day, ?string $until): StrategyEvidence => $this->unattended($this->ours, fn () => $desk->keep($this->ours, new EvidenceDraft(
+            EvidenceKind::PUBLIC_OBSERVATION, ['observation_id' => 4], Standing::OBSERVED_PUBLIC, value: '25', currency: 'KWD', freshUntil: $until, observedAt: new \DateTimeImmutable($day),
+        )));
+        $first = $seen('2027-05-01', '2027-06-01');
+        $record = $this->unattended($this->ours, fn () => StrategyProfileVersion::make($this->ours, [], $this->owner));
+        $this->unattended($this->ours, fn () => $desk->attach($record, $first, EvidenceKind::SUPPORTS));
+        $stands = fn (): array => $this->unattended($this->ours, fn () => [$desk->staleUnder($record), ...$desk->of($record, $this->owner)->rows
+            ->map(static fn (StrategyEvidence $one): array => [$one->observed_at->toDateString(), $one->fresh_until?->toDateString(), $one->getAttribute('stale')])->all()]);
+
+        $this->assertSame([[$first->id => EvidenceDesk::OUT_OF_DATE], ['2027-05-01', '2027-06-01', EvidenceDesk::OUT_OF_DATE]], $stands());
+
+        $this->assertTrue($first->is($seen('2027-06-20', '2027-07-20')));
+        $this->assertSame([[], ['2027-06-20', '2027-07-20', null]], $stands());
+
+        // Seen again the same day, on a day before, or by somebody who knows no day: nothing is lost of what is known.
+        $seen('2027-06-20', '2027-07-20');
+        $seen('2027-05-10', '2027-06-10');
+        $seen('2027-06-20', null);
+        $this->assertSame([[], ['2027-06-20', '2027-07-20', null]], $stands());
+        $this->assertSame(1, $this->unattended($this->ours, fn () => StrategyEvidenceSighting::query()->count()));
+
+        $this->travelTo('2027-07-21 09:00:00');
+        $this->assertSame([$first->id => EvidenceDesk::OUT_OF_DATE], $stands()[0]);
+    }
+
+    /** 25, then 30, then 25 again. */
+    #[Test]
+    public function what_was_corrected_back_again_holds_and_a_correction_stands_until_somebody_corrects_it(): void
+    {
+        $desk = app(EvidenceDesk::class);
+        $priced = fn (string $value, ?int $corrects = null): StrategyEvidence => $this->unattended($this->ours, fn () => $desk->keep($this->ours, new EvidenceDraft(
+            EvidenceKind::STATEMENT, ['text' => 'The price', 'by' => $this->owner->id], Standing::OWNER_STATED, value: $value, supersedes: $corrects,
+        )));
+        $stale = function (StrategyEvidence $one) use ($desk): ?string {
+            $record = $this->unattended($this->ours, fn () => StrategyProfileVersion::make($this->ours, [], $this->owner));
+
+            return $this->unattended($this->ours, function () use ($desk, $record, $one): ?string {
+                $desk->attach($record, $one, EvidenceKind::SUPPORTS);
+
+                return $desk->staleUnder($record)[$one->id] ?? null;
+            });
+        };
+
+        $first = $priced('25');
+        $second = $priced('30', (int) $first->id);
+        $this->assertTrue($first->is($priced('25')));
+        $this->assertSame([EvidenceDesk::CORRECTED, null], [$stale($first), $stale($second)]);
+
+        $third = $priced('25', (int) $second->id);
+        $this->assertSame([EvidenceDesk::CORRECTED, null], [$stale($second), $stale($third)]);
+        $this->assertTrue($third->is($priced('25')));
+    }
+
+    #[Test]
+    public function evidence_that_speaks_for_a_record_and_against_it_is_told_as_both(): void
+    {
+        $desk = app(EvidenceDesk::class);
+        $record = $this->unattended($this->ours, function () use ($desk): StrategyProfileVersion {
+            $version = StrategyProfileVersion::make($this->ours, [], $this->owner);
+            $one = $this->keep($this->ours);
+
+            foreach (EvidenceKind::ROLES as $role) {
+                $desk->attach($version, $one, $role);
+            }
+
+            return $version;
+        });
+
+        $read = $this->readingAs($this->insider, fn () => $desk->of($record, $this->insider));
+        $this->assertEqualsCanonicalizing(EvidenceKind::ROLES, $read->rows->pluck('role')->all());
+        $this->assertFalse($read->withheld);
     }
 
     #[Test]

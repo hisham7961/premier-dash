@@ -10,7 +10,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /srv
-COPY addresses.mjs browser.mjs closed.mjs gate.mjs server.mjs ./
+COPY addresses.mjs browser.mjs closed.mjs gate.mjs server.mjs way.mjs ./
 
 USER node
 ENTRYPOINT ["tini", "--"]

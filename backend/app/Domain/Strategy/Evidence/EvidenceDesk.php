@@ -12,7 +12,9 @@ use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyEvidence;
 use App\Models\StrategyEvidenceLink;
+use App\Models\StrategyEvidenceSighting;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -32,9 +34,15 @@ final readonly class EvidenceDesk
     /** The day until which it was thought to hold has passed for the company. */
     public const OUT_OF_DATE = 'out_of_date';
 
+    /** More would be a circle. */
+    private const MOST_CORRECTIONS = 50;
+
     public function __construct(private EntityClock $clock, private Changes $changes) {}
 
-    /** The same evidence kept twice is one row: the second time gives the first one back. */
+    /**
+     * The same evidence kept twice is one row: the second time gives the first one back, and that it was seen
+     * again is kept beside it. A correction stands until somebody names it as what they correct.
+     */
     public function keep(LegalEntity $company, EvidenceDraft $draft): StrategyEvidence
     {
         $corrects = $draft->supersedes;
@@ -66,6 +74,11 @@ final readonly class EvidenceDesk
             ],
         );
 
+        if (! $kept->wasRecentlyCreated) {
+            $kept = $corrects === null ? $this->whatSaysSoNow($company, $kept, $draft) : $kept;
+            $this->sawAgain($kept, $draft);
+        }
+
         if ($corrects !== null && $kept->wasRecentlyCreated) {
             $this->changes->tell($company, new Change(Change::EVIDENCE, now()->toDateTimeImmutable(), $kept->getTable(), $corrects, $this->kindsOfRecordOn($company, $corrects)));
         }
@@ -93,21 +106,34 @@ final readonly class EvidenceDesk
         ]);
     }
 
-    /** What a record rests on, for one reader. */
+    /** What one record rests on, another rests on from now on as well: two that turned out to be one. */
+    public function carryOver(Model $from, Model $to): void
+    {
+        $links = StrategyEvidenceLink::query()->with(['evidence' => static fn ($evidence) => $evidence->whateverItNeeds()])
+            ->where('legal_entity_id', $from->getAttribute('legal_entity_id'))
+            ->where('record_type', $from->getTable())->where('record_id', $from->getKey())->orderBy('id')->get();
+
+        foreach ($links as $link) {
+            $this->attach($to, $link->evidence, $link->role);
+        }
+    }
+
+    /** What a record rests on, for one reader: a row for each thing a piece of evidence is to it. */
     public function of(Model $record, User $reader): EvidenceRead
     {
         $roles = StrategyEvidenceLink::query()
             ->where('legal_entity_id', $record->getAttribute('legal_entity_id'))
             ->where('record_type', $record->getTable())
             ->where('record_id', $record->getKey())
-            ->pluck('role', 'strategy_evidence_id');
+            ->orderBy('id')->get(['strategy_evidence_id', 'role'])->groupBy('strategy_evidence_id');
 
-        $all = StrategyEvidence::query()->whateverItNeeds()->whereKey($roles->keys())->orderByDesc('observed_at')->orderByDesc('id')->get();
+        $all = self::asLastSeen(StrategyEvidence::query()->whateverItNeeds()->whereKey($roles->keys())->get());
         $stale = $this->whyStale($all);
-        $rows = $all->filter(static fn (StrategyEvidence $one): bool => self::mayRead($reader, $one))
-            ->each(static fn (StrategyEvidence $one) => $one->setAttribute('role', $roles[$one->id])->setAttribute('stale', $stale[$one->id] ?? null))->values();
+        $open = $all->filter(static fn (StrategyEvidence $one): bool => self::mayRead($reader, $one));
+        $rows = $open->sortBy([['observed_at', 'desc'], ['id', 'desc']])->flatMap(static fn (StrategyEvidence $one): array => $roles[$one->id]
+            ->map(static fn (StrategyEvidenceLink $link): StrategyEvidence => (clone $one)->setAttribute('role', $link->role)->setAttribute('stale', $stale[$one->id] ?? null))->all());
 
-        return new EvidenceRead($rows, $rows->count() !== $all->count());
+        return new EvidenceRead($rows->values(), $open->count() !== $all->count());
     }
 
     /**
@@ -118,10 +144,10 @@ final readonly class EvidenceDesk
      */
     public function staleUnder(Model $record): array
     {
-        return $this->whyStale(StrategyEvidence::query()->whateverItNeeds()
+        return $this->whyStale(self::asLastSeen(StrategyEvidence::query()->whateverItNeeds()
             ->where('legal_entity_id', $record->getAttribute('legal_entity_id'))
             ->whereIn('id', StrategyEvidenceLink::query()->where('record_type', $record->getTable())->where('record_id', $record->getKey())->select('strategy_evidence_id'))
-            ->get());
+            ->get()));
     }
 
     /**
@@ -133,6 +159,51 @@ final readonly class EvidenceDesk
     {
         return StrategyEvidenceLink::query()->where('legal_entity_id', $company->id)->where('strategy_evidence_id', $evidenceId)
             ->where('record_type', $recordType)->distinct()->orderBy('record_id')->pluck('record_id')->map(intval(...))->all();
+    }
+
+    /** What was corrected, and then the correction by the same again, holds in the last row that says so. */
+    private function whatSaysSoNow(LegalEntity $company, StrategyEvidence $kept, EvidenceDraft $draft): StrategyEvidence
+    {
+        $says = $kept;
+
+        for ($last = $kept, $steps = 0; $last !== null && $steps < self::MOST_CORRECTIONS; $steps++) {
+            $says = $last->is($kept) || $last->digest === $draft->digest((int) $last->supersedes_id) ? $last : $says;
+            $last = $this->ofThisCompany($company)->where('supersedes_id', $last->id)->orderByDesc('id')->first();
+        }
+
+        return $says;
+    }
+
+    /** Once a day at most, and again on the same day only where it is known to hold for longer. */
+    private function sawAgain(StrategyEvidence $kept, EvidenceDraft $draft): void
+    {
+        $last = self::asLastSeen(new Collection([clone $kept]))->first();
+        $seen = CarbonImmutable::instance($draft->observedAt ?? now());
+        $until = $last->fresh_until?->toDateString();
+        $isLater = $seen->greaterThan($last->observed_at) && ! $seen->isSameDay($last->observed_at);
+        $holdsLonger = $draft->freshUntil !== null && ($until === null || $draft->freshUntil > $until) && ! $seen->lessThan($last->observed_at->startOfDay());
+
+        if ($isLater || $holdsLonger) {
+            StrategyEvidenceSighting::query()->create([
+                'legal_entity_id' => $kept->legal_entity_id, 'strategy_evidence_id' => $kept->id, 'observed_at' => $seen->max($last->observed_at),
+                // A day somebody knew is not forgotten by one who knows none, as long as it is still to come.
+                'fresh_until' => $draft->freshUntil ?? ($until !== null && $until >= $seen->toDateString() ? $until : null),
+            ]);
+        }
+    }
+
+    /**
+     * The same rows with the day they were last seen and until when they hold since then. To be read, and not saved.
+     *
+     * @param  Collection<int, StrategyEvidence>  $rows
+     * @return Collection<int, StrategyEvidence>
+     */
+    private static function asLastSeen(Collection $rows): Collection
+    {
+        $seen = StrategyEvidenceSighting::query()->whereIn('strategy_evidence_id', $rows->modelKeys())->orderBy('observed_at')->orderBy('id')->get()->keyBy('strategy_evidence_id');
+
+        return $rows->each(static fn (StrategyEvidence $one): StrategyEvidence => ($last = $seen->get($one->id)) === null
+            ? $one : $one->setAttribute('observed_at', $last->observed_at)->setAttribute('fresh_until', $last->fresh_until));
     }
 
     /** @return list<string> */

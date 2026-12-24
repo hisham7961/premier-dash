@@ -143,7 +143,7 @@ final class PublicWebSearch implements FindsPages
         $most = $choice->profile->per_request_ceiling;
 
         if ($allowance instanceof RunAllowance) {
-            return $this->budgets->takeOver((int) $allowance->receipt(), $choice->model, self::TOKENS_READ, self::TOKENS_BACK, self::SEARCHES, $most)
+            return $this->budgets->takeOver((int) $allowance->receipt(), $choice->model, self::TOKENS_READ, self::TOKENS_BACK, self::SEARCHES, ceiling: $most)
                 ?? $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, ceiling: $most, for: $allowance->errand);
         }
 

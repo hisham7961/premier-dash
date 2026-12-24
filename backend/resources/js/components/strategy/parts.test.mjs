@@ -67,6 +67,17 @@ test('evidence stands for and against, a page’s address opens outside, and wha
     page.close();
 });
 
+test('a figure of several books stands with what each of them says, and one that is not known with its reason alone', async () => {
+    const why = said('Muscat: read back to 10 May 2026 only.', 'Muscat: قُرئت حتى 10 مايو 2026 فقط.');
+    const two = { ...evidence.rows[1], value: null, currency: null, limitations: [why], parts: [{ name: 'Rosalie Kuwait', value: '120400.250', currency: 'KWD', why: null }, { name: 'Rosalie Muscat', value: null, currency: null, why }] };
+    const page = await show('EvidenceList', { evidence: { rows: [two], withheld: false } });
+
+    assert.match(page.text(), /Rosalie Kuwait\s*120,400\.250\s*KWD/);
+    assert.match(page.text(), /read back to 10 May 2026 only/);
+    assert.doesNotMatch(page.text(), /Rosalie Muscat/);
+    page.close();
+});
+
 test('nothing it rests on is said, and is not the same as evidence that is withheld', async () => {
     const [none, hidden] = [await show('EvidenceList', { evidence: { rows: [], withheld: false } }), await show('EvidenceList', { evidence: { rows: [], withheld: true } })];
 
