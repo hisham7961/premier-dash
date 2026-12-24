@@ -1004,15 +1004,18 @@
  },
  "D12": {
   "state": "partial",
-  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue",
+  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue, mobile/lib/ui/screens/strategy/presence/site_screens.dart, mobile/lib/ui/screens/strategy/presence/reputation_screens.dart, mobile/lib/ui/screens/strategy/presence/finding_pieces.dart",
   "tests": [
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
    "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
    "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
    "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
-   "no act of these pages publishes, sends, answers, follows or schedules anything outside"
+   "no act of these pages publishes, sends, answers, follows or schedules anything outside",
+   "sends nothing out and offers nothing that would",
+   "under its least coverage it has a reason and no value",
+   "a record names a person only for the state that person gave"
   ],
-  "remaining": "Sites, channels, reputation, score and advice stand from the database to the screen. The browser and the profile it leans on are rows of their own pieces."
+  "remaining": "Sites, channels, reputation, score and advice stand from the database to the web and the phone. The browser and the profile it leans on are rows of their own pieces."
  },
  "S3.8": {
   "state": "tested",
