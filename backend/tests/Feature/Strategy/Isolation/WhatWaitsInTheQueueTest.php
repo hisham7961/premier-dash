@@ -160,7 +160,8 @@ final class WhatWaitsInTheQueueTest extends TestCase
 
         foreach (self::kindsOfWork() as [$kind]) {
             foreach ((new \ReflectionMethod($kind, '__construct'))->getParameters() as $one) {
-                if (preg_match('/user|asked|person|by$/i', $one->getName()) === 1) {
+                // That it was asked for at all is a yes or a no, and nobody's name.
+                if ((string) $one->getType() !== 'bool' && preg_match('/user|asked|person|by$/i', $one->getName()) === 1) {
                     $named[] = $kind;
                 }
             }
@@ -205,8 +206,15 @@ final class WhatWaitsInTheQueueTest extends TestCase
         }
 
         $given = [];
+        $isAsked = null;
 
         foreach ((new \ReflectionMethod($kind, '__construct'))->getParameters() as $at => $one) {
+            if ((string) $one->getType() === 'bool') {
+                $isAsked = $one->getName();
+
+                continue;
+            }
+
             $given[$one->getName()] = match (true) {
                 $at === 0 => $company,
                 $kind === TakeInAPageAboutUs::class && $one->getName() === 'versionId' => null,
@@ -218,6 +226,11 @@ final class WhatWaitsInTheQueueTest extends TestCase
                 in_array($one->getName(), ['from', 'to'], true) => '2027-06-14',
                 default => $this->fail($kind.' takes '.$one->getName().', and this test has none. Add one that means something.'),
             };
+        }
+
+        // Work that somebody asked for is done at once, and what follows from a change takes its place in the day of the adviser.
+        if ($isAsked !== null) {
+            return [new $kind(...$given, ...[$isAsked => true]), new $kind(...$given, ...[$isAsked => false])];
         }
 
         return $kind === TakeInAPublicPage::class
