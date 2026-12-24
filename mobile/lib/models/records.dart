@@ -793,10 +793,12 @@ class SessionUser {
   bool opensWhole(String page) => givenPages?.contains(page) ?? true;
 
   /// The reports they may ask for by name. Null for whoever works here, who is offered them all.
-  List<String>? get givenReports => givenPages
-      ?.where((page) => page.startsWith('report:'))
-      .map((page) => page.substring(7))
-      .toList();
+  List<String>? get givenReports => fromOutside && !engagedIn('reports')
+      ? const []
+      : givenPages
+            ?.where((page) => page.startsWith('report:'))
+            .map((page) => page.substring(7))
+            .toList();
 
   /// Whether a report is theirs to take away as a file, as far as an engagement goes.
   bool mayTakeReport(String report) =>
