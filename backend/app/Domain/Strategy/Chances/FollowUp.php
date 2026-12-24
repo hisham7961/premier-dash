@@ -40,7 +40,7 @@ final readonly class FollowUp
     /** The version that was agreed to in this round. */
     public static function agreed(StrategyOpportunity $one): ?StrategyPaperVersion
     {
-        $step = Stages::approvedStep($one);
+        $step = StagesOfAnOpportunity::approvedStep($one);
 
         return $step?->paper_version_id === null ? null : StrategyPaperVersion::query()->whateverItNeeds()->where('legal_entity_id', $one->legal_entity_id)->find($step->paper_version_id);
     }

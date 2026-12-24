@@ -8,7 +8,6 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Chances\ChanceScore;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
-use App\Models\LegalEntity;
 use App\Models\StrategyOpportunity;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -45,7 +44,7 @@ final class WorkOutChancesAgain implements ShouldBeUniqueUntilProcessing, Should
 
     public function handle(Turns $turns, ChanceScore $score, CompanyKnowledge $knowledge, EntityClock $clock): void
     {
-        $turns->workFor($this->entityId, static function (LegalEntity $company) use ($score, $knowledge, $clock): void {
+        $turns->workFor($this->entityId, static function ($company) use ($score, $knowledge, $clock): void {
             $who = $knowledge->of($company);
 
             foreach (StrategyOpportunity::query()->whateverItNeeds()->with('legalEntity')->whereIn('stage', StrategyOpportunity::OPEN)->whereNull('worked_at')->lazyById(100) as $one) {

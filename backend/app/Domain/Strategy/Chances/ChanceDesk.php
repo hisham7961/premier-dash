@@ -44,7 +44,7 @@ final readonly class ChanceDesk
     private const SHOWN = ['verified', 'quoted', 'observed'];
 
     public function __construct(
-        private Stages $stages, private StageApproval $approval, private ChanceBook $book, private ChanceScore $score, private EvidenceDesk $evidence, private StrategyTasks $tasks, private EntityClock $clock, private AuditLogger $audit,
+        private StagesOfAnOpportunity $stages, private StageApproval $approval, private ChanceBook $book, private ChanceScore $score, private EvidenceDesk $evidence, private StrategyTasks $tasks, private EntityClock $clock, private AuditLogger $audit,
     ) {}
 
     /**
@@ -225,8 +225,8 @@ final readonly class ChanceDesk
         $isMandate = $to === $one->stage;
         $takesAYes = $to === One::AWAITING || ($asked['is_outside'] ?? false) || ($sum !== null && bccomp($sum['amount'], '0', 3) > 0);
         $problems = array_keys(array_filter([
-            'no_such_step' => $isMandate ? ! $takesAYes || ! in_array($one->stage, [...One::IN_PREPARATION, One::APPROVED, One::IN_PROGRESS], true) : ! in_array($to, Stages::from($one->stage), true),
-            'reason_missing' => ($isMandate || $takesAYes && $to !== One::AWAITING || Stages::takesAReason($one->stage, $to)) && trim((string) ($asked['because'] ?? '')) === '',
+            'no_such_step' => $isMandate ? ! $takesAYes || ! in_array($one->stage, [...One::IN_PREPARATION, One::APPROVED, One::IN_PROGRESS], true) : ! in_array($to, StagesOfAnOpportunity::from($one->stage), true),
+            'reason_missing' => ($isMandate || $takesAYes && $to !== One::AWAITING || StagesOfAnOpportunity::takesAReason($one->stage, $to)) && trim((string) ($asked['because'] ?? '')) === '',
             'day_missing' => $to === One::DEFERRED && ($asked['deferred_until'] ?? null) === null,
             'day_is_over' => array_filter([$asked['deferred_until'] ?? null, $asked['due_on'] ?? null], static fn (?string $day): bool => $day !== null && $day < $today) !== [],
             'evidence_missing' => $to === One::COMPLETED && trim((string) ($asked['evidence'] ?? '')) === '',
@@ -251,7 +251,7 @@ final readonly class ChanceDesk
                 return array_values(array_unique(array_map(static fn (array $one): string => $one['withheld'] ? 'lacks_something_not_shown' : 'lacks_'.$one['key'], $lacking)));
             }
 
-            if (Stages::isTakenUpAgain($held->stage, $to)) {
+            if (StagesOfAnOpportunity::isTakenUpAgain($held->stage, $to)) {
                 $move = $this->book->open($held, Move::REOPENED, $to, Said::of('strategy_chances.taken_up_again'), null, $asked['because'], (int) $by->id);
 
                 return [];

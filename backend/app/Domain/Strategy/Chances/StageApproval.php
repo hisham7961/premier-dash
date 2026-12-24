@@ -30,7 +30,7 @@ final readonly class StageApproval implements ApprovedRecord, HearsItIsNotAskedA
     public const TABLE = 'strategy_opportunity_moves';
 
     public function __construct(
-        private ApprovalGate $gate, private Stages $stages, private ChanceScore $score, private EvidenceDesk $evidence, private LawOfThePlace $law, private CompanyKnowledge $knowledge, private EntityClock $clock,
+        private ApprovalGate $gate, private StagesOfAnOpportunity $stages, private ChanceScore $score, private EvidenceDesk $evidence, private LawOfThePlace $law, private CompanyKnowledge $knowledge, private EntityClock $clock,
     ) {}
 
     /**

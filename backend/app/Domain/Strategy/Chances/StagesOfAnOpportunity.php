@@ -22,7 +22,7 @@ use App\Models\User;
  *
  * Nothing skips a stage forward. Each may be turned down or put off with a reason, and anything prepared may go back.
  */
-final readonly class Stages
+final readonly class StagesOfAnOpportunity
 {
     /** The one stage a stage goes on to. */
     private const ON = [

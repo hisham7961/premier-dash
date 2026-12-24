@@ -15,7 +15,7 @@ use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\Finders\Answer;
 use App\Domain\Strategy\Chances\FollowUp;
 use App\Domain\Strategy\Chances\LawOfThePlace;
-use App\Domain\Strategy\Chances\Stages;
+use App\Domain\Strategy\Chances\StagesOfAnOpportunity;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Profile\Knowledge;
@@ -37,7 +37,7 @@ use App\Models\User;
 final readonly class ChanceAnswer
 {
     public function __construct(
-        private ChanceScore $score, private ScoreDesk $scores, private Stages $stages, private EvidenceDesk $evidence, private LawOfThePlace $law, private StrategyTasks $tasks, private ApprovalGate $gate, private ChancesTold $told,
+        private ChanceScore $score, private ScoreDesk $scores, private StagesOfAnOpportunity $stages, private EvidenceDesk $evidence, private LawOfThePlace $law, private StrategyTasks $tasks, private ApprovalGate $gate, private ChancesTold $told,
     ) {}
 
     /** @return array<string, mixed> one of a list */
@@ -82,9 +82,9 @@ final readonly class ChanceAnswer
             'papers' => $one->papers()->orderByDesc('id')->get()->map(fn (StrategyPaper $paper): array => $this->paperRow($paper))->all(),
             'tasks' => $this->tasks->about($one, $reader),
             'next' => $one->joined_to_id !== null ? [] : array_map(fn (string $to): array => [
-                'to' => Words::coded('stages', $to), 'conditions' => $this->stages->conditions($one, $to, $who, $reader), 'takes_a_reason' => Stages::takesAReason($one->stage, $to), 'takes_a_yes' => $to === One::AWAITING,
+                'to' => Words::coded('stages', $to), 'conditions' => $this->stages->conditions($one, $to, $who, $reader), 'takes_a_reason' => StagesOfAnOpportunity::takesAReason($one->stage, $to), 'takes_a_yes' => $to === One::AWAITING,
                 'takes_a_day' => $to === One::DEFERRED, 'takes_evidence' => $to === One::COMPLETED,
-            ], Stages::from($one->stage)),
+            ], StagesOfAnOpportunity::from($one->stage)),
             'withheld' => $this->isWithheld($reader, $company), 'may' => ['prepare' => $may(Permissions::STRATEGY_PREPARE), 'see_money' => $may(Permissions::STRATEGY_VIEW_FINANCE), 'approve' => $may(Permissions::STRATEGY_APPROVE)],
         ];
     }
