@@ -6,6 +6,7 @@ namespace App\Domain\Business;
 
 use App\Domain\Access\CompanyContext;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\SubscriptionPlan;
 use Illuminate\Support\Facades\DB;
 
@@ -27,11 +28,15 @@ final readonly class ProductCards
     {
         return $companyIds === [] || $ids === [] ? [] : $this->companies->runOver($companyIds, static function () use ($ids): array {
             $cards = [];
+            $products = Product::query()->whereKey($ids)->get();
+            // A number names a category inside one account only, so it is looked up together with its account.
+            $categories = ProductCategory::query()->whereIn('odoo_id', $products->pluck('category_odoo_id')->filter()->unique())->get()
+                ->keyBy(static fn (ProductCategory $of): string => $of->odoo_connection_id.':'.$of->odoo_id);
 
-            foreach (Product::query()->whereKey($ids)->get() as $one) {
+            foreach ($products as $one) {
                 $cards[(int) $one->id] = [
                     'id' => (int) $one->id, 'account' => (int) $one->odoo_connection_id, 'number' => (int) $one->odoo_id, 'name' => (string) $one->name,
-                    'sku' => $one->default_code, 'barcode' => $one->barcode, 'unit' => $one->uom_name, 'category' => $one->category?->name,
+                    'sku' => $one->default_code, 'barcode' => $one->barcode, 'unit' => $one->uom_name, 'category' => $categories->get($one->odoo_connection_id.':'.$one->category_odoo_id)?->name,
                     'brand_id' => $one->product_brand_id === null ? null : (int) $one->product_brand_id, 'type' => $one->product_type,
                     'variant' => is_array($one->variant_attributes) ? $one->variant_attributes : null,
                 ];
