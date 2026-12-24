@@ -1362,6 +1362,8 @@
     "may_say_cost": false
    }
   ],
+  "plans": [],
+  "plans_withheld": 0,
   "history": [
    {
     "step": "nobody_took_it",

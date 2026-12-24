@@ -10,6 +10,7 @@ use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
+use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Office\BriefFile;
 use App\Domain\Strategy\Office\BriefKinds;
 use App\Domain\Strategy\Office\BriefRead;
@@ -105,7 +106,7 @@ final class BriefController extends Controller
 
     public function task(GiveATaskRequest $request, LegalEntity $entity, StrategyBrief $brief, BriefWork $work): JsonResponse
     {
-        $for = $request->validated('for') === null ? null : User::query()->where('is_active', true)->find($request->validated('for'));
+        $for = CompaniesInReach::person($request->validated('for'), (int) $entity->id);
 
         if ($request->validated('for') !== null && $for === null) {
             return Refusal::because(['nobody_who_may_see_it'], 'strategy_office');

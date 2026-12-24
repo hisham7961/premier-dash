@@ -240,3 +240,17 @@ test('the order of markets says what is sure and what is assumed, and what is wi
     const list = (await open('markets', { answers: { '/markets': { data: [{ ...all.data[0], left_out: [{ code: 'QA', name: 'Qatar', name_ar: 'قطر' }] }, gone], meta: { ...all.meta, withheld: true } } } })).text();
     for (const words of ['Part of this is not open to you.', 'The profile leaves out Qatar', 'One suggestion nothing speaks for any more']) assert.ok(list.includes(words), words);
 });
+
+test('whoever judges a partner brings a paper there, and opens none without the right to the profile', async () => {
+    const papers = { data: [{ id: 5, title: 'Agency contract', file_name: 'contract.pdf', pages: 3, has_been_read: true, state: 'read', brought_at: '2026-07-01T08:00:00+00:00' }], meta: { total: 1, page: 1, pages: 1 } };
+    const page = await open('partners/1', { permissions: ['strategy.view', 'strategy.evaluate_sources'], answers: { '/papers': papers } });
+    assert.match(page.text(), /Agency contract/);
+    assert.ok(page.all('button').some((one) => one.text().includes('Bring a paper')));
+    assert.equal(page.all('a').some((one) => one.text().includes('Agency contract')), false);
+    page.close();
+
+    const reader = await open('partners/1', { permissions: ['strategy.view'] });
+    assert.doesNotMatch(reader.text(), /Bring a paper/);
+    assert.equal(asked(reader, '/papers').length, 0);
+    reader.close();
+});

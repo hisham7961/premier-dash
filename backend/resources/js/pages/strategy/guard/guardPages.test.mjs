@@ -14,7 +14,7 @@ const open = (address, answers = {}, over = {}) => openPage(address, {
     answers: {
         '/strategy/center/companies': strategyCompanies(), [AT]: fixture('guard'), [`${AT}/guardians/revenue`]: fixture('guard-guardians-revenue'), [`${AT}/guardians/revenue/people`]: fixture('guard-guardians-revenue-people'),
         [`${AT}/incidents`]: fixture('guard-incidents'), [`${AT}/incidents/7`]: incident({ id: 7 }), [`${AT}/incidents/7/course`]: fixture('guard-incidents-one-course'), [`${AT}/incidents/7/people`]: fixture('guard-incidents-one-people'),
-        [`${AT}/remedies`]: fixture('guard-remedies'), [`${AT}/forecasts`]: fixture('guard-forecasts'), ...answers,
+        '/strategy/companies/7/plan-material': { data: { places: [] } },         [`${AT}/remedies`]: fixture('guard-remedies'), [`${AT}/forecasts`]: fixture('guard-forecasts'), ...answers,
     },
     ...over,
 });
@@ -176,5 +176,28 @@ test('late work stands with the day it was due', async () => {
     const view = await open('/strategy/remediation?entity=7');
     assert.match(view.text(), /Late since/);
     assert.match(view.text(), /Is measured on/);
+    view.close();
+});
+
+test('an incident says how far the work of its plan is, that this does not end it, and goes on another plan', async () => {
+    const said = (text) => ({ text, text_ar: text });
+    const plans = [{
+        link_id: 3, plan_id: 9, plan: 'Grow the shop', plan_state: { value: 'in_force', label: said('In force') }, item: 'initiative', item_key: 'campaign', name: 'Run a campaign',
+        stands: { value: 'done', label: said('Done'), on: '2026-07-05', due_on: '2026-10-31' }, role: 'led_to', link: '/strategy/plans/9',
+    }];
+    const view = await open('/strategy/incidents/7?entity=7', {
+        [`${AT}/incidents/7`]: incident({ id: 7, plans, plans_withheld: 1 }),
+        '/strategy/companies/7/plan-material': { data: { places: [{ plan_id: 9, plan: 'Grow the shop', item: 'objective', key: 'more', name: 'Sell more' }] } },
+        'POST /strategy/companies/7/plans/9/links': { data: {} },
+    });
+    assert.match(view.text(), /Grow the shop.*Work: Run a campaign/s);
+    assert.match(view.text(), /does not end an incident/);
+    assert.doesNotMatch(view.text(), /Due 31/);
+
+    await view.click('Put it on a plan');
+    await view.fill('Which part of the plan', '9/objective/more');
+    await view.click('Put it on a plan');
+    const [asked] = sent(view, '/plans/9/links');
+    assert.deepEqual([asked.body.kind, asked.body.record_id, asked.body.item, asked.body.item_key, asked.body.role], ['guard.incident', 7, 'objective', 'more', 'led_to']);
     view.close();
 });

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Parties;
 
+use App\Domain\Research\Way\Address;
+
 /**
  * A public address in the one form in which two of them are compared.
  *
@@ -58,6 +60,17 @@ final readonly class PublicPlace
             preg_match('/(?:^|\.)(?:'.self::SHARED.')\.(?:[a-z]{2,4}|com?\.[a-z]{2})$/', $host) === 1,
             self::siteOf($host),
         );
+    }
+
+    /**
+     * Whether a page anybody can open stands there, which is asked before one is followed, fetched or kept as public.
+     *
+     * It is what research would fetch ({@see Address}): a name with a dot and not a number, no sign-in, no port of its
+     * own, nothing of an inner network. Beyond that it was written with `https`, so that it is kept as it was found.
+     */
+    public static function isAPage(?string $address): bool
+    {
+        return preg_match('#^\s*https://#i', (string) $address) === 1 && Address::of((string) $address) !== null && self::of($address) !== null;
     }
 
     private static function siteOf(string $host): string

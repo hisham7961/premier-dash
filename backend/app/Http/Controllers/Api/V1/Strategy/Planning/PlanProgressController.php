@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Planning;
 
+use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Evidence\EvidenceRead;
 use App\Domain\Strategy\Planning\PlanProgress;
@@ -24,7 +25,6 @@ use App\Models\StrategyEvidence;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanReview;
 use App\Models\StrategyPlanVersion;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -149,7 +149,7 @@ final class PlanProgressController extends Controller
             return Refusal::because(['initiative_not_there'], self::WORDS);
         }
 
-        $for = $request->validated('for') === null ? null : User::query()->find($request->validated('for'));
+        $for = CompaniesInReach::person($request->validated('for'), (int) $entity->id);
 
         if ($for === null && $request->validated('for') !== null) {
             return Refusal::because(['person_may_not_see_it'], self::WORDS);

@@ -167,6 +167,7 @@ export default {
         seen: { one: 'found once', other: 'found {n} times' },
     },
     incident: {
+        plansNote: 'The work of a plan does not end an incident. It is over when the guardian does not find it any more.',
         missing: 'This incident is not here',
         missingBody: 'It belongs to another company, or it rests on figures you may not see.',
         severity: 'How grave',

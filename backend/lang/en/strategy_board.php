@@ -138,10 +138,12 @@ return [
         ],
     ],
     'report' => [
-        'title' => 'Findings of the research: :company', 'columns' => ['part' => 'Part', 'on' => 'Day', 'what' => 'What', 'where' => 'Where', 'state' => 'State', 'said' => 'What is known', 'sources' => 'Read at'],
-        'parts' => ['run' => 'Research', 'find' => 'Found', 'change' => 'Changed'], 'runs' => ['waiting' => 'Waits', 'running' => 'Running', 'paused' => 'Paused', 'finished' => 'Finished', 'stopped' => 'Stopped', 'failed' => 'Failed'],
-        'finds' => ['suggested' => 'Not decided yet', 'confirmed' => 'Confirmed', 'excluded' => 'Excluded', 'rejected' => 'Rejected'], 'weights' => ['major' => 'Major', 'notable' => 'Notable', 'minor' => 'Minor'],
-        'looked' => 'Research', 'gaps' => 'Could not be reached or read: :count', 'stands_on_public_sources' => 'Read in public sources. What they do not show is not told as missing in the market.', 'nothing_was_looked_for' => 'No research was begun in these days, so nothing found does not mean nothing there.',
+        'title' => 'Findings of the research: :company', 'columns' => ['part' => 'Part', 'on' => 'Day', 'what' => 'What', 'where' => 'Where', 'state' => 'State', 'said' => 'What is known', 'sources' => 'Read at', 'read_on' => 'Read on'],
+        'parts' => ['run' => 'Research', 'find' => 'Found', 'change' => 'Changed', 'rival' => 'Changed at a competitor', 'market' => 'Seen of a market', 'gap' => 'Gap in a market', 'mention' => 'Our name elsewhere'], 'runs' => ['waiting' => 'Waits', 'running' => 'Running', 'paused' => 'Paused', 'finished' => 'Finished', 'stopped' => 'Stopped', 'failed' => 'Failed'],
+        'finds' => ['suggested' => 'Not decided yet', 'confirmed' => 'Confirmed', 'excluded' => 'Excluded', 'rejected' => 'Rejected'], 'weights' => ['material' => 'Major', 'major' => 'Major', 'notable' => 'Notable', 'minor' => 'Minor'],
+        'units' => ['percent' => '%', 'days' => 'days', 'index' => 'on the index'],
+        'looked' => 'Research', 'gaps' => 'Could not be reached or read: :count', 'about' => 'For :when', 'replaced' => 'Another number has taken its place', 'no_page' => 'No page is named',
+        'stands_on_public_sources' => 'Read in public sources, but for the lines that name no page: those were entered by people or come from the records of the company. What they do not show is not told as missing in the market.', 'nothing_was_looked_for' => 'No research was begun in these days, so nothing found does not mean nothing there.',
         'not_everything_was_reached' => 'Research that did not reach everything it asked for: :count', 'rows_left_out' => 'Rows were left out that rest on what you may not see.', 'there_is_more' => 'Each part ends after :count rows. Take fewer days for the rest.',
     ],
     'problems' => [

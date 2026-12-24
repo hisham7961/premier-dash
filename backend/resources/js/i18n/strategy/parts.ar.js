@@ -81,6 +81,7 @@ export default {
     },
     tower: { good: 'على ما يرام', watch: 'للمتابعة', act: 'يتطلب إجراءً', unknown: 'غير معروف' },
     compare: { line: 'موضوع المقارنة' },
+    former: { title: 'إجابات سابقة', note: 'طُرح السؤال من جديد بعدها، فلا تشمله الإجابة السابقة الآن.', by: '{state}، بقرار من {name} في {day}', byNobodyNamed: '{state} في {day}' },
     decision: {
         waits: 'بانتظار الموافقة',
         approved: 'تمت الموافقة، ولم يُنفَّذ بعد',

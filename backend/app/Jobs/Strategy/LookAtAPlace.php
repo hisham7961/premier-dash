@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\LegalEntityContext;
-use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Presence\PresenceAtWork;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
@@ -45,15 +44,9 @@ final class LookAtAPlace implements ShouldBeUnique, ShouldQueue
         return 900;
     }
 
-    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, PresenceAtWork $work): void
+    public function handle(Turns $turns, CompanyKnowledge $knowledge, PresenceAtWork $work): void
     {
-        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $work): void {
-            $company = LegalEntity::query()->find($this->legalEntityId);
-
-            if ($company === null || ! $switch->worksFor($company)) {
-                return;
-            }
-
+        $turns->workFor($this->legalEntityId, function (LegalEntity $company) use ($knowledge, $work): void {
             $place = StrategyPresencePlace::query()->whateverItNeeds()->where('is_followed', true)->find($this->placeId);
 
             if ($place !== null) {
@@ -61,7 +54,7 @@ final class LookAtAPlace implements ShouldBeUnique, ShouldQueue
                 $work->read($who, now()->addSeconds(240)->toDateTimeImmutable(), $place, $this->askedBy === null ? null : User::query()->find($this->askedBy));
                 $work->think($who);
             }
-        });
+        }, $this->askedBy);
     }
 
     public function failed(?Throwable $e): void

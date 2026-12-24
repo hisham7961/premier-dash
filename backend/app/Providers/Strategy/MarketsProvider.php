@@ -12,6 +12,7 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Contracts\TellsWhatStands;
 use App\Domain\Strategy\Markets\EntryDesk;
 use App\Domain\Strategy\Markets\HearsOfMarkets;
 use App\Domain\Strategy\Markets\MarketComparison;
@@ -38,6 +39,7 @@ final class MarketsProvider extends ServiceProvider
         }
 
         $this->app->tag([ThinksOfMarketsDaily::class, ReadsOfficialNumbers::class], TakesATurn::class);
+        $this->app->tag(MarketsTold::class, TellsWhatStands::class);
         $this->app->tag([HearsOfMarkets::class], HearsOfAChange::class);
         $this->app->tag([PartnersGoOver::class], KeepsRowsOfAParty::class);
 

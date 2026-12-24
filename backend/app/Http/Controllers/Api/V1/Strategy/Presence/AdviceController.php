@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Strategy\Presence;
 
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Http\Controllers\Controller;
@@ -18,7 +19,6 @@ use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
 use App\Models\StrategyPresenceAdvice;
 use App\Models\StrategyPresenceFinding;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -80,7 +80,7 @@ final class AdviceController extends Controller
 
     public function give(GiveAdviceRequest $request, LegalEntity $entity, int $advice): JsonResponse
     {
-        $for = $request->validated('assigned_to') === null ? null : User::query()->find($request->validated('assigned_to'));
+        $for = CompaniesInReach::person($request->validated('assigned_to'), (int) $entity->id);
 
         if ($request->validated('assigned_to') !== null && $for === null) {
             return Refusal::because(['nobody_of_this_number'], PresenceDesk::WORDS);

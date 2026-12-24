@@ -1,5 +1,8 @@
 <script setup>
-/* Catalogues, product sheets and guidelines somebody brought: read once, and named where a statement rests on them. */
+/*
+ * Catalogues, product sheets, contracts and guidelines somebody brought: read once, and named where a statement or an
+ * answer about a partner rests on them. What stands in one opens on the page of the knowledge, for whoever writes the profile.
+ */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
@@ -7,13 +10,22 @@ import LegalDialog from '../../legal/LegalDialog.vue';
 import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpened } from '../../../composables/useKnow.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
+const props = defineProps({
+    /** What the papers are for on this page, in place of the usual sentence. */
+    note: { type: String, default: null },
+    /** Whether a paper can be opened here. */
+    opens: { type: Boolean, default: true },
+});
 const { t, locale } = useI18n();
+const auth = useAuthStore();
+const mayOpen = computed(() => props.opens && auth.can('strategy.manage_profile'));
 const api = useStrategyApi();
 const opened = useOpened('paper');
 const word = (key, more) => t(`strategy.know.papers.${key}`, more);
@@ -32,10 +44,10 @@ const columns = computed(() => [{ key: 'title', label: word('name'), primary: tr
 </script>
 
 <template>
-  <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
+  <CenterRegion :title="word('title')" :subtitle="note ?? word('note')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
     <template #actions><UiButton size="sm" @click="bring">{{ word('bring') }}</UiButton></template>
-    <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">
-      <template #cell-title="{ row }"><router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ row.title ?? row.file_name }}</bdi></router-link></template>
+    <DataTable :columns="columns" :rows="list.rows.value" :row-to="mayOpen ? (row) => opened.at(row.id) : null">
+      <template #cell-title="{ row }"><router-link v-if="mayOpen" class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ row.title ?? row.file_name }}</bdi></router-link><bdi v-else class="name">{{ row.title ?? row.file_name }}</bdi></template>
       <template #cell-pages="{ row }">{{ row.pages === null ? '—' : formatNumber(row.pages, { locale }) }}</template>
       <template #cell-brought_at="{ row }">{{ formatDateTime(row.brought_at, locale) }}</template>
       <template #cell-has_been_read="{ row }">{{ word(row.has_been_read ? 'read' : 'notRead') }}</template>

@@ -303,6 +303,24 @@ final class NotificationDispatcher
             ->values();
     }
 
+    /**
+     * The companies it takes to be told: those it names, and every one behind the legal entity where what it
+     * says is about that entity as one. Kept with the notice, so it is asked again whenever it is read.
+     *
+     * @return list<int>
+     */
+    private static function needsCompanies(Candidate $candidate): array
+    {
+        $isOfTheWhole = $candidate->legalEntityId !== null && array_any(
+            [NotificationTypes::permissionFor($candidate->type), ...$candidate->alsoRequires],
+            CompanyAuthority::isAboutTheWhole(...),
+        );
+
+        return array_values(array_unique([
+            ...$candidate->needsCompanies, ...($isOfTheWhole ? CompanyAuthority::companiesBehind((int) $candidate->legalEntityId) : []),
+        ]));
+    }
+
     /** @param  list<string>  $needed */
     private function mayHear(Candidate $candidate, User $user, array $needed): bool
     {
@@ -323,7 +341,7 @@ final class NotificationDispatcher
 
         // What several companies' books say together is told to whoever holds all of them. The owner
         // holds them all, the ones they have archived or taken out of view as well.
-        foreach ($user->is_owner ? [] : $candidate->needsCompanies as $company) {
+        foreach ($user->is_owner ? [] : self::needsCompanies($candidate) as $company) {
             if (! $user->canAccessCompany($company)) {
                 return false;
             }
@@ -472,7 +490,7 @@ final class NotificationDispatcher
                     'push_result' => $quiet ? 'quiet_hours' : null,
                     'also_requires' => $candidate->alsoRequires,
                     'company_decides' => $candidate->companyDecides,
-                    'needs_companies' => $candidate->needsCompanies,
+                    'needs_companies' => self::needsCompanies($candidate),
                     'matter' => $candidate->matter,
                     ...$takenOn,
                 ],

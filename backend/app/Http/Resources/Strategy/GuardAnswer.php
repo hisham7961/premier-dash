@@ -17,6 +17,7 @@ use App\Domain\Strategy\Guard\Due;
 use App\Domain\Strategy\Guard\GuardWords;
 use App\Domain\Strategy\Guard\Questions;
 use App\Domain\Strategy\Guard\Watching;
+use App\Domain\Strategy\Planning\PlanLinks;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyFinding;
@@ -150,6 +151,7 @@ final class GuardAnswer
     public static function wholeIncident(StrategyIncident $one, User $reader): array
     {
         [$ways, $order] = app(CostOfAWay::class)->ordered($one->remedies()->with(['holder', 'askedBy', 'costBy'])->orderBy('rank')->get(), $reader);
+        $links = app(PlanLinks::class);
         $clues = array_values(array_filter($one->diagnosis, static fn (array $clue): bool => self::holds($reader, $clue['needs'], $one)));
 
         return [
@@ -165,6 +167,7 @@ final class GuardAnswer
             'remedies' => $ways->map(static fn (StrategyRemedy $remedy): array => self::remedy($remedy, $reader))->all(),
             // What the order of the ways rests on where somebody wrote down what one costs.
             'remedies_order' => $order,
+            'plans' => $links->of($one), 'plans_withheld' => $links->withheld($one),
             'history' => $one->steps()->with('person')->orderByDesc('id')->limit(100)->get()->map(static fn (StrategyIncidentStep $step): array => [
                 'step' => $step->step, 'said' => Said::fromKept($step->said), 'note' => $step->note, 'by' => $step->person?->name, 'at' => $step->created_at->toIso8601String(),
             ])->values()->all(),

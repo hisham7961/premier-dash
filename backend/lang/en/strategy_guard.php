@@ -136,7 +136,11 @@ return [
         'method' => 'The last successful reading of each source, its failures in a row, and whether its first reading has ended.',
         'action' => 'Look at the connection and its last readings.',
     ],
-    'outside' => ['body' => 'Told by another part of the center out of what it read in public sources.', 'method' => 'Taken as that part told it, with its evidence. Nothing is worked out here.'],
+    'outside' => [
+        'body' => 'Told by another part of the center out of what it read in public sources.', 'method' => 'Taken as that part told it, with its evidence. Nothing is worked out here.',
+        'not_heard' => 'Too little was read to say whether anything changed: :parts.',
+        'parts' => ['look' => 'followed pages', 'presence' => 'our digital presence', 'rivals' => 'competitors'],
+    ],
     'why' => [
         'order_count' => ['name' => 'Number of orders', 'for' => 'There were fewer orders.', 'against' => 'There were not fewer orders, so the fall is in their size.'],
         'average_order_value' => ['name' => 'Average order', 'for' => 'The average order was smaller.', 'against' => 'The average order was not smaller.'],
@@ -176,6 +180,7 @@ return [
         'opens_tasks' => 'Opens tasks by itself', 'tells_from' => 'Tells from', 'told_to' => 'People it tells', 'quiet_days' => 'Quiet days', 'priority' => 'Priority',
     ],
     'steps' => [
+        'more' => 'More of it was found: :what.',
         'opened' => 'Found for the first time.', 'worse' => 'It got worse: it was :was and is now :now.', 'eased' => 'It eased: it was :was and is now :now.', 'reopened' => 'Found again after it was over.', 'settled' => 'It was looked for and not found any more.',
         'woke' => 'The day it was put off to has come.', 'taken' => ':who has it.', 'snoozed' => 'Put off until :until.', 'muted' => 'Muted. It is still watched and nobody is told.', 'woken' => 'Opened again.', 'closed' => 'Closed: :verdict.',
         'judged' => 'Judged: :verdict.', 'left_as_it_is' => 'Left as it is, on purpose.', 'nobody_took_it' => 'Nobody took it within :days days. Whoever runs the center was told.',
@@ -229,6 +234,7 @@ return [
         'put_off' => 'Nothing is open. Put off or muted: :count. The gravest is :worst.', 'open' => 'Open: :count. The gravest is :worst.',
     ],
     'turn' => ['looked' => ':guardian looked.', 'no_time' => ':guardian goes on in the next turn.', 'broke' => ':guardian broke off and is tried again.', 'followed' => 'What was done and what was forecast was checked.'],
+    'found' => ['guard' => ['incident' => 'Incidents']],
     'incident' => ':title', 'over' => 'Over: :title', 'came_of' => ':way. :outcome.', 'brief' => 'What the guardians found',
     'not_saved' => 'Not done.',
     'problems' => [

@@ -278,7 +278,7 @@ final readonly class MarketBook
                     return null;
                 }
 
-                $market->forceFill([...$new, 'because' => WithReasons::together($market->state === StrategyMarket::SUGGESTED ? $market->because : [], $because), 'decided_because' => null])->save();
+                $market->forceFill([...$market->askedAgain($market->state), ...$new, 'because' => WithReasons::together($market->state === StrategyMarket::SUGGESTED ? $market->because : [], $because)])->save();
 
                 return $market;
             }
@@ -287,7 +287,7 @@ final readonly class MarketBook
             if ($market->state !== StrategyMarket::SET_ASIDE) {
                 $isTaken = $foundBy === MarketBook::FOUND_IN_THE_PROFILE;
                 $reasons = $market->state === StrategyMarket::GONE ? $because : WithReasons::together($market->because, $because);
-                $market->fill(['because' => $reasons, 'needs' => WithReasons::needs($reasons), 'state' => $isTaken || $market->state === StrategyMarket::GONE ? $state : $market->state])->save();
+                $market->fill([...($market->state === StrategyMarket::GONE ? $market->askedAgain($market->state) : []), 'because' => $reasons, 'needs' => WithReasons::needs($reasons), 'state' => $isTaken || $market->state === StrategyMarket::GONE ? $state : $market->state])->save();
             }
 
             return $market;

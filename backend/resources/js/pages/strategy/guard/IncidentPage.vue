@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import HangsOnPlans from '../../../components/strategy/HangsOnPlans.vue';
 import IncidentCourse from '../../../components/strategy/guard/IncidentCourse.vue';
 import IncidentFacts from '../../../components/strategy/guard/IncidentFacts.vue';
 import IncidentFindings from '../../../components/strategy/guard/IncidentFindings.vue';
@@ -36,6 +37,10 @@ const chosen = computed(() => incident.value.remedies.filter(({ state, weight })
       <IncidentCourse :incident="incident.id" />
       <IncidentWhy :diagnosis="incident.diagnosis" />
       <IncidentWays :incident="incident" @done="read.load()" />
+      <HangsOnPlans
+        kind="guard.incident" :record="incident.id" :plans="incident.plans" :withheld="incident.plans_withheld"
+        :note="t('strategy.guard.incident.plansNote')" @done="read.load()"
+      />
       <IncidentFindings :incident="incident" />
       <IncidentHistory :incident="incident" />
     </StrategyPage>

@@ -256,7 +256,7 @@ final class DecisionsController extends Controller
             return Refusal::because(['the_day_has_gone'], 'strategy_board');
         }
 
-        $for = $request->validated('for_id') === null ? null : User::query()->where('is_active', true)->find($request->validated('for_id'));
+        $for = CompaniesInReach::person($request->validated('for_id'), (int) $entity->id);
 
         if ($request->validated('for_id') !== null && $for === null) {
             return Refusal::because(['holder_may_not_see_it'], 'strategy_board');
