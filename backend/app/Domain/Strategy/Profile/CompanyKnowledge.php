@@ -11,7 +11,7 @@ use App\Models\StrategyProfileVersion;
 /** Who we are: the one place the rest of the center asks. */
 final readonly class CompanyKnowledge
 {
-    public function __construct(private PublicNow $public, private EntityClock $clock) {}
+    public function __construct(private PublicNow $public, private EntityClock $clock, private OffersInTheBooks $books) {}
 
     /**
      * The newest approved version, or version 0 with its gaps where nobody has approved one. What has ended
@@ -22,7 +22,7 @@ final readonly class CompanyKnowledge
         $newest = $this->asWritten($company);
 
         return $newest->isWritten()
-            ? new Knowledge($company, $newest->versionId, $newest->version, $newest->digest, AsOfToday::of($newest->sections(), $this->clock->today($company)->toDateString()), public: $this->public)
+            ? new Knowledge($company, $newest->versionId, $newest->version, $newest->digest, $this->books->named($company, AsOfToday::of($newest->sections(), $this->clock->today($company)->toDateString())), public: $this->public)
             : $newest;
     }
 

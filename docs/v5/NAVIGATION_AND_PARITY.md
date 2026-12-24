@@ -163,13 +163,13 @@ column by column. The page on the phone says so where somebody would look for it
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
 | Decision | Writing how far a question reaches, its options with their money and levers, what is assumed and what counts for how much | Several options are weighed beside one another, and the money of one is a table of lines over months. All of it is read on the phone |
 | One guardian | What it looks for: how sensitive it is, its days, the questions it leaves out and their limits | Every limit is weighed against the usual one beside it. How it watches, a look now and the change the center suggests are on the phone |
-| Plans, one plan | Beginning a plan and writing it: its frame, themes, goals, work, calculation, assumptions and risks; linking a record to a part of it | Parts that are weighed against one another, up to twenty fields each. A draft out of a question, a new version, handing in, approving, refusing, taking back, leaving and ending, a step, a count, a task and setting a review aside are on the phone |
+| Plans, one plan | Beginning a plan and writing it: its frame, themes, goals, work, calculation, assumptions and risks; linking a record to a part of it, also from the page of an incident | Parts that are weighed against one another, up to twenty fields each. A draft out of a question, a new version, handing in, approving, refusing, taking back, leaving and ending, a step, a count, a task and setting a review aside are on the phone |
 | One plan: the work on its months | The bars over the months | The list says the same in words, as it does on the web for a screen reader |
 | Analyses, one analysis | Beginning one, changing a point, and points of shares, places, scenarios and capital | Figures that are copied out of a paper together with their source. A point of strengths, surroundings and forces is added on the phone, and suggestions are kept or left out |
 | Markets, one market | Adding a market and changing what it is; entering and replacing a number; costs and trying a price | A dozen fields that depend on the kind of market. A number is copied out of a report with its definition, its years and its address. What somebody said is written down on both |
 | Expansion, one paper | Writing and revising a paper, and trying other numbers on it | Its lines are a table with a column for each month |
-| Partners, one partner | Adding a business and describing it | What it handles, its risks and its contact are copied from its own pages |
-| Opportunity | Judging a side of it, with a range, a list of risks and the evidence behind it; joining two that are the same | Twelve forms, each with rows of its own, and evidence that is chosen out of what is kept |
+| Partners, one partner | Adding a business and describing it; bringing a paper an answer rests on | What it handles, its risks and its contact are copied from its own pages, and the file is on a computer. The papers that are there are listed on both |
+| Opportunity | Judging a side of it, with a range, a list of risks and the evidence behind it; joining it to one that is found by its name | Twelve forms, each with rows of its own, and evidence that is chosen out of what is kept |
 | Feasibility papers | Writing a paper and a new version of it | It is written part by part over the figures the server works out after each part, and kept only at the end |
 | Uses of capital | Writing one and changing it: its amount, or the plan it is worked out from, and what it rests on | The amounts come out of offers and papers, or out of a plan by months that is made on the web |
 | What is written down over several companies | Writing a what if or an arrangement between companies, and changing what stands in any record | A choice for every company and every option beside one another. A choice of companies and an order are kept, renamed, moved on and set aside on both, and options are tied and untied on both |
@@ -179,7 +179,8 @@ addresses are confirmed, refused, archived and brought back on both. A market is
 entered and judged, a paper on going in is made ready and its open points are given out as tasks, and the ten points
 of a partner are answered on both. An opportunity is written down, moved on, put off, turned down, approved with the
 password, refused and taken back on both, and so are its next step, its tasks, its evidence, the figures somebody
-counted and what was learned. A paper is read on both and taken along as a file.
+counted and what was learned. Of two opportunities the center shows as the same, a person says on both which goes on.
+A paper is read on both and taken along as a file.
 
 Nothing of the control tower, the briefings and the executive office stays on the web. A brief is taken along as a file
 through the phone's own sheet, and a rhythm is turned on and off on its line while its hour and days are set on a sheet.
@@ -206,6 +207,10 @@ Both are built from one code, and nothing in the center asks which of the two it
 | Notices | In the list of notices of the app. A message on the lock screen needs the Firebase app of the installation and its library in the app, neither of which is there yet | The same, and an APNs key in the Firebase project |
 | Files | Kept in the cache of the app and handed over by the share sheet | The same. The cache is left out of the backups of the phone |
 | Going back | The gesture or button of the system | The swipe from the edge |
+
+A figure of a brief opens the page of finance with its companies and its days on both. No choice of companies is
+stored by that, and whoever may not bring those companies into view together is offered no such way. What was said of a party that became another one, what somebody answered before a question was asked
+again and the plans an incident led to are told on both.
 
 A notice that names a page of the center opens it on both, after the rights and the companies of the reader are
 asked for again.

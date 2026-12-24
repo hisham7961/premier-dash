@@ -41,6 +41,7 @@ use App\Domain\Strategy\Work\KindsOfWork;
 use App\Jobs\Strategy\WorkOutChancesAgain;
 use App\Models\StrategyOpportunity;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 
 /** The opportunities: who looks for them, what is asked about them and where they are told of. */
@@ -53,7 +54,7 @@ final class ChancesProvider extends ServiceProvider
             array_map($app->make(...), [InOurFigures::class, WhereWePlanToBe::class, AmongTheParties::class, WhatThePartsFound::class]), $app->make(ChanceBook::class), $app->make(ChanceScore::class),
         ));
         $this->app->bind(ChanceScore::class, static fn (Application $app): ChanceScore => new ChanceScore(
-            $app->make(ScoreDesk::class), $app->make(LawOfThePlace::class), $app->make(EvidenceDesk::class), static fn (int $company) => WorkOutChancesAgain::dispatch($company, isAskedFor: true),
+            $app->make(ScoreDesk::class), $app->make(LawOfThePlace::class), $app->make(EvidenceDesk::class), static fn (int $company) => WorkOutChancesAgain::dispatch($company, Auth::id()),
         ));
         $this->app->bind(ChancesHear::class, static fn (): ChancesHear => new ChancesHear(static fn (int $company) => WorkOutChancesAgain::dispatch($company)));
 

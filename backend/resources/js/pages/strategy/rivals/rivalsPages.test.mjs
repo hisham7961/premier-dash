@@ -212,6 +212,33 @@ test('entries that are all no longer seen are said to be hidden, on every side o
     }
 });
 
+test('what is of before two were joined says so in the list, on the page and by itself', async () => {
+    const before = { text: 'Of before they were joined.', text_ar: 'من قبل الضم.' };
+    const [list, one, outlook] = ['rivals', 'rivals-one', 'rival-outlooks-one-effect'].map(fixture);
+    list.data = [{ ...list.data[0], fit: null, kind: { ...list.data[0].kind, is_said_by_a_person: false, out_of_date: before } }];
+    one.data = { ...one.data, fit: null, kind: { ...one.data.kind, is_said_by_a_person: false, out_of_date: before } };
+    outlook.data.about = { ...outlook.data.about, out_of_date: before, state: { value: 'replaced', label: { text: 'Replaced', text_ar: 'حلّ محله غيره' } }, settled_on: '2026-10-02' };
+
+    for (const [path, at, answer] of [['competitors', '/rivals', list], ['competitors/1', '/rivals/1', one], ['changes?outlook=5', '/rival-outlooks/5/effect', outlook]]) {
+        const page = await open(path, { answers: { [at]: answer } });
+        assert.ok(page.text().includes(before.text), path);
+        if (path.includes('outlook')) assert.ok(page.text().includes('Replaced. Oct 2, 2026'));
+        page.close();
+    }
+});
+
+test('two answers on a term of their prices are both told, and settled by nobody who did not choose one', async () => {
+    const one = fixture('rivals-one');
+    one.data = { ...one.data, tax: 'included', shipping: 'unknown', terms: { said_by: 'Huda', said_at: '2026-09-02T09:00:00+00:00', disputed: ['tax'], also_said: [{ tax: 'excluded', shipping: 'unknown', scope: null, by: null, at: '2026-08-20T09:00:00+00:00' }] } };
+    const page = await open('competitors/1', { answers: { '/rivals/1': one, 'PATCH /rivals/1': { data: {} } } });
+    assert.ok(page.text().includes('Two answers stand against each other: Tax included, Without tax. Delivery not stated.'));
+    await page.click('Terms of their prices');
+    assert.ok(page.text().includes('What is chosen here settles it.'));
+    await page.click('Save');
+    assert.deepEqual(sent(page), []);
+    page.close();
+});
+
 test('every form is whole in both languages', async () => {
     const forms = {
         en: [['competitors', 'Name a competitor'], ['competitors/1', 'Correct the kind'], ['competitors/1', 'Terms of their prices'], ['competitors/1', 'Follow a page'], ['competitors/1', 'Stop reading'], ['competitors/1', 'Stop following'], ['competitors/1?tab=items', 'Enter an item'],

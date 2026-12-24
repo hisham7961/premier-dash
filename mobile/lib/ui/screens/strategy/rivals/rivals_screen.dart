@@ -224,6 +224,8 @@ class _Rival extends StatelessWidget {
                   'share': shareText(fit['coverage']) ?? strings('strategy.parts.notKnown'),
                 }),
         ),
+        // One engine works out both. A kind that somebody said is no answer of it.
+        sentenceOf(strings, fit['out_of_date'] ?? workedKindOfBefore(mapOf(one['kind']))),
         line(
           'markets',
           markets.isEmpty ? strings('strategy.parts.notKnown') : formatsOf(context).list(markets),

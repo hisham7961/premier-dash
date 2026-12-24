@@ -3,14 +3,19 @@
 The single place a later session looks to find out where this work stands. One row per
 milestone, one section per specification. Authoritative requirements live in
 [`docs/specifications/MASTER_V2_1.md`](specifications/MASTER_V2_1.md),
-[`docs/specifications/MASTER_V3.md`](specifications/MASTER_V3.md) and
-[`docs/specifications/MASTER_V4.md`](specifications/MASTER_V4.md).
+[`docs/specifications/MASTER_V3.md`](specifications/MASTER_V3.md),
+[`docs/specifications/MASTER_V4.md`](specifications/MASTER_V4.md) and
+[`docs/specifications/MASTER_V5.md`](specifications/MASTER_V5.md).
+
+**V5 is §11**: what was repaired before it, its milestones M0 to M10, the command that closes
+each, and the table for the results. The state of each requirement is in
+[`docs/v5/REQUIREMENT_COMPLETION_MATRIX.md`](v5/REQUIREMENT_COMPLETION_MATRIX.md), and
+[`docs/v5/RESUME_HERE.md`](v5/RESUME_HERE.md) is the file to read first.
 
 **V4 is §10**: its milestones M0 to M10, the command that closes each, and the table for the
 results. The state of each requirement is in
-[`docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`](v4/REQUIREMENT_COMPLETION_MATRIX.md), and
-[`docs/v4/RESUME_HERE.md`](v4/RESUME_HERE.md) is the file to read first. §1 to §9 are the
-releases before.
+[`docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`](v4/REQUIREMENT_COMPLETION_MATRIX.md). §1 to §9 are
+the releases before.
 
 **Rule for this file: a row says "done" only when a command was run in this repository and
 its output was read.** Anything asserted from reading code alone says `code-only`. Anything
@@ -423,3 +428,67 @@ last line ran everything once more.
   [`docs/v4/ISOLATION_AND_PERMISSIONS.md`](v4/ISOLATION_AND_PERMISSIONS.md).
 - Where it meets an earlier decision that says something else: [`docs/v4/DISAGREEMENTS.md`](v4/DISAGREEMENTS.md).
 - What nobody does without the owner's word: merge into `main` before the full round, deploy, begin V5.
+
+## 11. V5, the Strategic Intelligence Center
+
+The specification is [`docs/specifications/MASTER_V5.md`](specifications/MASTER_V5.md), and the owner's order for it, in 40
+sections, [`docs/v5/OWNER_DIRECTIVE.md`](v5/OWNER_DIRECTIVE.md). This section says for each milestone where it stands and
+which command closes it. Counts and the state of single requirements are in
+[`docs/v5/REQUIREMENT_COMPLETION_MATRIX.md`](v5/REQUIREMENT_COMPLETION_MATRIX.md) (`python3 tools/v5/matrix.py --count`).
+How each piece was built and read is in [`docs/v5/IMPLEMENTATION_TRACKER.md`](v5/IMPLEMENTATION_TRACKER.md).
+
+Before V5 came one bounded round over what V4 had left: 72 confirmed findings, each repaired with a test, the nine decisions
+of the owner, and the slow answers. Its gate is `docs/pre-v5-review/READINESS_DECISION.md`, commit `d43778c3`, run 51520188437.
+
+### 11.1 The milestones
+
+| Milestone | Brought | Joined with | State | Open, and what blocks it |
+|---|---|---|---|---|
+| M0, baseline | Every requirement as a row, what is reused by name and address, the architecture and its contracts | `docs/v5/ARCHITECTURE_AND_REUSE.md`, `tools/v5/` | ⟨state⟩ | Nothing |
+| M1, foundation and profile | The profile of a company with its versions, what the books say of it, brands and public addresses, evidence, rights and the switch of the center | `539ac033`, `1c3a1a44`, `2c8bc96a`, `4b9796ab`, `b6865033` | ⟨state⟩ | Nothing |
+| M2, research and cost | One reader of public pages and a browser of its own, watchlists, one ledger and one limit for everything that costs, research of the law on the same service | `e9ff1dcf`, `7f4f3f2d`, `b0896e40`, `147fc407` | ⟨state⟩ | A search service and a model need the owner's keys and a budget |
+| M3, digital presence | Own sites and channels, what others write in sums, the score of a brand | `d7602221` | ⟨state⟩ | Most networks show nothing without an account |
+| M4, competitors and markets | Competitors by reason, prices held against each other under conditions, changes, what may follow, markets | `ed8da23c`, `cc8bc89e` | ⟨state⟩ | Nothing |
+| M5, expansion and opportunities | Going into a market, partners, an opportunity from its first sign to what was learned | `cc8bc89e`, `e015da0c` | ⟨state⟩ | Nothing |
+| M6, autopilot | Eight guardians, incidents with one cause, remedies approved and measured | `9e11a969` | ⟨state⟩ | Nothing |
+| M7, strategy and portfolio | Plans in versions, goals from the engines, analyses, the group and its capital | `0d5ac4c9`, `f5b8fbf2` | ⟨state⟩ | Nothing |
+| M8, board and memory | Voices that disagree on record, a decision for one version, its outcome measured later | `1b7214a5` | ⟨state⟩ | Words by a model need a key and a budget |
+| M9, office and one interface | Briefs, the meeting, the inbox, the strategy adviser with its mandate, one workspace, every page on web and phone | `794ec963`, `838e1e23`, ⟨phones⟩ | ⟨state⟩ | Trying it on real phones |
+| M10, release verification | Isolation, threats, what a profile changes, speed, there and back, the pages looked at, the one full round | `88be2002`, ⟨lanes⟩ | ⟨state⟩ | Merging and deploying are the owner's to order |
+
+### 11.2 The gate of each milestone
+
+From `backend`, with an empty test database. `gate` takes folders and classes below `tests`:
+
+```bash
+gate() { vendor/bin/phpunit "${@/#/tests/}"; }
+```
+
+| Milestone | The command | It proves |
+|---|---|---|
+| M0 | `python3 ../tools/v5/matrix.py --count && gate Architecture/ReleaseBeforeTest.php Architecture/ModuleBoundaryTest.php Architecture/StrategyBoundaryTest.php Architecture/DesignDocumentsTest.php Architecture/SecurityOfTheCenterTest.php` | Every row has a state and a place, what is reused is there under its name, nothing of the release before is lost |
+| M1 | `gate Feature/Strategy/Know Feature/Strategy/Profile Feature/Strategy/Center Feature/Strategy/Evidence Feature/Strategy/Figures Feature/Strategy/Parties Architecture/EveryTableIsIsolatedTest.php` | Companies with Odoo, without, mixed and only planned have a profile; its private words reach nobody else and no search |
+| M2 | `gate Feature/Research Feature/Strategy/Look Feature/Strategy/Spend Feature/Legal/SourcesLookedForTest.php` | Pages are read without a paid service, nothing is written and nothing inside is reached, no limit is passed by two at once |
+| M3 | `gate Feature/Strategy/Presence` | What was seen of ourselves feeds the profile and the comparisons, and nothing can be posted |
+| M4 | `gate Feature/Strategy/Rivals Feature/Strategy/Markets Feature/Strategy/Scoring` | Two prices are compared only where they can be, a ranking can be worked out again, what nobody can know is told so |
+| M5 | `gate Feature/Strategy/Chances Feature/Strategy/Markets Feature/Strategy/Law` | No stage without what has to stand before it, no market size without a source, a change of the law reaches both |
+| M6 | `gate Feature/Strategy/Guard` | Each question finds what is there and not what is not, says when it could not ask, and tells one cause once |
+| M7 | `gate Feature/Strategy/Planning Feature/Strategy/Group Feature/Strategy/Bridges` | A version that was approved is never changed, and companies are laid together only by who may |
+| M8 | `gate Feature/Strategy/Board Feature/Strategy/Approval` | Every number in a voice is in what was read, dissent stays, an approval binds one version |
+| M9 | `gate Feature/Strategy/Office Feature/Strategy/Officer Architecture/OneAssistantTest.php && npm test && npm run build`, and in `mobile`: `flutter analyze && flutter test` | One entry in the menu, one assistant, every page on both clients, nothing outside the mandate |
+| Isolation | `gate Feature/Strategy/Isolation Architecture/NothingOfTheCenterLeavesTest.php Architecture/ActsOfTheCenterTest.php && ../scripts/isolation-gate.sh` | No address, file, notice, queued work or tool reaches another company, and nothing of the center leaves |
+| M10 | The workflow `ci.yml`, started by hand on the last commit: the server in eight parts, web, phone, the Android bundle, secrets, published advisories, image and compose, and from V4 there and back in containers | Everything together, on one commit. Each gate above is a part of it, because CI leaves no test out |
+
+### 11.3 The results
+
+A line is written only when the command was run on that commit and its output was read. A red one stays here until it is green.
+
+| Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
+|---|---|---|---|---|---|---|
+| Before V5 | `d43778c3` | 2026-12-24 | 13,378 of the server, 2,189 of the web, 2,849 of the phone | 0 | ⟨⟩ | run 51520188437 of `ci.yml` |
+| M10, CI | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ |
+| M10, from the release before and back | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ |
+
+### 11.4 What nobody does without the owner's word
+
+Merge into `main`, deploy, repair the owner's mirror, pay for anything outside, put a legal rule in force, begin V6.

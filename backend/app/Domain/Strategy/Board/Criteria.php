@@ -151,6 +151,13 @@ final class Criteria
             return new Mark(self::AS_IT_IS, Said::of('strategy_board.marks.cash.takes_none'), [$project->key]);
         }
 
+        // What the company allowed itself is asked before what it has.
+        foreach ($packet->facts as $limit) {
+            if (($limit->more['kind'] ?? null) === 'budget' && isset($limit->more['amount']) && $limit->more['currency'] === $project->more['currency'] && bccomp(ltrim($lowest, '-'), $limit->more['amount'], 6) > 0) {
+                return new Mark('0', $why = Said::of('strategy_board.marks.cash.over_the_budget'), [$project->key, $limit->key], $why);
+            }
+        }
+
         $rests = $cash === null ? [$project->key] : [$project->key, $cash->key];
         $money = $cash?->isKnown() ? $cash->metric?->money() : null;
 

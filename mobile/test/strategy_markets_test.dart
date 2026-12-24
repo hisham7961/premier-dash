@@ -46,6 +46,7 @@ Map<String, Object> _answers() => {
   '$_at/market-papers': centerAnswer('market-papers'),
   '$_at/partners': centerAnswer('partners'),
   '$_at/partners/2': centerAnswer('partners-one'),
+  '$_at/papers': centerAnswer('papers'),
 };
 
 Map<String, dynamic> _changed(String name, Map<String, Object?> over) {
