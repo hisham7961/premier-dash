@@ -353,6 +353,24 @@ void main() {
     });
   });
 
+  testWidgets('the amounts say when a year of books was last read for them', (tester) async {
+    final tower = _tower(score: _ok('100'));
+    (tower['data'] as Map)['figures']['tax_recorded'] = {
+      'state': 'ok',
+      'value': '120.000',
+      'currency': 'KWD',
+      'decimals': 3,
+      'meta': {'worked_out_at': '2026-12-20T08:00:00+00:00'},
+    };
+    await open(tester, tower);
+
+    await tester.scrollUntilVisible(
+      find.textContaining('Taxes and readiness for an audit were worked out on'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+  });
+
   group('what it asks the server', () {
     /// §4's figures are as-at-now by definition: an obligation is overdue today or it is not.
     /// Sending the shared filter's period would imply a period these figures do not have.

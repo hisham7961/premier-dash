@@ -6955,6 +6955,8 @@ const Map<String, String> _en = {
   'legal.tower.onNoRuleOne': '1 duty rests on a rule nobody has approved, or that has ended',
   'legal.tower.placesWithRules': 'Places with approved rules: {covered} of {total}',
   'legal.tower.asOfLine': 'As at {date}',
+  'legal.tower.workedOutAt':
+      'Taxes and readiness for an audit were worked out on {when}, and are worked out again when anything behind them changes.',
   'legal.tower.everyDuty': 'Every duty and what it rests on',
   'legal.tower.needsYou': 'Needs you',
   'legal.tower.yours': 'Waiting for you',
@@ -21995,6 +21997,8 @@ const Map<String, String> _ar = {
   'legal.tower.onNoRuleFew': '{n} التزامات تقوم على قواعد لم يعتمدها أحد أو انتهى العمل بها',
   'legal.tower.placesWithRules': 'الأماكن التي لها قواعد معتمدة: {covered} من {total}',
   'legal.tower.asOfLine': 'حتى {date}',
+  'legal.tower.workedOutAt':
+      'حُسبت الضرائب والجاهزية للتدقيق في {when}، ويُعاد حسابها عند تغيّر أي شيء تستند إليه.',
   'legal.tower.everyDuty': 'كل التزام وما يستند إليه',
   'legal.tower.needsYou': 'يحتاج إليك',
   'legal.tower.yours': 'بانتظارك',

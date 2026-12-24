@@ -9006,6 +9006,7 @@ export default {
             onNoRule: { one: '1 duty rests on a rule nobody has approved, or that has ended', other: '{n} duties rest on rules nobody has approved, or that have ended' },
             placesWithRules: 'Places with approved rules: {covered} of {total}',
             asOfLine: 'As at {date}',
+            workedOutAt: 'Taxes and readiness for an audit were worked out on {when}, and are worked out again when anything behind them changes.',
             everyDuty: 'Every duty and what it rests on',
             needsYou: 'Needs you',
             yours: 'Waiting for you',
