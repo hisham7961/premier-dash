@@ -14,7 +14,7 @@ import { legalRules as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
-import { toCompare } from '../../../lib/legalLaw.js';
+import { daysToSettle, toCompare } from '../../../lib/legalLaw.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -39,7 +39,7 @@ const checked = (source) => {
 
 /** The words a model said it took the rule from, under the text they stand in. */
 const copied = (source) => (props.sheet.stands_on?.source_version_id === source.version_id ? props.sheet.stands_on : null);
-const taken = (source) => (copied(source) ? [toCompare(copied(source), { t, locale: locale.value }), t('legal.drafting.took')] : []);
+const taken = (source) => (copied(source) ? [toCompare(copied(source), { t, locale: locale.value }), ...daysToSettle(copied(source), locale.value), t('legal.drafting.took')] : []);
 
 const rows = computed(() => props.sheet.trust.sources.map((source) => ({
     key: source.version_id,

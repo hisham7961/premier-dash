@@ -349,11 +349,11 @@ final class InsightCacheTest extends TestCase
         $fingerprint = substr(hash('sha256', $shape(Insight::class).'|'.$shape(Unavailable::class)), 0, 16);
 
         self::assertSame(
-            '37d2dc571ec47342',
+            '6028882de00b71a3',
             $fingerprint,
             'Insight or Unavailable changed shape. Bump InsightCache::SHAPE, then this hash.',
         );
-        self::assertSame(2, InsightCache::SHAPE);
+        self::assertSame(3, InsightCache::SHAPE);
     }
 
     /** @param list<int> $companyIds */

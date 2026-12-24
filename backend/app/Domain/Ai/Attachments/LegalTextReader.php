@@ -31,9 +31,12 @@ final readonly class LegalTextReader implements ReadsSourceText
             return $this->readPdf($bytes);
         }
 
-        $isPlain = $contentType === 'text/plain';
+        if ($contentType === 'text/plain') {
+            return $this->screen($bytes);
+        }
 
-        return $this->screen($isPlain ? $bytes : HtmlText::of($bytes));
+        // Made safe the same way, because that is how it was kept.
+        return $this->screen(HtmlText::of($bytes))->readBeforeAs((string) $this->screen(HtmlText::asReadBefore($bytes))->words);
     }
 
     public function ofFile(AiAttachment $file): SourceReading

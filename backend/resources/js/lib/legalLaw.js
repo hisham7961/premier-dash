@@ -115,6 +115,9 @@ export const toCompare = (stands, { t, locale }) => (stands.to_compare.length > 
     ? { text: t('legal.drafting.compare', { figures: formatList(stands.to_compare, locale) }), tone: 'danger' }
     : null);
 
+/** The days of a rule that its passage does not name, or that nobody has written down yet. */
+export const daysToSettle = (stands, locale) => (stands.days_to_settle ?? []).map((one) => ({ text: said(one, locale), tone: 'danger' }));
+
 /** What was one and is now another, field by field: "28 days", "20 days". */
 export const beside = (words, locale) => inOneLine(words.map((one) => said(one, locale)), locale);
 

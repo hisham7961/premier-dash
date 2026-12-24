@@ -6,6 +6,7 @@ namespace App\Domain\Ai\Gateway;
 
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Support\Redactor;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -128,12 +129,45 @@ trait SpeaksToGateway
             default => AiFailure::GATEWAY_ERROR,
         };
 
-        return new AiGatewayException(
+        $said = new AiGatewayException(
             $failure,
             'The AI gateway returned '.$status.': '.$this->safeToShow($message !== '' ? $message : 'no message'),
             $status,
             $retryAfter,
         );
+
+        /*
+         * Whether it may be charged for. A failure the gateway names is one it bills nothing for,
+         * unless it says a price beside it. Where it only stopped waiting for the provider, the
+         * provider was at work and it does not know what became of that.
+         */
+        $cost = $this->cost($response);
+        $begun = in_array($status, [408, 504], true);
+
+        return $begun || $cost !== null
+            ? $said->afterItWasSent(new Charged($cost, callId: $response->header('x-litellm-call-id') ?: null))
+            : $said;
+    }
+
+    /**
+     * A connection that broke, told apart by when.
+     *
+     * Before it stood, nothing had left. After that the question was with the gateway, and what it had
+     * a provider do with it nobody told us. Where the transport does not say which, it had left.
+     */
+    private function cutOff(ConnectionException $e, AiGatewayException $failure): AiGatewayException
+    {
+        $code = preg_match('/cURL error (\d+)/i', $e->getMessage(), $found) === 1 ? (int) $found[1] : null;
+
+        $neverStood = match (true) {
+            // The proxy or the host could not be found, or would not take the connection.
+            in_array($code, [CURLE_COULDNT_RESOLVE_PROXY, CURLE_COULDNT_RESOLVE_HOST, CURLE_COULDNT_CONNECT, CURLE_SSL_CONNECT_ERROR], true) => true,
+            // One code for both kinds of waiting too long.
+            $code === null || $code === CURLE_OPERATION_TIMEDOUT => preg_match('/refused|resolv|connection time|failed to connect|could ?n[o\']t connect/i', $e->getMessage()) === 1,
+            default => false,
+        };
+
+        return $neverStood ? $failure : $failure->afterItWasSent();
     }
 
     /**

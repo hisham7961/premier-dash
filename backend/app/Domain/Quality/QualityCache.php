@@ -58,7 +58,7 @@ final class QualityCache
      * the report beside `counts` and `methodology`, is invisible to the settings version. A
      * release that adds one and forgets this serves last minute's report without it.
      */
-    public const SHAPE = 2;
+    public const SHAPE = 3;
 
     /**
      * The four lists of findings a report carries, by the key the report puts them under.
