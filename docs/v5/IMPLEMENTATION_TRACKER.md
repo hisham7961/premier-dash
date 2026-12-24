@@ -19,9 +19,12 @@ States: open, running, joined (merged and checked), gate passed. Figures of rows
 | Lane `aifix`: what leaves for a model, what was spent | joined |
 | Lane `menu`: decision 9 (navigation by right, web and phone) | joined |
 | Speed of the named slow answers: `fastlaw` (law) and `fastbiz` (business) | joined; the measurement at the gate is to come |
-| Independent readers of the joined tree: figures; work, gateway and upgrade; rights | two running, the third after `menu` |
-| What the lanes left open | open, one engineer after the join |
-| Readiness gate: `docs/pre-v5-review/`, whole pipeline green | open |
+| Independent readers of the joined tree: figures; work, gateway and upgrade; rights | done, one round; what they reproduced is corrected |
+| What the lanes left open (`tail`) | joined |
+| New and changed pages looked at, web and phone (`look`) | joined |
+| Speed of the ledger after decision 5 (`fastledger`) | running |
+| Last things of the look: links of an adviser (`polish`), words and colours (`polish2`) | running |
+| Readiness gate: `docs/pre-v5-review/`, whole pipeline green | running: pipeline green on `09b5fb3b` (run 51501346179); upgrade rehearsals from V4 and V3 in containers, the measurement on a quiet machine and the decision are to come |
 
 Decision 2 (legal research) is built on the shared research service of V5 (pieces `fetch`, `spend`, `lawfind`), as the directive allows.
 

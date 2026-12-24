@@ -600,6 +600,14 @@ What to do depends on what was recorded since the upgrade. Whatever it is, it is
 release's code, and the old code comes last: with that one in place `migrate:rollback` answers 0, says
 "Migration not found" for each and takes nothing back.
 
+**Which release you come from decides what is lost.** Everything below about the legal centre is for an
+installation that ran the release before it had one (`d61d8c7`). The release before this one (`fb44e9e6`) has
+the legal centre and goes on with it, on the new schema or on its own. What it does not have is what the
+migrations from `2027_05_02_090000` on brought. While its images run it asks for none of the narrower rights
+either: whoever may open the ledger there opens the entries of salaries, loans and shareholders again, and an
+adviser from outside sees again every record of the parts they were engaged for. Close those accounts first
+where that matters.
+
 **Nothing worth keeping was recorded in the legal centre.** Go back to the old images, as
 [RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read
 what is new in it. Its pages, its synchronisation and its workers ran on the new schema when that was
@@ -677,9 +685,17 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
 | `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
 | `2027_04_19_090000` | Nothing: how much of an entry each tax is and which document shows it is deleted, and the older release takes the whole entry for each. A tie that waited for somebody is taken off | Name the entries again after coming forward |
+| `2027_05_02_090000`, `2027_05_02_091000`, `2027_05_02_092000`, `2027_05_11_090000` | Nothing: which kind somebody proposed and somebody else approved for an account whose expenses Odoo does not classify, that a kind was taken back, and who may do either, are deleted. The older release treats such an expense as it did before | Restore the backup to have it, or propose and approve again after coming forward |
+| `2027_05_03_090000` | A rule that sorts a category under a brand no longer says for which Odoo account. Where two accounts had a rule for the same number the older one stays, for both | Look at the brands of categories after going back |
 | `2027_05_05_090000` | Nothing: the seven permissions on books kept by hand are deleted with whom they were given to, for every company and for one | Coming forward again they are given to whoever reads or writes these books then. Give the rest again by hand |
 | `2027_05_05_091000` | Nothing: who reviewed an entry, who has to answer for which company and which accounts are sensitive are deleted. Files that wait go back to being read only, and typed entries that never counted are deleted | Approve what waits before going back |
 | `2027_05_05_092000` | Nothing: what was expected in these books, the balances papers showed, what was noted as missing and who approved a month as complete are deleted | Restore the backup to have them |
+| `2027_05_06_090000` | The seven permissions on lines of the ledger, and whom they were given to | Nothing. The older release does not ask for them |
+| `2027_05_08_090000` | Nothing: which record was assigned to which adviser, and how far, is deleted. The older release opens to each adviser every record of the parts they are engaged for | End the engagements for which that is too much before going back. Coming forward again only open questions and papers handed over become assignments: assign the rest anew, or restore the backup |
+| `2027_05_09_090000` | Nothing: the approved addresses of an Odoo inside a private network, and the permission to approve them, are deleted. The older release refuses such an account | Approve them again after coming forward |
+| `2027_05_10_090000`, `2027_05_10_092000` | Nothing: which turn of a report or a check was missed and made up for, and which was taken, is deleted | Nothing. The next turn comes on its day |
+| `2027_05_10_091000` | Nothing: tasks about something outside the legal centre are deleted, because the older release knows no such task | Restore the backup to have them |
+| `2027_05_13_090000`, `2027_05_13_091000`, `2027_05_13_092000` | Nothing: when the records of an account changed last and what the checks found are deleted. Both are worked out again | Nothing |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
 | `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |
