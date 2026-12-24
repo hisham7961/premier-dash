@@ -199,11 +199,8 @@ final class DecisionsController extends Controller
         }
 
         $told = $changed->since($this->knowledge->of($entity), $version);
-        $mayRead = Packet::mayRead($request->user(), (int) $entity->id, $told['needs']);
 
-        return response()->json(['data' => [
-            'version' => $version->version, 'is_the_same' => $mayRead ? $told['changed'] === [] && $told['unanswered'] === [] : null, 'changed' => $mayRead ? $told['changed'] : [], 'cannot_be_checked' => $mayRead ? $told['unanswered'] : [], 'withheld' => ! $mayRead,
-        ]]);
+        return response()->json(['data' => ['version' => $version->version, ...WhatChanged::toldTo($request->user(), (int) $entity->id, $told)]]);
     }
 
     public function version(Request $request, LegalEntity $entity, StrategyDecision $decision, int $version): JsonResponse

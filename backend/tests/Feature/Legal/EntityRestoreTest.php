@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RestoresFromACopy;
+use Tests\Support\StrategyRecords;
 use Tests\TestCase;
 
 /**
@@ -193,6 +194,62 @@ final class EntityRestoreTest extends TestCase
         self::assertFalse(DB::table('ai_budgets')->where('research_budget_id', $inForce)->value('is_enabled'));
         // Who approved it and when is part of what is on record.
         self::assertSame($this->owner->id, DB::table('research_budgets')->where('id', $inForce)->value('decided_by'));
+    }
+
+    /** Each of them stands as it does once somebody took the request back, and none waits for an answer nobody can give. */
+    #[Test]
+    public function what_waited_in_the_strategic_center_comes_back_as_if_its_request_had_been_taken_back(): void
+    {
+        StrategyRecords::makeFor($this->lost, $this->owner);
+        $its = ['legal_entity_id' => $this->lost->id];
+        $one = static fn (string $table): object => DB::table($table)->where($its)->orderBy('id')->firstOrFail();
+        $request = (int) DB::table('approvals')->insertGetId($its + [
+            'operation' => 'strategy.plan.approve', 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => str_repeat('b', 64), 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $sent = ['state' => 'waiting', 'approval_id' => $request, 'digest' => str_repeat('d', 64), 'submitted_by' => $this->owner->id, 'submitted_at' => now()];
+        $decision = $one('strategy_decision_versions')->decision_id;
+        $opportunity = $one('strategy_opportunities')->id;
+        $guardian = $one('strategy_guardians')->id;
+        $times = ['created_at' => now(), 'updated_at' => now()];
+
+        foreach (['strategy_guardian_proposals', 'strategy_score_proposals', 'strategy_officer_mandates', 'strategy_opportunity_moves'] as $table) {
+            DB::table($table)->where($its)->delete();
+        }
+
+        DB::table('strategy_plan_versions')->where('id', $one('strategy_plan_versions')->id)->update($sent);
+        DB::table('strategy_decision_versions')->where('id', $one('strategy_decision_versions')->id)->update($sent);
+        DB::table('strategy_decisions')->where('id', $decision)->update(['state' => 'awaiting_approval', 'state_before' => null, 'deferred_until' => null]);
+        DB::table('strategy_opportunities')->where('id', $opportunity)->update(['stage' => 'awaiting_approval', 'revision' => 4]);
+        DB::table('strategy_opportunity_moves')->insert($its + $times + ['opportunity_id' => $opportunity, 'round' => 1, 'kind' => 'step', 'from_stage' => 'awaiting_approval', 'to_stage' => 'approved', 'state' => 'waiting', 'approval_id' => $request]);
+        DB::table('strategy_guardian_proposals')->insert($its + $times + ['guardian_id' => $guardian, 'instead_of' => 1, 'title' => 'Look earlier', 'settings' => '{}', 'changes' => '{}', 'state' => 'proposed', 'proposed_by' => $this->owner->id, 'approval_id' => $request]);
+        DB::table('strategy_score_proposals')->insert($its + $times + ['model' => 'brand', 'instead_of' => 1, 'weights' => '{}', 'least_coverage' => 50, 'title' => 'Other weights', 'changes' => '{}', 'because' => 'A new year', 'proposed_by' => $this->owner->id, 'state' => 'proposed', 'approval_id' => $request]);
+        $way = $one('strategy_remedies')->id;
+        DB::table('strategy_remedies')->where('id', $way)->update(['state' => 'waiting', 'weight' => 'material', 'approval_id' => $request, 'holder_id' => $this->owner->id, 'due_on' => '2026-03-01', 'because' => 'It is worth it', 'version' => 2]);
+        $mandate = $its + $times + ['terms' => '{}', 'because' => 'A start', 'responsible_id' => $this->owner->id, 'proposed_by' => $this->owner->id, 'approval_id' => $request];
+        DB::table('strategy_officer_mandates')->insert([['version' => 1, 'state' => 'in_force', 'decided_by' => $this->owner->id, 'decided_at' => '2026-02-01'] + $mandate, ['version' => 2, 'state' => 'proposed', 'decided_by' => null, 'decided_at' => null] + $mandate]);
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString('strategy_officer_mandates: a mandate in force comes back laid down (1)', $said);
+        self::assertSame(['laid_down', 'withdrawn'], DB::table('strategy_officer_mandates')->where($its)->orderBy('version')->pluck('state')->all());
+        // Who approved it and when is part of what is on record.
+        self::assertSame([$this->owner->id, true], [$one('strategy_officer_mandates')->decided_by, $one('strategy_officer_mandates')->ended_at !== null]);
+
+        foreach (['strategy_plan_versions', 'strategy_decision_versions'] as $table) {
+            $written = $one($table);
+            self::assertSame(['draft', null, null, null, null], [$written->state, $written->approval_id, $written->digest, $written->submitted_by, $written->submitted_at], $table);
+        }
+
+        self::assertSame('under_review', DB::table('strategy_decisions')->where('id', $decision)->value('state'));
+        $step = DB::table('strategy_decision_steps')->where('decision_id', $decision)->orderByDesc('id')->firstOrFail();
+        self::assertSame(['withdrawn', 'awaiting_approval', 'under_review', 1], [$step->step, $step->from_state, $step->to_state, $step->version]);
+        self::assertSame(['plan', 5, 'withdrawn'], [$one('strategy_opportunities')->stage, $one('strategy_opportunities')->revision, $one('strategy_opportunity_moves')->state]);
+        self::assertSame(['withdrawn', 'withdrawn'], [$one('strategy_guardian_proposals')->state, $one('strategy_score_proposals')->state]);
+        $offered = DB::table('strategy_remedies')->where('id', $way)->sole();
+        self::assertSame(['offered', null, null, null, 3], [$offered->state, $offered->approval_id, $offered->holder_id, $offered->because, $offered->version]);
     }
 
     #[Test]

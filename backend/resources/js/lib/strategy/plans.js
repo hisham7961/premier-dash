@@ -46,11 +46,11 @@ export const goalIn = (version, key) => version.objectives.flatMap((objective) =
 export const countedIn = (assumption) => ({ currency: assumption?.was?.value?.currency ?? null });
 
 /** What a changed line of a version was (`was`) and is (`now`) counted in. That can have changed with it. */
-export function unitOfChange(version, { part, key, fields }, side) {
+export function unitOfChange(version, { part, key, fields, counted_in }, side) {
     const changed = Object.fromEntries(fields.map((one) => [one.field, one[side]]));
     if (part !== 'key_results') {
-        // Another figure can have been counted in something else, and nothing here says in what.
-        return side === 'was' && 'metric' in changed ? {} : countedIn(version.assumptions.find((one) => one.key === key));
+        // An assumption can watch another figure than it did, and the server says what each of the two was counted in.
+        return counted_in ? counted_in[side] ?? {} : countedIn(version.assumptions.find((one) => one.key === key));
     }
     const line = goalIn(version, key);
 

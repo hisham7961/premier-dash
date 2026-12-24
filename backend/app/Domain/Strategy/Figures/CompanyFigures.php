@@ -25,9 +25,14 @@ use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\HistoricalCoverage;
+use App\Domain\Intelligence\Insights\Watch\SourcesStand;
+use App\Domain\Intelligence\Insights\Watch\SourceStanding;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
+use App\Domain\Intelligence\Reorder\KeptOnAShelf;
+use App\Domain\Intelligence\Reorder\ReorderEngine;
+use App\Domain\Intelligence\Reorder\ReorderRecommendation;
 use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Ports\CompanyBooks;
@@ -75,6 +80,8 @@ final readonly class CompanyFigures
         private FinanceMetrics $finance,
         private BooksOfACompany $books,
         private OwnBooksFigures $ownBooks,
+        private ReorderEngine $reorder,
+        private SourcesStand $sources,
     ) {}
 
     /** @param  string  $id  of the registry of metrics, or of the figures of a period ({@see self::ids()}) */
@@ -163,6 +170,35 @@ final readonly class CompanyFigures
         }
 
         return array_filter($ranked, static fn (AbcRanking $one): bool => $one->available);
+    }
+
+    /**
+     * What the shelves hold of a few products and how long it lasts, for each company in Odoo by itself, as the
+     * engine that plans what to buy says it. `why` instead where nothing of it may or can be read, and `counted` are
+     * those whose stock Odoo keeps at all: of the others an empty shelf says nothing.
+     *
+     * @param  list<int>  $productIds
+     * @return array{why: Metric|null, counted: list<int>, each: list<array{company_id: int, name: string, sources: array<string, SourceStanding>, products: array<int, ReorderRecommendation>}>}
+     */
+    public function shelvesOfEach(LegalEntity $company, array $productIds): array
+    {
+        $books = $this->books->of($company);
+        $why = $this->whyNotAsked($company, $books, ['metrics' => ['stock_quantity'], 'dimensions' => ['product']])
+            ?? ($books->inOdoo === [] ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : null);
+
+        if ($why !== null) {
+            return ['why' => $why, 'counted' => [], 'each' => []];
+        }
+
+        $today = CarbonImmutable::now(BusinessTime::zone());
+        $theirs = ReorderEngine::productsOfEach($productIds, $books->companyIds());
+
+        return ['why' => null, 'counted' => KeptOnAShelf::among($productIds), 'each' => array_map(fn (array $one): array => [
+            'company_id' => $one['company_id'], 'name' => $one['name'],
+            'sources' => $this->sources->of([FactSource::INVENTORY, FactSource::SALES_LINES, FactSource::PURCHASE_LINES], [$one['company_id']]),
+            'products' => $theirs[$one['company_id']] === [] ? [] : $this->over([$one['company_id']], $one['currency'], DateRange::of($today, $today),
+                fn (MetricContext $over): array => $this->reorder->recommend($theirs[$one['company_id']], $over)[$one['company_id']] ?? []),
+        ], $books->inOdoo)];
     }
 
     /**

@@ -48,8 +48,11 @@ final class EntityRestore
      * that names its request could not come back without it.
      *
      * An agreement keeps who gave it and when. Only its time is over, so nothing more is done on it.
+     *
+     * A record of the strategic center whose request comes back withdrawn stands as it does after somebody took the
+     * request back, or it would wait for an answer nobody can give: `notAskedAnyMore` of each of them says how.
      */
-    private const COMES_BACK_CLOSED = [
+    public const COMES_BACK_CLOSED = [
         'approvals: a request nobody had answered comes back withdrawn' => "update restoring_approvals set status = 'withdrawn', decided_at = :now, decision_note = :why where status = 'pending'",
         'approvals: an agreement nobody had used comes back with its time over' => "update restoring_approvals set expires_at = least(expires_at, :now::timestamptz) where status = 'approved' and consumed_at is null",
         'legal_data_room_links: a link that still opened a room comes back taken back' => 'update restoring_legal_data_room_links set revoked_at = :now where revoked_at is null and expires_at > :now::timestamptz',
@@ -58,6 +61,29 @@ final class EntityRestore
         'research_budgets: a budget in force comes back ended' => "update restoring_research_budgets set state = 'ended', ended_at = :now where state = 'in_force'",
         'research_budgets: a budget nobody had approved comes back withdrawn' => "update restoring_research_budgets set state = 'withdrawn', ended_at = :now where state = 'waiting'",
         'ai_budgets: what a budget of research let be spent comes back closed' => 'update restoring_ai_budgets set is_enabled = false where research_budget_id is not null and is_enabled',
+        // Without a mandate the adviser does what is usual, which may be more than the one in force had let it do. Stopped, it begins with a new one.
+        'strategy_companies: a company whose mandate comes back laid down has its adviser stopped' => <<<'SQL'
+            update restoring_strategy_companies c set is_stopped = true, is_paused = true, paused_at = :now, paused_by = null, paused_because = :why, paused_until = null,
+                pause_before_the_stop = case when c.is_paused and (c.paused_until is null or c.paused_until > :now::timestamptz)
+                    then jsonb_build_object('at', c.paused_at, 'by', c.paused_by, 'because', c.paused_because, 'until', c.paused_until) end
+            where not c.is_stopped and exists (select 1 from restoring_strategy_officer_mandates m where m.legal_entity_id = c.legal_entity_id and m.state = 'in_force')
+            SQL,
+        'strategy_officer_runs: a day of the adviser that was open comes back stopped' => "update restoring_strategy_officer_runs set state = 'stopped', ended_at = :now where state = 'open'",
+        // Neither owed again nor allowed by a yes of then.
+        'strategy_officer_steps: work of the adviser that was not done comes back left out' => "update restoring_strategy_officer_steps set state = 'left_out', why = 'it_was_stopped', ended_at = :now, answered_by = null, answered_at = null where state in ('waiting', 'waits_for_a_yes', 'at_work')",
+        'strategy_research_runs: a search that was not finished comes back stopped' => "update restoring_strategy_research_runs set state = 'stopped', reason = 'put_back_from_a_copy', ended_at = :now, again_at = null where state in ('waiting', 'running', 'paused')",
+        'strategy_board_sessions: a session nobody had heard comes back as one that did not come about' => "update restoring_strategy_board_sessions set state = 'failed', finished_at = :now where state in ('asked', 'sitting')",
+        'strategy_officer_mandates: a mandate in force comes back laid down' => "update restoring_strategy_officer_mandates set state = 'laid_down', ended_at = :now, ended_by = null where state = 'in_force'",
+        'strategy_officer_mandates: a mandate that waited comes back withdrawn' => "update restoring_strategy_officer_mandates set state = 'withdrawn' where state = 'proposed'",
+        'strategy_plan_versions: a plan that waited for its approval comes back as a draft' => "update restoring_strategy_plan_versions set state = 'draft', approval_id = null, submitted_by = null, submitted_at = null, digest = null where state = 'waiting'",
+        'strategy_decision_versions: a decision that waited for its approval comes back as a draft' => "update restoring_strategy_decision_versions set state = 'draft', approval_id = null, submitted_by = null, submitted_at = null, digest = null where state = 'waiting'",
+        'strategy_decisions: a decision that waited for its approval comes back under review' => "update restoring_strategy_decisions set state = 'under_review' where state = 'awaiting_approval'",
+        'strategy_decisions: one put off while it waited for its approval goes back to its review' => "update restoring_strategy_decisions set state_before = 'under_review' where state_before = 'awaiting_approval'",
+        'strategy_opportunity_moves: a step that waited for a yes comes back withdrawn' => "update restoring_strategy_opportunity_moves set state = 'withdrawn', decided_by = null, decided_at = :now where state = 'waiting'",
+        'strategy_opportunities: an opportunity that waited for a yes comes back as a plan' => "update restoring_strategy_opportunities set stage = 'plan', revision = revision + 1 where stage = 'awaiting_approval'",
+        'strategy_guardian_proposals: a change of a guardian that waited comes back withdrawn' => "update restoring_strategy_guardian_proposals set state = 'withdrawn' where state = 'proposed'",
+        'strategy_score_proposals: a change of weights that waited comes back withdrawn' => "update restoring_strategy_score_proposals set state = 'withdrawn' where state = 'proposed'",
+        'strategy_remedies: a way that waited for a yes comes back as it was offered' => "update restoring_strategy_remedies set state = 'offered', approval_id = null, holder_id = null, due_on = null, because = null, version = version + 1 where state = 'waiting'",
         'user_legal_entity_access: an engagement that still ran comes back ended' => <<<'SQL'
             update restoring_user_legal_entity_access r set revoked_reason = :why, revoked_at = least(:now::timestamp, (
                 select min(coalesce(l.starts_at, l.created_at)) from user_legal_entity_access l
@@ -296,6 +322,14 @@ final class EntityRestore
             insert into restoring_approval_events (id, approval_id, action, from_status, to_status, payload_digest, note, occurred_at)
             select nextval(pg_get_serial_sequence('approval_events', 'id')), id, 'withdrawn', 'pending', 'withdrawn', payload_digest, :why, :now::timestamptz
             from restoring_approvals where status = 'pending'
+            SQL, $said));
+        $this->numberPast($live, 'strategy_decision_steps', 'restoring_strategy_decision_steps');
+        $live->statement(strtr(<<<'SQL'
+            insert into restoring_strategy_decision_steps (id, legal_entity_id, decision_id, version, step, from_state, to_state, "with", note, needs, created_at, updated_at)
+            select nextval(pg_get_serial_sequence('strategy_decision_steps', 'id')), d.legal_entity_id, d.id,
+                (select max(v.version) from restoring_strategy_decision_versions v where v.decision_id = d.id and v.state = 'waiting'),
+                'withdrawn', 'awaiting_approval', 'under_review', '{}'::jsonb, :why, d.needs, :now, :now
+            from restoring_strategy_decisions d where d.state = 'awaiting_approval'
             SQL, $said));
 
         foreach (self::COMES_BACK_CLOSED as $what => $closing) {

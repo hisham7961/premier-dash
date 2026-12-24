@@ -36,6 +36,9 @@ final class WatchedController extends Controller
 {
     private const SORTABLE = ['observed_at' => 'observed_at', 'id' => 'id'];
 
+    /** The changes of one thing that come with it. The others are read a page after the other. */
+    private const CHANGES = 50;
+
     private const LINKS_OF_LAW = '/legal/jurisdictions/';
 
     public function __construct(private readonly Watchlists $lists, private readonly CompanyKnowledge $knowledge) {}
@@ -51,7 +54,8 @@ final class WatchedController extends Controller
         return response()->json(['data' => [
             ...LookView::item($one, $request->user()),
             'now' => LookView::value($one, $one->now), 'before' => LookView::value($one, $one->before), 'link' => $one->way === StrategyWatchItem::LAW ? self::LINKS_OF_LAW.$one->country : null,
-            'history' => $one->seenChanges()->orderByDesc('observed_at')->orderByDesc('id')->limit(50)->get()->map(static fn (StrategyWatchChange $change): array => LookView::change($change, $one->address))->all(),
+            'history' => $one->seenChanges()->orderByDesc('observed_at')->orderByDesc('id')->limit(self::CHANGES)->get()->map(static fn (StrategyWatchChange $change): array => LookView::change($change, $one->address))->all(),
+            'changes_in_all' => $one->seenChanges()->count(),
             // With their exact words, which are for whoever may see the sources. `withheld` says so to anybody else.
             'searches' => LookView::mayReadWords($request->user(), (int) $entity->id) ? $one->searches()->orderByDesc('id')->limit(10)->get()->map(static fn (StrategySearch $search): array => LookView::search($search))->all() : null,
         ], 'meta' => LookView::choices(WhoCanOwn::of($this->knowledge->of($entity)))]);
@@ -115,7 +119,9 @@ final class WatchedController extends Controller
             ...ListQuery::rules(self::SORTABLE), 'kind' => ['nullable', Rule::in(StrategyWatchChange::KINDS)], 'weight' => ['nullable', Rule::in(StrategyWatchChange::WEIGHTS)], 'watched' => ['nullable', Rule::in(StrategyWatchItem::KINDS)],
             'watchlist_id' => ['nullable', 'integer', 'min:1'], 'item_id' => ['nullable', 'integer', 'min:1'], 'days' => ['nullable', 'integer', 'min:1', 'max:365'],
         ]);
-        $found = ListQuery::apply(StrategyWatchChange::query()->where('legal_entity_id', $entity->id)->with('item')->where('observed_at', '>=', CarbonImmutable::now()->subDays((int) ($said['days'] ?? 30)))
+        $found = ListQuery::apply(StrategyWatchChange::query()->where('legal_entity_id', $entity->id)->with('item')
+            // One thing is asked about to read its whole history, so it is cut to some days only where they are named.
+            ->when($said['days'] ?? (isset($said['item_id']) ? null : 30), static fn (Builder $any, int|string $days): Builder => $any->where('observed_at', '>=', CarbonImmutable::now()->subDays((int) $days)))
             ->when($said['kind'] ?? null, static fn (Builder $any, string $one): Builder => $any->where('kind', $one))
             ->when($said['weight'] ?? null, static fn (Builder $any, string $one): Builder => $any->where('weight', $one))
             ->when($said['item_id'] ?? null, static fn (Builder $any, int $one): Builder => $any->where('strategy_watch_item_id', $one))

@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Domain\Legal\Restore\EntityRestore;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * A request that comes back from an old copy comes back withdrawn. Whoever adds a record of the strategic center that
+ * waits for one has to say how it comes back, or it would wait for an answer nobody can give.
+ */
+final class WhatWaitsInTheCenterComesBackClosedTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @var array<string, string> */
+    private const NEVER_WAITS = [
+        'strategy_guardian_versions' => 'a version is written with the yes that made it, the proposal is what waits',
+        'strategy_score_models' => 'weights are written with the yes that made them, the proposal is what waits',
+    ];
+
+    /** The states of work that was asked for or begun, and that a turn may take up. */
+    private const UNFINISHED = '(waiting|waits_for_a_yes|at_work|running|asked|sitting)';
+
+    /** @var array<string, string> */
+    private const NOTHING_TAKES_IT_UP = [
+        'strategy_searches' => 'a question of a search or of a look at something watched, asked by nobody but those',
+        'strategy_research_steps' => 'a step of a search, which comes back stopped',
+        'strategy_guard_runs' => 'taken up only on the day it was begun, and does what its guardian does on its own days',
+        'strategy_forecasts' => 'waits for the day it is held against what came, which asks nobody and nothing outside',
+        'strategy_capital_options' => 'waits for a person who weighs it',
+        'strategy_group_views' => 'companies working together, which people carry out',
+        'work_turns' => 'says that a piece of work was done, and the adviser asks for the piece itself',
+    ];
+
+    #[Test]
+    public function every_record_of_the_center_with_unfinished_work_says_how_it_comes_back(): void
+    {
+        $unfinished = array_column(DB::select(<<<'SQL'
+            select distinct conrelid::regclass::text as name from pg_constraint
+            where contype = 'c' and conrelid::regclass::text ~ '^(strategy|research|work)_' and pg_get_constraintdef(oid) ~ ('\m(state|stage|status)\M.*''' || ? || '''') order by 1
+            SQL, [self::UNFINISHED]), 'name');
+        $named = array_map(static fn (string $said): string => (string) strstr($said, ':', true), array_keys(EntityRestore::COMES_BACK_CLOSED));
+
+        self::assertContains('strategy_officer_steps', $unfinished);
+        self::assertSame([], array_values(array_diff($unfinished, $named, array_keys(self::NOTHING_TAKES_IT_UP))), 'These hold work that is not finished, and nothing in '.EntityRestore::class.' says how it comes back.');
+        self::assertSame([], array_values(array_diff(array_keys(self::NOTHING_TAKES_IT_UP), $unfinished)), 'These are excused and hold no unfinished work any more.');
+    }
+
+    #[Test]
+    public function every_record_of_the_center_that_waits_for_an_approval_says_how_it_comes_back(): void
+    {
+        $named = [];
+
+        foreach (EntityRestore::COMES_BACK_CLOSED as $said => $statement) {
+            $table = strstr($said, ':', true);
+            self::assertStringContainsString("update restoring_{$table} ", $statement, "The line '{$said}' closes another table.");
+            $named[] = $table;
+        }
+
+        $waits = array_values(array_filter(
+            Schema::getTableListing(schemaQualified: false),
+            static fn (string $table): bool => preg_match('/^(strategy|research)_/', $table) === 1 && Schema::hasColumn($table, 'approval_id'),
+        ));
+
+        self::assertGreaterThan(8, count($waits));
+        self::assertSame([], array_values(array_diff($waits, $named, array_keys(self::NEVER_WAITS))), 'These wait for an approval, and nothing in '.EntityRestore::class.' says how they come back.');
+        self::assertSame([], array_values(array_diff(array_keys(self::NEVER_WAITS), $waits)), 'These are excused and wait for nothing any more.');
+    }
+}

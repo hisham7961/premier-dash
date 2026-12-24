@@ -434,6 +434,47 @@ void main() {
       }
     });
 
+    testWidgets('tells what was expected of another figure in what that one was counted in', (
+      tester,
+    ) async {
+      final told = _of(centerAnswer('plans-one-difference')['data']);
+      final screen = await _open(
+        tester,
+        'strategy.plan',
+        at: {...at, 'tab': 'versions'},
+        answers: {
+          '$_at/plans/1/difference': {
+            'data': {
+              ...told,
+              'changes': [
+                {
+                  'part': 'assumptions',
+                  'key': 'steady',
+                  'name': 'It stays as it is',
+                  'how': 'changed',
+                  'is_material': true,
+                  'fields': [
+                    {
+                      'field': 'metric',
+                      'was': {'key': 'x', 'text': 'Sales', 'text_ar': 'x'},
+                      'now': {'key': 'x', 'text': 'Margin', 'text_ar': 'x'},
+                    },
+                    {'field': 'expected', 'was': '9000', 'now': '40'},
+                  ],
+                  'counted_in': {
+                    'was': {'unit': 'money', 'currency': 'KWD'},
+                    'now': {'unit': 'percent', 'currency': null},
+                  },
+                },
+              ],
+            },
+          },
+        },
+      );
+      expect(screen.says('9,000 KWD'), isTrue);
+      expect(screen.says('40%'), isTrue);
+    });
+
     testWidgets('says where what it changes could not be read', (tester) async {
       final screen = await _open(
         tester,

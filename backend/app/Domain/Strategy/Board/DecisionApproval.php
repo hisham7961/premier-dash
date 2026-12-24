@@ -101,8 +101,8 @@ final readonly class DecisionApproval implements ApprovedRecord, HearsItIsNotAsk
     {
         $company = $record->legalEntity()->firstOrFail();
         $result = $record->session()->whateverItNeeds()->first()?->result()->whateverItNeeds()->first();
-        $told = $this->changed->since($this->knowledge->of($company), $record);
-        $mayRead = Packet::mayRead($by, (int) $company->id, Packet::together([$result->needs ?? [], $record->measure['needs'] ?? []]));
+        $told = WhatChanged::toldTo($by, (int) $company->id, $this->changed->since($this->knowledge->of($company), $record));
+        $mayRead = ! $told['withheld'] && Packet::mayRead($by, (int) $company->id, Packet::together([$result->needs ?? [], $record->measure['needs'] ?? []]));
 
         return array_values(array_filter([
             $record->state === StrategyDecisionVersion::WAITING ? null : 'state_moved',
@@ -111,7 +111,7 @@ final readonly class DecisionApproval implements ApprovedRecord, HearsItIsNotAsk
             $mayRead ? null : 'part_not_shown',
             $mayRead && self::isForbidden($record, $result) ? 'law_stands_in_the_way' : null,
             $told['changed'] === [] ? null : 'changed_since_it_was_asked',
-            $told['unanswered'] === [] ? null : 'cannot_be_checked_now',
+            $told['cannot_be_checked'] === [] ? null : 'cannot_be_checked_now',
         ]));
     }
 

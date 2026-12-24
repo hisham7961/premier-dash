@@ -18,6 +18,7 @@ return [
     ],
 
     'problems' => [
+        'words_hold_other_numbers' => 'The answer of the model held numbers it was not given, so it was not kept.',
         'nothing_changes' => 'These are the weights that hold already.',
         'every_part_a_weight' => 'Give every part of the score one weight, and no other.',
         'weight_out_of_range' => 'A weight is more than 0 and at most 1000.',

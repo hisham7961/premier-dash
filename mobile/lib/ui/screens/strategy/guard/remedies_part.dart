@@ -283,6 +283,7 @@ class WaysCompared extends StatelessWidget {
           if (withheld.isNotEmpty && figures.isEmpty)
             '${together(strings, withheld)}: ${_t(context, 'withheld')}',
           ...reasons,
+          ?sentence(context, incident['remedies_order']),
           _t(context, 'costNote'),
         ])
           ProseText(line, style: small),
@@ -305,6 +306,11 @@ class WaysCompared extends StatelessWidget {
         ComparedLine(_t(context, 'assumed'), value: words(_assumed(context, way))),
         for (final figure in figures)
           ComparedLine(_t(context, 'figures.$figure'), value: _figure(context, way, figure)),
+        // Somebody's word where it was written down, and else that nobody knows it.
+        ComparedLine(
+          _t(context, 'cost'),
+          value: ofWork(sentence(context, mapOf(way['cost'])['said']) ?? notKnown(context)),
+        ),
         ComparedLine(_t(context, 'effort'), value: ofWork(_t(context, 'levels.${way['effort']}'))),
         ComparedLine(
           _t(context, 'risk'),

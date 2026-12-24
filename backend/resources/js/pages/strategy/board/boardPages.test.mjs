@@ -204,6 +204,13 @@ test('a yes is given to exactly what was read, and what changed since is said be
     moved.close();
 });
 
+test('whoever may not read all that a request rests on is told so, and neither that it moved nor that it is the same', async () => {
+    const page = await open('decisions/requests/1', { answers: { '/requests/1': changed('requests-one', (one) => { Object.assign(one, { changed_since: { is_the_same: null, changed: [], cannot_be_checked: [], withheld: true } }); }) } });
+    assert.match(page.text(), /may have changed that you may not see/);
+    assert.doesNotMatch(page.text(), /says the same|has changed since it was asked/);
+    page.close();
+});
+
 test('versions stand beside one another, and whether it still holds is read only when somebody asks', async () => {
     const two = await open('decisions/4?tab=versions');
     assert.deepEqual([askedOf(two, '/decisions/4/differences').get('from'), askedOf(two, '/decisions/4/differences').get('to')], ['1', '2']);

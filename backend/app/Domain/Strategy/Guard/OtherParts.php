@@ -91,9 +91,21 @@ final readonly class OtherParts
         return new Finding(
             $question, $fact->severity, 'flat', $said, ['en' => $in('body', 'en'), 'ar' => $in('body', 'ar')], ['en' => $in('method', 'en'), 'ar' => $in('method', 'ar')],
             $fact->link === null ? null : ['said' => null, 'where' => ['route' => $fact->link]], array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
-            $fact->matter ?? $section.':'.substr(hash('sha256', json_encode([self::shape($fact->said->toKept()), $fact->link], JSON_THROW_ON_ERROR)), 0, 24), $days,
+            self::knownBy($section, $fact), $days,
             event: $fact->matter === null || $fact->event() === null ? null : ['id' => $fact->event(), 'part' => $section, 'on' => $fact->on, 'came_to' => $fact->cameTo],
         );
+    }
+
+    /**
+     * By its matter, which lasts from one time to the next. A part that has no name for the matter and says
+     * which thing it speaks of is taken at its word: two things under one sentence on one page are two. The
+     * sentence without its figures is what is left where a part says neither.
+     */
+    private static function knownBy(string $section, BriefFact $fact): string
+    {
+        $of = $fact->about === null ? [self::shape($fact->said->toKept()), $fact->link] : ['about', $fact->about];
+
+        return $fact->matter ?? $section.':'.substr(hash('sha256', json_encode($of, JSON_THROW_ON_ERROR)), 0, 24);
     }
 
     /** What a sentence is about, without its figures: two more reviews are the same story, another rival is another one. */

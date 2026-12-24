@@ -28,6 +28,8 @@ import { said } from '../../../lib/legalDuty.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import TheRest from '../../../components/strategy/TheRest.vue';
+import { useTheRest } from '../../../composables/useTheRest.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useWatchedWords } from '../../../composables/useWatchedWords.js';
 import { useWatchForms } from '../../../composables/useWatchForms.js';
@@ -40,6 +42,9 @@ const words = useWatchedWords();
 const id = computed((before) => route.params.item ?? before);
 const item = useStrategyResource((ask) => ask(`/watched/${id.value}`), { also: () => id.value });
 const one = computed(() => item.data.value?.data ?? null);
+const changes = computed(() => one.value?.history ?? []);
+/** The changes come fifty at a time, the latest first. */
+const history = useTheRest(() => changes.value, async (page) => (await center.get('/watch-changes', { item_id: id.value, per_page: 50, page })).data);
 const mayWatch = computed(() => auth.can('strategy.manage_watchlists'));
 const { changeFields, heldByItem } = useWatchForms(() => (mayWatch.value ? item.data.value?.meta ?? null : null));
 const dialog = useDialog(() => item.load());
@@ -116,7 +121,8 @@ const searches = computed(() => (one.value.searches ?? []).map((search) => ({
       </CenterRegion>
 
       <CenterRegion :title="word('history')" :subtitle="word('historySubtitle')" :is-empty="() => one.history.length === 0" :empty="word(one.visits === 0 ? 'noVisit' : 'noHistory')">
-        <FirstFew v-slot="{ rows }" :rows="one.history" :most="10"><ChangeRows :changes="rows" :leads="false" /></FirstFew>
+        <FirstFew v-slot="{ rows }" :rows="history.rows.value" :most="10"><ChangeRows :changes="rows" :leads="false" /></FirstFew>
+        <TheRest :shown="history.rows.value.length" :total="one.changes_in_all ?? 0" :next="history.next" />
       </CenterRegion>
 
       <CenterRegion v-if="searches.length > 0" :title="word('searches')"><RowList :rows="searches" /></CenterRegion>

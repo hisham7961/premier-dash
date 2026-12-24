@@ -169,6 +169,7 @@ return [
     ],
     'reasons' => [
         'stopped_by_a_person' => 'A person stopped it.',
+        'put_back_from_a_copy' => 'It was put back from a copy as a record. Ask again to search again.',
         'asked_by_nobody_who_may' => 'Whoever asked for it may not ask for it any more. Ask for it again if it is still wanted.',
         'cut_off' => 'The work was cut off. What had been done is kept.',
         'budget_used_up' => 'The research budget is used up for now.',
