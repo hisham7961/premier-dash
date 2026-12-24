@@ -17,8 +17,13 @@ declare(strict_types=1);
 use App\Domain\Platform\EncryptedAtRest;
 use Illuminate\Encryption\Encrypter;
 
+/** Where the libraries are: beside this folder, or in the image that runs this and has them somewhere else. */
+$backend = getenv('BACKEND') ?: __DIR__.'/../../backend';
+
 require __DIR__.'/connect.php';
-require __DIR__.'/../../backend/vendor/autoload.php';
+// Which columns are sealed is what this release says, also where the older one runs this and does not know it.
+require __DIR__.'/../../backend/app/Domain/Platform/EncryptedAtRest.php';
+require $backend.'/vendor/autoload.php';
 
 /** How many records a table is given, how often one is tried, and after how many tries from the start again. */
 const WANTED = 2;
@@ -162,7 +167,7 @@ function cut(array $column, string $value): string
 $count = static fn (string $table): int => (int) $pdo->query("select count(*) from \"{$table}\"")->fetchColumn();
 
 /** What the platform keeps sealed has to open with its key, or `premier:upgrade` takes the key for another installation's. */
-$key = getenv('APP_KEY') ?: trim((string) (parse_ini_file(__DIR__.'/../../backend/.env', false, INI_SCANNER_RAW)['APP_KEY'] ?? ''), '"');
+$key = getenv('APP_KEY') ?: trim((string) (parse_ini_file($backend.'/.env', false, INI_SCANNER_RAW)['APP_KEY'] ?? ''), '"');
 $seal = new Encrypter(str_starts_with($key, 'base64:') ? base64_decode(substr($key, 7)) : $key, 'AES-256-CBC');
 
 /** The refusal of the database, or null where it took the record. */
