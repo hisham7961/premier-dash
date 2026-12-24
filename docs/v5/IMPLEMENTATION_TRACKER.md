@@ -8,11 +8,11 @@ States: open, running, joined (merged and checked), gate passed. Figures of rows
 |---|---|
 | Baseline: V4 on `main` (`fb44e9e6`), all jobs green | checked |
 | Discovery: eight specialists, one round, each finding with a probe; two independent readers | done: 73 findings, 65 confirmed, 7 narrowed, 1 refuted |
-| Lane `money`: planning engines; then decision 4 (expenses the source does not classify) | planning engines handed in; decision 4 running |
+| Lane `money`: planning engines; then decision 4 (expenses the source does not classify) | joined |
 | Lane `stock`: quantities in one unit, shelves, lots, brands | joined |
 | Lane `tax1`: decision 1 (sales under a registration abroad) | joined |
 | Lane `books`: decisions 7 and 8 (books by hand, completeness) | joined |
-| Lane `access`: who may open what; then decision 3 (advisers) | rights handed in; decision 3 running |
+| Lane `access`: who may open what; then decision 3 (advisers) | joined |
 | Lane `work`: two at the same moment, turns, tasks open to other modules | joined |
 | Lane `journal`: decision 5 (sensitive journals) | running |
 | Lane `gateway`: one judge of addresses, decision 6 (Odoo on a private network) | joined |

@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Monitoring;
-
-use App\Domain\Legal\SourceDigest;
+namespace App\Domain\Support\Reading;
 
 /**
  * Two texts side by side, article by article, with only what differs.

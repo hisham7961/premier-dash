@@ -6,9 +6,9 @@ namespace App\Domain\Legal\Workspace\Search;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityStates;
-use App\Domain\Legal\Documents\Reading\Folded;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Support\Reading\Folded;
 use App\Models\User;
 
 /**

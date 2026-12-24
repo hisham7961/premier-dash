@@ -26,8 +26,11 @@ the pieces be built side by side. A contract here is fixed; whoever needs it cha
 | `Research` | Addresses, rules for hosts, retrieval, rendering, search adapters, extraction, pages and their versions, public observations, visits, limits in pages, bytes, time and money (as a port) | `Access`, `Support` |
 | `Strategy` | Everything of the center | `Access`, `Analytics`, `Approvals`, `Budgeting`, `Business`, `Consolidation`, `Intelligence`, `Money`, `Notifications`, `Quality`, `Reporting`, `Research` |
 
-`Legal` and `Ai` may use `Research`; `Ai` may use `Strategy`. `Strategy` does not import `Legal`, `Ai` or `Odoo`: law, own books, tasks and models reach it through ports answered in
-`app/Providers/Strategy/`. No class of either module may lead to an Odoo client (a test like `ConsolidationNeverReachesOdooTest`).
+`Legal` and `Ai` may use `Research`; `Ai` may use `Strategy`. `Strategy` does not import `Legal`, `Ai` or `Odoo`. No class of either module may lead to an Odoo client (a test like `ConsolidationNeverReachesOdooTest`). What the center needs of them comes in one of three ways:
+
+- **Below both.** The day of a company is `Access\EntityClock`. Reading a page as text, comparing two texts, the days and amounts named in a text and the many ways to write one Arabic word are `Support\Reading` (`HtmlText`, `TextComparison`, `DatesInText`, `AmountsInText`, `Folded`).
+- **Through a port** in `Strategy\Ports`, answered in `app/Providers/Strategy/`: law, own books, which books speak for a company, tasks, words of a model (§4).
+- **Joined in a controller or a job.** A file is kept, checked and read by the pipeline of `Ai`, and the piece takes its words as a plain value (`Legal\Documents\Reading\DocumentText` is the pattern). A conversation stays in `Ai\Chat\Conversations`; a record of the center keeps its number and asks nothing of it.
 
 ## 3. Whose records
 
@@ -66,7 +69,7 @@ markets, opportunities, strategic health.
 **Outside parties.** `Strategy\Parties\PartyBook`: `suggest(Knowledge, PartyDraft): StrategyParty`, `confirm|exclude|reject|merge`, `samePartyAs(PartyDraft): ?StrategyParty` (canonical address, alias, domain, identifier, market; never name alone), roles
 `competitor, supplier, manufacturer, distributor, partner, marketplace, reseller` with how it fits and why. One book of a company, whatever piece found the party.
 
-**Work, approval, notices.** `Strategy\Work\StrategyTasks` (opens tasks on the one task board; a task never approves anything), `ApprovalOperation` entries `strategy.plan.approve`, `strategy.decision.approve`, `strategy.opportunity.advance`, `strategy.score_model.change`, `strategy.officer.mandate`,
+**Work, approval, notices.** Tasks are opened by the port `StrategyTasks` on the one task board; a task never approves anything, and a kind of task belongs to one class of record. Approvals are `ApprovalOperation` entries `strategy.plan.approve`, `strategy.decision.approve`, `strategy.opportunity.advance`, `strategy.score_model.change`, `strategy.officer.mandate`,
 `research.budget.approve`; notices as types of `NotificationTypes`. The payload of an approval holds version, scope, budget with currency, assumptions, responsible person, expiry and the digest of the content.
 
 **What each piece adds to the common surfaces** (interfaces in `Strategy\Contracts`, registered by the tag of the same name in the provider of the piece):
@@ -82,7 +85,8 @@ markets, opportunities, strategic health.
 | `StandsInThePortfolio::row(LegalEntity, User): PortfolioRow` | group portfolio | comparable, attributed facts of one company |
 
 **Law, own books, models** (ports in `Strategy\Ports`, answered in `app/Providers/Strategy`): `ReadsTheLaw::standing(LegalEntity, string $country, ?string $activity): LegalStanding` (state, blockers, conditions, known costs, references with version and link; also "not
-researched", "not permitted", "off"), `OwnBooksFigures`, `PutsIntoWords::about(object $finished, User, string $language): ?Words` (null without a provider or budget).
+researched", "not permitted", "off") and `::between(LegalEntity, LegalEntity): LegalStanding` (what V4 holds on dealings of two companies that belong together: agreements, limits, what waits), `OwnBooksFigures`, `BooksOfACompany` (its companies in Odoo or its own books, its currency,
+why they cannot be read or added), `StrategyTasks`, `PutsIntoWords::about(object $finished, User, string $language): ?Words` (null without a provider or budget). `core` writes the ports, each with an honest empty answer; `bridges` answers law, own books, books and tasks; `cso` the words.
 
 **Feasibility** (`Intelligence\Feasibility`, piece `bridges`): `ProjectEngine::work(ProjectPlan): ProjectFigures`. Months of a stored plan; lines `outlay, revenue, variable_cost, fixed_cost, working_capital, residual`, each with amount, currency and basis `verified, quoted, observed, assumed`; a rate to discount
 with its source or none. Answers cash by month, lowest cash, contribution, break-even month, payback, ROI, NPV, IRR as `Metric` (exact decimals; IRR by bisection with its precision; unavailable where the signs do not change, doubted where they change more than once), cases best, base and worst, and sensitivity. Profit and cash are two lines.
@@ -158,7 +162,7 @@ publishes, sends, buys, pays, contacts, files or writes to Odoo: there is no cod
 | Groups | `Consolidation` | finished runs only; a portfolio without elimination says so |
 | Specialists, tools, privacy, routing, budget of models | `Ai\*` | one profile and one role more, tools over `Strategy`, `PutsIntoWords` |
 | Assistant, voice, documents and their text | `Ai\Chat\Conversations`, `Ai\Voice`, `Ai\Attachments` | meeting, workspace, catalogues |
-| Approvals, tasks, trail, notices | `Approvals`, `Legal\Work\TaskBoard` (opened to others), `Access\AuditLogger`, `Notifications` | §4 |
+| Approvals, tasks, trail, notices | `Approvals`, `Legal\Work\TaskSubjects` and `TaskBoard`, `Access\AuditLogger`, `Notifications` | §4. The pages of V4 for both stand behind `legal.view`; the center shows its own through the decision center |
 | Reports, files, dashboards | `Reporting`, `Dashboards` | papers, briefs and comparisons as reports; widgets of the center |
 | Navigation by right | `Navigation\PageRegistry` | every page of the center is a row |
 

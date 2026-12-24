@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Legal;
 
-use App\Domain\Legal\Monitoring\HtmlText;
-use App\Domain\Legal\Monitoring\TextComparison;
+use App\Domain\Support\Reading\HtmlText;
+use App\Domain\Support\Reading\TextComparison;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

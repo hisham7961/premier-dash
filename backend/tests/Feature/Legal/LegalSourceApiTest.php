@@ -7,7 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\SourceDigest;
+use App\Domain\Support\Reading\SourceDigest;
 use App\Models\Approval;
 use App\Models\AppSetting;
 use App\Models\Jurisdiction;

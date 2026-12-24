@@ -1,5 +1,5 @@
 # `lawfind`: autonomous legal research on the shared service (decision 2)
-Migrations `2027_06_17_*`. Directive §7. Sheets `ai` §8, `decide-2` (in the lead's folder), `tax`. Rows N2.1 to N2.10.
+Migrations `2027_06_17_*`. Directive §7. Sheets `ai` §8, `tax` §1, §2, `decide-2` (in the lead's folder). Rows N2.1 to N2.10.
 
 - Sources are discovered (official lists, feeds, site maps of accepted authorities, search), read without a person entering each address, watched on a rhythm, compared; a change opens what V4 opens today. The standing of a source found by itself is "observed": its text is evidence, and only an accepted source can carry a draft rule. A test shows that an observed text never reaches `RuleDrafter`, the rules in force or an
   answer without its standing.

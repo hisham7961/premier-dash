@@ -146,7 +146,7 @@ final class Answerer implements Answers
     }
 
     /**
-     * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>  $history
+     * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>, names_unknown?: bool}>  $history
      * @param  list<AiAttachment>  $attachments  files this question carries
      */
     public function answer(
@@ -323,6 +323,9 @@ final class Answerer implements Answers
          * the conversation, which is what `learn()` already guarantees by id.
          */
         if ($minimiser !== null) {
+            // A turn whose names nobody wrote down cannot be sent without them, so it is not sent.
+            $history = array_values(array_filter($history, static fn (array $earlier): bool => ! ($earlier['names_unknown'] ?? false)));
+
             foreach ($history as $earlier) {
                 foreach ($earlier['identities'] ?? [] as $identity) {
                     $minimiser->learn(
@@ -1303,7 +1306,7 @@ final class Answerer implements Answers
     }
 
     /**
-     * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>  $history
+     * @param  list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>, names_unknown?: bool}>  $history
      * @return list<array<string, mixed>>
      */
     private function opening(

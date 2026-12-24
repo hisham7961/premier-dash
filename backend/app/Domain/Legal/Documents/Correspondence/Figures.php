@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Correspondence;
 
-use App\Domain\Legal\Documents\Reading\DatesInText;
-use App\Domain\Legal\Documents\Reading\Folded;
+use App\Domain\Support\Reading\DatesInText;
+use App\Domain\Support\Reading\Folded;
 use Brick\Math\BigDecimal;
 
 /**

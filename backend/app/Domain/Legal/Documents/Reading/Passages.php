@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Reading;
 
+use App\Domain\Support\Reading\Folded;
+
 /**
  * A document's text as lines and as sentences, each knowing its page, line and section.
  *
