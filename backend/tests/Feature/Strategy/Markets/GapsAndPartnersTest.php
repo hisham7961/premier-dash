@@ -49,7 +49,7 @@ final class GapsAndPartnersTest extends TestCase
         $this->assertSame(['medium', 'low'], [$gaps['Beard oil']['confidence']['level'], $gaps['Rose cream']['confidence']['level']]);
         $this->assertSame('offer:cream', $gaps['Rose cream']['offer']['key']);
         $this->assertContains('That people ask for it does not say that they would pay for it.', array_column($gaps['Beard oil']['against'], 'text'));
-        $this->assertSame('Asked for in Oman: written down 2 times from 2 sources.', $gaps['Beard oil']['asked'][0]['text']);
+        $this->assertSame('Asked for in Oman. Entries: 2, sources: 2.', $gaps['Beard oil']['asked'][0]['text']);
         $this->say('GET', "market-gaps/{$gaps['Beard oil']['id']}")->assertOk()->assertJsonCount(2, 'data.evidence.rows');
         $this->say('GET', "market-gaps/{$gaps['Beard oil']['id']}", company: $this->twoBooks)->assertNotFound();
 
