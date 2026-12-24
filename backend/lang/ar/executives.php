@@ -92,6 +92,7 @@ return [
         'gross_profit' => 'إجمالي الربح',
         'gross_margin_percent' => 'هامش الربح الإجمالي',
         'operating_expenses' => 'المصروفات التشغيلية',
+        'unclassified_expenses' => 'مصروفات غير معروفة الصنف',
         'net_profit' => 'صافي الربح قبل الضريبة',
         'tax_on_profit' => 'الضريبة على الربح',
         'profit_after_tax' => 'الربح بعد تلك الضريبة',

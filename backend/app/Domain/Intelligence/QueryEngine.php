@@ -1365,11 +1365,11 @@ final class QueryEngine
         return $this->read->neverRead($context->companyIds, FactSource::syncSteps($source));
     }
 
-    /** The same row with no nought in it. What was missing already keeps its own reason. */
+    /** The same row with no nought in it. What was missing already keeps its own reason, unless that is one read off empty books. */
     private static function withheld(ResultRow $row): ResultRow
     {
         return $row->withMetrics(array_map(
-            static fn (Metric $metric): Metric => $metric->isAvailable() ? Metric::unavailable(Unavailable::NEVER_SYNCED) : $metric,
+            static fn (Metric $metric): Metric => $metric->isAvailable() || $metric->reason === Unavailable::NO_COST_BASIS ? Metric::unavailable(Unavailable::NEVER_SYNCED) : $metric,
             $row->metrics,
         ));
     }

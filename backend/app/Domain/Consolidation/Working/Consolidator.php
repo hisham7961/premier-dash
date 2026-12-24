@@ -151,6 +151,7 @@ final readonly class Consolidator
             ...$unsure,
             ...count($worked) < 2 ? [] : self::unseen(array_values(array_intersect($this->partners->silent($groupId, array_keys($worked)), array_keys($inTheLines)))),
             ...$sheet->withoutCostOfSales() === [] ? [] : [Reason::of('no_cost_of_sales_there', ['companies' => implode(',', $sheet->withoutCostOfSales())])],
+            ...$sheet->withExpensesOfUnknownKind() === [] ? [] : [Reason::of('expenses_of_unknown_kind_there', ['companies' => implode(',', $sheet->withExpensesOfUnknownKind())])],
             ...$sheet->has('own:goods_bought_inside') ? [Reason::of('stock_may_hold_a_profit')] : [],
         ];
 

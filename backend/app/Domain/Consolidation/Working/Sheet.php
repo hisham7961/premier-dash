@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Consolidation\Working;
 
 use App\Domain\Consolidation\Reason;
+use App\Models\ConsolidationAccount;
 use App\Models\ConsolidationRunPart;
 use Brick\Math\BigDecimal;
 
@@ -139,6 +140,27 @@ final class Sheet
         $entered = $this->companiesUnder(Sections::COST_OF_SALES);
 
         return $entered === [] ? [] : array_values(array_diff($this->companiesUnder(Sections::INCOME), $entered));
+    }
+
+    /**
+     * Companies with expenses of a kind neither Odoo nor an approval says, on no account of the group. They are
+     * among the expenses here, and some may be the cost of what was sold.
+     *
+     * @return list<int>
+     */
+    public function withExpensesOfUnknownKind(): array
+    {
+        $found = [];
+
+        foreach ($this->lines as $line) {
+            foreach ($line['place']->class === ConsolidationAccount::EXPENSE && $line['place']->code === null ? $line['parts'] : [] as $part) {
+                if ($part->side === ConsolidationRunPart::COMPANIES && $part->account?->accountOdooId !== null && $part->account->type === null) {
+                    $found[] = $part->company;
+                }
+            }
+        }
+
+        return array_values(array_unique($found));
     }
 
     /** @return list<int> the companies that have accounts of their own there */
