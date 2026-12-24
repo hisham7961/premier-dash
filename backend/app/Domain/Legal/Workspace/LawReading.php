@@ -8,7 +8,6 @@ use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\OutcomeWords;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -22,7 +21,7 @@ use App\Models\LegalRuleVersion;
  */
 final readonly class LawReading
 {
-    public function __construct(private LawOfAPlace $law, private RulesInForce $rules) {}
+    public function __construct(private LawOfAPlace $law) {}
 
     /**
      * @param  list<string>  $kinds
@@ -58,7 +57,7 @@ final readonly class LawReading
         }
 
         return [
-            'covered' => collect(LawOfAPlace::reaching((int) $place->id))->contains(fn (int $id): bool => $this->rules->covers($id, $date)),
+            'covered' => $this->law->covers((int) $place->id, $date),
             'rules' => $told,
             'ambiguous' => $found['ambiguous'],
         ];

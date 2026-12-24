@@ -18,7 +18,8 @@ use Carbon\CarbonImmutable;
  *
  * Profit and cash are two lines and never one. An outlay leaves the cash on the day it is paid and the
  * profit only as it wears out; money tied up in stock is cash and no cost; a sale paid later is profit
- * first. {@see ProjectCase} says between the two what makes the difference.
+ * first. What is sold leaves the books with the sale: it wears out no further, and what it had not worn out
+ * by then is a cost of that month. {@see ProjectCase} says between the two what makes the difference.
  *
  * Nothing is filled in. A month without an amount is unknown and takes every sum it stands in with it, a
  * rate to discount with that nobody gave leaves no present value, and a case nobody described is not there.
@@ -26,7 +27,7 @@ use Carbon\CarbonImmutable;
 final class ProjectEngine
 {
     /** Changes whenever the same plan would come to other figures. */
-    public const VERSION = '1';
+    public const VERSION = '2';
 
     /**
      * How far a single line is moved to see what the plan depends on. No forecast: the same four steps for
@@ -74,7 +75,8 @@ final class ProjectEngine
      */
     private function ledger(ProjectPlan $plan, ?int $companyId): array
     {
-        $ledger = ['owed' => [], 'cash' => [], 'worn' => [LineKind::OUTLAY => new MonthlyAmounts]];
+        $ledger = ['owed' => [], 'cash' => [], 'worn' => [LineKind::OUTLAY => new MonthlyAmounts], 'left' => [LineKind::OUTLAY => new MonthlyAmounts]];
+        [$soldIn, $notSaid] = self::sales($plan);
 
         foreach (LineKind::ALL as $kind) {
             $ledger['owed'][$kind] = new MonthlyAmounts;
@@ -96,7 +98,8 @@ final class ProjectEngine
                 }
 
                 if ($line->kind === LineKind::OUTLAY) {
-                    self::wear($ledger['worn'][LineKind::OUTLAY], $line, $month, $amount, $why, $plan->months);
+                    self::wear($ledger['worn'][LineKind::OUTLAY], $ledger['left'][LineKind::OUTLAY], $line, $month, $amount, $why, $plan->months, $soldIn[$line->key] ?? null);
+                    self::sellsUnnamed($ledger['left'][LineKind::OUTLAY], $line, $month, $amount, $notSaid, $soldIn[$line->key] ?? null);
                 }
             }
         }
@@ -105,15 +108,74 @@ final class ProjectEngine
     }
 
     /**
-     * An outlay as a cost: the same share in each month after it is paid, to nothing at the end of its life.
+     * In which month each outlay is sold, by its key, and the sales of which nobody said what is sold. A plan
+     * with one outlay sells that one.
+     *
+     * @return array{0: array<string, int>, 1: array<string, int>}
      */
-    private static function wear(MonthlyAmounts $worn, PlanLine $line, int $paid, ?BigDecimal $amount, ?string $why, int $last): void
+    private static function sales(ProjectPlan $plan): array
     {
+        $outlays = array_values(array_filter($plan->lines, static fn (PlanLine $line): bool => $line->kind === LineKind::OUTLAY));
+        $soldIn = $notSaid = [];
+
+        foreach ($plan->lines as $line) {
+            if ($line->kind !== LineKind::RESIDUAL) {
+                continue;
+            }
+
+            $which = $line->sells ?? (count($outlays) === 1 ? $outlays[0]->key : null);
+
+            if ($which === null) {
+                $notSaid[$line->key] = $line->soldIn();
+            } else {
+                $soldIn[$which] = min($soldIn[$which] ?? $line->soldIn(), $line->soldIn());
+            }
+        }
+
+        return [$soldIn, array_filter($notSaid, static fn (int $in): bool => $outlays !== [])];
+    }
+
+    /**
+     * What a sale takes out of the books is not known where nobody said which outlay is sold and this one, for
+     * all anybody knows, had not worn out by then.
+     *
+     * @param  array<string, int>  $notSaid
+     */
+    private static function sellsUnnamed(MonthlyAmounts $left, PlanLine $line, int $paid, ?BigDecimal $amount, array $notSaid, ?int $soldIn): void
+    {
+        foreach ($notSaid as $sale => $in) {
+            $isGone = ($amount !== null && $amount->isZero()) || $paid > $in
+                || ($soldIn !== null && $soldIn >= $paid && $soldIn <= $in)
+                || ($line->usefulLifeMonths !== null && $in - $paid >= $line->usefulLifeMonths);
+
+            if (! $isGone) {
+                $left->miss($in, $sale, MonthlyAmounts::NOT_SAID_WHICH);
+            }
+        }
+    }
+
+    /**
+     * An outlay as a cost: the same share in each month after it is paid, to nothing at the end of its life.
+     * One that is sold before wears out up to the month of the sale, and the rest leaves the books in it.
+     */
+    private static function wear(
+        MonthlyAmounts $worn, MonthlyAmounts $left, PlanLine $line, int $paid, ?BigDecimal $amount, ?string $why, int $last, ?int $soldIn,
+    ): void {
         if ($amount !== null && $amount->isZero()) {
             return;
         }
 
+        $isSold = $soldIn !== null && $soldIn >= $paid;
         $life = $line->usefulLifeMonths;
+
+        if ($isSold && $soldIn === $paid) {
+            // Bought and sold in one month: nothing of it wore out.
+            $amount === null ? $left->miss($soldIn, $line->key, (string) $why) : $left->add($soldIn, $amount);
+
+            return;
+        }
+
+        $last = $isSold ? $soldIn : $last;
         $before = BigDecimal::zero();
 
         for ($nth = 1; $paid + $nth <= max($last, $paid + 1) && $nth <= ($life ?? 1); $nth++) {
@@ -127,6 +189,10 @@ final class ProjectEngine
             $sofar = $amount->multipliedBy($nth)->dividedBy($life, Money::SCALE + 6, RoundingMode::HalfUp);
             $worn->add($paid + $nth, $sofar->minus($before));
             $before = $sofar;
+        }
+
+        if ($isSold && $amount !== null && $life !== null) {
+            $left->add($soldIn, $amount->minus($before));
         }
     }
 

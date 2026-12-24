@@ -61,7 +61,7 @@ final class WorkHolder
         $registered = app(TaskSubjects::class)->kind($kind);
 
         if ($registered !== null) {
-            return self::whyNotOfAnotherModule($person, $registered, $legalEntityId, $companyId);
+            return self::whyNotOfAnotherModule($person, $registered, $legalEntityId, $companyId, $about);
         }
 
         if (! $person->hasPermission(Permissions::LEGAL_VIEW)) {
@@ -88,11 +88,12 @@ final class WorkHolder
 
     /**
      * Work another module gives out is for whoever reaches the company and holds what that kind takes there.
-     * The legal centre is not asked about: whoever plans a market has no business in it.
+     * The legal centre is not asked about: whoever plans a market has no business in it. A record that says
+     * itself what its reader has to hold is asked, as it is when it is opened.
      *
      * @return list<string>
      */
-    private static function whyNotOfAnotherModule(User $person, TaskKind $kind, ?int $legalEntityId, ?int $companyId): array
+    private static function whyNotOfAnotherModule(User $person, TaskKind $kind, ?int $legalEntityId, ?int $companyId, ?Model $about): array
     {
         $reachesEntity = $legalEntityId === null || in_array($legalEntityId, LegalEntityContext::grantedTo($person), true);
 
@@ -101,9 +102,37 @@ final class WorkHolder
             $companyId !== null && ! $person->canAccessCompany($companyId) => [self::NOT_THIS_COMPANY],
             in_array($kind->permission, $person->grantedPermissionKeys(), true), (bool) $person->is_owner,
             $companyId !== null && CompanyAuthority::holds($person, $kind->permission, $companyId),
-            $companyId === null && $legalEntityId !== null && CompanyAuthority::coversEntity($person, $kind->permission, $legalEntityId) => [],
+            $companyId === null && $legalEntityId !== null && CompanyAuthority::coversEntity($person, $kind->permission, $legalEntityId) => WorkIsAbout::to($person)->problems($about),
             default => [WorkIsAbout::NOT_THIS_AREA],
         };
+    }
+
+    /**
+     * Of these pieces of work, the ones whose holder can no longer do them: the account was closed, or they lost
+     * the company or the right since it was given to them. It stands in their name, and nobody is doing it.
+     *
+     * @param  iterable<Task>  $tasks
+     * @return array<int, true> by the number of the piece
+     */
+    public static function leftBehind(iterable $tasks): array
+    {
+        $left = $asked = [];
+
+        foreach ($tasks as $task) {
+            if ($task->assigned_to === null || $task->isSettled()) {
+                continue;
+            }
+
+            $about = array_key_exists((string) $task->subject_type, app(TaskSubjects::class)->withNeeds()) ? (int) $task->subject_id : null;
+            $key = implode('|', [$task->assigned_to, $task->kind, $task->legal_entity_id, $task->company_id, $about]);
+            $asked[$key] ??= $task->assignee === null || $task->assignee->trashed() || TaskBoard::keepsFrom($task, $task->assignee) !== [];
+
+            if ($asked[$key]) {
+                $left[(int) $task->id] = true;
+            }
+        }
+
+        return $left;
     }
 
     /**

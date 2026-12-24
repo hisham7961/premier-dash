@@ -122,6 +122,72 @@ final class PlanWords
         return Metric::estimated($value, (string) $other->basis, basisAr: (string) $other->basisAr);
     }
 
+    /**
+     * A figure of the money within the plan, where money earned or owed in it moves only after its last month.
+     *
+     * @param  Metric  $after  what moves after it, below nought for what is still to be paid
+     */
+    public static function within(Metric $figure, Metric $after): Metric
+    {
+        $amount = $after->money();
+
+        if ($amount === null) {
+            return $figure->doubted(
+                'It counts the money that moves within the months of the plan. How much of what was earned or owed in them is paid only later is not known.',
+                'يحسب المال الذي يتحرك خلال أشهر الخطة فقط. ولا يُعرف كم يُدفع بعدها مما استُحق خلالها.',
+                ['paid_after_the_plan' => null],
+            );
+        }
+
+        if ($amount->isZero()) {
+            return $figure;
+        }
+
+        $said = ($amount->isNegative() ? $amount->negated() : $amount)->toResponseString().' '.$amount->currency;
+
+        return $figure->doubted(...[
+            ...($amount->isNegative() ? [
+                "It counts the money that moves within the months of the plan. {$said} owed in them is paid only after the last one and is not in it.",
+                "يحسب المال الذي يتحرك خلال أشهر الخطة فقط. ويبقى مبلغ {$said} مستحق الدفع بعد آخر شهر وهو غير مشمول.",
+            ] : [
+                "It counts the money that moves within the months of the plan. {$said} earned in them comes in only after the last one and is not in it.",
+                "يحسب المال الذي يتحرك خلال أشهر الخطة فقط. ويبقى مبلغ {$said} يُحصَّل بعد آخر شهر وهو غير مشمول.",
+            ]),
+            ['paid_after_the_plan' => $amount->toResponseString()],
+        ]);
+    }
+
+    /**
+     * Which months of the plan its lines of sales and costs do not speak of. They count as nought in every sum,
+     * and whoever reads the figures is told so beside them.
+     *
+     * @return list<array{line: string, name: string, kind: string, months: list<array{0: int, 1: int}>, said: string, said_ar: string}>
+     */
+    public static function countedAsNought(ProjectPlan $plan): array
+    {
+        $told = [];
+
+        foreach ($plan->lines as $line) {
+            $spans = in_array($line->kind, [LineKind::REVENUE, LineKind::VARIABLE_COST, LineKind::FIXED_COST], true)
+                ? $line->silentIn($plan->months) : [];
+
+            if ($spans === []) {
+                continue;
+            }
+
+            $name = $line->name ?? $line->key;
+            $en = implode(' and ', array_map(static fn (array $of): string => $of[0] === $of[1] ? "month {$of[0]}" : "months {$of[0]} to {$of[1]}", $spans));
+            $ar = implode(' و', array_map(static fn (array $of): string => $of[0] === $of[1] ? "الشهر {$of[0]}" : "الأشهر من {$of[0]} إلى {$of[1]}", $spans));
+            $told[] = [
+                'line' => $line->key, 'name' => $name, 'kind' => $line->kind, 'months' => $spans,
+                'said' => "{$name}: the plan has nothing for {$en}, which count as nought.",
+                'said_ar' => "{$name}: لا تذكر الخطة شيئاً عن {$ar}، وتُحتسب صفراً.",
+            ];
+        }
+
+        return $told;
+    }
+
     /** @return array{0: string, 1: string} */
     private static function unknownBecause(string $why, ProjectPlan $plan): array
     {
@@ -137,6 +203,10 @@ final class PlanWords
             MonthlyAmounts::NO_LIFE => [
                 'Nobody said over how many months this outlay wears out:',
                 'لم يُحدَّد عدد الأشهر التي يُوزَّع عليها هذا الإنفاق الاستثماري:',
+            ],
+            MonthlyAmounts::NOT_SAID_WHICH => [
+                'Nobody said which outlay is sold here, so what it had not worn out by then is not known:',
+                'لم يُحدَّد أي إنفاق استثماري يُباع هنا، فلا تُعرف قيمته الدفترية المتبقية عند البيع:',
             ],
             default => [
                 'The plan has no amount for:',

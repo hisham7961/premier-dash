@@ -64,6 +64,16 @@ final class ProjectFigures implements JsonSerializable
         return true;
     }
 
+    /**
+     * The months some lines of sales and costs do not speak of, to be told wherever a figure of the plan is.
+     *
+     * @return list<array{line: string, name: string, kind: string, months: list<array{0: int, 1: int}>, said: string, said_ar: string}>
+     */
+    public function countsAsNought(): array
+    {
+        return PlanWords::countedAsNought($this->plan);
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
@@ -73,6 +83,7 @@ final class ProjectFigures implements JsonSerializable
             'months' => $this->plan->months,
             'discount_rate' => $this->plan->discountRate,
             'rests_on' => AmountBasis::countedIn($this->plan->lines),
+            'counts_as_nought' => $this->countsAsNought(),
             'rates' => $this->rates,
             'cases' => [
                 PlanCase::BEST => $this->best(), PlanCase::BASE => $this->base(), PlanCase::WORST => $this->worst(),
