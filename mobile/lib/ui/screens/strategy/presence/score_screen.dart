@@ -206,6 +206,7 @@ class _ScoreState extends State<_Score> {
                     {'bucket': one['on'], 'value': shareOf(one['value'])!.toStringAsFixed(1)},
                 ],
                 decimals: 1,
+                unit: strings('metric.pointsUnit'),
                 grain: 'day',
               ),
             ),

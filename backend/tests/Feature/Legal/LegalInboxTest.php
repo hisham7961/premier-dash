@@ -484,7 +484,8 @@ final class LegalInboxTest extends TestCase
             ->filter(static fn ($route): bool => $route->methods()[0] === 'GET' && str_ends_with($route->uri(), '/inbox'))
             ->map(static fn ($route): string => $route->uri())->values()->all();
 
-        self::assertSame(['api/v1/legal/inbox'], $inboxes);
+        // What waits for a decision in the strategic center is a list of its own. A legal matter in it opens the legal one.
+        self::assertSame(['api/v1/legal/inbox', 'api/v1/strategy/companies/{entity}/inbox'], $inboxes);
         $this->actingAs($this->person())->getJson('/api/v1/notifications')->assertOk();
         self::assertTrue(class_exists(NotificationDispatcher::class));
     }
