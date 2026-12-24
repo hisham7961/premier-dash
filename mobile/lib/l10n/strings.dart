@@ -9288,7 +9288,8 @@ const Map<String, String> _en = {
   'odoo.inside.by.closed': 'Closed by {name}, {when}',
   'odoo.inside.somebody': 'somebody whose account was removed',
   'odoo.inside.afterClosing': 'Closing it stops the next request. A page of records being read at that moment may still arrive.',
-  'odoo.inside.webOnly': 'Asking for an address, approving, testing and opening it are done on the web, at a desk.',
+  'odoo.inside.webOnly':
+      'Asking for an address, approving, testing and opening it are done on the web, at a desk.',
   'odoo.inside.close': 'Close now',
   'odoo.inside.withdraw': 'Withdraw the request',
   'odoo.inside.closeGo': 'Close it',
@@ -24338,7 +24339,8 @@ const Map<String, String> _ar = {
   'odoo.inside.state.approved': 'معتمد ولم يُختبر',
   'odoo.inside.state.tested': 'اختُبر ولم يُفتح',
   'odoo.inside.state.open': 'مفتوح',
-  'odoo.inside.serverOff': 'لا يسمح هذا الخادم بأي عنوان داخل شبكة خاصة، ولا يسمح به إلا ملف إعداداته.',
+  'odoo.inside.serverOff':
+      'لا يسمح هذا الخادم بأي عنوان داخل شبكة خاصة، ولا يسمح به إلا ملف إعداداته.',
   'odoo.inside.nothingOpen': 'لا يوجد عنوان مفتوح داخل شبكة خاصة لهذا الحساب.',
   'odoo.inside.leadsTo': 'يقود {host} إلى {addresses}',
   'odoo.inside.by.requested': 'طلبه {name}، {when}',
@@ -24346,12 +24348,14 @@ const Map<String, String> _ar = {
   'odoo.inside.by.opened': 'فتحه {name}، {when}',
   'odoo.inside.by.closed': 'أغلقه {name}، {when}',
   'odoo.inside.somebody': 'شخص أُزيل حسابه',
-  'odoo.inside.afterClosing': 'يوقف الإغلاق الطلب التالي. وقد تصل صفحة سجلات كانت تُقرأ في تلك اللحظة.',
+  'odoo.inside.afterClosing':
+      'يوقف الإغلاق الطلب التالي. وقد تصل صفحة سجلات كانت تُقرأ في تلك اللحظة.',
   'odoo.inside.webOnly': 'طلب العنوان واعتماده واختباره وفتحه يتم من الويب، على المكتب.',
   'odoo.inside.close': 'إغلاق الآن',
   'odoo.inside.withdraw': 'سحب الطلب',
   'odoo.inside.closeGo': 'إغلاق',
-  'odoo.inside.closeConfirm': 'سيُرفض الطلب التالي للحساب {name} إلى هذا العنوان. ويبقى الحساب ومفتاحه وكل ما نُسخ كما هو.',
+  'odoo.inside.closeConfirm':
+      'سيُرفض الطلب التالي للحساب {name} إلى هذا العنوان. ويبقى الحساب ومفتاحه وكل ما نُسخ كما هو.',
   'odoo.lastAsked': 'آخر قراءة أو اختبار {when}',
   'odoo.inARow': '{n} إخفاقاً متتالياً',
   'odoo.inARowOne': 'إخفاق واحد',
