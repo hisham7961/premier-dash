@@ -188,7 +188,7 @@ final class PortfolioTest extends TestCase
     #[Test]
     public function where_companies_meet_is_told_out_of_what_each_reader_may_see_of_both(): void
     {
-        $this->profile($this->ours, self::aShop());
+        $this->profile($this->ours, [...self::aShop(), Section::IDENTITY => [self::said('identity:model', ['codes' => ['sells_goods']])]]);
         $this->profile($this->ownBooks, [...self::aShop(), Section::MARKETS => [self::said('market:1', ['country' => 'KW', 'state' => 'present'])]]);
         foreach ([$this->ours, $this->ownBooks] as $company) {
             $this->unattended($company, function () use ($company): void {
@@ -204,6 +204,9 @@ final class PortfolioTest extends TestCase
         $told = $this->getJson($this->group('ground', $this->ours, $this->ownBooks, $this->twoBooks))->assertOk()->json('data');
         $this->assertEqualsCanonicalizing(['same_market', 'same_activity', 'same_supply'], array_column($told['findings'], 'kind'));
         $this->assertSame([(int) $this->twoBooks->id], array_column($told['not_known'], 'company_id'));
+        // What people named has both of its names, and a kind of business is told in words and not by its code.
+        $this->assertSame('بيع مستحضرات التجميل', collect($told['findings'])->firstWhere('kind', 'same_activity')['name_ar']);
+        $this->assertSame([['sells_goods', 'Sells goods', 'بيع البضائع']], array_map(static fn (array $one): array => [$one['key'], $one['name'], $one['name_ar']], $told['groups']['model']));
         $this->assertSame([], $this->getJson($this->group('ground', $this->ours))->assertOk()->json('data.findings'));
     }
 

@@ -1,0 +1,1744 @@
+{
+ "data": {
+  "state": "told",
+  "said": {
+   "key": "strategy_group.reports.only_these",
+   "text": "Only finished reports of a group say what companies come to together, and each says which companies it holds.",
+   "text_ar": "لا يقول ما تبلغه الشركات معاً إلا تقرير مجموعة مكتمل، ويذكر كل تقرير الشركات التي فيه."
+  },
+  "reports": [
+   {
+    "id": 2,
+    "kind": {
+     "code": "combined",
+     "en": "Combined view",
+     "ar": "عرض مجمّع"
+    },
+    "reach": {
+     "code": "group",
+     "en": "The whole group",
+     "ar": "المجموعة كاملة"
+    },
+    "period": {
+     "from": "2026-01-01",
+     "to": "2026-03-31"
+    },
+    "currency": "KWD",
+    "is_complete": true,
+    "is_reconciled": true,
+    "finished_at": "2026-04-10T09:00:00+00:00",
+    "group": {
+     "id": 1,
+     "name": "Fixture group",
+     "name_ar": "مجموعة تجريبية"
+    },
+    "totals": [
+     {
+      "what": {
+       "code": "assets",
+       "en": "Assets",
+       "ar": "الأصول"
+      },
+      "all": {
+       "state": "ok",
+       "value": "6109.700",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6109.7"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "6109.700",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6109.7"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "liabilities",
+       "en": "Liabilities",
+       "ar": "الالتزامات"
+      },
+      "all": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "equity",
+       "en": "Equity",
+       "ar": "حقوق الملكية"
+      },
+      "all": {
+       "state": "ok",
+       "value": "5467.900",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "5467.9"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "5467.900",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "5467.9"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "net_worth",
+       "en": "Net worth",
+       "ar": "صافي الأصول"
+      },
+      "all": {
+       "state": "ok",
+       "value": "6109.700",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6109.7"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "6109.700",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6109.7"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "income",
+       "en": "Income",
+       "ar": "الإيرادات"
+      },
+      "all": {
+       "state": "ok",
+       "value": "873.800",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "873.8"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "873.800",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "873.8"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "gross_profit",
+       "en": "Gross profit",
+       "ar": "مجمل الربح"
+      },
+      "all": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "worked_out_from_an_unknown",
+       "detail": "No cost of sales was entered in these books in this period, so there is no gross profit to state.",
+       "detail_ar": "لم تُسجل في هذه الدفاتر أي تكلفة مبيعات في هذه الفترة، فلا يوجد مجمل ربح يُذكر."
+      },
+      "companies": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "worked_out_from_an_unknown",
+       "detail": "No cost of sales was entered in these books in this period, so there is no gross profit to state.",
+       "detail_ar": "لم تُسجل في هذه الدفاتر أي تكلفة مبيعات في هذه الفترة، فلا يوجد مجمل ربح يُذكر."
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "expenses",
+       "en": "Expenses",
+       "ar": "المصروفات"
+      },
+      "all": {
+       "state": "ok",
+       "value": "232.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "232"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "232.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "232"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "result",
+       "en": "Result",
+       "ar": "النتيجة"
+      },
+      "all": {
+       "state": "ok",
+       "value": "641.800",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "641.8"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "641.800",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "641.8"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     }
+    ],
+    "owners": null,
+    "reconciliation": {
+     "is_reconciled": true,
+     "measures": [
+      {
+       "measure": {
+        "code": "assets",
+        "en": "Assets",
+        "ar": "الأصول"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "6109.700",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "6109.7"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "6109.700",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "6109.7"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      },
+      {
+       "measure": {
+        "code": "liabilities",
+        "en": "Liabilities",
+        "ar": "الالتزامات"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      },
+      {
+       "measure": {
+        "code": "equity",
+        "en": "Equity",
+        "ar": "حقوق الملكية"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "5469.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "5469"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "-1.100",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "-1.1"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "5467.900",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "5467.9"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      },
+      {
+       "measure": {
+        "code": "result",
+        "en": "Result",
+        "ar": "النتيجة"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "640.700",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "640.7"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "1.100",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "1.1"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "641.800",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "641.8"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      }
+     ],
+     "balance": {
+      "assets": {
+       "state": "ok",
+       "value": "6109.700",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6109.7"
+       }
+      },
+      "liabilities": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "net_worth": {
+       "state": "ok",
+       "value": "6109.700",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6109.7"
+       }
+      },
+      "difference": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "state": {
+       "code": "agrees",
+       "en": "Agrees",
+       "ar": "متطابق"
+      },
+      "reasons": []
+     },
+     "lines": {
+      "checked": 6,
+      "off": 0,
+      "state": {
+       "code": "agrees",
+       "en": "Agrees",
+       "ar": "متطابق"
+      }
+     },
+     "companies": [
+      {
+       "company": {
+        "id": 1,
+        "name": "First Company",
+        "currency": "KWD",
+        "connection": {
+         "id": 1,
+         "name": "Test"
+        }
+       },
+       "books_out_by": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "moved_since": [],
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       }
+      },
+      {
+       "company": {
+        "id": 3,
+        "name": "Beta First Company",
+        "currency": "SAR",
+        "connection": {
+         "id": 2,
+         "name": "Second account"
+        }
+       },
+       "books_out_by": {
+        "state": "ok",
+        "value": "0.00",
+        "currency": "SAR",
+        "decimals": 2,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "moved_since": [],
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       }
+      },
+      {
+       "company": {
+        "id": 4,
+        "name": "Beta Second Company",
+        "currency": "USD",
+        "connection": {
+         "id": 2,
+         "name": "Second account"
+        }
+       },
+       "books_out_by": {
+        "state": "ok",
+        "value": "0.00",
+        "currency": "USD",
+        "decimals": 2,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "moved_since": [],
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       }
+      }
+     ]
+    },
+    "coverage": {
+     "is_complete": true,
+     "accounts": {
+      "by": "accounts",
+      "count": 12,
+      "placed": 12
+     },
+     "pairs": 0,
+     "notes": [
+      {
+       "code": "closing_rate_is_older",
+       "en": "No rate of 31 March 2026 is on record to turn SAR into KWD. The last one before it was used, of 1 March 2026.",
+       "ar": "لا يوجد سعر صرف مسجل من SAR إلى KWD ليوم 31 مارس 2026. استُخدم آخر سعر قبله، وهو سعر 1 مارس 2026."
+      },
+      {
+       "code": "closing_rate_is_older",
+       "en": "No rate of 31 March 2026 is on record to turn USD into KWD. The last one before it was used, of 1 March 2026.",
+       "ar": "لا يوجد سعر صرف مسجل من USD إلى KWD ليوم 31 مارس 2026. استُخدم آخر سعر قبله، وهو سعر 1 مارس 2026."
+      },
+      {
+       "code": "entries_are_found_by_their_contact",
+       "en": "Loans, dividends and other entries between these companies are found by the contact on each line. An entry without a contact is not found, nor are goods that were delivered and are on no invoice yet. The cost of goods, depreciation on accounts of that type in Odoo and exchange differences on what is owed are each company's own, and stay in the report.",
+       "ar": "تُعرف القروض وتوزيعات الأرباح وسائر القيود بين هذه الشركات من جهة الاتصال المذكورة في كل سطر. القيد الذي لا يذكر جهة لا يُعثر عليه، وكذلك البضائع التي سُلّمت وليست على فاتورة بعد. أما تكلفة البضائع، والإهلاك على الحسابات التي نوعها في أودو «الإهلاك»، وفروق الصرف على ما هو مستحق، فتخص كل شركة وحدها وتبقى في التقرير."
+      },
+      {
+       "code": "no_contact_recognised",
+       "en": "No contact in the books of First Company, Beta First Company and Beta Second Company was recognised as another company of the group. If they deal with each other, give the contact in Odoo the name or the tax number of that company.",
+       "ar": "لم يُتعرف في دفاتر First Company وBeta First Company وBeta Second Company على أي جهة اتصال هي شركة أخرى من المجموعة. إن كانت بينها معاملات، فأعطِ الجهة في أودو اسم تلك الشركة أو رقمها الضريبي."
+      },
+      {
+       "code": "it_is_no_consolidation",
+       "en": "This is a combined view for running the business. It is not a consolidated financial statement.",
+       "ar": "هذا عرض مجمّع لإدارة الأعمال، وليس قوائم مالية موحدة."
+      }
+     ]
+    },
+    "said": {
+     "key": "strategy_group.reports.management",
+     "text": "Books of several companies laid together for management. It is no consolidation by the accounting standard.",
+     "text_ar": "دفاتر عدة شركات ضُم بعضها إلى بعض للإدارة. وليس توحيداً وفق المعيار المحاسبي."
+    },
+    "company_ids": [
+     7,
+     11
+    ],
+    "in_part_ids": [
+     11
+    ],
+    "not_in_it_ids": []
+   },
+   {
+    "id": 1,
+    "kind": {
+     "code": "formal",
+     "en": "Formal consolidation",
+     "ar": "توحيد رسمي"
+    },
+    "reach": {
+     "code": "group",
+     "en": "The whole group",
+     "ar": "المجموعة كاملة"
+    },
+    "period": {
+     "from": "2026-01-01",
+     "to": "2026-03-31"
+    },
+    "currency": "KWD",
+    "is_complete": false,
+    "is_reconciled": true,
+    "finished_at": "2026-04-10T09:00:00+00:00",
+    "group": {
+     "id": 1,
+     "name": "Fixture group",
+     "name_ar": "مجموعة تجريبية"
+    },
+    "totals": [
+     {
+      "what": {
+       "code": "assets",
+       "en": "Assets",
+       "ar": "الأصول"
+      },
+      "all": {
+       "state": "ok",
+       "value": "6003.100",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6003.1"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "6003.100",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6003.1"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "liabilities",
+       "en": "Liabilities",
+       "ar": "الالتزامات"
+      },
+      "all": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "equity",
+       "en": "Equity",
+       "ar": "حقوق الملكية"
+      },
+      "all": {
+       "state": "ok",
+       "value": "5385.900",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "5385.9"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "5385.900",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "5385.9"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "net_worth",
+       "en": "Net worth",
+       "ar": "صافي الأصول"
+      },
+      "all": {
+       "state": "ok",
+       "value": "6003.100",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6003.1"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "6003.100",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6003.1"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "income",
+       "en": "Income",
+       "ar": "الإيرادات"
+      },
+      "all": {
+       "state": "ok",
+       "value": "849.200",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "849.2"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "849.200",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "849.2"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "gross_profit",
+       "en": "Gross profit",
+       "ar": "مجمل الربح"
+      },
+      "all": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "worked_out_from_an_unknown",
+       "detail": "No cost of sales was entered in these books in this period, so there is no gross profit to state.",
+       "detail_ar": "لم تُسجل في هذه الدفاتر أي تكلفة مبيعات في هذه الفترة، فلا يوجد مجمل ربح يُذكر."
+      },
+      "companies": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "worked_out_from_an_unknown",
+       "detail": "No cost of sales was entered in these books in this period, so there is no gross profit to state.",
+       "detail_ar": "لم تُسجل في هذه الدفاتر أي تكلفة مبيعات في هذه الفترة، فلا يوجد مجمل ربح يُذكر."
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "expenses",
+       "en": "Expenses",
+       "ar": "المصروفات"
+      },
+      "all": {
+       "state": "ok",
+       "value": "232.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "232"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "232.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "232"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     },
+     {
+      "what": {
+       "code": "result",
+       "en": "Result",
+       "ar": "النتيجة"
+      },
+      "all": {
+       "state": "ok",
+       "value": "617.200",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "617.2"
+       }
+      },
+      "companies": {
+       "state": "ok",
+       "value": "617.200",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "617.2"
+       }
+      },
+      "adjustments": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "eliminations": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      }
+     }
+    ],
+    "owners": {
+     "result": {
+      "group": {
+       "state": "ok",
+       "value": "598.680",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "598.68"
+       }
+      },
+      "outside": {
+       "state": "ok",
+       "value": "18.520",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "18.52"
+       }
+      }
+     },
+     "net_worth": {
+      "group": {
+       "state": "ok",
+       "value": "5923.800",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "5923.8"
+       }
+      },
+      "outside": {
+       "state": "ok",
+       "value": "79.300",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "79.3"
+       }
+      }
+     }
+    },
+    "reconciliation": {
+     "is_reconciled": true,
+     "measures": [
+      {
+       "measure": {
+        "code": "assets",
+        "en": "Assets",
+        "ar": "الأصول"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "6003.100",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "6003.1"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "6003.100",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "6003.1"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      },
+      {
+       "measure": {
+        "code": "liabilities",
+        "en": "Liabilities",
+        "ar": "الالتزامات"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      },
+      {
+       "measure": {
+        "code": "equity",
+        "en": "Equity",
+        "ar": "حقوق الملكية"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "5387.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "5387"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "-1.100",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "-1.1"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "5385.900",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "5385.9"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      },
+      {
+       "measure": {
+        "code": "result",
+        "en": "Result",
+        "ar": "النتيجة"
+       },
+       "companies": {
+        "state": "ok",
+        "value": "616.100",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "616.1"
+        }
+       },
+       "translation": {
+        "state": "ok",
+        "value": "1.100",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "1.1"
+        }
+       },
+       "eliminations": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "adjustments": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "consolidated": {
+        "state": "ok",
+        "value": "617.200",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "617.2"
+        }
+       },
+       "difference": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       },
+       "reasons": []
+      }
+     ],
+     "balance": {
+      "assets": {
+       "state": "ok",
+       "value": "6003.100",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6003.1"
+       }
+      },
+      "liabilities": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "net_worth": {
+       "state": "ok",
+       "value": "6003.100",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "6003.1"
+       }
+      },
+      "difference": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "exact": "0"
+       }
+      },
+      "state": {
+       "code": "agrees",
+       "en": "Agrees",
+       "ar": "متطابق"
+      },
+      "reasons": []
+     },
+     "lines": {
+      "checked": 8,
+      "off": 0,
+      "state": {
+       "code": "agrees",
+       "en": "Agrees",
+       "ar": "متطابق"
+      }
+     },
+     "companies": [
+      {
+       "company": {
+        "id": 1,
+        "name": "First Company",
+        "currency": "KWD",
+        "connection": {
+         "id": 1,
+         "name": "Test"
+        }
+       },
+       "books_out_by": {
+        "state": "ok",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "moved_since": [],
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       }
+      },
+      {
+       "company": {
+        "id": 3,
+        "name": "Beta First Company",
+        "currency": "SAR",
+        "connection": {
+         "id": 2,
+         "name": "Second account"
+        }
+       },
+       "books_out_by": {
+        "state": "ok",
+        "value": "0.00",
+        "currency": "SAR",
+        "decimals": 2,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "moved_since": [],
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       }
+      },
+      {
+       "company": {
+        "id": 4,
+        "name": "Beta Second Company",
+        "currency": "USD",
+        "connection": {
+         "id": 2,
+         "name": "Second account"
+        }
+       },
+       "books_out_by": {
+        "state": "ok",
+        "value": "0.00",
+        "currency": "USD",
+        "decimals": 2,
+        "meta": {
+         "exact": "0"
+        }
+       },
+       "moved_since": [],
+       "state": {
+        "code": "agrees",
+        "en": "Agrees",
+        "ar": "متطابق"
+       }
+      }
+     ]
+    },
+    "coverage": {
+     "is_complete": false,
+     "accounts": {
+      "by": "accounts",
+      "count": 12,
+      "placed": 12
+     },
+     "pairs": 0,
+     "notes": [
+      {
+       "code": "closing_rate_is_older",
+       "en": "No rate of 31 March 2026 is on record to turn SAR into KWD. The last one before it was used, of 1 March 2026.",
+       "ar": "لا يوجد سعر صرف مسجل من SAR إلى KWD ليوم 31 مارس 2026. استُخدم آخر سعر قبله، وهو سعر 1 مارس 2026."
+      },
+      {
+       "code": "closing_rate_is_older",
+       "en": "No rate of 31 March 2026 is on record to turn USD into KWD. The last one before it was used, of 1 March 2026.",
+       "ar": "لا يوجد سعر صرف مسجل من USD إلى KWD ليوم 31 مارس 2026. استُخدم آخر سعر قبله، وهو سعر 1 مارس 2026."
+      },
+      {
+       "code": "entries_are_found_by_their_contact",
+       "en": "Loans, dividends and other entries between these companies are found by the contact on each line. An entry without a contact is not found, nor are goods that were delivered and are on no invoice yet. The cost of goods, depreciation on accounts of that type in Odoo and exchange differences on what is owed are each company's own, and stay in the report.",
+       "ar": "تُعرف القروض وتوزيعات الأرباح وسائر القيود بين هذه الشركات من جهة الاتصال المذكورة في كل سطر. القيد الذي لا يذكر جهة لا يُعثر عليه، وكذلك البضائع التي سُلّمت وليست على فاتورة بعد. أما تكلفة البضائع، والإهلاك على الحسابات التي نوعها في أودو «الإهلاك»، وفروق الصرف على ما هو مستحق، فتخص كل شركة وحدها وتبقى في التقرير."
+      },
+      {
+       "code": "no_contact_recognised",
+       "en": "No contact in the books of First Company, Beta First Company and Beta Second Company was recognised as another company of the group. If they deal with each other, give the contact in Odoo the name or the tax number of that company.",
+       "ar": "لم يُتعرف في دفاتر First Company وBeta First Company وBeta Second Company على أي جهة اتصال هي شركة أخرى من المجموعة. إن كانت بينها معاملات، فأعطِ الجهة في أودو اسم تلك الشركة أو رقمها الضريبي."
+      }
+     ]
+    },
+    "said": {
+     "key": "strategy_group.reports.formal",
+     "text": "A consolidation by the accounting standard: dealings between the companies are taken out and the shares of other owners are shown apart.",
+     "text_ar": "توحيد وفق المعيار المحاسبي: تُستبعد التعاملات بين الشركات وتظهر حصص الملاك الآخرين وحدها."
+    },
+    "company_ids": [
+     7,
+     9,
+     11
+    ],
+    "in_part_ids": [],
+    "not_in_it_ids": []
+   }
+  ]
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

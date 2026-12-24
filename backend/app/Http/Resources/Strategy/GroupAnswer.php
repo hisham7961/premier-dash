@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Strategy;
 
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Intelligence\Feasibility\ProjectCase;
 use App\Domain\Intelligence\Feasibility\ProjectFigures;
 use App\Domain\Strategy\Center\GroupInView;
@@ -48,10 +49,22 @@ final class GroupAnswer
 
         return [
             'id' => (int) $one->id, 'company_id' => (int) $one->legal_entity_id, 'title' => $one->title, 'language' => $one->language, 'act' => $one->act, 'subject' => $one->subject,
-            'country' => $one->country, 'activity' => $one->activity, 'state' => $one->state, 'version' => $one->version, 'begins_in' => $in->beginsIn($one),
+            'country' => $one->country, 'activity' => $one->activity, 'activity_named' => self::activity($one->activity), 'state' => $one->state, 'version' => $one->version, 'begins_in' => $in->beginsIn($one),
             'need' => $in->need, 'need_at_worst' => $in->most, 'rests_on' => $in->restsOn($one), 'has_plan' => $one->plan !== null,
             'figures' => $in->figures === null ? null : self::figures($in->figures),
         ];
+    }
+
+    /**
+     * An activity of the list by its two names, and one somebody wrote as it was written.
+     *
+     * @return array{name: string, name_ar: ?string}|null
+     */
+    private static function activity(?string $said): ?array
+    {
+        $known = $said === null ? null : ActivityRegistry::get($said);
+
+        return $said === null ? null : ['name' => $known->label ?? $said, 'name_ar' => $known?->labelAr];
     }
 
     /** @return array<string, mixed> */

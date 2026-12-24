@@ -1,0 +1,177 @@
+{
+ "data": {
+  "groups": {
+   "country": [
+    {
+     "key": "KW",
+     "name": "KW",
+     "company_ids": [
+      7,
+      9
+     ],
+     "name_ar": null
+    },
+    {
+     "key": "OM",
+     "name": "OM",
+     "company_ids": [
+      7,
+      12
+     ],
+     "name_ar": null
+    }
+   ],
+   "activity": [
+    {
+     "key": "cosmetics retail",
+     "name": "Cosmetics retail",
+     "company_ids": [
+      7,
+      9
+     ],
+     "name_ar": "بيع مستحضرات التجميل"
+    }
+   ],
+   "model": [
+    {
+     "key": "sells_goods",
+     "name": "Sells goods",
+     "name_ar": "بيع البضائع",
+     "company_ids": [
+      7,
+      9
+     ]
+    }
+   ]
+  },
+  "findings": [
+   {
+    "kind": "same_market",
+    "reads_as": "chance",
+    "said": {
+     "key": "strategy_group.ground.same_market",
+     "text": "These companies sell in the same country.",
+     "text_ar": "تبيع هذه الشركات في البلد نفسه."
+    },
+    "company_ids": [
+     7,
+     9
+    ],
+    "country": "KW"
+   },
+   {
+    "kind": "both_would_open",
+    "reads_as": "double",
+    "said": {
+     "key": "x",
+     "text": "These companies plan to enter the same country, each by itself.",
+     "text_ar": "تخطط هاتان الشركتان لدخول البلد نفسه، كل منهما وحدها."
+    },
+    "company_ids": [
+     7,
+     12
+    ],
+    "country": "OM"
+   },
+   {
+    "kind": "same_activity",
+    "reads_as": "spread",
+    "said": {
+     "key": "strategy_group.ground.same_activity",
+     "text": "These companies do the same kind of business.",
+     "text_ar": "تمارس هذه الشركات النوع نفسه من الأعمال."
+    },
+    "company_ids": [
+     7,
+     9
+    ],
+    "country": null,
+    "name": "Cosmetics retail",
+    "name_ar": "بيع مستحضرات التجميل"
+   },
+   {
+    "kind": "same_supply",
+    "reads_as": "dependency",
+    "said": {
+     "key": "strategy_group.ground.same_supply",
+     "text": "These companies buy from the same supplier.",
+     "text_ar": "تشتري هذه الشركات من المورّد نفسه."
+    },
+    "company_ids": [
+     7,
+     9
+    ],
+    "country": null,
+    "name": "Bahar Supplies",
+    "name_ar": null
+   }
+  ],
+  "not_known": [
+   {
+    "company_id": 11,
+    "said": {
+     "key": "strategy_group.ground.no_profile",
+     "text": "No profile of this company is approved, so nothing is known of its markets and activities.",
+     "text_ar": "لم يُعتمد ملف لهذه الشركة، فلا يُعرف شيء عن أسواقها وأنشطتها."
+    }
+   },
+   {
+    "company_id": 12,
+    "said": {
+     "key": "strategy_group.ground.no_profile",
+     "text": "No profile of this company is approved, so nothing is known of its markets and activities.",
+     "text_ar": "لم يُعتمد ملف لهذه الشركة، فلا يُعرف شيء عن أسواقها وأنشطتها."
+    }
+   }
+  ]
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

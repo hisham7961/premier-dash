@@ -6,10 +6,12 @@ namespace Tests\Feature\Strategy\Group;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Group\GroupInTheCenter;
 use App\Models\LegalEntity;
+use App\Models\StrategyCapitalOption;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,6 +41,7 @@ final class CapitalOnTheSurfacesTest extends TestCase
         $this->assertSame([2, 'plain'], [$told['cards'][0]->count, $told['cards'][0]->state]);
         $this->assertSame([[$id, '2026-07-10', '2026-09-01', true]], [[$told['waits'][0]->recordId, $told['waits'][0]->since, $told['waits'][0]->dueOn, $told['waits'][0]->isTheirs]]);
         $this->assertSame('/strategy/capital-options/'.$id, $told['found'][1]->link);
+        $this->assertSame("/strategy/capital-options/{$id}?entity={$this->ours->id}", RecordPage::about(StrategyCapitalOption::query()->withoutGlobalScopes()->findOrFail($id)));
         $this->assertCount(2, $told['brief']->facts);
         $this->assertSame([P::STRATEGY_VIEW_FINANCE], $told['brief']->facts[0]->needs);
         // 1,000 and 500 in one currency.

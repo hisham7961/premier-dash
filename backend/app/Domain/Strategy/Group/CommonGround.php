@@ -100,9 +100,12 @@ final readonly class CommonGround
         $groups = [];
 
         foreach ($stands as $id => $one) {
-            foreach ($one[$by] as $name) {
-                $key = $by === 'activities' ? WhereItStands::fold($name) : $name;
-                $groups[$key] ??= ['key' => $key, 'name' => $name, 'company_ids' => []];
+            foreach ($one[$by] as $named) {
+                // A country is its code, and every client has its name.
+                $named = is_array($named) ? $named : ['key' => $named, 'name' => $named, 'name_ar' => null];
+                $key = $named['key'] ?? WhereItStands::fold($named['name']);
+                $groups[$key] ??= ['key' => $key, 'name' => $named['name'], 'name_ar' => $named['name_ar'], 'company_ids' => []];
+                $groups[$key]['name_ar'] ??= $named['name_ar'];
                 $groups[$key]['company_ids'] = array_values(array_unique([...$groups[$key]['company_ids'], $id]));
             }
         }
@@ -142,7 +145,7 @@ final readonly class CommonGround
     private static function activities(array $stands): array
     {
         return array_values(array_map(
-            static fn (array $one): array => self::finding('same_activity', $one['company_ids'], null, ['name' => $one['name']]),
+            static fn (array $one): array => self::finding('same_activity', $one['company_ids'], null, ['name' => $one['name'], 'name_ar' => $one['name_ar']]),
             array_filter(self::grouped($stands, 'activities'), static fn (array $one): bool => count($one['company_ids']) > 1),
         ));
     }

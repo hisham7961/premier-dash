@@ -1,0 +1,988 @@
+{
+ "data": {
+  "id": 2,
+  "kind": "comparison",
+  "name": "توزيع رأس المال للنصف الثاني",
+  "language": "ar",
+  "state": "proposed",
+  "state_said": {
+   "key": "strategy_group.records.states.proposed",
+   "text": "Proposed",
+   "text_ar": "مقترح"
+  },
+  "version": 2,
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "written_by": "Mariam Al Saleh",
+  "written_at": "2026-07-10T09:00:00+00:00",
+  "changed_at": "2026-07-10T09:00:00+00:00",
+  "next": [
+   "draft",
+   "set_aside"
+  ],
+  "may_be_written": false,
+  "content": {
+   "note": null,
+   "weights": [],
+   "currency": "KWD",
+   "rates_on": null,
+   "available": "45000",
+   "option_ids": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "worked": {
+   "currency": "KWD",
+   "available": "45000",
+   "rates_on": "2026-07-10",
+   "is_cut": false,
+   "criteria": [
+    {
+     "key": "worth",
+     "said": {
+      "key": "strategy_group.capital.score.parts.worth",
+      "text": "What it is worth",
+      "text_ar": "ما قيمته"
+     },
+     "how": {
+      "key": "strategy_group.capital.score.how.worth",
+      "text": "Net present value over what the plan takes. Half as much again is 100, half of it lost is 0.",
+      "text_ar": "صافي القيمة الحالية إلى ما تحتاجه الخطة. نصفه ربحاً يساوي 100، وخسارة نصفه تساوي 0."
+     }
+    },
+    {
+     "key": "worst_case",
+     "said": {
+      "key": "strategy_group.capital.score.parts.worst_case",
+      "text": "If it goes worse",
+      "text_ar": "إن ساءت الأمور"
+     },
+     "how": {
+      "key": "strategy_group.capital.score.how.worst_case",
+      "text": "Net present value of the worse case over what the plan takes. Nothing lost is 100, everything lost is 0.",
+      "text_ar": "صافي القيمة الحالية في الحالة الأسوأ إلى ما تحتاجه الخطة. عدم الخسارة يساوي 100، وخسارة الكل تساوي 0."
+     }
+    },
+    {
+     "key": "payback",
+     "said": {
+      "key": "strategy_group.capital.score.parts.payback",
+      "text": "How soon it is paid back",
+      "text_ar": "متى يُسترد"
+     },
+     "how": {
+      "key": "strategy_group.capital.score.how.payback",
+      "text": "Within a year is 100, after five years 0.",
+      "text_ar": "خلال سنة يساوي 100، وبعد خمس سنوات 0."
+     }
+    },
+    {
+     "key": "certainty",
+     "said": {
+      "key": "strategy_group.capital.score.parts.certainty",
+      "text": "How sure the amounts are",
+      "text_ar": "مدى التأكد من المبالغ"
+     },
+     "how": {
+      "key": "strategy_group.capital.score.how.certainty",
+      "text": "How the amounts are known: checked 100, offered 75, seen in public 50, assumed 0.",
+      "text_ar": "كيف عُرفت المبالغ: مطابَق 100، معروض 75، مرصود علناً 50، مفترض 0."
+     }
+    },
+    {
+     "key": "law",
+     "said": {
+      "key": "strategy_group.capital.score.parts.law",
+      "text": "What the law allows",
+      "text_ar": "ما يسمح به القانون"
+     },
+     "how": {
+      "key": "strategy_group.capital.score.how.law",
+      "text": "Nothing in the way 100, looked into in part 50, not allowed 0.",
+      "text_ar": "لا مانع 100، بُحث جزئياً 50، غير مسموح 0."
+     }
+    }
+   ],
+   "rows": [
+    {
+     "option": {
+      "id": 3,
+      "company_id": 11,
+      "title": "مستودع في جبل علي",
+      "language": "ar",
+      "act": "grow",
+      "subject": "place",
+      "country": "AE",
+      "activity": null,
+      "state": "asked",
+      "version": 2,
+      "begins_in": "2026-09",
+      "need": {
+       "state": "estimated",
+       "value": "250333.00",
+       "currency": "AED",
+       "decimals": 2,
+       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+       "meta": {
+        "number": 0,
+        "month": null
+       }
+      },
+      "need_at_worst": {
+       "state": "estimated",
+       "value": "305332.00",
+       "currency": "AED",
+       "decimals": 2,
+       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+       "meta": {
+        "number": 3,
+        "month": "2026-11-01"
+       }
+      },
+      "rests_on": {
+       "quoted": 1,
+       "observed": 1,
+       "assumed": 1
+      },
+      "has_plan": true,
+      "figures": {
+       "best": {
+        "outlay": {
+         "state": "estimated",
+         "value": "240000.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "net_cash": {
+         "state": "estimated",
+         "value": "331958.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "profit": {
+         "state": "estimated",
+         "value": "475958.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "payback": {
+         "state": "estimated",
+         "value": "9.89",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "number": 10,
+          "month": "2027-06-01",
+          "first_back_in": 10
+         }
+        },
+        "return_on_investment": {
+         "state": "estimated",
+         "value": "138.32",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "npv": {
+         "state": "estimated",
+         "value": "284485.26",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "discount_rate": {
+           "percent": "9",
+           "source": "Bank offer of June",
+           "on": "2026-06-20"
+          }
+         }
+        },
+        "irr": {
+         "state": "estimated",
+         "value": "168.99",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "sign_changes": 1,
+          "precision": "0.01",
+          "rates": [
+           "168.99"
+          ]
+         }
+        }
+       },
+       "base": {
+        "outlay": {
+         "state": "estimated",
+         "value": "240000.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "net_cash": {
+         "state": "estimated",
+         "value": "225008.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "profit": {
+         "state": "estimated",
+         "value": "369008.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "payback": {
+         "state": "estimated",
+         "value": "12.11",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "number": 13,
+          "month": "2027-09-01",
+          "first_back_in": 13
+         }
+        },
+        "return_on_investment": {
+         "state": "estimated",
+         "value": "93.75",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "npv": {
+         "state": "estimated",
+         "value": "186254.63",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "discount_rate": {
+           "percent": "9",
+           "source": "Bank offer of June",
+           "on": "2026-06-20"
+          }
+         }
+        },
+        "irr": {
+         "state": "estimated",
+         "value": "105.24",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "sign_changes": 1,
+          "precision": "0.01",
+          "rates": [
+           "105.24"
+          ]
+         }
+        }
+       },
+       "worst": {
+        "outlay": {
+         "state": "estimated",
+         "value": "264000.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "net_cash": {
+         "state": "estimated",
+         "value": "-23742.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "profit": {
+         "state": "estimated",
+         "value": "134658.00",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "payback": {
+         "state": "unavailable",
+         "value": null,
+         "reason": "data_not_available",
+         "detail": "The money does not come back within the months of this plan.",
+         "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة.",
+         "meta": {
+          "why": "never_within_the_plan",
+          "short_by": "23742.00",
+          "first_back_in": null
+         }
+        },
+        "return_on_investment": {
+         "state": "estimated",
+         "value": "-8.99",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+        },
+        "npv": {
+         "state": "estimated",
+         "value": "-50650.56",
+         "currency": "AED",
+         "decimals": 2,
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "discount_rate": {
+           "percent": "9",
+           "source": "Bank offer of June",
+           "on": "2026-06-20"
+          }
+         }
+        },
+        "irr": {
+         "state": "estimated",
+         "value": "-6.58",
+         "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+         "meta": {
+          "sign_changes": 1,
+          "precision": "0.01",
+          "rates": [
+           "-6.58"
+          ]
+         }
+        }
+       }
+      },
+      "activity_named": null
+     },
+     "place": 1,
+     "state": "need_not_known",
+     "said": {
+      "key": "strategy_group.capital.states.need_not_known",
+      "text": "What it takes is not known, so it has no place in the order.",
+      "text_ar": "لا يُعرف كم يحتاج، فلا موضع له في الترتيب."
+     },
+     "because": [],
+     "need": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "missing_exchange_rate",
+      "detail": "No rate from AED to KWD is on record near 2026-07-10.",
+      "detail_ar": "لا يوجد سعر صرف مسجل من AED إلى KWD قرب 2026-07-10."
+     },
+     "left": null,
+     "left_at_worst": null,
+     "score": {
+      "model": "group.capital",
+      "model_version": 1,
+      "value": "84.61",
+      "coverage": "90.00",
+      "parts": [
+       {
+        "key": "worth",
+        "weight": "30",
+        "value": "100.00",
+        "contribution": "33.3333",
+        "missing": null
+       },
+       {
+        "key": "worst_case",
+        "weight": "25",
+        "value": "79.77",
+        "contribution": "22.1583",
+        "missing": null
+       },
+       {
+        "key": "payback",
+        "weight": "20",
+        "value": "99.77",
+        "contribution": "22.1711",
+        "missing": null
+       },
+       {
+        "key": "certainty",
+        "weight": "15",
+        "value": "41.67",
+        "contribution": "6.9450",
+        "missing": null
+       },
+       {
+        "key": "law",
+        "weight": "10",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_core.law.not_permitted",
+         "text": "What the compliance center holds about this is not open to you.",
+         "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+        }
+       }
+      ],
+      "blockers": [],
+      "why_none": null
+     },
+     "law": {
+      "state": "not_permitted",
+      "said": {
+       "key": "strategy_core.law.not_permitted",
+       "text": "What the compliance center holds about this is not open to you.",
+       "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+      },
+      "blockers": [],
+      "conditions": [],
+      "costs": [],
+      "references": [],
+      "as_of": null,
+      "oldest_on": null
+     }
+    },
+    {
+     "option": {
+      "id": 4,
+      "company_id": 12,
+      "title": "تأسيس شركة توزيع في مسقط",
+      "language": "ar",
+      "act": "start",
+      "subject": "company",
+      "country": "OM",
+      "activity": null,
+      "state": "asked",
+      "version": 2,
+      "begins_in": "2026-10",
+      "need": {
+       "state": "estimated",
+       "value": "22000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس"
+      },
+      "need_at_worst": null,
+      "rests_on": {
+       "quoted": 1
+      },
+      "has_plan": false,
+      "figures": null,
+      "activity_named": null
+     },
+     "place": 2,
+     "state": "fits",
+     "said": {
+      "key": "strategy_group.capital.states.fits",
+      "text": "It fits into what is there.",
+      "text_ar": "يتسع له المتاح."
+     },
+     "because": [],
+     "need": {
+      "state": "estimated",
+      "value": "22000.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس",
+      "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس"
+     },
+     "left": {
+      "state": "estimated",
+      "value": "23000.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس",
+      "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس"
+     },
+     "left_at_worst": null,
+     "score": {
+      "model": "group.capital",
+      "model_version": 1,
+      "value": null,
+      "coverage": "15.00",
+      "parts": [
+       {
+        "key": "worth",
+        "weight": "30",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_group.capital.no_plan",
+         "text": "There is no plan by months, only an amount.",
+         "text_ar": "لا توجد خطة شهرية، بل مبلغ فقط."
+        }
+       },
+       {
+        "key": "worst_case",
+        "weight": "25",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_group.capital.no_plan",
+         "text": "There is no plan by months, only an amount.",
+         "text_ar": "لا توجد خطة شهرية، بل مبلغ فقط."
+        }
+       },
+       {
+        "key": "payback",
+        "weight": "20",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_group.capital.no_plan",
+         "text": "There is no plan by months, only an amount.",
+         "text_ar": "لا توجد خطة شهرية، بل مبلغ فقط."
+        }
+       },
+       {
+        "key": "certainty",
+        "weight": "15",
+        "value": "75.00",
+        "contribution": null,
+        "missing": null
+       },
+       {
+        "key": "law",
+        "weight": "10",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_core.law.not_permitted",
+         "text": "What the compliance center holds about this is not open to you.",
+         "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+        }
+       }
+      ],
+      "blockers": [],
+      "why_none": {
+       "key": "strategy_core.score.too_little_known",
+       "text": "Only 15% of what counts is known, and at least 60% is needed for a score.",
+       "text_ar": "لا يُعرف من الأوزان سوى 15%، ولا تُحسب درجة بأقل من 60%."
+      }
+     },
+     "law": {
+      "state": "not_permitted",
+      "said": {
+       "key": "strategy_core.law.not_permitted",
+       "text": "What the compliance center holds about this is not open to you.",
+       "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+      },
+      "blockers": [],
+      "conditions": [],
+      "costs": [],
+      "references": [],
+      "as_of": null,
+      "oldest_on": null
+     }
+    },
+    {
+     "option": {
+      "id": 2,
+      "company_id": 7,
+      "title": "Open in Oman through a distributor",
+      "language": "en",
+      "act": "start",
+      "subject": "market",
+      "country": "OM",
+      "activity": null,
+      "state": "asked",
+      "version": 2,
+      "begins_in": "2026-11",
+      "need": {
+       "state": "estimated",
+       "value": "9000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+      },
+      "need_at_worst": {
+       "state": "estimated",
+       "value": "14000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+      },
+      "rests_on": {
+       "assumed": 1
+      },
+      "has_plan": false,
+      "figures": null,
+      "activity_named": null
+     },
+     "place": 3,
+     "state": "fits",
+     "said": {
+      "key": "strategy_group.capital.states.fits",
+      "text": "It fits into what is there.",
+      "text_ar": "يتسع له المتاح."
+     },
+     "because": [],
+     "need": {
+      "state": "estimated",
+      "value": "9000.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+      "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+     },
+     "left": {
+      "state": "estimated",
+      "value": "14000.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+      "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+     },
+     "left_at_worst": null,
+     "score": {
+      "model": "group.capital",
+      "model_version": 1,
+      "value": null,
+      "coverage": "15.00",
+      "parts": [
+       {
+        "key": "worth",
+        "weight": "30",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_group.capital.no_plan",
+         "text": "There is no plan by months, only an amount.",
+         "text_ar": "لا توجد خطة شهرية، بل مبلغ فقط."
+        }
+       },
+       {
+        "key": "worst_case",
+        "weight": "25",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_group.capital.no_plan",
+         "text": "There is no plan by months, only an amount.",
+         "text_ar": "لا توجد خطة شهرية، بل مبلغ فقط."
+        }
+       },
+       {
+        "key": "payback",
+        "weight": "20",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_group.capital.no_plan",
+         "text": "There is no plan by months, only an amount.",
+         "text_ar": "لا توجد خطة شهرية، بل مبلغ فقط."
+        }
+       },
+       {
+        "key": "certainty",
+        "weight": "15",
+        "value": "0.00",
+        "contribution": null,
+        "missing": null
+       },
+       {
+        "key": "law",
+        "weight": "10",
+        "value": null,
+        "contribution": null,
+        "missing": {
+         "key": "strategy_core.law.not_permitted",
+         "text": "What the compliance center holds about this is not open to you.",
+         "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+        }
+       }
+      ],
+      "blockers": [],
+      "why_none": {
+       "key": "strategy_core.score.too_little_known",
+       "text": "Only 15% of what counts is known, and at least 60% is needed for a score.",
+       "text_ar": "لا يُعرف من الأوزان سوى 15%، ولا تُحسب درجة بأقل من 60%."
+      }
+     },
+     "law": {
+      "state": "not_permitted",
+      "said": {
+       "key": "strategy_core.law.not_permitted",
+       "text": "What the compliance center holds about this is not open to you.",
+       "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+      },
+      "blockers": [],
+      "conditions": [],
+      "costs": [],
+      "references": [],
+      "as_of": null,
+      "oldest_on": null
+     }
+    }
+   ],
+   "taken": {
+    "state": "estimated",
+    "value": "31000.000",
+    "currency": "KWD",
+    "decimals": 3,
+    "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+    "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+   },
+   "spread": {
+    "company": [
+     {
+      "key": "7",
+      "option_ids": [
+       2
+      ],
+      "amount": {
+       "state": "estimated",
+       "value": "9000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+      },
+      "share": "29.0"
+     },
+     {
+      "key": "12",
+      "option_ids": [
+       4
+      ],
+      "amount": {
+       "state": "estimated",
+       "value": "22000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس"
+      },
+      "share": "71.0"
+     }
+    ],
+    "country": [
+     {
+      "key": "OM",
+      "option_ids": [
+       4,
+       2
+      ],
+      "amount": {
+       "state": "estimated",
+       "value": "31000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+      },
+      "share": "100.0"
+     }
+    ],
+    "act": [
+     {
+      "key": "start",
+      "option_ids": [
+       4,
+       2
+      ],
+      "amount": {
+       "state": "estimated",
+       "value": "31000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: offered in writing. Where it is from: عرض مكتب التأسيس Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: عرض مكتوب. مصدره: عرض مكتب التأسيس ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+      },
+      "share": "100.0"
+     }
+    ]
+   },
+   "ties": [
+    {
+     "id": 1,
+     "option_id": 2,
+     "other_option_id": 4,
+     "kind": "depends_on",
+     "said": {
+      "key": "strategy_group.capital.ties.depends_on",
+      "text": "The first waits for the second.",
+      "text_ar": "الأول ينتظر الثاني."
+     },
+     "because": "التوزيع يحتاج الشركة أولا.",
+     "language": "ar"
+    }
+   ],
+   "outside": [],
+   "may_be": [],
+   "over": [
+    {
+     "id": 1,
+     "company_id": 7,
+     "title": "متجر ثانٍ في السالمية",
+     "state": "went_ahead"
+    }
+   ],
+   "said": [
+    {
+     "key": "strategy_group.capital.moves_nothing",
+     "text": "This is a proposal with its reasons. It moves, reserves and pays nothing.",
+     "text_ar": "هذا اقتراح بأسبابه. لا ينقل شيئاً ولا يحجزه ولا يدفعه."
+    },
+    {
+     "key": "strategy_group.capital.not_from_books",
+     "text": "These amounts are what plans and people say it takes. They are no figures of the books.",
+     "text_ar": "هذه المبالغ هي ما تذكره الخطط والأشخاص، وليست أرقاماً من الدفاتر."
+    }
+   ]
+  },
+  "proposal": {
+   "at": "2026-07-10T09:00:00Z",
+   "by": "Mariam Al Saleh",
+   "order": [
+    {
+     "need": "19800.000",
+     "place": 1,
+     "score": "90.28",
+     "state": "fits",
+     "title": "متجر ثانٍ في السالمية",
+     "digest": "c15bc9a5145c60ed1c7dea1bc98e4fd63f0d1a569befded630f0cac6a4cf8f37",
+     "because": [],
+     "version": 2,
+     "coverage": "90.00",
+     "option_id": 1,
+     "company_id": 7
+    },
+    {
+     "need": null,
+     "place": 2,
+     "score": "84.61",
+     "state": "need_not_known",
+     "title": "مستودع في جبل علي",
+     "digest": "1c23e6b6120023ba6f91af4ca6132970f747bb754241987afff8532331a13f4f",
+     "because": [],
+     "version": 2,
+     "coverage": "90.00",
+     "option_id": 3,
+     "company_id": 11
+    },
+    {
+     "need": "22000.000",
+     "place": 3,
+     "score": null,
+     "state": "fits",
+     "title": "تأسيس شركة توزيع في مسقط",
+     "digest": "af3a634015ccd6b37987063f883498ef3ce5d794aff06825633bee5b5765454a",
+     "because": [],
+     "version": 2,
+     "coverage": "15.00",
+     "option_id": 4,
+     "company_id": 12
+    },
+    {
+     "need": "9000.000",
+     "place": 4,
+     "score": null,
+     "state": "too_much",
+     "title": "Open in Oman through a distributor",
+     "digest": "b44681d7311afd10a9108fe7bc8d136da2fa168e1f7d1c51e09f1dcb5aea6438",
+     "because": [],
+     "version": 2,
+     "coverage": "15.00",
+     "option_id": 2,
+     "company_id": 7
+    }
+   ],
+   "weights": {
+    "law": "10",
+    "worth": "30",
+    "payback": "20",
+    "certainty": "15",
+    "worst_case": "25"
+   },
+   "currency": "KWD",
+   "rates_on": "2026-07-10",
+   "available": "45000",
+   "since": [
+    {
+     "option_id": 1,
+     "what": "over"
+    }
+   ]
+  }
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

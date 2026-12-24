@@ -48,6 +48,10 @@ final class CapitalTest extends TestCase
         $stated = $this->postJson($at, self::stated('500', 'KWD', ['amount_high' => '700', 'starts_on' => '2026-10']))->assertCreated()->json('data');
         $this->assertSame(['500.000', '700.000', 'estimated'], [$stated['need']['value'], $stated['need_at_worst']['value'], $stated['need']['state']]);
         $this->getJson($at)->assertOk()->assertJsonPath('meta.total', 2);
+
+        // An activity of the list has its names, and one somebody wrote stays as it was written.
+        $this->postJson($at, [...self::words(), 'activity' => 'retail'])->assertCreated()->assertJsonPath('data.activity_named.name', 'Retail');
+        $this->postJson($at, [...self::words(), 'activity' => 'A thing of ours'])->assertCreated()->assertJsonPath('data.activity_named', ['name' => 'A thing of ours', 'name_ar' => null]);
     }
 
     #[Test]

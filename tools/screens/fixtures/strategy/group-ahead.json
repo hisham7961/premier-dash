@@ -1,0 +1,921 @@
+{
+ "data": {
+  "figure": "ledger_revenue",
+  "title": {
+   "key": "strategy_group.figures.ledger_revenue",
+   "text": "Revenue in the books",
+   "text_ar": "الإيراد في الدفاتر"
+  },
+  "companies": [
+   {
+    "company_id": 7,
+    "state": "told",
+    "until": "2026-06-30",
+    "why_not_added": null,
+    "lines": [
+     {
+      "book": null,
+      "currency": "KWD",
+      "metric": null,
+      "outlook": {
+       "grain": "month",
+       "history": [
+        {
+         "bucket": "2024-07-01",
+         "value": "46460.000000"
+        },
+        {
+         "bucket": "2024-08-01",
+         "value": "43390.000000"
+        },
+        {
+         "bucket": "2024-09-01",
+         "value": "46020.000000"
+        },
+        {
+         "bucket": "2024-10-01",
+         "value": "48650.000000"
+        },
+        {
+         "bucket": "2024-11-01",
+         "value": "45580.000000"
+        },
+        {
+         "bucket": "2024-12-01",
+         "value": "48210.000000"
+        },
+        {
+         "bucket": "2025-01-01",
+         "value": "50840.000000"
+        },
+        {
+         "bucket": "2025-02-01",
+         "value": "47770.000000"
+        },
+        {
+         "bucket": "2025-03-01",
+         "value": "50400.000000"
+        },
+        {
+         "bucket": "2025-04-01",
+         "value": "53030.000000"
+        },
+        {
+         "bucket": "2025-05-01",
+         "value": "49960.000000"
+        },
+        {
+         "bucket": "2025-06-01",
+         "value": "52590.000000"
+        },
+        {
+         "bucket": "2025-07-01",
+         "value": "55220.000000"
+        },
+        {
+         "bucket": "2025-08-01",
+         "value": "52150.000000"
+        },
+        {
+         "bucket": "2025-09-01",
+         "value": "54780.000000"
+        },
+        {
+         "bucket": "2025-10-01",
+         "value": "57410.000000"
+        },
+        {
+         "bucket": "2025-11-01",
+         "value": "54340.000000"
+        },
+        {
+         "bucket": "2025-12-01",
+         "value": "56970.000000"
+        },
+        {
+         "bucket": "2026-01-01",
+         "value": "59600.000000"
+        },
+        {
+         "bucket": "2026-02-01",
+         "value": "56530.000000"
+        },
+        {
+         "bucket": "2026-03-01",
+         "value": "59160.000000"
+        },
+        {
+         "bucket": "2026-04-01",
+         "value": "61790.000000"
+        },
+        {
+         "bucket": "2026-05-01",
+         "value": "58720.000000"
+        },
+        {
+         "bucket": "2026-06-01",
+         "value": "61350.000000"
+        }
+       ],
+       "points": [
+        {
+         "bucket": "2026-07-01",
+         "value": "61914.782608695650000000000000",
+         "lower": "57684.331908695650000000000000",
+         "upper": "66145.233308695650000000000000"
+        },
+        {
+         "bucket": "2026-08-01",
+         "value": "62631.565217391302000000000000",
+         "lower": "59471.977217391302000000000000",
+         "upper": "65791.153217391302000000000000"
+        },
+        {
+         "bucket": "2026-09-01",
+         "value": "63348.347826086954000000000000",
+         "lower": "62696.202326086954000000000000",
+         "upper": "64000.493326086954000000000000"
+        }
+       ],
+       "projection": {
+        "available": true,
+        "method": "linear_trend",
+        "method_label": "Straight-line trend",
+        "method_label_ar": "الاتجاه الخطي",
+        "methodology": "A least-squares straight line through every measured bucket, extended forward. It assumes the rate of change holds, which it does not do indefinitely: the further out a bucket is, the less the line is worth.",
+        "methodology_ar": "خط مستقيم بطريقة المربعات الصغرى عبر كل الفترات المقاسة، ممتداً إلى الأمام. يفترض ثبات معدّل التغيّر، وهو ما لا يدوم: كلما بعُدت الفترة قلّت قيمة الخط.",
+        "season": null,
+        "demand": null,
+        "accuracy": {
+         "mae": "1363.1908",
+         "mape": "2.39",
+         "rmse": "1567.1657",
+         "folds": 4,
+         "buckets_scored": 12,
+         "buckets_without_percentage": 0,
+         "reason": null,
+         "reason_ar": null,
+         "observations_needed": null,
+         "basis": null,
+         "basis_ar": null
+        },
+        "caveat": "A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.",
+        "caveat_ar": "الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.",
+        "interval_shown": true,
+        "buckets_excluded": [],
+        "buckets_excluded_reason": null,
+        "buckets_excluded_reason_ar": null,
+        "interval_basis": "Each band is 1.96 times the spread of the backtest errors measured at that same distance ahead. A bucket further out than the backtest reached carries no band. It is the spread of past errors, not a probability about the future.",
+        "interval_basis_ar": "كل نطاق يساوي 1.96 ضعف تشتّت أخطاء الاختبار التاريخي المقاسة على المسافة نفسها. والفترة الأبعد مما بلغه الاختبار لا نطاق لها. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.",
+        "points": [
+         {
+          "bucket": "2026-07-01",
+          "value": "61914.782608695650000000000000",
+          "lower": "57684.331908695650000000000000",
+          "upper": "66145.233308695650000000000000"
+         },
+         {
+          "bucket": "2026-08-01",
+          "value": "62631.565217391302000000000000",
+          "lower": "59471.977217391302000000000000",
+          "upper": "65791.153217391302000000000000"
+         },
+         {
+          "bucket": "2026-09-01",
+          "value": "63348.347826086954000000000000",
+          "lower": "62696.202326086954000000000000",
+          "upper": "64000.493326086954000000000000"
+         }
+        ],
+        "considered": [
+         {
+          "method": "naive",
+          "label": "Last value repeated",
+          "label_ar": "تكرار آخر قيمة",
+          "accuracy": {
+           "mae": "1753.3333",
+           "mape": "3.03",
+           "rmse": "1992.2015",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "seasonal_naive",
+          "label": "Same period last cycle",
+          "label_ar": "الفترة نفسها من الدورة السابقة",
+          "accuracy": {
+           "mae": null,
+           "mape": null,
+           "rmse": null,
+           "folds": 0,
+           "buckets_scored": 0,
+           "buckets_without_percentage": 0,
+           "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 30 observations, and this history has 24.",
+           "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 30 قياساً، وهذا التاريخ لديه 24.",
+           "observations_needed": 30,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "moving_average",
+          "label": "Moving average",
+          "label_ar": "المتوسط المتحرك",
+          "accuracy": {
+           "mae": "2190.0000",
+           "mape": "3.77",
+           "rmse": "2575.5323",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "exponential_smoothing",
+          "label": "Exponential smoothing",
+          "label_ar": "التنعيم الأسّي",
+          "accuracy": {
+           "mae": "3322.0717",
+           "mape": "5.75",
+           "rmse": "3588.0334",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "linear_trend",
+          "label": "Straight-line trend",
+          "label_ar": "الاتجاه الخطي",
+          "accuracy": {
+           "mae": "1363.1908",
+           "mape": "2.39",
+           "rmse": "1567.1657",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         }
+        ]
+       },
+       "left_out": [],
+       "periods_since_the_last": 0
+      },
+      "doubted": null
+     }
+    ]
+   },
+   {
+    "company_id": 11,
+    "state": "told",
+    "until": "2026-06-30",
+    "why_not_added": {
+     "key": "strategy_bridges.as_said",
+     "text": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+     "text_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+    },
+    "lines": [
+     {
+      "book": "Harbour Dubai",
+      "currency": "AED",
+      "metric": null,
+      "outlook": {
+       "grain": "month",
+       "history": [
+        {
+         "bucket": "2024-07-01",
+         "value": "13080.000000"
+        },
+        {
+         "bucket": "2024-08-01",
+         "value": "13170.000000"
+        },
+        {
+         "bucket": "2024-09-01",
+         "value": "13260.000000"
+        },
+        {
+         "bucket": "2024-10-01",
+         "value": "13350.000000"
+        },
+        {
+         "bucket": "2024-11-01",
+         "value": "13440.000000"
+        },
+        {
+         "bucket": "2024-12-01",
+         "value": "13530.000000"
+        },
+        {
+         "bucket": "2025-01-01",
+         "value": "13620.000000"
+        },
+        {
+         "bucket": "2025-02-01",
+         "value": "13710.000000"
+        },
+        {
+         "bucket": "2025-03-01",
+         "value": "13800.000000"
+        },
+        {
+         "bucket": "2025-04-01",
+         "value": "13890.000000"
+        },
+        {
+         "bucket": "2025-05-01",
+         "value": "13980.000000"
+        },
+        {
+         "bucket": "2025-06-01",
+         "value": "14070.000000"
+        },
+        {
+         "bucket": "2025-07-01",
+         "value": "14160.000000"
+        },
+        {
+         "bucket": "2025-08-01",
+         "value": "14250.000000"
+        },
+        {
+         "bucket": "2025-09-01",
+         "value": "14340.000000"
+        },
+        {
+         "bucket": "2025-10-01",
+         "value": "14430.000000"
+        },
+        {
+         "bucket": "2025-11-01",
+         "value": "14520.000000"
+        },
+        {
+         "bucket": "2025-12-01",
+         "value": "14610.000000"
+        },
+        {
+         "bucket": "2026-01-01",
+         "value": "14700.000000"
+        },
+        {
+         "bucket": "2026-02-01",
+         "value": "14790.000000"
+        },
+        {
+         "bucket": "2026-03-01",
+         "value": "14880.000000"
+        },
+        {
+         "bucket": "2026-04-01",
+         "value": "14970.000000"
+        },
+        {
+         "bucket": "2026-05-01",
+         "value": "15060.000000"
+        },
+        {
+         "bucket": "2026-06-01",
+         "value": "15150.000000"
+        }
+       ],
+       "points": [
+        {
+         "bucket": "2026-07-01",
+         "value": "15240.000000000000000000000000",
+         "lower": null,
+         "upper": null
+        },
+        {
+         "bucket": "2026-08-01",
+         "value": "15330.000000000000000000000000",
+         "lower": null,
+         "upper": null
+        },
+        {
+         "bucket": "2026-09-01",
+         "value": "15420.000000000000000000000000",
+         "lower": null,
+         "upper": null
+        }
+       ],
+       "projection": {
+        "available": true,
+        "method": "linear_trend",
+        "method_label": "Straight-line trend",
+        "method_label_ar": "الاتجاه الخطي",
+        "methodology": "A least-squares straight line through every measured bucket, extended forward. It assumes the rate of change holds, which it does not do indefinitely: the further out a bucket is, the less the line is worth.",
+        "methodology_ar": "خط مستقيم بطريقة المربعات الصغرى عبر كل الفترات المقاسة، ممتداً إلى الأمام. يفترض ثبات معدّل التغيّر، وهو ما لا يدوم: كلما بعُدت الفترة قلّت قيمة الخط.",
+        "season": null,
+        "demand": null,
+        "accuracy": {
+         "mae": "0.0000",
+         "mape": "0.00",
+         "rmse": "0.0000",
+         "folds": 4,
+         "buckets_scored": 12,
+         "buckets_without_percentage": 0,
+         "reason": null,
+         "reason_ar": null,
+         "observations_needed": null,
+         "basis": null,
+         "basis_ar": null
+        },
+        "caveat": "A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.",
+        "caveat_ar": "الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.",
+        "interval_shown": false,
+        "buckets_excluded": [],
+        "buckets_excluded_reason": null,
+        "buckets_excluded_reason_ar": null,
+        "interval_basis": null,
+        "interval_basis_ar": null,
+        "points": [
+         {
+          "bucket": "2026-07-01",
+          "value": "15240.000000000000000000000000",
+          "lower": null,
+          "upper": null
+         },
+         {
+          "bucket": "2026-08-01",
+          "value": "15330.000000000000000000000000",
+          "lower": null,
+          "upper": null
+         },
+         {
+          "bucket": "2026-09-01",
+          "value": "15420.000000000000000000000000",
+          "lower": null,
+          "upper": null
+         }
+        ],
+        "considered": [
+         {
+          "method": "naive",
+          "label": "Last value repeated",
+          "label_ar": "تكرار آخر قيمة",
+          "accuracy": {
+           "mae": "180.0000",
+           "mape": "1.23",
+           "rmse": "194.4222",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "seasonal_naive",
+          "label": "Same period last cycle",
+          "label_ar": "الفترة نفسها من الدورة السابقة",
+          "accuracy": {
+           "mae": null,
+           "mape": null,
+           "rmse": null,
+           "folds": 0,
+           "buckets_scored": 0,
+           "buckets_without_percentage": 0,
+           "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 30 observations, and this history has 24.",
+           "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 30 قياساً، وهذا التاريخ لديه 24.",
+           "observations_needed": 30,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "moving_average",
+          "label": "Moving average",
+          "label_ar": "المتوسط المتحرك",
+          "accuracy": {
+           "mae": "270.0000",
+           "mape": "1.84",
+           "rmse": "279.8214",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "exponential_smoothing",
+          "label": "Exponential smoothing",
+          "label_ar": "التنعيم الأسّي",
+          "accuracy": {
+           "mae": "388.4418",
+           "mape": "2.65",
+           "rmse": "395.3347",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "linear_trend",
+          "label": "Straight-line trend",
+          "label_ar": "الاتجاه الخطي",
+          "accuracy": {
+           "mae": "0.0000",
+           "mape": "0.00",
+           "rmse": "0.0000",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         }
+        ]
+       },
+       "left_out": [],
+       "periods_since_the_last": 0
+      },
+      "doubted": null
+     },
+     {
+      "book": "Harbour Riyadh",
+      "currency": "SAR",
+      "metric": null,
+      "outlook": {
+       "grain": "month",
+       "history": [
+        {
+         "bucket": "2024-07-01",
+         "value": "8680.000000"
+        },
+        {
+         "bucket": "2024-08-01",
+         "value": "8620.000000"
+        },
+        {
+         "bucket": "2024-09-01",
+         "value": "8560.000000"
+        },
+        {
+         "bucket": "2024-10-01",
+         "value": "8500.000000"
+        },
+        {
+         "bucket": "2024-11-01",
+         "value": "8440.000000"
+        },
+        {
+         "bucket": "2024-12-01",
+         "value": "8380.000000"
+        },
+        {
+         "bucket": "2025-01-01",
+         "value": "8320.000000"
+        },
+        {
+         "bucket": "2025-02-01",
+         "value": "8260.000000"
+        },
+        {
+         "bucket": "2025-03-01",
+         "value": "8200.000000"
+        },
+        {
+         "bucket": "2025-04-01",
+         "value": "8140.000000"
+        },
+        {
+         "bucket": "2025-05-01",
+         "value": "8080.000000"
+        },
+        {
+         "bucket": "2025-06-01",
+         "value": "8020.000000"
+        },
+        {
+         "bucket": "2025-07-01",
+         "value": "7960.000000"
+        },
+        {
+         "bucket": "2025-08-01",
+         "value": "7900.000000"
+        },
+        {
+         "bucket": "2025-09-01",
+         "value": "7840.000000"
+        },
+        {
+         "bucket": "2025-10-01",
+         "value": "7780.000000"
+        },
+        {
+         "bucket": "2025-11-01",
+         "value": "7720.000000"
+        },
+        {
+         "bucket": "2025-12-01",
+         "value": "7660.000000"
+        },
+        {
+         "bucket": "2026-01-01",
+         "value": "7600.000000"
+        },
+        {
+         "bucket": "2026-02-01",
+         "value": "7540.000000"
+        },
+        {
+         "bucket": "2026-03-01",
+         "value": "7480.000000"
+        },
+        {
+         "bucket": "2026-04-01",
+         "value": "7420.000000"
+        },
+        {
+         "bucket": "2026-05-01",
+         "value": "7360.000000"
+        },
+        {
+         "bucket": "2026-06-01",
+         "value": "7300.000000"
+        }
+       ],
+       "points": [
+        {
+         "bucket": "2026-07-01",
+         "value": "7240.000000000000000000000000",
+         "lower": null,
+         "upper": null
+        },
+        {
+         "bucket": "2026-08-01",
+         "value": "7180.000000000000000000000000",
+         "lower": null,
+         "upper": null
+        },
+        {
+         "bucket": "2026-09-01",
+         "value": "7120.000000000000000000000000",
+         "lower": null,
+         "upper": null
+        }
+       ],
+       "projection": {
+        "available": true,
+        "method": "linear_trend",
+        "method_label": "Straight-line trend",
+        "method_label_ar": "الاتجاه الخطي",
+        "methodology": "A least-squares straight line through every measured bucket, extended forward. It assumes the rate of change holds, which it does not do indefinitely: the further out a bucket is, the less the line is worth.",
+        "methodology_ar": "خط مستقيم بطريقة المربعات الصغرى عبر كل الفترات المقاسة، ممتداً إلى الأمام. يفترض ثبات معدّل التغيّر، وهو ما لا يدوم: كلما بعُدت الفترة قلّت قيمة الخط.",
+        "season": null,
+        "demand": null,
+        "accuracy": {
+         "mae": "0.0000",
+         "mape": "0.00",
+         "rmse": "0.0000",
+         "folds": 4,
+         "buckets_scored": 12,
+         "buckets_without_percentage": 0,
+         "reason": null,
+         "reason_ar": null,
+         "observations_needed": null,
+         "basis": null,
+         "basis_ar": null
+        },
+        "caveat": "A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.",
+        "caveat_ar": "الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.",
+        "interval_shown": false,
+        "buckets_excluded": [],
+        "buckets_excluded_reason": null,
+        "buckets_excluded_reason_ar": null,
+        "interval_basis": null,
+        "interval_basis_ar": null,
+        "points": [
+         {
+          "bucket": "2026-07-01",
+          "value": "7240.000000000000000000000000",
+          "lower": null,
+          "upper": null
+         },
+         {
+          "bucket": "2026-08-01",
+          "value": "7180.000000000000000000000000",
+          "lower": null,
+          "upper": null
+         },
+         {
+          "bucket": "2026-09-01",
+          "value": "7120.000000000000000000000000",
+          "lower": null,
+          "upper": null
+         }
+        ],
+        "considered": [
+         {
+          "method": "naive",
+          "label": "Last value repeated",
+          "label_ar": "تكرار آخر قيمة",
+          "accuracy": {
+           "mae": "120.0000",
+           "mape": "1.58",
+           "rmse": "129.6148",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "seasonal_naive",
+          "label": "Same period last cycle",
+          "label_ar": "الفترة نفسها من الدورة السابقة",
+          "accuracy": {
+           "mae": null,
+           "mape": null,
+           "rmse": null,
+           "folds": 0,
+           "buckets_scored": 0,
+           "buckets_without_percentage": 0,
+           "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 30 observations, and this history has 24.",
+           "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 30 قياساً، وهذا التاريخ لديه 24.",
+           "observations_needed": 30,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "moving_average",
+          "label": "Moving average",
+          "label_ar": "المتوسط المتحرك",
+          "accuracy": {
+           "mae": "180.0000",
+           "mape": "2.36",
+           "rmse": "186.5476",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "exponential_smoothing",
+          "label": "Exponential smoothing",
+          "label_ar": "التنعيم الأسّي",
+          "accuracy": {
+           "mae": "258.9612",
+           "mape": "3.40",
+           "rmse": "263.5564",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         },
+         {
+          "method": "linear_trend",
+          "label": "Straight-line trend",
+          "label_ar": "الاتجاه الخطي",
+          "accuracy": {
+           "mae": "0.0000",
+           "mape": "0.00",
+           "rmse": "0.0000",
+           "folds": 4,
+           "buckets_scored": 12,
+           "buckets_without_percentage": 0,
+           "reason": null,
+           "reason_ar": null,
+           "observations_needed": null,
+           "basis": null,
+           "basis_ar": null
+          }
+         }
+        ]
+       },
+       "left_out": [],
+       "periods_since_the_last": 0
+      },
+      "doubted": null
+     }
+    ]
+   },
+   {
+    "company_id": 9,
+    "state": "not_known",
+    "metric": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "data_not_available",
+     "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+     "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+    },
+    "lines": []
+   },
+   {
+    "company_id": 12,
+    "state": "not_known",
+    "metric": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "data_not_available",
+     "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+     "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+    },
+    "lines": []
+   }
+  ]
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

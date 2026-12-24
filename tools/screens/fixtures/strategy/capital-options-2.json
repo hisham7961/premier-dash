@@ -1,0 +1,63 @@
+{
+ "data": {
+  "id": 2,
+  "company_id": 7,
+  "title": "Open in Oman through a distributor",
+  "language": "en",
+  "act": "start",
+  "subject": "market",
+  "country": "OM",
+  "activity": null,
+  "state": "asked",
+  "version": 2,
+  "begins_in": "2026-11",
+  "need": {
+   "state": "estimated",
+   "value": "9000.000",
+   "currency": "KWD",
+   "decimals": 3,
+   "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+   "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+  },
+  "need_at_worst": {
+   "state": "estimated",
+   "value": "14000.000",
+   "currency": "KWD",
+   "decimals": 3,
+   "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+   "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+  },
+  "rests_on": {
+   "assumed": 1
+  },
+  "has_plan": false,
+  "figures": null,
+  "because": "Requests from Muscat come in every week.",
+  "state_because": null,
+  "plan": null,
+  "worked_out": null,
+  "stated": {
+   "amount": "9000.000000",
+   "low": "7500.000000",
+   "high": "14000.000000",
+   "currency": "KWD",
+   "basis": "assumed",
+   "source": "Estimate of the sales manager"
+  },
+  "written_by": "Mariam Al Saleh",
+  "written_at": "2026-07-10T09:00:00+00:00",
+  "changed_at": "2026-07-10T09:00:00+00:00",
+  "asked_at": "2026-07-10T09:00:00+00:00",
+  "evidence": {
+   "rows": [],
+   "withheld": false
+  },
+  "next": [
+   "withdrawn",
+   "went_ahead",
+   "turned_down"
+  ],
+  "may_be_written": true,
+  "activity_named": null
+ }
+}

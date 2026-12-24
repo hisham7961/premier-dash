@@ -1,0 +1,1657 @@
+{
+ "data": [
+  {
+   "company_id": 7,
+   "state": "told",
+   "days": {
+    "from": "2025-07-01",
+    "to": "2026-06-30"
+   },
+   "before": {
+    "from": "2024-07-01",
+    "to": "2025-06-30"
+   },
+   "currency": "KWD",
+   "figures": {
+    "ledger_revenue": {
+     "figure": {
+      "id": "ledger_revenue",
+      "kind": "money",
+      "metric": {
+       "state": "ok",
+       "value": "688020.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "ok",
+      "value": "582900.000",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "change": {
+      "current": {
+       "state": "ok",
+       "value": "688020.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "comparison": {
+       "state": "ok",
+       "value": "582900.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "absolute": {
+       "state": "ok",
+       "value": "105120.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "percent": {
+       "state": "ok",
+       "value": "18.03"
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "measured_in_points",
+       "detail": "This figure is not a percentage, so its change is not measured in percentage points.",
+       "detail_ar": "هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية."
+      },
+      "direction": "up",
+      "favourable": true
+     }
+    },
+    "net_profit": {
+     "figure": {
+      "id": "net_profit",
+      "kind": null,
+      "metric": {
+       "state": "ok",
+       "value": "230880.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "cost_of_sales_posted": false,
+        "operating_expenses": "457140.000"
+       }
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "ok",
+      "value": "184800.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "meta": {
+       "cost_of_sales_posted": false,
+       "operating_expenses": "398100.000"
+      }
+     },
+     "change": {
+      "current": {
+       "state": "ok",
+       "value": "230880.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "cost_of_sales_posted": false,
+        "operating_expenses": "457140.000"
+       }
+      },
+      "comparison": {
+       "state": "ok",
+       "value": "184800.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "cost_of_sales_posted": false,
+        "operating_expenses": "398100.000"
+       }
+      },
+      "absolute": {
+       "state": "ok",
+       "value": "46080.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "percent": {
+       "state": "ok",
+       "value": "24.94"
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "measured_in_points",
+       "detail": "This figure is not a percentage, so its change is not measured in percentage points.",
+       "detail_ar": "هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية."
+      },
+      "direction": "up",
+      "favourable": true
+     }
+    },
+    "cash": {
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "ok",
+       "value": "429000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 50,
+        "currencies": [
+         "KWD"
+        ]
+       }
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "ok",
+      "value": "198120.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "meta": {
+       "records": 26,
+       "currencies": [
+        "KWD"
+       ]
+      }
+     },
+     "change": {
+      "current": {
+       "state": "ok",
+       "value": "429000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 50,
+        "currencies": [
+         "KWD"
+        ]
+       }
+      },
+      "comparison": {
+       "state": "ok",
+       "value": "198120.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 26,
+        "currencies": [
+         "KWD"
+        ]
+       }
+      },
+      "absolute": {
+       "state": "ok",
+       "value": "230880.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "percent": {
+       "state": "ok",
+       "value": "116.54"
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "measured_in_points",
+       "detail": "This figure is not a percentage, so its change is not measured in percentage points.",
+       "detail_ar": "هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية."
+      },
+      "direction": "up",
+      "favourable": true
+     }
+    },
+    "receivables": {
+     "figure": {
+      "id": "receivables",
+      "kind": null,
+      "metric": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "ok",
+      "value": "0.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "meta": {
+       "records": 0,
+       "currencies": []
+      }
+     },
+     "change": {
+      "current": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "comparison": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "absolute": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_activity",
+       "detail": "There is nothing here to measure against. There was no activity in either period.",
+       "detail_ar": "لا يوجد هنا ما يُقاس عليه. لا يوجد نشاط في أي من الفترتين."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "measured_in_points",
+       "detail": "This figure is not a percentage, so its change is not measured in percentage points.",
+       "detail_ar": "هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية."
+      },
+      "direction": "flat",
+      "favourable": null
+     }
+    },
+    "payables": {
+     "figure": {
+      "id": "payables",
+      "kind": null,
+      "metric": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "ok",
+      "value": "0.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "meta": {
+       "records": 0,
+       "currencies": []
+      }
+     },
+     "change": {
+      "current": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "comparison": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "absolute": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_activity",
+       "detail": "There is nothing here to measure against. There was no activity in either period.",
+       "detail_ar": "لا يوجد هنا ما يُقاس عليه. لا يوجد نشاط في أي من الفترتين."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "measured_in_points",
+       "detail": "This figure is not a percentage, so its change is not measured in percentage points.",
+       "detail_ar": "هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية."
+      },
+      "direction": "flat",
+      "favourable": null
+     }
+    }
+   },
+   "net_margin": {
+    "state": "ok",
+    "value": "33.56"
+   }
+  },
+  {
+   "company_id": 11,
+   "state": "told",
+   "days": {
+    "from": "2025-07-01",
+    "to": "2026-06-30"
+   },
+   "before": {
+    "from": "2024-07-01",
+    "to": "2025-06-30"
+   },
+   "currency": null,
+   "figures": {
+    "ledger_revenue": {
+     "figure": {
+      "id": "ledger_revenue",
+      "kind": "money",
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": [
+       {
+        "company_id": 11,
+        "name": "Harbour Dubai",
+        "metric": {
+         "state": "ok",
+         "value": "175860.00",
+         "currency": "AED",
+         "decimals": 2
+        }
+       },
+       {
+        "company_id": 9,
+        "name": "Harbour Riyadh",
+        "metric": {
+         "state": "ok",
+         "value": "91560.00",
+         "currency": "SAR",
+         "decimals": 2
+        }
+       }
+      ]
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "books_in_several_accounts",
+      "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+      "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "net_profit": {
+     "figure": {
+      "id": "net_profit",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": [
+       {
+        "company_id": 11,
+        "name": "Harbour Dubai",
+        "metric": {
+         "state": "ok",
+         "value": "175860.00",
+         "currency": "AED",
+         "decimals": 2,
+         "meta": {
+          "cost_of_sales_posted": false,
+          "operating_expenses": "0.00"
+         }
+        }
+       },
+       {
+        "company_id": 9,
+        "name": "Harbour Riyadh",
+        "metric": {
+         "state": "ok",
+         "value": "91560.00",
+         "currency": "SAR",
+         "decimals": 2,
+         "meta": {
+          "cost_of_sales_posted": false,
+          "operating_expenses": "0.00"
+         }
+        }
+       }
+      ]
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "books_in_several_accounts",
+      "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+      "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "cash": {
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": [
+       {
+        "company_id": 11,
+        "name": "Harbour Dubai",
+        "metric": {
+         "state": "ok",
+         "value": "351750.00",
+         "currency": "AED",
+         "decimals": 2,
+         "meta": {
+          "records": 25,
+          "currencies": [
+           "AED"
+          ]
+         }
+        }
+       },
+       {
+        "company_id": 9,
+        "name": "Harbour Riyadh",
+        "metric": {
+         "state": "ok",
+         "value": "200500.00",
+         "currency": "SAR",
+         "decimals": 2,
+         "meta": {
+          "records": 25,
+          "currencies": [
+           "SAR"
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "books_in_several_accounts",
+      "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+      "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "receivables": {
+     "figure": {
+      "id": "receivables",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": [
+       {
+        "company_id": 11,
+        "name": "Harbour Dubai",
+        "metric": {
+         "state": "ok",
+         "value": "0.00",
+         "currency": "AED",
+         "decimals": 2,
+         "meta": {
+          "records": 0,
+          "currencies": []
+         }
+        }
+       },
+       {
+        "company_id": 9,
+        "name": "Harbour Riyadh",
+        "metric": {
+         "state": "ok",
+         "value": "0.00",
+         "currency": "SAR",
+         "decimals": 2,
+         "meta": {
+          "records": 0,
+          "currencies": []
+         }
+        }
+       }
+      ]
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "books_in_several_accounts",
+      "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+      "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "payables": {
+     "figure": {
+      "id": "payables",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": [
+       {
+        "company_id": 11,
+        "name": "Harbour Dubai",
+        "metric": {
+         "state": "ok",
+         "value": "0.00",
+         "currency": "AED",
+         "decimals": 2,
+         "meta": {
+          "records": 0,
+          "currencies": []
+         }
+        }
+       },
+       {
+        "company_id": 9,
+        "name": "Harbour Riyadh",
+        "metric": {
+         "state": "ok",
+         "value": "0.00",
+         "currency": "SAR",
+         "decimals": 2,
+         "meta": {
+          "records": 0,
+          "currencies": []
+         }
+        }
+       }
+      ]
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "books_in_several_accounts",
+      "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+      "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    }
+   },
+   "net_margin": {
+    "state": "unavailable",
+    "value": null,
+    "reason": "books_in_several_accounts",
+    "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+    "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+   }
+  },
+  {
+   "company_id": 9,
+   "state": "told",
+   "days": {
+    "from": "2025-07-01",
+    "to": "2026-06-30"
+   },
+   "before": {
+    "from": "2024-07-01",
+    "to": "2025-06-30"
+   },
+   "currency": null,
+   "figures": {
+    "ledger_revenue": {
+     "figure": {
+      "id": "ledger_revenue",
+      "kind": "money",
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "net_profit": {
+     "figure": {
+      "id": "net_profit",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "cash": {
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "receivables": {
+     "figure": {
+      "id": "receivables",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "payables": {
+     "figure": {
+      "id": "payables",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    }
+   },
+   "net_margin": {
+    "state": "unavailable",
+    "value": null,
+    "reason": "data_not_available",
+    "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+    "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+   }
+  },
+  {
+   "company_id": 12,
+   "state": "told",
+   "days": {
+    "from": "2025-07-01",
+    "to": "2026-06-30"
+   },
+   "before": {
+    "from": "2024-07-01",
+    "to": "2025-06-30"
+   },
+   "currency": null,
+   "figures": {
+    "ledger_revenue": {
+     "figure": {
+      "id": "ledger_revenue",
+      "kind": "money",
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "net_profit": {
+     "figure": {
+      "id": "net_profit",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "cash": {
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "receivables": {
+     "figure": {
+      "id": "receivables",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    },
+    "payables": {
+     "figure": {
+      "id": "payables",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2025-07-01",
+       "end": "2026-06-30",
+       "days": 365,
+       "granularity": "month"
+      },
+      "parts": []
+     },
+     "before": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "data_not_available",
+      "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+      "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+     },
+     "change": {
+      "current": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "comparison": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "absolute": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "points": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "direction": "unknown",
+      "favourable": null
+     }
+    }
+   },
+   "net_margin": {
+    "state": "unavailable",
+    "value": null,
+    "reason": "data_not_available",
+    "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+    "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+   }
+  }
+ ],
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

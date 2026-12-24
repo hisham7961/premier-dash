@@ -1,0 +1,45 @@
+{
+ "data": {
+  "id": 6,
+  "company_id": 7,
+  "title": "آلة تغليف جديدة",
+  "language": "ar",
+  "act": "go_on",
+  "subject": "equipment",
+  "country": "KW",
+  "activity": null,
+  "state": "draft",
+  "version": 1,
+  "begins_in": null,
+  "need": {
+   "state": "unavailable",
+   "value": null,
+   "reason": "nobody_recorded_it",
+   "detail": "Nobody has said how much this takes.",
+   "detail_ar": "لم يذكر أحد كم يحتاج هذا."
+  },
+  "need_at_worst": null,
+  "rests_on": [],
+  "has_plan": false,
+  "figures": null,
+  "because": "الآلة القديمة تتوقف كثيرا.",
+  "state_because": null,
+  "plan": null,
+  "worked_out": null,
+  "stated": null,
+  "written_by": "Mariam Al Saleh",
+  "written_at": "2026-07-10T09:00:00+00:00",
+  "changed_at": "2026-07-10T09:00:00+00:00",
+  "asked_at": null,
+  "evidence": {
+   "rows": [],
+   "withheld": false
+  },
+  "next": [
+   "asked",
+   "withdrawn"
+  ],
+  "may_be_written": true,
+  "activity_named": null
+ }
+}
