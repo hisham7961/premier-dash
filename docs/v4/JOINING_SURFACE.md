@@ -82,6 +82,7 @@ An interface stands in the module that asks. The class that answers is bound in 
 | | `LegalReports` | `LegalReportRows` | The rows of a report over legal records |
 | Cash forecast | `TaxLiabilitySource` | `TaxDueInCash` | Taxes that fall due |
 | | `LegalPaymentSource` | `LegalCostsInCash` | Legal costs that fall due |
+| | `CashRestsOn` | `WhatCashRestsOn` | Whether anything behind a statement of cash changed, for the one that is kept |
 | Data quality | `LegalReadiness` | `WhatRecordsLack` | What the legal records lack |
 | | `TaxAgreement` | `TaxInThreePlaces` | Where books, rules and register disagree on a tax |
 | Assistant | `TaxesOwed` | `TaxesOwedOnRecord` | Taxes owed, for a lookup |

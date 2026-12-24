@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Models\AccountingAccount;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
@@ -153,6 +154,9 @@ trait KeepsBooks
                 'reconciled' => false,
             ]);
         }
+
+        // As the reading that brings an entry does: what was kept about the account is out of reach.
+        KpiCacheVersion::raise((int) $company->odoo_connection_id);
 
         return $move;
     }

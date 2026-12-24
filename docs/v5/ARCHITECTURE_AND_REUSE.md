@@ -9,7 +9,7 @@ the pieces be built side by side. A contract here is fixed; whoever needs it cha
 | # | Decision | Why |
 |---|---|---|
 | A1 | **A company of V5 is a `legal_entities` row of V4.** No second register. | It already covers a company on Odoo, one on several Odoo accounts, one with books kept here, and a planned one, with one closed scope for all of them. |
-| A2 | The center opens a company to whoever holds **all** of its books (`LegalEntityContext::givenWhole()`). | What is concluded about a company rests on all of them; a reader of one half would be told the other. |
+| A2 | The center opens a company to whoever holds **all** of its books (`Center\CompaniesInReach`; `LegalEntityContext::givenWhole()` is not enough, it also gives a company somebody was granted by name while some of its books are closed to them). | What is concluded about a company rests on all of them; a reader of one half would be told the other. |
 | A3 | Two new modules: `Research` (public retrieval, for law and strategy) and `Strategy` (the center). | One browser and one search for both officers; law keeps its own evidence and approval. |
 | A4 | Public pages and what stands on them are shared rows that name nobody. Who follows a page, why, and what is concluded are rows of one company. | A shared row must not betray that somebody is interested. |
 | A5 | Engines first, words after. Every score, finding, brief, plan and paper is worked out without a model; a model may add words to a finished object. | It works without a provider, and no figure comes from a sentence. |
