@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Strategy;
 
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskKind;
 use App\Domain\Legal\Work\TaskSubject;
@@ -36,7 +37,8 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
     /** Every kind of the center begins like this, which is how its tasks are found among the others. */
     public const PREFIX = 'strategy.';
 
-    private const PAGE = '/strategy/work?task=';
+    /** Where a task is reached whose record has no page of its own. */
+    private const CENTER = '/strategy';
 
     public function __construct(private KindsOfWork $kinds, private TaskBoard $board, private TaskTrail $trail) {}
 
@@ -109,7 +111,7 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
     {
         $gives = array_keys(array_filter($this->kinds->all(), static fn (KindOfWork $kind): bool => $reader->hasPermission($kind->givenWith)));
 
-        return self::readableTo(Task::query(), $reader)->where('legal_entity_id', $company->id)->whereIn('state', Task::LIVE)
+        return self::readableTo(Task::query(), $reader)->where('legal_entity_id', $company->id)->whereIn('state', Task::LIVE)->with('subject')
             ->where(static fn (Builder $either): Builder => $either->where('assigned_to', $reader->id)
                 ->orWhere(static fn (Builder $free): Builder => $free->whereNull('assigned_to')->whereIn('kind', $gives)))
             ->orderByRaw('target_on nulls last')->orderBy('id')->limit(50)->get()
@@ -119,7 +121,7 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
                 Said::of($task->assigned_to === null ? 'strategy_bridges.work.nobody_holds' : 'strategy_bridges.work.yours', ['title' => (string) $task->title]),
                 $task->state === Task::BLOCKED ? Severity::HIGH : Severity::MEDIUM,
                 $task->created_at->toDateString(),
-                self::PAGE.$task->id,
+                self::pageOf($task),
                 $task->target_on?->toDateString(),
             ))->values()->all();
     }
@@ -128,6 +130,12 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
     public static function readableTo(Builder $tasks, User $reader): Builder
     {
         return $tasks->where('kind', 'like', self::PREFIX.'%')->whereNotIn('kind', app(TaskSubjects::class)->closedTo($reader));
+    }
+
+    /** The page of what the work is about. */
+    public static function pageOf(Task $task): string
+    {
+        return RecordPage::ofWork($task) ?? self::CENTER;
     }
 
     public function scope(Model $record): array

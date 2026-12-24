@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Bridges;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Waiting;
@@ -142,6 +143,8 @@ final class TasksOfTheCenterTest extends TestCase
         $this->assertSame([], $this->waitingFor($this->giver));
         $this->assertSame([], $this->waitingFor($this->userWith([self::SEES, self::GIVES], [(int) $this->second->id]), $this->sister));
         $this->assertStringContainsString('Do it', $this->waits($this->worker)[0]->title->in('ar'));
+
+        $this->assertSame(RecordPage::about($this->record) ?? '/strategy', $this->waits($this->worker)[0]->link);
 
         // Without the right to see its kind there is no work to see, not even one's own.
         $this->worker->permissionOverrides()->updateExistingPivot(DB::table('permissions')->where('key', self::SEES)->value('id'), ['granted' => false]);

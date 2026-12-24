@@ -37,7 +37,7 @@ final class StrategyTaskController extends Controller
             'state' => ['sometimes', Rule::in(['live', 'settled', 'all'])],
         ]);
         $reader = $this->reader($request);
-        $page = $this->of($entity, $reader)->with('assignee')
+        $page = $this->of($entity, $reader)->with(['assignee', 'subject'])
             ->when(($asked['whose'] ?? 'all') === 'mine', static fn (Builder $some): Builder => $some->where('assigned_to', $reader->id))
             ->when(($asked['whose'] ?? 'all') === 'nobody', static fn (Builder $some): Builder => $some->whereNull('assigned_to'))
             ->when(($asked['state'] ?? 'live') === 'live', static fn (Builder $some): Builder => $some->whereIn('state', Task::LIVE))
@@ -161,7 +161,7 @@ final class StrategyTaskController extends Controller
             'kind' => (string) $task->kind, 'kind_label' => $kind['en'], 'kind_label_ar' => $kind['ar'],
             'title' => (string) $task->title, 'detail' => $task->detail,
             'state' => (string) $task->state, 'blocked_reason' => $task->blocked_reason,
-            'record_id' => (int) $task->subject_id,
+            'record_id' => (int) $task->subject_id, 'link' => WorkOfTheCenter::pageOf($task),
             'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to, 'assignee_name' => $task->assignee?->name,
             'is_mine' => $isMine, 'target_on' => $task->target_on?->toDateString(),
             'completed_at' => $task->completed_at?->toIso8601String(), 'completion_note' => $task->completion_note,
