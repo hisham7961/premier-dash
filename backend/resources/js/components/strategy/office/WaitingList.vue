@@ -1,0 +1,39 @@
+<script setup>
+/* What waits for this reader over all of the center, what presses most first, with the full number of it. */
+import { computed } from 'vue';
+import CenterRegion from '../CenterRegion.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import RowList from '../../legal/RowList.vue';
+import SeverityChip from '../SeverityChip.vue';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** `{ first, count, parts_that_could_not_say }` */
+    waiting: { type: Object, required: true },
+});
+
+const { t, tn, locale } = useI18n();
+const word = (key, values) => t(`strategy.office.waiting.${key}`, values);
+const day = (value) => formatDate(value, locale.value);
+const rows = computed(() => props.waiting.first.map((one) => ({
+    key: `${one.kind}-${one.record_id}`, name: sentenceOf(one.title, locale.value), to: one.link, severity: one.severity,
+    about: [one.due_on ? word('due', { day: day(one.due_on) }) : word('since', { day: day(one.since) }), one.is_theirs === false ? word('others') : null].filter(Boolean),
+})));
+const couldNot = computed(() => props.waiting.parts_that_could_not_say);
+</script>
+
+<template>
+  <CenterRegion :title="word('title')">
+    <RowList v-if="rows.length > 0" :rows="rows"><template #aside="{ row }"><SeverityChip :severity="row.severity" /></template></RowList>
+    <NothingYet v-else :text="word(couldNot > 0 ? 'noneKnown' : 'none')" />
+    <p v-if="waiting.count > rows.length" class="note">{{ isolateFigures(tn('strategy.office.waiting.all', waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
+    <p v-if="couldNot > 0" class="note" role="status">{{ isolateFigures(tn('strategy.office.waiting.couldNot', couldNot)) }}</p>
+  </CenterRegion>
+</template>
+
+<style scoped>
+.note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

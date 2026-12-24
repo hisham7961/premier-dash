@@ -1,0 +1,611 @@
+{
+  "data": {
+    "questions": [
+      {
+        "key": "inside",
+        "name": {
+          "key": "t.inside",
+          "text": "What happens inside the company?",
+          "text_ar": "ماذا يحدث داخل الشركة؟"
+        }
+      },
+      {
+        "key": "outside",
+        "name": {
+          "key": "t.outside",
+          "text": "What happens outside it?",
+          "text_ar": "ماذا يحدث خارجها؟"
+        }
+      },
+      {
+        "key": "next",
+        "name": {
+          "key": "t.next",
+          "text": "What could happen?",
+          "text_ar": "ماذا قد يحدث؟"
+        }
+      },
+      {
+        "key": "todo",
+        "name": {
+          "key": "t.todo",
+          "text": "What should we do?",
+          "text_ar": "ماذا ينبغي أن نفعل؟"
+        }
+      }
+    ],
+    "companies": [
+      {
+        "company": {
+          "id": 7,
+          "name": "Rosalie Trading",
+          "name_ar": "روزالي للتجارة",
+          "country": "KW"
+        },
+        "state": "told",
+        "made_at": "2026-12-22T05:12:00+00:00",
+        "days": {
+          "from": "2026-11-23",
+          "to": "2026-12-22"
+        },
+        "failed": 0,
+        "cards": [
+          {
+            "key": "office.brief",
+            "title": {
+              "key": "office.brief",
+              "text": "Latest daily brief",
+              "text_ar": "آخر موجز يومي"
+            },
+            "state": "plain",
+            "said": {
+              "key": "office.brief.said",
+              "text": "Points in this brief: 5.",
+              "text_ar": "عدد النقاط في هذا الموجز: 5."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": "2026-12-20",
+            "coverage": null,
+            "link": "/strategy/briefing?entity=7",
+            "question": "inside"
+          },
+          {
+            "key": "office.figure_1",
+            "title": {
+              "key": "office.figure_1",
+              "text": "How the business did",
+              "text_ar": "أداء الشركة"
+            },
+            "state": "plain",
+            "said": {
+              "key": "office.figure_1.said",
+              "text": "Net sales: 4,512.750 KWD, 18.4% less than on the same day of the week before.",
+              "text_ar": "صافي المبيعات: 4,512.750 KWD، أقل بنسبة 18.4% من اليوم نفسه في الأسبوع السابق."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": "2026-12-20",
+            "coverage": null,
+            "link": "/finance",
+            "question": "inside"
+          },
+          {
+            "key": "office.sources",
+            "title": {
+              "key": "office.sources",
+              "text": "How fresh the books are",
+              "text_ar": "حداثة الدفاتر"
+            },
+            "state": "good",
+            "said": {
+              "key": "office.sources.said",
+              "text": "The books were read within a day of the last brief.",
+              "text_ar": "قُرئت الدفاتر خلال يوم من آخر موجز."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": null,
+            "question": "inside"
+          },
+          {
+            "key": "know.profile",
+            "title": {
+              "key": "know.profile",
+              "text": "What we know about the company",
+              "text_ar": "ما نعرفه عن الشركة"
+            },
+            "state": "watch",
+            "said": {
+              "key": "know.profile.said",
+              "text": "Three things that count are not known yet.",
+              "text_ar": "ثلاثة أمور مهمة غير معروفة بعد."
+            },
+            "figure": null,
+            "count": 3,
+            "as_of": "2026-12-21",
+            "coverage": "72",
+            "link": "/strategy/onboarding?entity=7",
+            "question": "inside"
+          },
+          {
+            "key": "plans.health",
+            "title": {
+              "key": "plans.health",
+              "text": "Strategic health",
+              "text_ar": "الصحة الاستراتيجية"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "plans.health.said",
+              "text": "It has not been worked out yet.",
+              "text_ar": "لم تُحسب بعد."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": null,
+            "coverage": null,
+            "link": "/strategy/health?entity=7",
+            "question": "inside"
+          },
+          {
+            "key": "rivals.changes",
+            "title": {
+              "key": "rivals.changes",
+              "text": "Competitors",
+              "text_ar": "المنافسون"
+            },
+            "state": "act",
+            "said": {
+              "key": "rivals.changes.said",
+              "text": "Changes of high significance that nobody has judged yet.",
+              "text_ar": "تغييرات مهمة لم يحكم عليها أحد بعد."
+            },
+            "figure": null,
+            "count": 2,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/changes?entity=7",
+            "question": "outside"
+          },
+          {
+            "key": "presence.sites",
+            "title": {
+              "key": "presence.sites",
+              "text": "Our sites",
+              "text_ar": "مواقعنا"
+            },
+            "state": "watch",
+            "said": {
+              "key": "presence.sites.said",
+              "text": "Our shop answers slowly on phones.",
+              "text_ar": "متجرنا بطيء على الهواتف."
+            },
+            "figure": null,
+            "count": 1,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/presence?entity=7",
+            "question": "outside"
+          },
+          {
+            "key": "presence.score",
+            "title": {
+              "key": "presence.score",
+              "text": "Digital brand score",
+              "text_ar": "مؤشر العلامة الرقمية"
+            },
+            "state": "plain",
+            "said": {
+              "key": "presence.score.said",
+              "text": "Worked out from what could be read.",
+              "text_ar": "حُسب مما أمكنت قراءته."
+            },
+            "figure": null,
+            "count": 61,
+            "as_of": "2026-12-21",
+            "coverage": "58",
+            "link": "/strategy/brand-score?entity=7",
+            "question": "outside"
+          },
+          {
+            "key": "look.changes",
+            "title": {
+              "key": "look.changes",
+              "text": "Changes outside",
+              "text_ar": "التغييرات الخارجية"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "look.changes.said",
+              "text": "Nothing is followed yet.",
+              "text_ar": "لا توجد عناصر متابَعة بعد."
+            },
+            "figure": null,
+            "count": 0,
+            "as_of": null,
+            "coverage": null,
+            "link": "/strategy/watchlists?entity=7",
+            "question": "outside"
+          },
+          {
+            "key": "guard.incidents",
+            "title": {
+              "key": "guard.incidents",
+              "text": "Incidents",
+              "text_ar": "الحالات"
+            },
+            "state": "act",
+            "said": {
+              "key": "guard.incidents.said",
+              "text": "The gravest: critical.",
+              "text_ar": "أشدها: حرج."
+            },
+            "figure": null,
+            "count": 3,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/incidents?entity=7",
+            "question": "next"
+          },
+          {
+            "key": "chances.open",
+            "title": {
+              "key": "chances.open",
+              "text": "Opportunities",
+              "text_ar": "الفرص"
+            },
+            "state": "plain",
+            "said": {
+              "key": "chances.open.said",
+              "text": "In work, none of them late.",
+              "text_ar": "قيد العمل، ولا يوجد متأخر منها."
+            },
+            "figure": null,
+            "count": 6,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/pipeline?entity=7",
+            "question": "next"
+          },
+          {
+            "key": "markets.new",
+            "title": {
+              "key": "markets.new",
+              "text": "New markets",
+              "text_ar": "أسواق جديدة"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "markets.new.said",
+              "text": "No market is looked at yet.",
+              "text_ar": "لا يوجد سوق قيد الدراسة بعد."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": null,
+            "coverage": null,
+            "link": "/strategy/expansion?entity=7",
+            "question": "next"
+          },
+          {
+            "key": "plans.goals",
+            "title": {
+              "key": "plans.goals",
+              "text": "Goals",
+              "text_ar": "الأهداف"
+            },
+            "state": "watch",
+            "said": {
+              "key": "plans.goals.said",
+              "text": "One goal is behind what was agreed.",
+              "text_ar": "هدف واحد متأخر عمّا اتُفق عليه."
+            },
+            "figure": null,
+            "count": 1,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/objectives?entity=7",
+            "question": "todo"
+          },
+          {
+            "key": "group.capital",
+            "title": {
+              "key": "group.capital",
+              "text": "Capital asked for",
+              "text_ar": "رأس المال المطلوب"
+            },
+            "state": "good",
+            "said": {
+              "key": "group.capital.said",
+              "text": "Nothing waits for an answer.",
+              "text_ar": "لا شيء ينتظر ردًا."
+            },
+            "figure": null,
+            "count": 0,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/capital-options?entity=7",
+            "question": "todo"
+          }
+        ]
+      },
+      {
+        "company": {
+          "id": 9,
+          "name": "Quiet Studio",
+          "name_ar": "الاستوديو الهادئ",
+          "country": "AE"
+        },
+        "state": "told",
+        "made_at": "2026-12-22T05:12:00+00:00",
+        "days": {
+          "from": "2026-11-23",
+          "to": "2026-12-22"
+        },
+        "failed": 1,
+        "cards": [
+          {
+            "key": "office.brief",
+            "title": {
+              "key": "office.brief",
+              "text": "Latest daily brief",
+              "text_ar": "آخر موجز يومي"
+            },
+            "state": "plain",
+            "said": {
+              "key": "office.brief.said",
+              "text": "Points in this brief: 5.",
+              "text_ar": "عدد النقاط في هذا الموجز: 5."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": "2026-12-20",
+            "coverage": null,
+            "link": "/strategy/briefing?entity=9",
+            "question": "inside"
+          },
+          {
+            "key": "office.sources",
+            "title": {
+              "key": "office.sources",
+              "text": "How fresh the books are",
+              "text_ar": "حداثة الدفاتر"
+            },
+            "state": "good",
+            "said": {
+              "key": "office.sources.said",
+              "text": "The books were read within a day of the last brief.",
+              "text_ar": "قُرئت الدفاتر خلال يوم من آخر موجز."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": null,
+            "question": "inside"
+          },
+          {
+            "key": "know.profile",
+            "title": {
+              "key": "know.profile",
+              "text": "What we know about the company",
+              "text_ar": "ما نعرفه عن الشركة"
+            },
+            "state": "watch",
+            "said": {
+              "key": "know.profile.said",
+              "text": "Three things that count are not known yet.",
+              "text_ar": "ثلاثة أمور مهمة غير معروفة بعد."
+            },
+            "figure": null,
+            "count": 3,
+            "as_of": "2026-12-21",
+            "coverage": "72",
+            "link": "/strategy/onboarding?entity=9",
+            "question": "inside"
+          },
+          {
+            "key": "plans.health",
+            "title": {
+              "key": "plans.health",
+              "text": "Strategic health",
+              "text_ar": "الصحة الاستراتيجية"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "plans.health.said",
+              "text": "It has not been worked out yet.",
+              "text_ar": "لم تُحسب بعد."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": null,
+            "coverage": null,
+            "link": "/strategy/health?entity=9",
+            "question": "inside"
+          },
+          {
+            "key": "rivals.changes",
+            "title": {
+              "key": "rivals.changes",
+              "text": "Competitors",
+              "text_ar": "المنافسون"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "x",
+              "text": "Not looked at yet.",
+              "text_ar": "لم يُفحص بعد."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/changes?entity=9",
+            "question": "outside"
+          },
+          {
+            "key": "presence.sites",
+            "title": {
+              "key": "presence.sites",
+              "text": "Our sites",
+              "text_ar": "مواقعنا"
+            },
+            "state": "watch",
+            "said": {
+              "key": "presence.sites.said",
+              "text": "Our shop answers slowly on phones.",
+              "text_ar": "متجرنا بطيء على الهواتف."
+            },
+            "figure": null,
+            "count": 1,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/presence?entity=9",
+            "question": "outside"
+          },
+          {
+            "key": "presence.score",
+            "title": {
+              "key": "presence.score",
+              "text": "Digital brand score",
+              "text_ar": "مؤشر العلامة الرقمية"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "x",
+              "text": "Not looked at yet.",
+              "text_ar": "لم يُفحص بعد."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": "2026-12-21",
+            "coverage": "58",
+            "link": "/strategy/brand-score?entity=9",
+            "question": "outside"
+          },
+          {
+            "key": "look.changes",
+            "title": {
+              "key": "look.changes",
+              "text": "Changes outside",
+              "text_ar": "التغييرات الخارجية"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "look.changes.said",
+              "text": "Nothing is followed yet.",
+              "text_ar": "لا توجد عناصر متابَعة بعد."
+            },
+            "figure": null,
+            "count": 0,
+            "as_of": null,
+            "coverage": null,
+            "link": "/strategy/watchlists?entity=9",
+            "question": "outside"
+          },
+          {
+            "key": "guard.incidents",
+            "title": {
+              "key": "guard.incidents",
+              "text": "Incidents",
+              "text_ar": "الحالات"
+            },
+            "state": "act",
+            "said": {
+              "key": "guard.incidents.said",
+              "text": "The gravest: critical.",
+              "text_ar": "أشدها: حرج."
+            },
+            "figure": null,
+            "count": 3,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/incidents?entity=9",
+            "question": "next"
+          },
+          {
+            "key": "chances.open",
+            "title": {
+              "key": "chances.open",
+              "text": "Opportunities",
+              "text_ar": "الفرص"
+            },
+            "state": "plain",
+            "said": {
+              "key": "chances.open.said",
+              "text": "In work, none of them late.",
+              "text_ar": "قيد العمل، ولا يوجد متأخر منها."
+            },
+            "figure": null,
+            "count": 6,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/pipeline?entity=9",
+            "question": "next"
+          },
+          {
+            "key": "markets.new",
+            "title": {
+              "key": "markets.new",
+              "text": "New markets",
+              "text_ar": "أسواق جديدة"
+            },
+            "state": "unknown",
+            "said": {
+              "key": "markets.new.said",
+              "text": "No market is looked at yet.",
+              "text_ar": "لا يوجد سوق قيد الدراسة بعد."
+            },
+            "figure": null,
+            "count": null,
+            "as_of": null,
+            "coverage": null,
+            "link": "/strategy/expansion?entity=9",
+            "question": "next"
+          },
+          {
+            "key": "plans.goals",
+            "title": {
+              "key": "plans.goals",
+              "text": "Goals",
+              "text_ar": "الأهداف"
+            },
+            "state": "watch",
+            "said": {
+              "key": "plans.goals.said",
+              "text": "One goal is behind what was agreed.",
+              "text_ar": "هدف واحد متأخر عمّا اتُفق عليه."
+            },
+            "figure": null,
+            "count": 1,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/objectives?entity=9",
+            "question": "todo"
+          }
+        ]
+      }
+    ],
+    "left_out": [
+      {
+        "company": {
+          "id": 10,
+          "name": "Desert Rose Cafes",
+          "name_ar": "مقاهي وردة الصحراء",
+          "country": "KW"
+        },
+        "why": "part_of_the_books"
+      }
+    ]
+  },
+  "meta": {
+    "total": 2,
+    "current_page": 1,
+    "per_page": 8,
+    "last_page": 1
+  }
+}

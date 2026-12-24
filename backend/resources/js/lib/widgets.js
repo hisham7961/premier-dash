@@ -87,6 +87,7 @@ const PANEL_ROUTES = {
     insights: '/insights',
     targets: '/targets',
     'legal.control-tower': '/legal',
+    'strategy.control-tower': '/strategy',
 };
 
 export function panelRoute(source) {

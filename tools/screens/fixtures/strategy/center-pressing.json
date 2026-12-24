@@ -1,0 +1,97 @@
+{
+  "data": {
+    "companies": [
+      {
+        "company": {
+          "id": 7,
+          "name": "Rosalie Trading",
+          "name_ar": "روزالي للتجارة",
+          "country": "KW"
+        },
+        "link": "/strategy?entity=7",
+        "state": "told",
+        "cards": [
+          {
+            "key": "guard.incidents",
+            "title": {
+              "key": "guard.incidents",
+              "text": "Incidents",
+              "text_ar": "الحالات"
+            },
+            "state": "act",
+            "said": {
+              "key": "guard.incidents.said",
+              "text": "The gravest: critical.",
+              "text_ar": "أشدها: حرج."
+            },
+            "figure": null,
+            "count": 3,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/incidents?entity=7",
+            "question": "next"
+          },
+          {
+            "key": "rivals.changes",
+            "title": {
+              "key": "rivals.changes",
+              "text": "Competitors",
+              "text_ar": "المنافسون"
+            },
+            "state": "act",
+            "said": {
+              "key": "rivals.changes.said",
+              "text": "Changes of high significance that nobody has judged yet.",
+              "text_ar": "تغييرات مهمة لم يحكم عليها أحد بعد."
+            },
+            "figure": null,
+            "count": 2,
+            "as_of": "2026-12-21",
+            "coverage": null,
+            "link": "/strategy/changes?entity=7",
+            "question": "outside"
+          },
+          {
+            "key": "know.profile",
+            "title": {
+              "key": "know.profile",
+              "text": "What we know about the company",
+              "text_ar": "ما نعرفه عن الشركة"
+            },
+            "state": "watch",
+            "said": {
+              "key": "know.profile.said",
+              "text": "Three things that count are not known yet.",
+              "text_ar": "ثلاثة أمور مهمة غير معروفة بعد."
+            },
+            "figure": null,
+            "count": 3,
+            "as_of": "2026-12-21",
+            "coverage": "72",
+            "link": "/strategy/onboarding?entity=7",
+            "question": "inside"
+          }
+        ],
+        "count": 5,
+        "not_known": 3,
+        "made_at": "2026-12-22T05:12:00+00:00"
+      },
+      {
+        "company": {
+          "id": 9,
+          "name": "Quiet Studio",
+          "name_ar": "الاستوديو الهادئ",
+          "country": "AE"
+        },
+        "link": "/strategy?entity=9",
+        "state": "told",
+        "cards": [],
+        "count": 0,
+        "not_known": 4,
+        "made_at": "2026-12-22T05:12:00+00:00"
+      }
+    ],
+    "more": 0,
+    "left_out": 1
+  }
+}
