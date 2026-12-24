@@ -125,6 +125,12 @@ return [
     ],
 
     'score' => [
+        'states' => [
+            'proposed' => 'Waits for approval',
+            'adopted' => 'Approved',
+            'refused' => 'Turned down',
+            'withdrawn' => 'Taken back',
+        ],
         'a_score' => 'Score',
         'nobody_said' => 'Nothing is known about this part.',
         'too_little_known' => 'Only :coverage% of what counts is known, and at least :least% is needed for a score.',

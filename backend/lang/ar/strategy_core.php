@@ -120,6 +120,12 @@ return [
     ],
 
     'score' => [
+        'states' => [
+            'proposed' => 'بانتظار الموافقة',
+            'adopted' => 'معتمد',
+            'refused' => 'مرفوض',
+            'withdrawn' => 'تم سحبه',
+        ],
         'a_score' => 'درجة',
         'nobody_said' => 'لا يُعرف شيء عن هذا الجزء.',
         'too_little_known' => 'لا يُعرف من الأوزان سوى :coverage%، ولا تُحسب درجة بأقل من :least%.',
