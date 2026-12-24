@@ -90,7 +90,7 @@ final readonly class RivalReading
     /** For what a person writes down by hand, on the day they saw it. */
     public function recorder(Knowledge $who, StrategyParty $party, string $day, bool $tellsNews, ?StrategyRivalPage $page = null, ?User $by = null, ?string $address = null): Recorder
     {
-        return new Recorder($this->evidence, $who, $party, $this->book->rival($who, $party), $day, $tellsNews, ...[...$this->offers->money($who), $page, $by, $address]);
+        return new Recorder($this->evidence, $who, $party, $this->book->rival($who, $party), $day, $this->clock->today($who->company)->toDateString(), $tellsNews, ...[...$this->offers->money($who), $page, $by, $address]);
     }
 
     /** One look at a competitor at a time, so that two of them do not both find an item new. */
@@ -117,7 +117,7 @@ final readonly class RivalReading
     /** @param  array<int, true>  $here */
     private function whatIsGone(Recorder $recorder, StrategyRivalPage $page, array $here, string $day): void
     {
-        StrategyRivalItem::query()->whateverItNeeds()->where('strategy_rival_page_id', $page->id)->whereNull('gone_since')->whereNull('entered_by')
+        StrategyRivalItem::query()->whateverItNeeds()->where('strategy_rival_page_id', $page->id)->whereNull('gone_since')
             ->where('last_seen_on', '<', $day)->whereKeyNot(array_keys($here))->orderBy('id')->get()
             ->each(static fn (StrategyRivalItem $one) => $recorder->gone($one));
     }

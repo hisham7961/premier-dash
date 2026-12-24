@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Rivals;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Parties\PartyRole;
 use App\Domain\Strategy\Parties\WhatIsOurs;
 use App\Domain\Strategy\Profile\Knowledge;
@@ -32,7 +33,7 @@ final readonly class PeerFit
     /** Every tenth percent and more of the catalogue in common, and they offer what we offer. */
     private const SHARES_THE_CATALOGUE = 10;
 
-    public function __construct(private ScoreDesk $scores, private RivalBook $book, private OurOffers $offers, private Comparison $comparison) {}
+    public function __construct(private ScoreDesk $scores, private RivalBook $book, private OurOffers $offers, private Comparison $comparison, private EntityClock $clock) {}
 
     public function work(Knowledge $who, StrategyParty $party): StrategyRival
     {
@@ -94,14 +95,17 @@ final readonly class PeerFit
         [$currency, $companyId] = $this->offers->money($who);
         $matches = StrategyItemMatch::query()->whateverItNeeds()->with(['item' => static fn ($item) => $item->whateverItNeeds()])->where('verdict', '!=', StrategyItemMatch::REFUSED)
             ->whereHas('item', static fn ($item) => $item->whateverItNeeds()->where('strategy_party_id', $party->id)->whereNull('gone_since'))->limit(200)->get();
-        $latest = Comparison::latest($matches->pluck('strategy_rival_item_id')->unique()->values()->all());
+        $today = $this->clock->today($who->company)->toDateString();
+        $looks = Comparison::looks($matches->pluck('strategy_rival_item_id')->unique()->values()->all());
         $apart = [];
 
         foreach ($matches as $match) {
             $offer = $offers[$match->offer_key] ?? null;
-            $pair = $offer === null ? null : $this->comparison->pair($offer, $match->item, $latest[(int) $match->strategy_rival_item_id][StrategyRivalPrice::LIST] ?? null, $match->verdict, $currency, $companyId);
+            $match->item->setRelation('party', $party);
+            $prices = $offer === null ? [] : Comparison::chosen($looks[(int) $match->strategy_rival_item_id] ?? [], $today, $offer->price?->place);
+            $pair = $offer === null ? null : $this->comparison->judged($offer, $match, $prices, StrategyRivalPrice::LIST, $currency, $companyId, $today)['pair'];
 
-            if ($pair !== null && $pair->compares() && $pair->percent !== null) {
+            if ($pair?->percent !== null) {
                 $apart[] = (int) round((int) ltrim(strtok($pair->percent, '.'), '-'));
             }
         }

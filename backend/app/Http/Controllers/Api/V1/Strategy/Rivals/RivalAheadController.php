@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Strategy\Rivals;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Rivals\EffectOnUs;
+use App\Domain\Strategy\Rivals\ItemMatches;
 use App\Domain\Strategy\Rivals\ResponseDesk;
 use App\Domain\Strategy\Rivals\SightingKinds;
 use App\Http\Controllers\Controller;
@@ -28,7 +29,7 @@ use Illuminate\Validation\Rule;
 /** What changed, what may follow, what that would come to for us, and what somebody chose to do about it. */
 final class RivalAheadController extends Controller
 {
-    public function __construct(private readonly RivalDesk $desk, private readonly EffectOnUs $effects, private readonly ResponseDesk $responses, private readonly StrategyTasks $tasks) {}
+    public function __construct(private readonly RivalDesk $desk, private readonly EffectOnUs $effects, private readonly ResponseDesk $responses, private readonly StrategyTasks $tasks, private readonly ItemMatches $matches) {}
 
     public function changes(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -92,7 +93,7 @@ final class RivalAheadController extends Controller
 
     public function response(Request $request, LegalEntity $entity, int $response): JsonResponse
     {
-        return response()->json(['data' => $this->whole($this->found($response), $request)]);
+        return response()->json(['data' => $this->whole($this->found($response), $request, $entity)]);
     }
 
     public function choose(ChooseResponseRequest $request, LegalEntity $entity): JsonResponse
@@ -103,7 +104,7 @@ final class RivalAheadController extends Controller
             : StrategyRivalOutlook::query()->with(['party', 'item'])->whereHas('party')->findOrFail((int) $says['outlook']);
         [$response, $problems] = $this->responses->choose($this->desk->knows($entity), $about, [...$says, 'suppose' => self::cases($request)], RivalDesk::reader($request));
 
-        return $response === null ? Refusal::because($problems, 'strategy_rivals') : response()->json(['data' => $this->whole($response->refresh(), $request)], 201);
+        return $response === null ? Refusal::because($problems, 'strategy_rivals') : response()->json(['data' => $this->whole($response->refresh(), $request, $entity)], 201);
     }
 
     public function move(MoveResponseRequest $request, LegalEntity $entity, int $response): JsonResponse
@@ -117,7 +118,7 @@ final class RivalAheadController extends Controller
             default => $this->responses->drop($found, $request->validated('lesson'), $by),
         };
 
-        return $problems !== [] ? Refusal::because($problems, 'strategy_rivals') : response()->json(['data' => $this->whole($this->found($response), $request)]);
+        return $problems !== [] ? Refusal::because($problems, 'strategy_rivals') : response()->json(['data' => $this->whole($this->found($response), $request, $entity)]);
     }
 
     private function effect(SupposeRequest $request, LegalEntity $entity, StrategyRivalChange|StrategyRivalOutlook $about): JsonResponse
@@ -136,10 +137,18 @@ final class RivalAheadController extends Controller
         return StrategyRivalResponse::query()->with(['party', 'change', 'outlook', 'chosenBy', 'carriedOutBy', 'lookedAtBy'])->whereHas('party')->findOrFail($response);
     }
 
-    /** @return array<string, mixed> */
-    private function whole(StrategyRivalResponse $response, Request $request): array
+    /**
+     * What was worked out on that day names an offer of ours and its price, so it is shown to whoever may read
+     * of that offer today.
+     *
+     * @return array<string, mixed>
+     */
+    private function whole(StrategyRivalResponse $response, Request $request, LegalEntity $entity): array
     {
-        return [...RivalAnswer::response($response, true), 'tasks' => $this->tasks->about($response, RivalDesk::reader($request))];
+        [, $withheld] = $this->matches->toldTo(RivalDesk::reader($request), $this->desk->knows($entity));
+        $isWithheld = in_array($response->effect['offer']['key'] ?? null, $withheld, true);
+
+        return [...RivalAnswer::response($response, ! $isWithheld), 'effect_is_withheld' => $isWithheld, 'tasks' => $this->tasks->about($response, RivalDesk::reader($request))];
     }
 
     private function withheld(): bool

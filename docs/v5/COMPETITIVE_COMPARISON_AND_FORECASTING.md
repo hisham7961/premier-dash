@@ -33,6 +33,11 @@ barcode or the number of the maker decides first, then brand, name, category, si
 Every answer lists what speaks for and against it and how sure it is. Nobody has checked a suggestion until a person
 has, and it says so. What a person decided is not changed by the reckoning.
 
+A word or a single letter that only one of the two names has keeps two articles of a brand from being the same: the
+one is called a substitute at most, and the word is named. With a decision it is kept what was compared. Where one
+side has changed since, the match is shown as one to look at again, and a service is not compared until somebody has.
+Which offer of the company stands there, and at what price, is told to whoever may read of that offer today.
+
 ## When two prices compare
 
 | It has to hold | Otherwise |
@@ -40,13 +45,15 @@ has, and it says so. What a person decided is not changed by the reckoning.
 | Both hold in the same country | Refused. Where one side does not state it, the comparison says so |
 | Tax is in both or in neither | Refused, or said where it is not stated |
 | Delivery is in both, or what it costs is known | Refused, or said where it is not stated |
-| Both are of the same kind of measure | Refused: weight and volume have no common price |
-| They are at most 92 days apart, and theirs was seen in the last 45 days | Refused |
+| Both are of the same kind of measure, plans as well | Refused: weight and volume have no common price, nor have a price for five users and one that does not say for how many |
+| They are at most 92 days apart, and theirs holds today: it has begun, is not over, was seen in the last 45 days, and the item is still shown | Refused |
 | There is a rate for the day their price was seen | Refused. The recorded price stays beside the converted one |
 | Their price fits what was read before | Refused until it is read again |
 | Both services cover the same | A person has to say so first |
 
-Another size or pack is compared by what 100 ml, 100 g or one piece costs, a plan by the month. The price of an
+Another size or pack is compared by what 100 ml, 100 g or one piece costs, a plan by the month, and by the user where it
+says for how many it is. Two for the price of one are two; words that promise more than one and do not say how many
+leave the size unknown. Of prices in several countries, that of the country our offer holds in is taken. The price of an
 offer is laid beside the list price only when somebody asks for that, and is marked. What customers of the company
 really paid on average stands by itself and is never called its list price.
 
@@ -57,7 +64,9 @@ far from the rest is shown and does not count.
 
 Two readings of the same thing are laid beside each other. How much a change weighs follows from how far a price
 moved, whether the item stands beside an offer of the company, and whether it is in one of its markets. What weighs a
-lot is told once. What was there on the first day somebody looked is no news. A page that could not be read says
+lot is told once. A reading that is filled in between two others joins the series and moves the change to its day, and
+what is older than 14 days is history of which nobody is told. A price whose tax was not stated before is told with
+that beside it. That nothing changed is said only of days in which every followed page was read. What was there on the first day somebody looked is no news. A page that could not be read says
 nothing about whether an item is gone.
 
 ## Looking ahead
@@ -66,7 +75,7 @@ nothing about whether an item is gone.
 |---|---|---|
 | Does not fit | One reading that does not fit the others | One reading, and nothing follows from it |
 | Observed change | Something that happened | At least three moves in one direction, or three new items of a category that was not there |
-| Assumption | What it might mean, always with what else would explain it | A run of prices, three campaigns at even distances, the same month in two years, or five new items at another price level |
+| Assumption | What it might mean, always with what else would explain it | A run of prices, three campaigns at even distances, a month of two years that stands out from the others, or five new items at another price level |
 | Forecast | A number for a month to come | A series that is long enough to hold months back and test on them, with an error of at most 25 percent |
 | To watch | Whatever is not enough for one of these | It says how much is there and how much it takes |
 
@@ -74,7 +83,9 @@ A forecast comes from the same service as every other forecast of the platform. 
 it rests on, how far ahead it looks, by how much it missed the months that were held back, and its range where enough
 months were tested to give one. When its months have passed, what really came is written beside it.
 
-Nothing says what a competitor intends. One campaign is one campaign.
+Nothing says what a competitor intends. One campaign is one campaign, and an offer that stands on every look is one:
+another begins only after the item was seen without it. A run of prices names the day of its last move, and is not
+expected to go on once the price has stood still for longer than it used to take between two moves.
 
 ## What it would come to, and what to do
 

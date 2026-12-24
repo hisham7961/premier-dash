@@ -136,6 +136,7 @@ export default {
         look: 'Look at what came of it', lookNote: 'The figures of equally many days before and after are put beside each other.', lessonHint: 'What would you do again, and what not?',
         drop: 'Not done after all', dropNote: 'It stays on record with the reason.', whyDropped: 'Why not',
         outcome: 'What came of it', outcomeOf: '{metric}: {before} beside {after}.', company: 'Company', before: 'Before', after: 'After', moved: 'Difference', allTogether: 'The company', tasks: 'Tasks', dueOn: 'By {day}', then: 'What was expected on the day it was chosen',
+        effectWithheld: 'What was expected names an offer of yours that is not shown to you, so it is left out.',
     },
     compare: {
         subtitle: 'What we offer beside what they offer, on the same basis.', view: 'View', views: { prices: 'Prices', matches: 'What belongs together' },

@@ -48,6 +48,12 @@ final readonly class Outlooks
     /** The middle price of what is new, this many percent from that of what was there. */
     private const A_SHIFT = '25';
 
+    /** Campaigns this many days apart come round with the year. */
+    private const NEARLY_A_YEAR = 300;
+
+    /** A campaign that begins within this many days after another was over is the same one. */
+    private const ONE_CAMPAIGN = 21;
+
     private const LOOKS_BACK_MONTHS = 36;
 
     private const MONTHS_AHEAD = 3;
@@ -96,7 +102,9 @@ final readonly class Outlooks
 
             foreach ($one->forecast['points'] as $point) {
                 $end = CarbonImmutable::parse($point['bucket'])->endOfMonth()->toDateString();
+                // Asked of the same place, seller and terms as the prices it was worked out from.
                 $seen = StrategyRivalPrice::query()->whateverItNeeds()->where('strategy_rival_item_id', $one->strategy_rival_item_id)->where('kind', StrategyRivalPrice::LIST)
+                    ->where(array_intersect_key($one->basis, ['place' => 1, 'seller' => 1, 'tax' => 1]))
                     ->where('currency', $one->basis['currency'])->whereJsonLength('doubts', 0)->whereBetween('seen_on', [$point['bucket'], $end])->orderByDesc('seen_on')->orderByDesc('id')->first();
                 $came[] = ['bucket' => $point['bucket'], 'expected' => $point['value'], 'seen' => $seen === null ? null : Money::of((string) $seen->amount, $seen->currency)->toResponseString(), 'seen_on' => $seen?->seen_on->toDateString(),
                     'is_inside' => $seen === null || $point['lower'] === null || $point['upper'] === null ? null
@@ -132,13 +140,17 @@ final readonly class Outlooks
 
         $run = self::run($sure);
         $basis = ['points' => count($sure), 'days' => count(array_unique(array_map(static fn (StrategyRivalPrice $one): string => $one->seen_on->toDateString(), $sure))),
-            'from' => $sure[0]->seen_on->toDateString(), 'to' => end($sure)->seen_on->toDateString(), 'currency' => $sure[0]->currency];
+            'from' => $sure[0]->seen_on->toDateString(), 'to' => end($sure)->seen_on->toDateString(), 'currency' => $sure[0]->currency, 'place' => $sure[0]->place, 'seller' => $sure[0]->seller, 'tax' => $sure[0]->tax];
 
         if ($run['moves'] >= self::LEAST_MOVES) {
-            $words = [...self::names($party, $item), 'moves' => $run['moves'], 'percent' => Items::share((string) $run['percent']), 'since' => WrittenDay::day($run['since'])];
+            $words = [...self::names($party, $item), 'moves' => $run['moves'], 'percent' => Items::share((string) $run['percent']), 'since' => WrittenDay::day($run['since']), 'last' => WrittenDay::day($run['last'])];
             $way = str_starts_with((string) $run['percent'], '-') ? 'down' : 'up';
-            $found[] = self::one(StrategyRivalOutlook::OBSERVED, 'price_run', $item, Said::of('strategy_rivals.ahead.run_'.$way, $words), $basis + ['moves' => $run['moves']], [], [], Confidence::of(Confidence::HIGH, Said::of('strategy_rivals.ahead.seen_on_days', ['days' => $basis['days']])));
-            $found[] = self::one(StrategyRivalOutlook::HYPOTHESIS, 'price_run', $item, Said::of('strategy_rivals.ahead.may_go_on_'.$way, self::names($party, $item)), $basis + ['moves' => $run['moves']],
+            $basis += ['moves' => $run['moves'], 'last_move' => $run['last']];
+            $found[] = self::one(StrategyRivalOutlook::OBSERVED, 'price_run', $item, Said::of('strategy_rivals.ahead.run_'.$way, $words), $basis, [], [], Confidence::of(Confidence::HIGH, Said::of('strategy_rivals.ahead.seen_on_days', ['days' => $basis['days']])));
+
+            // A price that stood still for longer than it used to take from one move to the next has stopped moving.
+            $isGoingOn = $run['still'] <= $run['apart'] && end($sure)->daysSince($today->toDateString()) <= StrategyRivalPrice::FRESH_DAYS;
+            ! $isGoingOn || $found[] = self::one(StrategyRivalOutlook::HYPOTHESIS, 'price_run', $item, Said::of('strategy_rivals.ahead.may_go_on_'.$way, self::names($party, $item)), $basis,
                 [Said::of('strategy_rivals.ahead.no_intention')], [Said::of('strategy_rivals.ahead.instead.costs'), Said::of('strategy_rivals.ahead.instead.currency'), Said::of('strategy_rivals.ahead.instead.article_changed')],
                 Confidence::of($run['moves'] >= 5 ? Confidence::MEDIUM : Confidence::LOW, Said::of('strategy_rivals.ahead.moves_one_way', ['moves' => $run['moves']])));
         }
@@ -199,7 +211,7 @@ final readonly class Outlooks
      */
     private function ofTheCampaigns(StrategyParty $party, array $names, Collection $prices, CarbonImmutable $today): array
     {
-        $starts = self::campaigns($prices);
+        $starts = self::campaigns($prices, $today->toDateString());
 
         if ($starts === []) {
             return [];
@@ -207,7 +219,17 @@ final readonly class Outlooks
 
         $who = self::names($party);
         $basis = ['campaigns' => count($starts), 'from' => $starts[0], 'to' => $starts[count($starts) - 1], 'starts' => $starts];
-        $season = self::season($starts);
+        $gaps = [];
+
+        for ($at = 1; $at < count($starts); $at++) {
+            $gaps[] = (int) CarbonImmutable::parse($starts[$at - 1])->diffInDays(CarbonImmutable::parse($starts[$at]), true);
+        }
+
+        $mean = $gaps === [] ? 0 : intdiv(array_sum($gaps), count($gaps));
+        // A quarter of the distance either way is what still counts as every so often.
+        $isEven = count($starts) >= self::LEAST_CAMPAIGNS && max($gaps) - min($gaps) <= intdiv($mean, 2);
+        // What comes every few weeks comes in every month, and in none of them more than in another.
+        $season = $isEven && $mean < self::NEARLY_A_YEAR ? null : self::season($starts);
 
         if ($season !== null) {
             $next = $today->setDate($today->year, $season, 1);
@@ -218,16 +240,7 @@ final readonly class Outlooks
                 Confidence::of(Confidence::LOW, Said::of('strategy_rivals.ahead.same_month')), from: $next->toDateString(), to: $next->endOfMonth()->toDateString())];
         }
 
-        $gaps = [];
-
-        for ($at = 1; $at < count($starts); $at++) {
-            $gaps[] = (int) CarbonImmutable::parse($starts[$at - 1])->diffInDays(CarbonImmutable::parse($starts[$at]), true);
-        }
-
-        $mean = $gaps === [] ? 0 : intdiv(array_sum($gaps), count($gaps));
-
-        // A quarter of the distance either way is what still counts as every so often.
-        if (count($starts) < self::LEAST_CAMPAIGNS || max($gaps) - min($gaps) > intdiv($mean, 2)) {
+        if (! $isEven) {
             return [self::one(StrategyRivalOutlook::TO_WATCH, 'campaigns', null, Said::of(count($starts) === 1 ? 'strategy_rivals.ahead.one_campaign' : 'strategy_rivals.ahead.no_rhythm', [...$who, 'count' => count($starts), 'day' => WrittenDay::day($starts[count($starts) - 1])]), $basis,
                 [Said::of('strategy_rivals.ahead.too_few_campaigns', ['least' => self::LEAST_CAMPAIGNS])], [], Confidence::of(Confidence::UNKNOWN, Said::of('strategy_rivals.ahead.too_few_campaigns', ['least' => self::LEAST_CAMPAIGNS])))];
         }
@@ -342,12 +355,12 @@ final readonly class Outlooks
      * How often a price moved one way at the end of its series, without a move the other way.
      *
      * @param  non-empty-list<StrategyRivalPrice>  $prices
-     * @return array{moves: int, percent: ?string, since: string, ever: int}
+     * @return array{moves: int, percent: ?string, since: string, last: string, still: int, apart: int, ever: int} the day of the last move, for how many days it has stood still since, and how many lay between two moves
      */
     private static function run(array $prices): array
     {
         $moves = $ever = $way = 0;
-        $from = $prices[0];
+        $from = $moved = $prices[0];
 
         for ($at = 1; $at < count($prices); $at++) {
             $step = bccomp((string) $prices[$at]->amount, (string) $prices[$at - 1]->amount, 6);
@@ -363,11 +376,13 @@ final readonly class Outlooks
             }
 
             $moves++;
+            $moved = $prices[$at];
         }
 
         $last = $prices[count($prices) - 1];
 
-        return ['moves' => $moves, 'ever' => $ever, 'since' => $from->seen_on->toDateString(), 'percent' => ComparablePrices::percent(Money::of((string) $from->amount, $from->currency), Money::of((string) $last->amount, $last->currency))];
+        return ['moves' => $moves, 'ever' => $ever, 'since' => $from->seen_on->toDateString(), 'last' => $moved->seen_on->toDateString(), 'still' => $moved->daysSince($last->seen_on->toDateString()),
+            'apart' => $moves === 0 ? 0 : (int) ceil($from->daysSince($moved->seen_on->toDateString()) / $moves), 'percent' => ComparablePrices::percent(Money::of((string) $from->amount, $from->currency), Money::of((string) $last->amount, $last->currency))];
     }
 
     /**
@@ -384,31 +399,80 @@ final readonly class Outlooks
     }
 
     /**
-     * The first day of each campaign that was seen to begin.
+     * The first day of each campaign that was seen to begin. An offer that stands on every look is one that went
+     * on, however far the looks are apart: another begins only after somebody saw the article without one.
      *
      * @param  Collection<int, Collection<int, StrategyRivalPrice>>  $prices
      * @return list<string>
      */
-    private static function campaigns(Collection $prices): array
+    private static function campaigns(Collection $prices, string $today): array
     {
-        $days = $prices->flatten(1)->where('kind', StrategyRivalPrice::OFFER)->filter(static fn (StrategyRivalPrice $one): bool => $one->doubts === [])
-            ->map(static fn (StrategyRivalPrice $one): string => ($one->valid_from ?? $one->seen_on)->toDateString())->unique()->sort()->values()->all();
-        $starts = [];
-        $last = null;
+        $spells = [];
 
-        foreach ($days as $day) {
-            // Offers seen within three weeks of each other are one campaign that went on.
-            if ($last === null || CarbonImmutable::parse($last)->diffInDays(CarbonImmutable::parse($day), true) > 21) {
-                $starts[] = $day;
+        foreach ($prices->flatten(1)->groupBy(static fn (StrategyRivalPrice $one): string => $one->strategy_rival_item_id.'|'.$one->place.'|'.$one->seller) as $line) {
+            $spell = null;
+
+            foreach ($line->groupBy(static fn (StrategyRivalPrice $one): string => $one->seen_on->toDateString())->sortKeys() as $day => $look) {
+                $offer = $look->where('kind', StrategyRivalPrice::OFFER);
+
+                if ($offer->isEmpty()) {
+                    $look->where('kind', StrategyRivalPrice::LIST)->isEmpty() || $spell = self::closed($spells, $spell);
+
+                    continue;
+                }
+
+                $offer = $offer->first(static fn (StrategyRivalPrice $one): bool => $one->doubts === []);
+
+                // One that is only announced has not begun, and one that does not fit is not known to be one.
+                if ($offer === null || $offer->valid_from?->toDateString() > $today) {
+                    continue;
+                }
+
+                $begins = ($offer->valid_from ?? $offer->seen_on)->toDateString();
+
+                // The last one was over by its own words before this one begins by its own.
+                if ($spell !== null && $offer->valid_from !== null && $spell['until'] !== null && $begins > $spell['until']) {
+                    $spell = self::closed($spells, $spell);
+                }
+
+                $spell = ['from' => $spell['from'] ?? $begins, 'to' => max((string) $day, $begins), 'until' => $offer->valid_until?->toDateString()];
             }
 
-            $last = $day;
+            self::closed($spells, $spell);
+        }
+
+        usort($spells, static fn (array $a, array $b): int => $a['from'] <=> $b['from']);
+        $starts = [];
+        $over = null;
+
+        foreach ($spells as ['from' => $from, 'to' => $to]) {
+            if ($over === null || ($from > $over && CarbonImmutable::parse($over)->diffInDays(CarbonImmutable::parse($from), true) > self::ONE_CAMPAIGN)) {
+                $starts[] = $from;
+            }
+
+            $over = max($over ?? $to, $to);
         }
 
         return $starts;
     }
 
-    /** @param  list<string>  $starts */
+    /**
+     * @param  list<array{from: string, to: string}>  $spells
+     * @param  array{from: string, to: string, until: ?string}|null  $spell
+     */
+    private static function closed(array &$spells, ?array $spell): null
+    {
+        $spell === null || $spells[] = $spell;
+
+        return null;
+    }
+
+    /**
+     * The month in which campaigns began in several years, where no other month has as many and at least half of
+     * all of them began in it.
+     *
+     * @param  list<string>  $starts
+     */
     private static function season(array $starts): ?int
     {
         $years = [];
@@ -417,10 +481,11 @@ final readonly class Outlooks
             $years[(int) substr($day, 5, 2)][substr($day, 0, 4)] = true;
         }
 
-        $years = array_filter($years, static fn (array $of): bool => count($of) >= 2);
-        uasort($years, static fn (array $a, array $b): int => count($b) <=> count($a));
+        $years = array_map(count(...), $years);
+        arsort($years);
+        [$most, $next] = [...array_values($years), 0, 0];
 
-        return array_key_first($years);
+        return $most >= 2 && $most > $next && 2 * $most >= count($starts) ? array_key_first($years) : null;
     }
 
     /**

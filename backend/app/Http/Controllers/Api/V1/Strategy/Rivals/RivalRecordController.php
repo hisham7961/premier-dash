@@ -53,18 +53,19 @@ final class RivalRecordController extends Controller
         $asked = $request->validate([
             'kind' => ['sometimes', Rule::in(StrategyRivalItem::KINDS)], 'words' => ['sometimes', 'string', 'max:100'], 'gone' => ['sometimes', 'boolean'], 'offers' => ['sometimes', 'boolean'], 'beside_ours' => ['sometimes', 'boolean'],
         ]);
+        $today = $this->desk->today($entity);
         $page = StrategyRivalItem::query()->where('strategy_party_id', $this->desk->party($party)->id)
             ->when(isset($asked['kind']), static fn (Builder $some): Builder => $some->where('kind', $asked['kind']))
             ->when(isset($asked['words']), static fn (Builder $some): Builder => $some->where('name', 'ilike', '%'.addcslashes($asked['words'], '%_\\').'%'))
             ->when(! $request->boolean('gone'), static fn (Builder $some): Builder => $some->whereNull('gone_since'))
             // What they have and we do not, or the other way round.
             ->when(isset($asked['beside_ours']), static fn (Builder $some): Builder => $some->has('matches', $request->boolean('beside_ours') ? '>=' : '<', 1, 'and', static fn (Builder $match): Builder => $match->where('verdict', '!=', StrategyItemMatch::REFUSED)))
-            // What is on offer at the moment: on the last day a price of it was seen.
-            ->when($request->boolean('offers'), static fn (Builder $some): Builder => $some->whereHas('prices', static fn (Builder $price): Builder => $price->where('kind', StrategyRivalPrice::OFFER)
-                ->ofTheLastDay()))
+            // What is on offer today: it was so on the last look, and it still holds.
+            ->when($request->boolean('offers'), static fn (Builder $some): Builder => $some->whereNull('gone_since')->whereHas('prices', static fn (Builder $price): Builder => $price->where('kind', StrategyRivalPrice::OFFER)
+                ->ofTheLastDay()->holdingOn($today)))
             ->orderBy('name')->orderBy('id')->paginate(RivalDesk::size($request, 50));
         $ids = array_map(static fn (StrategyRivalItem $one): int => (int) $one->id, $page->items());
-        $latest = Comparison::latest($ids);
+        $latest = Comparison::latest($ids, $today);
         $beside = ItemMatches::besideOurs($ids);
 
         return response()->json([
@@ -78,11 +79,12 @@ final class RivalRecordController extends Controller
     {
         $months = (int) ($request->validate(['months' => ['sometimes', 'integer', 'min:1', 'max:60']])['months'] ?? 24);
         $found = $this->desk->item($this->desk->party($party)->id, $item);
+        [$told, $withheld] = $this->matches->toldTo(RivalDesk::reader($request), $this->desk->knows($entity));
         $prices = StrategyRivalPrice::query()->where('strategy_rival_item_id', $found->id)->where('seen_on', '>=', now()->subMonths($months)->toDateString())->orderBy('seen_on')->orderBy('id')->limit(2000)->get();
 
         return response()->json(['data' => [
-            ...RivalAnswer::item($found, Comparison::latest([(int) $found->id])[(int) $found->id] ?? []), 'history' => $prices->map(RivalAnswer::price(...))->all(),
-            'matches' => $found->matches()->with(['item.party', 'decidedBy'])->orderBy('id')->get()->map(RivalAnswer::match(...))->all(),
+            ...RivalAnswer::item($found, Comparison::latest([(int) $found->id], $this->desk->today($entity))[(int) $found->id] ?? []), 'history' => $prices->map(RivalAnswer::price(...))->all(),
+            'matches' => $found->matches()->with(['item.party', 'decidedBy'])->whereNotIn('offer_key', $withheld)->orderBy('id')->get()->map(static fn (StrategyItemMatch $one): array => RivalAnswer::match($one, $told[$one->offer_key] ?? null))->all(),
         ]]);
     }
 

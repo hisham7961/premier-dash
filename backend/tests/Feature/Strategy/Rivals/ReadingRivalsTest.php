@@ -76,6 +76,8 @@ final class ReadingRivalsTest extends TestCase
         $this->travelTo('2027-06-14 06:00:00');
         $this->web(['quay.example.test/products/rose' => ['body' => $this->product('2.000')], 'quay.example.test/products/lily' => ['body' => str_replace(['Rose', '6291041500213'], ['Lily', '4006381333931'], $this->product('3.000'))]]);
         $quay = $this->named('Quay Goods');
+        // Somebody wrote it down before its page was followed. It is the same article, and it can be gone as well.
+        $this->shows($quay, '2027-06-13', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]);
 
         foreach (['rose', 'lily'] as $one) {
             $this->say('POST', "rivals/{$quay}/pages", ['address' => "https://quay.example.test/products/{$one}", 'kind' => 'product'])->assertCreated();
@@ -91,6 +93,19 @@ final class ReadingRivalsTest extends TestCase
         $page = $this->say('GET', "rivals/{$quay}/pages?kind=product")->assertOk()->json('data');
         $this->assertEqualsCanonicalizing(['gone', 'blocked'], array_column(array_column($page, 'state'), 'value'));
         $this->assertNotNull($page[0]['reason']['text']);
+    }
+
+    #[Test]
+    public function a_price_a_page_gives_for_each_user_is_kept_as_the_price_of_one(): void
+    {
+        $this->travelTo('2027-06-14 06:00:00');
+        $this->web(['quay.example.test/pricing' => ['body' => '<html><body><main><h1>Pricing</h1><p>Every plan can be left at the end of a month, and a team can be made larger or smaller at any time. Help by mail is part of all of them.</p><table><tr><th>Plan</th><th>Price per user / month</th></tr><tr><td>Team</td><td>5.000 KWD</td></tr></table></main></body></html>']]);
+        $quay = $this->named('Quay Goods');
+        $this->say('POST', "rivals/{$quay}/pages", ['address' => 'https://quay.example.test/pricing', 'kind' => 'plans'])->assertCreated();
+        $this->look();
+
+        $plan = $this->say('GET', "rivals/{$quay}/items?kind=plan")->assertOk()->assertJsonCount(1, 'data')->json('data.0');
+        $this->assertSame(['Team', 'month', 'seats', '1 seats'], [$plan['name'], $plan['period']['value'], $plan['size']['kind'], $plan['size']['said']['text']]);
     }
 
     #[Test]

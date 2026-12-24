@@ -55,7 +55,7 @@ final readonly class OurOffer
             return null;
         }
 
-        $measure = self::measure($is) ?? Measure::in($name);
+        $measure = self::measure($is, $name, self::word($is['name_ar'] ?? null));
         $numbers = is_array($is['identifiers'] ?? null) ? $is['identifiers'] : $is;
         $period = self::word($is['period'] ?? null);
 
@@ -79,18 +79,21 @@ final readonly class OurOffer
     }
 
     /** @param  array<string, mixed>  $is */
-    private static function measure(array $is): ?Measure
+    private static function measure(array $is, string $name, ?string $nameAr): ?Measure
     {
         $size = $is['size'] ?? null;
-        $pack = max(1, (int) ($is['pack'] ?? 1));
 
         if (is_array($size)) {
             $size = trim(($size['amount'] ?? '').' '.($size['unit'] ?? ''));
         }
 
-        $read = is_scalar($size) ? Measure::in((string) $size) : null;
+        $size = is_scalar($size) ? (string) $size : null;
+        $read = Measure::in($size) ?? Measure::in($name);
 
-        return $read === null ? null : Measure::of($read->kind, $read->amount, $read->pack > 1 ? $read->pack : $pack);
+        // Who says how many are in a pack has settled what the names leave open.
+        return is_numeric($is['pack'] ?? null) && $read !== null
+            ? Measure::of($read->kind, $read->amount, $read->pack > 1 ? $read->pack : max(1, (int) $is['pack']))
+            : Measure::ofAnArticle($size, $name, $nameAr);
     }
 
     /** @param  array<string, mixed>  $is */

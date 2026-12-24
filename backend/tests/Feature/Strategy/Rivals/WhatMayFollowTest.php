@@ -98,7 +98,8 @@ final class WhatMayFollowTest extends TestCase
         $this->think();
         $this->say('GET', 'rival-outlooks')->assertJsonPath('data.0.said.key', 'strategy_rivals.ahead.one_campaign')->assertJsonPath('data.0.kind.value', 'to_watch');
 
-        // Sixty and sixty-two days apart: the next between 9 and 11 July.
+        // Sixty and sixty-two days apart, and seen without an offer in between: the next between 11 and 13 July.
+        array_map(fn (string $on) => $this->asks($quay, $item, $on, '2.000'), ['2027-02-10', '2027-02-24', '2027-04-10', '2027-04-24']);
         $offer('2027-03-11');
         $offer('2027-05-12');
         $this->think();
@@ -109,6 +110,109 @@ final class WhatMayFollowTest extends TestCase
         $this->travelTo('2027-08-01 08:00:00');
         $this->think();
         $this->say('GET', 'rival-outlooks')->assertJsonPath('data.0.said.key', 'strategy_rivals.ahead.rhythm_broken');
+    }
+
+    #[Test]
+    public function an_offer_that_stands_on_every_look_is_one_campaign_and_nothing_is_expected_of_it(): void
+    {
+        [$quay, $item] = $this->rose();
+
+        foreach (['2027-02-10', '2027-03-12', '2027-04-11', '2027-05-11', '2027-06-10'] as $day) {
+            $this->asks($quay, $item, $day, '2.000');
+            $this->asks($quay, $item, $day, '1.500', ['kind' => 'offer']);
+        }
+
+        // Announced for July is not begun in June.
+        $other = $this->shows($quay, '2027-06-10', ['name' => 'Lily soap 100 g']);
+        $this->asks($quay, $other, '2027-06-10', '1.000', ['kind' => 'offer', 'valid_from' => '2027-07-20']);
+        $this->think();
+
+        $told = collect($this->say('GET', 'rival-outlooks')->assertOk()->json('data'))->firstWhere('subject', 'campaigns');
+        $this->assertSame(['to_watch', 'strategy_rivals.ahead.one_campaign', '2027-02-10', null], [$told['kind']['value'], $told['said']['key'], $told['basis']['starts'][0], $told['expected_from']]);
+        $this->assertSame(1, $told['basis']['campaigns']);
+    }
+
+    #[Test]
+    public function campaigns_of_every_month_are_a_rhythm_and_only_a_month_that_stands_out_is_a_season(): void
+    {
+        [$quay, $item] = $this->rose();
+        $campaign = function (string $on) use (&$quay, &$item): void {
+            $this->asks($quay, $item, $on, '1.500', ['kind' => 'offer']);
+            $this->asks($quay, $item, CarbonImmutable::parse($on)->addDays(12)->toDateString(), '2.000');
+        };
+
+        for ($month = 0; $month < 14; $month++) {
+            $campaign(CarbonImmutable::parse('2026-05-01')->addMonths($month)->toDateString());
+        }
+
+        $this->think();
+        $told = $this->say('GET', 'rival-outlooks')->assertOk()->json('data');
+        $this->assertSame(['campaigns'], array_column($told, 'subject'));
+        $this->assertStringContainsString('14 campaigns about 30 days apart', $told[0]['said']['text']);
+
+        // Two Novembers beside a March: a month of its own.
+        $dune = $this->named('Dune Care');
+        [$quay, $item] = [$dune, $this->shows($dune, '2025-01-02', ['name' => 'Rose shampoo 250 ml'])];
+        array_map($campaign, ['2025-11-20', '2026-03-05', '2026-11-22']);
+        $this->think();
+        $this->say('GET', 'rival-outlooks?rival='.$dune)->assertJsonPath('data.0.subject', 'season')->assertJsonPath('data.0.expected_from', '2027-11-01');
+    }
+
+    #[Test]
+    public function a_run_names_the_day_of_its_last_move_and_is_not_expected_to_go_on_once_the_price_stands_still(): void
+    {
+        [$quay, $item] = $this->rose();
+        $this->monthly($quay, $item, 14, static fn (int $month): string => ['2.000', '2.100', '2.200'][$month] ?? '2.300');
+        $this->think();
+
+        $told = collect($this->say('GET', 'rival-outlooks')->assertOk()->json('data'))->where('subject', 'price_run')->values();
+        // From 10 April 2026 to 10 July 2026 it rose three times, and never since.
+        $this->assertSame(['observed_change'], $told->pluck('kind.value')->all());
+        $this->assertStringContainsString('3 times without lowering it: 15% since 10 April 2026. The last time was on 10 July 2026.', $told[0]['said']['text']);
+        $this->assertStringContainsString('10 يوليو 2026', $told[0]['said']['text_ar']);
+    }
+
+    #[Test]
+    public function a_forecast_is_settled_and_laid_beside_ours_by_the_prices_of_its_own_line(): void
+    {
+        [$quay, $item] = $this->rose();
+        $this->monthly($quay, $item, 14, static fn (int $month): string => bcadd($month % 2 === 0 ? '2.000' : '2.015', bcmul('0.050', (string) $month, 3), 3));
+        $this->asks($quay, $item, '2027-06-14', '2.700');
+        $this->asks($quay, $item, '2027-06-14', '1.500', ['kind' => 'offer']);
+        $this->think();
+
+        // The list price is what is expected, so the list price is what stands before it: 2.700 beside 2.000, and not the offer.
+        $forecast = collect($this->say('GET', 'rival-outlooks')->json('data'))->firstWhere('kind.value', 'forecast');
+        $position = $this->say('GET', "rival-outlooks/{$forecast['id']}/effect")->assertOk()->json('data.position');
+        $this->assertSame('35.0', $position['now']['percent']);
+        $this->assertGreaterThan(35, (float) $position['after']['percent']);
+
+        $this->travelTo('2027-07-20 08:00:00');
+        $this->asks($quay, $item, '2027-07-20', '2.760');
+        $this->asks($quay, $item, '2027-07-20', '9.000', ['place' => 'KW', 'tax' => 'excluded']);
+        $this->travelTo('2027-09-02 08:00:00');
+        $this->think();
+        $this->say('GET', 'rival-outlooks?state=settled')->assertOk()->assertJsonPath('data.0.came_to.1.seen', '2.760')->assertJsonPath('data.0.came_to.1.is_inside', true);
+    }
+
+    #[Test]
+    public function an_effect_says_where_we_stand_as_the_comparison_does_and_names_an_offer_as_one(): void
+    {
+        [$quay, $item] = $this->rose();
+        $change = $this->lowered($quay, $item);
+        $this->asks($quay, $item, '2027-06-14', '1.200', ['kind' => 'offer', 'valid_until' => '2027-06-20']);
+        $effect = fn (): array => $this->say('GET', "rival-changes/{$change}/effect")->assertOk()->json('data');
+
+        // 1.200 beside 2.000 while the offer holds, and the list price of 1.500 once it does not.
+        $told = $effect();
+        $this->assertSame('-40.0', $told['position']['now']['percent']);
+        $this->assertContains('strategy_rivals.effect.beside_an_offer', array_column($told['limits'], 'key'));
+        $this->travelTo('2027-06-22 08:00:00');
+        $this->assertSame('-25.0', $effect()['position']['now']['percent']);
+
+        $this->travelTo('2027-08-15 08:00:00');
+        $this->assertSame([null, 'strategy_rivals.compare.not_seen_lately'], [$effect()['position']['now'], $effect()['position']['why_none']['key']]);
+        $this->say('GET', 'rival-comparisons')->assertJsonPath('data.rows.0.cells.0.why.0.key', 'strategy_rivals.compare.not_seen_lately');
     }
 
     #[Test]

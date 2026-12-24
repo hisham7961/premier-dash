@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Rivals;
 
+use App\Domain\Intelligence\Comparable\Measure;
 use App\Domain\Money\Money;
 use App\Domain\Research\Observation;
 use App\Models\StrategyRivalItem;
@@ -65,6 +66,8 @@ final class PageFacts
 
         $word = static fn (string $kind): ?string => ($of[$kind][0] ?? null)?->said;
         $isPlan = $isRow || $page->kind === 'plans';
+        // What stands beside a price says for whom it is, and a plan for fifty may be priced by the user.
+        $isForOne = $isPlan && Measure::isForOne($first->excerpt.' '.($of['price'][0] ?? null)?->excerpt.' '.($of['price'][0] ?? null)?->unit);
         $steps = $path === null ? [] : explode(' / ', $path);
         $draft = new ItemDraft(
             match (true) {
@@ -74,7 +77,7 @@ final class PageFacts
             // The last step of a path is the page itself.
             $word('category') ?? (count($steps) > 2 ? $steps[count($steps) - 2] : null),
             array_filter(['gtin' => $word('gtin'), 'mpn' => $word('mpn'), 'sku' => $word('sku')]),
-            $word('size'),
+            $isForOne ? 'per user' : ($isApp ? null : $word('size')),
             $isPlan ? self::periodIn($name.' '.$first->excerpt) : null,
             address: $address,
         );

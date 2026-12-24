@@ -27,6 +27,9 @@ final class OfferMatcher
 
     private const FAINTLY_LIKE = 30;
 
+    /** Words that tell no article from another. */
+    private const SAYS_NOTHING = ['a', 'an', 'and', 'by', 'for', 'from', 'in', 'of', 'the', 'to', 'with', 'و', 'في', 'من', 'مع'];
+
     /** What is neither the same nor instead of it is no match, and null. */
     public static function judge(OurOffer $ours, StrategyRivalItem $theirs): ?Verdict
     {
@@ -45,7 +48,7 @@ final class OfferMatcher
         $against = $otherNumber === null ? [] : [Said::of('strategy_rivals.match.other_'.$otherNumber)];
         [$basis, $strength] = [[], 0];
         $brand = self::brands($ours, $theirs);
-        $alike = self::alike($ours, $theirs);
+        [$alike, $apart] = self::alike($ours, $theirs);
         $category = $ours->category !== null && $theirs->category !== null
             && array_intersect(self::words($ours->category), self::words($theirs->category)) !== [];
 
@@ -58,6 +61,10 @@ final class OfferMatcher
 
         if ($alike >= self::LIKE_NAME) {
             $basis[] = Said::of($alike >= self::SAME_NAME ? 'strategy_rivals.match.same_name' : 'strategy_rivals.match.like_name');
+        }
+
+        if ($alike >= self::LIKE_NAME && $apart !== []) {
+            $against[] = Said::of('strategy_rivals.match.other_words', ['words' => implode(', ', array_slice($apart, 0, 6))]);
         }
 
         if ($category) {
@@ -86,7 +93,8 @@ final class OfferMatcher
             return new Verdict(StrategyItemMatch::REFUSED, $basis, $against, Confidence::of(Confidence::MEDIUM, Said::of('strategy_rivals.match.other_unit')), $strength);
         }
 
-        $isOne = $brand === true && $alike >= self::SAME_NAME && in_array($size, ['same_size', 'same_period'], true) && $otherNumber === null;
+        // One word that only one of them has, or one letter, tells two articles of a brand apart.
+        $isOne = $brand === true && $alike >= self::SAME_NAME && $apart === [] && in_array($size, ['same_size', 'same_period'], true) && $otherNumber === null;
 
         return new Verdict(
             $isOne ? StrategyItemMatch::EXACT : StrategyItemMatch::SUBSTITUTE,
@@ -109,8 +117,8 @@ final class OfferMatcher
         $gone = $brand === null ? [] : explode(' ', self::fold($brand));
 
         return array_values(array_unique(array_filter(
-            explode(' ', self::fold(Measure::without((string) $name))),
-            static fn (string $word): bool => $word !== '' && ! in_array($word, $gone, true) && (mb_strlen($word) > 1 || ctype_digit($word)),
+            explode(' ', self::fold(Measure::without((string) preg_replace('/(?<=\p{L})[\'’]s(?!\p{L})/u', 's', (string) $name)))),
+            static fn (string $word): bool => $word !== '' && ! in_array($word, $gone, true),
         )));
     }
 
@@ -172,16 +180,22 @@ final class OfferMatcher
         return str_contains(' '.self::fold($theirs->name).' ', ' '.self::fold($ours->brand).' ') ? true : null;
     }
 
-    /** Of the words of both names together, how many of a hundred are in both. In whichever language they are nearest. */
-    private static function alike(OurOffer $ours, StrategyRivalItem $theirs): int
+    /**
+     * Of the words of both names together, how many of a hundred are in both, and which only one of them has.
+     * In whichever language they are nearest.
+     *
+     * @return array{int, list<string>}
+     */
+    private static function alike(OurOffer $ours, StrategyRivalItem $theirs): array
     {
-        $best = 0;
+        $best = [0, []];
 
         foreach (array_filter([$ours->name, $ours->nameAr]) as $here) {
             foreach (array_filter([$theirs->name, $theirs->name_ar]) as $there) {
                 [$a, $b] = [self::words($here, $ours->brand), self::words($there, $theirs->brand ?? $ours->brand)];
-                $all = count(array_unique([...$a, ...$b]));
-                $best = max($best, $all === 0 ? 0 : intdiv(count(array_intersect($a, $b)) * 100, $all));
+                $all = array_values(array_unique([...$a, ...$b]));
+                $alike = $all === [] ? 0 : intdiv(count(array_intersect($a, $b)) * 100, count($all));
+                $alike <= $best[0] || $best = [$alike, array_values(array_diff($all, array_intersect($a, $b), self::SAYS_NOTHING))];
             }
         }
 
@@ -190,21 +204,28 @@ final class OfferMatcher
 
     private static function size(OurOffer $ours, StrategyRivalItem $theirs): string
     {
-        if ($ours->kind !== StrategyRivalItem::PRODUCT) {
-            return match (true) {
-                $ours->period === null || $theirs->period === null => 'period_not_stated',
-                $ours->period === $theirs->period => 'same_period',
-                default => 'other_period',
-            };
-        }
-
         $there = Items::measureOf($theirs);
 
-        return match (true) {
+        if ($ours->kind !== StrategyRivalItem::PRODUCT && $ours->measure === null && $there === null) {
+            return self::period($ours, $theirs);
+        }
+
+        $size = match (true) {
             $ours->measure === null || $there === null => 'size_not_stated',
             $ours->measure->kind !== $there->kind => 'other_unit',
             $ours->measure->isAsMuchAs($there) && $ours->measure->pack === $there->pack => 'same_size',
             default => 'other_size',
+        };
+
+        return $ours->kind !== StrategyRivalItem::PRODUCT && $size === 'same_size' ? self::period($ours, $theirs) : $size;
+    }
+
+    private static function period(OurOffer $ours, StrategyRivalItem $theirs): string
+    {
+        return match (true) {
+            $ours->period === null || $theirs->period === null => 'period_not_stated',
+            $ours->period === $theirs->period => 'same_period',
+            default => 'other_period',
         };
     }
 }

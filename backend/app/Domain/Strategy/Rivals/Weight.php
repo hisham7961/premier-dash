@@ -36,7 +36,7 @@ final readonly class Weight
                 default => -2,
             },
             'expansion', 'place' => $isInOurMarket ? 1 : 0,
-            'version', 'release_note', 'platform', 'price_money' => -1,
+            'version', 'release_note', 'platform', 'price_money', 'price_terms' => -1,
             default => 0,
         };
 

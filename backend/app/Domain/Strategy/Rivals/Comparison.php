@@ -28,9 +28,6 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class Comparison
 {
-    /** A price nobody has seen for longer than this is one of the past. */
-    public const FRESH_DAYS = 45;
-
     /** Over how many days our realized price is worked out. */
     public const REALIZED_DAYS = 90;
 
@@ -50,7 +47,7 @@ final readonly class Comparison
         [$currency, $companyId] = $this->offers->money($who);
         $today = $this->clock->today($who->company)->toDateString();
         $matches = $this->matches(array_map(static fn (OurOffer $one): string => $one->key, $offers), $partyIds);
-        $latest = self::latest($matches->pluck('strategy_rival_item_id')->unique()->values()->all());
+        $looks = self::looks($matches->pluck('strategy_rival_item_id')->unique()->values()->all());
         $days = DateRange::of(CarbonImmutable::parse($today)->subDays(self::REALIZED_DAYS - 1), CarbonImmutable::parse($today));
         $rows = [];
 
@@ -61,7 +58,7 @@ final readonly class Comparison
                 $match = self::best($matches->where('offer_key', $offer->key)->filter(static fn (StrategyItemMatch $one): bool => (int) $one->item->strategy_party_id === $partyId));
                 $cells[] = ['party_id' => $partyId] + ($match === null
                     ? ['state' => 'nothing_like_it', 'why' => [Said::of('strategy_rivals.compare.nothing_like_it')]]
-                    : $this->cell($offer, $match, $latest[(int) $match->strategy_rival_item_id] ?? [], $priceKind, $currency, $companyId, $today));
+                    : $this->judged($offer, $match, self::chosen($looks[(int) $match->strategy_rival_item_id] ?? [], $today, $offer->price?->place), $priceKind, $currency, $companyId, $today));
             }
 
             $rows[] = [
@@ -89,40 +86,52 @@ final readonly class Comparison
     }
 
     /**
-     * The last price of each kind of each item. An offer that is over is none.
+     * What the last look at each place and seller found, of every item.
      *
      * @param  list<int>  $itemIds
-     * @return array<int, array<string, StrategyRivalPrice>>
+     * @return array<int, list<StrategyRivalPrice>>
      */
-    public static function latest(array $itemIds): array
+    public static function looks(array $itemIds): array
     {
+        return StrategyRivalPrice::query()->whereIn('strategy_rival_item_id', $itemIds)->ofTheLastDay()->orderBy('id')->get()
+            ->groupBy('strategy_rival_item_id')->map(static fn (Collection $of): array => $of->values()->all())->all();
+    }
+
+    /**
+     * One price of each kind out of the last looks. One that holds in the place it is asked for goes before one
+     * of anywhere else, and of several sellers on one day it is the lowest that nothing speaks against.
+     *
+     * @param  list<StrategyRivalPrice>  $looks
+     * @return array<string, StrategyRivalPrice>
+     */
+    public static function chosen(array $looks, string $today, ?string $place = null): array
+    {
+        $rank = static fn (StrategyRivalPrice $one): array => [
+            $place !== null && $one->place !== null && $one->place !== $place ? 1 : 0, $one->holdsOn($today) ? 0 : 1, $one->doubts === [] ? 0 : 1, $place !== null && $one->place === null ? 1 : 0, $one->daysSince($today),
+        ];
         $found = [];
 
-        // Those of one look belong together, so an offer older than the last list price is over.
-        $rows = StrategyRivalPrice::query()->whereIn('strategy_rival_item_id', $itemIds)
-            ->ofTheLastDay()
-            ->orderBy('id')->get();
+        foreach ($looks as $one) {
+            $before = $found[$one->kind] ?? null;
+            $goes = $before === null ? -1 : $rank($one) <=> $rank($before);
 
-        foreach ($rows as $row) {
-            $before = $found[(int) $row->strategy_rival_item_id][$row->kind] ?? null;
-
-            // Of several sellers on one day the lowest that nothing speaks against.
-            if ($before === null || ($before->doubts !== [] && $row->doubts === []) || ($row->doubts === [] && $row->currency === $before->currency && bccomp((string) $row->amount, (string) $before->amount, 6) < 0)) {
-                $found[(int) $row->strategy_rival_item_id][$row->kind] = $row;
+            if ($goes < 0 || ($goes === 0 && $one->currency === $before->currency && bccomp((string) $one->amount, (string) $before->amount, 6) < 0)) {
+                $found[$one->kind] = $one;
             }
         }
 
         return $found;
     }
 
-    /** @return PricePair|null null where they show no price of this kind */
-    public function pair(OurOffer $offer, StrategyRivalItem $item, ?StrategyRivalPrice $price, string $verdict, ?string $currency, ?int $companyId): ?PricePair
+    /**
+     * The last price of each kind of each item, wherever it was seen.
+     *
+     * @param  list<int>  $itemIds
+     * @return array<int, array<string, StrategyRivalPrice>>
+     */
+    public static function latest(array $itemIds, string $today): array
     {
-        if ($price === null || $offer->price === null || $currency === null) {
-            return null;
-        }
-
-        return $this->prices->between($offer->price, self::stated($item, $price), $currency, $companyId, isTheSamePack: $verdict === StrategyItemMatch::EXACT && self::hasOurNumber($offer, $item));
+        return array_map(static fn (array $of): array => self::chosen($of, $today), self::looks($itemIds));
     }
 
     /** What theirs came to on the basis both share, on the day it was seen: for a line over time, which is no comparison with a price of ours of another day. */
@@ -147,11 +156,24 @@ final readonly class Comparison
         );
     }
 
+    /** @return PricePair|null null where they show no price of this kind */
+    private function pair(OurOffer $offer, StrategyRivalItem $item, ?StrategyRivalPrice $price, string $verdict, ?string $currency, ?int $companyId): ?PricePair
+    {
+        if ($price === null || $offer->price === null || $currency === null) {
+            return null;
+        }
+
+        return $this->prices->between($offer->price, self::stated($item, $price), $currency, $companyId, isTheSamePack: $verdict === StrategyItemMatch::EXACT && self::hasOurNumber($offer, $item));
+    }
+
     /**
-     * @param  array<string, StrategyRivalPrice>  $prices
+     * Whether the two compare today, and if not, why. Whoever lays a price of theirs beside one of ours asks
+     * here, so that no page says of a pair what another refuses.
+     *
+     * @param  array<string, StrategyRivalPrice>  $prices  as {@see chosen} gives them for the place of our offer
      * @return array<string, mixed>
      */
-    private function cell(OurOffer $offer, StrategyItemMatch $match, array $prices, string $priceKind, ?string $currency, ?int $companyId, string $today): array
+    public function judged(OurOffer $offer, StrategyItemMatch $match, array $prices, string $priceKind, ?string $currency, ?int $companyId, string $today): array
     {
         $item = $match->item;
         $price = $prices[$priceKind] ?? null;
@@ -175,12 +197,23 @@ final readonly class Comparison
             $why[] = Said::of('strategy_rivals.compare.scope_not_looked_at');
         }
 
-        if ($price !== null) {
-            $age = (int) $price->seen_on->diffInDays(CarbonImmutable::parse($today), true);
-            $age <= self::FRESH_DAYS || $why[] = Said::of('strategy_rivals.compare.not_seen_lately', ['days' => $age]);
+        // What a person said, they said of the two as they stood on that day.
+        if (ItemMatches::isToBeLookedAtAgain($match, $offer)) {
+            match (true) {
+                $match->state === StrategyItemMatch::REFUSED => $limits[] = Said::of('strategy_rivals.compare.changed_since'),
+                $offer->kind === StrategyRivalItem::SERVICE => $why[] = Said::of('strategy_rivals.compare.scope_changed_since'),
+                OfferMatcher::judge($offer, $item) === null => $why[] = Said::of('strategy_rivals.compare.no_longer_alike'),
+                default => $limits[] = Said::of('strategy_rivals.compare.changed_since'),
+            };
+        }
 
-            if ($price->valid_until !== null && $price->valid_until->toDateString() < $today) {
-                $why[] = Said::of('strategy_rivals.compare.no_longer_holds', ['day' => WrittenDay::day($price->valid_until->toDateString())]);
+        $item->gone_since === null || $why[] = Said::of('strategy_rivals.compare.no_longer_shown', ['day' => WrittenDay::day($item->gone_since->toDateString())]);
+
+        if ($price !== null) {
+            foreach ($price->whyNotOn($today) as $one) {
+                $why[] = Said::of('strategy_rivals.compare.'.$one, match ($one) {
+                    'not_seen_lately' => ['days' => $price->daysSince($today)], 'not_yet' => ['day' => WrittenDay::day($price->valid_from->toDateString())], 'no_longer_holds' => ['day' => WrittenDay::day($price->valid_until->toDateString())],
+                });
             }
 
             ! ($price->rate_age > 7) || $limits[] = Said::of('strategy_rivals.compare.old_rate', ['days' => $price->rate_age]);

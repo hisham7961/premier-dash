@@ -10,8 +10,8 @@ the company's own: two companies that watch the same shop each have their own ro
 | What it offers, with size, pack, period, features and limits, and when each was first and last seen | `strategy_rival_items` |
 | What it asked, by day, kind, country and seller, in the currency it was shown in and as it was worth that day. A row is never changed | `strategy_rival_prices` |
 | Everything else that was seen in public, by dimension. A figure about its business is marked as its claim | `strategy_rival_sightings` |
-| Which offer of the company stands beside which item, with what speaks for and against it and who decided | `strategy_item_matches` |
-| What changed, with what it was before, its weight and whether somebody was told | `strategy_rival_changes` |
+| Which offer of the company stands beside which item, with what speaks for and against it, who decided, and a digest of what was compared then | `strategy_item_matches` |
+| What changed, with what it was before, its weight, whether it was news on that day and whether somebody was told | `strategy_rival_changes` |
 | What the series show, in five kinds, and what came of a forecast | `strategy_rival_outlooks` |
 | Which answer somebody chose, with the effect as it was worked out then, and what was seen afterwards | `strategy_rival_responses` |
 

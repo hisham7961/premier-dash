@@ -85,6 +85,7 @@ const columns = computed(() => [
         <ul class="tasks"><li v-for="task in one.tasks" :key="task.id"><bdi>{{ task.title }}</bdi><span v-if="task.target_on">{{ word('dueOn', { day: day(task.target_on) }) }}</span></li></ul>
       </CenterRegion>
 
+      <NothingYet v-if="one.effect_is_withheld" :text="word('effectWithheld')" />
       <FoldedPart v-if="one.effect" :label="word('then')"><EffectFigures :effect="one.effect" /></FoldedPart>
     </template>
   </RecordState>

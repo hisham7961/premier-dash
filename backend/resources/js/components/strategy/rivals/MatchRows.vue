@@ -8,7 +8,7 @@ import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { labelOf, MATCH_TONES } from '../../../lib/strategy/rivals.js';
-import { sentencesOf } from '../../../lib/strategy/words.js';
+import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
@@ -23,6 +23,7 @@ const word = (key, values) => t(`strategy.rivals.match.${key}`, values);
 const rows = computed(() => props.matches.map((one) => ({
     key: one.id, one, name: word('pair', { ours: asWritten(one.offer_name), theirs: asWritten(one.item.name) }), to: `/strategy/competitors/${one.item.party_id}?tab=items&item=${one.item.id}`,
     about: [
+        one.look_again ? sentenceOf(one.look_again, locale.value) : null,
         word('of', { who: asWritten(one.item.party) }),
         sentencesOf(one.basis, locale.value).join(' '),
         one.against.length > 0 ? word('against', { why: sentencesOf(one.against, locale.value).join(' ') }) : null,
@@ -31,8 +32,8 @@ const rows = computed(() => props.matches.map((one) => ({
     quote: one.decided_because,
 })));
 const actsOn = (one) => (!auth.can('strategy.evaluate_sources') ? [] : [
-    one.verdict.value === 'exact' && one.state.value === 'confirmed' ? null : { key: 'exact', label: word('exact'), main: one.state.value === 'suggested' && one.verdict.value === 'exact' },
-    one.verdict.value === 'substitute' && one.state.value === 'confirmed' ? null : { key: 'substitute', label: word('substitute'), main: one.state.value === 'suggested' && one.verdict.value === 'substitute' },
+    one.verdict.value === 'exact' && one.state.value === 'confirmed' && !one.look_again ? null : { key: 'exact', label: word('exact'), main: one.state.value === 'suggested' && one.verdict.value === 'exact' },
+    one.verdict.value === 'substitute' && one.state.value === 'confirmed' && !one.look_again ? null : { key: 'substitute', label: word('substitute'), main: one.state.value === 'suggested' && one.verdict.value === 'substitute' },
     one.state.value === 'refused' ? null : { key: 'refused', label: word('refuse'), title: word('refuseTitle'), body: word('refuseNote'), reason: true, danger: true },
 ].filter(Boolean));
 const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { offer: one.offer_key, item: one.item.id, verdict, ...(reason ? { because: reason } : {}) });
@@ -41,7 +42,7 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
 <template>
   <RowList :rows="rows">
     <template #within="{ row }">
-      <div class="chips"><StatusChip :label="labelOf(row.one.verdict, locale)" /><StatusChip :tone="MATCH_TONES[row.one.state.value]" :label="labelOf(row.one.state, locale)" /></div>
+      <div class="chips"><StatusChip :label="labelOf(row.one.verdict, locale)" /><StatusChip :tone="row.one.look_again ? 'warning' : MATCH_TONES[row.one.state.value]" :label="labelOf(row.one.state, locale)" /></div>
       <ConfidenceNote v-if="row.one.state.value === 'suggested'" :confidence="{ ...row.one.confidence, because: [] }" />
     </template>
     <template #acts="{ row }"><DecisionBar :acts="actsOn(row.one)" :act="act(row.one)" @done="emit('done')" /></template>

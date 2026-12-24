@@ -12,7 +12,8 @@ use JsonSerializable;
  * How much of something is sold: 500 ml, 1 kg, 3 pieces of 50 g.
  *
  * It is read out of the words of a size or a name only where they say one thing. Two sizes of one kind that
- * are not the same quantity are a set or a mistake, and then the size is not known.
+ * are not the same quantity are a set or a mistake, and then the size is not known. The same holds where the
+ * words promise more than one of it and do not say how many.
  */
 final readonly class Measure implements JsonSerializable
 {
@@ -49,6 +50,24 @@ final readonly class Measure implements JsonSerializable
 
     private const NUMBER = '(\d{1,6}(?:[.,]\d{1,3})?)';
 
+    /** The price is for one of those who use it, however many a plan allows. */
+    private const FOR_ONE = '#(?:(?<!\p{L})(?:per|each|a) |/ ?)(?:user|seat|member|person|agent|employee|licen[cs]e)(?!\p{L})|(?<!\p{L})(?:user|seat) ?/|(?:(?<!\p{L})(?:لكل|كل) |/ ?)(?:مستخدم|مقعد|عضو|موظف|شخص)(?!\p{L})|(?<!\p{L})(?:للمستخدم|للمقعد|للعضو|للموظف|للشخص)(?!\p{L})#u';
+
+    /** How small numbers are written out. */
+    private const WRITTEN = [
+        'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'six' => 6, 'second' => 1, '2nd' => 1, 'third' => 1, '3rd' => 1,
+        'واحد' => 1, 'واحده' => 1, 'واحدة' => 1, 'اثنين' => 2, 'اثنتين' => 2, 'ثلاثه' => 3, 'ثلاثة' => 3, 'الثاني' => 1, 'الثانيه' => 1, 'الثانية' => 1,
+    ];
+
+    /** Words that say a number of them and hold no number. */
+    private const SAID_IN_A_WORD = [
+        '(?:twin|duo|double|dual)[ -]?(?:pack|set)|(?:pack|set) duo|bogo|عبوتين|عبوتان|حبتين|حبتان|قطعتين|قطعتان|علبتين|علبتان|زجاجتين|زجاجتان|كرتونين|كيسين' => 2,
+        '(?:triple|trio)[ -]?(?:pack|set)|(?:pack|set) trio' => 3,
+    ];
+
+    /** Words that promise more than one of it. Where nothing else says how many, nobody can count them. */
+    private const MORE_THAN_ONE = '/(?<!\p{L})(?:buy (?:.* )?get|duo|اشتر(?:ي|وا)? (?:.* )?واحصل(?:ي|وا)?)(?!\p{L})/u';
+
     private function __construct(public string $kind, public string $amount, public int $pack) {}
 
     public static function of(string $kind, string $amount, int $pack = 1): ?self
@@ -80,12 +99,31 @@ final readonly class Measure implements JsonSerializable
 
         // An amount in millilitres is what is meant where ounces stand beside it.
         $kinds = $found[0] ?? $found[1] ?? [];
+        $isForOne = self::isForOne($words);
+
+        // A plan is priced by those who use it, and what each of them may store is what the plan includes.
+        if ($isForOne || isset($kinds[self::SEATS])) {
+            unset($kinds[self::DATA]);
+        }
+
+        if ($isForOne && array_diff_key($kinds, [self::SEATS => true]) === []) {
+            return self::of(self::SEATS, '1');
+        }
+
         $pack = self::packIn($words);
 
+        if ($pack === 0) {
+            return null;
+        }
+
+        $pieces = count($kinds[self::COUNT] ?? []) === 1 ? (int) (string) array_key_first($kinds[self::COUNT]) : null;
+
         // 12 pieces of 50 ml each are a pack. 12 pieces and nothing else are the amount itself.
-        if (count($kinds) === 2 && isset($kinds[self::COUNT]) && count($kinds[self::COUNT]) === 1) {
-            $pack ??= (int) (string) array_key_first($kinds[self::COUNT]);
+        if (count($kinds) === 2 && $pieces !== null) {
+            $pack = $pack === null || $pack === $pieces ? $pieces : $pack * $pieces;
             unset($kinds[self::COUNT]);
+        } elseif ($pack === $pieces) {
+            $pack = null;
         }
 
         if (count($kinds) !== 1 || count(reset($kinds)) !== 1) {
@@ -95,12 +133,40 @@ final readonly class Measure implements JsonSerializable
         return self::of((string) array_key_first($kinds), (string) array_key_first(reset($kinds)), $pack ?? 1);
     }
 
+    /** Whether the words of a price say that it is for one of those who use it. */
+    public static function isForOne(string $words): bool
+    {
+        return preg_match(self::FOR_ONE, self::plain($words)) === 1;
+    }
+
+    /**
+     * What the stated size and the names of one article say together. A size that is stated apart is often that
+     * of one of them, where the name sells two.
+     */
+    public static function ofAnArticle(?string $size, ?string ...$names): ?self
+    {
+        $names = array_values(array_filter($names));
+        $read = array_values(array_filter(array_map(self::in(...), $names)));
+        $packs = array_filter(array_map(static fn (string $one): ?int => self::packIn(self::plain($one)), $names), static fn (?int $one): bool => $one !== null && $one !== 1);
+        $stated = self::in($size) ?? $read[0] ?? null;
+
+        if ($stated === null || $packs === [] || $stated->pack > 1) {
+            return $stated;
+        }
+
+        $named = in_array(0, $packs, true) ? [] : array_filter($read, static fn (self $one): bool => $one->kind === $stated->kind);
+
+        // Whether the size is that of one or of all of them may be said nowhere.
+        return array_find($named, static fn (self $one): bool => $one->pack > 1 && BigDecimal::of($one->amount)->isEqualTo($stated->amount))
+            ?? (array_any($named, static fn (self $one): bool => $one->whole()->isEqualTo($stated->whole())) ? $stated : null);
+    }
+
     /** A name without what it says about its size, for comparing names. */
     public static function without(string $words): string
     {
         $units = implode('|', array_keys(self::UNITS));
 
-        return trim((string) preg_replace(['/(?<![\p{L}\d.,])'.self::NUMBER.' ?(?:'.$units.')(?![\p{L}\d])/u', '/ {2,}/'], [' ', ' '], self::plain($words)));
+        return trim((string) preg_replace(['/(?<![\p{L}\d.,])(?:\d{1,3} ?[x×*] ?)?'.self::NUMBER.' ?(?:'.$units.')(?![\p{L}\d])(?: ?[x×*] ?\d{1,3}(?!\d))?/u', '/ {2,}/'], [' ', ' '], self::plain($words)));
     }
 
     public function whole(): BigDecimal
@@ -139,18 +205,51 @@ final readonly class Measure implements JsonSerializable
         return ['kind' => $this->kind, 'amount' => $this->amount, 'pack' => $this->pack];
     }
 
+    /** How many of them the words sell: null where they say nothing of it, and nought where they say it and cannot be counted. */
     private static function packIn(string $words): ?int
     {
-        $ways = ['/(?<![\p{L}\d.,])(\d{1,3}) ?[x×*] ?(?=\d)/u', '/(?<![\p{L}\d])(?<!\d )[x×*] ?(\d{1,3})(?![\p{L}\d.,])/u', '/(?:pack|set|box|bundle) of (\d{1,3})(?!\d)/u', '/(?<![\p{L}\d.,])(\d{1,3})[ -]?(?:pack|pk)(?!\p{L})/u', '/(?:عبو[ةه]|طقم|علب[ةه]) (?:من )?(\d{1,3})(?!\d)/u'];
+        $number = '(\d{1,3}|'.implode('|', array_keys(self::WRITTEN)).')';
+        $ways = [
+            '/(?<![\p{L}\d.,])(\d{1,3}) ?[x×*] ?(?=\d)/u', '/(?<![\p{L}\d])(?<!\d )[x×*] ?(\d{1,3})(?![\p{L}\d.,])/u', '/(?:pack|set|box|bundle) of '.$number.'(?![\p{L}\d])/u',
+            '/(?<![\p{L}\d.,])'.$number.'[ -]?(?:pack|pk)(?!\p{L})/u', '/(?:عبو[ةه]|طقم|علب[ةه]) (?:من )?(\d{1,3})(?!\d)/u',
+            // Three for the price of two are three.
+            '/(?<![\p{L}\d.,])([2-9]) (?:for|بسعر)(?: the price of)? [1-9](?![\d.,])/u',
+        ];
         $said = [];
 
         foreach ($ways as $way) {
-            if (preg_match($way, $words, $match) === 1 && (int) $match[1] > 0) {
-                $said[(int) $match[1]] = true;
+            if (preg_match($way, $words, $match) === 1) {
+                $said[] = self::written($match[1]);
             }
         }
 
-        return count($said) === 1 ? array_key_first($said) : null;
+        foreach (self::SAID_IN_A_WORD as $way => $count) {
+            preg_match('/(?<!\p{L})(?:'.$way.')(?!\p{L})/u', $words) !== 1 || $said[] = $count;
+        }
+
+        // 1+1 and 2 + 1, and not 3+6 of a formula or 50+ of a sunscreen.
+        if (preg_match('/(?<![\p{L}\d.,+])([1-9]|1\d)( ?)\+\2([1-9])(?![\p{L}\d.,]| ?\+)/u', $words, $match) === 1 && $match[3] <= $match[1]) {
+            $said[] = (int) $match[1] + (int) $match[3];
+        }
+
+        // What the second costs half of is no price of two.
+        if (preg_match('/(?:(?<!\p{L})buy|اشتر(?:ي|وا)?) '.$number.'\D{0,30}? (?:get|واحصل(?:ي|وا)? عل[يى])(?: the)? '.$number.'(?![\p{L}\d%])(.*)$/u', $words, $match) === 1 && preg_match('/%|half|(?<!\p{L})off|discount|نصف|خصم/u', $match[3]) !== 1) {
+            $said[] = self::written($match[1]) + self::written($match[2]);
+        } elseif ($said === [] && preg_match(self::MORE_THAN_ONE, $words) === 1) {
+            return 0;
+        }
+
+        $said = array_values(array_unique(array_filter($said)));
+        $many = array_values(array_filter($said, static fn (int $one): bool => $one > 1));
+
+        return match (count($many)) {
+            0 => $said[0] ?? null, 1 => $many[0], default => 0,
+        };
+    }
+
+    private static function written(string $number): int
+    {
+        return self::WRITTEN[$number] ?? (int) $number;
     }
 
     private static function plain(?string $words): string
@@ -158,6 +257,12 @@ final readonly class Measure implements JsonSerializable
         // A capital G alone is a generation of telephones and no gram.
         $words = (string) preg_replace('/(?<=\d)G(?![\p{L}])/u', '-generation', (string) $words);
 
-        return trim((string) preg_replace('/\s+/u', ' ', mb_strtolower(Folded::text($words))));
+        $words = trim((string) preg_replace('/\s+/u', ' ', mb_strtolower(Folded::text($words))));
+
+        // 250+50 ml are 300 ml. The 50 of a sunscreen is no amount.
+        return (string) preg_replace_callback(
+            '/(?<![\p{L}\d.,+])(?<!spf )(\d{1,4})( ?)\+\2(\d{1,4})(?= ?(?:'.implode('|', array_keys(self::UNITS)).')(?![\p{L}\d]))/u',
+            static fn (array $of): string => (string) ((int) $of[1] + (int) $of[3]), $words,
+        );
     }
 }

@@ -9,6 +9,7 @@ use App\Domain\Intelligence\Comparable\StatedPrice;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Rivals\Comparison;
+use App\Domain\Strategy\Rivals\ItemMatches;
 use App\Domain\Strategy\Rivals\OurOffer;
 use App\Domain\Strategy\Rivals\SightingKinds;
 use App\Domain\Strategy\Said;
@@ -102,12 +103,12 @@ final class RivalAnswer
         ];
     }
 
-    /** @return array<string, mixed> */
-    public static function match(StrategyItemMatch $match): array
+    /** @param  OurOffer|null  $offer  ours as the profile has it now, or null where it is no longer in it @return array<string, mixed> */
+    public static function match(StrategyItemMatch $match, ?OurOffer $offer = null): array
     {
         return [
-            'id' => (int) $match->id, 'offer_key' => $match->offer_key, 'offer_name' => $match->offer_name, 'item' => ['id' => (int) $match->item->id, 'name' => $match->item->name, 'party_id' => (int) $match->item->strategy_party_id, 'party' => $match->item->party?->name],
-            ...self::verdict($match), 'decided_by' => $match->decidedBy?->name, 'decided_at' => $match->decided_at?->toIso8601String(), 'decided_because' => $match->decided_because,
+            'id' => (int) $match->id, 'offer_key' => $match->offer_key, 'offer_name' => $offer->name ?? $match->offer_name, 'item' => ['id' => (int) $match->item->id, 'name' => $match->item->name, 'party_id' => (int) $match->item->strategy_party_id, 'party' => $match->item->party?->name],
+            ...self::verdict($match), 'look_again' => $offer !== null && ItemMatches::isToBeLookedAtAgain($match, $offer) ? Said::of('strategy_rivals.match.look_again') : null, 'decided_by' => $match->decidedBy?->name, 'decided_at' => $match->decided_at?->toIso8601String(), 'decided_because' => $match->decided_because,
         ];
     }
 
@@ -136,7 +137,16 @@ final class RivalAnswer
     /** @return array<string, mixed>|null */
     public static function pair(?PricePair $pair): ?array
     {
-        return $pair === null ? null : ['basis' => ['value' => $pair->basis, 'label' => Said::of('strategy_rivals.bases.'.$pair->basis)], 'ours' => $pair->ours, 'theirs' => $pair->theirs, 'percent' => $pair->percent];
+        return $pair === null ? null : ['basis' => self::basis($pair->basis), 'ours' => $pair->ours, 'theirs' => $pair->theirs, 'percent' => $pair->percent];
+    }
+
+    /** For how much, and where something is paid again and again also for how long. @return array{value: string, label: Said} */
+    private static function basis(string $basis): array
+    {
+        [$size, $over] = [...explode('.', $basis), null];
+        $label = Said::of('strategy_rivals.bases.'.$size);
+
+        return ['value' => $basis, 'label' => $over === null ? $label : Said::of('strategy_rivals.bases_over.both', ['size' => $label, 'over' => Said::of('strategy_rivals.bases_over.'.$over)])];
     }
 
     /**
@@ -153,7 +163,7 @@ final class RivalAnswer
                 'party_id' => $cell['party_id'], 'state' => $cell['state'], 'match' => ['id' => (int) $cell['match']->id, ...self::verdict($cell['match'])], 'item' => self::item($cell['item'], $cell['prices']),
                 'pair' => self::pair($cell['pair']), 'why' => $cell['why'], 'limits' => $cell['limits'], 'differences' => $cell['differences'], 'is_far_off' => $cell['is_far_off'] ?? false,
             ], $row['cells']),
-            'among' => [...$among, 'basis' => $among['basis'] === null ? null : ['value' => $among['basis'], 'label' => Said::of('strategy_rivals.bases.'.$among['basis'])]],
+            'among' => [...$among, 'basis' => $among['basis'] === null ? null : self::basis($among['basis'])],
         ];
     }
 
@@ -197,7 +207,7 @@ final class RivalAnswer
     {
         foreach (['now', 'after'] as $when) {
             if (is_string($basis = $effect['position'][$when]['basis'] ?? null)) {
-                $effect['position'][$when]['basis'] = ['value' => $basis, 'label' => Said::of('strategy_rivals.bases.'.$basis)];
+                $effect['position'][$when]['basis'] = self::basis($basis);
             }
         }
 

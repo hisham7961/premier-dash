@@ -22,6 +22,7 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyItemMatch;
@@ -37,8 +38,6 @@ use Illuminate\Database\Eloquent\Builder;
 /** What the competitors of a company put on the pages that all parts of the center share. */
 final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower
 {
-    private const READ_WITHIN_DAYS = 7;
-
     private const MOST_WAITING = 20;
 
     private const MOST_FACTS = 6;
@@ -47,7 +46,10 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
 
     private const SEVERITY = [StrategyRivalChange::MATERIAL => Severity::HIGH, StrategyRivalChange::NOTABLE => Severity::MEDIUM, StrategyRivalChange::MINOR => Severity::LOW];
 
-    public function __construct(private EntityClock $clock) {}
+    /** Decided matches that are looked through for those to look at again. */
+    private const MOST_DECIDED = 500;
+
+    public function __construct(private EntityClock $clock, private CompanyKnowledge $knowledge, private ItemMatches $matches) {}
 
     public function cards(TowerAsk $ask): array
     {
@@ -57,18 +59,14 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
             return [new TowerCard('rivals.changes', $title, TowerCard::UNKNOWN, Said::of('strategy_rivals.tower.no_competitor'), link: RivalLinks::ALL)];
         }
 
-        [$readOn, $coverage] = $this->reading($ask->who->company);
-
-        if ($readOn === null) {
-            return [new TowerCard('rivals.changes', $title, TowerCard::UNKNOWN, Said::of('strategy_rivals.tower.nothing_read'), coverage: $coverage, link: RivalLinks::ALL)];
-        }
-
-        $count = $this->changes($ask->days->start->toDateString(), $ask->days->end->toDateString())->where('weight', StrategyRivalChange::MATERIAL)->count();
+        ['count' => $count, 'why_none' => $whyNone, 'read_on' => $readOn, 'coverage' => $coverage] = $this->material($ask->who->company, $ask->days->start->toDateString(), $ask->days->end->toDateString());
 
         return [new TowerCard(
-            'rivals.changes', $title, $count > 0 ? TowerCard::WATCH : TowerCard::GOOD,
-            Said::of($count > 0 ? 'strategy_rivals.tower.material' : 'strategy_rivals.tower.none_material', ['count' => $count]),
-            count: $count, asOf: $readOn, coverage: $coverage, link: RivalLinks::CHANGES,
+            'rivals.changes', $title, match (true) {
+                $count === null => TowerCard::UNKNOWN, $count > 0 => TowerCard::WATCH, default => TowerCard::GOOD
+            },
+            $whyNone ?? Said::of($count > 0 ? 'strategy_rivals.tower.material' : 'strategy_rivals.tower.none_material', ['count' => $count]),
+            count: $count, asOf: $readOn, coverage: $coverage, link: $count === null ? RivalLinks::ALL : RivalLinks::CHANGES,
         )];
     }
 
@@ -81,12 +79,22 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
             $waiting[] = new Waiting('rivals.suggested', (int) $party->id, Said::of('strategy_rivals.waits.suggested', ['who' => self::name($party)]), Severity::LOW, $party->created_at->toDateString(), RivalLinks::party((int) $party->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
         }
 
-        $matches = StrategyItemMatch::query()->with('item.party')->where('state', StrategyItemMatch::SUGGESTED)->where('verdict', '!=', StrategyItemMatch::REFUSED)
-            ->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
+        // What our offers are called, and who may read of them, is asked of the profile of today.
+        [$told, $withheld] = $this->matches->toldTo($reader, $this->knowledge->of($company));
+        $all = StrategyItemMatch::query()->with('item.party')->whereNotIn('offer_key', $withheld)
+            ->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]));
+        $matches = (clone $all)->where('state', StrategyItemMatch::SUGGESTED)->where('verdict', '!=', StrategyItemMatch::REFUSED)
             ->orderByRaw("case verdict when 'exact' then 0 else 1 end")->orderBy('id')->limit(self::MOST_WAITING)->get();
 
         foreach ($matches as $match) {
-            $waiting[] = new Waiting('rivals.match', (int) $match->id, Said::of('strategy_rivals.waits.match', ['ours' => $match->offer_name, 'theirs' => $match->item->name, 'who' => self::name($match->item->party)]), Severity::LOW, $match->created_at->toDateString(), RivalLinks::matches(), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
+            $waiting[] = new Waiting('rivals.match', (int) $match->id, Said::of('strategy_rivals.waits.match', ['ours' => $told[$match->offer_key]->name ?? $match->offer_name, 'theirs' => $match->item->name, 'who' => self::name($match->item->party)]), Severity::LOW, $match->created_at->toDateString(), RivalLinks::matches(), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
+        }
+
+        $decided = $all->where('state', StrategyItemMatch::CONFIRMED)->whereIn('offer_key', array_map(strval(...), array_keys($told)))->orderBy('id')->limit(self::MOST_DECIDED)->get()
+            ->filter(static fn (StrategyItemMatch $one): bool => ItemMatches::isToBeLookedAtAgain($one, $told[$one->offer_key]))->take(self::MOST_WAITING);
+
+        foreach ($decided as $match) {
+            $waiting[] = new Waiting('rivals.match', (int) $match->id, Said::of('strategy_rivals.waits.match_again', ['ours' => $told[$match->offer_key]->name, 'theirs' => $match->item->name, 'who' => self::name($match->item->party)]), Severity::MEDIUM, $match->decided_at->toDateString(), RivalLinks::matches(), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
         }
 
         $today = $this->clock->today($company)->toDateString();
@@ -137,35 +145,60 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
         }
 
         // That nothing changed is only known where every page was read in these days.
-        $pages = StrategyRivalPage::query()->where('is_followed', true);
-        $isKnown = (clone $pages)->exists() && ! $pages->where(static fn (Builder $any): Builder => $any->whereNull('read_at')->orWhereDate('read_at', '<', $from)->orWhereNotIn('state', ['read', 'unchanged']))->exists();
+        $read = $this->reading($ask->who->company, $from, $to);
 
-        return $isKnown ? BriefPart::nothingChanged('rivals', $title) : null;
+        return $read['pages'] > 0 && $read['read'] === $read['pages'] ? BriefPart::nothingChanged('rivals', $title) : null;
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow
     {
         $today = $this->clock->today($company);
-        [$readOn, $coverage] = $this->reading($company);
         $count = RivalBook::all()->where('state', StrategyParty::CONFIRMED)->count();
-        $changes = $readOn === null ? null : $this->changes($today->subDays(self::PORTFOLIO_DAYS - 1)->toDateString(), $today->toDateString())->where('weight', StrategyRivalChange::MATERIAL)->count();
+        ['count' => $changes, 'why_none' => $whyNone, 'read_on' => $readOn, 'coverage' => $coverage] = $this->material($company, $today->subDays(self::PORTFOLIO_DAYS - 1)->toDateString(), $today->toDateString());
         $isLess = RivalBook::all()->whateverItNeeds()->where('state', StrategyParty::CONFIRMED)->count() !== $count;
 
         return new PortfolioRow($company, [
             new PortfolioFact('rivals.count', Said::of('strategy_rivals.portfolio.count'), value: (string) $count, link: RivalLinks::ALL),
             new PortfolioFact('rivals.changes', Said::of('strategy_rivals.portfolio.changes', ['days' => self::PORTFOLIO_DAYS]), value: $changes === null ? null : (string) $changes,
-                whyNone: $changes === null ? Said::of('strategy_rivals.tower.nothing_read') : null, asOf: $readOn, coverage: $coverage, link: RivalLinks::CHANGES),
+                whyNone: $whyNone, asOf: $readOn, coverage: $coverage, link: RivalLinks::CHANGES),
         ], $isLess);
     }
 
-    /** @return array{?string, ?string} the last day a page was read, and how many of a hundred were read lately */
-    private function reading(LegalEntity $company): array
+    /**
+     * How many changes of these days weigh a lot. That there was none is only known where every followed page
+     * was read in them; what was seen or entered counts however little was read.
+     *
+     * @return array{count: ?int, why_none: ?Said, read_on: ?string, coverage: ?string}
+     */
+    private function material(LegalEntity $company, string $from, string $to): array
     {
-        $since = CarbonImmutable::parse($this->clock->today($company)->toDateString())->subDays(self::READ_WITHIN_DAYS)->toDateString();
-        $told = StrategyRivalPage::query()->where('is_followed', true)
-            ->selectRaw("max(read_at)::date as last, count(*) as everything, count(*) filter (where state in ('read', 'unchanged') and read_at >= ?) as lately", [$since])->toBase()->first();
+        $count = $this->changes($from, $to)->where('weight', StrategyRivalChange::MATERIAL)->count();
+        ['pages' => $pages, 'read' => $read, 'read_on' => $readOn] = $this->reading($company, $from, $to);
+        $whyNone = match (true) {
+            $count > 0 => null,
+            $readOn === null => Said::of('strategy_rivals.tower.nothing_read'),
+            $read === 0 => Said::of('strategy_rivals.tower.not_read_in_these_days', ['day' => WrittenDay::day($readOn)]),
+            $read < $pages => Said::of('strategy_rivals.tower.not_all_read', ['read' => $read, 'pages' => $pages]),
+            default => null,
+        };
 
-        return [$told->last, (int) $told->everything === 0 ? null : (string) intdiv(100 * (int) $told->lately, (int) $told->everything)];
+        return ['count' => $whyNone === null ? $count : null, 'why_none' => $whyNone, 'read_on' => $readOn, 'coverage' => $pages === 0 ? null : (string) intdiv(100 * $read, $pages)];
+    }
+
+    /**
+     * How many of the followed pages were read in these days, as the clock of the company has them.
+     *
+     * @return array{pages: int, read: int, read_on: ?string} the last is the day on which any of them was last read
+     */
+    private function reading(LegalEntity $company, string $from, string $to): array
+    {
+        $zone = $this->clock->zoneOf($company)['zone'];
+        [$start, $end] = [CarbonImmutable::parse($from, $zone)->utc(), CarbonImmutable::parse($to, $zone)->addDay()->utc()];
+        // One that was followed only later says nothing of the days before.
+        $told = StrategyRivalPage::query()->where('is_followed', true)
+            ->selectRaw("max(read_at) as last, count(*) as pages, count(*) filter (where state in ('read', 'unchanged') and read_at >= ? and created_at < ?) as read", [$start, $end])->toBase()->first();
+
+        return ['pages' => (int) $told->pages, 'read' => (int) $told->read, 'read_on' => $told->last === null ? null : CarbonImmutable::parse($told->last)->setTimezone($zone)->toDateString()];
     }
 
     /** @return Builder<StrategyRivalChange> */

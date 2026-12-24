@@ -14,7 +14,7 @@ use JsonSerializable;
 final readonly class PricePair implements JsonSerializable
 {
     /**
-     * @param  string|null  $basis  `per_100_ml, per_100_g, per_m, per_gb, per_seat, per_piece, per_pack, per_month`
+     * @param  string|null  $basis  `per_100_ml, per_100_g, per_m, per_gb, per_seat, per_piece, per_pack, per_month`, and `per_seat.per_month` where both hold
      * @param  string|null  $percent  how far theirs stands from ours; above nought theirs is dearer
      * @param  list<string>  $why  codes of what prevents it
      * @param  list<string>  $limits  codes of what weakens it

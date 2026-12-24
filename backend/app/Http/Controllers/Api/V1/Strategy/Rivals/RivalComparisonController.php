@@ -97,14 +97,15 @@ final class RivalComparisonController extends Controller
             'state' => ['sometimes', Rule::in([StrategyItemMatch::SUGGESTED, StrategyItemMatch::CONFIRMED, StrategyItemMatch::REFUSED])], 'verdict' => ['sometimes', Rule::in([StrategyItemMatch::EXACT, StrategyItemMatch::SUBSTITUTE, StrategyItemMatch::REFUSED])],
             'rival' => ['sometimes', 'integer', 'min:1'], 'offer' => ['sometimes', 'string', 'max:200'],
         ]);
-        $page = StrategyItemMatch::query()->with(['item.party', 'decidedBy'])->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
+        [$told, $withheld] = $this->matches->toldTo(RivalDesk::reader($request), $this->desk->knows($entity));
+        $page = StrategyItemMatch::query()->with(['item.party', 'decidedBy'])->whereNotIn('offer_key', $withheld)->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
             ->when(isset($asked['state']), static fn (Builder $some): Builder => $some->where('state', $asked['state']))
             ->when(isset($asked['verdict']), static fn (Builder $some): Builder => $some->where('verdict', $asked['verdict']))
             ->when(isset($asked['offer']), static fn (Builder $some): Builder => $some->where('offer_key', $asked['offer']))
             ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->whereHas('item', static fn (Builder $item): Builder => $item->where('strategy_party_id', $asked['rival'])))
             ->orderByRaw("case state when 'suggested' then 0 else 1 end, case verdict when 'exact' then 0 when 'substitute' then 1 else 2 end")->orderBy('offer_name')->orderBy('id')->paginate(RivalDesk::size($request, 50));
 
-        return response()->json(['data' => array_map(RivalAnswer::match(...), $page->items()), 'meta' => RivalDesk::pages($page)]);
+        return response()->json(['data' => array_map(static fn (StrategyItemMatch $one): array => RivalAnswer::match($one, $told[$one->offer_key] ?? null), $page->items()), 'meta' => RivalDesk::pages($page)]);
     }
 
     /** What a person says of an offer of ours and an item of theirs, whether it was suggested or not. */
@@ -116,7 +117,7 @@ final class RivalComparisonController extends Controller
         $item = StrategyRivalItem::query()->whereHas('party')->findOrFail((int) $request->validated('item'));
         $match = $this->matches->decide($who, $offer, $item, $request->validated('verdict'), $request->validated('because'), $by);
 
-        return response()->json(['data' => RivalAnswer::match($match->load(['item.party', 'decidedBy']))]);
+        return response()->json(['data' => RivalAnswer::match($match->load(['item.party', 'decidedBy']), $offer)]);
     }
 
     /** @return array<string, OurOffer> */

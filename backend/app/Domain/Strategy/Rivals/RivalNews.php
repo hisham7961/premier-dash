@@ -23,7 +23,7 @@ final readonly class RivalNews
     public function tell(Knowledge $who): int
     {
         $new = StrategyRivalChange::query()->whateverItNeeds()->with(['party' => static fn ($party) => $party->whateverItNeeds()])
-            ->where('weight', StrategyRivalChange::MATERIAL)->where('nature', StrategyRivalChange::OBSERVED)->whereNull('told_at')
+            ->where('weight', StrategyRivalChange::MATERIAL)->where('nature', StrategyRivalChange::OBSERVED)->whereNull('told_at')->where('is_news', true)
             ->whereHas('party', static fn ($party) => $party->whateverItNeeds()->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))->orderBy('id')->limit(500)->get();
 
         foreach ($new->groupBy('strategy_party_id') as $changes) {

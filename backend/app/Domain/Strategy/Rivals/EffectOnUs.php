@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Comparable\ComparablePrices;
+use App\Domain\Intelligence\Comparable\PricePair;
 use App\Domain\Intelligence\Comparable\StatedPrice;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
@@ -64,22 +65,20 @@ final readonly class EffectOnUs
     {
         $today = CarbonImmutable::parse($this->clock->today($who->company)->toDateString());
         $days = DateRange::of($today->subDays(self::DAYS - 1), $today);
-        [$offer, $match] = $this->besideIt($who, $about->item);
+        [$offer, $match, $withheld] = $this->besideIt($who, $about, $reader);
+        $position = $offer === null ? null : $this->position($who, $offer, $match, $about, $today->toDateString());
         $isArticle = $offer?->kind === StrategyRivalItem::PRODUCT;
         $effect = [
             'days' => $days, 'offer' => $offer === null ? null : ['key' => $offer->key, 'name' => $offer->name, 'name_ar' => $offer->nameAr, 'kind' => $offer->kind],
             'match' => $match === null ? null : ['id' => (int) $match->id, 'verdict' => $match->verdict, 'state' => $match->state],
-            'why_none' => $offer === null ? Said::of($about->item === null ? 'strategy_rivals.effect.about_no_article' : 'strategy_rivals.effect.beside_none_of_ours') : null,
-            'position' => $offer === null ? null : $this->position($who, $offer, $match, $about),
+            'why_none' => $offer !== null ? null : Said::of(match (true) {
+                $about->item === null => 'strategy_rivals.effect.about_no_article', $withheld !== [] => 'strategy_rivals.effect.beside_one_not_shown', default => 'strategy_rivals.effect.beside_none_of_ours',
+            }),
+            'position' => $position['told'] ?? null,
             'accounts' => $isArticle ? array_map(fn (array $one): array => $this->account($one, $suppose), $this->figures($who, $offer, $days, $today)) : [],
             'subscriptions' => $offer !== null && ! $isArticle ? $this->subscriptions($who, $days, $suppose) : null,
             'law' => $this->law($who, $about, $reader),
-            'limits' => array_values(array_filter([
-                Said::of('strategy_rivals.effect.supposed'), Said::of('strategy_rivals.effect.no_cause'),
-                $match?->state === StrategyItemMatch::SUGGESTED ? Said::of('strategy_rivals.compare.nobody_looked_at_the_match') : null,
-                $match?->verdict === StrategyItemMatch::SUBSTITUTE ? Said::of('strategy_rivals.compare.a_substitute') : null,
-                Said::of('strategy_rivals.effect.commitments'),
-            ])),
+            'limits' => [Said::of('strategy_rivals.effect.supposed'), Said::of('strategy_rivals.effect.no_cause'), ...$position['limits'] ?? [], Said::of('strategy_rivals.effect.commitments')],
             'responses' => Responses::to($about, $offer !== null, $isArticle),
         ];
         $needs = match (true) {
@@ -88,41 +87,55 @@ final readonly class EffectOnUs
             default => $this->offers->needs($who, 'recurring_revenue', 'active_subscriptions'),
         };
 
-        return ['effect' => $effect, 'needs' => array_values(array_unique([...$needs, ...$offer->needs ?? [], ...$effect['law'] === null ? [] : [Permissions::LEGAL_VIEW]]))];
+        return ['effect' => $effect, 'needs' => array_values(array_unique([...$needs, ...$offer->needs ?? [], ...$offer === null ? $withheld : [], ...$effect['law'] === null ? [] : [Permissions::LEGAL_VIEW]]))];
     }
 
-    /** @return array{?OurOffer, ?StrategyItemMatch} */
-    private function besideIt(Knowledge $who, ?StrategyRivalItem $item): array
+    /**
+     * Which of our offers stands beside it, among those the reader may be told of: as the profile has them now
+     * and not as they were when the two were laid together.
+     *
+     * @return array{?OurOffer, ?StrategyItemMatch, list<string>} the last is what a reader needs for those that are not told
+     */
+    private function besideIt(Knowledge $who, StrategyRivalChange|StrategyRivalOutlook $about, User $reader): array
     {
         $offers = $this->offers->of($who);
-        $matches = $item === null ? collect() : StrategyItemMatch::query()->where('strategy_rival_item_id', $item->id)->where('verdict', '!=', StrategyItemMatch::REFUSED)->get()
+        $item = $about->item;
+        $matches = $item === null ? collect() : StrategyItemMatch::query()->whateverItNeeds()->where('strategy_rival_item_id', $item->id)->where('verdict', '!=', StrategyItemMatch::REFUSED)->get()
             ->filter(static fn (StrategyItemMatch $one): bool => isset($offers[$one->offer_key]))
             ->sortBy(static fn (StrategyItemMatch $one): array => [$one->state === StrategyItemMatch::CONFIRMED ? 0 : 1, $one->verdict === StrategyItemMatch::EXACT ? 0 : 1, $one->id]);
-        $match = $matches->first();
+        [$told, $withheld] = $matches->partition(fn (StrategyItemMatch $one): bool => $one->mayBeReadBy($reader) && $this->offers->mayRead($reader, $who, $offers[$one->offer_key]));
+        $match = $told->first()?->setRelation('item', $item->setRelation('party', $about->party));
 
-        return [$match === null ? null : $offers[$match->offer_key], $match];
+        return [$match === null ? null : $offers[$match->offer_key], $match, array_values(array_unique(array_merge([], ...$withheld->map(static fn (StrategyItemMatch $one): array => [...$one->needs, ...$offers[$one->offer_key]->needs])->values()->all())))];
     }
 
-    /** @return array{now: mixed, after: mixed, among: mixed, why_none: ?Said} where we stand beside them, and where a forecast would put us */
-    private function position(Knowledge $who, OurOffer $offer, StrategyItemMatch $match, StrategyRivalChange|StrategyRivalOutlook $about): array
+    /**
+     * Where we stand beside them, and where a forecast would put us. It is judged as the page of comparisons
+     * judges it. A forecast is one of the list price, so what stands before it is the list price as well.
+     *
+     * @return array{told: array{now: ?PricePair, after: ?PricePair, why_none: ?Said}, limits: list<Said>}
+     */
+    private function position(Knowledge $who, OurOffer $offer, StrategyItemMatch $match, StrategyRivalChange|StrategyRivalOutlook $about, string $today): array
     {
-        $item = $about->item;
-        $prices = Comparison::latest([(int) $item->id])[(int) $item->id] ?? [];
-        $price = $prices[StrategyRivalPrice::OFFER] ?? $prices[StrategyRivalPrice::LIST] ?? null;
+        $item = $match->item;
+        $prices = Comparison::chosen(Comparison::looks([(int) $item->id])[(int) $item->id] ?? [], $today, $offer->price?->place);
+        $onOffer = $prices[StrategyRivalPrice::OFFER] ?? null;
+        $isOnOffer = $about instanceof StrategyRivalChange && $onOffer !== null && $onOffer->doubts === [] && ($onOffer->holdsOn($today) || ! isset($prices[StrategyRivalPrice::LIST]));
         [$currency, $companyId] = $this->offers->money($who);
-        $now = $this->comparison->pair($offer, $item, $price, $match->verdict, $currency, $companyId);
-        $after = null;
+        $judged = $this->comparison->judged($offer, $match, $prices, $isOnOffer ? StrategyRivalPrice::OFFER : StrategyRivalPrice::LIST, $currency, $companyId, $today);
+        [$now, $after] = [$judged['pair'], null];
 
-        if ($about instanceof StrategyRivalOutlook && $about->forecast !== null && $now?->compares() && $price !== null) {
-            $theirs = Comparison::stated($item, $price);
+        if ($about instanceof StrategyRivalOutlook && $about->forecast !== null && $now !== null) {
+            $theirs = Comparison::stated($item, $prices[StrategyRivalPrice::LIST]);
             $expected = Money::of(array_last($about->forecast['points'])['value'], $about->basis['currency']);
+            $of = $about->basis + ['place' => $theirs->place, 'tax' => $theirs->tax];
             // At the rate of today: nobody knows the one of the day it is expected for.
-            $after = $this->prices->between($offer->price, new StatedPrice($expected, $theirs->on, $theirs->measure, $theirs->period, $theirs->place, $theirs->tax, $theirs->shipping, $theirs->shippingAmount), $currency, $companyId, $now->basis === 'per_pack');
+            $after = $this->prices->between($offer->price, new StatedPrice($expected, $theirs->on, $theirs->measure, $theirs->period, $of['place'], $of['tax'], $theirs->shipping, $theirs->shippingAmount), $currency, $companyId, $now->basis === 'per_pack');
         }
 
         return [
-            'now' => $now?->compares() ? $now : null, 'after' => $after?->compares() ? $after : null,
-            'why_none' => $now?->compares() ? null : Said::of('strategy_rivals.compare.'.($now->why[0] ?? ($offer->price === null ? 'no_price_of_ours' : 'no_price_of_theirs'))),
+            'told' => ['now' => $now, 'after' => $after?->compares() ? $after : null, 'why_none' => $now === null ? $judged['why'][0] : null],
+            'limits' => [...$judged['limits'], ...$isOnOffer && $now !== null ? [Said::of('strategy_rivals.effect.beside_an_offer')] : []],
         ];
     }
 

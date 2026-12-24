@@ -9,11 +9,17 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Rivals\RivalsAtWork;
 use App\Domain\Strategy\Rivals\RivalsTold;
+use App\Domain\Strategy\Standing;
 use App\Jobs\Strategy\LookAtRivals;
 use App\Models\LegalEntity;
+use App\Models\StrategyItemMatch;
 use App\Models\StrategyParty;
+use App\Models\StrategyProfileVersion;
+use App\Models\StrategyRivalPage;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -176,6 +182,70 @@ final class RivalDoorsTest extends TestCase
         $this->say('GET', "rivals/{$quay}/items?beside_ours=1&offers=0")->assertOk()->assertJsonCount(1, 'data');
         $this->assertSame('1', $in(fn () => $told->row($this->ours, $this->insider))->facts[0]->value);
         $this->assertSame(1, $this->unattended($this->ours, static fn (): int => StrategyParty::query()->count()));
+    }
+
+    #[Test]
+    public function that_nothing_changed_is_told_only_of_days_in_which_every_page_was_read(): void
+    {
+        $told = app(RivalsTold::class);
+        $who = $this->weSell($this->ours, ['offer.shampoo' => ['name' => 'Rose shampoo 250 ml', 'gtin' => '6291041500213']]);
+        $in = fn (\Closure $ask): mixed => $this->readingAs($this->insider, fn (): mixed => $this->unattended($this->ours, $ask));
+        $days = DateRange::of(CarbonImmutable::parse('2027-05-17'), CarbonImmutable::parse('2027-06-15'));
+        $card = fn () => $in(fn () => $told->cards(new TowerAsk($who, $this->insider, $days)))[0];
+        $fact = fn () => $in(fn () => $told->row($this->ours, $this->insider))->facts[1];
+        $quay = $this->named('Quay Goods');
+        $page = fn (string $path, array $with) => $this->unattended($this->ours, fn () => StrategyRivalPage::query()->forceCreate([
+            'legal_entity_id' => $this->ours->id, 'strategy_party_id' => $quay, 'address' => 'https://quay.example.test/'.$path, 'address_digest' => hash('sha256', $path), 'kind' => 'catalogue', 'found_by' => 'person', 'needs' => [], 'created_at' => '2027-01-01 08:00:00', ...$with,
+        ]));
+
+        $old = $page('a', ['state' => 'blocked', 'read_at' => '2027-04-16 08:00:00']);
+        $this->assertSame(['unknown', 'strategy_rivals.tower.not_read_in_these_days', null, '2027-04-16', '0'], [$card()->state, $card()->said->key, $card()->count, $card()->asOf, $card()->coverage]);
+        $this->assertSame([null, 'strategy_rivals.tower.not_read_in_these_days'], [$fact()->value, $fact()->whyNone->key]);
+
+        $page('b', ['state' => 'read', 'read_at' => '2027-06-14 08:00:00']);
+        $this->assertSame(['unknown', 'strategy_rivals.tower.not_all_read', '50'], [$card()->state, $card()->said->key, $card()->coverage]);
+
+        $this->unattended($this->ours, static fn () => $old->update(['state' => 'unchanged', 'read_at' => '2027-06-14 09:00:00']));
+        $this->assertSame(['good', 0, '100', '0'], [$card()->state, $card()->count, $card()->coverage, $fact()->value]);
+
+        // What a person wrote down weighs whether a page was read or not.
+        $this->unattended($this->ours, static fn () => StrategyRivalPage::query()->update(['read_at' => null, 'state' => null]));
+        $item = $this->shows($quay, '2027-06-01', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]);
+        $this->asks($quay, $item, '2027-06-01', '2.000');
+        $this->asks($quay, $item, '2027-06-14', '1.500');
+        $this->assertSame(['watch', 1, '1'], [$card()->state, $card()->count, $fact()->value]);
+    }
+
+    #[Test]
+    public function what_stands_beside_theirs_is_named_to_whoever_may_read_of_our_offer_today(): void
+    {
+        $offer = ['name' => 'Rose shampoo 250 ml', 'gtin' => '6291041500213', 'price' => ['amount' => '2.000', 'currency' => 'KWD', 'on' => '2027-06-10', 'place' => 'OM', 'tax' => 'included', 'shipping' => 'extra']];
+        $this->weSell($this->ours, ['offer.shampoo' => $offer]);
+        [$quay, $item] = $this->seenTwice();
+        $change = $this->say('GET', 'rival-changes?dimension=price')->json('data.0.id');
+        $this->say('PUT', 'rival-matches', ['offer' => 'offer.shampoo', 'item' => $item, 'verdict' => 'exact'])->assertOk();
+        $this->say('GET', "rival-changes/{$change}/effect")->assertJsonPath('data.offer.name', 'Rose shampoo 250 ml');
+        $answer = $this->say('POST', 'rival-responses', ['change' => $change, 'chosen' => 'do_nothing', 'because' => 'Small', 'review_on' => '2027-07-15'])->assertCreated()->json('data.id');
+
+        // The same offer rests on something from now on that the reader may not see.
+        $this->unattended($this->ours, fn () => StrategyProfileVersion::make($this->ours, [
+            Section::OFFERS => [new Statement('offer.shampoo', ['name' => 'Rose shampoo 250 ml, clinic line'] + $offer, Standing::OWNER_STATED, needs: [P::LEGAL_VIEW])],
+        ], $this->owner));
+
+        $told = $this->say('GET', "rival-changes/{$change}/effect")->assertOk()->assertJsonPath('meta.withheld', true)->assertJsonPath('data.why_none.key', 'strategy_rivals.effect.beside_one_not_shown')->assertJsonPath('data.position', null);
+        $this->assertStringNotContainsString('0.800', $told->getContent());
+        $this->say('GET', 'rival-matches')->assertOk()->assertJsonCount(0, 'data');
+        $this->say('GET', "rivals/{$quay}/items/{$item}")->assertOk()->assertJsonCount(0, 'data.matches');
+        $this->say('GET', "rival-responses/{$answer}")->assertOk()->assertJsonPath('data.effect_is_withheld', true)->assertJsonMissingPath('data.effect');
+        $waits = fn (User $reader): array => $this->readingAs($reader, fn () => $this->unattended($this->ours, fn (): array => array_map(static fn ($one): string => $one->kind, app(RivalsTold::class)->waiting($this->ours, $reader))));
+        $this->assertSame([], $waits($this->insider));
+
+        // Whoever may read it sees the name of today, and that the match was decided about something else.
+        $this->assertSame(['rivals.match'], $waits($this->owner));
+        $this->actingAs($this->owner)->getJson('/api/v1/strategy/companies/'.$this->ours->id.'/rival-matches')->assertOk()
+            ->assertJsonPath('data.0.offer_name', 'Rose shampoo 250 ml, clinic line')->assertJsonPath('data.0.look_again.key', 'strategy_rivals.match.look_again');
+        $this->unattended($this->ours, fn () => app(RivalsAtWork::class)->think(app(CompanyKnowledge::class)->of($this->ours), now()->addMinute()->toDateTimeImmutable()));
+        $this->assertSame([P::LEGAL_VIEW], $this->unattended($this->ours, static fn () => StrategyItemMatch::query()->whateverItNeeds()->sole()->needs));
     }
 
     /** @return array{int, int} */

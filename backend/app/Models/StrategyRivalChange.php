@@ -31,7 +31,7 @@ class StrategyRivalChange extends Model
 
     protected function casts(): array
     {
-        return ['was' => 'array', 'is' => 'array', 'because' => 'array', 'said' => 'array', 'was_seen_on' => 'immutable_date', 'seen_on' => 'immutable_date', 'told_at' => 'immutable_datetime'];
+        return ['was' => 'array', 'is' => 'array', 'because' => 'array', 'said' => 'array', 'was_seen_on' => 'immutable_date', 'seen_on' => 'immutable_date', 'told_at' => 'immutable_datetime', 'is_news' => 'boolean'];
     }
 
     public function party(): BelongsTo

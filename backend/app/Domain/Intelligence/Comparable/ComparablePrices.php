@@ -147,12 +147,19 @@ final readonly class ComparablePrices
     private static function quantity(StatedPrice $ours, StatedPrice $theirs, bool $isTheSamePack): array
     {
         $one = ['1', BigDecimal::one()];
+        [$here, $there] = [$ours->measure, $theirs->measure];
 
         if ($ours->period !== null || $theirs->period !== null) {
-            return self::period($ours->period, $theirs->period);
-        }
+            [$over, $forOurs, $forTheirs, $why] = self::period($ours->period, $theirs->period);
 
-        [$here, $there] = [$ours->measure, $theirs->measure];
+            // Five of them a month and fifty of them a month are two prices, as five and fifty pieces are.
+            return match (true) {
+                $here === null && $there === null => [$over, $forOurs, $forTheirs, $why],
+                $here === null || $there === null => [$over, $one, $one, [...$why, 'size_not_stated']],
+                $here->kind !== $there->kind => [$over, $one, $one, [...$why, 'units_differ']],
+                default => [$here->basis()[0].'.'.$over, [$here->basis()[1], $here->whole()->multipliedBy($forOurs[1])], [$there->basis()[1], $there->whole()->multipliedBy($forTheirs[1])], $why],
+            };
+        }
 
         return match (true) {
             $here !== null && $there !== null && $here->kind !== $there->kind => ['per_pack', $one, $one, ['units_differ']],

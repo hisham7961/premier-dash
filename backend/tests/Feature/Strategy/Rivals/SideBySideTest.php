@@ -9,6 +9,7 @@ use App\Domain\Strategy\Rivals\RivalsAtWork;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use App\Models\StrategyItemMatch;
+use App\Models\StrategyRivalItem;
 use App\Models\StrategyRivalPrice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -91,6 +92,7 @@ final class SideBySideTest extends TestCase
             'in another country' => [['place' => 'AE'], 'markets_differ'],
             'not seen for long' => [['seen_on' => '2027-04-01'], 'not_seen_lately'],
             'over since' => [['valid_until' => '2027-06-13'], 'no_longer_holds'],
+            'not begun' => [['valid_from' => '2027-07-20', 'valid_until' => '2027-07-25'], 'not_yet'],
         ];
     }
 
@@ -137,6 +139,142 @@ final class SideBySideTest extends TestCase
         $this->assertContains('strategy_rivals.compare.scope_not_looked_at', array_column($this->say('GET', 'rival-comparisons')->json('data.rows.0.cells.0.why'), 'key'));
         $this->say('PUT', 'rival-matches', ['offer' => 'offer.care', 'item' => $item, 'verdict' => 'exact'])->assertOk();
         $this->say('GET', 'rival-comparisons')->assertJsonPath('data.rows.0.cells.0.pair.percent', '25.0')->assertJsonPath('data.rows.0.cells.0.pair.basis.value', 'per_month');
+
+        // What was confirmed was the care of a garden, and not what stands under that key now.
+        $this->weSell($this->ours, ['offer.care' => ['name' => 'Pool building', 'kind' => 'service', 'category' => 'Garden', 'period' => 'month', 'price' => ['amount' => '20.000', 'currency' => 'KWD', 'on' => '2027-06-10', 'place' => 'OM', 'tax' => 'included']]]);
+        $cell = $this->say('GET', 'rival-comparisons')->json('data.rows.0.cells.0');
+        $this->assertSame([null, ['strategy_rivals.compare.scope_changed_since']], [$cell['pair'], array_column($cell['why'], 'key')]);
+        $this->say('PUT', 'rival-matches', ['offer' => 'offer.care', 'item' => $item, 'verdict' => 'substitute'])->assertOk()->assertJsonPath('data.look_again', null);
+        $this->say('GET', 'rival-comparisons')->assertJsonPath('data.rows.0.cells.0.pair.percent', '25.0');
+    }
+
+    #[Test]
+    public function an_article_that_was_confirmed_and_is_another_one_now_is_no_longer_compared(): void
+    {
+        $this->weSell($this->ours, ['offer.shampoo' => self::SHAMPOO]);
+        $quay = $this->named('Quay Goods');
+        $item = $this->shows($quay, '2027-06-12', ['name' => 'Rose shampoo 250 ml', 'category' => 'Shampoo']);
+        $this->asks($quay, $item, '2027-06-12', '1.800');
+        $this->say('PUT', 'rival-matches', ['offer' => 'offer.shampoo', 'item' => $item, 'verdict' => 'exact'])->assertOk();
+        $cell = fn (): array => $this->say('GET', 'rival-comparisons')->assertOk()->json('data.rows.0.cells.0');
+        $this->assertSame('-10.0', $cell()['pair']['percent']);
+
+        $this->weSell($this->ours, ['offer.shampoo' => ['name' => 'Rose shampoo classic 250 ml'] + self::SHAMPOO]);
+        $this->assertContains('strategy_rivals.compare.changed_since', array_column($cell()['limits'], 'key'));
+        $this->weSell($this->ours, ['offer.shampoo' => ['name' => 'Hand cream 250 ml', 'category' => 'Cream'] + self::SHAMPOO]);
+        $this->assertSame([null, ['strategy_rivals.compare.no_longer_alike']], [$cell()['pair'], array_column($cell()['why'], 'key')]);
+    }
+
+    #[Test]
+    public function one_letter_tells_two_articles_of_a_brand_apart(): void
+    {
+        $this->weSell($this->ours, ['offer.vitamin' => ['name' => 'Vitamin C 30 tablets', 'category' => 'Vitamins'] + self::SHAMPOO]);
+        $quay = $this->named('Quay Goods');
+        $verdict = function (string $name) use ($quay): array {
+            $item = $this->shows($quay, '2027-06-12', ['name' => $name, 'brand' => 'Rosalie', 'category' => 'Vitamins']);
+            $match = $this->say('GET', "rivals/{$quay}/items/{$item}")->json('data.matches.0');
+
+            return [$match['verdict']['value'], array_column($match['against'], 'text')];
+        };
+
+        $this->assertSame(['exact', []], $verdict('Vitamin C 30 tablets'));
+        $this->assertSame('substitute', $verdict('Vitamin D 30 tablets')[0]);
+        // Four words of five are alike, and the fifth is what sets them apart.
+        $this->weSell($this->ours, ['offer.vitamin' => ['name' => 'Vitamin C strong day formula 30 tablets', 'category' => 'Vitamins'] + self::SHAMPOO]);
+        $this->assertSame(['substitute', ['Only one of the two names says: kids.']], $verdict('Vitamin C strong day formula kids 30 tablets'));
+    }
+
+    #[Test]
+    public function a_plan_for_five_stands_beside_one_for_fifty_by_what_each_user_costs(): void
+    {
+        $this->weSell($this->ours, ['offer.plan' => ['name' => 'Team plan', 'kind' => 'plan', 'period' => 'month', 'size' => '50 users', 'price' => ['amount' => '50.000', 'currency' => 'KWD', 'on' => '2027-06-10', 'place' => 'OM', 'tax' => 'included']]]);
+        $quay = $this->named('Quay Goods');
+        $item = $this->shows($quay, '2027-06-12', ['name' => 'Team plan', 'kind' => 'plan', 'period' => 'month', 'size' => '5 users']);
+        $this->asks($quay, $item, '2027-06-12', '10.000', ['shipping' => 'unknown']);
+
+        $cell = $this->say('GET', 'rival-comparisons')->assertOk()->json('data.rows.0.cells.0');
+        $this->assertSame(['1.000', '2.000', '100.0', 'For one seat a month'], [$cell['pair']['ours']['amount'], $cell['pair']['theirs']['amount'], $cell['pair']['percent'], $cell['pair']['basis']['label']['text']]);
+        $this->assertSame(['Size: yours 50 seats, theirs 5 seats.'], array_column($cell['differences'], 'text'));
+    }
+
+    #[Test]
+    public function a_price_of_our_country_is_compared_whatever_was_seen_in_another(): void
+    {
+        $this->weSell($this->ours, ['offer.shampoo' => self::SHAMPOO]);
+        $quay = $this->named('Quay Goods');
+        $item = $this->shows($quay, '2027-06-12', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]);
+        $this->asks($quay, $item, '2027-06-12', '1.800');
+        $this->asks($quay, $item, '2027-06-12', '1.700', ['place' => 'KW']);
+        $this->say('GET', 'rival-comparisons')->assertJsonPath('data.rows.0.cells.0.pair.percent', '-10.0');
+        $this->asks($quay, $item, '2027-06-14', '1.600', ['place' => 'KW']);
+        $this->say('GET', 'rival-comparisons')->assertJsonPath('data.rows.0.cells.0.pair.percent', '-10.0');
+    }
+
+    #[Test]
+    public function only_what_holds_today_is_on_offer_and_what_is_no_longer_shown_does_not_compare(): void
+    {
+        $this->weSell($this->ours, ['offer.shampoo' => self::SHAMPOO]);
+        $quay = $this->named('Quay Goods');
+        $shows = fn (string $name, array $with, string $on = '2027-06-12'): int => tap($this->shows($quay, $on, ['name' => $name]), fn (int $item) => $this->asks($quay, $item, $on, '1.000', ['kind' => 'offer', ...$with]));
+        $now = $shows('Lily soap 100 g', []);
+        $shows('Fig soap 100 g', ['valid_from' => '2027-07-20']);
+        $shows('Oud soap 100 g', ['valid_until' => '2027-06-14']);
+        $shows('Mint soap 100 g', [], '2027-01-10');
+        $this->assertSame([$now], array_column($this->say('GET', "rivals/{$quay}/items?offers=1")->assertOk()->json('data'), 'id'));
+
+        $item = $this->shows($quay, '2027-06-12', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]);
+        $this->asks($quay, $item, '2027-06-12', '1.800');
+        $this->unattended($this->ours, static fn () => StrategyRivalItem::query()->whereKey($item)->update(['gone_since' => '2027-06-15']));
+        $this->say('GET', 'rival-comparisons?offers[]=offer.shampoo')->assertJsonPath('data.rows.0.cells.0.pair', null)->assertJsonPath('data.rows.0.cells.0.why.0.key', 'strategy_rivals.compare.no_longer_shown');
+        $this->say('GET', "rivals/{$quay}/items/{$item}")->assertJsonPath('data.is_by_hand', true);
+    }
+
+    #[Test]
+    public function what_is_filled_in_of_long_ago_is_history_and_nobody_is_told(): void
+    {
+        $this->weSell($this->ours, ['offer.shampoo' => self::SHAMPOO]);
+        $quay = $this->named('Quay Goods');
+        $item = $this->shows($quay, '2024-06-01', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]);
+        $this->asks($quay, $item, '2024-06-01', '10.000');
+        $this->asks($quay, $item, '2024-12-01', '5.000');
+
+        $this->say('GET', 'rival-changes?dimension=price')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.percent', '-50.0');
+        $this->assertSame(0, Notification::query()->where('type', 'rival_change')->count());
+    }
+
+    #[Test]
+    public function a_reading_between_two_others_moves_the_change_to_its_day_and_tells_nobody_again(): void
+    {
+        $this->weSell($this->ours, ['offer.shampoo' => self::SHAMPOO]);
+        $quay = $this->named('Quay Goods');
+        $item = $this->shows($quay, '2027-05-01', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]);
+        $this->asks($quay, $item, '2027-05-01', '2.000');
+        $this->asks($quay, $item, '2027-06-14', '1.500');
+        $moves = fn (): array => array_map(static fn (array $one): array => [$one['kind'], $one['was_seen_on'], $one['seen_on'], $one['percent']], $this->say('GET', 'rival-changes?dimension=price')->json('data'));
+
+        $this->asks($quay, $item, '2027-06-10', '1.500');
+        $this->assertSame([['price_down', '2027-05-01', '2027-06-10', '-25.0']], $moves());
+
+        // 1.800 on 5 June: the fall came in two steps, a tenth and then a sixth.
+        $this->asks($quay, $item, '2027-06-05', '1.800');
+        $this->assertSame([['price_down', '2027-06-05', '2027-06-10', '-16.7'], ['price_down', '2027-05-01', '2027-06-05', '-10.0']], $moves());
+        $this->assertSame(1, Notification::query()->where('type', 'rival_change')->where('user_id', $this->insider->id)->count());
+    }
+
+    #[Test]
+    public function a_price_that_falls_as_its_tax_becomes_known_is_told_with_that_and_other_terms_are_told_as_such(): void
+    {
+        $this->weSell($this->ours, ['offer.shampoo' => self::SHAMPOO]);
+        $quay = $this->named('Quay Goods');
+        $item = $this->shows($quay, '2027-06-01', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]);
+        $this->asks($quay, $item, '2027-06-01', '2.000', ['tax' => 'unknown']);
+        $this->asks($quay, $item, '2027-06-12', '1.000');
+        $this->asks($quay, $item, '2027-06-14', '0.950', ['tax' => 'excluded']);
+
+        [$terms, $fall] = $this->say('GET', 'rival-changes?dimension=price')->assertJsonPath('meta.total', 2)->json('data');
+        $this->assertSame(['price_down', '-50.0', 'strategy_rivals.weight.tax_became_known'], [$fall['kind'], $fall['percent'], $fall['because'][0]['key']]);
+        $this->assertSame(['price_terms', null], [$terms['kind'], $terms['percent']]);
+        $this->assertSame('Quay Goods states the price of Rose shampoo 250 ml on other tax terms: Tax included before, Without tax now.', $terms['said']['text']);
     }
 
     #[Test]

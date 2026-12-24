@@ -136,6 +136,7 @@ export default {
         look: 'مراجعة ما نتج عنه', lookNote: 'توضع أرقام عدد متساوٍ من الأيام قبله وبعده جنباً إلى جنب.', lessonHint: 'ما الذي ستكرره، وما الذي لن تكرره؟',
         drop: 'لن يُنفَّذ', dropNote: 'يبقى مسجلاً مع السبب.', whyDropped: 'السبب',
         outcome: 'ما نتج عنه', outcomeOf: '{metric}: {before} مقابل {after}.', company: 'الشركة', before: 'قبله', after: 'بعده', moved: 'الفرق', allTogether: 'الشركة', tasks: 'المهام', dueOn: 'قبل {day}', then: 'ما كان متوقعاً يوم الاختيار',
+        effectWithheld: 'ما كان متوقعاً يذكر عرضاً من عروضك لا يظهر لك، لذا لم يُعرض.',
     },
     compare: {
         subtitle: 'ما نقدّمه مقابل ما يقدّمونه، على الأساس نفسه.', view: 'العرض', views: { prices: 'الأسعار', matches: 'ما يقابل بعضه' },

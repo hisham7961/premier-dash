@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Rivals;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Intelligence\Comparable\Measure;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\DB;
  * Lays our offers beside theirs and keeps what a person said of it.
  *
  * What is worked out is worked out again whenever the profile or an item changes. What a person decided is
- * never touched by that, neither a match nor a refusal.
+ * never touched by that, neither a match nor a refusal. What it was decided of is kept with it, so that a
+ * decision about something else than what stands there now is shown as one to look at again.
  */
 final readonly class ItemMatches
 {
@@ -69,7 +71,7 @@ final readonly class ItemMatches
                 'offer_name' => $offer->name, 'verdict' => $verdict,
                 'state' => $verdict === StrategyItemMatch::REFUSED ? StrategyItemMatch::REFUSED : StrategyItemMatch::CONFIRMED,
                 'basis' => $match->basis ?? [], 'against' => $match->against ?? [], 'confidence' => Confidence::of(Confidence::HIGH, $said)->toKept(),
-                'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $because, 'profile_version_id' => $who->versionId, 'needs' => $offer->needs,
+                'compared' => self::compared($offer, $item), 'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $because, 'profile_version_id' => $who->versionId, 'needs' => $offer->needs,
             ])->save();
             $this->audit->log('strategy.rival.match_decided', $match, [
                 'verdict' => ['from' => $was['verdict'], 'to' => $match->verdict], 'state' => ['from' => $was['state'], 'to' => $match->state],
@@ -77,6 +79,41 @@ final readonly class ItemMatches
 
             return $match;
         });
+    }
+
+    /** Both sides as a person sees them who decides: what they are called, how much of it, for how long, and what is in it. */
+    public static function compared(OurOffer $offer, StrategyRivalItem $item): string
+    {
+        $side = static function (string $name, ?Measure $measure, ?string $period, array $features, array $limits): array {
+            sort($features);
+            ksort($limits);
+
+            return [OfferMatcher::fold($name), $measure, $period, $features, $limits];
+        };
+
+        return hash('sha256', json_encode([
+            $offer->kind, $side($offer->name, $offer->measure, $offer->period, $offer->features, $offer->limits),
+            $side($item->name, Items::measureOf($item), $item->period, $item->features, $item->limits),
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+    }
+
+    /** A person decided it, of something else than what stands there now. */
+    public static function isToBeLookedAtAgain(StrategyItemMatch $match, OurOffer $offer): bool
+    {
+        return $match->state !== StrategyItemMatch::SUGGESTED && $match->compared !== self::compared($offer, $match->item);
+    }
+
+    /**
+     * Our offers as the profile has them now, those the reader may be told of apart from the others.
+     *
+     * @return array{array<string, OurOffer>, list<string>} by their key, and the keys that are not told
+     */
+    public function toldTo(User $reader, Knowledge $who): array
+    {
+        $offers = $this->offers->of($who);
+        $told = array_filter($offers, fn (OurOffer $one): bool => $this->offers->mayRead($reader, $who, $one));
+
+        return [$told, array_map(strval(...), array_keys(array_diff_key($offers, $told)))];
     }
 
     /**
@@ -98,6 +135,11 @@ final readonly class ItemMatches
      */
     private function keep(Knowledge $who, StrategyRivalItem $item, array $verdicts, array $offers, array $known): void
     {
+        // Whoever decided it: what our offer is called and who may read of it is as the profile has it today.
+        foreach (array_intersect_key($known, $offers) as $key => $match) {
+            $match->update(['offer_name' => $offers[$key]->name, 'needs' => $offers[$key]->needs]);
+        }
+
         foreach ($verdicts as $key => $verdict) {
             $before = $known[$key] ?? null;
 
