@@ -269,7 +269,7 @@ export default {
             title: 'What it costs', unknown: 'Not known', old: 'Old price', left: 'Would be left of the gain:',
             write: 'Write down the cost', change: 'Change the cost', formTitle: 'What it costs: {name}', body: 'It is shown as your word, with the day and where it comes from.', keep: 'Save the cost', kept: 'The cost is written down.',
             amount: 'Amount', every: 'How often', everyOf: { once: 'Once', month: 'Every month' }, basis: 'What it rests on', basisOf: { quoted: 'An offer somebody made', assumed: 'An assumption' },
-            from: 'Where it comes from', fromHint: 'Who made the offer, or what the assumption rests on.', on: 'Day of the offer or the assumption', until: 'Holds until', untilHint: 'Leave it empty where nobody said.',
+            from: 'Where it comes from', fromHint: 'Who made the offer, or what the assumption rests on.', on: 'Day of the offer or the assumption', until: 'Holds until', untilHint: 'Leave it empty where nobody said. It then counts as old a year after its day.',
             back: 'Take the cost back', backBody: 'What was written down is taken away, and the cost is not known again.', takenBack: 'The cost was taken back.',
         },
         choose: 'Choose this way',
