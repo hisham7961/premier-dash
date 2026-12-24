@@ -48,7 +48,9 @@ No screenshots and no demonstration server unless your brief says so: every page
 ## 4. What has gone wrong before
 
 - A figure without its unknown. Every number can be missing, estimated or partly covered, and says so with a reason from `Unavailable`.
-- A sum over connections or currencies. Only the approved consolidation adds across accounts.
+- A sum over currencies without a rate of the day, or of books, taxes or legal figures over two Odoo accounts. In V5 a total over companies comes
+  from a finished report of the group or is not given; side by side always works. The pages of sales and finance add the companies somebody chose
+  together, as the owner asked, and say so: leave that as it is.
 - A tool, a job, an export or a kept answer that trusts an earlier check. The right is asked where the data is read, when it is read.
 - An id from a request that was looked up without its company. A stranger's record is 404, before anything else is validated.
 - The server's day taken for the company's. `EntityClock::today($entity)`; from 20:00 UTC on it is tomorrow in the Gulf.
