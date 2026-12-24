@@ -157,6 +157,48 @@ final class MarketsAreKnownTest extends TestCase
     }
 
     #[Test]
+    public function the_lists_a_form_is_filled_from_name_everything_and_hold_only_what_is_of_this_company(): void
+    {
+        $this->weAre($this->ours, more: [Section::EXCLUSIONS => []]);
+        $oman = $this->named('OM');
+        $away = $this->named('QA');
+        $this->say('POST', "markets/{$away}/decision", ['decision' => 'set_aside', 'because' => 'Too far for now'])->assertOk();
+        $told = $this->say('GET', 'markets/choices')->assertOk()->json('data');
+
+        foreach (array_filter($told, static fn (mixed $list): bool => is_array($list) && isset($list[0]['label'])) as $name => $list) {
+            foreach ($list as $one) {
+                $this->assertStringNotContainsString('strategy_markets.', $one['label']['text'].$one['label']['text_ar'], $name);
+            }
+        }
+
+        $size = collect($told['measures'])->firstWhere('value', 'market_size');
+        $this->assertSame(['size', 'money'], [$size['topic'], $size['unit']]);
+        $this->assertSame([['offer:cream', 'offer:soap'], ['Personal care']], [array_column($told['offers'], 'key'), $told['activities']]);
+        $this->assertContains($oman, array_column($told['markets'], 'id'));
+        $this->assertNotContains($away, array_column($told['markets'], 'id'));
+        $this->assertNotContains('sold_out_elsewhere', $told['gap_kinds_by_hand']);
+        $this->assertSame([], $this->say('GET', 'markets/choices', company: $this->twoBooks)->json('data.offers'));
+    }
+
+    #[Test]
+    public function whoever_judges_finds_the_papers_of_this_company_and_no_statement_and_nobody_else_is_shown_any(): void
+    {
+        $this->weAre($this->ours);
+        $paper = $this->paper($this->ours, 'Licence of the maker, page 2');
+        $this->paper($this->ours, 'Price list');
+        $this->paper($this->twoBooks, 'Licence of somebody else');
+        $market = $this->named('OM');
+        $this->known($market, ['topic' => 'demand', 'text' => 'Licence is asked for'])->assertCreated();
+
+        $this->assertSame([$paper], $this->say('GET', 'market-papers', ['words' => 'licence'])->assertOk()->json('data.*.id'));
+        $this->assertSame(2, $this->say('GET', 'market-papers')->json('meta.total'));
+
+        $this->insider = $this->letInto($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]));
+        $this->say('GET', 'market-papers')->assertForbidden();
+        $this->say('GET', 'markets/choices')->assertOk();
+    }
+
+    #[Test]
     public function what_one_company_knows_of_a_market_is_not_there_for_another_and_each_thing_takes_its_permission(): void
     {
         $this->weAre($this->ours);

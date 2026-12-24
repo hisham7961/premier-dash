@@ -501,6 +501,8 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.reconciliation.export' => ['200' => 'Binary'],
 
         // ── Created ───────────────────────────────────────────────────────────────────
+        'api.v1.strategy.companies.markets.choices' => 'What the forms and filters about markets are filled from: every list by its names, the measures with their units, and the offers, activities and markets of the company.',
+        'api.v1.strategy.companies.markets.papers' => 'What a number or an answer about a partner can rest on: papers of the company, public pages and entries of the compliance center, found by their words.',
         'api.v1.strategy.companies.markets.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.markets.facts.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.markets.entries.store' => ['201' => 'Envelope'],

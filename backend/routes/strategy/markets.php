@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
+use App\Http\Controllers\Api\V1\Strategy\Markets\MarketChoicesController;
 use App\Http\Controllers\Api\V1\Strategy\Markets\MarketController;
 use App\Http\Controllers\Api\V1\Strategy\Markets\MarketEntryController;
 use App\Http\Controllers\Api\V1\Strategy\Markets\MarketFactController;
@@ -22,6 +23,8 @@ return [
             Route::get('markets', [MarketController::class, 'index'])->name('index');
             Route::post('markets', [MarketController::class, 'store'])->middleware($follow)->name('store');
             Route::get('markets/places', [MarketController::class, 'places'])->name('places');
+            Route::get('markets/choices', [MarketChoicesController::class, 'index'])->name('choices');
+            Route::get('market-papers', [MarketChoicesController::class, 'papers'])->middleware($judge)->name('papers');
             Route::get('market-comparison', [MarketFitController::class, 'compare'])->name('comparison');
 
             Route::prefix('markets/{market}')->whereNumber(['market', 'fact'])->group(static function () use ($follow, $judge, $prepare): void {

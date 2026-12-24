@@ -18,7 +18,7 @@ final class TryEntryRequest extends FormRequest
             'plan' => ['required', 'array:currency,starts_on,months,rates_on,discount_rate,lines,cases'],
             'plan.lines' => ['required', 'array', 'min:1', 'max:60'],
             'plan.lines.*' => ['array'],
-            'plan.lines.*.key' => ['required', 'string', 'distinct', 'regex:/^[a-z0-9_]{1,40}$/'],
+            'plan.lines.*.key' => ['required', 'string', 'distinct', 'regex:/^[a-z0-9_-]{1,40}$/'],
             'plan.lines.*.what_for' => ['required', Rule::in(EntryDesk::WHAT_FOR)],
             'plan.lines.*.basis' => ['required', Rule::in(['verified', 'quoted', 'observed', 'assumed'])],
         ];
