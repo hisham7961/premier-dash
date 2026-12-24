@@ -670,7 +670,7 @@ final class Answerer implements Answers
         $text = $weighed['text'];
         // And what it said it had done, or called a figure, that no assistant here can or may, and an
         // estimate it gave as though somebody had measured it.
-        $doubts = [...$weighed['notes'], ...Overstated::in($text), ...self::areEstimates($figures->estimatesGivenAsMeasured($text))];
+        $doubts = [...$weighed['notes'], ...Overstated::in($text), ...self::areEstimates($figures->estimatesGivenAsMeasured($text)), ...self::otherCurrency($figures->inAnotherCurrency($text))];
 
         // 10. Words only, in a vocabulary a client renders by type — and then the figures the
         //     application itself measured, appended as blocks it built from the tool's own
@@ -781,6 +781,18 @@ final class Answerer implements Answers
             'en' => 'These figures in the answer are estimates and were not measured: '.implode(', ', $written).'.',
             'ar' => 'هذه الأرقام الواردة في الجواب تقديرات ولم تُقَس: '.implode('، ', $written).'.',
         ]];
+    }
+
+    /**
+     * @param  list<array{written: string, measured: list<string>}>  $amounts
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function otherCurrency(array $amounts): array
+    {
+        return array_map(static fn (array $one): array => [
+            'en' => 'The answer gives '.$one['written'].', and that amount was measured in '.implode(', ', $one['measured']).'.',
+            'ar' => 'يذكر الجواب '.$one['written'].'، وقد قيس هذا المبلغ بعملة '.implode('، ', $one['measured']).'.',
+        ], $amounts);
     }
 
     /**
@@ -1219,7 +1231,7 @@ final class Answerer implements Answers
         // period, its day count, a group count, the caveat's own numbers. Feeding those in made
         // them verified figures, so a model answering about the last 30 days could write "30%"
         // and the check would pass it. ToolResult::MEASURED names what counts.
-        $figures->measuredMany($outcome->measured());
+        $figures->measuredMany($outcome->measured(), is_string($outcome->data['currency'] ?? null) ? $outcome->data['currency'] : null);
 
         foreach ($outcome->sources as $source) {
             // Normalised to one shape here, so a stored citation always has the record it
