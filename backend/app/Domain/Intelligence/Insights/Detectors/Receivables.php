@@ -7,7 +7,8 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -39,13 +40,18 @@ use Brick\Math\RoundingMode;
  * while collections keep pace is a growing business; a balance that grows while collections do
  * not is the thing worth a sentence.
  */
-final class Receivables implements Detector
+final class Receivables implements AnswersNobody
 {
-    /** A tenth more owed than at the end of the period before. */
-    private const GROWTH = '10';
+    use HasLimits;
 
-    /** Beyond this the card leads the page rather than sitting in it. */
-    private const URGENT = '25';
+    private const USUAL = [
+        // A tenth more owed than at the end of the period before.
+        'percent' => '10',
+        // Beyond this the card leads the page rather than sitting in it.
+        'urgent' => '25',
+    ];
+
+    private const SCALES = ['percent', 'urgent'];
 
     public function __construct(
         private readonly Reading $reading,
@@ -62,7 +68,7 @@ final class Receivables implements Detector
         return Permissions::FINANCE_VIEW_RECEIVABLES;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $asAt = $context->range->end;
         $previouslyAsAt = $context->range->previous()->end;
@@ -87,7 +93,7 @@ final class Receivables implements Detector
             return [];
         }
 
-        if ($change->isLessThan(BigDecimal::of(self::GROWTH))) {
+        if ($change->isLessThan(BigDecimal::of($this->at('percent')))) {
             // Falling or steady. Nothing to say; the finance screen already shows the figure.
             return [];
         }
@@ -157,7 +163,7 @@ final class Receivables implements Detector
 
         return [new Insight(
             kind: $this->key(),
-            severity: $change->isGreaterThanOrEqualTo(BigDecimal::of(self::URGENT)) ? Insight::URGENT : Insight::NOTABLE,
+            severity: $change->isGreaterThanOrEqualTo(BigDecimal::of($this->at('urgent'))) ? Insight::URGENT : Insight::NOTABLE,
             title: [
                 'en' => 'Receivables grew '.$percent.'%',
                 'ar' => 'الذمم المدينة نمت '.Figures::inline(Figures::percent($percent)),
@@ -178,13 +184,13 @@ final class Receivables implements Detector
                 'en' => 'The receivable balance as at '.$asAtDate.' against the same balance as at '
                     .$previousDate.': every posted receivable line up to that date, less whatever had '
                     .'been reconciled against it by then. One measurement taken twice, never a sum '
-                    .'across dates. Reported at '.self::GROWTH.'% growth or more, urgent at '
-                    .self::URGENT.'%.',
+                    .'across dates. Reported at '.$this->at('percent').'% growth or more, urgent at '
+                    .$this->at('urgent').'%.',
                 'ar' => 'رصيد الذمم المدينة في '.$asAtInline.' مقابل الرصيد نفسه في '.$previousInline
                     .': كل قيد ذمم مرحَّل حتى ذلك التاريخ، ناقص ما سُوِّي مقابله حتى حينه. قياس واحد '
                     .'يُؤخذ مرتين، ولا يُجمع أبداً عبر التواريخ. يُعرض عند نمو '
-                    .Figures::inline(self::GROWTH.'%').' فأكثر، وعاجل عند '
-                    .Figures::inline(self::URGENT.'%').'.',
+                    .Figures::inline($this->at('percent').'%').' فأكثر، وعاجل عند '
+                    .Figures::inline($this->at('urgent').'%').'.',
             ],
             // Read off the sign of the measured change rather than asserted. The guard above
             // means only a rise is reported today, and if that ever changes the arrow follows.

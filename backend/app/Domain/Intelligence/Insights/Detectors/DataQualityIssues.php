@@ -6,7 +6,8 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Quality\Finding;
@@ -58,8 +59,10 @@ use App\Models\User;
  *   old are these numbers* for every reader and no permission closes it, because age is a property
  *   of the figure in front of them rather than of the machinery behind it.
  */
-final class DataQualityIssues implements Detector
+final class DataQualityIssues implements AnswersNobody
 {
+    use HasLimits;
+
     /** Name at most this many conditions in the body; the rest are counted. */
     private const NAMED = 4;
 
@@ -73,13 +76,13 @@ final class DataQualityIssues implements Detector
         return Permissions::ADMIN_VIEW_SYNC_HEALTH;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         if ($context->companyIds === []) {
             return [];
         }
 
-        $scope = QualityScope::of($user, $context->companyIds);
+        $scope = QualityScope::of($user ?? new User, $context->companyIds);
 
         if ($scope->isEmpty()) {
             return [];

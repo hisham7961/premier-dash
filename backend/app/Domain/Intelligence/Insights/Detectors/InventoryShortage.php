@@ -8,7 +8,8 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\Reorder\ReorderEngine;
@@ -46,8 +47,10 @@ use Carbon\CarbonImmutable;
  * nothing about the gloves. The cards are ranked by how soon the stock runs out, which puts a
  * product emptying tomorrow above one emptying in a month, whatever either is worth.
  */
-final class InventoryShortage implements Detector
+final class InventoryShortage implements AnswersNobody
 {
+    use HasLimits;
+
     /** Risks that are a shortage rather than a reorder. */
     private const REPORTED = [ReorderRecommendation::OUT_OF_STOCK, ReorderRecommendation::CRITICAL];
 
@@ -75,7 +78,7 @@ final class InventoryShortage implements Detector
         return Permissions::INVENTORY_VIEW;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $low = $this->inventory->lowStock($context, self::CANDIDATES);
 

@@ -8,7 +8,8 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Business\Subscriptions\RenewalSchedule;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Support\Figures;
@@ -54,13 +55,18 @@ use Brick\Math\RoundingMode;
  * own sentence with its own count and its own total. Counted together, an account with a few stale
  * dates read as a much larger month of renewals than it had.
  */
-final class UpcomingRenewals implements Detector
+final class UpcomingRenewals implements AnswersNobody
 {
-    /** The window. A month ahead is what an owner can still act inside. */
-    private const DAYS = 30;
+    use HasLimits;
 
-    /** A renewal is called out on its own at this share of the book or more. */
-    private const MATERIAL_SHARE = 10;
+    private const USUAL = [
+        // The window. A month ahead is what an owner can still act inside.
+        'days' => '30',
+        // A renewal is called out on its own at this share of the book or more.
+        'share' => '10',
+    ];
+
+    private const SCALES = ['share'];
 
     /** Individual cards at once, on top of the block. */
     private const MAX_FINDINGS = 3;
@@ -83,11 +89,11 @@ final class UpcomingRenewals implements Detector
         return Permissions::SALES_VIEW_SUBSCRIPTIONS;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $window = $this->schedule->dueWithin(
             $context->companyIds,
-            self::DAYS,
+            (int) $this->at('days'),
             $context->reportingCurrency,
         );
 
@@ -105,7 +111,7 @@ final class UpcomingRenewals implements Detector
         // With one renewal in the window, that renewal is the whole window: a second card would
         // repeat the first in different words. The block names it, and the figures are the same.
         if ($book->isPositive() && $window['count'] > 1) {
-            $floor = $book->multipliedBy(self::MATERIAL_SHARE)->dividedBy(100, 6);
+            $floor = $book->multipliedBy($this->at('share'))->dividedBy(100, 6);
 
             foreach ($window['renewals'] as $renewal) {
                 if (count($findings) > self::MAX_FINDINGS) {
@@ -156,13 +162,13 @@ final class UpcomingRenewals implements Detector
                     'ar' => Figures::inline((string) $overdue).' اشتراك يحمل تاريخ فوترة مضى',
                 ]
                 : [
-                    'en' => $count.' subscription'.$plural.' bill in the next '.self::DAYS.' days',
+                    'en' => $count.' subscription'.$plural.' bill in the next '.$this->at('days').' days',
                     'ar' => Figures::inline((string) $count).' اشتراك يُفوتر خلال '
-                        .Figures::inline((string) self::DAYS).' يوماً القادمة',
+                        .Figures::inline($this->at('days')).' يوماً القادمة',
                 ],
             body: [
                 'en' => ($count === 0
-                    ? 'Nothing else bills inside the next '.self::DAYS.' days.'
+                    ? 'Nothing else bills inside the next '.$this->at('days').' days.'
                     : 'Worth '.$money.' a month between them, across '.$customers.' customer'
                         .($customers === 1 ? '' : 's').'. The amount is what the contracts are '
                         .'worth per month, not what the next invoices will come to: a contract '
@@ -180,7 +186,7 @@ final class UpcomingRenewals implements Detector
                             .'the figures above.'
                         : ''),
                 'ar' => ($count === 0
-                    ? 'ولا يُفوتر غيرها خلال '.Figures::inline((string) self::DAYS).' يوماً القادمة.'
+                    ? 'ولا يُفوتر غيرها خلال '.Figures::inline($this->at('days')).' يوماً القادمة.'
                     : 'قيمتها '.Figures::inline($money).' شهرياً مجتمعةً، لدى '
                         .Figures::inline((string) $customers).' عميلاً. والمبلغ هو ما تساويه '
                         .'العقود شهرياً، لا ما ستبلغه الفواتير القادمة: فالعقد المفوتر سنوياً '
@@ -193,7 +199,7 @@ final class UpcomingRenewals implements Detector
             ],
             figures: [
                 'renewals_due' => $count,
-                'window_days' => self::DAYS,
+                'window_days' => (int) $this->at('days'),
                 'recurring_monthly' => (string) $window['total'],
                 'currency' => $currency,
                 'customers_renewing' => $customers,
@@ -207,7 +213,7 @@ final class UpcomingRenewals implements Detector
                 'route' => '/orders',
                 'query' => ['subscriptions' => '1'],
             ],
-            method: self::method(),
+            method: $this->method(),
             direction: Insight::FLAT,
             companyIds: self::companiesIn($window),
             // A backlog-only card has no in-window count to sort on, and sorting it at nought
@@ -282,7 +288,7 @@ final class UpcomingRenewals implements Detector
             ],
             body: [
                 'en' => $money.' a month, '.Figures::percent((string) $share, 1).' of everything '
-                    .'billing in the next '.self::DAYS.' days'
+                    .'billing in the next '.$this->at('days').' days'
                     .($ending
                         ? '. Odoo records the contract as ending on '.$renewal['ends_on']
                             .', which is inside this window: that is a term finishing, not a '
@@ -290,7 +296,7 @@ final class UpcomingRenewals implements Detector
                         : '.'),
                 'ar' => Figures::inline($money).' شهرياً، أي '
                     .Figures::inline(Figures::percent((string) $share, 1)).' من كل ما يُفوتر خلال '
-                    .Figures::inline((string) self::DAYS).' يوماً القادمة'
+                    .Figures::inline($this->at('days')).' يوماً القادمة'
                     .($ending
                         ? '. ويسجّل أودو انتهاء العقد في '.Figures::inline((string) $renewal['ends_on'])
                             .'، وهو داخل هذه النافذة: فذلك أجل ينتهي لا تجديد، وليس هنا ما يقول '
@@ -315,7 +321,7 @@ final class UpcomingRenewals implements Detector
                 'route' => '/orders',
                 'query' => ['subscriptions' => '1', 'order' => (string) $renewal['order_id']],
             ],
-            method: self::method(),
+            method: $this->method(),
             direction: Insight::FLAT,
             companyIds: [(int) $renewal['company_id']],
             // Share of the window, so the largest renewal sorts above the block's own weight only
@@ -378,30 +384,30 @@ final class UpcomingRenewals implements Detector
     }
 
     /** @return array{en: string, ar: string} */
-    private static function method(): array
+    private function method(): array
     {
         return [
             'en' => 'Subscriptions in Odoo\'s running stage whose next invoice date falls between '
-                .'today and '.self::DAYS.' days from now, read from the date Odoo keeps rather than '
+                .'today and '.$this->at('days').' days from now, read from the date Odoo keeps rather than '
                 .'computed from a start date and a cycle length, because Odoo moves that field itself for '
                 .'pauses, postponements and plan changes. Each monthly amount is converted at the '
                 .'date it bills, through its own company\'s base currency. A renewal is reported on '
-                .'its own card where it is at least '.self::MATERIAL_SHARE.'% of everything billing '
+                .'its own card where it is at least '.$this->at('share').'% of everything billing '
                 .'in the window — a share of a measured total, so the floor moves with the business '
                 .'rather than being a fixed amount. A contract whose billing date has already '
                 .'passed is counted and totalled apart from the window, because a date Odoo has '
-                .'not moved on is not something that bills in the next '.self::DAYS.' days. The '
+                .'not moved on is not something that bills in the next '.$this->at('days').' days. The '
                 .'period selected on the dashboard does not move this: a renewal due next week is '
                 .'due next week whichever month is in view.',
             'ar' => 'الاشتراكات في مرحلة الجريان لدى أودو التي يقع تاريخ فاتورتها القادمة خلال '
-                .Figures::inline((string) self::DAYS).' يوماً، مقروءةً من حقل تاريخ الفاتورة '
+                .Figures::inline($this->at('days')).' يوماً، مقروءةً من حقل تاريخ الفاتورة '
                 .'القادمة المنسوخ لا محسوبةً من تاريخ البدء وطول الدورة، لأن أودو يحرّك ذلك الحقل '
                 .'بنفسه عند الإيقاف والتأجيل وتغيير الخطة. ويُحوَّل كل مبلغ شهري بسعر تاريخ فوترته '
                 .'عبر العملة الأساسية لشركته. ويُعرض التجديد في بطاقة خاصة به حيث يبلغ '
-                .Figures::inline((string) self::MATERIAL_SHARE).'% فأكثر من كل ما يُفوتر في '
+                .Figures::inline($this->at('share')).'% فأكثر من كل ما يُفوتر في '
                 .'النافذة — وهي نسبة من إجمالي مقيس، فيتحرّك الحدّ مع العمل بدل أن يكون مبلغاً '
                 .'ثابتاً. والعقد الذي مضى تاريخ فوترته يُحتسب ويُجمع على حدة من النافذة، لأن '
-                .'تاريخاً لم يحرّكه أودو ليس مما يُفوتر خلال '.Figures::inline((string) self::DAYS)
+                .'تاريخاً لم يحرّكه أودو ليس مما يُفوتر خلال '.Figures::inline($this->at('days'))
                 .' يوماً القادمة. والفترة المختارة في اللوحة لا تحرّك هذا: فالتجديد المستحق '
                 .'الأسبوع القادم مستحق فيه أيّاً كان الشهر المعروض.',
         ];

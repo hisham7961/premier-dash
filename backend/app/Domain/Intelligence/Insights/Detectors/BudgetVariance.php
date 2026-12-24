@@ -10,7 +10,8 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Budgeting\BudgetScope;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Support\Figures;
@@ -48,8 +49,10 @@ use Brick\Math\RoundingMode;
  * the budget period in `period`, which is also what the dismissal is filed against: an owner who has
  * seen June's overspend has seen it whatever dates they were looking at when they said so.
  */
-final class BudgetVariance implements Detector
+final class BudgetVariance implements AnswersNobody
 {
+    use HasLimits;
+
     /**
      * How many budgets are measured in one pass.
      *
@@ -70,18 +73,23 @@ final class BudgetVariance implements Detector
         return 'budget_variance';
     }
 
+    public function alsoNeeds(Insight $found): array
+    {
+        return Permissions::figuresNeed(BudgetMeasure::permission((string) $found->figures['measure']));
+    }
+
     public function permission(): ?string
     {
         return Permissions::TARGETS_VIEW;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         if (! $context->hasCompanies()) {
             return [];
         }
 
-        $readable = BudgetMeasure::readableBy($user);
+        $readable = $user === null ? BudgetMeasure::all() : BudgetMeasure::readableBy($user);
 
         if ($readable === []) {
             return Unavailable::notPermitted(

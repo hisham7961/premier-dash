@@ -7,7 +7,8 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CustomerDirectory;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Support\Figures;
@@ -36,13 +37,18 @@ use App\Models\User;
  * verified signal and forbids inventing its cause, so the card reports the silence, states what
  * the silence cannot distinguish, and sends the reader to the customer's own documents.
  */
-final class CustomerInactivity implements Detector
+final class CustomerInactivity implements AnswersNobody
 {
-    /** How many of a customer's own average gaps must pass before silence is informative. */
-    private const GAPS = 3.0;
+    use HasLimits;
 
-    /** A floor in days, so a daily buyer missing a long weekend is never a finding. */
-    private const MINIMUM_DAYS = 14;
+    private const USUAL = [
+        // How many of a customer's own average gaps must pass before silence is informative.
+        'gaps' => '3',
+        // A floor in days, so a daily buyer missing a long weekend is never a finding.
+        'days' => '14',
+    ];
+
+    private const SCALES = ['gaps'];
 
     /** Customers read from the directory, most overdue first. */
     private const CANDIDATES = 50;
@@ -62,12 +68,12 @@ final class CustomerInactivity implements Detector
         return Permissions::SALES_VIEW_CUSTOMERS;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $quiet = $this->customers->gaps(
             $context,
-            multiple: self::GAPS,
-            minimumDays: self::MINIMUM_DAYS,
+            multiple: (float) $this->at('gaps'),
+            minimumDays: (int) $this->at('days'),
             limit: self::CANDIDATES,
         );
 
@@ -124,16 +130,16 @@ final class CustomerInactivity implements Detector
             method: [
                 'en' => 'Confirmed sales orders up to '.$asOf.', grouped to the commercial partner. '
                     .'A customer is reported when the days since their last order are at least '
-                    .self::GAPS.' times their own average gap between orders, and at least '
-                    .self::MINIMUM_DAYS.' days. The average gap is the span from first order to '
+                    .$this->at('gaps').' times their own average gap between orders, and at least '
+                    .$this->at('days').' days. The average gap is the span from first order to '
                     .'last divided by the gaps it contains, so at least three orders are needed: '
                     .'two orders are one interval, which is not a rhythm. Measured to the end of '
                     .'the period being read rather than to today, so a finding about a closed '
                     .'period does not move every morning.',
                 'ar' => 'أوامر البيع المؤكّدة حتى '.Figures::inline($asOf).'، مجمّعة إلى الشريك '
                     .'التجاري. ويُعرض العميل عندما تبلغ الأيام منذ آخر طلب له '
-                    .Figures::inline((string) self::GAPS).' أضعاف معدّل الفجوة بين طلباته على '
-                    .'الأقل، و'.Figures::inline((string) self::MINIMUM_DAYS).' يوماً على الأقل. '
+                    .Figures::inline($this->at('gaps')).' أضعاف معدّل الفجوة بين طلباته على '
+                    .'الأقل، و'.Figures::inline($this->at('days')).' يوماً على الأقل. '
                     .'ومعدّل الفجوة هو المدة من أول طلب إلى آخره مقسومة على عدد الفجوات فيها، '
                     .'فيلزم ثلاثة طلبات على الأقل: إذ الطلبان فجوة واحدة وليسا إيقاعاً. وهي مقيسة '
                     .'حتى نهاية الفترة المقروءة لا حتى اليوم، فلا يتحرّك ما يُقال عن فترة منتهية '

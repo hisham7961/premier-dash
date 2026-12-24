@@ -8,7 +8,8 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Business\Subscriptions\SubscriptionMovement;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Support\Figures;
@@ -41,13 +42,18 @@ use Brick\Math\RoundingMode;
  * account and no small ones leave has low customer churn and high revenue churn — so both are on
  * the card and the title names whichever rose more.
  */
-final class ChurnRising implements Detector
+final class ChurnRising implements AnswersNobody
 {
-    /** Percentage points of increase below which this is noise. */
-    private const MATERIAL_POINTS = '1';
+    use HasLimits;
 
-    /** Percentage points at which it leads the page. */
-    private const URGENT_POINTS = '5';
+    private const USUAL = [
+        // Percentage points of increase below which this is noise.
+        'points' => '1',
+        // Percentage points at which it leads the page.
+        'urgent' => '5',
+    ];
+
+    private const SCALES = ['points', 'urgent'];
 
     /** A rate measured on fewer opening subscriptions than this is one departure, not a trend. */
     private const MIN_OPENING = 4;
@@ -70,7 +76,7 @@ final class ChurnRising implements Detector
         return Permissions::SALES_VIEW_SUBSCRIPTIONS;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $range = $context->range;
         $days = max(1, $range->days());
@@ -195,7 +201,7 @@ final class ChurnRising implements Detector
             ? $customerRise
             : $revenueRise;
 
-        if ($biggest->isLessThan(BigDecimal::of(self::MATERIAL_POINTS))) {
+        if ($biggest->isLessThan(BigDecimal::of($this->at('points')))) {
             return [];
         }
 
@@ -284,7 +290,7 @@ final class ChurnRising implements Detector
 
         return new Insight(
             kind: $this->key(),
-            severity: $rise->isGreaterThanOrEqualTo(BigDecimal::of(self::URGENT_POINTS))
+            severity: $rise->isGreaterThanOrEqualTo(BigDecimal::of($this->at('urgent')))
                 ? Insight::URGENT
                 : Insight::NOTABLE,
             title: [
@@ -327,8 +333,8 @@ final class ChurnRising implements Detector
                     .'rise. A paused contract counts as churn, because it bills nothing. Both '
                     .'periods need at least '.self::MIN_OPENING.' subscriptions billing at their '
                     .'start, because one departure out of three is a swing and not a trend. '
-                    .'Reported from a rise of '.self::MATERIAL_POINTS.' percentage point and led as '
-                    .'urgent from '.self::URGENT_POINTS.'.',
+                    .'Reported from a rise of '.$this->at('points').' percentage point and led as '
+                    .'urgent from '.$this->at('urgent').'.',
                 'ar' => 'الانتهاء خلال المدة مقابل المدة المساوية لها طولاً السابقة لها مباشرة، '
                     .'وكلتاهما مقيستان من ملاحظات تسجّلها هذه المنصة أثناء المزامنة — فأودو لا '
                     .'يحتفظ بتاريخ قيمة الاشتراك، ولا يُعاد بناء شيء قبل أول ملاحظة. وانتهاء '
@@ -339,8 +345,8 @@ final class ChurnRising implements Detector
                     .'يُفوتر شيئاً. وتحتاج كلتا المدتين إلى '
                     .Figures::inline((string) self::MIN_OPENING).' اشتراكات على الأقل تُفوتر في '
                     .'بدايتها، لأن مغادرة واحد من ثلاثة تذبذبٌ لا اتجاه. ويُعرض من ارتفاع '
-                    .Figures::inline(self::MATERIAL_POINTS).' نقطة مئوية ويتصدّر عاجلاً من '
-                    .Figures::inline(self::URGENT_POINTS).'.',
+                    .Figures::inline($this->at('points')).' نقطة مئوية ويتصدّر عاجلاً من '
+                    .Figures::inline($this->at('urgent')).'.',
             ],
             direction: Insight::UP,
             companyIds: [],

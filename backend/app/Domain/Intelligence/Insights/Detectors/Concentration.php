@@ -6,7 +6,8 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -34,10 +35,16 @@ use Brick\Math\RoundingMode;
  * It needs `sales.view_customers`, and the name in the body is a real name — which is why an
  * insight carries its own company list and the AI layer minimises it like anything else.
  */
-final class Concentration implements Detector
+final class Concentration implements AnswersNobody
 {
-    /** A quarter of the period's revenue from one customer. */
-    private const SHARE = '25';
+    use HasLimits;
+
+    private const USUAL = [
+        // A quarter of the period's revenue from one customer.
+        'share' => '25',
+    ];
+
+    private const SCALES = ['share'];
 
     public function __construct(private readonly Reading $reading) {}
 
@@ -51,7 +58,7 @@ final class Concentration implements Detector
         return Permissions::SALES_VIEW_CUSTOMERS;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $total = $this->reading->total('revenue', $context, $user);
 
@@ -74,7 +81,7 @@ final class Concentration implements Detector
 
         $share = $top[0]['value']->dividedBy($whole, 6, RoundingMode::HalfUp)->multipliedBy(100);
 
-        if ($share->isLessThan(BigDecimal::of(self::SHARE))) {
+        if ($share->isLessThan(BigDecimal::of($this->at('share')))) {
             return [];
         }
 
@@ -102,10 +109,10 @@ final class Concentration implements Detector
             method: [
                 'en' => 'The largest customer\'s revenue as a share of the period total, grouped by '
                     .'buying entity so branches of one company count once. Reported at '
-                    .self::SHARE.'% or more.',
+                    .$this->at('share').'% or more.',
                 'ar' => 'إيراد أكبر عميل كنسبة من إجمالي الفترة، مجمَّعاً حسب الكيان الشاري حتى '
                     .'تُحتسب فروع الشركة الواحدة مرة واحدة. يُعرض عند '
-                    .Figures::inline(self::SHARE.'%').' فأكثر.',
+                    .Figures::inline($this->at('share').'%').' فأكثر.',
             ],
             direction: Insight::FLAT,
             companyIds: $context->companyIds,

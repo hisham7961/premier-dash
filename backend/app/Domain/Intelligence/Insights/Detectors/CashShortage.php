@@ -12,7 +12,8 @@ use App\Domain\Intelligence\CashFlow\CashFlowStatement;
 use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Support\Figures;
@@ -33,7 +34,7 @@ use Carbon\CarbonImmutable;
  *
  * Every other detector reports on the period the reader asked for. This one cannot: a shortage in a
  * period that has already closed either happened or did not, and a forecast of it is a contradiction.
- * So it runs over the next {@see self::DAYS} days from today whatever range is selected, and carries
+ * So it runs over the next ninety days from today whatever range is selected, and carries
  * that window in the insight's own `period` - which `InsightPresenter` publishes instead of the
  * requested range, and which the fingerprint files the dismissal against. An owner who dismissed a
  * shortage forecast in October is told again in November, because it is a forecast of a different
@@ -56,15 +57,13 @@ use Carbon\CarbonImmutable;
  * a problem. So the minimum balance is checked for availability first and an unavailable one is
  * reported as such, rather than letting silence read as solvency.
  */
-final class CashShortage implements Detector
+final class CashShortage implements AnswersNobody
 {
-    /**
-     * How far ahead the check looks.
-     *
-     * Ninety days is the longest of §35's own presets, and the shortest window that reliably
-     * contains a supplier payment run an owner has not thought about yet.
-     */
-    private const DAYS = 90;
+    use HasLimits;
+
+    private const USUAL = [
+        'days' => '90',
+    ];
 
     public function __construct(private readonly CashFlowEngine $engine) {}
 
@@ -81,14 +80,14 @@ final class CashShortage implements Detector
         return Permissions::FINANCE_VIEW;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         if (! $context->hasCompanies()) {
             return [];
         }
 
         $from = BusinessTime::today();
-        $horizon = Horizon::of($from, self::DAYS, Horizon::suggestGrain(self::DAYS));
+        $horizon = Horizon::of($from, (int) $this->at('days'), Horizon::suggestGrain((int) $this->at('days')));
 
         $statement = $this->engine->statement(
             $context,

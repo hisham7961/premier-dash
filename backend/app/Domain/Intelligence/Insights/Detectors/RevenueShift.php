@@ -6,7 +6,8 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\AnswersNobody;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -32,10 +33,16 @@ use Brick\Math\RoundingMode;
  * **No percentage without a denominator.** A period after a period with no revenue has no
  * growth rate; it has a first sale. The insight says the figure and not a multiple.
  */
-final class RevenueShift implements Detector
+final class RevenueShift implements AnswersNobody
 {
-    /** Below this, it is noise. */
-    private const THRESHOLD = '10';
+    use HasLimits;
+
+    private const USUAL = [
+        // Below this, it is noise.
+        'percent' => '10',
+    ];
+
+    private const SCALES = ['percent'];
 
     public function __construct(private readonly Reading $reading) {}
 
@@ -49,7 +56,7 @@ final class RevenueShift implements Detector
         return Permissions::SALES_VIEW;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $now = $this->reading->total('revenue', $context, $user);
         $before = $this->reading->previous('revenue', $context, $user);
@@ -70,7 +77,7 @@ final class RevenueShift implements Detector
             return [];
         }
 
-        if ($change->abs()->isLessThan(BigDecimal::of(self::THRESHOLD))) {
+        if ($change->abs()->isLessThan(BigDecimal::of($this->at('percent')))) {
             return [];
         }
 
@@ -104,11 +111,11 @@ final class RevenueShift implements Detector
             method: [
                 'en' => 'Revenue for '.$context->range->start->toDateString().' to '
                     .$context->range->end->toDateString().', against the preceding period of the same '
-                    .'length. Reported when the change is at least '.self::THRESHOLD.'%.',
+                    .'length. Reported when the change is at least '.$this->at('percent').'%.',
                 'ar' => 'الإيراد من '.Figures::inline($context->range->start->toDateString()).' إلى '
                     .Figures::inline($context->range->end->toDateString())
                     .' مقابل الفترة السابقة بالطول نفسه. '
-                    .'يُعرض عندما يبلغ التغيّر '.Figures::inline(self::THRESHOLD.'%').' فأكثر.',
+                    .'يُعرض عندما يبلغ التغيّر '.Figures::inline($this->at('percent').'%').' فأكثر.',
             ],
             direction: $rose ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,
