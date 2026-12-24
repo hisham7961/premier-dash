@@ -1,0 +1,218 @@
+{
+ "data": {
+  "version": 1,
+  "made_at": "2026-12-20T09:00:00+00:00",
+  "made_by": {
+   "id": 4,
+   "name": "Rana Haddad"
+  },
+  "note": "The first",
+  "sections": {
+   "activities": [
+    {
+     "key": "activity:retail",
+     "value": {
+      "code": "retail",
+      "name": "Retail",
+      "name_ar": "البيع بالتجزئة"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      14
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   ],
+   "markets": [
+    {
+     "key": "market:AE",
+     "value": {
+      "name": "United Arab Emirates",
+      "state": "planned",
+      "country": "AE",
+      "name_ar": "الإمارات العربية المتحدة"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      13
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    },
+    {
+     "key": "market:KW",
+     "value": {
+      "name": "Kuwait",
+      "state": "present",
+      "country": "KW",
+      "name_ar": "الكويت"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      12
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   ],
+   "positioning": [
+    {
+     "key": "position:price_level",
+     "value": {
+      "kind": "price_level",
+      "level": "premium"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      16
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   ],
+   "goals": [
+    {
+     "key": "goal:09739a2c0b51",
+     "value": {
+      "by": "2027-09-01",
+      "name": "Open a second shop in Salmiya",
+      "priority": 1
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      15
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   ]
+  },
+  "withheld": [],
+  "against": null,
+  "changes": [
+   {
+    "section": "activities",
+    "what": "added",
+    "key": "activity:retail",
+    "before": null,
+    "after": {
+     "key": "activity:retail",
+     "value": {
+      "code": "retail",
+      "name": "Retail",
+      "name_ar": "البيع بالتجزئة"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      14
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "markets",
+    "what": "added",
+    "key": "market:AE",
+    "before": null,
+    "after": {
+     "key": "market:AE",
+     "value": {
+      "name": "United Arab Emirates",
+      "state": "planned",
+      "country": "AE",
+      "name_ar": "الإمارات العربية المتحدة"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      13
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "markets",
+    "what": "added",
+    "key": "market:KW",
+    "before": null,
+    "after": {
+     "key": "market:KW",
+     "value": {
+      "name": "Kuwait",
+      "state": "present",
+      "country": "KW",
+      "name_ar": "الكويت"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      12
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "positioning",
+    "what": "added",
+    "key": "position:price_level",
+    "before": null,
+    "after": {
+     "key": "position:price_level",
+     "value": {
+      "kind": "price_level",
+      "level": "premium"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      16
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "goals",
+    "what": "added",
+    "key": "goal:09739a2c0b51",
+    "before": null,
+    "after": {
+     "key": "goal:09739a2c0b51",
+     "value": {
+      "by": "2027-09-01",
+      "name": "Open a second shop in Salmiya",
+      "priority": 1
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      15
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   }
+  ],
+  "hidden": 0
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "kind": "offers",
+   "file_name": "products of spring.csv",
+   "state": "read",
+   "counts": {
+    "new": 0,
+    "known": 1,
+    "differs": 1,
+    "problem": 1
+   },
+   "brought_by": {
+    "id": 4,
+    "name": "Rana Haddad"
+   },
+   "brought_at": "2026-12-20T09:00:00+00:00",
+   "taken_by": null,
+   "taken_at": null
+  }
+ ],
+ "meta": {
+  "total": 1,
+  "page": 1,
+  "pages": 1,
+  "last_page": 1,
+  "per_page": 25
+ }
+}

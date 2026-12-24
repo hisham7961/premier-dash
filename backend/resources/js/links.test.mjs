@@ -23,6 +23,21 @@ const NO_MORE_THAN_ITSELF = {
     'pages/admin/RecoveriesPage.vue': ['admin.recoveries', ['admin.recovery', 'settings']],
     'pages/admin/RecoveryPage.vue': ['admin.recovery', ['admin.recoveries']],
     'pages/consolidation/GroupCenter.vue': ['consolidation.group', ['consolidation']],
+    'pages/strategy/know/OnboardingPage.vue': ['strategy.onboarding', ['strategy.knowledge']],
+    'pages/strategy/know/KnowledgePage.vue': ['strategy.knowledge', ['strategy.onboarding']],
+    'components/strategy/know/QuestionPanel.vue': ['strategy.onboarding', ['strategy.knowledge', 'strategy.brands', 'strategy.assets']],
+    'components/strategy/know/FactTable.vue': ['strategy.knowledge', ['strategy.knowledge']],
+    'components/strategy/know/SectionStatements.vue': ['strategy.knowledge', ['strategy.knowledge', 'strategy.brands', 'strategy.assets']],
+    'components/strategy/know/ProfileStanding.vue': ['strategy.knowledge', ['strategy.knowledge', 'strategy.brands', 'strategy.assets']],
+    'components/strategy/know/ProfileVersions.vue': ['strategy.knowledge', ['strategy.knowledge']],
+    'components/strategy/know/BroughtTables.vue': ['strategy.knowledge', ['strategy.knowledge']],
+    'components/strategy/know/BroughtPapers.vue': ['strategy.knowledge', ['strategy.knowledge']],
+    'components/strategy/know/ImportRecord.vue': ['strategy.knowledge', ['strategy.brands', 'strategy.assets']],
+    'components/strategy/know/PaperRecord.vue': ['strategy.knowledge', ['strategy.brands']],
+    'components/strategy/know/AssetList.vue': ['strategy.assets', ['strategy.assets']],
+    'components/strategy/know/BrandList.vue': ['strategy.brands', ['strategy.brand']],
+    'components/strategy/know/OfferList.vue': ['strategy.brands', ['strategy.brands']],
+    'components/strategy/know/OfferRecord.vue': ['strategy.brands', ['strategy.brand', 'strategy.knowledge']],
 };
 
 /** What is drawn or followed only after somebody was asked. */
