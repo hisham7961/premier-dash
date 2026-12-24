@@ -186,10 +186,15 @@ final readonly class MentionReader
     /** The address of ours a host is written like, without being it. */
     private static function looksLike(string $host, OurSide $ours): ?string
     {
-        $label = self::label($host);
+        [$label, $domain] = self::label($host);
 
         foreach ($ours->places as $one) {
-            $own = $one->ownDomain() === null ? '' : self::label($one->host);
+            [$own, $ownDomain] = $one->ownDomain() === null ? ['', ''] : self::label($one->host);
+
+            // Another name under the same domain belongs to whoever has that domain.
+            if ($domain === $ownDomain) {
+                continue;
+            }
 
             // Short names are close to anything.
             if (strlen($own) >= 5 && strlen($own) < 60 && strlen($label) < 60 && ($label === $own || str_contains($label, $own) || (strlen($own) >= 7 && levenshtein($label, $own) <= 1))) {
@@ -200,14 +205,14 @@ final readonly class MentionReader
         return null;
     }
 
-    private static function label(string $host): string
+    /** @return array{0: string, 1: string} the word somebody chose, and the domain it stands in */
+    private static function label(string $host): array
     {
         $parts = explode('.', $host);
-        array_pop($parts);
         // `co.uk` and its like are no name.
-        count($parts) > 1 && preg_match('/^(?:com?|net|org|gov|edu)$/', end($parts)) === 1 && array_pop($parts);
+        $ending = count($parts) > 2 && preg_match('/^(?:com?|net|org|gov|edu)$/', $parts[count($parts) - 2]) === 1 ? 2 : 1;
 
-        return str_replace('-', '', (string) end($parts));
+        return [str_replace('-', '', $parts[count($parts) - $ending - 1] ?? ''), implode('.', array_slice($parts, -$ending - 1))];
     }
 
     /** @param  list<Observation>  $facts */

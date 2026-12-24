@@ -12,7 +12,7 @@ use App\Domain\Legal\Intake\NotATable;
 use App\Domain\Legal\Intake\TableFile;
 use App\Domain\Strategy\Presence\Channels\ChannelExports;
 use App\Domain\Strategy\Presence\Channels\ChannelState;
-use App\Domain\Strategy\Presence\Places;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Presence\BringExportRequest;
 use App\Http\Resources\Strategy\PresenceAnswer;
@@ -40,7 +40,7 @@ final class ChannelController extends Controller
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
         $who = $this->desk->knows($entity);
-        $all = Places::ours()->whereIn('kind', StrategyPresencePlace::CHANNELS)->orderBy('kind')->orderBy('id')->get();
+        $all = PresencePlaces::ours()->whereIn('kind', StrategyPresencePlace::CHANNELS)->orderBy('kind')->orderBy('id')->get();
 
         return response()->json(['data' => $all->map(fn (StrategyPresencePlace $one): array => PresenceAnswer::channel($one, $this->channels->rhythm($who, $one)))->values(), 'meta' => ['total' => $all->count()]]);
     }

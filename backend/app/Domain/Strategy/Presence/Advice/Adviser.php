@@ -9,7 +9,7 @@ use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Presence\Channels\ChannelState;
 use App\Domain\Strategy\Presence\OurSide;
-use App\Domain\Strategy\Presence\Places;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Domain\Strategy\Presence\Sites\SiteWords;
 use App\Domain\Strategy\Presence\Written;
@@ -70,7 +70,7 @@ final readonly class Adviser
     /** @return int how many are new */
     public function advise(Knowledge $who): int
     {
-        $places = Places::ours()->whateverItNeeds()->get()->keyBy('id');
+        $places = PresencePlaces::ours()->whateverItNeeds()->get()->keyBy('id');
         $all = [...$this->forSites($who, $places), ...$this->forContent($who, $places), ...$this->forTheName($who)];
         $today = $this->clock->today($who->company)->toDateString();
         [$seen, $new] = [[], 0];

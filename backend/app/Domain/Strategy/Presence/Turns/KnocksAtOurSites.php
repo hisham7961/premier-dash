@@ -7,8 +7,8 @@ namespace App\Domain\Strategy\Presence\Turns;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Contracts\TurnTold;
-use App\Domain\Strategy\Presence\Places;
 use App\Domain\Strategy\Presence\PresenceAtWork;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
@@ -32,7 +32,7 @@ final readonly class KnocksAtOurSites implements TakesATurn
 
     public function dueSlot(LegalEntity $company, CarbonImmutable $now): ?string
     {
-        return Places::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->exists() ? $now->setTime(intdiv($now->hour, 6) * 6, 0)->format('Y-m-d\TH') : null;
+        return PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->exists() ? $now->setTime(intdiv($now->hour, 6) * 6, 0)->format('Y-m-d\TH') : null;
     }
 
     public function take(Turn $turn): TurnTold

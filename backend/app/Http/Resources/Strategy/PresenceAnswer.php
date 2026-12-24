@@ -65,7 +65,7 @@ final class PresenceAnswer
         return [
             'id' => (int) $one->id, 'kind' => $one->kind, 'severity' => $one->severity, 'nature' => ['value' => $one->nature, 'label' => Said::of('strategy_presence.natures.'.$one->nature)], 'said' => Said::fromKept($one->said),
             'confidence' => Confidence::fromKept($one->confidence), 'address' => $one->address, 'offer' => $one->offer_key, 'country' => $one->country, 'place' => ['id' => (int) $one->strategy_presence_place_id, 'host' => $one->place?->host],
-            'asks_the_law' => $one->asks_the_law, 'law_link' => $one->law_link, 'state' => $one->state, 'first_seen_on' => $one->first_seen_on->toDateString(), 'last_seen_on' => $one->last_seen_on->toDateString(),
+            'asks_the_law' => $one->asks_the_law, 'law_link' => $one->law_link, 'state' => ['value' => $one->state, 'label' => Said::of('strategy_presence.finding_states.'.$one->state)], 'first_seen_on' => $one->first_seen_on->toDateString(), 'last_seen_on' => $one->last_seen_on->toDateString(),
             'cleared_on' => $one->cleared_on?->toDateString(), 'decided_by' => $one->decidedBy?->name, 'decided_at' => $one->decided_at?->toIso8601String(), 'because' => $one->because, 'link' => PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id),
         ];
     }
@@ -129,7 +129,7 @@ final class PresenceAnswer
             'price' => $one->price === null ? null : ['amount' => Written::amount((string) $one->price, $one->price_currency), 'currency' => $one->price_currency], 'country' => $one->country, 'language' => $one->language,
             'published_on' => $one->published_on?->toDateString(), 'first_seen_on' => $one->first_seen_on->toDateString(), 'last_seen_on' => $one->last_seen_on->toDateString(), 'found_by' => $one->found_by, 'added_by' => $one->addedBy?->name,
             'party' => $one->party === null ? null : ['id' => (int) $one->party->id, 'name' => $one->party->name, 'name_ar' => $one->party->name_ar, 'state' => $one->party->state],
-            'state' => $one->state, 'asks_the_law' => Mentions::asksTheLaw($one), 'law_link' => $one->law_link, 'decided_by' => $one->decidedBy?->name, 'decided_at' => $one->decided_at?->toIso8601String(), 'because' => $one->because,
+            'state' => ['value' => $one->state, 'label' => Said::of('strategy_presence.mention_states.'.$one->state)], 'asks_the_law' => Mentions::asksTheLaw($one), 'law_link' => $one->law_link, 'decided_by' => $one->decidedBy?->name, 'decided_at' => $one->decided_at?->toIso8601String(), 'because' => $one->because,
         ];
     }
 
@@ -142,7 +142,7 @@ final class PresenceAnswer
             'confidence' => Confidence::fromKept($one->confidence), 'place' => $one->place === null ? null : ['id' => (int) $one->place->id, 'kind' => $one->place->kind, 'host' => $one->place->host], 'offers' => $one->offer_keys, 'finding_ids' => $one->finding_ids,
             'mention_id' => $one->strategy_mention_id === null ? null : (int) $one->strategy_mention_id, 'asks_the_law' => $one->asks_the_law, 'law_link' => $one->law_link,
             'draft' => $one->draft === null ? null : ['text' => $one->draft, 'language' => $one->draft_language, 'by' => ['value' => $one->draft_by, 'label' => Said::of('strategy_presence.draft_by.'.$one->draft_by)], 'person' => $one->draftedBy?->name, 'is_published' => false],
-            'state' => $one->state, 'worked_on' => $one->worked_on->toDateString(), 'decided_by' => $one->decidedBy?->name, 'decided_at' => $one->decided_at?->toIso8601String(), 'because' => $one->because,
+            'state' => ['value' => $one->state, 'label' => Said::of('strategy_presence.advice_states.'.$one->state)], 'worked_on' => $one->worked_on->toDateString(), 'decided_by' => $one->decidedBy?->name, 'decided_at' => $one->decided_at?->toIso8601String(), 'because' => $one->because,
         ];
     }
 }

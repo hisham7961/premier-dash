@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Domain\Navigation\PageRegistry;
-use App\Domain\Strategy\Presence\Places;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\LegalEntity;
@@ -31,17 +30,17 @@ final readonly class PresenceDesk
     /** One of ours or of a confirmed competitor. */
     public function place(int $id): StrategyPresencePlace
     {
-        return Places::all()->findOrFail($id);
+        return PresencePlaces::all()->findOrFail($id);
     }
 
     public function ourSite(int $id): StrategyPresencePlace
     {
-        return Places::ours()->where('kind', StrategyPresencePlace::SITE)->findOrFail($id);
+        return PresencePlaces::ours()->where('kind', StrategyPresencePlace::SITE)->findOrFail($id);
     }
 
     public function ourChannel(int $id): StrategyPresencePlace
     {
-        return Places::ours()->whereIn('kind', StrategyPresencePlace::CHANNELS)->findOrFail($id);
+        return PresencePlaces::ours()->whereIn('kind', StrategyPresencePlace::CHANNELS)->findOrFail($id);
     }
 
     public static function reader(Request $request): User
@@ -62,7 +61,7 @@ final readonly class PresenceDesk
     public static function lawLink(): array
     {
         return ['present', 'nullable', 'string', 'max:500', static function (string $attribute, mixed $value, Closure $fail): void {
-            if (! is_string($value) || preg_match('#^/legal/[A-Za-z0-9/_?=&.-]+$#', $value) !== 1 || PageRegistry::at($value) === null) {
+            if (! is_string($value) || preg_match('#^/legal/[A-Za-z0-9/_?=&.-]+$#', $value) !== 1) {
                 $fail('strategy_presence.not_a_page_of_the_law')->translate();
             }
         }];

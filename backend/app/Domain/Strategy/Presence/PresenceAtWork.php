@@ -38,7 +38,7 @@ final readonly class PresenceAtWork
     public const KEPT_DAYS = 400;
 
     public function __construct(
-        private ResearchAllowances $allowances, private Places $places, private SiteWalk $walk, private SiteJudge $judge, private Findings $findings,
+        private ResearchAllowances $allowances, private PresencePlaces $places, private SiteWalk $walk, private SiteJudge $judge, private Findings $findings,
         private ChannelReader $channels, private MentionScout $scout, private Adviser $adviser, private BrandScore $score, private Changes $changes, private EntityClock $clock,
     ) {}
 
@@ -48,7 +48,7 @@ final readonly class PresenceAtWork
         $told = ['asked' => 0, 'silent' => 0, 'is_over' => false];
         $allowance = $this->open($who, 'door.'.$slot);
 
-        foreach (Places::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->orderBy('id')->get() as $site) {
+        foreach (PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->orderBy('id')->get() as $site) {
             $check = now()->toDateTimeImmutable() >= $until ? null : $this->walk->knock($who, $site, $allowance, 'door.'.$slot);
 
             if ($check === null) {
@@ -95,7 +95,7 @@ final readonly class PresenceAtWork
             }
         }
 
-        $channels = Places::all()->whateverItNeeds()->where('is_followed', true)->whereIn('kind', StrategyPresencePlace::CHANNELS)
+        $channels = PresencePlaces::all()->whateverItNeeds()->where('is_followed', true)->whereIn('kind', StrategyPresencePlace::CHANNELS)
             ->when($only === null, static fn ($some) => $some->where(static fn ($any) => $any->whereNull('tried_at')->orWhere('tried_at', '<', now()->subHours(20))), static fn ($some) => $some->whereKey($only->id))
             ->orderByRaw('strategy_party_id is not null')->orderByRaw('tried_at nulls first')->orderBy('id')->get();
 
@@ -128,7 +128,7 @@ final readonly class PresenceAtWork
 
         if ($anew) {
             $this->places->follow($who);
-            Places::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->whereNotNull('round')->get()->each(fn (StrategyPresencePlace $one): int => $this->judgeOne($who, $one));
+            PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->whereNotNull('round')->get()->each(fn (StrategyPresencePlace $one): int => $this->judgeOne($who, $one));
         }
 
         $new = $this->adviser->advise($who);
@@ -172,7 +172,7 @@ final readonly class PresenceAtWork
             return $only->isASite() ? collect([$only]) : collect();
         }
 
-        return Places::all()->whateverItNeeds()->where('is_followed', true)->where('kind', StrategyPresencePlace::SITE)
+        return PresencePlaces::all()->whateverItNeeds()->where('is_followed', true)->where('kind', StrategyPresencePlace::SITE)
             ->where(static fn ($any) => $any->whereNull('walked_at')->orWhere('walked_at', '<', now()->subDays(self::WALK_AFTER_DAYS)))
             // One that did not answer is tried again another day and does not keep the others waiting.
             ->where(static fn ($any) => $any->whereNull('tried_at')->orWhere('tried_at', '<', now()->subHours(5))->orWhereNull('walked_at'))

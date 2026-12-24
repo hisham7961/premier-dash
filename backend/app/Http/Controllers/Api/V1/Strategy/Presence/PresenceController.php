@@ -10,7 +10,7 @@ use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Presence\BrandScore;
 use App\Domain\Strategy\Presence\Channels\ChannelState;
-use App\Domain\Strategy\Presence\Places;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Domain\Strategy\Presence\PresenceTold;
 use App\Domain\Strategy\Presence\Sites\PageKinds;
 use App\Domain\Strategy\Presence\Sites\SiteState;
@@ -43,7 +43,7 @@ final class PresenceController extends Controller
 
     public function index(Request $request, LegalEntity $entity, ScoreDesk $scores): JsonResponse
     {
-        $places = Places::ours()->orderByRaw("kind <> 'site'")->orderBy('id')->get();
+        $places = PresencePlaces::ours()->orderByRaw("kind <> 'site'")->orderBy('id')->get();
         $open = StrategyPresenceFinding::query()->where('state', StrategyPresenceFinding::OPEN)->whereIn('strategy_presence_place_id', $places->pluck('id'))->selectRaw('severity, count(*) as many')->groupBy('severity')->toBase()->pluck('many', 'severity');
         $trend = $scores->trend(BrandScore::MODEL, $entity);
         $newest = $trend->scores === [] ? null : $trend->scores[array_key_last($trend->scores)];

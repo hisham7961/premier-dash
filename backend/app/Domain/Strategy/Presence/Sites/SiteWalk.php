@@ -13,7 +13,7 @@ use App\Domain\Research\PageRequest;
 use App\Domain\Research\SiteReader;
 use App\Domain\Research\Why;
 use App\Domain\Strategy\Presence\OurSide;
-use App\Domain\Strategy\Presence\Places;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\ResearchPageVersion;
 use App\Models\ResearchVisit;
@@ -31,13 +31,16 @@ use Carbon\CarbonImmutable;
 final readonly class SiteWalk
 {
     /** Asked for at the most in one walk through a site of ours, by what is looked for. A peer is looked at more briefly. */
-    private const PAGES = ['shop' => 30, 'rules' => 10, 'rest' => 6];
+    /** Beside its first page. */
+    public const MOST = 46;
+
+    private const PAGES = ['shop' => 30, 'rules' => 10, 'rest' => self::MOST - 40];
 
     private const PAGES_OF_A_PEER = ['shop' => 8, 'rules' => 5, 'rest' => 0];
 
     private const PURPOSE = 'presence';
 
-    public function __construct(private PageReader $pages, private SiteReader $site, private PageFound $found, private Places $places, private EntityClock $clock) {}
+    public function __construct(private PageReader $pages, private SiteReader $site, private PageFound $found, private PresencePlaces $places, private EntityClock $clock) {}
 
     /** The first page alone, to see whether the site answers. @return StrategySiteCheck|null null where nobody was let ask */
     public function knock(Knowledge $who, StrategyPresencePlace $place, RunAllowance $allowance, string $round): ?StrategySiteCheck
@@ -134,7 +137,7 @@ final readonly class SiteWalk
             [
                 'kind' => $kind, 'address' => $address, 'research_page_id' => $page?->id, 'research_version_id' => $read->version?->id,
                 'state' => $read->state, 'reason' => $read->reason, 'status' => $visit?->status > 1 ? $visit->status : null, 'hops' => (int) ($visit->hops ?? 0),
-                'led_to' => $page !== null && Places::digest($page->address) !== Places::digest($address) ? $page->address : null,
+                'led_to' => $page !== null && PresencePlaces::digest($page->address) !== PresencePlaces::digest($address) ? $page->address : null,
                 'milliseconds' => $isTimed ? $visit->milliseconds : null, 'bytes' => $isTimed ? $visit->bytes : null,
                 'found' => $found, 'checked_on' => $this->clock->today($who->company)->toDateString(), 'checked_at' => $at, 'needs' => $place->needs,
             ],

@@ -57,7 +57,7 @@ final readonly class BrandScore
      */
     public function work(Knowledge $who, ?string $brand = null): array
     {
-        $places = Places::ours()->when($brand !== null, static fn (Builder $some): Builder => $some->where('brand_key', $brand))->orderBy('id')->get();
+        $places = PresencePlaces::ours()->when($brand !== null, static fn (Builder $some): Builder => $some->where('brand_key', $brand))->orderBy('id')->get();
         $sites = $places->where('kind', StrategyPresencePlace::SITE)->values();
         $basis = [
             'visibility' => $this->visibility($places), 'sites' => $this->soundness($sites), 'content' => $this->content($sites),
@@ -81,7 +81,7 @@ final readonly class BrandScore
     public function keep(Knowledge $who): StrategyScore
     {
         ['score' => $score, 'basis' => $basis] = $this->work($who);
-        $kept = $this->scores->keep($score, $who, null, array_values(array_unique(Places::ours()->get()->flatMap(static fn (StrategyPresencePlace $one): array => $one->needs)->all())));
+        $kept = $this->scores->keep($score, $who, null, array_values(array_unique(PresencePlaces::ours()->get()->flatMap(static fn (StrategyPresencePlace $one): array => $one->needs)->all())));
 
         foreach ($score->parts as $part) {
             if ($part->value !== null) {

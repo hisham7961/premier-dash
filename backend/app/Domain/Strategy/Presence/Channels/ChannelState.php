@@ -6,7 +6,7 @@ namespace App\Domain\Strategy\Presence\Channels;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Research\PageRead;
-use App\Domain\Strategy\Presence\Places;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Domain\Strategy\Presence\PublicWords;
 use App\Domain\Strategy\Presence\Written;
 use App\Domain\Strategy\Profile\Knowledge;
@@ -134,7 +134,7 @@ final readonly class ChannelState
     {
         $ours = collect($this->reactions($who, $channel))->keyBy(static fn (array $one): string => $one['format'].$one['metric']);
 
-        return Places::ofPeers()->where('legal_entity_id', $who->company->id)->where('kind', $channel->kind)->whereHas('party')->orderBy('id')->get()
+        return PresencePlaces::ofPeers()->where('legal_entity_id', $who->company->id)->where('kind', $channel->kind)->whereHas('party')->orderBy('id')->get()
             ->map(fn (StrategyPresencePlace $one): array => [
                 'place_id' => (int) $one->id, 'party_id' => (int) $one->strategy_party_id, 'name' => $one->name, 'name_ar' => $one->name_ar, 'address' => $one->address,
                 'why_not_read' => self::whyUnread($one), 'read_at' => $one->read_at?->toIso8601String(), 'rhythm' => $this->rhythm($who, $one),
@@ -146,8 +146,8 @@ final readonly class ChannelState
     /** @return list<string> what peers write about and we do not, where both were read */
     public function topicsOnlyOfPeers(Knowledge $who): array
     {
-        $ours = $this->postsOf(Places::ours()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->unique()->all();
-        $theirs = $this->postsOf(Places::ofPeers()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->countBy();
+        $ours = $this->postsOf(PresencePlaces::ours()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->unique()->all();
+        $theirs = $this->postsOf(PresencePlaces::ofPeers()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->countBy();
 
         return array_values(array_filter(PublicWords::allTopics(), static fn (string $one): bool => ($theirs[$one] ?? 0) >= 3 && ! in_array($one, $ours, true)));
     }

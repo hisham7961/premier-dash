@@ -6,7 +6,7 @@ namespace App\Domain\Strategy\Presence\Sites;
 
 use App\Domain\Research\PageRead;
 use App\Domain\Research\Why;
-use App\Domain\Strategy\Presence\Places;
+use App\Domain\Strategy\Presence\PresencePlaces;
 use App\Domain\Strategy\Presence\Written;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -112,7 +112,7 @@ final readonly class SiteState
      */
     public function besidePeers(Knowledge $who, StrategyPresencePlace $ours): array
     {
-        $peers = Places::ofPeers()->with('party')->where('legal_entity_id', $who->company->id)->where('kind', StrategyPresencePlace::SITE)->whereHas('party')->orderBy('id')->get();
+        $peers = PresencePlaces::ofPeers()->with('party')->where('legal_entity_id', $who->company->id)->where('kind', StrategyPresencePlace::SITE)->whereHas('party')->orderBy('id')->get();
         $theirs = $peers->mapWithKeys(fn (StrategyPresencePlace $one): array => [(int) $one->id => $this->measures($one)]);
         $rows = [];
 

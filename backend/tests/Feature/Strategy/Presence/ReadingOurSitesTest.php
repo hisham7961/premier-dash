@@ -79,7 +79,7 @@ final class ReadingOurSitesTest extends TestCase
         $this->assertSame([], $this->say('GET', 'findings')->assertOk()->json('data.*.said.text'));
         $this->say('GET', 'findings?state=cleared&kind=price_differs')->assertOk()->assertJsonPath('data.0.cleared_on', '2027-06-22');
         $this->assertNotContains('say_one_price', $this->say('GET', 'advice?area=site')->json('data.*.kind'));
-        $this->say('GET', 'advice?state=past')->assertOk()->assertJsonPath('data.0.state', 'past');
+        $this->say('GET', 'advice?state=past')->assertOk()->assertJsonPath('data.0.state.value', 'past');
     }
 
     #[Test]

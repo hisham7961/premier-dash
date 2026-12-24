@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
  * Which sites and channels are looked at: those the profile calls ours, and those of the few competitors
  * somebody confirmed. Nobody types an address here, because the profile is where a company says what is its own.
  */
-final class Places
+final class PresencePlaces
 {
     /** More peers than this make a comparison nobody reads, and visits nobody asked for. */
     public const MOST_PEERS = 5;

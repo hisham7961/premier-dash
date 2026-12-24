@@ -51,7 +51,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
     public function cards(TowerAsk $ask): array
     {
         $title = Said::of('strategy_presence.tower.sites');
-        $sites = Places::ours()->where('kind', StrategyPresencePlace::SITE)->get();
+        $sites = PresencePlaces::ours()->where('kind', StrategyPresencePlace::SITE)->get();
 
         if ($sites->isEmpty()) {
             return [new TowerCard('presence.sites', $title, TowerCard::UNKNOWN, Said::of('strategy_presence.tower.no_site'), link: PresenceLinks::ALL), $this->scoreCard($ask->who->company)];
@@ -109,7 +109,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         };
         $found = [];
 
-        foreach (Places::ours()->where($has(['host', 'name', 'name_ar', 'address']))->orderBy('id')->limit($limit)->get() as $one) {
+        foreach (PresencePlaces::ours()->where($has(['host', 'name', 'name_ar', 'address']))->orderBy('id')->limit($limit)->get() as $one) {
             $found[] = new Found($one->isASite() ? 'our_site' : 'our_channel', (int) $one->id, $one->name ?? $one->address, $one->isASite() ? PresenceLinks::site((int) $one->id) : PresenceLinks::channel((int) $one->id), Said::of('strategy_presence.places.'.$one->kind));
         }
 
@@ -143,7 +143,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         }
 
         // That nothing is new is only known where every site was gone through in these days or since.
-        $sites = Places::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->get();
+        $sites = PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->get();
         $isKnown = $sites->isNotEmpty() && $sites->every(static fn (StrategyPresencePlace $one): bool => $one->walked_at !== null && $one->walked_at->toDateString() >= $from);
 
         return $isKnown ? BriefPart::nothingChanged('presence', $title) : null;
@@ -155,7 +155,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         $score = $this->newestScore($company);
         $value = $score?->value;
         $open = $readOn === null ? null : $this->open()->whereIn('severity', [Severity::CRITICAL, Severity::HIGH])->count();
-        $all = Places::ours()->where('kind', StrategyPresencePlace::SITE);
+        $all = PresencePlaces::ours()->where('kind', StrategyPresencePlace::SITE);
 
         return new PortfolioRow($company, [
             new PortfolioFact('presence.score', Said::of('strategy_presence.score.name'), value: $value === null ? null : (string) $value,
@@ -192,7 +192,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
     private function reading(LegalEntity $company): array
     {
         $since = CarbonImmutable::parse($this->clock->today($company)->toDateString())->subDays(self::READ_WITHIN_DAYS)->toDateString();
-        $told = Places::ours()->selectRaw('max(read_at)::date as last, count(*) as everything, count(*) filter (where state in (?, ?) and read_at >= ?) as lately', [PageRead::READ, PageRead::UNCHANGED, $since])->toBase()->first();
+        $told = PresencePlaces::ours()->selectRaw('max(read_at)::date as last, count(*) as everything, count(*) filter (where state in (?, ?) and read_at >= ?) as lately', [PageRead::READ, PageRead::UNCHANGED, $since])->toBase()->first();
 
         return [$told->last, (int) $told->everything === 0 ? null : (string) intdiv(100 * (int) $told->lately, (int) $told->everything)];
     }
