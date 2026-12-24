@@ -19,10 +19,12 @@ use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Contracts\TellsWhatStands;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyMarket;
@@ -32,7 +34,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /** What the common places of the center say about markets, gaps and papers on going in. */
-final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower
+final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower, TellsWhatStands
 {
     private const MOST_WAITING = 20;
 
@@ -125,7 +127,7 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
         }
 
         foreach ($all(StrategyMarketGap::query())->whereIn('state', [StrategyMarketGap::SUGGESTED, StrategyMarketGap::CONFIRMED])->whereBetween('first_seen_on', [$from->toDateString(), $to->toDateString()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $gap) {
-            $facts[] = new BriefFact(Said::of('strategy_markets.brief.gap', ['what' => self::subject($gap)]), $gap->state === StrategyMarketGap::CONFIRMED ? Severity::MEDIUM : Severity::LOW, $gap->first_seen_on->toDateString(), needs: $gap->needs, link: MarketLinks::gap((int) $gap->id));
+            $facts[] = new BriefFact(Said::of('strategy_markets.brief.gap', ['what' => self::subject($gap)]), $gap->state === StrategyMarketGap::CONFIRMED ? Severity::MEDIUM : Severity::LOW, $gap->first_seen_on->toDateString(), needs: $gap->needs, link: MarketLinks::gap((int) $gap->id), matter: 'gap:'.$gap->id);
         }
 
         foreach ($all(StrategyMarketEntry::query())->with(['market.place', 'newest'])->where('state', StrategyMarketEntry::READY)->whereBetween('decided_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $entry) {
@@ -134,6 +136,15 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
 
         // Nobody looks at every market every day, so silence here is not told as "nothing happened".
         return $facts === [] ? null : BriefPart::of('markets', Said::of('strategy_markets.brief.title'), $facts);
+    }
+
+    /** A gap somebody confirmed is growth that is there and not used, for as long as nobody takes it off the list. */
+    public function standing(Knowledge $who): array
+    {
+        return StrategyMarketGap::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('state', StrategyMarketGap::CONFIRMED)->orderByDesc('decided_at')->orderByDesc('id')->limit(self::MOST_FACTS)->get()
+            ->map(static fn (StrategyMarketGap $gap): BriefFact => new BriefFact(
+                Said::of('strategy_markets.brief.gap', ['what' => self::subject($gap)]), Severity::MEDIUM, $gap->first_seen_on->toDateString(), needs: $gap->needs, link: MarketLinks::gap((int) $gap->id), matter: 'gap:'.$gap->id,
+            ))->values()->all();
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow

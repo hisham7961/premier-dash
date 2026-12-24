@@ -16,6 +16,7 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Contracts\TellsWhatStands;
 use App\Domain\Strategy\Guard\ApprovalOfARemedy;
 use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\GuardFollow;
@@ -39,7 +40,7 @@ final class GuardProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Ahead::class);
-        $this->app->bind(OtherParts::class, static fn (Application $app): OtherParts => new OtherParts($app->tagged(SpeaksInABrief::class)));
+        $this->app->bind(OtherParts::class, static fn (Application $app): OtherParts => new OtherParts($app->tagged(SpeaksInABrief::class), $app->tagged(TellsWhatStands::class)));
 
         $this->app->tag([GuardLook::class, GuardFollow::class], TakesATurn::class);
         $this->app->tag(GuardHears::class, HearsOfAChange::class);

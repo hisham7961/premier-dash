@@ -9,6 +9,7 @@ declare(strict_types=1);
 return [
     'not_saved' => 'Nothing was changed.',
     'not_found' => 'That was not found.',
+    'not_a_public_page' => 'Give the full address of a page anybody can open, beginning with https://.',
 
     'closed' => [
         'strategy_is_off' => 'The strategic center is not turned on here. What was recorded in it is kept, and somebody who administers the center can turn it on.',

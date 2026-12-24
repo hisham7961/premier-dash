@@ -14,6 +14,8 @@ final readonly class BriefFact implements JsonSerializable
     /**
      * @param  list<int>  $evidenceIds  of `strategy_evidence`
      * @param  list<string>  $needs  permissions its reader has to hold
+     * @param  string|null  $matter  what it is about, by a name that lasts, such as `party:12:price`: what two parts tell of
+     *                               one matter, or one part tells of it again, is one line to whoever watches
      */
     public function __construct(
         public Said $said,
@@ -23,6 +25,7 @@ final readonly class BriefFact implements JsonSerializable
         public array $evidenceIds = [],
         public array $needs = [],
         public ?string $link = null,
+        public ?string $matter = null,
     ) {}
 
     /** @return array<string, mixed> */

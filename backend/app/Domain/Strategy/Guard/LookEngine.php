@@ -210,9 +210,16 @@ final class LookEngine
 
         try {
             if ($question->key === Questions::OUTSIDE) {
-                [$found, $isWhole] = $this->others->findings($who, $question, $days);
+                $outside = $this->others->findings($who, $question, $days);
+                $found = $outside->findings;
+                $state = match (true) {
+                    ! $outside->isWhole => 'failed',
+                    $found !== [] => 'found',
+                    default => $outside->silent === [] ? 'nothing' : 'unavailable',
+                };
 
-                return [$told(! $isWhole ? 'failed' : ($found === [] ? 'nothing' : 'found'), count($found), needs: $needsOf($found)), $found];
+                // What a part told that says nothing now is not over: nobody read whether it still is so.
+                return [$told($state, count($found), $outside->silent === [] ? null : self::notHeard($outside->silent), $outside->isWhole ? $this->toldBy($guardian, $question, $outside->silent) : null, $needsOf($found)), $found];
             }
 
             [$state, $found, $why, $open, $needs] = $standing === [] && $question->engine === 'OwnBooksMonths'
@@ -349,6 +356,29 @@ final class LookEngine
         $names = static fn (string $locale): string => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (string $one): string => (string) __('strategy_guard.sources.'.$one, [], $locale), $sources));
 
         return Said::of('strategy_guard.held', ['sources' => ['en' => $names('en'), 'ar' => $names('ar')]])->toKept();
+    }
+
+    /**
+     * @param  list<string>  $silent
+     * @return array<string, mixed>
+     */
+    private static function notHeard(array $silent): array
+    {
+        $names = static fn (string $locale): string => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (string $one): string => (string) __('strategy_guard.outside.parts.'.$one, [], $locale), $silent));
+
+        return Said::of('strategy_guard.outside.not_heard', ['parts' => ['en' => $names('en'), 'ar' => $names('ar')]])->toKept();
+    }
+
+    /**
+     * What is still open of what these parts told.
+     *
+     * @param  list<string>  $parts
+     * @return list<array{book: int|null, subject: string|null}>
+     */
+    private function toldBy(StrategyGuardian $guardian, Question $question, array $parts): array
+    {
+        return $parts === [] ? [] : StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('cause', $question->cause)
+            ->whereIn('impact->figures->section', $parts)->pluck('subject')->map(static fn (string $subject): array => ['book' => null, 'subject' => $subject])->values()->all();
     }
 
     private static function isDoubtful(?SourceStanding $stands): bool

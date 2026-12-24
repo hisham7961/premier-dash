@@ -6,7 +6,6 @@ return [
     'title' => 'Markets',
     'not_saved' => 'This could not be saved.',
     'not_found' => 'There is no such record.',
-    'not_a_public_page' => 'Enter the address of a page anybody can open, beginning with https.',
     'in_words' => ':words',
     'reading_soon' => 'The official numbers are being read. This takes a few minutes.',
     'task' => 'Settle for :entry: :ask',

@@ -135,13 +135,25 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
     {
         [$from, $to] = [$ask->days->start->toDateString(), $ask->days->end->toDateString()];
         $title = Said::of('strategy_rivals.brief.title');
+        $theirs = static fn (Builder $party): Builder => $party->when($ask->reader === null, static fn (Builder $all): Builder => $all->whateverItNeeds());
         $changes = $this->changes($from, $to, $ask->reader === null)->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE])
+            // Somebody who was said to be no competitor is none, whatever was read of them before.
+            ->whereHas('party', static fn (Builder $party): Builder => $theirs($party)->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
             ->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit(self::MOST_FACTS)->get();
 
-        if ($changes->isNotEmpty()) {
-            return BriefPart::of('rivals', $title, $changes->map(static fn (StrategyRivalChange $one): BriefFact => new BriefFact(
-                Said::fromKept($one->said), self::SEVERITY[$one->weight], $one->seen_on->toDateString(), needs: $one->needs, link: RivalLinks::change((int) $one->id),
-            ))->values()->all());
+        $new = $theirs(RivalBook::all())->where('state', StrategyParty::CONFIRMED)->where('decided_at', '>=', $ask->days->utcStart())->where('decided_at', '<', $ask->days->utcEndExclusive())->orderByDesc('decided_at')->limit(self::MOST_FACTS)->get();
+        $facts = [
+            ...$changes->map(static fn (StrategyRivalChange $one): BriefFact => new BriefFact(
+                Said::fromKept($one->said), self::SEVERITY[$one->weight], $one->seen_on->toDateString(), needs: $one->needs, link: RivalLinks::change((int) $one->id), matter: 'party:'.$one->strategy_party_id.':'.$one->dimension,
+            ))->all(),
+            ...$new->map(fn (StrategyParty $one): BriefFact => new BriefFact(
+                Said::of('strategy_rivals.brief.new', ['who' => self::name($one)]), Severity::MEDIUM, CarbonImmutable::instance($one->decided_at)->setTimezone($this->clock->zoneOf($ask->who->company)['zone'])->toDateString(),
+                needs: $one->needs, link: RivalLinks::party((int) $one->id), matter: 'party:'.$one->id.':threat',
+            ))->all(),
+        ];
+
+        if ($facts !== []) {
+            return BriefPart::of('rivals', $title, $facts);
         }
 
         // That nothing changed is only known where every page was read in these days.

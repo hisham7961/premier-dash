@@ -117,7 +117,11 @@ return [
         'method' => 'The last successful reading of each source, its failures in a row, and whether its first reading has ended.',
         'action' => 'Look at the connection and its last readings.',
     ],
-    'outside' => ['body' => 'Told by another part of the center out of what it read in public sources.', 'method' => 'Taken as that part told it, with its evidence. Nothing is worked out here.'],
+    'outside' => [
+        'body' => 'Told by another part of the center out of what it read in public sources.', 'method' => 'Taken as that part told it, with its evidence. Nothing is worked out here.',
+        'not_heard' => 'Too little was read to say whether anything changed: :parts.',
+        'parts' => ['look' => 'followed pages', 'presence' => 'our digital presence', 'rivals' => 'competitors'],
+    ],
     'why' => [
         'order_count' => ['name' => 'Number of orders', 'for' => 'There were fewer orders.', 'against' => 'There were not fewer orders, so the fall is in their size.'],
         'average_order_value' => ['name' => 'Average order', 'for' => 'The average order was smaller.', 'against' => 'The average order was not smaller.'],

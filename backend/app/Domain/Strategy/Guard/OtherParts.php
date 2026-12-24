@@ -7,58 +7,74 @@ namespace App\Domain\Strategy\Guard;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
+use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
+use App\Domain\Strategy\Contracts\TellsWhatStands;
 use App\Domain\Strategy\Profile\Knowledge;
 use Throwable;
 
 /**
- * What the other parts of the center tell of the world outside: competitors, offers, reputation, presence.
+ * What the other parts of the center tell of the world outside: competitors, offers, markets, reputation, presence.
  *
- * They say it once, in what they add to a brief, and it is taken from there. Nothing is fetched here, and a
- * part that is not there adds nothing.
+ * They say it once, in what they add to a brief, and it is taken from there, with what still stands. Nothing is
+ * fetched here. Two parts that read the same page tell one matter, and it is one finding.
  */
 final readonly class OtherParts
 {
-    /** What is about the company itself has its own guardian. */
-    private const NOT_FROM_OUTSIDE = ['guard', 'core', 'bridges', 'books', 'law'];
+    /** What is about the company itself has guardians of its own, and what was planned or decided is no news from outside. */
+    private const FROM_OUTSIDE = ['look', 'markets', 'presence', 'rivals'];
 
-    /** @param  iterable<SpeaksInABrief>  $parts */
-    public function __construct(private iterable $parts) {}
+    /** What these tell rests on pages that have to be read. Where they are silent, nobody knows whether something changed. */
+    private const HAVE_TO_READ = ['look', 'presence', 'rivals'];
 
-    /** @return array{0: list<Finding>, 1: bool} what was found, and whether every part could be asked */
-    public function findings(Knowledge $who, Question $question, DateRange $days): array
+    /**
+     * @param  iterable<SpeaksInABrief>  $parts
+     * @param  iterable<TellsWhatStands>  $standing
+     */
+    public function __construct(private iterable $parts, private iterable $standing = []) {}
+
+    public function findings(Knowledge $who, Question $question, DateRange $days): ToldFromOutside
     {
-        $found = [];
+        $told = [];
+        $heard = [];
         $isWhole = true;
-
-        foreach ($this->parts as $speaks) {
-            if ($speaks instanceof WhatTheGuardiansTell) {
-                continue;
-            }
-
+        $ask = static function (callable $speaks) use (&$isWhole): mixed {
             try {
-                $part = $speaks->part(new BriefAsk($who, $days));
+                return $speaks();
             } catch (Throwable $e) {
                 // One part that cannot answer keeps no other from being heard, and is not taken for silence.
                 report($e);
                 $isWhole = false;
 
-                continue;
+                return null;
             }
+        };
 
-            if ($part === null || in_array($part->section, self::NOT_FROM_OUTSIDE, true)) {
-                continue;
-            }
+        foreach ($this->parts as $speaks) {
+            $part = $speaks instanceof WhatTheGuardiansTell ? null : $ask(static fn (): ?BriefPart => $speaks->part(new BriefAsk($who, $days)));
 
-            foreach ($part->facts as $fact) {
-                if (Watching::rank($fact->severity) < Watching::rank(Severity::LOW)) {
-                    $found[] = self::finding($question, $part->section, $fact, $days);
-                }
+            if ($part !== null && in_array($part->section, self::FROM_OUTSIDE, true)) {
+                $heard[] = $part->section;
+                $told = [...$told, ...array_map(static fn (BriefFact $fact): array => [$part->section, $fact], $part->facts)];
             }
         }
 
-        return [$found, $isWhole];
+        foreach ($this->standing as $stands) {
+            $told = [...$told, ...array_map(static fn (BriefFact $fact): array => ['markets', $fact], $ask(static fn (): array => $stands->standing($who)) ?? [])];
+        }
+
+        $found = [];
+
+        foreach ($told as [$section, $fact]) {
+            if (Watching::rank($fact->severity) < Watching::rank(Severity::LOW)) {
+                $one = self::finding($question, $section, $fact, $days);
+                // The same sentence of one matter, in a brief and among what stands, is said once.
+                $found[$one->subject.'|'.$one->titled['en']] ??= $one;
+            }
+        }
+
+        return new ToldFromOutside(array_values($found), $isWhole, array_values(array_diff(self::HAVE_TO_READ, $heard)));
     }
 
     private static function finding(Question $question, string $section, BriefFact $fact, DateRange $days): Finding
@@ -69,7 +85,7 @@ final readonly class OtherParts
         return new Finding(
             $question, $fact->severity, 'flat', $said, ['en' => $in('body', 'en'), 'ar' => $in('body', 'ar')], ['en' => $in('method', 'en'), 'ar' => $in('method', 'ar')],
             $fact->link === null ? null : ['said' => null, 'where' => ['route' => $fact->link]], array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
-            $section.':'.substr(hash('sha256', json_encode([self::shape($fact->said->toKept()), $fact->link], JSON_THROW_ON_ERROR)), 0, 24), $days,
+            $fact->matter ?? $section.':'.substr(hash('sha256', json_encode([self::shape($fact->said->toKept()), $fact->link], JSON_THROW_ON_ERROR)), 0, 24), $days,
         );
     }
 
