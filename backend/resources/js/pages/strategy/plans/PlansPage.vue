@@ -30,7 +30,7 @@ const word = (key, values) => t(`strategy.plans.list.${key}`, values);
 const mayPrepare = computed(() => auth.can('strategy.prepare'));
 
 const plans = useStrategyList((ask, params) => ask('/plans', params), ['state', 'words']);
-const states = computed(() => [{ value: '', label: word('anyState') }, ...PLAN_STATES.map((value) => ({ value, label: word(`states.${value}`) }))]);
+const states = computed(() => [{ value: '', label: word('anyState') }, ...PLAN_STATES.map((value) => ({ value, label: t(`strategy.plans.list.states.${value}`) }))]);
 const forms = usePlanForms(() => null, () => {});
 const go = (answer) => router.push(planAt(answer.data.id));
 
