@@ -19,6 +19,7 @@ The legal centre is the pattern, written for `/legal` by name; `web` and `phone1
 - A section that needs more: `parts:` in the row, its name in `lang/{en,ar}/pages.php`, `<ClosedPart part="…"/>` where it would stand.
 - `off` is known under `/legal` only (`Page::capability()`): V5's switch has to be added there.
 - `X-Authority` on each answer is another mark when rights changed: `stores/auth.js` drops the answer, reads `/auth/me`, asks the GET once more. A page does nothing for it.
+- **Phone**: the same rows. `auth.opensPage('strategy.brands')` decides whether there is an entry, a row that leads somewhere or a button; a screen is pushed inside `OwnPage(page: …)`, which closes it and says why when the right is taken away; a closed section stands by its name and is not asked for. No permission of a page stands in the app (`reader_pages_test`, which reads the files: add yours to its list). A permission is asked for an act only.
 - `ModuleTabs` divides a page; `within` in the route gives a record its way back.
 
 ## 2. Company, entity, period
