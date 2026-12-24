@@ -56,6 +56,8 @@ final class Minimiser
         // does on the name of the company.
         'registration' => 'R',
         'establishment' => 'E',
+        // Whoever or whatever else a sentence of the strategic center names: a competitor, a plan, a market.
+        'named' => 'N',
     ];
 
     /** @var array<string, array{string, string}> lowercased name => the name as it was learned, and its token */

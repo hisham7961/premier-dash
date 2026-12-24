@@ -41,6 +41,8 @@ final class TaskClass
         'the contract the reader is looking at, which no other specialist opens' => 'العقد المعروض أمام القارئ، ولا يفتحه مختص آخر',
         'the specialist for this question needs a permission the reader does not hold' => 'المختص بهذا السؤال يحتاج صلاحية لا يملكها القارئ',
         'no company from Odoo is in scope, and this specialist reads the records of a legal entity' => 'لا شركة من أودو ضمن النطاق، وهذا المختص يقرأ سجلات الكيان القانوني',
+        'the strategic center of the company the reader is looking at' => 'المركز الاستراتيجي للشركة المعروضة أمام القارئ',
+        'no company from Odoo is in scope, and this specialist reads the strategic center of a company' => 'لا شركة من أودو ضمن النطاق، وهذا المختص يقرأ المركز الاستراتيجي للشركة',
     ];
 
     public function __construct(

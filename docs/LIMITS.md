@@ -193,7 +193,8 @@ A legal document is deleted only when somebody recorded a day until which it has
 passed, no legal hold stands over it and no letter that is still open needs it.
 
 Nothing deletes the audit log and its seals, the runs of the synchronisation, the conversations with the
-assistant (their owner can), the versions of a legal source, a legal duty, an approval or a consolidation.
+assistant (their owner can), the versions of a legal source, a legal duty, an approval, a consolidation,
+or the mandates and the work of the strategy adviser.
 Nor what the strategic center concluded and what it rests on: facts read from public pages, evidence, and every version of a
 profile, a plan, a paper and a decision ([v5/UPGRADE.md](v5/UPGRADE.md) §7 has what leaves there).
 They grow. The first two are the ones to watch in a backup.
@@ -230,6 +231,10 @@ They grow. The first two are the ones to watch in a backup.
 | One part of a PDF once it is unpacked | 32 MB | `premier.ai.attachments.max_inflated_stream_bytes`, `AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES` | That part is not read, and its page is named as not read whole |
 | Length of a recording | 120 seconds | `premier.ai.voice.max_seconds`, `AI_VOICE_MAX_SECONDS` | Refused with a sentence |
 | Size of a recording | 25 MB | `premier.ai.voice.max_bytes`, `AI_VOICE_MAX_BYTES` | Refused with a sentence. The web server stops earlier, see section 10 |
+| Lines of the strategic center in one lookup | 40 | `StrategyLines::MOST` | It says that there is more than is listed, and that the pages show all of it |
+| Days of changes the strategy adviser looks back over | 90 days | `StrategyChangesTool::MOST_DAYS` | The question is answered for that many days |
+| Record of the strategic center a model puts into words | 24,000 characters | `StrategyWriter::MOST_LETTERS` | Nothing is written, and the record is shown as it is |
+| Such a text | 1,500 tokens | `StrategyWriter::TOKENS_BACK` | A text that was cut short is thrown away |
 
 What may be spent is a budget the owner sets on its page. It is checked before each call to a model, so it
 holds for all turns of one question together. A question that does not fit is refused, and one that no longer

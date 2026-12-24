@@ -105,7 +105,7 @@ final class Intents
     {
         $noun = AskedAbout::nouns()[$about->kind][$arabic ? 'ar' : 'en'];
 
-        if (in_array($about->kind, AskedAbout::LEGAL, true)) {
+        if (in_array($about->kind, AskedAbout::OF_A_LEGAL_PERSON, true)) {
             return self::legal($intent, $about, $arabic);
         }
 

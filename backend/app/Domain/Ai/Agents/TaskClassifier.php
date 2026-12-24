@@ -296,6 +296,9 @@ final class TaskClassifier
             'الموقف القانوني', 'الوضع القانوني', 'هل نحن ممتثلون', 'حالة الامتثال', 'امتثالنا',
             'سلامة الوضع النظامي', 'الوضع النظامي',
         ],
+        // What names the strategic center, after every question of law: a word like "competitor" would otherwise
+        // be read as a comparison of our own figures.
+        ...StrategyTasks::WORDS,
         /*
          * V3 §41's five named questions come first, ahead of `report`, `forecast` and
          * `comparison`, because each of them would otherwise be caught by a word that is in the
@@ -427,7 +430,7 @@ final class TaskClassifier
         AskedAbout::METRIC => 'overview',
         AskedAbout::LEGAL_ENTITY => 'legal_standing',
         AskedAbout::AGREEMENT => 'legal_contract',
-        AskedAbout::STRATEGY_COMPANY => 'overview',
+        AskedAbout::STRATEGY_COMPANY => StrategyTasks::OVERVIEW,
     ];
 
     /**
@@ -499,6 +502,14 @@ final class TaskClassifier
             $why = 'the contract the reader is looking at, which no other specialist opens';
         }
 
+        // In the workspace of a company every question is about that company, and only the one on strategy reads
+        // its center. A question of law still goes to whoever may state what the law says.
+        if ($about?->task === null && $about?->kind === AskedAbout::STRATEGY_COMPANY && ! in_array($profile->key, [AgentRegistry::LEGAL, AgentRegistry::STRATEGY], true)) {
+            $profile = AgentRegistry::get(AgentRegistry::STRATEGY);
+            $task = StrategyTasks::OVERVIEW;
+            $why = 'the strategic center of the company the reader is looking at';
+        }
+
         // The reader's permissions decide last. A specialist they cannot reach does not answer
         // and does not refuse: the generalist takes it, under the reader's own ceiling.
         if (! $profile->permits($context)) {
@@ -509,11 +520,16 @@ final class TaskClassifier
 
         // With no company in scope there are no books, and one specialist alone reads anything else. A step
         // of a review keeps its own: what it cannot read is not somebody else's to put into words.
-        if ($about?->task === null && $profile->key !== AgentRegistry::LEGAL
+        if ($about?->task === null && ! in_array($profile->key, [AgentRegistry::LEGAL, AgentRegistry::STRATEGY], true)
             && $context->holdsLegalRecordsOnly() && AgentRegistry::get(AgentRegistry::LEGAL)->permits($context)) {
             $profile = AgentRegistry::get(AgentRegistry::LEGAL);
             $task = 'legal_standing';
             $why = 'no company from Odoo is in scope, and this specialist reads the records of a legal entity';
+        } elseif ($about?->task === null && $profile->key === AgentRegistry::FALLBACK
+            && $context->holdsLegalRecordsOnly() && AgentRegistry::get(AgentRegistry::STRATEGY)->permits($context)) {
+            $profile = AgentRegistry::get(AgentRegistry::STRATEGY);
+            $task = StrategyTasks::OVERVIEW;
+            $why = 'no company from Odoo is in scope, and this specialist reads the strategic center of a company';
         }
 
         return new TaskClass(

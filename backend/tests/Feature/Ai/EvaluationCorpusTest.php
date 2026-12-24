@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AiEvaluationCorpus;
 use Tests\Support\LooksForNames;
 use Tests\Support\SeedsTheLegalCorpus;
+use Tests\Support\SeedsTheStrategyCorpus;
 use Tests\TestCase;
 
 /**
@@ -68,6 +69,7 @@ use Tests\TestCase;
 final class EvaluationCorpusTest extends TestCase
 {
     use LooksForNames, RefreshDatabase, SeedsTheLegalCorpus;
+    use SeedsTheStrategyCorpus;
 
     /**
      * What to ask a tool that no case of the corpus reaches with something to say.
@@ -82,6 +84,14 @@ final class EvaluationCorpusTest extends TestCase
         'data_quality' => ['owner', []],
         'concentration_analysis' => ['owner', ['metric' => 'revenue', 'dimension' => 'customer', 'range' => 'last_90_days']],
         'reorder_suggestions' => ['owner', []],
+        'strategy_waiting' => ['plan', []],
+        'strategy_changes' => ['plan', []],
+        'strategy_find' => ['plan', ['words' => 'Invented']],
+        'strategy_opportunities' => ['plan', []],
+        'strategy_adviser' => ['plan', []],
+        'strategy_portfolio' => ['plan_two', []],
+        'strategy_draft' => ['plan', ['draft' => 'plan', 'name' => 'Invented draft', 'because' => 'The shops ask for it.']],
+        'strategy_overview' => ['plan', []],
     ];
 
     private Company $alpha;
@@ -106,6 +116,7 @@ final class EvaluationCorpusTest extends TestCase
         AiEvaluationCorpus::seed($this->connectionId, ['alpha' => $this->alpha, 'beta' => $this->beta]);
         $this->placesToExpandInto();
         $this->seedTheLegalCorpus();
+        $this->seedTheStrategyCorpus();
 
         // The gateway a case in `answer` mode talks to. Nothing leaves: every reply is scripted
         // by the case itself, and the provider below exists only so the router has something
@@ -878,6 +889,11 @@ final class EvaluationCorpusTest extends TestCase
             }),
             // One company each of the account the legal cases are about, and none of the two above.
             'law', 'law_elsewhere', 'law_disputed', 'law_resting' => $this->userWithEverything([(int) $this->legalBooks[$key]->id]),
+            // One company each of the account the strategic cases are about, and both of those whose center is on.
+            'plan', 'plan_empty', 'plan_off' => $this->userWithEverything([(int) $this->legalBooks[$key]->id]),
+            'plan_two' => $this->userWithEverything([(int) $this->legalBooks['plan']->id, (int) $this->legalBooks['plan_empty']->id]),
+            'plan_no_finance' => $this->everythingBut('plan', [Permissions::STRATEGY_VIEW_FINANCE]),
+            'plan_no_adviser' => $this->everythingBut('plan', [Permissions::STRATEGY_USE_AI]),
             // The legal centre, and nothing of what a company owes in tax.
             'law_no_money' => $this->userWith(
                 [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW],

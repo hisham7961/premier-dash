@@ -102,8 +102,8 @@ final class AiBenchmarkCoverageTest extends TestCase
     #[Test]
     public function every_category_the_brief_names_exists_in_the_brief_s_order(): void
     {
-        // The thirteen first and in order, then the one the legal officer brought with it.
-        $all = [...array_values(self::CATEGORIES), BenchmarkCategory::LEGAL];
+        // The thirteen first and in order, then the one the legal officer brought with it, and the one of the strategy adviser.
+        $all = [...array_values(self::CATEGORIES), BenchmarkCategory::LEGAL, BenchmarkCategory::STRATEGY];
 
         self::assertSame($all, BenchmarkCategory::ALL);
         self::assertSame($all, BenchmarkCategory::keys());

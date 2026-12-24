@@ -207,8 +207,8 @@ final class LegalSpecialistRoutingTest extends TestCase
             ExecutiveRoles::all()[ExecutiveRoles::RISK_ANALYST]['primary'],
         );
 
-        // The no-duplication property, stated as a count: V4 adds one profile, not three.
-        self::assertCount(22, $keys);
+        // The no-duplication property, stated as a count: V4 adds one profile, not three, and V5 one.
+        self::assertCount(23, $keys);
     }
 
     private function legalReader(): ToolContext

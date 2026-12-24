@@ -20,16 +20,26 @@ import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 class LegalBrief extends StatelessWidget {
-  const LegalBrief({super.key, required this.companies, required this.auth, required this.filters});
+  const LegalBrief({
+    super.key,
+    required this.companies,
+    required this.auth,
+    required this.filters,
+    this.beside,
+  });
 
   /// The companies the dashboard is about, as the server held them against this reader.
   final List<int> companies;
   final AuthController auth;
   final FiltersController filters;
 
+  /// The answer of the dashboard it is a part of. It is asked again when another one is here.
+  final Object? beside;
+
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
     key: ValueKey(companies.join(',')),
+    beside: beside,
     load: () => LegalRepository(auth.api).controlTowerBrief(companies: companies),
     builder: (context, answer) => _lines(context, mapOf(answer['data'])),
   );

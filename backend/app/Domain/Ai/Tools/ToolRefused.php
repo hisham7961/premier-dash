@@ -141,6 +141,23 @@ final class ToolRefused extends \RuntimeException
         ]);
     }
 
+    /** The tools of the strategic center read one company at a time, so that nothing of one is told as another's. */
+    public static function nameOneCompany(): self
+    {
+        return new self(self::SEVERAL_ENTITIES, 'Several companies of the strategic center are in scope, and this is read for one at a time.', [
+            'en' => 'Several companies are in view, and the strategic center is read for one at a time. Choose the company in the strategy workspace and ask there.',
+            'ar' => 'عدة شركات ضمن النطاق، والمركز الاستراتيجي يُقرأ لشركة واحدة في كل مرة. اختر الشركة في مساحة عمل الاستراتيجية واسأل عنها هناك.',
+        ]);
+    }
+
+    public static function noStrategicCenter(): self
+    {
+        return new self(self::NOT_TURNED_ON, 'The strategic center is on for no company in view that the signed-in user may ask about.', [
+            'en' => 'None of the companies in view has the strategic center open to you for questions to the assistant.',
+            'ar' => 'لا توجد ضمن النطاق شركة يمكنك سؤال المساعد عن مركزها الاستراتيجي.',
+        ]);
+    }
+
     public static function budgetSpent(): self
     {
         return new self(self::BUDGET_SPENT, 'This conversation has used its tool-call allowance.', [
