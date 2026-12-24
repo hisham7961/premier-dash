@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Discovery\TellsOfTheLaw;
 use App\Domain\Legal\Packs\PackDryRuns;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Models\Approval;
@@ -72,7 +73,7 @@ final class CountryPackRegistry
     /** A pack code is referenced in imports and in support conversations, so it is readable or nothing. */
     private const CODE_SHAPE = '/^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/';
 
-    public function __construct(private readonly ApprovalGate $approvals) {}
+    public function __construct(private readonly ApprovalGate $approvals, private readonly TellsOfTheLaw $outside) {}
 
     // ------------------------------------------------------------------ packs
 
@@ -656,6 +657,7 @@ final class CountryPackRegistry
         }
 
         $this->refreshCoverage($published);
+        $this->tell($published);
 
         return [$published->fresh(), []];
     }
@@ -715,8 +717,16 @@ final class CountryPackRegistry
         ])->save();
 
         $this->refreshCoverage($version);
+        $this->tell($version);
 
         return [$version->fresh(), []];
+    }
+
+    /** Whoever outside of the law works with what is in force there. An invented place is nobody's. */
+    private function tell(CountryPackVersion $version): void
+    {
+        $place = $version->pack?->jurisdiction;
+        $place === null || $this->outside->stands($place);
     }
 
     // --------------------------------------------------------------- coverage

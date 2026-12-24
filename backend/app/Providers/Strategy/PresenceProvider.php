@@ -12,6 +12,7 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Contracts\TellsWhatStands;
 use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Domain\Strategy\Presence\BrandScore;
@@ -33,7 +34,7 @@ final class PresenceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        foreach ([TellsTheTower::class, SaysWhatWaits::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class] as $surface) {
+        foreach ([TellsTheTower::class, SaysWhatWaits::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class, TellsWhatStands::class] as $surface) {
             $this->app->tag([PresenceTold::class], $surface);
         }
 

@@ -39,6 +39,7 @@ final readonly class GapDesk
                 $isTheirs = $gap->found_by === MarketBook::BY_A_PERSON;
                 // It rests on what was found this time, so it takes what this takes. The words of a person stay theirs.
                 $gap->fill([
+                    ...($gap->state === StrategyMarketGap::GONE ? $gap->askedAgain($gap->state) : []),
                     'last_seen_on' => max($gap->last_seen_on->toDateString(), $one['seen_to']), 'state' => $gap->state === StrategyMarketGap::GONE ? StrategyMarketGap::SUGGESTED : $gap->state,
                     ...($isTheirs ? [] : [
                         'offer_key' => $one['offer']?->key, 'offer_name' => $one['offer']?->name, 'needs' => self::needs($one), 'confidence' => $one['confidence']->toKept(),
@@ -112,7 +113,7 @@ final readonly class GapDesk
                 return ['gap_is_there'];
             }
 
-            $gap->wasRecentlyCreated || $gap->forceFill([...self::row($who, $one, StrategyMarketGap::CONFIRMED, $by), 'decided_because' => null])->save();
+            $gap->wasRecentlyCreated || $gap->forceFill([...$gap->askedAgain($gap->state), ...self::row($who, $one, StrategyMarketGap::CONFIRMED, $by)])->save();
 
             $this->evidence->attach($gap, $this->evidence->keep($who->company, new EvidenceDraft(
                 EvidenceKind::STATEMENT, ['text' => $says['asked'], 'by' => (int) $by->id], Standing::OWNER_STATED, Said::of('strategy_markets.evidence.gap', ['what' => $says['subject']]), place: $market?->country,

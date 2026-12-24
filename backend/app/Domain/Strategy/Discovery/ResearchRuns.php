@@ -22,6 +22,7 @@ use App\Domain\Research\SearchRequest;
 use App\Domain\Research\SiteReader;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\WebSearch;
+use App\Domain\Strategy\Center\WhoAsked;
 use App\Domain\Strategy\Parties\PartyRole;
 use App\Domain\Strategy\Parties\PublicPlace;
 use App\Domain\Strategy\Profile\Gap;
@@ -142,6 +143,13 @@ final readonly class ResearchRuns
 
     private function work(StrategyResearchRun $run, Knowledge $who, \DateTimeInterface $until): StrategyResearchRun
     {
+        if (! WhoAsked::stillMay($run->asked_by === null ? null : (int) $run->asked_by, (int) $run->legal_entity_id)) {
+            StrategyResearchRun::query()->whateverItNeeds()->whereKey($run->id)->whereIn('state', StrategyResearchRun::OPEN)
+                ->update(['state' => StrategyResearchRun::STOPPED, 'reason' => 'asked_by_nobody_who_may', 'ended_at' => now(), 'again_at' => null]);
+
+            return $run->refresh();
+        }
+
         // It is asked in the same statement whether it is still open: somebody may have stopped it a moment ago.
         $isOpen = StrategyResearchRun::query()->whateverItNeeds()->whereKey($run->id)->whereIn('state', StrategyResearchRun::OPEN)
             ->update(['state' => StrategyResearchRun::RUNNING, 'reason' => null, 'again_at' => null, 'started_at' => $run->started_at ?? now()]) === 1;
@@ -249,7 +257,8 @@ final readonly class ResearchRuns
                 }
             }
 
-            $held->update(['state' => StrategyResearchRun::WAITING, 'reason' => null, 'again_at' => null, 'ended_at' => null]);
+            // It is done for whoever set it going last, and their right is the one it rests on.
+            $held->update(['state' => StrategyResearchRun::WAITING, 'reason' => null, 'again_at' => null, 'ended_at' => null, 'asked_by' => $by->id]);
             $this->audit->log('strategy.research.again', $held, actor: $by);
             $run->refresh();
 

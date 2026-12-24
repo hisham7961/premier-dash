@@ -30,7 +30,8 @@ final class SavePlanRequest extends FormRequest
     {
         $key = ['sometimes', 'string', 'regex:/^[a-z0-9_-]{3,40}$/'];
         $keys = ['string', 'regex:/^[a-z0-9_-]{3,40}$/'];
-        $person = ['nullable', 'integer', Rule::exists('users', 'id')];
+        // Whether they reach the company is asked when it is written: whoever does not is as nobody, in the same words.
+        $person = ['nullable', 'integer'];
         $day = ['nullable', 'date_format:Y-m-d'];
         $amount = ['regex:/^\d{1,14}(\.\d{1,4})?$/'];
         $number = ['regex:/^-?\d{1,14}(\.\d{1,6})?$/'];

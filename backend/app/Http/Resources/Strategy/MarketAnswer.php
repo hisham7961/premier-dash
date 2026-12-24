@@ -45,7 +45,7 @@ final readonly class MarketAnswer
                 'state' => $market->look_state === null ? null : self::coded('look_states', $market->look_state), 'at' => $market->looked_at?->toIso8601String(),
                 'reason' => $market->look_reason === null ? null : self::whyNotRead($market->look_reason),
             ],
-            ...self::decided($market),
+            ...self::decided($market), 'answered_before' => FormerAnswers::of($market, 'strategy_markets.states'),
         ];
     }
 
@@ -84,7 +84,7 @@ final readonly class MarketAnswer
             'currency' => $newest->figures['currency'], 'months' => $newest->figures['months'], 'starts_on' => $newest->figures['starts_on'],
             'told' => array_map(static fn (string $one): mixed => $base[$one] ?? null, array_combine($of = ['lowest_cash', 'net_cash', 'break_even_month', 'payback_months', 'npv'], $of)),
             'asks_open' => count(array_filter($newest->asks, static fn (array $one): bool => $one['state'] === 'open')),
-            'in_the_way' => $entry->state === StrategyMarketEntry::READY ? $inTheWay : [], 'started_by' => $entry->startedBy?->name, 'changed_at' => $newest->created_at->toIso8601String(), ...self::decided($entry),
+            'in_the_way' => $entry->state === StrategyMarketEntry::READY ? $inTheWay : [], 'started_by' => $entry->startedBy?->name, 'changed_at' => $newest->created_at->toIso8601String(), ...self::decided($entry), 'answered_before' => FormerAnswers::of($entry, 'strategy_markets.entry_states'),
         ];
     }
 
@@ -107,7 +107,7 @@ final readonly class MarketAnswer
             'market' => $gap->market === null ? null : $this->short($gap->market), 'offer' => $gap->offer_key === null ? null : ['key' => $gap->offer_key, 'name' => $gap->offer_name],
             'asked' => Said::allFromKept($gap->asked), 'offered' => Said::allFromKept($gap->offered), 'could' => Said::allFromKept($gap->could), 'against' => Said::allFromKept($gap->against),
             'note' => $gap->note, 'confidence' => Confidence::fromKept($gap->confidence), 'found_by' => self::coded('found_by', $gap->found_by),
-            'first_seen_on' => $gap->first_seen_on->toDateString(), 'last_seen_on' => $gap->last_seen_on->toDateString(), ...self::decided($gap),
+            'first_seen_on' => $gap->first_seen_on->toDateString(), 'last_seen_on' => $gap->last_seen_on->toDateString(), ...self::decided($gap), 'answered_before' => FormerAnswers::of($gap, 'strategy_markets.gap_states'),
         ];
     }
 

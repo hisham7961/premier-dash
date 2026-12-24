@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
+import FormerAnswers from '../../../components/strategy/FormerAnswers.vue';
 import EntryAsks from '../../../components/strategy/markets/EntryAsks.vue';
 import EntryPaper from '../../../components/strategy/markets/EntryPaper.vue';
 import LawCard from '../../../components/strategy/LawCard.vue';
@@ -82,6 +83,7 @@ const versions = computed(() => one.value.versions.map((each) => ({
         <p v-if="one.decided_by">{{ isolateFigures(formatFacts([asWritten(one.decided_by), formatDateTime(one.decided_at, locale)], locale)) }}</p>
         <p v-if="one.decided_because"><bdi>{{ one.decided_because }}</bdi></p>
         <DecisionBar :acts="acts" :act="act" @done="entry.load()" />
+        <FormerAnswers :answers="one.answered_before" />
         <SaidLines class="stands__note" :said="one.note_on_approval" />
       </section>
 

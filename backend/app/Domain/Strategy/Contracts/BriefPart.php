@@ -11,21 +11,27 @@ use LogicException;
 /** What one piece adds to a brief: facts, or that it looked and nothing changed. */
 final readonly class BriefPart implements JsonSerializable
 {
-    /** @param  list<BriefFact>  $facts */
-    private function __construct(public string $section, public Said $title, public array $facts, public bool $nothingChanged) {}
+    /**
+     * @param  list<BriefFact>  $facts
+     * @param  bool  $isAllRead  everything it rests on was read in these days, so what it does not tell of did not happen
+     */
+    private function __construct(public string $section, public Said $title, public array $facts, public bool $nothingChanged, public bool $isAllRead) {}
 
-    /** @param  list<BriefFact>  $facts */
-    public static function of(string $section, Said $title, array $facts): self
+    /**
+     * @param  list<BriefFact>  $facts
+     * @param  bool  $isAllRead  only where that is known: one page that was read says nothing of the others
+     */
+    public static function of(string $section, Said $title, array $facts, bool $isAllRead = false): self
     {
         return $facts === []
             ? throw new LogicException('A part without facts says that nothing changed, or is not there.')
-            : new self($section, $title, $facts, false);
+            : new self($section, $title, $facts, false, $isAllRead);
     }
 
     /** Only where that is known: everything it rests on was read in these days. */
     public static function nothingChanged(string $section, Said $title): self
     {
-        return new self($section, $title, [], true);
+        return new self($section, $title, [], true, true);
     }
 
     /** @return array{section: string, title: Said, facts: list<BriefFact>, nothing_changed: bool} */

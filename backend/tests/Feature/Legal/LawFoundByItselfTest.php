@@ -15,6 +15,7 @@ use App\Domain\Legal\SourceRegistry;
 use App\Domain\Research\Allowance;
 use App\Jobs\CheckLegalSource;
 use App\Models\AiBudget;
+use App\Models\Jurisdiction;
 use App\Models\LegalDiscovery;
 use App\Models\LegalEvidenceRequest;
 use App\Models\LegalHostRule;
@@ -132,6 +133,8 @@ final class LawFoundByItselfTest extends TestCase
             {
                 $this->told[] = [$change->source?->review_state, $companies];
             }
+
+            public function stands(Jurisdiction $place): void {}
         });
         $this->aSite();
         $this->walk();

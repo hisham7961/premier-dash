@@ -47,7 +47,7 @@ final class LookAgain implements ShouldBeUniqueUntilProcessing, ShouldQueue
             if ($item !== null) {
                 $visits->visit($item, $knowledge->of($company), User::query()->find($this->userId));
             }
-        });
+        }, $this->userId);
     }
 
     /** Its turn comes as it would have come without this. */

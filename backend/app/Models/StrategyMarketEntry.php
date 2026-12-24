@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFormerAnswers;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /** What it would take to go into a market. What it says stands in its versions. */
 class StrategyMarketEntry extends Model
 {
+    use KeepsFormerAnswers;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 

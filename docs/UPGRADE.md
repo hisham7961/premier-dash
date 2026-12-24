@@ -606,6 +606,28 @@ permission under Administration where the page is wanted.
 - **The key.** `premier:reencrypt --check` looks at the files themselves and at those no record names, so it may
   count more than it did. Run it once after the upgrade, before an older key is taken away: RUNBOOK §8.
 
+### The strategic center, and what it reads on the public web
+
+The center is off after the upgrade and reads nothing. An owner turns it on, for the installation and then for
+each company, under "Settings of the center" (`/strategy/settings`). Turning it off again stops all unattended work
+at once and keeps what was recorded. What it may spend stands under "Budget", which sites are read or paused under
+"Sources and research"; neither needs this file. These are set on the server, in `.env.prod`, and hold after the next `up -d`:
+
+| Setting | What it does | Left empty |
+|---|---|---|
+| `RESEARCH_ENABLED` | `false` keeps every request for a public page in, whatever a company has turned on | Reading is on |
+| `RESEARCH_CONTACT` | An address of yours that goes out with each request, so that a site can write to whoever reads it | Only the name of the reader goes out |
+| `RESEARCH_MEASURED_FROM` | From where pages are read, in a few words, such as a city. It stands beside every time our own site was measured | The page says that the place is not known, and the time is told all the same |
+| `RESEARCH_NEVER_HOSTS` | Names that are never read, with commas between them: systems of your own that have a public address | Only the inner networks are closed |
+| `RESEARCH_RENDERER_URL` | The browser for pages that are empty until a script has run. It starts with `--profile browser` | Such a page is told as one that needs a browser, and nothing is said of what stands on it |
+| `RESEARCH_EGRESS_PROXY` | The way out, where this server has none of its own | Requests go straight out |
+
+The digital presence of a company has no setting beside these. Which sites and channels are looked at follows from
+the assets in its profile and from the competitors somebody confirmed, five of them at the most. A site of ours is
+gone through about once a week, up to three sites a day; the days and amounts nobody can set are in [LIMITS.md](LIMITS.md).
+Accounts and shops that show their figures only after a sign-in are never signed in to: their figures arrive as a
+file somebody exported there, on the page of the channel.
+
 ## 6. Going back
 
 What to do depends on what was recorded since the upgrade. Whatever it is, it is done with the new

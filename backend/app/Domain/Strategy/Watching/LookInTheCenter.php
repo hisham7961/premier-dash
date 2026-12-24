@@ -24,6 +24,7 @@ use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Markets\MarketLinks;
 use App\Domain\Strategy\Parties\JoinedParties;
+use App\Domain\Strategy\Parties\PublicPlace;
 use App\Domain\Strategy\Rivals\RivalBook;
 use App\Domain\Strategy\Rivals\RivalLinks;
 use App\Domain\Strategy\Said;
@@ -140,13 +141,15 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
         $changes = $this->changes($company, $ask->days->startDate(), $ask->days->endDate())->with('item')
             ->orderByRaw("array_position(array['major', 'notable', 'minor'], weight::text)")->orderByDesc('observed_at')->limit($ask->most(self::MOST_IN_A_BRIEF))->get();
         $links = StrategyEvidenceLink::query()->where('legal_entity_id', $company->id)->where('record_type', 'strategy_watch_changes')->whereIn('record_id', $changes->modelKeys())->get()->groupBy('record_id');
+        $theirs = $this->whose($company, $changes);
         $facts = $changes->map(static fn (StrategyWatchChange $one): BriefFact => new BriefFact(
             Said::of('strategy_look.brief.change', ['name' => $one->item->name, 'said' => ChangeInASentence::of($one)]),
             match ($one->weight) {
                 StrategyWatchChange::MAJOR => Severity::HIGH,
                 StrategyWatchChange::NOTABLE => Severity::MEDIUM,
                 default => Severity::LOW,
-            }, $one->observed_at->toDateString(), evidenceIds: $links->get($one->id, collect())->pluck('strategy_evidence_id')->map(intval(...))->all(), needs: $one->needs ?? [], link: self::WATCHED.'/'.$one->strategy_watch_item_id, about: 'change:'.$one->id,
+            }, $one->observed_at->toDateString(), evidenceIds: $links->get($one->id, collect())->pluck('strategy_evidence_id')->map(intval(...))->all(), needs: array_values(array_unique([...$one->needs ?? [], ...$one->item->needs ?? []])), link: self::WATCHED.'/'.$one->strategy_watch_item_id, about: 'change:'.$one->id, matter: self::matter($one, $theirs),
+            cameTo: $one->now !== null && $one->currency !== null ? $one->now.' '.$one->currency : null,
         ))->all();
         $found = $this->suggested($company)->whereBetween('found_on', [$ask->days->startDate(), $ask->days->endDate()])->count();
 
@@ -154,15 +157,43 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
             $facts[] = new BriefFact(Said::of('strategy_look.brief.found', ['count' => $found]), Severity::LOW, link: self::FINDS);
         }
 
+        // Quiet, or that there is nothing else, is told only where everything that is followed was really seen in these days.
+        $followed = $this->items($company);
+        $isAllRead = $followed->isNotEmpty() && $followed->every(static fn (StrategyWatchItem $one): bool => $one->state !== StrategyWatchItem::WATCHED
+            || ($one->seen_at !== null && $one->seen_at->toDateString() >= $ask->days->startDate()));
+
         if ($facts !== []) {
-            return BriefPart::of('look', $title, $facts);
+            return BriefPart::of('look', $title, $facts, $isAllRead);
         }
 
-        // Quiet is told only where everything that is followed was really seen in these days.
-        $followed = $this->items($company);
+        return $isAllRead ? BriefPart::nothingChanged('look', $title) : null;
+    }
 
-        return $followed->isNotEmpty() && $followed->every(static fn (StrategyWatchItem $one): bool => $one->state !== StrategyWatchItem::WATCHED
-            || ($one->seen_at !== null && $one->seen_at->toDateString() >= $ask->days->startDate())) ? BriefPart::nothingChanged('look', $title) : null;
+    /** Which side of a competitor a change is about, as the piece that reads competitors names it. */
+    private const SIDES = ['price' => 'price', 'offer' => 'price', 'availability' => 'product', 'new_item' => 'product', 'item_not_shown' => 'product', 'published' => 'marketing', 'reviews' => 'customers', 'about_them' => 'claims'];
+
+    /** What a change is about by a name that lasts: the party and the side of it, or what is followed where it is nobody's page. */
+    private static function matter(StrategyWatchChange $one, array $theirs): string
+    {
+        $party = $theirs[$one->strategy_watch_item_id] ?? null;
+
+        return $party === null ? 'watch:'.$one->strategy_watch_item_id.':'.$one->kind : 'party:'.$party.':'.(self::SIDES[$one->kind] ?? 'market');
+    }
+
+    /**
+     * Whose page each of these is: the party it is followed for, or the one whose own site it stands on.
+     *
+     * @param  Collection<int, StrategyWatchChange>  $changes
+     * @return array<int, int> the number of the party by what is followed
+     */
+    private function whose(LegalEntity $company, Collection $changes): array
+    {
+        $items = $changes->pluck('item')->filter()->keyBy('id');
+        $sites = $items->whereNull('strategy_party_id')->map(static fn (StrategyWatchItem $one): ?string => PublicPlace::of($one->address)?->ownDomain())->filter();
+        $by = $sites->isEmpty() ? collect() : StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $company->id)
+            ->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED])->whereIn('domain', $sites->unique()->values())->pluck('id', 'domain');
+
+        return $items->map(static fn (StrategyWatchItem $one): ?int => $one->strategy_party_id ?? $by->get($sites->get($one->id)))->filter()->map(intval(...))->all();
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow

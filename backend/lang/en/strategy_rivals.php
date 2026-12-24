@@ -6,7 +6,6 @@ declare(strict_types=1);
 return [
     'out_of_date' => 'Worked out before two competitors were joined into this one. It is being worked out again.',
     'not_saved' => 'Nothing was changed.',
-    'not_a_public_page' => 'Give the address of a public page that begins with https.',
     'entered_by_a_person' => 'Written down by a person and not read from a page.',
     'their_claim' => 'This is what is said in public. Nobody has checked it.',
     'reading_soon' => 'Their pages are read in the background. What is found appears here.',
@@ -500,7 +499,9 @@ return [
         'none_material' => 'Nothing that weighs a lot was seen.',
     ],
     'brief' => [
+        'of_suggested' => ':said (whether they compete with us is not decided yet)',
         'title' => 'Competitors',
+        'new' => 'New competitor: :who',
     ],
     'portfolio' => [
         'count' => 'Confirmed competitors',
