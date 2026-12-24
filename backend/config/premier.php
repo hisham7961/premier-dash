@@ -167,6 +167,12 @@ return [
         // find out. Replaces a `sync_threshold_rows` setting that said exports above 2,000
         // rows were queued; nothing read it and nothing was queued.
         'inline_days' => (int) env('EXPORT_INLINE_DAYS', 93),
+
+        /*
+         * The same for a file of the compliance registers, which has no range: up to this many lines
+         * are written while their reader waits, and more go to a worker.
+         */
+        'inline_rows' => (int) env('EXPORT_INLINE_ROWS', 3000),
         // How long a queued export may run before it is stopped and says so. Below the
         // worker's own timeout on purpose, so the limit that fires is the one that can
         // explain itself in the export history.

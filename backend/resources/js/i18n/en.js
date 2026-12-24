@@ -7120,6 +7120,7 @@ export default {
             'approval:digest_mismatch': 'The letter is not the one that was approved.',
             'approval:expired': 'The approval has run out. Ask for it again.',
             'approval:already_consumed': 'This approval was already used.',
+            'approval:approver_may_not_any_more': 'Whoever approved this may not approve it any more. Ask for the approval again.',
             'approval:unknown:approval': 'That approval is not one of this letter’s.',
             not_a_draft: 'Only a draft can be changed.',
             'unfinished:text': 'Some places are still to be written. Finish them first.',
@@ -9065,6 +9066,7 @@ export default {
             onNoRule: { one: '1 duty rests on a rule nobody has approved, or that has ended', other: '{n} duties rest on rules nobody has approved, or that have ended' },
             placesWithRules: 'Places with approved rules: {covered} of {total}',
             asOfLine: 'As at {date}',
+            workedOutAt: 'Taxes and readiness for an audit were worked out on {when}, and are worked out again when anything behind them changes.',
             everyDuty: 'Every duty and what it rests on',
             needsYou: 'Needs you',
             yours: 'Waiting for you',
@@ -11796,6 +11798,7 @@ export default {
         pickTitle: 'Choose a report',
         pickBody: 'Every report on the left states what it measures and what it needs. Pick one to run it over the period above.',
         unavailable: 'Not available',
+        notOpen: 'Reports that need another permission',
         unavailableHere: 'This report cannot be answered yet',
         notRun: 'Nothing to show for this report yet.',
         noRows: 'No rows match this report in this period.',
@@ -12843,6 +12846,18 @@ export default {
         // of rows, not the instant it is asked for, and a button that keeps saying "Stop"
         // reads as a button that did not work.
         cancelRequested: 'Stopping at the next block of rows',
+        // A file that takes longer than a page, where it was asked for.
+        waited: {
+            queued: 'This file is long, so it is prepared in the background. It is waiting its turn.',
+            running: 'This file is long, so it is prepared in the background. It is being written.',
+            completed: 'The file is ready and was saved.',
+            failed: 'The file was not made.',
+            cancelled: 'The file was stopped.',
+            stay: {
+                one: 'It is saved here as soon as it is ready. If you leave this page, it is kept for 1 hour under',
+                other: 'It is saved here as soon as it is ready. If you leave this page, it is kept for {n} hours under',
+            },
+        },
         progressRows: '{n} rows so far',
         queuedNote: 'This report is being produced in the background. It will appear below when it is ready.',
         chooseReport: 'Choose a report',
@@ -15091,6 +15106,7 @@ export default {
                     reauth_failed: 'Password confirmation failed',
                 },
                 export: {
+                    requested: 'Report asked for',
                     created: 'Report generated',
                     downloaded: 'Report downloaded',
                     integrity_failed: 'Stored report was not the one that was made',
@@ -16323,8 +16339,8 @@ export default {
         label: 'Entry',
         debit: 'Debit',
         credit: 'Credit',
-        partial: '{shown} of the {total} lines of this entry are shown. Parts of the ledger this account may not read are left out, so what is below does not balance and is not meant to.',
-        balanceShown: 'Balance of what is shown',
+        partial: '{shown} of the {total} lines of this entry are shown',
+        balanceShown: 'Balance',
         inCompanyCurrency: 'In the company\'s own currency',
     },
     reconciliation: {
@@ -16943,6 +16959,7 @@ export default {
             amount: 'In the report',
             total: 'Total',
             none: 'Nothing here with these choices.',
+            entriesClosed: 'The entries behind these amounts are not shown',
             how: 'How it was worked out',
             step: '{period}: {local} at {rate} is {amount}',
             stepPlain: '{period}: {amount}',

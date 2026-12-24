@@ -217,8 +217,8 @@ final class CombinedExportDownloadScopeTest extends TestCase
             'reorder list' => ['reorder', [Permissions::INVENTORY_VIEW]],
             'compliance report' => ['compliance_report', [Permissions::LEGAL_VIEW]],
             'audit findings' => ['audit_findings', [Permissions::LEGAL_VIEW]],
-            'combined view of a group' => ['combined_view', [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()]],
-            'formal consolidation of a group' => ['formal_consolidation', [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()]],
+            'combined view of a group' => ['combined_view', [Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION, ...GroupAccess::figures(), Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS]],
+            'formal consolidation of a group' => ['formal_consolidation', [Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION, ...GroupAccess::figures(), Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS]],
         ];
     }
 

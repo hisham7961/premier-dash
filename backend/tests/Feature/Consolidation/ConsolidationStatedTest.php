@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Consolidation;
 
 use App\Domain\Consolidation\Working\Part;
+use App\Models\AccountingEntryLine;
 use App\Models\ConsolidationMatch;
 use App\Models\ConsolidationMember;
+use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
 use App\Models\ConsolidationRunPart;
 use App\Models\ConsolidationStructure;
@@ -67,6 +69,30 @@ final class ConsolidationStatedTest extends TestCase
         self::assertTrue($run->is_reconciled);
         // Its costs are in its result. Only the third is said to have entered none.
         self::assertSame((string) $this->riyals->id, collect($run->coverage['notes'])->firstWhere('code', 'no_cost_of_sales_there')['with']['companies']);
+    }
+
+    /** Of 200 spent by the first and 60 more, nobody has said what the 60 were for: they are in the result, and under no kind. */
+    #[Test]
+    public function an_expense_of_a_kind_nobody_said_stands_on_a_line_of_its_own_and_is_named(): void
+    {
+        $this->booked($this->headBooks, '2026-03-10', ['expense_direct_cost', 'Goods sold'], ['asset_cash', 'Bank'], '50');
+        $this->booked($this->headBooks, '2026-03-12', ['expense', 'Sundries'], ['asset_cash', 'Bank'], '60');
+        AccountingEntryLine::query()->withoutGlobalScopes()->where('account_type', 'expense')->where('debit', '60')->update(['account_type' => null]);
+        $this->approved(ConsolidationPolicy::class, $this->policy());
+        $run = $this->report(ConsolidationRun::COMBINED, reach: ConsolidationRun::ONE_COMPANY, ids: [(int) $this->head->id]);
+
+        $this->assertTotals(['income' => '700', 'gross_profit' => '650', 'expenses' => '260', 'result' => '390'], $run);
+        self::assertSame(['60.000', 'Expenses of a kind not known', 'مصروفات غير معروفة الصنف'], [
+            bcadd((string) $this->lineOf($run, 'type:kind_not_known')?->amount, '0', 3), $this->lineOf($run, 'type:kind_not_known')?->label, $this->lineOf($run, 'type:kind_not_known')?->label_ar,
+        ]);
+        self::assertSame((string) $this->head->id, collect($run->coverage['notes'])->firstWhere('code', 'expenses_of_unknown_kind_there')['with']['companies']);
+
+        // Said and approved here, it is one of the everyday expenses and no note is left.
+        AccountingEntryLine::query()->withoutGlobalScopes()->whereNull('account_type')->where('debit', '60')->update(['classified_kind' => 'expense']);
+        $after = $this->report(ConsolidationRun::COMBINED, reach: ConsolidationRun::ONE_COMPANY, ids: [(int) $this->head->id]);
+        $this->assertTotals(['gross_profit' => '650', 'expenses' => '260', 'result' => '390'], $after);
+        self::assertNull($this->lineOf($after, 'type:kind_not_known'));
+        self::assertNotContains('expenses_of_unknown_kind_there', array_column($after->coverage['notes'], 'code'));
     }
 
     /**

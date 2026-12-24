@@ -48,7 +48,7 @@ final class LedgerLinesTest extends TestCase
         $this->connection = $connection;
         $this->company = $first;
 
-        // One line per segment, plus two nobody may list.
+        // One line per segment, and equipment, which is of no kind.
         $this->line(1, '6100', 'expense', 'expense', 'Rent', debit: '1200');
         $this->line(2, '5000', 'expense_direct_cost', 'expense', 'Cost of goods', debit: '4000');
         $this->line(3, '4000', 'income', 'income', 'Product revenue', credit: '10000');
@@ -66,7 +66,7 @@ final class LedgerLinesTest extends TestCase
     {
         $body = $this->read([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES]);
 
-        self::assertSame(['5000', '6100'], $this->codes($body));
+        self::assertSame(['6100'], $this->codes($body), 'the cost of sales has a permission of its own');
         self::assertSame(['expenses'], $body['meta']['segments']);
     }
 
@@ -123,35 +123,36 @@ final class LedgerLinesTest extends TestCase
             Permissions::FINANCE_VIEW_RECEIVABLES,
         ]);
 
-        self::assertSame(['1200', '5000', '6100'], $this->codes($body));
+        self::assertSame(['1200', '6100'], $this->codes($body));
         self::assertSame(['expenses', 'receivables'], $body['meta']['segments']);
     }
 
     // ── What no grant opens ─────────────────────────────────────────────────────────────
 
     /**
-     * Equity and fixed assets are listed by no permission in the catalogue, because none names
-     * them. §27's default is deny, so a reader holding every finance grant there is still does not
-     * see them — and the answer says which segments it covered, so nobody reads a bounded list as
-     * the whole book.
+     * Equipment is of no kind, so no permission opens it, and an account nobody named as an owner's
+     * is equity by Odoo's own word. The answer counts what it leaves out, so nobody reads a bounded
+     * list as the whole book.
      */
     #[Test]
-    public function equity_and_other_assets_are_listed_by_no_permission_at_all(): void
+    public function equity_has_a_permission_of_its_own_and_other_assets_are_opened_by_none(): void
     {
-        $body = $this->read([
+        $ordinary = [
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_EXPENSES,
             Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES,
             Permissions::FINANCE_VIEW_PAYABLES,
             Permissions::FINANCE_VIEW_BANK_BALANCES,
-        ]);
+        ];
 
-        $codes = $this->codes($body);
+        $body = $this->read($ordinary);
+        self::assertSame(['1000', '1200', '2100', '4000', '6100'], $this->codes($body));
+        self::assertSame(['cost_of_sales' => 1, 'owners' => 1, 'unclassified' => 1], array_column($body['meta']['withheld'], 'lines', 'segment'));
 
-        self::assertNotContains('3000', $codes, 'share capital was listed');
-        self::assertNotContains('1500', $codes, 'fixed assets were listed');
-        self::assertCount(6, $codes);
+        $body = $this->read([...$ordinary, Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS]);
+        self::assertContains('3000', $this->codes($body));
+        self::assertNotContains('1500', $this->codes($body), 'fixed assets were listed');
         self::assertNotNull($body['meta']['segments_note_ar']);
     }
 
@@ -159,7 +160,7 @@ final class LedgerLinesTest extends TestCase
     #[Test]
     public function a_reader_with_no_segment_is_refused_rather_than_shown_nothing(): void
     {
-        $user = $this->userWith([Permissions::FINANCE_VIEW], [$this->company->id]);
+        $user = $this->userWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_JOURNAL_DETAILS], [$this->company->id]);
 
         $this->actingAs($user)
             ->getJson('/api/v1/ledger/entry-lines')
@@ -174,6 +175,7 @@ final class LedgerLinesTest extends TestCase
     {
         $user = $this->userWith([
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
             Permissions::FINANCE_VIEW_EXPENSES,
         ], [$this->company->id]);
 
@@ -213,11 +215,11 @@ final class LedgerLinesTest extends TestCase
         $permissions = [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES];
 
         $posted = $this->read($permissions);
-        self::assertSame(['5000', '6100'], $this->codes($posted));
+        self::assertSame(['6100'], $this->codes($posted));
         self::assertTrue($posted['meta']['posted_only']);
 
         $withDrafts = $this->read($permissions, '?include_unposted=1');
-        self::assertCount(3, $withDrafts['data']);
+        self::assertCount(2, $withDrafts['data']);
         self::assertFalse($withDrafts['meta']['posted_only']);
     }
 
@@ -277,7 +279,7 @@ final class LedgerLinesTest extends TestCase
             '?from=2026-06-01&to=2026-06-30',
         );
 
-        self::assertCount(2, $body['data'], 'the May posting was inside a June range');
+        self::assertCount(1, $body['data'], 'the May posting was inside a June range');
         self::assertSame('accounting_date', $body['meta']['date_basis']);
     }
 
@@ -291,6 +293,11 @@ final class LedgerLinesTest extends TestCase
         );
 
         self::assertSame([], $body['data'], 'search returned a line from an unpermitted segment');
+
+        // Nor does the count of what is closed: it is the same whatever was searched for.
+        $other = $this->read([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES], '?search=No such words');
+        self::assertSame($other['meta']['withheld'], $body['meta']['withheld']);
+        self::assertStringNotContainsString('Share capital', json_encode($body['meta'], JSON_THROW_ON_ERROR));
     }
 
     /** And neither must sorting, which is the other half of §27's list. */
@@ -302,7 +309,7 @@ final class LedgerLinesTest extends TestCase
             '?sort=credit&direction=desc&per_page=200',
         );
 
-        self::assertSame(['5000', '6100'], $this->codes($body));
+        self::assertSame(['6100'], $this->codes($body));
     }
 
     // ── Isolation ───────────────────────────────────────────────────────────────────────
@@ -338,7 +345,7 @@ final class LedgerLinesTest extends TestCase
 
         $body = $this->read([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES]);
 
-        self::assertCount(2, $body['data']);
+        self::assertCount(1, $body['data']);
         self::assertStringNotContainsString(
             "Another company's rent",
             json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
@@ -358,7 +365,8 @@ final class LedgerLinesTest extends TestCase
 
     private function read(array $permissions, string $query = ''): array
     {
-        $user = $this->userWith($permissions, [$this->company->id]);
+        // The list itself costs the permission for journal lines; each test is about the kinds beside it.
+        $user = $this->userWith([Permissions::FINANCE_VIEW_JOURNAL_DETAILS, ...$permissions], [$this->company->id]);
 
         return $this->actingAs($user)
             ->getJson('/api/v1/ledger/entry-lines'.$query)

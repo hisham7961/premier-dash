@@ -374,6 +374,38 @@ final class Metric implements JsonSerializable
         return $figure === $this ? $this : $figure->withMeta(CommercialBasis::countedBehind(...$parts));
     }
 
+    /**
+     * The whole of it as plain data, for an answer that is kept between requests: an amount as it was worked
+     * out and not as it is shown, and every sentence in both languages. {@see fromKept()} gives it back.
+     *
+     * @return array<string, mixed>
+     */
+    public function toKept(): array
+    {
+        $plain = static fn (Money|BigDecimal|int|null $value): array|int|null => match (true) {
+            $value instanceof Money => ['money' => (string) $value->amount, 'currency' => $value->currency],
+            $value instanceof BigDecimal => ['number' => (string) $value],
+            default => $value,
+        };
+
+        return [
+            ...get_object_vars($this),
+            'value' => $plain($this->value), 'low' => $plain($this->low), 'high' => $plain($this->high),
+        ];
+    }
+
+    /** @param  array<string, mixed>  $kept */
+    public static function fromKept(array $kept): self
+    {
+        $value = static fn (array|int|null $plain): Money|BigDecimal|int|null => match (true) {
+            is_array($plain) && isset($plain['money']) => Money::of((string) $plain['money'], (string) $plain['currency']),
+            is_array($plain) => BigDecimal::of((string) $plain['number']),
+            default => $plain,
+        };
+
+        return new self(...[...$kept, 'value' => $value($kept['value']), 'low' => $value($kept['low']), 'high' => $value($kept['high'])]);
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {

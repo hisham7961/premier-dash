@@ -871,6 +871,7 @@ final class DerivedFigures
         }
 
         $told->nobodySpokeOf($entries['without']);
+        $told->mayHoldMore($entries['unverified']);
 
         return $told;
     }

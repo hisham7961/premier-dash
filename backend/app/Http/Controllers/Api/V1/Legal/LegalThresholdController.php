@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\LimitCurrency;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
@@ -194,6 +195,8 @@ class LegalThresholdController extends Controller
         $importedFrom = $this->figures->importedFromFor($entity);
         $position = $this->thresholds->for($entity, $asOf, true);
 
+        // What books kept here rest on, for the months the line is drawn through.
+        $kept = OwnBooks::areRead($entity) ? OwnBooks::over($entity, $from->toDateString(), $to->toDateString()) : null;
         $forecasts = [];
 
         foreach ($position['thresholds'] as $row) {
@@ -211,12 +214,13 @@ class LegalThresholdController extends Controller
                 // Why the list is empty or short of a limit, in the position's own words.
                 'problem' => $position['problem'],
                 'problem_ar' => $position['problem_ar'],
-                'books' => $position['books'],
+                'books' => [...$position['books'], 'completeness' => $kept?->state()],
                 'forecasts' => $forecasts,
             ],
             'meta' => [
                 'is_estimate' => true,
-                'estimate_note' => __('legal.threshold_forecast_is_an_estimate'),
+                'estimate_note' => __('legal.threshold_forecast_is_an_estimate')
+                    .($kept === null || $kept->isApproved() ? '' : ' '.$kept->saidOfTheState(app()->getLocale())),
                 'crossing_note' => __('legal.threshold_crossing_is_not_an_obligation'),
             ],
         ]);

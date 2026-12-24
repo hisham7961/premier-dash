@@ -531,8 +531,9 @@ final class IndustryApiTest extends TestCase
     {
         if ($this->manager === null) {
             $this->curator();
+            $entity = $this->entity();
             $this->manager = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES]);
-            UserLegalEntityAccess::query()->create(['user_id' => $this->manager->id, 'legal_entity_id' => $this->entity()->id]);
+            $this->opened($entity, $this->manager);
         }
 
         return $this->manager;

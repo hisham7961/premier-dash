@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Models\AppSetting;
 
 /**
@@ -468,7 +469,9 @@ final class ApprovalOperation
      */
     public static function catalogue(): array
     {
-        return [
+        static $declared = null;
+
+        return $declared ??= [
             /*
              * A second person, always: the one who did the work is the one least placed to say it
              * is finished. A business run by a single person therefore closes nothing here until
@@ -1080,6 +1083,7 @@ final class ApprovalOperation
         self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
+            Permissions::FINANCE_VIEW_COST_OF_SALES, Permissions::FINANCE_VIEW_TAX_JOURNALS, Permissions::FINANCE_VIEW_STOCK_JOURNALS, Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS,
         ],
     ];
 
@@ -1101,7 +1105,7 @@ final class ApprovalOperation
     public static function needsASecondPerson(string $operation): bool
     {
         return (self::catalogue()[$operation]['second_person'] ?? true)
-            || in_array($operation, (array) AppSetting::get(self::SECOND_PERSON_SETTING, []), true);
+            || in_array($operation, (array) ReadOnce::of(self::SECOND_PERSON_SETTING, static fn (): mixed => AppSetting::get(self::SECOND_PERSON_SETTING, [])), true);
     }
 
     /**

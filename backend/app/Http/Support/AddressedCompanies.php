@@ -50,6 +50,9 @@ final class AddressedCompanies
         'tax/taxes' => 'taxes',
     ];
 
+    /** A group of companies is about every one of them, whichever of them its reader has chosen. */
+    private const GROUP = 'group';
+
     /** @return list<int>|null null where the address names nothing that belongs to a company */
     public static function of(?Route $route): ?array
     {
@@ -59,6 +62,12 @@ final class AddressedCompanies
             if (isset($parameters[$name])) {
                 return CompanyAuthority::companiesBehind(self::number($parameters[$name]));
             }
+        }
+
+        if (isset($parameters[self::GROUP])) {
+            return DB::table('consolidation_group_companies')
+                ->where('consolidation_group_id', self::number($parameters[self::GROUP]))
+                ->orderBy('company_id')->pluck('company_id')->map(intval(...))->all();
         }
 
         if (isset($parameters[self::COMPANY])) {

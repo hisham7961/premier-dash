@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\GoodsWithoutCost;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\CommercialBasis;
@@ -409,6 +410,26 @@ final class MetricRegistry
                 ['moves_without_a_quantity' => $unknown],
             );
         };
+    }
+
+    /** @return array<string, string> which companies are behind a figure, and which of them posted what their sales cost */
+    private static function companiesCosted(): array
+    {
+        return [
+            'companies' => "STRING_AGG(DISTINCT f.company_id::text, ',')",
+            'costed_companies' => "STRING_AGG(DISTINCT f.company_id::text, ',') FILTER (WHERE ".AccountingEntryLine::kindSql('f')." IN ('".implode("', '", AccountingEntryLine::COGS_TYPES)."'))",
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $companions
+     * @return list<int>
+     */
+    private static function uncosted(array $companions): array
+    {
+        $of = static fn (string $which): array => array_map(intval(...), array_filter(explode(',', (string) ($companions[$which] ?? ''))));
+
+        return array_values(array_diff($of('companies'), $of('costed_companies')));
     }
 
     /** Whether every expense behind the figure is of a known kind: see {@see ExpenseBasis}. */
@@ -1453,10 +1474,10 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW_PROFIT,
                 group: 'finance',
                 expression: "SUM(f.credit - f.debit) FILTER (WHERE f.internal_group = 'income' OR ".AccountingEntryLine::kindSql('f').' IS NOT NULL)',
-                companions: ['cost_postings' => 'COUNT(*) FILTER (WHERE '.AccountingEntryLine::kindSql('f')." IN ('".implode("', '", AccountingEntryLine::COGS_TYPES)."'))", ...ExpenseBasis::columns()],
+                companions: ['cost_postings' => 'COUNT(*) FILTER (WHERE '.AccountingEntryLine::kindSql('f')." IN ('".implode("', '", AccountingEntryLine::COGS_TYPES)."'))", ...self::companiesCosted(), ...ExpenseBasis::columns()],
                 stateResolver: static fn (Metric $metric, array $companions, MetricContext $context): Metric => match (true) {
                     ! $context->can(Permissions::FINANCE_VIEW_EXPENSES) => Metric::unavailable(Unavailable::NOT_PERMITTED),
-                    (int) ($companions['cost_postings'] ?? 0) > 0 => ExpenseBasis::decide($metric, $companions),
+                    (int) ($companions['cost_postings'] ?? 0) > 0 => GoodsWithoutCost::weigh(ExpenseBasis::decide($metric, $companions), self::uncosted($companions), $context),
                     (int) ($companions[ExpenseBasis::UNKNOWN] ?? 0) > 0 => Metric::missing(
                         Unavailable::ACCOUNTS_NOT_CLASSIFIED,
                         'No entry of this period is known to be the cost of what was sold, and the kind of expense is not known for some of the others.',

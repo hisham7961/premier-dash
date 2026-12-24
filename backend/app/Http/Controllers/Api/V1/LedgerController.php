@@ -91,13 +91,16 @@ final class LedgerController extends Controller
         ]);
 
         $user = $request->user();
-        $open = LedgerDisclosure::visibleTo($user);
+        // What is open is asked for the company of each line: with two companies in view, a permission
+        // held for one of them opens its lines and not those of the other.
+        $byCompany = LedgerDisclosure::visibleByCompany($user, $this->companies->ids());
+        $open = array_keys($byCompany);
 
         if ($open === []) {
             return response()->json([
                 'error' => 'not_permitted',
-                'message' => 'Reading journal lines requires permission to view expenses, income, receivables, payables or bank balances.',
-                'message_ar' => 'يتطلب عرض بنود القيود صلاحية عرض المصروفات أو الإيرادات أو الذمم المدينة أو الذمم الدائنة أو أرصدة البنوك.',
+                'message' => __('ledger.no_kind', locale: 'en'),
+                'message_ar' => __('ledger.no_kind', locale: 'ar'),
             ], 403);
         }
 
@@ -109,10 +112,12 @@ final class LedgerController extends Controller
         $refused = array_values(array_diff($asked, $open));
 
         if ($refused !== []) {
+            $kinds = array_intersect_key(LedgerDisclosure::segments(), array_flip($refused));
+
             return response()->json([
                 'error' => 'not_permitted',
-                'message' => 'This account may not read these ledger segments: '.implode(', ', $refused).'.',
-                'message_ar' => 'لا يملك هذا الحساب صلاحية قراءة هذه الأقسام من دفتر الأستاذ: '.implode('، ', $refused).'.',
+                'message' => __('ledger.segments_refused', ['kinds' => implode(', ', array_column($kinds, 'label'))], 'en'),
+                'message_ar' => __('ledger.segments_refused', ['kinds' => implode('، ', array_column($kinds, 'label_ar'))], 'ar'),
             ], 403);
         }
 
@@ -131,7 +136,20 @@ final class LedgerController extends Controller
             ->when($request->filled('account_type'), fn ($q) => $q->where(DB::raw(AccountingEntryLine::kindSql()), $request->string('account_type')->value()))
             ->when($request->boolean('kind_not_known'), fn ($q) => $q->ofUnknownKind())
             ->when($request->filled('from'), fn ($q) => $q->where('date', '>=', $request->date('from')->toDateString()))
-            ->when($request->filled('to'), fn ($q) => $q->where('date', '<=', $request->date('to')->toDateString()))
+            ->when($request->filled('to'), fn ($q) => $q->where('date', '<=', $request->date('to')->toDateString()));
+
+        $state = $request->string('move_state')->value();
+
+        if ($state !== '') {
+            $query->where('move_state', $state);
+        } elseif (! $request->boolean('include_unposted')) {
+            $query->where('move_state', 'posted');
+        }
+
+        // Counted before the search is applied: how many closed lines hold a word would say that it is there.
+        $withheld = LedgerDisclosure::withheldOf(clone $query, $byCompany);
+
+        $query
             ->when($request->filled('search'), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->trim()->value().'%';
                 $q->where(fn ($inner) => $inner
@@ -143,15 +161,7 @@ final class LedgerController extends Controller
                     ->orWhereHas('partner', fn ($p) => $p->where('name', 'ilike', $term)));
             });
 
-        $state = $request->string('move_state')->value();
-
-        if ($state !== '') {
-            $query->where('move_state', $state);
-        } elseif (! $request->boolean('include_unposted')) {
-            $query->where('move_state', 'posted');
-        }
-
-        LedgerDisclosure::narrow($query, $segments);
+        LedgerDisclosure::narrowByCompany($query, array_intersect_key($byCompany, array_flip($segments)));
 
         $page = ListQuery::apply($query, $request, self::SORTABLE, 'date');
 
@@ -166,6 +176,9 @@ final class LedgerController extends Controller
                 'segments_available' => $open,
                 'segments_note' => 'Only the ledger segments this account is permitted to read are included. Totals taken from this list are totals of those segments, not of the whole ledger.',
                 'segments_note_ar' => 'لا تتضمن القائمة إلا أقسام دفتر الأستاذ المسموح لهذا الحساب بقراءتها. وأي إجمالي يُحسب منها هو إجمالي تلك الأقسام لا دفتر الأستاذ كاملاً.',
+                // Which kinds of line the days asked for hold beside these, and how many, whatever was searched for.
+                'withheld' => $withheld,
+                'incomplete' => LedgerDisclosure::saidOfWithheld($withheld),
                 // Which figure these rows are, and in which currency. Without it the meta said
                 // what the list omits and never what it holds, so a reader could take a posted
                 // company-currency balance for a residual, or for a figure in the reporting

@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Books\Completeness;
+use App\Domain\Legal\Books\MonthStanding;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\ExchangeRates;
@@ -170,21 +171,26 @@ final class OwnBooks
     }
 
     /**
-     * The same day by day, and the months nobody said anything about.
+     * The same day by day, the months nobody said anything about, and those nothing says are complete.
      *
      * @param  LimitCurrency|null  $in  as {@see self::over()} takes it
-     * @return array{currency: ?string, income: array<string, Metric>, without: list<string>}
+     * @return array{currency: ?string, income: array<string, Metric>, without: list<string>, unverified: list<string>}
      */
     public static function incomeByDay(LegalEntity $entity, string $from, string $to, ?LimitCurrency $in = null): array
     {
         [$currency, $rates] = self::addedIn($entity, $in);
+        $known = self::monthsOf($entity, $from, $to);
 
         return [
             'currency' => $currency,
             'income' => self::dayByDay($entity, $from, $to)
                 ->groupBy(static fn (object $row): string => substr((string) $row->entry_date, 0, 10))
                 ->map(static fn (Collection $rows): Metric => self::added($rows, 'income', $currency, $rates))->all(),
-            'without' => self::monthsOf($entity, $from, $to)[1],
+            'without' => $known[1],
+            'unverified' => array_values(array_diff(array_column(array_filter(
+                Completeness::of($entity, $from, $to, $known),
+                static fn (MonthStanding $month): bool => MonthStanding::rank($month->state) < MonthStanding::rank(MonthStanding::RECONCILED),
+            ), 'month'), $known[1])),
         ];
     }
 

@@ -233,7 +233,8 @@ final class BooksAudit
 
     /**
      * Every permission a reader needs for what a check says: its own, and the legal centre's for one that
-     * holds the books against a record kept there.
+     * holds the books against a record kept there, and that for owners' and loan accounts for one that lists
+     * their entries.
      *
      * @return list<string>
      */
@@ -242,6 +243,7 @@ final class BooksAudit
         return array_values(array_filter([
             $check->permission(),
             $check instanceof RestsOnLegalRecords ? Permissions::LEGAL_VIEW : null,
+            $check instanceof NamesSensitiveEntries ? Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS : null,
         ]));
     }
 

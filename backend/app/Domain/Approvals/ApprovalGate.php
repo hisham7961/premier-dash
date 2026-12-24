@@ -613,7 +613,7 @@ final class ApprovalGate
     public function mayDecideThis(User $actor, Approval $request): bool
     {
         return (! ApprovalOperation::isForTheOneNamed($request->operation) && $this->holdsItsPermission($actor, $request))
-            || $this->rules->for($request->operation)?->entrusts($request, $actor) === true;
+            || $this->ruleFor($request)?->entrusts($request, $actor) === true;
     }
 
     /**
@@ -642,9 +642,15 @@ final class ApprovalGate
             : $this->whatKeeps($actor, $request);
     }
 
+    /** Built once for a page that asks about many requests: building one takes its whole module with it. */
+    private function ruleFor(Approval $request): ?DecisionRule
+    {
+        return $this->entities->once('the rule for '.$request->operation, fn (): ?DecisionRule => $this->rules->for($request->operation));
+    }
+
     private function whatKeeps(User $actor, Approval $request): ?string
     {
-        $rule = $this->rules->for($request->operation);
+        $rule = $this->ruleFor($request);
 
         return match (true) {
             $this->prepared($actor, $request) => 'you_prepared_it',
@@ -666,7 +672,7 @@ final class ApprovalGate
             return null;
         }
 
-        $rule = $this->rules->for($request->operation);
+        $rule = $this->ruleFor($request);
 
         return TwoPeople::whyNot($actor, [
             (int) $request->requested_by,
@@ -694,7 +700,7 @@ final class ApprovalGate
     /** Whether the module that owns the record names this person among those who did the work. */
     public function prepared(User $actor, Approval $request): bool
     {
-        $rule = $this->rules->for($request->operation);
+        $rule = $this->ruleFor($request);
 
         return $rule instanceof NamesWhoPrepared && in_array((int) $actor->id, $rule->preparers($request), true);
     }

@@ -165,6 +165,7 @@ return [
         'entries_set_against_nothing' => 'These group entries take out amounts between companies that their books do not show with each other: :numbers. An entry in Odoo without a contact is not found, so check that each of them still holds.',
         'entries_are_found_by_their_contact' => 'Loans, dividends and other entries between these companies are found by the contact on each line. An entry without a contact is not found, nor are goods that were delivered and are on no invoice yet. The cost of goods, depreciation on accounts of that type in Odoo and exchange differences on what is owed are each company\'s own, and stay in the report.',
         'no_contact_recognised' => 'No contact in the books of :companies was recognised as another company of the group. If they deal with each other, give the contact in Odoo the name or the tax number of that company.',
+        'expenses_of_unknown_kind_there' => 'The kind of some of the expenses of :companies is not known. They are counted among the expenses here. If some of them are the cost of what was sold, the gross profit is lower and the result is the same.',
         'no_cost_of_sales_there' => 'No cost of sales was entered in the books of :companies in this period, so all the income there counts as gross profit here. If there was a cost, the gross profit is lower.',
         'it_is_no_consolidation' => 'This is a combined view for running the business. It is not a consolidated financial statement.',
         'by_types_and_not_accounts' => 'The group has no approved accounts, so the lines follow the types Odoo gives each account.',
@@ -196,6 +197,7 @@ return [
         'expense_other' => 'Other expenses',
         'expense_depreciation' => 'Depreciation',
         'expense_direct_cost' => 'Cost of revenue',
+        'kind_not_known' => 'Expenses of a kind not known',
     ],
 
     'words' => [

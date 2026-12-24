@@ -20,7 +20,7 @@ require __DIR__.'/connect.php';
 
 /** What working out a duty again may rewrite in it. Nobody's own words are among them. */
 const WORKED_OUT = ['applicability', 'applicability_reason', 'compliance_status', 'determined_rule_version_id', 'determined_at',
-    'due_on', 'due_timezone', 'due_basis', 'due_rule_version_id', 'updated_at'];
+    'due_on', 'due_timezone', 'due_basis', 'due_rule_version_id', 'computed_status', 'status_because', 'status_since', 'updated_at'];
 
 /** What the upgrade rewrites in a record that was there before, by its table: the columns, and what it is. */
 const ON_PURPOSE = [

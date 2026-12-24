@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Audit\CompanyBooks;
 use App\Domain\Intelligence\Audit\CompanyCheck;
 use App\Domain\Intelligence\Audit\Fact;
 use App\Domain\Intelligence\Audit\Link;
+use App\Domain\Intelligence\Audit\NamesSensitiveEntries;
 use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Quality\Finding;
@@ -22,7 +23,7 @@ use Illuminate\Database\Query\Builder;
  * Nothing here is wrong by itself. The movements are listed because a year later nobody remembers
  * which transfer was a salary, a loan or a private purchase, and the tax treatment of each differs.
  */
-final class OwnerMovements extends CompanyCheck
+final class OwnerMovements extends CompanyCheck implements NamesSensitiveEntries
 {
     public function key(): string
     {

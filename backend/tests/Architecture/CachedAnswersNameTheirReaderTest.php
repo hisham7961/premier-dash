@@ -43,6 +43,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Analytics/KpiCacheVersion.php' => 'a number that moves when new figures arrive',
         'Domain/Legal/Capabilities/CapabilityStates.php' => 'which parts of the centre are off, for everybody, a place or an entity by its number; it is only asked about one the reader holds',
         'Domain/Legal/DataRooms/RoomGuests.php' => 'that a link nobody made was already written down this hour, and no answer',
+        'Domain/Legal/Tower/KeptParts.php' => 'the taxes and the readiness of one company for one reader: their view and rights, the version of every record, rule, rate and book behind them, and the day',
         'Domain/Money/CurrencyConverter.php' => 'the currency a company keeps its books in',
         'Domain/Money/CurrencyPrecision.php' => 'how many decimals each currency has',
         'Domain/Notifications/Push/GoogleServiceAccount.php' => 'the platform\'s own key for sending to phones',

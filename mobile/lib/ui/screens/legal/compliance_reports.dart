@@ -8,6 +8,7 @@ import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
+import '../../../models/exports.dart';
 import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
@@ -55,7 +56,17 @@ class _ReportsPanelState extends State<ReportsPanel> {
   Json _narrowed = const {};
   int _most = _step;
 
+  /// The file a worker is writing, or the last one it wrote or could not.
+  ExportRecord? _waited;
+
   static const _step = 25;
+
+  /// Whether anybody still waits for it here. It goes on being written either way.
+  bool _watch(ExportRecord file) {
+    if (mounted) setState(() => _waited = file);
+
+    return mounted;
+  }
 
   void _ask(VoidCallback change) {
     setState(change);
@@ -123,6 +134,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
               title: strings('legal.compliance.report.package'),
               note: strings('legal.compliance.report.packageNote'),
               head: [
+                if (_waited case final file? when file.format == 'zip') _WaitedFile(file),
                 if (known['may_package'] != true)
                   FileNeeds(known['package_needs'])
                 else
@@ -132,8 +144,12 @@ class _ReportsPanelState extends State<ReportsPanel> {
                       PageAct.taking(strings('legal.compliance.report.packageTake'), (
                         context,
                       ) async {
-                        final file = await widget.desk.repository.takeEvidencePackage();
-                        if (context.mounted) await widget.desk.share(context, file.path, file.name);
+                        final file = await widget.desk.repository.takeEvidencePackage(
+                          watch: _watch,
+                        );
+                        if (file != null && context.mounted) {
+                          await widget.desk.share(context, file.path, file.name);
+                        }
 
                         return null;
                       }),
@@ -209,6 +225,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
       note: said(strings, report, 'about'),
       empty: strings('legal.compliance.report.none'),
       head: [
+        if (_waited case final file? when file.format != 'zip') _WaitedFile(file),
         if (widget.only == null)
           ChoiceField(
             label: strings('legal.compliance.report.which'),
@@ -400,8 +417,15 @@ class _ReportsPanelState extends State<ReportsPanel> {
         PageAct.taking(
           strings('legal.compliance.report.take', {'format': '$format'.toUpperCase()}),
           (context) async {
-            final file = await widget.desk.repository.takeReport(_dataset, '$format', _question);
-            if (context.mounted) await widget.desk.share(context, file.path, file.name);
+            final file = await widget.desk.repository.takeReport(
+              _dataset,
+              '$format',
+              _question,
+              watch: _watch,
+            );
+            if (file != null && context.mounted) {
+              await widget.desk.share(context, file.path, file.name);
+            }
 
             return null;
           },
@@ -421,6 +445,38 @@ class _ReportsPanelState extends State<ReportsPanel> {
         ),
       ),
   ];
+}
+
+/// How a file stands that a worker is writing: waiting, being written, ready, or stopped and why.
+class _WaitedFile extends StatelessWidget {
+  const _WaitedFile(this.file);
+
+  final ExportRecord file;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final said = [
+      strings('exports.waited.${file.status}'),
+      if (file.isRunning && (file.progressRows ?? 0) > 0)
+        strings('exports.progressRows', {
+          'n': Formats(strings.locale.languageCode).count(file.progressRows),
+        }),
+      if (!file.isRunning) ?file.errorSaid(strings.isArabic),
+      if (file.isRunning) strings('exports.waited.stay'),
+    ];
+
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        said.join(' '),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: file.hasFailed ? theme.colorScheme.error : null,
+        ),
+      ),
+    );
+  }
 }
 
 /// One line of a report: what it is about and where it stands, and every other column folded away.

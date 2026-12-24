@@ -6,13 +6,15 @@ namespace App\Domain\Legal\Books;
 
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
+use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\KeepsStepsApart;
 use App\Domain\Approvals\NamesWhoPrepared;
 use App\Models\Approval;
+use App\Models\LegalEntity;
 use App\Models\User;
 
 /** What the books kept here add to a decision about one of their records, on whichever page it is taken. */
-final class OwnBooksDecision implements DecisionRule, HearsWhenDropped, KeepsStepsApart, NamesWhoPrepared
+final class OwnBooksDecision implements DecisionRule, HearsWhenDropped, HoldsItsRecord, KeepsStepsApart, NamesWhoPrepared
 {
     public function __construct(private readonly BooksInTurn $books) {}
 
@@ -47,6 +49,20 @@ final class OwnBooksDecision implements DecisionRule, HearsWhenDropped, KeepsSte
             $decision !== Approval::APPROVED => [],
             default => BooksInTurn::objections($import, $request, $by),
         };
+    }
+
+    /**
+     * The books of the company, as every other step in them does: whether a line is new, or its day still open,
+     * is asked of all the records together.
+     */
+    public function hold(Approval $request): void
+    {
+        LegalEntity::query()->withoutGlobalScopes()->whereKey($request->legal_entity_id)->lockForUpdate()->first(['id']);
+    }
+
+    public function changedSince(Approval $request, User $by, string $act): array
+    {
+        return $this->objections($request, $by, $act);
     }
 
     public function decided(Approval $decided, User $by): void

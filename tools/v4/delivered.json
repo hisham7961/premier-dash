@@ -4044,7 +4044,7 @@
    "a filing says what it still needs, with a way to each thing, and then what it says",
    "the reports say what kind of document each is, and open in the report centre over these books",
    "every page the center lists is a route of the center, and every route of it is listed",
-   "every declared permission is one the server catalogue defines",
+   "both tables hold the same pages at the same addresses, and this one says of none what it asks for",
    "says what it needs with a way to each thing, and then what it says"
   ]
  },
@@ -10287,11 +10287,11 @@
  "R35.3": {
   "state": "tested",
   "landed": "M9",
-  "evidence": "backend/resources/js/router.js declares one parent record at `/legal` (`pages/legal/LegalCenter.vue`) and it is the only record of the array with `children:`; every page of the center is a child of it with its own `meta.permission`, and one `router.beforeEach(permissionGuard)` guards the whole table. backend/resources/js/router.test.mjs flattens the children into the permission table, so a deep child is refused, allowed and checked against Permissions.php like any other route.",
+  "evidence": "backend/resources/js/router.js declares one parent record at `/legal` (`pages/legal/LegalCenter.vue`) and it is the only record of the array with `children:`; every page of the center is a child of it with its own `meta.permission`, and one `router.beforeEach(permissionGuard)` guards the whole table. backend/resources/js/router.test.mjs flattens the children into the table of pages, so a deep child is refused and allowed like any other route. What a page asks for stands in one table on the server (app/Domain/Navigation), which this client reads.",
   "tests": [
    "every gated route refuses a reader who holds none of its permissions",
    "the owner reaches every gated route, holding no permission key at all",
-   "every declared permission is one the server catalogue defines",
+   "both tables hold the same pages at the same addresses, and this one says of none what it asks for",
    "the guard the router installs is the one under test",
    "every page the center lists is a route of the center, and every route of it is listed"
   ]

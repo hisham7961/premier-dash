@@ -167,6 +167,7 @@ final class ProblemWords
         'digest_mismatch' => ['It changed after it was approved, so the approval no longer covers it.', 'تغيّر بعد اعتماده، فلم يعد الاعتماد يشمله.'],
         'expired' => ['The approval has expired. Ask for a new one.', 'انتهت مدة الاعتماد. اطلب اعتماداً جديداً.'],
         'already_consumed' => ['The approval has already been used.', 'سبق استخدام هذا الاعتماد.'],
+        'approver_may_not_any_more' => ['Whoever approved this may not approve it any more. Ask for the approval again.', 'من منح هذا الاعتماد لم يعد مخوّلاً بمنحه. اطلب الاعتماد من جديد.'],
         'needs_a_second_person' => ['Somebody else has to do this.', 'يجب أن يقوم بذلك شخص آخر.'],
         'tester_cannot_close' => ['Whoever ran the test cannot also close the failure it found.', 'لا يجوز لمن أجرى الاختبار أن يغلق الإخفاق الذي كشفه.'],
         'already_closed' => ['It is already closed.', 'هو مغلق من قبل.'],

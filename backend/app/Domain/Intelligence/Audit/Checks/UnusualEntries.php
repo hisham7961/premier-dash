@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence\Audit\Checks;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\LedgerDisclosure;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\CompanyBooks;
 use App\Domain\Intelligence\Audit\CompanyCheck;
@@ -258,10 +259,9 @@ final class UnusualEntries extends CompanyCheck
     private function withAccounts(CompanyBooks $books, Builder $entries): Builder
     {
         $accounts = $books->table('accounting_entry_lines', 'l')
-            ->leftJoin('expense_account_categories as c', 'c.accounting_account_id', '=', 'l.accounting_account_id')
             ->groupBy('l.move_odoo_id')
             ->selectRaw('l.move_odoo_id, sum(l.debit::numeric) as total, max(l.company_currency_code) as money')
-            ->selectRaw('string_agg(distinct '.EntryAccounts::segment('l', 'c').", ',') as segments");
+            ->selectRaw('string_agg(distinct '.LedgerDisclosure::segmentOf('l').", ',') as segments");
 
         return $entries
             ->leftJoinSub($accounts, 'inside', 'inside.move_odoo_id', '=', 'e.odoo_id')

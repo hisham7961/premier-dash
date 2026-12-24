@@ -140,7 +140,8 @@ It checks what section 1 lists, says what it is going to do, and then:
 
 1. runs the migrations this database does not have yet, and leaves alone those of a later release;
 2. adds the permissions and roles that are new. A role that is already here keeps what the owner left
-   it with, and a new permission is given to nobody: it is named, for the owner to give;
+   it with, and a new permission is given to nobody: it is named, for the owner to give. Those on books kept
+   by hand are the exception: they go to the role `accountant` and to whoever could do the same until now, and it says so;
 3. forgets which parts of the legal centre were kept as turned off, so that it is read again;
 4. queues the first evaluation of what each company owes, when the schema changed or when a company
    was never evaluated. The night does the same by itself;
@@ -157,6 +158,9 @@ Where the `migrate` container answers 1 or 2 during `up -d`, nothing that depend
 then the old containers may already have been replaced. That is why section 2 runs it by itself first.
 
 ## 5. What is left for a person
+
+Figures and pages that read differently after this release, each with its reason, are listed in
+`docs/pre-v5-review/WHAT_READS_DIFFERENTLY.md`. Read it before somebody asks why a number has changed.
 
 - **Odoo accounts.** An account that was being read goes on being read, also where its host is named only
   in `ODOO_ALLOWED_HOSTS`. What this release wants to know of it besides, above all what its user may do
@@ -414,7 +418,7 @@ role had it and on the person where the person differs from the role.
   was made.
 - **What is read without these.** That a company has a registration for some tax, and in the calendar the
   day it ends, though not which tax, its number or its state. A notice says no more than that to anybody.
-  The balance of a tax account in the trial balance, the ledger and the balance sheet. Tax certificates,
+  Tax certificates,
   penalties and the file on transfer pricing, which keep the permissions they had.
 - **One thing is wider than before.** A registration can be written in the tax settings and in the company's
   own file, and one permission now covers both. Whoever could change it in one of them can ask for a
@@ -422,6 +426,39 @@ role had it and on the person where the person differs from the role.
 - **Advisers from outside** read what is assigned to them. An engagement that names the tax pages or the
   corporate file lets registrations be assigned, one that opens the accounts opens amounts of tax, and one that allows
   copies allows files with tax in them where either of the two is open.
+
+### Who may open journal lines
+
+The lines of the ledger have seven permissions of their own. The migration `2027_05_06_090000` adds them and
+gives them to nobody: no role has them, and until an owner gives them only an owner opens what they guard.
+Each can be given for one company, and is asked for the company of the line, also where two companies share
+an account.
+
+| Permission | Opens | Rests on |
+|---|---|---|
+| `finance.view_journal_details` | the lines behind a figure, an invoice or an amount of a group, each kind with the permission for that kind | `finance.view` |
+| `finance.view_tax_journals` | lines on tax accounts, settlements and entries made by hand among them | `finance.view_tax` |
+| `finance.view_stock_journals` | lines on the accounts named as stock valuation | `inventory.view_valuation` |
+| `finance.view_cost_of_sales` | the accounts and lines behind cost of sales | `finance.view_expenses` |
+| `finance.view_sensitive_accounts` | equity, owners' accounts, dividends, loans and their interest | `finance.view` |
+| `finance.view_reconciliations` | the amounts where this platform is compared with Odoo, each with what the figure costs elsewhere | `finance.view` |
+| `finance.export_sensitive_journals` | any of the above in a file | `reports.export` |
+
+**Before you upgrade, look through who works with these, and give them what they need afterwards:**
+
+- The trial balance, the general ledger, the balance sheet and the cash flow statement state every account.
+  They are refused whole to whoever lacks one of the kinds, and the page says which permission is missing.
+  The same holds for the figures of a group, the approval of an entry of a group, and the packages for an
+  auditor and for the year.
+- Profit and loss keeps the permissions it had. Without `finance.view_cost_of_sales` it states cost of sales
+  as one amount and names no account behind it.
+- An invoice is read as before. Its journal lines are a separate matter and take
+  `finance.view_journal_details`.
+- Where lines are left out, the page says how many and of which kinds, that the view may be incomplete, and
+  gives no balance.
+- A file asks again when it is taken, and a standing delivery each time it is sent.
+- Name the accounts of stock and of loans on the accounts page. One that nobody named is of no kind, and is
+  counted and not shown.
 
 ### Who decides, and who counts as a second person
 
@@ -668,6 +705,7 @@ On 22 and 23 December 2026, on PostgreSQL 16, on one development machine and wit
 | Backup and restore drill of a database with the legal centre in use | `scripts/backup.sh`, `scripts/restore.sh` | Taken in 1.7 seconds and verified in 8: 272 tables and 97 stored files |
 | What a restore leaves behind: 6 jobs, 7 held places, 2 sessions, 226 telephones signed in, 3 pieces of work under way | `premier:after-restore`, `premier:after-restore --write`, `premier:after-restore` | The first changed nothing. The second put all of it away in half a second and left the workers' own records. The third found nothing |
 | From `main` at `d61d8c7`, with invented records in 127 of its 128 tables: 44,358 records | [`tools/upgrade/rehearse.sh`](../tools/upgrade/rehearse.sh): `premier:upgrade --dry-run`, `premier:upgrade` twice, `migrate:rollback --batch=2`, `premier:upgrade` | 208 migrations in 6 seconds, back in 2 with records in 338 of 341 tables, forward again in 6. After every step each record of `main` was the same, apart from two duties that are worked out again, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again |
+| From the release before this one, `fb44e9e6`, with records in 337 of its 341 tables: 68,185 records | the same script with that commit named | 12 migrations in 2 seconds, back in 1 with records in 349 of 353 tables, forward again in 1. After every step each record was the same, apart from two duties that are worked out again. The older release answered all of its 201 addresses on the new schema |
 | From the same commit in containers, on a machine of GitHub's: the old release built and started, 426 records in its tables | [`tools/upgrade/containers.sh`](../tools/upgrade/containers.sh): what [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) says for Docker, and each of its three ways back | Every step answered 0 and every record was there after each. The upgrade itself took 3 seconds. After every start the release that ran answered from outside and knew the owner by the sign-in from before |
 | From the same with trading of six years in two Odoo accounts: 8.0 million records, 3.4 GB | the same | 28 seconds, 9 of them for the migrations and the rest for the first evaluation of 24 legal entities, which a server leaves to its workers. Back in 3, forward again in 29. Two migrations build an index over ledger lines and lines of orders, in 1 or 2 seconds each. No other works through the lines of trade |
 | A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |

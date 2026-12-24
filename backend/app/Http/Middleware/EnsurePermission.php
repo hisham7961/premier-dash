@@ -39,9 +39,9 @@ class EnsurePermission
             }
         }
 
-        // Who may do what with tax is divided so finely, and by company, that "you may not" would leave
+        // Who may do what with tax and with journal lines is divided so finely, and by company, that "you may not" would leave
         // a reader without knowing what to ask for.
-        foreach (array_filter($anyOf, Permissions::isAboutTax(...)) as $permission) {
+        foreach (array_filter($anyOf, static fn (string $one): bool => Permissions::isAboutTax($one) || in_array($one, Permissions::overJournals(), true)) as $permission) {
             throw MissingPermission::of($permission, $user);
         }
 

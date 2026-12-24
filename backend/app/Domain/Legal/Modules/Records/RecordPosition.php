@@ -29,8 +29,8 @@ final readonly class RecordPosition
         $today = ($today ?? self::dayOf($record))->startOfDay();
         $kind = $record->definition();
         $missing = $kind === null ? [] : self::missingFrom($record, $kind);
-        $ends = $record->ends_on === null ? null : CarbonImmutable::parse($record->ends_on->toDateString(), $today->getTimezone());
-        $daysLeft = $ends === null ? null : (int) $today->diffInDays($ends, false);
+        $ends = $record->ends_on?->toDateString();
+        $daysLeft = $ends === null ? null : self::daysUntil($ends, $today);
 
         if (! $record->isLive()) {
             return new self(RecordVocabulary::STANDING_ENDED, [], null);
@@ -59,6 +59,16 @@ final readonly class RecordPosition
             $daysLeft !== null && $daysLeft <= RecordVocabulary::WARNING_DAYS => RecordVocabulary::STANDING_EXPIRING,
             default => RecordVocabulary::STANDING_CURRENT,
         }, [], $daysLeft);
+    }
+
+    /** Of one day at a time each is counted once: thousands of entries end on a few hundred dates. */
+    private static function daysUntil(string $ends, CarbonImmutable $today): int
+    {
+        static $days = [];
+        $counted = $today->toIso8601String().' '.$today->getTimezone()->getName();
+        $days = isset($days[$counted]) ? $days : [$counted => []];
+
+        return $days[$counted][$ends] ??= (int) $today->diffInDays(CarbonImmutable::parse($ends, $today->getTimezone()), false);
     }
 
     /** The day it is for whoever keeps the entry. */

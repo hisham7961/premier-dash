@@ -20,6 +20,7 @@ use App\Domain\Legal\Tower\ChangesInLaw;
 use App\Domain\Legal\Tower\CoverageByKind;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Legal\Tower\GroupMoney;
+use App\Domain\Legal\Tower\KeptParts;
 use App\Domain\Legal\Tower\LicencesInScope;
 use App\Domain\Legal\Tower\MadeOf;
 use App\Domain\Legal\Tower\PenaltiesInScope;
@@ -28,7 +29,6 @@ use App\Domain\Legal\Tower\RecordCompleteness;
 use App\Domain\Legal\Tower\References;
 use App\Domain\Legal\Tower\StandingOfEach;
 use App\Domain\Legal\Tower\StateOfAffairs;
-use App\Domain\Legal\Tower\TaxInScope;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Legal\Tower\TowerWords;
 use App\Domain\Legal\Tower\WaitingToday;
@@ -90,13 +90,12 @@ final readonly class ControlTower
 
     public function __construct(
         private LegalCostLedger $costs,
-        private TaxInScope $tax,
+        private KeptParts $kept,
         private PenaltiesInScope $penalties,
         private LicencesInScope $licences,
         private CasesInScope $cases,
         private ChangesInLaw $changes,
         private RecordCompleteness $completeness,
-        private ReadinessForAudit $readiness,
         private StateOfAffairs $affairs,
         private CoverageByKind $coverageByKind,
         private WaitingToday $today,
@@ -118,6 +117,10 @@ final readonly class ControlTower
      * whoever may hands the projection in. No object holds both it and the costs on record, and so
      * none can add them into one number.
      *
+     * `$whole` is false for a page that shows only what wants somebody. The amounts, the readiness for an
+     * audit, how whole the records are and the state of affairs take most of the work, and no line of such
+     * a page is made of them: they are then not asked, and say so.
+     *
      * @return array<string, mixed>
      */
     public function figures(
@@ -126,17 +129,21 @@ final readonly class ControlTower
         ?Metric $legalCostForecast = null,
         ?User $reader = null,
         ?int $placeId = null,
+        bool $whole = true,
     ): array {
         $asOf ??= CarbonImmutable::now();
         $scope = TowerScope::read($asOf, $reader, $maySeeFinancialExposure, $placeId);
         $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
+        $notAsked = Metric::unavailable(Unavailable::NOT_YET_MEASURED);
 
         $places = array_values($scope->places());
         $covered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => $place->hasCoverage()));
         $uncovered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => ! $place->hasCoverage()));
 
-        $tax = $this->keptBy('taxPosition', $scope, $this->tax->of(...));
-        $penalties = $this->keptBy('risks', $scope, $this->penalties->of(...));
+        $tax = $whole ? $this->keptBy('taxPosition', $scope, $this->kept->tax(...))
+            : ['estimated' => $notAsked, 'recorded' => $notAsked, 'companies' => []];
+        $penalties = $whole ? $this->keptBy('risks', $scope, $this->penalties->of(...))
+            : ['possible' => $notAsked, 'imposed' => $notAsked, 'companies' => []];
         $risks = $this->keptBy('risks', $scope, fn (TowerScope $on): array => ['critical' => $this->criticalRisks($on)]);
         $licences = $this->licences->of($scope);
         $cases = $this->keptBy('cases', $scope, $this->cases->of(...));
@@ -144,9 +151,10 @@ final readonly class ControlTower
         $watched = $this->keptBy('monitoring', $scope, fn (TowerScope $on): array => [
             'changes' => $this->changes->of($on), 'checks' => $this->sourceChanges($on),
         ]);
-        $completeness = $this->completeness->of($scope);
-        $readiness = $this->keptBy('closing', $scope, $this->readiness->of(...));
-        $affairs = $this->affairs->of($scope, $duties, $licences['companies'], $cases['companies'], [
+        $completeness = $whole ? $this->completeness->of($scope) : ['figure' => $notAsked, 'companies' => []];
+        $readiness = $whole ? $this->keptBy('closing', $scope, $this->kept->readiness(...))
+            : ['figure' => $notAsked, 'companies' => []];
+        $affairs = ! $whole ? ['figure' => $notAsked, 'companies' => []] : $this->affairs->of($scope, $duties, $licences['companies'], $cases['companies'], [
             StateOfAffairs::RISKS => $this->offFor('risks', $scope),
             StateOfAffairs::DECISIONS => $this->offFor('governance', $scope),
         ]);
@@ -263,7 +271,7 @@ final readonly class ControlTower
             'figures' => $figures,
             'companies' => $companies,
             'places' => $each->places(),
-            'coverage_by_kind' => $this->coverageByKind->of($scope),
+            'coverage_by_kind' => $whole ? $this->coverageByKind->of($scope) : [],
         ];
     }
 
@@ -278,7 +286,7 @@ final readonly class ControlTower
      */
     public function inShort(User $reader, ?CarbonImmutable $asOf = null): array
     {
-        $whole = $this->figures($asOf, false, null, $reader);
+        $whole = $this->figures($asOf, false, null, $reader, whole: false);
         $confirmed = count($whole['confirmed_critical']['items']);
         ['rows' => $rows, 'none' => $none] = $whole['attention'];
 
@@ -346,7 +354,7 @@ final readonly class ControlTower
         $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
         $record = $this->completeness->of($scope);
         $missing = array_column($record['figure']->meta['missing_fields'], 'missing_fields', 'id');
-        $readiness = $this->keptBy('closing', $scope, $this->readiness->of(...))['companies'];
+        $readiness = $this->keptBy('closing', $scope, $this->kept->readiness(...))['companies'];
         $companies = [];
 
         foreach ($scope->entities as $id => $entity) {
@@ -647,7 +655,7 @@ final readonly class ControlTower
                 );
             } else {
                 [$from, $until] = self::costsOver($key, $asOf);
-                $figure = $this->costs->recorded($currency, $from, $until, $ids)[$state];
+                $figure = $this->costs->inState($state, $currency, $from, $until, $ids);
             }
 
             $answers[] = $figure->withMeta([

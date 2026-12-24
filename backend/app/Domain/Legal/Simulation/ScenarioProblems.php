@@ -24,6 +24,7 @@ final class ScenarioProblems
         'not_approved' => ['Nobody has agreed to this plan yet.', 'لم يوافق أحد على هذه الخطة بعد.'],
         'expired' => ['The approval has run out. Ask for it again.', 'انتهت مدة الموافقة. اطلبها من جديد.'],
         'already_consumed' => ['This approval has already been used.', 'استُخدمت هذه الموافقة من قبل.'],
+        'approver_may_not_any_more' => ['Whoever approved this may not approve it any more. Ask for the approval again.', 'من منح هذه الموافقة لم يعد مخوّلاً بمنحها. اطلب الموافقة من جديد.'],
         'unknown:approval' => ['The approval could not be found.', 'لم يُعثر على الموافقة.'],
         'digest_mismatch' => ['The question has changed since this was approved, so the approval no longer covers it. Ask again.', 'تغيّر السؤال منذ الموافقة، فلم تعد تشمله. اطلبها من جديد.'],
     ];

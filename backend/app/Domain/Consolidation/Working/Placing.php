@@ -20,6 +20,9 @@ use App\Models\ConsolidationChart;
  */
 final class Placing
 {
+    /** The line of the expenses whose kind neither Odoo nor an approval says. */
+    private const KIND_NOT_KNOWN = 'kind_not_known';
+
     /** After every account of the group. */
     private const NOT_PLACED = 1_000_000;
 
@@ -63,7 +66,12 @@ final class Placing
 
         return match (true) {
             $placed !== null && AccountClass::fits($own, (string) $placed->class) => self::onAccount($placed),
-            $this->chart === null && $own !== null => self::byType((string) ($account->type ?? $account->group), $own),
+            $this->chart === null && $own !== null => self::byType(match (true) {
+                $account->type !== null => $account->type,
+                // Among the expenses, so that the result is whole, and never under the name of a kind.
+                $own === ConsolidationAccount::EXPENSE => self::KIND_NOT_KNOWN,
+                default => (string) $account->group,
+            }, $own),
             default => self::notPlaced($own),
         };
     }

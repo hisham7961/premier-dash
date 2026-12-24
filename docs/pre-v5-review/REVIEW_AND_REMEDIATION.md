@@ -69,6 +69,7 @@ Each line is held by at least one test that failed on the code of V4. The files 
 - Nobody but an owner opens a company they do not hold, to themselves, to a colleague or to a new account. What lies outside is counted and not named, and an unknown number is answered in the same words.
 - An entry on the trail about the figures of a company is read by whoever holds that company.
 - A yes counts only while the person who gave it could still give it, asked at the moment it is used.
+- Lines of the ledger open by kind and by company (`Finance/SensitiveJournalsTest`), over every door that reads them: list, statement, file, delivery, group, audit, comparison with Odoo. What is left out is counted and named, and a statement that would have a hole in it is not given.
 - One class says which addresses are not public, in every way of writing them. The address that was judged is the address that is spoken to, a name is looked up once for each step, and an answer is cut off at its ceiling while it arrives.
 
 **AI** (`Ai/FindingsCallNobodyByNameTest`, `Ai/NamesAreWithheldInEveryTurnTest`, `Ai/WhatAQuestionMaySpendTest`)

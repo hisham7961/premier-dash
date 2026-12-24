@@ -161,6 +161,43 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         $this->assertNull(OwnBooks::over($this->entity, '2026-01-01', self::TODAY));
     }
 
+    #[Test]
+    public function a_forecast_out_of_own_books_says_how_far_they_are_known_to_be_complete(): void
+    {
+        $this->limit('100000');
+        $this->sold('2026-04-10', '100.00');
+        $ask = fn (string $in): array => $this->withHeader('X-Locale', $in)->getJson($this->entityUrl($this->entity, 'thresholds/forecast'))->assertOk()->json();
+
+        $english = $ask('en');
+        $this->assertSame('partial', $english['data']['books']['completeness']);
+        $this->assertStringContainsString('Something is missing from these books', $english['meta']['estimate_note']);
+        $this->assertStringContainsString((string) __('legal_books.completeness.said.partial', [], 'ar'), $ask('ar')['meta']['estimate_note']);
+    }
+
+    /** 600 in February and 500 in April pass a limit of 1,000 on 10 April. Books that may hold more may have passed it before. */
+    #[Test]
+    public function the_day_a_limit_was_passed_is_the_latest_it_can_be_until_the_books_are_known_to_be_complete(): void
+    {
+        $this->entity->update(['formation_date' => '2026-02-01']);
+        $this->limit('1000');
+        $this->sold('2026-02-10', '600.00');
+        $this->sold('2026-04-10', '500.00');
+        $this->quiet('2026-03');
+        $passed = fn (): array => (new ThresholdPosition)->for($this->entity->fresh(), CarbonImmutable::parse(self::TODAY), true, true)['thresholds'][0]['passed'];
+
+        $open = $passed();
+        $this->assertSame(['2026-04-10', false, __('legal.rule_gap_its_own_books_are_not_known_to_be_complete', [], 'en')], [$open['on'], $open['is_exact'], $open['because']]);
+
+        foreach (['2026-02' => '600.00', '2026-03' => '600.00', '2026-04' => '1100.00'] as $month => $held) {
+            $this->agreesWithItsPapers($this->entity, $month, 'Bank', $held, 'AED');
+            $this->saidToBeComplete($this->entity, $month);
+        }
+
+        $this->actingIn($this->clerk);
+        $known = $passed();
+        $this->assertSame(['2026-04-10', true, null], [$known['on'], $known['is_exact'], $known['because']]);
+    }
+
     private function sold(string $on, string $amount, ?LegalEntity $entity = null): void
     {
         $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($entity ?? $this->entity, 'books/entries'), [
