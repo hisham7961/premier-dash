@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync;
 
+use App\Domain\Support\AccountVersion;
 use App\Domain\Sync\Mappers\Mapper;
 use App\Models\OdooConnection;
 use App\Models\SyncJob;
@@ -151,6 +152,10 @@ final class MirrorRepair
             // answer between them.
             ? $matching->update(['removed_at' => null])
             : $matching->count();
+
+        if ($apply && $records > 0) {
+            AccountVersion::raise((int) $connection->id);
+        }
 
         return [
             'table' => $name,

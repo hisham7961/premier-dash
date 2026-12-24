@@ -165,10 +165,6 @@ class OdooSync extends Command
             }
         }
 
-        // Every cached figure was computed from rows this run may just have replaced. The
-        // queued cycle does this in RunPostSyncPasses; a run from the command line has to do
-        // it too, or the dashboard keeps serving the old totals until their cache expires.
-        KpiCacheVersion::bump();
         DataSource::forget($connection);
 
         if ($pageLimit !== null) {
@@ -252,6 +248,7 @@ class OdooSync extends Command
             }
         });
 
+        KpiCacheVersion::raise((int) $connection->id);
         $connection->forceFill(['initial_sync_completed_at' => null])->save();
 
         $this->info("Mirror cleared ({$total} row(s)).");

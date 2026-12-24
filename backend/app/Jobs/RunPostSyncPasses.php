@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
-use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Sync\DataSource;
 use App\Domain\Sync\PostSyncPasses;
 use App\Domain\Sync\SyncLane;
@@ -69,11 +68,6 @@ class RunPostSyncPasses implements ShouldBeUnique, ShouldQueue
 
         $result = (new PostSyncPasses($connection))->runAll();
 
-        // The rows every cached figure was computed from have just been replaced, and so may the
-        // exchange rates have been. Bumping the version makes those figures unaddressable now
-        // rather than when their minute runs out; it deletes nothing, so unrelated cached work
-        // is untouched and the old entries fall out on their own TTL.
-        KpiCacheVersion::bump();
         DataSource::forget($connection);
 
         if ($run !== null) {

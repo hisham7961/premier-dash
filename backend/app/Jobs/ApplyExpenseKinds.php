@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Business\ExpenseKinds\KindsApplied;
+use App\Models\Company;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -35,10 +36,14 @@ final class ApplyExpenseKinds implements ShouldQueue
 
     public function handle(KindsApplied $kinds): void
     {
-        $kinds->to($this->companyId, $this->accountId);
+        $changed = $kinds->to($this->companyId, $this->accountId);
 
         // Afterwards, so that no figure of the old postings is kept under the new version.
         KpiCacheVersion::bump();
+
+        if ($changed > 0 && ($account = Company::query()->withoutGlobalScopes()->whereKey($this->companyId)->value('odoo_connection_id')) !== null) {
+            KpiCacheVersion::raise((int) $account);
+        }
     }
 
     /** The approval stands, and the next synchronisation applies what stands. */

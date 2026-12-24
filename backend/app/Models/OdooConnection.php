@@ -35,7 +35,7 @@ class OdooConnection extends Model
     protected $guarded = ['id'];
 
     /** Never serialise the ciphertext — not to the admin UI, not to logs, not to the API. */
-    protected $hidden = ['api_key_encrypted'];
+    protected $hidden = ['api_key_encrypted', 'figures_version', 'figures_changed_at'];
 
     protected function casts(): array
     {

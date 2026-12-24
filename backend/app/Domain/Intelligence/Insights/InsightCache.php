@@ -212,7 +212,7 @@ final class InsightCache
         $permissions = $user->authorityOnRecord();
         sort($permissions);
 
-        return 'insights:v'.KpiCacheVersion::current()
+        return 'insights:v'.KpiCacheVersion::ofCompanies($context->companyIds)
             .':m'.MetricRegistry::version()
             .':s'.self::SHAPE
             .':'.$context->fingerprint(substr(hash('sha256', implode(',', $permissions)), 0, 12));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Segmentation;
 
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Models\AppSetting;
 use Brick\Math\BigDecimal;
 use JsonSerializable;
@@ -125,6 +126,7 @@ final class RfmSettings implements JsonSerializable
         $saved = $this->withAudit(now()->toIso8601String(), $actor);
 
         AppSetting::set(self::KEY, $saved->toArray(), 'segmentation');
+        KpiCacheVersion::bump();
 
         return $saved;
     }
