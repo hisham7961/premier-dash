@@ -52,6 +52,7 @@ return [
 
     // Not about one field, but about what this installation knows.
     'currency_not_here' => 'The :attribute is not a currency this installation has synchronised.',
+    'currency_not_in_use' => 'The :attribute is not a currency any country pays in today.',
     'profile_not_here' => 'The selected profile is not one this installation routes.',
 
     // Only where the word a request uses does not say it. Every other field goes by its own words.

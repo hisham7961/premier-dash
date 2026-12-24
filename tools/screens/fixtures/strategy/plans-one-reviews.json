@@ -1,0 +1,131 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "state": {
+    "value": "open",
+    "label": {
+     "key": "strategy_plans.review_states.open",
+     "text": "Waits for a decision",
+     "text_ar": "بانتظار قرار"
+    }
+   },
+   "on": "2026-10-15",
+   "of_version": 1,
+   "draft_version": 2,
+   "found": [
+    {
+     "kind": "assumption_off",
+     "item_key": "steady",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.assumption_off",
+      "text": "Invoiced sales after credit notes is no longer where the plan expected it.",
+      "text_ar": "لم يعد مؤشر «المبيعات المفوترة بعد إشعارات الخصم» كما افترضته الخطة."
+     },
+     "was": "9000.000 KWD",
+     "now": "7600.000 KWD",
+     "effect": {
+      "key": "strategy_plans.review.effect.assumption_off",
+      "text": "Key results that rest on this figure: 1.",
+      "text_ar": "نتائج رئيسية تستند إلى هذا الرقم: 1."
+     },
+     "ways": []
+    },
+    {
+     "kind": "profile_changed",
+     "item_key": "offers",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.profile_changed",
+      "text": "The company profile says something else now: Products and services",
+      "text_ar": "تغيّر ما يقوله ملف الشركة: المنتجات والخدمات"
+     },
+     "was": null,
+     "now": null,
+     "effect": {
+      "key": "strategy_plans.review.effect.profile_changed",
+      "text": "The plan was written from what the profile said before.",
+      "text_ar": "كُتبت الخطة بناءً على ما كان في الملف سابقاً."
+     },
+     "ways": []
+    },
+    {
+     "kind": "profile_changed",
+     "item_key": "markets",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.profile_changed",
+      "text": "The company profile says something else now: Markets",
+      "text_ar": "تغيّر ما يقوله ملف الشركة: الأسواق"
+     },
+     "was": null,
+     "now": null,
+     "effect": {
+      "key": "strategy_plans.review.effect.profile_changed",
+      "text": "The plan was written from what the profile said before.",
+      "text_ar": "كُتبت الخطة بناءً على ما كان في الملف سابقاً."
+     },
+     "ways": []
+    },
+    {
+     "kind": "result_behind",
+     "item_key": "sales",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.result_behind",
+      "text": "Behind: Sales in a month",
+      "text_ar": "متأخر: Sales in a month"
+     },
+     "was": "12000.000 KWD",
+     "now": "7600.000 KWD",
+     "effect": {
+      "key": "strategy_plans.review.effect.forecast",
+      "text": "If it goes on as before, it comes to about 7,600.000 KWD by Jun 30, 2027.",
+      "text_ar": "إذا استمر الوضع كما كان، فسيبلغ نحو 7,600.000 KWD بحلول 30 يونيو 2027."
+     },
+     "ways": [
+      {
+       "key": "strategy_plans.review.ways.keep_the_target",
+       "text": "Keep the target: from now on about 550.000 KWD more every month.",
+       "text_ar": "الإبقاء على الهدف: يلزم من الآن نحو 550.000 KWD إضافية كل شهر."
+      },
+      {
+       "key": "strategy_plans.review.ways.move_the_day",
+       "text": "Keep the target and give it more time.",
+       "text_ar": "الإبقاء على الهدف ومنحه وقتاً أطول."
+      },
+      {
+       "key": "strategy_plans.review.ways.lower_the_target",
+       "text": "Lower the target, and say what is given up with it.",
+       "text_ar": "خفض الهدف مع بيان ما يُتنازل عنه."
+      }
+     ]
+    },
+    {
+     "kind": "work_late",
+     "item_key": "club",
+     "needs_approval": false,
+     "said": {
+      "key": "strategy_plans.review.work_late",
+      "text": "Late: A club for customers",
+      "text_ar": "متأخر: A club for customers"
+     },
+     "was": "2026-08-31",
+     "now": null,
+     "effect": {
+      "key": "strategy_plans.review.effect.work",
+      "text": "Other work that waits for it: 0.",
+      "text_ar": "أعمال أخرى تعتمد عليه: 0."
+     },
+     "ways": []
+    }
+   ],
+   "withheld": 0,
+   "needs_approval": true,
+   "decided_by": null,
+   "decided_at": null,
+   "decided_because": null
+  }
+ ]
+}

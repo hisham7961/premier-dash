@@ -72,6 +72,7 @@ final class GuardrailBoundaryTest extends TestCase
             'api.v1.strategy.companies.budgets.ask_and_approve' => ApprovalOperation::RESEARCH_BUDGET_APPROVE,
         ],
         'app/Http/Controllers/Api/V1/Strategy/Chances/OpportunityController.php' => ['api.v1.strategy.companies.opportunities.moves.approve' => ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE],
+        'app/Domain/Strategy/Planning/PlanDesk.php' => ['api.v1.strategy.companies.plans.versions.approve' => ApprovalOperation::STRATEGY_PLAN_APPROVE],
         'app/Http/Controllers/Api/V1/Legal/LegalApprovalController.php' => ['api.v1.legal.approvals.approve' => null],
         'app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php' => [
             'api.v1.legal.closing.review.decide' => ApprovalOperation::CLOSING_REVIEW,

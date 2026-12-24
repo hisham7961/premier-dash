@@ -1,0 +1,189 @@
+{
+ "data": {
+  "id": 4,
+  "kind": {
+   "value": "bcg",
+   "label": {
+    "key": "strategy_plans.analyses.bcg",
+    "text": "Growth and share matrix",
+    "text_ar": "مصفوفة النمو والحصة"
+   }
+  },
+  "name": "Our products side by side",
+  "state": {
+   "value": "live",
+   "label": {
+    "key": "strategy_plans.analysis_states.live",
+    "text": "In use",
+    "text_ar": "مستخدم"
+   }
+  },
+  "frame": [],
+  "plan": null,
+  "points": 2,
+  "suggested": 0,
+  "made_by": "Dana Salem",
+  "made_at": "2026-10-15T09:00:00+00:00",
+  "looked_at": null,
+  "items": [
+   {
+    "id": 6,
+    "place": {
+     "value": "offer",
+     "label": {
+      "key": "strategy_plans.places.offer",
+      "text": "Offers",
+      "text_ar": "العروض"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "Rose cream",
+    "language": "en",
+    "said": null,
+    "says": {
+     "year": 2025,
+     "basis": "published",
+     "growth": "12",
+     "offer_key": "offer:cream",
+     "our_share": "10",
+     "definition": "Skin care sold in shops in Kuwait",
+     "largest_rival_share": "20"
+    },
+    "figures": null,
+    "weight": null,
+    "standing": "observed_public",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   },
+   {
+    "id": 7,
+    "place": {
+     "value": "offer",
+     "label": {
+      "key": "strategy_plans.places.offer",
+      "text": "Offers",
+      "text_ar": "العروض"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "Soap",
+    "language": "en",
+    "said": null,
+    "says": {
+     "year": 2024,
+     "basis": "proxy",
+     "growth": "3",
+     "our_share": "30",
+     "definition": "Skin care sold in shops in Kuwait",
+     "stands_for": "Reviews counted in shops",
+     "largest_rival_share": "20"
+    },
+    "figures": null,
+    "weight": null,
+    "standing": "owner_stated",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   }
+  ],
+  "suggestions": [],
+  "withheld": 0,
+  "drawn": {
+   "lines": {
+    "growth": "10",
+    "share": "1"
+   },
+   "lines_are_usual": true,
+   "drawn": [
+    {
+     "item_id": 6,
+     "name": "Rose cream",
+     "growth": "12",
+     "relative_share": "0.50",
+     "is_a_proxy": false,
+     "year": 2025,
+     "field": {
+      "value": "question_mark",
+      "label": {
+       "key": "strategy_plans.matrix.question_mark",
+       "text": "Question mark",
+       "text_ar": "علامة استفهام"
+      }
+     }
+    },
+    {
+     "item_id": 7,
+     "name": "Soap",
+     "growth": "3",
+     "relative_share": "1.50",
+     "is_a_proxy": true,
+     "year": 2024,
+     "field": {
+      "value": "cash_cow",
+      "label": {
+       "key": "strategy_plans.matrix.cash_cow",
+       "text": "Cash cow",
+       "text_ar": "بقرة حلوب"
+      }
+     }
+    }
+   ],
+   "refusal": null,
+   "missing": [],
+   "notes": [
+    {
+     "key": "strategy_plans.matrix.some_are_proxies",
+     "text": "Some of these rest on figures that stand in for the real ones.",
+     "text_ar": "بعض هذه النقاط يستند إلى مؤشرات بديلة عن الأرقام الفعلية."
+    },
+    {
+     "key": "strategy_plans.matrix.not_the_same_basis",
+     "text": "Published figures and stand-ins are drawn together and cannot be compared closely.",
+     "text_ar": "رُسمت أرقام منشورة مع مؤشرات بديلة، ولا تصح المقارنة الدقيقة بينها."
+    },
+    {
+     "key": "strategy_plans.matrix.not_the_same_year",
+     "text": "The figures are of different years.",
+     "text_ar": "الأرقام من سنوات مختلفة."
+    }
+   ],
+   "instead": {
+    "said": {
+     "key": "strategy_plans.matrix.instead",
+     "text": "What our own books can say: how our sales grew, what was left of them, and the share of each in our own sales. It says nothing about any market.",
+     "text_ar": "ما يمكن أن تقوله دفاترنا: نمو مبيعاتنا، وما تبقى منها، وحصة كل بند من مبيعاتنا. ولا يدل ذلك على أي سوق."
+    },
+    "by": "category",
+    "from": "2025-10-01",
+    "to": "2026-09-30",
+    "why_none": {
+     "key": "strategy_plans.matrix.no_sales",
+     "text": "No sales were found in these twelve months.",
+     "text_ar": "لم توجد مبيعات خلال هذه الاثني عشر شهراً."
+    },
+    "rows": []
+   }
+  }
+ }
+}

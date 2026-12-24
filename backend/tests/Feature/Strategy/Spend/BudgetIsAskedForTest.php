@@ -114,6 +114,8 @@ final class BudgetIsAskedForTest extends TestCase
     public function money_in_another_currency_is_kept_as_it_was_said_and_bounds_in_dollars_at_the_rate_of_the_day(): void
     {
         $this->ask(['currency' => 'KWD', 'month_money' => '3.125'])->assertStatus(422)->assertJsonPath('problems.0', 'no_rate');
+        // Three letters no country pays in are no currency, and there is nothing to look for a rate of.
+        $this->ask(['currency' => 'ABC', 'month_money' => '3.125'])->assertJsonValidationErrors(['currency' => 'is not a currency any country pays in today']);
 
         CurrencyRate::query()->create([
             'odoo_connection_id' => $this->books['ours']->odoo_connection_id, 'odoo_id' => 9001, 'company_id' => $this->books['ours']->id,

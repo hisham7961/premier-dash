@@ -1,0 +1,145 @@
+{
+ "data": {
+  "id": 3,
+  "kind": {
+   "value": "forces",
+   "label": {
+    "key": "strategy_plans.analyses.forces",
+    "text": "Five competitive forces",
+    "text_ar": "القوى التنافسية الخمس"
+   }
+  },
+  "name": "Who presses on us",
+  "state": {
+   "value": "live",
+   "label": {
+    "key": "strategy_plans.analysis_states.live",
+    "text": "In use",
+    "text_ar": "مستخدم"
+   }
+  },
+  "frame": [],
+  "plan": null,
+  "points": 0,
+  "suggested": 1,
+  "made_by": "Dana Salem",
+  "made_at": "2026-10-15T09:00:00+00:00",
+  "looked_at": "2026-10-15T09:00:00+00:00",
+  "items": [],
+  "suggestions": [
+   {
+    "id": 5,
+    "place": {
+     "value": "rivalry",
+     "label": {
+      "key": "strategy_plans.places.rivalry",
+      "text": "Rivalry",
+      "text_ar": "شدة المنافسة"
+     }
+    },
+    "state": {
+     "value": "suggested",
+     "label": {
+      "key": "strategy_plans.point_states.suggested",
+      "text": "Suggested",
+      "text_ar": "مقترحة"
+     }
+    },
+    "found_by": "engine",
+    "text": null,
+    "language": null,
+    "said": {
+     "key": "strategy_plans.found.rivals",
+     "text": "Rivals confirmed in the book of companies: 1.",
+     "text_ar": "عدد المنافسين المؤكدين في سجل الشركات: 1."
+    },
+    "says": null,
+    "figures": null,
+    "weight": null,
+    "standing": "inferred",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": null,
+    "decided_at": null,
+    "decided_because": null
+   }
+  ],
+  "withheld": 0,
+  "drawn": {
+   "places": [
+    {
+     "key": "rivalry",
+     "name": {
+      "key": "strategy_plans.places.rivalry",
+      "text": "Rivalry",
+      "text_ar": "شدة المنافسة"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.rivalry",
+      "text": "No rival has been confirmed yet.",
+      "text_ar": "لم يُؤكَّد أي منافس بعد."
+     }
+    },
+    {
+     "key": "entrants",
+     "name": {
+      "key": "strategy_plans.places.entrants",
+      "text": "New entrants",
+      "text_ar": "الداخلون الجدد"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.entrants",
+      "text": "Nobody wrote down who could enter this market and what would stop them.",
+      "text_ar": "لم يسجّل أحد من قد يدخل هذا السوق وما الذي يمنعه."
+     }
+    },
+    {
+     "key": "substitutes",
+     "name": {
+      "key": "strategy_plans.places.substitutes",
+      "text": "Substitutes",
+      "text_ar": "البدائل"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.substitutes",
+      "text": "Nobody wrote down what customers could use in place of what is sold.",
+      "text_ar": "لم يسجّل أحد ما قد يستخدمه العملاء بدلاً مما يُباع."
+     }
+    },
+    {
+     "key": "buyers",
+     "name": {
+      "key": "strategy_plans.places.buyers",
+      "text": "Power of buyers",
+      "text_ar": "قوة المشترين"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.buyers",
+      "text": "How much a few customers carry has not been worked out.",
+      "text_ar": "لم تُحسب حصة كبار العملاء من المبيعات."
+     }
+    },
+    {
+     "key": "suppliers",
+     "name": {
+      "key": "strategy_plans.places.suppliers",
+      "text": "Power of suppliers",
+      "text_ar": "قوة الموردين"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.suppliers",
+      "text": "How much a few suppliers carry has not been worked out.",
+      "text_ar": "لم تُحسب حصة كبار الموردين من المشتريات."
+     }
+    }
+   ],
+   "law": null,
+   "law_place": null
+  }
+ }
+}
