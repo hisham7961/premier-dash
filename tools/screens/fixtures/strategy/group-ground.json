@@ -57,7 +57,8 @@
      7,
      9
     ],
-    "country": "KW"
+    "country": "KW",
+    "is_confirmed": true
    },
    {
     "kind": "both_would_open",
@@ -71,7 +72,8 @@
      7,
      12
     ],
-    "country": "OM"
+    "country": "OM",
+    "is_confirmed": true
    },
    {
     "kind": "same_activity",
@@ -87,7 +89,8 @@
     ],
     "country": null,
     "name": "Cosmetics retail",
-    "name_ar": "بيع مستحضرات التجميل"
+    "name_ar": "بيع مستحضرات التجميل",
+    "is_confirmed": true
    },
    {
     "kind": "same_supply",
@@ -103,7 +106,8 @@
     ],
     "country": null,
     "name": "Bahar Supplies",
-    "name_ar": null
+    "name_ar": null,
+    "is_confirmed": true
    }
   ],
   "not_known": [

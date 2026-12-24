@@ -24,6 +24,8 @@ const STATE_TONES = {
 const PLACE_TONES = { fits: 'positive', too_much: 'danger', blocked: 'danger', not_beside: 'danger', waits_for: 'warning', waits_in_a_circle: 'warning', need_not_known: 'warning' };
 export const toneOf = (state) => STATE_TONES[state] ?? 'neutral';
 export const placeTone = (state) => PLACE_TONES[state] ?? 'neutral';
+/** The word for how an option stands. Without a sum there is nothing it could fit into. */
+export const placeWord = (state, available) => `strategy.group.laid.states.${state === 'fits' && !available ? 'free' : state}`;
 
 /** What a company is called in an answer about several: `scope.companies` of it. */
 export const callsBy = (scope, locale) => (id) => inLocale((scope?.companies ?? []).find((one) => one.id === Number(id)), 'name', locale);

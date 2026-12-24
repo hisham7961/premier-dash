@@ -12,25 +12,22 @@ import { said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** One line of the comparison: `{ draft, approved, says, differs, passages }`. */
+    /** One line of the comparison: `{ draft, approved, others, says, differs, passages }`. */
     line: { type: Object, required: true },
 });
 
 const { t, locale } = useI18n();
-const TONES = { same: 'neutral', differs: 'warning', new: 'info' };
-const name = computed(() => {
-    const { approved } = props.line;
-    if (approved === null) return null;
-    const words = { name: asWritten(inLocale(approved, 'title', locale.value)), date: formatDate(approved.effective_from, locale.value) };
-
-    return t(`legal.lawSearch.beside.${approved.effective_from ? 'approved' : 'approvedNoDay'}`, words);
-});
+const TONES = { same: 'neutral', differs: 'warning', several: 'warning', later: 'warning', new: 'info' };
+const named = (rule, key) => t(`legal.lawSearch.beside.${key}${rule.effective_from ? '' : 'NoDay'}`, { name: asWritten(inLocale(rule, 'title', locale.value)), date: formatDate(rule.effective_from, locale.value) });
+const name = computed(() => (props.line.approved === null ? null : named(props.line.approved, 'approved')));
+const others = computed(() => (props.line.others ?? []).map((rule) => ({ id: rule.version_id, name: named(rule, props.line.approved === null ? 'other' : 'also') })));
 </script>
 
 <template>
   <div class="beside">
     <p class="beside__says"><StatusChip :tone="TONES[line.says.code] ?? 'neutral'" :label="said(line.says, locale)" /></p>
     <p v-if="name" class="beside__rule"><OpenableName :to="{ name: 'legal.rule', params: { version: line.approved.version_id } }">{{ name }}</OpenableName></p>
+    <p v-for="one in others" :key="one.id" class="beside__rule"><OpenableName :to="{ name: 'legal.rule', params: { version: one.id } }">{{ one.name }}</OpenableName></p>
     <Differences v-if="line.differs.length > 0" :differs="line.differs" />
     <FoldedPart v-if="line.passages" :label="t('legal.lawSearch.beside.passages')"><TextComparison :comparison="line.passages" /></FoldedPart>
   </div>

@@ -449,6 +449,7 @@ class _Lists extends StatelessWidget {
     List<String?> about(Json list) => [
       _t(context, 'lists.kinds.${list['kind']}'),
       isolated('${list['address']}'),
+      if (list['finds'] == 'official') _t(context, 'lists.found.official'),
       if (_at(context, list['read_at']) case final date?)
         _t(context, 'lists.readAt', {'date': date}),
       saidOf(strings, list['reason']),

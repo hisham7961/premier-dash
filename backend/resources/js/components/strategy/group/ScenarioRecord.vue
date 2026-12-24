@@ -5,14 +5,13 @@ import CompareTable from '../CompareTable.vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
-import ListNotes from '../../legal/ListNotes.vue';
 import PageSection from '../../PageSection.vue';
 import SaidLines from '../SaidLines.vue';
 import { CASE_FIGURES, callsBy, monthOf, optionAt } from '../../../lib/strategy/group.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { emptyText, isAvailable } from '../../../lib/metric.js';
 import { formatDecimal } from '../../../lib/money.js';
-import { formatFacts } from '../../../lib/format.js';
+import { formatDate, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -22,6 +21,8 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.group.scenario.${key}`, values);
 const called = computed(() => callsBy(props.scope, locale.value));
 
+/** What is over is shown with its state, since nothing of it is in the sum. */
+const STILL_OPEN = ['draft', 'asked'];
 const lines = computed(() => [
     { key: 'need', label: word('need') },
     ...CASE_FIGURES.map(([key, name]) => ({ key, label: t(`strategy.parts.project.figures.${name}`) })),
@@ -30,7 +31,7 @@ const companies = computed(() => props.record.companies_then.map((one) => ({
     ...one, name: called.value(one.company_id),
     things: one.options.map((row) => ({
         key: String(row.option.id), name: row.option.title, to: optionAt({ id: row.option.id, company_id: one.company_id }),
-        note: formatFacts([t(`strategy.parts.project.cases.${row.chosen}`), row.later_months > 0 ? tn('strategy.group.scenario.later', row.later_months) : null].filter(Boolean), locale.value),
+        note: formatFacts([STILL_OPEN.includes(row.option.state) ? null : t(`strategy.group.states.${row.option.state}`), t(`strategy.parts.project.cases.${row.chosen}`), row.later_months > 0 ? tn('strategy.group.scenario.later', row.later_months) : null].filter(Boolean), locale.value),
     })),
     cash: one.cash_now.state === 'told' ? one.cash_now.figure : null,
     months: one.together.map((all) => ({
@@ -48,7 +49,7 @@ const monthColumns = (currency) => [{ key: 'month', label: word('month'), primar
   <SaidLines :said="record.said" />
   <PageSection v-for="one in companies" :key="one.company_id" :title="one.name">
     <div class="then">
-      <p class="then__cash">{{ word('cashNow') }}
+      <p class="then__cash">{{ one.cash ? word('cashOn', { day: formatDate(one.cash.days.end, locale) }) : word('cash') }}
         <template v-if="one.cash?.parts.length > 0"><strong v-for="part in one.cash.parts" :key="part.name"><bdi>{{ part.name }}</bdi> <FigureValue :metric="part.metric" /></strong></template>
         <strong v-else-if="isAvailable(one.cash?.metric)"><FigureValue :metric="one.cash.metric" /></strong>
         <span v-else>{{ isolateFigures(one.cash ? emptyText(one.cash.metric, t('strategy.parts.notKnown'), t, locale) : sentenceOf(one.cash_now.said, locale) ?? t('strategy.parts.notKnown')) }}</span>
@@ -69,7 +70,8 @@ const monthColumns = (currency) => [{ key: 'month', label: word('month'), primar
         </dl>
         <FoldedPart :label="word('byMonth')"><DataTable :columns="monthColumns(all.currency)" :rows="all.rows" :most="12" /></FoldedPart>
       </section>
-      <ListNotes :notes="one.left_out > 0 ? [tn('strategy.group.scenario.leftOut', one.left_out)] : []" />
+      <SaidLines :said="one.together_none" />
+      <SaidLines :said="one.left_out_because" :title="word('leftOut')" />
     </div>
   </PageSection>
 </template>

@@ -22,7 +22,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatFacts, formatNumber } from '../../../lib/format.js';
+import { formatFacts, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { labelOf, pagerOf } from '../../../lib/strategy/markets.js';
 import { sentencesOf } from '../../../lib/strategy/words.js';
@@ -57,6 +57,9 @@ const suggested = computed(() => rows.value.filter(({ state }) => state.value ==
 })));
 const setAside = computed(() => rows.value.filter(({ state }) => state.value === 'set_aside').map((one) => ({ key: one.id, one, name: nameOf(one), to: link(one), quote: one.decided_because, about: [labelOf(one.kind, locale.value)] })));
 
+/** Suggested once, and nothing speaks for them any more. */
+const gone = computed(() => rows.value.filter(({ state }) => state.value === 'gone').map((one) => ({ key: one.id, one, name: nameOf(one), to: link(one), about: [labelOf(one.kind, locale.value), ...sentencesOf(one.because, locale.value)] })));
+
 /** Followed ones under their region; a segment and an online market belong to none. */
 const groups = computed(() => {
     const all = new Map();
@@ -73,7 +76,7 @@ const columns = computed(() => [
     { key: 'name', label: t('strategy.markets.ranking.market'), primary: true, prose: true }, { key: 'relation', label: t('strategy.markets.ranking.relation'), prose: true },
     { key: 'facts', label: word('facts'), numeric: true }, { key: 'gaps', label: t('strategy.markets.pages.gaps'), numeric: true },
 ]);
-const about = (one) => formatFacts([labelOf(one.kind, locale.value), one.parent ? word('within', { name: asWritten(nameOf(one.parent)) }) : null, one.buyers ? labelOf(one.buyers, locale.value) : null, one.is_left_out_by_the_profile ? word('leftOut') : null], locale.value);
+const about = (one) => formatFacts([labelOf(one.kind, locale.value), one.parent ? word('within', { name: asWritten(nameOf(one.parent)) }) : null, one.buyers ? labelOf(one.buyers, locale.value) : null, one.is_left_out_by_the_profile ? word('leftOut') : one.left_out.length > 0 ? word('leftOutIn', { places: formatList(one.left_out.map(nameOf), locale.value) }) : null], locale.value);
 
 const any = computed(() => ({ value: '', label: t('strategy.markets.any') }));
 /** The regions of what is shown, and the one chosen, whose name left with the others. */
@@ -116,7 +119,7 @@ const more = computed(() => [
       </FirstFew>
     </CenterRegion>
 
-    <CenterRegion :title="word('followed')" :subtitle="meta?.official_is_off_because ? word('officialOff') : null" :resource="resource">
+    <CenterRegion :title="word('followed')" :subtitle="meta?.official_is_off_because ? word('officialOff') : null" :resource="resource" :withheld="(answer) => answer.meta.withheld">
       <div v-if="groups.length > 0" class="regions">
         <section v-for="group in groups" :key="group.key">
           <h3><bdi>{{ group.name }}</bdi> <span>{{ isolateFigures(tn('strategy.markets.list.count', group.rows.length)) }}</span></h3>
@@ -130,6 +133,7 @@ const more = computed(() => [
       </div>
       <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton></NothingYet>
       <FoldedPart v-if="setAside.length > 0" :label="tn('strategy.markets.list.setAside', setAside.length)"><RowList :rows="setAside" /></FoldedPart>
+      <FoldedPart v-if="gone.length > 0" :label="tn('strategy.markets.list.gone', gone.length)"><RowList :rows="gone" /></FoldedPart>
       <TablePager v-if="pager" :meta="pager" :per-page-options="[50]" @page="set({ page: $event })" />
     </CenterRegion>
     <LegalDialog :dialog="dialog" />

@@ -71,6 +71,25 @@ final class GroupRecordsTest extends TestCase
     }
 
     #[Test]
+    public function what_several_companies_have_with_one_another_is_in_the_trail_for_whoever_holds_them_all(): void
+    {
+        $id = $this->write('collaboration', ['about' => 'supply', 'purpose' => 'Buy together', 'sides' => [['company_id' => $this->ours->id], ['company_id' => $this->twoBooks->id]]])->assertCreated()->json('data.id');
+        $this->postJson($this->group("records/{$id}/state"), ['to' => 'under_review', 'version' => 1])->assertOk();
+        [$one, $two] = [$this->ask($this->ours, self::stated('100', 'KWD')), $this->ask($this->twoBooks, self::stated('100', 'KWD'))];
+        $tie = $this->postJson($this->group('capital/ties'), ['option_id' => $one->id, 'other_option_id' => $two->id, 'kind' => 'conflicts', 'because' => 'x', 'language' => 'en'])->assertCreated()->json('data.id');
+        $this->deleteJson($this->group("capital/ties/{$tie}"), ['because' => 'x'])->assertOk();
+        $read = fn (array $books): array => array_count_values(array_column($this->actingAs($this->userWith([P::ADMIN_VIEW, P::ADMIN_VIEW_AUDIT_LOG], $books))->getJson('/api/v1/admin/audit-log?per_page=100')->assertOk()->json('data'), 'action'));
+        $shared = ['strategy.group.written', 'strategy.group.under_review', 'strategy.capital_tie.said', 'strategy.capital_tie.taken_back'];
+
+        $alone = $read([$this->books['ours']->id]);
+        $this->assertSame([], array_intersect_key($alone, array_flip($shared)));
+        // What its own option went through is still there.
+        $this->assertSame(1, $alone['strategy.capital_option.asked']);
+        $both = $read([$this->books['ours']->id, $this->books['gulf']->id, $this->books['riyadh']->id]);
+        $this->assertSame([2, 2, 2, 2], array_map(static fn (string $act): int => $both[$act] ?? 0, $shared));
+    }
+
+    #[Test]
     public function what_rests_on_figures_needs_the_right_to_them(): void
     {
         $id = $this->write('comparison', ['currency' => 'KWD'])->assertCreated()->json('data.id');

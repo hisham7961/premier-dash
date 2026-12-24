@@ -85,15 +85,19 @@ final readonly class StageApproval implements ApprovedRecord, HearsItIsNotAskedA
         $version = $record->paperVersion()->withoutGlobalScopes()->first();
         $newest = $record->paper_version_id === null ? null : $this->stages->version($one);
         $law = $this->law->standing($one);
+        // Work begins on the yes to a paper, so the paper is asked again on the day it begins.
+        $begins = $record->to_stage === StrategyOpportunity::IN_PROGRESS && $record->from_stage !== StrategyOpportunity::IN_PROGRESS;
+        $under = $version ?? ($begins ? $this->stages->version($one) : null);
 
         return array_keys(array_filter([
             'not_waiting' => $record->state !== StrategyOpportunityMove::WAITING || $record->round !== $one->round,
             'part_not_shown' => $law->state === LegalStanding::NOT_PERMITTED || ! $this->score->mayRead($by, (int) $company->id, array_values(array_unique([...$one->needs, ...$record->needs, ...$version?->needs ?? []]))),
             'written_on_an_older_one' => $version !== null && ((int) $newest?->id !== (int) $version->id || PaperDesk::digest($version, (int) $version->version) !== $version->digest),
+            'lacks_yes_stands' => $begins && ! $this->stages->yesStands($one, $this->clock->today($company)->toDateString()),
             'something_is_lacking' => $version !== null && $version->gaps !== [],
             'law_blocks_it' => $law->state === LegalStanding::BLOCKED,
-            'law_is_read_otherwise_now' => $version !== null && $law->state !== LegalStanding::NOT_PERMITTED && $law->state !== LegalStanding::BLOCKED && ($version->law['digest'] ?? null) !== WhatAPaperShows::digestOf($law),
-            'evidence_corrected' => in_array(EvidenceDesk::CORRECTED, $version === null ? $this->evidence->staleUnder($one) : [...$this->evidence->staleUnder($one), ...$this->evidence->staleUnder($version)], true),
+            'law_is_read_otherwise_now' => $under !== null && $law->state !== LegalStanding::NOT_PERMITTED && $law->state !== LegalStanding::BLOCKED && ($under->law['digest'] ?? null) !== WhatAPaperShows::digestOf($law),
+            'evidence_corrected' => in_array(EvidenceDesk::CORRECTED, $under === null ? $this->evidence->staleUnder($one) : [...$this->evidence->staleUnder($one), ...$this->evidence->staleUnder($under)], true),
             'left_out_by_the_profile' => WhyUs::leftOutBy($this->knowledge->of($company), $one->country, $one->titled['en'] ?? '', $one->titled['ar'] ?? '') !== null,
             'its_day_is_over' => $record->due_on !== null && $record->due_on->toDateString() < $this->clock->today($company)->toDateString(),
         ]));

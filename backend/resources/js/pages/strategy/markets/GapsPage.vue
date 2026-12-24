@@ -73,7 +73,7 @@ const enter = () => dialog.ask(forms.enterGap((body) => center.post('/market-gap
           <UiField :label="t('strategy.markets.form.offer')" for-id="gaps-offer"><UiSelect id="gaps-offer" :options="[any, ...choices.offers.value]" :model-value="filters.offer" @update:model-value="set({ offer: $event })" /></UiField>
         </template>
       </FilterBar>
-      <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource">
+      <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource" :withheld="(answer) => answer.meta.withheld">
         <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows">
           <template #cell-subject="{ row }"><span class="named"><OpenableName :to="{ path: '/strategy/gaps', query: { ...route.query, gap: row.id } }"><bdi>{{ inLocale(row, 'subject', locale) }}</bdi></OpenableName><small>{{ isolateFigures(about(row)) }}</small></span></template>
           <template #cell-asked="{ row }">{{ isolateFigures(first(row.asked)) }}</template>

@@ -31,6 +31,7 @@ final readonly class MarketAnswer
     public function market(StrategyMarket $market, Knowledge $who, User $reader): array
     {
         $relation = $this->book->relation($who, $market);
+        $leftOut = $this->book->leftOut($who, $market);
 
         return [
             ...$this->short($market),
@@ -39,7 +40,7 @@ final readonly class MarketAnswer
             'parent' => $market->parent === null ? null : $this->short($market->parent), 'buyers' => $market->buyers === null ? null : self::coded('buyers', $market->buyers),
             'models' => array_map(static fn (string $one): array => self::coded('models', $one), $market->models), 'offer_keys' => $market->offer_keys,
             'found_by' => self::coded('found_by', $market->found_by), 'because' => WithReasons::for($market->because, $reader, (int) $market->legal_entity_id),
-            'is_left_out_by_the_profile' => $market->country !== null && $this->book->isLeftOut($who, $market->country),
+            'is_left_out_by_the_profile' => $leftOut !== [] && $leftOut === $this->book->placesOf($market), 'left_out' => array_map($this->places->told(...), $leftOut),
             'official' => [
                 'state' => $market->look_state === null ? null : self::coded('look_states', $market->look_state), 'at' => $market->looked_at?->toIso8601String(),
                 'reason' => $market->look_reason === null ? null : self::whyNotRead($market->look_reason),
@@ -69,8 +70,11 @@ final readonly class MarketAnswer
         ];
     }
 
-    /** @return array<string, mixed> */
-    public function entry(StrategyMarketEntry $entry): array
+    /**
+     * @param  list<array<string, mixed>>  $inTheWay  what keeps a paper that was called ready from being decided on now
+     * @return array<string, mixed>
+     */
+    public function entry(StrategyMarketEntry $entry, array $inTheWay = []): array
     {
         $newest = $entry->newest;
         $base = $newest->figures['cases']['base']['figures'];
@@ -80,7 +84,7 @@ final readonly class MarketAnswer
             'currency' => $newest->figures['currency'], 'months' => $newest->figures['months'], 'starts_on' => $newest->figures['starts_on'],
             'told' => array_map(static fn (string $one): mixed => $base[$one] ?? null, array_combine($of = ['lowest_cash', 'net_cash', 'break_even_month', 'payback_months', 'npv'], $of)),
             'asks_open' => count(array_filter($newest->asks, static fn (array $one): bool => $one['state'] === 'open')),
-            'started_by' => $entry->startedBy?->name, 'changed_at' => $newest->created_at->toIso8601String(), ...self::decided($entry),
+            'in_the_way' => $entry->state === StrategyMarketEntry::READY ? $inTheWay : [], 'started_by' => $entry->startedBy?->name, 'changed_at' => $newest->created_at->toIso8601String(), ...self::decided($entry),
         ];
     }
 

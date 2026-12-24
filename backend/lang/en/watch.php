@@ -29,7 +29,7 @@ return [
     'growing_line' => [
         'title' => ':what :name grows by :percent and is still small',
         'body' => ':is against :was in the days before. It carried :share of the sales then.',
-        'method' => 'Confirmed orders without tax from :from to :to against the same number of days before. Told of lines that grew by :limit or more while they are still a small part of the sales.',
+        'method' => 'Confirmed orders without tax from :from to :to against the same number of days before. Told of lines that grew by :limit or more while they are still a small part of the sales, and that grew so without their largest order as well.',
         'action' => 'Decide whether this growth is worth stock, attention or money, before it is served by somebody else.',
     ],
     'bought_together' => [

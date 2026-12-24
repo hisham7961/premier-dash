@@ -68,7 +68,7 @@ final readonly class CommonGround
      * Who the company deals with or competes with, by where they can be told apart in public: their own site, their
      * page on a network, a public number. Never by a name.
      *
-     * @return array<string, array{name: string, name_ar: ?string, roles: list<string>}>
+     * @return array<string, array{name: string, name_ar: ?string, roles: array<string, bool>}> each role with whether somebody confirmed it
      */
     private static function partiesOf(): array
     {
@@ -84,7 +84,13 @@ final readonly class CommonGround
             }
 
             foreach (array_filter($marks) as $mark) {
-                $known[$mark] = ['name' => $party->name, 'name_ar' => $party->name_ar, 'roles' => array_values(array_unique([...$known[$mark]['roles'] ?? [], ...$party->roles->pluck('role')->all()]))];
+                $roles = $known[$mark]['roles'] ?? [];
+
+                foreach ($party->roles as $its) {
+                    $roles[$its->role] = ($roles[$its->role] ?? false) || $party->state === StrategyParty::CONFIRMED;
+                }
+
+                $known[$mark] = ['name' => $party->name, 'name_ar' => $party->name_ar, 'roles' => $roles];
             }
         }
 
@@ -151,7 +157,7 @@ final readonly class CommonGround
     }
 
     /**
-     * @param  array<int, array<string, array{name: string, name_ar: ?string, roles: list<string>}>>  $parties
+     * @param  array<int, array<string, array{name: string, name_ar: ?string, roles: array<string, bool>}>>  $parties
      * @return list<array<string, mixed>>
      */
     private static function people(array $parties): array
@@ -167,14 +173,18 @@ final readonly class CommonGround
         foreach ($byMark as $in) {
             $first = $in[array_key_first($in)];
             $named = ['name' => $first['name'], 'name_ar' => $first['name_ar']];
-            $sells = array_keys(array_filter($in, static fn (array $one): bool => array_intersect($one['roles'], self::SUPPLY) !== []));
-            $rivals = array_keys(array_filter($in, static fn (array $one): bool => in_array(PartyRole::COMPETITOR, $one['roles'], true)));
+            $sells = array_keys(array_filter($in, static fn (array $one): bool => array_intersect_key($one['roles'], array_flip(self::SUPPLY)) !== []));
+            $rivals = array_keys(array_filter($in, static fn (array $one): bool => isset($one['roles'][PartyRole::COMPETITOR])));
+            // Sure only where somebody confirmed it in every company it is told of.
+            $isSure = static fn (array $ids, array $roles): bool => array_filter($ids, static fn (int $id): bool => ! in_array(true, array_intersect_key($in[$id]['roles'], array_flip($roles)), true)) === [];
+            $sellsSurely = $isSure($sells, self::SUPPLY);
+            $rivalsSurely = $isSure($rivals, [PartyRole::COMPETITOR]);
 
-            count($sells) < 2 || $found[] = self::finding('same_supply', $sells, null, $named);
-            count($rivals) < 2 || $found[] = self::finding('same_rival', $rivals, null, $named);
+            count($sells) < 2 || $found[] = self::finding('same_supply', $sells, null, $named, $sellsSurely);
+            count($rivals) < 2 || $found[] = self::finding('same_rival', $rivals, null, $named, $rivalsSurely);
 
             if ($sells !== [] && $rivals !== [] && count(array_unique([...$sells, ...$rivals])) > 1) {
-                $found[] = self::finding('supplies_one_rivals_other', array_values(array_unique([...$sells, ...$rivals])), null, [...$named, 'supplies' => $sells, 'rivals' => $rivals]);
+                $found[] = self::finding('supplies_one_rivals_other', array_values(array_unique([...$sells, ...$rivals])), null, [...$named, 'supplies' => $sells, 'rivals' => $rivals], $sellsSurely && $rivalsSurely);
             }
         }
 
@@ -185,13 +195,14 @@ final readonly class CommonGround
     /**
      * @param  list<int>  $ids
      * @param  array<string, mixed>  $more
+     * @param  bool  $isConfirmed  whether it rests only on what somebody approved or confirmed
      * @return array<string, mixed>
      */
-    private static function finding(string $kind, array $ids, ?string $country, array $more = []): array
+    private static function finding(string $kind, array $ids, ?string $country, array $more = [], bool $isConfirmed = true): array
     {
         sort($ids);
 
-        return ['kind' => $kind, 'reads_as' => self::READS_AS[$kind], 'said' => Said::of('strategy_group.ground.'.$kind), 'company_ids' => $ids, 'country' => $country, ...$more];
+        return ['kind' => $kind, 'reads_as' => self::READS_AS[$kind], 'said' => Said::of('strategy_group.ground.'.($isConfirmed ? '' : 'not_confirmed.').$kind), 'is_confirmed' => $isConfirmed, 'company_ids' => $ids, 'country' => $country, ...$more];
     }
 
     /** What each may turn out to be. None of them is settled by being found. */

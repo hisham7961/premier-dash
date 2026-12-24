@@ -62,6 +62,11 @@ return [
         'same_supply' => 'These companies buy from the same supplier.',
         'same_rival' => 'These companies have the same competitor.',
         'supplies_one_rivals_other' => 'One party supplies one of these companies and competes with another.',
+        'not_confirmed' => [
+            'same_supply' => 'These companies seem to buy from the same supplier. Not every one of them has confirmed it.',
+            'same_rival' => 'These companies seem to have the same competitor. Not every one of them has confirmed it.',
+            'supplies_one_rivals_other' => 'One party seems to supply one of these companies and to compete with another. Not all of this is confirmed.',
+        ],
     ],
 
     'capital' => [
@@ -78,6 +83,14 @@ return [
         'asked_for' => 'Capital asked for',
         'options_asked' => 'Options asked for',
         'several_currencies' => 'The options are in several currencies, so they are not added here.',
+        'counted_once' => 'Some of these are one investment written down more than once. It is counted once, and not at all where it already went ahead.',
+        'one_with_two_amounts' => 'One investment is written down more than once with different amounts, so there is no sum here.',
+        'not_all_together' => 'Some of these do not go together or are one or the other, so there is no sum here.',
+        'nothing_in_its_way' => 'Nothing stands in its way. No sum was named, so whether there is enough for it is not told.',
+        'beside_what_went_ahead' => [
+            'counted_with' => 'It is the same investment as an option that already went ahead, so nothing more is taken for it.',
+            'not_beside' => 'It cannot stand beside an option that already went ahead.',
+        ],
         'may_be' => [
             'one_investment' => 'These two may be one investment written down twice: same country, same kind of business.',
             'undoes' => 'One of these starts what the other one stops, in the same country.',
@@ -113,6 +126,16 @@ return [
     'scenario' => [
         'beside' => 'Each company is shown by itself. What would come of a choice in one company is never added to another.',
         'no_such_case' => 'The plan of this option does not say how this case would go.',
+        'not_both' => 'There is no sum here, because these two do not go together: “:title” and “:other”.',
+        'left_out' => [
+            'went_ahead' => '“:title” already went ahead. What was paid for it may be out of the cash already.',
+            'turned_down' => '“:title” was turned down.',
+            'withdrawn' => '“:title” was taken back.',
+            'no_plan' => '“:title” has only an amount and no plan by months.',
+            'not_this_case' => 'The plan of “:title” does not say how the chosen case would go.',
+            'counted_with' => '“:title” is the same investment as “:other” and is counted there.',
+            'is_there_already' => '“:title” is the same investment as “:other”, which already went ahead.',
+        ],
     ],
 
     'collaboration' => ['signs_nothing' => 'This is a record of what these companies think of doing together. It signs nothing and tells nobody outside.'],

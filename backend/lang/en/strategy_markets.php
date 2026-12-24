@@ -20,6 +20,7 @@ return [
         'parent_not_found' => 'The market it should belong to is not there.',
         'market_is_there' => 'This market is on the list already.',
         'market_not_found' => 'There is no such market.',
+        'figures_not_known' => 'What it comes to cannot be worked out, because an amount or an exchange rate is missing.',
         'market_is_set_aside' => 'This market was set aside. Follow it first.',
         'is_in_the_profile' => 'The company sells there, as its profile says. Change the profile first.',
         'only_a_country_has_official_numbers' => 'Official numbers are read for a country, and not for a part of one.',
@@ -51,6 +52,8 @@ return [
         'left_out_by_the_profile' => 'The profile of the company leaves this market out.',
         'no_worse_case' => 'The plan has no worse case yet.',
         'ask_open' => 'Something it takes is not settled yet.',
+        'price_needs_what_was_priced' => 'Say what was priced: the goods by name, one of our offers, or what the price is for.',
+        'no_rates_of_its_own' => 'No books of the company say at which rates currencies are turned. Write every line in the currency of the plan.',
     ],
     'because' => [
         'in_the_profile' => 'The profile of the company names it.',
@@ -60,6 +63,9 @@ return [
         'same_region' => 'It belongs to :region like :country, where the company is or wants to be.',
         'seen_in_public' => 'Seen in public in what the company watches, over the last :days days: :count.',
         'marketplace' => 'Others sell on :who, and the company does not name it as a channel.',
+        'was_in_the_profile' => 'The profile of the company named it before, and does not name it now.',
+        'no_longer' => 'What spoke for it before no longer holds.',
+        'left_out' => 'The profile of the company leaves it out.',
     ],
     'has_to_hold' => [
         'somebody_asks_for_it' => 'Somebody there asks for what the company offers.',
@@ -68,6 +74,7 @@ return [
         'law_allows_it' => 'The law of the place allows it. The compliance center does not know it in full yet.',
         'law_blocker_is_settled' => 'What blocks it in the compliance center is settled.',
         'there_is_room' => 'There is room beside those who sell there. Nobody has counted them yet.',
+        'there_is_room_withheld' => 'There is room beside those who sell there. A count is on record, and is only shown to whoever may read it.',
     ],
     'not_compared' => [
         'nobody_wrote_it' => 'Nobody wrote it down for this market yet.',
@@ -77,6 +84,9 @@ return [
         'no_rate' => 'There is no exchange rate for :currency.',
         'no_offer' => 'The profile of the company names no offer yet.',
         'no_demand_seen' => 'Nobody wrote down yet what people there ask for.',
+        'withheld' => 'It is on record, and is only shown to whoever may read it.',
+        'nobody_said_what' => 'Nobody said what it counts, so it cannot be laid beside another number.',
+        'no_rate_of_ours' => 'No books of the company say at which rate :currency is turned.',
     ],
     'comparison' => [
         'name' => 'How markets stand to each other',
@@ -124,6 +134,7 @@ return [
         'suggested' => 'Suggested',
         'followed' => 'Followed',
         'set_aside' => 'Set aside',
+        'gone' => 'No longer suggested',
     ],
     'relations' => [
         'present' => 'The company sells there',
@@ -276,6 +287,13 @@ return [
         'budget' => 'the budget',
         'working_capital' => 'the working capital',
     ],
+    'law' => [
+        'in_country' => ':country: :text',
+        'not_known_in' => 'Nobody has looked into it.',
+        'blocked_in' => 'Something on record stands in the way.',
+        'of_the_country' => 'This is known for :country. Nobody has looked into :area by itself.',
+        'no_country' => 'No country is named for this market.',
+    ],
     'holds_back' => [
         'law_blocks_it' => 'Something in the compliance center blocks it.',
         'law_not_known' => 'What the law asks for there is not known in full.',
@@ -292,6 +310,14 @@ return [
         'rests_on_assumptions' => 'Lines that are assumed: :count of :of.',
         'profile_is_newer' => 'The profile of the company has changed since this was written.',
         'law_is_read_otherwise_now' => 'What the compliance center holds has changed since this was written.',
+        'law_blocks_it_in' => 'Something in the compliance center blocks it in :country.',
+        'law_not_known_in' => 'What the law asks for in :country is not known in full.',
+        'law_of_no_country' => 'No country is named for this market, so nobody can look up what the law asks for.',
+        'law_of_the_area' => 'What the law asks for in :country is known. Nobody has looked into :area by itself.',
+        'left_out_by_the_profile_in' => 'The profile of the company leaves :country out.',
+        'market_is_set_aside' => 'The market was set aside. Follow it first.',
+        'figures_not_known' => 'What it comes to cannot be worked out, because an amount or an exchange rate is missing.',
+        'limit_not_compared' => 'Nobody can say whether it stays within :limit in the profile, because an amount or an exchange rate is missing.',
     ],
     'gap_kinds' => [
         'asked_for' => 'Asked for, and we have nothing like it',
@@ -308,6 +334,7 @@ return [
         'suggested' => 'Suggested',
         'confirmed' => 'Confirmed',
         'set_aside' => 'Set aside',
+        'gone' => 'No longer seen',
     ],
     'gaps' => [
         'people_ask' => 'Asked for in :market. Entries: :count, sources: :sources.',
@@ -329,6 +356,10 @@ return [
         'may_be_on_its_way' => 'It may be on its way already.',
         'from_the_books' => 'It comes from the books of the company.',
         'somebody_says' => 'One person of the company says so.',
+        'so_many_counted' => 'Competitors counted there: :count. What was counted: :what.',
+        'count_is_withheld' => 'Who offers it there was counted, and the count is only shown to whoever may read it.',
+        'long_ago' => 'It was last seen on :day, more than a year ago.',
+        'cause_is_gone' => 'What it was found in no longer shows it.',
     ],
     'roles' => [
         'supplier' => 'Supplier',
@@ -389,6 +420,7 @@ return [
         'nothing_yet' => 'No market is on the list yet.',
         'so_many_markets' => ':suggested wait for a look, :followed are followed.',
         'so_many_gaps' => ':count wait for a look.',
+        'all_withheld' => 'Markets are on the list, and are only shown to whoever may read them.',
     ],
     'waits' => [
         'market' => 'Is :market worth a look?',
@@ -405,6 +437,7 @@ return [
         'market' => 'New market worth a look: :market',
         'gap' => 'New gap in the market: :what',
         'entry' => 'Ready to be decided on: :what',
+        'entry_held' => 'Marked as ready, and something is in the way now: :what',
     ],
     'portfolio' => [
         'followed' => 'Markets followed',

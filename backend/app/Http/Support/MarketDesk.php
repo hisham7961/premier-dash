@@ -7,12 +7,13 @@ namespace App\Http\Support;
 use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Markets\LawOfMarkets;
 use App\Domain\Strategy\Markets\MarketBook;
+use App\Domain\Strategy\Markets\MarketLaw;
 use App\Domain\Strategy\Markets\PartnerDesk;
 use App\Domain\Strategy\Markets\PlaceBook;
 use App\Domain\Strategy\Markets\SameThing;
 use App\Domain\Strategy\Ports\LegalStanding;
-use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Http\Requests\Strategy\Markets\AskMarketsRequest;
@@ -33,7 +34,7 @@ use Illuminate\Support\Collection;
 final readonly class MarketDesk
 {
     public function __construct(
-        private CompanyKnowledge $knowledge, private EntityClock $clock, private ReadsTheLaw $law, private MarketBook $book, private PlaceBook $places, private EvidenceDesk $evidence,
+        private CompanyKnowledge $knowledge, private EntityClock $clock, private LawOfMarkets $law, private MarketBook $book, private PlaceBook $places, private EvidenceDesk $evidence,
     ) {}
 
     public function knows(LegalEntity $company, Request $request): Knowledge
@@ -66,10 +67,14 @@ final readonly class MarketDesk
         return PartnerDesk::all()->with(['roles', 'decidedBy'])->findOrFail($id);
     }
 
-    /** What the compliance center holds of the place of a market, for whoever may read it. A market without a country has none. */
-    public function lawOf(LegalEntity $company, StrategyMarket $market, ?string $activity = null): LegalStanding
+    /**
+     * What the compliance center holds of the places of a market, for whoever may read it.
+     *
+     * @param  \ArrayObject<string, LegalStanding>|null  $read  {@see LawOfMarkets::of()}
+     */
+    public function lawOf(Knowledge $who, StrategyMarket $market, ?string $activity = null, ?\ArrayObject $read = null): MarketLaw
     {
-        return $market->country === null ? new LegalStanding(LegalStanding::NOT_RESEARCHED) : $this->law->standing($company, $market->country, $activity);
+        return $this->law->of($who, $market, $activity, $read);
     }
 
     /**
@@ -97,7 +102,7 @@ final readonly class MarketDesk
 
                 return $any;
             }))
-            ->orderByRaw("case state when 'followed' then 0 when 'suggested' then 1 else 2 end")->orderBy('id')->limit(500)->get()
+            ->orderByRaw("case state when 'followed' then 0 when 'suggested' then 1 when 'set_aside' then 2 else 3 end")->orderBy('id')->limit(500)->get()
             ->filter(fn (StrategyMarket $one): bool => (! isset($by['relation']) || $this->book->relation($who, $one) === $by['relation'])
                 && (! isset($by['region']) || ($one->country !== null && $this->places->region($one->country)?->code === $by['region']))
                 && (! isset($by['words']) || $this->isNamed($one, $by['words']))

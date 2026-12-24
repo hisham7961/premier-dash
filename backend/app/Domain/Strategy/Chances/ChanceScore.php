@@ -77,7 +77,7 @@ final class ChanceScore
         // Somebody who may not read the law changed something: what is on record of it stands as it was.
         $isHidden = $law->state === LegalStanding::NOT_PERMITTED;
         $stale = $this->evidence->staleUnder($one);
-        [$finance, $tooDear] = self::finance($who, $says['cost'] ?? null, $paper);
+        [$finance, $tooDear] = self::finance($who, $says, $paper);
         $inputs = [
             'demand' => self::demand($says['demand'] ?? null, $signs->all()),
             'fit' => $why === [] ? self::missing($who->isWritten() ? 'no_fit' : 'no_profile') : self::known((string) min(100, 50 + 25 * (count($why) - 1)), array_merge(...array_column($why, 'needs'))),
@@ -96,6 +96,7 @@ final class ChanceScore
             'risk' => self::risk($says['risks'] ?? null),
             'evidence' => self::evidence($signs->all(), $one->reviews()->whateverItNeeds()->count(), $stale),
         ];
+        $isHidden || $inputs['law']['digest'] = WhatAPaperShows::digestOf($law);
         $leftOut = WhyUs::leftOutBy($who, $one->country, $one->titled['en'] ?? '', $one->titled['ar'] ?? '');
         $blockers = array_values(array_filter([
             $leftOut === null ? null : self::blocker('left_out', $leftOut->needs, ['name' => array_map(strval(...), WhyUs::named($leftOut))]),
@@ -153,8 +154,8 @@ final class ChanceScore
             return self::answered($said, self::LEVELS, 'nobody_said');
         }
 
-        // Only what others bought, or asked for, shows demand. A supplier that is late does not.
-        $shows = array_filter($signs, static fn (StrategyOpportunitySign $one): bool => preg_match('/^(growing_|bought_together|upcoming_renewals|important_customers|customer_inactivity|outside_markets)/', $one->finder) === 1);
+        // Only what others bought, or asked for, shows demand. A supplier that is late does not, nor a customer who stopped.
+        $shows = array_filter($signs, static fn (StrategyOpportunitySign $one): bool => preg_match('/^(growing_|bought_together|upcoming_renewals|outside_markets)/', $one->finder) === 1);
         usort($shows, static fn (StrategyOpportunitySign $a, StrategyOpportunitySign $b): int => (int) self::STRENGTH[$b->strength] <=> (int) self::STRENGTH[$a->strength]);
 
         return $shows === [] ? self::missing('no_demand') : self::known(self::STRENGTH[$shows[0]->strength], $shows[0]->needs);
@@ -176,6 +177,10 @@ final class ChanceScore
             return self::missing(isset($value['low'], $cost['low']) ? 'two_currencies' : 'no_value_or_cost', $needs);
         }
 
+        if (! self::overTheSameTime($value, $cost)) {
+            return self::missing('two_periods', $needs);
+        }
+
         // The least it may bring against the most it may cost: what is hoped for ranks nothing.
         $most = $cost['high'] ?? $cost['low'];
 
@@ -183,9 +188,16 @@ final class ChanceScore
             : self::known(self::within(bcmul(bcdiv(bcsub($value['low'], $most, 3), $most, 8), '100', 4)), [...$needs, ...$value['needs'] ?? [], ...$cost['needs'] ?? []]);
     }
 
-    /** @return array{0: array<string, mixed>, 1: array<string, mixed>|null} */
-    private static function finance(Knowledge $who, ?array $cost, ?StrategyPaperVersion $paper): array
+    /** What it may bring and what it may cost are told over as many months, or neither names any. */
+    private static function overTheSameTime(array $value, array $cost): bool
     {
+        return (int) ($value['over_months'] ?? 0) === (int) ($cost['over_months'] ?? 0);
+    }
+
+    /** @return array{0: array<string, mixed>, 1: array<string, mixed>|null} */
+    private static function finance(Knowledge $who, array $says, ?StrategyPaperVersion $paper): array
+    {
+        $cost = $says['cost'] ?? null;
         $budget = array_values(array_filter($who->limits(), static fn ($one): bool => is_array($one->value) && $one->value['kind'] === 'budget' && isset($one->value['amount'])))[0] ?? null;
         $most = $paper?->figures['needed'] ?? (isset($cost['low']) ? ['amount' => $cost['high'] ?? $cost['low'], 'currency' => $cost['currency']] : null);
         $needs = [Permissions::STRATEGY_VIEW_FINANCE, ...$budget?->needs ?? [], ...$cost['needs'] ?? [], ...$paper?->needs ?? []];
@@ -199,6 +211,11 @@ final class ChanceScore
         }
 
         $isOver = bccomp($most['amount'], $budget->value['amount'], 3) > 0;
+
+        // What a part of the time costs may be above the budget already, and is never shown to be within it.
+        if (! $isOver && ($paper?->figures['needed'] ?? null) === null && isset($says['value']['low']) && ! self::overTheSameTime($says['value'], $cost)) {
+            return [self::missing('two_periods', $needs), null];
+        }
 
         return [
             self::known($isOver ? '0' : (bccomp(bcmul($most['amount'], '2', 3), $budget->value['amount'], 3) > 0 ? '50' : '100'), $needs),

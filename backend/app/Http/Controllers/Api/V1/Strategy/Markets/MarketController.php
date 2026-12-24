@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Markets;
 
+use App\Domain\Strategy\Markets\EntryDesk;
 use App\Domain\Strategy\Markets\MarketBook;
 use App\Domain\Strategy\Markets\MarketComparison;
 use App\Domain\Strategy\Markets\MarketFacts;
@@ -51,7 +52,7 @@ final class MarketController extends Controller
                 ...$this->answer->market($one, $who, MarketDesk::reader($request)), 'facts' => $facts[$one->id] ?? 0, 'gaps' => $gaps[$one->id] ?? 0,
             ])->values(),
             'meta' => [
-                'total' => $all->count(), 'page' => $page, 'pages' => max(1, (int) ceil($all->count() / self::PER_PAGE)), 'readiness' => $who->isReadyFor(Purpose::MARKET),
+                'withheld' => StrategyMarket::query()->count() !== StrategyMarket::query()->whateverItNeeds()->count(), 'total' => $all->count(), 'page' => $page, 'pages' => max(1, (int) ceil($all->count() / self::PER_PAGE)), 'readiness' => $who->isReadyFor(Purpose::MARKET),
                 'official_is_off_because' => ($why = $official->whyNot()) === null ? null : MarketAnswer::whyNotRead($why),
             ],
         ]);
@@ -119,20 +120,24 @@ final class MarketController extends Controller
     private function whole(Request $request, LegalEntity $entity, Knowledge $who, int $id): array
     {
         $market = $this->desk->market($id);
-        $law = $this->desk->lawOf($entity, $market);
-        $numbers = app(MarketFacts::class)->newest([$id])[$id] ?? [];
+        $read = new \ArrayObject;
+        $law = $this->desk->lawOf($who, $market, read: $read)->whole;
+        $numbers = app(MarketFacts::class)->newest($who, [$id])[$id] ?? [];
+        $withheld = app(MarketFacts::class)->withheld([$id])[$id] ?? [];
 
         return [
             ...$this->answer->market($market, $who, MarketDesk::reader($request)),
-            'numbers' => array_map(static fn (string $measure, Collection $facts): array => [
+            'numbers' => collect($numbers)->flatMap(static fn (array $things, string $measure): array => array_map(static fn (Collection $facts): array => [
                 'measure' => MarketAnswer::coded('measures', $measure), 'sources_disagree' => $facts->count() > 1, 'facts' => $facts->map(MarketAnswer::fact(...))->all(),
-            ], array_keys($numbers), $numbers),
+            ], $things))->values()->all(),
+            'withheld' => $withheld !== [],
             'topics' => app(MarketFacts::class)->current()->where('strategy_market_id', $id)->toBase()->selectRaw('topic, count(*) as facts, max(seen_on)::text as seen_on')->groupBy('topic')->orderBy('topic')->get()
                 ->map(static fn (object $one): array => ['topic' => MarketAnswer::coded('topics', $one->topic), 'facts' => (int) $one->facts, 'seen_on' => $one->seen_on])->all(),
-            'law' => $market->country === null ? null : $law,
-            'has_to_hold' => app(MarketComparison::class)->hasToHold($market, $law, $numbers),
-            'gaps' => StrategyMarketGap::query()->where('strategy_market_id', $id)->where('state', '!=', StrategyMarketGap::SET_ASIDE)->count(),
-            'entries' => StrategyMarketEntry::query()->with(['market.place', 'newest', 'startedBy', 'decidedBy'])->where('strategy_market_id', $id)->orderByDesc('id')->limit(20)->get()->map($this->answer->entry(...))->all(),
+            'law' => $law,
+            'has_to_hold' => app(MarketComparison::class)->hasToHold($who, $market, $law, $numbers, $withheld),
+            'gaps' => StrategyMarketGap::query()->where('strategy_market_id', $id)->whereIn('state', [StrategyMarketGap::SUGGESTED, StrategyMarketGap::CONFIRMED])->count(),
+            'entries' => StrategyMarketEntry::query()->with(['market.place', 'newest', 'startedBy', 'decidedBy'])->where('strategy_market_id', $id)->orderByDesc('id')->limit(20)->get()
+                ->map(fn (StrategyMarketEntry $one): array => $this->answer->entry($one, app(EntryDesk::class)->whyNotReady($who, $one, $read)))->all(),
             'parts' => StrategyMarket::query()->with('place')->where('parent_id', $id)->orderBy('id')->limit(50)->get()->map($this->answer->short(...))->all(),
         ];
     }

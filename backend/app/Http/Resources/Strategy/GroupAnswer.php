@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Strategy;
 
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Intelligence\Feasibility\LaidCapital;
 use App\Domain\Intelligence\Feasibility\ProjectCase;
 use App\Domain\Intelligence\Feasibility\ProjectFigures;
 use App\Domain\Strategy\Center\GroupInView;
@@ -96,11 +97,13 @@ final class GroupAnswer
     /** @param  array<string, mixed>  $worked  of {@see Comparison::worked()} @return array<string, mixed> */
     public static function worked(array $worked, string $currency, ?string $available): array
     {
+        $there = array_column(array_filter($worked['outside'], static fn (array $one): bool => $one['state'] === StrategyCapitalOption::WENT_AHEAD), 'id');
+
         return [
             'currency' => $currency, 'available' => $available, 'rates_on' => $worked['rates_on'], 'is_cut' => $worked['is_cut'],
             'criteria' => array_map(static fn (string $key): array => ['key' => $key, 'said' => Said::of('strategy_group.capital.score.parts.'.$key), 'how' => Said::of('strategy_group.capital.score.how.'.$key)], array_keys(CapitalScore::WEIGHTS)),
             'rows' => array_map(static fn (array $row): array => [
-                'option' => self::option($row['option'], $row['in']), 'place' => $row['laid']->place, 'state' => $row['laid']->state, 'said' => Said::of('strategy_group.capital.states.'.$row['laid']->state),
+                'option' => self::option($row['option'], $row['in']), 'place' => $row['laid']->place, 'state' => $row['laid']->state, 'said' => self::whyItStands($row['laid'], $available !== null, $there),
                 'because' => $row['laid']->because, 'need' => $row['laid']->need, 'left' => $row['laid']->left, 'left_at_worst' => $row['laid']->leftAtWorst,
                 'score' => $row['score'], 'law' => $row['law'] instanceof Said ? ['state' => 'did_not_answer', 'said' => $row['law']] : $row['law'],
             ], $worked['rows']),
@@ -109,6 +112,17 @@ final class GroupAnswer
             'over' => $worked['over']->map(static fn (StrategyCapitalOption $one): array => ['id' => (int) $one->id, 'company_id' => (int) $one->legal_entity_id, 'title' => $one->title, 'state' => $one->state])->all(),
             'said' => [Said::of('strategy_group.capital.moves_nothing'), Said::of('strategy_group.capital.not_from_books')],
         ];
+    }
+
+    /** @param  list<int>  $there  what went ahead already */
+    private static function whyItStands(LaidCapital $laid, bool $hasSum, array $there): Said
+    {
+        return Said::of('strategy_group.capital.'.match (true) {
+            // Without a sum there is nothing it could fit into.
+            $laid->state === LaidCapital::FITS && ! $hasSum => 'nothing_in_its_way',
+            array_intersect($laid->because, $there) !== [] => 'beside_what_went_ahead.'.$laid->state,
+            default => 'states.'.$laid->state,
+        });
     }
 
     /** @param  Collection<int, LegalEntity>|null  $companies @return array<string, mixed> */

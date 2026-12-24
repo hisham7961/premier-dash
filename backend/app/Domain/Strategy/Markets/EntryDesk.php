@@ -44,20 +44,23 @@ final readonly class EntryDesk
 
     public const STATES_OF_AN_ASK = [self::SETTLED, self::OPEN, self::NOT_NEEDED];
 
+    /** Why a plan that was worked out has no month in which it breaks even. */
+    private const NEVER_EVEN = ['never_covers_its_costs', 'no_sales'];
+
     /** A line that rests on one of these says where it comes from. */
     private const NAMES_ITS_SOURCE = ['verified', 'quoted', 'observed'];
 
     public function __construct(
-        private ProjectEngine $engine, private MarketBook $book, private InOneCurrency $money, private EntityClock $clock, private AuditLogger $audit,
+        private ProjectEngine $engine, private MarketBook $book, private PlaceBook $places, private InOneCurrency $money, private LawOfMarkets $law, private EntityClock $clock, private AuditLogger $audit,
     ) {}
 
     /**
-     * A plan worked out and kept nowhere.
+     * A plan worked out and kept nowhere, at the rates of the company's own books.
      *
      * @param  array<string, mixed>  $plan  as {@see ProjectPlan::of()} takes it, and `what_for` with each line
      * @return array{figures: ProjectFigures|null, what_for: array<string, string>, problems: list<string>}
      */
-    public function work(array $plan): array
+    public function work(Knowledge $who, array $plan): array
     {
         $whatFor = $problems = [];
 
@@ -67,18 +70,20 @@ final readonly class EntryDesk
             unset($plan['lines'][$at]['what_for']);
         }
 
+        $isTurned = array_any($plan['lines'] ?? [], static fn (array $line): bool => ($line['currency'] ?? $plan['currency']) !== $plan['currency']);
+        $problems[] = $isTurned && ! $this->money->hasRatesOfItsOwn($who) ? 'no_rates_of_its_own' : null;
         $problems = array_values(array_unique(array_filter($problems)));
 
-        return ['figures' => $problems === [] ? $this->engine->work(ProjectPlan::of($plan)) : null, 'what_for' => $whatFor, 'problems' => $problems];
+        return ['figures' => $problems === [] ? $this->engine->work(ProjectPlan::of($plan), $this->money->companyOf($who)) : null, 'what_for' => $whatFor, 'problems' => $problems];
     }
 
     /**
      * @param  array<string, mixed>  $says  name, and what a version says
      * @return StrategyMarketEntry|list<string>
      */
-    public function begin(Knowledge $who, StrategyMarket $market, array $says, LegalStanding $law, User $by): StrategyMarketEntry|array
+    public function begin(Knowledge $who, StrategyMarket $market, array $says, MarketLaw $law, User $by): StrategyMarketEntry|array
     {
-        $worked = $this->work($says['plan']);
+        $worked = $this->work($who, $says['plan']);
         $problems = [...$worked['problems'], ...$this->unknownOffers($who, $says)];
 
         if ($problems !== []) {
@@ -102,9 +107,9 @@ final readonly class EntryDesk
      * @param  array<string, mixed>  $says
      * @return StrategyMarketEntryVersion|list<string>
      */
-    public function revise(Knowledge $who, StrategyMarketEntry $entry, array $says, LegalStanding $law, User $by): StrategyMarketEntryVersion|array
+    public function revise(Knowledge $who, StrategyMarketEntry $entry, array $says, MarketLaw $law, User $by): StrategyMarketEntryVersion|array
     {
-        $worked = $this->work($says['plan']);
+        $worked = $this->work($who, $says['plan']);
         $problems = [...$worked['problems'], ...$this->unknownOffers($who, $says)];
 
         return $problems !== [] ? $problems : DB::transaction(function () use ($who, $entry, $says, $law, $by, $worked): StrategyMarketEntryVersion|array {
@@ -122,22 +127,65 @@ final readonly class EntryDesk
         });
     }
 
-    /** @return list<string> what stands in the way */
-    public function decide(Knowledge $who, StrategyMarketEntry $entry, string $state, ?string $because, LegalStanding $law, User $by): array
+    /**
+     * What somebody says of the version they have in front of them. One that was written since then is not decided
+     * with it.
+     *
+     * @return list<string> what stands in the way
+     */
+    public function decide(Knowledge $who, StrategyMarketEntry $entry, int $onVersion, string $state, ?string $because, User $by): array
     {
-        if ($state === StrategyMarketEntry::READY) {
-            $inTheWay = array_values(array_unique(array_column(array_filter($this->holdsBack($who, $entry, $entry->newest, $law), static fn (array $one): bool => $one['is_in_the_way']), 'what')));
+        return DB::transaction(function () use ($who, $entry, $onVersion, $state, $because, $by): array {
+            $entry = StrategyMarketEntry::query()->with(['market.place', 'newest'])->lockForUpdate()->findOrFail($entry->id);
+
+            if ($entry->newest->version !== $onVersion) {
+                return ['somebody_wrote_a_newer_one'];
+            }
+
+            $inTheWay = $state === StrategyMarketEntry::READY ? array_values(array_unique(array_column($this->inTheWay($who, $entry), 'what'))) : [];
 
             if ($inTheWay !== []) {
                 return $inTheWay;
             }
-        }
 
-        $was = $entry->state;
-        $entry->forceFill(['state' => $state, 'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $because])->save();
-        $this->audit->log('strategy.entry.decided', $entry, ['state' => ['from' => $was, 'to' => $state], 'version' => $entry->newest->version], actor: $by);
+            $was = $entry->state;
+            $entry->forceFill(['state' => $state, 'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $because])->save();
+            $this->audit->log('strategy.entry.decided', $entry, ['state' => ['from' => $was, 'to' => $state], 'version' => $onVersion], actor: $by);
 
-        return [];
+            return [];
+        });
+    }
+
+    /**
+     * What keeps the newest version from being decided on today, whatever was said of it before.
+     *
+     * @param  \ArrayObject<string, LegalStanding>|null  $read  {@see LawOfMarkets::of()}
+     * @return list<array{what: string, said: Said, is_in_the_way: bool}>
+     */
+    public function inTheWay(Knowledge $who, StrategyMarketEntry $entry, ?\ArrayObject $read = null): array
+    {
+        return array_values(array_filter($this->holdsBack($who, $entry, $entry->newest, $this->law->ofEntry($who, $entry, $read)), static fn (array $one): bool => $one['is_in_the_way']));
+    }
+
+    /**
+     * The same for a paper somebody called ready; the others say of themselves that they are not.
+     *
+     * @param  \ArrayObject<string, LegalStanding>|null  $read
+     * @return list<array{what: string, said: Said, is_in_the_way: bool}>
+     */
+    public function whyNotReady(Knowledge $who, StrategyMarketEntry $entry, ?\ArrayObject $read = null): array
+    {
+        return $entry->state === StrategyMarketEntry::READY ? $this->inTheWay($who, $entry, $read) : [];
+    }
+
+    /**
+     * Whether a paper somebody called ready still is. That a reader may not see the law says nothing against it.
+     *
+     * @param  \ArrayObject<string, LegalStanding>|null  $read
+     */
+    public function isStillReady(Knowledge $who, StrategyMarketEntry $entry, ?\ArrayObject $read = null): bool
+    {
+        return $entry->state === StrategyMarketEntry::READY && array_all($this->inTheWay($who, $entry, $read), static fn (array $one): bool => $one['what'] === 'law_not_shown');
     }
 
     /**
@@ -146,7 +194,7 @@ final readonly class EntryDesk
      *
      * @return list<array{what: string, said: Said, is_in_the_way: bool}>
      */
-    public function holdsBack(Knowledge $who, StrategyMarketEntry $entry, StrategyMarketEntryVersion $version, LegalStanding $law): array
+    public function holdsBack(Knowledge $who, StrategyMarketEntry $entry, StrategyMarketEntryVersion $version, MarketLaw $law): array
     {
         $told = [];
         $say = static function (string $what, bool $isInTheWay, array $with = []) use (&$told): void {
@@ -156,31 +204,36 @@ final readonly class EntryDesk
         $base = $cases['base']['figures'];
         $market = $entry->market;
 
-        if ($market->country !== null && $law->state !== LegalStanding::CLEAR) {
-            $say(match ($law->state) {
-                LegalStanding::BLOCKED => 'law_blocks_it',
-                LegalStanding::NOT_PERMITTED => 'law_not_shown',
-                default => 'law_not_known',
-            }, true);
+        foreach ($law->inTheWay() as $one) {
+            $told[] = [...$one, 'is_in_the_way' => true];
         }
 
-        $market->country !== null && $this->book->isLeftOut($who, $market->country) && $say('left_out_by_the_profile', true);
+        $isOneCountry = count($this->book->placesOf($market)) === 1;
+
+        foreach ($this->book->leftOut($who, $market) as $country) {
+            $told[] = ['what' => 'left_out_by_the_profile', 'said' => $isOneCountry ? Said::of('strategy_markets.holds_back.left_out_by_the_profile') : Said::of('strategy_markets.holds_back.left_out_by_the_profile_in', ['country' => $this->places->name($country)]), 'is_in_the_way' => true];
+        }
+
+        $market->state === StrategyMarket::SET_ASIDE && $say('market_is_set_aside', true);
+        ($base['net_cash']['value'] ?? null) === null && $say('figures_not_known', true);
         ($cases['worst'] ?? null) === null && $say('no_worse_case', true);
 
         foreach (self::openAsks($version) as $ask) {
             $say('ask_open', true, ['ask' => Said::of('strategy_markets.asks.'.$ask)]);
         }
 
-        $limit = $this->limitPassed($who, $version, $base['lowest_cash'] ?? []);
-        $limit !== null && $say('more_than_the_limit', false, ['limit' => $limit]);
+        foreach ($this->againstTheLimits($who, $version, $base['lowest_cash'] ?? []) as $kind => $isPassed) {
+            $isPassed === false || $say($isPassed === null ? 'limit_not_compared' : 'more_than_the_limit', false, ['limit' => Said::of('strategy_markets.limits.'.$kind)]);
+        }
+
         self::isNegative($base['net_cash'] ?? []) && $say('money_does_not_come_back', false);
         self::isNegative($base['npv'] ?? []) && $say('worth_less_than_it_costs', false);
-        ($base['break_even_month']['value'] ?? null) === null && $say('never_breaks_even', false);
+        ($base['break_even_month']['value'] ?? null) === null && in_array($base['break_even_month']['meta']['why'] ?? null, self::NEVER_EVEN, true) && $say('never_breaks_even', false);
         self::isNegative($cases['worst']['figures']['net_cash'] ?? []) && $say('worse_case_loses_money', false);
         ($version->figures['counts_as_nought'] ?? []) !== [] && $say('something_counts_as_nought', false);
         ($version->figures['rests_on']['assumed'] ?? 0) > 0 && $say('rests_on_assumptions', false, ['count' => (int) $version->figures['rests_on']['assumed'], 'of' => array_sum($version->figures['rests_on'])]);
         $version->profile_version_id !== $who->versionId && $say('profile_is_newer', false);
-        $version->law_digest !== null && $law->state !== LegalStanding::NOT_PERMITTED && $version->law_digest !== self::digest($law) && $say('law_is_read_otherwise_now', false);
+        $version->law_digest !== null && $law->whole->state !== LegalStanding::NOT_PERMITTED && $version->law_digest !== self::digest($law->whole) && $say('law_is_read_otherwise_now', false);
 
         return $told;
     }
@@ -206,15 +259,14 @@ final readonly class EntryDesk
     }
 
     /**
-     * The limit of the profile the most money that is out at once goes beyond, or null.
+     * The most money that is out at once, beside each limit in money the profile names.
      *
      * @param  array<string, mixed>  $lowest
+     * @return array<string, bool|null> whether it goes beyond, by the kind of the limit; null where nobody can say
      */
-    private function limitPassed(Knowledge $who, StrategyMarketEntryVersion $version, array $lowest): ?Said
+    private function againstTheLimits(Knowledge $who, StrategyMarketEntryVersion $version, array $lowest): array
     {
-        if (! self::isNegative($lowest)) {
-            return null;
-        }
+        $all = [];
 
         foreach ($who->limits() as $one) {
             $limit = is_array($one->value) && in_array($one->value['kind'] ?? null, ['budget', 'working_capital'], true) ? $one->value : [];
@@ -223,14 +275,21 @@ final readonly class EntryDesk
                 continue;
             }
 
-            $most = $this->money->put((string) $limit['amount'], $limit['currency'], $version->figures['currency'], $this->clock->today($who->company));
-
-            if ($most !== null && BigDecimal::of($lowest['value'])->abs()->isGreaterThan($most['amount'])) {
-                return Said::of('strategy_markets.limits.'.$limit['kind']);
-            }
+            $most = $this->money->put($who, (string) $limit['amount'], $limit['currency'], $version->figures['currency'], $this->clock->today($who->company));
+            $isPassed = match (true) {
+                ($lowest['value'] ?? null) === null => null,
+                // Nothing is ever out, so no limit is reached at any rate.
+                ! self::isNegative($lowest) => false,
+                $most === null => null,
+                default => BigDecimal::of($lowest['value'])->abs()->isGreaterThan($most['amount']),
+            };
+            $all[$limit['kind']][] = $isPassed;
         }
 
-        return null;
+        // Of two limits of one kind the one that is passed is told, and then one nobody can hold it against.
+        return array_map(static fn (array $one): ?bool => match (true) {
+            in_array(true, $one, true) => true, in_array(null, $one, true) => null, default => false,
+        }, $all);
     }
 
     /**
@@ -246,7 +305,7 @@ final readonly class EntryDesk
      * @param  array<string, mixed>  $says
      * @param  array{figures: ProjectFigures|null, what_for: array<string, string>, problems: list<string>}  $worked
      */
-    private function write(Knowledge $who, StrategyMarketEntry $entry, array $says, array $worked, LegalStanding $law, User $by, int $version = 1): StrategyMarketEntryVersion
+    private function write(Knowledge $who, StrategyMarketEntry $entry, array $says, array $worked, MarketLaw $law, User $by, int $version = 1): StrategyMarketEntryVersion
     {
         $given = array_column($says['asks'] ?? [], null, 'key');
         $figures = $worked['figures'];
@@ -255,7 +314,7 @@ final readonly class EntryDesk
             'legal_entity_id' => $entry->legal_entity_id, 'strategy_market_entry_id' => $entry->id, 'version' => $version, 'activity' => $says['activity'] ?? null, 'offer_keys' => array_values($says['offer_keys'] ?? []),
             'plan' => $figures->plan, 'plan_digest' => $figures->plan->digest(), 'what_for' => $worked['what_for'], 'figures' => $figures, 'engine_version' => $figures->engineVersion,
             'asks' => array_map(static fn (string $key): array => ['key' => $key, 'state' => $given[$key]['state'] ?? self::OPEN, 'note' => $given[$key]['note'] ?? null], self::ASKS),
-            'stops' => array_values($says['stops'] ?? []), 'note' => $says['note'] ?? null, 'law_digest' => in_array($law->state, [LegalStanding::NOT_PERMITTED, LegalStanding::OFF], true) ? null : self::digest($law),
+            'stops' => array_values($says['stops'] ?? []), 'note' => $says['note'] ?? null, 'law_digest' => in_array($law->whole->state, [LegalStanding::NOT_PERMITTED, LegalStanding::OFF], true) ? null : self::digest($law->whole),
             'profile_version_id' => $who->versionId, 'made_by' => $by->id, 'needs' => $entry->needs,
         ]);
     }

@@ -22,6 +22,7 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyMarket;
@@ -37,7 +38,7 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
 
     private const MOST_FACTS = 6;
 
-    public function __construct(private MarketBook $book, private EntityClock $clock) {}
+    public function __construct(private MarketBook $book, private EntityClock $clock, private EntryDesk $entries, private CompanyKnowledge $knowledge) {}
 
     public function cards(TowerAsk $ask): array
     {
@@ -47,7 +48,10 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
         $title = static fn (string $of): Said => Said::of('strategy_markets.tower.'.$of);
 
         if ($followed + $suggested + $gaps === 0) {
-            return [new TowerCard('markets.new', $title('new'), TowerCard::UNKNOWN, Said::of('strategy_markets.tower.nothing_yet'), link: MarketLinks::EXPANSION)];
+            $isWithheld = StrategyMarket::query()->whateverItNeeds()->whereIn('state', [StrategyMarket::FOLLOWED, StrategyMarket::SUGGESTED])->exists()
+                || StrategyMarketGap::query()->whateverItNeeds()->where('state', StrategyMarketGap::SUGGESTED)->exists();
+
+            return [new TowerCard('markets.new', $title('new'), TowerCard::UNKNOWN, Said::of('strategy_markets.tower.'.($isWithheld ? 'all_withheld' : 'nothing_yet')), link: MarketLinks::EXPANSION)];
         }
 
         return [
@@ -114,17 +118,18 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
         $zone = $from->timezone;
         $all = static fn (Builder $query): Builder => $ask->reader === null ? $query->whateverItNeeds() : $query;
         $facts = [];
+        $read = new \ArrayObject;
 
         foreach ($all(StrategyMarket::query())->with('place')->where('state', StrategyMarket::SUGGESTED)->whereBetween('created_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $market) {
             $facts[] = new BriefFact(Said::of('strategy_markets.brief.market', ['market' => $this->book->nameOf($market)]), Severity::LOW, $market->created_at->setTimezone($zone)->toDateString(), needs: $market->needs, link: MarketLinks::market((int) $market->id));
         }
 
-        foreach ($all(StrategyMarketGap::query())->where('state', '!=', StrategyMarketGap::SET_ASIDE)->whereBetween('first_seen_on', [$from->toDateString(), $to->toDateString()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $gap) {
+        foreach ($all(StrategyMarketGap::query())->whereIn('state', [StrategyMarketGap::SUGGESTED, StrategyMarketGap::CONFIRMED])->whereBetween('first_seen_on', [$from->toDateString(), $to->toDateString()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $gap) {
             $facts[] = new BriefFact(Said::of('strategy_markets.brief.gap', ['what' => self::subject($gap)]), $gap->state === StrategyMarketGap::CONFIRMED ? Severity::MEDIUM : Severity::LOW, $gap->first_seen_on->toDateString(), needs: $gap->needs, link: MarketLinks::gap((int) $gap->id));
         }
 
-        foreach ($all(StrategyMarketEntry::query())->where('state', StrategyMarketEntry::READY)->whereBetween('decided_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $entry) {
-            $facts[] = new BriefFact(Said::of('strategy_markets.brief.entry', ['what' => $entry->name]), Severity::MEDIUM, $entry->decided_at->setTimezone($zone)->toDateString(), needs: $entry->needs, link: MarketLinks::entry((int) $entry->id));
+        foreach ($all(StrategyMarketEntry::query())->with(['market.place', 'newest'])->where('state', StrategyMarketEntry::READY)->whereBetween('decided_at', [$from->utc(), $to->utc()])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $entry) {
+            $facts[] = new BriefFact(Said::of($this->entries->isStillReady($ask->who, $entry, $read) ? 'strategy_markets.brief.entry' : 'strategy_markets.brief.entry_held', ['what' => $entry->name]), Severity::MEDIUM, $entry->decided_at->setTimezone($zone)->toDateString(), needs: $entry->needs, link: MarketLinks::entry((int) $entry->id));
         }
 
         // Nobody looks at every market every day, so silence here is not told as "nothing happened".
@@ -135,12 +140,15 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
     {
         $count = static fn (Builder $of): string => (string) $of->count();
         $markets = static fn (): Builder => StrategyMarket::query()->where('state', StrategyMarket::FOLLOWED);
+        // A paper the law or the profile holds back by now is not one to decide on, whatever was said of it before.
+        [$who, $read] = [$this->knowledge->of($company)->without($reader), new \ArrayObject];
+        $ready = StrategyMarketEntry::query()->with(['market.place', 'newest'])->where('state', StrategyMarketEntry::READY)->get()->filter(fn (StrategyMarketEntry $one): bool => $this->entries->isStillReady($who, $one, $read))->count();
         $isLess = (int) $count($markets()->whateverItNeeds()) !== (int) $count($markets());
 
         return new PortfolioRow($company, [
             new PortfolioFact('markets.followed', Said::of('strategy_markets.portfolio.followed'), value: $count($markets()), link: MarketLinks::ALL),
             new PortfolioFact('markets.gaps', Said::of('strategy_markets.portfolio.gaps'), value: $count(StrategyMarketGap::query()->where('state', StrategyMarketGap::CONFIRMED)), link: MarketLinks::GAPS),
-            new PortfolioFact('markets.ready', Said::of('strategy_markets.portfolio.ready'), value: $count(StrategyMarketEntry::query()->where('state', StrategyMarketEntry::READY)), link: MarketLinks::EXPANSION),
+            new PortfolioFact('markets.ready', Said::of('strategy_markets.portfolio.ready'), value: (string) $ready, link: MarketLinks::EXPANSION),
         ], $isLess);
     }
 

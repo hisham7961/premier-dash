@@ -190,14 +190,16 @@ final readonly class OptionDesk
     }
 
     /**
-     * In the trail of each company by itself, without a word of the other: whoever reads one trail need not know it.
+     * In the trail of each company, told to whoever holds both: whoever holds one need not know of the other.
      *
      * @param  list<StrategyCapitalOption>  $options
      */
     private function logBoth(StrategyCapitalTie $tie, array $options, string $action, User $by): void
     {
+        $companies = array_values(array_unique(array_map(static fn (StrategyCapitalOption $one): int => (int) $one->legal_entity_id, $options)));
+
         foreach ($options as $option) {
-            $this->audit->log($action, $option, context: ['tie' => (int) $tie->id, 'kind' => $tie->kind], actor: $by);
+            $this->audit->log($action, $option, context: ['legal_entity_ids' => $companies, 'tie' => (int) $tie->id, 'kind' => $tie->kind], actor: $by);
         }
     }
 

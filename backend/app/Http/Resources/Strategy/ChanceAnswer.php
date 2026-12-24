@@ -168,7 +168,7 @@ final readonly class ChanceAnswer
     {
         $gaps = $this->gaps($version, $company, $reader);
         $because = array_values(array_filter($version->verdict['because'], fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])));
-        $speaksAgainst = array_filter($because, static fn (array $its): bool => $its['said']['key'] !== 'strategy_chances.for.criteria');
+        $speaksAgainst = array_filter($because, static fn (array $its): bool => ! str_starts_with($its['said']['key'], 'strategy_chances.for.') && ! str_starts_with($its['said']['key'], 'strategy_chances.beside.'));
         $state = match (true) {
             ! $gaps['withheld'] => $version->verdict['state'],
             $gaps['rows'] !== [] => WhatAPaperShows::OPEN,

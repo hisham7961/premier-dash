@@ -37,6 +37,13 @@ class StatementForm {
   /// What it can rest on.
   final List<Json> papers;
 
+  /// Those that can be told apart: one whose words were not kept and whose file is gone has no name left.
+  List<(String, String, String?)> get _namedPapers => [
+    for (final one in papers)
+      if (one['title'] ?? one['file_name'] case final String name when name.isNotEmpty)
+        ('${one['id']}', name, null),
+  ];
+
   String _label(String name) => words.strings('strategy.know.form.$name');
 
   /// The kind that is settled by the key.
@@ -137,10 +144,8 @@ class StatementForm {
       ],
       if (of == 'positioning')
         FormAsk.choice('language', _label('language'), named(languagesOf(strings))),
-      if (papers.isNotEmpty)
-        FormAsk.choice('rests_on', _label('paper'), [
-          for (final one in papers) ('${one['id']}', '${one['title'] ?? one['file_name']}', null),
-        ], hint: _label('paperHint')),
+      if (_namedPapers case final papers when papers.isNotEmpty)
+        FormAsk.choice('rests_on', _label('paper'), papers, hint: _label('paperHint')),
       if (of != null && !neverOutside.contains(of))
         FormAsk.yes('is_public', _label('public'), hint: _label('publicHint')),
     ];
