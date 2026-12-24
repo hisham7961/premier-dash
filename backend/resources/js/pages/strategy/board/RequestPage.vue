@@ -71,7 +71,7 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
       <template v-if="since">
         <AlertBanner v-if="since.changed.length > 0" tone="danger" :title="word('changed')" :body="word('changedBody')" />
         <AlertBanner v-else-if="since.cannot_be_checked.length > 0" :title="word('unchecked')" :body="word('uncheckedBody')" />
-        <AlertBanner v-else-if="since.withheld && !since.is_the_same" :title="word('changedWithheld')" />
+        <AlertBanner v-else-if="since.withheld && since.is_the_same === null" :title="word('changedWithheld')" />
         <SaidLines :said="[...since.changed, ...since.cannot_be_checked]" />
         <p v-if="since.is_the_same" class="note">{{ word('theSame') }}</p>
       </template>

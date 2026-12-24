@@ -234,7 +234,7 @@ final readonly class DecisionDesk implements TheBoard
             $told = $this->changed->since($this->knowledge->of($company), $version);
 
             if ($told['changed'] !== []) {
-                return ['changed_since_the_board'];
+                return [WhatChanged::toldTo($by, (int) $company->id, $told)['changed'] === [] ? 'has_to_be_heard_again' : 'changed_since_the_board'];
             }
 
             $version->forceFill(['digest' => DecisionDigest::ofAll($version), 'submitted_by' => $by->id, 'submitted_at' => now(), 'state' => StrategyDecisionVersion::WAITING, 'writers' => self::with($version->writers, $by)])->save();
@@ -350,7 +350,14 @@ final readonly class DecisionDesk implements TheBoard
             $told = $this->changed->since($this->knowledge->of($company), $version);
 
             if ($told['changed'] !== [] || $told['unanswered'] !== []) {
-                return [$told['changed'] !== [] ? 'changed_since_it_was_approved' : 'cannot_be_checked_now'];
+                $known = WhatChanged::toldTo($by, (int) $company->id, $told);
+
+                // To whoever may not read what has moved it is told that it does not go on, and not why.
+                return [match (true) {
+                    $known['changed'] !== [] => 'changed_since_it_was_approved',
+                    $known['cannot_be_checked'] !== [] => 'cannot_be_checked_now',
+                    default => 'has_to_be_looked_at_first',
+                }];
             }
 
             [$used, $problems] = $this->gate->consume(ApprovalOperation::STRATEGY_DECISION_APPROVE, (int) $version->approval_id, $by, $this->approval->whatIsApproved($version)->payload(), 'strategy_decision:'.$held->id.':'.$version->version);
@@ -448,8 +455,7 @@ final readonly class DecisionDesk implements TheBoard
                 return [];
             }
 
-            $needs = $told['needs'];
-            $kept = array_map(static fn (Said $one): array => [...$one->toKept(), 'needs' => $needs], $changed);
+            $kept = array_map(static fn (Said $one, int $at): array => [...$one->toKept(), 'needs' => $told['of_changed'][$at] ?? []], $changed, array_keys($changed));
             $held->forceFill(['looked_again_at' => now()]);
 
             // What could not be read now takes nothing back that was said before.
