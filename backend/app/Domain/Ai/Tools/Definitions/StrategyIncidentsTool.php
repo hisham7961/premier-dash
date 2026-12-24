@@ -35,16 +35,16 @@ final class StrategyIncidentsTool extends StrategyTool
         $open = self::seen($lines, static fn () => StrategyIncident::query()->whereIn('state', [StrategyIncident::OPEN, StrategyIncident::TAKEN, StrategyIncident::SNOOZED]));
         $lines->count('incidents', (clone $open)->count());
 
-        foreach ($open->orderByRaw("array_position(array['critical','high','medium','low'], severity::text)")->orderByDesc('last_seen_at')->limit(self::OF_EACH)->get() as $one) {
+        foreach ($lines->first($open->orderByRaw("array_position(array['critical','high','medium','low'], severity::text)")->orderByDesc('last_seen_at'), self::OF_EACH) as $one) {
             $lines->add($one->titled, $one->told, Kinds::MEASURED, IncidentBook::severitySaid($one->severity), $one->on_day?->toDateString(), GuardPages::incident($one), ['incident', (int) $one->id]);
         }
 
         $remedies = self::seen($lines, static fn () => StrategyRemedy::query()->where('state', '!=', StrategyRemedy::DROPPED)->whereHas('incident', static fn ($its) => $its->where('state', '!=', StrategyIncident::CLOSED)));
 
-        foreach ($remedies->with('incident')->orderByRaw("case state when 'offered' then 1 else 0 end")->orderBy('rank')->orderByDesc('id')->limit(self::OF_EACH)->get() as $one) {
+        foreach ($lines->first($remedies->with('incident')->orderByRaw("case state when 'offered' then 1 else 0 end")->orderBy('rank')->orderByDesc('id'), self::OF_EACH) as $one) {
             $lines->add($one->titled, $one->told, match ($one->state) {
-                StrategyRemedy::APPROVED => Kinds::APPROVED,
-                StrategyRemedy::UNDERWAY, StrategyRemedy::DONE => Kinds::CARRIED_OUT,
+                StrategyRemedy::APPROVED, StrategyRemedy::UNDERWAY => Kinds::APPROVED,
+                StrategyRemedy::DONE => Kinds::CARRIED_OUT,
                 StrategyRemedy::MEASURED => Kinds::MEASURED,
                 default => Kinds::SUGGESTION,
             }, Said::of('strategy_guard.remedy_states.'.$one->state), ($one->measured_at ?? $one->done_on ?? $one->due_on)?->toDateString(), $one->incident === null ? null : GuardPages::incident($one->incident), ['remedy', (int) $one->id]);

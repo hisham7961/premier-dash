@@ -62,7 +62,7 @@ final readonly class LooksByItself implements TakesATurn
             return new TurnTold(TurnTold::NOTHING, couldNot: array_map(static fn (string $one): Said => Said::of('strategy_look.problems.'.$one), $problems));
         }
 
-        $run = $this->runs->carryOn($run, $who, $turn->until);
+        $run = $this->runs->carryOn($run, $who, $turn);
         $found = $run->finds()->where('strength', '!=', 'set_aside')->count();
 
         return in_array($run->state, StrategyResearchRun::OPEN, true)

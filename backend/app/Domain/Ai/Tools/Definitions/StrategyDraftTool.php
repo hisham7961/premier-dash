@@ -28,6 +28,17 @@ final class StrategyDraftTool extends StrategyTool
 
     private const DECISION = 'decision';
 
+    /** So many years before and after this one, a number of four digits may be a year. */
+    private const YEARS_AROUND = 15;
+
+    private const BEFORE_A_YEAR = 'in|by|until|till|since|before|after|during|year|plan|خطة|في|عام|سنة|حتى|منذ|بحلول|قبل|بعد|خلال|نهاية';
+
+    /** What stands after a number that counts something. */
+    private const COUNTED = '[%٪$€£¥]|per(?:cent)?\b|(?-i:[A-Z]{3})\b|fils|dinar|dollar|riyal|rial|dirham|euro|pound|unit|piece|item|order|customer|shop|store|branch|product|people|day|week|month|hour|kg|ton'
+        .'|في المئة|بالمئة|دينار|دنانير|دولار|ريال|درهم|دراهم|يورو|جنيه|فلس|وحدة|قطعة|طلب|عميل|زبون|متجر|فرع|منتج|شخص|يوم|أسبوع|شهر|ساعة|كيلو|طن';
+
+    private const IN_WORDS = 'per\s?cent|hundreds?|thousands?|millions?|billions?|بالمئة|بالمائة|في المئة|في المائة|مئة|مائة|مئتان|مئتين|ألف|ألفا|ألفًا|ألفان|ألفين|آلاف|الاف|مليون|مليونا|مليونًا|مليونين|ملايين|مليار|مليارات';
+
     public function key(): string
     {
         return 'strategy_draft';
@@ -59,8 +70,10 @@ final class StrategyDraftTool extends StrategyTool
         $because = self::text($arguments, 'because', 1000);
 
         // A figure in a draft would be the word of a model. Whoever follows the draft enters figures themselves.
-        if (preg_match('/[\d٠-٩]/u', (string) preg_replace('/\b(?:19|20)\d{2}\b/', '', $because)) === 1) {
-            throw ToolRefused::badArguments('because must hold no amounts, percentages or other figures.');
+        foreach (['name' => $name, 'because' => $because] as $key => $text) {
+            if (self::holdsAFigure($text, self::namesOnRecord($who->without($reader)))) {
+                throw ToolRefused::badArguments("{$key} must hold no amounts, percentages or other figures. A year may stand after a word of time, as in 'in 2030'.");
+            }
         }
 
         $company = (int) $who->company->id;
@@ -88,6 +101,34 @@ final class StrategyDraftTool extends StrategyTool
             'can_make' => $may,
             'why_not' => $may ? null : $both('may_not'),
         ]);
+    }
+
+    /** @param  list<string>  $names  names of the company's own that hold a figure, as some products do */
+    private static function holdsAFigure(string $text, array $names): bool
+    {
+        $year = now()->year;
+        $left = str_ireplace($names, ' ', $text);
+        $left = (string) preg_replace_callback(
+            '/(?<![\p{L}\p{N}])('.self::BEFORE_A_YEAR.')\s+(\d{4})(?![\p{L}\p{N}.,٬٫]*\p{N})(?!\s*(?:'.self::COUNTED.'))/iu',
+            static fn (array $one): string => abs((int) $one[2] - $year) <= self::YEARS_AROUND ? $one[1].' ' : $one[0], $left,
+        );
+
+        return preg_match('/\p{N}|[%٪$€£¥]|(?<!\p{L})(?:'.self::IN_WORDS.')(?!\p{L})/iu', $left) === 1;
+    }
+
+    /** @return list<string> */
+    private static function namesOnRecord(Knowledge $seen): array
+    {
+        $names = [];
+
+        foreach ($seen->sections() as $its) {
+            foreach ($its as $one) {
+                $names = [...$names, $one->name('en'), $one->name('ar')];
+            }
+        }
+
+        // A bare number is no name, whoever wrote it down.
+        return array_values(array_unique(array_filter($names, static fn (?string $name): bool => $name !== null && preg_match('/\p{N}/u', $name) === 1 && preg_match('/\p{L}{3}/u', $name) === 1)));
     }
 
     /** @param array<string, mixed> $arguments */

@@ -10,6 +10,7 @@ use App\Domain\Research\PageRequest;
 use App\Domain\Research\SearchAnswer;
 use App\Domain\Research\SearchRequest;
 use App\Domain\Research\WebSearch;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Presence\OurSide;
 use App\Domain\Strategy\Presence\Stops;
 use App\Domain\Strategy\Profile\Knowledge;
@@ -38,7 +39,7 @@ final readonly class MentionScout
     public function __construct(private WebSearch $search, private PageReader $pages, private Mentions $mentions) {}
 
     /** @return array{searches: int, pages: int, new: int, is_over: bool, could_not: list<Said>} */
-    public function look(Knowledge $who, RunAllowance $allowance, ?\DateTimeImmutable $until = null): array
+    public function look(Knowledge $who, RunAllowance $allowance, Turn|\DateTimeInterface|null $until = null): array
     {
         $told = ['searches' => 0, 'pages' => 0, 'new' => 0, 'is_over' => false, 'could_not' => []];
         $terms = self::terms($who);
@@ -64,7 +65,7 @@ final readonly class MentionScout
         }
 
         foreach (array_slice(array_values(array_unique(array_filter($addresses, static fn (string $one): bool => ! $ours->isOurs($one)))), 0, self::MOST_PAGES) as $address) {
-            if ($until !== null && now()->toDateTimeImmutable() >= $until) {
+            if (Turn::isOver($until)) {
                 $told['is_over'] = true;
 
                 break;

@@ -36,6 +36,9 @@ final readonly class Rounds
     /** So long nobody asks again for a step another worker has. */
     private const ASKED_AGAIN_AFTER = 10;
 
+    /** Stands in the slot of a step that a change made due. */
+    private const CHANGED = '.changed.';
+
     public function __construct(
         private Turns $turns,
         private StrategySwitch $switch,
@@ -68,11 +71,53 @@ final readonly class Rounds
                 }
 
                 foreach ($due as ['part' => $part, 'slot' => $slot]) {
-                    if ($mandate->modeOf(Duties::of($part->name())) !== Terms::OFF) {
+                    if ($mandate->modeOfPart($part->name()) !== Terms::OFF) {
                         $this->put($run, $part->name(), $slot, $part->queue(), $this->dayOf($slot, $run));
                     }
                 }
 
+                // What a change made due has no time of its own that would name it again.
+                foreach (StrategyOfficerStep::query()->where('run_id', $run->id)->whereIn('state', [StrategyOfficerStep::FAILED, StrategyOfficerStep::REFUSED])
+                    ->where('slot', 'like', '%'.self::CHANGED.'%')->where('takes', '<', WorkTurns::TAKEN_AT_MOST)->orderBy('id')->get() as $again) {
+                    $mandate->modeOfPart($again->part) === Terms::OFF || $this->put($run, $again->part, $again->slot, $again->queue, $again->due_on->toDateString());
+                }
+
+                $this->fitToTheMandate($run, $mandate);
+            });
+
+            return $this->next($companyId, $mandate);
+        });
+    }
+
+    /**
+     * Something changed, so a piece of work is due before its time. It is put on record like any other: the mandate,
+     * the order of the day, its limits and the yes of a person hold for it as they do for the rest.
+     */
+    public function afterAChange(int $companyId, string $part): ?StrategyOfficerStep
+    {
+        return $this->inside->run($companyId, function () use ($companyId, $part): ?StrategyOfficerStep {
+            $company = LegalEntity::query()->find($companyId);
+            $queue = $this->turns->queueOf($part);
+
+            if ($company === null || $queue === null || ! $this->switch->worksFor($company)) {
+                return null;
+            }
+
+            $mandate = $this->mandates->of($companyId);
+
+            DB::transaction(function () use ($company, $mandate, $part, $queue): void {
+                self::lock((int) $company->id);
+                $run = $mandate->modeOfPart($part) === Terms::OFF ? null : $this->runOfToday($company, $mandate, true);
+
+                if ($run === null) {
+                    return;
+                }
+
+                // What waits already sees the change when it is begun, and a no of today is not asked about again.
+                $isSettled = StrategyOfficerStep::query()->where('run_id', $run->id)->where('part', $part)->where(static fn (Builder $any): Builder => $any
+                    ->whereIn('state', [StrategyOfficerStep::WAITING, StrategyOfficerStep::WAITS_FOR_A_YES])->orWhere('why', Why::SOMEBODY_SAID_NO))->exists();
+
+                $isSettled || $this->put($run, $part, $run->on_day->toDateString().self::CHANGED.now()->format('Hisu'), $queue, $run->on_day->toDateString());
                 $this->fitToTheMandate($run, $mandate);
             });
 
@@ -96,7 +141,11 @@ final readonly class Rounds
                 return $this->next($companyId, $this->mandates->of($companyId));
             }
 
-            $goesOn = fn (): bool => $this->mandates->of($companyId)->modeOf($step->duty) !== Terms::OFF;
+            $goesOn = fn (): bool => match ($this->mandates->of($companyId)->modeOfPart($step->part)) {
+                Terms::OFF => false,
+                Terms::ASKS => self::hasAYes($step->load('answeredBy.role.permissions', 'answeredBy.permissionOverrides')),
+                default => true,
+            };
 
             try {
                 $turn = $this->turns->take($companyId, $part, $slot, $goesOn, fn (TurnTold $told) => $this->came($step, $told->toKept()));
@@ -148,7 +197,7 @@ final readonly class Rounds
                 return ['step_does_not_wait'];
             }
 
-            if ($yes && $this->mandates->of($companyId)->modeOf($step->duty) === Terms::OFF) {
+            if ($yes && $this->mandates->of($companyId)->modeOfPart($step->part) === Terms::OFF) {
                 return ['not_in_the_mandate'];
             }
 
@@ -168,16 +217,15 @@ final readonly class Rounds
     }
 
     /**
-     * How much of the day's limits a run has used.
+     * How much of the day's limits a run has used: every time a piece was begun, and the time spent at them.
      *
      * @return array{steps: int, minutes: int}
      */
     public static function used(StrategyOfficerRun $run): array
     {
-        $begun = StrategyOfficerStep::query()->where('run_id', $run->id)->whereNotNull('begun_at')->get(['begun_at', 'ended_at']);
-        $seconds = $begun->sum(static fn (StrategyOfficerStep $one): int => (int) $one->begun_at->diffInSeconds($one->ended_at ?? now(), true));
+        $atWork = StrategyOfficerStep::query()->where('run_id', $run->id)->where('state', StrategyOfficerStep::AT_WORK)->first();
 
-        return ['steps' => $begun->count(), 'minutes' => intdiv((int) $seconds, 60)];
+        return ['steps' => $run->takes, 'minutes' => intdiv($run->seconds + ($atWork === null ? 0 : self::secondsAt($atWork)), 60)];
     }
 
     /** The limit of the mandate that is reached today, or null. */
@@ -221,7 +269,11 @@ final readonly class Rounds
 
             $this->fitToTheMandate($run, $mandate);
             $step = StrategyOfficerStep::query()->where(['run_id' => $run->id, 'part' => $part, 'slot' => $slot, 'state' => StrategyOfficerStep::WAITING])->first();
-            $step?->forceFill(['state' => StrategyOfficerStep::AT_WORK, 'why' => null, 'takes' => $step->takes + 1, 'begun_at' => now(), 'ended_at' => null])->save();
+
+            if ($step !== null) {
+                $step->forceFill(['state' => StrategyOfficerStep::AT_WORK, 'why' => null, 'takes' => $step->takes + 1, 'begun_at' => now(), 'ended_at' => null])->save();
+                $run->increment('takes');
+            }
 
             return $step;
         });
@@ -250,7 +302,9 @@ final readonly class Rounds
         $run->forceFill(['state' => StrategyOfficerRun::OPEN, 'ended_at' => null, 'stopped_by' => null, 'mandate_id' => $mandate->approved?->id])->save();
 
         if ($owed > 0) {
-            StrategyOfficerStep::query()->where('run_id', $open->id)->whereIn('state', StrategyOfficerStep::OWED)->update(['run_id' => $run->id]);
+            StrategyOfficerStep::query()->where('run_id', $open->id)->whereIn('state', StrategyOfficerStep::OWED)
+                // Only its day changes, so it waits no longer than it did.
+                ->update(['run_id' => $run->id, 'updated_at' => DB::raw('updated_at')]);
         }
 
         return $run;
@@ -262,12 +316,14 @@ final readonly class Rounds
         $step = StrategyOfficerStep::query()->where($its)->where('slot', $slot)->first();
 
         if ($step === null) {
-            // The same work for an earlier slot would only do the same twice.
-            StrategyOfficerStep::query()->where($its)->whereIn('state', [StrategyOfficerStep::WAITING, StrategyOfficerStep::WAITS_FOR_A_YES])
-                ->update(['state' => StrategyOfficerStep::LEFT_OUT, 'why' => Why::A_NEWER_ONE, 'ended_at' => now(), 'updated_at' => now()]);
+            // The same work for an earlier slot would only do the same twice. What somebody said yes to and nobody began is still allowed.
+            $before = StrategyOfficerStep::query()->where($its)->whereIn('state', [StrategyOfficerStep::WAITING, StrategyOfficerStep::WAITS_FOR_A_YES]);
+            $allowed = (clone $before)->whereNotNull('answered_by')->where('takes', 0)->first();
+            $before->update(['state' => StrategyOfficerStep::LEFT_OUT, 'why' => Why::A_NEWER_ONE, 'ended_at' => now(), 'updated_at' => now()]);
             StrategyOfficerStep::query()->create([...$its,
                 'run_id' => $run->id, 'slot' => $slot, 'duty' => Duties::of($part), 'queue' => $queue, 'state' => StrategyOfficerStep::WAITING,
                 'due_on' => $dueOn, 'weight' => Duties::weightOf($part), 'needs' => Duties::needsOf($part),
+                'answered_by' => $allowed?->answered_by, 'answered_at' => $allowed?->answered_at,
             ]);
 
             return;
@@ -278,7 +334,7 @@ final readonly class Rounds
             : $step->state === StrategyOfficerStep::LEFT_OUT && in_array($step->why, Why::NOT_FOR_GOOD, true);
 
         if ($isOwedAgain) {
-            $step->forceFill(['run_id' => $run->id, 'state' => StrategyOfficerStep::WAITING, 'why' => null, 'ended_at' => null])->save();
+            $step->forceFill(['run_id' => $run->id, 'state' => StrategyOfficerStep::WAITING, 'why' => null, 'begun_at' => null, 'ended_at' => null])->save();
         }
     }
 
@@ -289,8 +345,8 @@ final readonly class Rounds
 
         foreach ($mandate->hasEnded ? [] : $waiting as $step) {
             $said = $step->answeredBy;
-            $saidYes = $said !== null && self::mayAnswer($said, (int) $run->legal_entity_id);
-            [$state, $why] = match ($mandate->modeOf($step->duty)) {
+            $saidYes = self::hasAYes($step);
+            [$state, $why] = match ($mandate->modeOfPart($step->part)) {
                 Terms::OFF => [StrategyOfficerStep::LEFT_OUT, Why::NOT_IN_THE_MANDATE],
                 Terms::ASKS => $saidYes ? [StrategyOfficerStep::WAITING, $step->why] : [StrategyOfficerStep::WAITS_FOR_A_YES, $said === null ? null : Why::THE_YES_IS_GONE],
                 default => [StrategyOfficerStep::WAITING, $step->state === StrategyOfficerStep::WAITING ? $step->why : null],
@@ -300,6 +356,12 @@ final readonly class Rounds
                 $step->forceFill(['state' => $state, 'why' => $why, 'ended_at' => $state === StrategyOfficerStep::LEFT_OUT ? now() : null])->save();
             }
         }
+    }
+
+    /** Somebody said yes to it who may still say it. */
+    private static function hasAYes(StrategyOfficerStep $step): bool
+    {
+        return $step->answeredBy !== null && self::mayAnswer($step->answeredBy, (int) $step->legal_entity_id);
     }
 
     /** A step whose worker died: what it came to is taken over where it was written, and else it is owed again. */
@@ -330,10 +392,23 @@ final readonly class Rounds
 
         $wasStopped = $turn?->state === WorkTurn::FAILED && $turn->why === Turns::STOPPED;
         $isStopped = StrategyOfficerRun::query()->whereKey($step->run_id)->value('state') === StrategyOfficerRun::STOPPED;
-        $isStopped
-            ? $this->end($step, StrategyOfficerStep::LEFT_OUT, Why::STOPPED)
-            : StrategyOfficerStep::query()->whereKey($step->id)->where('state', StrategyOfficerStep::AT_WORK)
-                ->update(['state' => StrategyOfficerStep::WAITING, 'why' => $wasStopped || ! $this->switch->worksFor((int) $step->legal_entity_id) ? Why::PAUSED : Why::IS_TAKEN, 'updated_at' => now()]);
+
+        if ($isStopped) {
+            $this->end($step, StrategyOfficerStep::LEFT_OUT, Why::STOPPED);
+
+            return;
+        }
+
+        $this->leave($step, [
+            'state' => StrategyOfficerStep::WAITING, 'begun_at' => null, 'ended_at' => null,
+            'why' => $wasStopped || ! $this->switch->worksFor((int) $step->legal_entity_id) ? Why::PAUSED : Why::IS_TAKEN,
+        ]);
+        DB::transaction(function () use ($step): void {
+            self::lock((int) $step->legal_entity_id);
+            $run = StrategyOfficerRun::query()->whereKey($step->refresh()->run_id)->where('state', StrategyOfficerRun::OPEN)->first();
+            // It may have been the mandate that ended it, and then it waits as that says now.
+            $run === null || $this->fitToTheMandate($run, $this->mandates->of((int) $step->legal_entity_id));
+        });
     }
 
     /** @param  array<string, mixed>  $told  what the piece said, as it is kept with its turn */
@@ -350,10 +425,30 @@ final readonly class Rounds
     /** @param  array<string, mixed>  $with */
     private function end(StrategyOfficerStep $step, string $state, ?string $why, array $with = []): void
     {
-        StrategyOfficerStep::query()->whereKey($step->id)->where('state', StrategyOfficerStep::AT_WORK)->update([
-            'state' => $state, 'why' => $why, 'ended_at' => now(), 'updated_at' => now(),
-            ...array_map(static fn (array|object $one): string => json_encode($one, JSON_THROW_ON_ERROR), $with),
-        ]);
+        $this->leave($step, ['state' => $state, 'why' => $why, 'ended_at' => now(), ...array_map(static fn (array|object $one): string => json_encode($one, JSON_THROW_ON_ERROR), $with)]);
+    }
+
+    /**
+     * Nobody is at it any more. The time that was spent at it is added to its day.
+     *
+     * @param  array<string, mixed>  $as
+     */
+    private function leave(StrategyOfficerStep $step, array $as): void
+    {
+        DB::transaction(static function () use ($step, $as): void {
+            $held = StrategyOfficerStep::query()->whereKey($step->id)->where('state', StrategyOfficerStep::AT_WORK)->lockForUpdate()->first();
+
+            if ($held !== null) {
+                StrategyOfficerRun::query()->whereKey($held->run_id)->increment('seconds', self::secondsAt($held));
+                StrategyOfficerStep::query()->whereKey($held->id)->update([...$as, 'updated_at' => now()]);
+            }
+        });
+    }
+
+    /** A worker that died was at it no longer than one may be. */
+    private static function secondsAt(StrategyOfficerStep $step): int
+    {
+        return min(WorkTurns::CUT_OFF_AFTER_MINUTES * 60, (int) $step->begun_at?->diffInSeconds(now(), true));
     }
 
     private function turnOf(int $companyId, string $part, string $slot): ?WorkTurn

@@ -207,6 +207,8 @@ final class MandateOfTheOfficerTest extends TestCase
         // What was being done says itself that it was done; what waited is left out.
         $this->assertSame(['strategy.guard.look' => 'done', 'strategy.chances.look' => 'left_out'], $this->states());
         $this->assertSame(['laid_down'], $this->unattended($this->ours, fn (): array => StrategyOfficerMandate::query()->pluck('state')->all()));
+        // Nor does the usual mandate take the place of the one that ended.
+        $this->callAs($this->insider, 'GET', $this->officer())->assertOk()->assertJsonPath('data.lists.alone', []);
         $this->callAs($this->insider, 'POST', $this->officer('resume'))->assertUnprocessable()->assertJsonPath('problems', ['it_is_stopped']);
         $this->callAs($this->insider, 'POST', $this->officer('pause'))->assertUnprocessable()->assertJsonPath('problems', ['it_is_stopped']);
 
@@ -301,6 +303,30 @@ final class MandateOfTheOfficerTest extends TestCase
         StrategyRemedy::query()->create([...$its, 'incident_id' => $incident->id, 'way' => 'do_nothing', 'rank' => 1, 'weight' => 'nothing', 'risk' => 'low', 'effort' => 'low', 'role' => 'owner', 'titled' => $said, 'told' => $said, 'expected' => $said, 'measure_days' => 30, 'digest' => str_repeat('a', 64)]);
 
         return StrategyRemedy::query()->withoutGlobalScopes()->where('legal_entity_id', $this->ours->id)->orderByDesc('id')->first();
+    }
+
+    #[Test]
+    public function a_piece_at_work_ends_when_the_mandate_begins_to_ask_and_goes_on_only_with_a_yes_that_still_holds(): void
+    {
+        $goesOn = [];
+        $this->piece('strategy.guard.look', function (Turn $turn) use (&$goesOn): TurnTold {
+            count($this->worked) === 1 && $this->mandate(['duties' => ['monitoring' => 'asks']]);
+            $goesOn[] = $this->unattended($this->ours, static fn (): bool => $turn->hasTimeLeft());
+
+            if (count($this->worked) === 2) {
+                $this->second->forceFill(['is_active' => false])->save();
+                $goesOn[] = $this->unattended($this->ours, static fn (): bool => $turn->hasTimeLeft());
+            }
+
+            return new TurnTold(end($goesOn) ? TurnTold::DONE : TurnTold::PARTLY);
+        }, slot: '2027-06-01');
+        $this->tick();
+        $this->assertSame([[false], StrategyOfficerStep::WAITS_FOR_A_YES], [$goesOn, $this->step('strategy.guard.look')->state]);
+
+        $this->callAs($this->second, 'POST', $this->officer('steps/'.$this->step('strategy.guard.look')->id.'/answer'), ['yes' => true])->assertOk();
+        $this->travel(11)->minutes();
+        $this->tick();
+        $this->assertSame([[false, true, false], StrategyOfficerStep::WAITS_FOR_A_YES, Why::THE_YES_IS_GONE], [$goesOn, $this->step('strategy.guard.look')->state, $this->step('strategy.guard.look')->why]);
     }
 
     private function step(string $part): StrategyOfficerStep

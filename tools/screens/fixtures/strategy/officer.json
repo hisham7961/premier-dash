@@ -1,0 +1,1210 @@
+{
+ "data": {
+  "state": "at_work",
+  "pause": null,
+  "limit_reached": null,
+  "mandate": {
+   "id": 4,
+   "version": 3,
+   "state": {
+    "key": "in_force",
+    "text": "In force",
+    "text_ar": "ساري"
+   },
+   "terms": {
+    "duties": {
+     "internal_analysis": "alone",
+     "data_checks": "alone",
+     "public_research": "asks",
+     "change_detection": "alone",
+     "monitoring": "alone",
+     "opportunity_discovery": "alone",
+     "drafts": "alone",
+     "scorecards": "alone",
+     "local_tasks": "off",
+     "follow_up": "alone",
+     "briefs": "alone"
+    },
+    "limits": {
+     "steps_a_day": 400,
+     "minutes_a_day": 600,
+     "tasks_a_day": 20,
+     "remind_after_days": 3
+    },
+    "quiet": {
+     "from": "20:00",
+     "to": "07:00"
+    },
+    "hears": [
+     3,
+     5
+    ]
+   },
+   "in_words": {
+    "text": [
+     "Does by itself: Analysis of the company, Checks of the data, Finding changes, Watching the business, Finding opportunities, Drafts, Scorecards, Following up, Briefs",
+     "Asks before each time: Public research",
+     "Does not do: Tasks in this platform",
+     "At most 400 pieces of work a day",
+     "At most 600 minutes of work a day",
+     "At most 20 tasks opened by itself a day",
+     "Reminds of what has waited for 3 days",
+     "Sends no reminders between 20:00 and 07:00",
+     "Reminds: Khaled Al Mutairi, Noura Al Sabah"
+    ],
+    "text_ar": [
+     "يقوم وحده بما يلي: تحليل الشركة، فحص البيانات، رصد التغيّرات، متابعة الأعمال، البحث عن الفرص، المسودات، بطاقات الأداء، المتابعة، الموجزات",
+     "يسأل قبل كل مرة: البحث في المصادر العامة",
+     "لا يقوم بما يلي: المهام داخل المنصة",
+     "الحد الأعلى للأعمال في اليوم: 400",
+     "الحد الأعلى لدقائق العمل في اليوم: 600",
+     "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
+     "عدد أيام الانتظار قبل التذكير: 3",
+     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
+    ]
+   },
+   "hears": [
+    {
+     "id": 3,
+     "name": "Khaled Al Mutairi"
+    },
+    {
+     "id": 5,
+     "name": "Noura Al Sabah"
+    }
+   ],
+   "because": "We want it to look at rivals every day, and to ask before it reads public pages.",
+   "until": "2027-12-31",
+   "responsible": {
+    "id": 3,
+    "name": "Khaled Al Mutairi",
+    "may_answer_for_it": true
+   },
+   "proposed_by": "Noura Al Sabah",
+   "proposed_at": "2026-12-01T09:10:00+03:00",
+   "decided_by": "Khaled Al Mutairi",
+   "decided_at": "2026-12-01T11:30:00+03:00",
+   "ended_by": null,
+   "ended_at": null,
+   "approval": null
+  },
+  "is_usual": false,
+  "terms": {
+   "duties": {
+    "internal_analysis": "alone",
+    "data_checks": "alone",
+    "public_research": "asks",
+    "change_detection": "alone",
+    "monitoring": "alone",
+    "opportunity_discovery": "alone",
+    "drafts": "alone",
+    "scorecards": "alone",
+    "local_tasks": "off",
+    "follow_up": "alone",
+    "briefs": "alone"
+   },
+   "limits": {
+    "steps_a_day": 400,
+    "minutes_a_day": 600,
+    "tasks_a_day": 20,
+    "remind_after_days": 3
+   },
+   "quiet": {
+    "from": "20:00",
+    "to": "07:00"
+   },
+   "hears": [
+    3,
+    5
+   ]
+  },
+  "proposed": {
+   "id": 5,
+   "version": 4,
+   "state": {
+    "key": "proposed",
+    "text": "Waits for approval",
+    "text_ar": "ينتظر الاعتماد"
+   },
+   "terms": {
+    "duties": {
+     "internal_analysis": "alone",
+     "data_checks": "alone",
+     "public_research": "asks",
+     "change_detection": "alone",
+     "monitoring": "alone",
+     "opportunity_discovery": "alone",
+     "drafts": "alone",
+     "scorecards": "alone",
+     "local_tasks": "asks",
+     "follow_up": "alone",
+     "briefs": "alone"
+    },
+    "limits": {
+     "steps_a_day": 400,
+     "minutes_a_day": 300,
+     "tasks_a_day": 20,
+     "remind_after_days": 3
+    },
+    "quiet": {
+     "from": "20:00",
+     "to": "07:00"
+    },
+    "hears": [
+     3,
+     5
+    ]
+   },
+   "in_words": {
+    "text": [
+     "Does by itself: Analysis of the company, Checks of the data, Finding changes, Watching the business, Finding opportunities, Drafts, Scorecards, Following up, Briefs",
+     "Asks before each time: Public research, Tasks in this platform",
+     "At most 400 pieces of work a day",
+     "At most 300 minutes of work a day",
+     "At most 20 tasks opened by itself a day",
+     "Reminds of what has waited for 3 days",
+     "Sends no reminders between 20:00 and 07:00",
+     "Reminds: Khaled Al Mutairi, Noura Al Sabah"
+    ],
+    "text_ar": [
+     "يقوم وحده بما يلي: تحليل الشركة، فحص البيانات، رصد التغيّرات، متابعة الأعمال، البحث عن الفرص، المسودات، بطاقات الأداء، المتابعة، الموجزات",
+     "يسأل قبل كل مرة: البحث في المصادر العامة، المهام داخل المنصة",
+     "الحد الأعلى للأعمال في اليوم: 400",
+     "الحد الأعلى لدقائق العمل في اليوم: 300",
+     "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
+     "عدد أيام الانتظار قبل التذكير: 3",
+     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
+    ]
+   },
+   "hears": [
+    {
+     "id": 3,
+     "name": "Khaled Al Mutairi"
+    },
+    {
+     "id": 5,
+     "name": "Noura Al Sabah"
+    }
+   ],
+   "because": "It may open tasks when somebody says yes, and works half as long.",
+   "until": "2027-12-31",
+   "responsible": {
+    "id": 3,
+    "name": "Khaled Al Mutairi",
+    "may_answer_for_it": true
+   },
+   "proposed_by": "Noura Al Sabah",
+   "proposed_at": "2026-12-21T16:05:00+03:00",
+   "decided_by": null,
+   "decided_at": null,
+   "ended_by": null,
+   "ended_at": null,
+   "approval": {
+    "id": 91,
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "until": "2026-12-28T16:05:00+03:00",
+    "may_answer": true,
+    "may_take_back": false
+   }
+  },
+  "lists": {
+   "alone": [
+    {
+     "key": "internal_analysis",
+     "name": {
+      "key": "strategy_cso.duties.internal_analysis.name",
+      "text": "Analysis of the company",
+      "text_ar": "تحليل الشركة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.internal_analysis.says",
+      "text": "Works out what the figures, competitors and markets mean for this company.",
+      "text_ar": "يستخلص ما تعنيه الأرقام والمنافسون والأسواق لهذه الشركة."
+     }
+    },
+    {
+     "key": "data_checks",
+     "name": {
+      "key": "strategy_cso.duties.data_checks.name",
+      "text": "Checks of the data",
+      "text_ar": "فحص البيانات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.data_checks.says",
+      "text": "Looks whether the books and the profile are complete and agree with each other.",
+      "text_ar": "ينظر هل الدفاتر والملف مكتملة ومتوافقة."
+     }
+    },
+    {
+     "key": "change_detection",
+     "name": {
+      "key": "strategy_cso.duties.change_detection.name",
+      "text": "Finding changes",
+      "text_ar": "رصد التغيّرات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.change_detection.says",
+      "text": "Compares what it reads with what stood there before.",
+      "text_ar": "يقارن ما يقرؤه بما كان مكتوبًا قبله."
+     }
+    },
+    {
+     "key": "monitoring",
+     "name": {
+      "key": "strategy_cso.duties.monitoring.name",
+      "text": "Watching the business",
+      "text_ar": "متابعة الأعمال"
+     },
+     "says": {
+      "key": "strategy_cso.duties.monitoring.says",
+      "text": "Lets the guardians look at sales, cash, stock and the rest, and says what is out of line.",
+      "text_ar": "يكلّف الحراس بالنظر في المبيعات والنقد والمخزون وغيرها، ويذكر ما خرج عن المعتاد."
+     }
+    },
+    {
+     "key": "opportunity_discovery",
+     "name": {
+      "key": "strategy_cso.duties.opportunity_discovery.name",
+      "text": "Finding opportunities",
+      "text_ar": "البحث عن الفرص"
+     },
+     "says": {
+      "key": "strategy_cso.duties.opportunity_discovery.says",
+      "text": "Looks for openings that fit the company and weighs them.",
+      "text_ar": "يبحث عن فرص تلائم الشركة ويقيّمها."
+     }
+    },
+    {
+     "key": "drafts",
+     "name": {
+      "key": "strategy_cso.duties.drafts.name",
+      "text": "Drafts",
+      "text_ar": "المسودات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.drafts.says",
+      "text": "Prepares drafts and reviews of plans that a person then goes through.",
+      "text_ar": "يعدّ مسودات الخطط ومراجعاتها ليطّلع عليها شخص."
+     }
+    },
+    {
+     "key": "scorecards",
+     "name": {
+      "key": "strategy_cso.duties.scorecards.name",
+      "text": "Scorecards",
+      "text_ar": "بطاقات الأداء"
+     },
+     "says": {
+      "key": "strategy_cso.duties.scorecards.says",
+      "text": "Measures how far the plans and their targets have come.",
+      "text_ar": "يقيس ما بلغته الخطط وأهدافها."
+     }
+    },
+    {
+     "key": "follow_up",
+     "name": {
+      "key": "strategy_cso.duties.follow_up.name",
+      "text": "Following up",
+      "text_ar": "المتابعة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.follow_up.says",
+      "text": "Watches whether what was decided is done, and reminds people of what waits.",
+      "text_ar": "يتابع تنفيذ ما تقرّر ويذكّر بما ينتظر."
+     }
+    },
+    {
+     "key": "briefs",
+     "name": {
+      "key": "strategy_cso.duties.briefs.name",
+      "text": "Briefs",
+      "text_ar": "الموجزات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.briefs.says",
+      "text": "Puts together the daily, weekly and monthly briefs.",
+      "text_ar": "يجمع الموجز اليومي والأسبوعي والشهري."
+     }
+    }
+   ],
+   "prepares": [
+    {
+     "key": "public_research",
+     "name": {
+      "key": "strategy_cso.duties.public_research.name",
+      "text": "Public research",
+      "text_ar": "البحث في المصادر العامة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.public_research.says",
+      "text": "Reads public pages within the budget and the rules of each source.",
+      "text_ar": "يقرأ الصفحات العامة ضمن الميزانية وشروط كل مصدر."
+     },
+     "asks_first": true
+    },
+    {
+     "key": "change_of_the_strategy",
+     "name": {
+      "key": "strategy_cso.material.change_of_the_strategy",
+      "text": "Changing an approved strategy",
+      "text_ar": "تغيير استراتيجية معتمدة"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.here",
+      "text": "It may prepare this. A person approves it here, and people carry it out.",
+      "text_ar": "يجوز له إعداده. يعتمده شخص هنا، وينفّذه أشخاص."
+     }
+    },
+    {
+     "key": "allocation",
+     "name": {
+      "key": "strategy_cso.material.allocation",
+      "text": "Allocating money, people or stock",
+      "text_ar": "تخصيص المال أو الأشخاص أو المخزون"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.here",
+      "text": "It may prepare this. A person approves it here, and people carry it out.",
+      "text_ar": "يجوز له إعداده. يعتمده شخص هنا، وينفّذه أشخاص."
+     }
+    },
+    {
+     "key": "campaign",
+     "name": {
+      "key": "strategy_cso.material.campaign",
+      "text": "Starting a marketing campaign",
+      "text_ar": "إطلاق حملة تسويقية"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.here",
+      "text": "It may prepare this. A person approves it here, and people carry it out.",
+      "text_ar": "يجوز له إعداده. يعتمده شخص هنا، وينفّذه أشخاص."
+     }
+    },
+    {
+     "key": "price",
+     "name": {
+      "key": "strategy_cso.material.price",
+      "text": "Changing a price",
+      "text_ar": "تغيير سعر"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.here",
+      "text": "It may prepare this. A person approves it here, and people carry it out.",
+      "text_ar": "يجوز له إعداده. يعتمده شخص هنا، وينفّذه أشخاص."
+     }
+    },
+    {
+     "key": "budget",
+     "name": {
+      "key": "strategy_cso.material.budget",
+      "text": "Setting or changing a budget",
+      "text_ar": "وضع ميزانية أو تغييرها"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.here",
+      "text": "It may prepare this. A person approves it here, and people carry it out.",
+      "text_ar": "يجوز له إعداده. يعتمده شخص هنا، وينفّذه أشخاص."
+     }
+    },
+    {
+     "key": "hiring",
+     "name": {
+      "key": "strategy_cso.material.hiring",
+      "text": "Hiring",
+      "text_ar": "التوظيف"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.here",
+      "text": "It may prepare this. A person approves it here, and people carry it out.",
+      "text_ar": "يجوز له إعداده. يعتمده شخص هنا، وينفّذه أشخاص."
+     }
+    },
+    {
+     "key": "investment",
+     "name": {
+      "key": "strategy_cso.material.investment",
+      "text": "Investing",
+      "text_ar": "الاستثمار"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.here",
+      "text": "It may prepare this. A person approves it here, and people carry it out.",
+      "text_ar": "يجوز له إعداده. يعتمده شخص هنا، وينفّذه أشخاص."
+     }
+    }
+   ],
+   "never": [
+    {
+     "key": "publish",
+     "name": {
+      "key": "strategy_cso.never.publish",
+      "text": "Publish anything",
+      "text_ar": "نشر أي شيء"
+     },
+     "says": null
+    },
+    {
+     "key": "reply",
+     "name": {
+      "key": "strategy_cso.never.reply",
+      "text": "Reply to anybody in public",
+      "text_ar": "الرد على أحد علنًا"
+     },
+     "says": null
+    },
+    {
+     "key": "buy",
+     "name": {
+      "key": "strategy_cso.never.buy",
+      "text": "Buy or order",
+      "text_ar": "الشراء أو الطلب"
+     },
+     "says": null
+    },
+    {
+     "key": "pay",
+     "name": {
+      "key": "strategy_cso.never.pay",
+      "text": "Pay",
+      "text_ar": "الدفع"
+     },
+     "says": null
+    },
+    {
+     "key": "contact",
+     "name": {
+      "key": "strategy_cso.never.contact",
+      "text": "Contact competitors, suppliers, customers, partners or influencers",
+      "text_ar": "التواصل مع المنافسين أو المورّدين أو العملاء أو الشركاء أو المؤثّرين"
+     },
+     "says": null
+    },
+    {
+     "key": "file",
+     "name": {
+      "key": "strategy_cso.never.file",
+      "text": "File anything with an authority",
+      "text_ar": "تقديم أي شيء إلى جهة رسمية"
+     },
+     "says": null
+    },
+    {
+     "key": "change_the_books",
+     "name": {
+      "key": "strategy_cso.never.change_the_books",
+      "text": "Change anything in Odoo",
+      "text_ar": "تغيير أي شيء في أودو"
+     },
+     "says": null
+    },
+    {
+     "key": "sign_in_as_somebody",
+     "name": {
+      "key": "strategy_cso.never.sign_in_as_somebody",
+      "text": "Sign in anywhere or read what is behind a sign-in",
+      "text_ar": "تسجيل الدخول في أي مكان أو قراءة ما وراءه"
+     },
+     "says": null
+    },
+    {
+     "key": "approve",
+     "name": {
+      "key": "strategy_cso.never.approve",
+      "text": "Approve anything",
+      "text_ar": "اعتماد أي شيء"
+     },
+     "says": null
+    },
+    {
+     "key": "widen_its_own_mandate",
+     "name": {
+      "key": "strategy_cso.never.widen_its_own_mandate",
+      "text": "Change what it may do itself",
+      "text_ar": "تغيير ما يجوز له هو"
+     },
+     "says": null
+    },
+    {
+     "key": "contract",
+     "name": {
+      "key": "strategy_cso.material.contract",
+      "text": "Entering a contract",
+      "text_ar": "إبرام عقد"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.outside",
+      "text": "People decide and do this outside this platform.",
+      "text_ar": "يقرّره الأشخاص وينفّذونه خارج هذه المنصة."
+     }
+    },
+    {
+     "key": "supplier_order",
+     "name": {
+      "key": "strategy_cso.material.supplier_order",
+      "text": "Ordering from a supplier",
+      "text_ar": "الطلب من مورّد"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.outside",
+      "text": "People decide and do this outside this platform.",
+      "text_ar": "يقرّره الأشخاص وينفّذونه خارج هذه المنصة."
+     }
+    },
+    {
+     "key": "word_to_customers",
+     "name": {
+      "key": "strategy_cso.material.word_to_customers",
+      "text": "Writing to customers",
+      "text_ar": "مراسلة العملاء"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.outside",
+      "text": "People decide and do this outside this platform.",
+      "text_ar": "يقرّره الأشخاص وينفّذونه خارج هذه المنصة."
+     }
+    },
+    {
+     "key": "regulated_act",
+     "name": {
+      "key": "strategy_cso.material.regulated_act",
+      "text": "An act that an authority regulates",
+      "text_ar": "عمل تنظّمه جهة رسمية"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.outside",
+      "text": "People decide and do this outside this platform.",
+      "text_ar": "يقرّره الأشخاص وينفّذونه خارج هذه المنصة."
+     }
+    },
+    {
+     "key": "disclosure",
+     "name": {
+      "key": "strategy_cso.material.disclosure",
+      "text": "Giving information to anybody outside",
+      "text_ar": "إعطاء معلومات لأي جهة خارجية"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.outside",
+      "text": "People decide and do this outside this platform.",
+      "text_ar": "يقرّره الأشخاص وينفّذونه خارج هذه المنصة."
+     }
+    },
+    {
+     "key": "transaction",
+     "name": {
+      "key": "strategy_cso.material.transaction",
+      "text": "Any transaction with somebody outside",
+      "text_ar": "أي معاملة مع جهة خارجية"
+     },
+     "says": {
+      "key": "strategy_cso.material_decided.outside",
+      "text": "People decide and do this outside this platform.",
+      "text_ar": "يقرّره الأشخاص وينفّذونه خارج هذه المنصة."
+     }
+    },
+    {
+     "key": "local_tasks",
+     "name": {
+      "key": "strategy_cso.duties.local_tasks.name",
+      "text": "Tasks in this platform",
+      "text_ar": "المهام داخل المنصة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.local_tasks.says",
+      "text": "Opens a task here that can be closed again at any time.",
+      "text_ar": "يفتح مهمة هنا يمكن إغلاقها في أي وقت."
+     }
+    }
+   ]
+  },
+  "today": {
+   "id": 31,
+   "on_day": "2026-12-22",
+   "state": "open",
+   "ended_at": null,
+   "stopped_by": null,
+   "mandate_version": 3,
+   "steps_by_state": {
+    "done": 3,
+    "nothing": 1,
+    "partly": 1,
+    "failed": 1,
+    "at_work": 1,
+    "waits_for_a_yes": 1,
+    "waiting": 1,
+    "left_out": 1
+   },
+   "used": {
+    "steps": 7,
+    "minutes": 34
+   },
+   "steps": [
+    {
+     "id": 11,
+     "part": "strategy.guard.look",
+     "work": {
+      "key": "strategy_cso.parts.guard_look",
+      "text": "Look of the guardians",
+      "text_ar": "نظرة الحراس"
+     },
+     "duty": {
+      "key": "monitoring",
+      "text": "Watching the business",
+      "text_ar": "متابعة الأعمال"
+     },
+     "state": {
+      "key": "done",
+      "text": "Done",
+      "text_ar": "تم"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 1,
+     "begun_at": "2026-12-22T06:01:00+03:00",
+     "ended_at": "2026-12-22T06:11:00+03:00",
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [
+       {
+        "key": "x",
+        "text": "Eight guardians looked. Two found something out of line.",
+        "text_ar": "نظر ثمانية حراس، ووجد اثنان منهم ما يخرج عن المعتاد."
+       }
+      ],
+      "could_not": []
+     },
+     "withheld": false
+    },
+    {
+     "id": 12,
+     "part": "strategy.guard.follow",
+     "work": {
+      "key": "strategy_cso.parts.guard_follow",
+      "text": "Follow-up of incidents",
+      "text_ar": "متابعة الحوادث"
+     },
+     "duty": {
+      "key": "follow_up",
+      "text": "Following up",
+      "text_ar": "المتابعة"
+     },
+     "state": {
+      "key": "nothing",
+      "text": "Looked, nothing new",
+      "text_ar": "نظر ولم يجد جديدًا"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 1,
+     "begun_at": "2026-12-22T06:01:00+03:00",
+     "ended_at": "2026-12-22T06:12:00+03:00",
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [],
+      "could_not": []
+     },
+     "withheld": false
+    },
+    {
+     "id": 13,
+     "part": "strategy.know.books",
+     "work": {
+      "key": "strategy_cso.parts.know_books",
+      "text": "Comparing the profile with the books",
+      "text_ar": "مقارنة الملف بالدفاتر"
+     },
+     "duty": {
+      "key": "data_checks",
+      "text": "Checks of the data",
+      "text_ar": "فحص البيانات"
+     },
+     "state": {
+      "key": "partly",
+      "text": "Done in part",
+      "text_ar": "تم جزئيًا"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 1,
+     "begun_at": "2026-12-22T06:01:00+03:00",
+     "ended_at": "2026-12-22T06:13:00+03:00",
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [
+       {
+        "key": "x",
+        "text": "The profile and the books agree on 41 of 44 points.",
+        "text_ar": "يتفق الملف والدفاتر في 41 نقطة من 44."
+       }
+      ],
+      "could_not": [
+       {
+        "key": "x",
+        "text": "The books of one company behind it have not been read since 19 December.",
+        "text_ar": "لم تُقرأ دفاتر إحدى الشركات التابعة منذ 19 ديسمبر."
+       }
+      ]
+     },
+     "withheld": false
+    },
+    {
+     "id": 14,
+     "part": "strategy.presence.read",
+     "work": {
+      "key": "strategy_cso.parts.presence_read",
+      "text": "Reading our own sites and channels",
+      "text_ar": "قراءة مواقعنا وقنواتنا"
+     },
+     "duty": {
+      "key": "change_detection",
+      "text": "Finding changes",
+      "text_ar": "رصد التغيّرات"
+     },
+     "state": {
+      "key": "failed",
+      "text": "Failed",
+      "text_ar": "فشل"
+     },
+     "why": {
+      "key": "strategy_cso.why.it_broke",
+      "text": "Something went wrong. It is tried again, three times at most.",
+      "text_ar": "حدث خطأ. يُعاد ثلاث مرات على الأكثر."
+     },
+     "due_on": "2026-12-22",
+     "takes": 3,
+     "begun_at": "2026-12-22T06:01:00+03:00",
+     "ended_at": "2026-12-22T06:14:00+03:00",
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [],
+      "could_not": []
+     },
+     "withheld": false
+    },
+    {
+     "id": 15,
+     "part": "strategy.rivals.read",
+     "work": {
+      "key": "strategy_cso.parts.rivals_read",
+      "text": "Reading competitors",
+      "text_ar": "قراءة المنافسين"
+     },
+     "duty": {
+      "key": "change_detection",
+      "text": "Finding changes",
+      "text_ar": "رصد التغيّرات"
+     },
+     "state": {
+      "key": "done",
+      "text": "Done",
+      "text_ar": "تم"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 1,
+     "begun_at": "2026-12-22T06:01:00+03:00",
+     "ended_at": "2026-12-22T06:15:00+03:00",
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [
+       {
+        "key": "x",
+        "text": "A competitor changed 3 prices.",
+        "text_ar": "غيّر أحد المنافسين 3 أسعار."
+       },
+       {
+        "key": "x",
+        "text": "A competitor changed 4 prices.",
+        "text_ar": "غيّر أحد المنافسين 4 أسعار."
+       },
+       {
+        "key": "x",
+        "text": "A competitor changed 5 prices.",
+        "text_ar": "غيّر أحد المنافسين 5 أسعار."
+       },
+       {
+        "key": "x",
+        "text": "A competitor changed 6 prices.",
+        "text_ar": "غيّر أحد المنافسين 6 أسعار."
+       },
+       {
+        "key": "x",
+        "text": "A competitor changed 7 prices.",
+        "text_ar": "غيّر أحد المنافسين 7 أسعار."
+       },
+       {
+        "key": "x",
+        "text": "A competitor changed 8 prices.",
+        "text_ar": "غيّر أحد المنافسين 8 أسعار."
+       }
+      ],
+      "could_not": []
+     },
+     "withheld": false
+    },
+    {
+     "id": 16,
+     "part": "strategy.markets.think",
+     "work": {
+      "key": "strategy_cso.parts.markets_think",
+      "text": "Weighing markets",
+      "text_ar": "تقييم الأسواق"
+     },
+     "duty": {
+      "key": "internal_analysis",
+      "text": "Analysis of the company",
+      "text_ar": "تحليل الشركة"
+     },
+     "state": {
+      "key": "done",
+      "text": "Done",
+      "text_ar": "تم"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 1,
+     "begun_at": "2026-12-22T06:01:00+03:00",
+     "ended_at": "2026-12-22T06:16:00+03:00",
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": null,
+     "withheld": true
+    },
+    {
+     "id": 17,
+     "part": "strategy.chances.look",
+     "work": {
+      "key": "strategy_cso.parts.chances_look",
+      "text": "Looking for opportunities",
+      "text_ar": "البحث عن الفرص"
+     },
+     "duty": {
+      "key": "opportunity_discovery",
+      "text": "Finding opportunities",
+      "text_ar": "البحث عن الفرص"
+     },
+     "state": {
+      "key": "at_work",
+      "text": "Being done",
+      "text_ar": "قيد التنفيذ"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 1,
+     "begun_at": "2026-12-22T06:01:00+03:00",
+     "ended_at": null,
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [],
+      "could_not": []
+     },
+     "withheld": false
+    },
+    {
+     "id": 18,
+     "part": "strategy.look.discovery",
+     "work": {
+      "key": "strategy_cso.parts.look_discovery",
+      "text": "Looking for companies and brands",
+      "text_ar": "البحث عن الشركات والعلامات"
+     },
+     "duty": {
+      "key": "public_research",
+      "text": "Public research",
+      "text_ar": "البحث في المصادر العامة"
+     },
+     "state": {
+      "key": "waits_for_a_yes",
+      "text": "Waits for a yes",
+      "text_ar": "ينتظر الموافقة"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 0,
+     "begun_at": null,
+     "ended_at": null,
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [],
+      "could_not": []
+     },
+     "withheld": false
+    },
+    {
+     "id": 19,
+     "part": "strategy.plans.review",
+     "work": {
+      "key": "strategy_cso.parts.plans_review",
+      "text": "Reviewing the plans",
+      "text_ar": "مراجعة الخطط"
+     },
+     "duty": {
+      "key": "drafts",
+      "text": "Drafts",
+      "text_ar": "المسودات"
+     },
+     "state": {
+      "key": "waiting",
+      "text": "Next in line",
+      "text_ar": "في الدور"
+     },
+     "why": null,
+     "due_on": "2026-12-22",
+     "takes": 0,
+     "begun_at": null,
+     "ended_at": null,
+     "answered_by": null,
+     "answered_at": null,
+     "came_to": {
+      "did": [],
+      "could_not": []
+     },
+     "withheld": false
+    },
+    {
+     "id": 20,
+     "part": "strategy.look.runs",
+     "work": {
+      "key": "strategy_cso.parts.look_runs",
+      "text": "Going on with research runs",
+      "text_ar": "استكمال جولات البحث"
+     },
+     "duty": {
+      "key": "public_research",
+      "text": "Public research",
+      "text_ar": "البحث في المصادر العامة"
+     },
+     "state": {
+      "key": "left_out",
+      "text": "Left out",
+      "text_ar": "تُرك"
+     },
+     "why": {
+      "key": "strategy_cso.why.somebody_said_no",
+      "text": "Somebody was asked and said no.",
+      "text_ar": "سُئل شخص فلم يوافق."
+     },
+     "due_on": "2026-12-22",
+     "takes": 0,
+     "begun_at": null,
+     "ended_at": null,
+     "answered_by": "Khaled Al Mutairi",
+     "answered_at": "2026-12-22T08:00:00+03:00",
+     "came_to": {
+      "did": [],
+      "could_not": []
+     },
+     "withheld": false
+    }
+   ]
+  },
+  "may": {
+   "administer": true,
+   "pause": true,
+   "resume": false,
+   "stop": true,
+   "propose": true,
+   "answer_steps": true
+  },
+  "choices": {
+   "duties": [
+    {
+     "key": "internal_analysis",
+     "name": {
+      "key": "strategy_cso.duties.internal_analysis.name",
+      "text": "Analysis of the company",
+      "text_ar": "تحليل الشركة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.internal_analysis.says",
+      "text": "Works out what the figures, competitors and markets mean for this company.",
+      "text_ar": "يستخلص ما تعنيه الأرقام والمنافسون والأسواق لهذه الشركة."
+     }
+    },
+    {
+     "key": "data_checks",
+     "name": {
+      "key": "strategy_cso.duties.data_checks.name",
+      "text": "Checks of the data",
+      "text_ar": "فحص البيانات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.data_checks.says",
+      "text": "Looks whether the books and the profile are complete and agree with each other.",
+      "text_ar": "ينظر هل الدفاتر والملف مكتملة ومتوافقة."
+     }
+    },
+    {
+     "key": "public_research",
+     "name": {
+      "key": "strategy_cso.duties.public_research.name",
+      "text": "Public research",
+      "text_ar": "البحث في المصادر العامة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.public_research.says",
+      "text": "Reads public pages within the budget and the rules of each source.",
+      "text_ar": "يقرأ الصفحات العامة ضمن الميزانية وشروط كل مصدر."
+     }
+    },
+    {
+     "key": "change_detection",
+     "name": {
+      "key": "strategy_cso.duties.change_detection.name",
+      "text": "Finding changes",
+      "text_ar": "رصد التغيّرات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.change_detection.says",
+      "text": "Compares what it reads with what stood there before.",
+      "text_ar": "يقارن ما يقرؤه بما كان مكتوبًا قبله."
+     }
+    },
+    {
+     "key": "monitoring",
+     "name": {
+      "key": "strategy_cso.duties.monitoring.name",
+      "text": "Watching the business",
+      "text_ar": "متابعة الأعمال"
+     },
+     "says": {
+      "key": "strategy_cso.duties.monitoring.says",
+      "text": "Lets the guardians look at sales, cash, stock and the rest, and says what is out of line.",
+      "text_ar": "يكلّف الحراس بالنظر في المبيعات والنقد والمخزون وغيرها، ويذكر ما خرج عن المعتاد."
+     }
+    },
+    {
+     "key": "opportunity_discovery",
+     "name": {
+      "key": "strategy_cso.duties.opportunity_discovery.name",
+      "text": "Finding opportunities",
+      "text_ar": "البحث عن الفرص"
+     },
+     "says": {
+      "key": "strategy_cso.duties.opportunity_discovery.says",
+      "text": "Looks for openings that fit the company and weighs them.",
+      "text_ar": "يبحث عن فرص تلائم الشركة ويقيّمها."
+     }
+    },
+    {
+     "key": "drafts",
+     "name": {
+      "key": "strategy_cso.duties.drafts.name",
+      "text": "Drafts",
+      "text_ar": "المسودات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.drafts.says",
+      "text": "Prepares drafts and reviews of plans that a person then goes through.",
+      "text_ar": "يعدّ مسودات الخطط ومراجعاتها ليطّلع عليها شخص."
+     }
+    },
+    {
+     "key": "scorecards",
+     "name": {
+      "key": "strategy_cso.duties.scorecards.name",
+      "text": "Scorecards",
+      "text_ar": "بطاقات الأداء"
+     },
+     "says": {
+      "key": "strategy_cso.duties.scorecards.says",
+      "text": "Measures how far the plans and their targets have come.",
+      "text_ar": "يقيس ما بلغته الخطط وأهدافها."
+     }
+    },
+    {
+     "key": "local_tasks",
+     "name": {
+      "key": "strategy_cso.duties.local_tasks.name",
+      "text": "Tasks in this platform",
+      "text_ar": "المهام داخل المنصة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.local_tasks.says",
+      "text": "Opens a task here that can be closed again at any time.",
+      "text_ar": "يفتح مهمة هنا يمكن إغلاقها في أي وقت."
+     }
+    },
+    {
+     "key": "follow_up",
+     "name": {
+      "key": "strategy_cso.duties.follow_up.name",
+      "text": "Following up",
+      "text_ar": "المتابعة"
+     },
+     "says": {
+      "key": "strategy_cso.duties.follow_up.says",
+      "text": "Watches whether what was decided is done, and reminds people of what waits.",
+      "text_ar": "يتابع تنفيذ ما تقرّر ويذكّر بما ينتظر."
+     }
+    },
+    {
+     "key": "briefs",
+     "name": {
+      "key": "strategy_cso.duties.briefs.name",
+      "text": "Briefs",
+      "text_ar": "الموجزات"
+     },
+     "says": {
+      "key": "strategy_cso.duties.briefs.says",
+      "text": "Puts together the daily, weekly and monthly briefs.",
+      "text_ar": "يجمع الموجز اليومي والأسبوعي والشهري."
+     }
+    }
+   ],
+   "modes": [
+    {
+     "key": "alone",
+     "text": "It does this by itself",
+     "text_ar": "يقوم بهذا وحده"
+    },
+    {
+     "key": "asks",
+     "text": "It asks before each time",
+     "text_ar": "يسأل قبل كل مرة"
+    },
+    {
+     "key": "off",
+     "text": "It does not do this",
+     "text_ar": "لا يقوم بهذا"
+    }
+   ],
+   "limits": [
+    {
+     "key": "steps_a_day",
+     "least": 10,
+     "most": 1000,
+     "usual": 400
+    },
+    {
+     "key": "minutes_a_day",
+     "least": 30,
+     "most": 1440,
+     "usual": 600
+    },
+    {
+     "key": "tasks_a_day",
+     "least": 0,
+     "most": 100,
+     "usual": 20
+    },
+    {
+     "key": "remind_after_days",
+     "least": 1,
+     "most": 60,
+     "usual": 3
+    }
+   ]
+  }
+ }
+}

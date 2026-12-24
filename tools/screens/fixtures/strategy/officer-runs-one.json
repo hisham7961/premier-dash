@@ -1,0 +1,222 @@
+{
+ "data": {
+  "id": 30,
+  "on_day": "2026-12-21",
+  "state": "ended",
+  "ended_at": "2026-12-21T23:59:00+03:00",
+  "stopped_by": null,
+  "mandate_version": 3,
+  "steps_by_state": {
+   "done": 18,
+   "nothing": 6,
+   "partly": 1
+  },
+  "used": {
+   "steps": 25,
+   "minutes": 71
+  },
+  "steps": [
+   {
+    "id": 11,
+    "part": "strategy.guard.look",
+    "work": {
+     "key": "strategy_cso.parts.guard_look",
+     "text": "Look of the guardians",
+     "text_ar": "نظرة الحراس"
+    },
+    "duty": {
+     "key": "monitoring",
+     "text": "Watching the business",
+     "text_ar": "متابعة الأعمال"
+    },
+    "state": {
+     "key": "done",
+     "text": "Done",
+     "text_ar": "تم"
+    },
+    "why": null,
+    "due_on": "2026-12-22",
+    "takes": 1,
+    "begun_at": "2026-12-22T06:01:00+03:00",
+    "ended_at": "2026-12-22T06:11:00+03:00",
+    "answered_by": null,
+    "answered_at": null,
+    "came_to": {
+     "did": [
+      {
+       "key": "x",
+       "text": "Eight guardians looked. Two found something out of line.",
+       "text_ar": "نظر ثمانية حراس، ووجد اثنان منهم ما يخرج عن المعتاد."
+      }
+     ],
+     "could_not": []
+    },
+    "withheld": false
+   },
+   {
+    "id": 12,
+    "part": "strategy.guard.follow",
+    "work": {
+     "key": "strategy_cso.parts.guard_follow",
+     "text": "Follow-up of incidents",
+     "text_ar": "متابعة الحوادث"
+    },
+    "duty": {
+     "key": "follow_up",
+     "text": "Following up",
+     "text_ar": "المتابعة"
+    },
+    "state": {
+     "key": "nothing",
+     "text": "Looked, nothing new",
+     "text_ar": "نظر ولم يجد جديدًا"
+    },
+    "why": null,
+    "due_on": "2026-12-22",
+    "takes": 1,
+    "begun_at": "2026-12-22T06:01:00+03:00",
+    "ended_at": "2026-12-22T06:12:00+03:00",
+    "answered_by": null,
+    "answered_at": null,
+    "came_to": {
+     "did": [],
+     "could_not": []
+    },
+    "withheld": false
+   },
+   {
+    "id": 13,
+    "part": "strategy.know.books",
+    "work": {
+     "key": "strategy_cso.parts.know_books",
+     "text": "Comparing the profile with the books",
+     "text_ar": "مقارنة الملف بالدفاتر"
+    },
+    "duty": {
+     "key": "data_checks",
+     "text": "Checks of the data",
+     "text_ar": "فحص البيانات"
+    },
+    "state": {
+     "key": "partly",
+     "text": "Done in part",
+     "text_ar": "تم جزئيًا"
+    },
+    "why": null,
+    "due_on": "2026-12-22",
+    "takes": 1,
+    "begun_at": "2026-12-22T06:01:00+03:00",
+    "ended_at": "2026-12-22T06:13:00+03:00",
+    "answered_by": null,
+    "answered_at": null,
+    "came_to": {
+     "did": [
+      {
+       "key": "x",
+       "text": "The profile and the books agree on 41 of 44 points.",
+       "text_ar": "يتفق الملف والدفاتر في 41 نقطة من 44."
+      }
+     ],
+     "could_not": [
+      {
+       "key": "x",
+       "text": "The books of one company behind it have not been read since 19 December.",
+       "text_ar": "لم تُقرأ دفاتر إحدى الشركات التابعة منذ 19 ديسمبر."
+      }
+     ]
+    },
+    "withheld": false
+   },
+   {
+    "id": 15,
+    "part": "strategy.rivals.read",
+    "work": {
+     "key": "strategy_cso.parts.rivals_read",
+     "text": "Reading competitors",
+     "text_ar": "قراءة المنافسين"
+    },
+    "duty": {
+     "key": "change_detection",
+     "text": "Finding changes",
+     "text_ar": "رصد التغيّرات"
+    },
+    "state": {
+     "key": "done",
+     "text": "Done",
+     "text_ar": "تم"
+    },
+    "why": null,
+    "due_on": "2026-12-22",
+    "takes": 1,
+    "begun_at": "2026-12-22T06:01:00+03:00",
+    "ended_at": "2026-12-22T06:15:00+03:00",
+    "answered_by": null,
+    "answered_at": null,
+    "came_to": {
+     "did": [
+      {
+       "key": "x",
+       "text": "A competitor changed 3 prices.",
+       "text_ar": "غيّر أحد المنافسين 3 أسعار."
+      },
+      {
+       "key": "x",
+       "text": "A competitor changed 4 prices.",
+       "text_ar": "غيّر أحد المنافسين 4 أسعار."
+      },
+      {
+       "key": "x",
+       "text": "A competitor changed 5 prices.",
+       "text_ar": "غيّر أحد المنافسين 5 أسعار."
+      },
+      {
+       "key": "x",
+       "text": "A competitor changed 6 prices.",
+       "text_ar": "غيّر أحد المنافسين 6 أسعار."
+      },
+      {
+       "key": "x",
+       "text": "A competitor changed 7 prices.",
+       "text_ar": "غيّر أحد المنافسين 7 أسعار."
+      },
+      {
+       "key": "x",
+       "text": "A competitor changed 8 prices.",
+       "text_ar": "غيّر أحد المنافسين 8 أسعار."
+      }
+     ],
+     "could_not": []
+    },
+    "withheld": false
+   },
+   {
+    "id": 16,
+    "part": "strategy.markets.think",
+    "work": {
+     "key": "strategy_cso.parts.markets_think",
+     "text": "Weighing markets",
+     "text_ar": "تقييم الأسواق"
+    },
+    "duty": {
+     "key": "internal_analysis",
+     "text": "Analysis of the company",
+     "text_ar": "تحليل الشركة"
+    },
+    "state": {
+     "key": "done",
+     "text": "Done",
+     "text_ar": "تم"
+    },
+    "why": null,
+    "due_on": "2026-12-22",
+    "takes": 1,
+    "begun_at": "2026-12-22T06:01:00+03:00",
+    "ended_at": "2026-12-22T06:16:00+03:00",
+    "answered_by": null,
+    "answered_at": null,
+    "came_to": null,
+    "withheld": true
+   }
+  ]
+ }
+}

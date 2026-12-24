@@ -14,6 +14,7 @@ use App\Domain\Strategy\Board\Criteria;
 use App\Domain\Strategy\Board\DecisionApproval;
 use App\Domain\Strategy\Board\DecisionDesk;
 use App\Domain\Strategy\Board\DecisionsOnAPlan;
+use App\Domain\Strategy\Board\LooksAtDecisionsAgain;
 use App\Domain\Strategy\Board\PacketMaker;
 use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\AnswersForItself;
@@ -60,7 +61,7 @@ final class BoardProvider extends ServiceProvider
         $this->app->when(Inbox::class)->needs('$parts')->giveTagged(SaysWhatWaits::class);
         $this->app->when(AccountabilityController::class)->needs('$parts')->giveTagged(AnswersForItself::class);
 
-        $this->app->tag([BoardFollow::class], TakesATurn::class);
+        $this->app->tag([BoardFollow::class, LooksAtDecisionsAgain::class], TakesATurn::class);
         $this->app->tag([DecisionsOnAPlan::class], HangsOnAPlan::class);
         $this->app->tag([BoardHears::class], HearsOfAChange::class);
         $this->app->tag([RequestsWaiting::class], SaysWhatWaits::class);
