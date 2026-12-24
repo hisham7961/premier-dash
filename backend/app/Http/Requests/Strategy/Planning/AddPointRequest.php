@@ -7,6 +7,7 @@ namespace App\Http\Requests\Strategy\Planning;
 use App\Domain\Intelligence\Feasibility\AmountBasis;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Strategy\Planning\AnalysisDesk;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,7 +35,7 @@ final class AddPointRequest extends FormRequest
             'says.offer_key' => ['nullable', 'string', 'max:80'],
             'says.party_id' => ['nullable', 'integer', 'min:1'], 'says.x' => ['nullable', 'string', 'regex:/^(100|\d{1,2})(\.\d)?$/'], 'says.y' => ['nullable', 'string', 'regex:/^(100|\d{1,2})(\.\d)?$/'],
             'says.levers' => ['nullable', 'array', 'max:5'], 'says.levers.*' => ['array:lever,percent'], 'says.levers.*.lever' => ['required', 'distinct', Rule::in(Lever::MODELLED)], 'says.levers.*.percent' => ['required', 'string', 'regex:/^-?\d{1,3}(\.\d{1,2})?$/'],
-            'says.use' => ['nullable', Rule::in(self::USES)], 'says.amount' => ['nullable', 'string', 'regex:/^\d{1,14}(\.\d{1,4})?$/'], 'says.currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'], 'says.source' => ['nullable', 'string', 'max:300'],
+            'says.use' => ['nullable', Rule::in(self::USES)], 'says.amount' => ['nullable', 'string', 'regex:/^\d{1,14}(\.\d{1,4})?$/'], 'says.currency' => ['nullable', 'string', new CurrencyInUse], 'says.source' => ['nullable', 'string', 'max:300'],
             'says.plan_id' => ['nullable', 'integer', 'min:1'], 'says.initiative_key' => ['nullable', 'string', 'max:40'], 'says.project' => ['nullable', 'array'],
         ];
     }

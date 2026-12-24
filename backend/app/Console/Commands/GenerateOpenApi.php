@@ -994,6 +994,14 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.watched.look',
         'api.v1.strategy.companies.watchlists.update',
         'api.v1.strategy.companies.watchlists.follow',
+        'api.v1.strategy.companies.presence.advice.move',
+        'api.v1.strategy.companies.presence.channels.exports.store',
+        'api.v1.strategy.companies.presence.findings.decide',
+        'api.v1.strategy.companies.presence.mentions.decide',
+        'api.v1.strategy.companies.plans.versions.leave',
+        'api.v1.strategy.companies.plans.versions.submit',
+        'api.v1.strategy.companies.plans.versions.update',
+        'api.v1.strategy.companies.plans.versions.withdraw',
     ];
 
     /**

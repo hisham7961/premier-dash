@@ -33,6 +33,9 @@ final class PlanProgressController extends Controller
 {
     private const WORDS = 'strategy_plans';
 
+    /** As long as the name of a task may be. */
+    private const LONGEST_NAME = 200;
+
     public function __construct(private readonly PlanFinder $find, private readonly PlanProgress $progress, private readonly PlanAnswer $answer) {}
 
     public function scorecard(Request $request, LegalEntity $entity, int $plan): JsonResponse
@@ -153,7 +156,7 @@ final class PlanProgressController extends Controller
         }
 
         $by = PlanFinder::reader($request);
-        [$id, $problems] = $tasks->open($found, PlanProgress::TASK, new TaskAsk(mb_substr($its->name, 0, 200), $request->validated('detail') ?? $its->what, $request->validated('target_on') ?? $its->due_on?->toDateString()), $by, $for);
+        [$id, $problems] = $tasks->open($found, PlanProgress::TASK, new TaskAsk(mb_substr($its->name, 0, self::LONGEST_NAME), $request->validated('detail') ?? $its->what, $request->validated('target_on') ?? $its->due_on?->toDateString()), $by, $for);
 
         return $id === null ? Refusal::because($problems, 'strategy_core') : response()->json(['data' => $tasks->about($found, $by)], 201);
     }
