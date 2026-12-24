@@ -25,7 +25,7 @@ const answersOf = (over) => ({
     ...Object.fromEntries(RECORDS.map((path) => [`${AT}${path}`, fixture(nameOf(path))])),
     [`${AT}/board-sessions/3`]: fixture('board-sessions-one'), [`${AT}/board-sessions/4`]: fixture('board-sessions-one'),
     ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap((id) => [[`${AT}/decisions/${id}/differences`, fixture('decisions-one-differences')], [`${AT}/decisions/${id}/evidence`, fixture('decisions-one-evidence')]])),
-    ...Object.fromEntries(Object.entries(over).map(([path, answer]) => [under(path), answer])),
+    ...Object.fromEntries(Object.entries(over).map(([path, answer]) => [path.startsWith('/exports/') ? path : under(path), answer])),
 });
 const open = (path, { answers = {}, permissions = RIGHTS, ...over } = {}) => openPage(`/strategy/${path}${path.includes('?') ? '&' : '?'}entity=7`, {
     companies: [{ id: 1, name: 'First Trading' }], selected: [1], permissions, answers: answersOf(answers), ...over,
@@ -93,6 +93,7 @@ test('an option is written beside the ones that are there, on the revision that 
     const three = changed('decisions-3', (one) => { one.state = 'draft'; });
     const page = await open('decisions/3', { answers: { '/decisions/3': three, 'PUT /decisions/3/version': three } });
     await page.click('Add an option');
+    assert.ok(!page.text().includes('How likely *'), 'no risk is asked for');
     await page.fill('Name', 'Sell through a partner');
     await page.fill('What would be done', 'One partner in Manama for a year');
     await page.click('Save');
@@ -237,6 +238,27 @@ test('money, law and an answer that rest on what is not open are said to be with
     assert.ok(!/KWD/.test(page.text()));
     assert.ok(!buttons(page).includes('Add an option'));
     page.close();
+});
+
+test('what the research found leaves as a file, and only with whoever may take it along', async () => {
+    const answers = { '/research': fixture('research'), '/research/runs': fixture('research-runs'), '/research/searches': fixture('research-searches'), '/research/plan': fixture('research-plan'), '/finds': fixture('finds') };
+    const page = await open('research', { answers: {
+        ...answers, 'POST /research-report': { data: { id: 3, status: 'completed', row_count: 4, some_are_withheld: true, download_url: 'https://fixtures.test/api/v1/exports/download/fixture-token' } },
+        '/exports/download/fixture-token': () => new Response('fixture'),
+    } });
+    await page.click('Findings as a file');
+    await page.fill('From', '2027-01-01');
+    await page.fill('To', '2027-01-31');
+    const saved = [];
+    const { createElement } = document;
+    document.createElement = (tag) => (tag === 'a' ? { click() { saved.push(this.download); }, remove() {} } : createElement(tag));
+    try { await page.click('Make the file'); } finally { document.createElement = createElement; }
+    assert.deepEqual(sent(page)[0], ['POST', '/research-report', { from: '2027-01-01', to: '2027-01-31', format: 'xlsx' }]);
+    assert.deepEqual(saved, ['research-2027-01-01-2027-01-31.xlsx']);
+    page.close();
+    const reader = await open('research', { answers, permissions: READER });
+    assert.ok(!buttons(reader).includes('Findings as a file'));
+    reader.close();
 });
 
 test('somebody who may only look is shown no act', async () => {

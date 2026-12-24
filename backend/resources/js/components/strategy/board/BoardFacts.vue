@@ -18,7 +18,7 @@ const word = (key, values) => t(`strategy.board.facts.${key}`, values);
 const SECTIONS = ['goal', 'profile', 'figures', 'forecast', 'money', 'whatif', 'law', 'evidence', 'assumptions', 'lessons'];
 const placeOf = ({ section }) => (SECTIONS.includes(section) ? SECTIONS.indexOf(section) : SECTIONS.length);
 
-const columns = computed(() => ['what', 'says', 'standing', 'days'].map((key) => ({ key, label: word(key), primary: key === 'what', prose: ['what', 'says'].includes(key) })));
+const columns = computed(() => ['what', 'says', 'standing', 'days'].map((key) => ({ key, label: word(key), primary: key === 'what', prose: key === 'what' })));
 const valueOf = (one) => {
     if (one.figure) return { figure: { metric: one.figure, kind: one.figure.currency ? 'money' : 'count' } };
     if (one.section === 'money' && one.more?.base) return { said: { text: word('likely', { amount: amountOf(one.more.base, one.more, locale.value) }) } };

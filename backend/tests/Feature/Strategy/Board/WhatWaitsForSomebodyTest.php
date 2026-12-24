@@ -187,6 +187,22 @@ final class WhatWaitsForSomebodyTest extends TestCase
         $this->callAs($this->insider, 'GET', $this->at('decisions/people'))->assertOk();
     }
 
+    /** One of each is not many: what stands beside a row is read for all of them at once, or not at all. */
+    #[Test]
+    public function many_meetings_and_many_decisions_that_are_done_are_told_with_whose_they_are(): void
+    {
+        $this->theBoardIsReady();
+        foreach ([1, 2] as $_) {
+            $this->act($this->heard($this->opened())->decision, 'defer', ['until' => now()->addWeek()->toDateString(), 'note' => 'After the summer'])->assertOk();
+            $this->act($closed = $this->opened(), 'close', ['note' => 'It is not needed any more'])->assertOk();
+            StrategyDecision::query()->withoutGlobalScopes()->whereKey($closed->id)->update(['began_on' => now()->subWeek()]);
+        }
+
+        $this->assertCount(2, $met = $this->callAs($this->insider, 'GET', $this->at('board-sessions'))->assertOk()->json('data'));
+        $this->assertSame([$this->insider->name], array_values(array_unique(array_column(array_column($met, 'called_by'), 'name'))));
+        $this->callAs($this->insider, 'GET', $this->at('accountability'))->assertOk()->assertJsonCount(2, 'data.decisions.not_measured_yet');
+    }
+
     /** Every kind that has an answer here has the address of it, with the parameter it takes. */
     #[Test]
     public function every_answer_the_list_offers_is_an_address_that_is_there(): void

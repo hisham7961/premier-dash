@@ -116,7 +116,7 @@ export function useBoardForms(material) {
             { key: 'reaction', type: 'choice', label: word('reaction'), hint: word('reactionHint'), options: choices(REACTIONS, 'strategy.board.reaction') },
             { key: 'reaction_because', type: 'text', label: word('reactionBecause'), when: ({ reaction }) => Boolean(reaction) && reaction !== 'unknown' },
             {
-                key: 'risks', type: 'rows', label: word('risks'), hint: word('risksHint'), add: word('riskAdd'), of: [
+                key: 'risks', type: 'rows', startsEmpty: true, label: word('risks'), hint: word('risksHint'), add: word('riskAdd'), of: [
                     { key: 'text', type: 'text', label: word('risk'), required: true, wide: true },
                     { key: 'likelihood', type: 'choice', label: word('likelihood'), options: choices(STEPS, 'strategy.board.steps'), required: true },
                     { key: 'effect', type: 'choice', label: word('effect'), options: choices(STEPS, 'strategy.board.steps'), required: true },
@@ -127,7 +127,7 @@ export function useBoardForms(material) {
                 { key: 'amount', type: 'money', currency: 'currency', label: word('cost'), hint: word('costHint') },
                 { key: 'basis', type: 'choice', label: word('costBasis'), options: choices(['quoted', 'assumed'], 'strategy.parts.project.bases'), when: ({ amount }) => Boolean(amount) },
                 {
-                    key: 'levers', type: 'rows', label: word('levers'), hint: word('leversHint'), add: word('leverAdd'), of: [
+                    key: 'levers', type: 'rows', startsEmpty: true, label: word('levers'), hint: word('leversHint'), add: word('leverAdd'), of: [
                         { key: 'lever', type: 'choice', label: word('lever'), options: material.options('levers'), required: true },
                         { key: 'percent', type: 'percent', label: word('percent'), required: true },
                     ],

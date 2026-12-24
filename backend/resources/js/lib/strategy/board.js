@@ -52,7 +52,10 @@ export const optionName = (version, key) => version?.options.find((one) => one.k
 export function amountOf(value, { currency, unit } = {}, locale) {
     const said = measuredOf(value === '' ? null : value, currency, locale);
 
-    return said !== null && unit ? `${said} ${asWritten(unit)}` : said;
+    // The sign the shares of a hundred beside it carry, and not a hyphen.
+    const signed = said === null ? null : said.replace(/^([\u2066-\u2069\u200e]*)-/, '$1\u2212');
+
+    return signed !== null && unit ? `${signed} ${asWritten(unit)}` : signed;
 }
 
 /** The weights a decision brings of its own, else those of the model, as shares of a hundred. */

@@ -22,11 +22,11 @@ const word = (key) => t(`strategy.board.requests.${key}`);
 const { resource, rows: found, meta, filters, set, clear, isNarrowed } = useStrategyList((ask, params) => ask('/requests', params), ['status', 'operation']);
 
 const every = computed(() => ({ value: '', label: t('strategy.board.all') }));
-const states = computed(() => [every.value, ...REQUEST_STATES.map((value) => ({ value, label: word(`states.${value}`) }))]);
+const states = computed(() => [every.value, ...REQUEST_STATES.map((value) => ({ value, label: t(`strategy.board.requests.states.${value}`) }))]);
 const operations = computed(() => [every.value, ...(meta.value?.operations ?? []).map(({ key, name }) => ({ value: key, label: saidIn(name, locale.value) }))]);
 const columns = computed(() => ['what', 'state', 'by', 'on', 'yours'].map((key) => ({ key, label: word(key), primary: key === 'what', prose: key === 'what' })));
 const rows = computed(() => found.value.map((one) => ({
-    id: one.id, one, what: one.withheld ? word('withheld') : asWritten(one.title), operation: saidIn(one.operation_name, locale.value), state: word(`states.${one.status}`), by: asWritten(one.requested_by?.name) || word('itself'),
+    id: one.id, one, what: one.withheld ? word('withheld') : asWritten(one.title), operation: saidIn(one.operation_name, locale.value), state: t(`strategy.board.requests.states.${one.status}`), by: asWritten(one.requested_by?.name) || word('itself'),
     on: formatDate(one.requested_at, locale.value), yours: one.status !== 'pending' ? '' : word(one.may_answer ? 'waitsForYou' : 'waitsForOthers'),
 })));
 </script>
