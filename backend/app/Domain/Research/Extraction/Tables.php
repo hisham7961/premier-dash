@@ -17,7 +17,7 @@ final class Tables
 
     private const MOST_TABLES = 20;
 
-    private const IS_A_PRICE = '/\b(?:price|cost|fee|rate|per (?:month|year))s?\b|سعر|اسعار|ثمن|رسوم|شهريا|سنويا/u';
+    private const IS_A_PRICE = '/\b(?:price|cost|fee|rate|per (?:month|year))s?\b|سعر|اسعار|ثمن|رسوم|شهريا|سنويا/iu';
 
     /** @param  string  $shown  the words of the page a reader sees: a cell that is not among them is left out */
     public static function read(DOMXPath $page, string $shown, Facts $facts): void

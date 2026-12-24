@@ -72,6 +72,7 @@ final class Extractor
         $between = new SchemaFacts($facts, $address, Observation::MICRODATA);
         $signs = $this->orders($html, $shown);
         $links = [];
+        $build = null;
 
         foreach ([
             static fn () => $markup->read(SchemaTree::jsonLd($page)),
@@ -83,6 +84,11 @@ final class Extractor
             static fn () => self::openGraph($meta, $facts),
             static fn () => Tables::read($page, $shown, $facts),
             static fn () => self::alternates($page, $address, $facts),
+            static function () use ($page, $wishes, &$build): void {
+                $build = PageBuild::of($page);
+                // The words of a site that wants none of them kept are not kept here either.
+                $build = $wishes->mayKeep ? $build : [...$build, 'description' => null, 'heading' => null];
+            },
             static function () use ($page, $address, $wishes, $most, &$links, &$signs): void {
                 [$links, $isEndless] = $wishes->mayFollow ? self::links($page, $address, $most) : [[], false];
                 $isEndless && $signs[] = Extracted::LINKS_WITHOUT_END;
@@ -121,6 +127,7 @@ final class Extractor
             $markup->modifiedOn ?? $between->modifiedOn ?? Facts::day($meta['article:modified_time'] ?? null),
             isFree: $markup->isFree && $between->isFree,
             needsAScript: self::isAnEmptyShell($page, $shown, $facts),
+            build: $build,
         ), $wishes);
     }
 

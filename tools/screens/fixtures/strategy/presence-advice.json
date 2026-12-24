@@ -1,0 +1,772 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "kind": "say_one_price",
+            "area": "site",
+            "priority": 1,
+            "said": {
+                "key": "strategy_presence.advice.say_one_price.said",
+                "text": "Bring the prices on rosalie.example.test and in the catalogue together",
+                "text_ar": "وحّد الأسعار بين rosalie.example.test والكتالوج"
+            },
+            "why": [
+                {
+                    "key": "strategy_presence.found.price_differs",
+                    "text": "Rose shampoo 250 ml is shown at 2.900 KWD and stands in the catalogue at 2.500 KWD since 2027-05-01.",
+                    "text_ar": "يظهر شامبو الورد 250 مل بسعر 2.900 KWD، وسعره في الكتالوج 2.500 KWD منذ 2027-05-01."
+                }
+            ],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.say_one_price.supposed",
+                "text": "Fewer people should break off or complain, because they find the price they were told.",
+                "text_ar": "يُفترض أن يقل من يتوقف عن الشراء أو يشتكي، لأنه يجد السعر الذي قيل له."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.say_one_price.measure",
+                "text": "Whether the finding is gone after the next reading.",
+                "text_ar": "هل تختفي الملاحظة بعد القراءة القادمة."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.say_one_price.step_1",
+                    "text": "Decide which of the two prices is right.",
+                    "text_ar": "قرر أي السعرين صحيح."
+                },
+                {
+                    "key": "strategy_presence.advice.say_one_price.step_2",
+                    "text": "Correct the other, and the date until which it is valid.",
+                    "text_ar": "صحّح الآخر، ومعه تاريخ سريانه."
+                }
+            ],
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.both_were_read",
+                        "text": "The page and the catalogue name the same article, and both amounts were read.",
+                        "text_ar": "تذكر الصفحة والكتالوج الصنف نفسه، وقُرئ المبلغان."
+                    }
+                ]
+            },
+            "place": {
+                "id": 1,
+                "kind": "site",
+                "host": "rosalie.example.test"
+            },
+            "offers": [
+                "offer:1"
+            ],
+            "finding_ids": [
+                2
+            ],
+            "mention_id": null,
+            "asks_the_law": false,
+            "law_link": null,
+            "draft": null,
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 2,
+            "kind": "repair_pages",
+            "area": "site",
+            "priority": 2,
+            "said": {
+                "key": "strategy_presence.advice.repair_pages.said",
+                "text": "Repair pages and links on rosalie.example.test that lead nowhere: 1",
+                "text_ar": "أصلح الصفحات والروابط المعطلة على rosalie.example.test، وعددها 1"
+            },
+            "why": [
+                {
+                    "key": "strategy_presence.found.page_is_gone",
+                    "text": "A page that the site links to does not exist: rosalie.example.test/products/lily",
+                    "text_ar": "صفحة يشير إليها الموقع غير موجودة: rosalie.example.test/products/lily"
+                }
+            ],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.repair_pages.supposed",
+                "text": "Fewer people should leave at a page that is not there.",
+                "text_ar": "يُفترض أن يقل من يغادر عند صفحة غير موجودة."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.repair_pages.measure",
+                "text": "Whether the same pages open at the next reading.",
+                "text_ar": "هل تُفتح الصفحات نفسها في القراءة القادمة."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.repair_pages.step_1",
+                    "text": "Lead each lost address to the page that took its place.",
+                    "text_ar": "حوّل كل عنوان مفقود إلى الصفحة التي حلت محله."
+                },
+                {
+                    "key": "strategy_presence.advice.repair_pages.step_2",
+                    "text": "Take links away that lead nowhere.",
+                    "text_ar": "احذف الروابط التي لا تؤدي إلى شيء."
+                }
+            ],
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.it_was_read",
+                        "text": "It stands on the page as it was read.",
+                        "text_ar": "هذا مكتوب في الصفحة كما قُرئت."
+                    }
+                ]
+            },
+            "place": {
+                "id": 1,
+                "kind": "site",
+                "host": "rosalie.example.test"
+            },
+            "offers": [],
+            "finding_ids": [
+                1
+            ],
+            "mention_id": null,
+            "asks_the_law": false,
+            "law_link": null,
+            "draft": null,
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 3,
+            "kind": "ask_about_claims",
+            "area": "site",
+            "priority": 2,
+            "said": {
+                "key": "strategy_presence.advice.ask_about_claims.said",
+                "text": "Have the claims on rosalie.example.test looked at: 1",
+                "text_ar": "اطلب النظر في الادعاءات على rosalie.example.test، وعددها 1"
+            },
+            "why": [
+                {
+                    "key": "strategy_presence.found.claim_for_the_law",
+                    "text": "The page speaks of an effect on health: \"It cures eczema within a week\". May it be said like this?",
+                    "text_ar": "تتحدث الصفحة عن أثر على الصحة: «It cures eczema within a week». هل يجوز قول ذلك بهذه الصيغة؟"
+                }
+            ],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.ask_about_claims.supposed",
+                "text": "The company should know what it may say before somebody else asks.",
+                "text_ar": "يُفترض أن تعرف الشركة ما يجوز لها قوله قبل أن يسأل غيرها."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.ask_about_claims.measure",
+                "text": "Whether the compliance center has answered.",
+                "text_ar": "هل أجاب مركز الامتثال."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.ask_about_claims.step_1",
+                    "text": "Take the sentences to the compliance center, with the country in which they are read.",
+                    "text_ar": "اعرض الجمل على مركز الامتثال، ومعها البلد الذي تُقرأ فيه."
+                },
+                {
+                    "key": "strategy_presence.advice.ask_about_claims.step_2",
+                    "text": "Change nothing in haste. Wait for the answer, and note it here.",
+                    "text_ar": "لا تغيّر شيئًا على عجل. انتظر الجواب وسجّله هنا."
+                }
+            ],
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.words_were_found",
+                        "text": "The words were found on the page. What they mean there is for a person to read.",
+                        "text_ar": "وُجدت الكلمات في الصفحة. أما معناها هناك فيقرؤه شخص."
+                    }
+                ]
+            },
+            "place": {
+                "id": 1,
+                "kind": "site",
+                "host": "rosalie.example.test"
+            },
+            "offers": [],
+            "finding_ids": [
+                5
+            ],
+            "mention_id": null,
+            "asks_the_law": true,
+            "law_link": null,
+            "draft": null,
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 13,
+            "kind": "look_into_a_mention",
+            "area": "reputation",
+            "priority": 2,
+            "said": {
+                "key": "strategy_presence.advice.look_into_a_mention.said",
+                "text": "Look into bazaar.example.test: A price far below ours",
+                "text_ar": "انظر في bazaar.example.test: سعر أقل بكثير من سعرنا"
+            },
+            "why": [
+                {
+                    "key": "strategy_presence.signs.price_far_below",
+                    "text": "It asks 0.900 KWD. Our lowest price is 2.500 KWD.",
+                    "text_ar": "تطلب 0.900 KWD. أقل سعر لدينا 2.500 KWD."
+                },
+                {
+                    "key": "strategy_presence.signs.same_number",
+                    "text": "It is the same article by its trade number.",
+                    "text_ar": "هو الصنف نفسه بحسب رقمه التجاري."
+                }
+            ],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.look_into_a_mention.supposed",
+                "text": "The company should know early who uses its name or articles.",
+                "text_ar": "يُفترض أن تعرف الشركة مبكرًا من يستخدم اسمها أو أصنافها."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.look_into_a_mention.measure",
+                "text": "Whether somebody has decided what it is.",
+                "text_ar": "هل قرر أحد ما هي."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.look_into_a_mention.step_1",
+                    "text": "Open the page and compare it with the signs.",
+                    "text_ar": "افتح الصفحة وقارنها بالعلامات."
+                },
+                {
+                    "key": "strategy_presence.advice.look_into_a_mention.step_2",
+                    "text": "Take what touches a right to the compliance center. Write to nobody before that.",
+                    "text_ar": "اعرض ما يمس حقًا على مركز الامتثال، ولا تكتب إلى أحد قبل ذلك."
+                }
+            ],
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_presence.strengths.moderate",
+                        "text": "Some signs",
+                        "text_ar": "بعض العلامات"
+                    }
+                ]
+            },
+            "place": null,
+            "offers": [],
+            "finding_ids": [],
+            "mention_id": 1,
+            "asks_the_law": true,
+            "law_link": null,
+            "draft": null,
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 14,
+            "kind": "look_into_a_mention",
+            "area": "reputation",
+            "priority": 2,
+            "said": {
+                "key": "strategy_presence.advice.look_into_a_mention.said",
+                "text": "Look into opinions.example.test: A concern is written there",
+                "text_ar": "انظر في opinions.example.test: كُتبت هناك شكوى"
+            },
+            "why": [],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.look_into_a_mention.supposed",
+                "text": "The company should know early who uses its name or articles.",
+                "text_ar": "يُفترض أن تعرف الشركة مبكرًا من يستخدم اسمها أو أصنافها."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.look_into_a_mention.measure",
+                "text": "Whether somebody has decided what it is.",
+                "text_ar": "هل قرر أحد ما هي."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.look_into_a_mention.step_1",
+                    "text": "Open the page and compare it with the signs.",
+                    "text_ar": "افتح الصفحة وقارنها بالعلامات."
+                },
+                {
+                    "key": "strategy_presence.advice.look_into_a_mention.step_2",
+                    "text": "Take what touches a right to the compliance center. Write to nobody before that.",
+                    "text_ar": "اعرض ما يمس حقًا على مركز الامتثال، ولا تكتب إلى أحد قبل ذلك."
+                }
+            ],
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_presence.strengths.weak",
+                        "text": "Weak signs",
+                        "text_ar": "علامات ضعيفة"
+                    }
+                ]
+            },
+            "place": null,
+            "offers": [],
+            "finding_ids": [],
+            "mention_id": 4,
+            "asks_the_law": false,
+            "law_link": null,
+            "draft": null,
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 21,
+            "kind": "answer_a_concern",
+            "area": "reputation",
+            "priority": 2,
+            "said": {
+                "key": "strategy_presence.advice.answer_a_concern.said",
+                "text": "Answer the concern about delivery, written 4 times among 4",
+                "text_ar": "رد على الشكوى من التوصيل، وقد كُتبت 4 مرة بين 4"
+            },
+            "why": [],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.answer_a_concern.supposed",
+                "text": "Fewer people should stay displeased when they see that somebody answers.",
+                "text_ar": "يُفترض أن يقل من يبقى غير راضٍ حين يرى أن هناك من يرد."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.answer_a_concern.measure",
+                "text": "How often the concern comes up in the next export.",
+                "text_ar": "كم مرة تتكرر الشكوى في الإحصاء القادم."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.answer_a_concern.step_1",
+                    "text": "Find out first whether they are right.",
+                    "text_ar": "تأكد أولًا هل هم على حق."
+                },
+                {
+                    "key": "strategy_presence.advice.answer_a_concern.step_2",
+                    "text": "Answer one by one from the channel itself. Nothing is sent from here.",
+                    "text_ar": "رد على كل واحد من القناة نفسها. لا يُرسل شيء من هنا."
+                }
+            ],
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.few_voices",
+                        "text": "Read: only 1. That is a few voices and no picture of all.",
+                        "text_ar": "لم يُقرأ سوى 1. هذه أصوات قليلة لا تمثل الجميع."
+                    }
+                ]
+            },
+            "place": null,
+            "offers": [],
+            "finding_ids": [],
+            "mention_id": null,
+            "asks_the_law": false,
+            "law_link": null,
+            "draft": {
+                "text": "شكرًا لأنك أخبرتنا بأمر يتعلق بـ التوصيل. نأسف لأنه لم يكن كما يجب. أرسل إلينا رقم طلبك في رسالة خاصة لننظر فيه. فريق روزالي للتجارة",
+                "language": "ar",
+                "by": {
+                    "value": "pattern",
+                    "label": {
+                        "key": "strategy_presence.draft_by.pattern",
+                        "text": "Put together from the profile",
+                        "text_ar": "جُمعت من ملف الشركة"
+                    }
+                },
+                "person": null,
+                "is_published": false
+            },
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 6,
+            "kind": "show_offers",
+            "area": "content",
+            "priority": 2,
+            "said": {
+                "key": "strategy_presence.advice.show_offers.said",
+                "text": "Show 1 articles that were in no post for 60 days, beginning with Lily soap 100 g",
+                "text_ar": "اعرض 1 من الأصناف لم تظهر في أي منشور منذ 60 يومًا، وابدأ بـ صابون الزنبق 100 غ"
+            },
+            "why": [
+                {
+                    "key": "strategy_presence.advice.not_shown_lately",
+                    "text": "Lily soap 100 g was in no post.",
+                    "text_ar": "لم يظهر صابون الزنبق 100 غ في أي منشور."
+                }
+            ],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.show_offers.supposed",
+                "text": "More people should know that these articles exist.",
+                "text_ar": "يُفترض أن يعرف أشخاص أكثر بوجود هذه الأصناف."
+            },
+            "effort": {
+                "value": "medium",
+                "label": {
+                    "key": "strategy_presence.efforts.medium",
+                    "text": "Some days",
+                    "text_ar": "بضعة أيام"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.show_offers.measure",
+                "text": "Visits to the pages of these articles, before and after.",
+                "text_ar": "زيارات صفحات هذه الأصناف، قبل النشر وبعده."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.show_offers.step_1",
+                    "text": "Take one article a week and answer one question about it.",
+                    "text_ar": "خذ صنفًا كل أسبوع وأجب عن سؤال واحد عنه."
+                },
+                {
+                    "key": "strategy_presence.advice.show_offers.step_2",
+                    "text": "Lead to the page of the article and not to the first page.",
+                    "text_ar": "وجّه إلى صفحة الصنف لا إلى الصفحة الأولى."
+                }
+            ],
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.a_supposition",
+                        "text": "This is supposed and was not measured.",
+                        "text_ar": "هذا افتراض ولم يُقَس."
+                    }
+                ]
+            },
+            "place": null,
+            "offers": [
+                "offer:2"
+            ],
+            "finding_ids": [],
+            "mention_id": null,
+            "asks_the_law": false,
+            "law_link": null,
+            "draft": {
+                "text": "هل تعرف صابون الزنبق 100 غ؟ اسألنا أو شاهده على موقعنا.",
+                "language": "ar",
+                "by": {
+                    "value": "pattern",
+                    "label": {
+                        "key": "strategy_presence.draft_by.pattern",
+                        "text": "Put together from the profile",
+                        "text_ar": "جُمعت من ملف الشركة"
+                    }
+                },
+                "person": null,
+                "is_published": false
+            },
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 4,
+            "kind": "say_what_sets_apart",
+            "area": "site",
+            "priority": 3,
+            "said": {
+                "key": "strategy_presence.advice.say_what_sets_apart.said",
+                "text": "Say on rosalie.example.test what sets the articles apart",
+                "text_ar": "اذكر على rosalie.example.test ما يميز الأصناف"
+            },
+            "why": [
+                {
+                    "key": "strategy_presence.found.says_nothing_of_what_sets_it_apart",
+                    "text": "The page of Rose shampoo 250 ml says none of what sets it apart: no added colour. Should it?",
+                    "text_ar": "لا تذكر صفحة شامبو الورد 250 مل شيئًا مما يميزه: no added colour. هل ينبغي ذلك؟"
+                }
+            ],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.say_what_sets_apart.supposed",
+                "text": "People should understand sooner why to choose this article.",
+                "text_ar": "يُفترض أن يفهم الزائر أسرع لماذا يختار هذا الصنف."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.say_what_sets_apart.measure",
+                "text": "How many who see the page begin to buy, before and after.",
+                "text_ar": "نسبة من يبدأ الشراء ممن يرون الصفحة، قبل التعديل وبعده."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.say_what_sets_apart.step_1",
+                    "text": "Take the features of the profile that can be shown.",
+                    "text_ar": "خذ من ملف الشركة المزايا التي يمكن إظهارها."
+                },
+                {
+                    "key": "strategy_presence.advice.say_what_sets_apart.step_2",
+                    "text": "Put them at the top of the article page in plain words.",
+                    "text_ar": "ضعها في أعلى صفحة الصنف بكلمات بسيطة."
+                }
+            ],
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.words_were_compared",
+                        "text": "The words of the page were compared, and it may say the same in other words.",
+                        "text_ar": "قورنت كلمات الصفحة، وقد تقول المعنى نفسه بكلمات أخرى."
+                    }
+                ]
+            },
+            "place": {
+                "id": 1,
+                "kind": "site",
+                "host": "rosalie.example.test"
+            },
+            "offers": [
+                "offer:1"
+            ],
+            "finding_ids": [
+                3
+            ],
+            "mention_id": null,
+            "asks_the_law": false,
+            "law_link": null,
+            "draft": {
+                "text": "What sets Rose shampoo 250 ml apart: no added colour.",
+                "language": "en",
+                "by": {
+                    "value": "pattern",
+                    "label": {
+                        "key": "strategy_presence.draft_by.pattern",
+                        "text": "Put together from the profile",
+                        "text_ar": "جُمعت من ملف الشركة"
+                    }
+                },
+                "person": null,
+                "is_published": false
+            },
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        },
+        {
+            "id": 5,
+            "kind": "check_the_range",
+            "area": "site",
+            "priority": 3,
+            "said": {
+                "key": "strategy_presence.advice.check_the_range.said",
+                "text": "Check which articles rosalie.example.test shows",
+                "text_ar": "راجع الأصناف التي يعرضها rosalie.example.test"
+            },
+            "why": [
+                {
+                    "key": "strategy_presence.found.article_not_seen",
+                    "text": "Lily soap 100 g was on none of the 1 article pages that were read. Should it be?",
+                    "text_ar": "لم يظهر صابون الزنبق 100 غ في أي من صفحات الأصناف المقروءة وعددها 1. هل ينبغي أن يظهر؟"
+                }
+            ],
+            "supposed_effect": {
+                "key": "strategy_presence.advice.check_the_range.supposed",
+                "text": "People should find what is really for sale.",
+                "text_ar": "يُفترض أن يجد الزائر ما هو معروض للبيع فعلًا."
+            },
+            "effort": {
+                "value": "small",
+                "label": {
+                    "key": "strategy_presence.efforts.small",
+                    "text": "Little work",
+                    "text_ar": "عمل قليل"
+                }
+            },
+            "how_to_measure": {
+                "key": "strategy_presence.advice.check_the_range.measure",
+                "text": "Whether shop and stock agree at the next reading.",
+                "text_ar": "هل يتفق المتجر والمخزون في القراءة القادمة."
+            },
+            "steps": [
+                {
+                    "key": "strategy_presence.advice.check_the_range.step_1",
+                    "text": "Compare the list with the stock of today.",
+                    "text_ar": "قارن القائمة بمخزون اليوم."
+                },
+                {
+                    "key": "strategy_presence.advice.check_the_range.step_2",
+                    "text": "Put back what is missing, or note that it is not meant to be there.",
+                    "text_ar": "أعد ما ينقص، أو سجّل أنه غير مقصود عرضه."
+                }
+            ],
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_presence.sure.by_number_or_whole_name",
+                        "text": "Articles are matched by their number or their whole name. One under another name is not recognised.",
+                        "text_ar": "تطابَق الأصناف برقمها أو باسمها كاملًا. ما يحمل اسمًا آخر لا يُتعرف عليه."
+                    }
+                ]
+            },
+            "place": {
+                "id": 1,
+                "kind": "site",
+                "host": "rosalie.example.test"
+            },
+            "offers": [
+                "offer:2"
+            ],
+            "finding_ids": [
+                4
+            ],
+            "mention_id": null,
+            "asks_the_law": false,
+            "law_link": null,
+            "draft": null,
+            "state": {
+                "value": "proposed",
+                "label": {
+                    "key": "strategy_presence.advice_states.proposed",
+                    "text": "Proposed",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "worked_on": "2027-06-14",
+            "decided_by": null,
+            "decided_at": null,
+            "because": null
+        }
+    ],
+    "meta": {
+        "total": 9,
+        "page": 1,
+        "pages": 1
+    }
+}

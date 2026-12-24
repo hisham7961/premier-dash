@@ -110,6 +110,9 @@ final class NotificationTypes
     /** Somebody is being let back into their account: opened, used, over. */
     public const ACCOUNT_RECOVERY = 'account_recovery';
 
+    /** A competitor of one company did something that weighs. */
+    public const RIVAL_CHANGE = 'rival_change';
+
     /**
      * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
      *
@@ -617,6 +620,18 @@ final class NotificationTypes
                 'description_ar' => 'عُثر على شيء في ملف مرفوع، أو توقّف الفاحص عن الاستجابة فلا يمكن فتح الملفات الجديدة.',
                 'push_body' => 'The malware scan needs somebody to look at it.',
                 'push_body_ar' => 'فحص البرمجيات الخبيثة يحتاج إلى من ينظر فيه.',
+            ],
+            self::RIVAL_CHANGE => [
+                'name' => 'Competitor news',
+                'name_ar' => 'جديد المنافسين',
+                'permission' => Permissions::STRATEGY_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'A competitor changed a price, began an offer or entered a market of yours in a way that weighs. Each change is told once.',
+                'description_ar' => 'غيّر منافس سعراً أو بدأ عرضاً أو دخل أحد أسواقك بما له وزن. ويُبلَّغ عن كل تغيير مرة واحدة.',
+                'push_body' => 'There is news about a competitor.',
+                'push_body_ar' => 'هناك جديد بشأن أحد المنافسين.',
             ],
             self::ACCOUNT_RECOVERY => [
                 'name' => 'Account recovery',

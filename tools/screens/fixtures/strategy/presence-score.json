@@ -1,0 +1,206 @@
+{
+  "data": {
+    "brand": null,
+    "brands": [
+      {
+        "key": "brand:1",
+        "name": "Rosalie",
+        "name_ar": "روزالي"
+      }
+    ],
+    "score": {
+      "model": "presence.brand",
+      "model_version": 1,
+      "value": "84.64",
+      "coverage": "100.00",
+      "parts": [
+        {
+          "key": "visibility",
+          "weight": "20",
+          "value": "100.00",
+          "contribution": "20.0000",
+          "missing": null
+        },
+        {
+          "key": "sites",
+          "weight": "25",
+          "value": "75.00",
+          "contribution": "18.7500",
+          "missing": null
+        },
+        {
+          "key": "content",
+          "weight": "20",
+          "value": "100.00",
+          "contribution": "20.0000",
+          "missing": null
+        },
+        {
+          "key": "rhythm",
+          "weight": "10",
+          "value": "71.43",
+          "contribution": "7.1430",
+          "missing": null
+        },
+        {
+          "key": "feedback",
+          "weight": "15",
+          "value": "66.67",
+          "contribution": "10.0005",
+          "missing": null
+        },
+        {
+          "key": "position",
+          "weight": "10",
+          "value": "87.50",
+          "contribution": "8.7500",
+          "missing": null
+        }
+      ],
+      "blockers": [],
+      "why_none": null
+    },
+    "basis": {
+      "visibility": {
+        "said": {
+          "key": "strategy_presence.score.basis.visibility",
+          "text": "2 of 2 addresses of ours opened in the last days.",
+          "text_ar": "فُتح 2 من 2 من عناويننا في الأيام الأخيرة."
+        },
+        "some": 2,
+        "of": 2,
+        "places": [
+          1,
+          2
+        ],
+        "peers": null
+      },
+      "sites": {
+        "said": {
+          "key": "strategy_presence.score.basis.sites",
+          "text": "6 of 8 pages came and had nothing on them that is wrong for certain.",
+          "text_ar": "وصلت 6 من 8 صفحة وليس فيها خطأ مؤكد."
+        },
+        "some": 6,
+        "of": 8,
+        "places": [
+          1
+        ],
+        "peers": null
+      },
+      "content": {
+        "said": {
+          "key": "strategy_presence.score.basis.content",
+          "text": "20 of 20 things that a page can say of itself are said: a description, that it fits a telephone, its price as data, the rules of the shop.",
+          "text_ar": "ذُكر 20 من 20 مما تستطيع الصفحة أن تعرّف به نفسها: وصف، وملاءمة للهاتف، وسعر مقروء آليًا، وسياسات المتجر."
+        },
+        "some": 20,
+        "of": 20,
+        "places": [
+          1
+        ],
+        "peers": null
+      },
+      "rhythm": {
+        "said": {
+          "key": "strategy_presence.score.basis.rhythm",
+          "text": "Something was published in 5 of 7 weeks.",
+          "text_ar": "نُشر شيء في 5 من 7 أسبوعًا."
+        },
+        "some": 5,
+        "of": 7,
+        "places": [
+          2
+        ],
+        "peers": null
+      },
+      "feedback": {
+        "said": {
+          "key": "strategy_presence.score.basis.feedback",
+          "text": "The middle of 45 ratings that were seen, none of them chosen.",
+          "text_ar": "متوسط 45 تقييمًا رأيناها ولم ننتقِ منها شيئًا."
+        },
+        "some": 45,
+        "places": [
+          3
+        ],
+        "of": null,
+        "peers": null
+      },
+      "position": {
+        "peers": 1,
+        "said": {
+          "key": "strategy_presence.score.basis.position",
+          "text": "In 7 of 8 measures we stand at least as well as the middle of the competitors that were read. At most 1 of them have a measure.",
+          "text_ar": "في 7 من 8 مقياسًا لسنا أقل من وسط المنافسين المقروءين. أكثر عدد منهم في مقياس واحد: 1."
+        },
+        "some": 7,
+        "of": 8,
+        "places": [
+          1
+        ]
+      }
+    },
+    "trend": {
+      "points": [
+        {
+          "on": "2027-05-24",
+          "value": "88.10",
+          "coverage": "85.00",
+          "model_version": 1
+        },
+        {
+          "on": "2027-05-31",
+          "value": "87.40",
+          "coverage": "85.00",
+          "model_version": 1
+        },
+        {
+          "on": "2027-06-07",
+          "value": "89.22",
+          "coverage": "85.00",
+          "model_version": 1
+        },
+        {
+          "on": "2027-06-10",
+          "value": "83.90",
+          "coverage": "100.00",
+          "model_version": 1
+        },
+        {
+          "on": "2027-06-12",
+          "value": "84.10",
+          "coverage": "100.00",
+          "model_version": 1
+        },
+        {
+          "on": "2027-06-14",
+          "value": "84.64",
+          "coverage": "100.00",
+          "model_version": 1
+        }
+      ],
+      "change": "0.54",
+      "why_not_compared": null,
+      "withheld": false
+    },
+    "kept_id": 3,
+    "weights": [
+      {
+        "key": "presence.brand",
+        "weights": {
+          "visibility": "20",
+          "sites": "25",
+          "content": "20",
+          "rhythm": "10",
+          "feedback": "15",
+          "position": "10"
+        },
+        "leastCoverage": "60",
+        "words": "strategy_presence.score.parts",
+        "name": "strategy_presence.score.name"
+      },
+      1
+    ]
+  }
+}

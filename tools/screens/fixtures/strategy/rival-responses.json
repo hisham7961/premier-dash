@@ -1,0 +1,147 @@
+{
+    "data": [
+        {
+            "id": 2,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "change_id": 16,
+            "outlook_id": null,
+            "about": {
+                "key": "strategy_rivals.changes.offer_started",
+                "text": "Quay Goods has Shampoo Rose, 250ml on offer: 20.6% below the list price.",
+                "text_ar": "بضائع الرصيف يقدّم عرضاً على Shampoo Rose, 250ml: أقل من السعر المعلن بنسبة 20.6%."
+            },
+            "chosen": {
+                "value": "do_nothing",
+                "label": {
+                    "key": "strategy_rivals.responses.do_nothing.title",
+                    "text": "Do nothing",
+                    "text_ar": "لا تفعل شيئاً"
+                }
+            },
+            "because": "Wait and see",
+            "success": null,
+            "metric": null,
+            "review_on": "2027-07-10",
+            "state": {
+                "value": "chosen",
+                "label": {
+                    "key": "strategy_rivals.response_states.chosen",
+                    "text": "Chosen",
+                    "text_ar": "اختير"
+                }
+            },
+            "chosen_by": "Mariam Example",
+            "chosen_at": "2027-06-15T08:00:00+00:00",
+            "carried_out_on": null,
+            "carried_out_by": null,
+            "carried_out_note": null,
+            "looked_at_on": null,
+            "looked_at_by": null,
+            "outcome": null,
+            "lesson": null
+        },
+        {
+            "id": 1,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "change_id": 16,
+            "outlook_id": null,
+            "about": {
+                "key": "strategy_rivals.changes.offer_started",
+                "text": "Quay Goods has Shampoo Rose, 250ml on offer: 20.6% below the list price.",
+                "text_ar": "بضائع الرصيف يقدّم عرضاً على Shampoo Rose, 250ml: أقل من السعر المعلن بنسبة 20.6%."
+            },
+            "chosen": {
+                "value": "differentiate",
+                "label": {
+                    "key": "strategy_rivals.responses.differentiate.title",
+                    "text": "Show what sets you apart",
+                    "text_ar": "أبرز ما يميزك"
+                }
+            },
+            "because": "Ours is made without sulphate, and nobody reads that on our page",
+            "success": "More repeat orders by August",
+            "metric": "revenue",
+            "review_on": "2027-07-15",
+            "state": {
+                "value": "looked_at",
+                "label": {
+                    "key": "strategy_rivals.response_states.looked_at",
+                    "text": "Looked at afterwards",
+                    "text_ar": "رُوجع بعد التنفيذ"
+                }
+            },
+            "chosen_by": "Mariam Example",
+            "chosen_at": "2027-06-15T08:00:00+00:00",
+            "carried_out_on": "2027-06-15",
+            "carried_out_by": "Mariam Example",
+            "carried_out_note": "New text on the page",
+            "looked_at_on": "2027-07-15",
+            "looked_at_by": "Mariam Example",
+            "outcome": {
+                "days": 30,
+                "said": {
+                    "key": "strategy_rivals.outcome.no_cause",
+                    "text": "This is what was seen before and after. It does not show what caused it.",
+                    "text_ar": "هذا ما رُئي قبل التنفيذ وبعده، ولا يثبت السبب."
+                },
+                "spans": {
+                    "after": {
+                        "end": "2027-07-14",
+                        "days": 30,
+                        "start": "2027-06-15",
+                        "preset": "custom",
+                        "granularity": "day"
+                    },
+                    "before": {
+                        "end": "2027-06-14",
+                        "days": 30,
+                        "start": "2027-05-16",
+                        "preset": "custom",
+                        "granularity": "day"
+                    }
+                },
+                "metric": "revenue",
+                "accounts": [
+                    {
+                        "name": "First Company",
+                        "after": {
+                            "state": "ok",
+                            "value": "1330.000",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "before": {
+                            "state": "ok",
+                            "value": "1216.000",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "percent": {
+                            "state": "ok",
+                            "value": "9.4"
+                        },
+                        "company_id": 1
+                    }
+                ],
+                "why_none": null
+            },
+            "lesson": "Worth repeating for the serum"
+        }
+    ],
+    "meta": {
+        "total": 2,
+        "page": 1,
+        "pages": 1,
+        "last_page": 1,
+        "per_page": 25,
+        "withheld": false
+    }
+}

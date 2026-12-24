@@ -10,7 +10,8 @@ A reader. It asks for a public address, takes the facts out of the answer, and k
 were read from. It has no account anywhere, holds no cookie, and has no way to send, buy, follow, comment or
 sign in: there is no code for it, only for asking (`GET`). It gives its own name with every request,
 `PremierDashReader`, and beside it an address of the operator where one is set (`RESEARCH_CONTACT`), so that a
-site can address it in its robots file or write to its operator. It never gives itself out for a person or for another program.
+site can address it in its robots file or write to its operator. From where it reads can be written down as well
+(`RESEARCH_MEASURED_FROM`), and then stands beside every time it measured. It never gives itself out for a person or for another program.
 
 It reads when somebody asks and when a watchlist is due, never everything it could.
 

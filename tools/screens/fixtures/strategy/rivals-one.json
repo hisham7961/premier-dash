@@ -1,0 +1,289 @@
+{
+    "data": {
+        "id": 1,
+        "name": "Quay Goods",
+        "name_ar": "بضائع الرصيف",
+        "address": "https://quay-goods.example",
+        "domain": "quay-goods.example",
+        "markets": [
+            "KW"
+        ],
+        "state": {
+            "value": "confirmed",
+            "label": {
+                "key": "strategy_rivals.states.confirmed",
+                "text": "Confirmed",
+                "text_ar": "مؤكد"
+            }
+        },
+        "kind": {
+            "value": "direct",
+            "label": {
+                "key": "strategy_rivals.kinds.direct",
+                "text": "Direct competitor",
+                "text_ar": "منافس مباشر"
+            },
+            "is_said_by_a_person": true,
+            "because": [],
+            "said_because": "Sells the same shampoo in the same shops",
+            "said_by": "Mariam Example",
+            "said_at": "2027-06-15T08:00:00+00:00",
+            "worked_out": "direct",
+            "worked_out_because": [
+                {
+                    "key": "strategy_rivals.fit.because.same_offers",
+                    "text": "They offer what you offer.",
+                    "text_ar": "يقدمون ما تقدمه."
+                },
+                {
+                    "key": "strategy_rivals.fit.because.same_markets",
+                    "text": "They sell where you sell.",
+                    "text_ar": "يبيعون حيث تبيع."
+                }
+            ]
+        },
+        "scope": null,
+        "tax": "unknown",
+        "shipping": "unknown",
+        "aliases": [],
+        "identifiers": [],
+        "fit": {
+            "value": "85.53",
+            "coverage": "75.00",
+            "parts": [
+                {
+                    "key": "catalogue",
+                    "value": "75",
+                    "weight": "35",
+                    "missing": null,
+                    "contribution": "35.0000",
+                    "label": {
+                        "key": "strategy_rivals.fit.parts.catalogue",
+                        "text": "Offers in common",
+                        "text_ar": "العروض المشتركة"
+                    }
+                },
+                {
+                    "key": "market",
+                    "value": "100",
+                    "weight": "25",
+                    "missing": null,
+                    "contribution": "33.3333",
+                    "label": {
+                        "key": "strategy_rivals.fit.parts.market",
+                        "text": "Markets in common",
+                        "text_ar": "الأسواق المشتركة"
+                    }
+                },
+                {
+                    "key": "customers",
+                    "value": null,
+                    "weight": "15",
+                    "missing": {
+                        "key": "strategy_rivals.fit.unknown.customers",
+                        "text": "It is not known whom they address.",
+                        "text_ar": "لا يُعرف من يستهدفون."
+                    },
+                    "contribution": null,
+                    "label": {
+                        "key": "strategy_rivals.fit.parts.customers",
+                        "text": "Customers in common",
+                        "text_ar": "العملاء المشتركون"
+                    }
+                },
+                {
+                    "key": "channels",
+                    "value": null,
+                    "weight": "10",
+                    "missing": {
+                        "key": "strategy_rivals.fit.unknown.channels",
+                        "text": "It is not known where they sell and speak.",
+                        "text_ar": "لا يُعرف أين يبيعون ويتواصلون."
+                    },
+                    "contribution": null,
+                    "label": {
+                        "key": "strategy_rivals.fit.parts.channels",
+                        "text": "Channels in common",
+                        "text_ar": "القنوات المشتركة"
+                    }
+                },
+                {
+                    "key": "price",
+                    "value": "86",
+                    "weight": "15",
+                    "missing": null,
+                    "contribution": "17.2000",
+                    "label": {
+                        "key": "strategy_rivals.fit.parts.price",
+                        "text": "Closeness of prices",
+                        "text_ar": "تقارب الأسعار"
+                    }
+                }
+            ],
+            "model": "rivals.peer_fit"
+        },
+        "confidence": {
+            "level": "high",
+            "because": [
+                {
+                    "key": "strategy_rivals.fit.named_by_a_person",
+                    "text": "A person named them as a competitor.",
+                    "text_ar": "سمّاه شخص منافساً."
+                }
+            ]
+        },
+        "state_because": null,
+        "our_company": null,
+        "may_be_the_same": [],
+        "items": 4,
+        "dimensions": [
+            {
+                "value": "product",
+                "label": {
+                    "key": "strategy_rivals.dimensions.product",
+                    "text": "Products and services",
+                    "text_ar": "المنتجات والخدمات"
+                },
+                "count": 4,
+                "last_seen_on": "2027-06-12",
+                "why_none": null
+            },
+            {
+                "value": "price",
+                "label": {
+                    "key": "strategy_rivals.dimensions.price",
+                    "text": "Prices and offers",
+                    "text_ar": "الأسعار والعروض"
+                },
+                "count": 3,
+                "last_seen_on": "2027-06-12",
+                "why_none": null
+            },
+            {
+                "value": "marketing",
+                "label": {
+                    "key": "strategy_rivals.dimensions.marketing",
+                    "text": "Marketing",
+                    "text_ar": "التسويق"
+                },
+                "count": 4,
+                "last_seen_on": "2027-06-12",
+                "why_none": null
+            },
+            {
+                "value": "customers",
+                "label": {
+                    "key": "strategy_rivals.dimensions.customers",
+                    "text": "What customers say",
+                    "text_ar": "ما يقوله العملاء"
+                },
+                "count": 2,
+                "last_seen_on": "2027-06-12",
+                "why_none": null
+            },
+            {
+                "value": "market",
+                "label": {
+                    "key": "strategy_rivals.dimensions.market",
+                    "text": "Places and channels of sale",
+                    "text_ar": "الأماكن ومنافذ البيع"
+                },
+                "count": 1,
+                "last_seen_on": "2027-06-12",
+                "why_none": null
+            },
+            {
+                "value": "technology",
+                "label": {
+                    "key": "strategy_rivals.dimensions.technology",
+                    "text": "Features and technology",
+                    "text_ar": "الميزات والتقنية"
+                },
+                "count": 1,
+                "last_seen_on": "2027-06-12",
+                "why_none": null
+            },
+            {
+                "value": "claims",
+                "label": {
+                    "key": "strategy_rivals.dimensions.claims",
+                    "text": "What is said about them",
+                    "text_ar": "ما يُقال عنهم"
+                },
+                "count": 1,
+                "last_seen_on": "2027-06-12",
+                "why_none": null
+            }
+        ],
+        "pages": [
+            {
+                "id": 1,
+                "address": "https://quay-goods.example",
+                "kind": {
+                    "value": "site",
+                    "label": {
+                        "key": "strategy_rivals.page_kinds.site",
+                        "text": "Own site",
+                        "text_ar": "موقعهم"
+                    }
+                },
+                "found_by": {
+                    "value": "person",
+                    "label": {
+                        "key": "strategy_rivals.found_by.person",
+                        "text": "Added by a person",
+                        "text_ar": "أضافه شخص"
+                    }
+                },
+                "is_followed": true,
+                "state": {
+                    "value": "read",
+                    "label": {
+                        "key": "strategy_fetch.states.read",
+                        "text": "Read",
+                        "text_ar": "قُرئت"
+                    }
+                },
+                "reason": null,
+                "tried_at": "2027-06-14T03:00:00+00:00",
+                "read_at": "2027-06-14T03:00:00+00:00"
+            },
+            {
+                "id": 3,
+                "address": "https://quay-goods.example/shampoo",
+                "kind": {
+                    "value": "catalogue",
+                    "label": {
+                        "key": "strategy_rivals.page_kinds.catalogue",
+                        "text": "Catalogue",
+                        "text_ar": "قائمة منتجات"
+                    }
+                },
+                "found_by": {
+                    "value": "person",
+                    "label": {
+                        "key": "strategy_rivals.found_by.person",
+                        "text": "Added by a person",
+                        "text_ar": "أضافه شخص"
+                    }
+                },
+                "is_followed": true,
+                "state": {
+                    "value": "refused",
+                    "label": {
+                        "key": "strategy_fetch.states.refused",
+                        "text": "Not read, by our own rules or the site’s",
+                        "text_ar": "لم تُقرأ، بقواعدنا أو بقواعد الموقع"
+                    }
+                },
+                "reason": {
+                    "key": "strategy_fetch.why.robots_file_forbids_it",
+                    "text": "The site asks automated readers not to open this page.",
+                    "text_ar": "يطلب الموقع من القارئات الآلية ألا تفتح هذه الصفحة."
+                },
+                "tried_at": "2027-06-14T03:00:00+00:00",
+                "read_at": null
+            }
+        ]
+    }
+}

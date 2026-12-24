@@ -15153,6 +15153,32 @@ export default {
                     held: 'Report kept past its end',
                 },
                 strategy: {
+                    presence_place: {
+                        look_asked: 'Look at a site or channel asked for',
+                    },
+                    presence_finding: {
+                        set_aside: 'Finding on a site set aside',
+                        opened_again: 'Finding on a site opened again',
+                        law_linked: 'Finding on a site linked to the compliance center',
+                    },
+                    channel_export: {
+                        brought: 'Statistics of a channel brought in',
+                    },
+                    mention: {
+                        page_named: 'Page that may name the company given by hand',
+                        open: 'Mention opened again',
+                        looked_at: 'Mention dealt with',
+                        set_aside: 'Mention set aside',
+                        law_linked: 'Mention linked to the compliance center',
+                        party_suggested: 'Shop put on the list of outside companies',
+                    },
+                    presence_advice: {
+                        taken: 'Advice on the digital presence taken up',
+                        done: 'Advice on the digital presence carried out',
+                        dropped: 'Advice on the digital presence dropped',
+                        drafted: 'Draft for the digital presence written',
+                        law_linked: 'Advice on the digital presence linked to the compliance center',
+                    },
                     center: {
                         turned_on: 'Strategic center turned on',
                         turned_off: 'Strategic center turned off',
@@ -15184,6 +15210,16 @@ export default {
                         named: 'Possible partner named',
                         described: 'What a possible partner handles changed',
                         checked: 'Point about a possible partner answered',
+                    },
+                    rival: {
+                        kind_said: 'Kind of a competitor settled',
+                        terms_said: 'Price terms of a competitor settled',
+                        match_decided: 'Match with an offer of a competitor decided',
+                        entered: 'Observation of a competitor entered by hand',
+                        page_followed: 'Page of a competitor followed',
+                        page_left: 'Page of a competitor no longer followed',
+                        response_chosen: 'Answer to a competitor chosen',
+                        response_moved: 'Answer to a competitor moved on',
                     },
                     party: {
                         decided: 'Outside party confirmed or turned down',

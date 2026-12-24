@@ -136,4 +136,18 @@ export default {
             rate: 'Yearly rate for later money', rateHint: 'What the owner asks of money, or what a loan costs.', rateSource: 'Who says so', rateOn: 'As of',
         },
     },
+    lawLink: {
+        title: 'A question of law',
+        asks: 'The compliance center answers this. Nothing about the law is decided here.',
+        open: 'Open the compliance center',
+        taken: 'Where it was taken up',
+        note: 'Note where it was taken up',
+        change: 'Change the link',
+        noteTitle: 'Where the compliance center took it up',
+        link: 'Address of the page in the compliance center',
+        linkHint: 'Open the matter there and copy its address.',
+        noted: 'The link is kept.',
+        away: 'Take the link away',
+        isAway: 'The link is gone.',
+    },
 };

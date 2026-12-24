@@ -1,0 +1,85 @@
+<script setup>
+/* One competitor: who they are to us, what they offer, what it costs over time, what is on offer now, what changed, and everything that was seen with what it rests on. */
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import ChangeList from '../../../components/strategy/rivals/ChangeList.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import OutlookList from '../../../components/strategy/rivals/OutlookList.vue';
+import RecordState from '../../../components/legal/RecordState.vue';
+import RefusalNote from '../../../components/legal/RefusalNote.vue';
+import RivalItem from '../../../components/strategy/rivals/RivalItem.vue';
+import RivalItems from '../../../components/strategy/rivals/RivalItems.vue';
+import RivalOverview from '../../../components/strategy/rivals/RivalOverview.vue';
+import RivalSightings from '../../../components/strategy/rivals/RivalSightings.vue';
+import RivalStanding from '../../../components/strategy/rivals/RivalStanding.vue';
+import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import UiButton from '../../../components/UiButton.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { labelOf } from '../../../lib/strategy/rivals.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useAct } from '../../../composables/useAct.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
+import { useUiStore } from '../../../stores/ui.js';
+
+const TABS = ['overview', 'items', 'prices', 'offers', 'changes', 'evidence'];
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const center = useStrategyApi();
+const route = useRoute();
+const router = useRouter();
+const { busy, refusals, run } = useAct();
+const word = (key, values) => t(`strategy.rivals.one.${key}`, values);
+
+const id = computed((before) => route.params.party ?? before);
+const rival = useStrategyResource((ask) => ask(`/rivals/${id.value}`), { also: () => id.value });
+const one = computed(() => rival.data.value?.data ?? null);
+const tab = computed(() => (TABS.includes(route.query.tab) ? route.query.tab : 'overview'));
+const item = computed(() => (['items', 'prices', 'offers'].includes(tab.value) && /^\d+$/.test(route.query.item ?? '') ? route.query.item : null));
+const tabs = computed(() => TABS.map((value) => ({ value, label: word(`tabs.${value}`) })));
+/** What another tab was narrowed by means nothing on this one. */
+const at = (name) => ({ path: route.path, query: { ...(route.query.entity ? { entity: route.query.entity } : {}), ...(name === 'overview' ? {} : { tab: name }) } });
+
+const mayRead = computed(() => auth.can('strategy.manage_watchlists') && ['suggested', 'confirmed'].includes(one.value?.state.value) && one.value.pages.length > 0);
+async function readNow() {
+    let answer = null;
+    if (await run(async () => { answer = await center.post(`/rivals/${id.value}/reading`, {}); })) useUiStore().toast(sentenceOf(answer.data.said, locale.value), 'success');
+}
+</script>
+
+<template>
+  <RecordState :resource="rival" :title="word('missing')" :body="word('missingBody')">
+    <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="labelOf(one.kind, locale)">
+      <template #actions>
+        <OpenableLink class="way" :to="`/strategy/comparisons?rivals=${one.id}`">{{ word('compare') }}</OpenableLink>
+        <UiButton v-if="mayRead" :loading="busy" @click="readNow">{{ word('readNow') }}</UiButton>
+      </template>
+      <RefusalNote :reasons="refusals" />
+      <RivalStanding :rival="one" @done="(answer) => (answer?.data && answer.data.id !== one.id ? router.push(`/strategy/competitors/${answer.data.id}`) : rival.load())" />
+      <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('parts')" @update:model-value="router.push(at($event))" /></div>
+
+      <RivalOverview v-if="tab === 'overview'" :rival="one" @changed="rival.load()" />
+      <template v-else-if="item">
+        <OpenableLink class="way" :to="at(tab)">{{ word('allItems') }}</OpenableLink>
+        <RivalItem :id="item" :key="item" :rival="one" />
+      </template>
+      <RivalItems v-else-if="['items', 'prices'].includes(tab)" :key="tab" :rival="one" :shows="tab" @changed="rival.load()" />
+      <template v-else-if="tab === 'offers'">
+        <RivalItems key="offers" :rival="one" shows="offers" @changed="rival.load()" />
+        <RivalSightings key="marketing" :rival="one" only="marketing" @changed="rival.load()" />
+      </template>
+      <template v-else-if="tab === 'changes'">
+        <ChangeList :rival="one.id" />
+        <OutlookList :rival="one.id" />
+      </template>
+      <RivalSightings v-else key="evidence" :rival="one" @changed="rival.load()" />
+    </StrategyPage>
+  </RecordState>
+</template>
+
+<style scoped>
+.way { display: inline-flex; align-items: center; min-height: 40px; width: fit-content; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.tabs { max-width: 100%; overflow-x: auto; }
+</style>

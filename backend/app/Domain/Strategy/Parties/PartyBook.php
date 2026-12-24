@@ -439,9 +439,9 @@ final readonly class PartyBook
     }
 
     /** The number of whoever a party is by now: its own, or that of the one it was joined with, however many steps on. */
-    public function whoItIsNow(LegalEntity $company, int $party): int
+    public function whoItIsNow(Knowledge $who, int $party): int
     {
-        return (int) $this->theOneThatCounts($this->book($company)->findOrFail($party))->id;
+        return (int) $this->theOneThatCounts($this->book($who->company)->findOrFail($party))->id;
     }
 
     private function theOneThatCounts(StrategyParty $party): StrategyParty

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Watching;
 
 use App\Domain\Strategy\Parties\PartyBook;
-use App\Models\LegalEntity;
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyFind;
 use App\Models\StrategyWatchItem;
 use App\Models\StrategyWatchlist;
@@ -22,13 +22,13 @@ final readonly class FollowsAParty
     public function __construct(private PartyBook $parties) {}
 
     /** @return int how many rows name the one that stayed now */
-    public function follow(LegalEntity $company, int $went): int
+    public function follow(Knowledge $who, int $went): int
     {
-        return DB::transaction(function () use ($company, $went): int {
-            $stayed = $this->parties->whoItIsNow($company, $went);
+        return DB::transaction(function () use ($who, $went): int {
+            $stayed = $this->parties->whoItIsNow($who, $went);
 
             return $stayed === $went ? 0 : array_sum(array_map(
-                static fn (string $kept): int => $kept::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('strategy_party_id', $went)->update(['strategy_party_id' => $stayed]),
+                static fn (string $kept): int => $kept::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('strategy_party_id', $went)->update(['strategy_party_id' => $stayed]),
                 [StrategyFind::class, StrategyWatchlist::class, StrategyWatchItem::class],
             ));
         });

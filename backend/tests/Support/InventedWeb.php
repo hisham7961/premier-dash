@@ -31,6 +31,12 @@ trait InventedWeb
 
     private ?string $webFolder = null;
 
+    /** Long enough for a test that travels, so that a certificate ends only where a test says so. */
+    private int $certificateDays = 3_650;
+
+    /** @var list<string> names of invented sites the certificate stands for; a test adds its own before its first site */
+    private array $certificateNames = ['example.test', '*.example.test', 'one.test', 'two.test', 'three.test', 'www.youtube.com', 'www.instagram.com'];
+
     /** @param  array<string, array{status?: int, headers?: array<string, string>, body?: string, php?: string}>  $pages  host and path => what is there; replaces what was there */
     private function web(array $pages): void
     {
@@ -68,10 +74,10 @@ trait InventedWeb
 
     private function certificateIn(string $folder): void
     {
-        file_put_contents($folder.'/openssl.cnf', "[req]\ndistinguished_name=dn\nx509_extensions=v3\n[dn]\n[v3]\nbasicConstraints=critical,CA:TRUE\nsubjectAltName=DNS:example.test,DNS:*.example.test,DNS:one.test,DNS:two.test,DNS:three.test\n");
+        file_put_contents($folder.'/openssl.cnf', "[req]\ndistinguished_name=dn\nx509_extensions=v3\n[dn]\n[v3]\nbasicConstraints=critical,CA:TRUE\nsubjectAltName=".implode(',', array_map(static fn (string $one): string => 'DNS:'.$one, $this->certificateNames))."\n");
         $options = ['config' => $folder.'/openssl.cnf', 'digest_alg' => 'sha256', 'private_key_bits' => 2_048, 'private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1', 'x509_extensions' => 'v3'];
         $key = openssl_pkey_new($options);
-        $signed = openssl_csr_sign(openssl_csr_new(['commonName' => 'example.test'], $key, $options), null, $key, 2, $options);
+        $signed = openssl_csr_sign(openssl_csr_new(['commonName' => 'example.test'], $key, $options), null, $key, $this->certificateDays, $options);
         openssl_x509_export($signed, $certificate);
         openssl_pkey_export($key, $secret, null, $options);
         file_put_contents($folder.'/authority.pem', $certificate);

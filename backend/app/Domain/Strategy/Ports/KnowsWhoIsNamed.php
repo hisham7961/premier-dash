@@ -7,8 +7,8 @@ namespace App\Domain\Strategy\Ports;
 use App\Models\LegalEntity;
 
 /**
- * Whether words name somebody the company has on record beside its customers and suppliers: who works for it, who
- * owns and runs it, and who is on the other side of its contracts, papers and cases.
+ * Whether words name somebody the company has on record beside whoever its orders name: who works for it, who owns
+ * and runs it, and who is on the other side of its contracts, papers and cases.
  *
  * Yes or no comes out, and neither who it is nor where the name stands. It is asked over everything on record, also
  * over what whoever asks may not open: a name they do not know leaves no better for it.
