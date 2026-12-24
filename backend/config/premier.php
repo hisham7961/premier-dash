@@ -523,4 +523,56 @@ return [
             'emergency_max_hours' => (int) env('LEGAL_GUARDRAIL_EMERGENCY_MAX_HOURS', 24),
         ],
     ],
+
+    /*
+     * Reading the public web: official texts, shops, feeds, whatever is open to everybody. One reader for
+     * every part that wants something from there, with one name, one pace and one switch.
+     */
+    'research' => [
+        // Off keeps every request in. Pausing for a while is done on the page and needs no change here.
+        'enabled' => (bool) env('RESEARCH_ENABLED', true),
+
+        // The name the reader gives, which is also the one a robots file can speak to: letters, `-` and `_`.
+        'reader' => 'PremierDashReader',
+
+        // An address of the operator where a site can find out who reads it, and object. It goes out with
+        // every request. Empty sends the name alone.
+        'contact' => env('RESEARCH_CONTACT'),
+
+        // A way out for research alone, as http://host:port. Empty goes the way everything else goes. The address is judged here before it is asked for.
+        'egress_proxy' => env('RESEARCH_EGRESS_PROXY'),
+
+        // Where that proxy opens what passes through it, the file with the authority it signs with.
+        'egress_authority' => env('RESEARCH_EGRESS_AUTHORITY'),
+
+        // Hosts that are never read, with everything under their names.
+        'never_hosts' => array_values(array_filter(array_map(
+            static fn (string $host): string => mb_strtolower(trim($host)),
+            explode(',', (string) env('RESEARCH_NEVER_HOSTS', '')),
+        ))),
+
+        'timeout_seconds' => (int) env('RESEARCH_TIMEOUT_SECONDS', 20),
+        'max_bytes' => (int) env('RESEARCH_MAX_BYTES', 4_194_304),
+        'max_redirects' => 5,
+        'retries' => 1,
+
+        // Between two requests to one host, unless its robots file or a person asks for longer.
+        'seconds_between' => (int) env('RESEARCH_SECONDS_BETWEEN', 3),
+        // How long a piece of work waits for its turn before it goes on with something else.
+        'longest_wait' => 10,
+        'pages_a_day' => (int) env('RESEARCH_PAGES_A_DAY', 300),
+        'robots_hours' => 24,
+
+        // Errors in a row after which a host is left alone, and for how long at first. It doubles each time.
+        'breaker_failures' => 5,
+        'breaker_minutes' => 60,
+
+        // What is kept of a page: its words up to a length and for a time, the addresses it leads to, and
+        // the words round a fact.
+        'max_wording' => 200_000,
+        'max_links' => 300,
+        'excerpt_length' => 300,
+        'keep_days' => (int) env('RESEARCH_KEEP_DAYS', 180),
+        'visit_days' => 90,
+    ],
 ];

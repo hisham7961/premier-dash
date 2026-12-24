@@ -15016,6 +15016,7 @@ export default {
                 ProductSiteCertificateCoverage: 'What a site’s certificate covers',
                 RelatedPartyFact: 'Fact about a related party',
                 ReportExport: 'Exported file',
+                ResearchHost: 'Website',
                 SanctionsListVersion: 'Version of a sanctions list',
                 SanctionsPotentialMatch: 'Likeness to a name on a sanctions list',
                 SavedAnalysis: 'Saved analysis',
@@ -15023,6 +15024,11 @@ export default {
                 User: 'User',
             },
             actions: {
+                research: {
+                    paused: 'Reading of the public web paused',
+                    resumed: 'Reading of the public web resumed',
+                    host_changed: 'Rules for a website changed',
+                },
                 admin: {
                     brand_created: 'Brand created',
                     brand_deleted: 'Brand deleted',

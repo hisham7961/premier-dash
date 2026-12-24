@@ -15704,6 +15704,7 @@ export default {
                 ProductSiteCertificateCoverage: 'ما تغطيه شهادة موقع',
                 RelatedPartyFact: 'معلومة عن طرف ذي علاقة',
                 ReportExport: 'ملف مُصدَّر',
+                ResearchHost: 'موقع على الإنترنت',
                 SanctionsListVersion: 'إصدار من قائمة عقوبات',
                 SanctionsPotentialMatch: 'تشابه مع اسم في قائمة عقوبات',
                 SavedAnalysis: 'تحليل محفوظ',
@@ -15711,6 +15712,11 @@ export default {
                 User: 'مستخدم',
             },
             actions: {
+                research: {
+                    paused: 'إيقاف قراءة صفحات الإنترنت العامة مؤقتًا',
+                    resumed: 'استئناف قراءة صفحات الإنترنت العامة',
+                    host_changed: 'تعديل قواعد قراءة موقع',
+                },
                 admin: {
                     brand_created: 'إنشاء علامة تجارية',
                     brand_deleted: 'حذف علامة تجارية',

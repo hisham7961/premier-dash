@@ -26,18 +26,19 @@ final class WayOut
      * What to go through to these addresses. An empty text is straight there, whatever the environment says.
      *
      * @param  list<string>  $addresses  as they were judged
+     * @param  string|null  $own  a way the operator named for one kind of work alone, in place of the one for all
      */
-    public static function to(array $addresses): string
+    public static function to(array $addresses, ?string $own = null): string
     {
-        $proxy = self::named();
+        $proxy = self::named($own);
 
         return $proxy === null || array_any($addresses, static fn (string $one): bool => ! PublicAddress::is($one)) ? '' : $proxy;
     }
 
-    private static function named(): ?string
+    private static function named(?string $own): ?string
     {
         $app = Container::getInstance();
-        $said = trim((string) ($app->bound('config') ? $app->make('config')->get('services.way_out.proxy') : ''));
+        $said = $own ?? trim((string) ($app->bound('config') ? $app->make('config')->get('services.way_out.proxy') : ''));
 
         if ($said === '') {
             return null;
@@ -45,6 +46,6 @@ final class WayOut
 
         // Going straight out instead would be what the operator wanted to rule out.
         return preg_match(self::WRITTEN, $said) === 1 ? $said
-            : throw new InvalidArgumentException('OUTGOING_PROXY has to be written as http://host:port, https://host:port or socks5://host:port.');
+            : throw new InvalidArgumentException(($own === null ? 'OUTGOING_PROXY' : 'The way out of its own').' has to be written as http://host:port, https://host:port or socks5://host:port.');
     }
 }

@@ -18,17 +18,18 @@ final class PublicRequest
     public function __construct(private readonly HostNames $names) {}
 
     /**
+     * @param  string|null  $way  the operator's way out for this kind of work, see {@see WayOut::to()}
      * @return array<string, mixed> for `Http::withOptions()`
      *
      * @throws AddressRefused
      */
-    public function optionsFor(string $url): array
+    public function optionsFor(string $url, ?string $way = null): array
     {
         if (strtolower((string) parse_url($url, PHP_URL_SCHEME)) !== 'https') {
             throw new AddressRefused(AddressRefused::NOT_ENCRYPTED);
         }
 
-        return PublicAddress::pinnedTo($url, $this->judged((string) parse_url($url, PHP_URL_HOST)));
+        return PublicAddress::pinnedTo($url, $this->judged((string) parse_url($url, PHP_URL_HOST)), $way);
     }
 
     /**
