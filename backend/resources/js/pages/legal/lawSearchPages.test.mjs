@@ -92,6 +92,16 @@ test('the days of a found text stay four days, and one it does not give is said 
     assert.doesNotMatch(text, /Reading it over the network|Record a text/);
 });
 
+test('a day that is not plain is not settled, and the sentence that speaks of it is there to read', async () => {
+    const doubt = worded('counted_from_another_day', 'The day is counted from another one.');
+    const over = { effective_on: null, effective_quote: 'It takes effect ninety days after 1 March 2026.', effective_doubt: doubt };
+    const text = await visit('/legal/sources/41', { ...ONE, '/legal/sources/41': observed(), '/legal/observed-sources/41': wholeSeen(over) });
+
+    assert.match(text, /Takes effect\s*Not settled\s*The day is counted from another one\./);
+    assert.match(text, /This is the sentence that speaks of it\s*[^\n]*It takes effect ninety days after 1 March 2026\./);
+    assert.doesNotMatch(text, /was read from this sentence/);
+});
+
 test('taking one up says what it is and makes a proposal of it', async () => {
     await visit('/legal/sources/41', {
         ...ONE, '/legal/sources/41': observed(), '/legal/observed-sources/41': wholeSeen(), '/legal/authorities': { data: [] }, 'POST /legal/observed-sources/41/take-up': wholeSeen({ review_state: STATES.proposed, standing: null }),
@@ -208,6 +218,17 @@ test('a site that could not be read says why, and a walk for a company names no 
     assert.doesNotMatch(text, /0 pages read/);
 });
 
+test('what a walk did not come to is said, and one that read no site does not claim there is nothing', async () => {
+    const why = worded('no_site_read', 'None of the sites could be read, so nothing is known of what they publish.');
+    const stopped = { state: worded('stopped', 'Stopped'), why, observed: 0, known: 0, refused: 0, sites_not_read: 1 };
+    const unread = await onPlace({ [WALKS]: walkList([walk(stopped)]), [`${WALKS}/7`]: wholeWalk({ ...stopped, sites: [{ host: 'law.example.test', known_by: site().known_by, pages: 0, not_read: why }], finds: [] }) });
+    assert.match(unread, /None of the sites could be read[\s\S]*Its one site was not read/);
+    assert.doesNotMatch(unread, /It turned up nothing/);
+
+    const part = { sites_known: 6, sites_not_read: 1, left_over: 8 };
+    assert.match(await onPlace({ [WALKS]: walkList([walk(part)]), [`${WALKS}/7`]: wholeWalk(part) }), /1 of 6 sites were not read, 8 pages it knows of were left for a later search/);
+});
+
 test('where no public body has a site nothing can be asked for, and the page says what is missing', async () => {
     const text = await onPlace({ [WALKS]: walkList([], { sites: [] }) }, { permissions: KEEPS });
 
@@ -251,6 +272,23 @@ test('a draft stands beside the approved rule it would replace, and changes noth
     assert.match(text, /It says something else than the approved rule\s*Beside the approved rule Standard rate, Jan 1, 2026\s*Rate/);
     assert.match(text, /5%[\s\S]*7%/);
     assert.match(text, /Compare the two passages/);
+});
+
+test('several approved rules on the matter are each named, and one that begins later with its day', async () => {
+    const RUNS = '/legal/jurisdictions/1/rule-research';
+    const run = { id: 4, topic: 'value_added_tax', topic_name: { en: 'Tax on sales', ar: 'ضريبة المبيعات' }, state: worded('done', 'Finished'), is_under_way: false, asked_by: 'Example officer', asked_at: '2026-12-20T08:00:00+00:00', why: null, begun_by_officer: false };
+    const written = [{ version_id: 90, title: 'Rate of the tax', title_ar: 'نسبة الضريبة', kind_name: worded('rate', 'A rate'), gives: [], provenance: 'ai_proposed', confidence: 0.8, status: 'draft', worded: worded('draft', 'Draft'), stands_on: { passage: 'The rate is seven percent.', to_compare: [] } }];
+    const draft = { version_id: 90, title: 'Rate of the tax', title_ar: null, passage: 'The rate is seven percent.' };
+    const rule = (id, title, from) => ({ version_id: id, title, title_ar: null, effective_from: from });
+    const shown = (says, others) => onPlace({
+        [WALKS]: walkList([]), [RUNS]: { data: [run], meta: { may_ask: false, no_model: null, texts: [], subjects: [] } },
+        [`${RUNS}/4`]: { data: { ...run, written, read: [], not_written: [] } }, [`${RUNS}/4/comparison`]: { data: [{ draft, approved: null, others, says, differs: [], passages: null }] },
+    });
+
+    assert.match(await shown(worded('several', 'Several approved rules speak of this'), [rule(60, 'Standard rate', '2026-01-01'), rule(61, 'Reduced rate', '2026-01-01')]),
+        /Several approved rules speak of this\s*Approved: Standard rate, from Jan 1, 2026\s*Approved: Reduced rate, from Jan 1, 2026/);
+    assert.match(await shown(worded('later', 'A rule on this is approved and not yet in force'), [rule(62, 'Next rate', '2027-01-01')]),
+        /A rule on this is approved and not yet in force\s*Approved: Next rate, from Jan 1, 2027/);
 });
 
 /* ── Arabic ────────────────────────────────────────────────────────────────────────────── */

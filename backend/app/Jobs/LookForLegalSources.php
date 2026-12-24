@@ -51,6 +51,6 @@ final class LookForLegalSources implements LegalWork, ShouldBeUnique, ShouldQueu
 
     public function failed(?Throwable $e): void
     {
-        app(SourceSearches::class)->wasCutOff($this->searchId);
+        app(SourceSearches::class)->wasCutOff($this->searchId, $this->companyId);
     }
 }

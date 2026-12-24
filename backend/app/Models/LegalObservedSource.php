@@ -24,6 +24,7 @@ class LegalObservedSource extends Model
             'read_at' => 'immutable_datetime',
             'next_look_at' => 'immutable_datetime',
             'taken_up_at' => 'immutable_datetime',
+            'reading_decided_at' => 'immutable_datetime',
         ];
     }
 

@@ -154,8 +154,8 @@ class CheckLegalSources extends Command
     {
         return LegalSource::query()
             ->where('fetch_allowed', false)
-            ->whereIn('review_state', [LegalSource::OBSERVED, LegalSource::PROPOSED])
-            ->whereHas('observation', static fn (Builder $seen) => $seen->where('next_look_at', '<=', now()))
+            ->whereIn('review_state', ObservedReading::WATCHED)
+            ->whereHas('observation', static fn (Builder $seen) => $seen->where('next_look_at', '<=', now())->whereNull('reading_decided_at'))
             ->orderByRaw('last_checked_at ASC NULLS FIRST')
             ->limit($this->batchSize());
     }

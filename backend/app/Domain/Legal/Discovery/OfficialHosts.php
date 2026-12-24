@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Discovery;
 
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\PublicUrl;
+use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalHostRule;
 use App\Models\LegalSource;
@@ -44,6 +45,14 @@ final class OfficialHosts
     public function isOfficial(string $host): bool
     {
         return $this->of($host) !== null;
+    }
+
+    /** Whether a public body of the place, or of one it lies in, publishes there. */
+    public function publishesFor(string $host, Jurisdiction $place): bool
+    {
+        $official = $this->of($host);
+
+        return $official !== null && in_array($official->jurisdictionId, array_map(static fn (Jurisdiction $one): int => (int) $one->id, $place->lineage()), true);
     }
 
     /** A person said the law is not read there, or the operator did not name it where he named others. */

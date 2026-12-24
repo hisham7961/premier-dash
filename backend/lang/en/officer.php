@@ -223,6 +223,7 @@ return [
         'no_model_to_read_with' => 'Readings of official texts that were not begun, because no model can be asked at the moment.',
         'nothing_to_search_with' => 'Subjects whose law was not looked for on the web, because no model that searches can be asked, or what a search costs is not recorded.',
         'nobody_asks_for_a_search' => 'Subjects whose law was not looked for on the web, because whoever gave it leave, or whoever turned paid research on, may not ask for that themselves or has no spending limit.',
+        'official_sites_not_read_lately' => 'Subjects whose official sites could not be read in the last day. They are tried again tomorrow, and the page of the place says why.',
         'search_stopped_lately' => 'Searches of the web that stopped before their end in the last week. The page of the place says why, and they are begun again after a week.',
         'the_link_is_no_longer_verified' => 'A company whose link to the entity was taken back.',
         'the_company_is_not_active' => 'A company that is not active in Odoo.',

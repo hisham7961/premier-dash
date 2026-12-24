@@ -68,7 +68,7 @@ final class SiteFollower implements SiteReader
                 }
 
                 $seen[$to->digest()] = true;
-                $one = $this->reader->read(new PageRequest($to->url, $rule->purpose, $rule->maxAge, $rule->mayRender), $allowance);
+                $one = $this->reader->read(new PageRequest($to->url, $rule->purpose, $rule->maxAge, $rule->mayRender, against: $rule->against), $allowance);
                 $read[] = $one;
 
                 if ($one->state === PageRead::OVER_BUDGET || in_array($one->reason, self::ENDS_THE_WALK, true)) {
@@ -122,7 +122,7 @@ final class SiteFollower implements SiteReader
             }
 
             $seen[$address->digest()] = true;
-            $version = $this->reader->read(new PageRequest($address->url, $rule->purpose, $rule->maxAge), $allowance)->version;
+            $version = $this->reader->read(new PageRequest($address->url, $rule->purpose, $rule->maxAge, against: $rule->against), $allowance)->version;
 
             if ($version !== null) {
                 $found = [...$found, ...self::linksOf($version, ['page', 'entry'])];

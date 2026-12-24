@@ -36,7 +36,7 @@ export const wholeSeen = (over = {}, meta = {}) => ({
 export const walk = (over = {}) => ({
     id: 7, jurisdiction: place, topic: 'value_added_tax', topic_name: VAT, state: worded('done', 'Finished', 'انتهى'), why: null, is_under_way: false,
     cause: worded('person', 'Somebody asked', 'طلبه شخص'), asked_by: 'Example officer', asked_at: '2026-12-20T07:59:00+00:00', ended_at: '2026-12-20T08:02:00+00:00',
-    pages: 12, searches: 1, observed: 1, known: 1, refused: 1, ...over,
+    pages: 12, searches: 1, observed: 1, known: 1, refused: 1, sites_known: 1, sites_not_read: 0, left_over: 0, ...over,
 });
 export const site = (over = {}) => ({ host: 'law.example.test', known_by: LISTED, start_address: null, ...over });
 export const walkList = (rows, meta = {}) => ({ data: rows, meta: { ...paged(rows, { per_page: 10 }), may_ask: true, subjects: SUBJECTS, sites: [site()], ...meta } });

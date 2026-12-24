@@ -32,7 +32,7 @@ use App\Models\LegalSource;
  * normalised or trimmed: the digest of what was *served* is the thing a citation can be checked against years
  * later, and a fetcher that tidied the text first would be digesting its own edit.
  *
- * A site may send the reader on within itself or to another official site. A hop that leaves both is refused
+ * A site may send the reader on within itself or to another official site of the same place. A hop that leaves both is refused
  * where it leaves, not at the end.
  */
 class SourceFetcher
@@ -85,8 +85,8 @@ class SourceFetcher
             $address,
             max(1, (int) config('premier.legal.fetch.max_bytes')),
             $this->allowances->ofNobody(),
-            function (Address $next) use ($address, &$ledTo): ?array {
-                $isKnown = self::sameSite($next->host, $address->host) || $this->hosts->isOfficial($next->host);
+            function (Address $next) use ($source, $address, &$ledTo): ?array {
+                $isKnown = self::sameSite($next->host, $address->host) || $this->publishesFor($next->host, $source);
                 $ledTo = $isKnown ? null : $next;
 
                 return $isKnown && self::mayReach($next->host) ? null : [PageRead::REFUSED, $isKnown ? Why::EXCLUDED : Why::LED_ELSEWHERE];
@@ -131,6 +131,12 @@ class SourceFetcher
         ));
 
         return $host !== null && ($allowed === [] || in_array(mb_strtolower($host), $allowed, true));
+    }
+
+    /** A public body of the place of the source, or of one it lies in. That of another place publishes another law. */
+    private function publishesFor(string $host, LegalSource $source): bool
+    {
+        return $source->jurisdiction !== null && $this->hosts->publishesFor($host, $source->jurisdiction);
     }
 
     private static function sameSite(string $one, string $other): bool
