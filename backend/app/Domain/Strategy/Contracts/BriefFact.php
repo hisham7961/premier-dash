@@ -18,6 +18,10 @@ final readonly class BriefFact implements JsonSerializable
      *                              tells that: something over that comes back is news, and so is a second one on one page
      * @param  bool  $isUnknown  it says that something is not known, which is no finding
      * @param  list<array{figure: string, book: int|null}>  $waits  the figures it will hold once the books were read
+     * @param  string|null  $matter  what it is about, by a name that lasts, such as `party:12:price`: what two parts tell of
+     *                               one matter, or one part tells of it again, is one line to whoever watches
+     * @param  string|null  $cameTo  what it came to where that is a figure, such as `1.500 KWD`: two parts that read one page
+     *                               on different days tell the same move by it
      */
     public function __construct(
         public Said $said,
@@ -30,7 +34,15 @@ final readonly class BriefFact implements JsonSerializable
         public ?string $about = null,
         public bool $isUnknown = false,
         public array $waits = [],
+        public ?string $matter = null,
+        public ?string $cameTo = null,
     ) {}
+
+    /** Which time of its matter this is, by a name that lasts. */
+    public function event(): ?string
+    {
+        return $this->about ?? $this->link;
+    }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array

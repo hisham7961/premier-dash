@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
+import FormerAnswers from '../../../components/strategy/FormerAnswers.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import LawCard from '../../../components/strategy/LawCard.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -117,7 +118,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
         <NothingYet v-else :text="word('noEntries')" />
       </CenterRegion>
       <CenterRegion v-if="parts.length > 0" :title="word('parts')"><RowList :rows="parts" /></CenterRegion>
-      <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
+      <CenterRegion :title="word('about')"><FactList :facts="facts" /><FormerAnswers :answers="one.answered_before" /></CenterRegion>
       <LegalDialog :dialog="dialog" />
     </StrategyPage>
   </RecordState>

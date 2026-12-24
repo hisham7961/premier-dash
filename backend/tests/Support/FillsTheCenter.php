@@ -1,0 +1,284 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support;
+
+use App\Http\Support\SpokenValidator;
+use App\Models\LegalEntity;
+use App\Models\StrategyDecision;
+use App\Models\User;
+use App\Providers\Strategy\BoardProvider;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\PersonalAccessToken;
+
+/**
+ * Companies whose every table of the center is filled with the same names, brands, offers and addresses, and
+ * the addresses of the center as the router has them.
+ *
+ * The records of one company get their numbers from the same place on in every table. So a number of an
+ * address leads to a record of that company whichever table it is looked up in, and an address added
+ * tomorrow, on a table added tomorrow, is walked up to without a word here.
+ */
+trait FillsTheCenter
+{
+    use EngagesAnAdviser;
+    use StrategyWorld;
+
+    /** More records of one kind than a company is given of any. */
+    private const FEW = 3;
+
+    /** Where the numbers of nobody are. */
+    private const NEVER = 990_000;
+
+    /** @param  int  $from  the numbers of its records begin after this one, in every table */
+    private function fill(LegalEntity $company, int $from): void
+    {
+        foreach (self::tablesOfCompanies() as $table) {
+            DB::statement("select setval(pg_get_serial_sequence('{$table}', 'id'), {$from})");
+        }
+
+        DB::table('strategy_companies')->where('legal_entity_id', $company->id)->delete();
+        StrategyRecords::makeFor($company, $this->owner);
+
+        $decision = (int) DB::table('strategy_decisions')->where('legal_entity_id', $company->id)->min('id');
+        // One of them waits for the yes that is asked for below.
+        DB::table('strategy_decisions')->where('id', $decision)->update(['state' => StrategyDecision::AWAITING_APPROVAL]);
+        $its = ['legal_entity_id' => $company->id, 'scope_kind' => 'legal_entity', 'subject_type' => (new StrategyDecision)->getMorphClass(), 'subject_id' => $decision];
+        DB::table('tasks')->insert($its + ['kind' => BoardProvider::WORK, 'title' => 'Invented', 'created_by' => $this->owner->id, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('approvals')->insert($its + ['operation' => 'strategy.decision.approve', 'payload' => '{}', 'payload_digest' => str_repeat('a', 64), 'requested_by' => $this->owner->id, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    /** @return list<string> every table with a number of its own whose rows say which company they are of, and those of several */
+    private static function tablesOfCompanies(): array
+    {
+        return array_values(array_filter(
+            Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false),
+            static fn (string $table): bool => (preg_match('/^(?:strategy|research)_/', $table) === 1 || in_array($table, ['tasks', 'approvals'], true))
+                && Schema::hasColumn($table, 'id') && ! in_array(Schema::getColumnType($table, 'id'), ['uuid', 'varchar'], true),
+        ));
+    }
+
+    /** @return array<string, string> what stands in every table about a company, as one word each */
+    private static function rowsOf(LegalEntity $company): array
+    {
+        static $tables = null;
+        $tables ??= array_values(array_filter(
+            Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false),
+            static fn (string $table): bool => Schema::hasColumn($table, 'legal_entity_id'),
+        ));
+        $id = (int) $company->id;
+
+        return collect(DB::select(implode(' union all ', array_map(static fn (string $table): string => "select '{$table}' as name, "
+            ."md5(coalesce(string_agg(t::text, '|' order by t::text), '')) as rows from \"{$table}\" t where legal_entity_id = {$id}", $tables))))->pluck('rows', 'name')->sortKeys()->all();
+    }
+
+    /** @return list<array{0: string, 1: string, 2: RoutingRoute, 3: list<string>}> verb, address without its beginning, route, and the names of its numbers beside the company */
+    private static function addressesOf(string $part): array
+    {
+        $found = [];
+
+        foreach (Route::getRoutes() as $route) {
+            if (str_starts_with($route->uri(), 'api/v1/strategy/'.$part)) {
+                foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
+                    $found[] = [$verb, '/'.$route->uri(), $route, array_values(array_diff($route->parameterNames(), ['entity'], array_keys(self::wordsIn($route))))];
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /** @return array<string, string> the words, not numbers, that stand in an address */
+    private static function wordsIn(RoutingRoute $route): array
+    {
+        $words = [];
+
+        foreach ((new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2)))->getParameters() as $parameter) {
+            if (in_array($parameter->getName(), $route->parameterNames(), true) && (string) $parameter->getType() === 'string') {
+                // Where the router names the words it takes, it is the first of them.
+                $named = $route->wheres[$parameter->getName()] ?? '';
+                $words[$parameter->getName()] = preg_match('/^\(?\??:?([a-z_]+)\|/', $named, $first) === 1 ? $first[1] : match ($parameter->getName()) {
+                    'guardian' => 'revenue', 'point' => 'quality', 'field' => 'problem', 'model' => 'invented.score', 'kind' => 'selection', 'adapter' => 'model_search',
+                    default => self::fail($route->uri().' takes a word, '.$parameter->getName().', that this test does not know. Add one that means something.'),
+                };
+            }
+        }
+
+        return $words;
+    }
+
+    /** @param  array<string, int|string>  $numbers */
+    private static function at(RoutingRoute $route, array $numbers): string
+    {
+        return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (string) ($numbers[$in[1]] ?? self::wordsIn($route)[$in[1]]), $route->uri());
+    }
+
+    /** Somebody from outside whom the company of two sets of books engaged. */
+    private function engaged(): User
+    {
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->twoBooks, ['granted_by' => $this->owner->id]);
+        $this->vouchedFor($adviser);
+
+        return $adviser->refresh();
+    }
+
+    /** Signed in once, with the password typed just now, for as many questions as there are addresses. */
+    private function signIn(User $reader): void
+    {
+        $plain = $reader->createToken('Test device', ['*'])->plainTextToken;
+        PersonalAccessToken::findToken($plain)?->forceFill(['reauth_confirmed_at' => now()->addDay()])->save();
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', 'Bearer '.$plain);
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function ask(string $verb, string $address, array $body = []): TestResponse
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->json($verb, $address, $body);
+    }
+
+    /**
+     * Every page of the center about one company, at the first of its records that opens.
+     *
+     * @param  int  $from  as it was given to `fill()`
+     * @return array<string, array{0: int, 1: string}> what each answers, by its address in the router
+     */
+    private function answersOf(LegalEntity $company, int $from): array
+    {
+        $answers = [];
+
+        foreach (self::addressesOf('companies/{entity}/') as [$verb, , $route, $names]) {
+            if ($verb !== 'GET') {
+                continue;
+            }
+
+            foreach (self::fewOf($names, $from) as $numbers) {
+                [$answer] = $this->askInFull($verb, self::at($route, $numbers + ['entity' => (int) $company->id]), $from + 1);
+                self::assertLessThan(500, $answer->status(), $route->uri().' '.mb_substr((string) $answer->getContent(), 0, 300));
+                $answers[$route->uri()] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? (string) $answer->getContent() : ''];
+
+                if ($answer->status() === 200) {
+                    break;
+                }
+            }
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @param  list<string>  $names
+     * @return list<array<string, int>> the numbers to try, one after the other. A version is counted from one under its parent.
+     */
+    private static function fewOf(array $names, int $from): array
+    {
+        $all = [[]];
+
+        foreach ($names as $name) {
+            $all = array_merge(...array_map(static fn (array $one): array => array_map(
+                static fn (int $number): array => $one + [$name => $number],
+                $name === 'version' ? [1, $from + 1] : range($from + 1, $from + self::FEW),
+            ), $all));
+        }
+
+        return $all;
+    }
+
+    /**
+     * Ask, and where something is missing ask again with everything the question may hold, made from its own rules.
+     *
+     * @return array{0: TestResponse, 1: array<string, mixed>, 2: list<string>} the answer, what was sent, and the names of the numbers that may be sent
+     */
+    private function askInFull(string $verb, string $address, int $number): array
+    {
+        $rules = [];
+        Validator::resolver(static function (Translator $words, array $data, array $asked, array $messages, array $names) use (&$rules): SpokenValidator {
+            $rules = $asked + $rules;
+
+            return new SpokenValidator($words, $data, $asked, $messages, $names);
+        });
+
+        $sent = [];
+        $answer = $this->asked($verb, $address, $sent);
+
+        // What is missing is put in, and what does not go with the rest is taken out again.
+        for ($again = 0, $out = []; $again < 6 && $answer->status() === 422; $again++) {
+            $before = $sent;
+
+            foreach (array_keys((array) $answer->json('errors')) as $name) {
+                $its = $rules[$name] ?? null;
+
+                if (Arr::has($sent, $name)) {
+                    Arr::forget($sent, $name);
+                    $out[] = $name;
+                } elseif ($its !== null && ! in_array($name, $out, true)) {
+                    $value = isset($rules[$name.'.*']) && self::isANumber($rules[$name.'.*']) ? [$number, $number + 1] : self::valueFor($name, is_string($its) ? explode('|', $its) : (array) $its, $number);
+                    $value === null || Arr::set($sent, $name, $value);
+                }
+            }
+
+            if ($sent === $before) {
+                break;
+            }
+
+            $answer = $this->asked($verb, $address, $sent);
+        }
+
+        return [$answer, $sent, array_values(array_filter(array_keys($rules), static fn (string $name): bool => self::isANumber($rules[$name])))];
+    }
+
+    /** @param  array<string, mixed>  $sent */
+    private function asked(string $verb, string $address, array $sent): TestResponse
+    {
+        return $verb === 'GET' ? $this->ask($verb, $address.($sent === [] ? '' : '?'.http_build_query($sent))) : $this->ask($verb, $address, $sent);
+    }
+
+    private static function isANumber(mixed $rules): bool
+    {
+        return array_intersect(array_map(static fn (mixed $one): string => is_string($one) ? $one : '', is_string($rules) ? explode('|', $rules) : (array) $rules), ['integer', 'numeric']) !== [];
+    }
+
+    /** @param  list<mixed>  $rules */
+    private static function valueFor(string $name, array $rules, int $number): mixed
+    {
+        $said = [];
+
+        foreach ($rules as $rule) {
+            $words = is_string($rule) || $rule instanceof \Stringable ? (string) $rule : '';
+            $said[Str::before($words, ':')] = Str::after($words, ':');
+        }
+
+        $called = Str::afterLast($name, '.');
+
+        return match (true) {
+            isset($said['in']) => trim(explode(',', $said['in'])[0], '"'),
+            isset($said['integer']) && ! isset($said['max']) && preg_match('/version|revision|page|^for$/', $called) !== 1 => $number,
+            isset($said['integer']), isset($said['numeric']), isset($said['decimal']) => max(1, (int) ($said['min'] ?? 1)),
+            isset($said['boolean']) => true,
+            isset($said['date_format']) => (new \DateTimeImmutable('2027-03-31'))->format($said['date_format']),
+            isset($said['date']) => '2027-03-31',
+            isset($said['array']) => [],
+            $called === 'country' => 'KW',
+            str_contains($called, 'currency') => 'KWD',
+            $called === 'language' => 'en',
+            in_array($called, ['address', 'url', 'link', 'page'], true) => 'https://quay.example.test/more',
+            preg_match('/amount|value|price|expected|low|high|money|baseline|target|cost/', $called) === 1 => '1',
+            isset($said['url']) => 'https://quay.example.test/',
+            isset($said['size']) => str_repeat('A', (int) $said['size']),
+            isset($said['string']) => mb_substr('Invented words of somebody', 0, (int) ($said['max'] ?? 60)),
+            default => null,
+        };
+    }
+}

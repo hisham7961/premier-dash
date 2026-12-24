@@ -68,6 +68,7 @@ final readonly class IncidentDesk
         return $this->act($incident, $by, [StrategyIncident::SNOOZED, StrategyIncident::MUTED, StrategyIncident::SETTLED, StrategyIncident::CLOSED], 'woken', [], null, static fn (StrategyIncident $one): array => [
             'state' => $one->holder_id === null ? StrategyIncident::OPEN : StrategyIncident::TAKEN, 'quiet_until' => null, 'closed_at' => null, 'closed_why' => null, 'closed_by' => null,
             'reopened_times' => $one->reopened_times + (in_array($one->state, [StrategyIncident::SETTLED, StrategyIncident::CLOSED], true) ? 1 : 0),
+            ...(in_array($one->state, [StrategyIncident::SETTLED, StrategyIncident::CLOSED], true) ? IncidentBook::judgedAfresh($one) : []),
         ]);
     }
 

@@ -99,7 +99,8 @@ final class WorkHolder
 
         return match (true) {
             ! $reachesEntity => [self::NOT_THIS_ENTITY],
-            $companyId !== null && ! $person->canAccessCompany($companyId) => [self::NOT_THIS_COMPANY],
+            $companyId !== null && ! $person->canAccessCompany($companyId),
+            $legalEntityId !== null && CompanyAuthority::isAboutTheWhole($kind->permission) && ! CompanyAuthority::holdsTheWhole($person, $legalEntityId) => [self::NOT_THIS_COMPANY],
             in_array($kind->permission, $person->grantedPermissionKeys(), true), (bool) $person->is_owner,
             $companyId !== null && CompanyAuthority::holds($person, $kind->permission, $companyId),
             $companyId === null && $legalEntityId !== null && CompanyAuthority::coversEntity($person, $kind->permission, $legalEntityId) => WorkIsAbout::to($person)->problems($about),

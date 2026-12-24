@@ -161,4 +161,19 @@ final class EvidenceOfACompanyTest extends TestCase
         $this->callAs($this->insider, 'GET', $this->at("facts/{$fact}"))->assertOk()->assertJsonPath('data.evidence.rows.0.kind', 'document')->assertJsonPath('data.evidence.rows.0.page', 1);
         $this->callAs($this->insider, 'GET', "/api/v1/strategy/companies/{$this->twoBooks->id}/papers/{$paper}")->assertNotFound();
     }
+
+    #[Test]
+    public function whoever_judges_a_partner_brings_a_paper_and_sees_the_list_and_not_what_stands_in_it(): void
+    {
+        $judge = $this->userWith([P::STRATEGY_VIEW, P::STRATEGY_EVALUATE_SOURCES], [$this->books['ours']->id]);
+        $paper = $this->callAs($judge, 'POST', $this->at('papers'), ['title' => 'Agency contract', 'file' => UploadedFile::fake()->createWithContent('contract.txt', "Paid in ninety days\n")])
+            ->assertCreated()->assertJsonPath('data.title', 'Agency contract')->assertJsonMissingPath('data.text')->json('data.id');
+        $this->callAs($judge, 'GET', $this->at('papers'))->assertOk()->assertJsonPath('data.0.id', $paper)->assertDontSee('ninety');
+        $this->callAs($judge, 'GET', $this->at("papers/{$paper}"))->assertForbidden();
+        $this->callAs($this->insider, 'GET', $this->at("papers/{$paper}"))->assertOk()->assertSee('ninety');
+
+        $reader = $this->userWith([P::STRATEGY_VIEW, P::STRATEGY_PREPARE], [$this->books['ours']->id]);
+        $this->callAs($reader, 'GET', $this->at('papers'))->assertForbidden();
+        $this->callAs($reader, 'POST', $this->at('papers'), ['file' => UploadedFile::fake()->createWithContent('a.txt', 'a')])->assertForbidden();
+    }
 }

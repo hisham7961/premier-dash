@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFormerAnswers;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** What stands out on a page: a fact, a possible issue or a question, for as long as it is seen. */
 class StrategyPresenceFinding extends Model
 {
+    use KeepsFormerAnswers;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 

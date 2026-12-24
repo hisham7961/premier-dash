@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Strategy\Know;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
+use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
@@ -157,7 +158,7 @@ final class FactController extends Controller
     /** Give somebody the work of finding out what is right. */
     public function ask(AskToCorrectRequest $request, LegalEntity $entity, StrategyProfileFact $fact, StrategyTasks $tasks): JsonResponse
     {
-        $to = $request->validated('to') === null ? null : User::query()->find($request->validated('to'));
+        $to = CompaniesInReach::person($request->validated('to'), (int) $entity->id);
 
         if ($request->validated('to') !== null && $to === null) {
             return Refusal::because(['this_person_cannot_hold_it'], 'strategy_bridges');

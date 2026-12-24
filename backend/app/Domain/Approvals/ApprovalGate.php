@@ -714,6 +714,10 @@ final class ApprovalGate
     {
         $permission = ApprovalOperation::permissionFor($request->operation);
 
+        if (in_array($request->operation, ApprovalOperation::OF_STRATEGY, true) && ! CompanyAuthority::holdsTheWhole($actor, (int) $request->legal_entity_id)) {
+            return false;
+        }
+
         if (! $actor->is_owner && $actor->firstMissing(ApprovalOperation::alsoCosts($request->operation)) !== null) {
             return false;
         }

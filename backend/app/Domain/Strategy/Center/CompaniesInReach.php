@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Center;
 
 use App\Domain\Access\CompanyAuthority;
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\User;
 
@@ -30,7 +29,7 @@ final readonly class CompaniesInReach
             return self::NOT_THERE;
         }
 
-        return CompanyContext::heldBy($reader, $books = CompanyAuthority::companiesBehind($entityId)) === $books ? null : self::PART_OF_THE_BOOKS;
+        return CompanyAuthority::holdsTheWhole($reader, $entityId) ? null : self::PART_OF_THE_BOOKS;
     }
 
     /** @return list<int> legal entities */
@@ -40,5 +39,20 @@ final readonly class CompaniesInReach
             LegalEntityContext::grantedTo($reader),
             static fn (int $id): bool => self::whyNot($reader, $id) === null,
         ));
+    }
+
+    /** Who was named by a number to do something for this company. One who does not reach it is as nobody. */
+    public static function person(mixed $number, int $entityId): ?User
+    {
+        $person = $number === null ? null : User::query()->where('is_active', true)->find($number);
+
+        return $person === null || self::whyNot($person, $entityId) !== null ? null : $person;
+    }
+
+    /** @return list<int> everybody who can be named for this company */
+    public static function people(int $entityId): array
+    {
+        return User::query()->where('is_active', true)->orderBy('id')->get()
+            ->filter(static fn (User $one): bool => self::whyNot($one, $entityId) === null)->modelKeys();
     }
 }

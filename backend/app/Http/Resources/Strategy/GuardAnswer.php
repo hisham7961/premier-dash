@@ -16,6 +16,7 @@ use App\Domain\Strategy\Guard\Due;
 use App\Domain\Strategy\Guard\GuardWords;
 use App\Domain\Strategy\Guard\Questions;
 use App\Domain\Strategy\Guard\Watching;
+use App\Domain\Strategy\Planning\PlanLinks;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyFinding;
@@ -148,6 +149,7 @@ final class GuardAnswer
     /** @return array<string, mixed> with everything on it that this reader may see */
     public static function wholeIncident(StrategyIncident $one, User $reader): array
     {
+        $links = app(PlanLinks::class);
         $clues = array_values(array_filter($one->diagnosis, static fn (array $clue): bool => self::holds($reader, $clue['needs'], $one)));
 
         return [
@@ -161,6 +163,7 @@ final class GuardAnswer
                 'id' => (int) $other['incident']->id, 'title' => self::two($other['incident']->titled), 'severity' => $other['incident']->severity, 'how' => $other['how'],
             ], Connected::with($one)),
             'remedies' => $one->remedies()->with(['holder', 'askedBy'])->orderBy('rank')->get()->map(static fn (StrategyRemedy $remedy): array => self::remedy($remedy, $reader))->values()->all(),
+            'plans' => $links->of($one), 'plans_withheld' => $links->withheld($one),
             'history' => $one->steps()->with('person')->orderByDesc('id')->limit(100)->get()->map(static fn (StrategyIncidentStep $step): array => [
                 'step' => $step->step, 'said' => Said::fromKept($step->said), 'note' => $step->note, 'by' => $step->person?->name, 'at' => $step->created_at->toIso8601String(),
             ])->values()->all(),

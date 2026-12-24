@@ -48,6 +48,12 @@ final class PlanMaterialController extends Controller
     public function show(Request $request, LegalEntity $entity, CompanyFigures $figures): JsonResponse
     {
         $who = $this->find->knows($entity, $request);
+
+        // The page of a record that can hang on a plan asks for the places and nothing else.
+        if ($request->query('only') === 'places') {
+            return response()->json(['data' => ['places' => PlanLinks::places($who)]]);
+        }
+
         $reader = PlanFinder::reader($request);
         $holds = static fn (User $one, string $permission): bool => CompanyAuthority::holdsForEntity($one, $permission, (int) $entity->id);
         $named = static fn (array $statements): array => array_map(static fn (Statement $one): array => ['key' => $one->key, 'value' => $one->value, 'market' => $one->market, 'standing' => $one->standing], $statements);
@@ -64,6 +70,7 @@ final class PlanMaterialController extends Controller
             ])->all(),
             'parties' => StrategyParty::query()->where('state', StrategyParty::CONFIRMED)->orderBy('name')->limit(200)->get()->map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name])->all(),
             'can_hang' => array_map((new CenterSearch(app()->tagged(IsFoundBySearch::class), StrategyServiceProvider::PARTS))->called(...), $this->links->kindNames()),
+            'places' => PlanLinks::places($who),
         ]]);
     }
 

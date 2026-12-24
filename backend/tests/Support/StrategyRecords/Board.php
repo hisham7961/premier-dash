@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\StrategyRecords;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Strategy\Board\Measures;
 use App\Models\LegalEntity;
 use App\Models\StrategyBoardResult;
 use App\Models\StrategyBoardSession;
@@ -55,7 +56,8 @@ final class Board implements OneOfEach
             StrategyBoardResult::query()->create($at + ['matrix' => [], 'weights' => [], 'weights_version' => 1, 'why' => [$said], 'confidence' => ['level' => 'unknown', 'because' => [$said]], 'digest' => str_repeat('a', 64)]);
             StrategyBoardWords::query()->create($at + ['language' => 'en', 'text' => 'Invented', 'model' => 'invented', 'provider' => 'invented', 'written_at' => now(), 'asked_by' => $by->id]);
             StrategyDecisionStep::query()->create($of + ['step' => 'opened']);
-            StrategyOutcome::query()->create($of + ['decision_version_id' => $version->id, 'measure' => [], 'days_from' => '2027-01-01', 'days_to' => '2027-01-31', 'after' => [], 'expected' => '1', 'variance' => '0', 'outcome' => 'as_expected']);
+            $measure = ['metric' => Measures::OWN, 'name' => 'Invented', 'unit' => 'shops', 'expected' => '1', 'currency' => null, 'higher_is_better' => true, 'tolerance' => '0', 'from' => '2027-01-01', 'to' => '2027-01-31', 'before' => null, 'needs' => []];
+            StrategyOutcome::query()->create($of + ['decision_version_id' => $version->id, 'measure' => $measure, 'days_from' => '2027-01-01', 'days_to' => '2027-01-31', 'after' => ['value' => '1', 'metric' => null, 'waits' => null, 'from' => '2027-01-01', 'to' => '2027-01-31'], 'expected' => '1', 'variance' => '0', 'outcome' => 'as_expected']);
             StrategyLesson::query()->create($of + ['kind' => 'other', 'text' => 'Invented', 'language' => 'en', 'written_by' => $by->id]);
             StrategyRecommendationMark::query()->create($at + ['kind' => 'other', 'mark' => 'useful', 'by_id' => $by->id]);
             StrategyCalibration::query()->create($its + ['kind' => 'other', 'counts' => [], 'mark_ids' => []]);

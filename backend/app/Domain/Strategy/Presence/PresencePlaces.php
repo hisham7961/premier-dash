@@ -105,12 +105,12 @@ final class PresencePlaces
     private function keep(Knowledge $who, string $address, string $kind, array $with, bool $renews = true): ?int
     {
         $there = PublicPlace::of($address);
+        $address = (string) preg_replace('#^http://#i', 'https://', preg_match('#^https?://#i', $address) === 1 ? $address : 'https://'.$address);
 
-        if ($there === null || ! $there->saysWho()) {
+        if ($there === null || ! $there->saysWho() || ! PublicPlace::isAPage($address)) {
             return null;
         }
 
-        $address = (string) preg_replace('#^http://#i', 'https://', preg_match('#^https?://#i', $address) === 1 ? $address : 'https://'.$address);
         // Two addresses on one site of our own are one site, and it is gone through once.
         $known = self::all()->whateverItNeeds()->where($kind === StrategyPresencePlace::SITE
             ? ['kind' => $kind, 'host' => $there->host] : ['address_digest' => hash('sha256', $there->whole)])->first();

@@ -6,7 +6,6 @@ declare(strict_types=1);
 return [
     'not_saved' => 'Nothing was changed.',
     'not_found' => 'That was not found.',
-    'not_a_public_page' => 'Give the full address of a public page, beginning with https://.',
     'not_a_page_of_the_law' => 'Give the address of a page in the compliance center, for example /legal/risks.',
 
     'problems' => [

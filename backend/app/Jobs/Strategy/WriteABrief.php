@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Office\BriefKinds;
@@ -67,14 +68,14 @@ final class WriteABrief implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
     public function handle(Turns $turns, BriefMaker $maker, CompanyKnowledge $knowledge): void
     {
-        // Where the center was turned off meanwhile nothing is written, and nobody waits for it.
+        // Where the center was turned off meanwhile, or their right to ask was taken away, nothing is written, and nobody waits for it.
         Cache::put($this->uniqueId(), self::FAILED, self::KEPT_SECONDS);
 
         $turns->workFor($this->entityId, function ($company) use ($maker, $knowledge): void {
             Cache::put($this->uniqueId(), self::WAITING, self::KEPT_SECONDS);
             $maker->make($knowledge->of($company), $this->kind, DateRange::of($this->from, $this->to), StrategyBrief::BY_A_PERSON, User::query()->find($this->askedBy));
             Cache::put($this->uniqueId(), self::WRITTEN, self::KEPT_SECONDS);
-        });
+        }, $this->askedBy, Permissions::STRATEGY_PREPARE);
     }
 
     public function failed(?Throwable $e): void
