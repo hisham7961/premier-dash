@@ -15327,6 +15327,7 @@ export default {
                     },
                     words: {
                         asked: 'Finished record given to a model for wording',
+                        refused: 'Words of a model turned down for their numbers',
                     },
                     board: {
                         called: 'Board called about a decision',
@@ -15335,7 +15336,6 @@ export default {
                         words_kept: 'Words of a model about a meeting kept',
                         lesson_reviewed: 'Lesson from a decision approved or retired',
                         calibrated: 'How sure recommendations of a kind are told was changed',
-                        words_refused: 'Words of a model about a meeting turned down for their numbers',
                     },
                     presence_place: {
                         look_asked: 'Look at a site or channel asked for',

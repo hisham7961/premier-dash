@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Board;
 
 use App\Domain\Access\Permissions as P;
-use App\Domain\Strategy\Board\NumbersInWords;
+use App\Domain\Strategy\Ports\NumbersInWords;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\Words;
 use App\Models\StrategyBoardWords;
@@ -32,7 +32,7 @@ final class WordsAndReportsTest extends TestCase
         $this->theBoardIsReady(writer: [...self::WRITES, P::STRATEGY_USE_AI]);
         $session = $this->heard($this->opened());
         $says = function (string $text): void {
-            $this->app->instance(PutsIntoWords::class, new readonly class($text) implements PutsIntoWords
+            $this->app->bind(PutsIntoWords::class, static fn (): PutsIntoWords => new readonly class($text) implements PutsIntoWords
             {
                 public function __construct(private string $text) {}
 

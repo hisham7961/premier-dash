@@ -8,7 +8,6 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Strategy\Board\BoardPaper;
 use App\Domain\Strategy\Board\BoardRoom;
 use App\Domain\Strategy\Board\Calibrations;
-use App\Domain\Strategy\Board\NumbersInWords;
 use App\Domain\Strategy\Board\Packet;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\SeatsOfTheBoard;
@@ -95,8 +94,8 @@ final class SessionsController extends Controller
     }
 
     /**
-     * A finished meeting in the words of a model. It is given what this reader may see and nothing more, and
-     * where one number in its answer was not given to it, the answer is not kept and not shown.
+     * A finished meeting in the words of a model. It is given what this reader may see and nothing more.
+     * An answer with a number it was not given comes from no port: it is neither kept nor shown.
      */
     public function words(WordsRequest $request, LegalEntity $entity, StrategyBoardSession $session, PutsIntoWords $words, AuditLogger $audit): JsonResponse
     {
@@ -126,14 +125,6 @@ final class SessionsController extends Controller
 
         if ($told === null) {
             return Refusal::because(['no_words_now'], 'strategy_board');
-        }
-
-        $strange = NumbersInWords::strange($told->text, $paper);
-
-        if ($strange !== []) {
-            $audit->log('strategy.board.words_refused', $session, [], ['model' => $told->model, 'numbers' => count($strange)], actor: $reader);
-
-            return Refusal::because(['words_hold_other_numbers'], 'strategy_board');
         }
 
         $row = StrategyBoardWords::query()->create([

@@ -157,6 +157,6 @@ return [
         'basis_needs_a_source' => 'What is not assumed needs evidence or a source.', 'evidence_is_not_here' => 'Some of this evidence is not there or not open to you.', 'project_is_not_right' => 'The project cannot be worked out as it is written.', 'somebody_has_to_tell_it' => 'No book holds this figure. Say what it came to.',
         'the_books_tell_it' => 'The books hold this figure. It is read there and not typed in.', 'its_days_are_not_over' => 'The days it is judged over are not over yet.', 'cannot_be_measured_yet' => 'The books of these days have not been read yet.', 'another_currency' => 'The figure is in another currency than was expected.',
         'marks_do_not_say_so_any_more' => 'The marks that stand do not say so any more.', 'it_does_not_wait' => 'This does not wait for you any more.', 'it_is_a_decision_already' => 'This is a decision already.', 'no_words_now' => 'No model can be asked now. Everything the board said stands without it.',
-        'words_hold_other_numbers' => 'The answer of the model held numbers it was not given, so it was not kept.', 'too_many_days' => 'A report covers one year at the most.', 'unknown:record' => 'What was asked about is not there any more.',
+        'too_many_days' => 'A report covers one year at the most.', 'unknown:record' => 'What was asked about is not there any more.',
     ],
 ];
