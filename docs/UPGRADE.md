@@ -309,6 +309,9 @@ An ordinary synchronisation does not reach these lines, because nothing about th
 neither does a historical import. The comparison of the night does read them, and stops before step 4,
 which is a person's to decide.
 
+Finish the setup of the account first: `php artisan odoo:status --connection=<id>` has to say
+`Synchronises: yes`. Then, in this order:
+
 ```bash
 # 1. Where each account stands, and the next command with everything filled in. It asks Odoo nothing.
 php artisan odoo:invoice-lines --all
@@ -322,7 +325,8 @@ php artisan odoo:invoice-lines --connection=<id>
 # 4. Allow exactly the number that step 3 named.
 php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile --allow-large-removal --at-most=<number>
 
-# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's.
+# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's
+#    and says `complete`, with the same number under Odoo and Mirror.
 php artisan odoo:invoice-lines --connection=<id>
 php artisan odoo:verify-completeness --connection=<id> --step=invoice_items
 
@@ -340,8 +344,12 @@ What to compare with Odoo afterwards stands in
 
 - **Nothing is written to Odoo, nothing is deleted, and no quantity is divided by anything.** Odoo says
   what each line is. A line it does not return is marked as gone: it stays here and no figure counts it.
-- **Step 2 usually marks nothing.** The cost lines are more than a quarter of what is held, and so many
-  are never marked without being told. That is why there are steps 3 and 4.
+- **Step 2 usually marks nothing.** It ends with a number under "Refused". The cost lines are more than a
+  quarter of what is held, and so many are never marked without being told. That is why there are steps 3
+  and 4. In a small account, up to 100 lines are marked at once, and step 3 says that quantities can be counted.
+- **What the commands answer.** Steps 1, 3 and 5 answer 1 for as long as something is open, which is no
+  error. Steps 2 and 4 answer 0 also where they marked nothing: read what stands under "Refused".
+- **After a pass was put back** step 1 asks for the lines to be read again. Go on from step 2.
 - **How long it takes.** One request for each page of 200 lines, and one more: 501 for 100,000 lines.
   Step 1 names the number for the account and says how long an earlier pass took. It was never measured
   on a real Odoo.
