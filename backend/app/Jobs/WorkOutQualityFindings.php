@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Quality\KeptFindings;
 use App\Models\OdooConnection;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -51,10 +52,18 @@ final class WorkOutQualityFindings implements ShouldBeUniqueUntilProcessing, Sho
         return [(new WithoutOverlapping((string) $this->connectionId))->releaseAfter(60)->expireAfter($this->timeout + 60)];
     }
 
-    public function handle(KeptFindings $kept): void
+    public function handle(KeptFindings $kept, CompanyContext $context): void
     {
-        if (OdooConnection::query()->whereKey($this->connectionId)->exists()) {
-            $kept->workOut($this->connectionId, $this->asked);
+        if (! OdooConnection::query()->whereKey($this->connectionId)->exists()) {
+            return;
+        }
+
+        try {
+            foreach ($kept->sets($this->connectionId) as $companies) {
+                $context->runOver($companies, fn () => $kept->workOut($this->connectionId, $companies, $this->asked));
+            }
+        } finally {
+            $kept->ended($this->connectionId);
         }
     }
 

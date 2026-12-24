@@ -157,7 +157,7 @@ final class KeptFindingsTest extends TestCase
         self::assertSame('2026-06-20T08:00:00+00:00', $before['worked_out']['at']);
         Queue::assertPushed(WorkOutQualityFindings::class, 1);
 
-        app(KeptFindings::class)->workOut((int) $this->account->id);
+        $this->turn();
 
         $after = $this->report($reader);
         self::assertCount(1, $this->titles($after, 'missing_product_costs'));
@@ -291,9 +291,10 @@ final class KeptFindingsTest extends TestCase
         $this->postJson('/api/v1/admin/data-quality/again')->assertStatus(202)->assertJsonPath('data.being_worked_out', true);
         $this->postJson('/api/v1/admin/data-quality/again')->assertStatus(202)->assertJsonPath('data.being_worked_out', true);
         Queue::assertPushed(WorkOutQualityFindings::class, 1);
+        $this->getJson('/api/v1/admin/data-quality')->assertOk()->assertJsonPath('data.worked_out.being_worked_out', true);
 
         $this->travelTo('2026-06-20 08:01:00');
-        app(KeptFindings::class)->workOut((int) $this->account->id, true);
+        $this->turn(true);
         $this->getJson('/api/v1/admin/data-quality')->assertOk()
             ->assertJsonPath('data.worked_out.being_worked_out', false)->assertJsonPath('data.worked_out.at', '2026-06-20T08:01:00+00:00');
     }
@@ -314,7 +315,7 @@ final class KeptFindingsTest extends TestCase
     public function a_turn_nobody_asked_for_yet_is_over_all_companies_of_the_account(): void
     {
         KpiCacheVersion::raise((int) $this->account->id);
-        app(KeptFindings::class)->workOut((int) $this->account->id);
+        $this->turn();
 
         self::assertSame([$this->first->id, $this->second->id], json_decode((string) DB::table('quality_findings_kept')->value('company_ids'), true));
         self::assertSame([], $this->titles($this->report($this->readerOf($this->first, $this->second)), 'missing_product_costs', ['unknowns']));
@@ -327,9 +328,15 @@ final class KeptFindingsTest extends TestCase
         $this->report($this->readerOf($this->first, $this->second));
         DB::table('quality_findings_kept')->where('company_ids', '['.$this->first->id.']')->update(['asked_at' => '2026-05-01 00:00:00']);
 
-        app(KeptFindings::class)->workOut((int) $this->account->id);
+        $this->turn();
 
         self::assertSame(1, DB::table('quality_findings_kept')->count());
+    }
+
+    /** What the worker does with the job. */
+    private function turn(bool $asked = false): void
+    {
+        app()->call([new WorkOutQualityFindings((int) $this->account->id, $asked), 'handle']);
     }
 
     /** @return array<string, mixed> */

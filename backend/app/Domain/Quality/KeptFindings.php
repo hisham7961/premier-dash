@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Support\AccountVersion;
 use App\Jobs\WorkOutQualityFindings;
 use Carbon\CarbonImmutable;
@@ -51,7 +50,7 @@ final class KeptFindings
      * @param  callable(QualityScope): list<Finding>  $run
      * @return list<Finding>
      */
-    public function findings(KeptForItsAccount $check, QualityScope $scope, array &$rows, callable $run): array
+    public function findings(QualityCheck&KeptForItsAccount $check, QualityScope $scope, array &$rows, callable $run): array
     {
         $found = [];
 
@@ -158,6 +157,8 @@ final class KeptFindings
             $parts[] = $row === null ? '-' : $row->worked_out_at.($row->stale_since === null ? '' : '!');
         }
 
+        $parts[] = $this->underWay($scope) ? 'under way' : '';
+
         return substr(hash('sha256', implode('|', $parts)), 0, 12);
     }
 
@@ -192,29 +193,37 @@ final class KeptFindings
     }
 
     /**
-     * One turn over an account: every set of its companies somebody asked for, or all of them together where
-     * nobody did yet.
+     * The sets of companies one turn over an account is for: every one somebody asked for, or all of them
+     * together where nobody did yet.
+     *
+     * @return list<list<int>>
      */
-    public function workOut(int $account, bool $everything = false): void
+    public function sets(int $account): array
     {
         $rows = DB::table('quality_findings_kept')->where('odoo_connection_id', $account);
         (clone $rows)->where('asked_at', '<', CarbonImmutable::now()->subDays(self::FORGOTTEN_AFTER_DAYS))->delete();
 
-        $kept = (clone $rows)->orderByDesc('asked_at')->limit(self::SETS)->get();
+        $kept = (clone $rows)->orderByDesc('asked_at')->limit(self::SETS)->pluck('company_ids');
         $held = DB::table('companies')->where('odoo_connection_id', $account)->where('is_active', true)->orderBy('id')->pluck('id')->map(intval(...))->all();
-        $sets = $kept->isEmpty() && $held !== [] ? [$held] : $kept->map(static fn (object $row): array => (array) json_decode((string) $row->company_ids, true))->all();
 
-        try {
-            foreach ($sets as $companies) {
-                $this->workOutFor($account, $companies, $everything);
-            }
-        } finally {
-            (clone $rows)->update(['asked_again_at' => null]);
-        }
+        return $kept->isEmpty()
+            ? array_values(array_filter([$held]))
+            : $kept->map(static fn (string $companies): array => array_map(intval(...), (array) json_decode($companies, true)))->values()->all();
     }
 
-    /** @param  list<int>  $companies */
-    private function workOutFor(int $account, array $companies, bool $everything): void
+    /** The turn over this account has ended, however it ended. */
+    public function ended(int $account): void
+    {
+        DB::table('quality_findings_kept')->where('odoo_connection_id', $account)->update(['asked_again_at' => null]);
+    }
+
+    /**
+     * What the checks find in these companies of one account, worked out and kept, where what is kept is not
+     * what they would find now.
+     *
+     * @param  list<int>  $companies
+     */
+    public function workOut(int $account, array $companies, bool $everything = false): void
     {
         $scope = QualityScope::onNobodysBehalf($companies, $account);
 
@@ -233,24 +242,20 @@ final class KeptFindings
         }
 
         $began = hrtime(true);
-        $found = app(CompanyContext::class)->runOver($companies, static function () use ($scope): array {
-            $found = [];
+        $found = [];
 
-            foreach (QualityRegistry::checks() as $check) {
-                if (! $check instanceof KeptForItsAccount) {
-                    continue;
-                }
-
-                try {
-                    $found[$check->key()] = ['on' => $check->restsOn(), 'found' => array_map(static fn (Finding $one): array => $one->toCacheArray(), $check->run($scope))];
-                } catch (Throwable $e) {
-                    // Not kept, so that whoever looks next runs it and is told that it could not be done.
-                    report($e);
-                }
+        foreach (QualityRegistry::checks() as $check) {
+            if (! $check instanceof KeptForItsAccount) {
+                continue;
             }
 
-            return $found;
-        });
+            try {
+                $found[$check->key()] = ['on' => $check->restsOn(), 'found' => array_map(static fn (Finding $one): array => $one->toCacheArray(), $check->run($scope))];
+            } catch (Throwable $e) {
+                // Not kept, so that whoever looks next runs it and is told that it could not be done.
+                report($e);
+            }
+        }
 
         $this->keep($account, $companies, $found, $version, $began, null, false);
     }
