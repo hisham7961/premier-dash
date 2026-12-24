@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Strategy\Look;
 
+use App\Domain\Research\Allowance;
 use App\Domain\Research\SearchAnswer;
+use App\Domain\Research\SearchRequest;
+use App\Domain\Research\WebSearch;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Discovery\Aim;
 use App\Domain\Strategy\Discovery\Exclusions;
@@ -13,6 +16,7 @@ use App\Domain\Strategy\Discovery\LooksByItself;
 use App\Domain\Strategy\Discovery\ResearchRuns;
 use App\Domain\Strategy\Discovery\SourcesCompared;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Parties\PublicPlace;
 use App\Models\StrategyFind;
 use App\Models\StrategyParty;
 use App\Models\StrategyResearchRun;
@@ -146,11 +150,11 @@ final class ResearchRunsTest extends TestCase
         $text = '<p>'.implode(' ', array_map(static fn (int $at): string => 'word'.$at, range(1, 90))).' cosmetics lipstick cosmetics lipstick</p>';
         $market = static fn (string $title, string $text, string $price): array => self::shopPage($title, $text, ['Velvet Lipstick' => $price]);
         $this->web([
-            'a.example.test/' => $market('Shop A', $text, '5.000'), 'b.example.test/' => $market('Shop B', $text, '5.000'),
-            'c.example.test/' => $market('Shop C', '<p>Cosmetics and lipstick told in words of its own.</p>', '7.000'),
+            'one.test/' => $market('Shop A', $text, '5.000'), 'two.test/' => $market('Shop B', $text, '5.000'),
+            'three.test/' => $market('Shop C', '<p>Cosmetics and lipstick told in words of its own.</p>', '7.000'),
         ]);
         $compared = $this->unattended($this->ours, function (): array {
-            $versions = array_map(fn (string $one): object => $this->readPage("https://{$one}.example.test/")->version, ['a', 'b', 'c']);
+            $versions = array_map(fn (string $one): object => $this->readPage("https://{$one}.test/")->version, ['one', 'two', 'three']);
 
             return app(SourcesCompared::class)->of($versions, 'Velvet Lipstick');
         });
@@ -204,17 +208,120 @@ final class ResearchRunsTest extends TestCase
     public function a_market_that_one_source_names_is_a_weak_lead_until_a_second_one_does(): void
     {
         $page = static fn (string $title, string $text): array => ['body' => "<html lang=\"en\"><head><title>{$title}</title><script type=\"application/ld+json\">".json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $title, 'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'QA']]).'</script></head><body><h1>Cosmetics</h1>'.$text.'</body></html>'];
-        $this->web(['one.example.test/' => $page('One', '<p>Cosmetics and lipstick are asked for more than ever, say the shops.</p>'), 'two.example.test/' => $page('Two', '<p>Demand for cosmetics: a survey of its own among buyers of face cream.</p>')]);
-        $this->searchFinds(['' => ['https://one.example.test/']]);
+        $this->web(['one.test/' => $page('One', '<p>Cosmetics and lipstick are asked for more than ever, say the shops.</p>'), 'two.test/' => $page('Two', '<p>Demand for cosmetics: a survey of its own among buyers of face cream.</p>')]);
+        $this->searchFinds(['' => ['https://one.test/']]);
         $this->look($this->ours, new Aim('market', words: ['cosmetics']));
         $qatar = fn (): StrategyFind => $this->unattended($this->ours, fn () => StrategyFind::query()->where('kind', 'market')->sole());
         $this->assertSame([['QA'], StrategyFind::WEAK], [$qatar()->places, $qatar()->strength]);
         $this->assertContains('strategy_look.against.needs_a_second_source', array_column($qatar()->against, 'key'));
 
         $this->travel(1)->days();
-        $this->searchFinds(['' => ['https://one.example.test/', 'https://two.example.test/']]);
+        $this->searchFinds(['' => ['https://one.test/', 'https://two.test/']]);
         $this->look($this->ours, new Aim('market', words: ['cosmetics']));
         $this->assertNotContains('strategy_look.against.needs_a_second_source', array_column($qatar()->against, 'key'));
         $this->assertNull($qatar()->party, 'A country is nobody in the book of parties.');
+    }
+
+    #[Test]
+    public function two_hosts_of_one_house_and_two_sites_of_one_company_are_one_source(): void
+    {
+        $page = static fn (string $by, string $text): array => ['body' => "<html lang=\"en\"><head><title>{$by}</title><script type=\"application/ld+json\">".json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $by, 'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'QA']]).'</script>'
+            .'<script type="application/ld+json">'.json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Velvet Lipstick', 'offers' => ['@type' => 'Offer', 'price' => '5.000', 'priceCurrency' => 'KWD']])."</script></head><body><h1>Cosmetics</h1>{$text}</body></html>"];
+        $this->web([
+            'shop.example.test/' => $page('Lamia', '<p>Cosmetics and lipstick for everybody.</p>'), 'blog.example.test/' => $page('Lamia writes', '<p>We write on cosmetics.</p>'),
+            'one.test/' => $page('LAMIA', '<p>The same people under another name.</p>'), 'two.test/' => $page('Noor', '<p>Somebody else sells it too.</p>'),
+        ]);
+        $price = fn (string ...$hosts): array => $this->unattended($this->ours, function () use ($hosts): array {
+            $versions = array_map(fn (string $one): object => $this->readPage("https://{$one}/")->version, $hosts);
+
+            return array_values(array_filter(app(SourcesCompared::class)->of($versions, 'Velvet Lipstick'), static fn (array $one): bool => $one['what'] === 'price'))[0];
+        });
+
+        $ofOneHouse = $price('shop.example.test', 'blog.example.test');
+        $this->assertSame(['single', 1], [$ofOneHouse['state'], $ofOneHouse['sources']]);
+        $this->assertSame(1, $price('shop.example.test', 'one.test')['sources']);
+        $this->assertSame(['agreed', 2], [$price('shop.example.test', 'two.test')['state'], $price('shop.example.test', 'two.test')['sources']]);
+
+        $this->searchFinds(['' => ['https://shop.example.test/', 'https://blog.example.test/']]);
+        $this->look($this->ours, new Aim('market', words: ['cosmetics']));
+        $this->assertSame(StrategyFind::WEAK, $this->unattended($this->ours, fn () => StrategyFind::query()->where('kind', 'market')->sole())->strength);
+    }
+
+    #[Test]
+    public function the_name_of_a_house_is_what_somebody_registered(): void
+    {
+        $this->assertSame(['brand.com', 'brand.com.kw', 'brand.co.uk', 'one.myshopify.com', 'brand.kw'], array_map(
+            static fn (string $one): string => PublicPlace::of($one)->site, ['shop.brand.com', 'www.brand.com.kw', 'a.b.brand.co.uk', 'one.myshopify.com', 'blog.brand.kw'],
+        ));
+    }
+
+    #[Test]
+    public function addresses_beyond_the_number_of_sites_are_not_read_and_the_plan_names_them(): void
+    {
+        $hosts = ['one.test/', 'two.test/', 'three.test/'];
+        $this->web(array_combine($hosts, array_map(static fn (string $one): array => self::shopPage('Shop '.$one, self::SHOP, []), $hosts)));
+        $aim = new Aim('competitor', seeds: array_map(static fn (string $one): string => 'https://'.$one, $hosts), limits: ['searches' => 0, 'sites' => 1]);
+        [, , $plan] = $this->unattended($this->ours, fn () => app(ResearchRuns::class)->start($this->known($this->ours), $aim, null));
+        $this->look($this->ours, $aim);
+
+        $this->assertSame([['https://one.test/'], ['https://two.test/', 'https://three.test/']], [$plan->seeds, $plan->beyond]);
+        $this->assertSame(['one.test'], array_keys($this->finds($this->ours)));
+    }
+
+    #[Test]
+    public function one_worker_at_a_time_takes_what_a_run_may_take_and_nobody_sends_a_second(): void
+    {
+        $this->web([]);
+        $who = $this->known($this->ours);
+        [$run] = $this->unattended($this->ours, fn () => app(ResearchRuns::class)->start($who, new Aim('competitor', words: ['cosmetics'], limits: ['searches' => 3]), null));
+        $sent = 0;
+        $meanwhile = null;
+        $this->whenItSearches(function (Allowance $allowance) use (&$sent, &$meanwhile, $run, $who): SearchAnswer {
+            if (! $allowance->take(Allowance::SEARCHES, 1)) {
+                return new SearchAnswer(SearchAnswer::OVER_BUDGET, reason: $allowance->why());
+            }
+
+            $sent++;
+            $fresh = StrategyResearchRun::query()->whateverItNeeds()->findOrFail($run->id);
+            $meanwhile ??= [app(ResearchRuns::class)->again($fresh, $this->owner), app(ResearchRuns::class)->carryOn($fresh, $who, now()->addMinutes(2))->state, $sent];
+
+            return new SearchAnswer(SearchAnswer::ANSWERED, adapter: 'invented');
+        });
+        $run = $this->unattended($this->ours, fn () => app(ResearchRuns::class)->carryOn($run, $who, now()->addMinutes(2)));
+
+        $this->assertSame([false, StrategyResearchRun::RUNNING, 1], $meanwhile);
+        $this->assertSame([StrategyResearchRun::FINISHED, 3, 3], [$run->state, $sent, $run->taken['searches']]);
+    }
+
+    #[Test]
+    public function what_somebody_stops_while_a_step_is_on_its_way_stays_stopped(): void
+    {
+        $this->web([]);
+        $who = $this->known($this->ours);
+        [$run] = $this->unattended($this->ours, fn () => app(ResearchRuns::class)->start($who, new Aim('competitor', words: ['cosmetics']), null));
+        $this->whenItSearches(function () use ($run): SearchAnswer {
+            app(ResearchRuns::class)->stop(StrategyResearchRun::query()->whateverItNeeds()->findOrFail($run->id), $this->owner);
+
+            return new SearchAnswer(SearchAnswer::PAUSED, reason: 'research_is_paused');
+        });
+        $run = $this->unattended($this->ours, fn () => app(ResearchRuns::class)->carryOn($run, $who, now()->addMinutes(2)));
+        $this->assertSame([StrategyResearchRun::STOPPED, 'stopped_by_a_person', null], [$run->state, $run->reason, $run->again_at]);
+
+        $this->travel(2)->hours();
+        $this->assertSame(StrategyResearchRun::STOPPED, $this->unattended($this->ours, fn () => app(ResearchRuns::class)->carryOn($run, $who, now()->addMinutes(2)))->state);
+    }
+
+    /** @param  \Closure(Allowance): SearchAnswer  $do */
+    private function whenItSearches(\Closure $do): void
+    {
+        $this->app->instance(WebSearch::class, new readonly class($do) implements WebSearch
+        {
+            public function __construct(private \Closure $do) {}
+
+            public function find(SearchRequest $request, Allowance $allowance): SearchAnswer
+            {
+                return ($this->do)($allowance);
+            }
+        });
     }
 }

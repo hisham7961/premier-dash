@@ -55,6 +55,10 @@ final class CreepingSupplierPrices extends MonthByMonth
         $found = [];
 
         foreach ($prices as $pair) {
+            if ($pair['is_unknown'] || isset($mixed[$pair['product_key']])) {
+                $this->couldNotCompare($pair['supplier_key'].':'.$pair['product_key']);
+            }
+
             // Months without a purchase are left out: the step is from one purchase to the next.
             $run = isset($mixed[$pair['product_key']]) ? null : self::run($pair['months'], down: false);
             $rise = $run === null || $run['steps'] < $needed - 1 ? null : $this->reading->change($run['last'], $run['first']);
@@ -69,7 +73,7 @@ final class CreepingSupplierPrices extends MonthByMonth
         return array_slice($found, 0, (int) $this->at('at_most'));
     }
 
-    /** @return list<array{supplier_key: string, product_key: string, supplier: string, product: string, months: array<string, BigDecimal>}> */
+    /** @return list<array{supplier_key: string, product_key: string, supplier: string, product: string, months: array<string, BigDecimal>, is_unknown: bool}> */
     private function prices(MetricContext $context, ?User $user): array
     {
         $most = $this->ask(['metrics' => ['purchase_cost'], 'dimensions' => ['supplier', 'product'], 'sort' => 'purchase_cost', 'direction' => 'desc', 'limit' => self::PAIRS, 'totals' => false], $context, $user)->rows;
@@ -78,7 +82,7 @@ final class CreepingSupplierPrices extends MonthByMonth
         foreach ($most as $row) {
             $pairs[$row->keys['supplier'].'|'.$row->keys['product']] = [
                 'supplier_key' => (string) $row->keys['supplier'], 'product_key' => (string) $row->keys['product'],
-                'supplier' => (string) $row->labels['supplier'], 'product' => (string) $row->labels['product'], 'months' => [],
+                'supplier' => (string) $row->labels['supplier'], 'product' => (string) $row->labels['product'], 'months' => [], 'is_unknown' => false,
             ];
         }
 
@@ -91,6 +95,10 @@ final class CreepingSupplierPrices extends MonthByMonth
             foreach ($rows as $row) {
                 $key = $row->keys['supplier'].'|'.$row->keys['product'];
                 $price = $this->reading->amount($row->metrics['average_purchase_price']);
+
+                if (isset($pairs[$key]) && $price === null) {
+                    $pairs[$key]['is_unknown'] = true;
+                }
 
                 if (isset($pairs[$key]) && $price !== null && $price->isPositive()) {
                     $pairs[$key]['months'][substr((string) $row->bucket, 0, 10)] = $price;
@@ -106,7 +114,7 @@ final class CreepingSupplierPrices extends MonthByMonth
     }
 
     /**
-     * @param  array{supplier_key: string, product_key: string, supplier: string, product: string, months: array<string, BigDecimal>}  $pair
+     * @param  array{supplier_key: string, product_key: string, supplier: string, product: string, months: array<string, BigDecimal>, is_unknown: bool}  $pair
      * @param  array{steps: int, from: string, to: string, first: BigDecimal, last: BigDecimal}  $run
      */
     private function told(array $pair, array $run, BigDecimal $rise, MetricContext $context): Insight

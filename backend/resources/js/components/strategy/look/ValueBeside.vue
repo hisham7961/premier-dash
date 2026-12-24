@@ -55,6 +55,7 @@ const found = computed(() => [
     { key: 'found', label: word('found'), value: count(props.now?.found), sentence: true },
     { key: 'new', label: word('new'), value: count(props.now?.new), sentence: true },
     { key: 'read', label: word('read'), value: count(props.now?.read), sentence: true },
+    { key: 'waiting', label: word('waiting'), value: props.now?.waiting ? count(props.now.waiting) : null, sentence: true },
 ]);
 const law = computed(() => [
     { key: 'now', label: word('now'), value: sentenceOf(props.now?.law?.said, locale.value), sentence: true },

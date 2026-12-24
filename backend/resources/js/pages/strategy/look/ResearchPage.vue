@@ -16,7 +16,7 @@ import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
-import WaysOut from '../../../components/strategy/look/WaysOut.vue';
+import WaysOut from '../../../components/strategy/WaysOut.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { optionsFrom, RUN_TONES } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';

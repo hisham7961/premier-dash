@@ -15,11 +15,14 @@ use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Intelligence\Insights\Watch\RestsOnWhatWasSet;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Support\Figures;
 use App\Models\Budget;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * V3 §39's *"budget variance"*, read from the budgets §37 already measures.
@@ -50,7 +53,7 @@ use Brick\Math\RoundingMode;
  * the budget period in `period`, which is also what the dismissal is filed against: an owner who has
  * seen June's overspend has seen it whatever dates they were looking at when they said so.
  */
-final class BudgetVariance implements AnswersNobody, Detector
+final class BudgetVariance implements AnswersNobody, Detector, RestsOnWhatWasSet
 {
     use HasLimits;
 
@@ -67,7 +70,31 @@ final class BudgetVariance implements AnswersNobody, Detector
     /** How many findings one period publishes, worst first. */
     private const MAX_FINDINGS = 5;
 
+    /** @var list<string> */
+    private array $leftOut = [];
+
     public function __construct(private readonly BudgetProgress $progress) {}
+
+    public function restsOn(MetricContext $context): array
+    {
+        $measures = ! $context->hasCompanies() ? [] : self::inTheseDays($context)->whereIn('measure', BudgetMeasure::all())->distinct()->pluck('measure')->all();
+
+        return array_combine($measures, array_map(static fn (string $one): string => MetricRegistry::get($one)->source, $measures));
+    }
+
+    public function leavingOut(array $figures): static
+    {
+        $other = clone $this;
+        $other->leftOut = $figures;
+
+        return $other;
+    }
+
+    /** @return Builder<Budget> */
+    private static function inTheseDays(MetricContext $context): Builder
+    {
+        return Budget::query()->where('period_start', '<=', $context->range->endDate())->where('period_end', '>=', $context->range->startDate());
+    }
 
     public function key(): string
     {
@@ -100,10 +127,8 @@ final class BudgetVariance implements AnswersNobody, Detector
         }
 
         /** @var list<Budget> $budgets */
-        $budgets = Budget::query()
-            ->whereIn('measure', $readable)
-            ->where('period_start', '<=', $context->range->endDate())
-            ->where('period_end', '>=', $context->range->startDate())
+        $budgets = self::inTheseDays($context)
+            ->whereIn('measure', array_diff($readable, $this->leftOut))
             ->orderByDesc('period_start')
             ->limit(self::MAX_BUDGETS)
             ->get()

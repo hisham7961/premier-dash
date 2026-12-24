@@ -75,6 +75,10 @@ final class SupplyInTrouble extends MonthByMonth
         foreach ($suppliers as $key => $one) {
             $weight = $this->weightOf($one['of'], $whole, count($suppliers));
 
+            if ($weight === null && $this->isWorthAsking($one['of'], count($suppliers))) {
+                $this->couldNotCompare((string) $key);
+            }
+
             if ($weight !== null && $weight->isGreaterThanOrEqualTo($this->limit('percent'))) {
                 $found[] = $this->told((string) $key, $one, $weight, $over);
             }
@@ -89,6 +93,22 @@ final class SupplyInTrouble extends MonthByMonth
     private function costBySupplier(MetricContext $context, ?User $user): array
     {
         return $this->members(['purchase_cost'], 'supplier', $context, $user, 100)['members'];
+    }
+
+    /**
+     * There was enough of it to be judged, or nobody can say whether there was.
+     *
+     * @param  array<string, ?BigDecimal>  $of
+     */
+    private function isWorthAsking(array $of, int $suppliers): bool
+    {
+        $counted = match ($this->which) {
+            self::LATE => $of['receipts_due'] ?? null,
+            self::INCOMPLETE => $of['purchase_line_count'] ?? null,
+            default => BigDecimal::of($suppliers),
+        };
+
+        return $counted === null || $counted->isGreaterThanOrEqualTo((int) $this->at('least'));
     }
 
     /** @param  array<string, ?BigDecimal>  $of */

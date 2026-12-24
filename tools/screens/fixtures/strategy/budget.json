@@ -409,7 +409,8 @@
      },
      "because": null,
      "by": null,
-     "since": "2027-01-19T10:00:00+00:00"
+     "since": "2027-01-19T10:00:00+00:00",
+     "watchlist": null
     }
    ]
   },
@@ -455,7 +456,8 @@
      "asked_at": "2027-01-04T07:10:00+00:00",
      "decided_by": "Omar Nassar",
      "decided_at": "2027-01-04T09:30:00+00:00",
-     "approval": null
+     "approval": null,
+     "watchlist": null
     }
    ],
    "waiting": [
@@ -499,7 +501,8 @@
       "until": "2027-02-02T00:00:00+00:00",
       "may_answer": true,
       "may_take_back": false
-     }
+     },
+     "watchlist": null
     }
    ],
    "earlier": [
@@ -538,7 +541,8 @@
      "asked_at": "2027-01-04T07:10:00+00:00",
      "decided_by": "Omar Nassar",
      "decided_at": "2027-01-04T09:30:00+00:00",
-     "approval": null
+     "approval": null,
+     "watchlist": null
     }
    ]
   },
@@ -591,12 +595,157 @@
    "currencies": [
     "USD",
     "KWD"
+   ],
+   "watchlists": [
+    {
+     "id": 1,
+     "name": "Suggested by the center",
+     "name_ar": "اقتراحات المركز"
+    },
+    {
+     "id": 2,
+     "name": "Shops beside us",
+     "name_ar": null
+    }
    ]
   },
   "may": {
    "manage": true,
    "at_once": true,
    "administer": true
-  }
+  },
+  "ways": [
+   {
+    "key": "plain",
+    "does": "read",
+    "provider": null,
+    "state": "ready",
+    "reason": null,
+    "is_on": true,
+    "last_success_at": "2026-12-25T09:25:28+00:00",
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "limits": {
+     "bytes": 4194304,
+     "seconds": 20,
+     "seconds_between": 0,
+     "pages_a_day": 300
+    },
+    "read_by_an_older_version": 0,
+    "is_held": false
+   },
+   {
+    "key": "browser",
+    "does": "render",
+    "provider": null,
+    "state": "not_ready",
+    "reason": {
+     "code": "browser_is_not_set_up",
+     "en": "No browser is set up on this server.",
+     "ar": "لم يُجهَّز متصفح على هذا الخادم."
+    },
+    "is_on": true,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "limits": {
+     "seconds": 20,
+     "requests": 120
+    },
+    "is_held": false
+   },
+   {
+    "key": "lists",
+    "does": "search",
+    "provider": null,
+    "state": "not_ready",
+    "reason": {
+     "code": "no_lists_entered",
+     "en": "No public list has been entered yet.",
+     "ar": "لم تُدخل أي قائمة عامة بعد."
+    },
+    "is_on": true,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "lists": 0,
+    "languages": [],
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   },
+   {
+    "key": "named",
+    "does": "search",
+    "provider": null,
+    "state": "ready",
+    "reason": null,
+    "is_on": true,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": false,
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   },
+   {
+    "key": "service",
+    "does": "search",
+    "provider": null,
+    "state": "off",
+    "reason": {
+     "code": "turned_off",
+     "en": "It is turned off.",
+     "ar": "موقوف."
+    },
+    "is_on": false,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": true,
+    "service": null,
+    "has_key": false,
+    "terms": null,
+    "finds": [],
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   },
+   {
+    "key": "model",
+    "does": "search",
+    "provider": null,
+    "state": "off",
+    "reason": {
+     "code": "turned_off",
+     "en": "It is turned off.",
+     "ar": "موقوف."
+    },
+    "is_on": false,
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null,
+    "is_paid": true,
+    "price": null,
+    "currency": "USD",
+    "searches_a_day": null,
+    "asked_today": 0,
+    "answers_for_it": null,
+    "is_held": false
+   }
+  ]
  }
 }

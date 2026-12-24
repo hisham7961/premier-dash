@@ -81,6 +81,115 @@ final class WatchingTest extends TestCase
         $this->assertSame((int) $one->research_observation_id, (int) $rests[0]->source['observation_id']);
     }
 
+    /** @return array<string, array{0: list<string>, 1: string}> what the page tells of the price, and why it is not taken */
+    public static function pricesNobodyCanSee(): array
+    {
+        return [
+            'the product is there and its price is not' => [[], 'price_not_on_the_page'],
+            'the page tells two prices for the same product' => [['5.000', '9.500'], 'price_is_unclear'],
+        ];
+    }
+
+    /** @param  list<string>  $told */
+    #[Test]
+    #[DataProvider('pricesNobodyCanSee')]
+    public function a_price_that_cannot_be_seen_keeps_the_last_one_with_its_day_and_says_why(array $told, string $why): void
+    {
+        $this->pageSays(['Velvet Lipstick' => '5.000']);
+        $item = $this->follow(['kind' => 'price', 'name' => 'Velvet Lipstick', 'address' => 'https://'.self::PAGE]);
+        $this->visit($item);
+        $seen = $item->refresh()->seen_at;
+
+        $this->travel(3)->days();
+        $things = array_map(static fn (array $more): string => '<script type="application/ld+json">'.json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Velvet Lipstick', ...$more]).'</script>',
+            $told === [] ? [[]] : array_map(static fn (string $price): array => ['offers' => ['@type' => 'Offer', 'price' => $price, 'priceCurrency' => 'KWD']], $told));
+        $this->web([self::PAGE => ['body' => '<html lang="en"><head><title>Lamia Beauty</title>'.implode('', $things).'</head><body><h1>Velvet Lipstick</h1><p>Lipstick</p></body></html>']]);
+        $this->visit($item);
+        $item->refresh();
+
+        $this->assertSame(['not_shown', $why], [$item->last_state, $item->last_reason]);
+        $this->assertSame(HowItStands::CANNOT, $this->unattended($this->ours, fn (): string => HowItStands::of($item, $item->watchlist, CarbonImmutable::now())));
+        $this->assertSame('5', rtrim(rtrim(self::priceIn($item->now), '0'), '.'));
+        $this->assertEquals($seen, $item->seen_at);
+    }
+
+    #[Test]
+    public function a_price_in_another_currency_is_told_with_both_and_without_a_share(): void
+    {
+        $this->pageSays(['Velvet Lipstick' => '5.000']);
+        $item = $this->follow(['kind' => 'price', 'name' => 'Velvet Lipstick', 'address' => 'https://'.self::PAGE]);
+        $this->visit($item);
+        $this->travel(1)->days();
+        $this->web([self::PAGE => ['body' => str_replace('KWD', 'USD', self::shopPage('Lamia Beauty', '<p>Lipstick</p>', ['Velvet Lipstick' => '16.50'])['body'])]]);
+        $this->assertSame('changed', $this->visit($item));
+        [$one] = $this->changesOf($item);
+
+        $this->assertSame(['price', null, null, StrategyWatchChange::NOTABLE], [$one->kind, $one->percent, $one->currency, $one->weight]);
+        $this->assertMatchesRegularExpression('/5\S* KWD.*16\.5\S* USD/', ChangeInASentence::of($one)->jsonSerialize()['text']);
+    }
+
+    #[Test]
+    public function what_a_followed_word_named_waits_until_it_was_read_and_is_told_when_it_cannot_be(): void
+    {
+        $pages = [];
+
+        foreach (range(1, 6) as $at) {
+            $pages["news.example.test/{$at}"] = ['body' => "<title>Story {$at}</title><p>Cosmetics</p>"];
+        }
+
+        $this->web($pages);
+        $this->searchFinds(['cosmetics' => ['https://news.example.test/1']]);
+        $item = $this->follow(['kind' => 'word', 'name' => 'Cosmetics', 'words' => 'cosmetics', 'country' => 'KW']);
+        $this->visit($item);
+        $this->searchFinds(['cosmetics' => [...array_map(static fn (string $one): string => 'https://'.$one, array_keys($pages)), 'https://news.example.test/gone']]);
+
+        foreach (range(1, 6) as $_) {
+            $this->travel(3)->days();
+            $this->visit($item);
+        }
+
+        $told = $this->changesOf($item);
+        $names = array_merge(...array_map(static fn (StrategyWatchChange $one): array => $one->research_page_version_id === null ? [] : $one->names, $told));
+        sort($names);
+        $this->assertSame(['Story 2', 'Story 3', 'Story 4', 'Story 5', 'Story 6'], $names, 'Each of them is told, and once.');
+        $unread = array_values(array_filter($told, static fn (StrategyWatchChange $one): bool => $one->research_page_version_id === null));
+        $this->assertSame([['new_find', 1]], array_map(static fn (StrategyWatchChange $one): array => [$one->kind, $one->how_many], $unread));
+        $this->assertStringContainsString('news.example.test/gone', json_encode([$unread[0]->names, ChangeInASentence::of($unread[0])], JSON_UNESCAPED_SLASHES));
+        $this->assertSame([], $item->refresh()->now['waiting'] ?? []);
+    }
+
+    #[Test]
+    public function a_page_that_goes_after_a_day_it_did_not_answer_is_told_as_gone_and_once(): void
+    {
+        $this->pageSays(['Velvet Lipstick' => '5.000']);
+        $item = $this->follow(['kind' => 'site', 'name' => 'Their shop', 'address' => 'https://'.self::PAGE]);
+        $this->visit($item);
+
+        foreach ([503, 410, 410, 410] as $status) {
+            $this->travel(8)->days();
+            $this->web([self::PAGE => ['status' => $status, 'body' => 'Nothing here']]);
+            $this->visit($item);
+        }
+
+        $this->assertSame(['gone'], array_map(static fn (StrategyWatchChange $one): string => $one->kind, $this->changesOf($item)));
+    }
+
+    #[Test]
+    public function what_a_list_leaves_out_is_left_out_of_its_searches_and_below_that_site_too(): void
+    {
+        $page = static fn (string $title): array => ['body' => "<title>{$title}</title><p>Cosmetics</p>"];
+        $this->web(['news.example.test/one' => $page('One'), 'left.example.test/two' => $page('Two'), 'shop.left.example.test/three' => $page('Three')]);
+        $this->searchFinds(['cosmetics' => ['https://news.example.test/one']]);
+        $item = $this->follow(['kind' => 'word', 'name' => 'Cosmetics', 'words' => 'cosmetics', 'country' => 'KW'], ['left_out' => ['left.example.test']]);
+        $this->visit($item);
+        $this->travel(3)->days();
+        $this->searchFinds(['cosmetics' => ['https://news.example.test/one', 'https://left.example.test/two', 'https://shop.left.example.test/three']]);
+        $this->visit($item);
+
+        $this->assertSame([], $this->changesOf($item));
+        $this->assertSame([], array_values(array_filter($this->asked(), static fn (string $one): bool => str_contains($one, 'left.example.test'))));
+    }
+
     #[Test]
     public function a_price_that_is_gone_from_the_page_is_no_price_of_nought(): void
     {
