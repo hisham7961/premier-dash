@@ -326,7 +326,7 @@ class MonthScreen extends StatelessWidget {
         hint: strings('legal.books.entry.reverseDay'),
         required: true,
         from: DateTime.tryParse('${entry['date']}'),
-        to: DateTime.now(),
+        to: Formats.toBusiness(DateTime.now()),
       ),
       _paper(context, desk),
     ];
@@ -480,7 +480,12 @@ class EntrySheet extends StatelessWidget {
     }
 
     final first = [
-      FormAsk.day('entry_date', strings('legal.shared.date'), required: true, to: DateTime.now()),
+      FormAsk.day(
+        'entry_date',
+        strings('legal.shared.date'),
+        required: true,
+        to: Formats.toBusiness(DateTime.now()),
+      ),
     ];
     final last = [
       FormAsk.words('description', strings('legal.books.entry.what')),

@@ -3,19 +3,6 @@
 library;
 
 const strategyStillToCome = <String>{
-  'strategy.plans',
-  'strategy.plan',
-  'strategy.objectives',
-  'strategy.initiatives',
-  'strategy.analyses',
-  'strategy.analysis',
-  'strategy.health',
-  'strategy.guard',
-  'strategy.guardian',
-  'strategy.incidents',
-  'strategy.incident',
-  'strategy.remedies',
-  'strategy.forecasts',
   'strategy.warRoom',
   'strategy.boardSession',
   'strategy.decisions',

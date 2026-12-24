@@ -6,6 +6,7 @@ library;
 
 import '../core/formats.dart';
 import '../l10n/strings.dart';
+import 'compliance_forms.dart' show figureTyped;
 import 'duties.dart';
 import 'json.dart';
 import 'papers.dart';
@@ -165,14 +166,8 @@ String languageName(Strings strings, Object? code) =>
     strings.or('legal.source.languages.$code', '${code ?? ''}');
 
 /// A figure as somebody typed it, in the one form the server reads: a phone whose keyboard is
-/// Arabic types the digits of that keyboard.
-String plainNumber(Object? typed) => '${typed ?? ''}'
-    .replaceAllMapped(
-      RegExp('[\u0660-\u0669\u06f0-\u06f9]'),
-      (digit) => '${digit[0]!.codeUnitAt(0) & 0xf}',
-    )
-    .replaceAll('\u066b', '.')
-    .replaceAll(RegExp('[,\u066c\\s]'), '');
+/// Arabic types the digits of that keyboard. A comma that could mean either thing stays.
+String plainNumber(Object? typed) => figureTyped(typed);
 
 bool _isSaid(Object? value) => value != null && '$value'.trim().isNotEmpty;
 

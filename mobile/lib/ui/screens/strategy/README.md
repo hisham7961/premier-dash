@@ -70,6 +70,8 @@ that are open are asked for again before anything is drawn.
 | `parts/law_link.dart` | `LawQuestion`: the way to the compliance center, and where a question was taken up there |
 | `parts/listing.dart` | `CenterList`: a list that is searched, narrowed and read by page; `CenterTabs` |
 | `parts/record.dart` | `RecordSection`: one record, or that it is not here |
+| `parts/told.dart` | `FiguresOf`: figures under one another and why one is missing; days, moments, counts and shares as text |
+| `parts/asked_acts.dart` | `pressAct` and `askAct`: a button that sends once, or asks in a sheet first; `doneOrReadAgain` reads the page again where the server refuses because something changed; `noteAsk` |
 | `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
 | `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
 | `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies. `daysTold` is a line of its own, `daysNamed` stands inside a sentence ("About {days}") |
