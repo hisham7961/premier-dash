@@ -10,6 +10,7 @@ use App\Domain\Strategy\Ports\LegalStanding;
 use App\Models\LegalEntity;
 use App\Models\StrategyCapitalOption;
 use App\Models\StrategyGroupView;
+use App\Models\StrategyGroupViewMember;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -76,7 +77,7 @@ final readonly class GroupDesk
             ]);
 
             foreach ($companies->values() as $at => $company) {
-                DB::table('strategy_group_view_members')->insert(['strategy_group_view_id' => $record->id, 'legal_entity_id' => $company->id, 'position' => $at + 1]);
+                StrategyGroupViewMember::query()->create(['strategy_group_view_id' => $record->id, 'legal_entity_id' => $company->id, 'position' => $at + 1]);
             }
 
             $this->keep($record, null, $by, 'strategy.group.written');
@@ -235,7 +236,7 @@ final readonly class GroupDesk
         ]);
 
         // A line in the trail of each company, which names none of the others.
-        foreach (DB::table('strategy_group_view_members')->where('strategy_group_view_id', $record->id)->orderBy('position')->pluck('legal_entity_id') as $company) {
+        foreach ($record->members()->pluck('legal_entity_id') as $company) {
             $this->audit->log($action, context: ['legal_entity_id' => (int) $company, 'record' => (int) $record->id, 'kind' => $record->kind, 'version' => $record->version], actor: $by);
         }
     }

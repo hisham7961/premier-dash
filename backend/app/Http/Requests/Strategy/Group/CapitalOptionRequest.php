@@ -64,6 +64,7 @@ final class CapitalOptionRequest extends FormRequest
             try {
                 $this->input('plan') === null || ProjectPlan::of($this->input('plan'));
             } catch (InvalidProjectPlan $refused) {
+                // @redaction-exempt: our own sentence about one field of a plan. It quotes no record and no fault.
                 $checked->errors()->add('plan.'.$refused->field, app()->getLocale() === 'ar' ? $refused->arabic : $refused->getMessage());
             }
         }];

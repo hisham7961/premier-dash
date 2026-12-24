@@ -40,6 +40,8 @@ use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\PlaceFigures;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Strategy\Group\GroupDesk as StrategyGroupDesk;
+use App\Domain\Strategy\Group\OptionDesk as GroupOptionDesk;
 use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
@@ -99,6 +101,14 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
         ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
+        GroupOptionDesk::class => [
+            'strategy.capital_option.asked', 'strategy.capital_option.withdrawn', 'strategy.capital_option.went_ahead', 'strategy.capital_option.turned_down',
+            'strategy.capital_tie.said', 'strategy.capital_tie.taken_back',
+        ],
+        StrategyGroupDesk::class => [
+            'strategy.group.written', 'strategy.group.changed', 'strategy.group.kept', 'strategy.group.draft', 'strategy.group.proposed', 'strategy.group.idea',
+            'strategy.group.under_review', 'strategy.group.agreed', 'strategy.group.running', 'strategy.group.ended', 'strategy.group.set_aside',
+        ],
         IncidentDesk::class => [
             'strategy.incident.taken', 'strategy.incident.snoozed', 'strategy.incident.muted', 'strategy.incident.woken', 'strategy.incident.closed', 'strategy.incident.judged',
         ],

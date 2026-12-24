@@ -13,7 +13,9 @@ return [
             'group' => ['figures' => 'أرقام المجموعة'],
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
-        'strategy' => ['guardian' => ['settings' => 'كيف يراقب الحارس'], 'incident' => ['acts' => 'ما يمكن فعله حيالها'], 'knowledge' => ['imports' => 'جداول الشركة وأوراقها'], 'sources' => ['sites' => 'المواقع التي قُرئت']],
+        'strategy' => [
+            'capitalOption' => ['write' => 'كتابته وطلبه'], 'capitalOptions' => ['write' => 'كتابة ما يُستخدم فيه رأس المال'], 'portfolio' => ['export' => 'إخراجه في ملف'], 'portfolioCapital' => ['write' => 'ذكر صلة الخيارات بعضها ببعض'], 'portfolioCompare' => ['reports' => 'التقارير المكتملة للمجموعة'], 'portfolioRecord' => ['write' => 'تغييره'], 'portfolioRecords' => ['write' => 'كتابة سجل جديد'],
+            'guardian' => ['settings' => 'كيف يراقب الحارس'], 'incident' => ['acts' => 'ما يمكن فعله حيالها'], 'knowledge' => ['imports' => 'جداول الشركة وأوراقها'], 'sources' => ['sites' => 'المواقع التي قُرئت']],
         'legal' => [
             'thresholds' => ['forecast' => 'توقّع موعد بلوغ الحدّ'],
             'tax' => ['consistency' => 'مطابقة ما احتُسب مع هذه الإعدادات'],

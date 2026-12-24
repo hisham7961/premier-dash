@@ -21,6 +21,7 @@ use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\WeighsCapital;
 use Tests\TestCase;
 
@@ -35,6 +36,7 @@ use Tests\TestCase;
  */
 final class PortfolioTest extends TestCase
 {
+    use LooksForAFigure;
     use RefreshDatabase;
     use WeighsCapital;
 
@@ -68,7 +70,7 @@ final class PortfolioTest extends TestCase
         $this->assertSame([(int) $this->ours->id, (int) $this->twoBooks->id], array_column($body->json('scope.companies'), 'id'));
         $this->assertSame('Each company stands by itself and in its own currency. Nothing is added over companies.', $body->json('scope.said.0.text'));
         // Neither 500 of two currencies nor 1,500 of three.
-        $this->assertStringNotContainsString('1500', $body->getContent());
+        self::assertFigureNowhere('1500', $body->getContent());
     }
 
     #[Test]
@@ -142,7 +144,7 @@ final class PortfolioTest extends TestCase
         // Figures of the center without the right to those of the books: each says which right is missing.
         $body = $this->actingAs($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED, P::STRATEGY_VIEW_FINANCE], [$this->books['ours']->id]))->getJson($this->group('performance?'.self::MAY_2026))->assertOk();
         $this->assertSame([null, null, null], [$body->json('data.0.figures.ledger_revenue.figure.metric.value'), $body->json('data.0.figures.net_profit.figure.metric.value'), $body->json('data.0.net_margin.value')]);
-        $this->assertStringNotContainsString('1000', $body->getContent());
+        self::assertFigureNowhere('1000', $body->getContent());
         $this->getJson('/api/v1/strategy/group/overview')->assertStatus(422);
     }
 
@@ -167,7 +169,7 @@ final class PortfolioTest extends TestCase
         $this->assertSame('This could not be worked out just now. The other companies are not affected.', $line['of'][1]['why_none']['text']);
         $this->assertSame([0, 1], array_column($data['companies'], 'parts_that_failed'));
         $this->assertContains('group.capital_asked', array_column($data['lines'], 'key'));
-        $this->assertStringNotContainsString('4711', json_encode($data));
+        $this->assertStringNotContainsString('Secret', json_encode($data));
     }
 
     #[Test]

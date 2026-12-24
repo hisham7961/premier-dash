@@ -26,6 +26,13 @@ final class HoldsAllItsCompaniesScope implements Scope
         }
 
         $ids = $context->ids();
+
+        if ($ids === []) {
+            $builder->whereRaw('1 = 0');
+
+            return;
+        }
+
         self::allAmong($builder, $ids);
         $reader = $context->user();
 

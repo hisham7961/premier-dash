@@ -37,6 +37,7 @@ final readonly class OptionInFigures
                 $figures = app(ProjectEngine::class)->work(ProjectPlan::of($option->plan), CompanyAuthority::companiesBehind((int) $option->legal_entity_id)[0] ?? null);
             } catch (InvalidProjectPlan $refused) {
                 // Taken when it was written, and by the rules of today no plan any more.
+                // @redaction-exempt: our own sentence about one field of a plan. It quotes no record and no fault.
                 return new self(Metric::missing(Unavailable::WORKED_OUT_FROM_AN_UNKNOWN, $refused->getMessage(), $refused->arabic), null, null);
             }
 

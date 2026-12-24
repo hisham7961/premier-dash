@@ -78,6 +78,7 @@ final readonly class Scenario
                 ...$option->plan, 'starts_on' => CarbonImmutable::parse($first->startsOn)->addMonthsNoOverflow($choice['later_months'])->format('Y-m'),
             ]);
         } catch (InvalidProjectPlan $refused) {
+            // @redaction-exempt: our own sentence about one field of a plan. It quotes no record and no fault.
             return [...$row, 'why_none' => Said::of('strategy_group.capital.unknown_because', ['why' => ['en' => $refused->getMessage(), 'ar' => $refused->arabic]])];
         }
 

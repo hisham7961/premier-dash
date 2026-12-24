@@ -13,7 +13,9 @@ return [
             'group' => ['figures' => 'The group’s figures'],
             'reports' => ['figures' => 'The group’s figures'],
         ],
-        'strategy' => ['guardian' => ['settings' => 'How the guardian watches'], 'incident' => ['acts' => 'What may be done about it'], 'knowledge' => ['imports' => 'Tables and papers of the company'], 'sources' => ['sites' => 'The sites that were read']],
+        'strategy' => [
+            'capitalOption' => ['write' => 'Writing and asking for it'], 'capitalOptions' => ['write' => 'Writing down what capital would be used for'], 'portfolio' => ['export' => 'Taking it out as a file'], 'portfolioCapital' => ['write' => 'Saying how options depend on each other'], 'portfolioCompare' => ['reports' => 'Finished reports of a group'], 'portfolioRecord' => ['write' => 'Changing it'], 'portfolioRecords' => ['write' => 'Writing a new one'],
+            'guardian' => ['settings' => 'How the guardian watches'], 'incident' => ['acts' => 'What may be done about it'], 'knowledge' => ['imports' => 'Tables and papers of the company'], 'sources' => ['sites' => 'The sites that were read']],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],
             'tax' => ['consistency' => 'The check of what was charged against these settings'],
