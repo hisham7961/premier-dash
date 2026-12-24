@@ -172,7 +172,7 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
         ProseText(
           share == null
               ? postings
-              : strings('accountKinds.share', {'share': isolated('$share'), 'postings': postings}),
+              : strings('accountKinds.share', {'share': isolated('$share%'), 'postings': postings}),
           style: theme.textTheme.bodySmall,
         ),
         if (without > 0)

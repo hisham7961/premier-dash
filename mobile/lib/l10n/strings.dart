@@ -10932,7 +10932,7 @@ const Map<String, String> _en = {
   'accountKinds.noneBody': 'Odoo says what each of them is for, so nothing has to be said here.',
   'accountKinds.postingsOne': '{n} posting',
   'accountKinds.postings': '{n} postings',
-  'accountKinds.share': '{share}% of all expenses, on {postings}, is of a kind not known',
+  'accountKinds.share': '{share} of all expenses, on {postings}, is of a kind not known',
   'accountKinds.withoutAccountOne':
       '{n} of these postings is on an account that has not come from Odoo yet',
   'accountKinds.withoutAccount':
@@ -26239,7 +26239,7 @@ const Map<String, String> _ar = {
   'accountKinds.postingsTwo': 'قيدان',
   'accountKinds.postingsFew': '{n} قيود',
   'accountKinds.postings': '{n} قيداً',
-  'accountKinds.share': '{share}% من كل المصروفات غير معروف الصنف، وعدد قيوده: {postings}',
+  'accountKinds.share': '{share} من كل المصروفات غير معروف الصنف، وعدد قيوده: {postings}',
   'accountKinds.withoutAccountOne': 'قيد واحد منها على حساب لم يصل من أودو بعد',
   'accountKinds.withoutAccountTwo': 'قيدان منها على حسابات لم تصل من أودو بعد',
   'accountKinds.withoutAccountFew': '{n} قيود منها على حسابات لم تصل من أودو بعد',

@@ -244,7 +244,7 @@ class _Start extends StatelessWidget {
     final contacts = rowsOf(start['contacts']);
 
     return [
-      AssignedToYou(desk: desk, given: rowsOf(start['assigned'])),
+      // What waits for an answer of theirs, and then what they were given to read.
       FirstFew(
         count: reviews.length,
         most: 4,
@@ -263,6 +263,7 @@ class _Start extends StatelessWidget {
           foot: more,
         ),
       ),
+      AssignedToYou(desk: desk, given: rowsOf(start['assigned'])),
       FirstFew(
         count: live.length,
         most: 4,

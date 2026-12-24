@@ -35,6 +35,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/account_kinds_screen.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
@@ -61,6 +62,7 @@ Widget? _pageAt(Uri address, AuthController auth, FiltersController filters) {
   return switch (address.path) {
     '/reports' => ReportsScreen(auth: auth, filters: filters, opening: asked['report']),
     '/exports' => ExportsScreen(auth: auth, filters: filters),
+    '/finance/account-kinds' => AccountKindsScreen(auth: auth, filters: filters),
     final path when path.startsWith('/legal/portal') => PortalScreen.pageAt(
       path,
       auth: auth,
