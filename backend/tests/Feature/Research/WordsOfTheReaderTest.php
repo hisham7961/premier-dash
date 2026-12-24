@@ -28,7 +28,7 @@ final class WordsOfTheReaderTest extends TestCase
         $of = $constants(Observation::class);
         $natures = [Observation::FACT, Observation::STATEMENT, Observation::CLAIM, Observation::OPINION, Observation::MEASUREMENT, Observation::ESTIMATE];
         $doubts = [Observation::SHOWS_ANOTHER_PRICE, Observation::FAR_FROM_BEFORE, Observation::SAID_TWICE_DIFFERENTLY];
-        self::assertCount(count($of) - 7, [...$natures, ...$doubts], 'a new nature or doubt needs a word, a new method a place in this sum');
+        self::assertCount(count($of) - 8, [...$natures, ...$doubts], 'a new nature or doubt needs a word, a new method a place in this sum');
 
         $codes = [
             'states' => [...$constants(PageRead::class), ResearchPage::MOVED],

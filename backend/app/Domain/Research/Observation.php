@@ -40,6 +40,9 @@ final readonly class Observation
 
     public const MARKUP = 'markup';
 
+    /** A series an official interface gives out. */
+    public const SERIES = 'series';
+
     // Why it is not taken for sure.
     public const SHOWS_ANOTHER_PRICE = 'page_shows_another_price';
 

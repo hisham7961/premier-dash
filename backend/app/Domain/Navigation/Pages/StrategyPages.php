@@ -61,6 +61,13 @@ final class StrategyPages
             new Page('strategy.remedies', '/strategy/remediation', [P::STRATEGY_VIEW], ['strategy.companies.guard.remedies.index']),
             new Page('strategy.forecasts', '/strategy/forecasts', [P::STRATEGY_VIEW], ['strategy.companies.guard.forecasts.index']),
             new Page('strategy.budget', '/strategy/budget', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.budget.show']),
+            new Page('strategy.expansion', '/strategy/expansion', [P::STRATEGY_VIEW], ['strategy.companies.markets.comparison', 'strategy.companies.markets.entries.index'], parts: ['manage' => [P::STRATEGY_MANAGE_WATCHLISTS], 'prepare' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.entry', '/strategy/expansion/:entry', [P::STRATEGY_VIEW], ['strategy.companies.markets.entries.show'], parts: ['prepare' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.markets', '/strategy/markets', [P::STRATEGY_VIEW], ['strategy.companies.markets.index'], parts: ['manage' => [P::STRATEGY_MANAGE_WATCHLISTS]]),
+            new Page('strategy.market', '/strategy/markets/:market', [P::STRATEGY_VIEW], ['strategy.companies.markets.show', 'strategy.companies.markets.facts.index', 'strategy.companies.markets.offers'], parts: ['manage' => [P::STRATEGY_MANAGE_WATCHLISTS], 'judge' => [P::STRATEGY_EVALUATE_SOURCES], 'prepare' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.gaps', '/strategy/gaps', [P::STRATEGY_VIEW], ['strategy.companies.markets.gaps.index'], parts: ['judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
+            new Page('strategy.partners', '/strategy/partners', [P::STRATEGY_VIEW], ['strategy.companies.markets.partners.index'], parts: ['judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
+            new Page('strategy.partner', '/strategy/partners/:party', [P::STRATEGY_VIEW], ['strategy.companies.markets.partners.show'], parts: ['judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
             new Page('strategy.settings', '/strategy/settings', [P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], ['strategy.center.switch.show', 'strategy.center.settings.show']),
         ];
     }

@@ -1,0 +1,194 @@
+{
+    "data": {
+        "measure": {
+            "value": "population",
+            "label": {
+                "key": "strategy_markets.measures.population",
+                "text": "Population",
+                "text_ar": "عدد السكان"
+            }
+        },
+        "unit": "count",
+        "lines": [
+            {
+                "source_name": "National statistics office",
+                "definition": "Residents in the middle of the year",
+                "currency": null,
+                "offer_key": null,
+                "is_official": false,
+                "outlook": {
+                    "grain": "year",
+                    "history": [
+                        {
+                            "bucket": "2021-01-01",
+                            "value": "4470000"
+                        },
+                        {
+                            "bucket": "2022-01-01",
+                            "value": "4530000"
+                        },
+                        {
+                            "bucket": "2023-01-01",
+                            "value": "4600000"
+                        },
+                        {
+                            "bucket": "2024-01-01",
+                            "value": "4670000"
+                        },
+                        {
+                            "bucket": "2025-01-01",
+                            "value": "4720000"
+                        }
+                    ],
+                    "points": [
+                        {
+                            "bucket": "2026-01-01",
+                            "value": "4720000",
+                            "lower": null,
+                            "upper": null
+                        },
+                        {
+                            "bucket": "2027-01-01",
+                            "value": "4720000",
+                            "lower": null,
+                            "upper": null
+                        },
+                        {
+                            "bucket": "2028-01-01",
+                            "value": "4720000",
+                            "lower": null,
+                            "upper": null
+                        }
+                    ],
+                    "projection": {
+                        "available": true,
+                        "method": "naive",
+                        "method_label": "Last value repeated",
+                        "method_label_ar": "تكرار آخر قيمة",
+                        "methodology": "Every future bucket is the last measured one. It assumes nothing changes, and it is kept as the baseline any other method has to beat on this history before it is used.",
+                        "methodology_ar": "كل فترة قادمة تساوي آخر فترة مقاسة. يفترض ألا شيء يتغيّر، ويُبقى أساساً يجب أن تتفوّق عليه أي طريقة أخرى على هذا التاريخ قبل استخدامها.",
+                        "season": null,
+                        "demand": null,
+                        "accuracy": {
+                            "mae": null,
+                            "mape": null,
+                            "rmse": null,
+                            "folds": 0,
+                            "buckets_scored": 0,
+                            "buckets_without_percentage": 0,
+                            "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 10 observations, and this history has 5.",
+                            "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 10 قياساً، وهذا التاريخ لديه 5.",
+                            "observations_needed": 10,
+                            "basis": null,
+                            "basis_ar": null
+                        },
+                        "caveat": "A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.",
+                        "caveat_ar": "الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.",
+                        "interval_shown": false,
+                        "buckets_excluded": [],
+                        "buckets_excluded_reason": null,
+                        "buckets_excluded_reason_ar": null,
+                        "interval_basis": null,
+                        "interval_basis_ar": null,
+                        "points": [
+                            {
+                                "bucket": "2026-01-01",
+                                "value": "4720000",
+                                "lower": null,
+                                "upper": null
+                            },
+                            {
+                                "bucket": "2027-01-01",
+                                "value": "4720000",
+                                "lower": null,
+                                "upper": null
+                            },
+                            {
+                                "bucket": "2028-01-01",
+                                "value": "4720000",
+                                "lower": null,
+                                "upper": null
+                            }
+                        ],
+                        "considered": [
+                            {
+                                "method": "naive",
+                                "label": "Last value repeated",
+                                "label_ar": "تكرار آخر قيمة",
+                                "accuracy": {
+                                    "mae": null,
+                                    "mape": null,
+                                    "rmse": null,
+                                    "folds": 0,
+                                    "buckets_scored": 0,
+                                    "buckets_without_percentage": 0,
+                                    "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 10 observations, and this history has 5.",
+                                    "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 10 قياساً، وهذا التاريخ لديه 5.",
+                                    "observations_needed": 10,
+                                    "basis": null,
+                                    "basis_ar": null
+                                }
+                            },
+                            {
+                                "method": "moving_average",
+                                "label": "Moving average",
+                                "label_ar": "المتوسط المتحرك",
+                                "accuracy": {
+                                    "mae": null,
+                                    "mape": null,
+                                    "rmse": null,
+                                    "folds": 0,
+                                    "buckets_scored": 0,
+                                    "buckets_without_percentage": 0,
+                                    "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 10 observations, and this history has 5.",
+                                    "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 10 قياساً، وهذا التاريخ لديه 5.",
+                                    "observations_needed": 10,
+                                    "basis": null,
+                                    "basis_ar": null
+                                }
+                            },
+                            {
+                                "method": "exponential_smoothing",
+                                "label": "Exponential smoothing",
+                                "label_ar": "التنعيم الأسّي",
+                                "accuracy": {
+                                    "mae": null,
+                                    "mape": null,
+                                    "rmse": null,
+                                    "folds": 0,
+                                    "buckets_scored": 0,
+                                    "buckets_without_percentage": 0,
+                                    "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 10 observations, and this history has 5.",
+                                    "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 10 قياساً، وهذا التاريخ لديه 5.",
+                                    "observations_needed": 10,
+                                    "basis": null,
+                                    "basis_ar": null
+                                }
+                            },
+                            {
+                                "method": "linear_trend",
+                                "label": "Straight-line trend",
+                                "label_ar": "الاتجاه الخطي",
+                                "accuracy": {
+                                    "mae": null,
+                                    "mape": null,
+                                    "rmse": null,
+                                    "folds": 0,
+                                    "buckets_scored": 0,
+                                    "buckets_without_percentage": 0,
+                                    "reason": "Could not be backtested on this history: 2 held-out windows of 3 buckets are needed, which takes 10 observations, and this history has 5.",
+                                    "reason_ar": "تعذّر اختبارها تاريخياً على هذا التاريخ: المطلوب 2 نافذة محجوزة من 3 فترات، أي 10 قياساً، وهذا التاريخ لديه 5.",
+                                    "observations_needed": 10,
+                                    "basis": null,
+                                    "basis_ar": null
+                                }
+                            }
+                        ]
+                    },
+                    "left_out": [],
+                    "periods_since_the_last": 0
+                }
+            }
+        ]
+    }
+}

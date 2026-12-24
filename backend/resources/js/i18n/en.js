@@ -15193,6 +15193,26 @@ export default {
                         saved: 'View of the strategic center saved',
                         deleted: 'Saved view of the strategic center deleted',
                     },
+                    market: {
+                        named: 'Market named',
+                        changed: 'What is said of a market changed',
+                        decided: 'Decision on a market',
+                        fact_entered: 'Fact about a market entered',
+                    },
+                    entry: {
+                        begun: 'Paper on going into a market begun',
+                        revised: 'Paper on going into a market revised',
+                        decided: 'Decision on a paper on going into a market',
+                    },
+                    gap: {
+                        entered: 'Gap in the market entered',
+                        decided: 'Decision on a gap in the market',
+                    },
+                    partner: {
+                        named: 'Possible partner named',
+                        described: 'What a possible partner handles changed',
+                        checked: 'Point about a possible partner answered',
+                    },
                     rival: {
                         kind_said: 'Kind of a competitor settled',
                         terms_said: 'Price terms of a competitor settled',

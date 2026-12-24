@@ -35,7 +35,7 @@ final class AdapterDesk
 
         $one->fill($said);
 
-        if (! in_array($key, self::FREE, true) && $one->is_on && ($one->isDirty() || $this->payerOf($key) === null)) {
+        if (! in_array($key, [...self::FREE, ResearchAdapter::STATISTICS], true) && $one->is_on && ($one->isDirty() || $this->payerOf($key) === null)) {
             $one->payer_id = $by->id;
         }
 

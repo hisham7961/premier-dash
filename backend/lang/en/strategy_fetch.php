@@ -230,6 +230,7 @@ return [
     // What a fact was read from.
     'methods' => [
         'json_ld' => 'Structured data',
+        'series' => 'A series of an official interface',
         'microdata' => 'Marks in the text',
         'open_graph' => 'Head of the page',
         'feed' => 'Feed',

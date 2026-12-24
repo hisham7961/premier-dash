@@ -1,0 +1,384 @@
+{
+    "data": {
+        "id": 1,
+        "name": "Harbour Supply",
+        "name_ar": "ميناء للتوريد",
+        "address": "https://harbour.example.test/",
+        "state": {
+            "value": "suggested",
+            "label": {
+                "key": "strategy_markets.partner_states.suggested",
+                "text": "Suggested",
+                "text_ar": "مقترح"
+            }
+        },
+        "markets": [
+            {
+                "code": "AE",
+                "name": "United Arab Emirates",
+                "name_ar": "الإمارات العربية المتحدة",
+                "currency": "AED",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            },
+            {
+                "code": "OM",
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "currency": "OMR",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            }
+        ],
+        "roles": [
+            {
+                "value": "distributor",
+                "label": {
+                    "key": "strategy_markets.roles.distributor",
+                    "text": "Distributor",
+                    "text_ar": "موزّع"
+                },
+                "why": [
+                    {
+                        "key": "strategy_markets.in_words",
+                        "text": "Met at the autumn fair",
+                        "text_ar": "Met at the autumn fair"
+                    }
+                ]
+            }
+        ],
+        "is_a_competitor_too": false,
+        "confidence": {
+            "level": "medium",
+            "because": [
+                {
+                    "key": "strategy_markets.partners.named_by_a_person",
+                    "text": "Somebody of the company named them.",
+                    "text_ar": "أضافه شخص من الشركة."
+                }
+            ]
+        },
+        "decided_by": null,
+        "decided_at": null,
+        "decided_because": null,
+        "handles": [
+            "Rose cream",
+            "Candles"
+        ],
+        "channels": [
+            "Pharmacies",
+            "Beauty shops"
+        ],
+        "capacity": "Two vans and a cold store",
+        "risks": [
+            "Depends on one maker for half of its range"
+        ],
+        "note": null,
+        "contact": {
+            "kind": {
+                "value": "form",
+                "label": {
+                    "key": "strategy_markets.contacts.form",
+                    "text": "Contact form",
+                    "text_ar": "نموذج تواصل"
+                }
+            },
+            "value": "https://harbour.example.test/contact",
+            "page": "https://harbour.example.test/contact",
+            "seen_on": "2026-12-14"
+        },
+        "fit": {
+            "model": "markets.partner_fit",
+            "model_version": 1,
+            "value": "28.00",
+            "coverage": "100.00",
+            "parts": [
+                {
+                    "key": "place",
+                    "weight": "30",
+                    "value": "33.33",
+                    "contribution": "9.9990",
+                    "missing": null
+                },
+                {
+                    "key": "range",
+                    "weight": "30",
+                    "value": "33.33",
+                    "contribution": "9.9990",
+                    "missing": null
+                },
+                {
+                    "key": "settled",
+                    "weight": "40",
+                    "value": "20.00",
+                    "contribution": "8.0000",
+                    "missing": null
+                }
+            ],
+            "blockers": [
+                {
+                    "key": "strategy_markets.partners.has_a_conflict",
+                    "text": "They work for a competitor as well.",
+                    "text_ar": "يعملون لصالح منافس أيضاً."
+                }
+            ],
+            "why_none": null
+        },
+        "checks": [
+            {
+                "point": "registered",
+                "label": {
+                    "key": "strategy_markets.checks.registered",
+                    "text": "It is a registered business",
+                    "text_ar": "شركة مسجلة"
+                },
+                "needs_a_paper": true,
+                "answer": {
+                    "value": "yes",
+                    "label": {
+                        "key": "strategy_markets.answers.yes",
+                        "text": "Yes",
+                        "text_ar": "نعم"
+                    }
+                },
+                "note": null,
+                "valid_until": "2026-11-30",
+                "has_run_out": true,
+                "answered_by": "Dana Example",
+                "answered_at": "2026-12-20T08:00:00+00:00",
+                "paper": {
+                    "id": 41,
+                    "kind": "document",
+                    "said": {
+                        "key": "strategy_markets.in_words",
+                        "text": "Distribution agreement of the maker, page 2",
+                        "text_ar": "Distribution agreement of the maker, page 2"
+                    }
+                }
+            },
+            {
+                "point": "authority",
+                "label": {
+                    "key": "strategy_markets.checks.authority",
+                    "text": "It may speak for what it sells",
+                    "text_ar": "مخوّل بتمثيل ما يبيعه"
+                },
+                "needs_a_paper": true,
+                "answer": {
+                    "value": "yes",
+                    "label": {
+                        "key": "strategy_markets.answers.yes",
+                        "text": "Yes",
+                        "text_ar": "نعم"
+                    }
+                },
+                "note": null,
+                "valid_until": "2027-06-30",
+                "has_run_out": false,
+                "answered_by": "Dana Example",
+                "answered_at": "2026-12-20T08:00:00+00:00",
+                "paper": {
+                    "id": 41,
+                    "kind": "document",
+                    "said": {
+                        "key": "strategy_markets.in_words",
+                        "text": "Distribution agreement of the maker, page 2",
+                        "text_ar": "Distribution agreement of the maker, page 2"
+                    }
+                }
+            },
+            {
+                "point": "exclusivity",
+                "label": {
+                    "key": "strategy_markets.checks.exclusivity",
+                    "text": "It is the only one for its area",
+                    "text_ar": "الوحيد في منطقته"
+                },
+                "needs_a_paper": true,
+                "answer": {
+                    "value": "unknown",
+                    "label": {
+                        "key": "strategy_markets.answers.unknown",
+                        "text": "Not known",
+                        "text_ar": "غير معروف"
+                    }
+                },
+                "note": null,
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": null,
+                "answered_at": null,
+                "paper": null
+            },
+            {
+                "point": "vetted",
+                "label": {
+                    "key": "strategy_markets.checks.vetted",
+                    "text": "It was looked into",
+                    "text_ar": "تم التحقق منه"
+                },
+                "needs_a_paper": true,
+                "answer": {
+                    "value": "unknown",
+                    "label": {
+                        "key": "strategy_markets.answers.unknown",
+                        "text": "Not known",
+                        "text_ar": "غير معروف"
+                    }
+                },
+                "note": null,
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": null,
+                "answered_at": null,
+                "paper": null
+            },
+            {
+                "point": "agreement",
+                "label": {
+                    "key": "strategy_markets.checks.agreement",
+                    "text": "There is an agreement with us",
+                    "text_ar": "يوجد اتفاق معنا"
+                },
+                "needs_a_paper": true,
+                "answer": {
+                    "value": "unknown",
+                    "label": {
+                        "key": "strategy_markets.answers.unknown",
+                        "text": "Not known",
+                        "text_ar": "غير معروف"
+                    }
+                },
+                "note": null,
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": null,
+                "answered_at": null,
+                "paper": null
+            },
+            {
+                "point": "capacity",
+                "label": {
+                    "key": "strategy_markets.checks.capacity",
+                    "text": "It can handle what we would need",
+                    "text_ar": "قادر على ما نحتاجه"
+                },
+                "needs_a_paper": false,
+                "answer": {
+                    "value": "unknown",
+                    "label": {
+                        "key": "strategy_markets.answers.unknown",
+                        "text": "Not known",
+                        "text_ar": "غير معروف"
+                    }
+                },
+                "note": null,
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": null,
+                "answered_at": null,
+                "paper": null
+            },
+            {
+                "point": "references",
+                "label": {
+                    "key": "strategy_markets.checks.references",
+                    "text": "Others confirm working with it",
+                    "text_ar": "يؤكد آخرون التعامل معه"
+                },
+                "needs_a_paper": false,
+                "answer": {
+                    "value": "unknown",
+                    "label": {
+                        "key": "strategy_markets.answers.unknown",
+                        "text": "Not known",
+                        "text_ar": "غير معروف"
+                    }
+                },
+                "note": null,
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": null,
+                "answered_at": null,
+                "paper": null
+            },
+            {
+                "point": "terms",
+                "label": {
+                    "key": "strategy_markets.checks.terms",
+                    "text": "Its terms are known",
+                    "text_ar": "شروطه معروفة"
+                },
+                "needs_a_paper": false,
+                "answer": {
+                    "value": "unknown",
+                    "label": {
+                        "key": "strategy_markets.answers.unknown",
+                        "text": "Not known",
+                        "text_ar": "غير معروف"
+                    }
+                },
+                "note": null,
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": null,
+                "answered_at": null,
+                "paper": null
+            },
+            {
+                "point": "quality",
+                "label": {
+                    "key": "strategy_markets.checks.quality",
+                    "text": "Quality was checked",
+                    "text_ar": "تم فحص الجودة"
+                },
+                "needs_a_paper": false,
+                "answer": {
+                    "value": "yes",
+                    "label": {
+                        "key": "strategy_markets.answers.yes",
+                        "text": "Yes",
+                        "text_ar": "نعم"
+                    }
+                },
+                "note": "We tried three deliveries",
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": "Dana Example",
+                "answered_at": "2026-12-20T08:00:00+00:00",
+                "paper": null
+            },
+            {
+                "point": "no_conflict",
+                "label": {
+                    "key": "strategy_markets.checks.no_conflict",
+                    "text": "It works for no competitor of ours",
+                    "text_ar": "لا يعمل لصالح منافس لنا"
+                },
+                "needs_a_paper": false,
+                "answer": {
+                    "value": "no",
+                    "label": {
+                        "key": "strategy_markets.answers.no",
+                        "text": "No",
+                        "text_ar": "لا"
+                    }
+                },
+                "note": "Carries two brands that compete with ours",
+                "valid_until": null,
+                "has_run_out": false,
+                "answered_by": "Dana Example",
+                "answered_at": "2026-12-20T08:00:00+00:00",
+                "paper": null
+            }
+        ]
+    }
+}
