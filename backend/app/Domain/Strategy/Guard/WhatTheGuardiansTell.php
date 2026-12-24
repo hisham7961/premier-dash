@@ -62,7 +62,7 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
             : StrategyGuardianProposal::query()->where('legal_entity_id', $company->id)->where('state', StrategyGuardianProposal::SUGGESTED)->with('watcher')->get()
                 ->map(static fn (StrategyGuardianProposal $one): Waiting => new Waiting(
                     'guard.limits_suggested', (int) $one->id, Said::of('strategy_guard.waits.suggested', ['guardian' => GuardWords::guardian($one->watcher->guardian)]), Severity::LOW,
-                    $one->created_at->toDateString(), GuardPages::ALL.'/guardians/'.$one->watcher->guardian.'?entity='.$company->id,
+                    $one->created_at->toDateString(), GuardPages::ALL.'/'.$one->watcher->guardian.'?entity='.$company->id,
                 ));
 
         return [...$incidents->all(), ...$remedies->values()->all(), ...$suggested->all()];

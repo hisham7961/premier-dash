@@ -92,6 +92,9 @@ use App\Models\ProductRecallText;
 use App\Models\ProductSafetyDocument;
 use App\Models\ProductSiteCertificate;
 use App\Models\RelatedParty;
+use App\Models\StrategyGuardianProposal;
+use App\Models\StrategyIncident;
+use App\Models\StrategyRemedy;
 use App\Models\Task;
 use App\Models\TaxTreaty;
 use App\Models\TaxTreatyVersion;
@@ -259,6 +262,10 @@ final class RecordPage
             $record instanceof LegalOutwardOutcome => '/legal/approvals/outside?outcome='.$record->id,
             // Every treaty is on one page, and this one is open on it.
             $record instanceof TaxTreaty => '/legal/cross-border/treaties?treaty='.$record->id,
+            // What is told of a company in the strategic center names it, as the page remembers the last one that was read.
+            $record instanceof StrategyIncident => '/strategy/incidents/'.$record->id.'?entity='.$record->legal_entity_id,
+            $record instanceof StrategyRemedy => '/strategy/incidents/'.$record->incident_id.'?entity='.$record->legal_entity_id,
+            $record instanceof StrategyGuardianProposal => '/strategy/guardians/'.$record->watcher->guardian.'?entity='.$record->legal_entity_id,
             // Work has no page of its own. It is found on the list of whoever holds it.
             $record instanceof Task => '/legal/inbox?task='.$record->id,
             // Kept at a desk, so the phone opens the filings that use them.

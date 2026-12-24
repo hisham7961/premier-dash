@@ -1,0 +1,180 @@
+{
+ "data": {
+  "metric": "revenue",
+  "kind": "money",
+  "name": "Revenue (orders)",
+  "name_ar": "الإيراد (حسب أوامر البيع)",
+  "of_all": false,
+  "points": [
+   {
+    "days": [
+     "2025-07-01",
+     "2025-07-31"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "52100.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2025-08-01",
+     "2025-08-31"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "49800.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2025-09-01",
+     "2025-09-30"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "51200.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2025-10-01",
+     "2025-10-31"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "53900.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2025-11-01",
+     "2025-11-30"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "55400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2025-12-01",
+     "2025-12-31"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "58100.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2026-01-01",
+     "2026-01-31"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "57200.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2026-02-01",
+     "2026-02-28"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "50100.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2026-03-01",
+     "2026-03-31"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "54800.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2026-04-01",
+     "2026-04-30"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "51900.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2026-05-01",
+     "2026-05-31"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "49300.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2026-06-01",
+     "2026-06-30"
+    ],
+    "metric": {
+     "state": "ok",
+     "value": "48200.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_whole": true
+   },
+   {
+    "days": [
+     "2026-07-01",
+     "2026-07-04"
+    ],
+    "is_whole": false,
+    "metric": {
+     "state": "ok",
+     "value": "5120.000",
+     "currency": "KWD",
+     "decimals": 3
+    }
+   }
+  ]
+ }
+}

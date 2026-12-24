@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Strategy\Guard;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\ForecastBook;
@@ -77,6 +80,14 @@ final class GuardiansController extends Controller
             'proposals' => $one->proposals()->with('proposedBy')->orderByDesc('id')->limit(10)->get()->map(GuardAnswer::proposal(...))->all(),
             'versions' => $one->versions()->with('changedBy')->orderByDesc('version')->limit(self::RUNS)->get()->map(GuardAnswer::version(...))->all(),
         ]]);
+    }
+
+    /** Whoever could be told of what it finds: everybody who may see this company in the center. */
+    public function people(LegalEntity $entity, string $guardian): JsonResponse
+    {
+        return response()->json(['data' => CompanyAuthority::peopleHoldingAt(Permissions::STRATEGY_VIEW, Book::ofEntity($entity))
+            ->filter(static fn (User $one): bool => (bool) $one->is_active)
+            ->sortBy('name')->map(static fn (User $one): array => ['id' => (int) $one->id, 'name' => $one->name])->values()->all()]);
     }
 
     public function update(SetGuardianRequest $request, LegalEntity $entity, string $guardian): JsonResponse

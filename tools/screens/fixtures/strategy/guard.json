@@ -1,0 +1,502 @@
+{
+ "data": {
+  "is_working": true,
+  "open": {
+   "critical": 1,
+   "high": 1,
+   "medium": 3,
+   "low": 2
+  },
+  "withheld": 1,
+  "last_look_at": "2026-07-05T05:00:00+00:00",
+  "data_as_of": "2026-07-05T04:50:00+00:00",
+  "sources": [
+   {
+    "state": "read",
+    "source": "sales_lines",
+    "last_read": "2026-07-05T04:50:00+00:00",
+    "read_back_to": null,
+    "name": {
+     "key": "strategy_guard.sources.sales_lines",
+     "text": "sales",
+     "text_ar": "المبيعات"
+    },
+    "state_said": {
+     "key": "strategy_guard.standing.read",
+     "text": "up to date",
+     "text_ar": "محدّثة"
+    }
+   },
+   {
+    "state": "read",
+    "source": "operating_expense_lines",
+    "last_read": "2026-07-05T04:50:00+00:00",
+    "read_back_to": null,
+    "name": {
+     "key": "strategy_guard.sources.operating_expense_lines",
+     "text": "expenses",
+     "text_ar": "المصروفات"
+    },
+    "state_said": {
+     "key": "strategy_guard.standing.read",
+     "text": "up to date",
+     "text_ar": "محدّثة"
+    }
+   },
+   {
+    "state": "stale",
+    "source": "income_lines",
+    "last_read": "2026-07-02T04:50:00+00:00",
+    "read_back_to": "2023-01-01",
+    "name": {
+     "key": "strategy_guard.sources.income_lines",
+     "text": "income entries",
+     "text_ar": "قيود الدخل"
+    },
+    "state_said": {
+     "text": "reading is late",
+     "text_ar": "القراءة متأخرة"
+    }
+   },
+   {
+    "state": "read",
+    "source": "invoices",
+    "last_read": "2026-07-05T04:50:00+00:00",
+    "read_back_to": null,
+    "name": {
+     "key": "strategy_guard.sources.invoices",
+     "text": "invoices",
+     "text_ar": "الفواتير"
+    },
+    "state_said": {
+     "key": "strategy_guard.standing.read",
+     "text": "up to date",
+     "text_ar": "محدّثة"
+    }
+   }
+  ],
+  "remedies_going": 2,
+  "guardians": [
+   {
+    "key": "revenue",
+    "name": {
+     "key": "strategy_guard.guardians.revenue.name",
+     "text": "Revenue guardian",
+     "text_ar": "حارس الإيرادات"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.revenue.objective",
+     "text": "Sales do not fall without somebody knowing why.",
+     "text_ar": "ألا تتراجع المبيعات دون أن يُعرف السبب."
+    },
+    "version": 2,
+    "is_on": true,
+    "priority": 1,
+    "cadence": "daily",
+    "looked_at": "2026-07-05T05:00:00+00:00",
+    "next_look_at": "2026-07-06T06:00:00+03:00",
+    "is_waiting_to_look": false,
+    "heard_since": "2026-07-05T06:00:00+00:00",
+    "is_late": false,
+    "last_run": {
+     "id": 1,
+     "guardian": "revenue",
+     "state": "done",
+     "state_said": {
+      "key": "strategy_guard.runs.done",
+      "text": "Done",
+      "text_ar": "انتهى"
+     },
+     "because": "schedule",
+     "because_said": {
+      "key": "strategy_guard.because.schedule",
+      "text": "By its schedule",
+      "text_ar": "حسب موعده"
+     },
+     "heard": [],
+     "guardian_version": 1,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "ahead_to": "2026-10-03",
+     "data_as_of": "2026-07-05T04:50:00+00:00",
+     "counts": {
+      "found": 2,
+      "settled": 0,
+      "incidents": 1,
+      "unavailable": 7,
+      "does_not_apply": 1
+     },
+     "started_at": "2026-07-05T05:00:00+00:00",
+     "finished_at": "2026-07-05T05:00:00+00:00"
+    },
+    "open": {
+     "high": 1
+    }
+   },
+   {
+    "key": "inventory",
+    "name": {
+     "key": "strategy_guard.guardians.inventory.name",
+     "text": "Inventory guardian",
+     "text_ar": "حارس المخزون"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.inventory.objective",
+     "text": "What sells is on the shelf, and what does not sell is not.",
+     "text_ar": "أن يكون ما يُباع على الرف، وألا يبقى عليه ما لا يُباع."
+    },
+    "version": 1,
+    "is_on": true,
+    "priority": 1,
+    "cadence": "daily",
+    "looked_at": "2026-07-05T05:00:00+00:00",
+    "next_look_at": "2026-07-06T06:00:00+03:00",
+    "is_waiting_to_look": false,
+    "heard_since": null,
+    "is_late": false,
+    "last_run": {
+     "id": 2,
+     "guardian": "inventory",
+     "state": "done",
+     "state_said": {
+      "key": "strategy_guard.runs.done",
+      "text": "Done",
+      "text_ar": "انتهى"
+     },
+     "because": "schedule",
+     "because_said": {
+      "key": "strategy_guard.because.schedule",
+      "text": "By its schedule",
+      "text_ar": "حسب موعده"
+     },
+     "heard": [],
+     "guardian_version": 1,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "ahead_to": "2026-08-04",
+     "data_as_of": "2026-07-05T04:50:00+00:00",
+     "counts": {
+      "settled": 0,
+      "incidents": 0,
+      "does_not_apply": 4
+     },
+     "started_at": "2026-07-05T05:00:00+00:00",
+     "finished_at": "2026-07-05T05:00:00+00:00"
+    },
+    "open": {
+     "medium": 1
+    }
+   },
+   {
+    "key": "cash",
+    "name": {
+     "key": "strategy_guard.guardians.cash.name",
+     "text": "Cash flow guardian",
+     "text_ar": "حارس التدفق النقدي"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.cash.objective",
+     "text": "There is money on the day a payment falls due.",
+     "text_ar": "أن يكون المال موجوداً يوم يستحق الدفع."
+    },
+    "version": 1,
+    "is_on": true,
+    "priority": 1,
+    "cadence": "daily",
+    "looked_at": "2026-07-05T05:00:00+00:00",
+    "next_look_at": "2026-07-06T06:00:00+03:00",
+    "is_waiting_to_look": false,
+    "heard_since": null,
+    "is_late": false,
+    "last_run": {
+     "id": 3,
+     "guardian": "cash",
+     "state": "done",
+     "state_said": {
+      "key": "strategy_guard.runs.done",
+      "text": "Done",
+      "text_ar": "انتهى"
+     },
+     "because": "schedule",
+     "because_said": {
+      "key": "strategy_guard.because.schedule",
+      "text": "By its schedule",
+      "text_ar": "حسب موعده"
+     },
+     "heard": [],
+     "guardian_version": 1,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "ahead_to": "2026-10-03",
+     "data_as_of": "2026-07-05T04:50:00+00:00",
+     "counts": {
+      "nothing": 3,
+      "settled": 0,
+      "incidents": 0
+     },
+     "started_at": "2026-07-05T05:00:00+00:00",
+     "finished_at": "2026-07-05T05:00:00+00:00"
+    },
+    "open": {
+     "critical": 1,
+     "medium": 1
+    }
+   },
+   {
+    "key": "profit",
+    "name": {
+     "key": "strategy_guard.guardians.profit.name",
+     "text": "Profit guardian",
+     "text_ar": "حارس الربح"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.profit.objective",
+     "text": "What is earned on a sale and what is spent stay in proportion.",
+     "text_ar": "أن يبقى ما يُكسب من البيع متناسباً مع ما يُصرف."
+    },
+    "version": 1,
+    "is_on": true,
+    "priority": 2,
+    "cadence": "weekly",
+    "looked_at": "2026-07-02T05:00:00+00:00",
+    "next_look_at": "2026-07-05T03:00:00+00:00",
+    "is_waiting_to_look": false,
+    "heard_since": null,
+    "is_late": true,
+    "last_run": {
+     "id": 4,
+     "guardian": "profit",
+     "state": "done",
+     "state_said": {
+      "key": "strategy_guard.runs.done",
+      "text": "Done",
+      "text_ar": "انتهى"
+     },
+     "because": "schedule",
+     "because_said": {
+      "key": "strategy_guard.because.schedule",
+      "text": "By its schedule",
+      "text_ar": "حسب موعده"
+     },
+     "heard": [],
+     "guardian_version": 1,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "ahead_to": "2026-10-03",
+     "data_as_of": "2026-07-05T04:50:00+00:00",
+     "counts": {
+      "nothing": 1,
+      "settled": 0,
+      "incidents": 0,
+      "unavailable": 5
+     },
+     "started_at": "2026-07-05T05:00:00+00:00",
+     "finished_at": "2026-07-05T05:00:00+00:00"
+    },
+    "open": {}
+   },
+   {
+    "key": "customer",
+    "name": {
+     "key": "strategy_guard.guardians.customer.name",
+     "text": "Customer guardian",
+     "text_ar": "حارس العملاء"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.customer.objective",
+     "text": "No important customer leaves unnoticed.",
+     "text_ar": "ألا يرحل عميل مهم دون أن يلاحظ أحد."
+    },
+    "version": 1,
+    "is_on": true,
+    "priority": 2,
+    "cadence": "daily",
+    "looked_at": "2026-07-05T05:00:00+00:00",
+    "next_look_at": "2026-07-06T06:00:00+03:00",
+    "is_waiting_to_look": false,
+    "heard_since": null,
+    "is_late": false,
+    "last_run": {
+     "id": 5,
+     "guardian": "customer",
+     "state": "held",
+     "state_said": {
+      "text": "Held back",
+      "text_ar": "ممتنع مؤقتاً"
+     },
+     "because": "schedule",
+     "because_said": {
+      "key": "strategy_guard.because.schedule",
+      "text": "By its schedule",
+      "text_ar": "حسب موعده"
+     },
+     "heard": [],
+     "guardian_version": 1,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "ahead_to": "2026-08-04",
+     "data_as_of": "2026-07-05T04:50:00+00:00",
+     "counts": {
+      "found": 1,
+      "nothing": 1,
+      "settled": 0,
+      "incidents": 1,
+      "unavailable": 2,
+      "does_not_apply": 2
+     },
+     "started_at": "2026-07-05T05:00:00+00:00",
+     "finished_at": "2026-07-05T05:00:00+00:00"
+    },
+    "open": {
+     "low": 2
+    }
+   },
+   {
+    "key": "operational",
+    "name": {
+     "key": "strategy_guard.guardians.operational.name",
+     "text": "Operations guardian",
+     "text_ar": "حارس التشغيل"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.operational.objective",
+     "text": "What was promised leaves in time, and the figures can be trusted.",
+     "text_ar": "أن يخرج ما وُعد به في موعده، وأن تكون الأرقام موثوقة."
+    },
+    "version": 1,
+    "is_on": true,
+    "priority": 2,
+    "cadence": "daily",
+    "looked_at": "2026-07-05T05:00:00+00:00",
+    "next_look_at": "2026-07-06T06:00:00+03:00",
+    "is_waiting_to_look": true,
+    "heard_since": null,
+    "is_late": false,
+    "last_run": {
+     "id": 6,
+     "guardian": "operational",
+     "state": "done",
+     "state_said": {
+      "key": "strategy_guard.runs.done",
+      "text": "Done",
+      "text_ar": "انتهى"
+     },
+     "because": "schedule",
+     "because_said": {
+      "key": "strategy_guard.because.schedule",
+      "text": "By its schedule",
+      "text_ar": "حسب موعده"
+     },
+     "heard": [],
+     "guardian_version": 1,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "ahead_to": "2026-08-04",
+     "data_as_of": "2026-07-05T04:50:00+00:00",
+     "counts": {
+      "found": 1,
+      "settled": 0,
+      "incidents": 1,
+      "does_not_apply": 2
+     },
+     "started_at": "2026-07-05T05:00:00+00:00",
+     "finished_at": "2026-07-05T05:00:00+00:00"
+    },
+    "open": {}
+   },
+   {
+    "key": "supplier",
+    "name": {
+     "key": "strategy_guard.guardians.supplier.name",
+     "text": "Supplier guardian",
+     "text_ar": "حارس الموردين"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.supplier.objective",
+     "text": "Supply comes in full, in time and at a price that was agreed.",
+     "text_ar": "أن يصل التوريد كاملاً وفي موعده وبالسعر المتفق عليه."
+    },
+    "version": 1,
+    "is_on": false,
+    "priority": 3,
+    "cadence": "weekly",
+    "looked_at": null,
+    "next_look_at": null,
+    "is_waiting_to_look": false,
+    "heard_since": null,
+    "is_late": false,
+    "last_run": null,
+    "open": {}
+   },
+   {
+    "key": "market",
+    "name": {
+     "key": "strategy_guard.guardians.market.name",
+     "text": "Market guardian",
+     "text_ar": "حارس السوق"
+    },
+    "objective": {
+     "key": "strategy_guard.guardians.market.objective",
+     "text": "Growth is used, and what others do is no surprise.",
+     "text_ar": "أن يُستفاد من النمو، وألا يفاجئكم ما يفعله الآخرون."
+    },
+    "version": 1,
+    "is_on": true,
+    "priority": 3,
+    "cadence": "weekly",
+    "looked_at": "2026-07-05T05:00:00+00:00",
+    "next_look_at": "2026-07-12T06:00:00+03:00",
+    "is_waiting_to_look": false,
+    "heard_since": null,
+    "is_late": false,
+    "last_run": {
+     "id": 8,
+     "guardian": "market",
+     "state": "done",
+     "state_said": {
+      "key": "strategy_guard.runs.done",
+      "text": "Done",
+      "text_ar": "انتهى"
+     },
+     "because": "schedule",
+     "because_said": {
+      "key": "strategy_guard.because.schedule",
+      "text": "By its schedule",
+      "text_ar": "حسب موعده"
+     },
+     "heard": [],
+     "guardian_version": 1,
+     "days": [
+      "2026-05-06",
+      "2026-07-04"
+     ],
+     "ahead_to": "2026-10-03",
+     "data_as_of": "2026-07-05T04:50:00+00:00",
+     "counts": {
+      "nothing": 1,
+      "settled": 0,
+      "incidents": 0,
+      "unavailable": 3
+     },
+     "started_at": "2026-07-05T05:00:00+00:00",
+     "finished_at": "2026-07-05T05:00:00+00:00"
+    },
+    "open": {
+     "medium": 1
+    }
+   }
+  ]
+ }
+}

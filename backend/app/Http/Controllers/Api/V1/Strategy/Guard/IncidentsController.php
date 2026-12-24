@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Strategy\Guard;
 use App\Domain\Access\Book;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Strategy\Guard\Course;
 use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Guard\CloseIncidentRequest;
@@ -42,7 +43,7 @@ final class IncidentsController extends Controller
             ->when($request->validated('severity'), static fn ($all, string $severity) => $all->where('severity', $severity))
             ->when($whose === 'mine', static fn ($all) => $all->where('holder_id', $request->user()->id))
             ->when($whose === 'nobody', static fn ($all) => $all->whereNull('holder_id'))
-            ->orderByRaw("array_position(array['critical','high','medium','low'], severity::text)")->orderByDesc('last_changed_at')->orderByDesc('id')->paginate(self::PER_PAGE);
+            ->orderByRaw("array_position(array['critical','high','medium','low'], severity::text)")->orderByDesc('last_changed_at')->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));
 
         return response()->json([
             'data' => array_map(GuardAnswer::incident(...), $found->items()),
@@ -53,6 +54,12 @@ final class IncidentsController extends Controller
     public function show(Request $request, LegalEntity $entity, StrategyIncident $incident): JsonResponse
     {
         return $this->answer($incident, $request->user());
+    }
+
+    /** The figure it is about, month after month. No figure is a kind of incident nothing is measured for, or one this reader may not see. */
+    public function course(LegalEntity $entity, StrategyIncident $incident, Course $course): JsonResponse
+    {
+        return response()->json(['data' => GuardAnswer::course($course->of($entity, $incident))]);
     }
 
     /** Whoever could take it: they reach the company and may see every figure it rests on. */

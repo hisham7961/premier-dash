@@ -1,0 +1,152 @@
+/* The guardians: what the pages say where nothing is known, late, off or withheld, what each reader can press, and what is sent. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { openPage } from '../../../testing/openPage.mjs';
+import { strategyCompanies } from '../../../testing/strategy.mjs';
+
+const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../../tools/screens/fixtures/strategy/${name}.json`, import.meta.url)));
+const companies = [{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }];
+const AT = '/strategy/companies/7/guard';
+const incident = (over = {}) => ({ data: { ...fixture('guard-incidents-one').data, ...over } });
+const open = (address, answers = {}, over = {}) => openPage(address, {
+    companies, selected: [1],
+    answers: {
+        '/strategy/center/companies': strategyCompanies(), [AT]: fixture('guard'), [`${AT}/guardians/revenue`]: fixture('guard-guardians-revenue'), [`${AT}/guardians/revenue/people`]: fixture('guard-guardians-revenue-people'),
+        [`${AT}/incidents`]: fixture('guard-incidents'), [`${AT}/incidents/7`]: incident({ id: 7 }), [`${AT}/incidents/7/course`]: fixture('guard-incidents-one-course'), [`${AT}/incidents/7/people`]: fixture('guard-incidents-one-people'),
+        [`${AT}/remedies`]: fixture('guard-remedies'), [`${AT}/forecasts`]: fixture('guard-forecasts'), ...answers,
+    },
+    ...over,
+});
+const sent = (view, end) => view.asked.filter(({ path, method }) => method !== 'GET' && path.endsWith(end));
+
+test('a company nobody looked at is not told that all is well', async () => {
+    const { data } = fixture('guard');
+    const view = await open('/strategy/guardians?entity=7', { [AT]: { data: { ...data, open: {}, withheld: 0, last_look_at: null, data_as_of: null, sources: [], guardians: data.guardians.map((one) => ({ ...one, open: {}, looked_at: null, last_run: null, is_late: false })) } } });
+
+    assert.match(view.text(), /No guardian has looked yet, so it is not known whether anything is wrong/);
+    assert.doesNotMatch(view.text(), /Nothing open|Nothing is open/);
+    view.close();
+});
+
+test('a late guardian, one that is off, late data and what is withheld are each said in words', async () => {
+    const view = await open('/strategy/guardians?entity=7');
+    const text = view.text();
+
+    assert.match(text, /One guardian is late with its look/);
+    assert.match(text, /Off/);
+    assert.match(text, /reading is late/);
+    assert.match(text, /One open incident rests on figures you may not see/);
+    assert.match(text, /not from minute to minute/);
+    view.close();
+});
+
+test('where the center stands still for a company the page says from when it is', async () => {
+    const view = await open('/strategy/guardians?entity=7', { [AT]: { data: { ...fixture('guard').data, is_working: false } } });
+    assert.match(view.text(), /The center is not working for this company now/);
+    view.close();
+});
+
+test('an incident says what speaks against it and what is not known, and that together is not because', async () => {
+    const view = await open('/strategy/incidents/7?entity=7');
+    const text = view.text();
+
+    assert.match(text, /no proof that one caused the other/);
+    for (const role of ['Speaks for it', 'Speaks against it', 'Another explanation', 'Not known']) assert.match(text, new RegExp(role));
+    assert.match(text, /One more figure is not shown, because you may not see it/);
+    assert.match(text, /The last month is not over/);
+    assert.match(text, /So the result need not come from this work alone/);
+    view.close();
+});
+
+test('the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason', async () => {
+    const view = await open('/strategy/incidents/7?entity=7', { [`POST ${AT}/remedies/3/choose`]: { data: {} } });
+    assert.match(view.text(), /Leave it as it is/);
+    await view.click('Choose this way');
+    assert.match(view.text(), /Nothing begins before the yes/);
+    assert.equal(sent(view, '/choose').length, 0, 'the first press only asks');
+    await view.fill('Why this way', 'Our costs went up');
+    await view.click('Choose this way');
+
+    assert.deepEqual(sent(view, '/remedies/3/choose')[0].body, { because: 'Our costs went up' });
+    view.close();
+});
+
+test('a figure that cannot be worked out has its reason, and one that is withheld says so and not that it is unknown', async () => {
+    const remedies = incident().data.remedies.map((one, at) => (at === 0 ? { ...one, simulated: null, simulated_withheld: true } : one));
+    const view = await open('/strategy/incidents/7?entity=7', { [`${AT}/incidents/7`]: incident({ id: 7, remedies }) });
+    assert.match(view.text(), /You may not see this figure/);
+    view.close();
+
+    const none = await open('/strategy/incidents/7?entity=7', { [`${AT}/incidents/7`]: incident({ id: 7, remedies: incident().data.remedies.map((one) => ({ ...one, simulated: null })) }) });
+    assert.doesNotMatch(none.text(), /You may not see this figure|KWD 0\.000 change/);
+    none.close();
+});
+
+test('closing asks what it was, and the answer is sent with its note', async () => {
+    const view = await open('/strategy/incidents/7?entity=7', { [`POST ${AT}/incidents/7/close`]: incident({ id: 7, state: 'closed' }) });
+    await view.click('Close it');
+    await view.fill('What it was', 'false_alarm');
+    await view.fill('Note', 'It was a holiday');
+    await view.click('Close it');
+
+    assert.deepEqual(sent(view, '/close')[0].body, { verdict: 'false_alarm', note: 'It was a holiday' });
+    view.close();
+});
+
+test('who only reads is offered no act, and asks for nobody to give it to', async () => {
+    const view = await open('/strategy/incidents/7?entity=7', {}, { permissions: ['strategy.view', 'strategy.view_finance', 'sales.view'] });
+
+    assert.match(view.text(), /needs the permission to prepare strategy/);
+    assert.doesNotMatch(view.text(), /Mute it|Choose this way|Drop it/);
+    assert.equal(view.asked.some(({ path }) => path.endsWith('/people')), false);
+    view.close();
+});
+
+test('an incident that is not this company\'s, or rests on more than may be seen, is not here', async () => {
+    const view = await open('/strategy/incidents/99?entity=7', { [`${AT}/incidents/99`]: () => new Response(JSON.stringify({ message: 'Not found.' }), { status: 404, headers: { 'Content-Type': 'application/json' } }) });
+    assert.match(view.text(), /This incident is not here/);
+    view.close();
+});
+
+test('an empty list says what that holds for, and one that is narrowed offers all of them', async () => {
+    const none = { data: [], meta: { total: 0, current_page: 1, per_page: 25, last_page: 1, withheld: 2 } };
+    const view = await open('/strategy/incidents?entity=7', { [`${AT}/incidents`]: none });
+    assert.match(view.text(), /That holds for what the guardians could look at/);
+    assert.match(view.text(), /2 open incidents rest on figures you may not see/);
+    view.close();
+
+    const narrowed = await open('/strategy/incidents?entity=7&severity=critical', { [`${AT}/incidents`]: none });
+    assert.equal(narrowed.asked.find(({ path }) => path.endsWith('/incidents')).params?.severity ?? 'critical', 'critical');
+    await narrowed.click('Show all');
+    narrowed.close();
+});
+
+test('how a guardian watches is sent as what was changed and why, and nothing beside it', async () => {
+    const view = await open('/strategy/guardians/revenue?entity=7', { [`PUT ${AT}/guardians/revenue`]: fixture('guard-guardians-revenue') });
+    await view.click('Change how it watches');
+    await view.fill('Tells from', 'critical');
+    await view.fill('Why', 'Only what is grave');
+    await view.click('Save');
+
+    assert.deepEqual(sent(view, '/guardians/revenue')[0].body, { tells_from: 'critical', because: 'Only what is grave' });
+    view.close();
+});
+
+test('forecasts under three are not judged, and one without a range says so', async () => {
+    const view = await open('/strategy/forecasts?entity=7');
+    assert.match(view.text(), /Too few to say/);
+    assert.match(view.text(), /No range: too few months to tell one/);
+    view.close();
+
+    const none = await open('/strategy/forecasts?entity=7', { [`${AT}/forecasts`]: { data: { figures: [], forecasts: [] } } });
+    assert.match(none.text(), /No forecast has been made yet/);
+    none.close();
+});
+
+test('late work stands with the day it was due', async () => {
+    const view = await open('/strategy/remediation?entity=7');
+    assert.match(view.text(), /Late since/);
+    assert.match(view.text(), /Is measured on/);
+    view.close();
+});

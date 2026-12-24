@@ -104,6 +104,12 @@ final readonly class WhyItMoved
         return array_values(array_unique([...array_column(self::ASKS[$kind] ?? [], 0), ...isset(self::MAIN[$kind]) ? [self::MAIN[$kind][0]] : []]));
     }
 
+    /** The figure a finding of this kind is about, for whoever shows how it went over the months. */
+    public static function mainOf(string $kind): ?string
+    {
+        return self::MAIN[$kind][0] ?? [self::MARGIN => 'margin_percent', self::SUPPLY => 'receipt_on_time_rate', self::DELIVERY => 'delivery_on_time_rate'][$kind] ?? null;
+    }
+
     /** @return list<Clue> */
     public function clues(string $kind, MetricContext $context): array
     {

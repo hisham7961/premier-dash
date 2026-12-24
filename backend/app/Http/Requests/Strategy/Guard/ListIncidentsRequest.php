@@ -25,6 +25,7 @@ final class ListIncidentsRequest extends FormRequest
             'guardian' => ['sometimes', 'required', 'string', Rule::in(Guardians::ALL)],
             'severity' => ['sometimes', 'required', 'string', Rule::in(Severity::ALL)],
             'whose' => ['sometimes', 'required', 'string', Rule::in(['mine', 'nobody'])],
+            'per_page' => ['sometimes', 'required', 'integer', 'between:10,100'],
             'page' => ['sometimes', 'required', 'integer', 'min:1', 'max:1000'],
         ];
     }

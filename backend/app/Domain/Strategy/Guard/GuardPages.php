@@ -10,9 +10,9 @@ use App\Models\StrategyIncident;
 /** Where the pages of the guardians are, for whatever points at one. */
 final class GuardPages
 {
-    public const ALL = '/strategy/guard';
+    public const ALL = '/strategy/guardians';
 
-    public const INCIDENTS = '/strategy/guard/incidents';
+    public const INCIDENTS = '/strategy/incidents';
 
     public static function incident(StrategyIncident $incident): string
     {

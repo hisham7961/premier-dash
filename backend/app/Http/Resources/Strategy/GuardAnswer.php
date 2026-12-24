@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\Connected;
 use App\Domain\Strategy\Guard\Due;
@@ -149,6 +150,23 @@ final class GuardAnswer
         ];
     }
 
+    /**
+     * How the figure behind an incident went, month after month.
+     *
+     * @param  array{metric: string, of_all: bool, points: list<Figure>}|null  $course
+     * @return array<string, mixed>|null
+     */
+    public static function course(?array $course): ?array
+    {
+        return $course === null ? null : [
+            'metric' => $course['metric'], 'kind' => self::kind($course['metric']), ...self::metricName($course['metric']), 'of_all' => $course['of_all'],
+            'points' => array_map(static fn (Figure $one): array => [
+                'days' => [$one->days->startDate(), $one->days->endDate()], 'metric' => $one->metric,
+                'is_whole' => $one->days->endDate() === CarbonImmutable::parse($one->days->startDate())->endOfMonth()->toDateString(),
+            ], $course['points']),
+        ];
+    }
+
     /** @return array<string, mixed> */
     public static function remedy(StrategyRemedy $one, User $reader): array
     {
@@ -165,7 +183,7 @@ final class GuardAnswer
                 'figure' => $line['figure'], 'now' => Metric::fromKept($line['now']), 'then' => Metric::fromKept($line['then']), 'change' => Metric::fromKept($line['change']),
             ], $simulated['lines'])] : null,
             'simulated_withheld' => $simulated !== null && ! $maySee,
-            'measure' => $one->measure === null ? null : ['metric' => $one->measure, ...self::metricName($one->measure), 'better' => $one->better, 'days' => $one->measure_days, 'expected_change' => $one->expected_change === null ? null : Watching::plain((string) $one->expected_change)],
+            'measure' => $one->measure === null ? null : ['metric' => $one->measure, 'kind' => self::kind($one->measure), ...self::metricName($one->measure), 'better' => $one->better, 'days' => $one->measure_days, 'expected_change' => $one->expected_change === null ? null : Watching::plain((string) $one->expected_change)],
             'because' => $one->because, 'holder' => $one->holder === null ? null : ['id' => (int) $one->holder->id, 'name' => $one->holder->name], 'asked_by' => $one->askedBy?->name,
             'approval_id' => $one->approval_id === null ? null : (int) $one->approval_id, 'task_id' => $one->task_id === null ? null : (int) $one->task_id,
             'due_on' => $one->due_on?->toDateString(), 'is_late' => $one->state === StrategyRemedy::UNDERWAY && $one->due_on?->isBefore(now()->startOfDay()) === true,
@@ -185,7 +203,7 @@ final class GuardAnswer
         $metric = static fn (?array $kept): ?Metric => $kept === null ? null : Metric::fromKept($kept);
 
         return [
-            'id' => (int) $one->id, 'metric' => $one->metric, ...self::metricName($one->metric), 'days' => [$one->days_from->toDateString(), $one->days_to->toDateString()], 'made_on' => $one->made_on->toDateString(),
+            'id' => (int) $one->id, 'metric' => $one->metric, 'kind' => self::kind($one->metric), ...self::metricName($one->metric), 'days' => [$one->days_from->toDateString(), $one->days_to->toDateString()], 'made_on' => $one->made_on->toDateString(),
             'expected' => $metric($one->expected), 'low' => $metric($one->low), 'high' => $metric($one->high), 'past' => $metric($one->past), 'method' => $one->method,
             'months_known' => $one->observations, 'times_checked_before' => $one->folds, 'error_percent' => $one->error_percent === null ? null : Watching::plain((string) $one->error_percent),
             'state' => $one->state, 'state_said' => Said::of('strategy_guard.forecast_states.'.$one->state), 'actual' => $metric($one->actual), 'off_percent' => $one->off_percent === null ? null : Watching::plain((string) $one->off_percent), 'was_within' => $one->was_within,
@@ -218,7 +236,7 @@ final class GuardAnswer
         };
 
         return [
-            'key' => $clue['key'], 'name' => Said::of("strategy_guard.why.{$clue['key']}.name"), 'role' => $clue['role'], 'role_said' => Said::of('strategy_guard.clues.'.$clue['role']),
+            'key' => $clue['key'], 'kind' => self::kind($clue['metric']), 'name' => Said::of("strategy_guard.why.{$clue['key']}.name"), 'role' => $clue['role'], 'role_said' => Said::of('strategy_guard.clues.'.$clue['role']),
             'said' => $line === null ? null : Said::of("strategy_guard.why.{$clue['key']}.{$line}"), 'now' => Metric::fromKept($clue['now']), 'before' => Metric::fromKept($clue['before']),
             'change' => $clue['change'], 'in_points' => $clue['in_points'], 'days' => $clue['days'], 'days_before' => $clue['days_before'],
         ];
@@ -233,8 +251,14 @@ final class GuardAnswer
         return array_map(static fn (array $one): array => $one + ['text' => ChangeOfAGuardian::inWords($one, 'en'), 'text_ar' => ChangeOfAGuardian::inWords($one, 'ar')], $changes);
     }
 
+    /** What sort of figure it is. Without it a share is drawn as a count. */
+    public static function kind(string $metric): ?string
+    {
+        return MetricRegistry::has($metric) ? MetricRegistry::get($metric)->valueType : null;
+    }
+
     /** @return array{name: string, name_ar: string} */
-    private static function metricName(string $metric): array
+    public static function metricName(string $metric): array
     {
         $known = MetricRegistry::get($metric);
 

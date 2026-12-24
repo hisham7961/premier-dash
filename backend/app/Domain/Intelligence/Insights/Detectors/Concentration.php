@@ -103,7 +103,7 @@ final class Concentration implements AnswersNobody, Detector
             ],
             body: [
                 'en' => Figures::name($name).' accounts for '.$percent.'% of revenue this period.',
-                'ar' => Figures::name($name).' يمثّل '.Figures::inline(Figures::percent($percent))
+                'ar' => Figures::name($top[0]['label'] ?? 'عميل واحد').' يمثّل '.Figures::inline(Figures::percent($percent))
                     .' من إيراد هذه الفترة.',
             ],
             figures: [

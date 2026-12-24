@@ -19,6 +19,7 @@ return [
             Route::get('/', [GuardiansController::class, 'index'])->name('index');
             Route::get('guardians/{guardian}', [GuardiansController::class, 'show'])->whereIn('guardian', Guardians::ALL)->name('guardians.show');
             Route::put('guardians/{guardian}', [GuardiansController::class, 'update'])->whereIn('guardian', Guardians::ALL)->middleware($administer)->name('guardians.update');
+            Route::get('guardians/{guardian}/people', [GuardiansController::class, 'people'])->whereIn('guardian', Guardians::ALL)->middleware($administer[0])->name('guardians.people');
             Route::post('guardians/{guardian}/proposals', [GuardiansController::class, 'propose'])->whereIn('guardian', Guardians::ALL)->middleware($administer)->name('guardians.propose');
             Route::post('guardians/{guardian}/look', [GuardiansController::class, 'look'])->whereIn('guardian', Guardians::ALL)->middleware([$prepare, 'throttle:20,1'])->name('guardians.look');
             Route::post('proposals/{proposal}/dismiss', [GuardiansController::class, 'dismiss'])->whereNumber('proposal')->middleware($administer)->name('proposals.dismiss');
@@ -26,6 +27,7 @@ return [
 
             Route::get('incidents', [IncidentsController::class, 'index'])->name('incidents.index');
             Route::get('incidents/{incident}', [IncidentsController::class, 'show'])->whereNumber('incident')->name('incidents.show');
+            Route::get('incidents/{incident}/course', [IncidentsController::class, 'course'])->whereNumber('incident')->middleware('throttle:analytics')->name('incidents.course');
             Route::get('incidents/{incident}/people', [IncidentsController::class, 'people'])->whereNumber('incident')->middleware($prepare)->name('incidents.people');
 
             foreach (['take', 'snooze', 'mute', 'wake', 'close', 'judge'] as $act) {

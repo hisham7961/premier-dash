@@ -67,6 +67,44 @@ final class GuardAddressesTest extends TestCase
         $this->read('/runs/'.$run['id'])->assertOk()->assertJsonPath('data.checks.0.question', $run['checks'][0]['question']);
     }
 
+    /** Four weeks of June and the days of July, as they were sold, and nothing for whoever may not see them. */
+    #[Test]
+    public function the_figure_behind_an_incident_is_told_month_after_month(): void
+    {
+        $this->salesThatFall();
+        $this->look();
+        $found = $this->incident('sales_fall');
+        $told = $this->read('/incidents/'.$found->id.'/course')->assertOk()->assertJsonPath('data.metric', 'revenue')->assertJsonPath('data.kind', 'money')->assertJsonPath('data.of_all', false)->json('data.points');
+        $this->assertCount(13, $told);
+        $this->assertSame([['2026-07-01', '2026-07-04'], false, true], [$told[12]['days'], $told[12]['is_whole'], $told[11]['is_whole']]);
+        $this->assertSame('KWD', $told[11]['metric']['currency']);
+
+        $some = $this->letInto($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]), $this->ours);
+        $this->read('/incidents/'.$found->id.'/course', $some)->assertNotFound();
+        $this->callAs($this->insider, 'GET', $this->guardAt('/incidents/'.$found->id.'/course', $this->twoBooks))->assertNotFound();
+    }
+
+    #[Test]
+    public function a_list_is_as_long_as_was_asked_for(): void
+    {
+        foreach (['/incidents', '/remedies'] as $list) {
+            $this->read($list.'?per_page=50')->assertOk()->assertJsonPath('meta.per_page', 50);
+            $this->read($list.'?per_page=1000')->assertUnprocessable()->assertJsonValidationErrors('per_page');
+        }
+    }
+
+    #[Test]
+    public function who_can_be_told_is_everybody_who_may_see_the_company_in_the_center(): void
+    {
+        $reader = $this->letInto($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]), $this->ours);
+        $elsewhere = $this->userWith([P::STRATEGY_VIEW], []);
+        $told = array_column($this->read('/guardians/revenue/people')->assertOk()->json('data'), 'id');
+
+        $this->assertContains($reader->id, $told);
+        $this->assertNotContains($elsewhere->id, $told);
+        $this->read('/guardians/revenue/people', $reader)->assertForbidden();
+    }
+
     /** What is missing is counted and not named, and somebody else's is not there at all. */
     #[Test]
     public function what_rests_on_figures_a_reader_may_not_see_is_not_there_for_them(): void
@@ -178,7 +216,7 @@ final class GuardAddressesTest extends TestCase
         $this->look();
         $found = $this->incident('sales_fall');
         $search = $this->callAs($this->insider, 'GET', '/api/v1/strategy/companies/'.$this->ours->id.'/search?q=revenue')->assertOk()->json('data');
-        $this->assertStringContainsString('/strategy/guard/incidents/'.$found->id, (string) json_encode($search, JSON_UNESCAPED_SLASHES));
+        $this->assertStringContainsString('/strategy/incidents/'.$found->id, (string) json_encode($search, JSON_UNESCAPED_SLASHES));
 
         $days = DateRange::of(CarbonImmutable::today(), CarbonImmutable::today());
         $blind = $this->letInto($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_PREPARE], [$this->books['ours']->id]), $this->ours);
