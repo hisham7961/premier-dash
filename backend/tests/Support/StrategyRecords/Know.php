@@ -45,9 +45,9 @@ final class Know implements OneOfEach
             StrategyBrandRole::query()->create(['legal_entity_id' => $company->id, 'strategy_brand_id' => $brand->id, 'role' => 'reseller', 'stated_by' => $by->id]);
             app(OfferBook::class)->enter($company, ['kind' => 'product', 'name' => 'Invented product'], Origin::PERSON, $by);
             app(AssetBook::class)->enter($company, ['kind' => 'website', 'address' => 'https://invented.example.test/'], Origin::PERSON, $by);
-            $file = AiAttachment::query()->create([
-                'legal_entity_id' => $company->id, 'user_id' => $by->id, 'original_name' => 'invented.csv', 'disk' => 'local', 'path' => 'invented/'.$company->id, 'mime' => 'text/csv',
-                'extension' => 'csv', 'bytes' => 1, 'sha256' => hash('sha256', 'invented'.$company->id), 'company_ids' => [], 'state' => AiAttachment::EXTRACTED,
+            $file = AiAttachment::query()->forceCreate([
+                'legal_entity_id' => $company->id, 'user_id' => $by->id, 'original_name' => 'invented.csv', 'path' => 'invented/'.$company->id, 'mime' => 'text/csv',
+                'extension' => 'csv', 'kind' => 'text', 'bytes' => 1, 'sha256' => hash('sha256', 'invented'.$company->id), 'company_ids' => [], 'state' => AiAttachment::EXTRACTED,
             ]);
             StrategyEvidenceImport::query()->create([
                 'legal_entity_id' => $company->id, 'kind' => 'offers', 'ai_attachment_id' => $file->id, 'file_name' => 'invented.csv', 'file_sha256' => $file->sha256, 'brought_by' => $by->id,
