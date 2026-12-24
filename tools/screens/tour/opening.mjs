@@ -118,6 +118,8 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         const note = (kind, what, { file = null, at = null, theme = null } = {}) => faults.push({ kind, what, file: file ?? of?.file ?? null, at, theme, ...(pressed ? { pressed } : {}) });
         const ours = (path) => state === 'ordinary' || frameOf(reader, name).has(path);
 
+        // A form that somebody added a row to asks whether it may be thrown away. Whoever says yes is let go.
+        page.on('dialog', (question) => question.accept().catch(() => {}));
         page.on('console', (message) => { if (message.type() === 'error' && !/Failed to load resource|net::ERR_/.test(message.text())) note('broken', `the console says: ${message.text().slice(0, 300)}`); });
         page.on('pageerror', (error) => note('broken', `${error.name}: ${error.message.slice(0, 300)}`));
         page.on('request', (request) => {

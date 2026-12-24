@@ -42,6 +42,16 @@ final class EvidenceAnswer
     }
 
     /**
+     * Whether what a page gave is a mark for machines, `in_stock`, and no words of it. The sentence beside it says it.
+     *
+     * @param  array<string, mixed>  $source
+     */
+    private static function isAMark(array $source): bool
+    {
+        return ($source['text'] ?? null) === ($source['read_as'] ?? null) && preg_match('/^[a-z]+(_[a-z]+)+$/', (string) ($source['text'] ?? '')) === 1;
+    }
+
+    /**
      * @param  array<int, string>  $names
      * @param  array<int, string>  $addresses
      * @return array<string, mixed>
@@ -58,7 +68,7 @@ final class EvidenceAnswer
             'said' => $one->said === null ? null : Said::fromKept($one->said),
             'source' => self::source($one->kind, $source, $names),
             // Copied from a page or typed by a person, and always shown as a quotation.
-            'quote' => in_array($one->kind, [EvidenceKind::PUBLIC_OBSERVATION, EvidenceKind::STATEMENT], true) && is_string($source['text'] ?? null) ? $source['text'] : null,
+            'quote' => in_array($one->kind, [EvidenceKind::PUBLIC_OBSERVATION, EvidenceKind::STATEMENT], true) && is_string($source['text'] ?? null) && ! self::isAMark($source) ? $source['text'] : null,
             'page' => $one->kind === EvidenceKind::DOCUMENT ? $source['page'] ?? null : null,
             'address' => $one->kind === EvidenceKind::PUBLIC_OBSERVATION ? $addresses[$source['version_id'] ?? 0] ?? null : null,
             'standing' => $one->standing,
