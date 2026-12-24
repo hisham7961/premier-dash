@@ -15316,6 +15316,24 @@ export default {
                     held: 'Report kept past its end',
                 },
                 strategy: {
+                    decision: {
+                        opened: 'Decision opened',
+                        moved: 'Decision went on to another state',
+                        written: 'Decision or its options written',
+                        changed: 'Holder, day or weight of a decision changed',
+                    },
+                    inbox: {
+                        marked: 'Something in the decision center seen or put off',
+                    },
+                    board: {
+                        called: 'Board called about a decision',
+                        marked: 'Recommendation of the board marked',
+                        lesson_written: 'Lesson written down',
+                        words_kept: 'Words of a model about a meeting kept',
+                        lesson_reviewed: 'Lesson from a decision approved or retired',
+                        calibrated: 'How sure recommendations of a kind are told was changed',
+                        words_refused: 'Words of a model about a meeting turned down for their numbers',
+                    },
                     presence_place: {
                         look_asked: 'Look at a site or channel asked for',
                     },

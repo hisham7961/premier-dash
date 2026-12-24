@@ -27,7 +27,7 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
           <template v-if="fact.sentence">{{ isolateFigures(String(fact.value)) }}</template>
           <OpenableName v-else-if="fact.to" :to="fact.to"><bdi>{{ written(fact) }}</bdi></OpenableName>
           <bdi v-else :class="{ mono: fact.mono }"><template v-for="(part, index) in parts(fact)" :key="index"><wbr v-if="index > 0" />{{ part }}</template></bdi>
-          <div v-if="fact.note" class="facts__note">{{ fact.note }}</div>
+          <div v-if="fact.note" class="facts__note">{{ isolateFigures(String(fact.note)) }}</div>
         </dd>
       </div>
     </template>

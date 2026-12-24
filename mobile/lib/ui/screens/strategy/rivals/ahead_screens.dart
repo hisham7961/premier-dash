@@ -1,0 +1,1056 @@
+/// What changed at competitors, what may follow, and what somebody chose to do about it: the three lists,
+/// one change or outlook in full with what it may come to for us, and one answer from the choice to what
+/// came of it.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/formats.dart';
+import '../../../../data/strategy/rivals_repository.dart';
+import '../../../../l10n/countries.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/compliance.dart' show Signal;
+import '../../../../models/compliance_forms.dart' show figureTyped;
+import '../../../../models/forecast.dart';
+import '../../../../models/json.dart';
+import '../../../../models/metric.dart';
+import '../../../../models/papers.dart';
+import '../../../../state/app_state.dart';
+import '../../../widgets/figures.dart' show figureNotes;
+import '../../../widgets/forecast.dart';
+import '../../../widgets/metrics.dart' show MetricKind, MetricText;
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart';
+import '../../legal/compliance_pieces.dart';
+import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/asking.dart';
+import '../parts/compare.dart';
+import '../parts/figures.dart';
+import '../parts/listing.dart';
+import '../parts/record.dart';
+import '../parts/said.dart';
+import '../parts/standing_of.dart';
+import '../parts/statement.dart';
+import '../strategy_page.dart';
+import 'rival_words.dart';
+
+const _views = ['changes', 'ahead', 'answers'];
+const _dimensions = [
+  'product',
+  'price',
+  'marketing',
+  'customers',
+  'market',
+  'technology',
+  'claims',
+];
+
+class RivalChangesScreen extends StatefulWidget {
+  const RivalChangesScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.at = const {},
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final Map<String, String> at;
+
+  @override
+  State<RivalChangesScreen> createState() => _RivalChangesScreenState();
+}
+
+class _RivalChangesScreenState extends State<RivalChangesScreen> {
+  late final _link = LinkStart(widget.at);
+  late String _view = _views.contains(widget.at['view']) ? widget.at['view']! : _views.first;
+  late final String _opened = _view;
+
+  @override
+  Widget build(BuildContext context) => StrategyPage(
+    page: 'strategy.rivalsChanges',
+    auth: widget.auth,
+    filters: widget.filters,
+    regions: (context, subject) {
+      final reader = RivalReader(auth: widget.auth, filters: widget.filters, subject: subject);
+      final start = _view == _opened ? _link.of(subject) : const <String, String>{};
+
+      return [
+        ListNote(rivalSays(context, 'changes.subtitle')),
+        CenterTabs(
+          tabs: [for (final view in _views) (view, rivalSays(context, 'changes.views.$view'))],
+          value: _view,
+          onChanged: (view) => setState(() => _view = view),
+        ),
+        KeyedSubtree(
+          key: ValueKey(_view),
+          child: switch (_view) {
+            'ahead' => OutlookList(reader, start: start),
+            'answers' => _AnswerList(reader, start: start),
+            _ => ChangeList(reader, start: start),
+          },
+        ),
+      ];
+    },
+  );
+}
+
+/// What changed, the newest first: what is seen now, since when, how much it weighs and why.
+class ChangeList extends StatelessWidget {
+  const ChangeList(this.reader, {super.key, this.rival, this.start = const {}});
+
+  final RivalReader reader;
+
+  /// Of one competitor only.
+  final int? rival;
+  final Map<String, String> start;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'changes.$key', args);
+
+    return PartsBelow(spacing: 8, [
+      ListNote(t('note')),
+      CenterList(
+        title: t('title'),
+        start: start,
+        ask: (filters, page) => reader.repository.changes(filters, page, rival: rival),
+        filters: [
+          FormAsk.choice(
+            'weight',
+            t('weight'),
+            choicesOf(strings, 'weights', ['material', 'notable', 'minor']),
+          ),
+          FormAsk.choice('dimension', t('side'), choicesOf(strings, 'dimensions', _dimensions)),
+          FormAsk.day('from', t('from')),
+          FormAsk.day('to', t('to')),
+        ],
+        none: (_, {required isNarrowed}) =>
+            isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
+        row: (one) {
+          final said = sentenceOf(strings, one['said']) ?? '';
+          final day = dayOf(context, one['seen_on']);
+
+          return RowTile(
+            title: said,
+            chips: [
+              codedChip(context, one['weight'], signalOfWeight),
+              codedChip(context, one['nature'], signalOfNature),
+            ],
+            lines: [
+              switch (dayOf(context, one['was_seen_on'])) {
+                final before? => t('seenBetween', {'day': day, 'before': before}),
+                null => t('seenOn', {'day': day}),
+              },
+              sentencesOf(strings, one['because']).join(' '),
+            ],
+            children: [
+              LinkLine(
+                strings('strategy.parts.evidence.open'),
+                () => showEvidence(
+                  context,
+                  what: said,
+                  load: () => reader.repository.evidence(
+                    idOf(mapOf(one['party'])['id']),
+                    'change',
+                    one['id'],
+                  ),
+                ),
+              ),
+              if (reader.tap(context, '/strategy/changes?change=${one['id']}') case final open?)
+                LinkLine(t('effect'), open),
+            ],
+          );
+        },
+      ),
+    ]);
+  }
+}
+
+/// What may follow. Four kinds with four words, and a fifth for what is not known enough yet: they are never
+/// told in one voice.
+class OutlookList extends StatelessWidget {
+  const OutlookList(this.reader, {super.key, this.rival, this.start = const {}});
+
+  final RivalReader reader;
+  final int? rival;
+  final Map<String, String> start;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'ahead.$key', args);
+
+    return PartsBelow(spacing: 8, [
+      ListNote(t('note')),
+      CenterList(
+        title: t('title'),
+        start: start,
+        ask: (filters, page) => reader.repository.outlooks(filters, page, rival: rival),
+        filters: [
+          FormAsk.choice(
+            'kind',
+            t('kind'),
+            choicesOf(strings, 'natures', [
+              'forecast',
+              'observed_change',
+              'hypothesis',
+              'anomaly',
+              'to_watch',
+            ]),
+          ),
+          FormAsk.choice(
+            'state',
+            t('state'),
+            choicesOf(strings, 'outlook_states', ['settled', 'replaced']),
+          ),
+        ],
+        none: (_, {required isNarrowed}) =>
+            isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
+        // Asked for no state, the server leaves those out that came or were replaced.
+        notes: (_) => [rivalSays(context, 'phone.settledApart')],
+        row: (one) {
+          final kind = mapOf(one['kind'])['value'];
+          final isCurrent = mapOf(one['state'])['value'] == 'current';
+          final isToWatch = kind == 'to_watch';
+          final instead = sentencesOf(strings, one['instead']);
+
+          return RowTile(
+            title: sentenceOf(strings, one['said']) ?? '',
+            chips: [codedChip(context, one['kind'], signalOfNature)],
+            lines: [
+              t('means.$kind'),
+              if (_expected(strings, one) case final days?) t('expected', {'days': days}),
+              if (instead.isNotEmpty) t('instead', {'why': instead.join(' ')}),
+              if (isToWatch) sentencesOf(strings, one['limits']).join(' '),
+              if (!isCurrent)
+                [
+                  '${codedOf(strings, one['state']) ?? ''}.',
+                  ?dayOf(context, one['settled_on']),
+                ].join(' '),
+            ],
+            children: [
+              if (!isToWatch)
+                if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
+              if (isToWatch && isCurrent)
+                _Watch(one, reader: reader)
+              else if (reader.tap(context, '/strategy/changes?outlook=${one['id']}')
+                  case final open?)
+                LinkLine(rivalSays(context, 'changes.effect'), open),
+            ],
+          );
+        },
+      ),
+    ]);
+  }
+}
+
+/// The days something is expected on, inside a sentence.
+String? _expected(Strings strings, Json one) => one['expected_from'] == null
+    ? null
+    : daysNamed(strings, {
+        'start': one['expected_from'],
+        'end': one['expected_to'] ?? one['expected_from'],
+      });
+
+/// What is not known enough yet becomes a task for somebody, and no prediction.
+class _Watch extends StatelessWidget {
+  const _Watch(this.outlook, {required this.reader});
+
+  final Json outlook;
+  final RivalReader reader;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!reader.mayPrepare) return const SizedBox.shrink();
+    String t(String key) => rivalSays(context, 'ahead.watch.$key');
+
+    return ActBar(
+      firm: false,
+      first: actAsking(
+        t('act'),
+        title: sentenceOf(Strings.of(context), outlook['said']),
+        body: t('note'),
+        done: t('done'),
+        asks: (_) => [
+          FormAsk.day(
+            'until',
+            t('until'),
+            hint: t('untilHint'),
+            from: Formats.toBusiness(DateTime.now()),
+          ),
+        ],
+        send: (said) async {
+          await reader.repository.watch(idOf(outlook['id']), until: said['until'] as String?);
+
+          return null;
+        },
+      ),
+    );
+  }
+}
+
+Signal _signalOfAnswer(Object? state) => switch (state) {
+  'chosen' => Signal.info,
+  'carried_out' => Signal.warning,
+  'looked_at' => Signal.positive,
+  _ => Signal.none,
+};
+
+class _AnswerList extends StatelessWidget {
+  const _AnswerList(this.reader, {this.start = const {}});
+
+  final RivalReader reader;
+  final Map<String, String> start;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'answers.$key', args);
+
+    return PartsBelow(spacing: 8, [
+      ListNote(t('listNote')),
+      CenterList(
+        title: t('listTitle'),
+        start: start,
+        ask: reader.repository.answers,
+        filters: [
+          FormAsk.choice(
+            'state',
+            t('state'),
+            choicesOf(strings, 'response_states', [
+              'chosen',
+              'carried_out',
+              'looked_at',
+              'dropped',
+            ]),
+          ),
+        ],
+        none: (_, {required isNarrowed}) =>
+            isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
+        notes: (answer) => [
+          if (mapOf(answer['meta'])['withheld'] == true) strings('strategy.parts.region.withheld'),
+        ],
+        row: (one) => RowTile(
+          title: codedOf(strings, one['chosen']) ?? '',
+          chips: [codedChip(context, one['state'], _signalOfAnswer)],
+          lines: [
+            sentenceOf(strings, one['about']),
+            if (one['chosen_by'] case final String name)
+              t('chosenBy', {'name': isolated(name), 'day': dayOf(context, one['chosen_at'])}),
+            if (const {'chosen', 'carried_out'}.contains(mapOf(one['state'])['value']))
+              t('looksOn', {'day': dayOf(context, one['review_on'])}),
+          ],
+          onTap: reader.tap(context, '/strategy/changes?view=answers&response=${one['id']}'),
+          children: [if (one['because'] case final String why) QuoteText(why)],
+        ),
+      ),
+    ]);
+  }
+}
+
+/// One change or one outlook in full: what was seen or is expected, on what it rests, what it may come to for
+/// us, and what could be done. No price of ours is moved from here.
+class EffectScreen extends StatelessWidget {
+  const EffectScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.of,
+    required this.id,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// `change` or `outlook`.
+  final String of;
+  final int id;
+
+  @override
+  Widget build(BuildContext context) => StrategyPage(
+    page: 'strategy.rivalsChanges',
+    auth: auth,
+    filters: filters,
+    regions: (context, subject) => [
+      _Effect(
+        RivalReader(auth: auth, filters: filters, subject: subject),
+        of: of,
+        id: id,
+      ),
+    ],
+  );
+}
+
+class _Effect extends StatefulWidget {
+  const _Effect(this.reader, {required this.of, required this.id});
+
+  final RivalReader reader;
+  final String of;
+  final int id;
+
+  @override
+  State<_Effect> createState() => _EffectState();
+}
+
+class _EffectState extends State<_Effect> {
+  /// What somebody supposes in place of the usual cases.
+  RivalCase? _supposed;
+
+  @override
+  Widget build(BuildContext context) => RecordSection(
+    // Named by the case it is worked out for: an answer to another is never drawn under it.
+    key: ValueKey(_supposed),
+    load: () => widget.reader.repository.effect(widget.of, widget.id, suppose: _supposed),
+    builder: (context, answer) {
+      final strings = Strings.of(context);
+      String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'effect.$key', args);
+      final one = mapOf(answer['data']);
+      final law = mapOrNull(one['law']);
+
+      return PartsBelow([
+        _About(mapOf(one['about']), reader: widget.reader, of: widget.of),
+        SectionCard(
+          title: t('title'),
+          subtitle: t('note'),
+          child: PartsBelow([
+            if (mapOf(answer['meta'])['withheld'] == true) NoteBox(lines: [t('withheld')]),
+            EffectFigures(one),
+            if (listOf(one['accounts']).isNotEmpty || one['subscriptions'] != null)
+              ActBar(
+                firm: false,
+                first: _suppose(context),
+                others: [
+                  if (_supposed != null)
+                    PageAct.asking(
+                      rivalSays(context, 'phone.usual'),
+                      (_) async => setState(() => _supposed = null),
+                    ),
+                ],
+              ),
+          ]),
+        ),
+        if (law != null)
+          LawCard(
+            mapOf(law['standing']),
+            title: t('law', {
+              'country': countryName(strings, law['country']) ?? strings('strategy.parts.notKnown'),
+            }),
+            opens: (link) => widget.reader.tap(context, link),
+          ),
+        _choices(context, one),
+      ]);
+    },
+  );
+
+  /// Asked for in a sheet, and worked out by the server once it is put away.
+  PageAct _suppose(BuildContext context) => PageAct.asking(rivalSays(context, 'phone.case'), (
+    page,
+  ) async {
+    String t(String key) => rivalSays(page, 'effect.suppose.$key');
+    const ends = {'volume': (-100, 200), 'price': (-90, 200)};
+    int? typed(Object? said) => int.tryParse(figureTyped(said).replaceAll('−', '-'));
+    final case_ = await showSheet<RivalCase>(
+      page,
+      FormSheet(
+        title: rivalSays(page, 'phone.case'),
+        action: t('act'),
+        asks: (_) => [
+          FormAsk.words('volume', t('volume'), hint: t('volumeHint'), required: true),
+          FormAsk.words('price', t('price'), hint: t('priceHint')),
+        ],
+        wrong: (name, answers) {
+          if ('${answers[name] ?? ''}'.trim().isEmpty) return null;
+          final (low, high) = ends[name]!;
+          final said = typed(answers[name]);
+
+          return said != null && said >= low && said <= high
+              ? null
+              : rivalSays(page, 'phone.whole', {'from': isolated('$low'), 'to': isolated('$high')});
+        },
+        send: (answers) async =>
+            (volume: typed(answers['volume'])!, price: typed(answers['price']) ?? 0),
+      ),
+    );
+    if (case_ != null && mounted) setState(() => _supposed = case_);
+  });
+
+  /// What could be done, doing nothing first, each with what speaks against it and how one would see that it
+  /// worked. Choosing one opens a task and changes nothing by itself.
+  Widget _choices(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    String t(String key) => rivalSays(context, 'answers.$key');
+
+    return RowsCard(
+      title: t('title'),
+      note: t('note'),
+      rows: [
+        for (final choice in rowsOf(one['responses']))
+          RowTile(
+            title: sentenceOf(strings, choice['title']) ?? '',
+            lines: [sentenceOf(strings, choice['what'])],
+            children: [
+              for (final key in const ['downside', 'success'])
+                if (sentenceOf(strings, choice[key]) case final said?) FactRow(t(key), value: said),
+              if (widget.reader.mayPrepare)
+                ActBar(
+                  firm: false,
+                  first: actAsking(
+                    t('choose'),
+                    title: sentenceOf(strings, choice['title']),
+                    body: t('chooseNote'),
+                    done: t('chosen'),
+                    held: {'metric': choice['metric']},
+                    asks: (_) => [
+                      reasonAsked(strings, label: t('because')),
+                      FormAsk.words(
+                        'success',
+                        t('success'),
+                        hint: sentenceOf(strings, choice['success']),
+                        lines: 2,
+                      ),
+                      FormAsk.choice('metric', t('metric'), [
+                        for (final metric in const [
+                          'revenue',
+                          'gross_profit',
+                          'margin_percent',
+                          'qty_ordered',
+                          'recurring_revenue',
+                        ])
+                          (metric, t('metrics.$metric'), null),
+                      ], hint: t('metricHint')),
+                      FormAsk.day(
+                        'review_on',
+                        t('reviewOn'),
+                        hint: t('reviewOnHint'),
+                        required: true,
+                        from: Formats.toBusiness(DateTime.now()),
+                      ),
+                    ],
+                    send: (said) => widget.reader.repository.choose(widget.of, widget.id, {
+                      'chosen': choice['key'],
+                      ...said,
+                    }, suppose: _supposed),
+                    then: (page, answer) => widget.reader
+                        .tap(page, '/strategy/changes?view=answers&response=${mapOf(answer)['id']}')
+                        ?.call(),
+                  ),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// What was seen or is expected, on what it rests and what limits it.
+class _About extends StatelessWidget {
+  const _About(this.about, {required this.reader, required this.of});
+
+  final Json about;
+  final RivalReader reader;
+  final String of;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'effect.$key', args);
+    final isChange = of == 'change';
+    final nature = isChange ? about['nature'] : about['kind'];
+    final kind = mapOf(nature)['value'];
+    final (party, item) = (mapOf(about['party']), mapOrNull(about['item']));
+    final whose = '/strategy/competitors/${party['id']}';
+    Widget link(String name, String address) => switch (reader.tap(context, address)) {
+      final open? => LinkLine(isolated(name), open),
+      null => ProseText(isolated(name)),
+    };
+    final forecast = isChange ? null : mapOrNull(about['forecast']);
+
+    return SectionCard(
+      child: PartsBelow(spacing: 8, [
+        Semantics(
+          header: true,
+          child: ProseText(
+            sentenceOf(strings, about['said']) ?? strings('strategy.parts.notKnown'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            codedChip(context, nature, signalOfNature),
+            if (about['weight'] != null) codedChip(context, about['weight'], signalOfWeight),
+          ],
+        ),
+        link(inLanguage(strings, party['name'], party['name_ar']) ?? '', whose),
+        if (item != null) link('${item['name']}', '$whose?tab=items&item=${item['id']}'),
+        ListNote(isChange ? t('asSeen') : rivalSays(context, 'ahead.means.$kind')),
+        for (final (key, value) in [
+          if (isChange) ...[
+            ('seen', dayOf(context, about['seen_on'])),
+            ('before', dayOf(context, about['was_seen_on'])),
+          ] else ...[
+            ('expected', _expected(strings, about)),
+            ('workedOn', dayOf(context, about['worked_on'])),
+          ],
+        ])
+          if (value != null) FactRow(t(key), value: value),
+        SaidLines(
+          isChange ? about['because'] : about['limits'],
+          title: t(isChange ? 'why' : 'limitsOfIt'),
+        ),
+        SaidLines(about['instead'], title: t('instead')),
+        if (kind != 'to_watch')
+          if (mapOrNull(about['confidence']) case final sure?) ConfidenceNote(sure),
+        if (!isChange && kind == 'to_watch' && mapOf(about['state'])['value'] == 'current')
+          _Watch(about, reader: reader),
+        if (forecast != null) _forecast(context, forecast),
+      ]),
+    );
+  }
+
+  Widget _forecast(BuildContext context, Json said) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'effect.$key', args);
+    final currency = mapOf(about['basis'])['currency'] as String?;
+    final (history, points) = (rowsOf(said['history']), rowsOf(said['points']));
+    if (history.isEmpty || points.isEmpty) return const SizedBox.shrink();
+    final accuracy = mapOf(said['accuracy']);
+    final method = mapOf(said['method_label']);
+    // What it is read at, and never more places than the server worked with.
+    final places = [for (final one in points) placesOf(one['value'])]
+        .reduce((one, other) => one > other ? one : other);
+    String amount(Object? value) =>
+        moneyOf({'amount': value, 'currency': currency, 'decimals': places.clamp(2, 4)}) ?? '';
+
+    return PartsBelow(spacing: 6, [
+      Text(t('chart'), style: Theme.of(context).textTheme.titleSmall),
+      ExcludeSemantics(
+        child: ForecastChart(
+          forecast: Forecast(
+            history: [for (final one in history) ForecastHistoryPoint.from(one)],
+            projection: Projection(
+              available: true,
+              points: [for (final one in points) ForecastPoint.from(one)],
+            ),
+            grain: '${said['grain'] ?? 'month'}',
+            currency: currency,
+            currencyDecimals: places.clamp(2, 4),
+          ),
+        ),
+      ),
+      // Every month ahead with its figure and its range: nothing is read from the picture alone.
+      for (final one in points)
+        FactRow(
+          formatsOf(context).bucket('${one['bucket']}', '${said['grain'] ?? 'month'}'),
+          value: one['lower'] == null || one['upper'] == null
+              ? amount(one['value'])
+              : '${amount(one['value'])} (${strings('strategy.parts.figure.between', {'from': amount(one['lower']), 'to': amount(one['upper'])})})',
+        ),
+      for (final line in [
+        t('method', {
+          'method': inLanguage(strings, method['en'], method['ar']),
+          'n': countOf(context, said['sample']),
+          'ahead': countOf(context, said['horizon']),
+        }),
+        accuracy['mape'] == null
+            ? t('noError')
+            : t('error', {
+                'share': distanceOf(accuracy['mape']),
+                'n': countOf(context, accuracy['buckets_scored']),
+              }),
+        t(points.every((one) => one['lower'] == null) ? 'noRange' : 'range'),
+      ])
+        ProseText(line, style: small),
+    ]);
+  }
+}
+
+/// What it may come to for us: where our price stands beside theirs, and our own figures in several cases. The
+/// cases are assumptions and stand under that word. A figure somebody may not read is not there, and one that
+/// nobody has says so.
+class EffectFigures extends StatelessWidget {
+  const EffectFigures(this.effect, {super.key});
+
+  /// As `RivalAnswer::effect` gives it, of today or as it was kept.
+  final Json effect;
+
+  static const _now = [
+    ('revenue', MetricKind.money),
+    ('gross_profit', MetricKind.money),
+    ('margin_percent', MetricKind.percent),
+    ('quantity', MetricKind.count),
+    ('stock', MetricKind.count),
+    ('stock_cover_days', MetricKind.count),
+  ];
+  static const _inACase = [
+    ('revenue', MetricKind.money),
+    ('revenue_change', MetricKind.money),
+    ('gross_profit', MetricKind.money),
+    ('margin_percent', MetricKind.percent),
+    ('stock_cover_days', MetricKind.count),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'effect.$key', args);
+    if (sentenceOf(strings, effect['why_none']) case final why?) return ProseText(why);
+
+    final (offer, match) = (mapOf(effect['offer']), mapOrNull(effect['match']));
+    final position = mapOf(effect['position']);
+    final (now, after) = (mapOrNull(position['now']), mapOrNull(position['after']));
+    final small = Theme.of(context).textTheme.bodySmall;
+    final subscriptions = mapOrNull(effect['subscriptions']);
+
+    return PartsBelow([
+      PartsBelow(spacing: 2, [
+        FactRow(
+          t('offer'),
+          value: isolated(inLanguage(strings, offer['name'], offer['name_ar']) ?? ''),
+        ),
+        if (match != null)
+          ProseText(
+            '${rivalSays(context, 'words.verdicts.${match['verdict']}')}. '
+            '${rivalSays(context, 'words.match_states.${match['state']}')}',
+            style: small,
+          ),
+        FactRow(
+          t('now'),
+          value:
+              _beside(context, now) ??
+              sentenceOf(strings, position['why_none']) ??
+              strings('strategy.parts.notKnown'),
+        ),
+        if (codedOf(strings, now?['basis']) case final basis?) ProseText(basis, style: small),
+        if (_beside(context, after) case final told?) ...[
+          FactRow(t('after'), value: told),
+          ProseText(t('afterNote'), style: small),
+        ],
+      ]),
+      for (final one in rowsOf(effect['accounts']))
+        _block(
+          context,
+          name: one['name'] as String?,
+          now: [
+            for (final (key, kind) in _now)
+              if (mapOf(one['now']).containsKey(key)) (key, kind, mapOf(one['now'])[key]),
+          ],
+          kinds: _inACase,
+          cases: rowsOf(one['cases']),
+        ),
+      if (subscriptions != null)
+        _block(
+          context,
+          note: subscriptions['of_all_plans'],
+          now: [
+            ('recurring_revenue', MetricKind.money, subscriptions['recurring_revenue']),
+            ('active', MetricKind.count, subscriptions['active']),
+          ],
+          kinds: const [('recurring_revenue', MetricKind.money)],
+          cases: rowsOf(subscriptions['cases']),
+        ),
+      SaidLines(effect['limits'], title: t('limits')),
+    ]);
+  }
+
+  static String? _beside(BuildContext context, Json? pair) => pair == null
+      ? null
+      : rivalSays(context, 'effect.beside', {
+          'ours': moneyOf(pair['ours']),
+          'theirs': moneyOf(pair['theirs']),
+          'way': rivalSays(context, 'compare.${wayOf(pair['percent'])}', {
+            'share': distanceOf(pair['percent']),
+          }),
+        });
+
+  Widget _block(
+    BuildContext context, {
+    String? name,
+    Object? note,
+    required List<(String, MetricKind, Object?)> now,
+    required List<(String, MetricKind)> kinds,
+    required List<Json> cases,
+  }) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context).textTheme;
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'effect.$key', args);
+    String part(String key, Object? percent) => switch (shareOf(percent) ?? 0) {
+      0 => t('case.${key}Same'),
+      final moved => t('case.$key${moved < 0 ? 'Down' : 'Up'}', {'share': distanceOf(percent)}),
+    };
+    final notes = figureNotes(
+      [
+        for (final (key, _, metric) in now) (t('figures.$key'), Metric.from(metric)),
+        for (final one in cases)
+          for (final (key, _) in kinds)
+            if (one.containsKey(key)) (t('figures.$key'), Metric.from(one[key])),
+      ],
+      strings,
+      basis: true,
+    );
+
+    return PartsBelow(spacing: 8, [
+      Text(name == null ? t('ofAll') : t('of', {'name': isolated(name)}), style: theme.titleSmall),
+      if (daysNamed(strings, effect['days']) case final days?)
+        ProseText(t('days', {'days': days}), style: theme.bodySmall),
+      SaidLines(note),
+      for (final (key, kind, metric) in now)
+        FigureRow(
+          start: Text(t('figures.$key'), style: theme.bodySmall),
+          end: MetricText(Metric.from(metric), kind: kind, strong: true),
+        ),
+      if (cases.isNotEmpty) ...[
+        Text(t('cases'), style: theme.titleSmall),
+        CompareCards(
+          items: [
+            for (final one in cases)
+              Compared(
+                title: [
+                  part('volume', one['volume']),
+                  if ((shareOf(one['price']) ?? 0) != 0) part('price', one['price']),
+                ].join('. '),
+                subtitle: t('case.title'),
+                lines: [
+                  for (final (key, kind) in kinds)
+                    if (one.containsKey(key))
+                      ComparedLine(
+                        t('figures.$key'),
+                        value: MetricText(
+                          Metric.from(one[key]),
+                          kind: kind,
+                          signed: key.endsWith('_change'),
+                        ),
+                      ),
+                ],
+              ),
+          ],
+        ),
+      ],
+      SaidLines([
+        for (final note in notes)
+          note.all ? note.text : '${beside(strings, note.labels.toSet())}: ${note.text}',
+      ], isQuiet: true),
+    ]);
+  }
+}
+
+/// One answer from the choice to what came of it. What was expected on the day it was chosen stays as it was.
+class RivalAnswerScreen extends StatelessWidget {
+  const RivalAnswerScreen({super.key, required this.auth, required this.filters, required this.id});
+
+  final AuthController auth;
+  final FiltersController filters;
+  final int id;
+
+  static const _steps = ['chosen', 'carried_out', 'looked_at'];
+
+  @override
+  Widget build(BuildContext context) => StrategyPage(
+    page: 'strategy.rivalsChanges',
+    auth: auth,
+    filters: filters,
+    regions: (context, subject) {
+      final reader = RivalReader(auth: auth, filters: filters, subject: subject);
+
+      return [
+        RecordSection(
+          load: () => reader.repository.answer(id),
+          builder: (context, one) => PartsBelow(_parts(context, reader, one)),
+        ),
+      ];
+    },
+  );
+
+  List<Widget> _parts(BuildContext context, RivalReader reader, Json one) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'answers.$key', args);
+    final state = '${mapOf(one['state'])['value']}';
+    final about = reader.tap(
+      context,
+      one['change_id'] == null
+          ? '/strategy/changes?outlook=${one['outlook_id']}'
+          : '/strategy/changes?change=${one['change_id']}',
+    );
+    final said = sentenceOf(strings, one['about']);
+    String? words(Object? value) => value is String && value.isNotEmpty ? isolated(value) : null;
+    String? who(Object? name, Object? day) =>
+        day == null ? null : beside(strings, [words(name), dayOf(context, day)]);
+    final tasks = rowsOf(one['tasks']);
+
+    return [
+      SectionCard(
+        title: codedOf(strings, one['chosen']),
+        child: PartsBelow(spacing: 4, [
+          StageBar(
+            steps: [for (final step in _steps) rivalSays(context, 'words.response_states.$step')],
+            at: state == 'dropped' ? 0 : _steps.indexOf(state).clamp(0, _steps.length - 1),
+            isStopped: state == 'dropped',
+          ),
+          if (state == 'dropped')
+            Wrap(children: [codedChip(context, one['state'], _signalOfAnswer)]),
+          Text(t('about'), style: Theme.of(context).textTheme.bodySmall),
+          // What it was about can have been replaced since. The answer stands.
+          if (said == null)
+            ProseText(strings('strategy.parts.notKnown'))
+          else if (about != null)
+            LinkLine(said, about)
+          else
+            ProseText(said),
+          for (final (key, value) in [
+            ('because', words(one['because'])),
+            ('success', words(one['success'])),
+            ('metric', one['metric'] == null ? t('noMetric') : t('metrics.${one['metric']}')),
+            ('chosenOn', who(one['chosen_by'], one['chosen_at'])),
+            ('reviewOn', dayOf(context, one['review_on'])),
+            ('carriedOut', who(one['carried_out_by'], one['carried_out_on'])),
+            ('whatWasDone', words(one['carried_out_note'])),
+            ('lookedAt', who(one['looked_at_by'], one['looked_at_on'])),
+            ('lesson', words(one['lesson'])),
+          ])
+            if (value != null) FactRow(t(key), value: value),
+          if (reader.mayPrepare) ..._acts(context, reader, state),
+        ]),
+      ),
+      if (mapOrNull(one['outcome']) case final outcome?) _outcome(context, outcome),
+      if (tasks.isNotEmpty)
+        RowsCard(
+          title: t('tasks'),
+          rows: [
+            for (final task in tasks)
+              RowTile(
+                title: isolated('${task['title']}'),
+                lines: [
+                  if (dayOf(context, task['target_on']) case final day?) t('dueOn', {'day': day}),
+                ],
+              ),
+          ],
+        ),
+      if (one['effect_is_withheld'] == true) NoteBox(lines: [t('effectWithheld')]),
+      if (mapOrNull(one['effect']) case final effect?)
+        Card(
+          child: Folded(title: t('then'), children: [EffectFigures(effect)]),
+        ),
+    ];
+  }
+
+  List<Widget> _acts(BuildContext context, RivalReader reader, String state) {
+    String t(String key) => rivalSays(context, 'answers.$key');
+    PageAct move(
+      String to,
+      String label,
+      String note,
+      List<FormAsk> asks, {
+      bool danger = false,
+      Json held = const {},
+    }) => actAsking(
+      t(label),
+      body: t(note),
+      danger: danger,
+      held: held,
+      asks: (_) => asks,
+      send: (said) async {
+        await reader.repository.move(id, to, said);
+
+        return null;
+      },
+    );
+    FormAsk lesson(String label, [String? hint]) => FormAsk.words(
+      'lesson',
+      t(label),
+      hint: hint == null ? null : t(hint),
+      required: true,
+      lines: 3,
+    );
+
+    return switch (state) {
+      'chosen' => [
+        ActBar(
+          first: move(
+            'carried_out',
+            'carry',
+            'carryNote',
+            [
+              FormAsk.day(
+                'on',
+                t('carriedOn'),
+                required: true,
+                to: Formats.toBusiness(DateTime.now()),
+              ),
+              FormAsk.words('note', t('whatWasDone'), lines: 3),
+            ],
+            held: {'on': isoDay(DateTime.now())},
+          ),
+          others: [
+            move('dropped', 'drop', 'dropNote', [lesson('whyDropped')], danger: true),
+          ],
+        ),
+      ],
+      'carried_out' => [
+        ActBar(first: move('looked_at', 'look', 'lookNote', [lesson('lesson', 'lessonHint')])),
+      ],
+      _ => const [],
+    };
+  }
+
+  Widget _outcome(BuildContext context, Json outcome) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'answers.$key', args);
+    final why = sentenceOf(strings, outcome['why_none']);
+    final spans = mapOf(outcome['spans']);
+    final kind = switch (outcome['metric']) {
+      'margin_percent' => MetricKind.percent,
+      'qty_ordered' => MetricKind.count,
+      _ => MetricKind.money,
+    };
+    final accounts = rowsOf(outcome['accounts']);
+
+    return RowsCard(
+      title: t('outcome'),
+      note: why == null
+          ? t('outcomeOf', {
+              'metric': t('metrics.${outcome['metric']}'),
+              'before': daysNamed(strings, spans['before']),
+              'after': daysNamed(strings, spans['after']),
+            })
+          : null,
+      empty: why,
+      rows: [
+        if (why == null)
+          for (final one in accounts)
+            RowTile(
+              title: one['name'] == null ? t('allTogether') : isolated('${one['name']}'),
+              children: [
+                for (final (key, label, kind) in [
+                  ('before', 'before', kind),
+                  ('after', 'after', kind),
+                  ('percent', 'moved', MetricKind.percent),
+                ])
+                  FactRow(
+                    t(label),
+                    child: MetricText(Metric.from(one[key]), kind: kind, signed: key == 'percent'),
+                  ),
+                SaidLines([
+                  for (final note in figureNotes(
+                    [
+                      for (final key in const ['before', 'after', 'percent'])
+                        (t(key == 'percent' ? 'moved' : key), Metric.from(one[key])),
+                    ],
+                    strings,
+                    basis: true,
+                  ))
+                    note.text,
+                ], isQuiet: true),
+              ],
+            ),
+      ],
+      foot: [
+        if (sentencesOf(strings, outcome['said']).isNotEmpty)
+          Padding(padding: const EdgeInsets.all(16), child: SaidLines(outcome['said'])),
+      ],
+    );
+  }
+}

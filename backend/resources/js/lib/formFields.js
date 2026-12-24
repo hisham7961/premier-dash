@@ -20,7 +20,7 @@
  * | `several` | any number of `options` |
  * | `words` | any number of words, those in `options` suggested |
  * | `pick` | one record found by typing: `search(words)` asks the server; `options` names the one held |
- * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
+ * | `rows` | the same few fields (`of`) over again, `add` being what the button says. One is open at first; with `startsEmpty` none is |
  * | `file` | one file, of the kinds `accept` names |
  * | `kept` | nothing: what a row is known by, sent back as it was read. A row with nothing else in it is none |
  */
@@ -66,7 +66,7 @@ export function openWith(fields, held = {}) {
 
     for (const field of fields) {
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach((key) => put(key, ''));
-        else if (field.type === 'rows') values[field.key] = (held[field.key]?.length ? held[field.key] : [{}]).map((row) => openWith(field.of, row));
+        else if (field.type === 'rows') values[field.key] = (held[field.key]?.length || field.startsEmpty ? held[field.key] ?? [] : [{}]).map((row) => openWith(field.of, row));
         else if (boxed[field.type] && !unsaid(held[field.key])) values[field.key] = boxed[field.type](held[field.key]);
         else put(field.key, field.start ?? empty(field));
 

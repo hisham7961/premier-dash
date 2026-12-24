@@ -153,6 +153,8 @@ column by column. The page on the phone says so where somebody would look for it
 | Sources and research | Setting up a search service with its key, price and limits; entering a list of one's own | A key is copied out of the contract with the service, and an address out of a browser |
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
+| Competitors | Entering what one saw oneself: an item, a price with its terms, a campaign, a claim or a rating | Eight to twelve fields that are copied from a page or a receipt beside them. Everything else, the terms their prices are read by and the pages that are followed included, is on both |
+| One channel | Bringing the statistics of the account: figures or comments | The table is exported from the account on a computer and is a file there. What came of each table that was brought is on both |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
 | One guardian | What it looks for: how sensitive it is, its days, the questions it leaves out and their limits | Every limit is weighed against the usual one beside it. How it watches, a look now and the change the center suggests are on the phone |
 | Plans, one plan | Beginning a plan and writing it: its frame, themes, goals, work, calculation, assumptions and risks; linking a record to a part of it | Parts that are weighed against one another, up to twenty fields each. A draft out of a question, a new version, handing in, approving, refusing, taking back, leaving and ending, a step, a count, a task and setting a review aside are on the phone |
@@ -161,6 +163,10 @@ column by column. The page on the phone says so where somebody would look for it
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
 addresses are confirmed, refused, archived and brought back on both.
+
+Nothing of research, finds, watchlists and coverage stays on the web. On the phone research is asked for on a sheet and
+its words are shown on the page before anything leaves, what is followed stands with now and before under each other,
+and research that is under way is read again only while its page is the one in view.
 
 From the settings of the center the web also leads to the companies and their books and to the providers of AI.
 Both are set up on the web alone, as before.
