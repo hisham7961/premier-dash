@@ -113,6 +113,7 @@ On 24 December 2026, once and slowly, from a machine that reaches the web throug
 | A feed of links (Hacker News), a feed of posts (W3C) | Read, with their entries as facts |
 | A page of an app store (Apple) | Read: 15 facts out of its structured data |
 | A shop made for practice (books.toscrape.com) | Read and followed along its list. No facts: it marks no prices |
+| A page of a product made for practice (web-scraping.dev) | Read: 11 facts out of its structured data, with its name and rating |
 | A page written by a script (quotes.toscrape.com/js) | Told as one that needs a browser, and read in the browser with its cell: 10 quotes, 8 requests, 2 of them refused, 2.5 seconds |
 | GOV.UK, followed along two lists | Read |
 | Open searches of GOV.UK, the Federal Register and WordPress News | 20, 7 and 10 hits |
