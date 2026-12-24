@@ -53,7 +53,7 @@ class StrategyDecision extends Model
 
     protected function casts(): array
     {
-        return ['asked' => 'array', 'origin' => 'array', 'look_again' => 'array', 'waits' => 'array', 'decide_by' => 'immutable_date', 'deferred_until' => 'immutable_date', 'began_on' => 'immutable_date', 'closed_on' => 'immutable_date', 'looked_again_at' => 'immutable_datetime'];
+        return ['ai_conversation_id' => 'integer', 'conversation_gone_at' => 'immutable_datetime', 'asked' => 'array', 'origin' => 'array', 'look_again' => 'array', 'waits' => 'array', 'decide_by' => 'immutable_date', 'deferred_until' => 'immutable_date', 'began_on' => 'immutable_date', 'closed_on' => 'immutable_date', 'looked_again_at' => 'immutable_datetime'];
     }
 
     /** @return HasMany<StrategyDecisionVersion, $this> */

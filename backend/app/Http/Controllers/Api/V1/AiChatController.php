@@ -15,16 +15,20 @@ use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\AskedTurn;
 use App\Domain\Ai\Chat\Conversations;
+use App\Domain\Ai\Chat\ConversationsKept;
 use App\Domain\Ai\Chat\Intents;
 use App\Domain\Ai\Chat\ReadScope;
+use App\Domain\Ai\Chat\StillAnswering;
 use App\Domain\Ai\Chat\SubjectRefused;
 use App\Domain\Ai\Chat\Subjects;
+use App\Domain\Ai\Chat\Threads;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Voice\RecordingRefused;
 use App\Domain\Ai\Voice\Recordings;
 use App\Domain\Support\Redactor;
 use App\Http\Controllers\Controller;
+use App\Http\Support\Refusal;
 use App\Http\Support\StoredFile;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
@@ -64,6 +68,8 @@ class AiChatController extends Controller
 
     public function __construct(
         private readonly Conversations $conversations,
+        private readonly Threads $threads,
+        private readonly ConversationsKept $kept,
         private readonly CompanyContext $companies,
         private readonly Attachments $attachments,
         private readonly Recordings $recordings,
@@ -91,11 +97,18 @@ class AiChatController extends Controller
             ->limit(100)
             ->get();
 
+        $needed = $this->kept->days() === null ? [] : ConversationsKept::neededFor($rows->modelKeys());
+
         return response()->json([
             'data' => $rows->map(
-                fn (AiConversation $row): array => $this->summary($row, $allowed),
+                fn (AiConversation $row): array => [
+                    ...$this->summary($row, $allowed),
+                    // The day it goes if nobody writes in it again, and what keeps it beyond that.
+                    'goes_on' => $this->kept->goesOn($row),
+                    'needed_for' => $needed[(int) $row->id] ?? null,
+                ],
             )->all(),
-            'meta' => ['total' => $rows->count(), 'archived' => $request->boolean('archived')],
+            'meta' => ['total' => $rows->count(), 'archived' => $request->boolean('archived'), 'kept_days' => $this->kept->days()],
         ]);
     }
 
@@ -186,6 +199,8 @@ class AiChatController extends Controller
             // integers from a client says nothing about whose files they are.
             'attachment_ids' => ['sometimes', 'array', 'max:'.Limits::perQuestion()],
             'attachment_ids.*' => ['integer'],
+            // Said by a reader who began another on purpose while the first answer was still coming.
+            'apart' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
@@ -230,7 +245,8 @@ class AiChatController extends Controller
 
         $conversation = isset($validated['conversation_id'])
             ? $this->mine($request, AiConversation::query()->findOrFail($validated['conversation_id']))
-            : $this->conversations->start($user, $companies, $locale);
+            : $this->threads->begin($user, $companies, $about, $locale, (bool) ($validated['apart'] ?? false));
+        $wasThere = ! $conversation->wasRecentlyCreated && ! isset($validated['conversation_id']);
 
         try {
             // Ownership, conversation and today's company scope, all re-checked here. A file
@@ -251,21 +267,30 @@ class AiChatController extends Controller
         // with the sales of whichever company happens to be chosen at the top of the page.
         $others = $about?->legalEntityId === null ? [] : array_values(array_diff($companies->ids(), $about->companyIds));
 
-        $turn = $companies->runWithout($others, fn (): AskedTurn => $this->conversations->ask(
-            $user,
-            $companies,
-            $conversation,
-            $question,
-            $locale,
-            (string) ($validated['profile'] ?? 'chat'),
-            $attached,
-            $about,
-            $inView,
-        ));
+        try {
+            $turn = $companies->runWithout($others, fn (): AskedTurn => $this->threads->inTurn(
+                $conversation, $companies, $question, $about, array_map(static fn (AiAttachment $file): int => (int) $file->id, $attached), $inView,
+                fn (): AskedTurn => $this->conversations->ask(
+                    $user,
+                    $companies,
+                    $conversation->refresh(),
+                    $question,
+                    $locale,
+                    (string) ($validated['profile'] ?? 'chat'),
+                    $attached,
+                    $about,
+                    $inView,
+                ),
+            ));
+        } catch (StillAnswering) {
+            return Refusal::because(['still_answering'], 'ai_conversations', 409);
+        }
 
         return response()->json([
             'data' => [
                 'conversation' => $this->summary($conversation->fresh(), $companies->ids()),
+                // It went into a conversation the client did not name, whose turns it may not have on the screen.
+                'joined' => $wasThere,
                 // Both halves of the exchange. The question is the server's record of it, so
                 // the client draws the subject that was actually resolved and the wording that
                 // was actually sent, rather than the text it happened to have locally.

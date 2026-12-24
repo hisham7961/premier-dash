@@ -287,6 +287,15 @@ Schedule::command('premier:grade-correspondence')
     ->onOneServer()
     ->description('Grade again the letters from authorities that still wait for an answer, now that a day has passed');
 
+// What was said with the assistant, where somebody set how long that is kept. Without a period it does nothing.
+Schedule::command('premier:prune-conversations')
+    ->dailyAt('02:40')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('prune-conversations')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Delete conversations with the assistant past the period that was set for them');
+
 Schedule::command('premier:prune-notifications')
     ->dailyAt('02:45')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

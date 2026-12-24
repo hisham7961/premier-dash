@@ -72,7 +72,7 @@ final class OfficeAnswer
         $reports = ReportExport::query()->whereKey($meeting->reports)->where('user_id', $reader->id)->orderBy('id')->get();
 
         return [
-            'id' => (int) $meeting->id, 'brief_id' => (int) $meeting->brief_id, 'language' => $meeting->language, 'conversation_id' => $meeting->ai_conversation_id,
+            'id' => (int) $meeting->id, 'brief_id' => (int) $meeting->brief_id, 'language' => $meeting->language, 'conversation_id' => $meeting->ai_conversation_id, 'conversation_gone_at' => $meeting->conversation_gone_at?->toIso8601String(),
             'opened_at' => $meeting->opened_at->toIso8601String(), 'ended_at' => $meeting->ended_at?->toIso8601String(),
             // The files themselves are opened where every file is, and judged there again.
             'reports' => $reports->map(static function (ReportExport $one): array {
