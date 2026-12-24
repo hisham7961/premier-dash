@@ -133,10 +133,12 @@ mixin _Asks<T, W extends StatefulWidget> on State<W>, FollowsReading<W> {
     _result = Loadable<T>();
   }
 
-  /// Asks again. The last answer stays on screen meanwhile where it answers the same question.
+  /// Asks again. The last answer stays on screen meanwhile where it answers the same question, and
+  /// afterwards as well where [unless] holds by the time the new one is here.
   @override
-  Future<void> refresh() async {
+  Future<void> refresh({bool Function()? unless}) async {
     final generation = ++_generation;
+    final before = _result;
     final another = asksAnother();
     final narrowed = narrowing;
     setState(() {
@@ -147,17 +149,18 @@ mixin _Asks<T, W extends StatefulWidget> on State<W>, FollowsReading<W> {
     try {
       final value = await ask();
       if (!mounted || generation != _generation) return;
+      if (_result.hasValue && !_isEarlier && (unless?.call() ?? false)) {
+        setState(() => _result = before.isLoading ? before.ready(before.value as T) : before);
+        return;
+      }
       setState(() {
         _result = _result.ready(value);
         _isEarlier = false;
       });
       answered(value);
-    } on ApiException catch (cause) {
-      if (!mounted || generation != _generation) return;
-      _hasFailed(cause);
     } catch (cause) {
       if (!mounted || generation != _generation) return;
-      _hasFailed(ApiException(status: 500, code: 'client', message: '$cause'));
+      _hasFailed(refusalIn(cause) ?? ApiException(status: 500, code: 'client', message: '$cause'));
     }
   }
 

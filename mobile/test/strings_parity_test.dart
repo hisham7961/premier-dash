@@ -150,11 +150,11 @@ void main() {
   });
 
   test('every Arabic key has an English sentence, or is a shape English does not have', () {
-    // Arabic counts in four shapes. `Zero`, `Two` and `Few` are grammatical categories
+    // Arabic counts in six shapes. `Zero`, `Two`, `Few` and `Many` are grammatical categories
     // English simply does not have — "لا عملاء" rather than "0 عميل" — so an Arabic-only key
     // with one of those suffixes is correct, provided the base key it varies exists in both.
     // Anything else would print an English sentence to an Arabic reader, or a bare key.
-    const arabicOnlyShapes = ['Zero', 'Two', 'Few'];
+    const arabicOnlyShapes = ['Zero', 'Two', 'Few', 'Many'];
 
     final unexplained = <String>[];
     for (final key in arabic.difference(english)) {

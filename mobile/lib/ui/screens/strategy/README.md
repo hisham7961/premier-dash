@@ -65,14 +65,23 @@ that are open are asked for again before anything is drawn.
 | `parts/said.dart` | `SaidLines`, `StandingChip`, `SeverityChip`, `ConfidenceNote`, `Freshness` (`stale` as the server sends it), `Coverage`; `RegionNotes` and `nothingHere` for what is withheld, old or empty; `pointsText`, `shareText`, `valueText` |
 | `parts/facts.dart` | `FactValue`: one fact in one place, or that it is not known and why |
 | `parts/statement.dart` | `StatementTile` over facts, `EvidenceList` over `{rows, withheld}`, `showEvidence` asks for it in a sheet, `GapsNote` |
+| `parts/asking.dart` | `actAsking`: an act told something first, sent once; `CenterReader`: what somebody may do and open; `LinkStart` |
+| `parts/words.dart` | A coded value, a day and a count as text, `codedChip`, `PartsBelow`, `ListNote` |
+| `parts/law_link.dart` | `LawQuestion`: the way to the compliance center, and where a question was taken up there |
 | `parts/listing.dart` | `CenterList`: a list that is searched, narrowed and read by page; `CenterTabs` |
 | `parts/record.dart` | `RecordSection`: one record, or that it is not here |
+| `parts/told.dart` | `FiguresOf`: figures under one another and why one is missing; days, moments, counts and shares as text |
+| `parts/asked_acts.dart` | `pressAct` and `askAct`: a button that sends once, or asks in a sheet first; `doneOrReadAgain` reads the page again where the server refuses because something changed; `noteAsk` |
 | `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
 | `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
 | `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies. `daysTold` is a line of its own, `daysNamed` stands inside a sentence ("About {days}") |
 | `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |
 | `parts/compare.dart` | `CompareCards`: a card for each, swiped; `ComparedLine.fact` for a fact of the server |
 | `parts/charts.dart` | `ScatterField` and `StepMatrix`, each with its list. An axis is a `ScatterAxis` and says how far it runs |
+| `parts/project.dart` | `ProjectFigures`: what a plan comes to, a card for each case, with its notes and what would change it most; `ProjectCash`: its cash month by month, with a sentence that says where it is lowest; `amountSaid` |
+| `parts/coded.dart` | `CodedWords`: the words of one piece and how the server's values, names, days and sums are said in them. The desk of a piece extends it |
+| `parts/decide.dart` | `askingAct`: a decision that asks first, with a reason where one is kept. After a refusal the page is read again |
+| `parts/narrowed.dart` | `NarrowedAnswer`: one answer that is searched and narrowed and is no list by page, as a comparison or a board |
 
 Answers are read as they come: a sentence is `{text, text_ar}` and goes to `sentenceOf` or `SaidLines`, a number may be a
 text and goes to `shareOf`, and `kind` of a figure says how it is written.

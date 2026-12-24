@@ -432,19 +432,23 @@ class PagedRows extends StatefulWidget {
   final Widget? empty;
 
   @override
-  State<PagedRows> createState() => _PagedRowsState();
+  State<PagedRows> createState() => PagedRowsState();
 }
 
-class _PagedRowsState extends State<PagedRows> with Acts {
+class PagedRowsState extends State<PagedRows> with Acts {
   late List<Json> _rows = rowsOf(widget.first['data']);
   late int _page = _of('current_page');
+
+  /// Whether somebody has gone on past the first page, or is on the way. What reads the list again of
+  /// its own accord leaves it alone then: it would take these rows away.
+  bool get isReadOn => busy || _page > _of('current_page');
 
   int _of(String name) => (mapOf(widget.first['meta'])[name] as num?)?.toInt() ?? 1;
 
   @override
-  void didUpdateWidget(PagedRows old) {
-    super.didUpdateWidget(old);
-    if (identical(old.first, widget.first)) return;
+  void didUpdateWidget(PagedRows oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.first, widget.first)) return;
     _rows = rowsOf(widget.first['data']);
     _page = _of('current_page');
   }

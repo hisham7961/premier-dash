@@ -8,6 +8,7 @@ import '../../../core/api_client.dart';
 import '../../../core/formats.dart';
 import '../../../data/file_source.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
@@ -113,7 +114,9 @@ mixin Acts<W extends StatefulWidget> on State<W> {
       await work();
 
       return true;
-    } on ApiException catch (cause) {
+    } catch (thrown) {
+      final cause = refusalIn(thrown);
+      if (cause == null) rethrow;
       if (mounted) {
         setState(() {
           refusals = explain(cause);
@@ -844,6 +847,8 @@ class FormAsk {
   /// Answered with one of [choices], which can be none for now.
   bool get isChoice => _kind == _Asks.choice;
 
+  bool _offers(Object answer) => choices.any((one) => one.$1 == '$answer');
+
   /// This question, as a field that holds [value].
   Widget field(Object? value, ValueChanged<Object?> onChanged, {String? error}) => switch (_kind) {
     _Asks.words => WordsField(
@@ -962,12 +967,36 @@ class _FormSheetState extends State<FormSheet> with Acts {
   /// Something was answered here that putting the sheet away would lose.
   bool _changed = false;
 
-  String? _error(FormAsk ask) {
+  /// What stands in the box: an answer that its list no longer offers is none. What is on record and
+  /// was never on the list stays as it is.
+  Object? _standing(FormAsk ask) {
     final answer = _answers[ask.name];
+    if (!ask.isChoice || answer == null || ask._offers(answer)) return answer;
+    if (answer != widget.held[ask.name]) return null;
+    final opened = widget
+        .asks({..._answers, ...widget.held})
+        .where((one) => one.isChoice && one.name == ask.name);
+
+    return opened.any((one) => one._offers(answer)) ? null : answer;
+  }
+
+  /// The answers as they travel: what stands in each box, and a figure in the form the server reads.
+  Json get _sent => {
+    ..._answers,
+    for (final ask in widget.asks(_answers))
+      if (_answers.containsKey(ask.name))
+        ask.name: switch (_standing(ask)) {
+          final String typed when ask.number => figureTyped(typed),
+          final answer => answer,
+        },
+  };
+
+  String? _error(FormAsk ask) {
+    final answer = _standing(ask);
     final missing = ask._kind == _Asks.yes ? answer != true : '${answer ?? ''}'.trim().isEmpty;
     if (ask.required && missing) return Strings.of(context)('legal.frame.needed');
 
-    return widget.wrong?.call(ask.name, _answers);
+    return widget.wrong?.call(ask.name, _sent);
   }
 
   Future<void> _send([Json more = const {}]) async {
@@ -975,7 +1004,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
     if (widget.asks(_answers).any((ask) => _error(ask) != null)) return;
 
     Object? answer;
-    final done = await act(() async => answer = await widget.send({..._answers, ...more}));
+    final done = await act(() async => answer = await widget.send({..._sent, ...more}));
     if (done && mounted) Navigator.of(context).pop(answer ?? true);
   }
 

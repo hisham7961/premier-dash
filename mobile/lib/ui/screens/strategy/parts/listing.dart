@@ -11,6 +11,12 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
 
+/// The words a link searches for. The addresses of the web call them `words`, the lists of this app `q`.
+String? wordsOfLink(Map<String, String> start) => switch (start['q'] ?? start['words']) {
+  null || '' => null,
+  final words => words,
+};
+
 class CenterList extends StatefulWidget {
   const CenterList({
     super.key,
@@ -39,7 +45,7 @@ class CenterList extends StatefulWidget {
   /// What the box for words is called. Null where the list cannot be searched.
   final String? search;
 
-  /// What it can be narrowed by, each a choice.
+  /// What it can be narrowed by, each a choice or a day.
   final List<FormAsk> filters;
 
   /// What a link narrowed it to.
@@ -66,11 +72,21 @@ class _CenterListState extends State<CenterList> {
     for (final ask in widget.filters)
       // A link can name something that is no choice of this list.
       if (widget.start[ask.name] case final value? when _isChoice(ask, value)) ask.name: value,
-    if (widget.search != null)
-      if (widget.start['q'] case final words? when words.isNotEmpty) 'q': words,
+    if (widget.search != null) 'q': ?wordsOfLink(widget.start),
   };
 
-  static bool _isChoice(FormAsk ask, String value) => ask.choices.any((one) => one.$1 == value);
+  static bool _isChoice(FormAsk ask, String value) => ask.isChoice
+      ? ask.choices.any((one) => one.$1 == value)
+      : RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value);
+
+  /// What one filter is set to, in words: one of its choices, or a day.
+  String _said(FormAsk ask, String value) {
+    final name = ask.isChoice
+        ? ask.choices.where((one) => one.$1 == value).firstOrNull?.$2
+        : formatsOf(context).date(value);
+
+    return '${ask.label}: ${name ?? value}';
+  }
 
   void _narrow(Map<String, String> filters) => setState(
     () => _filters = {
@@ -112,9 +128,7 @@ class _CenterListState extends State<CenterList> {
         NarrowedBy(
           said: {
             for (final ask in widget.filters)
-              if (_filters[ask.name] case final value?)
-                for (final (key, name, _) in ask.choices)
-                  if (key == value) ask.name: '${ask.label}: $name',
+              if (_filters[ask.name] case final value?) ask.name: _said(ask, value),
           },
           onMore: _more,
           onDrop: (name) => _narrow({..._filters, name: ''}),

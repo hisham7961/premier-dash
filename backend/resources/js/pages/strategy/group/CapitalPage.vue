@@ -10,11 +10,13 @@ import GroupHead from '../../../components/strategy/group/GroupHead.vue';
 import LaidOptions from '../../../components/strategy/group/LaidOptions.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import PageSection from '../../../components/PageSection.vue';
 import OptionRows from '../../../components/strategy/group/OptionRows.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { callsBy, laidIn, laidOut } from '../../../lib/strategy/group.js';
+import { refusalsOf } from '../../../lib/refusals.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useGroupForms } from '../../../composables/useGroupForms.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -35,6 +37,9 @@ const laidBy = computed((before) => (route.name === 'strategy.portfolioCapital' 
 // The one question of the center that is sent and not asked for in the address. It writes nothing.
 const laid = useStrategyResource(() => center.post('/capital/laid', laidBy.value), { also: () => laidBy.value, ready: () => laidBy.value !== null });
 
+/** A currency not in use or a sum in no such form is refused with a sentence, which is no failure of the page. */
+const refused = computed(() => (laid.error.value?.status === 422 ? refusalsOf(laid.error.value, t, locale.value)[0] : null));
+
 const forms = useGroupForms(() => scope.value, () => { list.resource.load(); if (laidBy.value) laid.load(); });
 const writes = computed(() => auth.can('strategy.prepare'));
 const show = (said) => router.replace({ path: route.path, query: Object.fromEntries(Object.entries({ ...route.query, ...(said ? laidOut(said) : { laid: undefined, available: undefined, weights: undefined }) }).filter(([, value]) => value !== undefined)) });
@@ -53,7 +58,11 @@ const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid
   <StrategyPage :title="t('strategy.group.pages.portfolioCapital')" :subtitle="word('subtitle')">
     <template v-if="options.length > 0" #actions><UiButton variant="primary" @click="order">{{ word(laidBy ? 'orderAgain' : 'order') }}</UiButton></template>
     <GroupHead :scope="scope" />
-    <CenterRegion v-if="laidBy" :title="word('laid')" :resource="laid" :rows="8">
+    <PageSection v-if="laidBy && refused" :title="word('laid')">
+      <template #actions><UiButton size="sm" @click="show(null)">{{ word('close') }}</UiButton></template>
+      <NothingYet :text="refused" />
+    </PageSection>
+    <CenterRegion v-else-if="laidBy" :title="word('laid')" :resource="laid" :rows="8">
       <template #actions>
         <UiButton v-if="writes && laid.data.value?.data.rows.length > 0" size="sm" :loading="forms.dialog.opening.value === 'comparison'" @click="keep">{{ word('keep') }}</UiButton>
         <UiButton size="sm" @click="show(null)">{{ word('close') }}</UiButton>

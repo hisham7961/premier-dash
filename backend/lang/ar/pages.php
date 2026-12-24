@@ -14,6 +14,7 @@ return [
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
         'strategy' => [
+            'accountability' => ['lessons' => 'اعتماد الدروس'], 'decision' => ['acts' => 'ما يمكن فعله بالقرار'], 'warRoom' => ['calls' => 'دعوة المجلس'],
             'opportunities' => ['acts' => 'كتابة الفرص وتعديلها'],
             'opportunity' => ['acts' => 'ما يمكن فعله بشأنها', 'money' => 'المبالغ ودراسات الجدوى'],
             'paper' => ['acts' => 'كتابة نسخة جديدة', 'files' => 'أخذها ملفًا'],

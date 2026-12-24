@@ -84,7 +84,7 @@ export default {
         approved: 'Approved, and not carried out yet',
         decide: 'Read and decide',
         look: 'Read the request',
-        toDecisions: 'Open the decision center',
+        toRequest: 'Read the request and answer it',
         reason: 'Reason',
         reasonHint: 'Kept with the decision, for whoever looks it up later.',
         done: 'Done.',

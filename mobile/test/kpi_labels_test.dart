@@ -146,7 +146,7 @@ void _keysExistTests() {
     };
 
     // The plural variants are reached by suffix, so the base key is what a screen names.
-    const suffixes = ['Zero', 'One', 'Two', 'Few'];
+    const suffixes = ['Zero', 'One', 'Two', 'Few', 'Many'];
     final asked = <String, String>{};
 
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
@@ -237,13 +237,12 @@ void _builtKeysTests() {
 /// The string tables are hand-written and private, so this reads the source rather than
 /// the maps: a key added to one table and forgotten in the other shows the owner English
 /// text on an Arabic screen, which is the exact failure this suite exists to catch.
-/// Arabic alone carries the zero, the dual and the 3-to-10 plural, so `Zero`, `Two` and `Few`
-/// are expected
-/// to be missing from English.
+/// Arabic alone carries the zero, the dual, the 3-to-10 plural and the 11-to-99 singular, so `Zero`,
+/// `Two`, `Few` and `Many` are expected to be missing from English.
 void _parityTests() {
   Set<String> without(Set<String> arabic, Set<String> english) => {
     for (final key in arabic.difference(english))
-      if (!key.endsWith('Zero') && !key.endsWith('Two') && !key.endsWith('Few')) key,
+      if (!['Zero', 'Two', 'Few', 'Many'].any(key.endsWith)) key,
   };
 
   test('every key of the strategic center is in both tables of its file', () {

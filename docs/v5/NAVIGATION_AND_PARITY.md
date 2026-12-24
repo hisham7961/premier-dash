@@ -137,6 +137,8 @@ and `reader_pages_test.dart` the addresses with the table of the server.
 | Tables | Tables | Rows that open, or a card for each when things are compared |
 | Fields of points and grids | Drawn, with a table | Drawn, with the list under them |
 | Settings | Switches, reasons, permissions in words | The same |
+| Several companies side by side | A table with a column for each company | A card for each company, or a line for each fact with every company beneath it. What is known of none of them stands folded, each with its reason |
+| The law that is looked for by itself | Parts of the page of official sources, chosen above it | Pages of their own, opened from the page of official sources; what one company wants opens from its legal officer as well |
 
 ### What stays on the web
 
@@ -153,10 +155,31 @@ column by column. The page on the phone says so where somebody would look for it
 | Sources and research | Setting up a search service with its key, price and limits; entering a list of one's own | A key is copied out of the contract with the service, and an address out of a browser |
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
+| Competitors | Entering what one saw oneself: an item, a price with its terms, a campaign, a claim or a rating | Eight to twelve fields that are copied from a page or a receipt beside them. Everything else, the terms their prices are read by and the pages that are followed included, is on both |
+| One channel | Bringing the statistics of the account: figures or comments | The table is exported from the account on a computer and is a file there. What came of each table that was brought is on both |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
+| One guardian | What it looks for: how sensitive it is, its days, the questions it leaves out and their limits | Every limit is weighed against the usual one beside it. How it watches, a look now and the change the center suggests are on the phone |
+| Plans, one plan | Beginning a plan and writing it: its frame, themes, goals, work, calculation, assumptions and risks; linking a record to a part of it | Parts that are weighed against one another, up to twenty fields each. A draft out of a question, a new version, handing in, approving, refusing, taking back, leaving and ending, a step, a count, a task and setting a review aside are on the phone |
+| One plan: the work on its months | The bars over the months | The list says the same in words, as it does on the web for a screen reader |
+| Analyses, one analysis | Beginning one, changing a point, and points of shares, places, scenarios and capital | Figures that are copied out of a paper together with their source. A point of strengths, surroundings and forces is added on the phone, and suggestions are kept or left out |
+| Markets, one market | Adding a market and changing what it is; entering and replacing a number; costs and trying a price | A dozen fields that depend on the kind of market. A number is copied out of a report with its definition, its years and its address. What somebody said is written down on both |
+| Expansion, one paper | Writing and revising a paper, and trying other numbers on it | Its lines are a table with a column for each month |
+| Partners, one partner | Adding a business and describing it | What it handles, its risks and its contact are copied from its own pages |
+| Opportunity | Judging a side of it, with a range, a list of risks and the evidence behind it; joining two that are the same | Twelve forms, each with rows of its own, and evidence that is chosen out of what is kept |
+| Feasibility papers | Writing a paper and a new version of it | It is written part by part over the figures the server works out after each part, and kept only at the end |
+| Uses of capital | Writing one and changing it: its amount, or the plan it is worked out from, and what it rests on | The amounts come out of offers and papers, or out of a plan by months that is made on the web |
+| What is written down over several companies | Writing a what if or an arrangement between companies, and changing what stands in any record | A choice for every company and every option beside one another. A choice of companies and an order are kept, renamed, moved on and set aside on both, and options are tied and untied on both |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
-addresses are confirmed, refused, archived and brought back on both.
+addresses are confirmed, refused, archived and brought back on both. A market is followed and set aside, a gap is
+entered and judged, a paper on going in is made ready and its open points are given out as tasks, and the ten points
+of a partner are answered on both. An opportunity is written down, moved on, put off, turned down, approved with the
+password, refused and taken back on both, and so are its next step, its tasks, its evidence, the figures somebody
+counted and what was learned. A paper is read on both and taken along as a file.
+
+Nothing of research, finds, watchlists and coverage stays on the web. On the phone research is asked for on a sheet and
+its words are shown on the page before anything leaves, what is followed stands with now and before under each other,
+and research that is under way is read again only while its page is the one in view.
 
 From the settings of the center the web also leads to the companies and their books and to the providers of AI.
 Both are set up on the web alone, as before.

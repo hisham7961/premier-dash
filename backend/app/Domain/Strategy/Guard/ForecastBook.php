@@ -12,6 +12,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Insights\Watch\HowItTurnedOut;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
+use App\Domain\Strategy\Figures\WhenItWasRead;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyForecast;
 use App\Models\StrategyGuardian;

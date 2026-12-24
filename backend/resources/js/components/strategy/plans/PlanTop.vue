@@ -10,9 +10,9 @@ import DecisionBar from '../DecisionBar.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { formatDate, formatDateTime, formatFacts, formatList, formatNumber, quantityDecimals } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatFacts, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { planAt, VERSION_TONES } from '../../../lib/strategy/plans.js';
+import { amountOf, goalIn, planAt, VERSION_TONES } from '../../../lib/strategy/plans.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -45,7 +45,7 @@ const effectOf = () => [
 ].filter(Boolean).join(' ');
 
 /** `12000 2027-06-30`, as the server compares two targets, in the words of the page. */
-const goalOf = (told) => { const [amount, day] = told.split(' '); return word('goal', { amount: formatNumber(amount, { locale: locale.value, decimals: quantityDecimals(amount) }), day: formatDate(day, locale.value) }); };
+const goalOf = (key, told) => { const [amount, day] = told.split(' '); return word('goal', { amount: isolateFigures(amountOf(amount, goalIn(version.value, key), locale.value)), day: formatDate(day, locale.value) }); };
 
 const about = computed(() => formatFacts([
     word('version', { n: version.value.version }), version.value.origin.value === 'person' ? null : sentenceOf(version.value.origin.label, locale.value),
@@ -107,7 +107,7 @@ function done(answer) {
     <p v-if="version.decided_by" class="top__note">{{ isolateFigures(word('decided', { name: asWritten(version.decided_by), at: formatDateTime(version.decided_at, locale) })) }}<template v-if="version.decision_note">: <bdi>{{ version.decision_note }}</bdi></template></p>
     <p v-if="plan.ended" class="top__note">{{ isolateFigures(word('endedBy', { name: asWritten(plan.ended.by), at: formatDateTime(plan.ended.at, locale) })) }}: <bdi>{{ plan.ended.because }}</bdi></p>
     <AlertBanner v-if="version.withheld" tone="info" :body="word('withheld')" />
-    <AlertBanner v-if="easier.length > 0" :title="word('easier')" :body="easier.map(({ name, was, now }) => word('easierOne', { name: asWritten(name), was: goalOf(was), now: goalOf(now) })).join(' ')" />
+    <AlertBanner v-if="easier.length > 0" :title="word('easier')" :body="easier.map(({ key, name, was, now }) => word('easierOne', { name: asWritten(name), was: goalOf(key, was), now: goalOf(key, now) })).join(' ')" />
     <AlertBanner v-if="otherwise.length > 0" :title="word('otherwise')" :body="otherwise.map(({ name, fields }) => word('otherwiseOne', { name: asWritten(name), what: formatList(fields.map((field) => t(`strategy.plans.difference.fields.${field}`)), locale) })).join(' ')" />
     <p v-if="version.may.answer && version.may.is_among_its_writers && !auth.isOwner" class="top__note">{{ word('oneOfTheWriters') }}</p>
     <DecisionBar :acts="acts" :act="act" @done="done" />
