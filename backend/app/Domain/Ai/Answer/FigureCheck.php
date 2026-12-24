@@ -25,6 +25,9 @@ use App\Domain\Analytics\Support\Metric;
  * number; so are `12%` and `12`. A figure is matched if any measurement equals it once both
  * are normalised, or if it is a plain rounding of one to fewer decimals.
  *
+ * An amount is the exception: it is right only with its currency. One written beside a currency is
+ * matched by a measurement in that currency, or by one that carries none.
+ *
  * A figure can also be right and be given as more than it is. What the application calls an estimate
  * is remembered as one, and a sentence that gives it without saying so is named as well.
  */
@@ -50,6 +53,21 @@ final class FigureCheck
         .'|\x{062F}\.\x{0643}|\x{0631}\.\x{0633}|\x{062F}\.\x{0625}|\x{0631}\.\x{0642}'
         .'|\x{062F}\x{064A}\x{0646}\x{0627}\x{0631}|\x{062F}\x{0648}\x{0644}\x{0627}\x{0631}'
         .'|\x{0631}\x{064A}\x{0627}\x{0644}|\x{062F}\x{0631}\x{0647}\x{0645})';
+
+    /**
+     * The currencies a sign or a word may stand for. Several share most of them, and which one was meant
+     * is not guessed: an amount passes where it was measured in any.
+     */
+    private const STANDS_FOR = [
+        '\\$|dollars?(?![\p{L}])|دولار' => ['USD', 'CAD', 'AUD', 'SGD', 'HKD', 'MXN'],
+        '€|euros?(?![\p{L}])|يورو' => ['EUR'],
+        '£|pounds?(?![\p{L}])|جنيه' => ['GBP', 'EGP', 'LBP', 'SYP', 'SDG'],
+        '¥' => ['JPY', 'CNY'],
+        '﷼|riyals?(?![\p{L}])|rials?(?![\p{L}])|ريال' => ['SAR', 'QAR', 'OMR', 'YER'],
+        'dinars?(?![\p{L}])|دينار|دنانير' => ['KWD', 'BHD', 'IQD', 'JOD', 'LYD', 'TND', 'DZD'],
+        'dirhams?(?![\p{L}])|درهم|دراهم' => ['AED', 'MAD'],
+        'د\.ك' => ['KWD'], 'ر\.س' => ['SAR'], 'د\.إ' => ['AED'], 'ر\.ق' => ['QAR'],
+    ];
 
     /** A percent sign, or the words for one. */
     private const PERCENT = '(?:%|\x{066A}|percent\\b|per cent\\b|pct\\b'
@@ -133,7 +151,7 @@ final class FigureCheck
     private const UNIT_OF_QUANTITY = '(?:units?|pcs|pieces?|dozens?|boxes|cartons?|kg|kilograms?|grams?|litres?|liters?|metres?|meters?'
         .'|وحدة|وحدات|قطعة|قطع|حبة|حبات|علبة|علب|كرتون|كيلوغرام|كيلو|لتر|متر)';
 
-    /** @var array<string, true> normalised measurements */
+    /** @var array<string, array<string, true>> normalised measurements, and the currencies each was in; '' is none */
     private array $measured = [];
 
     /** @var array<string, true> values of figures that are estimates */
@@ -143,10 +161,10 @@ final class FigureCheck
     private array $exact = [];
 
     /** Record a figure the application itself produced. */
-    public function measured(int|float|string|null $value): void
+    public function measured(int|float|string|null $value, ?string $currency = null): void
     {
         foreach (self::written($value) as $key) {
-            $this->measured[$key] = true;
+            $this->measured[$key][$currency ?? ''] = true;
         }
     }
 
@@ -228,17 +246,39 @@ final class FigureCheck
         return abs($value) * 10 ** $places >= 10 - 1e-9;
     }
 
-    /** @param iterable<mixed> $values */
-    public function measuredMany(iterable $values): void
+    /**
+     * @param  iterable<mixed>  $values
+     * @param  string|null  $currency  what the whole of it is in, where a part of it does not say its own
+     */
+    public function measuredMany(iterable $values, ?string $currency = null): void
     {
         foreach ($values as $value) {
             if (is_array($value)) {
                 $this->rememberState($value);
-                $this->measuredMany($value);
+                $this->measuredMany($value, self::currencyOf($value, $currency));
             } elseif (is_int($value) || is_float($value) || is_string($value)) {
-                $this->measured($value);
+                $this->measured($value, $currency);
             }
         }
+    }
+
+    /**
+     * What currency a part of a result is in.
+     *
+     * Its own word for it, or that of the group it is a row of. A figure whose unit is something else
+     * is in none, whatever stands around it.
+     *
+     * @param  array<array-key, mixed>  $part
+     */
+    private static function currencyOf(array $part, ?string $around): ?string
+    {
+        $said = $part['currency'] ?? (is_array($part['group'] ?? null) ? ($part['group']['currency'] ?? null) : null);
+
+        return match (true) {
+            is_string($said) && preg_match('/^[A-Z]{3}$/', $said) === 1 => $said,
+            is_string($part['unit'] ?? null) && $part['unit'] !== 'currency' => null,
+            default => $around,
+        };
     }
 
     public function isEmpty(): bool
@@ -258,7 +298,13 @@ final class FigureCheck
         foreach (self::placed($text) as [$written, $start, $end]) {
             $key = self::normalise($written);
 
-            if ($key === null || isset($this->measured[$key])) {
+            if ($key === null) {
+                continue;
+            }
+
+            [$currencies, $asWritten] = self::moneyAt($text, $written, $start, $end);
+
+            if ($this->wasMeasured($key, $currencies)) {
                 continue;
             }
 
@@ -270,7 +316,7 @@ final class FigureCheck
             if ($scale !== null) {
                 $scaled = self::normalise(number_format((float) $key * $scale, 6, '.', ''));
 
-                if ($scaled !== null && isset($this->measured[$scaled])) {
+                if ($scaled !== null && $this->wasMeasured($scaled, $currencies)) {
                     continue;
                 }
             }
@@ -289,12 +335,92 @@ final class FigureCheck
                 continue;
             }
 
-            $unmatched[$written] = true;
+            // The number is right and the currency is not, so the two are named together.
+            $unmatched[$this->currenciesOf($text, $key, $end) === [] ? $written : $asWritten] = true;
         }
 
         // Keyed to drop repeats, and back to strings on the way out: PHP turns a key like
         // "42" into an integer, and a figure the reader is shown is text, not arithmetic.
         return array_map(strval(...), array_keys($unmatched));
+    }
+
+    /**
+     * Which amounts this text gives in another currency than the one they were measured in.
+     *
+     * @return list<array{written: string, measured: list<string>}>
+     */
+    public function inAnotherCurrency(string $text): array
+    {
+        $found = [];
+
+        foreach (self::placed($text) as [$written, $start, $end]) {
+            $key = self::normalise($written);
+            [$currencies, $asWritten] = self::moneyAt($text, $written, $start, $end);
+            $measured = $key === null || $currencies === [] ? [] : $this->currenciesOf($text, $key, $end);
+
+            if ($measured !== [] && ! in_array('', $measured, true) && array_intersect($measured, $currencies) === []) {
+                $found[$asWritten] = ['written' => $asWritten, 'measured' => $measured];
+            }
+        }
+
+        return array_values($found);
+    }
+
+    /** @param  list<string>  $currencies  what it is given in, or empty where it is given in none */
+    private function wasMeasured(string $key, array $currencies): bool
+    {
+        $in = $this->measured[$key] ?? [];
+
+        return $in !== [] && ($currencies === [] || isset($in['']) || array_intersect_key($in, array_flip($currencies)) !== []);
+    }
+
+    /** @return list<string> the currencies this number was measured in, as it stands or with the word that multiplies it */
+    private function currenciesOf(string $text, string $key, int $end): array
+    {
+        $scale = self::scaleAfter($text, $end);
+        $scaled = $scale === null ? $key : (string) self::normalise(number_format((float) $key * $scale, 6, '.', ''));
+
+        return array_map(strval(...), array_keys($this->measured[$scaled] ?? $this->measured[$key] ?? []));
+    }
+
+    /**
+     * The currencies a number is given in, and the number with the word that says so.
+     *
+     * What stands behind it decides, and what stands before it only where nothing does: in "KWD 950,
+     * USD 800" and in "950 KWD, 800 USD" each amount keeps its own.
+     *
+     * @return array{0: list<string>, 1: string}
+     */
+    private static function moneyAt(string $text, string $written, int $start, int $end): array
+    {
+        $signs = implode('|', array_keys(self::STANDS_FOR));
+        $money = '(?<![\p{L}])((?-i:'.self::CODES.')(?![\p{L}])|'.$signs.')';
+        $scale = '(?:'.self::scalePattern().'\\b'.self::GAP.')?';
+        $after = substr($text, $end);
+
+        if (preg_match('/^'.self::GAP.$scale.self::PERCENT.'/ui', $after) === 1) {
+            return [[], $written];
+        }
+
+        if (preg_match('/^'.self::GAP.$scale.$money.'/ui', $after, $found) === 1) {
+            return [self::codesFor($found[1]), $written.$found[0]];
+        }
+
+        return preg_match('/'.$money.self::GAP.'$/ui', substr($text, 0, $start), $found) === 1
+            ? [self::codesFor($found[1]), $found[0].$written]
+            : [[], $written];
+    }
+
+    /** @return list<string> */
+    private static function codesFor(string $said): array
+    {
+        foreach (self::STANDS_FOR as $sign => $codes) {
+            if (preg_match('/^(?:'.$sign.')$/ui', $said) === 1) {
+                return $codes;
+            }
+        }
+
+        return [$said];
     }
 
     /**
@@ -439,7 +565,7 @@ final class FigureCheck
         if ($pattern === null) {
             $words = array_keys(self::SCALES);
             usort($words, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
-            $pattern = implode('|', array_map(static fn (string $word): string => preg_quote($word, '/'), $words));
+            $pattern = '(?:'.implode('|', array_map(static fn (string $word): string => preg_quote($word, '/'), $words)).')';
         }
 
         return $pattern;

@@ -33,8 +33,13 @@ use Brick\Math\BigDecimal;
  *     category's reference unit. Twelve pieces and one dozen are twenty-four pieces, not
  *     thirteen of anything.
  *  4. **More than one category** — unavailable. The detail names the units it refused to mix.
- *  5. **Partly unknown** — some lines carry a usable unit and some do not. The raw sum is
- *     shown, badged as an estimate that says how many lines it could not place.
+ *  5. **Partly unknown** — some lines carry a usable unit and some do not. The lines that do are
+ *     brought to one unit where they are in several, the rest are added as recorded, and the sum
+ *     is badged as an estimate that says how many lines it could not place.
+ *
+ * That is one figure on its own. A figure that stands beside others is told in the unit of the
+ * whole answer ({@see AnswerUnits}) or in the one its product is kept in ({@see ProductUnit}); the
+ * caller hands either in as the companion {@see AnswerUnits::INTO}.
  */
 final class UnitBasis
 {
@@ -105,8 +110,9 @@ final class UnitBasis
             // (p50 2,308 ms against 2,486 ms). The exact counts are kept because they are exact
             // and because the cheaper-looking form was not cheaper. Distinct units are counted by
             // identity, not by name: two categories can both call a unit "Unit" and they still do
-            // not convert into each other.
-            'uom_count' => "COUNT(DISTINCT {$alias}.odoo_id) FILTER (WHERE {$rows})",
+            // not convert into each other. By our own identity, because Odoo's number of a unit is
+            // another unit in the next account.
+            'uom_count' => "COUNT(DISTINCT {$alias}.id) FILTER (WHERE {$rows})",
             'uom_categories' => 'COUNT(DISTINCT '.self::group($alias).") FILTER (WHERE {$rows})",
             'uom_units' => "string_agg(DISTINCT {$alias}.name, '|') FILTER (WHERE {$rows})",
             // The category's reference unit, which is what a converted total is counted in.
@@ -116,6 +122,9 @@ final class UnitBasis
             // The same quantity in the category's reference unit. Null when nothing in the
             // bucket could be converted.
             'uom_converted' => "SUM(({$quantity}) * {$toReference}) FILTER (WHERE ({$rows}) and {$usable})",
+            // And what no ratio can be found for, as it was recorded.
+            'uom_unplaced' => "SUM({$quantity}) FILTER (WHERE ({$rows}) and not ({$usable}))",
+            'uom_group' => 'max('.self::group($alias).") FILTER (WHERE {$rows})",
         ];
     }
 
@@ -134,7 +143,6 @@ final class UnitBasis
         $categories = (int) ($companions['uom_categories'] ?? 0);
         $rows = (int) ($companions['uom_rows'] ?? 0);
         $unknown = (int) ($companions['uom_unknown_rows'] ?? 0);
-        $reference = $companions['uom_reference'] ?? null;
         $converted = $companions['uom_converted'] ?? null;
         $units = array_values(array_filter(explode('|', (string) ($companions['uom_units'] ?? ''))));
 
@@ -145,40 +153,87 @@ final class UnitBasis
                 : $metric;
         }
 
-        // 2. One unit, every line placed.
-        if ($count === 1 && $unknown === 0) {
-            return $metric->withMeta(['units' => $units]);
-        }
+        $into = $companions[AnswerUnits::INTO] ?? null;
 
         // 4. Units that do not convert. Checked before the partial case: a sum across categories
         //    is wrong whether or not every line was placed.
         if ($categories > 1) {
-            return Metric::unavailable(
-                Unavailable::UNITS_DO_NOT_CONVERT,
-                implode(', ', $units),
-                [...$metric->meta, 'units' => $units, 'unit_categories' => $categories],
-                implode('، ', $units),
-            );
+            return self::notOneUnit($metric, $units, ['unit_categories' => $categories]);
         }
 
-        // 3. One category, several units, all of them convertible.
-        if ($unknown === 0 && $converted !== null && $reference !== null) {
-            return Metric::ok(BigDecimal::of(self::trim((string) $converted)), [
-                ...$metric->meta,
-                'units' => [(string) $reference],
-                'converted_from' => $units,
-                'converted_to' => (string) $reference,
-            ]);
+        // Nor into the unit of the product, where that one belongs to another category.
+        if ($into instanceof ProductUnit && $converted !== null && ($companions['uom_group'] ?? null) !== $into->group) {
+            return self::notOneUnit($metric, array_values(array_unique([...$units, $into->name])), ['unit_categories' => 2]);
+        }
+
+        $told = self::told($metric, $companions, $into);
+
+        // 2 and 3. Every line placed: in its own unit, or converted.
+        if ($unknown === 0) {
+            return $told;
         }
 
         // 5. Partly placed.
         $placed = max($rows - $unknown, 0);
+        $in = (array) $told->meta['units'];
 
         return Metric::estimated(
-            $metric->value,
-            "Adds quantities from {$rows} lines, of which {$unknown} carry no unit this mirror can convert. The {$placed} that do are in ".implode(', ', $units).'; the rest are added as recorded.',
-            [...$metric->meta, 'units' => $units, 'mixed_units' => true, 'lines_without_unit' => $unknown],
-            "يجمع كميات من {$rows} بنداً، منها {$unknown} بلا وحدة قياس يمكن لهذه النسخة تحويلها. البنود الـ{$placed} الباقية بوحدة ".implode('، ', $units).'، وما عداها يُجمع كما هو مسجَّل.',
+            $told->value,
+            "Adds quantities from {$rows} lines, of which {$unknown} carry no unit this mirror can convert. The {$placed} that do are in ".implode(', ', $in).'; the rest are added as recorded.',
+            [...$told->meta, 'mixed_units' => true, 'lines_without_unit' => $unknown],
+            "يجمع كميات من {$rows} بنداً، منها {$unknown} بلا وحدة قياس يمكن لهذه النسخة تحويلها. البنود الـ{$placed} الباقية بوحدة ".implode('، ', $in).'، وما عداها يُجمع كما هو مسجَّل.',
+        );
+    }
+
+    /**
+     * The figure in the unit it is to be told in, over the lines that carry one.
+     *
+     * @param  array<string, mixed>  $companions
+     */
+    private static function told(Metric $metric, array $companions, mixed $into): Metric
+    {
+        $units = array_values(array_filter(explode('|', (string) ($companions['uom_units'] ?? ''))));
+        $reference = $companions['uom_reference'] ?? null;
+        $converted = $companions['uom_converted'] ?? null;
+        $one = (int) ($companions['uom_count'] ?? 0) === 1;
+        $target = $into instanceof ProductUnit ? $into->name : $reference;
+
+        if ($converted === null || $target === null || ($into === null && $one)) {
+            return $metric->withMeta(['units' => $units]);
+        }
+
+        $placed = BigDecimal::of((string) $converted);
+
+        if ($into instanceof ProductUnit) {
+            $placed = $into->fromReference($placed);
+        }
+
+        $sum = $placed->plus(BigDecimal::of((string) ($companions['uom_unplaced'] ?? '0')));
+
+        // It was in that unit all along, so nothing was converted and nothing says it was.
+        if ($units === [(string) $target] && $metric->value instanceof BigDecimal && $sum->isEqualTo($metric->value)) {
+            return $metric->withMeta(['units' => $units]);
+        }
+
+        return Metric::ok(BigDecimal::of(self::trim((string) $sum)), [
+            ...$metric->meta,
+            'units' => [(string) $target],
+            'converted_from' => $units,
+            'converted_to' => (string) $target,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $units
+     * @param  array<string, mixed>  $meta
+     */
+    private static function notOneUnit(Metric $metric, array $units, array $meta): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::UNITS_DO_NOT_CONVERT,
+            implode(', ', $units),
+            [...$metric->meta, 'units' => $units, ...$meta],
+            implode('، ', $units),
         );
     }
 

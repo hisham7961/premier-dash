@@ -228,6 +228,13 @@ final class LegalTaxDueTool implements AiTool, OpensMore
                 'tax_on_sales' => ['tax' => $sales['tax'], 'currency' => $sales['currency'], ...$sales['figures']],
                 'rates_in_force' => $sales['basis']['rates_in_force'],
                 'rate_changed_on' => $sales['basis']['rate_changed_on'],
+                // Whether each group is in the estimate or left out, by which rule, or why nobody can say.
+                'sales_taxed_under_a_registration_abroad' => array_map(static fn (array $row): array => [
+                    'place' => $row['place'][$context->isArabic() ? 'name_ar' : 'name'], 'treatment' => $row['treatment'],
+                    'why' => $row['why'][$context->isArabic() ? 'ar' : 'en'], 'rules' => $row['rules'],
+                    'sales' => $row['base'], 'tax_at_home' => $row['tax_at_home'], 'tax_there' => $row['tax_there'],
+                    'may_be_counted_in_both' => $row['may_be_in_both'],
+                ], $sales['sales_under_another_tax']['rows']),
                 'two_versions_claim_the_same_dates' => $sales['basis']['rules_ambiguous'],
                 'companies_left_out_because_nobody_verified_them' => (int) $sales['basis']['companies_excluded_unverified'],
                 'other_taxes' => array_values(array_map(static fn (array $tax): array => [

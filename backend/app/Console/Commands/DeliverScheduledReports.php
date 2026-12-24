@@ -33,6 +33,7 @@ use App\Models\ReportExport;
 use App\Models\ReportSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -49,9 +50,8 @@ use Throwable;
  * themselves and nothing else.
  *
  * *Prevent duplicate delivery.* Each firing names the delivery it is for — a date, an ISO
- * week, a month — and claims it with one conditional UPDATE before doing any work. The
- * claim is the whole mechanism: two schedulers on the same minute, or a retry after a
- * crash, produce one file between them because only one UPDATE can change the row.
+ * week, a month — and claims it with one conditional UPDATE before doing any work. Two schedulers
+ * on the same minute produce one file between them because only one UPDATE can change the row.
  *
  * *Nothing silently.* A schedule that could not run says why, on itself, where the owner
  * can read it, rather than failing quietly until somebody notices the file never arrives.
@@ -101,11 +101,13 @@ class DeliverScheduledReports extends Command
         $delivered = $stoodAside = $done = 0;
 
         foreach ($schedules as $schedule) {
-            if (! $this->option('id') && ! $schedule->isDue($now)) {
+            $turn = $this->option('id') ? null : $schedule->turn($now);
+
+            if (! $this->option('id') && $turn === null) {
                 continue;
             }
 
-            $slot = $schedule->slotFor($now);
+            $slot = $turn->slot ?? $schedule->slotFor($now);
 
             if ($this->option('dry-run')) {
                 $this->line("would deliver #{$schedule->id} '{$schedule->name}' for slot {$slot}");
@@ -113,7 +115,7 @@ class DeliverScheduledReports extends Command
                 continue;
             }
 
-            if (! $this->claim($schedule, $slot)) {
+            if (! $this->claim($schedule, $slot, $turn?->dueOn())) {
                 $done++;
 
                 continue;
@@ -142,21 +144,39 @@ class DeliverScheduledReports extends Command
     /**
      * Take the slot, or find that somebody already has.
      *
-     * One statement, so the database decides the winner. `last_slot` is set before the work
-     * starts rather than after it: a delivery that crashes half way through has still used
-     * up its slot, which is the safe side to fail on when the alternative is two files and
-     * two notifications for the same morning.
+     * Each is one statement, so the database decides the winner. The slot is taken before the
+     * work starts, and until it ends the schedule says that it is being made. One that was cut
+     * off half way is begun once more; after that it is on record as failed, because a report
+     * that takes the whole run down with it would keep everybody else's from being made.
      */
-    private function claim(ReportSchedule $schedule, string $slot): bool
+    private function claim(ReportSchedule $schedule, string $slot, ?string $dueOn): bool
     {
+        $now = CarbonImmutable::now();
+        $begin = ['last_status' => ReportSchedule::RUNNING, 'last_reason' => null, 'last_reason_ar' => null, 'last_run_at' => $now, 'updated_at' => $now];
+
         $claimed = ReportSchedule::query()
             ->whereKey($schedule->id)
             ->where(fn ($q) => $q->whereNull('last_slot')->orWhere('last_slot', '!=', $slot))
-            ->update([
-                'last_slot' => $slot,
-                'last_run_at' => CarbonImmutable::now(),
-                'updated_at' => CarbonImmutable::now(),
+            ->update([...$begin, 'last_slot' => $slot, 'last_due_on' => $dueOn, 'last_attempts' => 1]);
+
+        $cutOff = fn (): Builder => ReportSchedule::query()
+            ->whereKey($schedule->id)
+            ->where('last_slot', $slot)
+            ->where('last_status', ReportSchedule::RUNNING)
+            ->where('last_run_at', '<', $now->subMinutes(ReportSchedule::CUT_OFF_AFTER_MINUTES));
+
+        if ($claimed === 0) {
+            $claimed = $cutOff()->where('last_attempts', '<', ReportSchedule::BEGUN_AT_MOST)
+                ->increment('last_attempts', 1, $begin);
+        }
+
+        if ($claimed === 0) {
+            $cutOff()->update([
+                'last_status' => 'failed', 'last_reason' => ReportSchedule::CUT_OFF['en'], 'last_reason_ar' => ReportSchedule::CUT_OFF['ar'], 'updated_at' => $now,
             ]);
+        }
+
+        $schedule->refresh();
 
         return $claimed === 1;
     }

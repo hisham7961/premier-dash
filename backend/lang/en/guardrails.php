@@ -129,6 +129,7 @@ return [
         'evidence_package' => 'Evidence package',
         'advisor_pack' => 'Pack for an adviser',
         'consolidation' => 'Report of a group of companies',
+        'own_books' => 'Statement out of the books kept here',
     ],
 
     'what' => [

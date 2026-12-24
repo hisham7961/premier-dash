@@ -34,12 +34,14 @@ use PHPUnit\Framework\Assert;
  */
 trait RecordsALegalEntity
 {
-    /** What the entries of a company that is not on Odoo open with: everything the general ledger asks for. */
+    /** What somebody has who keeps the books of a company that is not on Odoo and reads what they come to. */
+    private const KEEPS_OWN_BOOKS = [Permissions::BOOKS_PREPARE, Permissions::BOOKS_RECORD, ...self::READS_OWN_BOOKS];
+
+    /** What the entries of such a company open with, beside everything the general ledger asks for. */
     private const READS_OWN_BOOKS = [
+        Permissions::BOOKS_VIEW_STATEMENTS,
         Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
         Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
-        Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION, Permissions::FINANCE_VIEW_COST_OF_SALES, Permissions::FINANCE_VIEW_TAX_JOURNALS,
-        Permissions::FINANCE_VIEW_STOCK_JOURNALS, Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS, Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
     ];
 
     private int $numbers = 0;

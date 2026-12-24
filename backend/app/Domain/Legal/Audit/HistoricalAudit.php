@@ -432,6 +432,13 @@ final class HistoricalAudit
             ]);
         }
 
+        // What the law of the country says of sales that fall under a registration abroad decided which
+        // sales were compared at all, so it is among the rules the comparison rests on.
+        $ofSalesAbroad = array_merge(...array_map(
+            static fn (array $one): array => array_column($one['rules'], 'rule_version_id'), $reading['sales_under_another_tax']['rows'],
+        ));
+        $versionIds = array_values(array_unique([...$versionIds, ...$ofSalesAbroad]));
+
         $undecided = (int) $basis['sale_shapes_undecided'];
 
         if ($undecided > 0) {
@@ -462,7 +469,7 @@ final class HistoricalAudit
             $row,
             $period,
             $versionIds,
-            $this->recordTaxDifference($run, $entity, $row, $period, $figures, $basis['rates_in_force']),
+            $this->recordTaxDifference($run, $entity, $row, $period, $figures, $basis['rates_in_force'], $ofSalesAbroad),
         );
     }
 
@@ -635,6 +642,7 @@ final class HistoricalAudit
      *
      * @param  array<string, Metric>  $figures
      * @param  list<array<string, mixed>>  $rates  as `TaxPosition` publishes them in its basis
+     * @param  list<int>  $ofSalesAbroad  the rule versions that settled whether sales taxed abroad are in it
      */
     private function recordTaxDifference(
         LegalAuditRun $run,
@@ -643,6 +651,7 @@ final class HistoricalAudit
         AuditPeriod $period,
         array $figures,
         array $rates,
+        array $ofSalesAbroad = [],
     ): int {
         $recorded = $figures['tax_collected'];
         $estimated = $figures['tax_estimated'];
@@ -666,7 +675,7 @@ final class HistoricalAudit
                 'kind' => 'period_comparison',
                 'period_key' => $period->key,
                 'rules_resolved_on' => $period->governingDate(),
-                'rule_version_ids' => array_column($rates, 'rule_version_id'),
+                'rule_version_ids' => array_values(array_unique([...array_column($rates, 'rule_version_id'), ...$ofSalesAbroad])),
                 'rules' => self::whenEachGoverned($rates),
             ]],
             methodologyByLocale: FindingType::describe(FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE),
@@ -682,7 +691,7 @@ final class HistoricalAudit
                 'difference' => (string) $difference,
                 'sales_base' => $total->isAvailable() ? $total->decimal() : null,
             ], static fn (?string $value): bool => $value !== null),
-            ruleVersionIds: array_column($rates, 'rule_version_id'),
+            ruleVersionIds: array_values(array_unique([...array_column($rates, 'rule_version_id'), ...$ofSalesAbroad])),
             currency: (string) $run->currency_code,
         ));
     }

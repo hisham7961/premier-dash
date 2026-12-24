@@ -136,7 +136,7 @@ Reached with `admin.view` and the permission named here.
 | Synchronisation | `admin.view_sync_health` | yes | reads it, with where an account's invoice lines stand, and fetches what Odoo changed (Tools, from an account, and from a finding of data quality) |
 | Source reconciliation | `admin.view_sync_health` | yes | yes (Tools, and from an account) |
 | Errors | `admin.view_errors` | yes | yes (Tools, and from Settings) |
-| Odoo accounts | `admin.manage_odoo` | yes | reads them (Tools, and from Settings) |
+| Odoo accounts | `admin.manage_odoo` | yes | reads them (Tools, and from Settings), and closes the way to an Odoo inside a private network. Asking for one, approving, testing and opening stay on the web |
 
 An act that asks for the password again asks for it on both clients. The handset does so in
 `ReauthSheet`, whichever screen the act is on.

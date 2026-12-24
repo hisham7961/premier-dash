@@ -107,6 +107,7 @@ return [
         'explained' => 'Differences explained',
         'held_by' => 'Reasons it is held',
         'accepted_as_missing' => 'Accepted as missing',
+        'taken_on' => 'Taken on by saying yes',
         'approvers' => 'Approvers it takes',
         'what_is_missing' => 'What is missing',
         'approved_on' => 'Approved on',
@@ -213,6 +214,8 @@ return [
         'reorder_point' => 'Reorder point',
         'expected_cost' => 'Expected cost',
         'stock' => 'Stock',
+        'lines' => 'Lines',
+        'named_gaps' => 'Gaps that are named',
     ],
 
     'says' => [
@@ -280,6 +283,8 @@ return [
         'estimates_stop' => 'No more estimates of a tax whose registration is on record as ended.',
         'what_is_owed_stays' => 'What is owed, filed and registered can still be read, and is still owed.',
         'no_quantity_worked_out' => 'None was worked out for it',
+        'own_books_counted' => 'It would count in the books kept here.',
+        'own_books_complete' => 'The books kept here would stand as complete for this month.',
     ],
 
     'word' => [

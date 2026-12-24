@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\PositionAbroad;
+use App\Domain\Legal\Tax\SalesUnderAnotherTax;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Money\Money;
 use App\Domain\Support\CanonicalJson;
@@ -142,6 +143,7 @@ final class FilingContents
             currency: $worked['currency'],
             ruleVersionIds: $worked['rule_version_ids'],
             definitionDigest: $form->definitionDigest(),
+            asks: self::asks($filing, $worked['unsettled'] ?? []),
         );
     }
 
@@ -179,12 +181,42 @@ final class FilingContents
                 mayBeTyped: $ownBooks && in_array($line['key'], self::FROM_PAPERS, true) && ($line['amount'] === null || isset($instead[$line['key']])),
             ), $draft['lines']),
             currency: $draft['provenance']['currency'],
-            ruleVersionIds: array_values(array_unique(array_map(
+            ruleVersionIds: array_values(array_unique([...array_map(
                 static fn (array $rule): int => (int) $rule['rule_version_id'],
                 $draft['provenance']['rules_in_force'],
-            ))),
+            ), ...array_merge(...array_map(
+                static fn (array $row): array => array_column($row['rules'], 'rule_version_id'), $position['sales_under_another_tax']['rows'],
+            ))])),
             draft: $draft,
+            asks: self::asks($filing, SalesUnderAnotherTax::questions(array_map(
+                static fn (array $row): array => [$row['place']['id'], $row['documents_digest']],
+                array_filter($position['sales_under_another_tax']['rows'], static fn (array $row): bool => $row['treatment'] === SalesUnderAnotherTax::UNSETTLED),
+            ))),
         );
+    }
+
+    /**
+     * Sales the figures hold that no rule settles, which somebody has to answer for before the return goes.
+     *
+     * The question carries the documents it is about, so an answer does not stand for others that come later.
+     *
+     * @param  list<array{key: string, place: string, place_ar: string}>  $unsettled  as {@see SalesUnderAnotherTax::questions()} gives them
+     * @return list<FilingLine>
+     */
+    private static function asks(LegalFiling $filing, array $unsettled): array
+    {
+        return array_map(static function (array $one) use ($filing): FilingLine {
+            $said = trim((string) ($filing->answers[$one['key']] ?? ''));
+            $say = static fn (string $key, string $locale): string => (string) __('legal.sales_abroad.filing.'.$key, [
+                'place' => $locale === 'ar' ? $one['place_ar'] : $one['place'],
+            ], $locale);
+
+            return new FilingLine(
+                key: $one['key'], label: $say('label', 'en'), labelAr: $say('label', 'ar'), type: FormField::TEXT,
+                state: $said === '' ? FilingLine::UNANSWERED : FilingLine::FILLED, source: FormField::ANSWER, from: null, required: true,
+                value: $said === '' ? null : $said, why: $say('why', 'en'), whyAr: $say('why', 'ar'),
+            );
+        }, $unsettled);
     }
 
     /** Whether it is filled in from the own books of a company that is not on Odoo. */

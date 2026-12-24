@@ -78,6 +78,7 @@ final class GuardedDoorsTest extends TestCase
             'the evidence behind the registers' => [GuardedExport::EVIDENCE_PACKAGE, ['report' => 'evidence_package', 'format' => 'zip']],
             'the pack for an advisor' => [GuardedExport::ADVISOR_PACK, ['report' => 'advisor_pack', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the report of a group' => [GuardedExport::CONSOLIDATION, ['report' => 'consolidation', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            'a statement out of the books kept here' => [GuardedExport::OWN_BOOKS, ['report' => 'own_books', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         ];
     }
 
@@ -311,6 +312,7 @@ final class GuardedDoorsTest extends TestCase
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_TAX,
             Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::INVENTORY_VIEW_VALUATION, ...Permissions::overJournals(),
+            Permissions::BOOKS_VIEW_STATEMENTS, Permissions::BOOKS_EXPORT,
             Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT, Permissions::TAX_PREPARE_RETURNS,
         ], [$this->company->id]);
     }
@@ -336,6 +338,7 @@ final class GuardedDoorsTest extends TestCase
             GuardedExport::EVIDENCE_PACKAGE => [$entity.'/compliance-reports/evidence-package'],
             GuardedExport::ADVISOR_PACK => [$entity.'/advisor-packs', ['purpose' => 'audit', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             GuardedExport::CONSOLIDATION => [$this->reportOfAGroup($clerk), ['format' => 'csv']],
+            GuardedExport::OWN_BOOKS => [$entity.'/books/statements/profit_and_loss/export', ['format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         };
     }
 

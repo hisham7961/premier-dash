@@ -18,6 +18,7 @@ use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Definition\ReportSubjects;
 use App\Http\Support\Consolidation\RunFile;
 use App\Http\Support\NamedEntities;
+use App\Http\Support\OwnBooksDoor;
 use App\Models\ClosingPeriod;
 use App\Models\ConsolidationRun;
 use App\Models\LegalEntity;
@@ -64,6 +65,8 @@ final class GuardedExport
 
     public const CONSOLIDATION = RunFile::VIEW;
 
+    public const OWN_BOOKS = 'own_books';
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly ReportSubjects $subjects,
@@ -82,6 +85,7 @@ final class GuardedExport
             self::EVIDENCE_PACKAGE => $this->ofTheRegisters($request, $user),
             self::ADVISOR_PACK => $this->forAnAdvisor($request, $user),
             self::CONSOLIDATION => self::ofAGroup($request, $user),
+            self::OWN_BOOKS => self::ofOwnBooks($request, $user),
             default => $this->ofTheSelection($request, $user, $subject),
         };
     }
@@ -260,6 +264,19 @@ final class GuardedExport
         return self::file($user, self::CONSOLIDATION, $format, self::between($run->period_from, $run->period_to), $run->companies()->pluck('company_id')->map(intval(...))->all(), [], [
             'report' => (int) $run->id, 'digest' => $run->digest,
         ]);
+    }
+
+    /** A statement out of the books a legal entity keeps here. No company stands behind those. */
+    private static function ofOwnBooks(Request $request, User $user): ?GuardrailAttempt
+    {
+        $entity = LegalEntity::query()->find((int) $request->route('entity'));
+        $format = (string) $request->string('format');
+
+        if ($entity === null || ! in_array($format, ReportDefinition::TABLE_FORMATS, true) || ! OwnBooksDoor::may($user, Permissions::BOOKS_EXPORT, (int) $entity->id)) {
+            return null;
+        }
+
+        return self::file($user, self::OWN_BOOKS, $format, self::days($request), [], [(int) $entity->id], [...self::asked($request), 'statement' => (string) $request->route('statement')]);
     }
 
     /** What the compliance registers of one legal person rest on, as it is that day. */

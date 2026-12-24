@@ -305,7 +305,11 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
           final formats = Formats(Localizations.localeOf(context).languageCode);
           final currency = data['currency'] as String?;
           final orderState = '${data['state'] ?? 'unknown'}';
-          final items = (data['items'] as List?) ?? const [];
+          // A heading or a note between the goods is no line of its own.
+          final items = ((data['items'] as List?) ?? const [])
+              .whereType<Map>()
+              .where((line) => line['is_note'] != true)
+              .toList();
           final pricingWithheld = data['pricing_unavailable_reason'] != null;
 
           final facts = <(String, String?)>[
@@ -406,7 +410,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
                   title: strings.plural('purchases.lines', items.length),
                   child: Column(
                     children: [
-                      for (final line in items.whereType<Map>())
+                      for (final line in items)
                         _Line(
                           line: line.cast<String, dynamic>(),
                           currency: currency,

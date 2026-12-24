@@ -72,15 +72,15 @@ final readonly class ClauseWriter implements WordsAClause
             }
 
             $letters = mb_strlen($messages[0]['content']) + mb_strlen($messages[1]['content']);
-            $held = $this->budgets->reserve($choice->model, $payer, intdiv($letters, 2), self::TOKENS_BACK, self::PURPOSE);
+            $held = $this->budgets->reserve($choice->model, $payer, intdiv($letters, 2), self::TOKENS_BACK, self::PURPOSE, ceiling: $choice->profile->per_request_ceiling);
         } catch (AiGatewayException $e) {
             return ClauseWorded::nothing($e->failure === AiFailure::BUDGET_EXCEEDED ? ClauseWorded::AT_THE_LIMIT : ClauseWorded::NO_MODEL);
         }
 
         try {
             $answer = $this->chat->complete($choice->model->gateway_name, $messages, ['max_tokens' => self::TOKENS_BACK, 'temperature' => 0]);
-        } catch (AiGatewayException) {
-            $this->budgets->release($held);
+        } catch (AiGatewayException $e) {
+            $this->budgets->closeAfter($held, $e);
 
             return ClauseWorded::nothing(ClauseWorded::NO_ANSWER, $choice->model->gateway_name);
         }

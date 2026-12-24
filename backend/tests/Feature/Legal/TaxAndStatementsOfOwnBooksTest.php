@@ -35,6 +35,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\RecordsALegalEntity;
 use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
@@ -49,6 +50,7 @@ use Tests\TestCase;
 final class TaxAndStatementsOfOwnBooksTest extends TestCase
 {
     use BuildsAnApprovedRule;
+    use KeepsBooksByHand;
     use RecordsALegalEntity;
     use RefreshDatabase;
     use WritesDatedLegalRecords;
@@ -144,9 +146,15 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
         $this->assertSame([ChecksOfOwnBooks::NOT_HERE], array_column($made['not_checked'], 'key'));
 
         $this->nothingWasBookedInNovember();
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries/'.$rent.'/reverse'), ['reason' => 'There was no receipt'])->assertCreated();
+        $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries/'.$rent.'/reverse'), ['reason' => 'There was no receipt']), $this->clerk);
         $made = $this->checks();
-        $this->assertSame([true, null, []], [$made['clean'], $made['months_missing'], $this->found($made)]);
+        // Nothing found is no clean answer while nobody has shown that the months are all there.
+        $this->assertSame([false, null, [], 'unverified'], [$made['clean'], $made['months_missing'], $this->found($made), $made['completeness']['state']]);
+
+        // October has a paper behind its entry, and the bank says the same as the books. The rent of December has none.
+        $this->agreesWithItsPapers($this->entity, '2026-10', 'Bank', '500.25', 'KWD');
+        $made = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books/checks', 'from=2026-10-01&to=2026-10-31'))->assertOk()->json('data');
+        $this->assertSame([true, 'reconciled', []], [$made['clean'], $made['completeness']['state'], $this->found($made)]);
     }
 
     /** Once a company on Odoo is confirmed its figures are read there. What was recorded before stays where it was recorded. */
@@ -328,7 +336,7 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
             ['entry_date' => '2026-12-13', 'amount' => '700'] + $fees + $paper,
             ['entry_date' => '2026-12-14', 'amount' => '200', 'source_note' => 'Paid in cash'] + $rent,
         ] as $entry) {
-            $id = (int) $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries'), $entry)->assertCreated()->json('data.id');
+            $id = (int) $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries'), $entry), $this->clerk)->json('data.id');
         }
 
         return $id;
@@ -336,7 +344,7 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
 
     private function nothingWasBookedInNovember(): void
     {
-        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => '2026-11', 'source_note' => 'The office was closed'])->assertCreated();
+        $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => '2026-11', 'source_note' => 'The office was closed']), $this->clerk);
     }
 
     /** @return array<string, mixed> */

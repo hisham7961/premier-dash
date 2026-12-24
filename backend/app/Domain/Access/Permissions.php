@@ -309,6 +309,14 @@ final class Permissions
     public const ADMIN_RECOVER_ACCOUNTS = 'admin.recover_accounts';
 
     /**
+     * Opening the way to one Odoo inside a private network, for one account.
+     *
+     * Apart from `admin.manage_odoo`, which it needs, and in no role as shipped: whoever asks for such an
+     * address is not by that the one who opens it. Closing it takes no more than managing Odoo.
+     */
+    public const ADMIN_APPROVE_PRIVATE_ODOO = 'admin.approve_private_odoo';
+
+    /**
      * Deciding what becomes of a file the malware scan found something in.
      *
      * In no role as shipped. It opens no such file, and it says nothing about any other: whoever holds
@@ -604,6 +612,30 @@ final class Permissions
     /** Attached to no role. A change that waits for it waits for the owner until the owner gives it. */
     public const TAX_APPROVE_SETTINGS = 'tax.approve_settings';
 
+    /*
+     * The books a company keeps here by hand. Writing them and reading what they come to are different
+     * rights: whoever types entries sees the ones they typed, and no balance, no month and no statement.
+     *
+     * Asked at the legal entity whose books they are, and given for a single one of them:
+     * {@see self::givenByEntity()}. No company on Odoo stands behind these books, so giving one for a
+     * company would open nothing.
+     */
+    public const BOOKS_PREPARE = 'books.prepare';
+
+    public const BOOKS_RECORD = 'books.record';
+
+    /** Nobody reviews what they prepared themselves, whatever else they hold. */
+    public const BOOKS_REVIEW = 'books.review';
+
+    /** Nobody approves what they prepared themselves, whatever else they hold. */
+    public const BOOKS_APPROVE = 'books.approve';
+
+    public const BOOKS_VIEW_STATEMENTS = 'books.view_statements';
+
+    public const BOOKS_VIEW_SENSITIVE = 'books.view_sensitive';
+
+    public const BOOKS_EXPORT = 'books.export';
+
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
      *
@@ -660,6 +692,7 @@ final class Permissions
             self::LEGAL_VIEW_FINANCIAL_EXPOSURE => self::LEGAL_VIEW,
             self::LEGAL_VIEW_ADVERSE_EVENTS => self::LEGAL_VIEW,
             self::LEGAL_VIEW_PRIVILEGED => self::LEGAL_VIEW,
+            self::ADMIN_APPROVE_PRIVATE_ODOO => self::ADMIN_MANAGE_ODOO,
         ];
     }
 
@@ -686,7 +719,10 @@ final class Permissions
             self::TAX_PREPARE_CALCULATIONS, self::TAX_REVIEW_CALCULATIONS,
             self::TAX_PREPARE_RETURNS, self::TAX_APPROVE_RETURNS,
             // Every page of a close is one of the legal centre's.
-            self::LEGAL_PREPARE_CLOSING, self::LEGAL_REVIEW_CLOSING, self::LEGAL_APPROVE_CLOSING => [self::LEGAL_VIEW],
+            self::LEGAL_PREPARE_CLOSING, self::LEGAL_REVIEW_CLOSING, self::LEGAL_APPROVE_CLOSING,
+            // And so is every page of the books kept here. Money elsewhere in the business is not needed for them.
+            self::BOOKS_PREPARE, self::BOOKS_RECORD, self::BOOKS_REVIEW, self::BOOKS_APPROVE,
+            self::BOOKS_VIEW_STATEMENTS, self::BOOKS_VIEW_SENSITIVE, self::BOOKS_EXPORT => [self::LEGAL_VIEW],
             self::TAX_EXPORT => [self::REPORTS_EXPORT],
             default => array_values(array_intersect_key(self::refinements(), [$key => true])),
         };
@@ -805,6 +841,25 @@ final class Permissions
     }
 
     /**
+     * The permissions that can be given to one person for a named legal entity, for the books it keeps
+     * here. A closed list, for the reason the one above is.
+     *
+     * @return list<string>
+     */
+    public static function givenByEntity(): array
+    {
+        return [
+            self::BOOKS_PREPARE,
+            self::BOOKS_RECORD,
+            self::BOOKS_REVIEW,
+            self::BOOKS_APPROVE,
+            self::BOOKS_VIEW_STATEMENTS,
+            self::BOOKS_VIEW_SENSITIVE,
+            self::BOOKS_EXPORT,
+        ];
+    }
+
+    /**
      * The ones that only an owner hands out: with a role, to a person, or for named companies.
      *
      * Each is the yes somebody else has to give before an act of two people goes ahead, or lets a
@@ -825,7 +880,9 @@ final class Permissions
             self::TAX_REVIEW_CALCULATIONS,
             self::TAX_APPROVE_RETURNS,
             self::TAX_APPROVE_SETTINGS,
+            self::BOOKS_APPROVE,
             self::ADMIN_RECOVER_ACCOUNTS,
+            self::ADMIN_APPROVE_PRIVATE_ODOO,
         ];
     }
 
@@ -846,6 +903,7 @@ final class Permissions
             self::ADMIN_MANAGE_ROLES,
             self::ADMIN_MANAGE_COMPANIES,
             self::ADMIN_MANAGE_ODOO,
+            self::ADMIN_APPROVE_PRIVATE_ODOO,
             self::ADMIN_RUN_SYNC,
             self::ADMIN_VIEW_AUDIT_LOG,
             self::ADMIN_MANAGE_SETTINGS,
@@ -932,6 +990,7 @@ final class Permissions
             self::ADMIN_VIEW_ERRORS => ['admin', 'View errors', 'عرض الأعطال', true, 'The platform\'s own faults, grouped, with the screen each one happened on.', 'أعطال المنصة نفسها، مجمَّعة، مع الشاشة التي وقع فيها كل عطل.'],
             self::ADMIN_TRIAGE_ERRORS => ['admin', 'Triage errors', 'فرز الأعطال', true, 'Acknowledge, resolve or set aside a fault.', 'الإقرار بعطل أو حلّه أو تنحيته.'],
             self::ADMIN_MANAGE_INTEGRATIONS => ['admin', 'Manage outside services', 'إدارة الخدمات الخارجية', true, 'Connect monitoring and sign-in providers, and decide what may be sent to them.', 'ربط خدمات المراقبة وتسجيل الدخول، وتحديد ما يجوز إرساله إليها.'],
+            self::ADMIN_APPROVE_PRIVATE_ODOO => ['admin', 'Open a private Odoo address', 'فتح عنوان أودو في شبكة خاصة', true, 'Approve and open one address inside a private network for one Odoo account. The server has to allow it first.', 'اعتماد عنوان واحد داخل شبكة خاصة وفتحه لحساب أودو واحد. ويجب أن يسمح الخادم بذلك أولاً.'],
             self::ADMIN_RECOVER_ACCOUNTS => ['admin', 'Recover accounts', 'استعادة الحسابات', true, 'Let a colleague back in who lost their phone and their recovery codes, after checking who they are, and agree to a recovery somebody else opened.', 'إعادة زميل فقد هاتفه ورموز الاسترداد إلى حسابه بعد التحقق من هويته، والموافقة على استعادة فتحها غيره.'],
             self::ADMIN_DECIDE_FILES => ['admin', 'Decide about files set aside', 'البتّ في الملفات المعزولة', true, 'See the files a malware scan found something in and keep each one shut or destroy it. It opens none of them.', 'الاطلاع على الملفات التي عثر فيها فحص البرمجيات الخبيثة على شيء، وإبقاء كل منها معزولاً أو إتلافه. ولا تفتح هذه الصلاحية أياً منها.'],
 
@@ -952,6 +1011,13 @@ final class Permissions
             self::LEGAL_PREPARE_CLOSING => ['legal', 'Prepare a financial close', 'إعداد الإقفال المالي', false, 'Open a month, quarter or year, work through its steps, ask for what is missing, and ask for its review and approval. Whoever prepared a period neither reviews nor approves it.', 'فتح شهر أو ربع أو سنة وإنجاز خطوات إقفاله وطلب ما ينقصه، ثم طلب مراجعته واعتماده. ومن أعدّ فترة لا يراجعها ولا يعتمدها.'],
             self::LEGAL_REVIEW_CLOSING => ['legal', 'Review a financial close', 'مراجعة الإقفال المالي', true, 'Record the review of a period somebody else prepared, or send it back.', 'تسجيل مراجعة فترة أعدّها شخص آخر، أو إعادتها إليه.'],
             self::LEGAL_APPROVE_CLOSING => ['legal', 'Approve a financial close', 'اعتماد الإقفال المالي', true, 'Approve a period that was reviewed, accept that something in it is missing, or let an approved one be opened again. A year, an exception and a reopening take two people. Only the owner holds it until the owner gives it.', 'اعتماد فترة رُوجعت، أو قبول نقص فيها، أو الإذن بإعادة فتح فترة معتمدة. وتحتاج السنة والاستثناء وإعادة الفتح إلى شخصين. ولا يملكها إلا المالك حتى يمنحها.'],
+            self::BOOKS_PREPARE => ['legal', 'Prepare entries in books kept here', 'إعداد القيود في الدفاتر المحفوظة هنا', false, 'For a company that is not on Odoo: write entries, bring in a file and hand them in for review, and say which balances and papers there are. Shows their own records only, and no balance, month or statement.', 'لشركة ليست على أودو: كتابة القيود وإدخال ملف وتسليمها للمراجعة، وذكر ما يوجد من أرصدة ومستندات. ولا تعرض إلا ما سجّله صاحبها، بلا رصيد ولا شهر ولا قائمة مالية.'],
+            self::BOOKS_RECORD => ['legal', 'Correct entries others prepared', 'تصحيح قيود أعدّها غيره', false, 'Work on the drafts of others too, correct them and hand them in, and ask for a booked entry to be reversed. Nothing counts until it is reviewed and approved.', 'العمل على مسودات الآخرين أيضاً وتصحيحها وتسليمها، وطلب عكس قيد مسجّل. ولا يُحتسب شيء قبل مراجعته واعتماده.'],
+            self::BOOKS_REVIEW => ['legal', 'Review entries in books kept here', 'مراجعة القيود في الدفاتر المحفوظة هنا', true, 'Read what was handed in, send it back with a reason or pass it on for approval. Nobody reviews what they prepared.', 'قراءة ما سُلّم، وإعادته مع السبب أو إحالته للاعتماد. ولا يراجع أحد ما أعدّه بنفسه.'],
+            self::BOOKS_APPROVE => ['legal', 'Approve entries in books kept here', 'اعتماد القيود في الدفاتر المحفوظة هنا', true, 'Say that an entry, a file, a reversal or a quiet month counts, that a month is complete, or take a file back. Never what they prepared themselves. Only the owner holds it until the owner gives it.', 'اعتماد احتساب قيد أو ملف أو عكس أو شهر بلا حركة، واعتماد اكتمال شهر، وسحب ملف. ولا يعتمد أحد ما أعدّه بنفسه. ولا يملكها إلا المالك حتى يمنحها.'],
+            self::BOOKS_VIEW_STATEMENTS => ['legal', 'View statements of books kept here', 'عرض قوائم الدفاتر المحفوظة هنا', true, 'For a company that is not on Odoo: its profit and loss, balance sheet and trial balance, what each month came to, every booked entry and what the checks found.', 'لشركة ليست على أودو: قائمة الدخل والمركز المالي وميزان المراجعة وحصيلة كل شهر وكل قيد مسجّل ونتائج الفحوص.'],
+            self::BOOKS_VIEW_SENSITIVE => ['legal', 'View sensitive accounts of books kept here', 'عرض الحسابات الحساسة في الدفاتر المحفوظة هنا', true, 'The accounts somebody marked as sensitive, with their entries and balances. Without it they are left out, and so is every total they are part of.', 'الحسابات التي وُسمت حساسة مع قيودها وأرصدتها. ومن دونها تُترك هذه الحسابات وكل مجموع تدخل فيه.'],
+            self::BOOKS_EXPORT => ['legal', 'Export books kept here', 'تصدير الدفاتر المحفوظة هنا', true, 'Take the entries or a statement of a company that is not on Odoo away in a file, as far as they may read it. Needs the permission to export reports as well.', 'أخذ قيود شركة ليست على أودو أو إحدى قوائمها في ملف، بقدر ما يحق الاطلاع عليه. وتلزم معها صلاحية تصدير التقارير.'],
             self::LEGAL_MANAGE_DOCUMENTS => ['legal', 'Manage legal documents', 'إدارة المستندات القانونية', false, 'Upload, classify, version and retire legal documents, contracts, licences and obligation evidence.', 'رفع المستندات القانونية والعقود والرخص وأدلة الالتزامات وتصنيفها وإصدارها وإخراجها من الخدمة.'],
             self::LEGAL_MANAGE_ADVISORS => ['legal', 'Manage advisors and the data room', 'إدارة المستشارين وغرفة البيانات', true, 'Invite an accountant or a lawyer, grant them a scoped and expiring view, and revoke it. The one key that discloses records outside this business.', 'دعوة محاسب أو محامٍ ومنحه اطّلاعاً محدوداً ومنتهي الصلاحية وسحبه. وهي الصلاحية الوحيدة التي تُفصح بسجلات خارج هذا العمل.'],
             self::LEGAL_MANAGE_SETTINGS => ['legal', 'Manage legal settings', 'إدارة الإعدادات القانونية', false, 'The guardrail mode, the AI legal officer\'s autonomy level, retention and legal holds, and which sources the centre may read.', 'نمط الضوابط، ومستوى استقلالية المدير القانوني الذكي، والاحتفاظ والحجز القانوني، والمصادر التي يجوز للمركز قراءتها.'],

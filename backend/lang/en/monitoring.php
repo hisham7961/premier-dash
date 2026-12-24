@@ -267,6 +267,7 @@ return [
         'part_of_the_window_has_not_been_read' => 'The rule looks back over days Odoo has not been read for yet.',
         'no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
         'some_months_have_no_entry_in_its_own_books' => 'The entity is not on Odoo, and the entries of its own books say nothing of some of the months this rule looks back over.',
+        'its_own_books_are_not_known_to_be_complete' => 'The entity is not on Odoo, and nothing on record says yet that its own books are complete for the months this rule looks back over.',
         'its_own_entries_are_in_several_currencies' => 'The entries of the entity\'s own books are in more than one currency and it states none of its own, so they cannot be added.',
         'an_entry_of_its_own_books_does_not_say_this' => 'The entity is not on Odoo, and the entries of its own books do not say what this rule asks.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this entity.',

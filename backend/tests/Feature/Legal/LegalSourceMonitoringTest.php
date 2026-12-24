@@ -94,6 +94,21 @@ final class LegalSourceMonitoringTest extends TestCase
     }
 
     #[Test]
+    public function a_text_kept_by_an_earlier_reader_is_not_reported_as_changed_until_its_page_changes(): void
+    {
+        $page = static fn (string $hidden, string $form): string => '<main><p>Article 1. VAT is five per cent.</p><p hidden>'.$hidden.'</p><form><p>'.$form.'</p></form></main>';
+        $source = $this->source();
+        // As it was kept then: with what the page hides and without what stands in its form.
+        $this->acceptedVersion($source, "Article 1. VAT is five per cent.\nAn old remark.");
+        $look = fn (string $body): bool => (bool) $this->registry()->recordFetch($source, FetchOutcome::fetched(200, $body, 'text/html', 'https://tax.example.gov/vat', 0))[0]?->changed;
+
+        self::assertFalse($look($page('An old remark.', 'Article 2. Returns are quarterly.')));
+        self::assertFalse($look($page('An old remark.', 'Article 2. Returns are quarterly.')));
+        // From the first copy on, the form is compared as well.
+        self::assertTrue($look($page('An old remark.', 'Article 2. Returns are monthly.')));
+    }
+
+    #[Test]
     public function a_reformatted_page_is_not_reported_as_an_amendment(): void
     {
         $source = $this->source();

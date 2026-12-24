@@ -450,6 +450,15 @@ final class ApprovalOperation
     public const REORDER_APPROVE = 'inventory.reorder.approve';
 
     /**
+     * Say that something brought into the books a company keeps here counts: an entry, a file of them, a
+     * reversal, or somebody's word that nothing was booked. Bound to the lines as they were handed in.
+     */
+    public const OWN_BOOKS_RECORD = 'legal.own_books.record';
+
+    /** Say that such books are complete for one month, on the evidence and with the gaps that are named. */
+    public const OWN_BOOKS_COMPLETE = 'legal.own_books.complete';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -487,6 +496,9 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
+            // Whoever prepared an entry never says that it counts. Who reviewed it is kept from it by the books.
+            self::OWN_BOOKS_RECORD => self::ofOwnBooks(),
+            self::OWN_BOOKS_COMPLETE => self::ofOwnBooks(),
             // How tax is worked out for everybody rests on these, and none of them can be told from a
             // figure afterwards. So a second person always, the owner included.
             self::TAX_SETTINGS_CHANGE => self::changeOfTaxSettings(),
@@ -989,6 +1001,19 @@ final class ApprovalOperation
                 'ttl_minutes' => null,
                 'qualified_reviewer' => false,
             ],
+        ];
+    }
+
+    /** @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool} */
+    private static function ofOwnBooks(): array
+    {
+        return [
+            'permission' => Permissions::BOOKS_APPROVE,
+            'second_person' => true,
+            'single_use' => true,
+            // It is written with the decision, so nothing is left to run out but a request nobody answered.
+            'ttl_minutes' => 60 * 24 * 14,
+            'qualified_reviewer' => false,
         ];
     }
 

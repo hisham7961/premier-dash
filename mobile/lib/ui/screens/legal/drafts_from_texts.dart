@@ -225,6 +225,7 @@ class _Card extends StatelessWidget {
             ? strings('legal.law.byModel', {'sure': '${sureness(one['confidence'])}%'})
             : strings('legal.drafting.answered'),
         toCompare(strings, stands),
+        ...daysToSettle(strings, stands),
       ],
       onTap: () => openRule(context, desk, one['version_id']),
       children: [QuoteText('${stands['passage']}')],

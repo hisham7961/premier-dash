@@ -9,6 +9,7 @@ import { computed, inject, provide, ref, watch } from 'vue';
 import { entityRecord as api, legal, legalWork } from '../api/endpoints.js';
 import { formatDate } from '../lib/format.js';
 import { inLanguage, today } from '../lib/legalRisk.js';
+import { BOOKS_RIGHTS } from '../lib/ownBooks.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { need, useLegalCatalogue } from '../stores/legalCatalogue.js';
@@ -40,8 +41,10 @@ export function provideEntityRecord(entityId) {
         taxNumber: auth.can('tax.manage_registrations'),
         parties: auth.can('legal.view_sensitive_parties'),
         money: auth.can('finance.view'),
-        /** What was typed into its books by hand. No engagement opens that to somebody from outside. */
-        entries: auth.can('finance.view') && !auth.isFromOutside,
+        /** Anything at all in the books it keeps here. No engagement opens that to somebody from outside. */
+        get entries() { return !auth.isFromOutside && ['finance.view', ...BOOKS_RIGHTS].some((one) => auth.canAt(one, entityId.value)); },
+        /** To say who does what in them. The server says of whom and of what. */
+        givesBooks: auth.can('admin.manage_users') && !auth.isFromOutside,
         papers: auth.can('legal.manage_documents'),
     };
 

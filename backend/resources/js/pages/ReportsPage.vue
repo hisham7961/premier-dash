@@ -331,7 +331,7 @@ function reportNameOf(definition) {
     return entry ? label(entry) : (definition?.report ?? '');
 }
 
-const deliveryTone = { delivered: 'positive', skipped: 'warning', failed: 'danger' };
+const deliveryTone = { delivered: 'positive', skipped: 'warning', failed: 'danger', running: 'info' };
 
 function options() {
     return {
@@ -929,6 +929,7 @@ watch(() => filters.analyticsQuery, () => {
                                         :label="t(`reports.delivery.${row.last_status}`, {}, row.last_status)"
                                     />
                                     <span v-if="row.last_run_at">{{ formatDate(row.last_run_at, locale) }}</span>
+                                    <span v-if="row.last_late_since">{{ t('reports.deliveryLate', { date: formatDate(row.last_late_since, locale) }) }}</span>
                                     <span v-if="row.last_reason" class="delivery__reason"><bdi>{{ inLocale(row, 'last_reason') ?? row.last_reason }}</bdi></span>
                                 </p>
                                 <p v-else class="t-body-sm delivery__last">{{ t('reports.deliveryPending') }}</p>

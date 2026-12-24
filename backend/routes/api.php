@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Admin\DataQualityController;
 use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\Admin\FilesSetAsideController;
 use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
+use App\Http\Controllers\Api\V1\Admin\OdooPrivateDestinationController;
 use App\Http\Controllers\Api\V1\Admin\ReconciliationController;
 use App\Http\Controllers\Api\V1\Admin\RevenueCategoryController;
 use App\Http\Controllers\Api\V1\Admin\RoleAdminController;
@@ -62,6 +63,9 @@ use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\AdviserPortalController;
 use App\Http\Controllers\Api\V1\Legal\AdvisorController;
+use App\Http\Controllers\Api\V1\Legal\BookCompletenessController;
+use App\Http\Controllers\Api\V1\Legal\BookRecordsController;
+use App\Http\Controllers\Api\V1\Legal\BookRightsController;
 use App\Http\Controllers\Api\V1\Legal\BooksAuditController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDecisionController;
@@ -1743,9 +1747,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('lifecycle.index');
                     Route::get('{entity}/onboarding', [EntityOnboardingController::class, 'show'])
                         ->whereNumber('entity')->name('onboarding.show');
-                    // What a company's own books say is recorded money, whoever keeps them. Expenses and single
-                    // entries ask, in the controllers, for what the same reports of a company on Odoo ask for.
-                    Route::whereNumber(['entity', 'import'])->middleware('permission:finance.view')->name('books.')->group(function (): void {
+                    // The books a company keeps here. Who may write in them and who may read what they come to are
+                    // rights of their own, asked at this one company: the controllers ask, after it was found.
+                    Route::whereNumber(['entity', 'import', 'grant'])->name('books.')->group(function (): void {
                         Route::get('{entity}/books', [EntityBooksController::class, 'index'])->name('index');
                         // Entries typed by hand, beside those that came in files.
                         Route::get('{entity}/books/months', [EntityEntriesController::class, 'months'])->name('months');
@@ -1753,17 +1757,50 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // What they come to, and what the checks of them find.
                         Route::get('{entity}/books/statements/{statement}', [EntityStatementsController::class, 'show'])
                             ->where('statement', '[a-z_]+')->name('statements.show');
+                        Route::post('{entity}/books/statements/{statement}/export', [EntityStatementsController::class, 'export'])
+                            ->where('statement', '[a-z_]+')->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,own_books'])->name('statements.export');
                         Route::get('{entity}/books/checks', [EntityStatementsController::class, 'checks'])->name('checks');
+                        // What is on its way to being counted, for whoever has it in hand or answers for it.
+                        Route::get('{entity}/books/records', [BookRecordsController::class, 'index'])->name('records.index');
+                        Route::get('{entity}/books/rights', [BookRightsController::class, 'show'])->name('rights.show');
+                        // How far they are known to be complete, month by month, and what that rests on.
+                        Route::where(['month' => '[0-9]{4}-(0[1-9]|1[0-2])', 'expectation' => '[0-9]+', 'balance' => '[0-9]+', 'gap' => '[0-9]+'])->name('completeness.')->group(function (): void {
+                            Route::get('{entity}/books/completeness', [BookCompletenessController::class, 'index'])->name('index');
+                            Route::get('{entity}/books/completeness/{month}', [BookCompletenessController::class, 'show'])->name('show');
+                            Route::post('{entity}/books/completeness/{month}/put-forward', [BookCompletenessController::class, 'put'])->name('put-forward');
+                            Route::post('{entity}/books/completeness/{month}/approve', [BookCompletenessController::class, 'approve'])
+                                ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::OWN_BOOKS_COMPLETE])->name('approve');
+                            Route::post('{entity}/books/completeness/{month}/withdraw', [BookCompletenessController::class, 'takeBackTheWord'])->middleware('reauth')->name('withdraw');
+                            Route::post('{entity}/books/expectations', [BookCompletenessController::class, 'expect'])->name('expectations.store');
+                            Route::post('{entity}/books/expectations/{expectation}/end', [BookCompletenessController::class, 'expectNoLonger'])->name('expectations.end');
+                            Route::post('{entity}/books/balances', [BookCompletenessController::class, 'showBalance'])->name('balances.store');
+                            Route::post('{entity}/books/balances/{balance}/withdraw', [BookCompletenessController::class, 'takeBackBalance'])->name('balances.withdraw');
+                            Route::post('{entity}/books/gaps', [BookCompletenessController::class, 'openGap'])->name('gaps.store');
+                            Route::post('{entity}/books/gaps/{gap}/settle', [BookCompletenessController::class, 'settleGap'])->name('gaps.settle');
+                            Route::post('{entity}/books/gaps/{gap}/accept', [BookCompletenessController::class, 'acceptGap'])->middleware('reauth')->name('gaps.accept');
+                        });
                         Route::get('{entity}/books/{import}', [EntityBooksController::class, 'show'])->name('show');
-                        Route::middleware('permission:legal.manage_entities')->group(function (): void {
-                            // Read once and not kept, so it is looked at for malware on the way in. Every other file is
-                            // held where it is kept until it was.
-                            Route::post('{entity}/books', [EntityBooksController::class, 'store'])->middleware('scanned')->name('store');
-                            Route::post('{entity}/books/{import}/accept', [EntityBooksController::class, 'accept'])->name('accept');
-                            Route::post('{entity}/books/{import}/close', [EntityBooksController::class, 'close'])->name('close');
-                            Route::post('{entity}/books/entries', [EntityEntriesController::class, 'store'])->name('entries.store');
-                            Route::post('{entity}/books/entries/{import}/reverse', [EntityEntriesController::class, 'reverse'])->name('entries.reverse');
-                            Route::post('{entity}/books/quiet-months', [EntityEntriesController::class, 'quiet'])->name('quiet-months.store');
+                        // Read once and not kept, so it is looked at for malware on the way in. Every other file is
+                        // held where it is kept until it was.
+                        Route::post('{entity}/books', [EntityBooksController::class, 'store'])->middleware('scanned')->name('store');
+                        Route::post('{entity}/books/{import}/close', [EntityBooksController::class, 'close'])->name('close');
+                        Route::post('{entity}/books/{import}/withdraw', [EntityBooksController::class, 'withdraw'])->middleware('reauth')->name('withdraw');
+                        Route::post('{entity}/books/entries', [EntityEntriesController::class, 'store'])->name('entries.store');
+                        Route::put('{entity}/books/entries/{import}', [EntityEntriesController::class, 'update'])->name('entries.update');
+                        Route::delete('{entity}/books/entries/{import}', [BookRecordsController::class, 'discard'])->name('entries.destroy');
+                        Route::post('{entity}/books/entries/{import}/reverse', [EntityEntriesController::class, 'reverse'])->name('entries.reverse');
+                        Route::post('{entity}/books/quiet-months', [EntityEntriesController::class, 'quiet'])->name('quiet-months.store');
+                        Route::post('{entity}/books/{import}/hand-in', [BookRecordsController::class, 'handIn'])->name('hand-in');
+                        Route::post('{entity}/books/{import}/review', [BookRecordsController::class, 'review'])->name('review');
+                        Route::post('{entity}/books/{import}/return', [BookRecordsController::class, 'giveBack'])->name('return');
+                        Route::post('{entity}/books/{import}/approve', [BookRecordsController::class, 'approve'])
+                            ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::OWN_BOOKS_RECORD])->name('approve');
+                        // Who may do what in them, and which accounts are closed to whom.
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{entity}/books/rights', [BookRightsController::class, 'give'])->name('rights.store');
+                            Route::post('{entity}/books/rights/{grant}/revocation', [BookRightsController::class, 'takeBack'])->name('rights.revoke');
+                            Route::post('{entity}/books/rule', [BookRightsController::class, 'rule'])->name('rule.store');
+                            Route::post('{entity}/books/closed-accounts', [BookRightsController::class, 'mark'])->name('closed-accounts.store');
                         });
                     });
                     Route::get('{entity}/timeline', [EntityGovernanceController::class, 'timeline'])
@@ -4612,6 +4649,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         });
 
                         Route::get('data', [OdooConnectionController::class, 'dataInventory'])->name('data');
+
+                        /*
+                        | An Odoo inside the company's own network, for this account alone. The server's own
+                        | file has to allow it first. The acts that open the way further take a password and a
+                        | code of a moment ago; closing it takes neither, so that nothing delays it.
+                        */
+                        Route::prefix('private-destination')->name('private.')->group(function (): void {
+                            Route::get('/', [OdooPrivateDestinationController::class, 'show'])->name('show');
+                            Route::delete('/', [OdooPrivateDestinationController::class, 'destroy'])->name('close');
+                            Route::post('/', [OdooPrivateDestinationController::class, 'store'])->middleware('reauth.strong')->name('ask');
+
+                            Route::middleware(['permission:admin.approve_private_odoo', 'reauth.strong'])->group(function (): void {
+                                Route::post('approval', [OdooPrivateDestinationController::class, 'approve'])->name('approve');
+                                Route::post('activation', [OdooPrivateDestinationController::class, 'activate'])->name('open');
+                            });
+                            Route::post('test', [OdooPrivateDestinationController::class, 'test'])
+                                ->middleware(['permission:admin.approve_private_odoo', 'throttle:sync'])->name('test');
+                        });
                     });
 
                 Route::prefix('sync')->name('sync.')->group(function (): void {

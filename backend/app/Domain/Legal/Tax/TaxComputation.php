@@ -109,6 +109,17 @@ final readonly class TaxComputation
     }
 
     /**
+     * The lines of sales under a registration abroad of which this is said.
+     *
+     * @return list<TaxComputationLine>
+     */
+    public function abroad(string $treatment): array
+    {
+        return array_values(array_filter($this->lines, static fn (TaxComputationLine $line): bool => str_starts_with($line->key, VatReturn::ABROAD)
+            && explode(':', $line->key)[2] === $treatment));
+    }
+
+    /**
      * The computation as it is kept, whole enough to be done again without the books or the rules.
      *
      * @return array<string, mixed>

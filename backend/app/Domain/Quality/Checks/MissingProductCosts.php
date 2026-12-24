@@ -171,7 +171,10 @@ final class MissingProductCosts extends MirrorCheck
                 ],
                 $connectionId, $connectionId === null ? null : $scope->connectionName($connectionId),
                 $companyId, $scope->companyName($companyId), $verifiedAt,
-            );
+            )->naming(array_map(
+                static fn (array $one): array => ['kind' => 'product', 'id' => $one['product_id'], 'name' => $one['product']],
+                $examples,
+            ));
         }
 
         return $findings;

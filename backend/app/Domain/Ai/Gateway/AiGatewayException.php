@@ -10,22 +10,44 @@ namespace App\Domain\Ai\Gateway;
  * The message is for a log; `failure` is what the application acts on and what a screen
  * translates. The gateway's own message is kept only after redaction, because it can quote
  * the request — and the request can quote the owner's business.
+ *
+ * It also says whether the request had gone out. A provider that was still writing when we
+ * stopped waiting, or whose answer could not be read, has been paid or will be, and only the
+ * place that made the call knows that. {@see self::afterItWasSent()}
  */
 final class AiGatewayException extends \RuntimeException
 {
+    private ?Charged $charged = null;
+
+    /** @param array{en: string, ar: string}|null $said in place of the sentence every failure of this kind has */
     public function __construct(
         public readonly string $failure,
         string $message,
         public readonly ?int $status = null,
         public readonly ?int $retryAfter = null,
+        private readonly ?array $said = null,
     ) {
         parent::__construct($message);
+    }
+
+    /** The same failure, of a request that had left. */
+    public function afterItWasSent(Charged $charged = new Charged): self
+    {
+        $this->charged = $charged;
+
+        return $this;
+    }
+
+    /** What the request may cost, or null where a provider never came to work on it. */
+    public function charged(): ?Charged
+    {
+        return $this->charged;
     }
 
     /** @return array{en: string, ar: string} */
     public function describe(): array
     {
-        return AiFailure::describe($this->failure);
+        return $this->said ?? AiFailure::describe($this->failure);
     }
 
     public function worthRetrying(): bool

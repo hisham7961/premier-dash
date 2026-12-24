@@ -13,6 +13,7 @@ use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Officer\OnBehalfOf;
+use App\Domain\Legal\Tax\SalesUnderAnotherTax;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxPosition;
@@ -94,6 +95,15 @@ final readonly class Taxes implements ExecutiveStep
 
         $rules = array_filter(array_column($read['basis']['rates_in_force'], 'rule_version_id'));
         $told->restsOn($rules);
+
+        foreach ($read['sales_under_another_tax']['rows'] as $abroad) {
+            $told->restsOn(array_column($abroad['rules'], 'rule_version_id'));
+
+            if ($abroad['treatment'] === SalesUnderAnotherTax::UNSETTLED) {
+                $told->doubt('sales_taxed_abroad');
+            }
+        }
+
         $which = ['tax' => ['en' => TaxDomain::label($read['tax']), 'ar' => TaxDomain::labelAr($read['tax'])]];
         $books = MetricRegistry::version();
         $kept = $book === null ? 'own_books' : 'books';

@@ -56,6 +56,7 @@ final readonly class PositionAbroad
         return [
             ...$position,
             'figures' => array_map(static fn (Metric $figure): Metric => $why, $position['figures']),
+            'sales_under_another_tax' => [...$position['sales_under_another_tax'], 'rows' => []],
             'basis' => [...$position['basis'], 'rates_in_force' => []],
         ];
     }

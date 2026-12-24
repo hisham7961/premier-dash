@@ -197,6 +197,8 @@ They grow. The first two are the ones to watch in a backup.
 |---|---|---|---|
 | Length of a question | 4,000 characters | `Conversations::MAX_QUESTION` | Refused with 422 |
 | Time for one answer | 90 seconds | `premier.ai.answer_deadline_seconds`, `AI_ANSWER_DEADLINE_SECONDS` | It says that it took too long and asks for a narrower question. Nothing is answered from part of a reading |
+| Longest answer a model is asked for | 3,000 tokens | `premier.ai.answer_max_tokens`, `AI_ANSWER_MAX_TOKENS` | It is shown and says that it was cut short |
+| Answers kept before whom they name was written down with them | not handed to a model again while names are withheld | `Conversations::context` | The reader keeps them; a question that builds on one is best asked again in full |
 | Turns with the model in one answer | 6 | `Answerer::MAX_TURNS` | It says that it reached no answer |
 | Look-ups in the figures and records in one answer | 12 | `ToolRegistry::CALL_CEILING` | Further ones are refused to the model |
 | Legal entities in one answer | 8 | `LegalGround::MOST_ENTITIES` | The answer says how many were left out |
@@ -223,8 +225,10 @@ They grow. The first two are the ones to watch in a backup.
 | Length of a recording | 120 seconds | `premier.ai.voice.max_seconds`, `AI_VOICE_MAX_SECONDS` | Refused with a sentence |
 | Size of a recording | 25 MB | `premier.ai.voice.max_bytes`, `AI_VOICE_MAX_BYTES` | Refused with a sentence. The web server stops earlier, see section 10 |
 
-What may be spent is a budget the owner sets on its page. It is checked before each question, and a
-question that does not fit is refused.
+What may be spent is a budget the owner sets on its page. It is checked before each call to a model, so it
+holds for all turns of one question together. A question that does not fit is refused, and one that no longer
+fits halfway shows what was read by then and says why it stopped. A call that had left counts, whether or not
+an answer came back. A routing profile can also say what one request may cost at most.
 
 ## 9. The legal centre
 
@@ -275,6 +279,7 @@ question that does not fit is refused.
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
 | Size of such a file | 10 MB | `EntityBooksController::LARGEST_KILOBYTES` | Refused with a sentence |
+| Records in one list of what is on its way into a company's own books | 100 | `BookRecordsController::MOST` | The oldest are shown first, and the page says that there are more |
 | Accounts offered when an entry is typed | 300 | `OwnBooks::MOST_ACCOUNTS` | The form says how many there are. One that is not in the list is typed by its name |
 | Entries out of files shown under one month | 200 | `EntityEntriesController::LINES_SHOWN` | The latest are shown, and the page says how many there are |
 | Days in one statement or check of a company's own books | 3 years | `EntityStatementsController::LONGEST_YEARS` | Refused with a sentence |

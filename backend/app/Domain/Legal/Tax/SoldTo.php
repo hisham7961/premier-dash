@@ -37,18 +37,40 @@ final readonly class SoldTo
      * @param  string|null  $part  which part of an address names such a place, or null for the whole country
      * @param  list<string>  $names  how an address may write it, in small letters
      * @param  list<int>|null  $documents  the documents that are meant and no other, or null to go by the address
+     * @param  list<int>|null  $without  the documents that are left out, where every other sale is meant
      */
     public function __construct(
         public string $country,
         public ?string $part = null,
         public array $names = [],
         public ?array $documents = null,
+        public ?array $without = null,
     ) {}
 
     /** @param  list<int>  $documents */
     public static function on(array $documents, string $country): self
     {
         return new self($country, documents: $documents);
+    }
+
+    /**
+     * These documents, with whatever a rule asks of a sale answered as it is of any other.
+     *
+     * @param  list<int>  $documents
+     */
+    public static function these(array $documents): self
+    {
+        return new self('', documents: $documents);
+    }
+
+    /**
+     * Every sale but the ones on these documents.
+     *
+     * @param  list<int>  $documents
+     */
+    public static function allBut(array $documents): self
+    {
+        return new self('', without: $documents);
     }
 
     /**

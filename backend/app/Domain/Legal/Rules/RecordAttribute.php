@@ -59,6 +59,11 @@ final class RecordAttribute
 
     public const DATA_CATEGORY = 'data_category';
 
+    /** Where the supply was settled to be taxed, and whether the entity was registered there on the day. */
+    public const PLACE_OF_SUPPLY_COUNTRY = 'place_of_supply_country';
+
+    public const IS_REGISTERED_THERE = 'is_registered_there';
+
     /** What an entity has on the ground in one country. */
     public const PRESENCE_KIND = 'presence_kind';
 
@@ -115,6 +120,8 @@ final class RecordAttribute
             self::DESTINATION_COUNTRY => $of(self::CROSSING, RuleInputs::COUNTRY_CODE, 'cross_border_facts.destination_country'),
             self::CUSTOMER_IS_A_BUSINESS => $of(self::CROSSING, RuleInputs::BOOLEAN, 'cross_border_facts.customer_is_a_business'),
             self::DATA_CATEGORY => $of(self::CROSSING, RuleInputs::STRING, 'cross_border_facts.data_category', CrossBorderVocabulary::DATA_CATEGORIES),
+            self::PLACE_OF_SUPPLY_COUNTRY => $of(self::CROSSING, RuleInputs::COUNTRY_CODE, 'the country a sale was settled to fall under, where it is asked about a sale abroad'),
+            self::IS_REGISTERED_THERE => $of(self::CROSSING, RuleInputs::BOOLEAN, 'legal_entity_registrations, on the day of the sale'),
 
             self::PRESENCE_KIND => $of(self::PRESENCE, RuleInputs::STRING, 'cross_border_presences.kind', OnTheGround::KINDS),
             self::HAS_PREMISES => $of(self::PRESENCE, RuleInputs::BOOLEAN, 'cross_border_presences.has_premises'),

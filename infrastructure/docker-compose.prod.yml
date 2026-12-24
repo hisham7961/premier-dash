@@ -63,7 +63,7 @@ x-app-settings: &app-settings {
     SYNC_MAX_REMOVAL_FLOOR, SYNC_INTERVAL_SALES, SYNC_INTERVAL_SALES_LINES, SYNC_INTERVAL_ACCOUNTING,
     SYNC_INTERVAL_INVENTORY, SYNC_INTERVAL_MASTER, SYNC_INTERVAL_BANK, SYNC_INTERVAL_PAPERS,
     # The assistant.
-    AI_ANSWER_DEADLINE_SECONDS, AI_BREAKER_FAILURES, AI_BREAKER_WINDOW_SECONDS,
+    AI_ANSWER_DEADLINE_SECONDS, AI_ANSWER_MAX_TOKENS, AI_BREAKER_FAILURES, AI_BREAKER_WINDOW_SECONDS,
     AI_BREAKER_COOLDOWN_SECONDS, AI_ATTACHMENT_MAX_BYTES, AI_ATTACHMENT_MAX_PER_CONVERSATION,
     AI_ATTACHMENT_MAX_PER_QUESTION, AI_ATTACHMENT_MAX_TEXT_CHARACTERS, AI_ATTACHMENT_MAX_MODEL_CHARACTERS,
     AI_ATTACHMENT_MAX_ROWS, AI_ATTACHMENT_MAX_COLUMNS, AI_ATTACHMENT_MAX_PAGES,
@@ -116,6 +116,9 @@ x-app-env: &app-env
   # else — so a deployment that leaves it empty refuses every Odoo host, including its own, which
   # is the safe direction to fail in but only if the variable actually reaches the application.
   ODOO_ALLOWED_HOSTS: ${ODOO_ALLOWED_HOSTS}
+  # An Odoo inside the company's own network: off, and no page can turn it on. docs/PRIVATE_ODOO.md
+  ODOO_PRIVATE_NETWORK: ${ODOO_PRIVATE_NETWORK:-false}
+  ODOO_PRIVATE_RANGES: ${ODOO_PRIVATE_RANGES:-}
   # The hosts an official text of law may be read from. Empty reads none.
   LEGAL_FETCH_ALLOWED_HOSTS: ${LEGAL_FETCH_ALLOWED_HOSTS:-}
   # What the audit log's marks are made with, and what they were made with before.

@@ -673,3 +673,45 @@ for (const [path, endpoint, answer, also] of PAGES) {
         page.close();
     });
 }
+
+/* Sales of these books that fall under a registration abroad, by the law of the entity's own country. */
+
+const taxedAbroad = (over = {}) => ({
+    place: { id: 9, name: 'Otherland', name_ar: 'بلاد أخرى', country_code: 'YY', registered: { from: '2026-10-01', to: '2026-12-31' } },
+    tax: 'vat', registration_ids: [3], treatment: 'unsettled', label: { en: 'Not settled, and still in', ar: 'غير محسومة، وما زالت داخلة' }, reason: 'no_rule',
+    why: { en: 'No approved rule of Fixtureland says whether they stay. They are still in it.', ar: 'لا تقول أي قاعدة معتمدة هل تبقى. وهي ما زالت داخلة فيه.' },
+    rules: [], documents: 1, documents_digest: 'abc', kinds: [{ kind: 'goods', label: { en: 'Goods', ar: 'بضائع' }, documents: 1 }],
+    base: estimate('200.000'), tax_at_home: estimate('10.000'), tax_there: { ...estimate('360.00'), currency: 'AED', decimals: 2 }, may_be_in_both: true,
+    both: { en: 'The same sales are in the estimate of both countries.', ar: 'المبيعات نفسها داخلة في تقدير الدولتين.' }, ...over,
+});
+const withSalesAbroad = (...rows) => position({ sales_under_another_tax: { state: 'ok', reason: null, reason_ar: null, rows } });
+
+test('sales taxed abroad that no rule settles stand beside the figures with the reason and the way to settle them', async () => {
+    const text = await taxPosition(withSalesAbroad(taxedAbroad()), {}, (page) => {
+        const ways = page.all('a').map((link) => link.props.href ?? '');
+        assert.ok(ways.includes('/legal/cross-border'));
+        assert.ok(ways.includes('/legal/rules'));
+    });
+
+    assert.match(text, /Sales taxed under a registration abroad/);
+    assert.match(text, /Otherland\s+Not settled, and still in\s+No approved rule of Fixtureland says whether they stay\./);
+    assert.match(text, /10\.000 ?KWD/);
+    assert.match(text, /360\.00 ?AED/);
+    assert.match(text, /The same sales are in the estimate of both countries\./);
+    assert.match(text, /What was supplied\s+Goods: 1/);
+    assert.match(text, /Open cross-border records\s*Open country rules/);
+});
+
+test('sales a rule leaves out lead to that rule and to nothing that is still to be settled', async () => {
+    const rule = { rule_version_id: 77, title: 'Sales abroad (example)', title_ar: 'مبيعات إلى الخارج (مثال)', version: '1', effective_from: '2026-01-01', effective_to: null };
+    const row = taxedAbroad({ treatment: 'leaves', reason: null, label: { en: 'Left out of this estimate', ar: 'مستبعدة من هذا التقدير' }, rules: [rule], tax_there: null, may_be_in_both: false, both: null });
+    const text = await taxPosition(withSalesAbroad(row), { locale: 'ar' }, (page) => {
+        const ways = page.all('a').map((link) => link.props.href ?? '');
+        assert.ok(ways.includes('/legal/rules/versions/77'));
+    });
+
+    assert.match(text, /بلاد أخرى\s+مستبعدة من هذا التقدير/);
+    assert.match(text, /مبيعات إلى الخارج \(مثال\)/);
+    assert.doesNotMatch(text, /في تقدير الدولتين/);
+    assert.doesNotMatch(text, /افتح سجلات التعامل عبر الحدود/);
+});

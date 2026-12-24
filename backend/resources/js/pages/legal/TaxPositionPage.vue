@@ -25,6 +25,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import CreditsTaken from '../../components/legal/tax/CreditsTaken.vue';
+import SalesTaxedAbroad from '../../components/legal/tax/SalesTaxedAbroad.vue';
 import TaxAbroad from '../../components/legal/tax/TaxAbroad.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import TaxReports from '../../components/legal/tax/TaxReports.vue';
@@ -222,6 +223,7 @@ function remarksOn(shape) {
         </DataTable>
       </PageSection>
 
+      <SalesTaxedAbroad v-if="payload.sales_under_another_tax?.rows.length > 0" :rows="payload.sales_under_another_tax.rows" />
       <TaxAbroad v-if="payload.registered_abroad?.length > 0" />
 
       <!-- They are run in the report centre, which an adviser is not let into. -->

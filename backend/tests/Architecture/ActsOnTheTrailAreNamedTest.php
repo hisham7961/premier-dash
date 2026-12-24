@@ -42,6 +42,7 @@ use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
+use App\Providers\OdooServiceProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -65,10 +66,13 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        OdooServiceProvider::class => [
+            'admin.odoo_private_requested', 'admin.odoo_private_approved', 'admin.odoo_private_tested', 'admin.odoo_private_activated', 'admin.odoo_private_closed',
+        ],
         TaxLedger::class => [
-            'legal.tax_provision.proposed', 'legal.tax_provision.carried', 'legal.tax_provision.rejected', 'legal.tax_provision.withdrawn',
-            'legal.tax_credit.proposed', 'legal.tax_credit.carried', 'legal.tax_credit.rejected', 'legal.tax_credit.withdrawn',
-            'legal.tax_period_result.proposed', 'legal.tax_period_result.carried', 'legal.tax_period_result.rejected', 'legal.tax_period_result.withdrawn',
+            'legal.tax_provision.proposed', 'legal.tax_provision.carried', 'legal.tax_provision.rejected', 'legal.tax_provision.withdrawn', 'legal.tax_provision.released',
+            'legal.tax_credit.proposed', 'legal.tax_credit.carried', 'legal.tax_credit.rejected', 'legal.tax_credit.withdrawn', 'legal.tax_credit.released',
+            'legal.tax_period_result.proposed', 'legal.tax_period_result.carried', 'legal.tax_period_result.rejected', 'legal.tax_period_result.withdrawn', 'legal.tax_period_result.released',
         ],
         GovernanceRegistry::class => [
             'legal.governance_act.drafted', 'legal.governance_act.revised', 'legal.governance_act.discarded', 'legal.governance_act.recorded',

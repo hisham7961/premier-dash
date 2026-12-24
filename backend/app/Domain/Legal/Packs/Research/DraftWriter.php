@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Packs\Research;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Documents\Reading\DatesInText;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
@@ -111,8 +112,8 @@ final readonly class DraftWriter
             'expression' => $proposed['expression'] ?? null,
             'inputs' => $proposed['inputs'] ?? [],
             'outcome' => self::outcome($proposed['outcome'] ?? []),
-            'effective_from' => self::day($proposed['effective_from'] ?? null, $passage) ?? $text->effective_from?->toDateString(),
-            'effective_to' => self::day($proposed['effective_to'] ?? null, $passage) ?? $text->effective_to?->toDateString(),
+            'effective_from' => self::day($proposed['effective_from'] ?? null, $passage, $text->effective_from?->toDateString()),
+            'effective_to' => self::day($proposed['effective_to'] ?? null, $passage, $text->effective_to?->toDateString()),
         ], $by, self::sure($proposed['confidence'] ?? null));
 
         if ($version === null) {
@@ -141,12 +142,20 @@ final readonly class DraftWriter
         return is_array($outcome) ? array_filter($outcome, static fn (mixed $value): bool => $value !== null) : $outcome;
     }
 
-    /** A day the passage itself speaks of. One whose year is not in it was taken from somewhere else. */
-    private static function day(mixed $day, string $passage): ?string
+    /**
+     * A day the passage itself names.
+     *
+     * One it does not name was taken from somewhere else, and the field is left empty: a rule is not
+     * put in force without a day, so somebody has to write it. Where no day was proposed at all, the
+     * one somebody recorded for the text stands, and {@see FiguresOfARule::daysNotIn()} says so.
+     */
+    private static function day(mixed $day, string $passage, ?string $ofTheText): ?string
     {
-        return is_string($day) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $part) === 1
-            && checkdate((int) $part[2], (int) $part[3], (int) $part[1])
-            && in_array($part[1], FiguresOfARule::written($passage), true) ? $day : null;
+        if ($day === null || $day === '') {
+            return $ofTheText;
+        }
+
+        return is_string($day) && DatesInText::names($passage, $day) ? $day : null;
     }
 
     private static function sure(mixed $confidence): ?string

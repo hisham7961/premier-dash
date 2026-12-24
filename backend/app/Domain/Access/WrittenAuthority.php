@@ -6,6 +6,7 @@ namespace App\Domain\Access;
 
 use App\Models\User;
 use App\Models\UserCompanyPermission;
+use App\Models\UserEntityPermission;
 
 /**
  * What is written on an account, which is more than what it opens today.
@@ -16,10 +17,10 @@ use App\Models\UserCompanyPermission;
  */
 final class WrittenAuthority
 {
-    /** @return list<string> every permission on it, for every company or for one */
+    /** @return list<string> every permission on it, for every company or for one, and for the books of one legal entity */
     public static function keysOf(User $user): array
     {
-        return array_values(array_unique([...self::everywhereOf($user), ...array_keys(self::byCompanyOf($user))]));
+        return array_values(array_unique([...self::everywhereOf($user), ...array_keys(self::byCompanyOf($user)), ...array_keys(self::byEntityOf($user))]));
     }
 
     /** @return list<string> what counts wherever they reach */
@@ -42,5 +43,19 @@ final class WrittenAuthority
         }
 
         return array_map(static fn (array $companies): array => array_values(array_unique($companies)), $given);
+    }
+
+    /** @return array<string, list<int>> legal entity ids by permission, on the same terms */
+    public static function byEntityOf(User $user): array
+    {
+        $given = [];
+
+        foreach (UserEntityPermission::query()->with('permission')->where('user_id', $user->id)->orderBy('id')->get() as $grant) {
+            if ($grant->revoked_at === null && ($grant->expires_at === null || $grant->expires_at->isFuture()) && $grant->permission !== null) {
+                $given[(string) $grant->permission->key][] = (int) $grant->legal_entity_id;
+            }
+        }
+
+        return array_map(static fn (array $entities): array => array_values(array_unique($entities)), $given);
     }
 }

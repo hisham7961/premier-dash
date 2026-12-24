@@ -11,14 +11,19 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
+use App\Domain\Ai\Privacy\Identities;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Ai\Privacy\OutboundPolicy;
+use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\LegalDocument;
+use App\Models\LegalEntity;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -353,6 +358,7 @@ final class Conversations
      */
     private function context(AiConversation $conversation, AiMessage $exclude, ReadScope $scope): array
     {
+        $withheld = OutboundPolicy::protectedMode();
         $turns = $conversation->messages()
             ->with('sources')
             ->whereKeyNot($exclude->getKey())
@@ -366,21 +372,24 @@ final class Conversations
             // turn from the screen and then replaying it to a model would hand back, through
             // the next answer, exactly what the screen refused to show. And a paper marked
             // privileged is told to no model, whoever is reading.
-            ->filter(static fn (AiMessage $message): bool => $scope->permits($message) && ! self::speaksOfAPrivilegedPaper($message))
+            ->filter(static fn (AiMessage $message): bool => $scope->permits($message)
+                && ! self::speaksOfAPrivilegedPaper($message)
+                && ! ($withheld && self::namesNobodyWroteDown($message)))
             ->take(self::CONTEXT_TURNS)
             ->reverse()
             ->values();
 
         $remarks = QuantitiesSince::remarks($turns);
+        $ours = self::ownNamesBehind($turns);
 
         return $turns->map(static fn (AiMessage $message): array => [
             'role' => $message->role,
             'content' => $message->content.QuantitiesSince::toTheModel($message, $remarks[$message->id] ?? null),
             // Who this turn was about, so a minimised request can tokenise the names in it
-            // instead of replaying them. Taken from the citations the application itself built
-            // out of the records a tool returned, never from the model's prose, and narrowed
-            // to the kinds that name a party rather than a metric, a period or a report.
-            'identities' => self::identitiesIn($message),
+            // instead of replaying them. Taken from what the application itself wrote down of the
+            // records a tool returned, never from the model's prose, and narrowed to the kinds that
+            // name a party rather than a metric, a period or a report.
+            'identities' => [...self::identitiesIn($message), ...$ours],
         ])->all();
     }
 
@@ -424,6 +433,13 @@ final class Conversations
             ];
         }
 
+        // Whoever the lookups of this turn named and its words call by name, cited or not.
+        foreach ((array) ($message->evidence['identities'] ?? []) as $one) {
+            if (is_array($one) && is_string($one['kind'] ?? null) && is_string($one['name'] ?? null) && ($one['id'] ?? null) !== null) {
+                $out[] = ['kind' => $one['kind'], 'id' => (string) $one['id'], 'name' => $one['name']];
+            }
+        }
+
         $subjects = app(Subjects::class);
 
         // Whom a contract names is not kept on the question, so it is read off the contract again.
@@ -433,6 +449,39 @@ final class Conversations
         }
 
         return [...$out, ...$subjects->namedBehind($message->sources)];
+    }
+
+    /**
+     * The owner's own companies and legal entities these turns were asked over.
+     *
+     * An answer calls them by name without citing them, and one kept before its names were written
+     * down beside it has nothing else to go by.
+     *
+     * @param  Collection<int, AiMessage>  $turns
+     * @return list<array{kind: string, id: int|string, name: ?string}>
+     */
+    private static function ownNamesBehind(Collection $turns): array
+    {
+        $companies = $turns->flatMap(static fn (AiMessage $turn): array => $turn->companyIds())->unique()->values()->all();
+        $entities = $turns->flatMap(static fn (AiMessage $turn): array => $turn->legalEntityIds() ?? [])->unique()->values()->all();
+
+        return [
+            ...Identities::ofCompaniesNumbered($companies),
+            ...($entities === [] ? [] : LegalGround::identities(
+                LegalEntity::query()->whereKey($entities)->orderBy('id')->get(), app()->getLocale() === 'ar',
+            )),
+        ];
+    }
+
+    /**
+     * An answer that looked something up and was kept before whom it names was written down beside it.
+     * Nobody can say any more which of its words are a customer, so while names are withheld it stays here.
+     */
+    private static function namesNobodyWroteDown(AiMessage $message): bool
+    {
+        $evidence = $message->evidence;
+
+        return is_array($evidence) && ($evidence['calls'] ?? []) !== [] && ! array_key_exists('identities', $evidence);
     }
 
     private static function speaksOfAPrivilegedPaper(AiMessage $message): bool
@@ -567,6 +616,8 @@ final class Conversations
             'minimised' => $answer->minimised,
             'unverified_figures' => $answer->unverifiedFigures,
             'invented_references' => $answer->inventedReferences,
+            // Whom the turn calls by name. The words of it hold the names already; this says whose they are.
+            'identities' => $answer->identities,
         ];
     }
 

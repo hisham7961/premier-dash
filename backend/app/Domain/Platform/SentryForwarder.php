@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform;
 
+use App\Domain\Support\PublicAddress;
+use App\Domain\Support\PublicRequest;
 use App\Models\PlatformErrorEvent;
 use App\Models\PlatformErrorGroup;
 use App\Models\PlatformIntegration;
@@ -82,6 +84,8 @@ final class SentryForwarder
                 'X-Sentry-Auth' => 'Sentry sentry_version=7, sentry_client=premier-dash/1, '
                     .'sentry_key='.$dsn['key'],
             ])
+                // Before the ones below: whatever the name leads to is judged, and the report goes there.
+                ->withOptions(app(PublicRequest::class)->optionsFor($dsn['store']))
                 ->timeout(5)
                 ->connectTimeout(3)
 
@@ -355,10 +359,8 @@ final class SentryForwarder
     /**
      * Whether a host is an address this server must not be told to post to.
      *
-     * Literal addresses and loopback names only — a name that RESOLVES to a private address is a
-     * DNS-rebinding problem that a string check cannot answer, and pretending otherwise would be
-     * the false comfort the owner warned against. A self-hosted endpoint goes through the
-     * platform's existing host authorisation, where a person approves it.
+     * Literal addresses and loopback names, told from the text alone. What a name leads to is judged
+     * where the request is made, by `PublicRequest`, which ties the request to what it judged.
      */
     private function isPrivate(string $host): bool
     {
@@ -375,11 +377,7 @@ final class SentryForwarder
         $literal = trim($lower, '[]');
 
         if (filter_var($literal, FILTER_VALIDATE_IP) !== false) {
-            return filter_var(
-                $literal,
-                FILTER_VALIDATE_IP,
-                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
-            ) === false;
+            return ! PublicAddress::is($literal);
         }
 
         return false;

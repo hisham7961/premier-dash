@@ -243,6 +243,10 @@ final class SupplierPriceIncrease implements Detector
             // Supplier and product together, so each pair is its own finding and filing one says
             // nothing about the next.
             subject: $pair['supplier_key'].':'.$pair['product_key'],
+            named: [
+                ['kind' => 'supplier', 'id' => $pair['supplier_key'], 'name' => $pair['supplier']],
+                ['kind' => 'product', 'id' => $pair['product_key'], 'name' => $pair['product']],
+            ],
             action: [
                 'en' => 'Open the purchase orders behind both periods and compare the lines before '
                     .'raising it with the supplier: a different pack size or a discount that '

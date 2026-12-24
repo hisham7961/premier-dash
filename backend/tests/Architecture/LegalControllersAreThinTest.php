@@ -52,6 +52,10 @@ final class LegalControllersAreThinTest extends TestCase
             'AdvisorStanding' => 'of the adviser in the address, found among those',
         ],
         'AdviserPortalController' => ['ReportExport' => 'the one file they were asked to look at, once the engagement has allowed it'],
+        'BookRightsController' => [
+            'User' => 'asked whether they may be given a right in the books of the entity in the address',
+            'UserEntityPermission' => 'of the entity in the address',
+        ],
         'CustomReportController' => ['SavedAnalysis' => 'their own, and the questions somebody shared. A question holds no answer'],
         'LegalApprovalController' => ['ApprovalEvent' => 'of the request in the address, which its own scope let through'],
         'LegalEntityAccessController' => ['UserLegalEntityAccess' => 'of the entity in the address'],

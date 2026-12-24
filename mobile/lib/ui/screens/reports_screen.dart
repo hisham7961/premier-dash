@@ -1357,11 +1357,19 @@ class _DeliveryTile extends StatelessWidget {
                   tone: switch (row.lastStatus) {
                     'delivered' => PremierColors.of(context).positive,
                     'skipped' => PremierColors.of(context).warning,
+                    'running' => PremierColors.of(context).info,
                     _ => PremierColors.of(context).negative,
                   },
                 ),
                 if (row.lastRunAt != null)
                   Text(formats.dateTime(row.lastRunAt), style: const TextStyle(fontSize: 11.5)),
+                if (row.lastLateSince != null)
+                  Text(
+                    strings('reports.deliveryLate', {
+                      'date': isolated(formats.date(row.lastLateSince)),
+                    }),
+                    style: const TextStyle(fontSize: 11.5),
+                  ),
                 // A skipped delivery says why: a report that stopped arriving without
                 // explanation reads as a report that broke.
                 if (inLanguage(strings, row.lastReason, row.lastReasonAr) case final why?)

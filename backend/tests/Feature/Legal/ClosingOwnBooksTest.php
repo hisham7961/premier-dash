@@ -17,9 +17,11 @@ use App\Models\OdooConnection;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\NothingSoldBefore;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
@@ -34,6 +36,7 @@ use Tests\TestCase;
 final class ClosingOwnBooksTest extends TestCase
 {
     use ClosesBooks;
+    use KeepsBooksByHand;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -69,7 +72,9 @@ final class ClosingOwnBooksTest extends TestCase
     #[Test]
     public function three_people_close_a_month_and_nothing_more_is_dated_in_it_until_it_is_opened_again(): void
     {
-        $sale = $this->book()->assertCreated()->json('data.id');
+        $sale = $this->counted($this->book(), $this->clerk)->json('data.id');
+        // What the books hold is what the bank says, so signing the month signs that it is all there.
+        $this->agreesWithItsPapers($this->entity, '2026-05', 'Bank', '1250.50', 'AED');
         $id = $this->readiedPeriod($this->clerk, $this->entity, ClosingScope::MONTH, '2026-05-15');
 
         $this->callAs($this->clerk, 'POST', self::URL."/{$id}/review")->assertCreated();
@@ -81,13 +86,20 @@ final class ClosingOwnBooksTest extends TestCase
         $period = ClosingPeriod::query()->withoutGlobalScopes()->findOrFail($id);
         $this->assertSame([null, (int) $this->entity->id, 'approved'], [$period->company_id, (int) $period->legal_entity_id, $period->status]);
 
+        // Nobody has to say it a second time. A close signed before that was part of it says nothing of it.
+        $complete = fn (): string => $this->callAs($this->bookPerson(Permissions::BOOKS_REVIEW, $this->entity), 'GET', self::bookAt($this->entity, 'completeness/2026-05'))->assertOk()->json('data.state');
+        $this->assertSame('approved', $complete());
+        DB::table('legal_book_earlier_closes')->insert(['closing_period_id' => $id, 'last_approval_id' => DB::table('approvals')->max('id')]);
+        $this->assertSame('reconciled', $complete());
+        DB::table('legal_book_earlier_closes')->delete();
+
         // Not a new entry, and not one that undoes what was signed for.
         $undo = "/api/v1/legal/entities/{$this->entity->id}/books/entries/{$sale}/reverse";
         $this->book(['entry_date' => '2026-05-20', 'amount' => '9'])->assertUnprocessable()->assertJsonPath('problems', ['that_period_is_closed:entry_date']);
         $this->callAs($this->clerk, 'POST', $undo, ['reason' => 'It was never paid', 'entry_date' => '2026-05-31'])
             ->assertUnprocessable()->assertJsonPath('problems', ['that_period_is_closed:entry_date']);
         $this->assertSame(1, LegalAccountingImport::query()->withoutGlobalScopes()->count());
-        $this->callAs($this->clerk, 'POST', $undo, ['reason' => 'It was never paid', 'entry_date' => '2026-06-01'])->assertCreated();
+        $this->counted($this->callAs($this->clerk, 'POST', $undo, ['reason' => 'It was never paid', 'entry_date' => '2026-06-01']), $this->clerk);
 
         $this->reopenPeriod($this->clerk, $id, 'A bill came late');
         $this->book(['entry_date' => '2026-05-20', 'amount' => '9'])->assertCreated();
@@ -97,10 +109,11 @@ final class ClosingOwnBooksTest extends TestCase
     #[Test]
     public function whoever_entered_the_figures_neither_reviews_nor_approves_their_close(): void
     {
-        $this->book()->assertCreated();
+        $this->counted($this->book(), $this->clerk);
         $types = $this->clerk;
         $works = $this->userWithEverything();
         $this->let($works, $this->entity);
+        $this->agreesWithItsPapers($this->entity, '2026-05', 'Bank', '1250.50', 'AED');
         $id = $this->readiedPeriod($works, $this->entity, ClosingScope::MONTH, '2026-05-15');
 
         $this->callAs($works, 'PUT', self::URL."/{$id}/reviewer", ['reviewer_id' => $types->id])
@@ -125,11 +138,16 @@ final class ClosingOwnBooksTest extends TestCase
     #[Test]
     public function a_month_nobody_spoke_of_holds_the_close_and_is_not_taken_for_an_empty_one(): void
     {
-        $this->book()->assertCreated();
+        $this->counted($this->book(), $this->clerk);
         $id = $this->readiedPeriod($this->clerk, $this->entity, ClosingScope::MONTH, '2026-04-15');
         $this->assertSame([['books_months_without_entries', true]], $this->holding($id));
 
-        $this->callAs($this->clerk, 'POST', "/api/v1/legal/entities/{$this->entity->id}/books/quiet-months", ['from' => '2026-04', 'source_note' => 'The office was closed'])->assertCreated();
+        $this->counted($this->callAs($this->clerk, 'POST', "/api/v1/legal/entities/{$this->entity->id}/books/quiet-months", ['from' => '2026-04', 'source_note' => 'The office was closed']), $this->clerk);
+        // That is somebody's word. The close waits for a paper as well, or for somebody to take it on by name.
+        $this->assertSame([['books_not_known_to_be_complete', true]], $this->holding($id));
+        $this->agreesWithItsPapers($this->entity, '2026-04', 'Bank', '0', 'AED');
+        $this->assertSame([['books_not_known_to_be_complete', true]], $this->holding($id));
+        DB::table('legal_accounting_imports')->where('kind', LegalAccountingImport::NOTHING_BOOKED)->update(['evidence_document_id' => $this->paperOf($this->entity)->id]);
         $this->assertSame([], $this->holding($id));
 
         // Books nobody ever wrote in are no books, and nobody signs that away.
@@ -141,7 +159,7 @@ final class ClosingOwnBooksTest extends TestCase
     #[Test]
     public function nobody_else_hears_that_there_are_books_whatever_number_their_company_has(): void
     {
-        $this->book()->assertCreated();
+        $this->counted($this->book(), $this->clerk);
         $id = $this->readiedPeriod($this->clerk, $this->entity, ClosingScope::MONTH, '2026-05-15');
         $this->callAs($this->clerk, 'POST', self::URL."/{$id}/review")->assertCreated();
 
@@ -164,7 +182,7 @@ final class ClosingOwnBooksTest extends TestCase
     #[Test]
     public function books_that_are_on_odoo_are_closed_over_their_company_and_over_nothing_else(): void
     {
-        $this->book()->assertCreated();
+        $this->counted($this->book(), $this->clerk);
         $before = $this->openedPeriod($this->clerk, $this->entity, ClosingScope::MONTH, '2026-05-15');
         $company = $this->companyNumbered(900_001);
         LegalEntityCompany::query()->withoutLegalEntityScope()->create([

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Models\LegalCorrespondence;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Who may be handed a piece of legal work: somebody who can open it.
+ * Who may be handed a piece of work: somebody who can open it.
  *
  * Asked about the person being named and never about the one naming them. Work given to somebody who
  * cannot read it is work nobody is doing, and telling them about it would be the first they heard of
@@ -57,6 +58,12 @@ final class WorkHolder
             return [self::FROM_OUTSIDE];
         }
 
+        $registered = app(TaskSubjects::class)->kind($kind);
+
+        if ($registered !== null) {
+            return self::whyNotOfAnotherModule($person, $registered, $legalEntityId, $companyId);
+        }
+
         if (! $person->hasPermission(Permissions::LEGAL_VIEW)) {
             return [self::NO_LEGAL_ACCESS];
         }
@@ -77,6 +84,26 @@ final class WorkHolder
             || ($about instanceof LegalCorrespondence && LegalEntityContext::keptFrom($person, (int) $about->legal_entity_id, $about->filedUnder()) !== []);
 
         return $isKept ? [self::NOT_THIS_COMPANY] : WorkIsAbout::to($person)->problems($about);
+    }
+
+    /**
+     * Work another module gives out is for whoever reaches the company and holds what that kind takes there.
+     * The legal centre is not asked about: whoever plans a market has no business in it.
+     *
+     * @return list<string>
+     */
+    private static function whyNotOfAnotherModule(User $person, TaskKind $kind, ?int $legalEntityId, ?int $companyId): array
+    {
+        $reachesEntity = $legalEntityId === null || in_array($legalEntityId, LegalEntityContext::grantedTo($person), true);
+
+        return match (true) {
+            ! $reachesEntity => [self::NOT_THIS_ENTITY],
+            $companyId !== null && ! $person->canAccessCompany($companyId) => [self::NOT_THIS_COMPANY],
+            in_array($kind->permission, $person->grantedPermissionKeys(), true), (bool) $person->is_owner,
+            $companyId !== null && CompanyAuthority::holds($person, $kind->permission, $companyId),
+            $companyId === null && $legalEntityId !== null && CompanyAuthority::coversEntity($person, $kind->permission, $legalEntityId) => [],
+            default => [WorkIsAbout::NOT_THIS_AREA],
+        };
     }
 
     /**
@@ -140,7 +167,7 @@ final class WorkHolder
     /** What handing work of this kind out costs, and so what the list of who could have it costs. */
     public static function givenWith(string $kind): string
     {
-        return match ($kind) {
+        return app(TaskSubjects::class)->kind($kind)->givenWith ?? match ($kind) {
             Task::LIFECYCLE_STAGE => Permissions::LEGAL_MANAGE_ENTITIES,
             Task::SOURCE_REVIEW => Permissions::LEGAL_MANAGE_JURISDICTIONS,
             default => Permissions::LEGAL_MANAGE_OBLIGATIONS,
@@ -154,8 +181,19 @@ final class WorkHolder
     public static function mayHandOn(User $reader, string $kind): bool
     {
         return $kind !== Task::ADVISER_REVIEW
-            && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS)
+            && (app(TaskSubjects::class)->kind($kind) !== null || $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS))
             && $reader->hasPermission(self::givenWith($kind));
+    }
+
+    /**
+     * Whether whoever keeps the list of legal work may change this one. The legal ones they may, by the
+     * permission the list itself costs. One of another module takes what that module asks for.
+     */
+    public static function mayChange(?User $person, Task $task): bool
+    {
+        $registered = app(TaskSubjects::class)->kind((string) $task->kind);
+
+        return $registered === null || $person?->hasPermission($registered->givenWith) === true;
     }
 
     /**
