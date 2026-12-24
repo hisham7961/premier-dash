@@ -45,8 +45,18 @@ final class RivalAnswer
         return [
             'value' => $kind, 'label' => Said::of('strategy_rivals.kinds.'.($kind ?? 'open')), 'is_said_by_a_person' => $rival?->said_kind !== null,
             'because' => $rival?->said_kind !== null ? [] : Said::allFromKept($rival->worked_because ?? []), 'said_because' => $rival?->said_because, 'said_by' => $rival?->saidBy?->name, 'said_at' => $rival?->said_at?->toIso8601String(),
-            'worked_out' => $rival?->worked_kind, 'worked_out_because' => Said::allFromKept($rival->worked_because ?? []),
+            'worked_out' => $rival?->worked_kind, 'worked_out_because' => Said::allFromKept($rival->worked_because ?? []), 'out_of_date' => self::outOfDate($rival),
+            // What people said of one who turned out to be the same.
+            'also_said' => $rival?->relationLoaded('thoseThatWent') !== true ? [] : $rival->thoseThatWent->whereNotNull('said_kind')->map(static fn (StrategyRival $one): array => [
+                'value' => $one->said_kind, 'label' => Said::of('strategy_rivals.kinds.'.$one->said_kind), 'because' => $one->said_because, 'by' => $one->saidBy?->name, 'at' => $one->said_at?->toIso8601String(),
+            ])->values()->all(),
         ];
+    }
+
+    /** Whether a conclusion is of before two became one, and has not been worked again since. */
+    public static function outOfDate(StrategyRival|StrategyRivalOutlook|null $one): ?Said
+    {
+        return $one?->out_of_date_since === null ? null : Said::of('strategy_rivals.out_of_date');
     }
 
     /**
@@ -109,6 +119,9 @@ final class RivalAnswer
         return [
             'id' => (int) $match->id, 'offer_key' => $match->offer_key, 'offer_name' => $offer->name ?? $match->offer_name, 'item' => ['id' => (int) $match->item->id, 'name' => $match->item->name, 'party_id' => (int) $match->item->strategy_party_id, 'party' => $match->item->party?->name],
             ...self::verdict($match), 'look_again' => $offer !== null && ItemMatches::isToBeLookedAtAgain($match, $offer) ? Said::of('strategy_rivals.match.look_again') : null, 'decided_by' => $match->decidedBy?->name, 'decided_at' => $match->decided_at?->toIso8601String(), 'decided_because' => $match->decided_because,
+            'is_disputed' => $match->is_disputed, 'also_said' => ! $match->relationLoaded('thoseThatWent') ? [] : $match->thoseThatWent->whereNotNull('decided_by')->map(static fn (StrategyItemMatch $one): array => [
+                'value' => $one->verdict, 'label' => Said::of('strategy_rivals.verdicts.'.$one->verdict), 'because' => $one->decided_because, 'by' => $one->decidedBy?->name, 'at' => $one->decided_at?->toIso8601String(),
+            ])->values()->all(),
         ];
     }
 
@@ -185,7 +198,7 @@ final class RivalAnswer
             'id' => (int) $one->id, 'party' => ['id' => (int) $one->strategy_party_id, 'name' => $one->party?->name, 'name_ar' => $one->party?->name_ar], 'item' => $one->item === null ? null : ['id' => (int) $one->item->id, 'name' => $one->item->name],
             'kind' => ['value' => $one->kind, 'label' => Said::of('strategy_rivals.natures.'.$one->kind)], 'subject' => $one->subject, 'said' => Said::fromKept($one->said), 'basis' => $one->basis, 'forecast' => $one->forecast,
             'limits' => Said::allFromKept($one->limits), 'instead' => Said::allFromKept($one->instead), 'confidence' => Confidence::fromKept($one->confidence), 'expected_from' => $one->expected_from?->toDateString(), 'expected_to' => $one->expected_to?->toDateString(),
-            'worked_on' => $one->worked_on->toDateString(), 'state' => ['value' => $one->state, 'label' => Said::of('strategy_rivals.outlook_states.'.$one->state)], 'came_to' => $one->came_to, 'settled_on' => $one->settled_on?->toDateString(),
+            'worked_on' => $one->worked_on->toDateString(), 'state' => ['value' => $one->state, 'label' => Said::of('strategy_rivals.outlook_states.'.$one->state)], 'came_to' => $one->came_to, 'settled_on' => $one->settled_on?->toDateString(), 'out_of_date' => self::outOfDate($one),
         ];
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\GoesIntoAnother;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** What a competitor is to one company, beside its row in the book of outside parties. */
 class StrategyRival extends Model
 {
+    use GoesIntoAnother;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 
@@ -27,7 +29,7 @@ class StrategyRival extends Model
 
     protected function casts(): array
     {
-        return ['said_at' => 'immutable_datetime', 'worked_because' => 'array'];
+        return ['said_at' => 'immutable_datetime', 'out_of_date_since' => 'immutable_datetime', 'worked_because' => 'array'];
     }
 
     public function party(): BelongsTo

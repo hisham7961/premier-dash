@@ -145,7 +145,7 @@ final class RivalController extends Controller
     /** @return array<string, mixed> */
     private function whole(StrategyParty $party, Request $request): array
     {
-        $rival = StrategyRival::query()->with(['saidBy', 'score'])->where('strategy_party_id', $party->id)->first();
+        $rival = StrategyRival::query()->with(['saidBy', 'score', 'thoseThatWent.saidBy'])->where('strategy_party_id', $party->id)->first();
         $seen = StrategyRivalSighting::query()->where('strategy_party_id', $party->id)->whereNull('gone_since')->groupBy('dimension')->selectRaw('dimension, count(*) as many, max(last_seen_on) as last')->toBase()->get()->keyBy('dimension');
         $items = StrategyRivalItem::query()->where('strategy_party_id', $party->id)->whereNull('gone_since');
         // What they sell and what it costs is counted by their items, and everything else by what was seen of it.
@@ -174,7 +174,7 @@ final class RivalController extends Controller
 
         return $score === null ? null : ['value' => $score->value, 'coverage' => $score->coverage, 'parts' => array_map(static fn (array $part): array => [
             ...$part, 'label' => Said::of('strategy_rivals.fit.parts.'.$part['key']), 'missing' => $part['missing'] === null ? null : Said::fromKept($part['missing']),
-        ], $score->parts), 'model' => PeerFit::MODEL];
+        ], $score->parts), 'model' => PeerFit::MODEL, 'out_of_date' => RivalAnswer::outOfDate($rival)];
     }
 
     /** @return array{id: int, name: string, name_ar: ?string}|null */

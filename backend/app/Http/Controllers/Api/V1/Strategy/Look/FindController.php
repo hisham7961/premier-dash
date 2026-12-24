@@ -116,7 +116,7 @@ final class FindController extends Controller
             return Refusal::because(['is_no_party'], 'strategy_look');
         }
 
-        $stays = StrategyParty::query()->where('legal_entity_id', $entity->id)->where('state', '!=', StrategyParty::MERGED)->whereKeyNot($one->party->id)->find($request->validated('party_id'));
+        $stays = StrategyParty::query()->where('legal_entity_id', $entity->id)->where('state', '!=', StrategyParty::MERGED)->whereKeyNot($one->party->id)->find(StrategyParty::whichCountsFor((int) $request->validated('party_id')));
 
         if ($stays === null) {
             return Refusal::notFound('strategy_look');

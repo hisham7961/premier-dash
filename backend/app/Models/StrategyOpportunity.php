@@ -71,7 +71,7 @@ class StrategyOpportunity extends Model
         return [
             'titled' => 'array', 'offer_keys' => 'array', 'why_us' => 'array', 'says' => 'array', 'inputs' => 'array', 'blockers' => 'array', 'confidence' => 'array',
             'next_step_on' => 'immutable_date', 'next_review_on' => 'immutable_date', 'deferred_until' => 'immutable_date', 'found_on' => 'immutable_date', 'last_seen_on' => 'immutable_date',
-            'started_on' => 'immutable_date', 'closed_at' => 'immutable_datetime', 'worked_at' => 'immutable_datetime',
+            'started_on' => 'immutable_date', 'closed_at' => 'immutable_datetime', 'worked_at' => 'immutable_datetime', 'party_joined_at' => 'immutable_datetime',
         ];
     }
 

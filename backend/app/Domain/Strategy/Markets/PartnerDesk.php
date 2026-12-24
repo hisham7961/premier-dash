@@ -155,48 +155,6 @@ final readonly class PartnerDesk
         return $check->valid_until === null || $check->valid_until->toDateString() >= $today;
     }
 
-    /**
-     * Two parties turned out to be one. What was written about the one that goes fills what is not known of the one
-     * that stays, and where both have an answer the later one counts. What does not count is left where it stood.
-     */
-    public function carryOver(Knowledge $who, StrategyParty $goes, StrategyParty $stays): void
-    {
-        DB::transaction(function () use ($who, $goes, $stays): void {
-            $theirs = StrategyPartner::query()->whateverItNeeds()->where('strategy_party_id', $goes->id)->first();
-            $checks = StrategyPartnerCheck::query()->whateverItNeeds()->where('strategy_party_id', $goes->id)->get();
-
-            if ($theirs === null && $checks->isEmpty()) {
-                return;
-            }
-
-            $sheet = $this->sheet($stays);
-
-            if ($theirs !== null) {
-                foreach (['handles', 'channels', 'risks'] as $list) {
-                    $sheet->{$list} = array_values(array_unique([...($sheet->{$list} ?? []), ...($theirs->{$list} ?? [])], SORT_REGULAR));
-                }
-
-                $sheet->fill(['capacity' => $sheet->capacity ?? $theirs->capacity, 'note' => $sheet->note ?? $theirs->note]);
-                // A contact, its page and its day are one thing and come together.
-                $sheet->contact_kind !== null || $sheet->fill($theirs->only(['contact_kind', 'contact', 'contact_page', 'contact_seen_on']));
-                $sheet->fill(['needs' => self::both($sheet->needs, $theirs->needs)])->save();
-            }
-
-            foreach ($checks as $check) {
-                $here = StrategyPartnerCheck::query()->whateverItNeeds()->where('strategy_party_id', $stays->id)->where('point', $check->point)->first();
-
-                if ($here !== null && $here->answer !== 'unknown' && ($check->answer === 'unknown' || $here->updated_at->gte($check->updated_at))) {
-                    continue;
-                }
-
-                ($here ?? new StrategyPartnerCheck(['legal_entity_id' => $stays->legal_entity_id, 'strategy_party_id' => $stays->id, 'point' => $check->point]))
-                    ->fill([...$check->only(['answer', 'note', 'strategy_evidence_id', 'valid_until', 'answered_by']), 'needs' => self::both($here?->needs, $check->needs)])->save();
-            }
-
-            $this->keepTheFit($who, $stays);
-        });
-    }
-
     public function sheet(StrategyParty $party): StrategyPartner
     {
         return StrategyPartner::query()->whateverItNeeds()->createOrFirst(['strategy_party_id' => $party->id], ['legal_entity_id' => $party->legal_entity_id, 'needs' => $party->needs ?? []]);
@@ -211,19 +169,10 @@ final readonly class PartnerDesk
         return $answered->isEmpty() ? Said::of('strategy_markets.partners.nothing_settled') : self::share($answered->where('answer', 'yes')->count(), count(StrategyPartnerCheck::POINTS));
     }
 
-    private function keepTheFit(Knowledge $who, StrategyParty $party): void
+    /** Works out anew how far they would do, and keeps it on their sheet. */
+    public function keepTheFit(Knowledge $who, StrategyParty $party): void
     {
         $this->sheet($party)->forceFill(['score_id' => $this->scores->keep($this->fit($who, $party), $who, $party, $party->needs ?? [])->id])->save();
-    }
-
-    /**
-     * @param  list<string>|null  $these
-     * @param  list<string>|null  $those
-     * @return list<string>
-     */
-    private static function both(?array $these, ?array $those): array
-    {
-        return array_values(array_unique([...($these ?? []), ...($those ?? [])]));
     }
 
     private static function share(int $of, int $all): string

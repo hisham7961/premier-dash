@@ -123,8 +123,14 @@ final readonly class ChanceAnswer
             'id' => (int) $paper->id, 'name' => $paper->name, 'round' => $paper->round, 'version' => $newest === null ? null : (int) $newest->version, 'written_on' => $newest?->created_at->toIso8601String(), 'by' => $newest?->madeBy?->name,
             'verdict' => $newest === null ? null : $this->outcome($newest, $company, $reader), 'gaps' => $newest === null ? null : $this->gaps($newest, $company, $reader), 'review' => $newest === null ? null : self::reviewed($newest, $paper),
             'needed' => $newest?->figures['needed'] ?? null, 'opportunity' => $opportunity === null ? null : ['id' => (int) $opportunity->id, 'title' => $opportunity->titled['en'], 'title_ar' => $opportunity->titled['ar'], 'stage' => Words::coded('stages', $opportunity->stage)],
-            'link' => ChancePages::paper($paper),
+            'link' => ChancePages::paper($paper), 'out_of_date' => $opportunity === null ? null : self::outOfDate($opportunity, $newest),
         ];
+    }
+
+    /** Whom it is about was joined with another since it was written, and nobody has written it again. Why is told where that party is. */
+    private static function outOfDate(One $one, ?StrategyPaperVersion $version): ?Said
+    {
+        return StagesOfAnOpportunity::isOfBefore($one, $version) ? Said::of('strategy_chances.paper_is_of_before') : null;
     }
 
     /** @return array<string, mixed> one version, to the letter */

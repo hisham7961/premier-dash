@@ -14,12 +14,7 @@ use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyParty;
 use App\Models\StrategyRival;
-use App\Models\StrategyRivalChange;
-use App\Models\StrategyRivalItem;
-use App\Models\StrategyRivalOutlook;
 use App\Models\StrategyRivalPage;
-use App\Models\StrategyRivalResponse;
-use App\Models\StrategyRivalSighting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -154,25 +149,8 @@ final readonly class RivalBook
             'confirm' => $this->parties->confirm($party, $by, $reason),
             'exclude' => $this->parties->exclude($party, $by, (string) $reason),
             'reject' => $this->parties->reject($party, $by, (string) $reason),
-            'merge' => $this->join($party, $into ?? throw new LogicException('Joined to nobody.'), $by, (string) $reason),
+            'merge' => $this->parties->merge($into ?? throw new LogicException('Joined to nobody.'), $party, $by, (string) $reason),
         };
-    }
-
-    /** What was seen of the one that goes is from now on seen of the one that stays. */
-    private function join(StrategyParty $goes, StrategyParty $stays, User $by, string $reason): StrategyParty
-    {
-        return DB::transaction(function () use ($goes, $stays, $by, $reason): StrategyParty {
-            $joined = $this->parties->merge($stays, $goes, $by, $reason);
-            $known = StrategyRivalPage::query()->whateverItNeeds()->where('strategy_party_id', $stays->id)->pluck('address_digest');
-            StrategyRivalPage::query()->whateverItNeeds()->where('strategy_party_id', $goes->id)->whereIn('address_digest', $known)->update(['is_followed' => false]);
-            StrategyRivalPage::query()->whateverItNeeds()->where('strategy_party_id', $goes->id)->whereNotIn('address_digest', $known)->update(['strategy_party_id' => $stays->id]);
-
-            foreach ([StrategyRivalItem::class, StrategyRivalSighting::class, StrategyRivalChange::class, StrategyRivalOutlook::class, StrategyRivalResponse::class] as $kept) {
-                $kept::query()->whateverItNeeds()->where('strategy_party_id', $goes->id)->update(['strategy_party_id' => $stays->id]);
-            }
-
-            return $joined;
-        });
     }
 
     private static function written(string $address): string

@@ -66,7 +66,7 @@ final class Recorder
 
     public function item(ItemDraft $draft, ?Observation $seen = null): StrategyRivalItem
     {
-        $item = Items::known($this->party, $draft);
+        $item = Items::known($this->party, $draft, $this->page?->id);
 
         if ($item === null) {
             $item = StrategyRivalItem::query()->create($this->its(withPerson: true) + [
@@ -120,8 +120,9 @@ final class Recorder
     public function price(StrategyRivalItem $item, PriceDraft $draft, ?Observation $seen = null): StrategyRivalPrice
     {
         $place = $draft->place ?? $this->theirOnlyMarket();
-        // A shop that names itself as the seller is the shop.
-        $seller = OfferMatcher::fold($draft->seller) === OfferMatcher::fold($this->party->name) ? null : $draft->seller;
+        // A shop that names itself as the seller is the shop, by whichever of its names.
+        $names = array_map(OfferMatcher::fold(...), array_filter([$this->party->name, $this->party->name_ar, ...$this->party->aliases]));
+        $seller = in_array(OfferMatcher::fold($draft->seller), ['', ...$names], true) ? null : $draft->seller;
         $terms = [
             'tax' => $draft->tax ?? $this->rival->tax, 'shipping' => $draft->shipping ?? $this->rival->shipping,
         ];
@@ -232,7 +233,7 @@ final class Recorder
         foreach ($this->changes as $one) {
             $isOurMarket = $one['place'] !== null && in_array($one['place'], $markets, true);
             $weight = Weight::of($one['kind'], $one['percent'], isset($beside[(int) $one['item']?->id]), $isOurMarket);
-            $digest = $this->digest($one);
+            $digest = self::digest((int) $this->party->id, $one['item']?->id, $one['kind'], $one['was'], $one['is'], $one['on']);
             $says = [
                 'kind' => $one['kind'], 'nature' => $one['nature'],
                 'was' => $one['was'], 'is' => $one['is'], 'percent' => $one['percent'], 'weight' => $one['nature'] === StrategyRivalChange::ANOMALY ? StrategyRivalChange::MINOR : $weight->step,
@@ -464,10 +465,17 @@ final class Recorder
         ];
     }
 
-    /** @param  array<string, mixed>  $one */
-    private function digest(array $one): string
+    /**
+     * What makes a change the same change. What the database gave back has its keys in an order of its own.
+     *
+     * @param  array<string, mixed>|null  $was
+     * @param  array<string, mixed>|null  $is
+     */
+    public static function digest(int $partyId, ?int $itemId, string $kind, ?array $was, ?array $is, string $on): string
     {
-        return hash('sha256', json_encode([(int) $this->party->id, $one['item']?->id, $one['kind'], $one['was'], $one['is'], $one['on']], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        $written = static fn (?array $one): ?array => $one === null ? null : array_replace(array_intersect_key(array_flip(['price_kind', 'amount', 'currency', 'value', 'sample', 'values']), $one), $one);
+
+        return hash('sha256', json_encode([$partyId, $itemId, $kind, $written($was), $written($is), $on], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
     }
 
     /** @return list<string> */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 /* What is said about competitors. */
 return [
+    'out_of_date' => 'Worked out before two competitors were joined into this one. It is being worked out again.',
     'not_saved' => 'Nothing was changed.',
     'not_a_public_page' => 'Give the address of a public page that begins with https.',
     'entered_by_a_person' => 'Written down by a person and not read from a page.',
@@ -189,6 +190,7 @@ return [
         'refused' => 'Turned down by a person',
     ],
     'match' => [
+        'two_said_otherwise' => 'Two people decided this in two ways before the two competitors were joined into one.',
         'same_gtin' => 'The barcode is the same.',
         'same_mpn' => 'The maker’s number is the same.',
         'other_gtin' => 'The barcodes differ.',
@@ -506,6 +508,7 @@ return [
     'waits' => [
         'suggested' => 'Is :who a competitor?',
         'match' => 'Does your :ours match :theirs of :who?',
+        'match_disputed' => 'Two people decided in two ways whether :ours matches :theirs of :who. Which of them holds?',
         'match_again' => 'Do your :ours and :theirs of :who still match? One of them has changed.',
         'response' => 'Look at what came of it: :what (:who).',
     ],
