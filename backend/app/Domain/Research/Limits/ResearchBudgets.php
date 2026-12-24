@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Research\Limits;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalEntity;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ResearchBudgets
 {
-    public function __construct(private EntityClock $clock, private PaysForResearch $ledger) {}
+    public function __construct(private EntityClock $clock, private PaysForResearch $ledger, private AuditLogger $audit) {}
 
     /**
      * Those that bind this errand today, the narrowest first.
@@ -129,6 +130,7 @@ final readonly class ResearchBudgets
 
             $held->update(['state' => ResearchBudget::ENDED, 'ended_by' => $by->id, 'ended_at' => now()]);
             $this->ledger->putOutOfForce($held);
+            $this->audit->log('research.budget_ended', $held, [], ['legal_entity_id' => (int) $held->legal_entity_id, 'version' => (int) $held->version], $by);
 
             return true;
         });

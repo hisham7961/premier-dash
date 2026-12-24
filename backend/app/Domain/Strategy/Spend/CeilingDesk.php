@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Spend;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Research\Limits\Ceilings;
 use App\Domain\Research\Limits\PaysForResearch;
@@ -23,7 +24,7 @@ final readonly class CeilingDesk
 {
     public const PERMISSIONS = [Permissions::STRATEGY_VIEW_PORTFOLIO, Permissions::REPORTS_VIEW_COMBINED];
 
-    public function __construct(private Ceilings $ceilings, private PaysForResearch $ledger, private AuditLogger $audit) {}
+    public function __construct(private Ceilings $ceilings, private PaysForResearch $ledger, private AuditLogger $audit, private LegalEntityContext $entities) {}
 
     /** @return Collection<int, ResearchCeiling> */
     public function openTo(User $reader): Collection
@@ -62,9 +63,11 @@ final readonly class CeilingDesk
             return [null, $problems];
         }
 
-        return [DB::transaction(function () use ($ceiling, $says, $companies, $by): ResearchCeiling {
+        // Every company it reached and reaches is theirs: they would not have been shown it otherwise.
+        return [$this->entities->runOverGranted($by, fn (): ResearchCeiling => DB::transaction(function () use ($ceiling, $says, $companies, $by): ResearchCeiling {
             $row = $ceiling === null ? new ResearchCeiling : ResearchCeiling::query()->whereKey($ceiling->id)->lockForUpdate()->firstOrFail();
-            $before = $row->exists ? [...$row->getAttributes(), 'companies' => $this->companiesUnder($row)] : [];
+            $before = $row->exists ? self::boundsOf($row) : [];
+            $were = $row->exists ? (array) $this->companiesUnder($row) : [];
             $row->fill([...array_diff_key($says, ['companies' => 0]), 'set_by' => $by->id])->save();
             ResearchCeilingCompany::query()->where('research_ceiling_id', $row->id)->whereNotIn('legal_entity_id', $companies)->delete();
 
@@ -73,10 +76,22 @@ final readonly class CeilingDesk
             }
 
             $this->ledger->keepUnder($row);
-            $this->audit->log('research.ceiling_set', $row, ['before' => $before, 'after' => [...$row->getAttributes(), 'companies' => $companies]], [], $by);
+
+            // For each company in its own trail: whoever reads that of one learns nothing of another.
+            foreach (array_unique([...$were, ...$companies]) ?: [null] as $id) {
+                $this->audit->log('research.ceiling_set', $row, ['before' => $before, 'after' => self::boundsOf($row)], array_filter([
+                    'legal_entity_id' => $id, 'is_under_it' => $id === null ? null : in_array($id, $companies, true),
+                ], static fn (mixed $one): bool => $one !== null), $by);
+            }
 
             return $row->refresh();
-        }), []];
+        })), []];
+    }
+
+    /** @return array<string, mixed> without what somebody wrote about it, which is not for the readers of the trail */
+    private static function boundsOf(ResearchCeiling $row): array
+    {
+        return $row->only(['reaches_all', 'module', 'provider', 'month_usd', 'month_pages', 'is_on']);
     }
 
     public function isOpenTo(ResearchCeiling $ceiling, User $reader): bool

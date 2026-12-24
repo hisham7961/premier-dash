@@ -13,7 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Spend\CeilingRequest;
 use App\Http\Requests\Strategy\Spend\FreeLimitsRequest;
 use App\Http\Requests\Strategy\Spend\PauseResearchRequest;
-use App\Http\Support\Refusal;
+use App\Http\Support\GateWords;
 use App\Http\Support\ResearchSpendView;
 use App\Models\LegalEntity;
 use App\Models\ResearchCeiling;
@@ -64,7 +64,7 @@ final class ResearchLimitsController extends Controller
     {
         [$row, $problems] = $this->ceilings->set($ceiling, $request->says(), $request->user());
 
-        return $row === null ? Refusal::because($problems, 'strategy_spend') : $this->told($request->user())->setStatusCode($status);
+        return $row === null ? GateWords::refusal($problems, 'strategy_spend') : $this->told($request->user())->setStatusCode($status);
     }
 
     private function told(User $reader): JsonResponse

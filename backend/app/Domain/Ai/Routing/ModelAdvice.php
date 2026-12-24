@@ -45,6 +45,9 @@ final readonly class ModelAdvice
     /** A dearer or cheaper model is one that costs at least a tenth more or less. */
     private const CLEARLY_CHEAPER = 0.9;
 
+    /** Points of a hundred by which a share may be lower and still count as the same. */
+    private const A_HAIR = 2.0;
+
     public function __construct(private Router $router, private AuditLogger $audit) {}
 
     /** @return list<array<string, mixed>> one for each profile that is switched on */
@@ -162,44 +165,48 @@ final readonly class ModelAdvice
      */
     private static function betterIn(array $one, array $now): array
     {
-        // Less safe with data, or clearly worse in one of the languages, is better in nothing.
-        foreach (['privacy', 'arabic', 'english'] as $kept) {
-            if (self::compared($one[$kept], $now[$kept], strict: $kept === 'privacy') < 0) {
-                return [];
-            }
+        // Less safe with data, or behind in one of the languages, is better in nothing.
+        if (self::isBehind($one['privacy'], $now['privacy'], 0.0) || self::isBehind($one['quality'], $now['quality'])
+            || self::isBehind($one['arabic'], $now['arabic']) || self::isBehind($one['english'], $now['english'])) {
+            return [];
         }
 
-        $quality = self::compared($one['quality'], $now['quality']);
+        $answersBetter = self::isClearlyAhead($one['quality'], $now['quality']);
         $costs = $one['cost_micros'] !== null && $now['cost_micros'] !== null;
         $isCheaper = $costs && $one['cost_micros'] < $now['cost_micros'] * self::CLEARLY_CHEAPER;
 
-        if ($quality < 0 || ($quality === 0 && ! $isCheaper)) {
+        if (! $answersBetter && ! $isCheaper) {
             return [];
         }
 
         return array_values(array_filter([
-            $quality > 0 ? 'quality' : null,
+            $answersBetter ? 'quality' : null,
             $isCheaper ? 'cost' : null,
             $one['milliseconds'] !== null && $now['milliseconds'] !== null && $one['milliseconds'] < $now['milliseconds'] * self::CLEARLY_CHEAPER ? 'speed' : null,
         ]));
     }
 
     /**
-     * Two shares, each with the margin its number of answers leaves. Within the margins they are the same.
+     * Fewer right answers than the other one, by more than a hair. What was asked of the other and never of
+     * this one is no proof that it does as well.
      *
-     * @param  array{scored: int, share: ?string, margin: ?string}  $a
-     * @param  array{scored: int, share: ?string, margin: ?string}  $b
+     * @param  array{share: ?string}  $one
+     * @param  array{share: ?string}  $other
      */
-    private static function compared(array $a, array $b, bool $strict = false): int
+    private static function isBehind(array $one, array $other, float $aHair = self::A_HAIR): bool
     {
-        if ($a['share'] === null || $b['share'] === null) {
-            // What was never asked of the other one is no proof that it does as well.
-            return $strict && $b['share'] !== null ? -1 : 0;
-        }
+        return $other['share'] !== null && ($one['share'] === null || (float) $one['share'] < (float) $other['share'] - $aHair);
+    }
 
-        $apart = (float) $a['share'] - (float) $b['share'];
-
-        return $strict || abs($apart) > max((float) $a['margin'], (float) $b['margin']) ? $apart <=> 0.0 : 0;
+    /**
+     * More right answers than what chance explains between two shares of so many answers.
+     *
+     * @param  array{share: ?string, margin: ?string}  $one
+     * @param  array{share: ?string, margin: ?string}  $other
+     */
+    private static function isClearlyAhead(array $one, array $other): bool
+    {
+        return (float) $one['share'] - (float) $other['share'] > hypot((float) $one['margin'], (float) $other['margin']);
     }
 
     private function mayBeAsked(AiModel $model, AiRoutingProfile $profile): bool

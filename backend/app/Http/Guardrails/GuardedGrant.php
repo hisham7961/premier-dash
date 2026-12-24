@@ -34,6 +34,7 @@ use App\Models\LegalFiling;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
 use App\Models\ReorderDecision;
+use App\Models\ResearchBudget;
 use App\Models\User;
 use App\Providers\Intelligence\BuyingDecisions;
 use App\Providers\Intelligence\PlannedCashDecisions;
@@ -86,6 +87,10 @@ final class GuardedGrant
             return $this->ofAPurchase($request, $user);
         }
 
+        if ($operation === ApprovalOperation::RESEARCH_BUDGET_APPROVE && $request->route('budget') === null) {
+            return $this->ofABudgetInOneStep($request, $user);
+        }
+
         $approval = match ($operation) {
             null => $request->route('approval'),
             ApprovalOperation::STATUS_OVERRIDE => self::behindAnOverride($request),
@@ -100,6 +105,8 @@ final class GuardedGrant
             ApprovalOperation::TAX_SETTINGS_CHANGE => $this->books->opened(null, static fn (): ?Approval => TaxChangeController::one((int) $request->route('approval'))),
             ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE, ApprovalOperation::CONSOLIDATION_POLICY_APPROVE,
             ApprovalOperation::CONSOLIDATION_CHART_APPROVE, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $this->behindAGroup($request, $operation),
+            ApprovalOperation::RESEARCH_BUDGET_APPROVE => ResearchBudget::query()->where('legal_entity_id', self::companyIn($request))->with('approval')
+                ->find($request->route('budget') instanceof ResearchBudget ? $request->route('budget')->id : (int) $request->route('budget'))?->approval,
             // A guard that reads nothing would let everything past.
             default => throw new LogicException('No request is read for a grant of '.$operation),
         };
@@ -261,6 +268,29 @@ final class GuardedGrant
             [],
             $asked === null ? null : (int) $asked->id,
         );
+    }
+
+    /** A budget of research that an owner asks for and approves at once: there is no request yet, and what was typed is what they say yes to. */
+    private function ofABudgetInOneStep(Request $request, User $user): ?GuardrailAttempt
+    {
+        $company = self::companyIn($request);
+
+        return ! $user->is_owner || ! $this->mayGrant($user, ApprovalOperation::RESEARCH_BUDGET_APPROVE, null) ? null : self::grant(
+            $user,
+            ApprovalOperation::RESEARCH_BUDGET_APPROVE,
+            'research_budget:'.$company,
+            ApprovalDigest::of($request->only(['module', 'watchlist_id', 'provider', 'currency', 'month_money', 'day_money', 'run_money', 'paid_sources', 'limits', 'when_used_up', 'until'])),
+            [],
+            [$company],
+            null,
+        );
+    }
+
+    private static function companyIn(Request $request): int
+    {
+        $company = $request->route('entity');
+
+        return $company instanceof LegalEntity ? (int) $company->id : (int) $company;
     }
 
     /**
