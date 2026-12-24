@@ -41,6 +41,12 @@ const TIED_TO = [
     'ai_attachments' => "coalesce(to_jsonb(it) ->> 'ai_conversation_id', to_jsonb(it) ->> 'legal_entity_id', to_jsonb(it) ->> 'closing_period_id', to_jsonb(it) ->> 'legal_source_id') is not null",
 ];
 
+/**
+ * What nobody can invent. A seal says under the key of the server which entries the audit trail holds, so one
+ * that is made up reads as a trail that somebody has touched.
+ */
+const NOT_INVENTED = ['audit_seals'];
+
 mt_srand((int) ($argv[2] ?? 20261223));
 
 $pdo = rehearsal((string) ($argv[1] ?? ''));
@@ -294,7 +300,7 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
     return false;
 };
 
-$tables = tables($pdo);
+$tables = array_values(array_diff(tables($pdo), NOT_INVENTED));
 
 // Again for those that wanted a record of a table that came after them. One transaction a table: a database
 // with the settings it is delivered with has not room for the locks of all of them together.
