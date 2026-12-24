@@ -9,9 +9,7 @@ use App\Domain\Research\Extraction\Extracted;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\Rules\HostRules;
 use App\Domain\Research\Rules\KillSwitch;
-use App\Domain\Research\Rules\Pace;
 use App\Domain\Research\Way\Address;
-use App\Domain\Research\Why;
 use App\Models\ResearchVisit;
 
 /**
@@ -26,7 +24,6 @@ final class PassingLook
     public function __construct(
         private readonly KillSwitch $switch,
         private readonly HostRules $rules,
-        private readonly Pace $pace,
         private readonly Approach $approach,
         private readonly PageKeeper $keeper,
     ) {}
@@ -54,15 +51,8 @@ final class PassingLook
         $arrival = $this->approach->ask($address, $host, [], $allowance);
         $allowance->take(Allowance::BYTES, $arrival->bytes);
         $allowance->take(Allowance::SECONDS, (int) ceil($arrival->milliseconds / 1_000));
-        $no = $arrival->no ?? Barrier::byStatus($arrival);
-
-        if ($no !== null && $no[0] === PageRead::FAILED && $no[1] !== Why::WAY_OUT) {
-            $this->pace->wentWrong($host, $no[1], $arrival->wait());
-        } elseif ($arrival->status > 0) {
-            $this->pace->wentWell($host);
-        }
-
-        $read = $no ?? $this->approach->extracted($arrival, $host);
+        $read = $arrival->no ?? Barrier::byStatus($arrival) ?? $this->approach->extracted($arrival, $host, $allowance);
+        $this->approach->tellPace($arrival, $read);
         $this->keeper->note($host, null, ResearchVisit::SEARCH, is_array($read) ? $read : [PageRead::READ, null], $arrival);
 
         return $read;

@@ -23,6 +23,7 @@ It reads when somebody asks and when a watchlist is due, never everything it cou
 5. The site is not resting after errors, it is its turn, and its pages of the day are not used up.
 6. The allowance of the piece of work covers it: pages, bytes, seconds, and money where something costs money.
 7. The name is looked up, every address it has is judged, and the connection goes to one of those and to no other. At each redirect this starts again from 2.
+   After every wait, before the browser and before a search that costs money, 1 and 2 are asked once more.
 8. What arrives ends at a ceiling, also when it is packed. What the file is is decided by its bytes and not by its name.
 9. A sign-in, a riddle, a bill or a guard is recognised and told as such. It is not tried.
 
@@ -37,7 +38,7 @@ A page can be written to deceive a program that reads it. So:
 - What it says never changes what the platform does. A model that is given words of a page gets them as quoted matter and without tools.
   An address a model names goes through section 2 like any other.
 - Text a visitor does not see, sentences addressed to programs, a page that names another site as its own, and links without end are marked on the page, and the mark goes with it wherever it is used.
-- A price is read only where the page marks it as one with its currency. One that the visible page contradicts, or that is five times
+- A price is read only where the page marks it as one with its currency, and as the price of one whole thing for anybody. A part paid each month, a rent, a price by weight or for members is left out. One that the visible page contradicts, or that is five times
   what it was, is kept and doubted.
 - Nothing that could run is kept: words, facts, links and marks, no script and no file.
 
@@ -46,12 +47,14 @@ A page can be written to deceive a program that reads it. So:
 Some pages are empty until a script has run. For those there is a browser, in a container of its own, off unless
 the operator starts it. Without it such a page is told as one that needs a browser.
 
-- It is given one address, the name of the reader and limits. No company, no reason, no secret, no volume.
+- It is given one address, the name of the reader, limits, and what is closed: our own systems, the sites and parts of sites that are excluded or paused, and the robots file of the site the page is on. No company, no reason, no secret, no volume.
+- What is closed to the reader is closed to the page as well, whatever its script asks for. The robots file of another site that a page takes a script or data from is not asked for.
 - For each address a new browser is started with an empty profile, and both are gone when the page has been read.
 - It may ask for pages, scripts, styles and data, only with `GET`, at most 120 times and for 20 seconds. Pictures, films, letters, lasting connections, frames, windows, forms, downloads and questions to the visitor are refused.
+- A page that has not come to rest in its time is taken as it stands and marked as still loading. One that keeps the browser busy past it is ended with its browser.
 - It stays on the site it was sent to. A script that leads elsewhere ends the reading.
 - It keeps each page in the browser's own cell. A service that runs without says so on the page about sources.
-- Its only way out is a gate beside it that opens tunnels to public addresses on port 443 and judges each one itself: it looks the name up once, refuses it when any of its addresses is not public, and connects to the one it judged. So it does not rest on what the application checked.
+- Its only way out is a gate beside it that opens tunnels to public addresses on port 443 and judges each one itself: it looks the name up once, refuses it when any of its addresses is not public, and connects to the one it judged. So it does not rest on what the application checked. It never opens the application itself (`APP_URL`) nor what `RESEARCH_NEVER_HOSTS` names.
 - It is on two sealed networks: one with the worker, which listens on no port, and one with the gate. Neither has the database, the cache or the internet.
 
 **Setting it up.** `--profile browser` starts the two containers `renderer` and `gate`; `RESEARCH_RENDERER_URL=http://renderer:3100` has
@@ -74,11 +77,11 @@ opens what passes through it, `RESEARCH_EGRESS_AUTHORITY` names the file with it
 | Search service | Brave Search or Tavily, with a key an administrator enters | What the administrator wrote down for one search | Off |
 | Model with web search | A connected model whose provider searches the web | Within a budget of the AI centre, of whoever turned it on | Off |
 
-The free ways are asked first. Where they find too little, at most one that costs money is asked: the service where it is on, else the
-model. When it fails, the other is not asked in its place. Without a price, a budget or an allowance for money nothing that costs money is asked.
+The free ways are asked first. Where they find too little, at most one that costs money is asked: the service where it is on and looks for that kind of page, else the
+model. It is paid in the name of whoever turned it on, for as long as that person manages research. When it fails, the other is not asked in its place. Without a price, a budget or an allowance for money nothing that costs money is asked.
 
 A hit is an address to read and no evidence. What the lists found is told as "only known places were searched", not as "nothing there".
-Words that hold an address of a person, a long number or an amount do not leave. A search is told the words, the language and the country, and never who asks. The words are kept nowhere in the shared tables.
+Words that hold an address of a person, a long number or an amount do not leave. A search is told the words, the language and the country, and never who asks. Where a service does not take the last two, its answer says so. The words are kept nowhere in the shared tables.
 
 ## 7. Who sees what
 

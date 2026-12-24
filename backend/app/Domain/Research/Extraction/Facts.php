@@ -15,6 +15,9 @@ final class Facts
     /** What one page may say. A page with more is a list, and a list is read page by page. */
     public const AT_MOST = 1_000;
 
+    /** What the column of numbers holds. A longer one is no number of anything on a page. */
+    private const NUMBER = '/^-?\d{1,17}(?:\.\d+)?$/D';
+
     private int $item = 0;
 
     /** @var array<string, Fact> */
@@ -32,7 +35,9 @@ final class Facts
     {
         $said = PlainWords::line($said, 1_000);
 
-        if (($said === null && ($more['number'] ?? null) === null) || count($this->found) >= self::AT_MOST) {
+        $number = $more['number'] ?? null;
+
+        if (($said === null && $number === null) || count($this->found) >= self::AT_MOST || ($number !== null && preg_match(self::NUMBER, (string) $number) !== 1)) {
             return;
         }
 

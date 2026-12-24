@@ -38,6 +38,11 @@ final class NamedAddresses implements FindsPages
         return null;
     }
 
+    public function finds(string $kind): bool
+    {
+        return true;
+    }
+
     public function whyNot(): ?string
     {
         return $this->desk->of($this->key())->is_on ? null : SearchWhy::TURNED_OFF;

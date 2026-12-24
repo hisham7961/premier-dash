@@ -567,6 +567,9 @@ services:
       # Where this server has no way out of its own, the operator's proxy stands behind the gate.
       GATE_UPSTREAM: ${RESEARCH_EGRESS_PROXY:-}
       GATE_UPSTREAM_BY_NAME: ${RESEARCH_EGRESS_BY_NAME:-false}
+      # What is never opened, although its address is a public one: this application, and the operator's list.
+      GATE_APPLICATION: ${APP_URL}
+      GATE_NEVER_HOSTS: ${RESEARCH_NEVER_HOSTS:-}
     mem_limit: 128m
     memswap_limit: 128m
     security_opt: [no-new-privileges:true]

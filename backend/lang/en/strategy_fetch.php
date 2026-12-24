@@ -84,10 +84,12 @@ return [
         'service_allows_no_more' => 'The service allows no more searches for now.',
         'no_model_with_search' => 'No model that can search the web is connected.',
         'no_budget' => 'No budget allows for it.',
-        'nobody_answers_for_the_cost' => 'Whoever turned it on no longer has an account here. Somebody has to turn it on anew.',
+        'nobody_answers_for_the_cost' => 'Whoever turned it on no longer has an account here, or no longer decides on this. Somebody who does has to turn it on anew.',
         'words_may_not_go_out' => 'These words may not leave: they are empty, too long, or hold an address or a long number.',
         'only_free_ways_were_asked' => 'Only the ways that cost nothing were to be asked.',
         'only_known_places_were_searched' => 'Only known lists and addresses were looked through, not the whole web.',
+        'searched_without_the_country' => 'Asked without the country, which the service does not take. The hits can be from anywhere.',
+        'searched_without_language_and_country' => 'Asked without the language and the country, which the service is not given. The hits can be from anywhere.',
         'no_model_to_translate' => 'No model that could translate is connected.',
         'nothing_left_to_translate' => 'There is nothing left to translate here.',
         'translation_changed_figures' => 'The translation did not keep the figures of the original, so it was thrown away.',
@@ -145,6 +147,7 @@ return [
         'links_without_end' => 'Leads to addresses that never end',
         'longer_than_is_kept' => 'Longer than what is kept of it',
         'part_of_it_not_readable' => 'Part of it could not be read',
+        'still_loading_when_read' => 'Was still loading when its time was up',
     ],
 
     // Why a fact is not taken for sure.

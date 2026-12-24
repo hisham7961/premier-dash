@@ -16,8 +16,8 @@ use App\Domain\Research\WebSearch;
 /**
  * Asks the free ways first, and then at the most one that costs money.
  *
- * Which one that is, is settled before anybody is asked: the search service where it is on, and otherwise
- * the model with web search where that is on. When it fails the other is not asked in its place, because
+ * Which one that is, is settled before anybody is asked: the search service where it is on and looks
+ * for this kind of page, and otherwise the model with web search where that is on. When it fails the other is not asked in its place, because
  * nobody agreed to pay twice. A hit is a lead: it says where to read, and nothing about what stands there.
  */
 final class Searches implements WebSearch
@@ -72,6 +72,7 @@ final class Searches implements WebSearch
     private function wide(SearchRequest $request, Allowance $allowance): SearchAnswer
     {
         $why = null;
+        $by = null;
 
         foreach ($this->paid as $way) {
             $no = $way->whyNot();
@@ -82,7 +83,17 @@ final class Searches implements WebSearch
                 continue;
             }
 
+            if (! $way->finds($request->kind)) {
+                [$why, $by] = [SearchWhy::NO_LIST_FOR_THIS, $way->key()];
+
+                continue;
+            }
+
+            // The free ways took their time, and somebody may have stopped everything meanwhile.
+            $off = $this->switch->whyNot();
+
             return match (true) {
+                $off !== null => new SearchAnswer(SearchAnswer::PAUSED, adapter: $way->key(), reason: $off),
                 $no === SearchWhy::DAY_IS_FULL => new SearchAnswer(SearchAnswer::OVER_BUDGET, adapter: $way->key(), reason: $no),
                 $no !== null => new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $way->key(), reason: $no),
                 ! $request->mayPay => new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $way->key(), reason: SearchWhy::NOT_ALLOWED_TO_PAY),
@@ -91,7 +102,7 @@ final class Searches implements WebSearch
             };
         }
 
-        return new SearchAnswer(SearchAnswer::NO_PROVIDER, reason: $why ?? SearchWhy::TURNED_OFF);
+        return new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $by, reason: $why ?? SearchWhy::TURNED_OFF);
     }
 
     /**
