@@ -4219,6 +4219,32 @@
   ],
   "notes": "Server, web and phone are tested."
  },
+ "S28.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/CompanyAuthority.php, app/Domain/Strategy/Center/CompaniesInReach.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Strategy/Center/WhoAsked.php, app/Models/Scopes/ApprovalScope.php, app/Models/Scopes/TaskScope.php, app/Http/Support/ExportContents.php, tests/Feature/Strategy/Isolation, app/Domain/Ai/Chat/ReadScope.php",
+  "tests": [
+   "the_record_of_another_company_is_answered_as_one_that_never_was_at_every_address",
+   "the_number_of_another_companys_record_says_no_more_in_a_form_or_a_filter_than_one_that_never_was",
+   "every_address_about_a_company_has_the_same_answer_for",
+   "no_other_page_tells_anything_of_the_center_to_whoever_it_is_closed_to",
+   "work_that_names_the_records_of_another_company_reaches_none_of_them",
+   "a_notice_goes_to_whoever_holds_every_set_of_books_of_the_company_and_to_nobody_else",
+   "a_file_is_handed_out_only_while_its_reader_holds_the_whole_company_and_the_center_is_open_for_it",
+   "two_workers_together_never_take_more_than_a_budget_or_a_ceiling_holds",
+   "no_tool_of_the_center_reads_a_company_for",
+   "what_other_companies_have_moves_no_answer_of_a_tool_and_their_numbers_are_as_numbers_of_nobody",
+   "an_answer_on_the_center_stays_only_with_whoever_still_holds_every_set_of_books_of_the_company"
+  ]
+ },
+ "S28.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/CompanyAuthority.php, app/Domain/Strategy/Center/CompaniesInReach.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Strategy/Center/WhoAsked.php, tests/Feature/Strategy/Isolation",
+  "tests": [
+   "the_record_of_another_company_is_answered_as_one_that_never_was_at_every_address",
+   "what_other_companies_have_moves_no_answer_about_this_one_and_none_over_several",
+   "a_company_without_books_tells_whoever_was_let_into_it"
+  ]
+ },
  "S28.3": {
   "state": "tested",
   "evidence": "app/Http/Controllers/Api/V1/Strategy/Sources/ReadSitesController.php, app/Models/ResearchVisit.php",
@@ -4227,6 +4253,20 @@
    "the_words_of_a_search_are_kept_nowhere",
    "what_another_company_reads_is_no_place_to_search",
    "which_sites_were_read_is_seen_only_by_whoever_manages_research"
+  ]
+ },
+ "S28.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/CompanyAuthority.php, app/Domain/Strategy/Center/CompaniesInReach.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Strategy/Center/WhoAsked.php, tests/Feature/Strategy/Isolation, app/Domain/Ai/Chat/ReadScope.php",
+  "tests": [
+   "what_other_companies_have_moves_no_answer_about_this_one_and_none_over_several",
+   "the_record_of_another_company_is_answered_as_one_that_never_was_at_every_address",
+   "no_other_page_tells_anything_of_the_center_to_whoever_it_is_closed_to",
+   "work_that_names_the_records_of_another_company_reaches_none_of_them",
+   "a_file_is_handed_out_only_while_its_reader_holds_the_whole_company_and_the_center_is_open_for_it",
+   "no_tool_of_the_center_reads_a_company_for",
+   "what_other_companies_have_moves_no_answer_of_a_tool_and_their_numbers_are_as_numbers_of_nobody",
+   "an_answer_on_the_center_stays_only_with_whoever_still_holds_every_set_of_books_of_the_company"
   ]
  },
  "S28.5": {
@@ -4263,6 +4303,21 @@
    "every_declared_permission_exists_in_a_migrated_database"
   ],
   "notes": "Which of them no address asks for yet is listed in PermissionCatalogueTest and shrinks with the pieces."
+ },
+ "S28.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/CompanyAuthority.php, app/Domain/Strategy/Center/CompaniesInReach.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Strategy/Center/WhoAsked.php, app/Domain/Approvals/ApprovalGate.php, app/Domain/Notifications/NotificationDispatcher.php, app/Http/Support/ExportContents.php, tests/Feature/Strategy/Isolation, app/Domain/Ai/Chat/ReadScope.php",
+  "tests": [
+   "every_address_about_a_company_has_the_same_answer_for",
+   "work_for_a_company_the_center_was_turned_off_for_meanwhile_does_nothing",
+   "what_somebody_asked_for_is_done_only_while_they_may_still_ask_for_it",
+   "a_notice_is_gone_with_one_set_of_books_or_with_the_right_and_is_there_again_with_it",
+   "a_file_is_handed_out_only_while_its_reader_holds_the_whole_company_and_the_center_is_open_for_it",
+   "a_request_of_the_center_is_answered_by_nobody_who_holds_only_part_of_the_books",
+   "no_tool_of_the_center_reads_a_company_for",
+   "what_other_companies_have_moves_no_answer_of_a_tool_and_their_numbers_are_as_numbers_of_nobody",
+   "an_answer_on_the_center_stays_only_with_whoever_still_holds_every_set_of_books_of_the_company"
+  ]
  },
  "S28.10": {
   "state": "partial",
@@ -4359,6 +4414,38 @@
    "two_statements_of_one_place_are_for_a_person_and_a_country_is_taken_only_where_it_is_said_of_one",
    "an_address_or_a_word_that_stands_twice_is_taken_once",
    "what_waits_out_of_sight_is_told_as_out_of_sight_and_not_as_what_it_is"
+  ]
+ },
+ "S30.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/CompanyAuthority.php, app/Http/Middleware/EnterStrategyCompany.php, app/Http/Middleware/EnterStrategyGroup.php, tests/Feature/Strategy/Isolation, app/Domain/Ai/Chat/ReadScope.php",
+  "tests": [
+   "the_record_of_another_company_is_answered_as_one_that_never_was_at_every_address",
+   "the_number_of_another_companys_record_says_no_more_in_a_form_or_a_filter_than_one_that_never_was",
+   "every_address_about_a_company_has_the_same_answer_for",
+   "what_other_companies_have_moves_no_answer_about_this_one_and_none_over_several",
+   "no_other_page_tells_anything_of_the_center_to_whoever_it_is_closed_to",
+   "work_that_names_the_records_of_another_company_reaches_none_of_them",
+   "a_notice_goes_to_whoever_holds_every_set_of_books_of_the_company_and_to_nobody_else",
+   "no_tool_of_the_center_reads_a_company_for",
+   "what_other_companies_have_moves_no_answer_of_a_tool_and_their_numbers_are_as_numbers_of_nobody",
+   "an_answer_on_the_center_stays_only_with_whoever_still_holds_every_set_of_books_of_the_company",
+   "a_mutating_method_is_refused_before_any_request_is_made",
+   "nothing_in_the_center_writes_to_anybody_outside",
+   "nothing_in_them_reaches_odoo"
+  ]
+ },
+ "S30.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Limits/Consumption.php, app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Isolation",
+  "tests": [
+   "two_workers_together_never_take_more_than_a_budget_or_a_ceiling_holds",
+   "two_who_reach_for_the_last_cent_do_not_both_get_it",
+   "the_ledger_is_locked_before_it_is_added_up",
+   "a_search_that_was_paid_stays_paid_when_what_comes_after_it_fails",
+   "one_company_never_spends_the_budget_of_another",
+   "what_one_company_spent_is_missing_for_the_others_under_the_same_ceiling",
+   "a_limit_holds_from_the_first_minute_of_the_day_and_the_month_of_the_company"
   ]
  },
  "S30.12": {
@@ -4748,6 +4835,23 @@
    "a point with one unknown value is in the list and not in the picture"
   ],
   "remaining": "The pages of the pieces. Companies, filters, search, address, saved views and the charts with their captions stand."
+ },
+ "A6.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/CompanyAuthority.php, app/Domain/Strategy/Center/CompaniesInReach.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Strategy/Center/WhoAsked.php, tests/Feature/Strategy/Isolation, app/Domain/Ai/Chat/ReadScope.php",
+  "tests": [
+   "the_record_of_another_company_is_answered_as_one_that_never_was_at_every_address",
+   "every_address_about_a_company_has_the_same_answer_for",
+   "what_other_companies_have_moves_no_answer_about_this_one_and_none_over_several",
+   "no_other_page_tells_anything_of_the_center_to_whoever_it_is_closed_to",
+   "work_that_names_the_records_of_another_company_reaches_none_of_them",
+   "what_somebody_asked_for_is_done_only_while_they_may_still_ask_for_it",
+   "a_notice_goes_to_whoever_holds_every_set_of_books_of_the_company_and_to_nobody_else",
+   "a_file_is_handed_out_only_while_its_reader_holds_the_whole_company_and_the_center_is_open_for_it",
+   "no_tool_of_the_center_reads_a_company_for",
+   "what_other_companies_have_moves_no_answer_of_a_tool_and_their_numbers_are_as_numbers_of_nobody",
+   "an_answer_on_the_center_stays_only_with_whoever_still_holds_every_set_of_books_of_the_company"
+  ]
  },
  "A6.4": {
   "state": "tested",
