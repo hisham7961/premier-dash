@@ -109,8 +109,6 @@ const savedSetups = useResource((signal) => savedApi.list(null, signal));
 const schedules = useResource((signal) => schedulesApi.list(null, signal));
 
 const categories = computed(() => catalogue.data.value?.data ?? []);
-/** The reports that rest on permissions over journals this reader was not given, each with what it takes. */
-const closed = computed(() => catalogue.data.value?.meta?.closed ?? []);
 const everyReport = computed(() => categories.value.flatMap((category) => category.reports));
 const report = computed(() => everyReport.value.find((entry) => entry.id === chosen.value) ?? null);
 const result = computed(() => answer.data.value?.data ?? null);
@@ -703,7 +701,7 @@ watch(() => filters.analyticsQuery, () => {
                 <section v-for="category in categories" :key="category.id" class="rail__group">
                     <h2 class="t-overline rail__heading">{{ inLocale(category, 'label') }}</h2>
                     <p v-if="inLocale(category, 'note')" class="rail__note">{{ inLocale(category, 'note') }}</p>
-                    <ul class="rail__list">
+                    <ul v-if="category.reports.length" class="rail__list">
                         <li v-for="entry in category.reports" :key="entry.id">
                             <button
                                 type="button"
@@ -717,15 +715,13 @@ watch(() => filters.analyticsQuery, () => {
                             </button>
                         </li>
                     </ul>
-                </section>
-
-                <section v-if="closed.length" class="rail__group">
-                    <h2 class="t-overline rail__heading">{{ t('reports.notOpen') }}</h2>
-                    <dl class="rail__closed">
-                        <template v-for="entry in closed" :key="entry.id">
-                            <dt>{{ inLocale(entry, 'label') }}</dt>
-                            <dd>{{ entry.needs[locale] }}</dd>
-                        </template>
+                    <!-- Those that need another permission stand on the shelf they belong to, with what opens them said once. -->
+                    <dl v-for="group in category.closed ?? []" :key="group.needs.en" class="rail__closed">
+                        <dt v-for="entry in group.reports" :key="entry.id">
+                            {{ inLocale(entry, 'label') }}
+                            <span class="rail__flag">{{ t('reports.notOpen') }}</span>
+                        </dt>
+                        <dd>{{ group.needs[locale] }}</dd>
                     </dl>
                 </section>
             </nav>
@@ -1088,7 +1084,7 @@ watch(() => filters.analyticsQuery, () => {
 }
 .rail__item--off:not(.rail__item--on) .rail__name { color: var(--text-muted); }
 .rail__closed { margin: 0; padding: 0 10px; }
-.rail__closed dt { font-size: 13px; color: var(--text); }
+.rail__closed dt { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 0; color: var(--text-muted); }
 .rail__closed dd { margin: 0 0 8px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
 .rail__flag {
     flex: none;

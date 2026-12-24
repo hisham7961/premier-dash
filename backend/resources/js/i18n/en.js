@@ -11811,7 +11811,7 @@ export default {
         pickTitle: 'Choose a report',
         pickBody: 'Every report on the left states what it measures and what it needs. Pick one to run it over the period above.',
         unavailable: 'Not available',
-        notOpen: 'Reports that need another permission',
+        notOpen: 'Needs a permission',
         unavailableHere: 'This report cannot be answered yet',
         notRun: 'Nothing to show for this report yet.',
         noRows: 'No rows match this report in this period.',

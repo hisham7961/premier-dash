@@ -349,7 +349,7 @@ class TaxReports extends StatelessWidget {
   final Book book;
 
   Future<List<ReportInfo>> _offered() async {
-    final (:categories, ranges: _, closed: _) = await ReportsRepository(desk.auth.api).catalogue({
+    final (:categories, ranges: _) = await ReportsRepository(desk.auth.api).catalogue({
       'range': 'custom',
       'start': desk.period.from,
       'end': desk.period.to,
