@@ -187,7 +187,7 @@ final readonly class ComparablePrices
         $asked = $withSending && $price->shipping === 'extra' && $price->shippingAmount !== null ? $price->amount->plus($price->shippingAmount) : $price->amount;
 
         try {
-            return ($this->converter ?? CurrencyConverter::make())->convert($asked, $currency, CarbonImmutable::parse($price->on), $companyId);
+            return ($this->converter ?? CurrencyConverter::make())->convertAtOneTable($asked, $currency, CarbonImmutable::parse($price->on), $companyId);
         } catch (MissingExchangeRateException) {
             return null;
         }

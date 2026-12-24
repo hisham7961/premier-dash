@@ -6,9 +6,9 @@ namespace App\Domain\Strategy\Markets;
 
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Profile\Knowledge;
-use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 
 /**
@@ -31,10 +31,10 @@ final readonly class InOneCurrency
         return $this->books->of($who->company)->currency ?? $said;
     }
 
-    /** The company in Odoo whose rates hold for this one, or null where it has none there. */
+    /** The company in Odoo whose rates hold for this one, or null where it has none there or has them in two accounts. */
     public function companyOf(Knowledge $who): ?int
     {
-        return $this->books->of($who->company)->companyIds()[0] ?? null;
+        return WhoseRates::of((int) $who->company->id);
     }
 
     /**
@@ -43,9 +43,7 @@ final readonly class InOneCurrency
      */
     public function hasRatesOfItsOwn(Knowledge $who): bool
     {
-        $accounts = count(array_unique(array_column($this->books->of($who->company)->inOdoo, 'connection_id')));
-
-        return $accounts === 0 ? OdooConnection::query()->count() <= 1 : $accounts === 1;
+        return CurrencyConverter::make()->hasOneTableFor($this->companyOf($who));
     }
 
     /** @return array{amount: string, currency: string, on: string, rate_age_days: int|null}|null null where no rate is known */
