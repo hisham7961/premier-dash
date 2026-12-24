@@ -48,14 +48,15 @@ final class GoodsWithoutCost
      */
     private static function among(array $companyIds, MetricContext $context): array
     {
-        return InvoiceItem::query()
+        // One company at a time, so that each search ends at the first line it finds.
+        return array_values(array_filter($companyIds, static fn (int $company): bool => InvoiceItem::query()
             ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('company_id', $companyIds)
+            ->where('company_id', $company)
             ->posted()
             ->customerDocuments()
             ->commercialLines()
             ->whereBetween('invoice_date', [$context->range->startDate(), $context->range->endDate()])
             ->whereHas('product', static fn (Builder $product): Builder => $product->where('product_type', '<>', 'service'))
-            ->distinct()->orderBy('company_id')->pluck('company_id')->map(intval(...))->all();
+            ->exists()));
     }
 }

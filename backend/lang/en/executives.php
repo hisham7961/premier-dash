@@ -92,6 +92,7 @@ return [
         'gross_profit' => 'Gross profit',
         'gross_margin_percent' => 'Gross margin',
         'operating_expenses' => 'Operating expenses',
+        'unclassified_expenses' => 'Expenses of a kind not known',
         'net_profit' => 'Net profit before tax',
         'tax_on_profit' => 'Tax on the profit',
         'profit_after_tax' => 'Profit after that tax',

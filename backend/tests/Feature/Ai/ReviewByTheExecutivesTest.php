@@ -6,6 +6,7 @@ namespace Tests\Feature\Ai;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Executives\ExecutiveReview;
+use App\Models\AccountingEntryLine;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
@@ -212,6 +213,32 @@ final class ReviewByTheExecutivesTest extends TestCase
             ->postJson($this->addressOf('law'), self::PERIOD + ['with_words' => true])->assertForbidden();
 
         self::assertSame(0, LegalExecutiveRun::query()->withoutGlobalScopes()->count());
+    }
+
+    /** 1,500 sold at a cost of 600, 250 of rent and 40 of nobody knows what: the 40 stand in the review under a name of their own. */
+    #[Test]
+    public function an_expense_of_a_kind_nobody_said_is_named_in_it_in_both_languages(): void
+    {
+        $books = (new MirroredBooks($this->legalBooks['law'], 700000))->readEverything();
+        $bank = $books->account('asset_cash', 'Bank');
+
+        foreach ([
+            ['SALE/1', $bank, $books->account('income', 'Sales'), '1500.000'], ['GOODS/1', $books->account('expense_direct_cost', 'Goods sold'), $bank, '600.000'],
+            ['RENT/1', $books->account('expense', 'Rent'), $bank, '250.000'], ['MISC/1', $books->account('expense', 'Sundries'), $bank, '40.000'],
+        ] as [$name, $into, $outOf, $amount]) {
+            $books->entry($name, '2026-08-10', [[$into, $amount, '0'], [$outOf, '0', $amount]], ['journal' => 'bank']);
+        }
+
+        AccountingEntryLine::query()->withoutGlobalScopes()->where('account_type', 'expense')->where('debit', '40')->update(['account_type' => null]);
+        $figures = collect($this->step($this->reviewed($this->holding()), 'profitability')['figures'])->keyBy('key');
+
+        self::assertSame(['250.000', '40.000', '610.000'], array_map(static fn (string $key): string => $figures[$key]['amount']['value'], ['operating_expenses', 'unclassified_expenses', 'net_profit']));
+        self::assertSame('estimated', $figures['gross_profit']['basis']['code']);
+        self::assertSame(['Expenses of a kind not known', 'مصروفات غير معروفة الصنف'], [$figures['unclassified_expenses']['label']['en'], $figures['unclassified_expenses']['label']['ar']]);
+
+        foreach ($figures as $key => $figure) {
+            self::assertStringNotContainsString('executives.', $figure['label']['en'].$figure['label']['ar'], $key);
+        }
     }
 
     /** Somebody who holds everything about one of the invented companies, or everything but one permission. */
