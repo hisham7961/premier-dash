@@ -192,3 +192,25 @@ test('nothing on record, one that is gone, a server that fails and one that has 
         waiting.close();
     }
 });
+
+test('a line tells how it changes and which months nobody knows, and the ways say over what they are told', async () => {
+    const its = fixture('-papers-one');
+    const [, shop] = its.data.shown.content.alternatives;
+    const line = (key, more) => ({ key, name: key, kind: 'fixed_cost', basis: 'assumed', currency: 'KWD', ...more });
+    shop.plan.lines = [
+        line('rent', { amount: '1000', from: 1, to: 12, change_percent: '11', change_every: 3 }),
+        line('people', { amounts: { 1: '41', 2: null, 3: '43' } }),
+        line('fees', { amounts: { 1: '50', 3: '50' } }),
+        line('power', { amounts: { 1: '70', 2: '70', 3: '70' } }),
+    ];
+    its.data.shown.criteria = [{ ...its.data.shown.criteria[0], measure: 'payback_months', came_to: null, is_met: true }];
+    const page = await open('papers/1', { answers: { '/papers/1': its } });
+    const text = page.text().replace(/[\u2066-\u2069\u200e\u200f]/g, '');
+    assert.match(text, /a month, months 1 to 12\s*It changes by 11% every 3 months\./);
+    assert.match(text, /Differs over 3 months\s*1 month is not known\./);
+    assert.match(text, /Differs over 2 months\s*1 month is not known\./);
+    assert.match(text, /70(\.0+)?\s*KWD a month, months 1 to 3(?! It)|KWD\s*70(\.0+)? a month, months 1 to 3/);
+    assert.match(text, /12 months from Sep 1, 2026, in KWD/);
+    assert.match(text, /No money is ever out/);
+    page.close();
+});

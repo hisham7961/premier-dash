@@ -31,7 +31,7 @@ final readonly class StagesOfAnOpportunity
     ];
 
     /** Conditions that rest on the paper, which only those who may see money read. */
-    private const OF_THE_PAPER = ['paper', 'no_gaps', 'paper_budget', 'yes_stands'];
+    private const OF_THE_PAPER = ['paper', 'no_gaps', 'paper_budget', 'yes_stands', 'evidence_still_holds'];
 
     public function __construct(private LawOfThePlace $law, private EvidenceDesk $evidence, private EntityClock $clock, private ChanceScore $score) {}
 
@@ -88,13 +88,16 @@ final readonly class StagesOfAnOpportunity
             One::SIMULATE => ['capability' => $answered('capability', 'effort'), 'money' => $answered('value', 'cost'), 'risks' => $answered('risks'), 'law' => $this->lawWasRead($one, $who)],
             One::PLAN => ['alternatives' => $answered('alternatives'), 'paper' => $version !== null && ($version->figures['alternatives'] ?? []) !== []],
             One::AWAITING => ['paper' => $version !== null, 'no_gaps' => $version !== null && $version->gaps === [], 'paper_budget' => ($version?->content['budget'] ?? null) !== null, 'evidence_holds' => ! in_array(EvidenceDesk::CORRECTED, $this->evidence->staleUnder($one), true)],
-            One::IN_PROGRESS => ['yes_stands' => $this->yesStands($one, $today)],
+            One::IN_PROGRESS => [
+                'yes_stands' => $this->yesStands($one, $today), 'law_stands' => $version !== null && $this->lawStands($one, $version),
+                'evidence_still_holds' => ! in_array(EvidenceDesk::CORRECTED, [...$this->evidence->staleUnder($one), ...$version === null ? [] : $this->evidence->staleUnder($version)], true), 'nothing_left_out' => $this->isNotLeftOut($one, $who),
+            ],
             One::COMPLETED => [],
             One::OUTCOME_REVIEW => ['measured' => $this->wasMeasured($one)],
             One::LEARNED => ['lesson' => $one->reviews()->whateverItNeeds()->where('round', $one->round)->where('kind', StrategyOpportunityReview::OUTCOME)->exists()],
             default => [],
         };
-        $needs = ['law' => [Permissions::LEGAL_VIEW], 'no_gaps' => [Permissions::LEGAL_VIEW, ...$version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]]] + array_fill_keys(self::OF_THE_PAPER, $version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]) + ['money' => [Permissions::STRATEGY_VIEW_FINANCE], 'nothing_left_out' => array_values(array_unique(array_merge([], ...array_map(static fn ($left): array => $left->needs, $who->exclusions()))))];
+        $needs = ['law' => [Permissions::LEGAL_VIEW], 'law_stands' => [Permissions::LEGAL_VIEW], 'no_gaps' => [Permissions::LEGAL_VIEW, ...$version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]]] + array_fill_keys(self::OF_THE_PAPER, $version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]) + ['money' => [Permissions::STRATEGY_VIEW_FINANCE], 'nothing_left_out' => array_values(array_unique(array_merge([], ...array_map(static fn ($left): array => $left->needs, $who->exclusions()))))];
 
         return array_map(function (string $key, bool $isMet) use ($needs, $reader, $who): array {
             $isWithheld = $reader !== null && ! $this->score->mayRead($reader, (int) $who->company->id, $needs[$key] ?? []);
@@ -117,12 +120,24 @@ final readonly class StagesOfAnOpportunity
     }
 
     /** The version it was given for is still the newest one, and its last day is not over. */
-    private function yesStands(One $one, string $today): bool
+    public function yesStands(One $one, string $today): bool
     {
         $step = self::approvedStep($one);
         $newest = $this->version($one);
 
         return $step !== null && $newest !== null && (int) $step->paper_version_id === (int) $newest->id && ($step->due_on === null || $step->due_on->toDateString() >= $today);
+    }
+
+    /** The law does not forbid it, and reads as it did when the paper was written. */
+    private function lawStands(One $one, StrategyPaperVersion $version): bool
+    {
+        $law = $this->law->standing($one);
+        $kept = $one->inputs['law'] ?? [];
+        // For whoever may not read the law it counts what was last read of it with nobody in between.
+        [$isBlocked, $digest] = $law->state === LegalStanding::NOT_PERMITTED
+            ? [($kept['value'] ?? null) === '0', $kept['digest'] ?? null] : [$law->state === LegalStanding::BLOCKED, WhatAPaperShows::digestOf($law)];
+
+        return ! $isBlocked && $digest !== null && $digest === ($version->law['digest'] ?? null);
     }
 
     private function restsOnSomething(One $one): bool
