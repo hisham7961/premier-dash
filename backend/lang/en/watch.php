@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 /** What the detectors of the guardians say. The figures in the sentences are theirs. */
 return [
+    'partly_known' => 'A part of the sales has no amount in the currency of the books, so the whole cannot be compared.',
     'too_many' => 'There are more members than one answer holds, so what is missing from the list would read as lost.',
     'no_target' => 'No target is set for these days.',
     'no_days_before' => 'Nothing is known of the days before.',

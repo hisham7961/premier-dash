@@ -246,6 +246,12 @@ abstract class MonthByMonth implements AnswersNobody, Detector, SaysWhatItCouldN
         return new Unavailable(Unavailable::METRIC_UNAVAILABLE, ['en' => (string) __('watch.too_many', [], 'en'), 'ar' => (string) __('watch.too_many', [], 'ar')]);
     }
 
+    /** For a question that is asked of the whole, and answers nothing of the parts that are known. */
+    protected static function partlyKnown(): Unavailable
+    {
+        return new Unavailable(Unavailable::METRIC_UNAVAILABLE, ['en' => (string) __('watch.partly_known', [], 'en'), 'ar' => (string) __('watch.partly_known', [], 'ar')]);
+    }
+
     /** @return list<string> */
     protected static function andAlso(string ...$permissions): array
     {
