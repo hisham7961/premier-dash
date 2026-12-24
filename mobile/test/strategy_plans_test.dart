@@ -260,6 +260,54 @@ void main() {
       expect(screen.asked.last.path, startsWith('$_at/plans/3'));
     });
 
+    testWidgets('are searched by the words the server reads, typed or named by a link', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.plans', at: const {'words': 'shop'});
+      Asked last() => screen.asked.lastWhere((one) => one.path == '$_at/plans');
+      expect(last().query, {'words': 'shop', 'page': '1'});
+
+      await tester.enterText(find.byType(TextField).first, 'market');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await screen.settle();
+      expect(last().query, {'words': 'market', 'page': '1'});
+    });
+
+    testWidgets('a question sends the span its figure has, and the number as the server reads it', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.plans',
+        answers: {'POST $_at/plans/from-question': (201, centerAnswer('plans-3'))},
+      );
+      await screen.tap('Draft from a question');
+      await screen.enter('Your question', 'How do we grow?');
+      await screen.tap('Figure');
+      await screen.tap('Revenue (orders)');
+      await screen.tap('Over');
+      await screen.tap('in a month');
+      await screen.tap('Revenue (orders)');
+      await screen.tap('Cash and bank');
+      await screen.tap('It should');
+      await screen.tap('Grow to so many times');
+      await screen.enter('How much', '٢٫٥');
+      await screen.tap('By');
+      await tester.tap(find.text('OK').last);
+      await screen.settle();
+      await screen.tap('Make the draft');
+      // Cash is known by the day only: the span has to be chosen again.
+      expect(_sent(screen), isEmpty);
+
+      await screen.tap('Over');
+      await screen.tap('on a day');
+      await screen.tap('Make the draft');
+      final body = _sent(screen).single.body as Map;
+      expect(body, containsPair('metric', 'cash'));
+      expect(body, containsPair('over', 'day'));
+      expect(body, containsPair('by', '2.5'));
+    });
+
     testWidgets('are only read by whoever may not write', (tester) async {
       final screen = await _open(tester, 'strategy.plans', permissions: const ['strategy.view']);
       expect(screen.lines, isNot(contains('Draft from a question')));
@@ -282,7 +330,7 @@ void main() {
         expect(
           screen.lines,
           contains(
-            'Sales in a month: it was 12,000 by 30 Jun 2027 and becomes 10,000 by 30 Jun 2027.',
+            'Sales in a month: it was 12,000 KWD by 30 Jun 2027 and becomes 10,000 KWD by 30 Jun 2027.',
           ),
           reason: '${screen.lines.where((one) => one.contains('Sales in a month'))}',
         );
@@ -301,6 +349,15 @@ void main() {
         expect(screen.lines, contains('Approved. The plan is in force.'));
       },
     );
+
+    testWidgets('says of each amount it changes in which currency it is', (tester) async {
+      final screen = await _open(tester, 'strategy.plan', at: {...at, 'tab': 'versions'});
+      for (final said in const ['12,000 KWD', '10,000 KWD', '9,000 KWD', '7,600 KWD']) {
+        expect(screen.says(said), isTrue, reason: said);
+      }
+      final bare = RegExp(r'\d,\d{3}(?![\d,.]*\u2069? KWD)');
+      expect(screen.lines.where((line) => line.contains(bare)), isEmpty);
+    });
 
     testWidgets('that changed meanwhile is refused and read again', (tester) async {
       final screen = await _open(
@@ -615,7 +672,7 @@ void main() {
     expect(
       screen.lines,
       contains(
-        'Watched by: Invoiced sales after credit notes (in a month), expected 9,000, give or take 10%',
+        'Watched by: Invoiced sales after credit notes (in a month), expected 9,000 KWD, give or take 10%',
       ),
     );
     expect(find.byType(StepMatrix), findsOneWidget);
@@ -630,7 +687,7 @@ void main() {
 
       await screen.tap('Open the suggested version 2');
       expect(screen.lines, contains('What changed from version 1 to version 2'));
-      expect(screen.lines, contains('Target: it was 12,000 and is now 10,000'));
+      expect(screen.lines, contains('Target: it was 12,000 KWD and is now 10,000 KWD'));
     });
 
     testWidgets('are set aside with a reason', (tester) async {

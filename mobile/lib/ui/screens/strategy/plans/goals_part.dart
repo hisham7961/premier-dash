@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
@@ -207,7 +208,7 @@ class GoalCards extends StatelessWidget {
               number: true,
               required: true,
             ),
-            FormAsk.day('on', form('on'), required: true, to: DateTime.now()),
+            FormAsk.day('on', form('on'), required: true, to: Formats.toBusiness(DateTime.now())),
             noteAsk('note', form('note'), required: false),
           ],
       send: (answers) => desk.repository.noteCount(plan, {

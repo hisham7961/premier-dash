@@ -134,6 +134,20 @@ String? figureOf(Object? figure, Json line, {bool signed = false}) {
   );
 }
 
+/// The goal of [version] that is known by [key], with what it is counted in. The key stays from one version
+/// to the next.
+Json goalOf(Json version, Object? key) =>
+    rowsOf(version['objectives'])
+        .expand((objective) => rowsOf(objective['key_results']))
+        .where((one) => one['key'] == key)
+        .firstOrNull ??
+    const {};
+
+/// What is taken for granted of a figure, counted in what that figure was when the line was written.
+Json countedIn(Json assumption) => {
+  'currency': mapOrNull(mapOf(assumption['was'])['value'])?['currency'],
+};
+
 /// Sums in several currencies beside one another, never added.
 List<String> sumsOf(Object? sums) => [
   for (final sum in rowsOf(sums))

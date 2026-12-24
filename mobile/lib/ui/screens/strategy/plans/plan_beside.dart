@@ -100,7 +100,7 @@ class PlanDoubts extends StatelessWidget {
 
   Widget _assumption(BuildContext context, Json version, Json one) {
     final figure = sentence(context, one['figure']);
-    final expected = amountOf(one['expected'], const {});
+    final expected = amountOf(one['expected'], countedIn(one));
     final evidence = listOf(one['evidence_ids']);
 
     return RowTile(

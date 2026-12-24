@@ -36,7 +36,7 @@ const rows = computed(() => props.plan.versions.map((one) => ({ ...one, id: one.
 
 <template>
   <div class="versions">
-    <DifferenceLines v-if="before !== null" :key="`${before}/${shown.version}/${shown.revision}`" :plan="plan.id" :from="before" :to="shown.version" />
+    <DifferenceLines v-if="before !== null" :key="`${before}/${shown.version}/${shown.revision}`" :plan="plan.id" :from="before" :version="shown" />
     <CenterRegion framed :title="word('title')" :subtitle="word('note')">
       <DataTable :columns="columns" :rows="rows" :most="10">
         <template #cell-version="{ row }"><router-link class="versions__way" :to="planAt(plan.id, { version: row.version, tab: 'versions' })" :aria-current="row.version === shown.version ? 'true' : null">{{ word(row.version === shown.version ? 'shown' : 'one', { n: row.version }) }}</router-link></template>

@@ -33,12 +33,23 @@ String oftenOf(BuildContext context, Json set) => switch (_cadences[set['cadence
 
 const _numbers = ['hour', 'month_day', 'rest_hours', 'quiet_days', 'weekday', 'priority'];
 
+/// The numbers that are asked for with these answers: a weekday means nothing to a guardian that looks
+/// every day.
+Iterable<String> _askedFor(Json answers) => _numbers.where(
+  (name) => switch (name) {
+    'weekday' => answers['cadence'] == 'weekly',
+    'month_day' => const {'monthly', 'quarterly'}.contains(answers['cadence']),
+    'rest_hours' => answers['hears_changes'] == true,
+    _ => true,
+  },
+);
+
 /// What was changed, as the server takes it. A number that is none goes as it was typed, and is refused
 /// there with the reason.
 Json changedOf(Json answers, Json settings) => {
   for (final name in const ['is_on', 'hears_changes', 'opens_tasks', 'cadence', 'tells_from'])
     if (answers[name] != settings[name]) name: answers[name],
-  for (final name in _numbers)
+  for (final name in _askedFor(answers))
     if ('${answers[name] ?? ''}'.trim() != '${settings[name] ?? ''}')
       name: int.tryParse('${answers[name] ?? ''}'.trim()) ?? answers[name],
   if ({...listOf(answers['told_to'])} case final chosen
@@ -67,48 +78,51 @@ PageAct watchingAct(BuildContext context, Json one, {required GuardDesk desk}) {
       FormAsk number(String name, String label) =>
           FormAsk.words(name, t(label), number: true, required: true);
 
-      return (answers) => [
-        FormAsk.yes('is_on', t('turnOn')),
-        FormAsk.choice(
-          'cadence',
-          t('often'),
-          choices(_cadences.keys, (one) => say(context, 'cadences.$one')),
-          required: true,
-        ),
-        if (answers['cadence'] == 'weekly')
+      return (answers) {
+        final asked = _askedFor(answers);
+
+        return [
+          FormAsk.yes('is_on', t('turnOn')),
           FormAsk.choice(
-            'weekday',
-            t('weekday'),
-            choices(List.generate(7, (day) => day), (one) => say(context, 'weekdays.$one')),
+            'cadence',
+            t('often'),
+            choices(_cadences.keys, (one) => say(context, 'cadences.$one')),
             required: true,
           ),
-        if (const {'monthly', 'quarterly'}.contains(answers['cadence']))
-          number('month_day', 'monthDay'),
-        number('hour', 'hour'),
-        FormAsk.yes('hears_changes', t('hearsShort')),
-        if (answers['hears_changes'] == true) number('rest_hours', 'rest'),
-        FormAsk.choice(
-          'tells_from',
-          t('tells'),
-          choices(severities, (one) => gravity(context, '$one')),
-          required: true,
-        ),
-        FormAsk.own(
-          'told_to',
-          t('people'),
-          (value, onChanged, error) =>
-              _People(people, chosen: listOf(value), onChanged: onChanged, held: one),
-        ),
-        FormAsk.yes('opens_tasks', t('tasksYes')),
-        number('quiet_days', 'quietField'),
-        FormAsk.choice(
-          'priority',
-          t('priority'),
-          choices(const [1, 2, 3], (one) => say(context, 'priorities.$one')),
-          required: true,
-        ),
-        noteAsk('because', t('because'), hint: t('becauseHint')),
-      ];
+          if (asked.contains('weekday'))
+            FormAsk.choice(
+              'weekday',
+              t('weekday'),
+              choices(List.generate(7, (day) => day), (one) => say(context, 'weekdays.$one')),
+              required: true,
+            ),
+          if (asked.contains('month_day')) number('month_day', 'monthDay'),
+          number('hour', 'hour'),
+          FormAsk.yes('hears_changes', t('hearsShort')),
+          if (asked.contains('rest_hours')) number('rest_hours', 'rest'),
+          FormAsk.choice(
+            'tells_from',
+            t('tells'),
+            choices(severities, (one) => gravity(context, '$one')),
+            required: true,
+          ),
+          FormAsk.own(
+            'told_to',
+            t('people'),
+            (value, onChanged, error) =>
+                _People(people, chosen: listOf(value), onChanged: onChanged, held: one),
+          ),
+          FormAsk.yes('opens_tasks', t('tasksYes')),
+          number('quiet_days', 'quietField'),
+          FormAsk.choice(
+            'priority',
+            t('priority'),
+            choices(const [1, 2, 3], (one) => say(context, 'priorities.$one')),
+            required: true,
+          ),
+          noteAsk('because', t('because'), hint: t('becauseHint')),
+        ];
+      };
     },
     send: (answers) => desk.repository.set('${one['key']}', {
       ...changedOf(answers, settings),

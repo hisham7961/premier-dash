@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
@@ -263,7 +264,12 @@ class _AnalysisState extends State<_Analysis> {
               for (final level in levels)
                 (level, Strings.of(context)('strategy.parts.severity.$level'), null),
             ]),
-            FormAsk.day('on', form('on'), hint: form('onHint'), to: DateTime.now()),
+            FormAsk.day(
+              'on',
+              form('on'),
+              hint: form('onHint'),
+              to: Formats.toBusiness(DateTime.now()),
+            ),
             FormAsk.words('source_name', form('sourceName'), hint: form('sourceNameHint')),
             FormAsk.words('address', form('address'), hint: form('addressHint')),
           ],

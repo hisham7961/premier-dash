@@ -260,11 +260,11 @@ class _Plan extends StatelessWidget {
   bool get _isUnread => besideOf(plan) != null && difference == null;
 
   /// `12000 2027-06-30`, as the server compares two targets, in the words of the page.
-  String _goal(BuildContext context, Object? told) {
+  String _goal(BuildContext context, Object? key, Object? told) {
     final [amount, ...rest] = '$told'.split(' ');
 
     return _t(context, 'goal', {
-      'amount': amountOf(amount, const {}) ?? notKnown(context),
+      'amount': amountOf(amount, goalOf(_version, key)) ?? notKnown(context),
       'day': isolated(dayOf(context, rest.firstOrNull) ?? notKnown(context)),
     });
   }
@@ -364,8 +364,8 @@ class _Plan extends StatelessWidget {
           for (final one in _easier)
             _t(context, 'easierOne', {
               'name': asSaid(one['name']),
-              'was': _goal(context, one['was']),
-              'now': _goal(context, one['now']),
+              'was': _goal(context, one['key'], one['was']),
+              'now': _goal(context, one['key'], one['now']),
             }),
         ],
       ),

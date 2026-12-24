@@ -134,9 +134,10 @@ final _grouped = RegExp(r'^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$');
 /// server refuses that one, and nobody has to find a tenfold amount later.
 String figureTyped(Object? typed) {
   final latin = String.fromCharCodes([
-    for (final code in '${typed ?? ''}'.trim().runes)
+    for (final code in '${typed ?? ''}'.replaceAll(RegExp(r'\s'), '').runes)
       switch (code) {
         >= 0x0660 && <= 0x0669 => code - 0x0660 + 0x30,
+        >= 0x06f0 && <= 0x06f9 => code - 0x06f0 + 0x30,
         0x066b => 0x2e,
         0x066c => 0x2c,
         _ => code,

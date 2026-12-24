@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
@@ -181,7 +182,7 @@ class WorkRows extends StatelessWidget {
             FormAsk.choice('state', form('state'), [
               for (final one in workStates) (one, say(context, 'workStates.$one'), null),
             ], required: true),
-            FormAsk.day('on', form('on'), required: true, to: DateTime.now()),
+            FormAsk.day('on', form('on'), required: true, to: Formats.toBusiness(DateTime.now())),
             noteAsk(
               'note',
               form('whatHappened'),

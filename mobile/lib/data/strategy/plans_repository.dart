@@ -14,8 +14,11 @@ class PlansRepository {
   Future<List<Json>> _rows(String path, [Json? asked]) async =>
       rowsOf((await _desk.read(path, asked))['data']);
 
-  Future<Json> plans(Map<String, String> filters, int page) =>
-      _desk.read('plans', {...filters, 'page': page});
+  /// What a list holds under `q` is `words` to the server.
+  Future<Json> plans(Map<String, String> filters, int page) => _desk.read('plans', {
+    for (final MapEntry(:key, :value) in filters.entries) key == 'q' ? 'words' : key: value,
+    'page': page,
+  });
 
   /// The version in force, or the newest, where no [version] is named.
   Future<Json> plan(int id, {int? version}) => _data('plans/$id', {'version': ?version});

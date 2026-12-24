@@ -222,6 +222,31 @@ void main() {
       expect(_sent(screen).single.body, {'quiet_days': 14, 'because': 'Quieter'});
     });
 
+    testWidgets('sends its numbers as the server reads them, and only those that are asked for', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.guardian',
+        at: const {'guardian': 'revenue'},
+        answers: {
+          'PUT $_at/guardians/revenue': {'data': <String, dynamic>{}},
+        },
+      );
+      await screen.tap('Change how it watches');
+      await screen.enter('Days it stays quiet after an incident was closed', '١٤');
+      await screen.enter('Hours between two looks at least', '99');
+      await screen.tap('Look again after a change');
+      await screen.enter('Why', 'Quieter');
+      await screen.tap('Change how it watches');
+
+      expect(_sent(screen).single.body, {
+        'hears_changes': false,
+        'quiet_days': 14,
+        'because': 'Quieter',
+      });
+    });
+
     testWidgets('offers nothing to a reader who may only read', (tester) async {
       final screen = await _open(
         tester,

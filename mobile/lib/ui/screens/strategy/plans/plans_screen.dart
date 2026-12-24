@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
@@ -37,7 +38,7 @@ class PlansScreen extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
 
-  /// `{'state': 'draft', 'compare': '1,2'}` as a link names them.
+  /// `{'state': 'draft', 'words': 'shop', 'compare': '1,2'}` as a link names them.
   final Map<String, String> at;
 
   @override
@@ -98,7 +99,7 @@ class _PlansScreenState extends State<PlansScreen> {
           title: _t(context, 'title'),
           ask: desk.repository.plans,
           search: _t(context, 'search'),
-          start: {if (planStates.contains(state)) 'state': state!},
+          start: {if (planStates.contains(state)) 'state': state!, 'q': ?widget.at['words']},
           filters: [
             FormAsk.choice('state', _t(context, 'state'), [
               for (final one in planStates) (one, _t(context, 'states.$one'), null),
@@ -183,7 +184,12 @@ class _PlansScreenState extends State<PlansScreen> {
               for (final how in const ['times', 'percent', 'value']) (how, form('hows.$how'), null),
             ], required: true),
             FormAsk.words('by', form('by'), hint: form('byHint'), number: true, required: true),
-            FormAsk.day('until', form('until'), required: true, from: DateTime.now()),
+            FormAsk.day(
+              'until',
+              form('until'),
+              required: true,
+              from: Formats.toBusiness(DateTime.now()),
+            ),
             for (final code in places)
               FormAsk.yes(
                 'in_$code',

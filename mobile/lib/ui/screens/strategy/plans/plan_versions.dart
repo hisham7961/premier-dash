@@ -51,7 +51,7 @@ class PlanVersions extends StatelessWidget {
             initial: besideOf(plan) == null ? null : difference,
             load: () =>
                 desk.repository.difference((plan['id'] as num).toInt(), from: before, to: to),
-            builder: (context, all) => DifferenceCard(all),
+            builder: (context, all) => DifferenceCard(all, version: shown),
           ),
         RowsCard(
           title: _t(context, 'title'),
@@ -104,10 +104,37 @@ const _codes = {
 /// What one version says that another does not, line by line: what it was, what it is now, and whether it
 /// needs a yes.
 class DifferenceCard extends StatelessWidget {
-  const DifferenceCard(this.all, {super.key});
+  const DifferenceCard(this.all, {super.key, required this.version});
 
   /// `{from, to, changes, is_material, withheld}`.
   final Json all;
+
+  /// The later of the two. What a target and an expected value are counted in stands in its lines.
+  final Json version;
+
+  /// What a changed line was and is counted in. That can have changed with it.
+  Json _unitOf(Json one, String side) {
+    final changed = {for (final field in rowsOf(one['fields'])) field['field']: field[side]};
+    if (one['part'] == 'key_results') {
+      final line = goalOf(version, one['key']);
+
+      return {
+        'unit': changed.containsKey('unit') ? changed['unit'] : line['unit'],
+        'currency': changed.containsKey('currency') ? changed['currency'] : line['currency'],
+        'measure': changed.containsKey('metric')
+            ? (changed['metric'] == null ? 'counted' : 'metric')
+            : line['measure'],
+      };
+    }
+    final line = rowsOf(version['assumptions'])
+        .where((assumption) => assumption['key'] == one['key'])
+        .firstOrNull;
+
+    // Another figure can have been counted in something else, and nothing here says in what.
+    return line == null || (side == 'was' && changed.containsKey('metric'))
+        ? const {}
+        : countedIn(line);
+  }
 
   static String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
       say(context, 'difference.$key', args);
@@ -150,14 +177,14 @@ class DifferenceCard extends StatelessWidget {
                 ? _t(context, 'project')
                 : _t(context, 'change', {
                     'field': _t(context, 'fields.${field['field']}'),
-                    'was': _value(context, '${field['field']}', field['was']),
-                    'now': _value(context, '${field['field']}', field['now']),
+                    'was': _value(context, '${field['field']}', field['was'], _unitOf(one, 'was')),
+                    'now': _value(context, '${field['field']}', field['now'], _unitOf(one, 'now')),
                   }),
       ],
     );
   }
 
-  static String _value(BuildContext context, String field, Object? value) {
+  static String _value(BuildContext context, String field, Object? value, Json line) {
     if (value == null || value == '' || (value is List && value.isEmpty)) {
       return _t(context, 'nothing');
     }
@@ -165,14 +192,14 @@ class DifferenceCard extends StatelessWidget {
       return _t(context, 'evidence', {'n': countOf(context, value.length)});
     }
     if (value is List) {
-      return listed(context, [for (final one in value) _one(context, field, one)]) ??
+      return listed(context, [for (final one in value) _one(context, field, one, line)]) ??
           _t(context, 'nothing');
     }
 
-    return _one(context, field, value);
+    return _one(context, field, value, line);
   }
 
-  static String _one(BuildContext context, String field, Object? value) {
+  static String _one(BuildContext context, String field, Object? value, Json line) {
     // `2026-08-15 It runs`: the day it is due, and its name.
     if (field == 'milestones' && value is String && value.length > 11) {
       return _t(context, 'milestone', {
@@ -183,7 +210,7 @@ class DifferenceCard extends StatelessWidget {
     if (field == 'countries' || field == 'country') return placeCalled(context, value);
     if (value is Map) return isolated(sentence(context, value) ?? notKnown(context));
     if (_days.contains(field)) return isolated(dayOf(context, value) ?? '$value');
-    if (_figures.contains(field)) return amountOf(value, const {}) ?? isolated('$value');
+    if (_figures.contains(field)) return amountOf(value, line) ?? isolated('$value');
     if (field == 'tolerance') return shareIn(context, value);
 
     return switch (_codes[field]) {
