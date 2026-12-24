@@ -50,6 +50,7 @@ class ReportController extends Controller
     {
         $reports = ReportCatalogue::permitted($request->user());
         $categories = [];
+        $closed = self::closed($request->user());
         $kept = TaxReportVisibility::keptBecauseTaxIsOnRecord();
 
         foreach (ReportCatalogue::categories() as $id => $category) {
@@ -72,14 +73,18 @@ class ReportController extends Controller
                 ];
             }
 
+            $closedHere = self::byWhatTheyNeed(array_filter($closed, static fn (array $one): bool => $one['category'] === $id));
+
             // A category with nothing in it for this reader is not shown as an empty shelf.
-            if ($inCategory !== []) {
+            if ($inCategory !== [] || $closedHere !== []) {
                 $categories[] = [
                     'id' => $id, ...$category,
                     // Said on the shelf itself, or it looks as if turning it off had done nothing.
                     'note' => $kept && in_array($id, TaxReportVisibility::CATEGORIES, true) ? (string) __('company_tax.reports_stay', locale: 'en') : null,
                     'note_ar' => $kept && in_array($id, TaxReportVisibility::CATEGORIES, true) ? (string) __('company_tax.reports_stay', locale: 'ar') : null,
                     'reports' => $inCategory,
+                    // Those they would find here if they were given what is missing, where they look for them.
+                    'closed' => $closedHere,
                 ];
             }
         }
@@ -88,7 +93,7 @@ class ReportController extends Controller
             'data' => $categories,
             'meta' => [
                 // What this reader would have if they were given permissions on journals, with their names.
-                'closed' => self::closed($request->user()),
+                'closed' => $closed,
                 'total_reports' => count($reports),
                 'of' => count(ReportCatalogue::all()),
                 'ranges' => DateRange::presets(),
@@ -157,6 +162,24 @@ class ReportController extends Controller
         }
 
         return $closed;
+    }
+
+    /**
+     * Closed reports under what opens them, so that what several of them lack is said once.
+     *
+     * @param  array<array{id: string, category: string, label: string, label_ar: string, needs: array{en: string, ar: string}}>  $closed
+     * @return list<array{needs: array{en: string, ar: string}, reports: list<array{id: string, label: string, label_ar: string}>}>
+     */
+    private static function byWhatTheyNeed(array $closed): array
+    {
+        $groups = [];
+
+        foreach ($closed as $one) {
+            $groups[$one['needs']['en']]['needs'] = $one['needs'];
+            $groups[$one['needs']['en']]['reports'][] = ['id' => $one['id'], 'label' => $one['label'], 'label_ar' => $one['label_ar']];
+        }
+
+        return array_values($groups);
     }
 
     /**

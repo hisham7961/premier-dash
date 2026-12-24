@@ -130,6 +130,19 @@ List<Widget> remarksOf(BuildContext context, Iterable<String?> remarks) => [
     if (words.isNotEmpty) ProseText(words, style: Theme.of(context).textTheme.bodySmall),
 ];
 
+/// Several reasons one under another, each sentence once: a reason that begins as the one before it
+/// goes on from there.
+List<String> eachSentenceOnce(Iterable<String?> reasons) {
+  final said = <String>{};
+
+  return [
+    for (final reason in reasons.nonNulls)
+      if (reason.split(RegExp(r'(?<=[.!?؟])\s+')).where(said.add).join(' ') case final left
+          when left.isNotEmpty)
+        left,
+  ];
+}
+
 /// What the figure a page leads with covers: the period, and whose books.
 List<Widget> coveredBy(BuildContext context, TaxDesk desk, {String? books}) => [
   Text(desk.period.label(Strings.of(context)), style: Theme.of(context).textTheme.titleMedium),

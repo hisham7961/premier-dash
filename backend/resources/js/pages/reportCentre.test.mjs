@@ -279,3 +279,19 @@ test('a file is listed by its name and what it is, with why it is kept or no lon
     });
     assert.match(await visit('/exports', files(recent), { locale: 'ar' }), /ميزان المراجعة[\s\S]*قائمة محاسبية غير مدقَّقة/);
 });
+
+test('a statement that needs another permission stands on the shelf of the statements, and what opens it is said once', async () => {
+    const needs = { en: 'Needs permission to see salaries. Ask an owner to give it to you.', ar: 'يتطلب صلاحية الاطلاع على الرواتب. اطلبها من أحد الملاك.' };
+    const answers = centre(PROFIT, PROFIT_ROWS);
+    answers['/reports'].data = [
+        { id: 'finance', label: 'Finance', label_ar: 'المالية', reports: [PROFIT], closed: [{ needs, reports: [{ id: 'trial_balance', label: 'Trial balance', label_ar: 'ميزان المراجعة' }, { id: 'balance_sheet', label: 'Balance sheet', label_ar: 'الميزانية' }] }] },
+        { id: 'tax', label: 'Tax', label_ar: 'الضريبة', reports: [RETURN], closed: [] },
+    ];
+
+    await visit('/reports', answers, { companies: ONE }, (page) => {
+        const rail = page.all('nav').map((one) => one.text()).find((text) => text.includes('Trial balance'));
+        inOrder(rail, 'Finance', 'Profit and loss', 'Trial balance', 'Balance sheet', needs.en, 'Tax', 'VAT return');
+        assert.equal(times(rail, needs.en), 1);
+        assert.equal(times(rail, 'Needs a permission'), 2);
+    });
+});

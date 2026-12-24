@@ -23,6 +23,7 @@ import 'package:premier_dashboard/models/budgets.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/budgets_screen.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show MoneyText;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _fixture(String name) =>
@@ -238,6 +239,60 @@ void main() {
       // The word beside the colour, so a printed export carries the judgement too.
       expect(find.text('Unfavourable'), findsWidgets);
       expect(find.text('At risk'), findsWidgets);
+    });
+
+    testWidgets('cost under its plan is good news and sales under theirs are not', (tester) async {
+      Map<String, dynamic> money(String value) => {
+        'state': 'ok',
+        'value': value,
+        'currency': 'KWD',
+        'decimals': 3,
+      };
+      // Both are 100 under a plan of 1,000: one was to be spent, the other to be earned.
+      Map<String, dynamic> plan(String direction, bool welcome) => {
+        'subject': {
+          'company_id': 1,
+          'company': 'Example Trading',
+          'measure': direction == 'spend' ? 'operating_expenses' : 'invoiced_total',
+          'direction': direction,
+          'measure_label': direction,
+          'currency': 'KWD',
+        },
+        'periods': [
+          {
+            'id': welcome ? 1 : 2,
+            'period': {'start': '2026-11-01', 'end': '2026-11-30', 'is_complete': true},
+            'budget': money('1000.000'),
+            'actual': money('900.000'),
+            'variance': money('-100.000'),
+            'favourable': welcome,
+            'status': 'met',
+          },
+        ],
+      };
+      final theme = AppTheme.light().extension<PremierColors>()!;
+      final colors = {true: theme.positive, false: theme.negative};
+
+      for (final (direction, welcome, word) in const [
+        ('spend', true, 'Favourable'),
+        ('earn', false, 'Unfavourable'),
+      ]) {
+        await start(
+          budgets: {
+            'data': [plan(direction, welcome)],
+            'meta': <String, dynamic>{},
+          },
+        );
+        await open(tester);
+
+        final said = tester.widget<Text>(find.text(word));
+        expect(said.style?.color, colors[welcome], reason: direction);
+        final figure = tester
+            .widgetList<MoneyText>(find.byType(MoneyText))
+            .singleWhere((one) => '${one.value}'.startsWith('-'));
+        expect(figure.style?.color, colors[welcome], reason: direction);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('a year states how much of itself carries a plan', (tester) async {

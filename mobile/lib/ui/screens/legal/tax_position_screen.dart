@@ -130,7 +130,12 @@ class _Position extends StatelessWidget {
     final saysTax = !isNotOnOdoo(desk.subject.entity);
     final relieved = Metric.from(figures['base_relieved']);
     final yours = mapOf(data['in_your_currency']);
-    final missing = rowsOf(data['missing_data']);
+    // Why there is no net tax stands under the figure the page leads with, and is not said again.
+    final whyNone = mapOf(figures['tax_net'])['detail'];
+    final missing = [
+      for (final one in rowsOf(data['missing_data']))
+        if (one['detail'] == null || one['detail'] != whyNone) one,
+    ];
 
     Figure figure(String key, String label) =>
         Figure(strings('legal.tax.$label'), Metric.from(figures[key]));

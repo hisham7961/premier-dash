@@ -1,0 +1,55 @@
+/*
+ * The budgets page: over and under a plan are not good and bad, and the figure, its colour and the word
+ * beside it say the same.
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { toneOfVariance } from '../lib/metric.js';
+import { openPage } from '../testing/openPage.mjs';
+
+const money = (value, state = 'ok') => ({ state, value, currency: 'KWD', decimals: 3 });
+const unknown = { state: 'unavailable', value: null, reason: 'data_not_available' };
+
+test('the direction of the plan judges a variance, and its sign never does', () => {
+    // Under a plan to spend and over a plan to earn are welcome; the server says which is which.
+    assert.equal(toneOfVariance(money('-100.000'), true), 'positive');
+    assert.equal(toneOfVariance(money('-100.000'), false), 'danger');
+    assert.equal(toneOfVariance(money('100.000'), true), 'positive');
+    assert.equal(toneOfVariance(money('100.000'), false), 'danger');
+    // What nobody judged, and what nobody knows, is coloured by nothing.
+    assert.equal(toneOfVariance(money('-100.000'), null), 'neutral');
+    assert.equal(toneOfVariance(unknown, false), 'neutral');
+});
+
+/** A month that came 100 under a plan of 1,000, and a year heading 1,200 under its own. */
+const under = (measure, direction, welcome) => ({
+    subject: { company_id: 1, company: 'First Trading', measure, measure_label: measure, measure_label_ar: measure, direction, scope: 'company', member_key: '1', period_type: 'month', fiscal_year: 2026, currency: 'KWD' },
+    periods: [{
+        id: 1, period: { type: 'month', start: '2026-11-01', end: '2026-11-30', days_total: 30, days_elapsed: 30, is_complete: true, is_future: false },
+        budget: money('1000.000'), actual: money('900.000'), variance: money('-100.000'), favourable: welcome, expected_to_date: null, status: 'met', note: null,
+    }],
+    year: {
+        fiscal_year: 2026, periods_budgeted: 12, days_elapsed: 334, days_total: 365, budget: money('12000.000'), actual_to_date: money('9900.000'),
+        remaining: money('2100.000'), forecast: money('10800.000', 'estimated'), forecast_variance: money('-1200.000', 'estimated'), forecast_favourable: welcome,
+    },
+});
+
+for (const [direction, welcome, tone, word] of [['spend', true, 'positive', 'Favourable'], ['earn', false, 'danger', 'Unfavourable']]) {
+    test(`a plan to ${direction} that came short is shown as ${word.toLowerCase()}, figure and word alike`, async () => {
+        const page = await openPage('/budgets', {
+            answers: { '/budgets': { data: [under('operating_expenses', direction, welcome)], meta: {} }, '/budgets/measures': { data: [], meta: {} } },
+        });
+        const classed = (start) => page.all('span').filter((span) => new RegExp(`\\b${start}`).test([span.props.class].flat().join(' ')));
+        const falls = classed('money--').filter((span) => /[-−\u2212](100|1,200)\.000/.test(span.text()));
+
+        assert.equal(falls.length, 2, page.text());
+        for (const fall of falls) assert.match([fall.props.class].flat().join(' '), new RegExp(`money--${tone}`));
+        const words = classed('verdict--');
+        assert.equal(words.length, 2);
+        for (const said of words) {
+            assert.match([said.props.class].flat().join(' '), new RegExp(`verdict--${tone}`));
+            assert.ok(said.text().endsWith(word), said.text());
+        }
+        page.close();
+    });
+}

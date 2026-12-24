@@ -104,3 +104,18 @@ test('the page says as of when every record was gone through, and has it done ag
     assert.match(page.text(), /Being checked now/);
     page.close();
 });
+
+test('the figures a finding spoils go by their names, in the language of the reader, and never by an id', async () => {
+    const row = finding({
+        affected_metrics: ['revenue', 'of_an_older_release'],
+        affected_figures: [{ key: 'revenue', name: 'Revenue (orders)', name_ar: 'الإيراد (حسب أوامر البيع)' }],
+    });
+
+    for (const [locale, tab, name] of [['en', 'Warnings (1)', 'Revenue (orders)'], ['ar', 'تحذيرات (1)', 'الإيراد (حسب أوامر البيع)']]) {
+        const page = await openPage('/admin/data-quality', { answers: report('warnings', row), permissions: READER, locale });
+        await page.click(tab);
+        assert.ok(page.text().includes(name), page.text());
+        assert.doesNotMatch(page.text(), /\brevenue\b|of_an_older_release/);
+        page.close();
+    }
+});

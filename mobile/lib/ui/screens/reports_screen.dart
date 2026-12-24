@@ -24,7 +24,7 @@ import '../../l10n/strings.dart';
 import '../../models/ask_about.dart';
 import '../../models/duties.dart' show saidOf;
 import '../../models/json.dart';
-import '../../models/papers.dart' show Json, inLanguage;
+import '../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../models/reports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -300,20 +300,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     _open(entry);
                   },
                 ),
-              const SizedBox(height: 14),
-            ],
-            if (catalogue.closed.isNotEmpty)
-              Text(strings('reports.notOpen'), style: Theme.of(context).textTheme.labelSmall),
-            for (final entry in catalogue.closed)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text('${arabic ? entry['label_ar'] : entry['label']}'),
-                subtitle: ProseText(
-                  saidOf(strings, entry['needs']) ?? '',
+              // Those that need another permission stand on the shelf they belong to, with what
+              // opens them said once beneath.
+              for (final group in category.closed) ...[
+                for (final entry in rowsOf(group['reports']))
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '${arabic ? entry['label_ar'] : entry['label']}',
+                      style: TextStyle(color: colors.muted),
+                    ),
+                    trailing: StatusChip(strings('reports.notOpen')),
+                  ),
+                ProseText(
+                  saidOf(strings, group['needs']) ?? '',
                   style: TextStyle(fontSize: 11.5, color: colors.muted),
                 ),
-              ),
+              ],
+              const SizedBox(height: 14),
+            ],
           ],
         ),
       ),

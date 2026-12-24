@@ -281,6 +281,12 @@ final class SensitiveJournalsTest extends TestCase
         self::assertEqualsCanonicalizing(self::WHOLE, array_values(array_intersect(array_column($closed->json('meta.closed'), 'id'), self::WHOLE)));
         self::assertStringContainsString(P::catalogue()[P::FINANCE_VIEW_STOCK_JOURNALS][2], (string) $closed->json('meta.closed.0.needs.ar'));
         self::assertSame([], $this->actingAs($holdsAll)->getJson('/api/v1/reports')->assertOk()->json('meta.closed'));
+
+        // They stand on the shelf of the statements, and what they lack together is said once.
+        $shelves = collect($closed->json('data'))->keyBy('id');
+        self::assertEqualsCanonicalizing(self::WHOLE, array_values(array_intersect(array_column($shelves['finance']['closed'][0]['reports'], 'id'), self::WHOLE)));
+        self::assertCount(count(array_unique(array_column(array_column($closed->json('meta.closed'), 'needs'), 'en'))), $shelves->pluck('closed')->flatten(1));
+        self::assertSame([], collect($this->actingAs($holdsAll)->getJson('/api/v1/reports')->json('data'))->pluck('closed')->flatten(1)->all());
     }
 
     #[Test]

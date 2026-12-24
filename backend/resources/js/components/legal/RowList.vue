@@ -41,9 +41,10 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
         <p v-for="line in lines(row)" :key="line.text" class="rows__about" :class="{ 'rows__about--late': line.tone === 'danger' }">{{ isolateFigures(line.text) }}</p>
         <p v-if="row.quote" class="rows__quote"><bdi>{{ row.quote }}</bdi></p>
         <slot name="within" :row="row" />
+        <!-- Of what the row is about, and so beside its name: on a phone too, where the buttons drop beneath. -->
+        <StatusChip v-if="row.state" class="rows__state" :tone="row.tone" :label="row.state" />
       </div>
       <slot name="aside" :row="row" />
-      <StatusChip v-if="row.state" :tone="row.tone" :label="row.state" />
       <div v-if="$slots.acts" class="rows__acts"><slot name="acts" :row="row" /></div>
     </li>
   </ul>
@@ -76,7 +77,10 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
     border-radius: 50%;
 }
 .rows__mark--done { background: var(--positive-text); border-color: var(--positive-text); }
-.rows__text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.rows__text { flex: 1 1 16rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; min-width: 0; overflow-wrap: anywhere; }
+.rows__text > :deep(*) { grid-column: 1 / -1; min-width: 0; }
+.rows__text > :first-child:not(.rows__state) { grid-column: 1; }
+.rows__text > .rows__state { grid-area: 1 / 2; align-self: start; margin-inline-start: 12px; }
 /* Beside its mark, on a phone too. */
 .rows__mark + .rows__text { flex-basis: 11rem; }
 .rows__text p { margin: 0; line-height: 1.7; }
@@ -85,7 +89,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows__name a:hover { text-decoration: underline; }
 .rows__about { max-width: 46rem; font-size: 13px; color: var(--text-muted); }
 .rows__name + .rows__about { margin-block-start: 1px; }
-.rows__about:only-child { font-size: 14px; color: var(--text); }
+.rows__about:only-child,
+.rows__about:first-child:has(+ .rows__state) { font-size: 14px; color: var(--text); }
 .rows__about--late { font-weight: 600; color: var(--danger-text); }
 .rows__text .rows__quote {
     max-width: 46rem;

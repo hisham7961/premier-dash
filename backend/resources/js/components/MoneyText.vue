@@ -21,6 +21,8 @@ const props = defineProps({
     compact: { type: Boolean, default: false },
     signed: { type: Boolean, default: false },
     showCurrency: { type: Boolean, default: true },
+    /** `positive`, `danger` or `neutral` where somebody else has judged the amount: its own sign then colours nothing. */
+    tone: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
@@ -52,11 +54,11 @@ const reason = computed(() => unavailableText(props.metric, t, locale.value));
  * colour alone would fail a reader who cannot see it, so the sign stays and the colour is
  * added to it.
  */
-const negative = computed(() => available.value && String(amount.value ?? '').trim().startsWith('-'));
+const coloured = computed(() => props.tone ?? (String(amount.value ?? '').trim().startsWith('-') ? 'danger' : 'neutral'));
 </script>
 
 <template>
-    <span v-if="available" class="money" :class="{ 'money--negative': negative }">
+    <span v-if="available" class="money" :class="`money--${coloured}`">
         <span class="money__figure num">
             <span class="money__value">{{ text }}</span>
             <span v-if="showCurrency && code" class="money__code">{{ code }}</span>
@@ -84,8 +86,11 @@ const negative = computed(() => available.value && String(amount.value ?? '').tr
     gap: 5px;
     white-space: nowrap;
 }
-.money--negative {
+.money--danger {
     color: var(--danger-text);
+}
+.money--positive {
+    color: var(--positive-text);
 }
 .money__code {
     font-size: 0.72em;

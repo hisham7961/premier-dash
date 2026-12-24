@@ -141,6 +141,7 @@ class BudgetYear {
     this.remaining,
     this.forecast,
     this.forecastVariance,
+    this.forecastFavourable,
   });
 
   final int fiscalYear;
@@ -161,6 +162,9 @@ class BudgetYear {
   final Metric? forecast;
   final Metric? forecastVariance;
 
+  /// Whether that distance is the good direction, as [BudgetPeriod.favourable] is of a period.
+  final bool? forecastFavourable;
+
   factory BudgetYear.from(Map<String, dynamic> map) => BudgetYear(
     fiscalYear: (map['fiscal_year'] as num?)?.toInt() ?? 0,
     daysTotal: (map['days_total'] as num?)?.toInt() ?? 0,
@@ -176,6 +180,7 @@ class BudgetYear {
     forecastVariance: map['forecast_variance'] == null
         ? null
         : Metric.from(map['forecast_variance']),
+    forecastFavourable: map['forecast_favourable'] as bool?,
   );
 }
 

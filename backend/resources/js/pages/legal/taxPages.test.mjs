@@ -3,6 +3,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { eachSentenceOnce } from '../../lib/bilingual.js';
 import { openPage } from '../../testing/openPage.mjs';
 import { estimate, legalEntities, money, unavailable } from '../../testing/legal.mjs';
 
@@ -128,9 +129,9 @@ test('each credit says whether it counts and why, and a limit how it was worked 
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/tax-ledger/credits'), 'the register opens');
     });
 
-    assert.match(text, /Tax paid in Exampleland\n[^\n]+\nOnly a part of it is counted, up to the limit\.\n500\.000 ?KWD[^\n]*\n?\s?Counted/);
-    assert.match(text, /A credit claimed here\n[^\n]+\nNobody has settled whether it may be taken\.\n90\.000 ?KWD[^\n]*\n?\s?Not settled/);
-    assert.match(text, /A credit claimed here\n[^\n]+\nIt belongs to other days\.\n40\.000 ?KWD[^\n]*\n?\s?Set aside/);
+    assert.match(text, /Tax paid in Exampleland\n[^\n]+\nOnly a part of it is counted, up to the limit\.\n?\s?Counted\n?\s?500\.000 ?KWD/);
+    assert.match(text, /A credit claimed here\n[^\n]+\nNobody has settled whether it may be taken\.\n?\s?Not settled\n?\s?90\.000 ?KWD/);
+    assert.match(text, /A credit claimed here\n[^\n]+\nIt belongs to other days\.\n?\s?Set aside\n?\s?40\.000 ?KWD/);
     assert.match(text, /Limit for Exampleland\nClaimed 500\.000 ?KWD, counted 300\.000 ?KWD\.\nThe tax here on what was earned there: 3,000\.000 ?KWD at 10%\.\n300\.000 ?KWD/);
 
     const together = await taxPosition(position({ credits: heldCredits({ limits: [{ ...heldCredits().limits[0], key: 'credit_limit', country: null }] }) }));
@@ -205,6 +206,15 @@ test('what an answer is missing is listed, with the page where it is put right',
     });
 
     assert.doesNotMatch(await taxPosition(position({ missing_data: [] })), /What is missing/);
+
+    // Why there is no net tax stands under the figure itself, and is not listed once more.
+    const why = 'This company is not on Odoo, and an entry of its books does not say what tax was charged.';
+    const alone = await taxPosition(position({
+        figures: { tax_net: { state: 'unavailable', value: null, reason: 'data_not_available', detail: why, detail_ar: 'ليست على أودو.' } },
+        missing_data: [...missing, { what: 'books', reason: 'data_not_available', company: null, count: null, detail: why, detail_ar: 'ليست على أودو.' }],
+    }));
+    assert.equal(times(alone, why), 1);
+    assert.match(alone, /What is missing\nA tax registration/);
 });
 
 test('a tax the law works out in another currency says so, and is shown in the reader’s for reading only', async () => {
@@ -217,6 +227,13 @@ test('a tax the law works out in another currency says so, and is shown in the r
     assert.match(text, /Worked out in SAR, the currency the rule names\. The books are kept in KWD\./);
     assert.match(text, /In KWD\nYour currency, at the exchange rate of Dec 31, 2026\. For reading only\.\nEstimated tax\n490\.000/);
     assert.doesNotMatch(await taxPosition(position({ currency: 'KWD', books_currency: 'KWD' })), /the currency the rule names|For reading only/);
+});
+
+test('of reasons that begin alike each sentence is said once', () => {
+    assert.deepEqual(eachSentenceOnce([
+        'Odoo posted no tax. Nothing can be shown.', null, 'Odoo posted no tax. Nothing can be shown.', 'Odoo posted no tax. No bill carries one.',
+    ]), ['Odoo posted no tax. Nothing can be shown.', 'No bill carries one.']);
+    assert.deepEqual(eachSentenceOnce(['لم يُرحّل أودو أي ضريبة.', 'لم يُرحّل أودو أي ضريبة. لا توجد فاتورة مورّد.']), ['لم يُرحّل أودو أي ضريبة.', 'لا توجد فاتورة مورّد.']);
 });
 
 test('every tax report opens from here over these books and this period, at the address it always had', async () => {

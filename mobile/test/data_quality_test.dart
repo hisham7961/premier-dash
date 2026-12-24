@@ -530,7 +530,30 @@ void main() {
       expect(find.text('Records'), findsWidgets);
       // And the figures the condition makes wrong, §29's names where there is one.
       expect(find.text('Affects'), findsOneWidget);
-      expect(find.text('Cost of sales (books)'), findsWidgets);
+      expect(find.text('Cost of sales (orders)'), findsWidgets);
+    });
+
+    testWidgets('names the figures it spoils as every other page does, and never by an id', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      data['confirmed'] = [
+        {
+          ...(data['confirmed'] as List).first as Map<String, dynamic>,
+          'affected_metrics': ['revenue', 'of_an_older_release'],
+          'affected_figures': [
+            {'key': 'revenue', 'name': 'Revenue (orders)', 'name_ar': 'الإيراد (حسب أوامر البيع)'},
+          ],
+        },
+      ];
+      await open(tester, locale: 'ar', report: report);
+      await tester.tap(find.textContaining('يحوي inventory_balances'));
+      await settle(tester);
+
+      expect(find.text('الإيراد (حسب أوامر البيع)'), findsOneWidget);
+      expect(find.text('revenue'), findsNothing);
+      expect(find.text('of_an_older_release'), findsNothing);
     });
 
     testWidgets('names the companies and connections it was evaluated against', (tester) async {

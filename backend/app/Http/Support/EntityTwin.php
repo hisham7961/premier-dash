@@ -12,6 +12,7 @@ use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\ActivityComparison;
@@ -41,6 +42,7 @@ use App\Models\LegalObligation;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Models\WhatIfScenario;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
 /**
@@ -300,11 +302,16 @@ final readonly class EntityTwin
             return $said($any->exists() ? 'no_year' : 'none');
         }
 
+        // The turnover beside them is read from the same months, and says the same of how complete they are.
+        $read = OwnBooks::over($day->entity, $year->from->toDateString(), $day->date);
+        $entered = static fn (BigDecimal $amount, string $currency): Metric => $read === null
+            ? EntityBooks::whyThereAreNone() : $read->asEntered(Money::of($amount, $currency));
+
         $found = array_map(static fn (array $books): array => [
             'currency' => $books['currency'],
-            'income' => $noIncome ?? Metric::ok(Money::of($books['income'], $books['currency'])),
-            'expenses' => $noExpenses ?? Metric::ok(Money::of($books['expenses'], $books['currency'])),
-            'net' => $noExpenses ?? Metric::ok(Money::of($books['income']->minus($books['expenses']), $books['currency'])),
+            'income' => $noIncome ?? $entered($books['income'], $books['currency']),
+            'expenses' => $noExpenses ?? $entered($books['expenses'], $books['currency']),
+            'net' => $noExpenses ?? $entered($books['income']->minus($books['expenses']), $books['currency']),
             'lines' => $books['lines'],
             'first_on' => $books['from'],
             'last_on' => $books['to'],

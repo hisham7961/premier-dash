@@ -372,7 +372,7 @@ void main() {
       );
     });
 
-    testWidgets('a report that needs another permission is named with what it takes', (
+    testWidgets('a report that needs another permission stands on its own shelf, with what it takes', (
       tester,
     ) async {
       await open(tester, ReportsScreen(auth: auth, filters: filters));
@@ -384,8 +384,22 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
 
-      expect(find.text('Reports that need another permission'), findsOneWidget);
+      // Four statements lack the same permission: each is marked, and what opens them is said once.
+      expect(find.text('Needs a permission'), findsNWidgets(4));
       expect(find.textContaining('Ask an owner to give it to you'), findsOneWidget);
+      // Among the reports of finance, and before the shelf that follows them.
+      final next = _fixture('reports')['data'] as List;
+      final after =
+          '${(next[next.indexWhere((one) => (one as Map)['id'] == 'finance') + 1] as Map)['label']}';
+      await tester.scrollUntilVisible(
+        find.text(after),
+        50,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(
+        tester.getTopLeft(find.textContaining('Ask an owner to give it to you')).dy,
+        lessThan(tester.getTopLeft(find.text(after)).dy),
+      );
     });
 
     testWidgets('a report opened from a link runs under the reader\'s own filters', (tester) async {

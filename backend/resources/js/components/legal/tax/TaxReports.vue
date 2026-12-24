@@ -12,7 +12,7 @@ import { isolateFigures } from '../../figureText.js';
 import { reports as api } from '../../../api/endpoints.js';
 import { useEntityBooks } from '../../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../../composables/useLegalScope.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { eachSentenceOnce, inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -28,7 +28,7 @@ const catalogue = useEntityResource(async (entity, signal) => {
 
 const reports = computed(() => catalogue.data.value?.data ?? []);
 /** Why some have nothing to print, each reason once. Several reports are usually short of one thing. */
-const reasons = computed(() => [...new Set(reports.value.filter(({ available }) => !available).map((report) => inLocale(report, 'reason', locale.value)).filter(Boolean))]);
+const reasons = computed(() => eachSentenceOnce(reports.value.filter(({ available }) => !available).map((report) => inLocale(report, 'reason', locale.value))));
 </script>
 
 <template>
@@ -46,8 +46,9 @@ const reasons = computed(() => [...new Set(reports.value.filter(({ available }) 
 
 <style scoped>
 .reports {
-    columns: 16rem 3;
-    column-gap: 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0 32px;
     margin: 0;
     padding: 14px 16px;
     list-style: none;
@@ -57,9 +58,9 @@ const reasons = computed(() => [...new Set(reports.value.filter(({ available }) 
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.reports li { break-inside: avoid; padding-block: 4px; }
+.reports li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; padding-block: 4px; }
 .reports a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
 .reports a:hover { text-decoration: underline; }
-.reports__none { margin-inline-start: 8px; font-size: 13px; color: var(--text-muted); }
+.reports__none { font-size: 13px; color: var(--text-muted); }
 .reports__why { margin: 8px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>

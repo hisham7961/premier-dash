@@ -272,7 +272,12 @@ class _Period extends StatelessWidget {
           children: [
             MetricTile(label: strings('budgets.planned'), metric: period.budget, dense: true),
             MetricTile(label: strings('budgets.actual'), metric: period.actual, dense: true),
-            MetricTile(label: strings('budgets.variance'), metric: period.variance, dense: true),
+            MetricTile(
+              label: strings('budgets.variance'),
+              metric: period.variance,
+              verdict: period.favourable,
+              dense: true,
+            ),
             if (period.expectedToDate != null)
               MetricTile(
                 label: strings('budgets.expectedToDate'),
@@ -289,31 +294,11 @@ class _Period extends StatelessWidget {
             tone: _tonesOf(context)[period.status] ?? PremierColors.of(context).brand,
           ),
           const SizedBox(height: 6),
+          FigureFade(
+            value: share,
+            child: Text(strings('budgets.ofPlan', {'percent': share}), style: small),
+          ),
         ],
-        Row(
-          children: [
-            if (share != null)
-              Expanded(
-                child: FigureFade(
-                  value: share,
-                  child: Text(strings('budgets.ofPlan', {'percent': share}), style: small),
-                ),
-              )
-            else
-              const Spacer(),
-            // Over and under are not good and bad: the direction of the measure decides, and
-            // the word is printed beside the colour so a printed export carries it too.
-            if (period.favourable case final favourable?)
-              Text(
-                strings(favourable ? 'budgets.favourable' : 'budgets.unfavourable'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: favourable
-                      ? PremierColors.of(context).positive
-                      : PremierColors.of(context).negative,
-                ),
-              ),
-          ],
-        ),
 
         if (!period.window.isComplete && period.window.daysTotal > 0) ...[
           const SizedBox(height: 4),
@@ -401,6 +386,7 @@ class _Year extends StatelessWidget {
               MetricTile(
                 label: strings('budgets.yearForecastVariance'),
                 metric: year.forecastVariance!,
+                verdict: year.forecastFavourable,
                 dense: true,
               ),
           ],

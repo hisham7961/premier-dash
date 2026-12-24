@@ -151,6 +151,7 @@ class MetricTile extends StatelessWidget {
     this.metricKey,
     this.change,
     this.previous,
+    this.verdict,
     this.dense = false,
     this.onTap,
   });
@@ -164,6 +165,10 @@ class MetricTile extends StatelessWidget {
   /// How the figure moved, with the server's word on whether that is good news.
   final MetricSeries? change;
   final Metric? previous;
+
+  /// The server's word on whether a distance from plan is welcome. Over and under are not good and
+  /// bad, so it colours the figure, stands beneath it in words, and the sign does neither.
+  final bool? verdict;
   final bool dense;
   final VoidCallback? onTap;
 
@@ -225,6 +230,11 @@ class MetricTile extends StatelessWidget {
               _value(context)
             else
               _unavailable(context, strings, colors),
+            if (verdict != null && metric.isAvailable)
+              Text(
+                strings(verdict! ? 'budgets.favourable' : 'budgets.unfavourable'),
+                style: theme.textTheme.bodySmall?.copyWith(color: _verdictColor(context)),
+              ),
             if (change?.movement != null) ...[
               const SizedBox(height: 6),
               ChangeBadge(
@@ -281,9 +291,16 @@ class MetricTile extends StatelessWidget {
     );
   }
 
+  Color? _verdictColor(BuildContext context) => switch (verdict) {
+    true => PremierColors.of(context).positive,
+    false => PremierColors.of(context).negative,
+    null => null,
+  };
+
   Widget _value(BuildContext context) {
     final theme = Theme.of(context);
     final style = (dense ? theme.textTheme.titleLarge : theme.textTheme.headlineSmall)?.copyWith(
+      color: _verdictColor(context),
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
@@ -311,6 +328,7 @@ class MetricTile extends StatelessWidget {
           currency: metric.currency,
           decimals: metric.displayDecimals,
           percent: metric.isPercent,
+          signed: verdict != null,
           style: style,
         ),
       ),

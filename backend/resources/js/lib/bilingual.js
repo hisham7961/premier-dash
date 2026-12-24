@@ -15,3 +15,12 @@ export const calledApart = ({ name, sign_in: signIn }) => (signIn ? `${name} (${
 
 /** Words of a chip or a heading taken into a line of ours: "2 in force". An abbreviation keeps its capitals, and Arabic has none. */
 export const amidLine = (words) => (words && !/^\p{Lu}{2}/u.test(words) ? words.charAt(0).toLowerCase() + words.slice(1) : words ?? '');
+
+/** Several reasons one under another, each sentence once: a reason that begins as the one before it goes on from there. */
+export function eachSentenceOnce(reasons) {
+    const said = new Set();
+
+    return reasons
+        .map((reason) => (reason ?? '').split(/(?<=[.!?؟])\s+/).filter((sentence) => sentence !== '' && !said.has(sentence) && said.add(sentence)).join(' '))
+        .filter((reason) => reason !== '');
+}

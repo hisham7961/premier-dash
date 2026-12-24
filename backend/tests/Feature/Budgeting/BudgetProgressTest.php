@@ -292,6 +292,17 @@ final class BudgetProgressTest extends TestCase
     }
 
     #[Test]
+    public function falling_short_of_a_plan_to_spend_is_favourable_and_of_a_plan_to_earn_is_not(): void
+    {
+        $spend = $this->budget('operating_expenses', BudgetScope::COMPANY, (string) $this->companyId, 9, '5000.000');
+        $earn = $this->budget('invoiced_total', BudgetScope::COMPANY, (string) $this->companyId, 9, '12000.000');
+
+        // 4,900 spent of 5,000 and 11,000 invoiced of 12,000: both are under, and one of them is welcome.
+        self::assertSame(['-100.000000', true], [$this->periodFor($spend)['variance']->money()?->toDecimalString(), $this->periodFor($spend)['favourable']]);
+        self::assertSame(['-1000.000000', false], [$this->periodFor($earn)['variance']->money()?->toDecimalString(), $this->periodFor($earn)['favourable']]);
+    }
+
+    #[Test]
     public function the_same_overrun_is_favourable_for_revenue_and_not_for_spending(): void
     {
         $spend = $this->budget('operating_expenses', BudgetScope::COMPANY, (string) $this->companyId, 9, '4000.000');
@@ -449,6 +460,8 @@ final class BudgetProgressTest extends TestCase
         // Against a 45,000 plan that is 12,417.307692 over, and that figure is an estimate too.
         self::assertTrue($year['forecast_variance']->isEstimated());
         self::assertSame('12417.307692', $year['forecast_variance']->money()?->toDecimalString());
+        // It is over a plan to spend, so it is not welcome.
+        self::assertFalse($year['forecast_favourable']);
     }
 
     #[Test]

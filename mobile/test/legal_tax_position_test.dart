@@ -22,6 +22,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/screens/legal/tax_pieces.dart' show eachSentenceOnce;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_position_screen.dart';
 
@@ -679,6 +680,41 @@ void main() {
         'First Trading',
         'No tax line of its documents has been read yet.',
       ]),
+    );
+  });
+
+  testWidgets('why there is no net tax is said under the figure and not listed once more', (
+    tester,
+  ) async {
+    const why = 'An entry of its books does not say what tax was charged.';
+    final page = await open(
+      tester,
+      _position(
+        over: {
+          'figures': {
+            'tax_net': {
+              'state': 'unavailable',
+              'value': null,
+              'reason': 'data_not_available',
+              'detail': why,
+            },
+          },
+          'missing_data': [
+            {'what': 'books', 'company': null, 'detail': why},
+            {'what': 'tax_lines', 'company': null, 'detail': 'No tax line has been read yet.'},
+          ],
+        },
+      ),
+    );
+
+    expect(page.lines.where((line) => line.contains(why)), hasLength(1));
+    expect(page.lines, contains('No tax line has been read yet.'));
+  });
+
+  test('of reasons that begin alike each sentence is said once', () {
+    expect(
+      eachSentenceOnce(['Odoo posted no tax.', null, 'Odoo posted no tax. No bill carries one.']),
+      ['Odoo posted no tax.', 'No bill carries one.'],
     );
   });
 

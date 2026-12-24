@@ -1029,10 +1029,6 @@ class ExportsRepository {
 typedef ReportsCatalogue = ({
   List<ReportCategory> categories,
   List<String> ranges,
-
-  /// The reports that rest on permissions over journals this reader was not given, each with what it
-  /// takes.
-  List<Map<String, dynamic>> closed,
 });
 
 /// The Reports Centre: the catalogue, running one, keeping a setup, and standing deliveries.
@@ -1059,10 +1055,6 @@ class ReportsRepository {
           .map((c) => ReportCategory.from(c.cast<String, dynamic>()))
           .toList(),
       ranges: ((meta['ranges'] as List?) ?? const []).map((r) => '$r').toList(),
-      closed: [
-        for (final one in (meta['closed'] as List?) ?? const [])
-          if (one is Map) one.cast<String, dynamic>(),
-      ],
     );
   }
 

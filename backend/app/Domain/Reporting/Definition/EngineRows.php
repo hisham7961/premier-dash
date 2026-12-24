@@ -20,10 +20,10 @@ use App\Domain\Intelligence\Abc\AbcThresholds;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\Horizon;
+use App\Domain\Intelligence\FigureNames;
 use App\Domain\Intelligence\Forecast\Outlook;
 use App\Domain\Intelligence\Forecast\Projection;
 use App\Domain\Intelligence\Grain;
-use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\Reorder\ReorderEngine;
 use App\Domain\Intelligence\Reorder\ReorderRecommendation;
 use App\Domain\Intelligence\WhatIf\ScenarioComparison;
@@ -679,18 +679,7 @@ final class EngineRows
      */
     private function metricNames(array $ids, bool $arabic): string
     {
-        return implode(', ', array_map(
-            static function (string $id) use ($arabic): string {
-                if (! MetricRegistry::has($id)) {
-                    return $id;
-                }
-
-                $metric = MetricRegistry::get($id);
-
-                return $arabic ? $metric->labelAr : $metric->label;
-            },
-            $ids,
-        ));
+        return implode(', ', array_column(FigureNames::listed($ids), $arabic ? 'name_ar' : 'name'));
     }
 
     /** @param array<string, mixed>|null $period */

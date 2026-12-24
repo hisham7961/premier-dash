@@ -414,6 +414,7 @@ class _Overview extends StatelessWidget {
                 'span': formats.range('${one['first_on']}', '${one['last_on']}'),
               }),
             ].join(' '),
+            basis: true,
             figures: [
               for (final part in const ['income', 'expenses', 'net'])
                 Figure(

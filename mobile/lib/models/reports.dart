@@ -12,6 +12,7 @@ library;
 import '../l10n/strings.dart';
 import 'analysis.dart';
 import 'json.dart';
+import 'papers.dart' show Json, rowsOf;
 
 /// One report in the catalogue.
 class ReportInfo {
@@ -122,6 +123,7 @@ class ReportCategory {
     required this.label,
     required this.labelAr,
     required this.reports,
+    this.closed = const [],
     this.note,
     this.noteAr,
   });
@@ -130,6 +132,10 @@ class ReportCategory {
   final String label;
   final String labelAr;
   final List<ReportInfo> reports;
+
+  /// Those of this shelf that rest on a permission this reader was not given, under what opens them:
+  /// `{needs: {en, ar}, reports: [{id, label, label_ar}]}`.
+  final List<Json> closed;
 
   /// What has to be known of the whole shelf: why it is kept for a company that registered nothing.
   final String? note;
@@ -146,6 +152,7 @@ class ReportCategory {
         .whereType<Map>()
         .map((r) => ReportInfo.from(r.cast<String, dynamic>()))
         .toList(),
+    closed: rowsOf(row['closed']),
     note: row['note'] as String?,
     noteAr: row['note_ar'] as String?,
   );

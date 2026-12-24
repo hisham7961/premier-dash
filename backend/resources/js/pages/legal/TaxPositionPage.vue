@@ -103,6 +103,9 @@ const scope = computed(() => {
     ].filter(Boolean).map(isolateFigures);
 });
 
+/** What else is missing. Why there is no net tax stands under the figure the page leads with, and is not said again. */
+const missing = computed(() => (payload.value.missing_data ?? []).filter(({ detail }) => detail === null || detail !== payload.value.figures?.tax_net?.detail));
+
 /* ── The rates ─────────────────────────────────────────────────────────────────────────── */
 
 const rates = computed(() => basis.value.rates_in_force ?? []);
@@ -187,7 +190,7 @@ function remarksOn(shape) {
       </template>
 
       <PageSection v-if="inYours" :title="t('legal.tax.inYours.title', { currency: inYours.currency })" :subtitle="t('legal.tax.inYours.body', { on: formatDate(inYours.on, locale) })"><FigureStrip :figures="inYours.figures" /></PageSection>
-      <MissingData :missing="payload.missing_data ?? []" />
+      <MissingData :missing="missing" />
 
       <PageSection :title="t('legal.tax.ratesInForce')" :subtitle="rateChanged || null" framed>
         <StateBlock v-if="rates.length === 0" state="empty" :body="t('legal.tax.noRates')" :retryable="false" />
