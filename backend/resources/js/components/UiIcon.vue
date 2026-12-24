@@ -83,6 +83,8 @@ const PATHS = {
      * hammer; the beam and two pans stay legible at navigation size, which is the only size
      * this is ever drawn at.
      */
+    // A compass needle: which way to go from here.
+    strategy: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'],
     legal: ['M12 4.2v15.3', 'M8.4 19.5h7.2', 'M4.5 7.4h15', 'M12 4.2a1.2 1.2 0 1 0 0 .01', 'M4.5 7.4L2.4 13h4.2z', 'M19.5 7.4L17.4 13h4.2z'],
     percent: ['M5.5 18.5L18.5 5.5', 'M7.8 10.1a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', 'M16.2 18.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z'],
     profit: ['M3.5 7.2a2 2 0 0 1 2-2h11.5v3.6', 'M3.5 7.2V17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5.5', 'M16.8 13.5h.01'],

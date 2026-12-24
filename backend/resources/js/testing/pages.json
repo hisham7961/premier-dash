@@ -195,6 +195,7 @@
     {"id":"strategy.sources","address":"/strategy/sources","all":["strategy.view","strategy.view_sources"],"parts":{"sites":["strategy.manage_research"]},"capability":"strategy"},
     {"id":"strategy.site","address":"/strategy/sources/sites/:host","all":["strategy.view","strategy.manage_research"],"capability":"strategy"},
     {"id":"strategy.readPage","address":"/strategy/sources/pages/:page","all":["strategy.view","strategy.manage_research"],"capability":"strategy"},
+    {"id":"strategy.settings","address":"/strategy/settings","all":["strategy.view","strategy.administer"]},
     {"id":"admin.users","address":"/admin/users","all":["admin.view","admin.manage_users"]},
     {"id":"admin.permissions","address":"/admin/permissions","all":["admin.view","admin.manage_users"]},
     {"id":"admin.recoveries","address":"/admin/recoveries","all":["admin.view","admin.recover_accounts"]},

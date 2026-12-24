@@ -1,0 +1,166 @@
+<script setup>
+/*
+ * What is in view in the center, in one line above every page: the company, what the page is narrowed
+ * to, and the views somebody saved. It offers only what the page being read follows.
+ */
+import { computed, ref, useId, watch } from 'vue';
+import SavedViews from './SavedViews.vue';
+import SeveralCompanies from './SeveralCompanies.vue';
+import UiButton from '../UiButton.vue';
+import UiField from '../UiField.vue';
+import UiSelect from '../UiSelect.vue';
+import ViewSheet from './ViewSheet.vue';
+import { strategy as api } from '../../api/strategy.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { countryName } from '../../lib/countries.js';
+import { formatDate, formatList } from '../../lib/format.js';
+import { OF_A_COMPANY } from '../../lib/strategy/filters.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useFilterStore } from '../../stores/filters.js';
+import { useResource } from '../../composables/useResource.js';
+import { useStrategyStore } from '../../stores/strategy.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    /** The page being read, as its piece lists it. */
+    page: { type: Object, required: true },
+});
+
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const filters = useFilterStore();
+const store = useStrategyStore();
+const [companyId, viewId] = [useId(), useId()];
+
+const SEVERAL = 'several';
+const naming = ref(false);
+const narrowing = ref(false);
+
+const nameOf = (one) => inLocale(one, 'name', locale.value);
+const isSeveral = computed(() => props.page.of !== 'company' && store.group !== null);
+const mayCompare = computed(() => props.page.of !== 'company' && auth.can('strategy.view_portfolio') && auth.can('reports.view_combined')
+    && store.companies.filter(store.isOpenFor).length > 1);
+
+const told = (one) => {
+    const company = nameOf(one);
+    if (one.closed !== null) return t('strategy.web.view.companyClosed', { company });
+
+    return one.is_on ? company : t('strategy.web.view.companyOff', { company });
+};
+const options = computed(() => [
+    ...(props.page.of === 'group' ? [] : store.companies.map((one) => ({ value: one.id, label: told(one) }))),
+    ...(isSeveral.value ? [{
+        value: SEVERAL,
+        label: t('strategy.web.view.severalNow', { companies: formatList(store.group.map((id) => nameOf(store.companies.find((one) => one.id === id))), locale.value) }),
+    }] : []),
+]);
+
+function choose(chosen) {
+    if (chosen === SEVERAL) return;
+    if (props.page.of === 'either') store.chooseSeveral(null);
+    store.choose(Number(chosen));
+}
+
+const hint = computed(() => (props.page.of === 'company' && store.group !== null ? t('strategy.web.view.oneHere') : null));
+
+/** Several companies have no brand and no market in common to narrow them by. */
+const takes = computed(() => (isSeveral.value ? props.page.takes.filter((name) => !OF_A_COMPANY.includes(name)) : props.page.takes));
+
+/* The names of what a company can be narrowed to, asked for once somebody looks at them or one is chosen. */
+const own = computed(() => takes.value.filter((name) => OF_A_COMPANY.includes(name)));
+const isAsked = computed(() => store.company !== null && store.isOpenFor(store.company) && own.value.length > 0 && (narrowing.value || own.value.some((name) => store.valueOf(name) !== null)));
+const choices = useResource((signal) => api.choices(store.company.id, signal), { ready: () => isAsked.value });
+let askedOf = null;
+watch(() => [isAsked.value, store.company?.id], ([asked, id]) => {
+    if (askedOf !== null && askedOf !== id) choices.clear();
+    if (!asked || (askedOf === id && choices.state.value === 'ready')) return;
+    askedOf = id;
+    choices.load();
+}, { immediate: true });
+
+const nameIn = (filter, value) => {
+    const found = (choices.data.value?.data?.[filter] ?? []).find((one) => one.value === value);
+
+    return found ? nameOf(found) : t('strategy.web.view.chosen');
+};
+
+const days = computed(() => (filters.isCustom
+    ? `${formatDate(filters.start, locale.value)} – ${formatDate(filters.end, locale.value)}`
+    : t(`range.${filters.range}`)));
+
+/** Each choice in words. Where none is made, that nothing is left out. */
+const words = computed(() => {
+    const said = takes.value.map((name) => {
+        const value = store.valueOf(name);
+        if (name === 'days') return days.value;
+        if (value === null) return null;
+        if (name === 'basis') return t(value === 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax');
+        if (name === 'currency') return value;
+
+        return name === 'country' ? countryName(value, locale.value) : nameIn(name, value);
+    }).filter(Boolean);
+
+    return said.length > 0 ? said : [t('strategy.web.view.everything')];
+});
+</script>
+
+<template>
+  <section class="view" :aria-label="t('strategy.web.view.label')">
+    <UiField v-if="options.length > 0" class="view__company" :label="t('strategy.web.view.company')" :hint="hint" :for-id="companyId">
+      <UiSelect :id="companyId" :model-value="isSeveral ? SEVERAL : store.company?.id ?? ''" :options="options" @update:model-value="choose" />
+    </UiField>
+    <UiField v-if="takes.length > 0" class="view__shown" :label="t('strategy.web.view.shownFor')" :for-id="viewId">
+      <button :id="viewId" type="button" class="view__open" aria-haspopup="dialog" :title="t('strategy.web.view.change')" @click="narrowing = true">
+        <span class="view__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
+        <span aria-hidden="true" class="view__caret">&#9662;</span>
+      </button>
+    </UiField>
+    <UiButton v-if="mayCompare" class="view__saved" @click="naming = true">{{ t('strategy.web.several.choose') }}</UiButton>
+    <SavedViews class="view__saved" :page="page" :several="isSeveral" />
+
+    <SeveralCompanies v-if="naming" @close="naming = false" />
+    <ViewSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />
+  </section>
+</template>
+
+<style scoped>
+.view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 16px;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px 16px 0;
+}
+.view__company { flex: 1 1 260px; max-width: 420px; }
+.view__shown { flex: 1 1 240px; max-width: 420px; }
+/* Beside the two lists and not beside their labels. */
+.view__saved { margin-block-start: 26px; }
+/* The same boundary, height and ink as `UiSelect`, which it stands beside. */
+.view__open {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 12px;
+    font: inherit;
+    text-align: start;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+.view__words { min-width: 0; overflow-wrap: anywhere; }
+.view__caret { flex: none; color: var(--text-muted); }
+@media (max-width: 599px) {
+    .view__company, .view__shown { flex-basis: 100%; max-width: none; }
+    .view__saved { margin-block-start: 0; }
+}
+@media (min-width: 900px) {
+    .view { padding: 20px 32px 0; }
+}
+</style>
