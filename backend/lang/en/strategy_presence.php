@@ -242,7 +242,7 @@ return [
         'sites' => 'Our sites', 'no_site' => 'The profile names no site yet.', 'nothing_read' => 'No site was read yet.', 'not_read_lately' => 'No site was gone through in the last days.', 'shut_to_us' => 'The sites shut out programs, so nothing on them could be read.', 'critical' => ':count things keep customers out.', 'high' => ':count things to look at soon.', 'nothing_urgent' => 'Nothing urgent on the pages that were read.',
         'score' => ':value of 100', 'score_none' => 'Not worked out yet.', 'score_withheld' => 'Too little is known for a score.',
     ],
-    'waits' => ['mention' => ':where: :issue'],
+    'waits' => ['finding' => ':where: :said', 'mention' => ':where: :issue'],
     'brief' => ['title' => 'Digital presence', 'named' => 'The company is named on :where.'],
     'portfolio' => ['open' => 'Urgent findings on the sites'],
 ];

@@ -77,7 +77,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         $waiting = [];
 
         foreach ($this->open()->with('place')->whereIn('severity', [Severity::CRITICAL, Severity::HIGH])->orderByRaw(self::BY_SEVERITY)->orderBy('id')->limit(self::MOST_WAITING)->get() as $one) {
-            $waiting[] = new Waiting('presence.finding', (int) $one->id, Said::fromKept($one->said), $one->severity, $one->first_seen_on->toDateString(), PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
+            $waiting[] = new Waiting('presence.finding', (int) $one->id, Said::of('strategy_presence.waits.finding', ['where' => (string) $one->place->host, 'said' => Said::fromKept($one->said)]), $one->severity, $one->first_seen_on->toDateString(), PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
         }
 
         foreach (StrategyMention::query()->where('state', StrategyMention::OPEN)->whereNotNull('issue')->orderByRaw("case strength when 'strong' then 0 when 'moderate' then 1 else 2 end")->orderBy('id')->limit(self::MOST_WAITING)->get() as $one) {
