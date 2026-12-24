@@ -279,6 +279,10 @@ A budget nobody can measure is not a budget that is going well.
 
 ## 9. The year-end figure is a run rate, not a forecast
 
+**The year is the year.** `year` and `forecast` are worked out from every budget of the same subject in
+that year, whichever month, quarter or list is on the screen. A figure worked out from an estimate is an
+estimate, and the screen, the report, the export and the alert each say so.
+
 `forecast` is the year to date scaled to the whole year by elapsed days. It is
 `Metric::estimated` with its basis stated twice over:
 

@@ -32,10 +32,7 @@ final class ProfitAndLoss
 
     private const NET = ['Net profit', 'صافي الربح'];
 
-    private const KIND_NOT_SAID = [
-        'en' => 'Odoo does not say what kind of expense this account is for, so it is listed here.',
-        'ar' => 'لا يقول أودو لأي نوع من المصروفات هذا الحساب، فأُدرج هنا.',
-    ];
+    private const NOT_KNOWN = 'kind_not_known';
 
     /**
      * The kinds of account that share a section with another, so that its total does not state them.
@@ -67,6 +64,10 @@ final class ProfitAndLoss
         $lines = [];
 
         foreach (self::sections() as $section => [, , $total, $label, $labelAr]) {
+            if ($section === self::NOT_KNOWN) {
+                continue;
+            }
+
             foreach (self::KINDS as $type => [$of, $kind, $kindAr]) {
                 if ($of === $section) {
                     $lines['type:'.$type] = [$kind, $kindAr];
@@ -84,15 +85,16 @@ final class ProfitAndLoss
      * What its accounts of one kind come to, as a line of its own, or null where it lists none.
      *
      * Added up from the lines as they stand on it. Where the lines of a section do not come to the
-     * total under them, or one of its accounts has no kind, what is missing may be of this very kind,
-     * so no amount is given.
+     * total under them, or the statement lists an account of no known kind that may be of this very
+     * one, no amount is given.
      */
     public static function kind(Statement $statement, string $type): ?StatementLine
     {
         [$section, $label, $labelAr] = self::KINDS[$type];
         $listed = self::accountsUnder($statement, $section);
         $of = array_filter($listed, static fn (StatementLine $line): bool => str_ends_with($line->key, ':'.$type));
-        $untold = array_filter($listed, static fn (StatementLine $line): bool => str_ends_with($line->key, ':')) !== [];
+        $untold = array_filter($listed, static fn (StatementLine $line): bool => str_ends_with($line->key, ':')) !== []
+            || ($section !== 'income' && self::accountsUnder($statement, self::NOT_KNOWN) !== []);
 
         if ($of === [] && ! $untold) {
             return null;
@@ -100,8 +102,8 @@ final class ProfitAndLoss
 
         [$note, $noteAr] = match (true) {
             $untold => [
-                'Odoo does not say what kind of account some of those on the statement are, so what accounts of this kind come to is not known.',
-                'لا يقول أودو ما نوع بعض الحسابات الواردة في القائمة، فلا يُعرف ما تبلغه الحسابات من هذا النوع.',
+                'The kind of some of the accounts on the statement is not known, so what accounts of this kind come to is not known either.',
+                'صنف بعض الحسابات الواردة في القائمة غير معروف، فلا يُعرف ما تبلغه الحسابات من هذا الصنف.',
             ],
             $statement->line('difference:'.$section) !== null => [
                 'The accounts on the statement do not come to the total under them, so what accounts of this kind come to is not known.',
@@ -157,17 +159,23 @@ final class ProfitAndLoss
         $lines = [];
 
         foreach (self::sections() as $section => [$heading, $headingAr, $total, $label, $labelAr]) {
+            $accounts = self::accountsOf($section, $now, $then);
+
+            // Nearly every company has none, and is not shown an empty heading for them.
+            if ($section === self::NOT_KNOWN && $accounts === []) {
+                continue;
+            }
+
             $lines[] = new StatementLine('heading:'.$section, StatementLine::HEADING, $heading, $headingAr);
             $listed = BigDecimal::zero();
 
-            foreach (self::accountsOf($section, $now, $then) as $key => $account) {
+            foreach ($accounts as $key => $account) {
                 $amount = isset($now[$key]) ? self::signed($now[$key]) : BigDecimal::zero();
                 $listed = $listed->plus($amount);
-                $untold = $section === 'operating_expenses' && $account->type === null;
                 $lines[] = Accounts::line($account, [
                     'amount' => $amount,
                     'prior' => $priorKnown ? (isset($then[$key]) ? self::signed($then[$key]) : BigDecimal::zero()) : null,
-                ], $untold ? self::KIND_NOT_SAID['en'] : null, $untold ? self::KIND_NOT_SAID['ar'] : null);
+                ]);
             }
 
             $lines[] = self::total($total, $label, $labelAr, $current[$total], $prior[$total] ?? null);
@@ -231,6 +239,7 @@ final class ProfitAndLoss
             'cost_of_sales' => $this->metrics->costOfSales($context),
             'gross_profit' => $this->metrics->grossProfit($context),
             'operating_expenses' => $this->metrics->operatingExpenses($context),
+            'unclassified_expenses' => $this->metrics->unclassifiedExpenses($context),
             'net_profit' => $this->metrics->netProfit($context),
         ];
     }
@@ -273,6 +282,7 @@ final class ProfitAndLoss
         return match (true) {
             $account->group === 'income' => 'income',
             in_array($account->type, AccountingEntryLine::COGS_TYPES, true) => 'cost_of_sales',
+            $account->type === null => self::NOT_KNOWN,
             default => 'operating_expenses',
         };
     }
@@ -335,6 +345,7 @@ final class ProfitAndLoss
             'income' => ['Income', 'الإيرادات', 'revenue', 'Total income', 'إجمالي الإيرادات'],
             'cost_of_sales' => ['Cost of sales', 'تكلفة المبيعات', 'cost_of_sales', 'Total cost of sales', 'إجمالي تكلفة المبيعات'],
             'operating_expenses' => ['Operating expenses', 'المصروفات التشغيلية', 'operating_expenses', 'Total operating expenses', 'إجمالي المصروفات التشغيلية'],
+            self::NOT_KNOWN => ['Expenses of a kind not known', 'مصروفات غير معروفة الصنف', 'unclassified_expenses', 'Total expenses of a kind not known', 'إجمالي المصروفات غير معروفة الصنف'],
         ];
     }
 }

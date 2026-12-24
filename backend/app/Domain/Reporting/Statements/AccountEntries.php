@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Statements;
 
+use App\Models\AccountingEntryLine;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ final class AccountEntries
             ->where('l.move_state', 'posted')
             ->whereNull('l.removed_at')
             ->whereRaw("coalesce(l.account_code, '') = ?", [(string) $code])
-            ->whereRaw('l.account_type is not distinct from ?', [$type])
+            ->whereRaw(AccountingEntryLine::kindSql('l').' is not distinct from ?', [$type])
             ->where('l.date', '<=', $to)
             ->when($from !== null, static fn (Builder $one): Builder => $one->where('l.date', '>=', $from));
 

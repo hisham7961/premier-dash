@@ -42,6 +42,8 @@ final class TaxAgreementTest extends TestCase
     private const MAY = [
         Permissions::ADMIN_VIEW, Permissions::REPORTS_VIEW_COMBINED, Permissions::ADMIN_VIEW_SYNC_HEALTH, Permissions::LEGAL_VIEW,
         Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE,
+        // What another condition of the centre needs, so that a reader of all of them is short of none.
+        Permissions::FINANCE_VIEW_EXPENSES,
     ];
 
     protected function setUp(): void

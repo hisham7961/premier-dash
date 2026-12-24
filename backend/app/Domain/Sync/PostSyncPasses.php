@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync;
 
+use App\Domain\Business\ExpenseKinds\KindsApplied;
 use App\Domain\Money\RateCalendar;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
@@ -35,6 +36,7 @@ final class PostSyncPasses
             'uom_tree_factors' => $this->normaliseUnitTree(),
             'uom_reference_names' => $this->nameUnitReferences(),
             'relinked_references' => $this->relinkReferences(),
+            'expense_kinds' => $this->kindsOfExpenses(),
             'subscription_observations' => $this->observeSubscriptions(),
         ];
     }
@@ -53,6 +55,19 @@ final class PostSyncPasses
     public function observeSubscriptions(): array
     {
         return (new SubscriptionObserver($this->connection))->observe();
+    }
+
+    /**
+     * Give new postings the kind that was approved here for their account, and let what Odoo says by
+     * now stand over it.
+     *
+     * After the postings were given their account and what Odoo says of it.
+     *
+     * @return array{given_way: int, applied: int}
+     */
+    public function kindsOfExpenses(): array
+    {
+        return app(KindsApplied::class)->afterSync($this->connection);
     }
 
     /**

@@ -191,6 +191,15 @@ final class MetricBasisLabelTest extends TestCase
                 continue;
             }
 
+            // Operating profit and the expenses of a kind not known are read from the same posted lines on
+            // the same date by both engines, and one figure has one name. That they agree, whatever kind
+            // is approved: `ExpensesOfUnknownKindTest::the_dashboard_and_the_reports_say_the_same_operating_profit`.
+            if (in_array($id, ['operating_profit', 'unclassified_expenses'], true)) {
+                $shared[] = $id;
+
+                continue;
+            }
+
             // Counts are exempt, and that is a finding rather than a loophole. `order_count` is
             // declared by both engines: the ledger engine counts orders in state sale or done,
             // the BI engine counts distinct order ids on their lines. Those are the same orders,
@@ -217,10 +226,10 @@ final class MetricBasisLabelTest extends TestCase
         }
 
         // Four money or per-cent ids are declared by both engines today under two labels each:
-        // cost of sales, gross profit, gross margin and collections. Three more are declared under
+        // cost of sales, gross profit, gross margin and collections. Five more are declared under
         // one label apiece and exempted above, each with a test that the two engines agree. If
         // this number falls, either an engine lost a metric or this test stopped finding them;
         // either way it should be looked at rather than passing quietly.
-        self::assertGreaterThanOrEqual(7, count($shared), 'Shared ids: '.implode(', ', $shared));
+        self::assertGreaterThanOrEqual(9, count($shared), 'Shared ids: '.implode(', ', $shared));
     }
 }

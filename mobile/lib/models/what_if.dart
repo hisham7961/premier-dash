@@ -23,6 +23,8 @@ const profitLines = [
   'gross_profit',
   'gross_margin_percent',
   'operating_expenses',
+  // Only where a company has any: the engine leaves it out otherwise, and so does the screen.
+  'unclassified_expenses',
   'net_profit',
 ];
 

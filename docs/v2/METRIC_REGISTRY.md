@@ -109,6 +109,12 @@ Can be cut by: `company`, `connection`, `expense_category`, `account`
 
 Can be cut by: `company`, `connection`, `revenue_category`, `account`
 
+**`result_lines`** — Lines of posted journal entries on income and expense accounts, in the company's own currency, measured on the accounting date.
+
+> بنود القيود المحاسبية المرحَّلة على حسابات الإيراد والمصروف، بعملة الشركة نفسها، مقاسة على التاريخ المحاسبي.
+
+Can be cut by: `company`, `connection`
+
 ## Metrics
 
 ### Customers
@@ -144,6 +150,8 @@ Recomputed as `revenue` ÷ `customer_count`.
 | `average_payment` — Average payment | متوسط الدفعة | money | `ratio` | payment_date | `gross` | `finance.view` |
 | `ledger_revenue` — Revenue in the ledger | الإيراد في دفتر الأستاذ | money | `additive` | accounting_date | `none` | `finance.view` |
 | `operating_expenses` — Operating expenses | المصروفات التشغيلية | money | `additive` | accounting_date | `none` | `finance.view_expenses` |
+| `unclassified_expenses` — Expenses of a kind not known | مصروفات غير معروفة الصنف | money | `additive` | accounting_date | `none` | `finance.view_expenses` |
+| `operating_profit` — Operating profit (books) | الربح التشغيلي (حسب الدفاتر) | money | `additive` | accounting_date | `none` | `finance.view_profit` |
 | `depreciation_expense` — Depreciation | الإهلاك | money | `additive` | accounting_date | `none` | `finance.view_expenses` |
 | `cash_operating_expenses` — Operating expenses excluding depreciation | المصروفات التشغيلية باستثناء الإهلاك | money | `additive` | accounting_date | `none` | `finance.view_expenses` |
 | `expense_to_revenue` — Operating expenses as a share of invoiced revenue | المصروفات التشغيلية كنسبة من الإيراد المفوتر | percent | `ratio` | accounting_date | `none` | `finance.view_expenses` |
@@ -187,9 +195,13 @@ Recomputed as `collections` ÷ `payment_count`.
 
 **`ledger_revenue`** · Credits less debits on posted journal lines over income accounts. The same figure the dashboard publishes, which this can group by account and by revenue category.
 
-**`operating_expenses`** · Debits less credits on posted journal lines over expense accounts, excluding cost of revenue. The same figure the dashboard publishes, which this can group by account.
+**`operating_expenses`** · Debits less credits on posted journal lines over expense accounts, excluding cost of revenue and whatever is of a kind not known. The same figure the dashboard publishes, which this can group by account.
 
-**`depreciation_expense`** · Debits less credits on posted journal lines over depreciation accounts — the periodic charge against assets already bought, not money spent in this period. Odoo types these accounts itself, so this needs no classification.
+**`unclassified_expenses`** · Debits less credits on posted journal lines over expense accounts whose kind Odoo does not say and nobody here has had approved. They are taken off the net profit and are in no figure of a known kind, so they stand beside the operating expenses.
+
+**`operating_profit`** · Gross profit less operating expenses, from posted journal lines on their accounting date. An expense of a kind not known is not taken off it: how much there is stands beside the figure, which is an estimate while there is any.
+
+**`depreciation_expense`** · Debits less credits on posted journal lines over depreciation accounts — the periodic charge against assets already bought, not money spent in this period. Odoo types these accounts itself; where it does not, one counts once its kind has been approved here.
 
 **`cash_operating_expenses`** · Operating expenses with the depreciation charge taken out — what running the business actually cost in this period, as opposed to what it was charged. Not a cash-flow figure: an expense posted this month may be paid next month, and this says nothing about when it was settled.
 
@@ -504,8 +516,8 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 
 | Dimension | Arabic | Group | Available | Record sets |
 | --- | --- | --- | --- | --- |
-| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines` |
-| `connection` — Odoo connection | اتصال أودو | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines` |
+| `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
+| `connection` — Odoo connection | اتصال أودو | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
 | `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory`, `purchase_lines`, `returned_goods` |
@@ -555,4 +567,4 @@ filter that silently returns nothing.
 
 ---
 
-94 metrics across 11 groups, 40 dimensions, 15 record sets, 4 aggregation classes.
+96 metrics across 11 groups, 40 dimensions, 16 record sets, 4 aggregation classes.

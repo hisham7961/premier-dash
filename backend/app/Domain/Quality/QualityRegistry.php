@@ -7,6 +7,7 @@ namespace App\Domain\Quality;
 use App\Domain\Quality\Checks\DownPaymentInvoiceLines;
 use App\Domain\Quality\Checks\DownPaymentOrderLines;
 use App\Domain\Quality\Checks\DuplicateSourceIdentities;
+use App\Domain\Quality\Checks\ExpensesOfUnknownKind;
 use App\Domain\Quality\Checks\IncompleteInvoiceLines;
 use App\Domain\Quality\Checks\IncompleteOrderLines;
 use App\Domain\Quality\Checks\InvalidCurrencyMappings;
@@ -118,6 +119,9 @@ final class QualityRegistry
 
             // The books, the approved rules and the tax register, asked for with it.
             'tax figures that do not agree' => TaxInAgreement::class,
+
+            // Expenses the source does not classify, asked for by the owner.
+            'expenses of a kind not known' => ExpensesOfUnknownKind::class,
         ];
     }
 

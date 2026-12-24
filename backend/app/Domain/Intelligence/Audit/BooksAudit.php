@@ -18,6 +18,7 @@ use App\Domain\Intelligence\Audit\Checks\DocumentTotalsAgreement;
 use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
 use App\Domain\Intelligence\Audit\Checks\EvidenceCoverage;
 use App\Domain\Intelligence\Audit\Checks\ExchangeRatesPresent;
+use App\Domain\Intelligence\Audit\Checks\ExpensesWithoutAKind;
 use App\Domain\Intelligence\Audit\Checks\FixedAssets;
 use App\Domain\Intelligence\Audit\Checks\ForeignExchange;
 use App\Domain\Intelligence\Audit\Checks\IntercompanyMirrors;
@@ -115,6 +116,7 @@ final class BooksAudit
         PurchaseAgreement::class,
         ReceivedNotBilled::class,
         UnclassifiedExpenses::class,
+        ExpensesWithoutAKind::class,
 
         // The ledger against the documents, and against its own habits.
         LedgerRevenueAgreement::class,

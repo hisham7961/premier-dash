@@ -101,6 +101,65 @@
    "the_entitys_own_country_is_read_as_it_was_before_there_was_a_second"
   ]
  },
+ "N3.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/AdviserAssignments.php, app/Models/Scopes/AdviserScope.php, resources/js/components/legal/advisors/AssignedPart.vue, resources/js/lib/outsider.js, mobile/lib/ui/screens/legal/assigned_pieces.dart",
+  "tests": [
+   "one_duty_of_two_is_given_and_the_other_is_nowhere",
+   "an_engagement_for_everything_opens_nothing_until_something_is_given",
+   "every_kind_that_can_be_given_narrows_a_table_that_is_scoped_to_the_entity"
+  ]
+ },
+ "N3.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/AdviserAssignments.php, app/Http/Support/AdviserDoors.php",
+  "tests": [
+   "a_page_about_the_whole_entity_opens_by_its_name_and_counts_everything",
+   "an_engagement_for_everything_opens_nothing_until_something_is_given"
+  ]
+ },
+ "N3.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Advisers/AssignmentDesk.php, app/Http/Controllers/Api/V1/Legal/AdviserAssignmentController.php, database/migrations/2027_05_08_090000_an_adviser_is_given_what_they_see_one_by_one.php",
+  "tests": [
+   "a_record_is_given_by_one_person_with_the_permission_and_the_password",
+   "nothing_is_given_beyond_the_engagement_or_beyond_whoever_gives_it"
+  ]
+ },
+ "N3.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Advisers/Assignments.php, app/Http/Controllers/Api/V1/Legal/AdviserAssignedController.php, app/Http/Support/AdviserLog.php",
+  "tests": [
+   "what_is_taken_back_closes_in_the_same_moment_with_the_question_about_it",
+   "a_paper_is_given_to_read_and_a_copy_of_it_is_allowed_by_itself",
+   "a_room_is_given_to_somebody_signed_in_and_closes_with_the_assignment"
+  ]
+ },
+ "N3.5": {
+  "state": "tested",
+  "evidence": "app/Models/Scopes/AdviserScope.php, app/Domain/Access/AdviserAssignments.php, app/Http/Middleware/KeepAdvisersToTheirEngagement.php",
+  "tests": [
+   "away_from_a_request_an_adviser_is_answered_the_same",
+   "what_is_taken_back_closes_in_the_same_moment_with_the_question_about_it"
+  ]
+ },
+ "N3.6": {
+  "state": "tested",
+  "evidence": "app/Http/Support/AdviserDoors.php, app/Models/Scopes/AdviserScope.php, app/Domain/Access/EngagementInForce.php",
+  "tests": [
+   "nothing_but_what_is_written_down_answers_somebody_from_outside",
+   "one_duty_of_two_is_given_and_the_other_is_nowhere"
+  ]
+ },
+ "N3.7": {
+  "state": "tested",
+  "evidence": "database/migrations/2027_05_08_090000_an_adviser_is_given_what_they_see_one_by_one.php, app/Http/Controllers/Api/V1/Legal/AdviserAssignedController.php, app/Domain/Legal/Advisers/Assignments.php",
+  "tests": [
+   "standing_engagements_come_over_with_the_open_questions_and_the_papers_handed_over_and_one_task_each",
+   "what_stood_goes_on_under_the_next_engagement_as_far_as_that_one_names_it",
+   "a_room_is_given_to_somebody_signed_in_and_closes_with_the_assignment"
+  ]
+ },
  "N6.1": {
   "state": "tested",
   "evidence": "config/odoo.php, app/Domain/Odoo/PrivateNetwork/PrivateNetwork.php, app/Domain/Odoo/Support/HostGuard.php, resources/js/components/odoo/PrivateDestination.vue, docs/PRIVATE_ODOO.md",

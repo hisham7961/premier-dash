@@ -42,8 +42,15 @@ final class BalanceChain
     /** @var list<array<string, mixed>> */
     private array $shortfalls = [];
 
-    public function __construct(private readonly Metric $opening, private readonly string $currency)
+    /** @var array<string, Metric> what the running balance rests on that is not certain, by what it rests on */
+    private array $doubts = [];
+
+    /** @var array<string, Metric> the same of the lowest balance, which a later estimate does not touch */
+    private array $doubtsAtMinimum = [];
+
+    public function __construct(Metric $opening, private readonly string $currency)
     {
+        $this->rememberDoubt($opening);
         $this->running = $opening->money();
         $this->broken = $opening->isAvailable()
             ? null
@@ -70,6 +77,7 @@ final class BalanceChain
         ?string $inherited = null,
     ): array {
         $openedAt = $this->broken === null ? $this->running : null;
+        $openedOn = $this->doubts;
 
         $this->broken ??= $inherited;
 
@@ -84,6 +92,18 @@ final class BalanceChain
         $closing = null;
 
         if ($openedAt !== null && $this->broken === null) {
+            foreach ([$in, $out] as $flow) {
+                $this->rememberDoubt($flow);
+            }
+
+            // An assumption that came to nothing moved no balance: a week in which no recurring cost
+            // falls is as sure as the records are.
+            foreach ([...$extraOut, ...$extraIn] as $flow) {
+                if ($flow->money()?->isZero() !== true) {
+                    $this->rememberDoubt($flow);
+                }
+            }
+
             $closing = $openedAt
                 ->plus($in->money() ?? Money::zero($this->currency))
                 ->minus($out->money() ?? Money::zero($this->currency));
@@ -101,6 +121,7 @@ final class BalanceChain
             if ($this->minimum === null || $closing->compareTo($this->minimum) < 0) {
                 $this->minimum = $closing;
                 $this->minimumOn = $bucket;
+                $this->doubtsAtMinimum = $this->doubts;
             }
 
             // Below nothing, not merely at it. A business with nothing left has run level rather
@@ -111,25 +132,26 @@ final class BalanceChain
                     'bucket' => $bucket,
                     'closing' => $closing->rounded()->toDecimalString(),
                     'currency' => $this->currency,
+                    'is_estimate' => $this->doubts !== [],
                 ];
             }
         }
 
         return [
-            'opening' => $this->figure($openedAt),
-            'closing' => $this->figure($closing),
+            'opening' => $this->figure($openedAt, $openedOn),
+            'closing' => $this->figure($closing, $this->doubts),
             'broken' => $this->broken,
         ];
     }
 
     public function closing(): Metric
     {
-        return $this->figure($this->broken === null ? $this->running : null);
+        return $this->figure($this->broken === null ? $this->running : null, $this->doubts);
     }
 
     public function minimum(): Metric
     {
-        return $this->figure($this->broken === null ? $this->minimum : null);
+        return $this->figure($this->broken === null ? $this->minimum : null, $this->doubtsAtMinimum);
     }
 
     public function minimumOn(): ?string
@@ -143,8 +165,19 @@ final class BalanceChain
         return $this->shortfalls;
     }
 
-    /** A balance, no surer than the one the chain started from, or the reason it could not be reached. */
-    private function figure(?Money $money): Metric
+    private function rememberDoubt(Metric $part): void
+    {
+        if ($part->isEstimated()) {
+            $this->doubts[(string) $part->basis] ??= $part;
+        }
+    }
+
+    /**
+     * A balance, no surer than all it was added up from, or the reason it could not be reached.
+     *
+     * @param  array<string, Metric>  $restsOn
+     */
+    private function figure(?Money $money, array $restsOn): Metric
     {
         if ($money === null) {
             return Metric::unavailable(
@@ -157,6 +190,6 @@ final class BalanceChain
             );
         }
 
-        return Metric::ok($money)->asSureAs($this->opening);
+        return Metric::ok($money)->asSureAs(...array_values($restsOn));
     }
 }

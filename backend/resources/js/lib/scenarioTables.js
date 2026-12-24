@@ -13,7 +13,7 @@ import { chargeText, oftenText } from './measuredOver.js';
 import { isAvailable, isRange, rangeOf, unavailableText } from './metric.js';
 import { decimalSign, decimalsOf, formatPercent } from './money.js';
 
-const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
+const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'unclassified_expenses', 'net_profit'];
 const TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
 
 /** An amount somebody supposed, as the metric a figure is printed from. */

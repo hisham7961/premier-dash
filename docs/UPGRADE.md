@@ -287,6 +287,12 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Work somebody could not open.** Work given out earlier stays with whoever has it. Where they may not
   open what it is about, its words are withheld from them, or it leaves their list where it is about a letter.
   Give it to somebody else.
+- **Expenses whose kind Odoo does not say.** It concerns Odoo 14 and 15 where a company made account types of its
+  own, and it changes figures. Such an expense no longer counts as an operating expense: it stands beside them with its
+  amount, and net profit is what it was. Operating expenses, the ratio of expenses to revenue and what a budget on
+  expenses has used are lower by it. The Data Quality Center says for each company how much it is. Give the accounts a
+  type in Odoo, or propose a kind under Finance, Expense accounts without a kind. That takes two people and two
+  new permissions, `finance.classify_accounts` and `finance.approve_classification`, which no role is given.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ### The invoice lines that have to be read again

@@ -37,7 +37,7 @@ final class PartnerBalances
 
     /** Equipment is told by the type of its account, and what currencies did to an amount is nought in the currency of the amount. */
     private const NOT_ITS_OWN = <<<'SQL'
-        coalesce(l.account_type, '') not in ('asset_fixed', 'expense_depreciation')
+        coalesce(l.account_type, l.classified_kind, '') not in ('asset_fixed', 'expense_depreciation')
         and not (coalesce(l.internal_group, '') in ('income', 'expense') and coalesce(l.currency_code, l.company_currency_code) <> l.company_currency_code and coalesce(l.amount_currency, 1) = 0)
         SQL;
 
@@ -56,8 +56,8 @@ final class PartnerBalances
 
         foreach (self::lines($companyId, $contacts, $to, $entries)
             ->leftJoin('accounting_accounts as a', 'a.id', '=', 'l.accounting_account_id')
-            ->groupBy('l.partner_odoo_id', 'l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group', 'l.company_currency_code')
-            ->select('l.partner_odoo_id', 'l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group', 'l.company_currency_code')
+            ->groupBy('l.partner_odoo_id', 'l.account_odoo_id', 'l.account_code', DB::raw(AccountingEntryLine::kindSql('l')), 'l.internal_group', 'l.company_currency_code')
+            ->select('l.partner_odoo_id', 'l.account_odoo_id', 'l.account_code', DB::raw(AccountingEntryLine::kindSql('l').' as account_type'), 'l.internal_group', 'l.company_currency_code')
             ->selectRaw('min(a.name) as account_name')
             ->selectRaw('coalesce(sum(l.debit - l.credit) filter (where l.date < ?), 0) as opening', [$from])
             ->selectRaw('coalesce(sum(l.debit) filter (where l.date >= ?), 0) as debit', [$from])
@@ -101,7 +101,7 @@ final class PartnerBalances
 
         foreach (self::lines($companyId, $contacts, $to, $entries)
             ->whereIn('l.account_odoo_id', $accountOdooIds)
-            ->select('l.partner_odoo_id', 'l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group')
+            ->select('l.partner_odoo_id', 'l.account_odoo_id', 'l.account_code', DB::raw(AccountingEntryLine::kindSql('l').' as account_type'), 'l.internal_group')
             ->selectRaw('l.date::text as on_day')
             ->selectRaw('sum(l.debit - l.credit) as net')
             ->groupByRaw('1, 2, 3, 4, 5, 6')

@@ -6,10 +6,10 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | State | Rows |
 |---|---:|
-| planned | 451 |
+| planned | 444 |
 | partial | 1 |
 | implemented | 0 |
-| tested | 25 |
+| tested | 32 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **477** |
@@ -58,13 +58,13 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | N2.8 | The AI core, routing and benchmark are used, with budgets, rate limits, rules for domains and a choice of provider; no paid call without an approved budget | planned |  |  |
 | N2.9 | The legal and the strategic officer share one research service and one browser; each keeps its own meaning of evidence and its own approval | planned |  |  |
 | N2.10 | No restriction of access is got round and no private account is used | planned |  |  |
-| N3.1 | An adviser reaches only the companies, engagements, matters, papers, reports, evidence and rooms that were assigned | planned |  |  |
-| N3.2 | A general duty to report opens no register by itself | planned |  |  |
-| N3.3 | Access is for a purpose, paper by paper, by company and matter, and ends on a day | planned |  |  |
-| N3.4 | It can be taken back, downloads are allowed one by one, and who opened what is on record | planned |  |  |
-| N3.5 | The right is asked again at every request, file, export and background job | planned |  |  |
-| N3.6 | Guessed addresses, old permissions, kept answers and other AI tools open nothing | planned |  |  |
-| N3.7 | The portal and the rooms of V4 are used, and engagements that stand are carried over without opening more than was assigned | planned |  |  |
+| N3.1 | An adviser reaches only the companies, engagements, matters, papers, reports, evidence and rooms that were assigned | tested | app/Domain/Access/AdviserAssignments.php, app/Models/Scopes/AdviserScope.php, resources/js/components/legal/advisors/AssignedPart.vue, resources/js/lib/outsider.js, mobile/lib/ui/screens/legal/assigned_pieces.dart<br>Tests: `one_duty_of_two_is_given_and_the_other_is_nowhere`, `an_engagement_for_everything_opens_nothing_until_something_is_given`, `every_kind_that_can_be_given_narrows_a_table_that_is_scoped_to_the_entity` |  |
+| N3.2 | A general duty to report opens no register by itself | tested | app/Domain/Access/AdviserAssignments.php, app/Http/Support/AdviserDoors.php<br>Tests: `a_page_about_the_whole_entity_opens_by_its_name_and_counts_everything`, `an_engagement_for_everything_opens_nothing_until_something_is_given` |  |
+| N3.3 | Access is for a purpose, paper by paper, by company and matter, and ends on a day | tested | app/Domain/Legal/Advisers/AssignmentDesk.php, app/Http/Controllers/Api/V1/Legal/AdviserAssignmentController.php, database/migrations/2027_05_08_090000_an_adviser_is_given_what_they_see_one_by_one.php<br>Tests: `a_record_is_given_by_one_person_with_the_permission_and_the_password`, `nothing_is_given_beyond_the_engagement_or_beyond_whoever_gives_it` |  |
+| N3.4 | It can be taken back, downloads are allowed one by one, and who opened what is on record | tested | app/Domain/Legal/Advisers/Assignments.php, app/Http/Controllers/Api/V1/Legal/AdviserAssignedController.php, app/Http/Support/AdviserLog.php<br>Tests: `what_is_taken_back_closes_in_the_same_moment_with_the_question_about_it`, `a_paper_is_given_to_read_and_a_copy_of_it_is_allowed_by_itself`, `a_room_is_given_to_somebody_signed_in_and_closes_with_the_assignment` |  |
+| N3.5 | The right is asked again at every request, file, export and background job | tested | app/Models/Scopes/AdviserScope.php, app/Domain/Access/AdviserAssignments.php, app/Http/Middleware/KeepAdvisersToTheirEngagement.php<br>Tests: `away_from_a_request_an_adviser_is_answered_the_same`, `what_is_taken_back_closes_in_the_same_moment_with_the_question_about_it` |  |
+| N3.6 | Guessed addresses, old permissions, kept answers and other AI tools open nothing | tested | app/Http/Support/AdviserDoors.php, app/Models/Scopes/AdviserScope.php, app/Domain/Access/EngagementInForce.php<br>Tests: `nothing_but_what_is_written_down_answers_somebody_from_outside`, `one_duty_of_two_is_given_and_the_other_is_nowhere` |  |
+| N3.7 | The portal and the rooms of V4 are used, and engagements that stand are carried over without opening more than was assigned | tested | database/migrations/2027_05_08_090000_an_adviser_is_given_what_they_see_one_by_one.php, app/Http/Controllers/Api/V1/Legal/AdviserAssignedController.php, app/Domain/Legal/Advisers/Assignments.php<br>Tests: `standing_engagements_come_over_with_the_open_questions_and_the_papers_handed_over_and_one_task_each`, `what_stood_goes_on_under_the_next_engagement_as_far_as_that_one_names_it`, `a_room_is_given_to_somebody_signed_in_and_closes_with_the_assignment` |  |
 | N4.1 | An expense whose source does not say its kind is unclassified and stays so, on every release of Odoo | planned |  |  |
 | N4.2 | Where a classification comes from is kept, and accounts can be mapped | planned |  |  |
 | N4.3 | A person can classify with an approval, and the history is kept | planned |  |  |

@@ -15,6 +15,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Models\AccountingEntryLine;
 use App\Models\InvoiceItem;
 use App\Models\SalesOrderItem;
 use App\Models\User;
@@ -1399,20 +1400,74 @@ final class MetricRegistry
                 id: 'operating_expenses',
                 label: 'Operating expenses',
                 labelAr: 'المصروفات التشغيلية',
-                description: 'Debits less credits on posted journal lines over expense accounts, excluding cost of revenue. The same figure the dashboard publishes, which this can group by account.',
-                descriptionAr: 'المدين ناقص الدائن على بنود القيود المرحَّلة في حسابات المصروفات، باستثناء تكلفة الإيراد. وهو الرقم نفسه الذي تعرضه اللوحة، ويمكن تقسيمه هنا حسب الحساب.',
+                description: 'Debits less credits on posted journal lines over expense accounts, excluding cost of revenue and whatever is of a kind not known. The same figure the dashboard publishes, which this can group by account.',
+                descriptionAr: 'المدين ناقص الدائن على بنود القيود المرحَّلة في حسابات المصروفات، باستثناء تكلفة الإيراد وكل ما لم يُعرف صنفه. وهو الرقم نفسه الذي تعرضه اللوحة، ويمكن تقسيمه هنا حسب الحساب.',
                 source: FactSource::OPERATING_EXPENSE_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
-                expression: 'SUM(f.debit - f.credit)',
+                expression: 'SUM(f.debit - f.credit) FILTER (WHERE '.AccountingEntryLine::kindSql('f').' IS NOT NULL)',
                 companions: ExpenseBasis::columns(),
                 stateResolver: self::expenseState(),
                 higherIsBetter: false,
                 // Grouped by account, a row of this opens the postings behind it. That list did
                 // not exist when this metric was written — the ledger was served as figures and
                 // not as records — and `ledger-lines` is it.
+                drilldown: 'ledger-lines',
+            ),
+            /*
+             * What the figures of a known kind stand short of, as a figure. It is a known amount of an
+             * unknown kind, so it is not an estimate, and it is offered by account: that is the list of
+             * accounts somebody has to say something about.
+             */
+            new MetricDefinition(
+                id: ExpenseBasis::AMOUNT,
+                label: 'Expenses of a kind not known',
+                labelAr: 'مصروفات غير معروفة الصنف',
+                description: 'Debits less credits on posted journal lines over expense accounts whose kind Odoo does not say and nobody here has had approved. They are taken off the net profit and are in no figure of a known kind, so they stand beside the operating expenses.',
+                descriptionAr: 'المدين ناقص الدائن على بنود القيود المرحَّلة في حسابات مصروفات لا يذكر أودو صنفها ولم يُعتمد لها صنف هنا. وهي مطروحة من صافي الربح وليست في أي رقم من صنف معروف، فتأتي إلى جانب المصروفات التشغيلية.',
+                source: FactSource::OPERATING_EXPENSE_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_EXPENSES,
+                group: 'finance',
+                expression: 'SUM(f.debit - f.credit) FILTER (WHERE '.AccountingEntryLine::kindSql('f').' IS NULL)',
+                higherIsBetter: false,
+                drilldown: 'ledger-lines',
+            ),
+            /*
+             * The figure `FinanceMetrics::operatingProfit()` states, on the same lines and under the
+             * same rules: income, less the cost of what was sold, less the operating expenses, each as
+             * far as its kind is known. Without a cost of sales there is no gross profit to start from.
+             */
+            new MetricDefinition(
+                id: 'operating_profit',
+                label: 'Operating profit (books)',
+                labelAr: 'الربح التشغيلي (حسب الدفاتر)',
+                description: 'Gross profit less operating expenses, from posted journal lines on their accounting date. An expense of a kind not known is not taken off it: how much there is stands beside the figure, which is an estimate while there is any.',
+                descriptionAr: 'إجمالي الربح ناقص المصروفات التشغيلية، من بنود القيود المرحَّلة بتاريخها المحاسبي. ولا يُطرح منه مصروف غير معروف الصنف: يُذكر مبلغه إلى جانب الرقم، والرقم تقديري ما دام موجوداً.',
+                source: FactSource::RESULT_LINES,
+                valueType: ValueType::MONEY,
+                aggregation: Aggregation::ADDITIVE,
+                permission: Permissions::FINANCE_VIEW_PROFIT,
+                group: 'finance',
+                expression: "SUM(f.credit - f.debit) FILTER (WHERE f.internal_group = 'income' OR ".AccountingEntryLine::kindSql('f').' IS NOT NULL)',
+                companions: ['cost_postings' => 'COUNT(*) FILTER (WHERE '.AccountingEntryLine::kindSql('f')." IN ('".implode("', '", AccountingEntryLine::COGS_TYPES)."'))", ...ExpenseBasis::columns()],
+                stateResolver: static fn (Metric $metric, array $companions, MetricContext $context): Metric => match (true) {
+                    ! $context->can(Permissions::FINANCE_VIEW_EXPENSES) => Metric::unavailable(Unavailable::NOT_PERMITTED),
+                    (int) ($companions['cost_postings'] ?? 0) > 0 => ExpenseBasis::decide($metric, $companions),
+                    (int) ($companions[ExpenseBasis::UNKNOWN] ?? 0) > 0 => Metric::missing(
+                        Unavailable::ACCOUNTS_NOT_CLASSIFIED,
+                        'No entry of this period is known to be the cost of what was sold, and the kind of expense is not known for some of the others.',
+                        'لا يُعرف في هذه الفترة قيد لتكلفة ما بيع، وصنف المصروف غير معروف في بعض القيود الأخرى.',
+                    ),
+                    default => Metric::unavailable(
+                        Unavailable::NO_COST_BASIS,
+                        'No cost-of-revenue entries were posted in this period.',
+                        detailAr: 'لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد.',
+                    ),
+                },
                 drilldown: 'ledger-lines',
             ),
             /*
@@ -1433,14 +1488,14 @@ final class MetricRegistry
                 id: 'depreciation_expense',
                 label: 'Depreciation',
                 labelAr: 'الإهلاك',
-                description: 'Debits less credits on posted journal lines over depreciation accounts — the periodic charge against assets already bought, not money spent in this period. Odoo types these accounts itself, so this needs no classification.',
-                descriptionAr: 'المدين ناقص الدائن على بنود القيود المرحَّلة في حسابات الإهلاك، أي العبء الدوري على أصول اشتُريت من قبل، لا مالاً أُنفق في هذه الفترة. وأودو يصنّف هذه الحسابات بنفسه فلا تحتاج تصنيفاً.',
+                description: 'Debits less credits on posted journal lines over depreciation accounts — the periodic charge against assets already bought, not money spent in this period. Odoo types these accounts itself; where it does not, one counts once its kind has been approved here.',
+                descriptionAr: 'المدين ناقص الدائن على بنود القيود المرحَّلة في حسابات الإهلاك، أي العبء الدوري على أصول اشتُريت من قبل، لا مالاً أُنفق في هذه الفترة. وأودو يصنّف هذه الحسابات بنفسه، وما لا يصنّفه يُحتسب متى اعتُمد صنفه هنا.',
                 source: FactSource::OPERATING_EXPENSE_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
-                expression: "SUM(f.debit - f.credit) FILTER (WHERE f.account_type = 'expense_depreciation')",
+                expression: 'SUM(f.debit - f.credit) FILTER (WHERE '.AccountingEntryLine::kindSql('f')." = 'expense_depreciation')",
                 companions: ExpenseBasis::columns(),
                 stateResolver: self::expenseState(),
                 higherIsBetter: false,
@@ -1457,12 +1512,9 @@ final class MetricRegistry
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
-                /*
-                 * `IS DISTINCT FROM` rather than `<>`: an expense whose kind Odoo does not say is not
-                 * known to be depreciation and is counted here. Under `<>` it would be in
-                 * `operating_expenses` and in neither half of it.
-                 */
-                expression: "SUM(f.debit - f.credit) FILTER (WHERE f.account_type IS DISTINCT FROM 'expense_depreciation')",
+                // An expense of no known kind is in neither half of the operating expenses, as it is
+                // not in the whole: a null answers no comparison.
+                expression: 'SUM(f.debit - f.credit) FILTER (WHERE '.AccountingEntryLine::kindSql('f')." <> 'expense_depreciation')",
                 companions: ExpenseBasis::columns(),
                 stateResolver: self::expenseState(),
                 higherIsBetter: false,
@@ -1508,7 +1560,9 @@ final class MetricRegistry
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW_EXPENSES,
                 group: 'finance',
-                expression: 'COUNT(*)',
+                expression: 'COUNT(*) FILTER (WHERE '.AccountingEntryLine::kindSql('f').' IS NOT NULL)',
+                companions: ExpenseBasis::columns(),
+                stateResolver: self::expenseState(),
                 drilldown: 'ledger-lines',
             ),
             new MetricDefinition(

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\AbcController;
+use App\Http\Controllers\Api\V1\AccountKindController;
 use App\Http\Controllers\Api\V1\Admin\AccountRecoveryController;
 use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
@@ -1115,6 +1116,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
                 });
             });
+
+        /*
+        | The expense accounts Odoo gives no kind for. Whoever may see expenses sees them, one person
+        | proposes a kind and another approves it. The company is in the address, because both are
+        | given company by company.
+        */
+        Route::prefix('finance/account-kinds')->name('finance.account-kinds.')->group(function (): void {
+            Route::get('/', [AccountKindController::class, 'index'])
+                ->middleware(['permission:finance.view_expenses', 'throttle:analytics'])->name('index');
+            Route::prefix('{company}')->whereNumber('company')->group(function (): void {
+                Route::post('/', [AccountKindController::class, 'store'])->middleware('permission:finance.classify_accounts')->name('store');
+                Route::prefix('{classification}')->whereNumber('classification')->group(function (): void {
+                    Route::post('approval', [AccountKindController::class, 'approve'])
+                        ->middleware(['permission:finance.view_expenses', 'permission:finance.approve_classification', 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::EXPENSE_KIND_APPROVE])->name('approve');
+                    Route::post('refusal', [AccountKindController::class, 'refuse'])->middleware('permission:finance.view_expenses')->name('refuse');
+                    Route::post('withdrawal', [AccountKindController::class, 'withdraw'])->middleware('permission:finance.view_expenses')->name('withdraw');
+                });
+            });
+        });
 
         /*
         | Deliveries, receipts and internal transfers. No single permission covers all three:

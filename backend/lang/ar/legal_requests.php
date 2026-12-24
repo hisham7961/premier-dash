@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 return [
     'label' => [
+        'expense_account' => 'حساب المصروفات',
         'about' => 'بشأن',
         'for_whom' => 'لصالح',
         'company' => 'الشركة',

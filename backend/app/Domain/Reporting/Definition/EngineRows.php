@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Business\Subscriptions\RenewalSchedule;
 use App\Domain\Business\Subscriptions\SubscriptionCohorts;
@@ -55,6 +56,9 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class EngineRows
 {
+    /** The states of a figure that is printed where the row also says how sure it is. */
+    private const STATED = ['ok', 'estimated'];
+
     /** Buckets projected past the measured history, for the outlook report. */
     private const FORECAST_HORIZON = 6;
 
@@ -141,6 +145,11 @@ final class EngineRows
         $reasonEn = $bridge['detail'] ?? $reason;
         $reasonAr = $bridge['detail_ar'] ?? $reason;
 
+        // What no rate could convert is in none of the figures, and each of them says so.
+        $measured = ($bridge['is_complete'] ?? true) ? 'ok' : 'partial';
+        $shortOf = $bridge['incomplete'] ?? null;
+        $shortOfAr = $bridge['incomplete_ar'] ?? null;
+
         /*
          * The figure is a code, not a sentence: `StatusLabels::BRIDGE_FIGURE` holds the words,
          * so the Arabic export says «الإيراد المتكرر في البداية» where the English says
@@ -149,12 +158,12 @@ final class EngineRows
         $money = static fn (string $id): array => [
             'id' => $id,
             'figure' => $id,
-            'state' => $available ? 'ok' : 'unavailable',
+            'state' => $available ? $measured : 'unavailable',
             'value' => $available ? ($bridge[$id] ?? null) : null,
             'currency' => $currency,
             'unit' => $currency,
-            'reason' => $available ? null : $reasonEn,
-            'reason_ar' => $available ? null : $reasonAr,
+            'reason' => $available ? $shortOf : $reasonEn,
+            'reason_ar' => $available ? $shortOfAr : $reasonAr,
         ];
 
         $rows = [
@@ -197,12 +206,12 @@ final class EngineRows
             $rows[] = [
                 'id' => $id,
                 'figure' => $id,
-                'state' => $value === null ? 'unavailable' : 'ok',
+                'state' => $value === null ? 'unavailable' : $measured,
                 'value' => $value,
                 'currency' => '',
                 'unit' => '%',
-                'reason' => $value === null ? $why : null,
-                'reason_ar' => $value === null ? $whyAr : null,
+                'reason' => $value === null ? $why : $shortOf,
+                'reason_ar' => $value === null ? $whyAr : $shortOfAr,
             ];
         }
 
@@ -284,10 +293,13 @@ final class EngineRows
                     'member' => $subject['member_label'] ?? ($subject['scope'] ?? null),
                     'member_ar' => $subject['member_label_ar'] ?? ($subject['member_label'] ?? ($subject['scope'] ?? null)),
                     'period' => $this->periodLabel($period['period'] ?? null),
-                    'budget' => $this->amount($period['budget'] ?? null),
-                    'actual' => $this->amount($period['actual'] ?? null),
-                    'variance' => $this->amount($period['variance'] ?? null),
-                    'variance_percent' => $this->percent($period['variance_percent'] ?? null),
+                    // An estimate is printed, with what makes it one in the last column.
+                    'budget' => $this->amount($period['budget'] ?? null, self::STATED),
+                    'actual' => $this->amount($period['actual'] ?? null, self::STATED),
+                    'variance' => $this->amount($period['variance'] ?? null, self::STATED),
+                    'variance_percent' => $this->percent($period['variance_percent'] ?? null, self::STATED),
+                    'reservation' => $this->reservation($period['variance'] ?? null, 'en'),
+                    'reservation_ar' => $this->reservation($period['variance'] ?? null, 'ar'),
                     'currency' => $subject['currency'] ?? ($filters['currency'] ?? ''),
                     'status' => (string) ($period['status'] ?? 'unknown'),
                 ];
@@ -588,10 +600,10 @@ final class EngineRows
                 'outflow' => $this->amount($bucket['outflow'] ?? null),
                 'tax_in_outflow' => $this->amount($bucket['tax_in_outflow'] ?? null),
                 'closing' => $this->amount($bucket['closing'] ?? null),
-                // Its column says that it is worked out, so an estimate is what belongs there.
-                'tax_worked_out' => $this->amount($bucket['tax_worked_out'] ?? null, ['ok', 'estimated']),
-                'legal_costs_agreed' => $this->amount($bucket['legal_costs_agreed'] ?? null, ['ok', 'estimated']),
-                'closing_with_assumptions' => $this->amount($bucket['closing_with_assumptions'] ?? null),
+                // The titles of these three say that they are worked out, so an estimate is what belongs there.
+                'tax_worked_out' => $this->amount($bucket['tax_worked_out'] ?? null, self::STATED),
+                'legal_costs_agreed' => $this->amount($bucket['legal_costs_agreed'] ?? null, self::STATED),
+                'closing_with_assumptions' => $this->amount($bucket['closing_with_assumptions'] ?? null, self::STATED),
                 'currency' => $context->reportingCurrency,
             ];
         }
@@ -713,9 +725,21 @@ final class EngineRows
         return $payload['value'] === null ? null : (string) $payload['value'];
     }
 
-    private function percent(mixed $metric): ?string
+    /** Why a figure is an estimate, or why there is none; nothing where it is simply known. */
+    private function reservation(mixed $metric, string $locale): ?string
     {
-        $value = $this->amount($metric);
+        return match (true) {
+            ! $metric instanceof Metric => null,
+            $metric->isEstimated() => $metric->basisIn($locale),
+            $metric->isAvailable() => null,
+            default => $metric->explained()[$locale],
+        };
+    }
+
+    /** @param  list<string>  $states */
+    private function percent(mixed $metric, array $states = ['ok']): ?string
+    {
+        $value = $this->amount($metric, $states);
 
         return $value === null ? null : $value.'%';
     }

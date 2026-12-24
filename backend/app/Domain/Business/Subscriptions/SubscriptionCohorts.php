@@ -350,7 +350,10 @@ final class SubscriptionCohorts
             // always filtered its stage; this arm filtered nothing.
             ->whereIn('state', SalesOrder::ELIGIBLE_STATES)
             ->where('is_subscription', true)
-            ->whereNotNull('subscription_end_date')
+            // An end date is written down when a fixed term is signed. A lifetime is completed once the
+            // day has passed and the contract is no longer live, and until then it is running.
+            ->where('subscription_end_date', '<', BusinessTime::today()->toDateString())
+            ->where(static fn ($over) => $over->whereNull('subscription_state')->orWhereNotIn('subscription_state', SubscriptionState::LIVE))
             ->whereNotNull(DB::raw('coalesce(subscription_start_date, first_contract_date)'))
             ->where('subscription_end_date', '>=', DB::raw('coalesce(subscription_start_date, first_contract_date)'))
             ->first();
@@ -368,7 +371,7 @@ final class SubscriptionCohorts
 
         return [
             /*
-             * Completed lifetimes: contracts Odoo records both a start and an end for. The only
+             * Completed lifetimes: contracts that are over, with both a start and an end. The only
              * figure here that is a lifetime in the ordinary sense, and the one that is biased by
              * construction — a business whose contracts mostly still run has few of these, and the
              * few it has are its shortest. The count beside it is what makes that visible.
@@ -387,8 +390,8 @@ final class SubscriptionCohorts
                 'mean_days_so_far' => $running?->mean_days === null ? null : (string) BigDecimal::of((string) $running->mean_days)->toScale(1, RoundingMode::HalfUp),
             ],
             'reason' => null,
-            'basis' => 'Read from the start and end dates Odoo records, not from this platform\'s observations. Completed and running lifetimes are reported apart because averaging them together understates the answer by however many contracts are still open.',
-            'basis_ar' => 'مقروء من تاريخَي البدء والانتهاء اللذين يسجّلهما أودو، لا من ملاحظات هذه المنصة. وتُعرض الأعمار المنتهية والجارية منفصلةً لأن حساب متوسط واحد لهما معاً يقلّل من الإجابة بمقدار عدد العقود التي ما تزال مفتوحة.',
+            'basis' => 'Read from the start and end dates Odoo records, not from this platform\'s observations. A contract is completed once its end date has passed and it no longer runs. Completed and running lifetimes are reported apart because averaging them together understates the answer by however many contracts are still open.',
+            'basis_ar' => 'مقروء من تاريخَي البدء والانتهاء اللذين يسجّلهما أودو، لا من ملاحظات هذه المنصة. ويُعدّ العقد منتهياً متى مضى تاريخ انتهائه ولم يعد سارياً. وتُعرض الأعمار المنتهية والجارية منفصلةً لأن حساب متوسط واحد لهما معاً يقلّل من الإجابة بمقدار عدد العقود التي ما تزال مفتوحة.',
         ];
     }
 

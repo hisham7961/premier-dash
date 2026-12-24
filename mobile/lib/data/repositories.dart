@@ -1173,6 +1173,29 @@ class PlanningRepository {
     ),
   );
 
+  /// The expense accounts Odoo gives no kind for, with what was said of each and what waits.
+  Future<Map<String, dynamic>> accountKinds() => _api.get('/finance/account-kinds');
+
+  /// Proposes one: `{account_id, kind, valid_from, valid_to, reason, evidence}`.
+  Future<Map<String, dynamic>> proposeAccountKind(int company, Map<String, dynamic> said) =>
+      _api.post('/finance/account-kinds/$company', body: said);
+
+  /// `how` is `approved`, `refused` or `withdrawn`.
+  Future<Map<String, dynamic>> answerAccountKind(
+    int company,
+    int id,
+    String how, {
+    String? note,
+    String? seenDigest,
+  }) => _api.post(
+    '/finance/account-kinds/$company/$id/${switch (how) {
+      'approved' => 'approval',
+      'refused' => 'refusal',
+      _ => 'withdrawal',
+    }}',
+    body: {'note': ?note, 'seen_digest': ?seenDigest},
+  );
+
   /// What somebody expects to come in or to go out before any document shows it, with what became of
   /// each and what waits for an answer.
   Future<Map<String, dynamic>> plans() => _api.get('/analytics/cash-flow/assumptions');

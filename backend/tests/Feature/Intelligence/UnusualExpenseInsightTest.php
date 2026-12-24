@@ -16,6 +16,7 @@ use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Models\AccountingAccount;
 use App\Models\Company;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsABudgetLedger;
 use Tests\TestCase;
@@ -183,6 +184,20 @@ final class UnusualExpenseInsightTest extends TestCase
     }
 
     // ------------------------------------------------------- depreciation
+
+    #[Test]
+    public function expenses_of_a_kind_not_known_are_named_beside_the_costs_and_are_not_among_them(): void
+    {
+        $this->monthlyCosts(['2025-10' => '20000.000']);
+        $this->expense(95001, '2025-11-10', $this->budgetAccount(7101, '6900', 'Sundries', 'expense'), '500.000');
+        DB::table('accounting_entry_lines')->where('odoo_id', 95001)->update(['account_type' => null]);
+
+        $insights = $this->detect('2025-01-01', '2026-06-30');
+
+        self::assertCount(1, $insights);
+        self::assertSame('4,000.000 KWD', $insights[0]->figures['expected']);
+        self::assertStringContainsString('Another 500.000 KWD of expenses in these dates is of a kind nobody has said', (string) json_encode($insights[0], JSON_THROW_ON_ERROR));
+    }
 
     #[Test]
     public function the_depreciation_charge_is_not_what_makes_a_period_unusual(): void

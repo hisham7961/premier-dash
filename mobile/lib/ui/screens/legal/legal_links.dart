@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
+import '../account_kinds_screen.dart';
 import '../cash_flow_screen.dart';
 import '../consolidation/group_links.dart';
 import '../reorder_screen.dart';
@@ -133,6 +134,10 @@ const _ofOneCompany = [
 Widget? _businessPageAt(Uri address, AuthController auth, FiltersController filters) =>
     switch (address.path) {
       '/cash-flow' when auth.mayBeside('finance.view') => CashFlowScreen(
+        auth: auth,
+        filters: filters,
+      ),
+      '/finance/account-kinds' when auth.mayBeside('finance.view_expenses') => AccountKindsScreen(
         auth: auth,
         filters: filters,
       ),
