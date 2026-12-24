@@ -88,12 +88,18 @@ test('evidence of a record is asked for when it is opened, behind the door of th
 });
 
 test('two sources that disagree stand beside each other, and a statement nobody made is not known', async () => {
-    const asked = [];
-    const page = await show('StatementList', { rows: statements, onEvidence: (row) => asked.push(row.key) });
+    const shut = await show('StatementList', { rows: statements });
+    assert.doesNotMatch(shut.text(), /What it rests on$/m);
+    shut.close();
+
+    const page = await show('StatementList', { rows: statements, evidenceAt: (row) => `/brands/3/evidence/${row.key}` }, { answers: { '/strategy/companies/7/brands/3/evidence/name': { data: evidence } } });
 
     assert.match(page.text(), /Sells in\nSources disagree\nKuwait and Oman[\s\S]*Kuwait only[\s\S]*Goal for next year\nNot known/);
+    assert.equal(page.asked.filter(({ path }) => path.includes('/evidence')).length, 0);
     await page.click('What it rests on: Trade name');
-    assert.deepEqual(asked, ['name']);
+    await page.settle();
+    assert.deepEqual(page.asked.filter(({ path }) => path.includes('/evidence')).map(({ path }) => path), ['/strategy/companies/7/brands/3/evidence/name']);
+    assert.match(page.text(), /A jar is offered/);
     page.close();
 });
 
@@ -104,7 +110,7 @@ test('a score says its share, what stands in the way beside a high value, and le
     // Four fifths and a little is not eighty-one.
     assert.match(page.text(), /80% of what counts is known/);
     assert.match(page.text(), /What stands in the way\nIt sells only against payment in advance/);
-    assert.match(page.text(), /Part reach[\s\S]*Nothing is known about this part[\s\S]*Not known/);
+    assert.match(page.text(), /Part reach\s*Not known[\s\S]*What is not known yet\s*Part reach: Nothing is known about this part/);
     page.close();
 });
 

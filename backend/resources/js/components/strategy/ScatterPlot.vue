@@ -69,7 +69,6 @@ const says = computed(() => props.label ?? word('scatterSays', { count: props.po
 const written = (value, axis) => valueOf(value, axis.kind ?? 'number', locale.value);
 
 const columns = computed(() => [
-    { key: 'number', label: word('number') },
     { key: 'name', label: word('name'), primary: true },
     ...(props.groups.length > 1 ? [{ key: 'groupName', label: word('group') }] : []),
     { key: 'across', label: props.across.label, numeric: true },
@@ -89,7 +88,7 @@ function axisOf(axis, dark, { isUp }) {
         name: axis.label,
         nameLocation: isUp ? 'end' : 'middle',
         // Across the top of the picture, so that a long name is not turned on its side.
-        nameGap: isUp ? 14 : 30,
+        nameGap: isUp ? 20 : 42,
         nameTextStyle: { color: label, fontSize: 12, align: isUp ? 'left' : 'center' },
         min: axis.min ?? (axis.kind === 'percent' ? 0 : undefined),
         max: axis.max,
@@ -97,7 +96,9 @@ function axisOf(axis, dark, { isUp }) {
         axisLine: { show: !isUp, lineStyle: { color: line } },
         axisTick: { show: false },
         splitLine: { lineStyle: { color: line, type: 'dashed' } },
-        axisLabel: { color: label, fontSize: 11, hideOverlap: true, formatter: (value) => isolate(written(String(value), axis)) },
+        axisLabel: { color: label, fontSize: 11, hideOverlap: true,
+            // Clear of a point that stands on the axis itself.
+            margin: isUp ? 18 : 20, formatter: (value) => isolate(written(String(value), axis)) },
     };
 }
 
@@ -118,7 +119,7 @@ function buildOption() {
 
     return {
         ...chartMotion(!painted),
-        grid: { top: 38, right: 20, bottom: 36, left: 8, containLabel: true },
+        grid: { top: 46, right: 20, bottom: 26, left: 8, containLabel: true },
         tooltip: {
             trigger: 'item',
             backgroundColor: tooltipBg,
@@ -193,8 +194,8 @@ watch(() => [rows.value, props.across, props.up, props.groups, locale.value, ui.
     <p v-else class="scatter__note">{{ word('nothing') }}</p>
     <p v-if="counts.placed > drawn.length" class="scatter__note">{{ isolateFigures(word('drawn', { n: drawn.length })) }}</p>
     <p v-if="counts.without > 0 && drawn.length > 0" class="scatter__note">{{ isolateFigures(tn('strategy.parts.chart.unplaced', counts.without)) }}</p>
-    <DataTable :columns="columns" :rows="rows" :most="8" :row-to="(row) => row.to ?? null">
-      <template #cell-number="{ row }"><span class="num">{{ row.number }}</span></template>
+    <DataTable :columns="columns" :rows="rows" :most="6" :row-to="(row) => row.to ?? null">
+      <template #cell-name="{ row }"><span v-if="row.number" class="scatter__number num">{{ row.number }}</span>{{ ' ' }}<bdi>{{ row.name }}</bdi></template>
       <template #cell-across="{ row }">{{ written(row.across, across) ?? word('notKnown') }}</template>
       <template #cell-up="{ row }">{{ written(row.up, up) ?? word('notKnown') }}</template>
     </DataTable>
@@ -205,6 +206,7 @@ watch(() => [rows.value, props.across, props.up, props.groups, locale.value, ui.
 .scatter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .scatter__canvas { width: 100%; }
 .scatter__note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.scatter__number { display: inline-block; min-width: 1.5em; margin-inline-end: 8px; font-weight: 700; color: var(--text-muted); }
 .scatter__groups { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--text); }
 .scatter__groups li { display: inline-flex; align-items: center; gap: 7px; }
 .scatter__shape { width: 11px; height: 11px; border: 2px solid; }

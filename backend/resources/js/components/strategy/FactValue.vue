@@ -31,6 +31,8 @@ const words = computed(() => {
 
     return { said: sentenceOf(said, locale.value) };
 });
+/** Said once: that nobody knows it, and not again as what it rests on. */
+const isUnknown = computed(() => figure.value === null && !words.value.figure && !words.value.typed && !words.value.said);
 const reasons = computed(() => (figure.value
     ? figureNotes([{ label: '', metric: figure.value.metric }], { t, locale: locale.value, basis: true }).map(({ text }) => text)
     : [props.fact?.why_none]));
@@ -48,7 +50,7 @@ const known = computed(() => (Number(props.fact?.coverage ?? 100) < 100 ? shareO
       <span v-else class="fact__none">{{ t('strategy.parts.notKnown') }}</span>
     </div>
     <SaidLines :said="reasons" class="fact__why" />
-    <StandingChip v-if="fact?.standing" :standing="fact.standing" />
+    <StandingChip v-if="fact?.standing && !(isUnknown && fact.standing === 'unknown')" :standing="fact.standing" />
     <FreshNote v-if="fact?.as_of || fact?.stale" :as-of="fact.as_of" :stale="fact.stale" />
     <span v-if="known" class="fact__known">{{ t('strategy.parts.coverage.says', { share: known }) }}</span>
   </div>

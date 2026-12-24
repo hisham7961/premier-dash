@@ -13,5 +13,10 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <StatusChip :tone="TONES[standing] ?? 'neutral'" :label="t(`strategy.parts.standing.${standing}`)" />
+  <StatusChip class="standing" :tone="TONES[standing] ?? 'neutral'" :label="t(`strategy.parts.standing.${standing}`)" />
 </template>
+
+<style scoped>
+/* A sentence more than a word, in cells as narrow as a column of a comparison. */
+.standing.chip { max-width: 100%; border-radius: 12px; white-space: normal; }
+</style>

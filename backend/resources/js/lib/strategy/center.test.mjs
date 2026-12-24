@@ -65,3 +65,14 @@ test('what somebody may not open is not in their navigation, and without a page 
     assert.equal(strategyPageAt(page.to)?.id, page.id);
     assert.equal(strategyPageAt('/sales') ?? null, null);
 });
+
+test('the document of the navigation names every page of the map at the address it has', () => {
+    const document = readFileSync(new URL('../../../../../docs/v5/NAVIGATION_AND_PARITY.md', import.meta.url), 'utf8');
+    const written = [...document.matchAll(/^\|[^|]*\|[^|]+\| `(\/strategy[^`]*)` \|/gm)].map(([, to]) => to);
+    const addressOf = (key) => (key === 'tower' ? '/strategy' : `/strategy/${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`);
+
+    assert.deepEqual(written, Object.values(SITEMAP).flat().map(addressOf));
+    for (const { key, to, group } of EVERY_PAGE.filter(({ group: named }) => named !== undefined)) {
+        if (SITEMAP[group].includes(key)) assert.equal(to, addressOf(key));
+    }
+});

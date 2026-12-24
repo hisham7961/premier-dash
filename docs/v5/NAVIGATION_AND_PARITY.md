@@ -16,15 +16,73 @@ otherwise is said where it differs.
 - **Work that lives elsewhere.** Legal work stays in the legal center, and orders, products, invoices and
   payments open where they always did. The center leads there and does not repeat them.
 
-| Group | Pages, in their order |
-|---|---|
-| Overview | Control tower, Portfolio, Health, Coverage, Daily briefing |
-| Our business and brands | Onboarding, Knowledge, Digital assets, Brands |
-| Market intelligence | Research, Expansion, Markets, Gaps, Competitors, Comparisons, Changes, Presence, Channels, Reputation, Brand score, Watchlists |
-| Opportunities and strategy | Pipeline, Papers, Partners, Plans, Objectives, Initiatives, Analyses |
-| Business Autopilot | Guardians, Incidents, Forecasts, Remediation |
-| Executive management | War room, Decisions, Executive office, Briefings, Accountability |
-| AI and administration | Workspace, Strategic officer, Sources, Budget, Settings and permissions |
+| Group | Page | Address | What it answers |
+|---|---|---|---|
+| Overview | Control tower | `/strategy` | What needs attention today, over everything the reader may see |
+|  | Portfolio | `/strategy/portfolio` | The companies beside one another |
+|  | Health | `/strategy/health` | How sound the business is, and what that is made of |
+|  | Coverage | `/strategy/coverage` | What is known, what is missing and what has gone out of date |
+|  | Daily briefing | `/strategy/briefing` | What is new since yesterday |
+| Our business and brands | Onboarding | `/strategy/onboarding` | What the center still has to be told, and the questions for it |
+|  | Knowledge | `/strategy/knowledge` | What is known about the company, each statement with what it rests on |
+|  | Digital assets | `/strategy/assets` | Our sites, shops and accounts, and whether they are ours for certain |
+|  | Brands | `/strategy/brands` | Our brands and what each stands for |
+| Market intelligence | Research | `/strategy/research` | Questions put to public sources, and what came of them |
+|  | Expansion | `/strategy/expansion` | Places and activities that could be entered, with what the legal center says of them |
+|  | Markets | `/strategy/markets` | A country, a category and its demand |
+|  | Gaps | `/strategy/gaps` | What a market asks for and nobody offers |
+|  | Competitors | `/strategy/competitors` | Who competes with us, and in what |
+|  | Comparisons | `/strategy/comparisons` | Us and them, side by side |
+|  | Changes | `/strategy/changes` | What changed at them, and when it was seen |
+|  | Presence | `/strategy/presence` | How we and they show up in public |
+|  | Channels | `/strategy/channels` | Where is sold and spoken |
+|  | Reputation | `/strategy/reputation` | What is said in public |
+|  | Brand score | `/strategy/brand-score` | The score of a brand and its parts |
+|  | Watchlists | `/strategy/watchlists` | What is looked at again, and how often |
+| Opportunities and strategy | Pipeline | `/strategy/pipeline` | Opportunities and the step each is at |
+|  | Papers | `/strategy/papers` | The study behind an opportunity |
+|  | Partners | `/strategy/partners` | Whom it could be done with |
+|  | Plans | `/strategy/plans` | Strategies and their versions |
+|  | Objectives | `/strategy/objectives` | What is to be reached, and how far it is |
+|  | Initiatives | `/strategy/initiatives` | The work that leads there |
+|  | Analyses | `/strategy/analyses` | The analyses a plan rests on |
+| Business Autopilot | Guardians | `/strategy/guardians` | What is watched, and by which rule |
+|  | Incidents | `/strategy/incidents` | What was found, and what was done about it |
+|  | Forecasts | `/strategy/forecasts` | What is expected, within which bounds |
+|  | Remediation | `/strategy/remediation` | Repairs that are proposed, approved and checked |
+| Executive management | War room | `/strategy/war-room` | One matter in view of everybody it concerns |
+|  | Decisions | `/strategy/decisions` | What waits for a decision, and what was decided |
+|  | Executive office | `/strategy/office` | Tasks, meetings and follow-up |
+|  | Briefings | `/strategy/briefings` | Briefings that were written, by day and week |
+|  | Accountability | `/strategy/accountability` | Who took on what, and what became of it |
+| AI and administration | Workspace | `/strategy/workspace` | Conversations about the center |
+|  | Strategic officer | `/strategy/officer` | What the strategic officer found and proposes |
+|  | Sources | `/strategy/sources` | The public pages that are read, and by which rules |
+|  | Budget | `/strategy/budget` | What research may cost, and what it did |
+|  | Settings and permissions | `/strategy/settings` | Whether the center is on, for whom, and by which figures |
+
+A record stands behind its page and under its address, such as `/strategy/brands/12`. A page is in the
+navigation once its piece lists it; until then its address leads to the first page the reader may open. Pages
+with a place here have exactly this address, and `lib/strategy/center.test.mjs` holds this table to the map.
+
+## What every page has around it
+
+- **Above it.** The company and the days in view, the filters the page takes, and the saved views.
+- **On it.** Its answer first and the detail under it. Every figure says its days, where it comes from and as
+  of when. What is not known is said to be, and is never shown as nought.
+- **Beside a statement.** Whether it is on record, stated, seen in public, estimated or not known; how
+  confident it is and why; and what it rests on, for and against, in a sheet of its own.
+- **Beside a score.** Its parts and their weights, how much of what counts is known, and what stands in the way
+  even when the score is high.
+- **Beside a chart.** Its unit and days, a sentence saying what it shows, the same figures as a list, and how
+  to read it, folded.
+- **Lists.** Search, filters and pages are answered by the server and stand in the address.
+- **An act.** Who may not do something is told why. An act that needs approval asks for it in the approvals
+  there are already, and is carried out only after them.
+- **Waiting, empty, withheld, offline, failed, out of date.** Each is said in the same words on every page, and
+  one part of a page that fails leaves the others standing.
+
+The parts are those of `backend/resources/js/components/strategy/`; what each takes is in the README there.
 
 ## What is in view
 

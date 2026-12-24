@@ -51,7 +51,7 @@ const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric })
 .law__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .law h3 { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
 .law p { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--text); }
-.law ul { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.9; color: var(--text); }
+.law ul { margin: 0; padding-inline-start: 18px; list-style: disc; font-size: 14px; line-height: 1.9; color: var(--text); }
 .law dl { margin: 0; font-size: 14px; }
 .law dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-block: 6px; border-block-end: 1px solid var(--border); }
 .law dt { color: var(--text-muted); }

@@ -58,6 +58,7 @@ const columns = computed(() => [
   <div class="steps">
     <p :id="caption" class="steps__up">{{ up }}</p>
     <table class="steps__grid" :aria-label="word('cell', { up, across })">
+      <colgroup><col class="steps__names"><col v-for="step in acrossSteps" :key="step"></colgroup>
       <thead class="sr-only">
         <tr><td /><th v-for="step in acrossSteps" :key="step" scope="col">{{ step }}</th></tr>
       </thead>
@@ -78,7 +79,7 @@ const columns = computed(() => [
       <p role="status">{{ word('cell', placeOf(chosen.up, chosen.across)) }}</p>
       <UiButton size="sm" @click="chosen = null">{{ word('showAll') }}</UiButton>
     </div>
-    <DataTable :columns="columns" :rows="listed" :most="8" :row-to="(row) => row.to ?? null" />
+    <DataTable :columns="columns" :rows="listed" :most="6" :row-to="(row) => row.to ?? null" />
   </div>
 </template>
 
@@ -86,11 +87,11 @@ const columns = computed(() => [
 .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .steps__up { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .steps__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-size: 13px; color: var(--text-muted); }
-.steps__grid tbody th { width: 6.5rem; padding-inline-end: 8px; font-weight: 600; text-align: start; color: var(--text); overflow-wrap: anywhere; }
+.steps__grid tbody th { padding-inline-end: 8px; font-weight: 600; text-align: start; color: var(--text); overflow-wrap: break-word; }
 .steps__grid tbody td { height: 48px; padding: 0; border-radius: var(--radius-sm); }
 .steps__grid tfoot td { padding: 2px; line-height: 1.4; text-align: center; vertical-align: top; }
 .steps__grid tfoot .steps__across { font-weight: 600; }
-.steps__grid tr > :first-child { width: 6.5rem; }
+.steps__names { width: 6.5rem; }
 .shade--0 { background: var(--surface-sunken); }
 .shade--1 { background: var(--heat-1); }
 .shade--2 { background: var(--heat-2); }
@@ -102,6 +103,7 @@ const columns = computed(() => [
 .steps__chosen p { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
 @media (max-width: 480px) {
     .steps__grid { border-spacing: 2px; font-size: 12px; }
-    .steps__grid tr > :first-child, .steps__grid tbody th { width: 4.25rem; }
+    .steps__names { width: 4.25rem; }
+    .steps__grid tbody th { padding: 0; padding-inline-end: 4px; }
 }
 </style>

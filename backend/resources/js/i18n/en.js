@@ -16790,7 +16790,7 @@ export default {
         // The way back for somebody whose role has no dashboard.
         start: 'Your start page',
         offTitle: 'Not turned on',
-        offBody: 'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
+        offBody: 'This part is not turned on here. What was recorded in it is kept, and somebody who manages its settings can turn it on.',
         emptyTitle: 'Nothing here yet',
         // Nobody can answer yet. Not empty, which says there is nothing.
         unknownTitle: 'Not known yet',
