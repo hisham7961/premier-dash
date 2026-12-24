@@ -6,6 +6,7 @@ namespace Tests\Feature\Strategy\Planning;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\TowerAsk;
@@ -17,6 +18,7 @@ use App\Domain\Strategy\Planning\ReviewsPlansWeekly;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
+use App\Models\Budget;
 use App\Models\StrategyParty;
 use App\Models\StrategyPlan;
 use App\Models\User;
@@ -197,6 +199,20 @@ final class WhatPlansTellTest extends TestCase
         $few = $this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]);
         $this->say('GET', 'plan-material', by: $few)->assertOk()->assertJsonPath('data.figures', [])->assertJsonPath('data.budgets', []);
         $this->say('GET', 'plan-evidence')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    #[Test]
+    public function a_budget_a_plan_may_rest_on_is_offered_with_its_amount_and_its_currency(): void
+    {
+        $behind = (int) $this->books['ours']->id;
+        $budget = Budget::query()->create([
+            'company_id' => $behind, 'measure' => 'operating_expenses', 'scope' => BudgetScope::COMPANY, 'member_key' => (string) $behind,
+            'period_type' => 'month', 'period_start' => '2027-06-01', 'period_end' => '2027-06-30', 'amount' => '9000.000', 'currency_code' => 'KWD',
+        ]);
+
+        $offered = $this->say('GET', 'plan-material', by: $this->owner)->assertOk()->json('data.budgets');
+        $this->assertSame([[(int) $budget->id, 'KWD']], array_map(static fn (array $one): array => [$one['id'], $one['currency']], $offered));
+        $this->assertEqualsWithDelta(9000, (float) $offered[0]['amount'], 0.001);
     }
 
     #[Test]
