@@ -127,7 +127,7 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
         $today = $this->clock->today($company)->toDateString();
         $asked = $this->asked($company);
         $needs = $asked->map(static fn (StrategyCapitalOption $one) => OptionInFigures::of($one)->need);
-        $currencies = $asked->map(static fn (StrategyCapitalOption $one): ?string => $one->plan['currency'] ?? $one->currency)->unique()->values();
+        $currencies = $asked->map(static fn (StrategyCapitalOption $one): ?string => isset($one->plan['currency']) ? strtoupper($one->plan['currency']) : $one->currency)->unique()->values();
         $title = Said::of('strategy_group.capital.asked_for');
         $fact = static fn (?Figure $figure, ?Said $why): PortfolioFact => new PortfolioFact('group.capital_asked', $title, $figure, whyNone: $why, asOf: $today, link: self::OPTIONS);
 

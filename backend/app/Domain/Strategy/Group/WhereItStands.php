@@ -7,6 +7,7 @@ namespace App\Domain\Strategy\Group;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Support\Reading\Folded;
 use App\Models\LegalEntity;
+use Illuminate\Support\Str;
 
 /** The markets, activities and kinds of business a company names, as far as its reader may see its profile. */
 final class WhereItStands
@@ -28,7 +29,7 @@ final class WhereItStands
     /** Two ways to write one name are one name. */
     public static function fold(string $name): string
     {
-        return Folded::text($name);
+        return Str::lower(Str::squish(Folded::text($name)));
     }
 
     /** @return list<string> */

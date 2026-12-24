@@ -19,8 +19,8 @@ final class GroupDaysRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'from' => ['sometimes', 'required_with:to', 'date_format:Y-m-d', 'after_or_equal:2000-01-01'],
-            'to' => ['sometimes', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.($this->date('from', 'Y-m-d')?->addDays(self::LONGEST)->toDateString() ?? '2100-01-01')],
+            'from' => ['required_with:to', 'date_format:Y-m-d', 'after_or_equal:2000-01-01'],
+            'to' => ['required_with:from', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.($this->date('from', 'Y-m-d')?->addDays(self::LONGEST)->toDateString() ?? '2100-01-01')],
             'figure' => ['sometimes', Rule::in(Performance::AHEAD)],
             'months' => ['sometimes', 'integer', 'min:1', 'max:12'],
         ];

@@ -58,7 +58,7 @@ final readonly class Comparison
             'order' => array_map(static fn (array $row): array => [
                 'option_id' => (int) $row['option']->id, 'company_id' => (int) $row['option']->legal_entity_id, 'version' => $row['option']->version, 'digest' => $row['option']->digest, 'title' => $row['option']->title,
                 'state' => $row['laid']->state, 'place' => $row['laid']->place, 'because' => $row['laid']->because,
-                'need' => $row['laid']->need->money()?->toDecimalString(), 'score' => $row['score']->value, 'coverage' => $row['score']->coverage,
+                'need' => $row['laid']->need->decimal(), 'score' => $row['score']->value, 'coverage' => $row['score']->coverage,
             ], $worked['rows']),
         ], $worked['needs']];
     }

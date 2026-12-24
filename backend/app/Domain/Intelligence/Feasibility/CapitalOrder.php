@@ -31,7 +31,7 @@ final readonly class CapitalOrder
      */
     public function lay(array $asks, string $currency, ?Money $available, DateTimeInterface $ratesOn): array
     {
-        $waiting = array_column($asks, null, 'key');
+        $waiting = $all = array_column($asks, null, 'key');
         $left = $worst = $available;
         $states = $laid = [];
 
@@ -42,7 +42,7 @@ final readonly class CapitalOrder
             unset($waiting[$next->key]);
 
             $need = $this->in($currency, $next->need, $next->companyId, $ratesOn);
-            [$state, $because] = $isStuck ? self::whyItWaits($next, $waiting, $states) : self::whyNot($next, $states);
+            [$state, $because] = $isStuck ? self::whyItWaits($next, $all, $states) : self::whyNot($next, $states);
             $state ??= match (true) {
                 ! $need->isAvailable() => LaidCapital::NOT_KNOWN,
                 $left !== null && $need->money()->compareTo($left) > 0 => LaidCapital::TOO_MUCH,
@@ -152,11 +152,11 @@ final readonly class CapitalOrder
     }
 
     /**
-     * @param  array<int, CapitalAsk>  $waiting
+     * @param  array<int, CapitalAsk>  $all
      * @param  array<int, string>  $states
      * @return array{0: string, 1: list<int>}
      */
-    private static function whyItWaits(CapitalAsk $one, array $waiting, array $states): array
+    private static function whyItWaits(CapitalAsk $one, array $all, array $states): array
     {
         if ($one->isBlocked) {
             return [LaidCapital::BLOCKED, []];
@@ -175,7 +175,7 @@ final readonly class CapitalOrder
 
             if (! isset($seen[$key])) {
                 $seen[$key] = true;
-                $ahead = [...$ahead, ...$waiting[$key]->after ?? []];
+                $ahead = [...$ahead, ...array_filter($all[$key]->after ?? [], static fn (int $its): bool => ! self::isThere($its, $states))];
             }
         }
 

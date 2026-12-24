@@ -71,7 +71,7 @@ final readonly class GroupDesk
             }
 
             $record = StrategyGroupView::query()->create([
-                ...$of, 'kind' => $kind, 'name' => $name, 'language' => $language, 'state' => StrategyGroupView::BEGINS[$kind], 'content' => $content,
+                ...$of, 'kind' => $kind, 'name' => $name, 'language' => $language, 'state' => StrategyGroupView::BEGINS[$kind], 'version' => 1, 'content' => $content,
                 'companies_count' => $companies->count(), 'needs' => self::needs($kind),
             ]);
 
@@ -180,7 +180,7 @@ final readonly class GroupDesk
     /** @return Collection<int, LegalEntity> */
     public static function companiesOf(StrategyGroupView $record): Collection
     {
-        return $record->members()->with('legalEntity')->get()->pluck('legalEntity')->values();
+        return LegalEntity::query()->whereKey($record->members()->pluck('legal_entity_id'))->orderBy('id')->get();
     }
 
     /**

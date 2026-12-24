@@ -41,7 +41,7 @@ final class CapitalOptionsController extends Controller
     {
         [$option, $problems] = $this->desk->write($this->knowledge->of($entity), $request->said(), $request->user(), $request->validated('request_key'));
 
-        return $option === null ? Refusal::because($problems, 'strategy_group') : response()->json(['data' => GroupAnswer::wholeOption($option, $request->user(), $this->evidence)], $option->version === 1 ? 201 : 200);
+        return $option === null ? Refusal::because($problems, 'strategy_group') : response()->json(['data' => GroupAnswer::wholeOption($option, $request->user(), $this->evidence)], $option->wasRecentlyCreated ? 201 : 200);
     }
 
     public function show(Request $request, LegalEntity $entity, StrategyCapitalOption $option): JsonResponse

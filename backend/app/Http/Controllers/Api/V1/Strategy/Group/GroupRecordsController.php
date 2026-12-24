@@ -63,7 +63,7 @@ final class GroupRecordsController extends Controller
 
         [$record, $problems] = $this->desk->open($kind, $companies, $request->validated('name'), $request->validated('language'), $request->content(), $request->user(), $request->validated('request_key'));
 
-        return $record === null ? Refusal::because($problems, 'strategy_group') : response()->json(['data' => $this->whole($record, $request->user()), 'scope' => GroupAnswer::scope($this->group)], $record->version === 1 && $record->created_at->gt(now()->subSeconds(5)) ? 201 : 200);
+        return $record === null ? Refusal::because($problems, 'strategy_group') : response()->json(['data' => $this->whole($record, $request->user()), 'scope' => GroupAnswer::scope($this->group)], $record->wasRecentlyCreated ? 201 : 200);
     }
 
     public function show(Request $request, StrategyGroupView $record): JsonResponse
