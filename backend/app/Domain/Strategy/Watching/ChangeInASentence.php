@@ -50,6 +50,12 @@ final class ChangeInASentence
             ? ['code' => $value, 'en' => (string) __('strategy_look.availability.'.$value, locale: 'en'), 'ar' => (string) __('strategy_look.availability.'.$value, locale: 'ar')] : null;
     }
 
+    /** How many decimals an amount is written with, or null where it is none. */
+    public static function decimals(?string $value, ?string $currency): ?int
+    {
+        return $value === null || $currency === null ? null : strlen((string) substr((string) strrchr(self::amount($value, $currency), '.'), 1));
+    }
+
     /** With the decimals its currency is written with, and never fewer than the page gave. */
     private static function amount(?string $value, ?string $currency): string
     {

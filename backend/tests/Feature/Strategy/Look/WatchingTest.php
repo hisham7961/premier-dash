@@ -300,7 +300,7 @@ final class WatchingTest extends TestCase
         $this->visit($item);
         $this->artisan('notifications:evaluate --type='.NotificationTypes::STRATEGY_WATCH_CHANGE)->assertSuccessful();
         $this->artisan('notifications:evaluate --type='.NotificationTypes::STRATEGY_WATCH_CHANGE)->assertSuccessful();
-        $this->assertSame(['Velvet Lipstick went from 4.7 to 2.35 KWD, down 50%. Other changes: 1.'], $tell());
+        $this->assertSame(['Velvet Lipstick went from 4.700 to 2.350 KWD, down 50%. Other changes: 1.'], $tell());
     }
 
     /** @param  array<string, string>  $prices */

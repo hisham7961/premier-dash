@@ -113,7 +113,7 @@ final class LookView
     {
         return array_map(static fn (array $one): array => [
             ...$one, 'what' => self::attribute($one['what']), 'state' => self::said('claims', $one['state']),
-            'values' => array_map(static fn (array $value): array => [...$value, 'said' => ChangeInASentence::wordFor((string) $one['what'], $value['value'] === null ? null : (string) $value['value']), 'sources' => array_map(static fn (array $source): array => [...$source, 'kind' => ResearchView::said('kinds', $source['kind'])], $value['sources'])], $one['values']),
+            'values' => array_map(static fn (array $value): array => [...$value, 'said' => ChangeInASentence::wordFor((string) $one['what'], $value['value'] === null ? null : (string) $value['value']), 'decimals' => ChangeInASentence::decimals($value['value'] === null ? null : (string) $value['value'], $value['currency']), 'sources' => array_map(static fn (array $source): array => [...$source, 'kind' => ResearchView::said('kinds', $source['kind'])], $value['sources'])], $one['values']),
         ], $claims);
     }
 
@@ -189,7 +189,7 @@ final class LookView
 
         return match ($one->way) {
             StrategyWatchItem::PAGE => ['title' => $value['title'], 'unclear' => $value['unclear'], 'facts' => array_map(static fn (array $fact): array => [
-                'attribute' => self::attribute($fact['what']), 'about' => $fact['about'], 'value' => $fact['value'], 'said' => ChangeInASentence::wordFor((string) $fact['what'], $fact['value'] === null ? null : (string) $fact['value']), 'unit' => $fact['unit'], 'currency' => $fact['currency'], 'place' => $fact['place'], 'valid_until' => $fact['until'],
+                'attribute' => self::attribute($fact['what']), 'about' => $fact['about'], 'value' => $fact['value'], 'said' => ChangeInASentence::wordFor((string) $fact['what'], $fact['value'] === null ? null : (string) $fact['value']), 'decimals' => ChangeInASentence::decimals($fact['value'] === null ? null : (string) $fact['value'], $fact['currency']), 'unit' => $fact['unit'], 'currency' => $fact['currency'], 'place' => $fact['place'], 'valid_until' => $fact['until'],
                 'published_on' => $fact['published'], 'doubts' => ResearchView::all('doubts', $fact['doubts']),
             ], array_values($value['facts']))],
             StrategyWatchItem::SEARCH => ['found' => $value['found'], 'new' => $value['new'], 'read' => $value['read'], 'pages' => array_slice(array_values($value['addresses']), 0, 30)],
@@ -202,7 +202,7 @@ final class LookView
     {
         return [
             'id' => (int) $one->id, 'item_id' => (int) $one->strategy_watch_item_id, 'item' => $one->relationLoaded('item') ? $one->item?->name : null, 'watched' => $one->relationLoaded('item') ? self::said('watched', $one->item?->kind) : null, 'kind' => self::said('change_kinds', $one->kind), 'weight' => self::said('weights', $one->weight),
-            'said' => ChangeInASentence::of($one), 'about' => $one->about, 'before' => $one->before, 'now' => $one->now, 'unit' => $one->unit, 'currency' => $one->currency, 'place' => $one->place, 'percent' => $one->percent, 'how_many' => $one->how_many, 'names' => $one->names,
+            'said' => ChangeInASentence::of($one), 'about' => $one->about, 'before' => $one->before, 'now' => $one->now, 'unit' => $one->unit, 'currency' => $one->currency, 'decimals' => ChangeInASentence::decimals($one->now ?? $one->before, $one->currency), 'place' => $one->place, 'percent' => $one->percent, 'how_many' => $one->how_many, 'names' => $one->names,
             'doubts' => ResearchView::all('doubts', $one->doubts), 'happened_on' => $one->happened_on?->toDateString(), 'published_on' => $one->published_on?->toDateString(), 'seen_before_at' => $one->seen_before_at?->toIso8601String(), 'observed_at' => $one->observed_at->toIso8601String(), 'address' => $address,
         ];
     }

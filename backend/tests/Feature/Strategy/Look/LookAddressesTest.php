@@ -76,7 +76,7 @@ final class LookAddressesTest extends TestCase
         $list = $this->postJson($this->at('watchlists'), self::LIST)->assertCreated()->json('data.id');
         $item = $this->postJson($this->at("watchlists/{$list}/items"), ['kind' => 'site', 'name' => 'Lamia', 'address' => 'https://shop.example.test/'])->assertCreated()->json('data.id');
         $this->postJson($this->at("watched/{$item}/look"))->assertStatus(202);
-        $this->getJson($this->at('watched/'.$item))->assertOk()->assertJsonPath('data.visits', 1)->assertJsonPath('data.stands.code', 'fresh')->assertJsonFragment(['about' => 'Lipstick', 'value' => '5']);
+        $this->getJson($this->at('watched/'.$item))->assertOk()->assertJsonPath('data.visits', 1)->assertJsonPath('data.stands.code', 'fresh')->assertJsonFragment(['about' => 'Lipstick', 'value' => '5'])->assertJsonFragment(['decimals' => 3]);
 
         $this->turnFor($this->ours, false);
         LookAgain::dispatchSync((int) $this->ours->id, $item, (int) $this->owner->id);
