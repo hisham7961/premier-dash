@@ -7,14 +7,31 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../widgets/primitives.dart';
+import 'facts.dart';
 
-/// One line of a comparison. Null where it is not known for this one, which is said.
-typedef ComparedLine = ({String label, Widget? value});
+/// One line of a comparison.
+class ComparedLine {
+  const ComparedLine(this.label, {this.value, this.note});
+
+  /// A fact as [FactValue] takes it. It says itself that there is none, and why.
+  ComparedLine.fact(this.label, Map<String, dynamic>? fact, {this.note}) : value = FactValue(fact);
+
+  final String label;
+
+  /// Null where it is not known for this one, which is said.
+  final Widget? value;
+
+  /// That it does not mean the same for all of them, for instance.
+  final String? note;
+}
 
 class Compared {
-  const Compared({required this.title, required this.lines, this.note, this.onTap});
+  const Compared({required this.title, required this.lines, this.subtitle, this.note, this.onTap});
 
   final String title;
+
+  /// Under its name, before what is compared.
+  final String? subtitle;
 
   /// The same labels in the same order on every one.
   final List<ComparedLine> lines;
@@ -49,6 +66,13 @@ class _CompareCardsState extends State<CompareCards> {
   void dispose() {
     _scroll.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(CompareCards old) {
+    super.didUpdateWidget(old);
+    // One that was looked at last can be gone.
+    if (_at >= widget.items.length) _at = widget.items.isEmpty ? 0 : widget.items.length - 1;
   }
 
   void _go(int to) {
@@ -140,10 +164,20 @@ class _CompareCardsState extends State<CompareCards> {
             spacing: 10,
             children: [
               Text(isolated(item.title), style: Theme.of(context).textTheme.titleMedium),
+              if (item.subtitle case final words?) ProseText(words, style: small),
               for (final line in item.lines)
-                FigureRow(
-                  start: Text(line.label, style: small),
-                  end: line.value ?? Text(strings('strategy.parts.chart.notKnown'), style: small),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 2,
+                  children: [
+                    FigureRow(
+                      start: Text(line.label, style: small),
+                      end:
+                          line.value ??
+                          Text(strings('strategy.parts.chart.notKnown'), style: small),
+                    ),
+                    if (line.note case final words?) ProseText(words, style: small),
+                  ],
                 ),
               ?item.note,
             ],

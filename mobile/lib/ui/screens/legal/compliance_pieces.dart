@@ -132,10 +132,7 @@ class ComplianceDesk {
     return answer;
   }
 
-  void settled(BuildContext context, [String? words]) {
-    sayDone(context, words ?? Strings.of(context)('legal.compliance.saved'));
-    SectionedPage.refresh(context);
-  }
+  void settled(BuildContext context, [String? words]) => settledOn(context, words);
 
   /// Fetches a file of this entity and hands it to the phone's own sheet, to open or to keep. The
   /// copy on this phone goes with the session.
@@ -245,12 +242,16 @@ Future<PageAct?> _chosenOf(BuildContext context, List<PageAct> acts) async {
   return chosen == null || !context.mounted ? null : acts[chosen];
 }
 
+/// Says that something was done, and asks the page's questions again.
+void settledOn(BuildContext context, [String? words]) {
+  sayDone(context, words ?? Strings.of(context)('legal.compliance.saved'));
+  SectionedPage.refresh(context);
+}
+
 /// What may be done about one thing: the likeliest as a button and the rest behind one word, so
 /// that a page is not a wall of buttons.
 class ActBar extends StatefulWidget {
-  const ActBar(this.desk, {super.key, this.first, this.others = const [], this.firm = true});
-
-  final ComplianceDesk desk;
+  const ActBar({super.key, this.first, this.others = const [], this.firm = true});
 
   /// It speaks for the page. One of many like it, a row's own, is quieter.
   final bool firm;
@@ -271,7 +272,7 @@ class _ActBarState extends State<ActBar> with Acts {
     Object? said;
     final done = await act(() async => said = await chosen.press!(context));
     if (done && chosen.changes && mounted) {
-      widget.desk.settled(context, said is String ? said! as String : null);
+      settledOn(context, said is String ? said! as String : null);
     }
   }
 

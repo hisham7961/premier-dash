@@ -4,16 +4,75 @@
 /// picture and then the list.
 library;
 
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
+import '../../legal/compliance_pieces.dart' show FewRows;
+import 'said.dart';
 
-/// One thing in a [ScatterField], with its place on both axes in percent or points of a hundred. A value
-/// that is not known is null: the thing is listed and has no point.
-typedef ScatterPoint = ({String name, num? across, num? up, VoidCallback? onTap});
+/// One thing in a [ScatterField], with its place on both axes. A value that is not known is null: the
+/// thing is listed and has no point, because a nought would put it in a corner nobody measured.
+class ScatterPoint {
+  const ScatterPoint({
+    required this.name,
+    required this.across,
+    required this.up,
+    this.group,
+    this.onTap,
+  });
+
+  final String name;
+
+  /// A number or its text, as the server sends it.
+  final Object? across;
+  final Object? up;
+
+  /// The key of the [ScatterGroup] it belongs to.
+  final String? group;
+  final VoidCallback? onTap;
+
+  bool get _isPlaced => shareOf(across) != null && shareOf(up) != null;
+}
+
+/// What an axis stands for and how far it runs. Where no end is said it runs as far as the values do.
+class ScatterAxis {
+  const ScatterAxis(
+    this.label, {
+    this.isPercent = false,
+    this.min,
+    this.max,
+    this.line,
+    this.lineLabel,
+  });
+
+  final String label;
+  final bool isPercent;
+  final num? min;
+  final num? max;
+
+  /// A line across the picture to read the points against, and what it is.
+  final num? line;
+  final String? lineLabel;
+
+  /// Both ends, so that every value lies between them.
+  (double, double) _ends(Iterable<num> values) {
+    final all = [...values, ?line];
+    var low = [?min ?? (isPercent ? 0 : null), ...all].reduce(math.min).toDouble();
+    var high = [?max, ...all].reduce(math.max).toDouble();
+    if (low == high) (low, high) = (low - 1, high + 1);
+
+    return (low, high);
+  }
+}
+
+/// Those that belong together, told apart by their shape as well as by their colour.
+typedef ScatterGroup = ({String key, String label});
 
 class ScatterField extends StatelessWidget {
   const ScatterField({
@@ -21,6 +80,7 @@ class ScatterField extends StatelessWidget {
     required this.points,
     required this.across,
     required this.up,
+    this.groups = const [],
     this.sentence,
   });
 
@@ -28,10 +88,11 @@ class ScatterField extends StatelessWidget {
   static const mostDrawn = 24;
 
   final List<ScatterPoint> points;
+  final ScatterAxis across;
+  final ScatterAxis up;
 
-  /// What the axes stand for.
-  final String across;
-  final String up;
+  /// Three at the most, in a lasting order: a filter that leaves one out changes no colour.
+  final List<ScatterGroup> groups;
 
   /// What the picture shows, for whoever cannot see it. How many there are and the axes otherwise.
   final String? sentence;
@@ -42,31 +103,62 @@ class ScatterField extends StatelessWidget {
     final colors = PremierColors.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
     final formats = Formats(strings.locale.languageCode);
-    final known = [
-      for (final point in points)
-        if (point.across != null && point.up != null) point,
-    ];
-    final unplaced = [
-      for (final point in points)
-        if (point.across == null || point.up == null) point,
-    ];
-    final drawn = known.take(mostDrawn).toList();
-    String value(num? value) =>
-        value == null ? strings('strategy.parts.chart.notKnown') : formats.count(value);
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings('strategy.parts.chart.$key', args);
+
+    final placed = points.where((point) => point._isPlaced).toList();
+    final without = points.where((point) => !point._isPlaced).toList();
+    final drawn = placed.take(mostDrawn).toList();
+    String written(Object? value, ScatterAxis axis) =>
+        valueText(strings, value, axis.isPercent ? 'percent' : null) ?? t('notKnown');
+
+    final acrossEnds = drawn.isEmpty
+        ? (0.0, 1.0)
+        : across._ends([for (final one in drawn) shareOf(one.across)!]);
+    final upEnds = drawn.isEmpty
+        ? (0.0, 1.0)
+        : up._ends([for (final one in drawn) shareOf(one.up)!]);
+    double share(num value, (double, double) ends) => (value - ends.$1) / (ends.$2 - ends.$1);
+    // The axis says how far it runs, because nothing else on the picture does.
+    String runs(ScatterAxis axis, (double, double) ends) =>
+        '${axis.label}: ${strings('strategy.parts.figure.between', {'from': written(ends.$1, axis), 'to': written(ends.$2, axis)})}';
+    final inks = [colors.brand, colors.warning, colors.info];
+    int groupOf(ScatterPoint point) =>
+        groups.indexWhere((group) => group.key == point.group).clamp(0, inks.length - 1);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (drawn.isNotEmpty) ...[
-          Text(up, style: small),
+        if (drawn.isEmpty)
+          ProseText(t('nothing'), style: small)
+        else ...[
+          if (groups.length > 1) ...[
+            Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              children: [
+                for (final (index, group) in groups.take(inks.length).indexed)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      _Mark(shape: index, color: inks[index]),
+                      Flexible(child: Text(group.label, style: small)),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+          Text(runs(up, upEnds), style: small),
           const SizedBox(height: 4),
           Semantics(
             label:
                 sentence ??
-                strings('strategy.parts.chart.scatterSays', {
-                  'count': formats.count(drawn.length),
-                  'across': across,
-                  'up': up,
+                t('scatterSays', {
+                  'count': formats.count(points.length),
+                  'across': across.label,
+                  'up': up.label,
                 }),
             child: ExcludeSemantics(
               child: SizedBox(
@@ -74,50 +166,118 @@ class ScatterField extends StatelessWidget {
                 child: CustomPaint(
                   size: Size.infinite,
                   painter: _Field(
-                    at: [for (final one in drawn) (_share(one.across!), _share(one.up!))],
-                    dot: colors.brand,
+                    at: [
+                      for (final one in drawn)
+                        (
+                          share(shareOf(one.across)!, acrossEnds),
+                          share(shareOf(one.up)!, upEnds),
+                          groupOf(one),
+                        ),
+                    ],
+                    lineAcross: across.line == null ? null : share(across.line!, acrossEnds),
+                    lineUp: up.line == null ? null : share(up.line!, upEnds),
+                    inks: inks,
                     ink: Theme.of(context).colorScheme.surface,
                     guide: colors.subtle,
-                    rightToLeft: Directionality.of(context) == TextDirection.rtl,
+                    mark: colors.muted,
                   ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 4),
-          Text(across, style: small, textAlign: TextAlign.end),
-          const SizedBox(height: 8),
-        ],
-        for (final (index, point) in [...known, ...unplaced].indexed) ...[
-          if (index > 0) const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: index < drawn.length ? _Number(index + 1) : null,
-            title: Text(isolated(point.name)),
-            subtitle: Text(
-              '$across: ${value(point.across)}\n$up: ${value(point.up)}',
+          Text(runs(across, acrossEnds), style: small),
+          for (final axis in [across, up])
+            if (axis.line != null && axis.lineLabel != null)
+              Text('${axis.lineLabel}: ${written(axis.line, axis)}', style: small),
+          if (placed.length > drawn.length)
+            ProseText(t('drawn', {'n': formats.count(drawn.length)}), style: small),
+          if (without.isNotEmpty)
+            ProseText(
+              strings.plural('strategy.parts.chart.unplaced', without.length),
               style: small,
             ),
-            onTap: point.onTap,
-          ),
         ],
+        const SizedBox(height: 8),
+        FewRows([
+          for (final (index, point) in [...placed, ...without].indexed)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              // One that is only in the list has no number, because nothing in the picture carries it.
+              leading: index < drawn.length
+                  ? _Number(index + 1, color: inks[groupOf(point)])
+                  : null,
+              title: Text(isolated(point.name)),
+              subtitle: Text(
+                [
+                  if (groups.length > 1)
+                    ?groups.where((group) => group.key == point.group).firstOrNull?.label,
+                  '${across.label}: ${written(point.across, across)}',
+                  '${up.label}: ${written(point.up, up)}',
+                ].join('\n'),
+                style: small,
+              ),
+              onTap: point.onTap,
+            ),
+        ], most: 6),
       ],
     );
   }
-
-  static double _share(num value) => (value / 100).clamp(0, 1).toDouble();
 }
+
+/// The shape of a group, as it stands in the picture.
+class _Mark extends StatelessWidget {
+  const _Mark({required this.shape, required this.color});
+
+  final int shape;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox.square(dimension: 14, child: CustomPaint(painter: _Shape(shape, color))),
+  );
+}
+
+class _Shape extends CustomPainter {
+  const _Shape(this.shape, this.color);
+
+  final int shape;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    _shapeOf(shape, size.center(Offset.zero), size.width / 2),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_Shape old) => old.shape != shape || old.color != color;
+}
+
+/// A circle, a square and a diamond: the three that hold a number.
+Path _shapeOf(int shape, Offset centre, double radius) => switch (shape) {
+  1 => Path()..addRect(Rect.fromCircle(center: centre, radius: radius * 0.88)),
+  2 =>
+    Path()..addPolygon([
+      centre - Offset(0, radius * 1.25),
+      centre + Offset(radius * 1.25, 0),
+      centre + Offset(0, radius * 1.25),
+      centre - Offset(radius * 1.25, 0),
+    ], true),
+  _ => Path()..addOval(Rect.fromCircle(center: centre, radius: radius)),
+};
 
 /// The number of a point, as it stands in the picture.
 class _Number extends StatelessWidget {
-  const _Number(this.number);
+  const _Number(this.number, {required this.color});
 
   final int number;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => CircleAvatar(
     radius: 13,
-    backgroundColor: PremierColors.of(context).brand,
+    backgroundColor: color,
     child: Text(
       '$number',
       textScaler: TextScaler.noScaling,
@@ -130,22 +290,26 @@ class _Number extends StatelessWidget {
   );
 }
 
+/// The numbers of an axis rise from left to right in every language, so this is painted the same in both.
 class _Field extends CustomPainter {
   const _Field({
     required this.at,
-    required this.dot,
+    required this.lineAcross,
+    required this.lineUp,
+    required this.inks,
     required this.ink,
     required this.guide,
-    required this.rightToLeft,
+    required this.mark,
   });
 
-  final List<(double, double)> at;
-  final Color dot;
+  /// Where each stands, as a share of the picture, and which group it is of.
+  final List<(double, double, int)> at;
+  final double? lineAcross;
+  final double? lineUp;
+  final List<Color> inks;
   final Color ink;
   final Color guide;
-
-  /// The lower end of the axis stands where a line of this language begins.
-  final bool rightToLeft;
+  final Color mark;
 
   static const _radius = 11.0;
 
@@ -161,17 +325,26 @@ class _Field extends CustomPainter {
     }
 
     final (wide, high) = (size.width - _radius * 2, size.height - _radius * 2);
+    Offset place(double across, double up) =>
+        Offset(_radius + wide * across, _radius + high * (1 - up));
+    final against = Paint()
+      ..color = mark
+      ..strokeWidth = 1.5;
+    if (lineAcross case final x?) {
+      canvas.drawLine(Offset(place(x, 0).dx, 0), Offset(place(x, 0).dx, size.height), against);
+    }
+    if (lineUp case final y?) {
+      canvas.drawLine(Offset(0, place(0, y).dy), Offset(size.width, place(0, y).dy), against);
+    }
+
     // The first of the list lies on top where two fall together.
-    for (final (index, (across, up)) in at.indexed.toList().reversed) {
-      final centre = Offset(
-        _radius + wide * (rightToLeft ? 1 - across : across),
-        _radius + high * (1 - up),
-      );
+    for (final (index, (across, up, group)) in at.indexed.toList().reversed) {
+      final centre = place(across, up);
+      final shape = _shapeOf(group, centre, _radius);
       canvas
-        ..drawCircle(centre, _radius, Paint()..color = dot)
-        ..drawCircle(
-          centre,
-          _radius,
+        ..drawPath(shape, Paint()..color = inks[group])
+        ..drawPath(
+          shape,
           Paint()
             ..color = ink
             ..style = PaintingStyle.stroke
@@ -190,11 +363,16 @@ class _Field extends CustomPainter {
 
   @override
   bool shouldRepaint(_Field old) =>
-      old.at != at || old.dot != dot || old.guide != guide || old.rightToLeft != rightToLeft;
+      !listEquals(old.at, at) ||
+      old.lineAcross != lineAcross ||
+      old.lineUp != lineUp ||
+      !listEquals(old.inks, inks) ||
+      old.guide != guide;
 }
 
-/// One thing in a [StepMatrix]: its step on both axes, counted from the lowest.
-typedef MatrixEntry = ({String name, int across, int up, VoidCallback? onTap});
+/// One thing in a [StepMatrix]: its step on both axes, counted from the lowest. One whose step nobody said is
+/// null there: it is listed and stands in no cell.
+typedef MatrixEntry = ({String name, int? across, int? up, VoidCallback? onTap});
 
 /// A grid of a few steps each way, how likely against how grave for instance. A cell says how many stand
 /// in it, and a tap lists them. Under it stand all of them, the gravest cell first.
@@ -223,6 +401,20 @@ class StepMatrix extends StatefulWidget {
 class _StepMatrixState extends State<StepMatrix> {
   (int, int)? _chosen;
 
+  @override
+  void didUpdateWidget(StepMatrix old) {
+    super.didUpdateWidget(old);
+    if (_chosen case final cell? when _in(cell).isEmpty) _chosen = null;
+  }
+
+  static int _weight(MatrixEntry one) =>
+      one.across == null || one.up == null ? -1 : one.across! + one.up!;
+
+  static String _named(Strings strings, List<String> steps, int? at) =>
+      at == null || at < 0 || at >= steps.length
+      ? strings('strategy.parts.chart.notKnown')
+      : steps[at];
+
   List<MatrixEntry> _in((int, int) cell) => [
     for (final one in widget.entries)
       if ((one.across, one.up) == cell) one,
@@ -233,7 +425,7 @@ class _StepMatrixState extends State<StepMatrix> {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
     final shown = _chosen == null ? [...widget.entries] : _in(_chosen!);
-    shown.sort((a, b) => (b.across + b.up).compareTo(a.across + a.up));
+    shown.sort((a, b) => _weight(b).compareTo(_weight(a)));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -289,18 +481,19 @@ class _StepMatrixState extends State<StepMatrix> {
               ),
             ],
           ),
-        for (final (index, one) in shown.indexed) ...[
-          if (index > 0) const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(isolated(one.name)),
-            subtitle: Text(
-              '${widget.up}: ${widget.upSteps[one.up]}\n${widget.across}: ${widget.acrossSteps[one.across]}',
-              style: small,
+        FewRows([
+          for (final one in shown)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(isolated(one.name)),
+              subtitle: Text(
+                '${widget.up}: ${_named(strings, widget.upSteps, one.up)}\n'
+                '${widget.across}: ${_named(strings, widget.acrossSteps, one.across)}',
+                style: small,
+              ),
+              onTap: one.onTap,
             ),
-            onTap: one.onTap,
-          ),
-        ],
+        ], most: 6),
       ],
     );
   }
@@ -338,7 +531,9 @@ class _StepMatrixState extends State<StepMatrix> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: held == 0 ? null : () => setState(() => _chosen = (across, up)),
+          onTap: held == 0
+              ? null
+              : () => setState(() => _chosen = _chosen == (across, up) ? null : (across, up)),
           child: SizedBox(
             height: 48,
             child: Center(

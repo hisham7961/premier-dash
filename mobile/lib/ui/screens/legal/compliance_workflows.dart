@@ -133,7 +133,6 @@ class _Workflow extends StatelessWidget {
         if (desk.mayWrite) ...[
           const SizedBox(height: 8),
           ActBar(
-            desk,
             others: [
               PageAct.asking(
                 word('start'),
@@ -357,7 +356,6 @@ class ComplianceRunScreen extends StatelessWidget {
                   ProseText(isolated(why), style: Theme.of(context).textTheme.bodyMedium),
                 if (desk.mayWrite && run['state'] == 'running')
                   ActBar(
-                    desk,
                     others: [
                       PageAct.asking(
                         strings('legal.compliance.workflow.stop'),
@@ -420,7 +418,6 @@ class ComplianceRunScreen extends StatelessWidget {
         if (state == 'awaiting_approval') WhereDecided(desk),
         if (desk.mayWrite && state == 'current')
           ActBar(
-            desk,
             first: PageAct.asking(
               word('markDone'),
               (context) => desk.ask(
@@ -448,7 +445,6 @@ class ComplianceRunScreen extends StatelessWidget {
           ),
         if (desk.mayWrite && state == 'awaiting_approval')
           ActBar(
-            desk,
             others: [
               PageAct(word('afterApproval'), (_) async {
                 await desk.repository.completeStep(idOf(step['id']), const {});

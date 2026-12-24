@@ -1,73 +1,123 @@
-/// A statement about the company or somebody else with what it rests on, and the list of evidence.
+/// What is said about a company, a brand or somebody else, what it rests on, and the list of evidence.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
+import '../../../../data/strategy/strategy_desk.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart';
+import '../../legal/act_sheet.dart' show showSheet;
 import '../../legal/compliance_pieces.dart';
+import '../../legal/paper_pieces.dart' show QuoteText;
+import 'facts.dart';
+import 'figures.dart' show daysTold;
 import 'said.dart';
 
-/// One value with its standing: from the company's own records, seen in public, concluded, not known.
-/// Two of them that disagree are drawn beside one another, and neither replaces the other.
+/// One thing that is said, what it says, and what that rests on. Two sources that disagree stand under
+/// one another, and neither replaces the other.
 class StatementTile extends StatelessWidget {
   const StatementTile({
     super.key,
     required this.title,
-    required this.standing,
-    this.value,
-    this.on,
-    this.confidence,
+    required this.says,
+    this.note,
     this.onEvidence,
+    this.acts = const [],
   });
 
   final String title;
-  final String standing;
+  final String? note;
 
-  /// In words. Null where it is not known, which the standing says.
-  final String? value;
+  /// A fact as [FactValue] takes it, or several that disagree, each with `standing`, and where there are
+  /// such `place`, `confidence` and `evidence`, which says that there is some. Null where nothing is said.
+  final Object? says;
 
-  /// The day it was stated or seen.
-  final String? on;
-  final Map<String, dynamic>? confidence;
+  /// Opens what one of them rests on. Offered only where there is some.
+  final void Function(Map<String, dynamic> fact)? onEvidence;
 
-  /// Opens what it rests on. Null where nothing is kept, or the reader may not see it.
-  final VoidCallback? onEvidence;
+  /// What may be done about it.
+  final List<PageAct> acts;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final each = says is List && listOf(says).isNotEmpty
+        ? [for (final one in listOf(says)) mapOf(one)]
+        : [
+            mapOrNull(says) ?? const {'standing': 'unknown'},
+          ];
 
     return RowTile(
-      title: title,
-      chips: [StandingChip(standing)],
-      lines: [?value],
-      action: onEvidence == null ? null : (strings('strategy.parts.evidence.open'), onEvidence!),
+      title: isolated(title),
+      chips: [if (each.length > 1) const StandingChip('conflicting')],
+      lines: [note],
+      acts: acts,
       children: [
-        if (on != null) Freshness(asOf: on),
-        if (confidence case final sure?) ConfidenceNote(sure),
+        for (final (index, fact) in each.indexed) ...[
+          if (index > 0) const Divider(height: 16),
+          FactValue(fact),
+          if (countryName(strings, fact['place']) case final place?)
+            Text(place, style: Theme.of(context).textTheme.bodySmall),
+          if (mapOrNull(fact['confidence']) case final sure?) ConfidenceNote(sure),
+          if (onEvidence case final open? when _hasEvidence(fact['evidence']))
+            LinkLine(strings('strategy.parts.evidence.open'), () => open(fact)),
+        ],
       ],
     );
   }
+
+  static bool _hasEvidence(Object? said) => said == true || said is num && said > 0;
 }
 
+/// What something rests on, asked for when somebody opens it.
+Future<void> showEvidence(
+  BuildContext context, {
+  required StrategyDesk desk,
+
+  /// Where the server answers with it.
+  required String path,
+
+  /// What it is that rests on it.
+  required String what,
+}) => showSheet<void>(
+  context,
+  SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        ProseText(
+          Strings.of(context)('strategy.parts.evidence.openOf', {'what': isolated(what)}),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        AsyncSection<Map<String, dynamic>>(
+          load: () async => mapOf((await desk.read(path))['data']),
+          builder: (context, evidence) => EvidenceList(evidence),
+        ),
+      ],
+    ),
+  ),
+);
+
 /// What something rests on, for and against. What the reader may not see is named as missing and not
-/// passed over, and a picture, a price and a text of somebody else's page keep their place and their day.
+/// passed over, and words of somebody else's page are a quotation.
 class EvidenceList extends StatelessWidget {
-  const EvidenceList({super.key, required this.rows, this.isWithheld = false, this.onOpen});
+  const EvidenceList(this.evidence, {super.key, this.most = 5, this.actsOf});
 
-  /// As the server reads them: kind, source, standing, said, value, unit, currency, place, published_on,
-  /// observed_at, limitations, role and stale.
-  final List<Map<String, dynamic>> rows;
+  /// `{rows, withheld}`, as `EvidenceAnswer` of the server sends it.
+  final Map<String, dynamic>? evidence;
 
-  /// Some of it is not open to this reader.
-  final bool isWithheld;
+  /// How many of each side are in view until somebody asks for the others.
+  final int most;
 
-  /// Opens the source of a row that has an address. Null where it cannot be opened from here.
-  final void Function(Map<String, dynamic> row)? onOpen;
+  /// What may be done about one of them.
+  final List<PageAct> Function(Map<String, dynamic> row)? actsOf;
 
   static const _roles = ['supports', 'contradicts', 'context'];
 
@@ -75,7 +125,8 @@ class EvidenceList extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key) => strings('strategy.parts.evidence.$key');
-    final small = Theme.of(context).textTheme.bodySmall;
+    final rows = [for (final row in listOf(evidence?['rows'])) mapOf(row)];
+    final isWithheld = evidence?['withheld'] == true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,43 +141,109 @@ class EvidenceList extends StatelessWidget {
               case final own when own.isNotEmpty)
             RowsCard(
               title: t('roles.$role'),
-              most: 5,
-              rows: [for (final row in own) _row(strings, row)],
+              most: most,
+              rows: [for (final row in own) _Evidence(row, acts: actsOf?.call(row) ?? const [])],
             ),
-        if (isWithheld) ProseText(t('withheld'), style: small),
+        if (isWithheld) ProseText(t('withheld'), style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
 
   static String _roleOf(Map<String, dynamic> row) =>
       _roles.contains(row['role']) ? '${row['role']}' : 'context';
+}
 
-  Widget _row(Strings strings, Map<String, dynamic> row) {
+/// Only an address of the web is one, whatever a page said its address is.
+String? webAddress(Object? address) =>
+    address is String && RegExp(r'^https?://', caseSensitive: false).hasMatch(address)
+    ? address
+    : null;
+
+/// An address somebody can copy. It runs from left to right in either language.
+class AddressLine extends StatelessWidget {
+  const AddressLine(this.address, {super.key});
+
+  final String address;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: SelectableText(
+      address,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: PremierColors.of(context).muted),
+    ),
+  );
+}
+
+class _Evidence extends StatelessWidget {
+  const _Evidence(this.row, {required this.acts});
+
+  final Map<String, dynamic> row;
+  final List<PageAct> acts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
-    final open = onOpen;
-    final value = [
-      if (row['value'] != null) isolated('${row['value']}'),
-      if (row['currency'] ?? row['unit'] case final Object of) isolated('$of'),
-    ].join(' ');
-    final said = switch (row['said']) {
-      final Map<dynamic, dynamic> words => sentenceOf(strings, words),
-      final String words => isolated(words),
-      _ => null,
-    };
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings('strategy.parts.evidence.$key', args);
+
+    final address = webAddress(row['address']);
+    final kind = t('kinds.${row['kind']}');
+    final said = sentenceOf(strings, row['said']);
+    final from =
+        sentenceOf(strings, row['source']) ??
+        (address == null ? null : Uri.tryParse(address)?.host);
+    final days = row['happened_from'] == null
+        ? null
+        : daysTold(strings, {
+            'start': row['happened_from'],
+            'end': row['happened_to'] ?? row['happened_from'],
+          });
 
     return RowTile(
-      title: said ?? isolated('${row['source'] ?? ''}'),
+      title: isolated(said ?? from ?? kind),
       chips: [if (row['standing'] case final String standing) StandingChip(standing)],
+      acts: acts,
       lines: [
-        if (value.isNotEmpty) value,
-        if (said != null && row['source'] != null) isolated('${row['source']}'),
-        ?countryName(strings, row['place']),
-        if (row['published_on'] case final String day)
-          strings('strategy.parts.evidence.published', {'day': formats.date(day)}),
-        ...sentencesOf(strings, row['limitations']),
+        if (said != null || from != null) kind,
+        if (said != null && from != null) isolated(from),
+        if (row['page'] != null) t('page', {'n': row['page']}),
+        countryName(strings, row['place']),
+        if (days != null) t('about', {'days': days}),
+        if (row['published_on'] case final String day) t('published', {'day': formats.date(day)}),
       ],
-      onTap: open == null ? null : () => open(row),
-      children: [Freshness(asOf: row['observed_at'] as String?, isStale: row['stale'] == true)],
+      children: [
+        if (row['value'] case final Object value) _value(context, value, row['currency']),
+        for (final part in listOf(row['parts']).map(mapOf))
+          // One that is not known is named under the limitations, with the reason.
+          if (part['value'] case final Object value)
+            FigureRow(
+              start: Text(isolated('${part['name']}')),
+              end: _value(context, value, part['currency']),
+            ),
+        if (row['quote'] case final String quote) QuoteText(quote),
+        Freshness(asOf: row['observed_at'] as String?, stale: row['stale']),
+        SaidLines(row['limitations'], isQuiet: true),
+        if (mapOrNull(row['confidence']) case final sure?) ConfidenceNote(sure),
+        if (address != null) AddressLine(address),
+      ],
+    );
+  }
+
+  Widget _value(BuildContext context, Object value, Object? currency) {
+    final style = Theme.of(context).textTheme.titleSmall;
+
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      child: currency is String
+          ? MoneyText(value, currency: currency, decimals: placesOf(value), style: style)
+          : Text(
+              valueText(Strings.of(context), value, row['unit']) ?? isolated('$value'),
+              style: style,
+            ),
     );
   }
 }
@@ -139,13 +256,7 @@ class GapsNote extends StatelessWidget {
   final Object? gaps;
 
   @override
-  Widget build(BuildContext context) {
-    final said = [
-      for (final gap in listOf(gaps))
-        if (gap is Map) gap['said'] ?? gap,
-    ];
-    if (said.isEmpty) return const SizedBox.shrink();
-
-    return SectionCard(title: Strings.of(context)('strategy.parts.gaps'), child: SaidLines(said));
-  }
+  Widget build(BuildContext context) => sentencesOf(Strings.of(context), gaps).isEmpty
+      ? const SizedBox.shrink()
+      : SectionCard(title: Strings.of(context)('strategy.parts.gaps'), child: SaidLines(gaps));
 }

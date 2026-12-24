@@ -145,7 +145,6 @@ class _Stands extends StatelessWidget {
     );
 
     return ActBar(
-      desk,
       first: applies
           ? PageAct.asking(
               word('assess'),
@@ -419,7 +418,6 @@ class _Controls extends StatelessWidget {
             children: [
               if (desk.mayWrite)
                 ActBar(
-                  desk,
                   others: [
                     PageAct(strings('legal.compliance.remove'), (_) async {
                       await desk.repository.unlinkControl(id, idOf(control['id']));

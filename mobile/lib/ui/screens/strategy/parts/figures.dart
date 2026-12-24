@@ -7,23 +7,38 @@ import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
+import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
+import 'facts.dart';
+import 'said.dart';
 
-/// `{id, metric, days: {start, end}, parts: [{company_id, name, metric}]}`, as every piece hands one on.
+/// `{id, kind, metric, days: {start, end}, parts: [{company_id, name, metric}]}`, as every piece hands one on.
 class CenterFigure extends StatelessWidget {
   const CenterFigure({
     super.key,
     required this.label,
     required this.figure,
-    this.kind = MetricKind.money,
+    this.kind,
+    this.source,
+    this.asOf,
+    this.stale,
     this.onTap,
   });
 
   final String label;
   final Map<String, dynamic> figure;
-  final MetricKind kind;
+
+  /// How it is written, where the figure does not say it itself.
+  final MetricKind? kind;
+
+  /// Where it is from, in words: a sentence of the server or one of the page.
+  final Object? source;
+  final String? asOf;
+
+  /// As [Freshness] takes it.
+  final Object? stale;
 
   /// Opens the page the figure comes from.
   final VoidCallback? onTap;
@@ -33,7 +48,23 @@ class CenterFigure extends StatelessWidget {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
     final parts = [for (final part in listOf(figure['parts'])) mapOf(part)];
-    final days = daysTold(strings, mapOf(figure['days']));
+    final days = daysTold(strings, figure['days']);
+    final metric = Metric.from(figure['metric']);
+    final notes = [
+      for (final note in figureNotes([(label, metric)], strings, basis: true)) note.text,
+    ];
+    final ofParts = [
+      for (final note in figureNotes(
+        [for (final part in parts) ('${part['name'] ?? ''}', Metric.from(part['metric']))],
+        strings,
+        basis: true,
+      ))
+        if (!notes.contains(note.text))
+          note.all
+              ? note.text
+              : '${note.labels.map(isolated).join(strings.isArabic ? '، ' : ', ')}: ${note.text}',
+    ];
+    final isOld = stale != null && stale != false;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,11 +76,15 @@ class CenterFigure extends StatelessWidget {
             constraints: BoxConstraints(minHeight: onTap == null ? 0 : 48),
             child: FigureRow(
               start: Text(label),
-              end: MetricText(Metric.from(figure['metric']), kind: kind, strong: true),
+              end: MetricText(metric, kind: kind ?? kindOf(figure, metric), strong: true),
             ),
           ),
         ),
+        SaidLines(notes, isQuiet: true),
         if (days != null) Text(days, style: small),
+        if (sentenceOf(strings, source) case final from?)
+          ProseText(strings('strategy.parts.figure.source', {'source': from}), style: small),
+        if (asOf != null || isOld) Freshness(asOf: asOf, stale: stale),
         // One company behind the figure is the company itself, and nothing to unfold.
         if (parts.length > 1)
           Folded(
@@ -61,9 +96,13 @@ class CenterFigure extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: FigureRow(
                     start: Text(isolated('${part['name'] ?? ''}')),
-                    end: MetricText(Metric.from(part['metric']), kind: kind),
+                    end: MetricText(
+                      Metric.from(part['metric']),
+                      kind: kind ?? kindOf(figure, Metric.from(part['metric'])),
+                    ),
                   ),
                 ),
+              SaidLines(ofParts, isQuiet: true),
             ],
           ),
       ],
@@ -71,13 +110,18 @@ class CenterFigure extends StatelessWidget {
   }
 }
 
-/// The days a figure is of in words, or null where it is of no days.
-String? daysTold(Strings strings, Map<String, dynamic> days) {
-  final (start, end) = (days['start'], days['end']);
-  if (end is! String) return null;
+/// The days something is of in words: `{start, end}` or a day. Null where it is of no days.
+String? daysTold(Strings strings, Object? days) {
   final formats = Formats(strings.locale.languageCode);
+  final (start, end) = switch (days) {
+    final String day => (day, day),
+    {'start': final Object? from, 'end': final Object? to} => (from ?? to, to ?? from),
+    {'end': final Object? to} => (to, to),
+    _ => (null, null),
+  };
+  if (start is! String || end is! String) return null;
 
-  return start is String && start != end
+  return start != end
       ? strings('strategy.parts.figure.between', {
           'from': formats.date(start),
           'to': formats.date(end),

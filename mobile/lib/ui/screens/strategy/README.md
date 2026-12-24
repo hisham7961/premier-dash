@@ -59,15 +59,20 @@ that are open are asked for again before anything is drawn.
 
 | File | What it draws |
 | --- | --- |
-| `parts/said.dart` | `SaidLines`, `StandingChip`, `ConfidenceNote`, `Freshness`, `Coverage` |
-| `parts/statement.dart` | `StatementTile`, `EvidenceList` with what is withheld, `GapsNote` |
+| `parts/said.dart` | `SaidLines`, `StandingChip`, `SeverityChip`, `ConfidenceNote`, `Freshness` (`stale` as the server sends it), `Coverage`; `RegionNotes` and `nothingHere` for what is withheld, old or empty; `pointsText`, `shareText`, `valueText` |
+| `parts/facts.dart` | `FactValue`: one fact in one place, or that it is not known and why |
+| `parts/statement.dart` | `StatementTile` over facts, `EvidenceList` over `{rows, withheld}`, `showEvidence` asks for it in a sheet, `GapsNote` |
 | `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
 | `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies |
 | `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |
-| `parts/compare.dart` | `CompareCards`: a card for each, swiped |
-| `parts/charts.dart` | `ScatterField` and `StepMatrix`, each with its list |
+| `parts/compare.dart` | `CompareCards`: a card for each, swiped; `ComparedLine.fact` for a fact of the server |
+| `parts/charts.dart` | `ScatterField` and `StepMatrix`, each with its list. An axis is a `ScatterAxis` and says how far it runs |
 
-A line over time is `TrendChart`, a ranking `BarList`, a row `RowTile` in a `RowsCard`, a form `FormSheet`.
+Answers are read as they come: a sentence is `{text, text_ar}` and goes to `sentenceOf` or `SaidLines`, a number may be a
+text and goes to `shareOf`, and `kind` of a figure says how it is written.
+
+What may be done is an `ActBar` of `PageAct`s: a press goes out once, a refusal stands under the button, and the
+page asks again. A line over time is `TrendChart`, a ranking `BarList`, a row `RowTile` in a `RowsCard`, a form `FormSheet`.
 What waits for a decision is `WaitingRequest` (`planning_decisions.dart`): it sends back the fingerprint of
 what was shown, asks for the password where the server wants it, and offers nobody a decision on what they
 asked for themselves.
