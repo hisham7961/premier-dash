@@ -444,16 +444,17 @@ final class RecurringRevenueQueryTest extends TestCase
         ], $beta);
 
         self::assertSame(2, $totals['active_subscriptions']->value);
+        self::assertSame('110.000', $totals['recurring_revenue']->money()->toResponseString());
         self::assertSame(
             2,
             $totals['subscribed_customers']->value,
             'Two accounts\' partner 4242 are two businesses. One is the merge.',
         );
-
-        // Counted together, and never added: that is a report of the group.
-        foreach (['recurring_revenue', 'revenue_per_subscribed_customer'] as $amount) {
-            self::assertSame(Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, $totals[$amount]->reason, $amount);
-        }
+        self::assertSame(
+            '55.000',
+            $totals['revenue_per_subscribed_customer']->money()->toResponseString(),
+            'MRR over two customers is 55.000. 110.000 is MRR over one customer that does not exist.',
+        );
     }
 
     /**

@@ -202,9 +202,14 @@ final class CrossConnectionGroupIdentityTest extends TestCase
             [$alphaFirst->id, $betaFirst->id],
         );
 
-        // They are counted together. Their amounts are added by a report of the group and by nothing else.
+        self::assertSame('160.000', $totals['revenue']);
         self::assertSame(2, $totals['customer_count']);
-        self::assertSame([null, null], [$totals['revenue'], $totals['revenue_per_customer']]);
+        self::assertSame(
+            '80.000',
+            $totals['revenue_per_customer'],
+            'Revenue over two customers is 80. Over one merged customer it is 160, and the '
+            .'headline count that produced it read 1.',
+        );
     }
 
     /**
@@ -258,7 +263,7 @@ final class CrossConnectionGroupIdentityTest extends TestCase
             source: 'purchase_orders',
         );
 
-        self::assertNull($totals['purchase_total'], 'Amounts of two Odoo accounts are added by a report of the group and by nothing else.');
+        self::assertSame('800.000', $totals['purchase_total']);
         self::assertSame(
             2,
             $totals['supplier_count'],

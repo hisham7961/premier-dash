@@ -7,7 +7,6 @@ namespace App\Domain\Intelligence;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Analytics\Kpi\WhatWasRead;
-use App\Domain\Analytics\Support\AccountsApart;
 use App\Domain\Analytics\Support\AnswerUnits;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
@@ -120,14 +119,13 @@ final class QueryEngine
             return $this->allUnavailable($query, $display, $refusedBecause ?? Unavailable::RESULT_TOO_LARGE);
         }
 
-        $accounts = $this->accountsBehind($query, $context, $computed, $query->dimensions, $query->grain);
         $units = $this->unitsOf($counted, $beside);
         $buckets = $this->inOneUnit($buckets, $counted, $identity, $units, $query, $context);
         $rows = [];
 
         foreach ($buckets as $key => $metrics) {
             $row = $identity[$key];
-            $rows[] = $row->withMetrics($this->keptApart($this->complete($metrics, $computed, $context, $unread), $accounts[$key] ?? []));
+            $rows[] = $row->withMetrics($this->complete($metrics, $computed, $context, $unread));
         }
 
         if ($query->grain !== null && $query->dimensions === []) {
@@ -284,38 +282,6 @@ final class QueryEngine
     }
 
     /**
-     * The rows of a source this question is about, and what they are grouped by.
-     *
-     * @param  array<string, MetricDefinition>  $definitions
-     * @param  list<string>  $dimensions
-     * @return array{0: Builder, 1: list<string>, 2: list<string>} query, columns, groupings
-     */
-    private function grouped(string $source, array $definitions, AnalyticsQuery $query, MetricContext $context, array $dimensions, ?string $grain): array
-    {
-        $joins = $this->joins($source, $dimensions, array_keys($query->filters), $definitions);
-        $base = FactSource::query($source, $context, $joins);
-        $this->applyFilters($base, $source, $query->filters);
-
-        $groupExpressions = [];
-        $selects = [];
-
-        foreach ($dimensions as $index => $dimension) {
-            $spec = DimensionRegistry::get($dimension)->for($source);
-            $groupExpressions[] = $spec['key'];
-            $selects[] = "{$spec['key']} as dim_key_{$index}";
-            $selects[] = "max({$spec['label']}) as dim_label_{$index}";
-        }
-
-        if ($grain !== null) {
-            $bucket = $this->bucketExpression($source, $grain);
-            $groupExpressions[] = $bucket;
-            $selects[] = "{$bucket} as time_bucket";
-        }
-
-        return [$base, $selects, $groupExpressions];
-    }
-
-    /**
      * One fact source, grouped as asked.
      *
      * Returns null when the grouping would produce more buckets than the engine will fold, which
@@ -345,7 +311,25 @@ final class QueryEngine
             $grain = null;
         }
 
-        [$base, $selects, $groupExpressions] = $this->grouped($source, $definitions, $query, $context, $dimensions, $grain);
+        $joins = $this->joins($source, $dimensions, array_keys($query->filters), $definitions);
+        $base = FactSource::query($source, $context, $joins);
+        $this->applyFilters($base, $source, $query->filters);
+
+        $groupExpressions = [];
+        $selects = [];
+
+        foreach ($dimensions as $index => $dimension) {
+            $spec = DimensionRegistry::get($dimension)->for($source);
+            $groupExpressions[] = $spec['key'];
+            $selects[] = "{$spec['key']} as dim_key_{$index}";
+            $selects[] = "max({$spec['label']}) as dim_label_{$index}";
+        }
+
+        if ($grain !== null) {
+            $bucket = $this->bucketExpression($source, $grain);
+            $groupExpressions[] = $bucket;
+            $selects[] = "{$bucket} as time_bucket";
+        }
 
         $money = array_filter($definitions, static fn (MetricDefinition $d): bool => $d->isMoney() && ! $d->isDerived());
         $scalar = array_filter($definitions, static fn (MetricDefinition $d): bool => ! $d->isMoney() && ! $d->isDerived());
@@ -1352,78 +1336,7 @@ final class QueryEngine
             $metrics = $this->inOneUnit([$key => $metrics], $counted, [$key => $total], $this->unitsOf($counted, $units), $query, $context)[$key];
         }
 
-        return $this->keptApart(
-            $this->complete($metrics, $computed, $context, $unread),
-            array_values($this->accountsBehind($query, $context, $computed, [], null))[0] ?? [],
-        );
-    }
-
-    /**
-     * The Odoo accounts each row takes its amounts from, by source. Nothing where the companies are all of one.
-     *
-     * @param  list<string>  $computed
-     * @param  list<string>  $dimensions
-     * @return array<string, array<string, list<int>>> row => source => accounts, two at most
-     */
-    private function accountsBehind(AnalyticsQuery $query, MetricContext $context, array $computed, array $dimensions, ?string $grain): array
-    {
-        if (AccountsApart::among($context->companyIds) === null) {
-            return [];
-        }
-
-        $behind = [];
-
-        foreach ($query->sources() as $source) {
-            $money = array_filter(
-                array_combine($computed, array_map(static fn (string $id): MetricDefinition => MetricRegistry::get($id), $computed)),
-                static fn (MetricDefinition $one): bool => $one->source === $source && $one->isMoney() && ! $one->isDerived(),
-            );
-
-            if ($money === []) {
-                continue;
-            }
-
-            $along = FactSource::isSnapshot($source) ? null : $grain;
-            [$base, $selects, $groups] = $this->grouped($source, $money, $query, $context, $dimensions, $along);
-
-            foreach ($this->fetch($base, [...$selects, 'min(f.odoo_connection_id) as first_account', 'max(f.odoo_connection_id) as last_account'], $groups) as $record) {
-                $behind[$this->fingerprintOf($record, $dimensions, $along)][$source] = array_values(array_unique(array_filter([(int) $record->first_account, (int) $record->last_account])));
-            }
-        }
-
-        return $behind;
-    }
-
-    /**
-     * A row without the amounts that would be a sum over two Odoo accounts: see {@see AccountsApart}.
-     *
-     * A row of one customer or one company stands. What is worked out from two sources is over two
-     * accounts as well where one of them comes from here and the other from there.
-     *
-     * @param  array<string, Metric>  $metrics
-     * @param  array<string, list<int>>  $accounts  by source
-     * @return array<string, Metric>
-     */
-    private function keptApart(array $metrics, array $accounts): array
-    {
-        $why = AccountsApart::where(count(array_unique(array_merge([], ...array_values($accounts)))));
-
-        if ($why === null) {
-            return $metrics;
-        }
-
-        foreach ($metrics as $id => $metric) {
-            $definition = MetricRegistry::get($id);
-            $isSum = $definition->isDerived()
-                ? $definition->isMoney() || $this->denominatorIsMoney($definition)
-                : $definition->isMoney() && count($accounts[$definition->source] ?? []) > 1;
-
-            if ($isSum && $metric->isAvailable()) {
-                $metrics[$id] = $why;
-            }
-        }
-
-        return $metrics;
+        return $this->complete($metrics, $computed, $context, $unread);
     }
 
     /**

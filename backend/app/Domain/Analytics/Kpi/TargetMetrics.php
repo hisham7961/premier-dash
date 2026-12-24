@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\AccountsApart;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -159,11 +158,6 @@ class TargetMetrics
             'start' => $periodStart->toDateString(),
             'end' => $periodEnd->toDateString(),
         ];
-
-        // Neither what was aimed at nor what was reached is added across Odoo accounts.
-        if (($apart = AccountsApart::among($context->companyIds)) !== null) {
-            return [...array_fill_keys(['target', 'achieved', 'remaining', 'percent', 'pace'], $apart), 'period' => $period];
-        }
 
         // Targets may be set in each company's own currency; add them in the reporting
         // currency, at the rate for the period start.

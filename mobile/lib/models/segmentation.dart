@@ -163,7 +163,7 @@ class SegmentTotal {
     required this.description,
     required this.descriptionAr,
     required this.customers,
-    this.revenue,
+    required this.revenue,
   });
 
   final String id;
@@ -172,9 +172,7 @@ class SegmentTotal {
   final String description;
   final String descriptionAr;
   final int customers;
-
-  /// Null where customers of several Odoo accounts are in it: their amounts are not added.
-  final String? revenue;
+  final String revenue;
 
   String labelText(bool arabic) => arabic ? labelAr : label;
 
@@ -187,7 +185,7 @@ class SegmentTotal {
     description: body['description'] as String? ?? '',
     descriptionAr: body['description_ar'] as String? ?? '',
     customers: (body['customers'] as num?)?.toInt() ?? 0,
-    revenue: body['revenue']?.toString(),
+    revenue: '${body['revenue'] ?? '0'}',
   );
 }
 

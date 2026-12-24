@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Business\Subscriptions;
 
 use App\Domain\Analytics\Kpi\CounterpartyKey;
-use App\Domain\Analytics\Support\AccountsApart;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
@@ -298,37 +296,26 @@ final class RenewalSchedule
             }
         }
 
-        // Contracts of two Odoo accounts are listed together and come to no one amount.
-        $valued = static fn (array $some): ?Metric => AccountsApart::among(array_column(
-            array_filter($some, static fn (array $one): bool => $one['recurring_monthly_converted'] !== null), 'company_id',
-        ));
-        $apart = $valued($renewals);
-        $overdueApart = $valued($overdueRenewals);
-        $why = $apart ?? $overdueApart;
-
         return [
             'from' => $todayDate,
             'to' => $to->toDateString(),
             'days' => $days,
             'currency' => $currency,
-            'total' => $apart === null ? $total->toResponseString() : null,
+            'total' => $total->toResponseString(),
             'count' => count($renewals),
             'customers' => count($customers),
             'renewals' => $limit === null ? $renewals : array_slice($renewals, 0, $limit),
             'unconvertible' => self::listUnconvertible($unconvertible),
             'without_amount' => $withoutAmount,
-            'is_complete' => $isComplete && $apart === null,
-            'overdue_is_complete' => $overdueIsComplete && $overdueApart === null,
+            'is_complete' => $isComplete,
+            'overdue_is_complete' => $overdueIsComplete,
             // The day whose rate the amounts to come in another currency are at; null where there is none.
             'converted_on' => $convertedOn,
-            'notes' => [
-                ...($why === null ? [] : [['en' => (string) $why->detail, 'ar' => (string) $why->detailAr]]),
-                ...self::notes($convertedOn !== null, $unconvertible, $withoutAmount),
-            ],
+            'notes' => self::notes($convertedOn !== null, $unconvertible, $withoutAmount),
             // The older name for `overdue_count`, kept so a client reading it reads a true number.
             'overdue' => count($overdueRenewals),
             'overdue_count' => count($overdueRenewals),
-            'overdue_total' => $overdueApart === null ? $overdueTotal->toResponseString() : null,
+            'overdue_total' => $overdueTotal->toResponseString(),
             'overdue_customers' => count($overdueCustomers),
             'overdue_renewals' => $limit === null ? $overdueRenewals : array_slice($overdueRenewals, 0, $limit),
         ];
