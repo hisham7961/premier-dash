@@ -166,12 +166,14 @@ final class BudgetKeeper
     }
 
     /**
-     * A model does what {@see self::pay()} has paid for already: the same row, held once and not twice, and
-     * settled or closed like any other. Null where the row is no such payment.
+     * A model does what {@see self::pay()} has paid for already: the same row on the same account, held once
+     * and not twice, and settled or closed like any other. Null where the row is no such payment.
+     *
+     * @param  string|null  $ceiling  as for {@see self::reserve()}
      *
      * @throws AiGatewayException where the model may cost more than was paid and there is no room for the rest
      */
-    public function takeOver(int $paid, AiModel $model, User $user, int $promptTokens, int $completionTokens, int $webSearches = 0): ?Reservation
+    public function takeOver(int $paid, AiModel $model, int $promptTokens, int $completionTokens, int $webSearches = 0, ?string $ceiling = null): ?Reservation
     {
         $row = AiSpend::query()->whereKey($paid)->where('state', AiSpend::SETTLED)->whereNull('ai_model_id')->whereNotNull('run_key')->where('cost_known', false)->first();
 
@@ -182,18 +184,26 @@ final class BudgetKeeper
         $for = $row->errand();
         $estimate = $this->estimate($model, $promptTokens, $completionTokens, true, $webSearches);
         $wanted = BigDecimal::max($estimate, (string) $row->estimated_cost);
+        self::mustStayUnder($ceiling, BigDecimal::of($estimate));
         $this->mustBeAllowed($for, $model, $estimate);
 
-        DB::transaction(function () use ($row, $model, $user, $for, $wanted, $promptTokens, $completionTokens, $webSearches): void {
+        DB::transaction(function () use ($row, $model, $for, $wanted, $promptTokens, $completionTokens, $webSearches): void {
             $tokens = $promptTokens + $completionTokens;
-            $this->mustFit($this->budgetsFor($user, $for, $model->provider?->key), $wanted, (int) $row->id, $tokens, $for->runKey);
+            $this->mustFit($this->budgetsFor($row->user, $for, $model->provider?->key), $wanted, (int) $row->id, $tokens, $for->runKey);
             $row->forceFill([
-                'state' => AiSpend::RESERVED, 'settled_at' => null, 'ai_model_id' => $model->id, 'user_id' => $user->id, 'provider' => $model->provider?->key,
+                'state' => AiSpend::RESERVED, 'settled_at' => null, 'ai_model_id' => $model->id, 'provider' => $model->provider?->key,
                 'estimated_cost' => self::held($wanted), 'tokens_held' => $tokens, 'units' => ['searches' => $webSearches],
             ])->save();
         });
 
         return new Reservation($row, self::held($wanted));
+    }
+
+    /** What {@see self::pay()} has paid for was never asked of anybody after all. */
+    public function giveBack(int $paid): void
+    {
+        AiSpend::query()->whereKey($paid)->where('state', AiSpend::SETTLED)->whereNull('ai_model_id')->whereNotNull('run_key')->where('cost_known', false)
+            ->update(['state' => AiSpend::RELEASED]);
     }
 
     /** Whether a budget somebody approved for this company, and for this kind of work, names the provider among what it pays for. */

@@ -35,10 +35,10 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 |---|---|---|
 | M0 baseline | requirements as rows, architecture, briefs | written: rows, design, 25 briefs, eight sheets of what exists |
 | M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | joined: `core`, `bridges`, `web`, `phone1`; running: `know` |
-| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | joined: `fetch`; running: `spend`, `look`; open: `lawfind` |
-| M3 digital presence | `presence` | open |
-| M4 competitors and markets | `rivals`, `markets` | running: `rivals`; open: `markets` |
-| M5 expansion and opportunities | `markets`, `chances` | open |
+| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | joined: `fetch`, `spend`; running: `look`; open: `lawfind` |
+| M3 digital presence | `presence` | running |
+| M4 competitors and markets | `rivals`, `markets` | running: `rivals`, `markets` |
+| M5 expansion and opportunities | `markets`, `chances` | running: `markets`; open: `chances` |
 | M6 autopilot | `guard` | running |
 | M7 strategy and portfolio | `plans`, `group` | open |
 | M8 board and memory | `board` | open |
@@ -46,5 +46,6 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | M10 final verification | `proof`, `fast5`, lead | open |
 
 Every piece goes the same way: the server half, its pages, **one** independent reading by somebody who did not build it, each finding with a probe,
-what was found repaired with a test, then it is joined. `fetch` and `bridges` are joined; what their independent reading found is being repaired
-on their branches and is joined next. Nothing of the center is on unless the owner turns it on.
+what was found repaired with a test, then it is joined. `fetch` and `bridges` are joined with what their reading led to. `core` and `spend` are joined
+and are being read now. What the phone still lacks of the center stands in `mobile/test/strategy_still_to_come.dart`, which has to be empty at the end
+(`python3 tools/v5/phone_waits.py --none`). Nothing of the center is on unless the owner turns it on.

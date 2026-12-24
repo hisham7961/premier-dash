@@ -259,6 +259,13 @@ jobs:
           pdftotext -v
           test "$(tesseract --list-langs | grep -cxE 'ara|eng')" = 2
 
+      # The research opens a page in a browser that keeps it in a cell, and the test starts it as it runs in
+      # production. This image lets only the programs it knows by name build a cell, and its Chromium is none.
+      - name: Let the browser of the research build its cell
+        run: |
+          [ ! -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ] \
+            || sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Run this part of the suite
         env:
           DB_HOST: 127.0.0.1

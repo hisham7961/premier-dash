@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Search;
 
 use App\Domain\Research\Allowance;
+use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Rules\HostRules;
 use App\Domain\Research\Rules\KillSwitch;
 use App\Domain\Research\SearchAnswer;
@@ -98,11 +99,23 @@ final class Searches implements WebSearch
                 $no !== null => new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $way->key(), reason: $no),
                 ! $request->mayPay => new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $way->key(), reason: SearchWhy::NOT_ALLOWED_TO_PAY),
                 ! $allowance->take(Allowance::MONEY, $way->price()) => new SearchAnswer(SearchAnswer::OVER_BUDGET, adapter: $way->key(), reason: $allowance->why()),
-                default => $way->find($request, $allowance),
+                default => $this->whatWasPaidFor($way, $request, $allowance),
             };
         }
 
         return new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $by, reason: $why ?? SearchWhy::TURNED_OFF);
+    }
+
+    /** What was paid for and then asked of nobody, because somebody else took the last search of the day, is not spent. */
+    private function whatWasPaidFor(FindsPages $way, SearchRequest $request, Allowance $allowance): SearchAnswer
+    {
+        $answer = $way->find($request, $allowance);
+
+        if ($allowance instanceof RunAllowance && in_array($answer->state, [SearchAnswer::OVER_BUDGET, SearchAnswer::NO_PROVIDER], true)) {
+            $allowance->wasNotAsked();
+        }
+
+        return $answer;
     }
 
     /**
