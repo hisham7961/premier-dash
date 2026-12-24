@@ -9,6 +9,7 @@ use App\Domain\Strategy\Discovery\Aim;
 use App\Domain\Strategy\Discovery\Exclusions;
 use App\Domain\Strategy\Discovery\FindsDesk;
 use App\Domain\Strategy\Discovery\ResearchRuns;
+use App\Domain\Strategy\Discovery\SourcesCompared;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Models\StrategyFind;
 use App\Models\StrategyParty;
@@ -148,7 +149,7 @@ final class ResearchRunsTest extends TestCase
         $compared = $this->unattended($this->ours, function (): array {
             $versions = array_map(fn (string $one): object => $this->readPage("https://{$one}.example.test/")->version, ['a', 'b', 'c']);
 
-            return app(\App\Domain\Strategy\Discovery\SourcesCompared::class)->of($versions, 'Velvet Lipstick');
+            return app(SourcesCompared::class)->of($versions, 'Velvet Lipstick');
         });
         $price = array_values(array_filter($compared, static fn (array $one): bool => $one['what'] === 'price'))[0];
 

@@ -90,6 +90,9 @@ final class NotificationTypes
     /** An authority's system answered about a filing that was sent to it from here. */
     public const LEGAL_FILING_ANSWERED = 'legal_filing_answered';
 
+    /** Something a company follows outside changed. */
+    public const STRATEGY_WATCH_CHANGE = 'strategy_watch_change';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -515,6 +518,20 @@ final class NotificationTypes
                 'push_body' => 'A confirmed party waits for somebody to take it up.',
                 'push_body_ar' => 'طرف مؤكَّد ينتظر من يتولى أمره.',
                 'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'about' => 'legal_entity',
+            ],
+            self::STRATEGY_WATCH_CHANGE => [
+                'name' => 'Change on a watchlist',
+                'name_ar' => 'تغيير في قائمة متابعة',
+                'permission' => Permissions::STRATEGY_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'Something a watchlist of the strategic center follows has changed, such as a price of a competitor. Each list says from which weight on it is told.',
+                'description_ar' => 'تغيّر شيء تتابعه إحدى قوائم المركز الاستراتيجي، مثل سعر لدى منافس. وتحدد كل قائمة درجة الأهمية التي تستدعي الإشعار.',
+
+                // Who is followed is nobody's business on a locked screen.
+                'push_body' => 'Something on a watchlist changed.',
+                'push_body_ar' => 'تغيّر شيء في إحدى قوائم المتابعة.',
                 'about' => 'legal_entity',
             ],
             self::LEGAL_FILING_ANSWERED => [

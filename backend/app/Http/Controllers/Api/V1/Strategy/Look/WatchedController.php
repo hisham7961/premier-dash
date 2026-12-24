@@ -122,7 +122,7 @@ final class WatchedController extends Controller
 
         return response()->json([
             'data' => array_map(static fn (StrategyWatchChange $one): array => LookView::change($one, $one->item?->address), $found->items()),
-            'meta' => [...ListQuery::meta($found, $request, self::SORTABLE), 'kinds' => LookView::all('change_kinds', StrategyWatchChange::KINDS), 'weights' => LookView::all('weights', StrategyWatchChange::WEIGHTS)],
+            'meta' => [...ListQuery::meta($found, $request, self::SORTABLE, 'observed_at'), 'kinds' => LookView::all('change_kinds', StrategyWatchChange::KINDS), 'weights' => LookView::all('weights', StrategyWatchChange::WEIGHTS)],
         ]);
     }
 

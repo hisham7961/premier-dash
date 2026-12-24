@@ -142,6 +142,7 @@ final class Engagement
         'legal_product_case',
         'legal_sanctions_match',
         'legal_filing_answered',
+        'strategy_watch_change',
         'legal_work_health',
         'odoo_key_expiring',
         'odoo_key_expired',

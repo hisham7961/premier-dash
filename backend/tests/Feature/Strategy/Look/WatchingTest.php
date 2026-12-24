@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Strategy\Look;
 
+use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Research\SearchAnswer;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
@@ -18,6 +19,7 @@ use App\Domain\Strategy\Watching\WatchesByItself;
 use App\Domain\Strategy\Watching\Watchlists;
 use App\Domain\Strategy\Watching\WatchVisits;
 use App\Models\LegalEntity;
+use App\Models\Notification;
 use App\Models\StrategyWatchChange;
 use App\Models\StrategyWatchItem;
 use App\Models\StrategyWatchlist;
@@ -157,7 +159,7 @@ final class WatchingTest extends TestCase
                 $this->heard->append([(int) $company->id, $change]);
             }
         });
-        $this->app->tag("look.ear", HearsOfAChange::class);
+        $this->app->tag('look.ear', HearsOfAChange::class);
         $this->pageSays(['Velvet Lipstick' => '5.000']);
         $item = $this->follow(['kind' => 'price', 'name' => 'Velvet Lipstick', 'address' => 'https://'.self::PAGE]);
         $this->visit($item);
@@ -265,6 +267,29 @@ final class WatchingTest extends TestCase
 
         $this->expectException(QueryException::class);
         $this->unattended($this->ours, fn () => $this->changesOf($item)[0]->forceFill(['now' => '3.000'])->save());
+    }
+
+    #[Test]
+    public function a_change_is_told_from_the_weight_on_that_the_list_asks_for_and_once(): void
+    {
+        $this->pageSays(['Velvet Lipstick' => '5.000', 'Matte Lipstick' => '4.000']);
+        $item = $this->follow(['kind' => 'price', 'name' => 'Lamia Beauty', 'address' => 'https://'.self::PAGE]);
+        $this->visit($item);
+        $tell = fn (): array => array_values(Notification::query()->where('type', NotificationTypes::STRATEGY_WATCH_CHANGE)->where('user_id', $this->owner->id)->orderBy('id')->pluck('body')->all());
+        $this->artisan('notifications:evaluate --type='.NotificationTypes::STRATEGY_WATCH_CHANGE)->assertSuccessful();
+
+        $this->travel(1)->days();
+        $this->pageSays(['Velvet Lipstick' => '4.700', 'Matte Lipstick' => '4.000']);
+        $this->visit($item);
+        $this->artisan('notifications:evaluate --type='.NotificationTypes::STRATEGY_WATCH_CHANGE)->assertSuccessful();
+        $this->assertSame([], $tell(), 'Six percent is less than this list wants to hear of.');
+
+        $this->travel(1)->days();
+        $this->pageSays(['Velvet Lipstick' => '2.350', 'Matte Lipstick' => '2.000']);
+        $this->visit($item);
+        $this->artisan('notifications:evaluate --type='.NotificationTypes::STRATEGY_WATCH_CHANGE)->assertSuccessful();
+        $this->artisan('notifications:evaluate --type='.NotificationTypes::STRATEGY_WATCH_CHANGE)->assertSuccessful();
+        $this->assertSame(['Velvet Lipstick went from 4.7 to 2.35 KWD, down 50%. Other changes: 1.'], $tell());
     }
 
     /** @param  array<string, string>  $prices */

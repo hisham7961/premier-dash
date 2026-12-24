@@ -20,7 +20,7 @@ final class WhoCanOwn
     /** @return list<array{id: int, name: string}> */
     public static function of(LegalEntity $company): array
     {
-        return User::query()->where('is_active', true)->orderBy('name')->get()->filter(static fn (User $one): bool => self::isOne($one, $company))
+        return User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides'])->orderBy('name')->get()->filter(static fn (User $one): bool => self::isOne($one, $company))
             ->map(static fn (User $one): array => ['id' => (int) $one->id, 'name' => $one->name])->values()->all();
     }
 }

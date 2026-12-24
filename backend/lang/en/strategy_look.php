@@ -359,12 +359,12 @@ return [
     ],
 
     'turn' => [
-        'runs_ended' => ':count research runs ended.',
-        'runs_left' => ':count research runs go on later.',
+        'runs_ended' => 'Research runs that ended: :count.',
+        'runs_left' => 'Research runs that go on later: :count.',
         'goes_on_later' => 'The research goes on later.',
         'looked_for' => 'Looked for: :kind. Found :count.',
-        'looked_at' => ':count followed items were looked at. :changed of them changed.',
-        'no_answer' => ':count followed items gave no answer.',
+        'looked_at' => 'Followed items looked at: :count. Changed: :changed.',
+        'no_answer' => 'Followed items without an answer: :count.',
         'held' => 'Some were not looked at, because no budget was left or research is paused.',
     ],
 
@@ -373,10 +373,10 @@ return [
         'candidates' => 'Found by research',
         'coverage' => 'What is followed',
         'nothing_followed' => 'Nothing is followed yet.',
-        'changes_seen' => ':count changes worth knowing were seen.',
+        'changes_seen' => 'Changes worth knowing: :count.',
         'no_change' => 'No change worth knowing was seen.',
         'no_change_as_far_as_seen' => 'No change worth knowing was seen. Only :fresh of :all were seen on time.',
-        'candidates_wait' => ':count strong matches wait for an answer.',
+        'candidates_wait' => 'Strong matches that wait for an answer: :count.',
         'no_candidates' => 'No match waits for an answer.',
         'followed' => ':fresh of :all were seen on time.',
     ],
@@ -392,7 +392,11 @@ return [
     'brief' => [
         'title' => 'What changed outside',
         'change' => ':name: :said',
-        'found' => ':count new strong matches wait for an answer.',
+        'found' => 'New strong matches that wait for an answer: :count.',
+    ],
+    'notice' => [
+        'title' => ':name changed',
+        'and_more' => 'Other changes: :count.',
     ],
     'portfolio' => [
         'changes' => 'Changes worth knowing in 30 days',
