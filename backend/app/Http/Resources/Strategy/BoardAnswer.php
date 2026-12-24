@@ -17,6 +17,7 @@ use App\Domain\Strategy\Board\Lifecycle;
 use App\Domain\Strategy\Board\Measures;
 use App\Domain\Strategy\Board\Packet;
 use App\Domain\Strategy\Board\PacketMaker;
+use App\Domain\Strategy\Board\Voices;
 use App\Domain\Strategy\Center\InboxEntry;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\Waiting;
@@ -161,7 +162,7 @@ final class BoardAnswer
     }
 
     /**
-     * What changed, each sentence to whoever may read what it is about. That there is more is said.
+     * What changed or was found, each sentence to whoever may read what it is about. That there is more is said.
      *
      * @param  list<array<string, mixed>>  $kept
      * @return array{said: list<Said>, withheld: bool}
@@ -212,6 +213,7 @@ final class BoardAnswer
         $hears = $voices->keyBy('voice');
         $all = $one->voices()->whateverItNeeds()->count();
         $chosen = $voices->pluck('option_key')->filter()->unique();
+        $isOpen = $chosen->count() > 1 || $voices->contains(static fn (StrategyBoardVoice $its): bool => array_intersect($its->against, $chosen->all()) !== []);
         $version = $one->version()->firstOrFail();
 
         return [
@@ -223,9 +225,10 @@ final class BoardAnswer
             'missing' => $open->missing,
             'voices' => array_map(static fn (string $voice): array => self::voice($voice, $seats[$voice], $hears->get($voice), $open, $one->state === StrategyBoardSession::HEARD), array_keys($seats)),
             'voices_withheld' => $all !== $voices->count(),
-            'do_they_disagree' => $chosen->count() > 1 || $voices->contains(static fn (StrategyBoardVoice $its): bool => array_intersect($its->against, $chosen->all()) !== []),
+            // Of voices this reader may not hear, nobody can say that they agree. The audit speaks for and against nothing.
+            'do_they_disagree' => $isOpen ? true : ($one->voices()->whateverItNeeds()->whereNotIn('voice', [Voices::AUDIT, ...$voices->pluck('voice')])->exists() ? null : false),
             'agreement_note' => Said::of('strategy_board.voice.agreement_is_no_proof'),
-            'result' => $result === null ? null : self::result($result),
+            'result' => $result === null ? null : self::result($result, $reader),
             'result_withheld' => $result === null && $one->result()->whateverItNeeds()->exists(),
             'words' => $one->words()->with('askedBy')->orderBy('id')->get()->map(self::words(...))->all(),
             'marks' => $one->marks()->with('by')->whereNull('taken_back_at')->orderBy('id')->get()->map(static fn ($its): array => ['mark' => $its->mark, 'because' => $its->because, 'by' => self::person($its->by), 'is_yours' => (int) $its->by_id === (int) $reader->id, 'at' => $its->created_at?->toIso8601String()])->all(),
@@ -247,9 +250,10 @@ final class BoardAnswer
     }
 
     /** @return array<string, mixed> */
-    private static function result(StrategyBoardResult $one): array
+    private static function result(StrategyBoardResult $one, User $reader): array
     {
         $names = array_column($one->matrix, 'name', 'key');
+        $checks = self::changes($one->checks, (int) $one->legal_entity_id, $reader);
 
         return [
             'options' => array_map(static fn (array $row): array => [
@@ -261,7 +265,7 @@ final class BoardAnswer
             'weights' => $one->weights, 'weights_version' => $one->weights_version,
             'sensitivity' => array_map(static fn (array $row): array => [...$row, 'first_name' => $row['first'] === null ? null : $names[$row['first']] ?? null], $one->sensitivity),
             'recommended' => $one->recommended, 'recommended_name' => $names[$one->recommended] ?? null, 'why' => Said::allFromKept($one->why), 'confidence' => Confidence::fromKept($one->confidence),
-            'gaps' => array_map(static fn (array $row): array => [...$row, 'said' => Said::fromKept($row['said'])], $one->gaps), 'checks' => Said::allFromKept($one->checks),
+            'gaps' => array_map(static fn (array $row): array => [...$row, 'said' => Said::fromKept($row['said'])], $one->gaps), 'checks' => $checks['said'], 'checks_withheld' => $checks['withheld'],
         ];
     }
 

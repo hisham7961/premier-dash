@@ -9,7 +9,6 @@ use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScoreDesk;
-use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Models\StrategyBoardResult;
 use App\Models\StrategyBoardSession;
 use App\Models\StrategyBoardVoice;
@@ -90,20 +89,15 @@ final readonly class BoardRoom
         $version = $session->version()->whateverItNeeds()->firstOrFail();
         $kind = (string) $session->decision()->whateverItNeeds()->value('kind');
         [$model, $number] = $this->scores->inForce(Criteria::MODEL, $who->company);
-
-        // The weights this question was given, with why, go before those of the company.
-        if ($version->weights !== []) {
-            $weights = array_filter([...$model->weights, ...$version->weights], static fn (string $one): bool => bccomp($one, '0', 6) > 0);
-            $model = $weights === [] ? $model : new ScoreModel($model->key, $weights, $model->leastCoverage, $model->words, $model->name);
-        }
-
+        $model = Criteria::by($version, $model);
         $packet = $this->maker->make($who, $version);
         $options = Criteria::weigh($packet, $version);
-        $told = Recommendation::from($options, $model, $number, $packet, $version, $this->calibrations->isLessSure((int) $who->company->id, $kind));
-        $voices = Voices::speak($packet, $options, $model, $number, $version);
-        $audit = array_find($voices, static fn (array $one): bool => $one['voice'] === Voices::AUDIT);
+        $told = Recommendation::from($options, $model, $number, $packet, $this->calibrations->isLessSure((int) $who->company->id, $kind));
+        $voices = Voices::speak($packet, $options, $model, $number);
+        $isAudited = array_any($voices, static fn (array $one): bool => $one['voice'] === Voices::AUDIT && $one['position'] !== StrategyBoardVoice::FAILED);
+        $checks = $isAudited ? Voices::checks($packet, $options) : [];
 
-        DB::transaction(static function () use ($who, $session, $version, $packet, $told, $voices, $audit, $model, $number): void {
+        DB::transaction(static function () use ($who, $session, $version, $packet, $told, $voices, $checks, $model, $number): void {
             $held = StrategyBoardSession::query()->whateverItNeeds()->lockForUpdate()->findOrFail($session->id);
 
             // Somebody else held it to its end while this one was given up for dead.
@@ -119,7 +113,7 @@ final readonly class BoardRoom
             }
 
             StrategyBoardResult::query()->create([
-                ...$of, 'matrix' => $told->matrix, 'weights' => $model->weights, 'weights_version' => $number, 'sensitivity' => $told->sensitivity, 'checks' => $audit['challenges'] ?? [],
+                ...$of, 'matrix' => $told->matrix, 'weights' => $model->weights, 'weights_version' => $number, 'sensitivity' => $told->sensitivity, 'checks' => array_map(static fn (array $one): array => [...$one['said']->toKept(), 'needs' => $one['needs']], $checks),
                 'recommended' => $told->option, 'why' => Said::allToKept($told->why), 'gaps' => array_map(static fn (array $one): array => [...$one, 'said' => $one['said']->toKept()], $told->gaps),
                 'confidence' => $told->confidence->toKept(), 'rests_on' => $told->restsOn, 'needs' => Packet::together([$packet->needsOf($told->restsOn), $every]),
                 'digest' => Fact::markOf($told->matrix, $told->option, $packet->digest()),
@@ -127,7 +121,7 @@ final readonly class BoardRoom
             $held->forceFill([
                 'state' => StrategyBoardSession::HEARD, 'finished_at' => now(), 'packet' => $packet->toKept(), 'packet_digest' => $packet->digest(),
                 'missing' => array_map(static fn (array $one): array => ['part' => $one['part'], 'said' => $one['said']->toKept()], $packet->missing),
-                'versions' => ['profile' => $who->digest, 'weights' => $number, 'engine' => ProjectEngine::VERSION, 'rules' => 1], 'profile_version_id' => $who->versionId,
+                'versions' => ['profile' => $who->digest, 'weights' => $number, 'least_coverage' => $model->leastCoverage, 'engine' => ProjectEngine::VERSION, 'rules' => 1], 'profile_version_id' => $who->versionId,
             ])->save();
             $decision = $held->decision()->whateverItNeeds()->firstOrFail();
             Lifecycle::step($decision, 'board_heard', null, $version->version);

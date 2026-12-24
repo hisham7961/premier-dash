@@ -120,6 +120,12 @@ final class Said
         };
     }
 
+    /** @return array{en: string, ar: string} that there is something this reader may not see */
+    public function notShown(): array
+    {
+        return self::both('not_shown_to_you');
+    }
+
     /** What somebody wrote about a matter, for whoever may read who it is with. The others are told that there is something. */
     public function aboutParties(string $label, mixed $text): self
     {

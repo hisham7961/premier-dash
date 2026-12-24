@@ -84,7 +84,7 @@ export default {
         what: 'It was', because: 'Why', you: 'You', somebody: 'Somebody', of: { useful: 'Useful', incomplete: 'Incomplete', irrelevant: 'Beside the point', wrong: 'Wrong' },
     },
     voices: {
-        title: 'The voices', subtitle: 'Each looks at the same facts from its own side and is given only what it needs.', notHeard: 'The board has not been heard.', disagree: 'They do not agree', agree: 'None speaks against the option of another',
+        title: 'The voices', subtitle: 'Each looks at the same facts from its own side and is given only what it needs.', notHeard: 'The board has not been heard.', disagree: 'They do not agree', agree: 'None speaks against the option of another', cannotTell: 'Some of them are not open to you, so whether they agree cannot be told',
         for: 'For: {what}', against: 'Against: {what}', abstains: 'Speaks for no option', failed: 'Could not be heard', withheld: 'It rests on something you may not see.', reasons: 'Why', challenges: 'What it holds against the others', alternatives: 'What it would do instead', rests: 'What it rests on', seat: 'Belongs to: {name}',
     },
     facts: {

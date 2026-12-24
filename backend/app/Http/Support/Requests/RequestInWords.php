@@ -7,6 +7,7 @@ namespace App\Http\Support\Requests;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Capabilities\PagesOfParts;
+use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Http\Support\RecordNames;
 use App\Models\Approval;
 use App\Models\User;
@@ -138,7 +139,7 @@ final readonly class RequestInWords
         }
 
         $said = new Said($reader, $this->records, $this->companies);
-        (new $family)->say($request, $asked, $said);
+        (new $family)->say($request, WhatIsApproved::shownTo($reader, $request->legal_entity_id === null ? null : (int) $request->legal_entity_id, $asked), $said);
         $lines = $said->lines();
 
         // What first and then whose, which every request has in the same place.
