@@ -29,6 +29,8 @@ final class NotificationScheduleTest extends TestCase
         // Told as each step is taken. The one step nobody takes is a recovery running out.
         NotificationTypes::ACCOUNT_RECOVERY => 'premier:expire-account-recoveries',
         NotificationTypes::SCHEDULED_REPORT => 'premier:deliver-scheduled-reports',
+        // Told by the turn that read the pages of the competitor.
+        NotificationTypes::RIVAL_CHANGE => 'premier:strategy-turns',
     ];
 
     #[Test]

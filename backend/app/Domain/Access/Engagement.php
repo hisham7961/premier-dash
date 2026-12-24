@@ -118,6 +118,7 @@ final class Engagement
      * added tomorrow is decided about on the day it is added, and a test holds it to that.
      */
     public const NEVER_TOLD = [
+        'rival_change',
         'daily_summary',
         'executive_brief',
         'scheduled_report',

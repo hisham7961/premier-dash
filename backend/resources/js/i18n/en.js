@@ -15160,6 +15160,16 @@ export default {
                         saved: 'View of the strategic center saved',
                         deleted: 'Saved view of the strategic center deleted',
                     },
+                    rival: {
+                        kind_said: 'Kind of a competitor settled',
+                        terms_said: 'Price terms of a competitor settled',
+                        match_decided: 'Match with an offer of a competitor decided',
+                        entered: 'Observation of a competitor entered by hand',
+                        page_followed: 'Page of a competitor followed',
+                        page_left: 'Page of a competitor no longer followed',
+                        response_chosen: 'Answer to a competitor chosen',
+                        response_moved: 'Answer to a competitor moved on',
+                    },
                     party: {
                         decided: 'Outside party confirmed or turned down',
                     },

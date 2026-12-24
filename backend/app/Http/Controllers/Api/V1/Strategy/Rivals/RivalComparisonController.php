@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Strategy\Rivals;
+
+use App\Domain\Intelligence\Comparable\PricePair;
+use App\Domain\Strategy\Profile\Knowledge;
+use App\Domain\Strategy\Profile\Purpose;
+use App\Domain\Strategy\Rivals\Comparison;
+use App\Domain\Strategy\Rivals\ItemMatches;
+use App\Domain\Strategy\Rivals\OurOffer;
+use App\Domain\Strategy\Rivals\OurOffers;
+use App\Domain\Strategy\Rivals\RivalBook;
+use App\Domain\Strategy\Said;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Strategy\Rivals\CompareRequest;
+use App\Http\Requests\Strategy\Rivals\DecideMatchRequest;
+use App\Http\Resources\Strategy\RivalAnswer;
+use App\Http\Support\RivalDesk;
+use App\Models\LegalEntity;
+use App\Models\StrategyItemMatch;
+use App\Models\StrategyParty;
+use App\Models\StrategyRivalItem;
+use App\Models\StrategyRivalPrice;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/** Our offers beside theirs: which belong together, what each side asks, and since when. */
+final class RivalComparisonController extends Controller
+{
+    private const MOST_OFFERS = 25;
+
+    private const MOST_RIVALS = 5;
+
+    public function __construct(private readonly RivalDesk $desk, private readonly OurOffers $offers, private readonly Comparison $comparison, private readonly ItemMatches $matches) {}
+
+    public function show(CompareRequest $request, LegalEntity $entity): JsonResponse
+    {
+        $who = $this->desk->knows($entity);
+        $all = $this->mayRead($who, RivalDesk::reader($request));
+        $parties = RivalBook::followed()->orderByRaw("case state when 'confirmed' then 0 else 1 end")->orderBy('name')->orderBy('id')->get();
+        $chosen = $this->chosen($request, $all, $parties->modelKeys());
+        $rivals = $this->rivals($request, $parties);
+        $rows = $this->comparison->of($who, $chosen, $rivals->modelKeys(), $request->validated('price', StrategyRivalPrice::LIST));
+
+        return response()->json([
+            'data' => [
+                'rows' => array_map(RivalAnswer::row(...), $rows),
+                'rivals' => $rivals->map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'name_ar' => $one->name_ar, 'state' => $one->state])->values()->all(),
+            ],
+            'meta' => [
+                'price' => $request->validated('price', StrategyRivalPrice::LIST), 'readiness' => $who->isReadyFor(Purpose::COMPARISON), 'as_of' => $this->desk->today($entity),
+                'offers_to_choose' => array_values(array_map(static fn (OurOffer $one): array => ['key' => $one->key, 'name' => $one->name, 'name_ar' => $one->nameAr, 'kind' => $one->kind, 'has_a_price' => $one->price !== null], $all)),
+                'rivals_to_choose' => $parties->map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'name_ar' => $one->name_ar])->all(),
+                'notes' => [Said::of('strategy_rivals.compare.realized_is_no_list_price'), Said::of('strategy_rivals.compare.rate_of_the_day')],
+            ],
+        ]);
+    }
+
+    /** One offer of ours and what the chosen competitors asked for theirs over time: one line for each, as each was recorded. */
+    public function series(CompareRequest $request, LegalEntity $entity): JsonResponse
+    {
+        $who = $this->desk->knows($entity);
+        $key = $request->validated('offers.0');
+        $offer = $this->mayRead($who, RivalDesk::reader($request))[$key ?? ''] ?? throw (new ModelNotFoundException)->setModel(OurOffer::class);
+        $rivals = $this->rivals($request, RivalBook::followed()->orderBy('name')->orderBy('id')->get());
+        $row = $this->comparison->of($who, [$offer], $rivals->modelKeys(), $request->validated('price', StrategyRivalPrice::LIST), withRealized: false)[0];
+        $since = now()->subMonths((int) $request->validated('months', 12))->toDateString();
+        $lines = [];
+
+        foreach ($row['cells'] as $cell) {
+            $item = $cell['item'] ?? null;
+            $lines[] = [
+                'rival_id' => $cell['party_id'], 'item' => $item instanceof StrategyRivalItem ? ['id' => (int) $item->id, 'name' => $item->name] : null, 'why' => $item === null ? $cell['why'] : [],
+                // Each point on the basis both share, where they share one, and as it stood on the page in any case.
+                'points' => $item === null ? [] : array_map(function (StrategyRivalPrice $price) use ($offer, $item, $cell, $row, $who): array {
+                    $pair = $this->comparison->pair($offer, $item, $price, $cell['match']->verdict, $row['currency'], $this->offers->money($who)[1]);
+
+                    return ['price' => RivalAnswer::price($price), 'on_basis' => $pair instanceof PricePair && $pair->compares() ? $pair->theirs : null];
+                }, $this->comparison->history($item, $offer, $since)['points']),
+                'basis' => RivalAnswer::pair($cell['pair'] ?? null)['basis'] ?? null,
+            ];
+        }
+
+        $ours = array_first(array_filter(array_map(static fn (array $cell): ?PricePair => $cell['pair'] ?? null, $row['cells'])));
+
+        return response()->json(['data' => ['offer' => RivalAnswer::offer($offer), 'ours_on_basis' => $ours?->ours, 'lines' => $lines, 'since' => $since]]);
+    }
+
+    public function matches(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $asked = $request->validate([
+            'state' => ['sometimes', Rule::in([StrategyItemMatch::SUGGESTED, StrategyItemMatch::CONFIRMED, StrategyItemMatch::REFUSED])], 'verdict' => ['sometimes', Rule::in([StrategyItemMatch::EXACT, StrategyItemMatch::SUBSTITUTE, StrategyItemMatch::REFUSED])],
+            'rival' => ['sometimes', 'integer', 'min:1'], 'offer' => ['sometimes', 'string', 'max:200'],
+        ]);
+        $page = StrategyItemMatch::query()->with(['item.party', 'decidedBy'])->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
+            ->when(isset($asked['state']), static fn (Builder $some): Builder => $some->where('state', $asked['state']))
+            ->when(isset($asked['verdict']), static fn (Builder $some): Builder => $some->where('verdict', $asked['verdict']))
+            ->when(isset($asked['offer']), static fn (Builder $some): Builder => $some->where('offer_key', $asked['offer']))
+            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->whereHas('item', static fn (Builder $item): Builder => $item->where('strategy_party_id', $asked['rival'])))
+            ->orderByRaw("case state when 'suggested' then 0 else 1 end, case verdict when 'exact' then 0 when 'substitute' then 1 else 2 end")->orderBy('offer_name')->orderBy('id')->paginate(50);
+
+        return response()->json(['data' => array_map(RivalAnswer::match(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+    }
+
+    /** What a person says of an offer of ours and an item of theirs, whether it was suggested or not. */
+    public function decide(DecideMatchRequest $request, LegalEntity $entity): JsonResponse
+    {
+        $by = RivalDesk::reader($request);
+        $who = $this->desk->knows($entity);
+        $offer = $this->mayRead($who, $by)[$request->validated('offer')] ?? throw (new ModelNotFoundException)->setModel(OurOffer::class);
+        $item = StrategyRivalItem::query()->whereHas('party')->findOrFail((int) $request->validated('item'));
+        $match = $this->matches->decide($who, $offer, $item, $request->validated('verdict'), $request->validated('because'), $by);
+
+        return response()->json(['data' => RivalAnswer::match($match->load(['item.party', 'decidedBy']))]);
+    }
+
+    /** @return array<string, OurOffer> */
+    private function mayRead(Knowledge $who, User $reader): array
+    {
+        return array_filter($this->offers->of($who), fn (OurOffer $one): bool => $this->offers->mayRead($reader, $who, $one));
+    }
+
+    /**
+     * Those that were asked for, or those that have something of a competitor beside them.
+     *
+     * @param  array<string, OurOffer>  $all
+     * @param  list<int>  $partyIds
+     * @return list<OurOffer>
+     */
+    private function chosen(CompareRequest $request, array $all, array $partyIds): array
+    {
+        $keys = $request->validated('offers');
+
+        if ($keys !== null) {
+            if (array_diff($keys, array_keys($all)) !== []) {
+                throw (new ModelNotFoundException)->setModel(OurOffer::class);
+            }
+
+            return array_map(static fn (string $key): OurOffer => $all[$key], $keys);
+        }
+
+        $beside = StrategyItemMatch::query()->where('verdict', '!=', StrategyItemMatch::REFUSED)->whereHas('item', static fn (Builder $item): Builder => $item->whereIn('strategy_party_id', $partyIds)->whereNull('gone_since'))->distinct()->pluck('offer_key')->flip();
+        $some = array_filter($all, static fn (OurOffer $one): bool => isset($beside[$one->key]) && ($request->validated('kind') === null || $one->kind === $request->validated('kind')));
+
+        return array_slice(array_values($some), 0, self::MOST_OFFERS);
+    }
+
+    /**
+     * @param  Collection<int, StrategyParty>  $parties
+     * @return Collection<int, StrategyParty>
+     */
+    private function rivals(CompareRequest $request, Collection $parties): Collection
+    {
+        $ids = array_map(intval(...), $request->validated('rivals', []));
+
+        if ($ids === []) {
+            return $parties->take(self::MOST_RIVALS)->values();
+        }
+
+        if (array_diff($ids, $parties->modelKeys()) !== []) {
+            throw (new ModelNotFoundException)->setModel(StrategyParty::class);
+        }
+
+        return $parties->sortBy(static fn (StrategyParty $one): int => (int) array_search($one->id, $ids, true))->only($ids)->values();
+    }
+}

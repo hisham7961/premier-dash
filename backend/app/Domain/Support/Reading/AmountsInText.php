@@ -261,7 +261,7 @@ final class AmountsInText
     }
 
     /** @return list<string> the codes some country pays in today */
-    private static function inUse(): array
+    public static function inUse(): array
     {
         $codes = [];
 
