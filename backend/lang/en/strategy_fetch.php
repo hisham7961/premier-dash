@@ -125,6 +125,13 @@ return [
         'page_says_two_things' => 'The page gives two values for it',
     ],
 
+    // How a site stands with us.
+    'standings' => [
+        'open' => 'Read',
+        'paused' => 'Paused',
+        'excluded' => 'Excluded',
+    ],
+
     // Why somebody closed a site to us.
     'closed_because' => [
         'its_terms' => 'Its terms do not allow it',

@@ -125,6 +125,13 @@ return [
         'page_says_two_things' => 'تذكر الصفحة قيمتين مختلفتين',
     ],
 
+    // How a site stands with us.
+    'standings' => [
+        'open' => 'يُقرأ',
+        'paused' => 'موقوف مؤقتًا',
+        'excluded' => 'مستبعد',
+    ],
+
     // Why somebody closed a site to us.
     'closed_because' => [
         'its_terms' => 'شروطه لا تسمح بذلك',

@@ -97,6 +97,13 @@ final readonly class RequestInWords
         ApprovalOperation::PLANNED_CASH_APPROVE => AboutPlans::class,
         ApprovalOperation::EXPENSE_KIND_APPROVE => AboutPlans::class,
         ApprovalOperation::REORDER_APPROVE => AboutPlans::class,
+
+        ApprovalOperation::STRATEGY_PLAN_APPROVE => AboutTheStrategy::class,
+        ApprovalOperation::STRATEGY_DECISION_APPROVE => AboutTheStrategy::class,
+        ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE => AboutTheStrategy::class,
+        ApprovalOperation::STRATEGY_SCORE_MODEL_CHANGE => AboutTheStrategy::class,
+        ApprovalOperation::STRATEGY_OFFICER_MANDATE => AboutTheStrategy::class,
+        ApprovalOperation::RESEARCH_BUDGET_APPROVE => AboutTheStrategy::class,
     ];
 
     /** These say themselves which entities they are for. */

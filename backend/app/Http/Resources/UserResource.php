@@ -11,7 +11,9 @@ use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Work\Inbox;
+use App\Domain\Navigation\Page;
 use App\Domain\Navigation\PageAccess;
+use App\Domain\Strategy\Center\StrategySwitch;
 use App\Http\Support\Consolidation\KeptTwice;
 use App\Http\Support\EngagementView;
 use App\Models\User;
@@ -44,6 +46,7 @@ class UserResource extends JsonResource
     {
         $scope = app(ScopeSelection::class);
         $off = app(CapabilityStates::class)->offForReader($this->resource);
+        $offAsWell = app(StrategySwitch::class)->isOffFor($this->resource) ? [Page::STRATEGY] : [];
         $resting = app(CapabilityStates::class)->offForReader($this->resource, resting: true);
 
         return [
@@ -67,7 +70,7 @@ class UserResource extends JsonResource
              * is not in it. `authority` is what stands on every other answer as `X-Authority`: where the
              * two differ, this was read before something changed.
              */
-            'pages' => (object) app(PageAccess::class)->for($this->resource, $off, $resting),
+            'pages' => (object) app(PageAccess::class)->for($this->resource, [...$off, ...$offAsWell], $resting),
             'authority' => app(AuthorityMark::class)->of($this->resource),
             // For what somebody may do on a page, and for the applications of the release before.
             'permissions' => $this->grantedPermissionKeys(),

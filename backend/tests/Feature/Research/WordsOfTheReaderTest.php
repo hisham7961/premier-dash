@@ -36,6 +36,7 @@ final class WordsOfTheReaderTest extends TestCase
             'limits' => array_values(array_unique(array_merge(...array_map(SourceKind::limitsOf(...), SourceKind::all())))),
             'signs' => $constants(Extracted::class),
             'doubts' => $doubts,
+            'standings' => [ResearchHost::OPEN, ResearchHost::PAUSED, ResearchHost::EXCLUDED],
             'closed_because' => ResearchHost::REASONS,
             'natures' => $natures,
         ];

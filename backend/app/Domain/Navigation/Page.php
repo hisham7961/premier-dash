@@ -42,12 +42,22 @@ final readonly class Page
         public bool $forAdvisers = false,
     ) {}
 
-    /** The part of the compliance centre it belongs to, by the name that part has where it is turned off. */
+    /** What the pages of the strategic center are called where it is off for everything its reader can open. */
+    public const STRATEGY = 'strategy';
+
+    /**
+     * The part of the compliance centre it belongs to, or the strategic center, by the name that has where
+     * it is turned off. The page the strategic center is turned on at opens while it is off.
+     */
     public function capability(): ?string
     {
         $path = explode('/', trim($this->address, '/'));
 
-        return $path[0] === 'legal' ? Str::camel($path[1] ?? 'overview') : null;
+        return match ($path[0]) {
+            'legal' => Str::camel($path[1] ?? 'overview'),
+            'strategy' => ($path[1] ?? null) === 'settings' ? null : self::STRATEGY,
+            default => null,
+        };
     }
 
     /** Whether this is the page an address leads to. */

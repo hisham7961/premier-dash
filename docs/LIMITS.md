@@ -135,6 +135,8 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `exports` | Files somebody asked for | 2 | 600 seconds | 768 MB | 180 seconds |
 | `legal` | Duties, official pages, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
 | `reading` | Files read in the background: photographs, scans, and what the malware scan let through | 1 | 960 seconds | 512 MB | 900 seconds |
+| `strategy` | Guardians, briefs and scores of the strategic center, and what follows from a change | 2 | 960 seconds | 512 MB | 900 seconds |
+| `research` | Public pages | 2 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 
 The four lanes of the Odoo accounts share four workers. A job may name a longer time of its own: an

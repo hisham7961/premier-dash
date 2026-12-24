@@ -70,6 +70,8 @@ final readonly class RequestsInAList
 
     private const A_CLOSE = [['period', 'days', 'period_start', 'period_end']];
 
+    private const OF_STRATEGY = [['what', 'typed', 'title'], ['amount', 'money', 'budget', 'currency'], ['until', 'day', 'until']];
+
     private const A_RETURN = [['form', 'typed', 'form'], ['version', 'typed', 'version']];
 
     /**
@@ -128,6 +130,13 @@ final readonly class RequestsInAList
 
         ApprovalOperation::PLANNED_CASH_APPROVE => [['what', 'typed', 'label'], ['amount', 'money', 'amount', 'currency'], ['on', 'day', 'expected_on']],
         ApprovalOperation::EXPENSE_KIND_APPROVE => [['from', 'day', 'valid_from']],
+        ApprovalOperation::STRATEGY_PLAN_APPROVE => self::OF_STRATEGY,
+        ApprovalOperation::STRATEGY_DECISION_APPROVE => self::OF_STRATEGY,
+        ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE => self::OF_STRATEGY,
+        ApprovalOperation::STRATEGY_SCORE_MODEL_CHANGE => self::OF_STRATEGY,
+        ApprovalOperation::STRATEGY_OFFICER_MANDATE => self::OF_STRATEGY,
+        ApprovalOperation::RESEARCH_BUDGET_APPROVE => self::OF_STRATEGY,
+
         ApprovalOperation::REORDER_APPROVE => [['what', 'typed', 'product'], ['quantity', 'measured', 'quantity', 'unit']],
     ];
 

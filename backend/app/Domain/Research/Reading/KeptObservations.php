@@ -7,13 +7,13 @@ namespace App\Domain\Research\Reading;
 use App\Domain\Research\Observation;
 use App\Domain\Research\Observations;
 use App\Models\ResearchObservation;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\ResearchPageVersion;
 
 /** The facts that stood on a version of a page, as they were read then. Nothing is read anew or fetched. */
 final class KeptObservations implements Observations
 {
     /** In the order of the page. */
-    public function of(Model $version): array
+    public function of(ResearchPageVersion $version): array
     {
         return array_values(ResearchObservation::query()->where('research_page_version_id', $version->getKey())
             ->orderBy('item')->orderBy('id')->get()->map(self::one(...))->all());
