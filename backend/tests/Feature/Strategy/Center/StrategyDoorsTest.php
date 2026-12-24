@@ -9,18 +9,22 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Center\GroupInView;
 use App\Models\LegalEntity;
+use App\Models\Permission;
+use App\Models\StrategyCompany;
 use App\Models\StrategyParty;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\EngagesAnAdviser;
 use Tests\Support\StrategyWorld;
 use Tests\TestCase;
 
 /** Which company is open to whom in the strategic center, what the others are told, and in which order. */
 final class StrategyDoorsTest extends TestCase
 {
+    use EngagesAnAdviser;
     use RefreshDatabase;
     use StrategyWorld;
 
@@ -168,6 +172,22 @@ final class StrategyDoorsTest extends TestCase
 
         $this->turnTheCenter(false);
         $this->group($some, '?entities=all')->assertForbidden()->assertJsonPath('error', 'strategy_is_off');
+    }
+
+    /** An engagement gives papers and questions of a company. What the company thinks of doing is not among them. */
+    #[Test]
+    public function an_adviser_from_outside_opens_nothing_of_the_center_whatever_they_were_given(): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->ours, ['granted_by' => $this->owner->id]);
+        $adviser->permissionOverrides()->syncWithoutDetaching(Permission::query()->where('key', 'like', 'strategy.%')->pluck('id')->mapWithKeys(static fn (int $id): array => [$id => ['granted' => true]])->all());
+        $this->party($this->ours);
+
+        $this->assertContains($this->probe($adviser->refresh(), (int) $this->ours->id)->status(), [403, 404]);
+        $this->assertContains($this->group($adviser, '?entities[]='.$this->ours->id)->status(), [403, 404]);
+        $this->assertContains($this->callAs($adviser, 'GET', '/api/v1/strategy/companies/'.$this->ours->id.'/score-models')->status(), [403, 404]);
+        $this->assertSame([0, 0], $this->readingAs($adviser, static fn (): array => [StrategyParty::query()->count(), StrategyCompany::query()->count()]));
+        $this->assertSame(1, $this->unattended($this->ours, static fn (): int => StrategyParty::query()->count()));
     }
 
     private function probe(User $reader, int $entity, string $rest = ''): TestResponse

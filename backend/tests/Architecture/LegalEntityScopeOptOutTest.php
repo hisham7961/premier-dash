@@ -211,6 +211,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'found to hold, it is on. That is before the request is held to them, so the scope is still '
                 .'what they chose elsewhere. It is given the ids, answers with those of them, and says nothing else.',
         ],
+        'Domain/Strategy/Center/Turns.php::companies' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to learn which companies the strategic center works for, and nobody is '
+                .'there to scope that to. Each company is then worked for inside itself alone, and nothing '
+                .'of any of them is told here.',
+        ],
         'Console/Commands/PruneLegalDocuments.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The nightly schedule has to learn which entities hold a document whose '
@@ -689,7 +695,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
 
         sort($callers);
         self::assertSame([
-            'Domain/Legal/Work/Inbox.php', 'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
+            'Domain/Legal/Work/Inbox.php',
+            // Whether somebody who was found outside is another of the reader's own companies: their names and
+            // numbers on the register, and no figure.
+            'Domain/Strategy/Parties/PartyBook.php',
+            'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
             // For which of their companies the strategic center is on, by name. No figure is on that page.
             'Http/Controllers/Api/V1/Strategy/Center/SwitchController.php',
             // The same names again, for the choice of a company above every page of that center.
