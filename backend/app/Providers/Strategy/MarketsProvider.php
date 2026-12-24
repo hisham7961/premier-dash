@@ -18,8 +18,10 @@ use App\Domain\Strategy\Markets\HearsOfMarkets;
 use App\Domain\Strategy\Markets\MarketComparison;
 use App\Domain\Strategy\Markets\MarketsTold;
 use App\Domain\Strategy\Markets\PartnerDesk;
+use App\Domain\Strategy\Markets\PartnersGoOver;
 use App\Domain\Strategy\Markets\ReadsOfficialNumbers;
 use App\Domain\Strategy\Markets\ThinksOfMarketsDaily;
+use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
 use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Domain\Strategy\Scoring\ScoreModels;
 use App\Domain\Strategy\Work\KindOfWork;
@@ -39,6 +41,7 @@ final class MarketsProvider extends ServiceProvider
         $this->app->tag([ThinksOfMarketsDaily::class, ReadsOfficialNumbers::class], TakesATurn::class);
         $this->app->tag(MarketsTold::class, TellsWhatStands::class);
         $this->app->tag([HearsOfMarkets::class], HearsOfAChange::class);
+        $this->app->tag([PartnersGoOver::class], KeepsRowsOfAParty::class);
 
         $this->app->afterResolving(ScoreModels::class, static function (ScoreModels $models): void {
             $models->register(new ScoreModel(MarketComparison::MODEL, MarketComparison::WEIGHTS, MarketComparison::LEAST_COVERAGE, 'strategy_markets.comparison.parts', 'strategy_markets.comparison.name'));

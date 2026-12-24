@@ -294,7 +294,7 @@ export default {
         isValid: 'Holds until {day}',
         wasValid: 'Held until {day}',
         ranOut: 'Has run out',
-        answeredBy: '{name}, {day}',
+        answeredBy: '{name}, {day}', somebody: 'Somebody', alsoWritten: 'Written before two were joined', alsoSaid: 'Answered otherwise before two partners were joined: {what}, by {name} on {day}. {why}',
         papers: 'What an answer about this business can rest on: a contract, a licence, a catalogue.',
         contact: 'Public business contact',
         contactNote: 'Only what the business publishes itself. Nothing is sent from here.',

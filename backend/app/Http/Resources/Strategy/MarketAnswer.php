@@ -128,6 +128,11 @@ final readonly class MarketAnswer
         return [
             'handles' => $sheet->handles ?? [], 'channels' => $sheet->channels ?? [], 'capacity' => $sheet?->capacity, 'risks' => $sheet->risks ?? [], 'note' => $sheet?->note,
             'contact' => $sheet?->contact_kind === null ? null : ['kind' => self::coded('contacts', $sheet->contact_kind), 'value' => $sheet->contact, 'page' => $sheet->contact_page, 'seen_on' => $sheet->contact_seen_on->toDateString()],
+            // What was written about one who turned out to be the same, where both had a sheet.
+            'also_said' => ($sheet?->thoseThatWent ?? collect())->map(static fn (StrategyPartner $one): array => [
+                'capacity' => $one->capacity, 'note' => $one->note, 'contact' => $one->contact_kind === null ? null : ['kind' => self::coded('contacts', $one->contact_kind), 'value' => $one->contact, 'page' => $one->contact_page, 'seen_on' => $one->contact_seen_on->toDateString()],
+                'by' => $one->changedBy?->name, 'at' => $one->updated_at->toIso8601String(),
+            ])->values()->all(),
         ];
     }
 
@@ -138,6 +143,8 @@ final readonly class MarketAnswer
             ...self::coded('checks', $point, 'point'), 'needs_a_paper' => in_array($point, StrategyPartnerCheck::PROVEN, true), 'answer' => self::coded('answers', $one->answer ?? 'unknown'), 'note' => $one?->note,
             'valid_until' => $one?->valid_until?->toDateString(), 'has_run_out' => $one !== null && ! $isInForce, 'answered_by' => $one?->answeredBy?->name, 'answered_at' => $one?->updated_at->toIso8601String(),
             'paper' => $one?->evidence === null ? null : ['id' => (int) $one->evidence->id, 'kind' => $one->evidence->kind, 'said' => $one->evidence->said === null ? null : Said::fromKept($one->evidence->said)],
+            // What was answered of one who turned out to be the same, where both had an answer.
+            'also_said' => ($one?->thoseThatWent ?? collect())->map(static fn (StrategyPartnerCheck $went): array => ['answer' => self::coded('answers', $went->answer), 'note' => $went->note, 'by' => $went->answeredBy?->name, 'at' => $went->updated_at->toIso8601String()])->values()->all(),
         ];
     }
 

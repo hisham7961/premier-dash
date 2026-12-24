@@ -116,8 +116,12 @@ final class GapsAndPartnersTest extends TestCase
 
         $told = $this->say('GET', "partners/{$stays}")->assertOk()->json('data');
         $answers = array_column(array_map(static fn (array $one): array => [$one['point'], $one['answer']['value'] ?? null], $told['checks']), 1, 0);
-        // The later answer counts, and one nobody settled takes the place of none.
-        $this->assertSame(['yes', 'no', 'yes', ['rose cream']], [$answers['quality'], $answers['terms'], $answers['capacity'], $told['handles']]);
+        // What was said of the one that stays holds, what only the other had been asked is taken over, and one nobody settled takes the place of none.
+        $this->assertSame(['yes', 'yes', 'yes', ['rose cream']], [$answers['quality'], $answers['terms'], $answers['capacity'], $told['handles']]);
+        // What was answered of the other is not lost: it stands beside the one that holds, with who and when.
+        $terms = array_column($told['checks'], null, 'point')['terms']['also_said'];
+        $this->assertSame([['no', 'They asked for more', $this->insider->name]], array_map(static fn (array $one): array => [$one['answer']['value'], $one['note'], $one['by']], $terms));
+        $this->say('GET', "partners/{$goes}")->assertOk()->assertJsonPath('data.id', $stays);
         $this->say('GET', 'partners')->assertJsonPath('meta.total', 1);
     }
 

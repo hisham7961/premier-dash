@@ -27,6 +27,7 @@ use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyItemMatch;
 use App\Models\StrategyParty;
+use App\Models\StrategyRival;
 use App\Models\StrategyRivalChange;
 use App\Models\StrategyRivalItem;
 use App\Models\StrategyRivalPage;
@@ -79,15 +80,19 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
             $waiting[] = new Waiting('rivals.suggested', (int) $party->id, Said::of('strategy_rivals.waits.suggested', ['who' => self::name($party)]), Severity::LOW, $party->created_at->toDateString(), RivalLinks::party((int) $party->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
         }
 
+        foreach (StrategyRival::query()->with('party')->whereHas('party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))->where('terms_disputed', '!=', '[]')->orderBy('id')->limit(self::MOST_WAITING)->get() as $rival) {
+            $waiting[] = new Waiting('rivals.terms', (int) $rival->strategy_party_id, Said::of('strategy_rivals.waits.terms', ['who' => self::name($rival->party)]), Severity::MEDIUM, $rival->updated_at->toDateString(), RivalLinks::party((int) $rival->strategy_party_id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
+        }
+
         // What our offers are called, and who may read of them, is asked of the profile of today.
         [$told, $withheld] = $this->matches->toldTo($reader, $this->knowledge->of($company));
         $all = StrategyItemMatch::query()->with('item.party')->whereNotIn('offer_key', $withheld)
             ->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]));
-        $matches = (clone $all)->where('state', StrategyItemMatch::SUGGESTED)->where('verdict', '!=', StrategyItemMatch::REFUSED)
-            ->orderByRaw("case verdict when 'exact' then 0 else 1 end")->orderBy('id')->limit(self::MOST_WAITING)->get();
+        $matches = (clone $all)->where('state', StrategyItemMatch::SUGGESTED)->where(static fn (Builder $any): Builder => $any->where('is_disputed', true)->orWhere('verdict', '!=', StrategyItemMatch::REFUSED))
+            ->orderByDesc('is_disputed')->orderByRaw("case verdict when 'exact' then 0 else 1 end")->orderBy('id')->limit(self::MOST_WAITING)->get();
 
         foreach ($matches as $match) {
-            $waiting[] = new Waiting('rivals.match', (int) $match->id, Said::of('strategy_rivals.waits.match', ['ours' => $told[$match->offer_key]->name ?? $match->offer_name, 'theirs' => $match->item->name, 'who' => self::name($match->item->party)]), Severity::LOW, $match->created_at->toDateString(), RivalLinks::matches(), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
+            $waiting[] = new Waiting('rivals.match', (int) $match->id, Said::of($match->is_disputed ? 'strategy_rivals.waits.match_disputed' : 'strategy_rivals.waits.match', ['ours' => $told[$match->offer_key]->name ?? $match->offer_name, 'theirs' => $match->item->name, 'who' => self::name($match->item->party)]), Severity::LOW, $match->created_at->toDateString(), RivalLinks::matches(), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
         }
 
         $decided = $all->where('state', StrategyItemMatch::CONFIRMED)->whereIn('offer_key', array_map(strval(...), array_keys($told)))->orderBy('id')->limit(self::MOST_DECIDED)->get()

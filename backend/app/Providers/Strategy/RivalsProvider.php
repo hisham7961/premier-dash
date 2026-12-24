@@ -12,10 +12,12 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
 use App\Domain\Strategy\Rivals\HearsOfRivals;
 use App\Domain\Strategy\Rivals\PeerFit;
 use App\Domain\Strategy\Rivals\ReadsRivalsDaily;
 use App\Domain\Strategy\Rivals\ResponseDesk;
+use App\Domain\Strategy\Rivals\RivalsGoOver;
 use App\Domain\Strategy\Rivals\RivalsTold;
 use App\Domain\Strategy\Rivals\ThinksOfRivalsDaily;
 use App\Domain\Strategy\Scoring\ScoreModel;
@@ -37,6 +39,7 @@ final class RivalsProvider extends ServiceProvider
 
         $this->app->tag([ReadsRivalsDaily::class, ThinksOfRivalsDaily::class], TakesATurn::class);
         $this->app->tag([HearsOfRivals::class], HearsOfAChange::class);
+        $this->app->tag([RivalsGoOver::class], KeepsRowsOfAParty::class);
 
         $this->app->afterResolving(ScoreModels::class, static fn (ScoreModels $models) => $models->register(new ScoreModel(
             PeerFit::MODEL, ['catalogue' => '35', 'market' => '25', 'customers' => '15', 'channels' => '10', 'price' => '15'], '40', 'strategy_rivals.fit.parts', 'strategy_rivals.fit.name',

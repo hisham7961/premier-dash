@@ -110,7 +110,7 @@ final class WatchlistController extends Controller
 
         [$item, $problems] = $this->lists->follow($list, $this->knowledge->of($entity), $said, $request->user());
 
-        return $item === null ? Refusal::because($problems, 'strategy_look') : response()->json(['data' => LookView::item($item->refresh()->load(['watchlist', 'owner']), $request->user())], $item->wasRecentlyCreated ? 201 : 200);
+        return $item === null ? Refusal::because($problems, 'strategy_look') : response()->json(['data' => LookView::item($item->refresh()->load(['watchlist', 'owner', 'party']), $request->user())], $item->wasRecentlyCreated ? 201 : 200);
     }
 
     /** Follow something that was found, on a list of the reader's choice or on the one the center keeps. */
@@ -139,7 +139,7 @@ final class WatchlistController extends Controller
             'name' => $one->party->name ?? $one->name, 'address' => $one->address, 'strategy_party_id' => $one->strategy_party_id, 'strategy_find_id' => (int) $one->id,
         ], $request->user());
 
-        return $item === null ? Refusal::because($problems, 'strategy_look') : response()->json(['data' => LookView::item($item->refresh()->load(['watchlist', 'owner']), $request->user())], $item->wasRecentlyCreated ? 201 : 200);
+        return $item === null ? Refusal::because($problems, 'strategy_look') : response()->json(['data' => LookView::item($item->refresh()->load(['watchlist', 'owner', 'party']), $request->user())], $item->wasRecentlyCreated ? 201 : 200);
     }
 
     private function one(LegalEntity $entity, int $watchlist): ?StrategyWatchlist
@@ -150,7 +150,7 @@ final class WatchlistController extends Controller
     /** @return array<string, mixed> */
     private function whole(StrategyWatchlist $list, LegalEntity $entity, User $reader): array
     {
-        $items = $list->items()->with(['owner'])->orderByRaw("state = 'stopped'")->orderByDesc('changed_at')->orderBy('id')->get()->each(static fn (StrategyWatchItem $one) => $one->setRelation('watchlist', $list));
+        $items = $list->items()->with(['owner', 'party'])->orderByRaw("state = 'stopped'")->orderByDesc('changed_at')->orderBy('id')->get()->each(static fn (StrategyWatchItem $one) => $one->setRelation('watchlist', $list));
 
         return [
             ...LookView::list($list, $items->all(), $this->knowledge->of($entity)), 'followed' => $items->map(static fn (StrategyWatchItem $any): array => LookView::item($any, $reader))->all(),

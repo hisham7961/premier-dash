@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Strategy\Look;
 
+use App\Models\StrategyParty;
 use App\Models\StrategyWatchlist;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -43,6 +44,6 @@ final class WatchlistRequest extends FormRequest
         $said = $this->validated();
         $its = in_array($said['about'], ['company', 'party'], true) ? null : $said['about_key'];
 
-        return [...array_diff_key($said, ['party_id' => 1, 'version' => 1]), 'about_key' => $its, 'strategy_party_id' => $said['about'] === 'party' ? $said['party_id'] : null, 'owner_id' => $said['owner_id'] ?? null];
+        return [...array_diff_key($said, ['party_id' => 1, 'version' => 1]), 'about_key' => $its, 'strategy_party_id' => $said['about'] === 'party' ? StrategyParty::whichCountsFor((int) $said['party_id']) : null, 'owner_id' => $said['owner_id'] ?? null];
     }
 }

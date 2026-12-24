@@ -91,6 +91,9 @@ const facts = computed(() => [
     <p v-if="journey.stopped" class="stands__end">{{ labelOf(one.stage, locale) }}</p>
     <p v-if="one.reopened" class="stands__note">{{ word('reopened') }}</p>
     <p v-if="isJoined" class="stands__note">{{ word('joinedTo') }} <router-link :to="`/strategy/pipeline/${one.joined_to}`">{{ word('toTheOther') }}</router-link></p>
+    <p v-for="other in one.twins ?? []" :key="other.id" class="stands__note">
+      {{ word('twin', { stage: labelOf(other.stage, locale) }) }} <router-link :to="`/strategy/pipeline/${other.id}`">{{ word('toTheOther') }}</router-link>
+    </p>
     <SaidLines :said="one.blockers" :title="t('strategy.parts.score.blockers')" tone="danger" />
     <FactList :facts="facts" />
     <div v-for="step in asked" :key="step.to.value">
@@ -100,7 +103,7 @@ const facts = computed(() => [
       <DecisionBar :acts="acts" :act="act" @done="emit('done')" />
       <template v-if="one.may.prepare">
         <UiButton size="sm" @click="emit('ask', 'plan')">{{ t('strategy.chances.form.plan') }}</UiButton>
-        <UiButton v-if="!one.is_settled" size="sm" variant="ghost" @click="emit('ask', 'join')">{{ t('strategy.chances.form.join') }}</UiButton>
+        <UiButton v-if="!one.is_settled || (one.twins ?? []).length > 0" size="sm" variant="ghost" @click="emit('ask', 'join')">{{ t('strategy.chances.form.join') }}</UiButton>
       </template>
     </div>
   </section>

@@ -32,6 +32,7 @@ use App\Models\StrategyOpportunityReading;
 use App\Models\StrategyPaper;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as Rows;
 
 /** What the opportunities have to say on the pages everybody shares. */
 final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower
@@ -70,6 +71,17 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
         }
 
         if (CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id)) {
+            $told = [];
+
+            foreach (self::open((int) $company->id)->whereNotNull('party_joined_at')->whereNull('joined_to_id')
+                ->whereExists(static fn (Rows $twin): Rows => $twin->from('strategy_opportunities as twin')->selectRaw('1')->where('twin.legal_entity_id', $company->id)->whereColumn('twin.party_id', 'strategy_opportunities.party_id')->whereColumn('twin.idea', 'strategy_opportunities.idea')->whereColumn('twin.id', '!=', 'strategy_opportunities.id')->whereNull('twin.joined_to_id'))
+                ->orderBy('id')->limit(self::AT_MOST)->get() as $one) {
+                if (! isset($told[$one->party_id.'|'.$one->idea]) && $one->twins()->exists()) {
+                    $told[$one->party_id.'|'.$one->idea] = true;
+                    $waits[] = new Waiting('chances.twice', (int) $one->id, self::said('waits.twice', $one), Severity::MEDIUM, $one->party_joined_at->toDateString(), ChancePages::one($one));
+                }
+            }
+
             foreach (self::open((int) $company->id)->whereNull('owner_id')->orderByDesc('found_on')->orderByDesc('id')->limit(self::FREE_AT_MOST)->get() as $one) {
                 $waits[] = new Waiting('chances.nobody_took', (int) $one->id, self::said('waits.nobody_took', $one), Severity::LOW, $one->found_on->toDateString(), ChancePages::one($one), isTheirs: false);
             }
