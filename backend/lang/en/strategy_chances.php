@@ -103,7 +103,7 @@ return [
         'title' => 'Opportunities', 'never_looked' => 'Nobody has looked for opportunities yet.', 'open' => ':count open', 'none' => 'None is open.', 'late' => ':count with a step that is late', 'behind' => ':count under way and worse than agreed',
         'a_part' => ':count open among those you see', 'withheld' => 'There may be some that rest on figures you do not see.',
     ],
-    'waits' => ['next_step' => 'Next step is due: :title', 'review' => 'To be looked at again: :title', 'came_of_it' => 'Say what came of it: :title', 'put_off_until_now' => 'Was put off until now: :title', 'nobody_took' => 'Nobody has taken this yet: :title'],
+    'waits' => ['twice' => 'Two opportunities are the same one, and one of them is agreed, waits for an answer or is closed. Say which goes on: :title', 'next_step' => 'Next step is due: :title', 'review' => 'To be looked at again: :title', 'came_of_it' => 'Say what came of it: :title', 'put_off_until_now' => 'Was put off until now: :title', 'nobody_took' => 'Nobody has taken this yet: :title'],
     'brief' => ['found' => 'New opportunity: :title', 'moved' => ':title: :stage', 'reopened' => 'Opened again: :title', 'worse' => ':title is worse than agreed: :measure'],
     'about' => 'The score is a priority from 0 to 100. It says what to look at first, and neither how likely success is nor what to do.',
     'about_paper' => 'The figures follow from the amounts and assumptions in the paper. They are no promise, and they replace no advice on law, tax or investment.',

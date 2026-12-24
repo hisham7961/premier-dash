@@ -54,6 +54,12 @@ final readonly class Sign
         public ?Said $firstStep = null,
     ) {}
 
+    /** The same of whoever counts for its party by now, where that one was joined with another since this was found. */
+    public function ofWhoCounts(int $party): self
+    {
+        return $party === $this->partyId ? $this : new self(...[...get_object_vars($this), 'partyId' => $party, 'subject' => $this->subject === 'party:'.$this->partyId ? 'party:'.$party : $this->subject]);
+    }
+
     /** One opportunity for one thing that could be done about one subject. */
     public function key(int $company): string
     {

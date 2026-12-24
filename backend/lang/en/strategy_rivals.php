@@ -506,6 +506,7 @@ return [
         'changes' => 'Important competitor changes in :days days',
     ],
     'waits' => [
+        'terms' => 'It was said in two ways whether the prices of :who are with tax or delivery. Which holds?',
         'suggested' => 'Is :who a competitor?',
         'match' => 'Does your :ours match :theirs of :who?',
         'match_disputed' => 'Two people decided in two ways whether :ours matches :theirs of :who. Which of them holds?',

@@ -47,10 +47,10 @@ final readonly class Inbox
     /** Where the permissions stand that a thing takes to be read. */
     private const TAKES = [
         'guard.incident' => StrategyIncident::class, 'guard.incident_nobody_took' => StrategyIncident::class, 'guard.remedy_approved' => StrategyRemedy::class, 'look.candidate' => StrategyFind::class,
-        'chances.next_step' => StrategyOpportunity::class, 'chances.review' => StrategyOpportunity::class, 'chances.put_off_until_now' => StrategyOpportunity::class, 'chances.came_of_it' => StrategyOpportunity::class,
+        'look.joined' => StrategyParty::class, 'chances.twice' => StrategyOpportunity::class, 'chances.next_step' => StrategyOpportunity::class, 'chances.review' => StrategyOpportunity::class, 'chances.put_off_until_now' => StrategyOpportunity::class, 'chances.came_of_it' => StrategyOpportunity::class,
         'chances.nobody_took' => StrategyOpportunity::class, 'markets.suggested' => StrategyMarket::class, 'markets.gap' => StrategyMarketGap::class, 'group.capital_option' => StrategyCapitalOption::class,
         'plans.version' => StrategyPlanVersion::class, 'plans.review' => StrategyPlanReview::class, 'presence.finding' => StrategyPresenceFinding::class, 'presence.mention' => StrategyMention::class,
-        'presence.advice' => StrategyPresenceAdvice::class, 'rivals.suggested' => StrategyParty::class, 'rivals.response' => StrategyRivalResponse::class,
+        'presence.advice' => StrategyPresenceAdvice::class, 'rivals.suggested' => StrategyParty::class, 'rivals.terms' => StrategyParty::class, 'rivals.response' => StrategyRivalResponse::class,
     ];
 
     public const SHOWN = ['now', 'put_off', 'all'];

@@ -80,6 +80,7 @@ final readonly class PartnerDesk
     public function describe(Knowledge $who, StrategyParty $party, array $says, User $by): void
     {
         DB::transaction(function () use ($who, $party, $says, $by): void {
+            $party = PartyBook::asItIsNow($party);
             $sheet = $this->sheet($party);
             $before = $sheet->getAttributes();
             $sheet->fill([...$says, 'changed_by' => $by->id])->save();
@@ -109,6 +110,7 @@ final readonly class PartnerDesk
         }
 
         return DB::transaction(function () use ($who, $party, $point, $says, $by, $proof): StrategyPartnerCheck {
+            $party = PartyBook::asItIsNow($party);
             $check = StrategyPartnerCheck::query()->whateverItNeeds()->firstOrNew(['strategy_party_id' => $party->id, 'point' => $point], ['legal_entity_id' => $party->legal_entity_id]);
             $was = $check->answer;
             $check->fill([

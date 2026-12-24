@@ -9,6 +9,7 @@ use App\Domain\Money\Money;
 use App\Domain\Research\Observation;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Rivals\Comparison;
 use App\Domain\Strategy\Rivals\ItemDraft;
 use App\Domain\Strategy\Rivals\ItemMatches;
@@ -128,7 +129,7 @@ final class RivalRecordController extends Controller
         $says = $request->validated();
         $found = $this->desk->item($this->desk->party($party)->id, $item);
 
-        return $this->entered($request, $entity, $party, static fn (Recorder $recorder): StrategyRivalPrice => $recorder->price($found, new PriceDraft(
+        return $this->entered($request, $entity, $party, static fn (Recorder $recorder): StrategyRivalPrice => $recorder->price(self::thatCounts($found), new PriceDraft(
             $says['kind'], Money::of($says['amount'], $says['currency']), $says['place'] ?? null, $says['seller'] ?? null, $says['valid_from'] ?? null, $says['valid_until'] ?? null, $says['tax'] ?? null, $says['shipping'] ?? null,
             isset($says['shipping_amount']) ? Money::of($says['shipping_amount'], $says['currency']) : null,
         )), RivalAnswer::price(...));
@@ -142,7 +143,13 @@ final class RivalRecordController extends Controller
         return $this->entered($request, $entity, $party, static fn (Recorder $recorder): StrategyRivalSighting => $recorder->sighting(new SightingDraft(
             $says['kind'], $says['value'], $says['topic'] ?? null, $says['number'] ?? null, $says['unit'] ?? null, isset($says['sample']) ? (int) $says['sample'] : null, $says['place'] ?? null,
             $says['kind'] === 'claim' ? Observation::CLAIM : Observation::STATEMENT, $says['address'] ?? null, $says['happened_on'] ?? null, $says['published_on'] ?? null, $says['valid_until'] ?? null,
-        ), $item), RivalAnswer::sighting(...));
+        ), $item === null ? null : self::thatCounts($item)), RivalAnswer::sighting(...));
+    }
+
+    /** It was looked up before its turn came, and may have gone into another since. */
+    private static function thatCounts(StrategyRivalItem $item): StrategyRivalItem
+    {
+        return StrategyRivalItem::query()->findOrFail(StrategyRivalItem::whichCountsFor((int) $item->id));
     }
 
     /**
@@ -165,6 +172,7 @@ final class RivalRecordController extends Controller
 
         $who = $this->desk->knows($entity);
         $record = DB::transaction(function () use ($who, $party, $day, $by, $request, $write): Model {
+            $party = PartyBook::asItIsNow($party);
             RivalReading::alone((int) $party->id);
             $recorder = $this->reading->recorder($who, $party, $day, true, by: $by, address: $request->input('address'));
             $record = $write($recorder);

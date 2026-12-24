@@ -37,19 +37,33 @@ final readonly class OpportunitiesGoOver implements KeepsRowsOfAParty
 
         self::all($company)->where('party_id', $went)->update(['party_id' => $stayed]);
 
-        // As of when they were joined, so that a second time it is no other moment.
-        $on = StrategyParty::query()->whateverItNeeds()->whereKey($went)->first()?->decided_at?->utc();
-        self::all($company)->where('party_id', $stayed)->where(static fn (Builder $any): Builder => $any->whereNull('party_joined_at')->orWhere('party_joined_at', '<', $on))->update(['party_joined_at' => $on]);
+        // Once, as of when all that was kept of the other came over: a paper written in between was written of one of them only.
+        if (StrategyParty::query()->whateverItNeeds()->whereKey($went)->whereNull('went_over_at')->exists()) {
+            self::all($company)->where('party_id', $stayed)->update(['party_joined_at' => now()]);
+        }
 
         return $rows;
     }
 
-    /** The one that came further is the one that goes on. Where an answer is waited for both go on until it is given. */
+    /**
+     * The one that came further is the one that goes on, and only one that is still being prepared goes into it. What
+     * somebody agreed to, asked for, began, turned down or closed stands as it was decided: both stay, and a person is
+     * asked which of them goes on.
+     */
     private static function join(StrategyOpportunity $one, StrategyOpportunity $other): void
     {
-        [$kept, $joined] = array_search($one->stage, StrategyOpportunity::STAGES, true) > array_search($other->stage, StrategyOpportunity::STAGES, true) && in_array($one->stage, StrategyOpportunity::OPEN, true) ? [$one, $other] : [$other, $one];
+        if ($one->joined_to_id !== null || $other->joined_to_id !== null) {
+            return;
+        }
 
-        if ($joined->joined_to_id !== null || $kept->joined_to_id !== null || $joined->moves()->whateverItNeeds()->where('state', StrategyOpportunityMove::WAITING)->exists()) {
+        $isOpen = static fn (StrategyOpportunity $its): bool => in_array($its->stage, StrategyOpportunity::OPEN, true);
+        [$kept, $joined] = $isOpen($one) && array_search($one->stage, StrategyOpportunity::STAGES, true) > array_search($other->stage, StrategyOpportunity::STAGES, true) ? [$one, $other] : [$other, $one];
+
+        if ($isOpen($one) && ! $isOpen($other)) {
+            self::changePlaces($one, $other);
+        }
+
+        if (! $isOpen($kept) || ! in_array($joined->stage, StrategyOpportunity::IN_PREPARATION, true) || $joined->moves()->whateverItNeeds()->where('state', StrategyOpportunityMove::WAITING)->exists()) {
             return;
         }
 
@@ -60,6 +74,16 @@ final readonly class OpportunitiesGoOver implements KeepsRowsOfAParty
         $joined->forceFill(['stage' => StrategyOpportunity::REJECTED, 'joined_to_id' => $kept->id, 'closed_at' => now(), 'revision' => $joined->revision + 1])->save();
         // Whatever was joined to it before goes along.
         self::all((int) $joined->legal_entity_id)->where('joined_to_id', $joined->id)->update(['joined_to_id' => $kept->id]);
+    }
+
+    /** What is found of the party from here on is told of the one that is open, and not of the one that is closed. */
+    private static function changePlaces(StrategyOpportunity $open, StrategyOpportunity $closed): void
+    {
+        [$ofOpen, $ofClosed] = [$open->only(['key', 'subject']), $closed->only(['key', 'subject'])];
+        // One key stands once, so neither has the other's for a moment.
+        $closed->forceFill(['key' => hash('sha256', 'changes places: '.$closed->id)])->save();
+        $open->forceFill($ofClosed)->save();
+        $closed->forceFill($ofOpen)->save();
     }
 
     /** @return Builder<StrategyOpportunity> */

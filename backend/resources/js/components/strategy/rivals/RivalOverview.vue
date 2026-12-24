@@ -31,7 +31,8 @@ const word = (key, values) => t(`strategy.rivals.overview.${key}`, values);
 const mayJudge = computed(() => auth.can('strategy.evaluate_sources'));
 
 const facts = computed(() => {
-    const { kind, markets, scope, tax, shipping, address, aliases } = props.rival;
+    const { kind, markets, scope, tax, shipping, terms, address, aliases } = props.rival;
+    const termsOf = (one) => `${t(`strategy.rivals.words.tax.${one.tax}`)}. ${t(`strategy.rivals.words.shipping.${one.shipping}`)}`;
     const line = (key, value, more = {}) => ({ key, label: word(key), value, sentence: true, ...more });
 
     return [
@@ -46,7 +47,10 @@ const facts = computed(() => {
         })),
         line('markets', markets?.length ? formatList(markets.map((code) => countryName(code, locale.value)), locale.value) : t('strategy.parts.notKnown')),
         line('scope', scope ? asWritten(scope) : null),
-        line('terms', `${t(`strategy.rivals.words.tax.${tax}`)}. ${t(`strategy.rivals.words.shipping.${shipping}`)}`, { note: word('termsNote') }),
+        line('terms', termsOf({ tax, shipping }), { note: word(terms?.disputed?.length ? 'termsDisputed' : 'termsNote') }),
+        ...(terms?.also_said ?? []).map((other, at) => line('alsoSaid', [termsOf(other), other.scope ? asWritten(other.scope) : null].filter(Boolean).join(' '), {
+            key: `alsoTerms${at}`, note: word('saidBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }),
+        })),
         line('address', address, { sentence: false }),
         line('aliases', aliases?.length ? aliases.map(asWritten).join(locale.value === 'ar' ? '، ' : ', ') : null),
     ];

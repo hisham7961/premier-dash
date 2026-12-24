@@ -50,7 +50,7 @@ export default {
     overview: {
         who: 'Who they are to us', somebody: 'somebody',
         kind: 'Kind', because: 'Why', reckoned: 'Worked out', alsoSaid: 'Said before they were joined', markets: 'Countries', scope: 'Competes in', terms: 'Their prices', address: 'Site', aliases: 'Also called',
-        saidBy: 'Said by {name} on {day}.', workedOut: 'Worked out from what both offer, where and to whom.', termsNote: 'Holds where a page does not say it itself.',
+        saidBy: 'Said by {name} on {day}.', workedOut: 'Worked out from what both offer, where and to whom.', termsNote: 'Holds where a page does not say it itself.', termsDisputed: 'Something else was said before two competitors were joined. Until somebody corrects this, new prices are kept without saying whether tax or delivery is included.',
         changeKind: 'Correct the kind', changeKindNote: 'Leave the kind empty to go by what is worked out.', changeTerms: 'Terms of their prices', changeTermsNote: 'Prices with and without tax are never compared with each other.',
         fit: 'How close they are to us', fitNote: 'It says how much both have in common, and not how good or strong they are.', noFit: 'How close they are has not been worked out yet. It needs our offers and some of theirs.',
         sides: 'How much is known of each side', sidesNote: 'What is missing was not seen. That does not mean that there is none.', side: 'Side', known: 'Seen', lastSeen: 'Last seen',

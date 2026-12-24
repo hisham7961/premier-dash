@@ -366,6 +366,19 @@ final readonly class PartyBook
         DB::select('select pg_advisory_xact_lock(hashtext(?))', ['strategy.parties.'.$companyId]);
     }
 
+    /**
+     * Whoever a party is at this moment, held until the transaction around it is over: nobody is joined with another in
+     * between, and nothing of them goes over. To be asked first where something is about to be written of a party that
+     * was looked up before. Whether its reader may see the one it leads to is asked as for any other.
+     */
+    public static function asItIsNow(StrategyParty $party): StrategyParty
+    {
+        self::oneAfterAnother((int) $party->legal_entity_id);
+        $now = StrategyParty::whichCountsFor((int) $party->id);
+
+        return $now === (int) $party->id ? $party : StrategyParty::query()->findOrFail($now);
+    }
+
     /** What was joined to another party is decided about there. */
     private static function countsStill(StrategyParty $party): void
     {

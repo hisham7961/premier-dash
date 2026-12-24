@@ -10,6 +10,7 @@ use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Figures\Figure;
+use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
@@ -17,6 +18,7 @@ use App\Models\StrategyEvidence;
 use App\Models\StrategyOpportunity;
 use App\Models\StrategyOpportunityMove;
 use App\Models\StrategyOpportunitySign;
+use App\Models\StrategyParty;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +49,12 @@ final readonly class ChanceBook
     public function record(Knowledge $who, Sign $sign, CarbonImmutable $today): array
     {
         [$what, $one] = DB::transaction(function () use ($who, $sign, $today): array {
+            if ($sign->partyId !== null) {
+                // They were looked up before, and nobody is joined with another from here on.
+                PartyBook::oneAfterAnother((int) $who->company->id);
+                $sign = $sign->ofWhoCounts(StrategyParty::whichCountsFor($sign->partyId));
+            }
+
             $one = $this->find((int) $who->company->id, $sign->key((int) $who->company->id));
 
             if ($one === null) {

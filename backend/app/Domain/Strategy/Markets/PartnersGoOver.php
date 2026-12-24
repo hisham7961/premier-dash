@@ -79,10 +79,13 @@ final readonly class PartnersGoOver implements KeepsRowsOfAParty
             return;
         }
 
-        // That nobody knew is no answer, and gives way to one. It keeps the day it was given on.
-        if ($own->answer === 'unknown' && $check->answer !== 'unknown') {
-            $own->timestamps = false;
-            $own->fill([...$check->only(['answer', 'note', 'strategy_evidence_id', 'valid_until', 'answered_by', 'updated_at']), 'needs' => self::both($own, $check)])->save();
+        // That somebody did not know and wrote nothing beside it gives way to an answer. The two change places, so that both keep who gave them and when.
+        if ($own->answer === 'unknown' && trim((string) $own->note) === '' && $check->answer !== 'unknown') {
+            $said = ['answer', 'note', 'strategy_evidence_id', 'valid_until', 'answered_by', 'updated_at'];
+            [$ofOwn, $ofCheck, $needs] = [$own->only($said), $check->only($said), self::both($own, $check)];
+            $own->timestamps = $check->timestamps = false;
+            $own->fill([...$ofCheck, 'needs' => $needs])->save();
+            $check->fill([...$ofOwn, 'needs' => $needs])->save();
         }
 
         $check->goInto($own);

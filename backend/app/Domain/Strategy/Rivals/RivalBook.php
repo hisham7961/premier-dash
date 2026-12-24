@@ -65,7 +65,7 @@ final readonly class RivalBook
             }
 
             $rival = $this->rival($who, $party);
-            $rival->update(['scope' => $says['scope'] ?? $rival->scope]);
+            ($says['scope'] ?? null) === null || $rival->update(['scope' => $says['scope'], 'terms_by' => $by->id, 'terms_at' => now()]);
 
             if (($says['kind'] ?? null) !== null) {
                 $this->sayKind($who, $party, $says['kind'], $says['because'] ?? null, $by);
@@ -87,31 +87,39 @@ final readonly class RivalBook
     /** What a person says of the kind of competitor stands until they say something else; null leaves it to what is worked out. */
     public function sayKind(Knowledge $who, StrategyParty $party, ?string $kind, ?string $because, User $by): StrategyRival
     {
-        $rival = $this->rival($who, $party);
-        $was = $rival->said_kind;
-        $rival->update($kind === null
-            ? ['said_kind' => null, 'said_because' => null, 'said_by' => null, 'said_at' => null]
-            : ['said_kind' => $kind, 'said_because' => $because, 'said_by' => $by->id, 'said_at' => now()]);
-        $this->audit->log('strategy.rival.kind_said', $rival, ['said_kind' => ['from' => $was, 'to' => $kind]], actor: $by);
+        return DB::transaction(function () use ($who, $party, $kind, $because, $by): StrategyRival {
+            $rival = $this->rival($who, PartyBook::asItIsNow($party));
+            $was = $rival->said_kind;
+            $rival->update($kind === null
+                ? ['said_kind' => null, 'said_because' => null, 'said_by' => null, 'said_at' => null]
+                : ['said_kind' => $kind, 'said_because' => $because, 'said_by' => $by->id, 'said_at' => now()]);
+            $this->audit->log('strategy.rival.kind_said', $rival, ['said_kind' => ['from' => $was, 'to' => $kind]], actor: $by);
 
-        return $rival;
+            return $rival;
+        });
     }
 
     /** @param  array{tax?: string, shipping?: string, scope?: ?string}  $terms  on what terms their prices are shown, from now on */
     public function sayTerms(Knowledge $who, StrategyParty $party, array $terms, User $by): StrategyRival
     {
-        $rival = $this->rival($who, $party);
-        $was = $rival->only(['tax', 'shipping']);
-        $rival->update($terms);
-        $this->audit->log('strategy.rival.terms_said', $rival, ['tax' => ['from' => $was['tax'], 'to' => $rival->tax], 'shipping' => ['from' => $was['shipping'], 'to' => $rival->shipping]], actor: $by);
+        return DB::transaction(function () use ($who, $party, $terms, $by): StrategyRival {
+            $rival = $this->rival($who, PartyBook::asItIsNow($party));
+            $was = $rival->only(['tax', 'shipping']);
+            $rival->update([...$terms, 'terms_by' => $by->id, 'terms_at' => now(), 'terms_disputed' => array_values(array_diff($rival->terms_disputed, array_keys($terms)))]);
+            $this->audit->log('strategy.rival.terms_said', $rival, ['tax' => ['from' => $was['tax'], 'to' => $rival->tax], 'shipping' => ['from' => $was['shipping'], 'to' => $rival->shipping]], actor: $by);
 
-        return $rival;
+            return $rival;
+        });
     }
 
     /** @return StrategyRivalPage|null null where there are as many as are looked at */
     public function follow(Knowledge $who, StrategyParty $party, string $address, string $kind, string $foundBy, ?User $by = null): ?StrategyRivalPage
     {
-        $address = self::written($address);
+        return DB::transaction(fn (): ?StrategyRivalPage => $this->followOf($who, PartyBook::asItIsNow($party), self::written($address), $kind, $foundBy, $by));
+    }
+
+    private function followOf(Knowledge $who, StrategyParty $party, string $address, string $kind, string $foundBy, ?User $by): ?StrategyRivalPage
+    {
         $digest = hash('sha256', $address);
         $known = StrategyRivalPage::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->where('address_digest', $digest)->first();
 

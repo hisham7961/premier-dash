@@ -5,19 +5,26 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Rivals;
 
 use App\Domain\Intelligence\Comparable\Measure;
+use App\Domain\Strategy\Parties\PublicPlace;
 use App\Models\StrategyParty;
 use App\Models\StrategyRivalItem;
+use App\Models\StrategyRivalPage;
 use Brick\Math\BigDecimal;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /** Finds the item a page speaks of among those already known of the same competitor. */
 final class Items
 {
     /**
      * By the number on it, then by its own page, then by its name in the same size and period. A competitor who sells the
-     * same article on two sites has it twice, each with its own prices, so the one of the page that is read goes first.
+     * same article on two sites has it twice, each with its own prices, so the one of the page that is read goes first,
+     * and then one of the same site.
+     *
+     * @param  (Closure(StrategyRivalItem): bool)|null  $among  which of them can be meant at all
      */
-    public static function known(StrategyParty $party, ItemDraft $draft, ?int $pageId = null): ?StrategyRivalItem
+    public static function known(StrategyParty $party, ItemDraft $draft, ?int $pageId = null, ?Closure $among = null): ?StrategyRivalItem
     {
         $folded = self::folded($draft->name);
         $could = StrategyRivalItem::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->where(static function (Builder $any) use ($draft, $folded): void {
@@ -27,8 +34,8 @@ final class Items
             foreach (OurOffer::PUBLIC_NUMBERS as $kind) {
                 ! isset($draft->identifiers[$kind]) || $any->orWhereRaw('jsonb_exists(identifiers, ?)', [$kind]);
             }
-        })->orderBy('id')->get()->filter(static fn (StrategyRivalItem $one): bool => $one->kind === $draft->kind)
-            ->sortBy(static fn (StrategyRivalItem $one): int => ($draft->address !== null && $one->address === $draft->address) || ($pageId !== null && (int) $one->strategy_rival_page_id === $pageId) ? 0 : 1)->values();
+        })->orderBy('id')->get()->filter(static fn (StrategyRivalItem $one): bool => $one->kind === $draft->kind && ($among === null || $among($one)));
+        $could = $could->count() < 2 ? $could->values() : self::nearestFirst($could, $draft, $pageId);
 
         foreach (OurOffer::PUBLIC_NUMBERS as $kind) {
             $number = isset($draft->identifiers[$kind]) ? OfferMatcher::number($kind, $draft->identifiers[$kind]) : null;
@@ -47,6 +54,26 @@ final class Items
             ?? $could->first(static fn (StrategyRivalItem $one): bool => $draft->address !== null && $one->address === $draft->address && $isSameSize($one));
     }
 
+    /**
+     * @param  Collection<int, StrategyRivalItem>  $could
+     * @return Collection<int, StrategyRivalItem>
+     */
+    private static function nearestFirst(Collection $could, ItemDraft $draft, ?int $pageId): Collection
+    {
+        $pages = StrategyRivalPage::query()->whateverItNeeds()->whereKey(array_filter([$pageId, ...$could->pluck('strategy_rival_page_id')->all()]))->pluck('address', 'id');
+        $here = PublicPlace::of($draft->address ?? $pages->get($pageId));
+
+        return $could->sortBy(static function (StrategyRivalItem $one) use ($draft, $pageId, $pages, $here): int {
+            $there = PublicPlace::of($one->address ?? $pages->get($one->strategy_rival_page_id));
+
+            return match (true) {
+                ($draft->address !== null && $one->address === $draft->address) || ($pageId !== null && (int) $one->strategy_rival_page_id === $pageId) => 0,
+                $here !== null && $there !== null && $here->isTheSameAs($there) => 1,
+                default => 2,
+            };
+        })->values();
+    }
+
     /** What it would be read as again. */
     public static function asDraft(StrategyRivalItem $item): ItemDraft
     {
@@ -54,15 +81,16 @@ final class Items
     }
 
     /**
-     * Whether nothing speaks against two items of one competitor having been seen at one place: they have one address or
-     * stand on one page. What a person wrote down without saying where fits any place.
+     * Whether two items that were written down of two who are one were seen at one place: they have one address or stand
+     * on one page, or nobody said of either where. One that was read at a place and one a person wrote down without a
+     * place may show two prices at once, so they stay two.
      */
     public static function areOfOnePage(StrategyRivalItem $one, StrategyRivalItem $other): bool
     {
         return match (true) {
             $one->address !== null && $other->address !== null => $one->address === $other->address,
             $one->strategy_rival_page_id !== null && $other->strategy_rival_page_id !== null => (int) $one->strategy_rival_page_id === (int) $other->strategy_rival_page_id,
-            default => ($one->address ?? $one->strategy_rival_page_id) === null || ($other->address ?? $other->strategy_rival_page_id) === null,
+            default => ($one->address ?? $one->strategy_rival_page_id ?? $other->address ?? $other->strategy_rival_page_id) === null,
         };
     }
 

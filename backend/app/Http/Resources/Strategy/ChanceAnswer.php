@@ -74,6 +74,7 @@ final readonly class ChanceAnswer
             'why_us' => array_values(array_map(static fn (array $its): Said => Said::fromKept($its['said']), array_filter($one->why_us, fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])))),
             'first_step' => $first === null ? null : Said::fromKept($first),
             'offers' => array_values(array_map(static fn ($offer): array => ['key' => $offer->key, 'name' => $offer->name('en'), 'name_ar' => $offer->name('ar')], array_filter($who->offers(), static fn ($offer): bool => in_array($offer->key, $one->offer_keys, true)))),
+            'twins' => $one->twins()->orderBy('id')->limit(5)->get()->map(static fn (One $other): array => ['id' => (int) $other->id, 'title' => $other->titled['en'], 'title_ar' => $other->titled['ar'], 'stage' => Words::coded('stages', $other->stage), 'link' => ChancePages::one($other)])->all(),
             'says' => array_map(fn (string $field): array => $this->says($field, $one->says[$field] ?? null, $company, $reader), ChanceDesk::FIELDS),
             'law' => ['state' => $law->state, 'said' => $law->said(), 'country' => $one->country ?? $company->country_code, 'as_of' => $law->asOf, 'blockers' => $law->blockers, 'conditions' => $law->conditions, 'references' => $law->references],
             'signs' => $one->signs()->orderByDesc('seen_on')->orderByDesc('id')->limit(50)->get()->map(self::sign(...))->all(),

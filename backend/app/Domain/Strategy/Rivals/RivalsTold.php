@@ -27,6 +27,7 @@ use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyItemMatch;
 use App\Models\StrategyParty;
+use App\Models\StrategyRival;
 use App\Models\StrategyRivalChange;
 use App\Models\StrategyRivalItem;
 use App\Models\StrategyRivalPage;
@@ -77,6 +78,10 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
 
         foreach (RivalBook::all()->where('state', StrategyParty::SUGGESTED)->orderBy('id')->limit(self::MOST_WAITING)->get() as $party) {
             $waiting[] = new Waiting('rivals.suggested', (int) $party->id, Said::of('strategy_rivals.waits.suggested', ['who' => self::name($party)]), Severity::LOW, $party->created_at->toDateString(), RivalLinks::party((int) $party->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
+        }
+
+        foreach (StrategyRival::query()->with('party')->whereHas('party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))->where('terms_disputed', '!=', '[]')->orderBy('id')->limit(self::MOST_WAITING)->get() as $rival) {
+            $waiting[] = new Waiting('rivals.terms', (int) $rival->strategy_party_id, Said::of('strategy_rivals.waits.terms', ['who' => self::name($rival->party)]), Severity::MEDIUM, $rival->updated_at->toDateString(), RivalLinks::party((int) $rival->strategy_party_id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES));
         }
 
         // What our offers are called, and who may read of them, is asked of the profile of today.

@@ -33,7 +33,18 @@ final class RivalAnswer
         return [
             'id' => (int) $party->id, 'name' => $party->name, 'name_ar' => $party->name_ar, 'address' => $party->address, 'domain' => $party->domain, 'markets' => $party->markets,
             'state' => ['value' => $party->state, 'label' => Said::of('strategy_rivals.states.'.$party->state)],
-            'kind' => self::kind($rival), 'scope' => $rival?->scope, 'tax' => $rival->tax ?? 'unknown', 'shipping' => $rival->shipping ?? 'unknown',
+            'kind' => self::kind($rival), 'scope' => $rival?->scope, 'tax' => $rival->tax ?? 'unknown', 'shipping' => $rival->shipping ?? 'unknown', 'terms' => self::terms($rival),
+        ];
+    }
+
+    /** Who said on what terms their prices are shown, and what was said of one who turned out to be the same. @return array<string, mixed> */
+    private static function terms(?StrategyRival $rival): array
+    {
+        return [
+            'said_by' => $rival?->termsBy?->name, 'said_at' => $rival?->terms_at?->toIso8601String(), 'disputed' => $rival->terms_disputed ?? [],
+            'also_said' => $rival?->relationLoaded('thoseThatWent') !== true ? [] : $rival->thoseThatWent->filter(static fn (StrategyRival $one): bool => $one->scope !== null || $one->tax !== 'unknown' || $one->shipping !== 'unknown')->map(static fn (StrategyRival $one): array => [
+                'tax' => $one->tax, 'shipping' => $one->shipping, 'scope' => $one->scope, 'by' => $one->termsBy?->name, 'at' => ($one->terms_at ?? $one->updated_at)->toIso8601String(),
+            ])->values()->all(),
         ];
     }
 

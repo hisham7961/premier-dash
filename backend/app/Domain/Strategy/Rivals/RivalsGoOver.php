@@ -20,9 +20,9 @@ use App\Models\StrategyRivalPrice;
 use App\Models\StrategyRivalResponse;
 use App\Models\StrategyRivalSighting;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as Rows;
+use Illuminate\Support\Collection;
 
 /**
  * Two competitors turned out to be one: what was read, said and concluded about the one that went is about the one that stayed.
@@ -68,7 +68,6 @@ final readonly class RivalsGoOver implements KeepsRowsOfAParty
             self::of($kept, $went)->update(['strategy_party_id' => $stayed]);
         }
 
-        self::askWhatTheyAsk($stays);
         self::isOfBefore($went, $stayed);
 
         return $rows;
@@ -86,7 +85,11 @@ final readonly class RivalsGoOver implements KeepsRowsOfAParty
             return;
         }
 
+        // On what terms a price is shown was read into each price as it was kept. Those that come are read as what nobody knows, until a person says which of the two holds.
+        $isTwo = static fn (string $term): bool => in_array($term, [...$own->terms_disputed, ...$theirs->terms_disputed], true) || ($own->{$term} !== 'unknown' && $theirs->{$term} !== 'unknown' && $own->{$term} !== $theirs->{$term});
         $own->update([
+            'terms_disputed' => array_values(array_filter(['tax', 'shipping'], $isTwo)),
+            ...$own->tax === 'unknown' && $own->shipping === 'unknown' && $own->scope === null ? $theirs->only(['terms_by', 'terms_at']) : [],
             ...$own->said_kind === null && $theirs->said_kind !== null ? $theirs->only(['said_kind', 'said_because', 'said_by', 'said_at']) : [],
             'scope' => $own->scope ?? $theirs->scope,
             'tax' => $own->tax === 'unknown' ? $theirs->tax : $own->tax, 'shipping' => $own->shipping === 'unknown' ? $theirs->shipping : $own->shipping,
@@ -131,9 +134,10 @@ final readonly class RivalsGoOver implements KeepsRowsOfAParty
 
         // Looked for before any of them moves, so that none is found to be another one of its own.
         foreach ($items as $item) {
-            $own = Items::known($stays, Items::asDraft($item), $item->strategy_rival_page_id === null ? null : (int) $item->strategy_rival_page_id);
+            $own = Items::known($stays, Items::asDraft($item), $item->strategy_rival_page_id === null ? null : (int) $item->strategy_rival_page_id,
+                static fn (StrategyRivalItem $one): bool => ! in_array($one->id, $same, true) && Items::areOfOnePage($one, $item));
 
-            if ($own !== null && ! in_array($own->id, $same, true) && Items::areOfOnePage($own, $item)) {
+            if ($own !== null) {
                 $same[$item->id] = $own->id;
             }
         }
@@ -228,7 +232,7 @@ final readonly class RivalsGoOver implements KeepsRowsOfAParty
 
         self::of(StrategyRivalSighting::class, $went)->update(['strategy_party_id' => $stayed]);
         $lines = self::of(StrategyRivalSighting::class, $stayed)->orderBy('seen_on')->orderBy('id')->get()->groupBy(static fn (StrategyRivalSighting $one): string => json_encode([
-            $one->strategy_rival_item_id, $one->kind, $one->topic, $one->place, SightingKinds::isOneAtATime($one->kind) ? null : mb_strtolower($one->value),
+            $one->strategy_rival_item_id, $one->kind, $one->topic, $one->place, ...SightingKinds::isOneAtATime($one->kind) ? [null, $one->strategy_rival_item_id === null ? $one->strategy_rival_page_id : null] : [mb_strtolower($one->value)],
         ], JSON_THROW_ON_ERROR));
 
         foreach ($lines as $line) {
@@ -268,15 +272,6 @@ final readonly class RivalsGoOver implements KeepsRowsOfAParty
             $change->goInto($same);
             $this->evidence->carryOver($change, $same);
             StrategyRivalResponse::query()->whateverItNeeds()->where('strategy_rival_change_id', $change->id)->update(['strategy_rival_change_id' => $same->id]);
-        }
-    }
-
-    /** Whoever may not read the one there is now is told nothing of it on any page, and not that there were two. */
-    private static function askWhatTheyAsk(StrategyParty $stays): void
-    {
-        foreach ($stays->needs === [] ? [] : self::TOLD as $kept) {
-            self::of($kept, (int) $stays->id)->whereRaw('(not needs @> ?::jsonb)', [json_encode($stays->needs, JSON_THROW_ON_ERROR)])->get()
-                ->each(static fn (Model $one) => $one->update(['needs' => array_values(array_unique([...$one->needs, ...$stays->needs]))]));
         }
     }
 
