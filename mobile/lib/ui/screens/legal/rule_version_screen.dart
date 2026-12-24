@@ -337,6 +337,7 @@ class _Rule {
               if (source['undecided_change_id'] != null) _w('textChanged'),
               if (_taken(source) case final taken?) ...[
                 toCompare(strings, taken),
+                ...daysToSettle(strings, taken),
                 strings('legal.drafting.took'),
               ],
             ],
