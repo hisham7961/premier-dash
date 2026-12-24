@@ -20,6 +20,9 @@ final class ResearchAdapter extends Model
 
     public const MODEL = 'model';
 
+    /** Numbers a statistical office publishes. It costs nothing, and nobody is asked before somebody says so. */
+    public const STATISTICS = 'statistics';
+
     protected $guarded = [];
 
     protected $hidden = ['secret'];

@@ -7,6 +7,7 @@ namespace App\Domain\Research\Extraction;
 use App\Domain\Research\Observation;
 use App\Domain\Research\Reading\KindOfFile;
 use App\Domain\Research\Reading\PlainWords;
+use App\Domain\Research\Statistics\WorldBank;
 use App\Domain\Research\Way\Address;
 use App\Domain\Support\Reading\HtmlText;
 use DOMXPath;
@@ -42,6 +43,12 @@ final class Extractor
             $read = XmlFiles::read($kind, $text, $address, new Facts(min($excerptLength, $wishes->longestExcerpt ?? $excerptLength)), $most);
 
             return $read === null ? null : $this->bounded($read, $wishes);
+        }
+
+        if ($kind === KindOfFile::JSON && WorldBank::speaksAt($address)) {
+            $read = WorldBank::read($text, $excerptLength);
+
+            return $read === null ? null : $this->bounded($read, SiteWishes::of($headers, null));
         }
 
         if ($kind !== KindOfFile::HTML) {

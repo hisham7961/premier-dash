@@ -65,8 +65,8 @@ final class SourcesPageTest extends TestCase
     {
         $told = collect($this->callAs($this->insider, 'GET', self::SOURCES)->assertOk()->json('data.adapters'))->keyBy('key');
 
-        self::assertSame(['plain', 'browser', 'lists', 'named', 'service', 'model'], $told->keys()->all());
-        self::assertSame(['ready', 'not_ready', 'not_ready', 'ready', 'off', 'off'], $told->pluck('state')->all());
+        self::assertSame(['plain', 'browser', 'lists', 'named', 'service', 'model', 'statistics'], $told->keys()->all());
+        self::assertSame(['ready', 'not_ready', 'not_ready', 'ready', 'off', 'off', 'off'], $told->pluck('state')->all());
         self::assertSame('browser_is_not_set_up', $told['browser']['reason']['code']);
         self::assertSame('no_lists_entered', $told['lists']['reason']['code']);
         self::assertSame([false, null, 'USD', 0], [$told['service']['has_key'], $told['service']['price'], $told['service']['currency'], $told['service']['asked_today']]);
