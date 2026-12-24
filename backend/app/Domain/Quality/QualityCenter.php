@@ -46,6 +46,8 @@ final class QualityCenter
 
     private ?QualityCache $cache;
 
+    private ?KeptFindings $kept;
+
     /**
      * @param  list<QualityCheck>|null  $checks  null = the registry's own
      * @param  QualityCache|null  $cache  Omit it and nothing is remembered: every `report()` runs
@@ -53,16 +55,19 @@ final class QualityCenter
      *                                    application are cached; a centre built by hand in a test
      *                                    is not, which is what a test that changes rows between
      *                                    two reports wants.
+     * @param  KeptFindings|null  $kept  What the checks that read whole tables found after the last
+     *                                   reading. Omit it and they run.
      */
-    public function __construct(?array $checks = null, ?QualityCache $cache = null)
+    public function __construct(?array $checks = null, ?QualityCache $cache = null, ?KeptFindings $kept = null)
     {
+        $this->kept = $kept;
         $this->checks = $checks;
         $this->cache = $cache;
     }
 
     public static function make(): self
     {
-        return new self(null, app(QualityCache::class));
+        return new self(null, app(QualityCache::class), app(KeptFindings::class));
     }
 
     /**
@@ -75,6 +80,7 @@ final class QualityCenter
      *     unknowns: list<Finding>,
      *     healthy: list<Finding>,
      *     methodology: array<string, mixed>,
+     *     worked_out: array{at: string, changed_since: bool, being_worked_out: bool},
      * }
      */
     public function report(QualityScope $scope, ?array $only = null): array
@@ -102,6 +108,7 @@ final class QualityCenter
      *     unknowns: list<Finding>,
      *     healthy: list<Finding>,
      *     methodology: array<string, mixed>,
+     *     worked_out: array{at: string, changed_since: bool, being_worked_out: bool},
      * }
      */
     public function sweep(QualityScope $scope, ?array $only = null): array
@@ -115,6 +122,7 @@ final class QualityCenter
 
         $ran = 0;
         $notPermitted = 0;
+        $rows = $this->kept?->open($scope);
 
         foreach ($this->checks() as $check) {
             if ($only !== null && ! in_array($check->key(), $only, true)) {
@@ -134,9 +142,17 @@ final class QualityCenter
 
             $ran++;
 
-            foreach ($this->runOne($check, $scope) as $finding) {
+            $found = $rows !== null && $check instanceof KeptForItsAccount
+                ? $this->kept->findings($check, $scope, $rows, fn (QualityScope $one): array => $this->runOne($check, $one))
+                : $this->runOne($check, $scope);
+
+            foreach ($found as $finding) {
                 $grouped[$finding->state][] = $finding;
             }
+        }
+
+        if ($rows !== null) {
+            $this->kept->close($scope, $rows);
         }
 
         foreach ($grouped as $state => $findings) {
@@ -173,6 +189,7 @@ final class QualityCenter
                 ))),
                 count($grouped[Finding::UNKNOWN]),
             ),
+            'worked_out' => ($this->kept ?? new KeptFindings)->standing($scope, $rows ?? []),
         ];
     }
 

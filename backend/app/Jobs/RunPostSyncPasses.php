@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Quality\KeptFindings;
 use App\Domain\Sync\DataSource;
 use App\Domain\Sync\PostSyncPasses;
 use App\Domain\Sync\SyncLane;
@@ -69,6 +70,7 @@ class RunPostSyncPasses implements ShouldBeUnique, ShouldQueue
         $result = (new PostSyncPasses($connection))->runAll();
 
         DataSource::forget($connection);
+        app(KeptFindings::class)->afterReading((int) $connection->id);
 
         if ($run !== null) {
             $run->refresh();

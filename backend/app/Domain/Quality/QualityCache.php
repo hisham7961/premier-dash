@@ -27,9 +27,9 @@ use Illuminate\Support\Facades\Cache;
  *
  * THE KEY
  * -------
- *   - the settings version, which moves when a sync cycle lands or the owner changes a setting,
- *     so a report never outlives the rows it describes — this is what makes the screen's retry
- *     honest, because the sync it triggers moves the key;
+ *   - the version of these accounts, which moves when a reading changed a record or the owner a
+ *     setting, so a report never outlives the rows it describes, and which rows of kept findings it
+ *     was put together from, so that a new turn is seen at once;
  *   - this class's shape version, for the reason the constant below gives;
  *   - the companies and connections in scope, spelled out rather than described, because two
  *     scopes that describe alike must still not share an answer;
@@ -58,7 +58,7 @@ final class QualityCache
      * the report beside `counts` and `methodology`, is invisible to the settings version. A
      * release that adds one and forgets this serves last minute's report without it.
      */
-    public const SHAPE = 3;
+    public const SHAPE = 4;
 
     /**
      * The four lists of findings a report carries, by the key the report puts them under.
@@ -69,6 +69,8 @@ final class QualityCache
      * against a real report so a fifth list cannot be added above and silently left uncached.
      */
     private const LISTS = ['confirmed', 'warnings', 'unknowns', 'healthy'];
+
+    public function __construct(private readonly KeptFindings $kept) {}
 
     /**
      * Read the report, or run it.
@@ -91,19 +93,17 @@ final class QualityCache
     }
 
     /**
-     * The TTL, tied to the slowest sync interval rather than the fastest.
+     * As long as an answer about figures is kept, and no longer.
      *
-     * `InsightCache` takes the fastest, because a finding quotes a figure and the two must not go
-     * stale at different moments. A data-quality report quotes no figures: it reports whether the
-     * mirror is complete, and the datasets it is least sure about are the ones that sync least
-     * often. A sync cycle moves `KpiCacheVersion` and empties this anyway, so the TTL only governs
-     * how long a report survives with nothing happening at all.
+     * What reads whole tables is kept in the database until a record changes ({@see KeptFindings}). What is
+     * left here says how the readings themselves are going: whether a step is late, was cut off or left
+     * records out. A reading that brings nothing changes that and moves no number, so only the time does.
      */
     private function ttl(): int
     {
         $intervals = (array) config('odoo.intervals', []);
 
-        return max(60, (int) ($intervals['default'] ?? 600));
+        return max(15, (int) ($intervals['sale.order'] ?? 60));
     }
 
     /** @param list<string>|null $only */
@@ -124,7 +124,8 @@ final class QualityCache
         $checks = $only === null ? ['*'] : $only;
         sort($checks);
 
-        return 'quality:v'.KpiCacheVersion::current()
+        return 'quality:v'.KpiCacheVersion::of($connections)
+            .':w'.$this->kept->stamp($scope)
             .':s'.self::SHAPE
             .':c'.implode('.', $companies)
             .':n'.implode('.', $connections)

@@ -4741,6 +4741,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::get('data-quality', [DataQualityController::class, 'index'])
                     ->middleware('permission:admin.view_sync_health')->name('data-quality');
+                Route::post('data-quality/again', [DataQualityController::class, 'again'])
+                    ->middleware('permission:admin.view_sync_health')->name('data-quality.again');
 
                 Route::prefix('reconciliation')->name('reconciliation.')->group(function (): void {
                     Route::post('run', [ReconciliationController::class, 'run'])

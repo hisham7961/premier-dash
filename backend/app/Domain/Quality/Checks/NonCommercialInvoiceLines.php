@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Models\InvoiceItem;
@@ -39,7 +40,7 @@ use App\Models\InvoiceItem;
  * Neither is cleared by an incremental synchronisation, nor by a historical import, which never marks
  * a row as gone, and saying so is most of this check's value to an owner.
  */
-final class NonCommercialInvoiceLines extends MirrorCheck
+final class NonCommercialInvoiceLines extends MirrorCheck implements KeptForItsAccount
 {
     /** Name at most this many kinds per company; the rest are still counted in the total. */
     private const EXAMPLES = 10;

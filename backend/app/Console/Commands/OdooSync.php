@@ -8,6 +8,7 @@ use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Quality\KeptFindings;
 use App\Domain\Sync\DataSource;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\PostSyncPasses;
@@ -166,6 +167,7 @@ class OdooSync extends Command
         }
 
         DataSource::forget($connection);
+        app(KeptFindings::class)->afterReading((int) $connection->id);
 
         if ($pageLimit !== null) {
             $this->newLine();

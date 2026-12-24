@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use Brick\Math\BigDecimal;
@@ -36,7 +37,7 @@ use Illuminate\Support\Collection;
  * absorb that, far smaller than any real missing line. It is computed in exact decimals, never in
  * floating point, like every other money comparison in this platform.
  */
-abstract class IncompleteLines extends MirrorCheck
+abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
 {
     /** Name at most this many documents; the rest are counted. */
     private const EXAMPLES = 10;

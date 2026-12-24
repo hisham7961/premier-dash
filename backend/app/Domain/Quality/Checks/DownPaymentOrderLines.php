@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Models\SalesOrderItem;
@@ -20,7 +21,7 @@ use App\Models\SalesOrderItem;
  * ({@see SalesOrderItem::mayBeADownPayment()}), so only the lines that could be one are counted here. The
  * figures that count them say they are estimates.
  */
-final class DownPaymentOrderLines extends MirrorCheck
+final class DownPaymentOrderLines extends MirrorCheck implements KeptForItsAccount
 {
     public function key(): string
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ use Illuminate\Support\Facades\DB;
  * Only Odoo can resolve these, and only by merging at the source. The check offers no retry,
  * because no re-import changes the answer.
  */
-final class DuplicateSourceIdentities extends MirrorCheck
+final class DuplicateSourceIdentities extends MirrorCheck implements KeptForItsAccount
 {
     /** Report at most this many examples of each kind; the rest are counted. */
     private const EXAMPLES = 5;
