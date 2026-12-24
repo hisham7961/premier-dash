@@ -30,20 +30,50 @@ final readonly class Telling
     public function __construct(private NotificationDispatcher $dispatcher, private Questions $questions) {}
 
     /**
-     * @param  list<array{incident: StrategyIncident, what: string}>  $news
+     * What stands as news on the open incidents of a company. It is read from them and not from the look that
+     * found it, so that a look which was cut off leaves nothing untold.
+     *
      * @return int how many notices were written up
      */
-    public function news(Knowledge $who, array $news): int
+    public function news(Knowledge $who): int
     {
         $guardians = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('id');
+        $owed = StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->whereNotNull('news')->whereIn('state', StrategyIncident::LIVE)->orderBy('id')->get()
+            ->sortBy(static fn (StrategyIncident $one): int => Watching::rank($one->severity));
         $groups = [];
+        $told = 0;
 
-        foreach ($news as $one) {
-            $incident = $one['incident'];
+        foreach ($owed as $incident) {
             $guardian = $guardians->get($incident->guardian_id);
 
-            if ($guardian === null || ! in_array($incident->state, StrategyIncident::LIVE, true) || ! (new Watching($guardian, $this->questions))->tells($incident->severity)
-                || ! self::isNews($incident, $guardian, $one['what'])) {
+            if ($guardian === null) {
+                continue;
+            }
+
+            $isNews = self::isNews($incident, $guardian);
+            $isForAll = $isNews && (new Watching($guardian, $this->questions))->tells($incident->severity);
+            $wasPutOff = $incident->news === IncidentBook::DUE ? self::whoPutItOff($incident) : null;
+
+            // Whoever named the day is reminded on it, whether or not the others are told again.
+            if ($wasPutOff !== null && ! ($isForAll && ($guardian->told_to === [] || in_array($wasPutOff['by'], $guardian->told_to, true)))) {
+                $reached = $this->tell($who, $incident->needs, self::alone($incident, $wasPutOff['until']), $wasPutOff['by']);
+                $told += $reached;
+
+                if ($reached > 0 && ! $isForAll) {
+                    self::wasTold([$incident]);
+
+                    continue;
+                }
+
+                $isForAll = $isForAll || $reached === 0;
+            }
+
+            if (! $isForAll) {
+                // It came back within the quiet days. What is only smaller than this guardian tells of stays news.
+                if (! $isNews) {
+                    $incident->forceFill(['news' => null])->save();
+                }
+
                 continue;
             }
 
@@ -52,30 +82,31 @@ final readonly class Telling
             $groups[json_encode([$needs, $guardian->told_to], JSON_THROW_ON_ERROR)][] = $incident;
         }
 
-        $told = 0;
-
         foreach ($groups as $key => $incidents) {
             $to = json_decode((string) $key, true, 8, JSON_THROW_ON_ERROR)[1];
-            $candidates = count($incidents) > self::ONE_BY_ONE ? [self::together($who, $incidents)] : array_map(static fn (StrategyIncident $one): array => self::alone($one), $incidents);
+            $candidates = count($incidents) > self::ONE_BY_ONE ? [[self::together($who, $incidents), $incidents]]
+                : array_map(static fn (StrategyIncident $one): array => [self::alone($one, $one->news === IncidentBook::DUE ? self::whoPutItOff($one)['until'] ?? null : null), [$one]], $incidents);
 
-            foreach ($candidates as $given) {
-                foreach ($to === [] ? [null] : $to as $person) {
-                    $this->tell($who, $incidents[0]->needs, $given, $person);
-                    $told++;
+            foreach ($candidates as [$given, $of]) {
+                $reached = array_sum(array_map(fn (?int $person): int => $this->tell($who, $of[0]->needs, $given, $person), $to === [] ? [null] : $to));
+
+                // The people it was meant for have left or may not see it any more: then it is for everybody who may.
+                $reached = $reached > 0 || $to === [] ? $reached : $this->tell($who, $of[0]->needs, $given, null);
+
+                if ($reached > 0) {
+                    self::wasTold($of);
+                    $told += $reached;
                 }
             }
-
-            StrategyIncident::query()->whateverItNeeds()->whereKey(array_map(static fn (StrategyIncident $one): int => (int) $one->id, $incidents))->get()
-                ->each(static fn (StrategyIncident $one) => $one->forceFill(['told_at' => now(), 'told_severity' => $one->severity])->save());
         }
 
         return $told;
     }
 
     /** What nobody took is told once more, to whoever runs the center for that company. */
-    public function nobodyTookIt(Knowledge $who, StrategyIncident $incident): void
+    public function nobodyTookIt(Knowledge $who, StrategyIncident $incident): int
     {
-        $this->tell($who, [...$incident->needs, Permissions::STRATEGY_ADMINISTER], [
+        return $this->tell($who, [...$incident->needs, Permissions::STRATEGY_ADMINISTER], [
             'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:unattended", 'severity' => 'danger', 'level' => 2,
             'title' => (string) __('strategy_guard.notice.nobody_took', ['title' => $incident->titled['en']], 'en'),
             'titleAr' => (string) __('strategy_guard.notice.nobody_took', ['title' => $incident->titled['ar']], 'ar'),
@@ -94,18 +125,37 @@ final readonly class Telling
     }
 
     /** It is new, it is worse than what was told, or it came back after the quiet days of its guardian. */
-    private static function isNews(StrategyIncident $incident, StrategyGuardian $guardian, string $what): bool
+    private static function isNews(StrategyIncident $incident, StrategyGuardian $guardian): bool
     {
         return $incident->told_at === null
             || ($incident->told_severity !== null && Watching::rank($incident->severity) < Watching::rank($incident->told_severity))
-            || ($what !== IncidentBook::SAME && $incident->told_at->addDays($guardian->quiet_days)->isPast());
+            || $incident->told_at->addDays($guardian->quiet_days)->isPast();
     }
 
-    /** @return array<string, mixed> */
-    private static function alone(StrategyIncident $incident): array
+    /** @return array{by: int, until: string}|null who put it off last, and to which day */
+    private static function whoPutItOff(StrategyIncident $incident): ?array
+    {
+        $step = $incident->steps()->withoutGlobalScopes()->where('step', 'snoozed')->orderByDesc('id')->first();
+
+        return $step?->by === null ? null : ['by' => (int) $step->by, 'until' => (string) $step->said['with']['until']];
+    }
+
+    /** @param  list<StrategyIncident>  $incidents */
+    private static function wasTold(array $incidents): void
+    {
+        foreach ($incidents as $one) {
+            $one->forceFill(['told_at' => now(), 'told_severity' => $one->severity, 'news' => null])->save();
+        }
+    }
+
+    /**
+     * @param  string|null  $putOffTo  the day somebody put it off to, where that day is why it is told
+     * @return array<string, mixed>
+     */
+    private static function alone(StrategyIncident $incident, ?string $putOffTo = null): array
     {
         return [
-            'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:{$incident->severity}", 'severity' => self::SAYS[$incident->severity],
+            'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:{$incident->severity}".($putOffTo === null ? '' : ':due:'.$putOffTo), 'severity' => self::SAYS[$incident->severity],
             'title' => $incident->titled['en'], 'titleAr' => $incident->titled['ar'], 'body' => $incident->told['en'], 'bodyAr' => $incident->told['ar'],
             'deepLink' => GuardPages::incident($incident),
         ];
@@ -139,12 +189,18 @@ final readonly class Telling
     /**
      * @param  list<string>  $needs
      * @param  array<string, mixed>  $given
+     * @return int how many people it reached
      */
-    private function tell(Knowledge $who, array $needs, array $given, ?int $person): void
+    private function tell(Knowledge $who, array $needs, array $given, ?int $person): int
     {
+        $before = $this->dispatcher->outcomes();
         $this->dispatcher->dispatch(new Candidate(...[
             'type' => NotificationTypes::STRATEGY_INCIDENT, 'companyId' => null, 'legalEntityId' => (int) $who->company->id,
             'alsoRequires' => array_values(array_unique($needs)), 'onlyForUserId' => $person, 'ageExempt' => true, 'announceOnFirstRun' => true, ...$given,
         ]), new DetectionWindow(null, now()->toImmutable()));
+        $after = $this->dispatcher->outcomes();
+
+        // Somebody who has the notice already was reached as well.
+        return (int) array_sum(array_map(static fn (string $one): int => ($after[$one] ?? 0) - ($before[$one] ?? 0), ['created', 'duplicate']));
     }
 }

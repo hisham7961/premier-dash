@@ -8,6 +8,7 @@ use App\Domain\Strategy\Discovery\Aim;
 use App\Domain\Strategy\Profile\Section;
 use App\Models\StrategyFind;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LooksAround;
 use Tests\TestCase;
@@ -94,6 +95,37 @@ final class RelevanceTest extends TestCase
         $this->assertTrue($run->is_exploratory);
         $this->assertContains('offers', array_column($run->gaps, 'section'));
         $this->assertSame([StrategyFind::WEAK, true, 'low'], [$one->strength, $one->is_exploratory, $one->confidence['level']]);
+    }
+
+    /** @return array<string, array{0: array<string, string>, 1: string|null}> what they sell and for how much, and what is said of the price; ours are a lipstick at 4 and a cream of 50 ml at 10 */
+    public static function shelves(): array
+    {
+        return [
+            'the same thing at about the same price' => [['Velvet Lipstick' => '5.000'], 'why.price'],
+            'the same thing at many times the price' => [['Velvet Lipstick' => '40.000'], 'against.other_shelf'],
+            'each beside its own, and not all beside the first of ours' => [['Velvet Lipstick' => '4.500', 'Face cream' => '11.000'], 'why.price'],
+            'other things alone say nothing of the shelf' => [['Hair dryer' => '4.000'], null],
+            'twice as much of it for twice the price' => [['Face cream 100 ml' => '21.000'], 'why.price'],
+            'a tenth of it for the same price' => [['Face cream 5 ml' => '10.000'], 'against.other_shelf'],
+        ];
+    }
+
+    /** @param  array<string, string>  $theirs */
+    #[Test]
+    #[DataProvider('shelves')]
+    public function a_price_is_held_against_the_price_of_the_same_thing_and_of_as_much_of_it(array $theirs, ?string $said): void
+    {
+        $price = static fn (string $one): array => ['published' => [['price' => $one, 'currency' => 'KWD', 'country' => 'KW']]];
+        $this->profile($this->ours, [...self::aShop(), Section::OFFERS => [
+            self::said('offer:1', ['name' => 'Lipstick', 'kind' => 'product', ...$price('4.000')]), self::said('offer:2', ['name' => 'Face cream', 'pack' => '50 ml', 'kind' => 'product', ...$price('10.000')]),
+        ]]);
+        $this->web(['shop.example.test/' => self::shopPage('Lamia Beauty', '<p>Cosmetics for every day in Kuwait. Lipstick and face cream, more cosmetics, lipstick.</p>', $theirs)]);
+        $this->searchFinds(['' => ['https://shop.example.test/']]);
+        $this->look($this->ours, new Aim('competitor', words: ['cosmetics']));
+        $one = $this->finds($this->ours)['shop.example.test'];
+        $keys = array_column([...$one->why, ...$one->against, ...$one->unknown ?? []], 'key');
+
+        $this->assertSame($said === null ? [] : ['strategy_look.'.$said], array_values(array_intersect($keys, ['strategy_look.why.price', 'strategy_look.against.other_shelf'])), implode(' ', $keys));
     }
 
     /** Three businesses that go by the same name and do something else each. */

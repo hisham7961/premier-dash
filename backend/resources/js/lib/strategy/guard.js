@@ -18,7 +18,7 @@ export const INCIDENT_TONES = { open: 'warning', taken: 'info', snoozed: 'neutra
 export const REMEDY_TONES = { offered: 'neutral', waiting: 'info', approved: 'info', underway: 'info', done: 'info', measured: 'neutral', refused: 'warning', dropped: 'neutral' };
 export const OUTCOME_TONES = { reached: 'positive', partly: 'info', missed: 'warning', worse: 'danger', unknown: 'neutral' };
 export const CLUE_TONES = { supports: 'info', contradicts: 'warning', alternative: 'warning', unknown: 'neutral', still: 'neutral' };
-export const CHECK_TONES = { found: 'warning', good: 'positive', nothing: 'positive', unavailable: 'neutral', does_not_apply: 'neutral', held: 'warning', set_aside: 'warning', failed: 'danger', no_books: 'neutral' };
+export const CHECK_TONES = { found: 'warning', good: 'positive', nothing: 'positive', unavailable: 'neutral', does_not_apply: 'neutral', withheld: 'neutral', held: 'warning', set_aside: 'warning', failed: 'danger', no_books: 'neutral' };
 export const SOURCE_TONES = { read: 'positive', arriving: 'info', stale: 'warning', failed: 'danger', never: 'warning' };
 export const PROPOSAL_TONES = { suggested: 'info', proposed: 'info', adopted: 'positive', refused: 'warning', withdrawn: 'neutral' };
 

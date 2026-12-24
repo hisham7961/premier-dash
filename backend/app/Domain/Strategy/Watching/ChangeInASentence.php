@@ -21,12 +21,15 @@ final class ChangeInASentence
         $about = $one->about ?? '';
 
         return match (true) {
+            $one->kind === 'price' && $one->currency === null && $one->percent === null && $one->before !== null && $one->now !== null => Said::of('strategy_look.changed.price_in_other_money', ['about' => $about, 'before' => $one->before, 'now' => $one->now]),
             $one->kind === 'price' && $one->before !== null && $one->now !== null => Said::of('strategy_look.changed.price_'.($one->percent === null ? 'moved' : (str_starts_with((string) $one->percent, '-') ? 'fell' : 'rose')), [
                 'about' => $about, 'before' => self::amount($one->before, $one->currency), 'now' => self::amount($one->now, $one->currency), 'currency' => (string) $one->currency, 'percent' => rtrim(rtrim(ltrim((string) $one->percent, '-'), '0'), '.'),
             ]),
             $one->kind === 'availability' => Said::of('strategy_look.changed.availability', ['about' => $about, 'before' => self::available($one->before), 'now' => self::available($one->now)]),
             $one->kind === 'offer' && $one->weight !== StrategyWatchChange::MINOR => Said::of('strategy_look.changed.offer', ['about' => $about, 'now' => self::amount($one->now, $one->currency), 'currency' => (string) $one->currency]),
             $one->kind === 'offer' => Said::of('strategy_look.changed.offer_until', ['about' => $about, 'now' => (string) $one->now]),
+            // It was named and never read, so nothing is said of what stands on it.
+            $one->kind === 'new_find' && $one->research_page_version_id === null => Said::of('strategy_look.changed.new_find_not_read'.($one->how_many === 1 ? '' : '_several'), ['about' => $about, 'count' => $one->how_many]),
             in_array($one->kind, ['new_item', 'item_not_shown', 'published', 'new_find'], true) => Said::of('strategy_look.changed.'.$one->kind.($one->how_many === 1 ? '' : '_several'), ['about' => $about, 'count' => $one->how_many]),
             $one->kind === 'law' => Said::of('strategy_look.changed.law', [
                 'place' => ['en' => Vocabulary::place((string) $one->place, 'en'), 'ar' => Vocabulary::place((string) $one->place, 'ar')],

@@ -33,6 +33,12 @@ final readonly class ApprovalOfARemedy implements ApprovedRecord, HearsItIsNotAs
         DB::beginTransaction();
 
         try {
+            if (RemedyDesk::whileOpen($remedy) === null) {
+                DB::rollBack();
+
+                return ['incident_is_closed'];
+            }
+
             $held = StrategyRemedy::query()->lockForUpdate()->findOrFail($remedy->id);
 
             if ($held->state !== StrategyRemedy::OFFERED) {

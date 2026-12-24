@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Insights\Watch;
 
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\MetricRegistry;
@@ -100,7 +101,7 @@ final readonly class HowItTurnedOut
             'metric' => $metric, 'days_from' => $told['from'], 'days_to' => $told['to'], 'expected' => $in($told['expected']), 'low' => $in($told['low']), 'high' => $in($told['high']),
             'past' => $in($told['past']), 'method' => (string) $projection->method, 'observations' => $told['known'], 'folds' => $projection->accuracy->folds,
             'error_percent' => $projection->accuracy->mape === null ? null : (string) $projection->accuracy->mape->toScale(2, RoundingMode::HalfUp),
-            'made_on' => CarbonImmutable::now()->toDateString(),
+            'made_on' => CarbonImmutable::now(BusinessTime::zone())->toDateString(),
         ];
     }
 }

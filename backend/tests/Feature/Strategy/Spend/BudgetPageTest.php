@@ -20,6 +20,7 @@ use App\Domain\Strategy\Spend\ResearchInTheCenter;
 use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
 use App\Models\ResearchPause;
+use App\Models\StrategyWatchlist;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -99,6 +100,40 @@ final class BudgetPageTest extends TestCase
         $this->assertSame(['estimated', 62], [$expected['state'], $expected['value']]);
         $this->assertStringContainsString('10', $expected['basis']);
         $this->assertNotSame($expected['basis'], $expected['basis_ar']);
+    }
+
+    /** A budget may be for one list, chosen by its name out of those of the company that are still followed. */
+    #[Test]
+    public function a_budget_for_one_watchlist_names_a_list_of_this_company(): void
+    {
+        [$list, $over, $theirs] = [$this->aWatchlist($this->ours), $this->aWatchlist($this->ours, 'Fairs of last year', StrategyWatchlist::STOPPED), $this->aWatchlist($this->twoBooks, 'Of somebody else')];
+        $at = "/api/v1/strategy/companies/{$this->ours->id}";
+        $wish = fn (StrategyWatchlist $one, string $module = ResearchModule::WATCHLISTS): array => $this->wish(['module' => $module, 'watchlist_id' => (int) $one->id, 'month_money' => '0.01', 'when_used_up' => ResearchBudget::PAUSE]);
+
+        $this->assertSame([['id' => (int) $list->id, 'name' => 'Shops beside us', 'name_ar' => null]], $this->callAs($this->owner, 'GET', $at.'/budget')->assertOk()->json('data.choices.watchlists'));
+
+        foreach ([$over, $theirs] as $one) {
+            $this->callAs($this->owner, 'POST', $at.'/budgets/now', $wish($one))->assertUnprocessable()->assertJsonValidationErrors('watchlist_id');
+        }
+
+        $this->callAs($this->owner, 'POST', $at.'/budgets/now', $wish($list, ResearchModule::MARKETS))->assertUnprocessable()->assertJsonValidationErrors('module');
+        $this->callAs($this->owner, 'POST', $at.'/budgets/now', $wish($list))->assertCreated()->assertJsonPath('data.watchlist.name', 'Shops beside us');
+
+        $run = $this->research($this->ours, 'of the list', ResearchModule::WATCHLISTS, (int) $list->id);
+        $run->take(Allowance::MONEY, 100_000);
+        $told = $this->callAs($this->insider, 'GET', $at.'/budget')->assertOk()->json('data');
+        $this->assertSame(['Shops beside us', 'Shops beside us'], [$told['budgets']['in_force'][0]['watchlist']['name'], $told['pauses']['used_up'][0]['watchlist']['name']]);
+    }
+
+    /** Which ways to the public web work at this moment, and why the others do not. */
+    #[Test]
+    public function each_way_to_search_says_how_it_stands(): void
+    {
+        $ways = collect($this->callAs($this->insider, 'GET', "/api/v1/strategy/companies/{$this->ours->id}/budget")->assertOk()->json('data.ways'))->keyBy('key');
+
+        $this->assertSame('ready', $ways['plain']['state']);
+        $this->assertSame(['off', false], [$ways['service']['state'], $ways['service']['is_held']]);
+        $this->assertNotNull($ways['service']['reason']['ar']);
     }
 
     #[Test]

@@ -12,7 +12,7 @@ import SourceTable from '../../../components/strategy/guard/SourceTable.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
-import { guardianAt, totalOf } from '../../../lib/strategy/guard.js';
+import { guardianAt, openOf, totalOf } from '../../../lib/strategy/guard.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -30,6 +30,9 @@ const facts = computed(() => [
     { key: 'remedies', label: word('remedies'), value: formatNumber(now.value.remedies_going, { locale: locale.value }), to: '/strategy/remediation' },
 ]);
 const nothing = computed(() => (now.value.last_look_at ? word('nothingOpen') : word('neverLooked')));
+
+/** What somebody put off or muted is still there, and the gravest of it says how much that matters. */
+const putOffOf = (some) => tn('strategy.guard.guardians.putOff', totalOf(some), { worst: t(`strategy.parts.severity.${openOf(some)[0].severity}`) });
 
 const columns = computed(() => ['guardian', 'found', 'last', 'next'].map((key) => ({ key, label: word(key), primary: key === 'guardian', prose: key === 'guardian' })));
 function nextOf(one) {
@@ -56,6 +59,7 @@ const rows = computed(() => now.value.guardians.map((one) => ({
           <p v-if="totalOf(now.open) > 0" class="now__count">{{ formatNumber(totalOf(now.open), { locale }) }}</p>
           <p v-else class="now__none">{{ nothing }}</p>
           <OpenCounts :open="now.open" />
+          <p v-if="totalOf(now.put_off) > 0" class="now__withheld">{{ putOffOf(now.put_off) }}</p>
           <p v-if="now.withheld > 0" class="now__withheld">{{ tn('strategy.guard.guardians.withheld', now.withheld) }}</p>
           <OpenableLink class="way" to="/strategy/incidents">{{ t('strategy.guard.pages.incidents') }}</OpenableLink>
         </div>
@@ -68,6 +72,7 @@ const rows = computed(() => now.value.guardians.map((one) => ({
           <template #cell-found="{ row }">
             <OpenCounts v-if="totalOf(row.one.open) > 0" :open="row.one.open" :guardian="row.id" />
             <span v-else class="quiet">{{ word(row.one.looked_at ? 'nothing' : 'notKnown') }}</span>
+            <span v-if="totalOf(row.one.put_off) > 0" class="quiet quiet--below">{{ putOffOf(row.one.put_off) }}</span>
           </template>
           <template #cell-last="{ row }"><span class="when">{{ row.last }}<span v-if="row.ran">{{ row.ran }}</span></span></template>
           <template #cell-next="{ row }">
@@ -93,6 +98,7 @@ const rows = computed(() => now.value.guardians.map((one) => ({
 .when { white-space: nowrap; }
 .who, .when { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .who span, .when span:not(.chip), .quiet { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.quiet--below { display: block; }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .when--said { white-space: normal; }
 @media (max-width: 720px) { .now { grid-template-columns: 1fr; } }

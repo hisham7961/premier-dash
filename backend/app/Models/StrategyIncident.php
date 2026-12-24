@@ -33,6 +33,9 @@ class StrategyIncident extends Model
     /** Somebody still has to look at it. */
     public const LIVE = [self::OPEN, self::TAKEN];
 
+    /** Still there, and somebody chose not to be asked about it now. */
+    public const PUT_OFF = [self::SNOOZED, self::MUTED];
+
     public const RIGHT = 'right';
 
     public const FALSE_ALARM = 'false_alarm';
@@ -41,11 +44,13 @@ class StrategyIncident extends Model
 
     public const VERDICTS = [self::RIGHT, self::FALSE_ALARM, self::KNOWN];
 
+    protected $attributes = ['judged_before' => '[]'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
     {
-        return ['titled' => 'array', 'told' => 'array', 'confidence' => 'array', 'diagnosis' => 'array', 'impact' => 'array', 'missing' => 'array', 'objective' => 'array', 'detectors' => 'array', 'on_day' => 'immutable_date', 'quiet_until' => 'immutable_date', 'seen_times' => 'integer', 'reopened_times' => 'integer', 'book_id' => 'integer', 'data_as_of' => 'immutable_datetime', 'opened_at' => 'immutable_datetime', 'last_seen_at' => 'immutable_datetime', 'last_changed_at' => 'immutable_datetime', 'escalated_at' => 'immutable_datetime', 'told_at' => 'immutable_datetime', 'closed_at' => 'immutable_datetime', 'verdict_at' => 'immutable_datetime'];
+        return ['titled' => 'array', 'told' => 'array', 'confidence' => 'array', 'diagnosis' => 'array', 'impact' => 'array', 'missing' => 'array', 'objective' => 'array', 'detectors' => 'array', 'judged_before' => 'array', 'on_day' => 'immutable_date', 'quiet_until' => 'immutable_date', 'seen_times' => 'integer', 'reopened_times' => 'integer', 'book_id' => 'integer', 'data_as_of' => 'immutable_datetime', 'opened_at' => 'immutable_datetime', 'last_seen_at' => 'immutable_datetime', 'last_changed_at' => 'immutable_datetime', 'escalated_at' => 'immutable_datetime', 'told_at' => 'immutable_datetime', 'closed_at' => 'immutable_datetime', 'verdict_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<StrategyGuardian, $this> */

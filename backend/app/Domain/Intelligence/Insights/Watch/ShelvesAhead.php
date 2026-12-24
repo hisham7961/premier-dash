@@ -69,7 +69,12 @@ final class ShelvesAhead extends MonthByMonth
 
         foreach ($this->reorder->recommend(array_map(intval(...), $products), $context) as $byProduct) {
             foreach ($byProduct as $one) {
-                $unknown += $one->risk === ReorderRecommendation::NOT_ASSESSABLE && (! $one->demand->available || ! $one->position->free()->isPositive()) ? 1 : 0;
+
+                if ($one->risk === ReorderRecommendation::NOT_ASSESSABLE && (! $one->demand->available || ! $one->position->free()->isPositive())) {
+                    $unknown++;
+                    $this->couldNotCompare((string) $one->productId);
+                }
+
                 $days = self::daysLeft($one, $today);
 
                 if ($days !== null && $days <= (int) $this->at('days')) {
@@ -105,6 +110,13 @@ final class ShelvesAhead extends MonthByMonth
         $grown = [];
 
         foreach ($sold as $key => $one) {
+            // Not sold before is nought and no rise out of a hundred. Sold, and nobody can say how much, is not known.
+            if ($one['of']['qty_ordered'] === null || (array_key_exists((string) $key, $before) && $before[(string) $key] === null)) {
+                $this->couldNotCompare((string) $key);
+
+                continue;
+            }
+
             $rise = $this->reading->change($one['of']['qty_ordered'], $before[(string) $key] ?? null);
 
             if ($rise !== null && $rise->isGreaterThanOrEqualTo($this->limit('growth'))) {

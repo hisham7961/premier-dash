@@ -16,6 +16,7 @@ final readonly class ResearchPlan implements \JsonSerializable
      * @param  list<string>  $seeds  addresses, as they are asked for
      * @param  list<array{text: string, why: string}>  $stopped  what a person typed and may not leave
      * @param  list<string>  $problems  why it cannot begin
+     * @param  list<string>  $beyond  addresses for which the number of sites it may read leaves no room
      */
     public function __construct(
         public Aim $aim,
@@ -24,6 +25,7 @@ final readonly class ResearchPlan implements \JsonSerializable
         public array $seeds,
         public array $stopped = [],
         public array $problems = [],
+        public array $beyond = [],
     ) {}
 
     public function mayBegin(): bool
@@ -54,7 +56,7 @@ final readonly class ResearchPlan implements \JsonSerializable
                 'words' => $one->words(), 'origin' => array_map(static fn (AskedWord $part): array => $part->toKept(), $one->parts),
                 'kind' => $one->kind, 'language' => $one->language, 'country' => $one->country,
             ], $this->questions),
-            'seeds' => $this->seeds,
+            'seeds' => $this->seeds, 'beyond' => $this->beyond,
             'stopped' => array_map(static fn (array $one): array => [...$one, 'said' => Said::of('strategy_look.problems.'.$one['why'])], $this->stopped),
             'problems' => array_map(static fn (string $one): array => ['code' => $one, 'said' => Said::of('strategy_look.problems.'.$one)], $this->problems),
         ];

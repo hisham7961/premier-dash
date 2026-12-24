@@ -226,6 +226,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'found to hold, it is on. That is before the request is held to them, so the scope is still '
                 .'what they chose elsewhere. It is given the ids, answers with those of them, and says nothing else.',
         ],
+        'Domain/Strategy/Discovery/QuerySanitiser.php::namesAnotherCompany' => [
+            'kinds' => ['given_its_subject', 'enumerates'],
+            'why' => 'Whether words that are to leave name another company of the owner. Whoever does not hold that company '
+                .'would send its name out as easily as somebody who does, and must not learn that it is there. Only the '
+                .'names are read, and yes or no comes out in the same sentence as for a name in the books.',
+        ],
         'Domain/Strategy/Center/Turns.php::companies' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule has to learn which companies the strategic center works for, and nobody is '
@@ -711,8 +717,6 @@ final class LegalEntityScopeOptOutTest extends TestCase
         sort($callers);
         self::assertSame([
             'Domain/Legal/Work/Inbox.php',
-            // Whether words that are to leave name another of the reader's own companies. Yes or no comes out.
-            'Domain/Strategy/Discovery/QuerySanitiser.php',
             // Whether somebody who was found outside is another of the reader's own companies: their names and
             // numbers on the register, and no figure.
             'Domain/Strategy/Parties/PartyBook.php',

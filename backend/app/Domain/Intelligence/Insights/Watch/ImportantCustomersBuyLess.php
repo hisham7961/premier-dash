@@ -44,6 +44,12 @@ final class ImportantCustomersBuyLess extends MonthByMonth
             return Unavailable::tooLittleHistory(2, 1, 'comparable periods', 'فترة قابلة للمقارنة');
         }
 
+        foreach ($before['members'] as $key => $one) {
+            if ($one['of']['revenue'] === null) {
+                $this->couldNotCompare((string) $key);
+            }
+        }
+
         $important = array_filter($before['members'], fn (array $one): bool => self::share($one['of']['revenue'], $whole)?->isGreaterThanOrEqualTo($this->limit('share')) ?? false);
         $now = $important === [] ? [] : $this->boughtBy(array_map(strval(...), array_keys($important)), $context, $user);
         $found = [];
@@ -52,7 +58,9 @@ final class ImportantCustomersBuyLess extends MonthByMonth
             $is = $now[$key]['of'] ?? ['revenue' => BigDecimal::zero(), 'order_count' => BigDecimal::zero()];
             $fall = $this->reading->change($is['revenue'], $was['of']['revenue'])?->negated();
 
-            if ($fall !== null && $fall->isGreaterThanOrEqualTo($this->limit('percent'))) {
+            if ($fall === null) {
+                $this->couldNotCompare((string) $key);
+            } elseif ($fall->isGreaterThanOrEqualTo($this->limit('percent'))) {
                 $found[] = $this->told((string) $key, $was, $is, $fall, self::share($was['of']['revenue'], $whole), $context);
             }
         }

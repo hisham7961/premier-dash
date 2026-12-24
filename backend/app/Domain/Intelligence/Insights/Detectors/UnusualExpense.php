@@ -7,6 +7,10 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Forecast\Anomaly;
 use App\Domain\Intelligence\Forecast\AnomalyDetector;
 use App\Domain\Intelligence\Grain;
@@ -14,11 +18,14 @@ use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\SeriesScan;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Support\Figures;
 use App\Models\User;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 
 /**
  * A period whose running costs do not look like the other periods'.
@@ -47,9 +54,14 @@ final class UnusualExpense implements AnswersNobody, Detector
 {
     use HasLimits;
 
+    /** A month ends on a working day or the one before it. */
+    private const DAYS_AROUND = 4;
+
     public function __construct(
         private readonly SeriesScan $scan,
         private readonly FinanceMetrics $finance,
+        private readonly QueryEngine $engine,
+        private readonly Reading $reading,
     ) {}
 
     public function key(): string
@@ -60,6 +72,32 @@ final class UnusualExpense implements AnswersNobody, Detector
     public function permission(): ?string
     {
         return Permissions::FINANCE_VIEW_EXPENSES;
+    }
+
+    /**
+     * Wages and rent stand out of the days around them each month. As much on about the same day of the month
+     * before is how they are posted, and nothing unusual.
+     */
+    private function comesEachMonth(Anomaly $one, MetricContext $context, ?User $user): bool
+    {
+        if ($one->direction !== Anomaly::HIGH) {
+            return false;
+        }
+
+        $day = CarbonImmutable::parse(substr($one->bucket, 0, 10), BusinessTime::zone())->subMonthNoOverflow();
+        $around = $context->withRange(DateRange::of($day->subDays(self::DAYS_AROUND), $day->addDays(self::DAYS_AROUND)));
+        $rows = $this->engine->run(AnalyticsQuery::asked(['metrics' => ['cash_operating_expenses'], 'grain' => 'day', 'limit' => 2 * self::DAYS_AROUND + 2, 'totals' => false], $user, $around), $around)->rows;
+
+        foreach ($rows as $row) {
+            $value = $row->metrics['cash_operating_expenses'] ?? null;
+            $amount = $value instanceof Metric ? $this->reading->amount($value) : null;
+
+            if ($amount !== null && $amount->multipliedBy(3)->isGreaterThanOrEqualTo($one->observed->multipliedBy(2))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function detect(MetricContext $context, ?User $user): array|Unavailable
@@ -73,6 +111,7 @@ final class UnusualExpense implements AnswersNobody, Detector
             $user,
             'costs posted',
             'مصروفات مرحَّلة',
+            $grain === 'day' ? fn (Anomaly $one): bool => $this->comesEachMonth($one, $context, $user) : null,
         );
 
         if ($scanned instanceof Unavailable) {

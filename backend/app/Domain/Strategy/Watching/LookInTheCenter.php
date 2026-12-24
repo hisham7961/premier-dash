@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Watching;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Contracts\BriefAsk;
@@ -100,10 +101,13 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array
     {
         $like = '%'.addcslashes($words, '%_\\').'%';
+        $mayReadWords = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW_SOURCES, (int) $company->id);
         $finds = StrategyFind::query()->where('legal_entity_id', $company->id)->where(static fn (Builder $any): Builder => $any->where('name', 'ilike', $like)->orWhere('host', 'ilike', $like))
             ->orderByRaw("strength = 'set_aside'")->orderByDesc('relevance')->orderByDesc('id')->limit($limit)->get()
             ->map(static fn (StrategyFind $one): Found => new Found('find', (int) $one->id, $one->name, self::FINDS.'/'.$one->id, Said::of('strategy_look.kinds.'.$one->kind)));
-        $items = StrategyWatchItem::query()->where('legal_entity_id', $company->id)->where(static fn (Builder $any): Builder => $any->where('name', 'ilike', $like)->orWhere('address', 'ilike', $like)->orWhere('words', 'ilike', $like))
+        $items = StrategyWatchItem::query()->where('legal_entity_id', $company->id)->where(static fn (Builder $any): Builder => $any->where('name', 'ilike', $like)->orWhere('address', 'ilike', $like)
+            // Finding one by its words would tell the words, and those are for whoever may see the sources.
+            ->when($mayReadWords, static fn (Builder $its): Builder => $its->orWhere('words', 'ilike', $like)))
             ->orderByDesc('id')->limit($limit)->get()->map(static fn (StrategyWatchItem $one): Found => new Found('watched', (int) $one->id, $one->name, self::WATCHED.'/'.$one->id, Said::of('strategy_look.watched.'.$one->kind)));
 
         return [...$finds->all(), ...$items->all()];
