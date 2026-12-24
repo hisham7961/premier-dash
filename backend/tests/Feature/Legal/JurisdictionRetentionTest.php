@@ -275,6 +275,8 @@ final class JurisdictionRetentionTest extends TestCase
              * number survives detachment and a document's claim to be *this authority's* licence
              * does not.
              */
+            // A walk through what its public bodies publish.
+            'legal_discoveries.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_documents.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_documents.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
@@ -314,6 +316,8 @@ final class JurisdictionRetentionTest extends TestCase
             // A list of holidays that belonged to nowhere would answer for nowhere.
             'legal_holiday_years.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_holidays.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            // A site somebody named as one of its public bodies'.
+            'legal_host_rules.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_module_decisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_module_switches.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
@@ -335,8 +339,6 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_risks.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // What a model was asked about one country's law, and which of its texts it was shown.
-            'legal_discoveries.jurisdiction_id -> jurisdictions' => 'RESTRICT',
-            'legal_host_rules.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_rule_research_runs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // What the web was searched for about one country's law, and what somebody made of the finds.
