@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -71,8 +72,22 @@ class StrategyOpportunity extends Model
         return [
             'titled' => 'array', 'offer_keys' => 'array', 'why_us' => 'array', 'says' => 'array', 'inputs' => 'array', 'blockers' => 'array', 'confidence' => 'array',
             'next_step_on' => 'immutable_date', 'next_review_on' => 'immutable_date', 'deferred_until' => 'immutable_date', 'found_on' => 'immutable_date', 'last_seen_on' => 'immutable_date',
-            'started_on' => 'immutable_date', 'closed_at' => 'immutable_datetime', 'worked_at' => 'immutable_datetime',
+            'started_on' => 'immutable_date', 'closed_at' => 'immutable_datetime', 'worked_at' => 'immutable_datetime', 'party_joined_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * The same idea about the same party a second time, from before two parties became one: neither was joined to the
+     * other, because one of them is agreed, waits for an answer or is closed, and one at least is open.
+     *
+     * @return Builder<self>
+     */
+    public function twins(): Builder
+    {
+        $all = self::query()->where('legal_entity_id', $this->legal_entity_id)->whereKeyNot($this->id);
+
+        return $this->party_id === null || $this->party_joined_at === null || $this->joined_to_id !== null || ! str_starts_with((string) $this->subject, 'party:') ? $all->whereRaw('1 = 0')
+            : $all->where('party_id', $this->party_id)->where('idea', $this->idea)->where('subject', 'like', 'party:%')->whereNull('joined_to_id')->when(! in_array($this->stage, self::OPEN, true), static fn (Builder $one): Builder => $one->whereIn('stage', self::OPEN));
     }
 
     /** @return BelongsTo<LegalEntity, $this> */

@@ -31,7 +31,7 @@ final readonly class StagesOfAnOpportunity
     ];
 
     /** Conditions that rest on the paper, which only those who may see money read. */
-    private const OF_THE_PAPER = ['paper', 'no_gaps', 'paper_budget', 'yes_stands', 'evidence_still_holds'];
+    private const OF_THE_PAPER = ['paper', 'no_gaps', 'paper_budget', 'yes_stands', 'evidence_still_holds', 'written_of_today'];
 
     public function __construct(private LawOfThePlace $law, private EvidenceDesk $evidence, private EntityClock $clock, private ChanceScore $score) {}
 
@@ -87,10 +87,10 @@ final readonly class StagesOfAnOpportunity
             One::EVALUATE => ['demand' => $answered('demand'), 'competition' => $answered('competition')],
             One::SIMULATE => ['capability' => $answered('capability', 'effort'), 'money' => $answered('value', 'cost'), 'risks' => $answered('risks'), 'law' => $this->lawWasRead($one, $who)],
             One::PLAN => ['alternatives' => $answered('alternatives'), 'paper' => $version !== null && ($version->figures['alternatives'] ?? []) !== []],
-            One::AWAITING => ['paper' => $version !== null, 'no_gaps' => $version !== null && $version->gaps === [], 'paper_budget' => ($version?->content['budget'] ?? null) !== null, 'evidence_holds' => ! in_array(EvidenceDesk::CORRECTED, $this->evidence->staleUnder($one), true)],
+            One::AWAITING => ['paper' => $version !== null, 'no_gaps' => $version !== null && $version->gaps === [], 'paper_budget' => ($version?->content['budget'] ?? null) !== null, 'evidence_holds' => ! in_array(EvidenceDesk::CORRECTED, $this->evidence->staleUnder($one), true), ...self::ofBoth($one, $version)],
             One::IN_PROGRESS => [
                 'yes_stands' => $this->yesStands($one, $today), 'law_stands' => $version !== null && $this->lawStands($one, $version),
-                'evidence_still_holds' => ! in_array(EvidenceDesk::CORRECTED, [...$this->evidence->staleUnder($one), ...$version === null ? [] : $this->evidence->staleUnder($version)], true), 'nothing_left_out' => $this->isNotLeftOut($one, $who),
+                'evidence_still_holds' => ! in_array(EvidenceDesk::CORRECTED, [...$this->evidence->staleUnder($one), ...$version === null ? [] : $this->evidence->staleUnder($version)], true), 'nothing_left_out' => $this->isNotLeftOut($one, $who), ...self::ofBoth($one, $version),
             ],
             One::COMPLETED => [],
             One::OUTCOME_REVIEW => ['measured' => $this->wasMeasured($one)],
@@ -104,6 +104,18 @@ final readonly class StagesOfAnOpportunity
 
             return ['key' => $key, 'said' => Said::of('strategy_chances.conditions.'.$key), 'is_met' => $isWithheld ? null : $isMet, 'withheld' => $isWithheld];
         }, array_keys($its), $its);
+    }
+
+    /** Whether a paper was written before the party it is about was joined with another, so that it speaks of one of two. */
+    public static function isOfBefore(One $one, ?StrategyPaperVersion $version): bool
+    {
+        return $one->party_joined_at !== null && $version?->created_at !== null && $version->created_at->lessThanOrEqualTo($one->party_joined_at);
+    }
+
+    /** @return array<string, bool> asked only where there were two */
+    private static function ofBoth(One $one, ?StrategyPaperVersion $version): array
+    {
+        return $one->party_joined_at === null ? [] : ['written_of_today' => ! self::isOfBefore($one, $version)];
     }
 
     /** The newest version of the newest paper of this round. */

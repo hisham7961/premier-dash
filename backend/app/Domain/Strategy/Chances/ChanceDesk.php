@@ -198,11 +198,13 @@ final readonly class ChanceDesk
                 return ['is_under_way'];
             }
 
+            // What was closed before keeps how it was closed.
+            $isOver = in_array($held->stage, One::SETTLED, true);
             $held->moves()->create([
-                'legal_entity_id' => $held->legal_entity_id, 'round' => $held->round, 'kind' => Move::STEP, 'from_stage' => $held->stage, 'to_stage' => One::REJECTED, 'state' => Move::MADE,
+                'legal_entity_id' => $held->legal_entity_id, 'round' => $held->round, 'kind' => Move::STEP, 'from_stage' => $held->stage, 'to_stage' => $isOver ? $held->stage : One::REJECTED, 'state' => Move::MADE,
                 'said' => Said::of('strategy_chances.joined', ['title' => $into->titled])->toKept(), 'because' => $because, 'made_by' => $by->id, 'needs' => $into->needs,
             ]);
-            $held->forceFill(['stage' => One::REJECTED, 'joined_to_id' => $into->id, 'closed_at' => now(), 'revision' => $held->revision + 1])->save();
+            $held->forceFill([...$isOver ? [] : ['stage' => One::REJECTED, 'closed_at' => now()], 'joined_to_id' => $into->id, 'revision' => $held->revision + 1])->save();
             // Whatever was joined to this one before goes along.
             One::query()->whateverItNeeds()->where('legal_entity_id', $held->legal_entity_id)->where('joined_to_id', $held->id)->update(['joined_to_id' => $into->id]);
             $this->audit->log('strategy.opportunity.joined', $held, ['into' => (int) $into->id], actor: $by);

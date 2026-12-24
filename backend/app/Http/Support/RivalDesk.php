@@ -30,14 +30,15 @@ final readonly class RivalDesk
         return $this->clock->today($company)->toDateString();
     }
 
+    /** An address may name one that was joined with another since. It leads to the one there is, for whoever may read that one. */
     public function party(int $id): StrategyParty
     {
-        return RivalBook::all()->findOrFail($id);
+        return RivalBook::all()->findOrFail(StrategyParty::whichCountsFor($id));
     }
 
     public function item(int $partyId, int $id): StrategyRivalItem
     {
-        return StrategyRivalItem::query()->with('party')->where('strategy_party_id', $partyId)->findOrFail($id);
+        return StrategyRivalItem::query()->with('party')->where('strategy_party_id', $partyId)->findOrFail(StrategyRivalItem::whichCountsFor($id));
     }
 
     public static function reader(Request $request): User

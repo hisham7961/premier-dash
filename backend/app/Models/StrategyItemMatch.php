@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\GoesIntoAnother;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One of our offers beside one of theirs: the same, a substitute, or neither. */
 class StrategyItemMatch extends Model
 {
+    use GoesIntoAnother;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 
@@ -29,7 +31,7 @@ class StrategyItemMatch extends Model
 
     protected function casts(): array
     {
-        return ['basis' => 'array', 'against' => 'array', 'confidence' => 'array', 'decided_at' => 'immutable_datetime'];
+        return ['basis' => 'array', 'against' => 'array', 'confidence' => 'array', 'decided_at' => 'immutable_datetime', 'is_disputed' => 'boolean'];
     }
 
     public function item(): BelongsTo
