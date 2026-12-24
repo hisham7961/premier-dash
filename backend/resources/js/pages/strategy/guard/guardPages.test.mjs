@@ -41,6 +41,19 @@ test('a late guardian, one that is off, late data and what is withheld are each 
     view.close();
 });
 
+test('what was put off is said beside nothing open, and an answer a reader may not see says so', async () => {
+    const { data } = fixture('guard');
+    const calm = await open('/strategy/guardians?entity=7', { [AT]: { data: { ...data, open: {}, put_off: { critical: 1 }, withheld: 0, guardians: data.guardians.map((one) => ({ ...one, open: {}, put_off: {} })) } } });
+    assert.match(calm.text(), /Nothing is open/);
+    assert.match(calm.text(), /One is put off or muted\. How grave: Critical/);
+    calm.close();
+
+    const revenue = fixture('guard-guardians-revenue').data;
+    const view = await open('/strategy/guardians/revenue?entity=7', { [`${AT}/guardians/revenue`]: { data: { ...revenue, runs: revenue.runs.map((one) => ({ ...one, counts: { withheld: 3 } })) } } });
+    assert.match(view.text(), /Not open to you/);
+    view.close();
+});
+
 test('where the center stands still for a company the page says from when it is', async () => {
     const view = await open('/strategy/guardians?entity=7', { [AT]: { data: { ...fixture('guard').data, is_working: false } } });
     assert.match(view.text(), /The center is not working for this company now/);

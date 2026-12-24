@@ -39,7 +39,7 @@ const listed = computed(() => props.remedies.map((one) => ({
         { key: 'holder', label: word('holder'), value: one.holder?.name },
         { key: 'due', label: word('due'), value: one.done_on ? null : day(one.due_on), sentence: true },
         { key: 'done', label: word('doneAt'), value: day(one.done_on), sentence: true, note: one.done_note },
-        { key: 'measure', label: word('measureOn'), value: one.measure === null && one.done_on ? word('notMeasured') : one.result ? null : day(one.measure_on), sentence: true },
+        { key: 'measure', label: word('measureOn'), value: one.measure === null && one.done_on ? word('notMeasured') : one.result ? null : day(one.measure_on), sentence: true, note: sentenceOf(one.waits_for, locale.value) },
     ],
 })));
 </script>

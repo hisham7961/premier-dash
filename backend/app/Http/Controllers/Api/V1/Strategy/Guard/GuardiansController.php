@@ -40,25 +40,29 @@ final class GuardiansController extends Controller
 
     public function __construct(private readonly GuardianDesk $desk, private readonly CompanyKnowledge $knowledge, private readonly EntityClock $clock, private readonly Questions $questions) {}
 
-    public function index(LegalEntity $entity, StrategySwitch $switch): JsonResponse
+    public function index(Request $request, LegalEntity $entity, StrategySwitch $switch): JsonResponse
     {
         $guardians = $this->desk->seen($this->knowledge->of($entity));
         $now = $this->now($entity);
         $last = StrategyGuardRun::query()->whereIn('id', StrategyGuardRun::query()->selectRaw('max(id)')->groupBy('guardian_id'))->get()->keyBy('guardian_id');
-        $open = StrategyIncident::query()->whereIn('state', StrategyIncident::LIVE)->selectRaw('guardian, severity, count(*) as many')->groupBy('guardian', 'severity')->toBase()->get();
+        $in = static fn (array $states) => StrategyIncident::query()->whereIn('state', $states)->selectRaw('guardian, severity, count(*) as many')->groupBy('guardian', 'severity')->toBase()->get();
+        [$open, $putOff] = [$in(StrategyIncident::LIVE), $in(StrategyIncident::PUT_OFF)];
         $count = static fn ($rows): object => (object) $rows->groupBy('severity')->map(static fn ($of): int => (int) $of->sum('many'))->all();
         $newest = $last->sortByDesc('started_at')->first();
 
         return response()->json(['data' => [
             'is_working' => $switch->worksFor($entity),
             'open' => $count($open),
+            // Put off and muted is not over. It is counted apart, so that nothing open does not read as nothing there.
+            'put_off' => $count($putOff),
             'withheld' => IncidentsController::withheld(),
             'last_look_at' => $guardians->max('looked_at')?->toIso8601String(),
             'data_as_of' => $newest?->data_as_of?->toIso8601String(),
             'sources' => GuardAnswer::sources($newest->coverage ?? []),
             'remedies_going' => StrategyRemedy::query()->whereIn('state', [StrategyRemedy::WAITING, StrategyRemedy::APPROVED, StrategyRemedy::UNDERWAY])->count(),
             'guardians' => $guardians->map(fn (StrategyGuardian $one): array => [
-                ...GuardAnswer::guardian($one, $now, $last->get($one->id)), 'open' => $count($open->where('guardian', $one->guardian)),
+                ...GuardAnswer::guardian($one, $now, $last->get($one->id), $request->user(), $this->questions),
+                'open' => $count($open->where('guardian', $one->guardian)), 'put_off' => $count($putOff->where('guardian', $one->guardian)),
             ])->values()->all(),
         ]]);
     }
@@ -68,16 +72,17 @@ final class GuardiansController extends Controller
         $one = $this->desk->seen($this->knowledge->of($entity))->firstOrFail('guardian', $guardian);
         $runs = $one->runs()->orderByDesc('id')->limit(self::RUNS)->get();
         $metric = ForecastBook::OF[$guardian] ?? null;
+        $reader = $request->user();
 
         return response()->json(['data' => [
-            ...GuardAnswer::guardian($one, $this->now($entity), $runs->first()),
+            ...GuardAnswer::guardian($one, $this->now($entity), $runs->first(), $reader, $this->questions),
             'settings' => GuardAnswer::settings($one, $this->questions),
             'told_to' => User::query()->whereKey($one->told_to)->orderBy('name')->get()->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => $person->name])->all(),
-            'latest' => $runs->isEmpty() ? null : GuardAnswer::run($runs->first(), true),
-            'runs' => $runs->map(static fn (StrategyGuardRun $run): array => GuardAnswer::run($run, false))->all(),
+            'latest' => $runs->isEmpty() ? null : GuardAnswer::run($runs->first(), true, $reader, $this->questions),
+            'runs' => $runs->map(fn (StrategyGuardRun $run): array => GuardAnswer::run($run, false, $reader, $this->questions))->all(),
             'learned' => $learning->scoreOf($one),
             'forecasts' => $metric === null || StrategyForecast::query()->where('guardian_id', $one->id)->doesntExist() ? null : ['metric' => $metric, ...ForecastBook::reliability((int) $entity->id, $metric)],
-            'proposals' => $one->proposals()->with('proposedBy')->orderByDesc('id')->limit(10)->get()->map(GuardAnswer::proposal(...))->all(),
+            'proposals' => $one->proposals()->with('proposedBy')->orderByDesc('id')->limit(10)->get()->map(fn (StrategyGuardianProposal $its): array => GuardAnswer::proposal($its, $reader, $this->questions))->all(),
             'versions' => $one->versions()->with('changedBy')->orderByDesc('version')->limit(self::RUNS)->get()->map(GuardAnswer::version(...))->all(),
         ]]);
     }
@@ -95,7 +100,7 @@ final class GuardiansController extends Controller
         [$one, $problems] = $this->desk->set($this->one($entity, $guardian), $request->settings(), $request->validated('because'), $request->user());
 
         return $one === null ? Refusal::because($problems, 'strategy_guard') : response()->json(['data' => [
-            ...GuardAnswer::guardian($one, $this->now($entity), null), 'settings' => GuardAnswer::settings($one, $this->questions),
+            ...GuardAnswer::guardian($one, $this->now($entity), null, $request->user(), $this->questions), 'settings' => GuardAnswer::settings($one, $this->questions),
         ]]);
     }
 
@@ -106,7 +111,7 @@ final class GuardiansController extends Controller
         $suggested = $request->has('suggestion_id') ? $one->proposals()->findOrFail($request->integer('suggestion_id')) : null;
         [$proposal, $problems] = $changes->propose($one, $request->settings(), $request->validated('because'), $request->user(), $suggested);
 
-        return $proposal === null ? Refusal::because($problems, 'strategy_guard') : response()->json(['data' => GuardAnswer::proposal($proposal)], 201);
+        return $proposal === null ? Refusal::because($problems, 'strategy_guard') : response()->json(['data' => GuardAnswer::proposal($proposal, $request->user(), $this->questions)], 201);
     }
 
     /** What the center suggested is not wanted. It is not suggested again on the same judgements. */
@@ -119,7 +124,7 @@ final class GuardiansController extends Controller
         $proposal->forceFill(['state' => StrategyGuardianProposal::WITHDRAWN])->save();
         $audit->log('strategy.guardian.suggestion_dismissed', $proposal, ['state' => ['from' => StrategyGuardianProposal::SUGGESTED, 'to' => StrategyGuardianProposal::WITHDRAWN]], actor: $request->user());
 
-        return response()->json(['data' => GuardAnswer::proposal($proposal)]);
+        return response()->json(['data' => GuardAnswer::proposal($proposal, $request->user(), $this->questions)]);
     }
 
     public function look(Request $request, LegalEntity $entity, string $guardian): JsonResponse
@@ -132,12 +137,12 @@ final class GuardiansController extends Controller
 
         $this->desk->lookNow($one, $request->user());
 
-        return response()->json(['data' => GuardAnswer::guardian($one->refresh(), $this->now($entity), null)], 202);
+        return response()->json(['data' => GuardAnswer::guardian($one->refresh(), $this->now($entity), null, $request->user(), $this->questions)], 202);
     }
 
-    public function run(LegalEntity $entity, StrategyGuardRun $run): JsonResponse
+    public function run(Request $request, LegalEntity $entity, StrategyGuardRun $run): JsonResponse
     {
-        return response()->json(['data' => GuardAnswer::run($run, true)]);
+        return response()->json(['data' => GuardAnswer::run($run, true, $request->user(), $this->questions)]);
     }
 
     private function one(LegalEntity $entity, string $guardian): StrategyGuardian
