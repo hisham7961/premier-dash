@@ -10,9 +10,11 @@ use App\Domain\Research\Observations;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
+use App\Domain\Research\Reading\KindOfFile;
 use App\Domain\Research\Rules\KillSwitch;
 use App\Domain\Research\Search\AdapterDesk;
 use App\Domain\Research\Search\SearchWhy;
+use App\Domain\Research\Why;
 use App\Models\ResearchAdapter;
 
 /**
@@ -60,12 +62,16 @@ final readonly class OfficialStatistics
         ));
         usort($numbers, static fn (Observation $one, Observation $other): int => $one->happenedOn <=> $other->happenedOn);
 
+        // A page of another kind at this address is a notice of the office, and not a country without numbers.
+        $isAnswer = $read->hasAPage() && $read->version?->kind === KindOfFile::JSON;
+
         match (true) {
-            $read->hasAPage() => $this->desk->wentWell(ResearchAdapter::STATISTICS),
+            $isAnswer => $this->desk->wentWell(ResearchAdapter::STATISTICS),
+            $read->hasAPage() => $this->desk->wentWrong(ResearchAdapter::STATISTICS, Why::NOT_UNDERSTOOD),
             $read->state === PageRead::FAILED => $this->desk->wentWrong(ResearchAdapter::STATISTICS, (string) $read->reason),
             default => null,
         };
 
-        return ['read' => $read, 'why' => $read->hasAPage() ? null : $read->reason, 'address' => $address, 'numbers' => $numbers];
+        return ['read' => $read, 'why' => $isAnswer ? null : ($read->hasAPage() ? Why::NOT_UNDERSTOOD : $read->reason), 'address' => $address, 'numbers' => $numbers];
     }
 }

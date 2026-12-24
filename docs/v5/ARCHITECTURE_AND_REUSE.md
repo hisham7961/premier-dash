@@ -117,7 +117,7 @@ Text of a page is data: it goes to a model only through `Quoted`, never as an in
 | `look` | `strategy_research_runs`, `strategy_research_steps`, `strategy_searches`, `strategy_watchlists`, `strategy_watch_items`, `strategy_watch_changes` |
 | `presence` | `strategy_site_checks`, `strategy_social_posts`, `strategy_channel_figures`, `strategy_mentions`, `strategy_presence_advice` |
 | `rivals` | `strategy_rival_items`, `strategy_rival_prices`, `strategy_item_matches`, `strategy_rival_changes`, `strategy_rival_outlooks` |
-| `markets` | `strategy_markets`, `strategy_market_facts`, `strategy_market_entries`, `strategy_market_gaps` |
+| `markets` | `strategy_markets`, `strategy_market_facts`, `strategy_market_entries`, `strategy_market_entry_versions`, `strategy_market_gaps`, `strategy_partners`, `strategy_partner_checks` |
 | `chances` | `strategy_opportunities`, `strategy_opportunity_moves`, `strategy_papers`, `strategy_paper_versions` |
 | `guard` | `strategy_guardians`, `strategy_guard_runs`, `strategy_findings`, `strategy_incidents`, `strategy_remedies` |
 | `plans` | `strategy_plans`, `strategy_plan_versions`, `strategy_objectives`, `strategy_key_results`, `strategy_initiatives`, `strategy_analyses` |

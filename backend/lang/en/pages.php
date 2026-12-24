@@ -13,7 +13,16 @@ return [
             'group' => ['figures' => 'The group’s figures'],
             'reports' => ['figures' => 'The group’s figures'],
         ],
-        'strategy' => ['sources' => ['sites' => 'The sites that were read']],
+        'strategy' => [
+            'sources' => ['sites' => 'The sites that were read'],
+            'expansion' => ['manage' => 'Choosing which markets are followed', 'prepare' => 'Plans and what they ask for'],
+            'entry' => ['prepare' => 'Plans and what they ask for'],
+            'markets' => ['manage' => 'Choosing which markets are followed'],
+            'market' => ['manage' => 'Choosing which markets are followed', 'judge' => 'Writing down what was seen and judging it', 'prepare' => 'Plans and what they ask for'],
+            'gaps' => ['judge' => 'Writing down what was seen and judging it'],
+            'partners' => ['judge' => 'Writing down what was seen and judging it'],
+            'partner' => ['judge' => 'Writing down what was seen and judging it'],
+        ],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],
             'tax' => ['consistency' => 'The check of what was charged against these settings'],

@@ -64,12 +64,14 @@ final class OfficialStatisticsTest extends TestCase
             WorldBank::HOST.'/robots.txt' => Http::response('', 404),
             WorldBank::HOST.'/v2/country/KW/indicator/SP.POP.TOTL*' => Http::response('[{"page":0,"pages":0,"per_page":100,"total":0,"lastupdated":"2026-11-02"},null]', 200, ['Content-Type' => 'application/json']),
             WorldBank::HOST.'/v2/country/KW/indicator/NY.GDP.MKTP.CD*' => Http::response('[{"message":[{"id":"120","key":"Invalid value","value":"The provided parameter value is not valid"}]}]', 200, ['Content-Type' => 'application/json']),
+            WorldBank::HOST.'/v2/country/KW/indicator/NY.GDP.PCAP.CD*' => Http::response('<html><body>We are working on this service.</body></html>', 200, ['Content-Type' => 'text/html']),
             WorldBank::HOST.'/*' => Http::response('', 403),
         ]);
 
         $none = $this->asked('population');
         $this->assertSame([true, []], [$none['read']->hasAPage(), $none['numbers']]);
         $this->assertSame([PageRead::FAILED, 'answer_not_understood'], [$this->asked('economy')['read']->state, $this->asked('economy')['why']]);
+        $this->assertSame(['answer_not_understood', []], [$this->asked('income_per_head')['why'], $this->asked('income_per_head')['numbers']]);
         $this->assertContains($this->asked('inflation')['read']->state, [PageRead::BLOCKED, PageRead::REFUSED]);
         $this->assertSame('answer_not_understood', ResearchAdapter::query()->where('key', ResearchAdapter::STATISTICS)->value('last_error'));
     }

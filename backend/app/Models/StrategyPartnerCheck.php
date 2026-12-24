@@ -15,7 +15,7 @@ class StrategyPartnerCheck extends Model
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 
-    public const POINTS = ['registered', 'authority', 'exclusivity', 'vetted', 'agreement', 'capacity', 'references', 'terms', 'quality', 'conflict'];
+    public const POINTS = ['registered', 'authority', 'exclusivity', 'vetted', 'agreement', 'capacity', 'references', 'terms', 'quality', 'no_conflict'];
 
     /** Nobody is any of these because somebody says so. */
     public const PROVEN = ['registered', 'authority', 'exclusivity', 'vetted', 'agreement'];

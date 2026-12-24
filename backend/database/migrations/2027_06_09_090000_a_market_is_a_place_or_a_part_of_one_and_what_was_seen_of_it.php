@@ -37,7 +37,6 @@ return new class extends Migration
             $table->string('state', 16)->default('suggested');
             $table->string('found_by', 16);
             $table->jsonb('because')->default('[]');
-            $table->jsonb('has_to_hold')->default('[]');
             // The same place under the same name is one market of a company.
             $table->char('identity', 64);
             $table->foreignId('decided_by')->nullable()->constrained('users')->restrictOnDelete();

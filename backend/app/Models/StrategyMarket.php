@@ -42,7 +42,7 @@ class StrategyMarket extends Model
 
     protected function casts(): array
     {
-        return ['countries' => 'array', 'models' => 'array', 'offer_keys' => 'array', 'because' => 'array', 'has_to_hold' => 'array', 'decided_at' => 'immutable_datetime', 'looked_at' => 'immutable_datetime'];
+        return ['countries' => 'array', 'models' => 'array', 'offer_keys' => 'array', 'because' => 'array', 'decided_at' => 'immutable_datetime', 'looked_at' => 'immutable_datetime'];
     }
 
     public function place(): BelongsTo
