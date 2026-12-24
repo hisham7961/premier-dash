@@ -59,6 +59,8 @@ final readonly class Onboarding
                         in_array($section, $first, true) => 'then',
                         default => 'later',
                     },
+                    // The place to say "nobody knows" at. A register has none: nothing entered is nothing known.
+                    'unknown_key' => in_array($section, FactShape::SECTIONS, true) ? $key ?? FactShape::notKnown($section) : null,
                     ...$this->state($said[$section] ?? [], $key), 'choices' => self::choices($section, $key),
                 ];
             }

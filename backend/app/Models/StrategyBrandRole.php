@@ -39,6 +39,16 @@ class StrategyBrandRole extends Model
         return $this->legal_document_id !== null || $this->legal_entity_registration_id !== null;
     }
 
+    /** @return array{0: string, 1: int}|null the kind of the paper that shows it, as `ProofOfARight` names it, and its number */
+    public function proof(): ?array
+    {
+        return match (true) {
+            $this->legal_document_id !== null => ['legal_document', (int) $this->legal_document_id],
+            $this->legal_entity_registration_id !== null => ['legal_entity_registration', (int) $this->legal_entity_registration_id],
+            default => null,
+        };
+    }
+
     public function brand(): BelongsTo
     {
         return $this->belongsTo(StrategyBrand::class, 'strategy_brand_id');
@@ -47,5 +57,10 @@ class StrategyBrandRole extends Model
     public function statedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'stated_by')->withTrashed();
+    }
+
+    public function withdrawnBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'withdrawn_by')->withTrashed();
     }
 }

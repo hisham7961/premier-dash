@@ -7,6 +7,7 @@ namespace App\Domain\Business;
 use App\Domain\Access\CompanyContext;
 use App\Models\Product;
 use App\Models\SubscriptionPlan;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What the mirror says a product or a plan is, beside its figures: its numbers, its unit and its brand.
@@ -38,6 +39,17 @@ final readonly class ProductCards
 
             return $cards;
         });
+    }
+
+    /**
+     * The rows here of products of one account, by their number in it.
+     *
+     * @param  list<int>  $numbers
+     * @return list<int>
+     */
+    public function idsOf(int $account, array $numbers): array
+    {
+        return DB::table('products')->where('odoo_connection_id', $account)->whereIn('odoo_id', $numbers)->orderBy('id')->pluck('id')->map(intval(...))->all();
     }
 
     /**

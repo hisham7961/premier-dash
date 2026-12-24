@@ -217,6 +217,12 @@ final readonly class FactBook
             }
         }
 
+        // Whoever says something of a part has said that it is known.
+        if ($fact->value !== null) {
+            $this->at($company, $fact->section, FactShape::notKnown($fact->section), null)->where('state', StrategyProfileFact::CONFIRMED)
+                ->each(fn (StrategyProfileFact $one) => $this->end($one, StrategyProfileFact::SUPERSEDED, $by, null, (int) $fact->id));
+        }
+
         $needs = $isPublic ? [] : FactShape::needsOnceConfirmed($fact->section, $fact->needs);
         $fact->update(['state' => StrategyProfileFact::CONFIRMED, 'needs' => $needs, 'is_public' => $isPublic, 'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $because]);
     }

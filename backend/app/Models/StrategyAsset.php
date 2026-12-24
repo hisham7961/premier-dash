@@ -35,6 +35,8 @@ class StrategyAsset extends Model
     /** Somebody else sells there what the company makes or brings in. It is nobody's own address but theirs. */
     public const RESELLER = 'reseller';
 
+    public const AUDIENCES = ['consumer', 'business'];
+
     public const HOW_OFTEN = ['never', 'day', 'week', 'month'];
 
     protected $guarded = ['id'];

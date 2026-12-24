@@ -115,6 +115,20 @@ final class FactShape
         return [$key !== null && ! in_array($section, [Section::MARKETS, Section::LIMITS, Section::OPERATIONS], true) && str_starts_with($key, self::PREFIX[$section].':') ? $key : $own, $kept, []];
     }
 
+    /** The place where it stands that nobody knows anything of a whole part. */
+    public static function notKnown(string $section): string
+    {
+        return ($section === Section::IDENTITY ? 'identity' : self::PREFIX[$section]).':not-known';
+    }
+
+    /** Whether somebody may say of this place that nobody knows. */
+    public static function mayBeUnknown(string $section, string $key): bool
+    {
+        return in_array($section, self::SECTIONS, true) && ($section === Section::IDENTITY
+            ? in_array($key, self::IDENTITY, true)
+            : preg_match('/^'.self::PREFIX[$section].':[a-z0-9_-]{1,64}$/D', $key) === 1);
+    }
+
     /** What two sayings of one thing have in common, whatever figures stand beside it and in which order it was written. */
     public static function fingerprint(string|int|array|null $value): string
     {
