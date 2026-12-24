@@ -1,19 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/facts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/figures.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/narrowed.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/project.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/score.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/standing_of.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/statement.dart';
 
 import 'legal_screen.dart' show money, unavailable;
+import 'strategy_screen.dart' show centerAnswer;
 
 Map<String, dynamic> said(String en, [String ar = 'جملة']) => {
   'key': 'a.sentence',
@@ -27,6 +33,7 @@ Future<void> draw(
   String locale = 'en',
   double textScale = 1,
   double width = 360,
+  bool settles = true,
 }) async {
   tester.view.physicalSize = Size(width, 4000);
   tester.view.devicePixelRatio = 1;
@@ -50,7 +57,7 @@ Future<void> draw(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  settles ? await tester.pumpAndSettle() : await tester.pump();
 }
 
 String _plain(Text text) =>
@@ -550,4 +557,67 @@ void main() {
       ], isEmpty);
     });
   }
+
+  group('what a plan comes to', () {
+    Object figures() =>
+        ((centerAnswer('market-entries-one')['data'] as Map)['newest'] as Map)['figures'] as Object;
+
+    testWidgets('stands case by case, and what is not known gives its reason', (tester) async {
+      await draw(tester, ProjectFigures((figures() as Map).cast()));
+
+      expect(_lines(tester), containsAll(['As planned', 'If it goes worse', 'If it goes better']));
+      expect(
+        _lines(tester),
+        contains('The money does not come back within the months of this plan.'),
+      );
+      expect(_lines(tester), isNot(contains('0')));
+    });
+
+    testWidgets('fits a narrow phone with large text in Arabic', (tester) async {
+      await draw(
+        tester,
+        ProjectFigures((figures() as Map).cast()),
+        locale: 'ar',
+        textScale: 1.6,
+        width: 320,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('an answer that is narrowed drops the one asked for before', (tester) async {
+    final asked = <Map<String, String>>[];
+    final waits = <Completer<Map<String, dynamic>>>[];
+    await draw(
+      tester,
+      NarrowedAnswer(
+        // A choice that is none of the filter's is not asked for; what is no filter is kept.
+        start: const {'kind': 'gone', 'among': '1,2'},
+        filters: const [
+          FormAsk.choice('kind', 'Kind', [('one', 'One', null)]),
+        ],
+        ask: (filters) {
+          asked.add(filters);
+          waits.add(Completer());
+
+          return waits.last.future;
+        },
+        builder: (context, answer, filters, narrow) =>
+            TextButton(onPressed: () => narrow('among', null), child: Text('${answer['says']}')),
+      ),
+      settles: false,
+    );
+    expect(asked, [
+      {'among': '1,2'},
+    ]);
+    waits.first.complete({'says': 'first'});
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('first'));
+    await tester.pump();
+    expect(asked.last, isEmpty);
+    waits.last.complete({'says': 'second'});
+    await tester.pumpAndSettle();
+    expect(find.text('second'), findsOneWidget);
+    expect(find.text('first'), findsNothing);
+  });
 }
