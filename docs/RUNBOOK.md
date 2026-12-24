@@ -343,8 +343,11 @@ What to expect of it:
 - **What could still be used comes back closed.** An old copy is no authority to do anything today. A
   request nobody had answered comes back withdrawn, an agreement nobody had used comes back with its
   time over, and a link to a data room or a release that still stood comes back taken back. The engagement
-  of an adviser comes back ended, and what was still asked under it is taken back within the hour. Who signed
-  what stays readable, a closed year keeps its signatures, and what is still wanted is asked for again.
+  of an adviser comes back ended, and what was still asked under it is taken back within the hour. **Nobody
+  works by itself out of an old copy either:** the leave of the legal officer comes back taken back, the
+  strategic center comes back off, its adviser stopped until a mandate is approved anew, and its budgets
+  ended. Who signed what stays readable, a closed year keeps its signatures, and what is still wanted is
+  asked for again.
 - **Files** come back only from the folder given with `--files=`, laid out as the private disk is
   (`legal-documents/<entity>/…`), which is how `restore.sh` unpacks them. A file that is not the one
   recorded when it arrived is taken away again, and the document says that its file is missing. A

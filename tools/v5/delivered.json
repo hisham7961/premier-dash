@@ -2732,14 +2732,21 @@
   ]
  },
  "S16.6": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Markets/OfferFit.php, app/Domain/Strategy/Markets/GapFinder.php, resources/js/components/strategy/markets/MarketOffers.vue",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Markets/OfferFit.php, app/Domain/Strategy/Markets/GapFinder.php, app/Domain/Strategy/Markets/StockAtHand.php, app/Domain/Strategy/Figures/CompanyFigures.php, resources/js/components/strategy/markets/MarketOffers.vue, resources/js/components/strategy/markets/OfferStock.vue, app/Domain/Intelligence/Reorder/KeptOnAShelf.php",
   "tests": [
    "an_offer_is_tried_at_the_prices_seen_there_and_the_engine_says_what_is_left",
    "a price that was tried shows what is left, and says that it is not kept",
-   "the_prices_seen_for_an_offer_are_those_of_the_same_goods_in_the_same_pack_and_none_that_is_supposed"
+   "the_prices_seen_for_an_offer_are_those_of_the_same_goods_in_the_same_pack_and_none_that_is_supposed",
+   "the_shelf_the_way_and_the_days_stand_beside_how_much_could_go_elsewhere_with_what_that_supposes",
+   "without_the_right_the_mirror_or_a_sale_it_is_not_known_and_never_nought",
+   "what could be sold elsewhere is a range with what it supposes, and what is not known says why",
+   "what_rests_on_a_reading_that_is_not_of_late_names_its_day_and_is_no_plain_figure",
+   "what_odoo_does_not_count_has_no_figure_on_hand_no_days_and_nothing_that_could_go",
+   "an_offer_says_how_many_of_its_products_were_looked_at_and_one_that_was_not_reached_says_so",
+   "the stock of an offer says which source was not read lately, and how many of its products were looked at"
   ],
-  "remaining": "Stock and capacity are shown as the company profile tells them. What stands in the warehouse is not joined in, and nobody works out how much more could be sold."
+  "notes": "For an offer: what is on hand, promised and on the way, for how many days it lasts at the pace sold now, and what could be sold elsewhere before home runs short, as a range with what it supposes. Unknown with its reason where a right, the books or sales are missing. The capacity stands beside it as the word of the company profile. A figure that rests on a source not read lately is an estimate that names the day, what Odoo does not count has no figure, and an offer says how many of its products were looked at."
  },
  "S16.7": {
   "state": "tested",
@@ -3211,14 +3218,18 @@
   ]
  },
  "S20.7": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Guard/Ways.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentWays.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Ways.php, app/Domain/Strategy/Guard/CostOfAWay.php, tests/Feature/Strategy/Guard/WhatAWayCostsTest.php, resources/js/components/strategy/guard/IncidentWays.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
   "tests": [
    "an_incident_is_told_whole_with_how_it_was_found_and_what_can_be_done",
-   "the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason"
+   "the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason",
+   "what_a_way_costs_is_not_known_until_somebody_writes_it_down_and_is_told_as_their_word",
+   "the_ways_stand_by_what_is_left_only_where_two_have_a_cost_that_holds_and_a_gain_in_one_currency",
+   "what a way costs is not known until somebody writes it down, and is told as their word",
+   "a_way_that_goes_on_by_a_yes_keeps_the_cost_the_yes_was_given_to",
+   "an_old_price_leaves_nothing_to_tell_and_one_without_an_end_is_old_after_a_year"
   ],
-  "notes": "Priority, effort, risk, role, assumptions and expected outcome are compared on the page, with what the engine works out of them.",
-  "remaining": "What a way itself costs, which nobody knows here. It is said to be unknown and is not made up."
+  "notes": "Nobody here knows what a way itself costs, and the page says so. Whoever prepares writes it down as their word, and the order of the ways takes it in where cost and gain are known in one currency. The cost of a way that goes on by an approval stays the one approved, and a price of which nobody said how long it holds is old after a year."
  },
  "S20.8": {
   "state": "tested",
@@ -3745,7 +3756,7 @@
  },
  "S24.3": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Board/NumbersInWords.php, app/Domain/Strategy/Board/Voices.php, tests/Feature/Strategy/Board/WordsAndReportsTest.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardWords.vue, resources/js/components/strategy/board/BoardOpenPoints.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/war_room_screens.dart, mobile/test/strategy_board_test.dart",
+  "evidence": "app/Domain/Strategy/Ports/NumbersInWords.php, app/Domain/Strategy/Board/Voices.php, tests/Feature/Strategy/Board/WordsAndReportsTest.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardWords.vue, resources/js/components/strategy/board/BoardOpenPoints.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/war_room_screens.dart, mobile/test/strategy_board_test.dart",
   "tests": [
    "the_words_of_a_model_are_kept_only_where_each_number_in_them_was_given_to_it",
    "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
@@ -4347,14 +4358,21 @@
   ]
  },
  "S28.10": {
-  "state": "partial",
-  "evidence": "app/Domain/Ai/Privacy/Minimiser.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php, app/Domain/Ai/Wording/StrategyWriter.php, docs/v5/data/cso.md, docs/LIMITS.md",
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Privacy/Minimiser.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php, app/Domain/Ai/Wording/StrategyWriter.php, app/Domain/Ai/Chat/ConversationsKept.php, app/Console/Commands/PruneConversations.php, resources/js/components/ConversationsKept.vue, docs/v5/data/cso.md, docs/LIMITS.md",
   "tests": [
    "whoever_a_lookup_calls_by_name_is_declared_and_leaves_as_a_reference",
    "a_text_holds_what_the_record_holds_and_the_names_leave_as_references",
-   "an_answer_closes_with_the_right_it_rested_on_with_the_center_and_with_the_company"
-  ],
-  "remaining": "Masking, the least that is sent and the privacy modes are tested. Conversations have no end of their own: they are kept until their owner deletes them, as before V5, and nobody has set a period."
+   "an_answer_closes_with_the_right_it_rested_on_with_the_center_and_with_the_company",
+   "what_is_past_its_day_goes_whole_and_the_ledger_and_the_trail_stay",
+   "before_it_is_set_the_page_says_how_many_would_go_and_nothing_about_them",
+   "fewer_than_thirty_days_are_refused_wherever_they_are_asked_for",
+   "it_is_set_by_whoever_administers_the_assistant_with_password_and_reason_and_stands_on_the_trail",
+   "what_still_runs_keeps_its_conversation_and_says_afterwards_that_it_is_gone",
+   "what_is_begun_on_an_old_conversation_while_the_night_waits_for_it_keeps_it",
+   "a_period_that_is_lifted_or_made_longer_while_the_night_runs_holds_from_the_next_piece_on",
+   "every_piece_a_night_took_is_on_the_trail_also_when_the_night_does_not_come_to_its_end"
+  ]
  },
  "S28.11": {
   "state": "tested",
@@ -4575,6 +4593,18 @@
   "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
   "remaining": ""
  },
+ "S30.7": {
+  "state": "tested",
+  "evidence": "tests/Support/StrategyEvaluationCases.php, tests/Support/StrategyCasesOfABusyCompany.php, tests/Support/StrategyAnswersInOtherWords.php, app/Domain/Ai/Benchmark/WorkedOut.php, app/Domain/Ai/Benchmark/EvaluationReport.php, app/Domain/Ai/Benchmark/WithoutAModel.php, app/Console/Commands/EvaluateWithoutAModel.php, docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md",
+  "tests": [
+   "the_cases_on_strategy_are_forty_of_their_own_and_every_kind_is_asked_in_both_languages",
+   "the_application_measures_what_the_corpus_says_it_should",
+   "a_right_answer_is_called_right_and_a_wrong_one_wrong_in_every_kind",
+   "it_reports_the_sample_the_time_and_what_was_not_run",
+   "what_a_model_was_measured_at_is_told_by_kind_with_what_was_not_tried",
+   "an_answer_in_other_words_is_called_right_and_one_that_denies_it_or_turns_its_figures_round_wrong"
+  ]
+ },
  "S30.8": {
   "state": "tested",
   "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Board/ADecisionLivesTest.php, backend/tests/Feature/Strategy/Isolation/WhatWaitsInTheQueueTest.php, backend/tests/Feature/Strategy/Office/BriefsAreToldTest.php, backend/tests/Feature/Strategy/Chances/YesToAPaperTest.php, backend/tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, backend/tests/Architecture/ActsOfTheCenterTest.php",
@@ -4722,11 +4752,8 @@
   ]
  },
  "S32.9": {
-  "state": "partial",
-  "evidence": "docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md",
-  "tests": [],
-  "notes": "The first half stands. The half on the evaluation of answers is written by piece cso.",
-  "remaining": "The first half stands. The half on the evaluation of answers is written by piece cso."
+  "state": "implemented",
+  "evidence": "docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md"
  },
  "S32.10": {
   "state": "tested",

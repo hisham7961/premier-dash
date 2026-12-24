@@ -6465,10 +6465,152 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/ai/conversations-kept": {
+            "get": {
+                "operationId": "aiConversationsKept",
+                "summary": "How long conversations with the assistant are kept after their last word, the least and the most that may be set, and what the present period takes the next night. Counts only: nobody is told whose conversations they are.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "put": {
+                "operationId": "aiConversationsKeptSave",
+                "summary": "Set the period, or none. Needs the password again and a reason, which stands on the trail. Fewer than 30 days are refused.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ai/conversations-kept/outlook": {
+            "get": {
+                "operationId": "aiConversationsKeptOutlook",
+                "summary": "What a period would take if it held from now on: how many conversations, those whose last word came before which day, and how many more stay because a meeting, a review or a decision still rests on them. The day is that of `first_night`, and a night takes `a_night` at most. Nothing is saved.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "ai.manage"
+                ],
+                "description": "Requires: ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/ai/conversations/ask": {
             "post": {
                 "operationId": "aiConversationsAsk",
-                "summary": "Ask a business question. Creates a conversation when none is named. Both turns are stored before the answer is returned, and the answer comes back as blocks in a closed vocabulary — paragraph, list, figures, table, note — never as raw model text, so no client has to render anything a model wrote. Send `question` for a typed question, or `context` plus `intent` to ask one of the questions a record's screen offers: `context` is `{kind, id, range, currency, tax}` and the server resolves it to a record it has confirmed the reader may open, writes the question itself, and returns it as `data.question` with the label it read off the record. A subject the reader cannot open is refused with one message for every reason it could be refused for, deliberately: a wording that distinguished them would say which record ids exist.",
+                "summary": "Ask a business question. Creates a conversation when none is named. Both turns are stored before the answer is returned, and the answer comes back as blocks in a closed vocabulary — paragraph, list, figures, table, note — never as raw model text, so no client has to render anything a model wrote. Send `question` for a typed question, or `context` plus `intent` to ask one of the questions a record's screen offers: `context` is `{kind, id, range, currency, tax}` and the server resolves it to a record it has confirmed the reader may open, writes the question itself, and returns it as `data.question` with the label it read off the record. A subject the reader cannot open is refused with one message for every reason it could be refused for, deliberately: a wording that distinguished them would say which record ids exist. A question put while the one before it is still being answered waits, and then gets 409 `still_answering` with the `conversation_id` it waited for: put it again with that number and `waited` true, and it is answered there, or given the answer the same question got. `joined` true says that the conversation holds turns the client has not seen.",
                 "tags": [
                     "Analytics"
                 ],
@@ -87166,6 +87308,131 @@
                 }
             }
         },
+        "/api/v1/strategy/companies/{entity}/guard/remedies/{remedy}/cost": {
+            "put": {
+                "operationId": "strategyCompaniesGuardRemediesCost",
+                "summary": "Write down what a way costs: an amount, once or a month, quoted or assumed, from where, on which day and until when it holds. It is told as the word of whoever wrote it. Refused while the way waits for approval or was approved, since the yes is to what was asked.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "remedy",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "strategy.view",
+                    "strategy.prepare"
+                ],
+                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "strategyCompaniesGuardRemediesCostTakeBack",
+                "summary": "Take back what was written down of the cost of a way. Nothing is known of it again.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "remedy",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "strategy.view",
+                    "strategy.prepare"
+                ],
+                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/strategy/companies/{entity}/guard/remedies/{remedy}/done": {
             "post": {
                 "operationId": "strategyCompaniesGuardRemediesDone",
@@ -89524,6 +89791,72 @@
             "get": {
                 "operationId": "strategyCompaniesMarketsSeries",
                 "summary": "One measure of a market over the years, a line for each source, with where each goes if it goes on like this.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "market",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "strategy.view"
+                ],
+                "description": "Requires: strategy.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/strategy/companies/{entity}/markets/{market}/stock": {
+            "get": {
+                "operationId": "strategyCompaniesMarketsStock",
+                "summary": "What the warehouse holds of the offers chosen, for how many days it lasts and how much could be sold elsewhere before home runs short, as a range with what it supposes.",
                 "tags": [
                     "Analytics"
                 ],

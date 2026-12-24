@@ -57,6 +57,7 @@ final class EntityRestore
         'approvals: an agreement nobody had used comes back with its time over' => "update restoring_approvals set expires_at = least(expires_at, :now::timestamptz) where status = 'approved' and consumed_at is null",
         'legal_data_room_links: a link that still opened a room comes back taken back' => 'update restoring_legal_data_room_links set revoked_at = :now where revoked_at is null and expires_at > :now::timestamptz',
         'legal_guardrail_releases: a release that still stood comes back taken back' => 'update restoring_legal_guardrail_releases set revoked_at = :now, revoked_reason = :why where revoked_at is null and expires_at > :now::timestamptz',
+        'legal_officer_mandates: leave for the legal officer that stood comes back taken back' => 'update restoring_legal_officer_mandates set enabled = false, ended_at = :now, ended_by = null where enabled',
         'strategy_companies: a company whose strategic center was on comes back with it off' => 'update restoring_strategy_companies set is_on = false, turned_at = :now, turned_by = null, turned_because = :why where is_on',
         'research_budgets: a budget in force comes back ended' => "update restoring_research_budgets set state = 'ended', ended_at = :now where state = 'in_force'",
         'research_budgets: a budget nobody had approved comes back withdrawn' => "update restoring_research_budgets set state = 'withdrawn', ended_at = :now where state = 'waiting'",

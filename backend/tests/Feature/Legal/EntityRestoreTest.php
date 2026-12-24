@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Officer\OfficerMandates;
 use App\Domain\Legal\Restore\RestoredCopy;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
@@ -169,6 +171,25 @@ final class EntityRestoreTest extends TestCase
         }
 
         self::assertNotNull(DB::table('legal_data_room_links')->where('legal_data_room_id', $room)->sole()->revoked_at, 'a link somebody still holds would open the room again');
+    }
+
+    /** It may have been taken back since the copy was made. Whoever wants it to work gives it leave again. */
+    #[Test]
+    public function the_legal_officer_works_on_no_leave_out_of_an_old_copy(): void
+    {
+        $by = app(LegalEntityContext::class)->runOnly((int) $this->lost->id, fn () => app(OfficerMandates::class)->give($this->lost, ['hour' => 0], $this->owner));
+        self::assertSame([], $by[1]);
+        $this->travelTo(now()->addDay());
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString('legal_officer_mandates: leave for the legal officer that stood comes back taken back (1)', $said);
+        $leave = DB::table('legal_officer_mandates')->where('legal_entity_id', $this->lost->id)->sole();
+        self::assertSame([false, true, null, $this->owner->id], [$leave->enabled, $leave->ended_at !== null, $leave->ended_by, $leave->granted_by]);
+        $this->artisan('premier:run-legal-officer')->expectsOutputToContain('0 turns of the legal officer queued.')->assertSuccessful();
     }
 
     /** An old copy is no authority to search the web for a company, and none to pay for it. */
