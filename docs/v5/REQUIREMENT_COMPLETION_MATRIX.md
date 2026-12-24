@@ -6,8 +6,8 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | State | Rows |
 |---|---:|
-| planned | 61 |
-| partial | 45 |
+| planned | 60 |
+| partial | 46 |
 | implemented | 10 |
 | tested | 361 |
 | verified | 0 |
@@ -587,7 +587,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S32.9 | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md | partial | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md | The first half stands. The half on the evaluation of answers is written by piece cso. |
 | S32.10 | docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md | planned |  |  |
 | S32.11 | docs/v5/NAVIGATION_AND_PARITY.md | tested | docs/v5/NAVIGATION_AND_PARITY.md<br>Tests: `the document of the navigation names every page of the map at the address it has`, `has the pages of the web, in its order, or says why one stays there` |  |
-| S32.12 | docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md | planned |  |  |
+| S32.12 | docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md | partial | docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md (sections 2 to 5: the way from V4, the ways back, what was rehearsed), docs/v5/UPGRADE.md, tools/upgrade/rehearse.sh, tools/upgrade/containers.sh, app/Domain/Platform/Upgrade/WorkSetAside.php, app/Console/Commands/SetWorkAside.php, tests/Feature/Platform/ThereAndBackTest.php, tests/Feature/Platform/WhatIsNeverRemovedTest.php.<br>Tests: `every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again`, `only_the_words_of_a_page_and_the_list_of_visits_leave_and_every_fact_and_conclusion_stays`, `work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade` | Section 1 of the document, the speed of the pages beside a running research, is a heading and is written by the engineer of S30.13. |
 | S32.13 | docs/v5/FINAL_OWNER_REPORT_AR.md with everything §32 and the directive §40 name | planned |  |  |
 | S33.1 | The contract of §33 is held: one system, one added center, everything before it kept, honest limits | planned |  |  |
 

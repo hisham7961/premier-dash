@@ -4227,6 +4227,16 @@
   ],
   "notes": "The web half with the table of addresses, and the half of the phone."
  },
+ "S32.12": {
+  "state": "partial",
+  "evidence": "docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md (sections 2 to 5: the way from V4, the ways back, what was rehearsed), docs/v5/UPGRADE.md, tools/upgrade/rehearse.sh, tools/upgrade/containers.sh, app/Domain/Platform/Upgrade/WorkSetAside.php, app/Console/Commands/SetWorkAside.php, tests/Feature/Platform/ThereAndBackTest.php, tests/Feature/Platform/WhatIsNeverRemovedTest.php.",
+  "remaining": "Section 1 of the document, the speed of the pages beside a running research, is a heading and is written by the engineer of S30.13.",
+  "tests": [
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again",
+   "only_the_words_of_a_page_and_the_list_of_visits_leave_and_every_fact_and_conclusion_stays",
+   "work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade"
+  ]
+ },
  "X32.1": {
   "state": "partial",
   "evidence": "app/Domain/Ai/Agents/ExecutiveRoles.php, app/Domain/Ai/Tools/Strategy/StrategyTools.php, app/Models/StrategyOfficerStep.php, app/Models/StrategyOfficerMandate.php",
