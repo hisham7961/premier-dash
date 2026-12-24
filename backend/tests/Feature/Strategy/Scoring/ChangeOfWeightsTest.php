@@ -101,6 +101,35 @@ final class ChangeOfWeightsTest extends TestCase
     }
 
     #[Test]
+    public function weights_are_not_approved_over_other_parts_or_weights_than_they_were_proposed_against(): void
+    {
+        $declare = static fn (array $weights) => app(ScoreModels::class)->register(new ScoreModel('brand.health', $weights, '50', 'strategy_core.score'));
+
+        foreach ([['reach' => '10', 'trust' => '10', 'law' => '80'], ['reach' => '10', 'trust' => '90'], ['reach' => '100']] as $since) {
+            $declare(['reach' => '60', 'trust' => '40']);
+            $request = Approval::query()->findOrFail($this->propose()->assertCreated()->json('data.approval_id'));
+            $declare($since);
+            $this->assertContains('state_moved', $this->answered($request));
+        }
+
+        $this->assertSame(1, $this->version());
+    }
+
+    /** 90 for the two parts that were weighed, whatever the third one is. */
+    #[Test]
+    public function a_part_that_came_after_the_approved_weights_is_told_beside_the_score_and_can_be_given_one(): void
+    {
+        $this->assertSame([], $this->answered(Approval::query()->findOrFail($this->propose()->json('data.approval_id'))));
+        app(ScoreModels::class)->register(new ScoreModel('brand.health', ['reach' => '10', 'trust' => '10', 'law' => '80'], '50', 'strategy_core.score'));
+
+        $score = $this->unattended($this->ours, fn () => app(ScoreDesk::class)->work('brand.health', ['reach' => '90', 'trust' => '90', 'law' => '0'], $this->ours));
+        $this->assertSame(['90.00', ['reach', 'trust', 'law'], '0', 'strategy_core.score.no_weight_yet'], [$score->value, array_column($score->parts, 'key'), $score->parts[2]->weight, $score->parts[2]->missing->key]);
+
+        $this->callAs($this->insider, 'GET', $this->at($this->ours))->assertOk()->assertJsonPath('data.0.parts.2.key', 'law')->assertJsonPath('data.0.parts.2.weight', '0');
+        $this->propose(['weights' => ['reach' => '10', 'trust' => '10', 'law' => '80']] + self::NEW)->assertCreated();
+    }
+
+    #[Test]
     public function what_makes_no_sense_or_changes_nothing_is_refused_with_the_reason(): void
     {
         $wrong = [
