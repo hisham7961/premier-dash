@@ -19,7 +19,7 @@ export default {
         companyClosed: '{company}، غير مفتوحة لك',
         companyOff: '{company}، المركز متوقف عنها',
         oneHere: 'تعرض هذه الصفحة شركة واحدة في كل مرة.',
-        shownFor: 'معروض لـ',
+        shownFor: 'نطاق العرض',
         everything: 'كل ما هو مسجل',
         change: 'تغيير المعروض',
         apply: 'عرض',

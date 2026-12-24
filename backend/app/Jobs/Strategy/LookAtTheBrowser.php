@@ -25,11 +25,14 @@ final class LookAtTheBrowser implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 30;
 
-    public int $uniqueFor = 60;
-
     public function __construct()
     {
         $this->onQueue('research');
+    }
+
+    public function uniqueFor(): int
+    {
+        return 60;
     }
 
     public function handle(BrowserService $browser, AdapterDesk $desk): void

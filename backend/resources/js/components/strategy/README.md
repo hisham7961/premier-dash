@@ -1,0 +1,71 @@
+# The parts of the strategic center
+
+Pages of the center are built out of these and of the parts of the application named at the end. All of them
+read the answers of the server as they come: `Said` is `{ key, text, text_ar }`, a figure is what
+`Domain\Strategy\Figures\Figure` gives, a score what `ScoreDesk` gives, evidence what `EvidenceAnswer` gives.
+What is null is shown as not known. Texts of a page are handed over translated.
+
+## Asking
+
+| What | How |
+|---|---|
+| One answer | `useStrategyResource((ask) => ask('/brands', { page: 2 }), { also, ready, of })`: about the company in view, asked again when the view changes |
+| A list | `useStrategyList((ask, params) => ask('/brands', params), ['status', 'q'], { also, under, of })` gives `rows, meta, filters, isNarrowed, set({ status }), clear()`; the filters stand in the address |
+| An act | `useStrategyApi().post('/brands', body)` and its kin, under `DecisionBar`, or `LegalDialog` with `useAct` |
+
+## The page
+
+| Part | Takes | When |
+|---|---|---|
+| `StrategyPage` | `title, subtitle, whose, within`; slot `actions` | Around every page: heading, trail, the view |
+| `CenterRegion` | `title, subtitle, resource, is-empty, empty, withheld, stale, framed, rows`; slots `default="{ answer }"`, `actions`, `empty` | Around everything that is asked for. It says waiting, empty, failed, offline, refused and off, so a page writes none of these |
+
+## Saying
+
+| Part | Takes | When |
+|---|---|---|
+| `SaidLines` | `said` (list), `title`, `tone` (`danger` for what blocks) | Any sentences of the server |
+| `GapsNote` | `gaps` | What is not known yet, under an answer |
+| `StandingChip` | `standing` | Whether a statement is recorded, stated, seen, estimated or unknown |
+| `SeverityChip` | `severity` | Critical, high, medium, low, and nothing else |
+| `ConfidenceNote` | `confidence` | How sure, with the reasons folded |
+| `FreshNote` | `as-of, stale` | As of when, and whether that is too old |
+| `CoverageNote` | `percent, plain` | How much of what counts is known; `plain` beside a figure |
+
+## Figures and records
+
+| Part | Takes | When |
+|---|---|---|
+| `CenterFigure` | `label, figure, lead, source, as-of, stale` | One figure with its days. `lead` for the one a page is about |
+| `TowerCard` | `card` | One matter that leads elsewhere: title, state, a figure or a count, a sentence |
+| `ScoreCard` | `title, score, name-of(key), confidence, as-of, stale` | A score with its parts, and the reason when there is none |
+| `StatementList` | `rows` of `{ key, title, says, note }`, `evidence-at(row, fact)` (the address that answers); slot `acts` | What is known about something, line by line; two sayings that disagree stand side by side |
+| `FactValue` | `fact` | One value of a statement in a cell of one's own |
+| `EvidenceList` | `evidence, most` | What an answer rests on, for and against, inside a page |
+| `EvidenceDialog` | `path, what`; emits `close` | The same in a sheet, asked for when it is opened. `StatementList` opens it by itself |
+| `LawCard` | `standing, title` | What the legal center says. Never a sentence of our own about law |
+| `CompareTable` | `things, lines, caption`; slots `cell-<line>` | Two or more things beside one another; on a phone a card for each line |
+| `StageBar` | `steps, at, stopped` | The step something is at |
+
+## Charts
+
+| Part | Takes | When |
+|---|---|---|
+| `ChartFigure` | `title, says, days, unit, method`; the chart as slot | Around every chart: what it shows, its days and unit, how to read it |
+| `ScatterPlot` | `points, across, up, groups` (three at most), `label, height` | Two measures of the same things. It brings its own list |
+| `StepMatrix` | `entries, across, up, across-steps, up-steps` | Likelihood against effect and the like. It brings its own list |
+
+`TrendChart`, `ForecastChart`, `BarList` and `WaterfallChart` of `components/` serve for time, an expectation,
+a ranking and a change taken apart.
+
+## Acting
+
+`DecisionBar` takes `acts, act(key, body), approval, desk` and emits `done`. An act has `key, label` and where
+needed `main`, `danger`, `reason` (asks for one), `body` (asks once more), `fields`, `held` (why it cannot be
+done now) and `approval` (it opens a request and does nothing itself). While a request waits the bar shows it.
+
+## From the rest of the application
+
+`DataTable` for every list, with `TablePager`, `SearchField` and `FilterBar`; `FirstFew` and `FoldedPart` for
+what is long; `PlainForm` and `LegalDialog` for writing; `OpenableLink` for whatever leads to another record.
+Cards of unequal height in one row stand in a grid; the parts keep their contents at the top.

@@ -1,0 +1,104 @@
+<script setup>
+/*
+ * What somebody can do with a record now, and what waits for approval.
+ *
+ * An act that needs an approval asks for one and changes nothing by itself. While the request waits, those
+ * acts are gone and the request is read and decided in its place, through the one gate of the application.
+ * Whether an act is theirs is the server's answer: the page passes the acts it named and no others.
+ */
+import { computed, ref } from 'vue';
+import ApprovalDialog from '../legal/ApprovalDialog.vue';
+import LegalDialog from '../legal/LegalDialog.vue';
+import OpenableLink from '../legal/OpenableLink.vue';
+import RefusalNote from '../legal/RefusalNote.vue';
+import StatusChip from '../StatusChip.vue';
+import UiButton from '../UiButton.vue';
+import { inLocale } from '../../lib/bilingual.js';
+import { useAct } from '../../composables/useAct.js';
+import { useDialog } from '../../composables/useDialog.js';
+import { useI18n } from '../../i18n/index.js';
+import { useUiStore } from '../../stores/ui.js';
+
+const props = defineProps({
+    /**
+     * `[{ key, label, main?, danger?, reason?, title?, body?, fields?, held?, action?, said?, approval? }]`.
+     * `reason` asks for one before it goes, `fields` for what else it takes (`lib/formFields.js`). With
+     * `body` it is asked about once more. `approval` says that it opens a request and does nothing itself.
+     */
+    acts: { type: Array, default: () => [] },
+    /** `(key, body) => Promise`: the request to the server. */
+    act: { type: Function, required: true },
+    /** The request that stands, `{ id, status, may_decide }`, or null. */
+    approval: { type: Object, default: null },
+    /** Where the request is read and decided: `{ approval, approveRequest, rejectRequest, withdrawRequest }`. Without it a link leads to the decision center. */
+    desk: { type: Object, default: null },
+});
+/** Something was done or decided, and the page asks again. */
+const emit = defineEmits(['done']);
+
+const { t, locale } = useI18n();
+const { busy, refusals, run } = useAct();
+const dialog = useDialog((answer) => emit('done', answer));
+const doing = ref(null);
+const opened = ref(null);
+
+const word = (key) => t(`strategy.parts.decision.${key}`);
+const isOpen = computed(() => ['pending', 'approved'].includes(props.approval?.status));
+const offered = computed(() => props.acts.filter((one) => !(one.approval && isOpen.value)));
+
+async function press(one) {
+    if (one.reason || one.fields || one.body) {
+        dialog.ask({
+            title: one.title ?? one.label,
+            action: one.action ?? one.label,
+            body: one.body,
+            danger: one.danger,
+            held: one.held,
+            said: one.said ?? word('done'),
+            fields: [...(one.fields ?? []), ...(one.reason ? [{ key: 'reason', type: 'long', label: word('reason'), hint: word('reasonHint'), required: true }] : [])],
+            send: (body) => props.act(one.key, body),
+        });
+
+        return;
+    }
+
+    doing.value = one.key;
+    let answer = null;
+    if (!await run(async () => { answer = await props.act(one.key, {}); })) return;
+    // What waits for somebody else was not done, and is not said to be.
+    const waits = answer?.meta?.waits;
+    useUiStore().toast(waits ? inLocale(waits, 'text', locale.value) : one.said ?? word('done'), waits ? 'info' : 'success');
+    emit('done', answer);
+}
+</script>
+
+<template>
+  <div v-if="offered.length > 0 || isOpen" class="decide">
+    <div v-if="isOpen" class="decide__waits">
+      <StatusChip :tone="approval.status === 'pending' ? 'info' : 'positive'" :label="word(approval.status === 'pending' ? 'waits' : 'approved')" />
+      <UiButton v-if="desk" size="sm" :variant="approval.may_decide ? 'primary' : 'secondary'" @click="opened = approval.id">{{ word(approval.may_decide ? 'decide' : 'look') }}</UiButton>
+      <OpenableLink v-else class="decide__way" to="/strategy/decisions">{{ word('toDecisions') }}</OpenableLink>
+    </div>
+    <div v-if="offered.length > 0" class="decide__acts">
+      <UiButton
+        v-for="one in offered"
+        :key="one.key"
+        size="sm"
+        :variant="one.main ? 'primary' : one.danger ? 'danger-quiet' : 'secondary'"
+        :loading="busy && doing === one.key"
+        :disabled="busy && doing !== one.key"
+        @click="press(one)"
+      >{{ one.label }}</UiButton>
+    </div>
+    <RefusalNote :reasons="refusals" />
+    <LegalDialog :dialog="dialog" />
+    <ApprovalDialog v-if="desk" :approval="opened" :desk="desk" @close="opened = null" @decided="emit('done', null)" />
+  </div>
+</template>
+
+<style scoped>
+.decide { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.decide__waits, .decide__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.decide__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+@media (pointer: coarse) { .decide__acts > .btn, .decide__waits > .btn { min-height: 44px; } }
+</style>

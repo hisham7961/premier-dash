@@ -1,0 +1,72 @@
+/// The frame every page of a center stands in: its title, the center's navigation, and what is said in
+/// place of the page while it is not its reader's.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../state/app_state.dart';
+import '../../widgets/own_page.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+
+class CenterFrame extends StatelessWidget {
+  const CenterFrame({
+    super.key,
+    required this.title,
+    required this.auth,
+    required this.page,
+    required this.nav,
+    required this.body,
+    this.actions = const [],
+    this.scope,
+    this.floatingAction,
+    this.foot,
+  });
+
+  final String title;
+  final AuthController auth;
+
+  /// The id the server knows the page by.
+  final String page;
+  final Widget nav;
+
+  /// The page, built only while it is the reader's.
+  final WidgetBuilder body;
+  final List<Widget> actions;
+
+  /// Whose records are read, in the bar over the page.
+  final Widget? scope;
+  final Widget? floatingAction;
+
+  /// What stays in reach under the page while it is read.
+  final Widget? foot;
+
+  @override
+  Widget build(BuildContext context) {
+    // Asked here as well as by the navigation, because a page is also opened from an alert, a task or
+    // a search hit, and a role can be taken away while the page is on the screen. What is turned off
+    // for everything this reader can open is still reached by an alert or a link, and says so.
+    final isOpen = auth.user?.opens(page) ?? false;
+
+    return Scaffold(
+      appBar: AppBar(title: ScreenTitle(title), actions: [if (isOpen) ...actions, ?scope]),
+      floatingActionButton: isOpen ? floatingAction : null,
+      bottomNavigationBar: isOpen ? foot : null,
+      body: SectionedPage(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            nav,
+            if (isOpen)
+              body(context)
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                child: ClosedPage(auth: auth, page: page),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

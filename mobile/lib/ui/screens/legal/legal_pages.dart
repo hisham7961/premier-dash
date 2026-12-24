@@ -3,7 +3,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import '../named_pages.dart';
 import 'legal_links.dart';
@@ -50,41 +49,20 @@ const legalPagesWithin = <String, List<String>>{
   '/legal/workspace/history': ['legal.workspace.tabs.history'],
 };
 
-/// [inside] says where the box stands: in the center a page is read beside its group, and in the box
-/// over everything beside the name of the center.
+/// The pages of the center by name. [inside] says whether the box stands in the center.
 List<NamedPage> pagesOfTheCenter(
   BuildContext context,
   AuthController auth,
   FiltersController filters, {
   required bool inside,
-}) {
-  final strings = Strings.of(context);
-  final groups = legalNavigation(auth.user);
-
-  return [
-    for (final MapEntry(key: group, value: modules) in groups.entries)
-      for (final module in modules) ...[
-        NamedPage.called(
-          strings,
-          ['legal.modules.${module.name}'],
-          within: inside
-              ? ['legal.groups.${group.name}', 'nav.legal']
-              : ['nav.legal', 'legal.groups.${group.name}'],
-          open: (context) =>
-              Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => module.screen(auth, filters))),
-        ),
-        for (final MapEntry(key: address, value: names) in legalPagesWithin.entries)
-          // Without a page of its own the address would open the first page of its part.
-          if (LegalModule.at(address) == module &&
-              legalRecord(Uri.parse(address), auth, filters) != null)
-            if (legalLink(context, address, auth: auth, filters: filters) case final open?)
-              NamedPage.called(
-                strings,
-                names,
-                within: ['legal.modules.${module.name}', 'legal.groups.${group.name}', 'nav.legal'],
-                open: (_) => open(),
-              ),
-      ],
-  ];
-}
+}) => legalCenter.named(
+  context,
+  auth,
+  filters,
+  inside: inside,
+  behind: legalPagesWithin,
+  // Without a page of its own the address would open the first page of its part.
+  link: (address) => legalRecord(Uri.parse(address), auth, filters) == null
+      ? null
+      : legalLink(context, address, auth: auth, filters: filters),
+);

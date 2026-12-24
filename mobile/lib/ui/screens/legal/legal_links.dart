@@ -4,7 +4,8 @@
 /// `/legal/cases?entity=7&record=12`. The pages here are the web's under the same addresses, so the
 /// link is read once, for a search hit and for an alert alike. The pages of a group of companies are
 /// opened here too, and those of the business where money is planned and purchases are decided: what is
-/// decided about them is asked for in the same list.
+/// decided about them is asked for in the same list. So are those of the strategic center, which
+/// `strategy_links.dart` knows.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import '../account_kinds_screen.dart';
 import '../cash_flow_screen.dart';
 import '../consolidation/group_links.dart';
 import '../reorder_screen.dart';
+import '../strategy/strategy_links.dart';
 import 'act_sheet.dart' show openPage;
 import 'legal_modules.dart';
 import 'legal_records.dart';
@@ -40,6 +42,7 @@ Future<void> Function()? legalLink(
       case final page?) {
     return () => openPage(context, page);
   }
+  if (strategyLink(context, link, auth: auth, filters: filters) case final open?) return open;
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
   // A company's own page, entering it and an engagement with it are at its number, and every other

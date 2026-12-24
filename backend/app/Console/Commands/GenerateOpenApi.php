@@ -489,6 +489,8 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.reconciliation.export' => ['200' => 'Binary'],
 
         // ── Created ───────────────────────────────────────────────────────────────────
+        'api.v1.strategy.companies.views.store' => ['201' => 'Envelope'],
+        'api.v1.strategy.companies.views.destroy' => ['204' => 'None'],
         'api.v1.strategy.center.sources.lists.store' => ['201' => 'Envelope'],
         'api.v1.strategy.center.sources.lists.destroy' => ['204' => 'None'],
         'api.v1.strategy.center.sources.browser.look' => ['202' => 'Envelope'],

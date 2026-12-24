@@ -732,6 +732,32 @@
    "test_an_adviser_has_their_own_pages_and_those_they_were_given_under_what_they_are_engaged_for"
   ]
  },
+ "S0.3": {
+  "state": "tested",
+  "evidence": "database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php, tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php",
+  "tests": [
+   "its_tables_go_and_come_back_and_no_record_beside_them_and_no_grant_is_touched"
+  ],
+  "notes": "Asked of the server's tables: accounts, imported records, companies, grants, settings, conversations, devices, reports, notices, the trail. The phone keeps its own settings (piece phone)."
+ },
+ "S0.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Center/StrategySwitch.php, tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php",
+  "tests": [
+   "the_center_arrives_empty_and_turned_off",
+   "nothing_in_the_center_writes_to_anybody_outside"
+  ]
+ },
+ "S4.1": {
+  "state": "tested",
+  "evidence": "tests/Architecture/StrategyBoundaryTest.php, tests/Architecture/ModuleBoundaryTest.php, app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Ports/OwnBooksFigures.php",
+  "tests": [
+   "nothing_in_them_reaches_odoo",
+   "nothing_in_them_reads_a_mirrored_table",
+   "a_figure_is_of_this_company_alone_and_the_same_for_a_reader_and_for_nobody"
+  ],
+  "notes": "Whatever a later piece adds is read by the same rules."
+ },
  "S4.3": {
   "state": "implemented",
   "evidence": "infrastructure/renderer/server.mjs, infrastructure/renderer/gate.mjs, infrastructure/docker-compose.prod.yml, app/Domain/Research/Way/BrowserService.php, app/Jobs/Strategy/LookAtTheBrowser.php",
@@ -740,6 +766,60 @@
    "the_gate_refuses_an_address_inside_whatever_leads_there"
   ],
   "notes": "The containers were never built or started: no Docker ran where this was made. The service and its gate were run as programs, with the cell of the browser on. Retrieval runs in the worker of the existing queue `research`."
+ },
+ "S4.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Scoring/ScoreDesk.php",
+  "tests": [
+   "no_figure_goes_through_a_binary_fraction",
+   "a_score_is_the_sum_of_its_parts_by_their_weights"
+  ],
+  "notes": "The server's half. Pages of web and phone show what they are sent; their pieces hold that."
+ },
+ "S4.5": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Scoring/ScoreModel.php, app/Domain/Strategy/Scoring/ScoreDesk.php, app/Domain/Strategy/Scoring/ChangeOfWeights.php, app/Domain/Strategy/Figures/Figure.php",
+  "tests": [
+   "weights_that_were_proposed_hold_from_the_moment_somebody_approves_them",
+   "two_days_are_compared_only_by_the_same_weights_over_the_same_parts"
+  ],
+  "remaining": "Scores are done. A forecast is kept with its engine by the pieces that forecast (chances, group)."
+ },
+ "S4.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Evidence/EvidenceDraft.php, app/Domain/Strategy/Figures/Figure.php, app/Domain/Strategy/Contracts/TakesATurn.php, app/Domain/Strategy/Contracts/HearsOfAChange.php, app/Domain/Strategy/Work/KindOfWork.php, app/Domain/Strategy/Center/GroupInView.php, app/Domain/Research/Observation.php",
+  "tests": [
+   "every_entry_of_a_piece_is_given_what_is_known_of_the_company"
+  ]
+ },
+ "S5.11": {
+  "state": "tested",
+  "evidence": "mobile/lib/ui/screens/strategy/strategy_modules.dart, mobile/lib/ui/screens/strategy/strategy_page.dart, mobile/lib/ui/screens/strategy/strategy_links.dart, mobile/lib/ui/screens/center/center_nav.dart, mobile/lib/state/strategy_view.dart, docs/v5/NAVIGATION_AND_PARITY.md",
+  "tests": [
+   "is one entry of the app, and where somebody starts who has nothing else",
+   "has the pages of the web, in its order, or says why one stays there",
+   "drops an answer that comes after another company was chosen",
+   "opens the record on the company it names",
+   "closes with a right that is taken away while it is read",
+   "the search looks in the company in view, and a hit opens its page"
+  ],
+  "notes": "The frame, the search, the saved views and the settings are there. Nothing stays on the web alone at present; pages appear when their piece lists them."
+ },
+ "S7.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Evidence/EvidenceDesk.php, app/Domain/Strategy/Evidence/EvidenceDraft.php, app/Models/StrategyEvidence.php",
+  "tests": [
+   "evidence_that_was_corrected_or_has_aged_is_told_beside_what_rests_on_it_and_the_parts_hear_of_it"
+  ]
+ },
+ "S7.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Evidence/EvidenceDesk.php, app/Domain/Strategy/Evidence/EvidenceDraft.php, tests/Architecture/StrategyBoundaryTest.php",
+  "tests": [
+   "nothing_in_them_reads_a_mirrored_table",
+   "nothing_in_them_reaches_odoo"
+  ],
+  "notes": "An observation is kept as evidence of its own. Nothing of the center can write a record of the mirror."
  },
  "S8.1": {
   "state": "partial",
@@ -954,6 +1034,15 @@
    "what_was_read_is_not_changed_afterwards_and_only_its_wording_leaves_in_time"
   ]
  },
+ "S9.10": {
+  "state": "partial",
+  "evidence": "tests/Architecture/StrategyBoundaryTest.php, app/Models/StrategyEvidence.php, app/Models/Concerns/ReadWithItsNeeds.php",
+  "tests": [
+   "nothing_in_research_knows_a_company",
+   "every_table_of_the_center_is_of_one_company_and_says_what_it_takes"
+  ],
+  "remaining": "Pages and what is read off them come with piece fetch and budgets with spend. The rule that holds them apart reads their tables once they are merged."
+ },
  "S28.3": {
   "state": "tested",
   "evidence": "app/Http/Controllers/Api/V1/Strategy/Sources/ReadSitesController.php, app/Models/ResearchVisit.php",
@@ -964,6 +1053,29 @@
    "which_sites_were_read_is_seen_only_by_whoever_manages_research"
   ]
  },
+ "S28.6": {
+  "state": "tested",
+  "evidence": "app/Models/Concerns/ReadWithItsNeeds.php, app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Profile/Knowledge.php",
+  "tests": [
+   "what_a_reader_may_not_see_is_left_out_and_said_to_be_there",
+   "a_score_that_rests_on_the_profit_is_not_there_for_whoever_may_not_see_it"
+  ]
+ },
+ "S28.7": {
+  "state": "tested",
+  "evidence": "app/Models/Scopes/AdviserScope.php, app/Http/Middleware/EnterStrategyCompany.php",
+  "tests": [
+   "an_adviser_from_outside_opens_nothing_of_the_center_whatever_they_were_given"
+  ]
+ },
+ "S28.8": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Permissions.php, database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php",
+  "tests": [
+   "every_declared_permission_exists_in_a_migrated_database"
+  ],
+  "notes": "Which of them no address asks for yet is listed in PermissionCatalogueTest and shrinks with the pieces."
+ },
  "S28.11": {
   "state": "tested",
   "evidence": "app/Domain/Ai/Research/PublicPageTranslator.php, app/Domain/Ai/Research/PublicWebSearch.php, app/Domain/Research/Extraction/Extractor.php",
@@ -972,6 +1084,54 @@
    "only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it"
   ],
   "notes": "For pages and what a search returns. Uploads and messages are met by the shared document pipeline."
+ },
+ "S29.1": {
+  "state": "implemented",
+  "evidence": "docs/v5/ARCHITECTURE_AND_REUSE.md, docs/v5/data/core.md",
+  "tests": []
+ },
+ "S29.2": {
+  "state": "tested",
+  "evidence": "database/migrations/2027_06_01_092000_what_is_known_about_a_company_is_a_version_nobody_changes.php, database/migrations/2027_06_01_100000_new_weights_of_a_score_are_proposed_and_then_approved.php, app/Domain/Strategy/Center/Turns.php",
+  "tests": [
+   "an_approved_version_is_changed_by_nobody_and_no_company_reads_that_of_another",
+   "a_kept_score_is_one_row_a_day_for_each_state_of_it_and_nobody_changes_it",
+   "a_turn_reaches_its_own_company_and_no_other_and_is_taken_once"
+  ],
+  "notes": "For the tables of this piece. Others are read by the same guards as they come."
+ },
+ "S29.3": {
+  "state": "partial",
+  "evidence": "app/Domain/Research/Observation.php, tests/Architecture/StrategyBoundaryTest.php",
+  "tests": [
+   "nothing_in_research_knows_a_company"
+  ],
+  "remaining": "The tables of public observations come with piece fetch; the rule then reads them."
+ },
+ "S29.4": {
+  "state": "partial",
+  "evidence": "app/Http/Requests/Strategy/ProposeWeightsRequest.php, app/Http/Controllers/Api/V1/Strategy/Center/ScoreModelController.php, app/Domain/Strategy/Standing.php",
+  "tests": [
+   "what_makes_no_sense_or_changes_nothing_is_refused_with_the_reason"
+  ],
+  "remaining": "Paged lists over a whole filtered set come with the pieces that have lists."
+ },
+ "S29.5": {
+  "state": "tested",
+  "evidence": "tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php",
+  "tests": [
+   "its_tables_go_and_come_back_and_no_record_beside_them_and_no_grant_is_touched"
+  ],
+  "notes": "Tried beside two accounts with the same numbers and two companies of one name. Migrations of later pieces are taken in by their names."
+ },
+ "S30.15": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Center/StrategySwitch.php, app/Domain/Strategy/Center/Turns.php",
+  "tests": [
+   "turning_it_off_and_on_again_leaves_every_record_as_it_was",
+   "while_the_center_is_off_nothing_is_queued_and_a_turn_that_waits_does_nothing"
+  ],
+  "notes": "Paid research has a switch of its own in piece spend."
  },
  "S32.4": {
   "state": "implemented",
@@ -982,6 +1142,22 @@
   "state": "implemented",
   "evidence": "docs/v5/SOURCE_AND_MARKET_COVERAGE.md",
   "tests": []
+ },
+ "S32.11": {
+  "state": "implemented",
+  "evidence": "docs/v5/NAVIGATION_AND_PARITY.md",
+  "tests": [],
+  "notes": "The phone half: what it does otherwise, what stays on the web, Android and iOS. The web half is of the piece web."
+ },
+ "X33.1": {
+  "state": "partial",
+  "evidence": "mobile/lib/ui/screens/strategy/, mobile/lib/l10n/strategy/words.dart, docs/v5/NAVIGATION_AND_PARITY.md",
+  "tests": [
+   "in Arabic and in large text everything is said and nothing runs over",
+   "things compared are swiped or stepped through, one card each",
+   "a picture is a sentence and a list for whoever cannot see it"
+  ],
+  "remaining": "The pages of the pieces on the phone. What Android and iOS cannot do is said in the document."
  },
  "A4.5": {
   "state": "partial",

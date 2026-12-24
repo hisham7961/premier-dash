@@ -91,10 +91,13 @@ final class CapabilityRegisterTest extends TestCase
         self::assertSame($phones, array_unique($phones));
 
         // Both menus leave out what is off, and neither keeps a list of its own of what may be.
-        // Each asks of every page whether it is open, and the server says which of them are off.
-        self::assertStringContainsString('opens(module.to)', $web);
+        // Each is made by the frame the centers share, which asks of every page whether it is open,
+        // and the server says which of them are off.
+        self::assertStringContainsString("from './center.js'", $web);
+        self::assertStringContainsString('opens(page.to)', $this->read('resources/js/lib/center.js'));
         self::assertStringContainsString("page.state !== 'off'", $this->read('resources/js/lib/pages.js'));
-        self::assertStringContainsString('opens(module.page)', $phone);
+        self::assertStringContainsString("import '../center/center.dart';", $phone);
+        self::assertStringContainsString('opens(page.page)', $this->read('../mobile/lib/ui/screens/center/center.dart'));
         self::assertStringContainsString("static const off = 'off';", $this->read('../mobile/lib/models/reader_pages.dart'));
         self::assertStringContainsString("user['legal_parts_off']", $this->read('../mobile/lib/models/records.dart'));
     }

@@ -59,7 +59,7 @@ final class GenerateLocaleManifest extends Command
         $handset = base_path('../mobile/lib/l10n/strings.dart');
 
         if (is_file($handset)) {
-            $handsetKeys = $this->dartKeysIn((string) file_get_contents($handset));
+            $handsetKeys = [...$this->dartKeysIn((string) file_get_contents($handset)), ...$this->keysOfTheStrategyOnTheHandset()];
         } else {
             $this->warn('The handset dictionary was not found, so its keys are not in the manifest: '.$handset);
         }
@@ -260,6 +260,29 @@ final class GenerateLocaleManifest extends Command
 
         $keys = array_values(array_unique($keys));
         sort($keys);
+
+        return $keys;
+    }
+
+    /**
+     * What each part of the strategic center says on the handset, in a file of its own that
+     * `strategy/words.dart` joins: a table named after the part for each language.
+     *
+     * @return list<string>
+     */
+    private function keysOfTheStrategyOnTheHandset(): array
+    {
+        $keys = [];
+
+        foreach (glob(base_path('../mobile/lib/l10n/strategy/*.dart')) ?: [] as $file) {
+            $source = (string) file_get_contents($file);
+            $from = strpos($source, 'En = {');
+
+            if ($from !== false) {
+                preg_match_all('/^ {2}\'([^\']+)\':/m', substr($source, $from, (int) strpos($source, '};', $from) - $from), $found);
+                $keys = [...$keys, ...$found[1]];
+            }
+        }
 
         return $keys;
     }

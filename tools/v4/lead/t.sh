@@ -1,5 +1,6 @@
 #!/bin/bash
 # t.sh DB PATHS… : run backend tests against one database, print failures short.
+[ $# -ge 2 ] || { echo "t.sh DB PATHS…"; exit 2; }
 db=$1; shift
 cd "${T_DIR:-/home/user/premier-dash/backend}" || exit 1
 DB_DATABASE=$db timeout "${T_LIMIT:-1500}" php vendor/bin/phpunit --no-progress --colors=never "$@" > /tmp/premier-v4/t-$db.log 2>&1

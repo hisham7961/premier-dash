@@ -18,8 +18,9 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 
-/// The keys of one `const Map<String, String> _name = { … };` in strings.dart.
-Set<String> keysOf(String map) {
+/// The keys of one `const Map<String, String> _name = { … };` in strings.dart, and of the words of the
+/// strategic center that are joined to it, each as often as it is written.
+List<String> writtenIn(String map) {
   final source = File('lib/l10n/strings.dart').readAsStringSync();
   final start = source.indexOf('const Map<String, String> $map = {');
   expect(start, isNot(-1), reason: '$map is not declared in strings.dart');
@@ -28,15 +29,25 @@ Set<String> keysOf(String map) {
   final end = source.indexOf('\n};', start);
   expect(end, isNot(-1), reason: '$map is not closed');
 
-  final body = source.substring(start, end);
+  final language = map == '_en' ? 'En' : 'Ar';
+  final tables = [
+    source.substring(start, end),
+    for (final file in Directory('lib/l10n/strategy').listSync().whereType<File>())
+      for (final table in RegExp(
+        'const Map<String, String> \\w+$language = \\{([\\s\\S]*?)\\n?\\};',
+      ).allMatches(file.readAsStringSync()))
+        table[1]!,
+  ];
 
   // A key is a single-quoted string at the start of a line, followed by a colon. Values can
   // contain quotes and colons, so anchoring to the line start is what keeps them out.
-  return RegExp(
-    r"^\s{2}'([^']+)':",
-    multiLine: true,
-  ).allMatches(body).map((match) => match.group(1)!).toSet();
+  return [
+    for (final table in tables)
+      for (final key in RegExp(r"^\s{2}'([^']+)':", multiLine: true).allMatches(table)) key[1]!,
+  ];
 }
+
+Set<String> keysOf(String map) => writtenIn(map).toSet();
 
 /// Every `.dart` file under `lib/`, with its path.
 Map<String, String> sources() => {
@@ -189,14 +200,7 @@ void main() {
     // A set cannot show this, so the raw matches are counted instead. The later declaration
     // silently wins in a Dart map literal, which makes a duplicate a sentence nobody can find.
     for (final map in ['_en', '_ar']) {
-      final source = File('lib/l10n/strings.dart').readAsStringSync();
-      final start = source.indexOf('const Map<String, String> $map = {');
-      final body = source.substring(start, source.indexOf('\n};', start));
-      final all = RegExp(
-        r"^\s{2}'([^']+)':",
-        multiLine: true,
-      ).allMatches(body).map((match) => match.group(1)!).toList();
-
+      final all = writtenIn(map);
       final seen = <String>{};
       final twice = [
         for (final key in all)

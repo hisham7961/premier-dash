@@ -52,6 +52,7 @@ import 'odoo_accounts_screen.dart';
 import 'settings_screen.dart';
 import 'statistics_screen.dart';
 import 'targets_screen.dart';
+import 'strategy/strategy_modules.dart';
 import 'subscriptions_screen.dart';
 import 'suppliers_screen.dart';
 
@@ -258,6 +259,10 @@ class _ShellScreenState extends State<ShellScreen> {
   /// The first page of the legal center that is this reader's, which is where its one entry leads.
   LegalModule? get _center => widget.auth.fromOutside ? null : wayIntoTheCenter(widget.auth.user);
 
+  /// The first page of the strategic center that is theirs.
+  StrategyModule? get _strategy =>
+      widget.auth.fromOutside ? null : wayIntoStrategy(widget.auth.user);
+
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
@@ -338,6 +343,19 @@ class _ShellScreenState extends State<ShellScreen> {
             'legal.overview',
             () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
           ),
+        ],
+      ),
+      // One entry for the whole Strategic Intelligence Center too, for the same reason.
+      (
+        'nav.groupStrategy',
+        [
+          if (_strategy case final way?)
+            (
+              Icons.radar_rounded,
+              'nav.strategy',
+              way.page,
+              () => way.screen(widget.auth, widget.filters),
+            ),
         ],
       ),
       (

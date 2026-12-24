@@ -6,10 +6,10 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | State | Rows |
 |---|---:|
-| planned | 383 |
-| partial | 4 |
-| implemented | 7 |
-| tested | 83 |
+| planned | 362 |
+| partial | 9 |
+| implemented | 10 |
+| tested | 96 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **477** |
@@ -115,8 +115,8 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 |---|---|---|---|---|
 | S0.1 | The whole specification is in the repository and V5 stands in the tracker | planned |  |  |
 | S0.2 | Remote state, branch and the gates of V2.1, V3 and V4 are checked first, and outside prerequisites are recorded with evidence | planned |  |  |
-| S0.3 | Everything live is kept: Odoo settings, optional database names, identities, imported data, companies, grants, features, saved reports, conversations, phone apps, settings | planned |  |  |
-| S0.4 | No demonstration data reaches a live installation; strategy, evidence, drafts, tasks and preferences stay in Premier Dash | planned |  |  |
+| S0.3 | Everything live is kept: Odoo settings, optional database names, identities, imported data, companies, grants, features, saved reports, conversations, phone apps, settings | tested | database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php, tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php<br>Tests: `its_tables_go_and_come_back_and_no_record_beside_them_and_no_grant_is_touched` |  |
+| S0.4 | No demonstration data reaches a live installation; strategy, evidence, drafts, tasks and preferences stay in Premier Dash | tested | app/Domain/Strategy/Center/StrategySwitch.php, tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php<br>Tests: `the_center_arrives_empty_and_turned_off`, `nothing_in_the_center_writes_to_anybody_outside` |  |
 | S0.5 | Odoo is read-only in every path of V5 | planned |  |  |
 | S0.6 | The repository stays public and holds invented records only | planned |  |  |
 | S1.1 | Global Business Expansion Center: markets, competitors, prices, distribution, entering a country, suitable products and services, suppliers, partners, costs and returns | planned |  |  |
@@ -155,12 +155,12 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S4.1 | No second company database, Odoo mirror, money engine, model gateway, vector store, user directory, app, notice, report or workflow system | planned |  |  |
+| S4.1 | No second company database, Odoo mirror, money engine, model gateway, vector store, user directory, app, notice, report or workflow system | tested | tests/Architecture/StrategyBoundaryTest.php, tests/Architecture/ModuleBoundaryTest.php, app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Ports/OwnBooksFigures.php<br>Tests: `nothing_in_them_reaches_odoo`, `nothing_in_them_reads_a_mirrored_table`, `a_figure_is_of_this_company_alone_and_the_same_for_a_reader_and_for_nobody` |  |
 | S4.2 | A checked inventory of what is reused, with present names and contracts | planned |  |  |
 | S4.3 | An isolated worker for retrieval and rendering on the existing queues, without access to the application's network, sessions or secrets | implemented | infrastructure/renderer/server.mjs, infrastructure/renderer/gate.mjs, infrastructure/docker-compose.prod.yml, app/Domain/Research/Way/BrowserService.php, app/Jobs/Strategy/LookAtTheBrowser.php<br>Tests: `the_browser_sends_nothing_opens_nothing_and_stays_on_the_site`, `the_gate_refuses_an_address_inside_whatever_leads_there` |  |
-| S4.4 | Figures are worked out in shared services, never in Vue, Flutter or a model's text | planned |  |  |
-| S4.5 | Forecasts and scores are typed and versioned calculations | planned |  |  |
-| S4.6 | Contracts for observations, evidence, metrics, actions, decisions and scope | planned |  |  |
+| S4.4 | Figures are worked out in shared services, never in Vue, Flutter or a model's text | tested | app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Scoring/ScoreDesk.php<br>Tests: `no_figure_goes_through_a_binary_fraction`, `a_score_is_the_sum_of_its_parts_by_their_weights` |  |
+| S4.5 | Forecasts and scores are typed and versioned calculations | partial | app/Domain/Strategy/Scoring/ScoreModel.php, app/Domain/Strategy/Scoring/ScoreDesk.php, app/Domain/Strategy/Scoring/ChangeOfWeights.php, app/Domain/Strategy/Figures/Figure.php<br>Tests: `weights_that_were_proposed_hold_from_the_moment_somebody_approves_them`, `two_days_are_compared_only_by_the_same_weights_over_the_same_parts` | Scores are done. A forecast is kept with its engine by the pieces that forecast (chances, group). |
+| S4.6 | Contracts for observations, evidence, metrics, actions, decisions and scope | tested | app/Domain/Strategy/Evidence/EvidenceDraft.php, app/Domain/Strategy/Figures/Figure.php, app/Domain/Strategy/Contracts/TakesATurn.php, app/Domain/Strategy/Contracts/HearsOfAChange.php, app/Domain/Strategy/Work/KindOfWork.php, app/Domain/Strategy/Center/GroupInView.php, app/Domain/Research/Observation.php<br>Tests: `every_entry_of_a_piece_is_given_what_is_known_of_the_company` |  |
 | S4.7 | Architecture tests: no write to Odoo, no fetch from a controller, no second financial calculation, no wrong direction of dependency | planned |  |  |
 | S4.8 | Legal limits, tax assumptions and readiness are references to V4, never a second rule or calculation | planned |  |  |
 
@@ -178,7 +178,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S5.8 | Rights are asked again for deep links and late answers; answers of the scope before are dropped | planned |  |  |
 | S5.9 | Arabic from right to left and English, small and large screens, light, dark and system, reduced motion | planned |  |  |
 | S5.10 | Short plain explanations of method, readable charts with captions, tables that fit | planned |  |  |
-| S5.11 | The phone has its own internal navigation with the same functions; what stays on the web is listed with its reason | planned |  |  |
+| S5.11 | The phone has its own internal navigation with the same functions; what stays on the web is listed with its reason | tested | mobile/lib/ui/screens/strategy/strategy_modules.dart, mobile/lib/ui/screens/strategy/strategy_page.dart, mobile/lib/ui/screens/strategy/strategy_links.dart, mobile/lib/ui/screens/center/center_nav.dart, mobile/lib/state/strategy_view.dart, docs/v5/NAVIGATION_AND_PARITY.md<br>Tests: `is one entry of the app, and where somebody starts who has nothing else`, `has the pages of the web, in its order, or says why one stays there`, `drops an answer that comes after another company was chosen`, `opens the record on the company it names`, `closes with a right that is taken away while it is read`, `the search looks in the company in view, and a hit opens its page` |  |
 
 ## §6: who we are
 
@@ -213,8 +213,8 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | S7.1 | Internal facts, public observations and what people submit are typed facts with their source, not sentences in a chat | planned |  |  |
-| S7.2 | One evidence service: dates, units, geography, provenance, permission class, uncertainty | planned |  |  |
-| S7.3 | An observation from outside never changes a record of the source | planned |  |  |
+| S7.2 | One evidence service: dates, units, geography, provenance, permission class, uncertainty | tested | app/Domain/Strategy/Evidence/EvidenceDesk.php, app/Domain/Strategy/Evidence/EvidenceDraft.php, app/Models/StrategyEvidence.php<br>Tests: `evidence_that_was_corrected_or_has_aged_is_told_beside_what_rests_on_it_and_the_parts_hear_of_it` |  |
+| S7.3 | An observation from outside never changes a record of the source | tested | app/Domain/Strategy/Evidence/EvidenceDesk.php, app/Domain/Strategy/Evidence/EvidenceDraft.php, tests/Architecture/StrategyBoundaryTest.php<br>Tests: `nothing_in_them_reads_a_mirrored_table`, `nothing_in_them_reaches_odoo` |  |
 | S7.4 | The owner gives priorities, markets, names, sources and addresses, sets the scope and excludes domains or parties | planned |  |  |
 | S7.5 | The agent finds more competitors, marketplaces, suppliers, makers, distributors, partners, products, markets, reports, apps, trends and sources by itself, without approval of each address | planned |  |  |
 | S7.6 | Candidates carry evidence and relevance and are confirmed or excluded; a weak lead is never promoted by itself | planned |  |  |
@@ -259,7 +259,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S9.7 | Disagreement between sources is shown, direct sources come first, weighty claims need a second independent one, copies count once | planned |  |  |
 | S9.8 | A translation stands beside the original, never in its place | tested | app/Domain/Research/Languages/Translations.php, app/Domain/Ai/Research/PublicPageTranslator.php, resources/js/pages/strategy/fetch/ReadPage.vue<br>Tests: `a_translation_stands_beside_the_original_and_never_in_its_place`, `nothing_is_translated_without_a_budget` |  |
 | S9.9 | Licences, retention and permitted length of excerpts are kept; origin is kept where the content may not be | tested | app/Domain/Research/Extraction/SiteWishes.php, app/Domain/Research/LettingGo.php, app/Domain/Research/Rules/HostRules.php<br>Tests: `a_page_that_asks_not_to_be_kept_or_quoted_is_read_so_and_a_reserved_one_is_not`, `what_was_read_is_not_changed_afterwards_and_only_its_wording_leaves_in_time` |  |
-| S9.10 | Public knowledge is kept apart from private evidence, notes, search history, links, budgets and evaluations | planned |  |  |
+| S9.10 | Public knowledge is kept apart from private evidence, notes, search history, links, budgets and evaluations | partial | tests/Architecture/StrategyBoundaryTest.php, app/Models/StrategyEvidence.php, app/Models/Concerns/ReadWithItsNeeds.php<br>Tests: `nothing_in_research_knows_a_company`, `every_table_of_the_center_is_of_one_company_and_says_what_it_takes` | Pages and what is read off them come with piece fetch and budgets with spend. The rule that holds them apart reads their tables once they are merged. |
 | S9.11 | Correcting, rejecting a source, review, audit, replacing and looking back in time | planned |  |  |
 
 ## §10: our digital assets
@@ -525,19 +525,19 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S28.3 | Shared public rows carry no intent; the link to a company is a record of its own with its own check | tested | app/Http/Controllers/Api/V1/Strategy/Sources/ReadSitesController.php, app/Models/ResearchVisit.php<br>Tests: `no_row_of_the_public_registry_can_say_who_asked_or_why`, `the_words_of_a_search_are_kept_nowhere`, `what_another_company_reads_is_no_place_to_search`, `which_sites_were_read_is_seen_only_by_whoever_manages_research` |  |
 | S28.4 | Derived results, order, counts, comparisons, exports, deep links, jobs, resumed conversations and late answers are tested | planned |  |  |
 | S28.5 | A combined view needs the explicit right and names its companies; nothing is combined by default | planned |  |  |
-| S28.6 | Permissions on fields for finance, legal, customer, supplier, strategy, budget and AI | planned |  |  |
-| S28.7 | Advisers from outside never see the center or the portfolio | planned |  |  |
-| S28.8 | Separate permissions for everything named in §28 | planned |  |  |
+| S28.6 | Permissions on fields for finance, legal, customer, supplier, strategy, budget and AI | tested | app/Models/Concerns/ReadWithItsNeeds.php, app/Domain/Strategy/Figures/CompanyFigures.php, app/Domain/Strategy/Profile/Knowledge.php<br>Tests: `what_a_reader_may_not_see_is_left_out_and_said_to_be_there`, `a_score_that_rests_on_the_profit_is_not_there_for_whoever_may_not_see_it` |  |
+| S28.7 | Advisers from outside never see the center or the portfolio | tested | app/Models/Scopes/AdviserScope.php, app/Http/Middleware/EnterStrategyCompany.php<br>Tests: `an_adviser_from_outside_opens_nothing_of_the_center_whatever_they_were_given` |  |
+| S28.8 | Separate permissions for everything named in §28 | implemented | app/Domain/Access/Permissions.php, database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php<br>Tests: `every_declared_permission_exists_in_a_migrated_database` |  |
 | S28.9 | The right is asked at every endpoint, tool and job when it runs; taking it back reaches queued work, memory, reports and downloads | planned |  |  |
 | S28.10 | Masked, minimal, by approved privacy mode, with redacted logs and retention | planned |  |  |
 | S28.11 | Instructions hidden in pages, uploads, snippets or messages change nothing; no SQL and no free tool from a model | tested | app/Domain/Ai/Research/PublicPageTranslator.php, app/Domain/Ai/Research/PublicWebSearch.php, app/Domain/Research/Extraction/Extractor.php<br>Tests: `an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing`, `only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it` |  |
 | S28.12 | The threat model of §28 is written and each threat has a test | planned |  |  |
 | S28.13 | No misleading growth claim, manipulated review or false accusation can come out as a recommendation | planned |  |  |
-| S29.1 | What exists is extended before a table is added; the concepts of §29 are mapped | planned |  |  |
-| S29.2 | Keys with scope, foreign keys, days of effect and observation, unchangeable snapshots, versions, audit, no double work, guards against collisions, error codes, indexes | planned |  |  |
-| S29.3 | Nothing private stands in a public observation | planned |  |  |
-| S29.4 | Strict requests and answers, paging and order over the whole filtered set, references, observed, estimated and modelled apart | planned |  |  |
-| S29.5 | Migrations keep live data and grants, with a way back, and are tried with colliding identities | planned |  |  |
+| S29.1 | What exists is extended before a table is added; the concepts of §29 are mapped | implemented | docs/v5/ARCHITECTURE_AND_REUSE.md, docs/v5/data/core.md |  |
+| S29.2 | Keys with scope, foreign keys, days of effect and observation, unchangeable snapshots, versions, audit, no double work, guards against collisions, error codes, indexes | tested | database/migrations/2027_06_01_092000_what_is_known_about_a_company_is_a_version_nobody_changes.php, database/migrations/2027_06_01_100000_new_weights_of_a_score_are_proposed_and_then_approved.php, app/Domain/Strategy/Center/Turns.php<br>Tests: `an_approved_version_is_changed_by_nobody_and_no_company_reads_that_of_another`, `a_kept_score_is_one_row_a_day_for_each_state_of_it_and_nobody_changes_it`, `a_turn_reaches_its_own_company_and_no_other_and_is_taken_once` |  |
+| S29.3 | Nothing private stands in a public observation | partial | app/Domain/Research/Observation.php, tests/Architecture/StrategyBoundaryTest.php<br>Tests: `nothing_in_research_knows_a_company` | The tables of public observations come with piece fetch; the rule then reads them. |
+| S29.4 | Strict requests and answers, paging and order over the whole filtered set, references, observed, estimated and modelled apart | partial | app/Http/Requests/Strategy/ProposeWeightsRequest.php, app/Http/Controllers/Api/V1/Strategy/Center/ScoreModelController.php, app/Domain/Strategy/Standing.php<br>Tests: `what_makes_no_sense_or_changes_nothing_is_refused_with_the_reason` | Paged lists over a whole filtered set come with the pieces that have lists. |
+| S29.5 | Migrations keep live data and grants, with a way back, and are tried with colliding identities | tested | tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php<br>Tests: `its_tables_go_and_come_back_and_no_record_beside_them_and_no_grant_is_touched` |  |
 | S29.6 | Evidence from CSV or XLSX with permission, preview, checks, origin, no duplicates and review of the mapping | planned |  |  |
 
 ## §30: tests, reliability and gates
@@ -558,7 +558,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S30.12 | Jobs are bounded and repeatable, resume, back off, set aside what fails, and say when sources are stale or queues late | planned |  |  |
 | S30.13 | Business pages stay quick beside research; measured at a size that means something, against the figures before | planned |  |  |
 | S30.14 | Scans of dependencies and secrets, review of the way out, backup and restore, switches, migration and rollback | planned |  |  |
-| S30.15 | V5 is off until activated, paid research off by itself; turning off and on again harms no record | planned |  |  |
+| S30.15 | V5 is off until activated, paid research off by itself; turning off and on again harms no record | tested | app/Domain/Strategy/Center/StrategySwitch.php, app/Domain/Strategy/Center/Turns.php<br>Tests: `turning_it_off_and_on_again_leaves_every_record_as_it_was`, `while_the_center_is_off_nothing_is_queued_and_a_turn_that_waits_does_nothing` |  |
 | S30.16 | The suites before and after are really run; nothing is called tested live from a mock | planned |  |  |
 
 ## §31 to §33: milestones, documents, contract
@@ -586,7 +586,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S32.8 | docs/v5/AUTOPILOT_DETECTOR_MATRIX.md | planned |  |  |
 | S32.9 | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md | planned |  |  |
 | S32.10 | docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md | planned |  |  |
-| S32.11 | docs/v5/NAVIGATION_AND_PARITY.md | planned |  |  |
+| S32.11 | docs/v5/NAVIGATION_AND_PARITY.md | implemented | docs/v5/NAVIGATION_AND_PARITY.md |  |
 | S32.12 | docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md | planned |  |  |
 | S32.13 | docs/v5/FINAL_OWNER_REPORT_AR.md with everything §32 and the directive §40 name | planned |  |  |
 | S33.1 | The contract of §33 is held: one system, one added center, everything before it kept, honest limits | planned |  |  |
@@ -597,7 +597,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 |---|---|---|---|---|
 | X31.1 | The engines named in the directive §31 are reused and none is built twice | planned |  |  |
 | X32.1 | Ready for V6 without building it: lasting identities of specialists, reusable contracts of skills and tools, scoped memory, owned tasks, approvals, schedules, real states of execution | planned |  |  |
-| X33.1 | Web, Android and iOS from one design, with honest notes on what one platform cannot do | planned |  |  |
+| X33.1 | Web, Android and iOS from one design, with honest notes on what one platform cannot do | partial | mobile/lib/ui/screens/strategy/, mobile/lib/l10n/strategy/words.dart, docs/v5/NAVIGATION_AND_PARITY.md<br>Tests: `in Arabic and in large text everything is said and nothing runs over`, `things compared are swiped or stepped through, one card each`, `a picture is a sentence and a list for whoever cannot see it` | The pages of the pieces on the phone. What Android and iOS cannot do is said in the document. |
 | X35.1 | One bounded final round: server, web, phone, isolation, security, research browser, finance, law, migration and rollback, performance, builds and CI | planned |  |  |
 | X38.1 | Another account can go on from docs/v5/RESUME_HERE.md without repeating anything; checkpoints are pushed | planned |  |  |
 | X40.1 | No merge into main, no deployment and no V6 without the owner's word | planned |  |  |

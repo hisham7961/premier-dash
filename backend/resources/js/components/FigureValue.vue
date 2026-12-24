@@ -8,14 +8,14 @@ import { computed } from 'vue';
 import EstimateMark from './EstimateMark.vue';
 import MoneyText from './MoneyText.vue';
 import { isolate } from './figureText.js';
-import { formatNumber } from '../lib/format.js';
+import { formatNumber, quantityDecimals } from '../lib/format.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { isAvailable, isRange, rangeOf } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
     metric: { type: Object, default: null },
-    /** money | count | percent */
+    /** money | count | percent | quantity | decimal */
     kind: { type: String, default: 'money' },
     signed: { type: Boolean, default: false },
 });
@@ -25,6 +25,7 @@ const { t, locale } = useI18n();
 function printed(value, { decimals, currency } = {}) {
     if (props.kind === 'percent') return formatPercent(value, { locale: locale.value });
     if (props.kind === 'count') return formatNumber(value, { locale: locale.value, decimals: 0 });
+    if (['quantity', 'decimal'].includes(props.kind)) return formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) });
 
     const amount = formatDecimal(value, { decimals, locale: locale.value });
 

@@ -687,6 +687,8 @@ final class WordsOfCodesTest extends TestCase
 
         // A count keeps its forms under the key, and the last of them serves every number.
         return collect(Arr::dot((array) json_decode($json, true, flags: JSON_THROW_ON_ERROR)))
+            // A part of the strategic center that says nothing yet is an empty group, which is no word.
+            ->reject(static fn (mixed $words): bool => $words === [])
             ->mapWithKeys(static fn (mixed $words, string $key): array => [(string) preg_replace('/\.other$/', '', $key) => (string) $words, $key => (string) $words])
             ->all();
     }
@@ -699,7 +701,19 @@ final class WordsOfCodesTest extends TestCase
         preg_match_all('/^ {2}\'([^\']+)\':\s*(\S.*)$/m', substr($source, $from, (int) strpos($source, "\n};", $from) - $from), $found);
 
         self::assertGreaterThan(1500, count($found[1]), "{$table} was not read");
+        $words = array_combine($found[1], $found[2]);
 
-        return array_combine($found[1], $found[2]);
+        // The strategic center has a file for each of its parts, with a table for each language.
+        foreach (glob(base_path('../mobile/lib/l10n/strategy/*.dart')) ?: [] as $file) {
+            $source = (string) file_get_contents($file);
+            $from = strpos($source, ucfirst(ltrim($table, '_')).' = {');
+
+            if ($from !== false) {
+                preg_match_all('/^ {2}\'([^\']+)\':\s*(\S.*)$/m', substr($source, $from, (int) strpos($source, '};', $from) - $from), $found);
+                $words += array_combine($found[1], $found[2]);
+            }
+        }
+
+        return $words;
     }
 }
