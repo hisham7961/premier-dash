@@ -1,0 +1,51 @@
+<script setup>
+/*
+ * The options against what they are judged by. An option carries its points only with how much of it is known, and
+ * what it would come to if all that is not known went against it or for it. What nobody knows stands as unknown.
+ */
+import { computed } from 'vue';
+import CompareTable from '../CompareTable.vue';
+import SaidLines from '../SaidLines.vue';
+import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
+import { sharesOf } from '../../../lib/strategy/board.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ result: { type: Object, required: true } });
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.board.matrix.${key}`, values);
+const points = (value) => pointsOf(value, locale.value);
+const shares = computed(() => sharesOf(props.result.weights));
+
+const things = computed(() => props.result.options.map((one) => ({ key: one.key, name: one.name, note: one.key === props.result.recommended ? word('recommended') : null })));
+const of = (fact) => Object.fromEntries(props.result.options.map((one) => [one.key, fact(one)]));
+const totals = (one) => (one.score === null
+    ? { why_none: { text: word(one.blockers.length > 0 ? 'blocked' : 'tooLittle') } }
+    : { value: one.score });
+const span = (one) => (one.lowest === null || one.lowest === undefined ? null : { said: { text: one.lowest === one.highest ? word('fixed') : word('between', { low: points(one.lowest), high: points(one.highest) }) } });
+const lines = computed(() => [
+    { key: 'score', label: word('score'), note: word('scoreNote'), facts: of(totals) },
+    { key: 'known', label: word('known'), facts: of((one) => ({ said: { text: shareOf(one.coverage, locale.value) } })) },
+    { key: 'span', label: word('span'), note: word('spanNote'), facts: of(span) },
+    ...(props.result.options.some(({ blockers }) => blockers.length > 0) ? [{ key: 'blockers', label: word('blockers'), facts: of((one) => ({ blockers: one.blockers })) }] : []),
+    ...(props.result.options[0]?.marks ?? []).map((first) => ({
+        key: `mark-${first.criterion}`, label: sentenceOf(first.name, locale.value), note: word('weighs', { share: shareOf(shares.value[first.criterion], locale.value) }),
+        facts: of((one) => {
+            const mark = one.marks.find(({ criterion }) => criterion === first.criterion);
+
+            return mark?.value === null || mark?.value === undefined ? { why_none: mark?.why } : { said: { text: word(mark.stands_in_the_way ? 'inTheWay' : 'mark', { points: points(mark.value), why: sentenceOf(mark.why, locale.value) }) } };
+        }),
+    })),
+]);
+</script>
+
+<template>
+  <CompareTable :things="things" :lines="lines" :caption="word('caption')">
+    <template #cell-score="{ fact }"><span v-if="fact.value !== undefined" class="points num">{{ points(fact.value) }}</span><template v-else><span class="none">{{ t('strategy.parts.notKnown') }}</span><SaidLines :said="fact.why_none" /></template></template>
+    <template #cell-blockers="{ fact }"><SaidLines v-if="fact.blockers.length > 0" tone="danger" :said="fact.blockers" /><span v-else class="none">{{ word('noBlockers') }}</span></template>
+  </CompareTable>
+</template>
+
+<style scoped>
+.points { font-size: 20px; font-weight: 700; color: var(--text); }
+.none { font-size: 14px; color: var(--text-muted); }
+</style>

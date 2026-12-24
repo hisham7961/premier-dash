@@ -12,6 +12,7 @@ use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportRunner;
+use App\Domain\Strategy\Board\ResearchReport;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Group\PortfolioFile;
 use App\Domain\Strategy\Office\BriefFile;
@@ -42,6 +43,7 @@ final class ExportContents
      */
     private const AD_HOC_VIEW_PERMISSIONS = [
         'transfer_pricing_workpaper' => [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW],
+        ResearchReport::VIEW => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
         'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],
@@ -210,7 +212,7 @@ final class ExportContents
 
         return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user) && self::readsTheseBooks($export, $user)
             // Where the center is turned off for a company, what it wrote about that company is closed as well.
-            && ($export->filters['view'] !== BriefFile::VIEW || app(StrategySwitch::class)->isOnFor((int) ($export->filters['legal_entity_id'] ?? 0)))
+            && (! in_array($export->filters['view'], [BriefFile::VIEW, ResearchReport::VIEW], true) || app(StrategySwitch::class)->isOnFor((int) ($export->filters['legal_entity_id'] ?? 0)))
             && ($export->filters['view'] !== PortfolioFile::VIEW || PortfolioFile::stillOpensFor($user, (array) ($export->filters['opened_by'] ?? [])));
     }
 

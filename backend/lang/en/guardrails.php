@@ -123,6 +123,7 @@ return [
         'compliance_report' => 'Compliance report',
         'audit_findings' => 'Findings of the books audit',
         'strategy_brief' => 'Brief of the strategic center',
+        'strategy_research' => 'Findings of the research',
         'transfer_pricing_workpaper' => 'Transfer pricing file',
         'closing_package' => 'Closing package',
         'filing_document' => 'Document of a filing',

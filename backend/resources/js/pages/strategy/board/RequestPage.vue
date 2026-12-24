@@ -1,0 +1,103 @@
+<script setup>
+/*
+ * One request for a yes, in full before anybody answers it: what is asked, by whom, on which version, and what has
+ * changed under it since. The answer is bound to what was read here; if that moved, the gate refuses.
+ */
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import AlertBanner from '../../../components/AlertBanner.vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import DecisionBar from '../../../components/strategy/DecisionBar.vue';
+import FactList from '../../../components/legal/FactList.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import RecordState from '../../../components/legal/RecordState.vue';
+import RequestSummary from '../../../components/legal/RequestSummary.vue';
+import RowList from '../../../components/legal/RowList.vue';
+import SaidLines from '../../../components/strategy/SaidLines.vue';
+import StatusChip from '../../../components/StatusChip.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import { asWritten, saidIn } from '../../../lib/bilingual.js';
+import { formatDateTime } from '../../../lib/format.js';
+import { REQUEST_TONES } from '../../../lib/strategy/board.js';
+import { sentencesOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const { t, locale } = useI18n();
+const route = useRoute();
+const center = useStrategyApi();
+const word = (key, values) => t(`strategy.board.request.${key}`, values);
+const id = computed((before) => (route.name === 'strategy.request' || !before ? route.params.request : before));
+const read = useStrategyResource((ask) => ask(`/requests/${id.value}`), { also: () => id.value });
+const one = computed(() => read.data.value?.data ?? null);
+const when = (value) => (value ? formatDateTime(value, locale.value) : null);
+
+const facts = computed(() => {
+    const { requested_by: by, decided_by: decider } = one.value;
+
+    return [
+        { key: 'by', label: word('by'), value: by ? asWritten(by.name) : word('itself'), note: when(one.value.requested_at) },
+        { key: 'note', label: word('withNote'), value: one.value.request_note ? asWritten(one.value.request_note) : null },
+        { key: 'decided', label: word('decidedBy'), value: decider ? asWritten(decider.name) : null, note: when(one.value.decided_at) },
+        { key: 'answer', label: word('answer'), value: one.value.decision_note ? asWritten(one.value.decision_note) : null },
+        { key: 'expires', label: word('expires'), value: when(one.value.expires_at) },
+        { key: 'used', label: word('used'), value: when(one.value.consumed_at) },
+    ].map((fact) => ({ sentence: true, ...fact }));
+});
+/** Whoever lacks something for it is told what, in place of a button that would be refused. */
+const why = computed(() => (one.value.status !== 'pending' || one.value.may_answer ? null : one.value.why_not_yours ?? (one.value.takes ? { text: one.value.takes.en, text_ar: one.value.takes.ar } : null)));
+const since = computed(() => one.value.changed_since);
+const note = (required) => [{ key: 'note', type: 'long', label: word('noteOf'), required }];
+const acts = computed(() => [
+    ...(one.value.may_answer ? [
+        { key: 'approve', label: word('approve'), main: true, body: word('approveNote'), fields: note(false), said: word('approved') },
+        { key: 'refuse', label: word('refuse'), danger: true, body: word('refuseNote'), fields: note(true), said: word('refused') },
+    ] : []),
+    ...(one.value.may_withdraw ? [{ key: 'withdraw', label: word('withdraw'), body: word('withdrawNote'), fields: note(false), said: word('withdrawn') }] : []),
+]);
+const act = (key, body) => center.post(`/requests/${one.value.id}/${key}`, key === 'withdraw' ? body : { ...body, seen_digest: one.value.digest });
+const steps = computed(() => one.value.steps.map((step, index) => ({
+    key: index, name: t(`legal.approval.event.${step.action}`, {}, step.action), quote: step.note,
+    about: [[step.by ? asWritten(step.by) : word('itself'), when(step.at)].filter(Boolean).join(' '), ...sentencesOf(step.because ?? [], locale.value)],
+})));
+</script>
+
+<template>
+  <RecordState :resource="read" :title="word('missing')" :body="word('missingBody')">
+    <StrategyPage v-if="one" :title="saidIn(one.operation_name, locale)" :subtitle="one.title">
+      <template #actions><StatusChip :tone="REQUEST_TONES[one.status]" :label="t(`strategy.board.requests.states.${one.status}`)" /></template>
+      <template v-if="since">
+        <AlertBanner v-if="since.changed.length > 0" tone="danger" :title="word('changed')" :body="word('changedBody')" />
+        <AlertBanner v-else-if="since.cannot_be_checked.length > 0" :title="word('unchecked')" :body="word('uncheckedBody')" />
+        <AlertBanner v-else-if="since.withheld && !since.is_the_same" :title="word('changedWithheld')" />
+        <SaidLines :said="[...since.changed, ...since.cannot_be_checked]" />
+        <p v-if="since.is_the_same" class="note">{{ word('theSame') }}</p>
+      </template>
+      <CenterRegion :title="word('asked')">
+        <template v-if="one.record" #actions><OpenableLink class="way" :to="one.record.link">{{ word('toDecision') }}</OpenableLink></template>
+        <NothingYet v-if="one.withheld" :text="word('withheld')" />
+        <RequestSummary v-else :lines="one.asked ?? []" />
+      </CenterRegion>
+      <CenterRegion :title="word('answers')" :subtitle="one.may_answer ? word('yours') : null">
+        <div class="answers">
+          <SaidLines :said="why" />
+          <FactList :facts="facts" />
+          <DecisionBar :acts="acts" :act="act" @done="read.load()" />
+        </div>
+      </CenterRegion>
+      <CenterRegion :title="word('steps')">
+        <RowList :rows="steps" />
+        <FoldedPart v-if="one.digest" :label="word('digest')"><p class="note">{{ word('digestNote') }}</p><bdi class="mono digest">{{ one.digest }}</bdi></FoldedPart>
+      </CenterRegion>
+    </StrategyPage>
+  </RecordState>
+</template>
+
+<style scoped>
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.note { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.digest { font-size: 13px; overflow-wrap: anywhere; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+</style>

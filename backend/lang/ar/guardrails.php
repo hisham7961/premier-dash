@@ -116,6 +116,7 @@ return [
         'compliance_report' => 'تقرير الامتثال',
         'audit_findings' => 'نتائج تدقيق الدفاتر',
         'strategy_brief' => 'موجز المركز الاستراتيجي',
+        'strategy_research' => 'نتائج البحث',
         'transfer_pricing_workpaper' => 'ملف تسعير المعاملات',
         'closing_package' => 'حزمة الإغلاق',
         'filing_document' => 'مستند من إقرار',

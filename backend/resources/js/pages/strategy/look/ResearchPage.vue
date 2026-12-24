@@ -10,6 +10,7 @@ import FilterBar from '../../../components/legal/FilterBar.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResearchAsk from '../../../components/strategy/look/ResearchAsk.vue';
+import ResearchReport from '../../../components/strategy/board/ResearchReport.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import SearchesThatLeft from '../../../components/strategy/look/SearchesThatLeft.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -57,6 +58,7 @@ const rows = computed(() => runs.rows.value.map((run) => ({
     <template #actions>
       <OpenableLink class="way" to="/strategy/finds">{{ t('strategy.look.pages.finds') }}</OpenableLink>
       <OpenableLink class="way" to="/strategy/exclusions">{{ t('strategy.look.pages.exclusions') }}</OpenableLink>
+      <ResearchReport />
     </template>
 
     <CenterRegion :title="word('ready')" :subtitle="word('readySubtitle')" :resource="known">

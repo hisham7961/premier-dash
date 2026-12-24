@@ -18,6 +18,7 @@ use App\Domain\Strategy\Watching\HowItStands;
 use App\Domain\Strategy\Watching\WatchesByItself;
 use App\Domain\Strategy\Watching\Watchlists;
 use App\Domain\Strategy\Watching\WatchVisits;
+use App\Http\Support\LookView;
 use App\Models\LegalEntity;
 use App\Models\Notification;
 use App\Models\StrategyWatchChange;
@@ -156,6 +157,23 @@ final class WatchingTest extends TestCase
         $this->assertSame([['new_find', 1]], array_map(static fn (StrategyWatchChange $one): array => [$one->kind, $one->how_many], $unread));
         $this->assertStringContainsString('news.example.test/gone', json_encode([$unread[0]->names, ChangeInASentence::of($unread[0])], JSON_UNESCAPED_SLASHES));
         $this->assertSame([], $item->refresh()->now['waiting'] ?? []);
+    }
+
+    #[Test]
+    public function a_followed_word_shows_the_addresses_of_its_pages_and_how_many_are_kept_beside_what_the_last_search_found(): void
+    {
+        $all = array_map(static fn (int $at): string => "https://news.example.test/{$at}", range(1, 35));
+        $this->searchFinds(['cosmetics' => $all]);
+        $item = $this->follow(['kind' => 'word', 'name' => 'Cosmetics', 'words' => 'cosmetics', 'country' => 'KW']);
+        $this->visit($item);
+        $this->travel(3)->days();
+        $this->searchFinds(['cosmetics' => array_slice($all, 0, 2)]);
+        $this->visit($item);
+
+        $now = LookView::value($item->refresh(), $item->now);
+        $this->assertSame([2, 35], [$now['found'], $now['known']]);
+        $this->assertCount(30, array_unique($now['pages']));
+        $this->assertSame([], array_diff($now['pages'], $all));
     }
 
     #[Test]
