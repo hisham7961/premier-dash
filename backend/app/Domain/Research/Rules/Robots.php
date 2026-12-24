@@ -18,7 +18,7 @@ final readonly class Robots
      * @param  list<array{allows: bool, path: string}>  $lines
      * @param  list<string>  $siteMaps
      */
-    private function __construct(private array $lines, public ?int $secondsBetween, public array $siteMaps) {}
+    private function __construct(public array $lines, public ?int $secondsBetween, public array $siteMaps) {}
 
     public static function of(string $text, string $reader): self
     {

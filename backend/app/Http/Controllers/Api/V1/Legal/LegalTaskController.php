@@ -264,54 +264,51 @@ class LegalTaskController extends Controller
         $paper = isset($validated['completion_document_id']) ? (int) $validated['completion_document_id'] : null;
         // Nobody shows something with a paper they could not open themselves.
         $problems = $paper === null || $this->papers->opens($paper) ? [] : ['unknown:completion_document'];
-        $current = $subject;
-        $before = $this->trail->of($subject);
 
-        if ($problems === [] && ($validated['state'] ?? null) !== null) {
-            [$moved, $stateProblems] = $this->board->move(
-                $current,
-                (string) $validated['state'],
-                $request->user(),
-                $validated['reason'] ?? null,
-                array_filter([
-                    'note' => $validated['completion_note'] ?? null,
-                    'document_id' => $paper,
-                ], static fn (mixed $given): bool => $given !== null),
-            );
-            $problems = [...$problems, ...$stateProblems];
-            $current = $moved instanceof Task ? $moved : $current;
-        }
+        if ($problems === []) {
+            // The day and the progress before the state: finished work takes neither.
+            $problems = $this->board->together($subject, function (Task $held) use ($validated, $paper, $request): array {
+                $before = $this->trail->of($held);
+                $problems = [];
 
-        if ($problems === [] && (($validated['progress_percent'] ?? null) !== null || ($validated['progress_note'] ?? null) !== null)) {
-            [$progressed, $progressProblems] = $this->board->recordProgress(
-                $current,
-                $validated['progress_percent'] ?? null,
-                $validated['progress_note'] ?? null,
-            );
-            $problems = [...$problems, ...$progressProblems];
-            $current = $progressed instanceof Task ? $progressed : $current;
-        }
+                if (($validated['target_on'] ?? null) !== null || ($validated['clear_target'] ?? false)) {
+                    [, $problems] = $this->board->setTarget($held, ($validated['clear_target'] ?? false) ? null : (string) $validated['target_on']);
+                }
 
-        if ($problems === [] && (($validated['target_on'] ?? null) !== null || ($validated['clear_target'] ?? false))) {
-            [$targeted, $targetProblems] = $this->board->setTarget(
-                $current,
-                ($validated['clear_target'] ?? false) ? null : (string) $validated['target_on'],
-            );
-            $problems = [...$problems, ...$targetProblems];
-            $current = $targeted instanceof Task ? $targeted : $current;
+                if ($problems === [] && (($validated['progress_percent'] ?? null) !== null || ($validated['progress_note'] ?? null) !== null)) {
+                    [, $problems] = $this->board->recordProgress($held, $validated['progress_percent'] ?? null, $validated['progress_note'] ?? null);
+                }
+
+                if ($problems === [] && ($validated['state'] ?? null) !== null) {
+                    [, $problems] = $this->board->move(
+                        $held,
+                        (string) $validated['state'],
+                        $request->user(),
+                        $validated['reason'] ?? null,
+                        array_filter([
+                            'note' => $validated['completion_note'] ?? null,
+                            'document_id' => $paper,
+                        ], static fn (mixed $given): bool => $given !== null),
+                    );
+                }
+
+                if ($problems === []) {
+                    $this->trail->changed($held, $before, $request->user());
+                }
+
+                return $problems;
+            });
         }
 
         if ($problems !== []) {
             return response()->json([
                 'message' => __('legal.task_rejected'),
                 'problems' => $problems,
-                'data' => $this->presentTo($request, $current->fresh() ?? $current),
+                'data' => $this->presentTo($request, $subject->fresh() ?? $subject),
             ], 422);
         }
 
-        $this->trail->changed($current, $before, $request->user());
-
-        return response()->json(['data' => $this->presentTo($request, $current->fresh() ?? $current)]);
+        return response()->json(['data' => $this->presentTo($request, $subject->fresh() ?? $subject)]);
     }
 
     /** Assign a task, recording who assigned it. */

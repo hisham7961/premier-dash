@@ -33,6 +33,12 @@ final class SchemaFacts
 
     private const MOST_OFFERS = 100;
 
+    /** What makes a price one of a member, of a month or of a part. */
+    private const PART_OF_A_PRICE = ['validForMemberTier', 'priceComponentType', 'billingDuration', 'billingIncrement', 'billingStart', 'leaseLength'];
+
+    /** One piece, by the codes for units and in words. */
+    private const PIECE = '/^(?:C62|H87|EA|PCE|NAR|one|each|items?|pieces?|pcs?|units?|قطعة|حبة|وحدة)$/iu';
+
     public bool $isFree = true;
 
     public ?string $publishedOn = null;
@@ -110,18 +116,18 @@ final class SchemaFacts
 
         $currency = $offer['priceCurrency'] ?? null;
         $more = ['happenedOn' => Facts::day($offer['validFrom'] ?? null), 'validUntil' => Facts::day($offer['priceValidUntil'] ?? $offer['validThrough'] ?? null), 'place' => self::place($offer['eligibleRegion'] ?? $offer['areaServed'] ?? null)];
-        $prices = ['price' => $offer['price'] ?? null, 'low_price' => $offer['lowPrice'] ?? null, 'high_price' => $offer['highPrice'] ?? null];
+        // A price for a member, for ten, by the kilo, by the month or in parts is not the price of one.
+        $prices = ! self::isForOne($offer) ? [] : ['price' => $offer['price'] ?? null, 'low_price' => $offer['lowPrice'] ?? null, 'high_price' => $offer['highPrice'] ?? null];
         $isFreeAtTimes = $about === 'app';
 
         foreach ($prices as $attribute => $price) {
             $this->price($item, $about, $name, $attribute, $price, $currency, $isFreeAtTimes, $more);
         }
 
-        foreach (array_slice(self::listed($offer['priceSpecification'] ?? null), 0, 10) as $one) {
+        foreach (array_slice(self::isForOne($offer) ? self::listed($offer['priceSpecification'] ?? null) : [], 0, 10) as $one) {
             $isBefore = preg_match('/(?:ListPrice|StrikethroughPrice|SRP|MSRP)$/i', (string) (is_string($one['priceType'] ?? null) ? $one['priceType'] : '')) === 1;
 
-            // A price for a member, for ten or by the kilo is not the price of one.
-            if (! isset($one['validForMemberTier']) && ! isset($one['referenceQuantity']) && ! isset($one['eligibleQuantity'])) {
+            if (self::isForOne($one)) {
                 $this->price($item, $about, $name, $isBefore ? 'list_price' : 'price', $one['price'] ?? null, $one['priceCurrency'] ?? $currency, $isFreeAtTimes, $more);
             }
         }
@@ -130,6 +136,34 @@ final class SchemaFacts
         $this->facts->say($item, $about, $name, 'availability', self::word($offer['availability'] ?? null, self::AVAILABLE), $this->method, ['place' => $more['place']]);
         $this->facts->say($item, $about, $name, 'condition', self::word($offer['itemCondition'] ?? null, self::CONDITION), $this->method);
         $this->facts->say($item, $about, $name, 'seller', self::text($offer['seller'] ?? null), $this->method);
+    }
+
+    /**
+     * Whether a price buys one whole thing, for anybody and at once.
+     *
+     * @param  array<string, mixed>  $said  an offer, or one of its prices
+     */
+    private static function isForOne(array $said): bool
+    {
+        return ! array_any(self::PART_OF_A_PRICE, static fn (string $one): bool => isset($said[$one]))
+            && preg_match('/(?:LeaseOut|Rent\w*)$/i', is_string($said['businessFunction'] ?? null) ? $said['businessFunction'] : '') !== 1
+            && self::isOnePiece($said) && self::isOneOfThem($said['referenceQuantity'] ?? null) && self::isOneOfThem($said['eligibleQuantity'] ?? null);
+    }
+
+    /** @param  array<string, mixed>  $said */
+    private static function isOnePiece(array $said): bool
+    {
+        return array_all(['unitCode', 'unitText'], static fn (string $one): bool => ! isset($said[$one]) || $said[$one] === ''
+            || (is_string($said[$one]) && preg_match(self::PIECE, trim($said[$one])) === 1));
+    }
+
+    /** From one piece on is a price of one; from ten on is none. */
+    private static function isOneOfThem(mixed $quantity): bool
+    {
+        $said = self::first($quantity) ?? (is_scalar($quantity) ? ['value' => $quantity] : []);
+        $many = $said['value'] ?? $said['minValue'] ?? null;
+
+        return $quantity === null || (is_numeric($many) && (float) $many === 1.0 && self::isOnePiece($said));
     }
 
     /** @param  array<string, mixed>  $more */

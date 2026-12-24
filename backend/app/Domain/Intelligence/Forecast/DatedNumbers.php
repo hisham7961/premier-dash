@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Forecast;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Intelligence\ExactNumber;
 use App\Domain\Intelligence\Grain;
 use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
@@ -51,7 +51,7 @@ final class DatedNumbers
 
         foreach ($numbers as $number) {
             $on = self::day($number['on'] ?? null);
-            $value = self::value($number['value'] ?? null);
+            $value = ExactNumber::of($number['value'] ?? null);
             $why = match (true) {
                 $on === null => 'no_day',
                 $value === null => 'no_value',
@@ -113,27 +113,12 @@ final class DatedNumbers
 
     private static function day(mixed $on): ?CarbonImmutable
     {
-        if (! is_string($on) || preg_match('/^\d{4}-\d{2}-\d{2}/', $on) !== 1) {
+        // The thirty-first of a month that has thirty is no day, and not the first of the next one.
+        if (! is_string($on) || preg_match('/^(\d{4})-(\d{2})-(\d{2})(?!\d)/', $on, $part) !== 1
+            || ! checkdate((int) $part[2], (int) $part[3], (int) $part[1])) {
             return null;
         }
 
-        try {
-            return CarbonImmutable::createFromFormat('!Y-m-d', substr($on, 0, 10), BusinessTime::zone()) ?: null;
-        } catch (\Throwable) {
-            return null;
-        }
-    }
-
-    private static function value(mixed $value): ?BigDecimal
-    {
-        if (! is_string($value) && ! is_int($value)) {
-            return null;
-        }
-
-        try {
-            return BigDecimal::of($value);
-        } catch (MathException) {
-            return null;
-        }
+        return CarbonImmutable::createFromFormat('!Y-m-d', substr($on, 0, 10), BusinessTime::zone()) ?: null;
     }
 }

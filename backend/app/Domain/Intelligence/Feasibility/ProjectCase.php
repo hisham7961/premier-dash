@@ -19,7 +19,7 @@ use JsonSerializable;
  *
  * - **contribution**: sales less what varies with them.
  * - **result before write-off**: contribution less fixed costs. **profit**: that, less the outlay as it wears
- *   out, and with what is still got for it at the end.
+ *   out, less what had not worn out of whatever is sold, and with what is got for it.
  * - **net cash**: everything in less everything out, within the months of the plan.
  * - **lowest cash**: the least that has come together at the end of any month, from nought. It is what the
  *   project needs from somewhere else.
@@ -28,6 +28,8 @@ use JsonSerializable;
  *   the last month the money is taken to come evenly.
  * - **return on investment**: net cash in per cent of the outlay and the most that was tied up beside it.
  * - **NPV** and **IRR**: {@see RateOfReturn}.
+ *
+ * Whatever is worked out from the cash of the plan says how much of it moves only after the last month.
  */
 final class ProjectCase implements JsonSerializable
 {
@@ -44,6 +46,8 @@ final class ProjectCase implements JsonSerializable
         public readonly Metric $fixedCost,
         public readonly Metric $resultBeforeWriteOff,
         public readonly Metric $writtenOff,
+        /** What had not worn out of an outlay when it was sold. */
+        public readonly Metric $leftWithTheSale,
         public readonly Metric $profit,
         public readonly Metric $outlay,
         public readonly Metric $workingCapital,
@@ -82,9 +86,10 @@ final class ProjectCase implements JsonSerializable
         }
 
         $worn = $side('worn', LineKind::OUTLAY)->within($last);
+        $left = $side('left', LineKind::OUTLAY)->within($last);
         $contribution = $owed[LineKind::REVENUE]->minus($owed[LineKind::VARIABLE_COST]);
         $result = $contribution->minus($owed[LineKind::FIXED_COST]);
-        $profit = $result->minus($worn)->plus($owed[LineKind::RESIDUAL]);
+        $profit = $result->minus($worn)->minus($left)->plus($owed[LineKind::RESIDUAL]);
         $moves = new MonthlyAmounts;
         $accrued = new MonthlyAmounts;
 
@@ -104,28 +109,30 @@ final class ProjectCase implements JsonSerializable
             $flows[$month] = $moves->known($month);
         }
 
+        $after = $sum($accrued->minus($moves));
+        $within = static fn (Metric $figure): Metric => PlanWords::within($figure, $after);
         $unknownCash = $moves->isComplete() ? null : PlanWords::unknown($plan, $moves->unknown());
 
         return new self(
             $case,
-            ! $whole ? [] : self::months($plan, $owed, $worn, $contribution, $result, $profit, $moves, $sofar),
+            ! $whole ? [] : self::months($plan, $owed, $worn, $left, $contribution, $result, $profit, $moves, $sofar),
             $sum($owed[LineKind::REVENUE]), $sum($owed[LineKind::VARIABLE_COST]), $sum($contribution),
             self::margin($owed[LineKind::REVENUE], $contribution, $sum($contribution), $estimated),
-            $sum($owed[LineKind::FIXED_COST]), $sum($result), $sum($worn), $sum($profit),
+            $sum($owed[LineKind::FIXED_COST]), $sum($result), $sum($worn), $sum($left), $sum($profit),
             $sum($owed[LineKind::OUTLAY]), $sum($owed[LineKind::WORKING_CAPITAL]), $sum($owed[LineKind::RESIDUAL]),
-            $sum($moves), $sum($accrued->minus($moves)),
-            $unknownCash ?? self::lowest($plan, $sofar, $estimated),
+            $within($sum($moves)), $after,
+            $unknownCash ?? $within(self::lowest($plan, $sofar, $estimated)),
             self::breakEvenMonth($plan, $owed[LineKind::REVENUE], $result, $estimated),
             self::breakEvenRevenue($plan, $owed, $contribution, $result, $estimated),
-            $unknownCash ?? self::paybackOf($plan, $moves, $sofar, $estimated),
-            $unknownCash ?? self::returnOf($cash, $moves, $last, $estimated),
-            $unknownCash ?? self::presentValue($plan, $flows, $estimated),
-            $whole ? ($unknownCash ?? self::rateOf($flows, $estimated)) : PlanWords::missing('no_rate_within_reason'),
+            $unknownCash ?? $within(self::paybackOf($plan, $moves, $sofar, $estimated)),
+            $unknownCash ?? $within(self::returnOf($cash, $moves, $last, $estimated)),
+            $unknownCash ?? $within(self::presentValue($plan, $flows, $estimated)),
+            $whole ? ($unknownCash ?? $within(self::rateOf($flows, $estimated))) : PlanWords::missing('no_rate_within_reason'),
         );
     }
 
     /**
-     * What stands between the profit and the cash of the plan. The five add up to the net cash.
+     * What stands between the profit and the cash of the plan. They add up to the net cash.
      *
      * @return array<string, Metric>
      */
@@ -134,6 +141,7 @@ final class ProjectCase implements JsonSerializable
         return [
             'profit' => $this->profit,
             'written_off' => $this->writtenOff,
+            'left_with_the_sale' => $this->leftWithTheSale,
             'outlay' => self::turned($this->outlay),
             'working_capital' => self::turned($this->workingCapital),
             'paid_after_the_plan' => self::turned($this->paidAfterThePlan),
@@ -147,7 +155,7 @@ final class ProjectCase implements JsonSerializable
             'revenue' => $this->revenue, 'variable_cost' => $this->variableCost, 'contribution' => $this->contribution,
             'contribution_margin' => $this->contributionMargin, 'fixed_cost' => $this->fixedCost,
             'result_before_write_off' => $this->resultBeforeWriteOff, 'written_off' => $this->writtenOff,
-            'profit' => $this->profit, 'outlay' => $this->outlay, 'working_capital' => $this->workingCapital,
+            'left_with_the_sale' => $this->leftWithTheSale, 'profit' => $this->profit, 'outlay' => $this->outlay, 'working_capital' => $this->workingCapital,
             'residual' => $this->residual, 'net_cash' => $this->netCash, 'paid_after_the_plan' => $this->paidAfterThePlan,
             'lowest_cash' => $this->lowestCash, 'break_even_month' => $this->breakEvenMonth,
             'break_even_revenue' => $this->breakEvenRevenue, 'payback_months' => $this->payback,
@@ -171,14 +179,14 @@ final class ProjectCase implements JsonSerializable
      * @return list<array<string, mixed>>
      */
     private static function months(
-        ProjectPlan $plan, array $owed, MonthlyAmounts $worn, MonthlyAmounts $contribution, MonthlyAmounts $result,
+        ProjectPlan $plan, array $owed, MonthlyAmounts $worn, MonthlyAmounts $left, MonthlyAmounts $contribution, MonthlyAmounts $result,
         MonthlyAmounts $profit, MonthlyAmounts $moves, MonthlyAmounts $sofar,
     ): array {
         $places = CurrencyPrecision::for($plan->currency);
         $rows = [];
         $columns = [
             ...$owed, 'contribution' => $contribution, 'result_before_write_off' => $result, 'written_off' => $worn,
-            'profit' => $profit, 'cash' => $moves, 'cash_so_far' => $sofar,
+            'left_with_the_sale' => $left, 'profit' => $profit, 'cash' => $moves, 'cash_so_far' => $sofar,
         ];
 
         for ($month = 0; $month <= $plan->months; $month++) {

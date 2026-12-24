@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Research;
 
+use App\Domain\Research\Allowance;
+use App\Domain\Research\BoundedAllowance;
 use App\Domain\Research\Extraction\Extracted;
 use App\Domain\Research\Observation;
 use App\Domain\Research\Observations;
 use App\Domain\Research\PageRead;
+use App\Domain\Research\PageReader;
+use App\Domain\Research\PageRequest;
 use App\Domain\Research\Rules\KillSwitch;
 use App\Domain\Research\Rules\Robots;
 use App\Domain\Research\Why;
@@ -311,6 +315,52 @@ final class HostilePageTest extends TestCase
 
         self::assertStringNotContainsString('Unseen', (string) $version?->wording);
         self::assertLessThan(8, microtime(true) - $began);
+    }
+
+    /** @return iterable<string, array{string, string, list<string>}> */
+    public static function thingsInsideThings(): iterable
+    {
+        $thing = '<div itemscope itemtype="https://schema.org/Product">';
+        yield 'things' => ['text/html', str_repeat($thing, 200).str_repeat('<b itemprop=name>x</b>', 15_000), []];
+        yield 'more things than are read' => ['text/html', str_repeat($thing.'<b itemprop=name>x</b></div>', 5_000), [Extracted::NOT_ALL_READ]];
+        yield 'entries of a feed' => ['application/xml', '<feed>'.str_repeat('<entry>', 200).str_repeat('<b>x</b>', 200_000).str_repeat('</entry>', 200).'</feed>', []];
+    }
+
+    /** @param  list<string>  $signs */
+    #[Test]
+    #[DataProvider('thingsInsideThings')]
+    public function things_inside_things_are_gone_through_once(string $type, string $body, array $signs): void
+    {
+        $this->web(['busy.example.test/' => ['headers' => ['Content-Type' => $type], 'body' => $body]]);
+        $began = microtime(true);
+
+        $read = $this->readPage('https://busy.example.test/');
+
+        self::assertSame([PageRead::READ, $signs], [$read->state, array_values(array_diff((array) $read->version?->signs, [Extracted::CUT_SHORT]))]);
+        self::assertLessThan(8, microtime(true) - $began);
+    }
+
+    #[Test]
+    public function the_time_it_takes_to_read_a_page_is_taken_from_the_allowance(): void
+    {
+        $this->web(['busy.example.test/' => ['body' => '<table>'.str_repeat('<tr><td>a<td>12 AED', 160_000).'</table>']]);
+        $allowance = new BoundedAllowance([Allowance::PAGES => 1, Allowance::BYTES => 5_000_000, Allowance::SECONDS => 300]);
+        $began = microtime(true);
+
+        app(PageReader::class)->read(new PageRequest('https://busy.example.test/', 'market'), $allowance);
+
+        self::assertEqualsWithDelta(microtime(true) - $began, $allowance->taken(Allowance::SECONDS), 2);
+    }
+
+    #[Test]
+    public function a_number_that_no_price_has_is_left_out_and_the_rest_of_the_page_is_read(): void
+    {
+        foreach (['1e25', '-5', '1e999', '"1000000000000000000000000"'] as $n => $price) {
+            $this->web(["shop.example.test/{$n}" => ['body' => '<script type="application/ld+json">{"@type":"Product","name":"Lamp","offers":{"@type":"Offer","price":'.$price.',"priceCurrency":"AED"}}</script><table><tr><th>Lamp</th><td>'.str_repeat('9', 30).' AED</td></tr></table><main>'.self::WORDS.'</main>']]);
+            $read = $this->readPage("https://shop.example.test/{$n}");
+
+            self::assertSame([PageRead::READ, 'Lamp', 0], [$read->state, $read->version?->observations()->where('attribute', 'name')->value('said'), $read->version?->observations()->whereNotNull('number')->count()], $price);
+        }
     }
 
     #[Test]

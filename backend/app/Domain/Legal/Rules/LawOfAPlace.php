@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\JurisdictionRegistry;
 use App\Domain\Support\ReadOnce;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
@@ -43,6 +44,25 @@ final class LawOfAPlace
             'up from '.$jurisdictionId,
             static fn (): array => Jurisdiction::query()->find($jurisdictionId)?->lineage() ?? [],
         );
+    }
+
+    /**
+     * Whether somebody approved a pack for this place or for what it is part of, up to its country. A bloc of
+     * countries does not speak for one of them: its customs say nothing of whether anybody read the country's law.
+     */
+    public function covers(int $jurisdictionId, string $date): bool
+    {
+        foreach (self::upFrom($jurisdictionId) as $one) {
+            if ((int) $one->id !== $jurisdictionId && $one->level === JurisdictionRegistry::BLOC) {
+                continue;
+            }
+
+            if ($this->rules->covers((int) $one->id, $date)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

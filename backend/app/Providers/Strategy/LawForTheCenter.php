@@ -15,10 +15,8 @@ use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Expansion\ExpansionReading;
 use App\Domain\Legal\Industries\BusinessScope;
 use App\Domain\Legal\RecordPage;
-use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Workspace\LawReading;
 use App\Domain\Strategy\Ports\LegalReference;
@@ -38,7 +36,9 @@ use App\Providers\Legal\TaxesOwedOnRecord;
  *
  * Read from its records and never concluded here: the reviewed research on the place, the approved rules in
  * force there, and how the company stands under them. Nothing on record is told as nothing on record, and a
- * country without an approved pack of rules is one nobody has researched, whatever else is known of it.
+ * country without an approved pack of rules of its own is one nobody has researched, whatever else is known
+ * of it: what the bloc above it has approved is told, and does not stand for the country. What somebody read
+ * is told with the day it was read on. No age is set here at which it stops counting.
  */
 final readonly class LawForTheCenter implements ReadsTheLaw
 {
@@ -58,7 +58,6 @@ final readonly class LawForTheCenter implements ReadsTheLaw
         private CapabilityStates $parts,
         private ExpansionReading $research,
         private LawReading $law,
-        private RulesInForce $rules,
         private ThresholdPosition $limits,
         private TaxesOwedOnRecord $taxes,
         private BetweenTwoCompanies $dealings,
@@ -90,6 +89,12 @@ final readonly class LawForTheCenter implements ReadsTheLaw
 
         $found = new FoundInTheLaw;
         $this->researched($found, $company, $place, $activity, $reader);
+        $current = max(1, (int) config('premier.legal.research_current_days'));
+
+        if ($old = $found->oldestBefore($this->clock->date($company)->subDays($current)->toDateString())) {
+            $found->condition(Said::of('strategy_bridges.law.read_long_ago', ['day' => $old, 'days' => (string) $current]), open: true);
+        }
+
         $isCovered = $this->ruled($found, $place, $on);
         $this->ownPosition($found, $company, $place, $reader);
 
@@ -127,7 +132,8 @@ final readonly class LawForTheCenter implements ReadsTheLaw
         foreach ($told['research'] as $row) {
             $about = ['en' => (string) $row['about'], 'ar' => (string) $row['about_ar']];
             $outcome = $row['about'] === $isAboutActivities && $activities !== [] ? $row['for_this_study']['outcome'] ?? $row['outcome'] : $row['outcome'];
-            $with = ['about' => $about, 'text' => self::said($row)];
+            $with = ['about' => $about, 'text' => self::said($row), 'day' => (string) $row['as_of']];
+            $found->restsOn((string) $row['as_of']);
             $sources[] = (int) ($row['legal_source_version_id'] ?? 0);
 
             match ($outcome) {
@@ -135,18 +141,18 @@ final readonly class LawForTheCenter implements ReadsTheLaw
                 ExpansionDimension::CAPPED => $row['cap_percent'] === null
                     ? $found->condition(Said::of('strategy_bridges.law.depends', $with), open: true)
                     : $found->condition(Said::of('strategy_bridges.law.capped', [...$with, 'percent' => (string) $row['cap_percent']])),
-                ExpansionDimension::UNKNOWN => $found->condition(Said::of('strategy_bridges.law.open', ['about' => $about]), open: true),
+                ExpansionDimension::UNKNOWN => $found->condition(Said::of('strategy_bridges.law.open', ['about' => $about, 'day' => $with['day']]), open: true),
                 default => $with['text']['en'] === '' || $outcome === ExpansionDimension::PERMITTED && $row['holds_where'] === []
                     ? null : $found->condition(Said::of('strategy_bridges.law.asked', $with)),
             };
 
             foreach ($row['potential_risks'] ?? [] as $risk) {
                 $text = ['en' => (string) $risk['statement'], 'ar' => (string) $risk['statement_ar']];
-                $found->condition(Said::of('strategy_bridges.law.risk', ['text' => $text]));
+                $found->condition(Said::of('strategy_bridges.law.risk', ['text' => $text, 'day' => $with['day']]));
             }
 
             if ($row['cost'] instanceof Metric) {
-                $found->cost(Said::of('strategy_bridges.as_said', ['text' => $about]), $row['cost'], Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
+                $found->cost(Said::of('strategy_bridges.law.cost', ['about' => $about, 'day' => $with['day']]), $row['cost'], Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
             }
         }
 
@@ -169,20 +175,20 @@ final readonly class LawForTheCenter implements ReadsTheLaw
         }
     }
 
-    /** The approved rules in force there. False where nobody has approved any for the day. */
+    /**
+     * The approved rules in force there, with those of what it is part of. False where nobody has approved any
+     * of the country itself for the day.
+     */
     private function ruled(FoundInTheLaw $found, Jurisdiction $place, string $on): bool
     {
-        $isCovered = false;
-
-        foreach (LawOfAPlace::reaching((int) $place->id) as $id) {
-            $isCovered = $isCovered || $this->rules->covers($id, $on);
-        }
-
-        if (! $isCovered) {
-            return false;
-        }
-
         $read = $this->law->on($place, $on, self::ASKED);
+
+        if (! $read['covered'] && $read['rules'] !== []) {
+            $found->condition(Said::of('strategy_bridges.law.only_above', [
+                'place' => ['en' => $place->displayName('en'), 'ar' => $place->displayName('ar')],
+            ]), open: true);
+        }
+
         $rows = $read['rules'];
         usort($rows, static fn (array $a, array $b): int => array_search($a['rule']->kind, self::ASKED, true) <=> array_search($b['rule']->kind, self::ASKED, true));
 
@@ -206,7 +212,7 @@ final readonly class LawForTheCenter implements ReadsTheLaw
             ]), open: true);
         }
 
-        return true;
+        return $read['covered'];
     }
 
     /** How the company stands there today: what is late, which limits it has passed, what tax it owes. */

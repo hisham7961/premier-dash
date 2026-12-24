@@ -8,7 +8,8 @@ namespace App\Domain\Intelligence\Feasibility;
  * What a line of a project's plan is, which decides whether it reaches profit, cash or both.
  *
  * An outlay is cash on the day it is paid and a cost only as it wears out; working capital is cash that
- * is tied up and never a cost; the residual value is what the outlay still brings when it is sold.
+ * is tied up and never a cost; the residual value is what an outlay still brings when it is sold, and what
+ * that outlay had not worn out by then leaves the books with it as a cost.
  */
 final class LineKind
 {

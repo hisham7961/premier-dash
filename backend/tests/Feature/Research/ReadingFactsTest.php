@@ -38,6 +38,9 @@ final class ReadingFactsTest extends TestCase
             'no such currency' => ['12.5', 'ZZQ', null],
             'nought of a product' => ['0.00', 'KWD', null],
             'less than nothing' => ['-5', 'KWD', null],
+            'less than nothing, as a number' => [-5, 'KWD', null],
+            'more than there is' => [1e25, 'KWD', null],
+            'as much as a number can say' => [INF, 'KWD', null],
             'words' => ['on request', 'KWD', null],
             'a span' => ['10 - 20', 'KWD', null],
         ];
@@ -175,6 +178,49 @@ final class ReadingFactsTest extends TestCase
 
         self::assertSame([[], [], [Observation::FAR_FROM_BEFORE]], $doubts);
         self::assertSame(3, ResearchPageVersion::query()->count());
+    }
+
+    /** @return iterable<string, array{string, list<string>}> an offer, and the prices of one that stand in it */
+    public static function offersAndTheirPrices(): iterable
+    {
+        $price = static fn (string $more): string => '{"@type":"Offer","priceSpecification":{"@type":"UnitPriceSpecification","price":"10.00","priceCurrency":"AED"'.$more.'}}';
+        yield 'a part paid each month' => [$price(',"priceComponentType":"https://schema.org/Installment","billingDuration":24,"billingIncrement":1,"unitCode":"MON"'), []];
+        yield 'what is paid first' => [$price(',"priceComponentType":"https://schema.org/Downpayment"'), []];
+        yield 'by the month' => [$price(',"billingDuration":"P1M"'), []];
+        yield 'by the kilo' => [$price(',"unitCode":"KGM"'), []];
+        yield 'by the metre, in words' => [$price(',"unitText":"metre"'), []];
+        yield 'for each hundred grams' => [$price(',"referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"HGM"}'), []];
+        yield 'from ten on' => [$price(',"eligibleQuantity":{"@type":"QuantitativeValue","minValue":10}'), []];
+        yield 'to borrow it' => ['{"@type":"Offer","businessFunction":"http://purl.org/goodrelations/v1#LeaseOut","price":"10.00","priceCurrency":"AED"}', []];
+        yield 'for members' => ['{"@type":"Offer","validForMemberTier":{"@type":"MemberProgramTier"},"price":"10.00","priceCurrency":"AED"}', []];
+        yield 'for one' => [$price(''), ['10.00']];
+        yield 'for one piece' => [$price(',"unitCode":"C62"'), ['10.00']];
+        yield 'from one on' => [$price(',"eligibleQuantity":{"@type":"QuantitativeValue","minValue":1}'), ['10.00']];
+        yield 'to buy it' => ['{"@type":"Offer","businessFunction":"http://purl.org/goodrelations/v1#Sell","price":"10.00","priceCurrency":"AED"}', ['10.00']];
+    }
+
+    /** @param  list<string>  $prices */
+    #[Test]
+    #[DataProvider('offersAndTheirPrices')]
+    public function only_what_one_whole_thing_costs_is_its_price(string $offer, array $prices): void
+    {
+        $this->web(['shop.example.test/phone' => ['body' => '<script type="application/ld+json">{"@type":"Product","name":"Phone","offers":'.$offer.'}</script><main>'.str_repeat('A telephone for the desk. ', 10).'</main>']]);
+
+        self::assertSame($prices, $this->readPage('https://shop.example.test/phone')->version?->observations()->whereIn('attribute', ['price', 'list_price', 'low_price'])->pluck('number')
+            ->map(static fn (mixed $one): string => number_format((float) $one, 2, '.', ''))->all());
+    }
+
+    #[Test]
+    public function the_day_an_entry_was_edited_is_not_the_day_it_was_published(): void
+    {
+        $this->web(['shop.example.test/feed' => ['headers' => ['Content-Type' => 'application/atom+xml'], 'body' => '<feed xmlns="http://www.w3.org/2005/Atom"><title>Notices</title><entry><title>Rule on lamps</title><updated>2026-12-20T08:00:00Z</updated><link href="https://shop.example.test/a"/></entry></feed>']]);
+
+        $version = $this->readPage('https://shop.example.test/feed')->version;
+        self::assertNotNull($version);
+
+        self::assertSame([['title', 'Rule on lamps', null], ['modified', '2026-12-20', null], ['address', 'https://shop.example.test/a', null]],
+            array_map(static fn (Observation $one): array => [$one->kind, $one->value, $one->publishedOn], app(Observations::class)->of($version)));
+        self::assertSame([null, '2026-12-20', '2026-12-20'], [$version->published_on, $version->modified_on?->toDateString(), $version->links[0]['on']], 'it still says which entry is the newest');
     }
 
     /** @return list<Observation> */

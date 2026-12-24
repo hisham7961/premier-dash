@@ -125,6 +125,22 @@ class ProjectFeasibilityTest extends TestCase
     }
 
     #[Test]
+    public function two_rates_closer_together_than_a_step_of_the_search_are_both_found(): void
+    {
+        // 1.099 + 1.101 = 2.2 and 1.099 x 1.101 = 1.209999: worth nothing at 9.9% and at 10.1%.
+        $rates = fn (string $clearing): array => $this->work(24, [
+            ['key' => 'out', 'kind' => 'outlay', 'basis' => 'assumed', 'amounts' => [0 => '10000']],
+            ['key' => 'in', 'kind' => 'revenue', 'basis' => 'assumed', 'amounts' => [12 => '22000']],
+            ['key' => 'clearing', 'kind' => 'fixed_cost', 'basis' => 'assumed', 'amounts' => [24 => $clearing]],
+        ])->base()->irr->meta['rates'];
+
+        $this->assertSame(['9.90', '10.10'], $rates('12099.99'));
+        // 1.1 twice: the value touches nought at one rate. With one unit more to pay it never reaches it.
+        $this->assertSame(['10.00'], $rates('12100'));
+        $this->assertSame([], $rates('12101'));
+    }
+
+    #[Test]
     public function two_changes_of_sign_may_leave_no_rate_at_all(): void
     {
         // 1,000 - 1,000/x + 1,000/x²: its discriminant is below nought.
@@ -169,7 +185,8 @@ class ProjectFeasibilityTest extends TestCase
         $this->assertSame('60.00', $base->contributionMargin->decimal());    // 300 of 500
         $this->assertSame('1500.00', $base->resultBeforeWriteOff->decimal()); // less 6 x 50
         $this->assertSame('600.00', $base->writtenOff->decimal());           // six tenths of 1,000
-        $this->assertSame('1000.00', $base->profit->decimal());              // 1,500 - 600 + 100
+        $this->assertSame('400.00', $base->leftWithTheSale->decimal());      // the four tenths that leave the books with the sale
+        $this->assertSame('600.00', $base->profit->decimal());               // 1,500 - 600 - 400 + 100
         // In: four of six sales (2,000) and 100. Out: 1,000, 1,200, 300. The stock comes back.
         $this->assertSame('-400.00', $base->netCash->decimal());
         $this->assertSame('1000.00', $base->paidAfterThePlan->decimal());    // the sales of months 5 and 6
@@ -182,10 +199,86 @@ class ProjectFeasibilityTest extends TestCase
 
         $bridge = array_map(static fn (Metric $part) => $part->decimal(), $base->fromProfitToCash());
         $this->assertSame(
-            ['profit' => '1000.00', 'written_off' => '600.00', 'outlay' => '-1000.00', 'working_capital' => '0.00', 'paid_after_the_plan' => '-1000.00'],
+            ['profit' => '600.00', 'written_off' => '600.00', 'left_with_the_sale' => '400.00', 'outlay' => '-1000.00', 'working_capital' => '0.00', 'paid_after_the_plan' => '-1000.00'],
             $bridge,
         );
         $this->assertSame(-400, array_sum(array_map(intval(...), $bridge)));
+    }
+
+    #[Test]
+    public function what_is_sold_before_it_is_worn_out_leaves_the_books_with_the_sale(): void
+    {
+        $press = ['key' => 'press', 'name' => 'Press', 'kind' => 'outlay', 'basis' => 'quoted', 'amounts' => [0 => '6000'], 'useful_life_months' => 60];
+        $van = ['key' => 'van', 'kind' => 'outlay', 'basis' => 'quoted', 'amounts' => [0 => '480'], 'useful_life_months' => 48];
+        $sales = ['key' => 'sales', 'kind' => 'revenue', 'basis' => 'assumed', 'from' => 1, 'to' => 48, 'amount' => '100'];
+        $sold = ['key' => 'sold', 'name' => 'Sale', 'kind' => 'residual', 'basis' => 'assumed', 'amounts' => [36 => '1000']];
+
+        // Of 6,000 over 60 months 3,600 wore out in 36, and 2,400 went with the machine for 1,000.
+        $one = $this->work(48, [$press, $sales, $sold])->base();
+        $this->assertSame(['3600.00', '2400.00', '-200.00'], [$one->writtenOff->decimal(), $one->leftWithTheSale->decimal(), $one->profit->decimal()]);
+        $this->assertSame($one->netCash->decimal(), $one->profit->decimal());
+        // 100 of sales, 100 worn and 1,000 less 2,400 in the month of the sale; nothing wears out after it.
+        $this->assertSame(['0.00', '-1400.00', '100.00'], [$one->months[35]['profit'], $one->months[36]['profit'], $one->months[37]['profit']]);
+
+        // Of two outlays the sale names one, and the other goes on wearing out: 480 in 48 months.
+        $named = $this->work(48, [$press, $van, $sales, [...$sold, 'sells' => 'press']])->base();
+        $this->assertSame(['4080.00', '2400.00', '-680.00'], [$named->writtenOff->decimal(), $named->leftWithTheSale->decimal(), $named->profit->decimal()]);
+
+        $unnamed = $this->work(48, [$press, $van, $sales, $sold])->base();
+        $this->assertSame('not_said_which', $unnamed->profit->meta['why']);
+        $this->assertStringContainsString('which outlay is sold here', $unnamed->profit->explained()['en']);
+        $this->assertStringContainsString('Sale (month 36)', $unnamed->profit->explained()['en']);
+        $this->assertSame('-680.00', $unnamed->netCash->decimal());
+        // Once all of them are worn out there is nothing left to go with it.
+        $this->assertSame('0.00', $this->work(60, [$press, $van, [...$sold, 'amounts' => [60 => '6480']]])->base()->profit->decimal());
+        // With a case that pays a tenth more for the machine, a tenth more leaves with it.
+        $worse = $this->work(48, [$press, $sales, $sold], ['cases' => ['worst' => ['changes' => ['outlay' => '10']]]])->worst();
+        $this->assertSame('2640.00', $worse?->leftWithTheSale->decimal());
+    }
+
+    #[Test]
+    public function what_is_paid_after_the_last_month_is_said_with_every_figure_of_the_cash(): void
+    {
+        // Twelve months of 500 sold and 480 owed, which is paid a year later: 5,760 is still out.
+        $figures = $this->work(12, [
+            ['key' => 'out', 'kind' => 'outlay', 'basis' => 'assumed', 'amounts' => [0 => '1000'], 'useful_life_months' => 12],
+            ['key' => 'sales', 'kind' => 'revenue', 'basis' => 'assumed', 'from' => 1, 'to' => 12, 'amount' => '500'],
+            ['key' => 'goods', 'kind' => 'variable_cost', 'basis' => 'assumed', 'from' => 1, 'to' => 12, 'amount' => '480', 'cash_after_months' => 12],
+        ], ['discount_rate' => ['percent' => '10', 'source' => 'the bank']]);
+        $base = $figures->base();
+        $levers = array_column($figures->sensitivity, null, 'lever');
+
+        $this->assertSame('-760.00', $base->profit->decimal());
+        $this->assertStringNotContainsString('5760', (string) $base->profit->basis);
+
+        foreach ([$base->netCash, $base->npv, $base->payback, $base->returnOnInvestment, $base->lowestCash, $levers['price']['npv_is_nought_at']] as $figure) {
+            $this->assertStringContainsString('5760.00 AED owed in them is paid only after the last one', (string) $figure->basis);
+            $this->assertStringContainsString('5760.00 AED مستحق الدفع بعد آخر شهر', (string) $figure->basisAr);
+        }
+
+        // A tenth more of the goods is a tenth more that is still to be paid.
+        $this->assertSame('-6336.00', $levers['variable_cost']['steps'][2]['npv']->meta['paid_after_the_plan']);
+        // What comes in later is said the other way round, and where nothing is left to pay nothing is said.
+        $credit = $this->work(2, [['key' => 'sales', 'kind' => 'revenue', 'basis' => 'assumed', 'from' => 1, 'to' => 2, 'amount' => '100', 'cash_after_months' => 1]])->base();
+        $this->assertStringContainsString('100.00 AED earned in them comes in only after', (string) $credit->netCash->basis);
+        $this->assertStringNotContainsString('after the last', (string) $this->work(4, self::EVEN)->base()->netCash->basis);
+    }
+
+    #[Test]
+    public function the_months_a_line_does_not_speak_of_are_named_beside_the_figures(): void
+    {
+        $figures = $this->work(12, [
+            ['key' => 'sales', 'kind' => 'revenue', 'basis' => 'assumed', 'from' => 1, 'to' => 12, 'amount' => '200'],
+            ['key' => 'rent', 'name' => 'Rent', 'kind' => 'fixed_cost', 'basis' => 'assumed', 'amounts' => [2 => '100', 3 => '100']],
+            ['key' => 'machine', 'kind' => 'outlay', 'basis' => 'assumed', 'amounts' => [0 => '10'], 'useful_life_months' => 1],
+        ]);
+
+        $this->assertSame('200.00', $figures->base()->fixedCost->decimal());
+        $this->assertSame([[[1, 1], [4, 12]]], array_column($figures->countsAsNought(), 'months'));
+        $said = $figures->jsonSerialize()['counts_as_nought'][0];
+        $this->assertSame('Rent: the plan has nothing for month 1 and months 4 to 12, which count as nought.', $said['said']);
+        $this->assertStringContainsString('الأشهر من 4 إلى 12', $said['said_ar']);
+        $this->assertSame([], $this->work(4, self::EVEN)->countsAsNought());
     }
 
     #[Test]
@@ -380,6 +473,13 @@ class ProjectFeasibilityTest extends TestCase
             'no line' => ['lines', ['lines' => []]],
             'a rate without a source' => ['discount_rate.source', ['lines' => [$line], 'discount_rate' => ['percent' => '8', 'source' => ' ']]],
             'a case without a change' => ['cases.worst', ['lines' => [$line], 'cases' => ['worst' => ['why' => 'x']]]],
+            'a rate that is not in parts' => ['discount_rate', ['lines' => [$line], 'discount_rate' => '10']],
+            'a rate under another name' => ['discount_rate.rate', ['lines' => [$line], 'discount_rate' => ['rate' => '10', 'source' => 'the bank']]],
+            'a case nobody knows' => ['cases.worse', ['lines' => [$line], 'cases' => ['worse' => ['changes' => ['revenue' => '-10']]]]],
+            'a case that is not in parts' => ['cases.worst', ['lines' => [$line], 'cases' => ['worst' => '-10']]],
+            'a part of a line nobody knows' => ['lines.0.cash_after', ['lines' => [[...$line, 'cash_after' => 2]]]],
+            'a sale of what is no outlay' => ['lines.1.sells', ['lines' => [$line, [...$line, 'key' => 'b', 'kind' => 'residual', 'sells' => 'a']]]],
+            'an amount with an exponent' => ['lines.0.amounts.1', ['lines' => [[...$line, 'amounts' => [1 => '1e1000000000']]]]],
             'too many months' => ['months', ['lines' => [$line], 'months' => 361]],
         ];
     }
