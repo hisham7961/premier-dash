@@ -39,7 +39,7 @@ Turning a company or the center off stops what works by itself and closes the pa
 | Hosts nobody may ever open, set on the server | `RESEARCH_NEVER_HOSTS` | All others |
 | The browser | `compose --profile browser stop renderer gate`, or `RESEARCH_RENDERER_URL` taken out | Pages that need none |
 | Paid searches and models | End the budget, or turn the way to the web off | What is free |
-| The strategy officer of one company | Pause it, or stop it. Both hold at once, also for what waits in its lane. Without an approved mandate it does nothing by itself, and one that was stopped needs a new one | The other unattended work, and conversations |
+| The strategy officer of one company | Pause it, or stop it. Both hold at once, also for what waits in its lane. Without an approved mandate it does nothing by itself, and one that was stopped needs a new one | The other unattended work |
 | The unattended work of one company, or of all | Settings and permissions: turn it off | Its records stay as they are |
 
 ## 4. The lanes

@@ -58,8 +58,8 @@ commit and is the one that wrote the first records. "The same" means: each recor
 |---|---|
 | `fb44e9e6` with every table but one filled: 79,732 records in 341 tables, and the answers of its 201 plain addresses | The starting point |
 | `premier:upgrade --dry-run` | Nothing changed |
-| `premier:upgrade`, twice | 61 migrations. Every record of the older release the same, apart from the four kinds section 2 names. The second run found nothing to do |
-| This release's own tables filled: 472 of 473 tables hold records, and the older tables a record for each word this release writes there: 77 questions for approval, 11 kinds of work, 41 notices, 71 reports, 22 specialists, 20 parts of a dashboard | The starting point of the ways back |
+| `premier:upgrade`, twice | 62 migrations. Every record of the older release the same, apart from the four kinds section 2 names. The second run found nothing to do |
+| This release's own tables filled: 475 of 476 tables hold records, and the older tables a record for each word this release writes there: 77 questions for approval, 11 kinds of work, 42 notices, 71 reports, 23 specialists, 20 parts of a dashboard | The starting point of the ways back |
 | A: `premier:before-older-release --write`, then the older release on this schema | 11 pieces of work set aside. All 201 plain addresses of the older release answer as they did on its own schema. Its commands of the night end without an error |
 | Forward out of A | The 11 are back, with their numbers. Every record the same |
 | B: `migrate:rollback --batch=<n>` with all those records in place | Answered 0. Every record of the older release the same, the schema the older one but for the wording of one index that means the same, and all 201 addresses answer as before |
