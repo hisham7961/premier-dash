@@ -76,7 +76,8 @@ test('an answer about the company that was left is dropped when it comes late', 
     let late;
     const page = await open('/strategy/probe-one?entity=7', { '/strategy/companies/8/probe': () => new Promise((resolve) => { late = () => resolve({ data: { said: 'LATE' } }); }) });
     const leaving = page.fill('Company', 8);
-    await new Promise((resolve) => { setTimeout(resolve, 30); });
+    // Until it has been asked for, however busy the machine is.
+    while (late === undefined) await new Promise((resolve) => { setTimeout(resolve, 2); });
     const back = page.fill('Company', 7);
     await new Promise((resolve) => { setTimeout(resolve, 30); });
     late();

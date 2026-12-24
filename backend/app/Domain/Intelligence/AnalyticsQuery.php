@@ -135,8 +135,18 @@ final class AnalyticsQuery implements JsonSerializable
     }
 
     /**
+     * The same question from a person, or from unattended work where there is none.
+     *
+     * @param  array<string, mixed>  $input  as for {@see self::fromArray()}
+     */
+    public static function asked(array $input, ?User $user, MetricContext $context): self
+    {
+        return $user === null ? self::forNobody($input, $context) : self::fromArray($input, $user, $context->range);
+    }
+
+    /**
      * @param  array<string, mixed>  $input
-     * @param  ?User  $user  null only from the two above
+     * @param  ?User  $user  null only from {@see self::forNobody()} and {@see self::panel()}
      */
     private static function build(array $input, ?User $user, DateRange $range): self
     {

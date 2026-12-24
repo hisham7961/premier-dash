@@ -96,7 +96,7 @@ final class BudgetProgress
      * @param  list<Budget>  $budgets
      * @return array{groups: list<array<string, mixed>>, warnings: list<array<string, string>>}
      */
-    public function measure(array $budgets, MetricContext $context, User $user): array
+    public function measure(array $budgets, MetricContext $context, ?User $user): array
     {
         $warnings = [[
             'code' => 'a_budget_is_a_plan_and_not_a_record',
@@ -127,7 +127,7 @@ final class BudgetProgress
     }
 
     /** What happened in a year so far, read as a budget would be, for a subject that has none yet. */
-    public function toDate(BudgetSubject $subject, int $year, MetricContext $context, User $user): Metric
+    public function toDate(BudgetSubject $subject, int $year, MetricContext $context, ?User $user): Metric
     {
         $start = CarbonImmutable::create($year, 1, 1, 0, 0, 0, BusinessTime::zone());
         $today = BusinessTime::today();
@@ -211,7 +211,7 @@ final class BudgetProgress
      * @param  list<Budget>  $wholeYear  every period budgeted in the year they stand in
      * @return array<string, mixed>
      */
-    private function answerGroup(array $budgets, array $wholeYear, MetricContext $context, User $user): array
+    private function answerGroup(array $budgets, array $wholeYear, MetricContext $context, ?User $user): array
     {
         $first = $budgets[0];
         $measure = (string) $first->measure;
@@ -315,7 +315,7 @@ final class BudgetProgress
      * never reaches the engine and never learns from a timing difference that the budget exists.
      * The extra permission a payroll category carries is checked the same way.
      */
-    private function refusal(BudgetSubject $subject, MetricContext $context, User $user): ?Metric
+    private function refusal(BudgetSubject $subject, MetricContext $context, ?User $user): ?Metric
     {
         if (! $context->hasCompanies()) {
             return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
@@ -325,13 +325,13 @@ final class BudgetProgress
             return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
         }
 
-        if (! BudgetMeasure::isReadableBy($user, $subject->measure)) {
+        if ($user !== null && ! BudgetMeasure::isReadableBy($user, $subject->measure)) {
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
         $extra = $subject->extraPermission();
 
-        if ($extra !== null && ! $user->hasPermission($extra)) {
+        if ($extra !== null && ! ($user?->hasPermission($extra) ?? $context->can($extra))) {
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
@@ -350,7 +350,7 @@ final class BudgetProgress
      * @param  list<Budget>  $budgets
      * @return array<string, Metric>
      */
-    private function actuals(BudgetSubject $subject, array $budgets, MetricContext $context, User $user): array
+    private function actuals(BudgetSubject $subject, array $budgets, MetricContext $context, ?User $user): array
     {
         $start = CarbonImmutable::parse($budgets[0]->period_start->toDateString(), BusinessTime::zone());
         $end = CarbonImmutable::parse(
@@ -362,7 +362,7 @@ final class BudgetProgress
         $scoped = $context->withRange($range)->withCompanies([$subject->companyId]);
 
         try {
-            $query = AnalyticsQuery::fromArray([
+            $query = AnalyticsQuery::asked([
                 'metrics' => [$subject->measure],
                 'dimensions' => [],
                 'grain' => (string) $budgets[0]->period_type,
@@ -372,7 +372,7 @@ final class BudgetProgress
                 // The totals row would be a second statement over the same rows, and nothing here
                 // reads it: the year figure is asked separately, over a different period.
                 'totals' => false,
-            ], $user, $range);
+            ], $user, $scoped);
         } catch (InvalidAnalyticsQuery $e) {
             return [];
         }
@@ -630,7 +630,7 @@ final class BudgetProgress
      * @param  Metric|null  $unknown  why what was spent cannot be read, where it cannot
      * @return array<string, mixed>
      */
-    private function year(BudgetSubject $subject, array $budgets, MetricContext $context, User $user, ?Metric $unknown): array
+    private function year(BudgetSubject $subject, array $budgets, MetricContext $context, ?User $user, ?Metric $unknown): array
     {
         $fiscalYear = (int) $budgets[0]->period_start->year;
         $direction = BudgetMeasure::direction($subject->measure);
@@ -776,19 +776,19 @@ final class BudgetProgress
         CarbonImmutable $start,
         CarbonImmutable $end,
         MetricContext $context,
-        User $user,
+        ?User $user,
     ): Metric {
         $range = DateRange::of($start, $end, 'year_to_date');
         $scoped = $context->withRange($range)->withCompanies([$subject->companyId]);
 
         try {
-            $query = AnalyticsQuery::fromArray([
+            $query = AnalyticsQuery::asked([
                 'metrics' => [$subject->measure],
                 'dimensions' => [],
                 'filters' => $subject->filters(),
                 'limit' => 1,
                 'totals' => true,
-            ], $user, $range);
+            ], $user, $scoped);
         } catch (InvalidAnalyticsQuery $e) {
             return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
         }

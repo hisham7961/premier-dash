@@ -34,12 +34,12 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | Milestone | Pieces | State |
 |---|---|---|
 | M0 baseline | requirements as rows, architecture, briefs | written: rows, design, 25 briefs, eight sheets of what exists |
-| M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | joined: `core`, `bridges`, `web`, `phone1`; running: `know` |
+| M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | joined: `core`, `bridges`, `web`, `phone1`, `know` (what its reading led to is being repaired) |
 | M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | joined: `fetch`, `spend`; running: `look`, `lawfind` |
 | M3 digital presence | `presence` | running |
 | M4 competitors and markets | `rivals`, `markets` | running: `rivals`, `markets` |
 | M5 expansion and opportunities | `markets`, `chances` | running: `markets`; open: `chances` |
-| M6 autopilot | `guard` | running |
+| M6 autopilot | `guard` | joined; its independent reading is running |
 | M7 strategy and portfolio | `plans`, `group` | running: `plans`; open: `group` |
 | M8 board and memory | `board` | open |
 | M9 office and one interface | `office`, `cso`, `phone2`, `phone3` | open |

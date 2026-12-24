@@ -136,6 +136,8 @@ final readonly class RequestsInAList
         ApprovalOperation::STRATEGY_SCORE_MODEL_CHANGE => self::OF_STRATEGY,
         ApprovalOperation::STRATEGY_OFFICER_MANDATE => self::OF_STRATEGY,
         ApprovalOperation::RESEARCH_BUDGET_APPROVE => self::OF_STRATEGY,
+        ApprovalOperation::STRATEGY_GUARDIAN_CHANGE => self::OF_STRATEGY,
+        ApprovalOperation::STRATEGY_REMEDY_APPROVE => self::OF_STRATEGY,
 
         ApprovalOperation::REORDER_APPROVE => [['what', 'typed', 'product'], ['quantity', 'measured', 'quantity', 'unit']],
     ];

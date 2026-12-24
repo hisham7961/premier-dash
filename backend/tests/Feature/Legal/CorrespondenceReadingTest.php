@@ -234,6 +234,44 @@ final class CorrespondenceReadingTest extends TestCase
     }
 
     #[Test]
+    public function a_day_stays_the_day_it_is_in_a_place_west_of_greenwich(): void
+    {
+        $place = $this->placeWithClock('ZW', 'America/New_York');
+
+        $read = $this->letterArrives(null, ['jurisdiction_id' => $place]);
+        self::assertSame(['America/New_York', '2027-02-28'], [$read['response_due_zone'], $read['deadline']['on']], 'as the letter states it');
+        self::assertSame('2027-02-28T05:00:00+00:00', $read['response_due_at'], 'the moment that day begins there');
+
+        self::assertSame('2027-03-05', $this->deadlineConfirmed($read['id'], '2027-03-05', 'America/New_York')['deadline']['on'], 'as a person gives it');
+
+        foreach (['2027-02-28', '2027-02-28T00:00:00-05:00'] as $said) {
+            $written = $this->letterRecorded(['response_due_state' => 'stated', 'response_due_at' => $said, 'response_due_zone' => 'America/New_York']);
+            self::assertSame('2027-02-28', $written['deadline']['on'], $said);
+        }
+    }
+
+    #[Test]
+    public function a_day_that_was_kept_a_day_early_is_put_right_unless_somebody_confirmed_it(): void
+    {
+        $place = $this->placeWithClock('ZW', 'America/New_York');
+        $waiting = $this->letterArrives(null, ['jurisdiction_id' => $place])['id'];
+        $confirmed = $this->letterArrives(null, ['jurisdiction_id' => $place])['id'];
+        $this->deadlineConfirmed($confirmed, '2027-02-28', 'America/New_York');
+        $here = $this->letterArrives()['id'];
+
+        // As they were written before.
+        DB::table('legal_correspondence')->whereIn('id', [$waiting, $confirmed, $here])->update(['response_due_at' => '2027-02-28 00:00:00+00']);
+        self::assertSame(['2027-02-27', '2027-02-27', '2027-02-28'], array_map(fn (int $id): ?string => $this->letter($id)['deadline']['on'], [$waiting, $confirmed, $here]));
+
+        $upgrade = require database_path('migrations/2027_05_15_090000_the_day_to_answer_by_is_a_day_where_the_letter_is_from.php');
+        $upgrade->up();
+        $upgrade->up();
+
+        self::assertSame(['2027-02-28', '2027-02-27', '2027-02-28'], array_map(fn (int $id): ?string => $this->letter($id)['deadline']['on'], [$waiting, $confirmed, $here]));
+        self::assertSame('2027-02-28T00:00:00+00:00', $this->letter($here)['response_due_at'], 'what reads rightly is left alone');
+    }
+
+    #[Test]
     public function an_order_to_pay_or_to_put_something_right_is_a_demand_and_a_courtesy_is_not(): void
     {
         $read = static fn (string $line): bool => (new ClauseReader)
