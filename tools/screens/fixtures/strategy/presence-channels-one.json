@@ -1,0 +1,254 @@
+{
+    "data": {
+        "id": 2,
+        "kind": {
+            "value": "youtube",
+            "label": {
+                "key": "strategy_presence.places.youtube",
+                "text": "YouTube",
+                "text_ar": "يوتيوب"
+            }
+        },
+        "address": "https://www.youtube.com/channel/UCinvented0000000000000",
+        "host": "youtube.com",
+        "name": "Our films",
+        "name_ar": null,
+        "brand": "brand:1",
+        "country": null,
+        "language": null,
+        "said_in": "assets.films",
+        "is_followed": true,
+        "state": "unchanged",
+        "why": null,
+        "tried_at": "2027-06-14T06:00:00+00:00",
+        "read_at": "2027-06-14T06:00:00+00:00",
+        "walked_at": null,
+        "certificate_until": null,
+        "withholds": [],
+        "why_not_read": null,
+        "rhythm": {
+            "since": "2027-05-01",
+            "until": "2027-06-14",
+            "posts": 7,
+            "a_week": "1.1",
+            "last_on": "2027-06-10",
+            "longest_pause_days": 14,
+            "weeks": 7,
+            "weeks_with_a_post": 5,
+            "formats": {
+                "video": 7
+            },
+            "topics": {
+                "how_to": 6,
+                "offer": 1
+            },
+            "weekdays": {
+                "4": 3,
+                "6": 1,
+                "7": 1,
+                "2": 1,
+                "5": 1
+            },
+            "languages": {
+                "latin": 7
+            },
+            "offers": {
+                "offer:1": 1
+            },
+            "said": {
+                "key": "strategy_presence.channel.shows_its_last_posts",
+                "text": "The channel shows its last posts only, back to 2027-05-01. What came before is not known.",
+                "text_ar": "تعرض القناة آخر منشوراتها فقط، رجوعًا إلى 2027-05-01. ما قبل ذلك غير معروف."
+            }
+        },
+        "reactions": [
+            {
+                "format": "video",
+                "metric": "views",
+                "middle": 210,
+                "shown_on": 5,
+                "of": 6,
+                "read_on": "2027-06-14",
+                "said": {
+                    "key": "strategy_presence.channel.shown",
+                    "text": "Shown on 5 of 6 posts.",
+                    "text_ar": "يظهر في 5 من 6 منشورًا."
+                }
+            },
+            {
+                "format": "video",
+                "metric": "likes",
+                "middle": null,
+                "shown_on": 0,
+                "of": 6,
+                "read_on": null,
+                "said": {
+                    "key": "strategy_presence.channel.hidden",
+                    "text": "Shown on none of 6 posts. It is not known.",
+                    "text_ar": "لا يظهر في أي من 6 منشورًا، فهو غير معروف."
+                }
+            },
+            {
+                "format": "video",
+                "metric": "comments",
+                "middle": null,
+                "shown_on": 0,
+                "of": 6,
+                "read_on": null,
+                "said": {
+                    "key": "strategy_presence.channel.hidden",
+                    "text": "Shown on none of 6 posts. It is not known.",
+                    "text_ar": "لا يظهر في أي من 6 منشورًا، فهو غير معروف."
+                }
+            }
+        ],
+        "beside_peers": [
+            {
+                "place_id": 5,
+                "party_id": 2,
+                "name": "Quay Films",
+                "name_ar": null,
+                "address": "https://www.youtube.com/channel/UCquay00000000000000000",
+                "why_not_read": null,
+                "read_at": "2027-06-14T06:00:00+00:00",
+                "rhythm": {
+                    "since": "2027-05-03",
+                    "until": "2027-06-14",
+                    "posts": 5,
+                    "a_week": "0.8",
+                    "last_on": "2027-05-09",
+                    "longest_pause_days": 36,
+                    "weeks": 7,
+                    "weeks_with_a_post": 2,
+                    "formats": {
+                        "video": 5
+                    },
+                    "topics": {
+                        "how_to": 3,
+                        "behind": 2
+                    },
+                    "weekdays": {
+                        "1": 1,
+                        "2": 1,
+                        "5": 1,
+                        "6": 1,
+                        "7": 1
+                    },
+                    "languages": {
+                        "latin": 5
+                    },
+                    "offers": [],
+                    "said": {
+                        "key": "strategy_presence.channel.shows_its_last_posts",
+                        "text": "The channel shows its last posts only, back to 2027-05-03. What came before is not known.",
+                        "text_ar": "تعرض القناة آخر منشوراتها فقط، رجوعًا إلى 2027-05-03. ما قبل ذلك غير معروف."
+                    }
+                },
+                "reactions": [
+                    {
+                        "format": "video",
+                        "metric": "views",
+                        "middle": 410,
+                        "shown_on": 5,
+                        "of": 5,
+                        "read_on": "2027-06-14",
+                        "said": {
+                            "key": "strategy_presence.channel.shown",
+                            "text": "Shown on 5 of 5 posts.",
+                            "text_ar": "يظهر في 5 من 5 منشورًا."
+                        },
+                        "compares": true
+                    },
+                    {
+                        "format": "video",
+                        "metric": "likes",
+                        "middle": null,
+                        "shown_on": 0,
+                        "of": 5,
+                        "read_on": null,
+                        "said": {
+                            "key": "strategy_presence.channel.hidden",
+                            "text": "Shown on none of 5 posts. It is not known.",
+                            "text_ar": "لا يظهر في أي من 5 منشورًا، فهو غير معروف."
+                        },
+                        "compares": false
+                    },
+                    {
+                        "format": "video",
+                        "metric": "comments",
+                        "middle": null,
+                        "shown_on": 0,
+                        "of": 5,
+                        "read_on": null,
+                        "said": {
+                            "key": "strategy_presence.channel.hidden",
+                            "text": "Shown on none of 5 posts. It is not known.",
+                            "text_ar": "لا يظهر في أي من 5 منشورًا، فهو غير معروف."
+                        },
+                        "compares": false
+                    }
+                ]
+            }
+        ],
+        "own_statistics": null,
+        "not_known": [
+            {
+                "metric": "reach",
+                "said": {
+                    "key": "strategy_presence.metrics.reach",
+                    "text": "People reached",
+                    "text_ar": "من وصل إليهم"
+                }
+            },
+            {
+                "metric": "impressions",
+                "said": {
+                    "key": "strategy_presence.metrics.impressions",
+                    "text": "Times shown",
+                    "text_ar": "مرات الظهور"
+                }
+            },
+            {
+                "metric": "saves",
+                "said": {
+                    "key": "strategy_presence.metrics.saves",
+                    "text": "Saved",
+                    "text_ar": "مرات الحفظ"
+                }
+            },
+            {
+                "metric": "clicks",
+                "said": {
+                    "key": "strategy_presence.metrics.clicks",
+                    "text": "Clicks",
+                    "text_ar": "النقرات"
+                }
+            },
+            {
+                "metric": "spend",
+                "said": {
+                    "key": "strategy_presence.metrics.spend",
+                    "text": "Spent on advertising",
+                    "text_ar": "المصروف على الإعلان"
+                }
+            },
+            {
+                "metric": "conversions",
+                "said": {
+                    "key": "strategy_presence.metrics.conversions",
+                    "text": "Orders from advertising",
+                    "text_ar": "طلبات من الإعلان"
+                }
+            }
+        ],
+        "feedback": []
+    },
+    "meta": {
+        "called": {
+            "offer:1": {
+                "name": "Rose shampoo 250 ml",
+                "name_ar": "شامبو الورد 250 مل"
+            }
+        }
+    }
+}
