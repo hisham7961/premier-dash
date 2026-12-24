@@ -338,8 +338,8 @@ final readonly class Outlooks
             $digest = hash('sha256', json_encode([(int) $party->id, $one['strategy_rival_item_id'], $one['kind'], $one['subject'], $one['said'], $one['basis'], $one['forecast']['points'] ?? null], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
             $row = StrategyRivalOutlook::query()->whateverItNeeds()->createOrFirst(['legal_entity_id' => $who->company->id, 'digest' => $digest], $one + ['strategy_party_id' => $party->id, 'worked_on' => $today->toDateString(), 'needs' => $party->needs]);
 
-            if ($row->state === StrategyRivalOutlook::REPLACED) {
-                $row->update(['state' => StrategyRivalOutlook::CURRENT]);
+            if ($row->state === StrategyRivalOutlook::REPLACED || $row->out_of_date_since !== null) {
+                $row->update(['state' => $row->state === StrategyRivalOutlook::REPLACED ? StrategyRivalOutlook::CURRENT : $row->state, 'out_of_date_since' => null]);
             }
 
             $stands[] = $row;

@@ -102,7 +102,7 @@ final class LookView
             'id' => (int) $one->id, 'kind' => self::said('kinds', $one->kind), 'name' => $one->party->name ?? $one->name, 'name_ar' => $one->party?->name_ar, 'name_from' => $one->name_from, 'address' => $one->address, 'host' => $one->host,
             'strength' => self::said('strengths', $one->strength), 'closeness' => self::said('closeness', $one->closeness), 'relevance' => $one->relevance, 'coverage' => $one->coverage,
             'confidence' => Confidence::fromKept($one->confidence), 'why' => Said::allFromKept($one->why), 'against' => Said::allFromKept($one->against), 'is_exploratory' => $one->is_exploratory, 'places' => $one->places,
-            'decision' => self::said('decisions', $one->decision()), 'party_id' => $one->strategy_party_id, 'found_on' => $one->found_on->toDateString(), 'seen_on' => $one->seen_on->toDateString(),
+            'decision' => self::said('decisions', $one->decision()), 'party_id' => $one->party?->id, 'found_on' => $one->found_on->toDateString(), 'seen_on' => $one->seen_on->toDateString(),
         ];
     }
 
@@ -179,7 +179,7 @@ final class LookView
         return [
             'id' => (int) $one->id, 'watchlist_id' => (int) $list->id, 'list' => ['id' => (int) $list->id, ...$list->called(), 'state' => self::said('list_states', $list->state)],
             'kind' => self::said('watched', $one->kind), 'way' => self::said('ways', $one->way), 'name' => $one->name, 'address' => $one->address, 'words' => $mayReadWords ? $one->words : null, 'withheld' => $mayReadWords ? null : self::said('reasons', 'words_need_the_sources'), 'country' => $one->country, 'language' => $one->language, 'only' => $one->only,
-            'party_id' => $one->strategy_party_id, 'find_id' => $one->strategy_find_id, 'origin' => self::said('origins', $one->origin), 'because' => Said::allFromKept($one->because), 'state' => self::said('item_states', $one->state), 'snoozed_until' => $one->snoozed_until?->toDateString(), 'paused_because' => $one->paused_because,
+            'party_id' => $one->party?->id, 'find_id' => $one->strategy_find_id, 'origin' => self::said('origins', $one->origin), 'because' => Said::allFromKept($one->because), 'state' => self::said('item_states', $one->state), 'snoozed_until' => $one->snoozed_until?->toDateString(), 'paused_because' => $one->paused_because,
             'stands' => self::said('stands', HowItStands::of($one, $list, CarbonImmutable::now())), 'last' => ['came_to' => self::said('came_to', self::known('came_to', $one->last_state)), 'reason' => self::why($one->last_reason), 'asked_at' => $one->asked_at?->toIso8601String(), 'failures' => $one->failures],
             'seen_at' => $one->seen_at?->toIso8601String(), 'changed_at' => $one->changed_at?->toIso8601String(), 'next_at' => $one->state === StrategyWatchItem::WATCHED && $list->state === StrategyWatchlist::WATCHED ? $one->next_at?->toIso8601String() : null, 'every_hours' => $one->every_hours, 'asked_hours' => $one->asked_hours,
             'priority' => self::said('priorities', $one->priority ?? $list->priority), 'own_priority' => $one->priority, 'threshold' => $one->threshold ?? $list->threshold, 'own_threshold' => $one->threshold, 'owner' => self::person($one->owner),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\GoesIntoAnother;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** What was seen to be different at a competitor from one look to the next. */
 class StrategyRivalChange extends Model
 {
+    use GoesIntoAnother;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 

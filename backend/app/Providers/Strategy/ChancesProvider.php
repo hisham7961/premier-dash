@@ -20,6 +20,7 @@ use App\Domain\Strategy\Chances\FindsChances;
 use App\Domain\Strategy\Chances\FollowsChances;
 use App\Domain\Strategy\Chances\LawOfThePlace;
 use App\Domain\Strategy\Chances\LookForChances;
+use App\Domain\Strategy\Chances\OpportunitiesGoOver;
 use App\Domain\Strategy\Chances\OpportunityOnAPlan;
 use App\Domain\Strategy\Chances\StageApproval;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
@@ -30,6 +31,7 @@ use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
 use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Scoring\ScoreModels;
@@ -56,6 +58,7 @@ final class ChancesProvider extends ServiceProvider
 
         $this->app->tag([FindsChances::class, FollowsChances::class], TakesATurn::class);
         $this->app->tag(ChancesHear::class, HearsOfAChange::class);
+        $this->app->tag(OpportunitiesGoOver::class, KeepsRowsOfAParty::class);
         $this->app->tag(OpportunityOnAPlan::class, HangsOnAPlan::class);
 
         foreach ([SaysWhatWaits::class, TellsTheTower::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class] as $surface) {

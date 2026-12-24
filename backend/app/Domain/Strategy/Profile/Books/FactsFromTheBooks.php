@@ -8,6 +8,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Business\ProductCards;
+use App\Domain\Intelligence\Abc\AbcClass;
 use App\Domain\Intelligence\CustomerKind;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
@@ -146,14 +147,17 @@ final readonly class FactsFromTheBooks
         }
 
         $best = array_slice($sold, 0, self::BEST);
+        $classes = $this->classes($company, $sold[0]->companyId, $year);
+        $inA = count(array_keys($classes, AbcClass::A, true));
         $ofBooks = count($this->figures->askEach($company, ['metrics' => ['line_count']], $year)) > 1 ? '-'.$sold[0]->companyId : '';
         $looked->count($this->facts->propose($company, new FactDraft(
             Section::OPERATIONS, 'operation:best_sellers'.$ofBooks,
             ['kind' => 'best_sellers', 'items' => array_map(static fn (Found $one): array => array_filter([
-                'id' => (int) $one->key, 'name' => $cards[(int) $one->key]['name'], 'share' => $one->share,
+                'id' => (int) $one->key, 'name' => $cards[(int) $one->key]['name'], 'share' => $one->share, 'class' => $classes[(int) $one->key] ?? null,
             ]), $best)],
             Origin::BOOKS, 'revenue-by-product', $year->endDate(), array_map(static fn (Found $one): EvidenceDraft => $one->evidence('strategy_know.rests_on.product_sold', ['product' => $cards[(int) $one->key]['name']]), $best),
-            Said::of('strategy_know.found.best_sellers', ['count' => count($best)]), needs: $sold[0]->needs,
+            $classes === [] ? Said::of('strategy_know.found.best_sellers', ['count' => count($best)])
+                : Said::of('strategy_know.found.best_sellers_ranked', ['count' => count($best), 'first' => $inA, 'all' => count($classes)]), needs: $sold[0]->needs,
         ))[1]);
 
         $prices = array_values(array_filter(array_map(static fn (Found $one): ?string => ($one->metrics['average_selling_price'] ?? null)?->money() === null ? null : $one->metrics['average_selling_price']->decimal(), $sold)));
@@ -268,6 +272,21 @@ final readonly class FactsFromTheBooks
                 standing: array_filter($known, static fn (Figure $one): bool => $one->metric->isEstimated()) === [] ? null : Standing::ESTIMATED,
             ))[1]);
         }
+    }
+
+    /** @return array<int, string> product => its class in the ABC analysis of this set of books */
+    private function classes(LegalEntity $company, int $companyId, DateRange $year): array
+    {
+        $ranking = $this->figures->classesOfEach($company, 'revenue', 'product', $year)[$companyId] ?? null;
+        $classes = [];
+
+        foreach ($ranking->entries ?? [] as $entry) {
+            if (($entry->keys['product'] ?? null) !== null && AbcClass::isRanked($entry->class)) {
+                $classes[(int) $entry->keys['product']] = $entry->class;
+            }
+        }
+
+        return $classes;
     }
 
     /**

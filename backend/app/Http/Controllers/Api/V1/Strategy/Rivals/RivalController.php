@@ -57,7 +57,7 @@ final class RivalController extends Controller
             })
             ->orderByRaw("case state when 'confirmed' then 0 when 'suggested' then 1 else 2 end")->orderBy('name')->orderBy('id')->paginate(RivalDesk::size($request, 25));
         $ids = array_map(static fn (StrategyParty $one): int => (int) $one->id, $page->items());
-        $rivals = StrategyRival::query()->with(['saidBy', 'score'])->whereIn('strategy_party_id', $ids)->get()->keyBy('strategy_party_id');
+        $rivals = StrategyRival::query()->with(['saidBy', 'termsBy', 'score'])->whereIn('strategy_party_id', $ids)->get()->keyBy('strategy_party_id');
         $count = static fn (Builder $of): array => $of->whereIn('strategy_party_id', $ids)->groupBy('strategy_party_id')->selectRaw('strategy_party_id, count(*) as many')->pluck('many', 'strategy_party_id')->all();
         $items = $count(StrategyRivalItem::query()->whereNull('gone_since'));
         $changes = $count(StrategyRivalChange::query()->where('weight', StrategyRivalChange::MATERIAL)->where('seen_on', '>=', now()->subDays(30)->toDateString()));
@@ -107,7 +107,7 @@ final class RivalController extends Controller
         $terms = array_intersect_key($says, ['tax' => 1, 'shipping' => 1, 'scope' => 1]);
         $terms === [] || $this->book->sayTerms($who, $found, $terms, $by);
 
-        return response()->json(['data' => $this->whole($found, $request)]);
+        return response()->json(['data' => $this->whole($this->desk->party($party), $request)]);
     }
 
     public function decide(DecideRivalRequest $request, LegalEntity $entity, int $party): JsonResponse
@@ -145,7 +145,7 @@ final class RivalController extends Controller
     /** @return array<string, mixed> */
     private function whole(StrategyParty $party, Request $request): array
     {
-        $rival = StrategyRival::query()->with(['saidBy', 'score'])->where('strategy_party_id', $party->id)->first();
+        $rival = StrategyRival::query()->with(['saidBy', 'termsBy', 'score', 'thoseThatWent.saidBy', 'thoseThatWent.termsBy'])->where('strategy_party_id', $party->id)->first();
         $seen = StrategyRivalSighting::query()->where('strategy_party_id', $party->id)->whereNull('gone_since')->groupBy('dimension')->selectRaw('dimension, count(*) as many, max(last_seen_on) as last')->toBase()->get()->keyBy('dimension');
         $items = StrategyRivalItem::query()->where('strategy_party_id', $party->id)->whereNull('gone_since');
         // What they sell and what it costs is counted by their items, and everything else by what was seen of it.
@@ -174,7 +174,7 @@ final class RivalController extends Controller
 
         return $score === null ? null : ['value' => $score->value, 'coverage' => $score->coverage, 'parts' => array_map(static fn (array $part): array => [
             ...$part, 'label' => Said::of('strategy_rivals.fit.parts.'.$part['key']), 'missing' => $part['missing'] === null ? null : Said::fromKept($part['missing']),
-        ], $score->parts), 'model' => PeerFit::MODEL];
+        ], $score->parts), 'model' => PeerFit::MODEL, 'out_of_date' => RivalAnswer::outOfDate($rival)];
     }
 
     /** @return array{id: int, name: string, name_ar: ?string}|null */

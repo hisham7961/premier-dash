@@ -69,8 +69,8 @@ final readonly class ItemMatches
             $said = Said::of('strategy_rivals.match.a_person_said');
             $match->fill([
                 'offer_name' => $offer->name, 'verdict' => $verdict,
-                'state' => $verdict === StrategyItemMatch::REFUSED ? StrategyItemMatch::REFUSED : StrategyItemMatch::CONFIRMED,
-                'basis' => $match->basis ?? [], 'against' => $match->against ?? [], 'confidence' => Confidence::of(Confidence::HIGH, $said)->toKept(),
+                'state' => $verdict === StrategyItemMatch::REFUSED ? StrategyItemMatch::REFUSED : StrategyItemMatch::CONFIRMED, 'is_disputed' => false,
+                'basis' => $match->basis ?? [], 'against' => array_values(array_filter($match->against ?? [], static fn (array $one): bool => $one['key'] !== RivalsGoOver::DISPUTED)), 'confidence' => Confidence::of(Confidence::HIGH, $said)->toKept(),
                 'compared' => self::compared($offer, $item), 'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $because, 'profile_version_id' => $who->versionId, 'needs' => $offer->needs,
             ])->save();
             $this->audit->log('strategy.rival.match_decided', $match, [
@@ -143,7 +143,7 @@ final readonly class ItemMatches
         foreach ($verdicts as $key => $verdict) {
             $before = $known[$key] ?? null;
 
-            if ($before !== null && $before->state !== StrategyItemMatch::SUGGESTED) {
+            if ($before !== null && ($before->state !== StrategyItemMatch::SUGGESTED || $before->is_disputed)) {
                 continue;
             }
 
@@ -158,7 +158,10 @@ final readonly class ItemMatches
 
         // What nobody has looked at and no longer looks alike was only a thought.
         foreach (array_diff_key($known, $verdicts) as $gone) {
-            $gone->state !== StrategyItemMatch::SUGGESTED || $gone->delete();
+            if ($gone->state === StrategyItemMatch::SUGGESTED && ! $gone->is_disputed) {
+                $gone->thoseThatWent()->whateverItNeeds()->delete();
+                $gone->delete();
+            }
         }
     }
 

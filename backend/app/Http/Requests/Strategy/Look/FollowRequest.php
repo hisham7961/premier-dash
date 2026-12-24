@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Strategy\Look;
 
+use App\Models\StrategyParty;
 use App\Models\StrategyWatchItem;
 use App\Models\StrategyWatchlist;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,7 +40,7 @@ final class FollowRequest extends FormRequest
         $said = $this->validated();
 
         if (array_key_exists('party_id', $said)) {
-            $said['strategy_party_id'] = $said['party_id'];
+            $said['strategy_party_id'] = $said['party_id'] === null ? null : StrategyParty::whichCountsFor((int) $said['party_id']);
         }
 
         unset($said['party_id']);

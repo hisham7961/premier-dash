@@ -78,6 +78,11 @@ return [
         'only_named_like_it' => 'It has a name of ours and an address or number of its own. Somebody has to look whether it is ours.',
     ],
     'party_is_merged' => 'This party was joined to another one in the meantime. Decide about the one it was joined to.',
+    'joined' => [
+        'followed' => 'Parties that were joined with another and whose records came over: :count.',
+        'left' => 'Parties that were joined with another and whose records could not come over: :count. It is tried again tomorrow.',
+        'waits' => 'What is kept of :name has not come over to :other, with which it was joined. It is tried again every day.',
+    ],
     'party_may_be' => [
         'same_site' => 'Both have the same site.',
         'same_name' => 'Both go by the same name.',
