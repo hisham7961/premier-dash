@@ -275,7 +275,10 @@ void main() {
         'strategy.tower',
         group: [7, 9],
         size: const Size(1400, 6000),
-        answers: {'/strategy/companies/7/guard/incidents': 403, '/strategy/companies/9/guard/incidents': 403},
+        answers: {
+          '/strategy/companies/7/guard/incidents': 403,
+          '/strategy/companies/9/guard/incidents': 403,
+        },
       );
       Finder pressed(String words) => find.ancestor(
         of: find.text(words, findRichText: true),
