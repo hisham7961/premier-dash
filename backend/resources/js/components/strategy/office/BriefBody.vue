@@ -1,0 +1,53 @@
+<script setup>
+/*
+ * A brief as this reader may read it. Told, nothing changed, not known and not open to them are four answers, and
+ * none of them is drawn as another.
+ */
+import { computed } from 'vue';
+import BriefLines from './BriefLines.vue';
+import BriefPoints from './BriefPoints.vue';
+import CenterRegion from '../CenterRegion.vue';
+import FactList from '../../legal/FactList.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
+import NotKnown from './NotKnown.vue';
+import SourceTable from '../guard/SourceTable.vue';
+import { formatList } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { sectionsOf } from '../../../lib/strategy/office.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    brief: { type: Object, required: true },
+    work: { type: Object, default: null },
+});
+
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.office.brief.${key}`, values);
+const sections = computed(() => sectionsOf(props.brief.sections));
+const named = (all) => formatList(all.map(({ title }) => sentenceOf(title, locale.value)), locale.value);
+const rest = computed(() => ['unchanged', 'withheld'].filter((key) => sections.value[key].length > 0).map((key) => ({
+    key, label: word(key === 'unchanged' ? 'nothingChanged' : 'withheld'), value: named(sections.value[key]), sentence: true,
+})));
+const sources = computed(() => props.brief.rests_on?.sources ?? []);
+</script>
+
+<template>
+  <p class="came-to">{{ isolateFigures(sentenceOf(brief.came_to, locale)) }}</p>
+  <NotKnown :not-known="brief.not_known" />
+  <CenterRegion v-for="one in sections.told" :key="one.section" :title="sentenceOf(one.title, locale)" :withheld="one.some_are_withheld">
+    <BriefPoints :facts="one.facts" :evidence="brief.evidence" :work="work" />
+  </CenterRegion>
+  <FactList v-if="rest.length > 0" :facts="rest" />
+  <CenterRegion v-if="brief.lines.length > 0" :title="word('lines')" :subtitle="word('linesNote')"><BriefLines :lines="brief.lines" /></CenterRegion>
+  <FoldedPart :label="word('madeFrom')">
+    <SourceTable v-if="sources.length > 0" :sources="sources" />
+    <p v-else class="none">{{ word('noSources') }}</p>
+  </FoldedPart>
+  <p v-if="brief.withheld" class="none">{{ word('somethingWithheld') }}</p>
+</template>
+
+<style scoped>
+.came-to { max-width: 46rem; margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.none { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

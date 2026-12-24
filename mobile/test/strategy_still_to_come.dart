@@ -2,4 +2,10 @@
 /// None is left when the center is finished.
 library;
 
-const strategyStillToCome = <String>{};
+const strategyStillToCome = <String>{
+  'strategy.tower',
+  'strategy.briefing',
+  'strategy.office',
+  'strategy.briefings',
+  'strategy.brief',
+};

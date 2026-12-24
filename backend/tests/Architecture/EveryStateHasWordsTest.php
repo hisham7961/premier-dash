@@ -46,7 +46,6 @@ final class EveryStateHasWordsTest extends TestCase
         'legal_source_checks.outcome' => 'Each that failed has a sentence under `monitoring.why_asked`. One that was read needs none.',
         'legal_sources.monitoring_state' => 'What is known of a source is said by `SourceHealth`.',
         'legal_taxonomies.status' => '`ReferencePresenter` sends its words with it.',
-        'notification_deliveries.outcome' => 'Kept to see why a notice did not arrive. No page shows it.',
         'product_claim_verdicts.state' => 'The page lists the one in force and the ones suggested under headings of their own.',
         'what_if_scenarios.planning_status' => 'The page says whether it was adopted, from the approval.',
     ];
