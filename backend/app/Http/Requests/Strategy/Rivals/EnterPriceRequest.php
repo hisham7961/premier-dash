@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Strategy\Rivals;
 
-use App\Domain\Support\Reading\AmountsInText;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use App\Http\Requests\Strategy\PublicPage;
 use App\Models\StrategyRivalPrice;
 use Illuminate\Foundation\Http\FormRequest;
@@ -19,7 +19,7 @@ final class EnterPriceRequest extends FormRequest
             'seen_on' => ['required', 'date_format:Y-m-d'],
             'kind' => ['required', Rule::in(StrategyRivalPrice::KINDS)],
             'amount' => ['required', 'string', 'regex:/^\d{1,12}(\.\d{1,6})?$/'],
-            'currency' => ['required', 'string', 'size:3', Rule::in(AmountsInText::inUse())],
+            'currency' => ['required', 'string', new CurrencyInUse],
             'place' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/'],
             'seller' => ['nullable', 'string', 'max:200'],
             'valid_from' => ['nullable', 'date_format:Y-m-d'],

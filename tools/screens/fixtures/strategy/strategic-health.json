@@ -1,0 +1,192 @@
+{
+ "data": {
+  "is_shown": true,
+  "score": {
+   "model": "plans.health",
+   "model_version": 1,
+   "value": null,
+   "coverage": "35.00",
+   "parts": [
+    {
+     "key": "financial",
+     "weight": "25",
+     "value": null,
+     "contribution": null,
+     "missing": {
+      "key": "strategy_plans.health.missing.not_known",
+      "text": "Not known: You do not have permission to see this figure.",
+      "text_ar": "غير معروف: ليس لديك صلاحية لعرض هذا الرقم."
+     }
+    },
+    {
+     "key": "growth",
+     "weight": "15",
+     "value": "37.7",
+     "contribution": null,
+     "missing": null
+    },
+    {
+     "key": "competitive",
+     "weight": "15",
+     "value": null,
+     "contribution": null,
+     "missing": {
+      "key": "strategy_plans.health.missing.no_brand_score",
+      "text": "No score of the brand was worked out in the last 120 days.",
+      "text_ar": "لم تُحسب درجة للعلامة خلال آخر 120 يوماً."
+     }
+    },
+    {
+     "key": "operations",
+     "weight": "15",
+     "value": null,
+     "contribution": null,
+     "missing": {
+      "key": "strategy_plans.health.missing.not_known",
+      "text": "Not known: This data has not been synchronised from Odoo yet.",
+      "text_ar": "غير معروف: لم تتم مزامنة هذه البيانات من أودو بعد."
+     }
+    },
+    {
+     "key": "retention",
+     "weight": "10",
+     "value": null,
+     "contribution": null,
+     "missing": {
+      "key": "strategy_plans.health.missing.no_earlier_day",
+      "text": "The figure is known for today alone, so there is no earlier one to compare with.",
+      "text_ar": "الرقم معروف لليوم فقط، فلا يوجد رقم سابق للمقارنة."
+     }
+    },
+    {
+     "key": "legal",
+     "weight": "10",
+     "value": "50",
+     "contribution": null,
+     "missing": null
+    },
+    {
+     "key": "goals",
+     "weight": "10",
+     "value": "66",
+     "contribution": null,
+     "missing": null
+    }
+   ],
+   "blockers": [],
+   "why_none": {
+    "key": "strategy_core.score.too_little_known",
+    "text": "Only 35% of what counts is known, and at least 50% is needed for a score.",
+    "text_ar": "لا يُعرف من الأوزان سوى 35%، ولا تُحسب درجة بأقل من 50%."
+   }
+  },
+  "how": {
+   "financial": {
+    "key": "strategy_plans.health.how.financial",
+    "text": "The share of the last 12 months that ended with a profit. Months known: 0.",
+    "text_ar": "نسبة الأشهر التي انتهت بربح من آخر 12 شهراً. الأشهر المعروفة: 0."
+   },
+   "growth": {
+    "key": "strategy_plans.health.how.changed_by",
+    "text": "Invoiced sales after credit notes changed by -12.3% over twelve months. No change is 50, and each per cent is one point.",
+    "text_ar": "تغيّر مؤشر «المبيعات المفوترة بعد إشعارات الخصم» بنسبة -12.3% خلال اثني عشر شهراً. عدم التغير 50، وكل واحد بالمئة نقطة."
+   },
+   "competitive": {
+    "key": "strategy_plans.health.how.competitive",
+    "text": "The latest score of the brand in public, if it is no older than 120 days.",
+    "text_ar": "أحدث درجة للعلامة في المجال العام إذا لم يمضِ عليها أكثر من 120 يوماً."
+   },
+   "operations": {
+    "key": "strategy_plans.health.how.operations",
+    "text": "The share of deliveries that were on time over twelve months.",
+    "text_ar": "نسبة التوصيلات في موعدها خلال اثني عشر شهراً."
+   },
+   "retention": {
+    "key": "strategy_plans.health.how.change",
+    "text": "Monthly recurring revenue over twelve months against the twelve before. The same is 50, half as much again is 100, half is 0.",
+    "text_ar": "مؤشر «الإيراد الشهري المتكرر» لاثني عشر شهراً مقارنة بالاثني عشر السابقة. التساوي 50، والزيادة بالنصف 100، والانخفاض إلى النصف 0."
+   },
+   "legal": {
+    "key": "strategy_plans.health.how.legal",
+    "text": "For each place where the company sells: clear is 100, partly known is 50, blocked is 0. A place nobody looked into is missing.",
+    "text_ar": "لكل مكان تبيع فيه الشركة: لا مانع 100، معروف جزئياً 50، يوجد مانع 0. والمكان الذي لم يُبحث يُعد ناقصاً."
+   },
+   "goals": {
+    "key": "strategy_plans.health.how.goals",
+    "text": "Key results and due work of the plans in force that are as they should be: 2 of 3.",
+    "text_ar": "النتائج الرئيسية والأعمال المستحقة في الخطط السارية التي تسير كما ينبغي: 2 من 3."
+   }
+  },
+  "names": {
+   "financial": {
+    "key": "strategy_plans.health.parts.financial",
+    "text": "Financial health",
+    "text_ar": "الصحة المالية"
+   },
+   "growth": {
+    "key": "strategy_plans.health.parts.growth",
+    "text": "Growth",
+    "text_ar": "النمو"
+   },
+   "competitive": {
+    "key": "strategy_plans.health.parts.competitive",
+    "text": "Position among rivals",
+    "text_ar": "الموقع التنافسي"
+   },
+   "operations": {
+    "key": "strategy_plans.health.parts.operations",
+    "text": "Operations",
+    "text_ar": "التشغيل"
+   },
+   "retention": {
+    "key": "strategy_plans.health.parts.retention",
+    "text": "Recurring revenue kept",
+    "text_ar": "الحفاظ على الإيراد المتكرر"
+   },
+   "legal": {
+    "key": "strategy_plans.health.parts.legal",
+    "text": "Law and compliance",
+    "text_ar": "القانون والامتثال"
+   },
+   "goals": {
+    "key": "strategy_plans.health.parts.goals",
+    "text": "Progress of the goals",
+    "text_ar": "تقدم الأهداف"
+   }
+  },
+  "confidence": {
+   "level": "unknown",
+   "because": [
+    {
+     "key": "strategy_plans.health.coverage",
+     "text": "Known of what it takes: 35%.",
+     "text_ar": "المعروف مما يلزم: 35%."
+    }
+   ]
+  },
+  "comparable": {
+   "key": "strategy_plans.health.only_with_itself",
+   "text": "It shows how one company does over time. Companies of different kinds are not ranked by it.",
+   "text_ar": "يوضح أداء الشركة عبر الزمن، ولا تُرتَّب به شركات مختلفة النشاط."
+  },
+  "business_model": [],
+  "trend": {
+   "points": [
+    {
+     "on": "2026-10-15",
+     "value": null,
+     "coverage": "35.00",
+     "model_version": 1
+    }
+   ],
+   "change": null,
+   "why_not_compared": {
+    "key": "strategy_core.score.not_compared.only_one",
+    "text": "There is one score so far, so nothing to compare it with.",
+    "text_ar": "لا توجد حتى الآن سوى درجة واحدة، فلا شيء تُقارن به."
+   },
+   "withheld": false
+  },
+  "needs": []
+ }
+}

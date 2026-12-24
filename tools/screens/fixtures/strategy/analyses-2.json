@@ -1,0 +1,194 @@
+{
+ "data": {
+  "id": 2,
+  "kind": {
+   "value": "pestle",
+   "label": {
+    "key": "strategy_plans.analyses.pestle",
+    "text": "Political, economic, social, technological, legal and environmental factors",
+    "text_ar": "العوامل السياسية والاقتصادية والاجتماعية والتقنية والقانونية والبيئية"
+   }
+  },
+  "name": "What surrounds us",
+  "state": {
+   "value": "live",
+   "label": {
+    "key": "strategy_plans.analysis_states.live",
+    "text": "In use",
+    "text_ar": "مستخدم"
+   }
+  },
+  "frame": [],
+  "plan": null,
+  "points": 1,
+  "suggested": 0,
+  "made_by": "Dana Salem",
+  "made_at": "2026-10-15T09:00:00+00:00",
+  "looked_at": null,
+  "items": [
+   {
+    "id": 4,
+    "place": {
+     "value": "economic",
+     "label": {
+      "key": "strategy_plans.places.economic",
+      "text": "Economic",
+      "text_ar": "اقتصادية"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "Rents rise in the old town",
+    "language": "en",
+    "said": null,
+    "says": null,
+    "figures": null,
+    "weight": "medium",
+    "standing": "owner_stated",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   }
+  ],
+  "suggestions": [],
+  "withheld": 0,
+  "drawn": {
+   "places": [
+    {
+     "key": "political",
+     "name": {
+      "key": "strategy_plans.places.political",
+      "text": "Political",
+      "text_ar": "سياسية"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.political",
+      "text": "Nothing is on record about politics in the places of this plan. It takes a published source.",
+      "text_ar": "لا يوجد شيء مسجَّل عن الوضع السياسي في أماكن هذه الخطة. يلزم مصدر منشور."
+     }
+    },
+    {
+     "key": "economic",
+     "name": {
+      "key": "strategy_plans.places.economic",
+      "text": "Economic",
+      "text_ar": "اقتصادية"
+     },
+     "count": 1,
+     "missing": null
+    },
+    {
+     "key": "social",
+     "name": {
+      "key": "strategy_plans.places.social",
+      "text": "Social",
+      "text_ar": "اجتماعية"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.social",
+      "text": "Nothing is on record about how people live and buy there. It takes a study or an observation.",
+      "text_ar": "لا يوجد شيء مسجَّل عن عادات الناس وشرائهم هناك. يلزم بحث أو رصد."
+     }
+    },
+    {
+     "key": "technological",
+     "name": {
+      "key": "strategy_plans.places.technological",
+      "text": "Technological",
+      "text_ar": "تقنية"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.technological",
+      "text": "Nothing is on record about technology. It takes a source.",
+      "text_ar": "لا يوجد شيء مسجَّل عن التقنية. يلزم مصدر."
+     }
+    },
+    {
+     "key": "legal",
+     "name": {
+      "key": "strategy_plans.places.legal",
+      "text": "Law and tax",
+      "text_ar": "القانون والضرائب"
+     },
+     "count": 0,
+     "missing": null
+    },
+    {
+     "key": "environmental",
+     "name": {
+      "key": "strategy_plans.places.environmental",
+      "text": "Environmental",
+      "text_ar": "بيئية"
+     },
+     "count": 0,
+     "missing": {
+      "key": "strategy_plans.missing.environmental",
+      "text": "Nothing is on record about the environment. It takes a source.",
+      "text_ar": "لا يوجد شيء مسجَّل عن البيئة. يلزم مصدر."
+     }
+    }
+   ],
+   "law": [
+    {
+     "country": "KW",
+     "standing": {
+      "state": "partly_known",
+      "said": {
+       "key": "strategy_core.law.partly_known",
+       "text": "Part of it is on record, and part is still open.",
+       "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+      },
+      "blockers": [],
+      "conditions": [
+       {
+        "key": "strategy_plans.in_words",
+        "text": "Invented condition a",
+        "text_ar": "Invented condition a"
+       }
+      ],
+      "costs": [],
+      "references": [],
+      "as_of": null,
+      "oldest_on": null
+     }
+    },
+    {
+     "country": "BH",
+     "standing": {
+      "state": "partly_known",
+      "said": {
+       "key": "strategy_core.law.partly_known",
+       "text": "Part of it is on record, and part is still open.",
+       "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+      },
+      "blockers": [],
+      "conditions": [
+       {
+        "key": "strategy_plans.in_words",
+        "text": "Invented condition a",
+        "text_ar": "Invented condition a"
+       }
+      ],
+      "costs": [],
+      "references": [],
+      "as_of": null,
+      "oldest_on": null
+     }
+    }
+   ],
+   "law_place": "legal"
+  }
+ }
+}

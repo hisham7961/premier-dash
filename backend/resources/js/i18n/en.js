@@ -15222,6 +15222,26 @@ export default {
                     party: {
                         decided: 'Outside party confirmed or turned down',
                     },
+                    plan: {
+                        begun: 'Strategic plan begun',
+                        drafted: 'Draft of a strategic plan written',
+                        written: 'Draft of a strategic plan changed',
+                        draft_left: 'Draft of a strategic plan left',
+                        handed_in: 'Strategic plan handed in for approval',
+                        ended: 'Strategic plan ended',
+                        step: 'Progress of planned work noted',
+                        counted: 'Result of a plan entered',
+                        linked: 'Record linked to a strategic plan',
+                        unlinked: 'Record taken off a strategic plan',
+                        review_set_aside: 'What a review of a plan found set aside',
+                    },
+                    analysis: {
+                        opened: 'Strategic analysis opened',
+                        changed: 'Strategic analysis changed',
+                        point: 'Point of a strategic analysis written',
+                        decided: 'Suggested point of an analysis decided',
+                        looked: 'Figures of the company asked for a strategic analysis',
+                    },
                     research: {
                         started: 'Research on the web asked for',
                         stopped: 'Research on the web stopped',
