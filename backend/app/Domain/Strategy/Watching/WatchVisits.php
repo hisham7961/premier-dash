@@ -280,9 +280,9 @@ final readonly class WatchVisits
     }
 
     /** Nothing is given for it now. Nobody was asked, so it is no failure of the page. */
-    private function hold(StrategyWatchItem $item, string $why, ?\DateTimeInterface $again): string
+    private function hold(StrategyWatchItem $item, string $why, ?CarbonImmutable $again): string
     {
-        $item->forceFill(['last_state' => 'held', 'last_reason' => mb_substr($why, 0, 64), 'next_at' => $again ?? now()->addHours(3)])->save();
+        $item->forceFill(['last_state' => 'held', 'last_reason' => mb_substr($why, 0, 64), 'next_at' => $again?->utc() ?? now()->addHours(3)])->save();
 
         return 'held';
     }

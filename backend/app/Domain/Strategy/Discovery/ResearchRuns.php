@@ -316,7 +316,7 @@ final readonly class ResearchRuns
                 default => $no->code,
             },
             // Without a day of its own it is asked again tomorrow, and nobody is troubled in between.
-            'again_at' => $no?->again ?? now()->addHours($no === null || $no->code === UsedUp::PAUSED ? 1 : 12),
+            'again_at' => $no?->again?->utc() ?? now()->addHours($no === null || $no->code === UsedUp::PAUSED ? 1 : 12),
         ]);
 
         return $run;

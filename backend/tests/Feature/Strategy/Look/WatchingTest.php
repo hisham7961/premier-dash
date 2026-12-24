@@ -253,6 +253,22 @@ final class WatchingTest extends TestCase
     }
 
     #[Test]
+    public function what_rests_until_a_day_is_looked_at_from_the_first_hour_of_that_day_where_the_company_is(): void
+    {
+        $this->pageSays(['Velvet Lipstick' => '5.000']);
+        $this->travelTo(CarbonImmutable::parse('2027-06-10 09:00:00', 'UTC'));
+        $item = $this->follow(['kind' => 'site', 'name' => 'rests', 'address' => 'https://shop.example.test/rests']);
+        $this->unattended($this->ours, fn () => app(Watchlists::class)->turnItem($item, $this->known($this->ours), StrategyWatchItem::SNOOZED, '2027-06-12', null, $this->owner));
+
+        // Half past midnight in Kuwait is still the evening before in UTC.
+        $this->travelTo(CarbonImmutable::parse('2027-06-11 21:30:00', 'UTC'));
+        $turn = app(WatchesByItself::class);
+        $this->assertNotNull($this->unattended($this->ours, fn () => $turn->dueSlot($this->ours, CarbonImmutable::now('Asia/Kuwait'))));
+        $this->unattended($this->ours, fn () => $turn->take(new Turn($this->ours, 'x', now()->addMinute()->toImmutable())));
+        $this->assertSame(StrategyWatchItem::WATCHED, $item->refresh()->state);
+    }
+
+    #[Test]
     public function a_list_reads_no_more_in_a_month_than_it_was_given(): void
     {
         $this->pageSays(['Velvet Lipstick' => '5.000']);

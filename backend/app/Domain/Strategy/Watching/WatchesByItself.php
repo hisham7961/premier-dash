@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Watching;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Contracts\TurnTold;
@@ -20,7 +21,7 @@ final readonly class WatchesByItself implements TakesATurn
 {
     private const MOST = 120;
 
-    public function __construct(private WatchVisits $visits, private CompanyKnowledge $knowledge) {}
+    public function __construct(private WatchVisits $visits, private CompanyKnowledge $knowledge, private EntityClock $clock) {}
 
     public function name(): string
     {
@@ -73,10 +74,12 @@ final readonly class WatchesByItself implements TakesATurn
     /** @return Builder<StrategyWatchItem> */
     private function due(LegalEntity $company, CarbonImmutable $now): Builder
     {
-        return StrategyWatchItem::query()->whateverItNeeds()->where('strategy_watch_items.legal_entity_id', $company->id)->where('next_at', '<=', $now)
+        $today = $this->clock->today($company)->toDateString();
+
+        return StrategyWatchItem::query()->whateverItNeeds()->where('strategy_watch_items.legal_entity_id', $company->id)->where('next_at', '<=', $now->utc())
             ->join('strategy_watchlists as lists', 'lists.id', '=', 'strategy_watch_items.strategy_watchlist_id')->where('lists.state', StrategyWatchlist::WATCHED)
             ->where(static fn (Builder $any): Builder => $any->where('strategy_watch_items.state', StrategyWatchItem::WATCHED)
-                ->orWhere(static fn (Builder $one): Builder => $one->where('strategy_watch_items.state', StrategyWatchItem::SNOOZED)->where('strategy_watch_items.snoozed_until', '<=', $now->toDateString()))
+                ->orWhere(static fn (Builder $one): Builder => $one->where('strategy_watch_items.state', StrategyWatchItem::SNOOZED)->where('strategy_watch_items.snoozed_until', '<=', $today))
                 ->orWhere(static fn (Builder $one): Builder => $one->where('strategy_watch_items.state', StrategyWatchItem::SUGGESTED)->where('lists.follows_suggestions', true)))
             ->orderByRaw("array_position(array['high', 'normal', 'low'], coalesce(strategy_watch_items.priority, lists.priority)::text), next_at, strategy_watch_items.id")
             ->select('strategy_watch_items.*');
