@@ -5,6 +5,8 @@ Migrations `2027_06_04_*`. Paragraphs §4, §16 (feasibility), §18 (figures). S
    at a stated day's rate, a month without an amount (unknown, not nought), a rate to discount that nobody gave (no NPV, and why). Profit and cash are two lines. No default rate, growth or margin.
 2. `ReadsTheLaw`, answered from V4 (`Legal\Expansion`, places and their support, rules in force, obligations, tax due) for one company, one country and an activity: state, blockers, conditions, known costs with currency, what has not been researched, references with version and link. It reads for a person
    and respects their rights and switched-off parts. A country without an approved pack is "not researched", never "no obstacles".
-3. `OwnBooksFigures` from `OwnStatements`, with the state of completeness of lane `books`: turnover, expenses, profit, by month.
-4. `StrategyTasks` over the task board that lane `work` opened: subject any `strategy_*` record, kinds `strategy_action`, `strategy_review`, `strategy_evidence`; who holds one needs `strategy.view` and the company. Tasks of the center appear in the one list of tasks of a person.
-5. A series over days or months of any numbers with its forecast (`ForecastEngine` on a given `Series`): method, points, error on held-back data, range, refusal under four points. Rivals and guardians call it; put the door where both may use it.
+3. `OwnBooksFigures` from `OwnStatements` and `OwnBooks::over()`, with the state of completeness that is there (`fin` §10): turnover, expenses, profit, by month.
+4. The answer to `StrategyTasks` over the task board, which takes work of other modules by `TaskSubjects::register` (`arch` §2). A kind is about one class of record, so the kinds are named by record: `strategy.plan_action`, `strategy.plan_review`,
+   `strategy.incident_action` and so on, for action, review and evidence; who holds one needs `strategy.view` and the company. Tasks of the center appear in the one list of tasks of a person.
+5. A series over days or months of any numbers with its forecast. `Intelligence\Forecast\ForecastEngine::project(Series, …)` does it already (method, points, accuracy on held-back data, range, refusal under four points) and `Strategy` may import it: what is missing is
+   only a small door that takes dated numbers and says what it left out. Rivals and guardians call it.

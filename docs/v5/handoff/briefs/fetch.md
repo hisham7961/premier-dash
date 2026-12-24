@@ -1,5 +1,8 @@
 # `fetch`: one safe way to read the public web
-Migrations `2027_06_02_*`. Paragraphs §8, §9, §28 (threats). Directive §7, §30. Sheets `ai` (§8), and what lane `gateway` left: `App\Domain\Support\PublicAddress`. Documents: rows S32.4 and S32.5.
+Migrations `2027_06_02_*`. Paragraphs §8, §9, §28 (threats). Directive §7, §30. Sheets `ai` (§8), where the way out stands. Documents: rows S32.4 and S32.5.
+
+**Built already** (`ai` §8): judging and pinning an address at each hop (`Support\PublicAddress`, `PublicRequest::optionsFor`) and the ceiling on a body, also a zipped one (`CappedBody`). Reading a page as text (`HtmlText`), comparing two texts and naming days in a text
+(`DatesInText`) exist inside `Legal`, which `Research` may not import: move them to `Support`, do not write them again.
 
 Build §5 of the architecture page: module `Research`, its five tables, `PageReader`, `SiteReader`, `WebSearch`, `Observations`, host rules, kill switch, visits, and the renderer. Until `spend` is there, `Allowance` has a simple bounded implementation.
 
@@ -11,8 +14,8 @@ Build §5 of the architecture page: module `Research`, its five tables, `PageRea
 - robots.txt decides, with our own honest name of the reader; a robots that cannot be read means no reading. Rates per host, backoff, a breaker. Login, captcha, pay wall and bot defence are recognised and told as `blocked`. No header pretends to be somebody.
 - The renderer: `infrastructure/renderer` (small service, own container, own network, egress proxy that judges each connection, one fresh profile per address, no downloads, no forms, no popups, limits of time, requests, bytes, memory). In this container Chromium is at
   `/opt/pw-browsers/chromium`: run the service beside a test server and show that a scripted page is read and that an address inside is refused by the proxy, not only by PHP. In compose behind `profiles`, off by default.
-- The legal fetcher keeps its own rules and calls the shared transport; its tests stay green.
-- The way out: straight from the worker, or through one proxy the operator names (`RESEARCH_EGRESS_PROXY`, the same kind as the renderer's), which judges each connection itself. A proxy that merely happens to be set in the environment is not used by the product. Our own check of the address comes first in both.
+- The legal fetcher keeps its own rules; it uses the shared list of addresses and the ceiling already. Its tests stay green.
+- The way out: straight from the worker, or through one proxy the operator names (`RESEARCH_EGRESS_PROXY`, the same kind as the renderer's), which judges each connection itself. A proxy that merely happens to be set in the environment is not used by the product: `optionsFor()` empties `proxy`, and the operator's is put over it on purpose. Our own check of the address comes first in both.
 - Try it once for real, gently, against a few public pages. This container reaches the web only through the proxy of its environment (certificates in `/root/.ccr/ca-bundle.crt`): name that one as the operator's proxy for the try, and **never try to go around it**. A robots file that forbids, a page with structured data, a feed,
   an app store page, a page that needs a script. Say in the report exactly which, when, with what result; what is refused here stays unverified. Nothing of the owner's names or business goes into an address or a search. No page of somebody else goes into the repository: fixtures are invented.
 - Page of the center: "Sources and research" (`/strategy/sources`): adapters and their state, hosts, last visits, errors, pause; `strategy.view_sources`, changes `strategy.manage_research`.
