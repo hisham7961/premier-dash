@@ -9,6 +9,8 @@ use App\Domain\Legal\Monitoring\TextComparison;
 use App\Domain\Legal\Packs\PackComparison;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleWords;
+use App\Models\CountryPack;
+use App\Models\LegalRule;
 use App\Models\LegalRuleResearchProposal;
 use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
@@ -68,6 +70,8 @@ final readonly class DraftAgainstLaw
     {
         $found = [];
 
+        $packs = CountryPack::query()->where('topic', $run->topic)->pluck('id')->map(intval(...))->all();
+
         foreach ($drafts as $made) {
             $rule = $made->ruleVersion?->rule;
 
@@ -77,7 +81,7 @@ final readonly class DraftAgainstLaw
 
             $same = $this->rules->ofRule($rule, $today)['governing'];
             $same = $same !== [] ? $same : $this->rules->governingOn(
-                (int) $run->jurisdiction_id, $today, [(string) $rule->kind], static fn ($one): bool => $one->pack?->topic === $run->topic,
+                (int) $run->jurisdiction_id, $today, [(string) $rule->kind], static fn (LegalRule $one): bool => in_array((int) $one->country_pack_id, $packs, true),
             )['governing'];
 
             if (count($same) === 1) {

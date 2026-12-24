@@ -422,7 +422,8 @@ final class PlaceRuleResearchTest extends TestCase
             'outcome' => ['rate' => '4', 'unit' => 'percent'],
         ]]);
         $this->heldText(self::RATE);
-        $this->theModelAnswers([self::aRate()]);
+        // A rule on record under its own key is followed as a change of its text. This one names the matter in its own way.
+        $this->theModelAnswers([self::aRate(['key' => 'vat.on_a_sale'])]);
         $run = $this->asked();
         $before = DB::table('legal_rule_versions')->orderBy('id')->get()->toJson();
         $address = "/api/v1/legal/jurisdictions/{$this->place->id}/rule-research/{$run->id}/comparison";
@@ -430,7 +431,7 @@ final class PlaceRuleResearchTest extends TestCase
         $rows = $this->actingAs($this->asker)->getJson($address)->assertOk()->json('data');
         self::assertCount(1, $rows);
         self::assertSame(['differs', (int) $approved->id, self::RATE], [$rows[0]['says']['code'], $rows[0]['approved']['version_id'], $rows[0]['draft']['passage']]);
-        self::assertContains('outcome', array_column($rows[0]['differs'], 'code'));
+        self::assertSame(['rate', '4%', '5%'], [$rows[0]['differs'][0]['code'], $rows[0]['differs'][0]['was'][0]['en'], $rows[0]['differs'][0]['now'][0]['en']]);
         self::assertSame($before, DB::table('legal_rule_versions')->orderBy('id')->get()->toJson());
 
         $elsewhere = $this->subJurisdiction();
