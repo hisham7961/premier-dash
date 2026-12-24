@@ -344,6 +344,11 @@ return [
         'assets' => 'Digital assets and names',
         'statements' => 'Statements about the company',
     ],
+    'import_states' => [
+        'read' => 'Waits to be taken in',
+        'taken' => 'Taken in',
+        'dropped' => 'Dropped',
+    ],
     'row_states' => [
         'new' => 'New',
         'known' => 'On record already',

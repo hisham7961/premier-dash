@@ -32,7 +32,7 @@ final class ProfileController extends Controller
 {
     private const LISTS = [
         'states', 'fact_states', 'origins', 'roles', 'offer_kinds', 'periods', 'asset_kinds', 'asset_roles', 'audiences', 'how_often', 'look_states', 'models', 'segments', 'channels',
-        'positions', 'price_levels', 'limits', 'risk_levels', 'exclusions', 'market_states', 'operations', 'import_kinds', 'row_states', 'columns',
+        'positions', 'price_levels', 'limits', 'risk_levels', 'exclusions', 'market_states', 'operations', 'import_kinds', 'import_states', 'row_states', 'columns',
     ];
 
     public function __construct(private readonly CompanyKnowledge $knowledge, private readonly ProfileVersions $versions, private readonly HowComplete $complete, private readonly AuditLogger $audit) {}

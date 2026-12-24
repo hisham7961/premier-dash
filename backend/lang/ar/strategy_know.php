@@ -344,6 +344,11 @@ return [
         'assets' => 'أصول رقمية وأسماء',
         'statements' => 'بيانات عن الشركة',
     ],
+    'import_states' => [
+        'read' => 'ينتظر الاعتماد',
+        'taken' => 'اعتُمد',
+        'dropped' => 'أُسقط',
+    ],
     'row_states' => [
         'new' => 'جديد',
         'known' => 'مسجل من قبل',
