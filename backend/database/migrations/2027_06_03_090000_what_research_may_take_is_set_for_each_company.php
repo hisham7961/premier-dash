@@ -78,7 +78,7 @@ return new class extends Migration
             ADD CONSTRAINT research_budgets_decided CHECK (state <> 'in_force' OR (decided_by IS NOT NULL AND decided_at IS NOT NULL))");
 
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION premier_research_budget_says_what_it_said() RETURNS trigger LANGUAGE plpgsql AS $$
+            CREATE OR REPLACE FUNCTION premier_research_budget_says_what_it_said() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN
                 IF (to_jsonb(NEW) - ARRAY['state', 'approval_id', 'decided_by', 'decided_at', 'ended_by', 'ended_at', 'updated_at'])
                     IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['state', 'approval_id', 'decided_by', 'decided_at', 'ended_by', 'ended_at', 'updated_at']) THEN
@@ -130,7 +130,7 @@ return new class extends Migration
         DB::statement("ALTER TABLE research_pauses ADD CONSTRAINT research_pauses_what_known CHECK (what IN ('reading', 'research')),
             ADD CONSTRAINT research_pauses_cause_known CHECK (cause IN ('person', 'used_up', 'asks')),
             ADD CONSTRAINT research_pauses_somebody_or_a_budget CHECK (CASE WHEN cause = 'person' THEN paused_by IS NOT NULL ELSE research_budget_id IS NOT NULL END)");
-        DB::statement("CREATE UNIQUE INDEX research_pauses_one_open ON research_pauses (legal_entity_id, cause = 'person', coalesce(module, '')) WHERE resumed_at IS NULL");
+        DB::statement("CREATE UNIQUE INDEX research_pauses_one_open ON research_pauses (legal_entity_id, (cause = 'person'), coalesce(module, '')) WHERE resumed_at IS NULL");
 
         // Over several companies together, beside what each of them may take by itself.
         Schema::create('research_ceilings', static function (Blueprint $table): void {
