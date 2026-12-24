@@ -23,6 +23,8 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/filing_period.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/models/records.dart' show SessionUser;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_nav.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_page.dart';
@@ -32,6 +34,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layout_fit.dart';
 import 'legal_screen.dart';
+import 'reader_pages.dart';
 
 class _FakeStore extends SecureStore {
   @override
@@ -229,18 +232,13 @@ void main() {
   }
 
   group('The list of pages', () {
-    /// `{ to: '/legal/x', key: 'x', group: 'tax', permission: ['legal.view'] }`, as the web lists
-    /// them. One that somebody from outside reads elsewhere says where in `also`.
+    /// `{ to: '/legal/x', key: 'x', group: 'tax' }`, as the web lists them. One that somebody from
+    /// outside reads elsewhere says where in `also`.
     final web = [
       for (final match in RegExp(
-        r"\{ to: '([^']+)',(?: also: '[^']+',)? key: '([^']+)', group: '([^']+)', permission: \[([^\]]*)\] \}",
+        r"\{ to: '([^']+)',(?: also: '[^']+',)? key: '([^']+)', group: '([^']+)' \}",
       ).allMatches(File('../backend/resources/js/lib/legalModules.js').readAsStringSync()))
-        (
-          to: match.group(1)!,
-          key: match.group(2)!,
-          group: match.group(3)!,
-          permissions: [for (final p in match.group(4)!.split(',')) p.trim().replaceAll("'", '')],
-        ),
+        (to: match.group(1)!, key: match.group(2)!, group: match.group(3)!),
     ];
 
     /// The pages the server gives to whoever holds a link and is not signed in. They are on no list.
@@ -272,7 +270,8 @@ void main() {
 
         expect(here, contains(page.key), reason: '${page.key} is on the web and not here');
         expect(here[page.key]!.group.name, page.group, reason: page.key);
-        expect(here[page.key]!.permissions, page.permissions, reason: page.key);
+        // What each asks for is the server's to say, by the id both clients know the page by.
+        expect(serverPages[here[page.key]!.page]?['address'], page.to, reason: page.key);
         // The server writes one address for both clients, on an alert and on a search hit.
         expect(here[page.key]!.address, page.to, reason: page.key);
         expect(LegalModule.at(page.to), here[page.key], reason: page.key);
@@ -334,19 +333,23 @@ void main() {
       }
     });
 
-    test('offers a page only to somebody who may open it, and no empty group', () {
-      expect(legalNavigation((_) => false), isEmpty);
+    SessionUser reader(Json said) => SessionUser.from(withPages({'id': 1, 'name': '', ...said}));
 
-      final all = legalNavigation((_) => true);
+    test('offers a page only to somebody who may open it, and no empty group', () {
+      expect(legalNavigation(null), isEmpty);
+      expect(legalNavigation(reader({'permissions': <String>[]})), isEmpty);
+
+      final all = legalNavigation(reader({'is_owner': true}));
       expect({for (final pages in all.values) ...pages}, LegalModule.values.toSet());
       expect(all.keys.toSet(), {for (final module in LegalModule.values) module.group});
     });
 
     test('the one entry of the main menu leads to the first page its reader may open', () {
-      LegalModule? way(List<String> held) => wayIntoTheCenter(held.contains);
+      LegalModule? way(List<String> held, {List<String> off = const []}) =>
+          wayIntoTheCenter(reader({'permissions': held, 'legal_parts_off': off}));
       const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
 
-      expect(wayIntoTheCenter((_) => true), LegalModule.overview);
+      expect(wayIntoTheCenter(reader({'is_owner': true})), LegalModule.overview);
       expect(way(['legal.view']), LegalModule.overview);
       // The tax settings were read before the center, and are read without the rest of it.
       expect(way(settings), LegalModule.tax);
@@ -357,26 +360,37 @@ void main() {
         reason: 'it would lead to a page that refuses',
       );
       expect(way(const []), isNull);
-      expect(wayIntoTheCenter(settings.contains, off: ['tax']), isNull);
+      expect(way(settings, off: ['tax']), isNull);
     });
 
     test('offers an adviser from outside the parts they are engaged for and no other', () {
-      Set<LegalModule> offered(List<String> areas, {List<String> given = wholePages}) => {
-        for (final pages in legalNavigation((_) => true, engagedFor: areas, given: given).values)
+      Set<LegalModule> offered(Iterable<Object?> areas, {List<String> given = wholePages}) => {
+        for (final pages in legalNavigation(
+          reader({
+            'from_outside': true,
+            'engagements': [
+              engagement({
+                'areas': [...areas],
+                'pages': given,
+              }),
+            ],
+          }),
+        ).values)
           ...pages,
       };
 
       expect(offered(const []), isEmpty);
       expect(offered(const ['documents']), {LegalModule.documents, LegalModule.correspondence});
 
-      // Every part this app knows of is one the server's list has.
-      final parts = {for (final module in LegalModule.values) ?module.engagedArea};
-      final doors = File('../backend/app/Http/Support/AdviserDoors.php').readAsStringSync();
+      // Every part a page of this app belongs to opens its own pages.
+      String? partOf(LegalModule module) => serverPages[module.page]!['engaged_for'] as String?;
+      String? nameOf(LegalModule module) => serverPages[module.page]!['given_as'] as String?;
+      final parts = {for (final module in LegalModule.values) ?partOf(module)};
+      expect(parts.length, greaterThan(5));
       for (final part in parts) {
-        expect(doors, contains("'$part' => ["), reason: part);
         expect(offered([part]), {
           for (final module in LegalModule.values)
-            if (module.engagedArea == part) module,
+            if (partOf(module) == part) module,
         }, reason: part);
       }
       // A page about the whole entity is given by its name. The lists of records are there without it.
@@ -388,15 +402,12 @@ void main() {
         LegalModule.risks,
         LegalModule.cases,
       });
-      final registers = File('../backend/app/Domain/Access/AdviserAssignments.php')
-          .readAsStringSync();
-      for (final name in {for (final module in LegalModule.values) ?module.givenAs}) {
-        expect(registers, contains("'$name' => ["), reason: name);
+      for (final name in {for (final module in LegalModule.values) ?nameOf(module)}) {
         expect(
           offered([...parts], given: [name]),
           containsAll([
             for (final module in LegalModule.values)
-              if (module.givenAs == name) module,
+              if (nameOf(module) == name) module,
           ]),
           reason: name,
         );

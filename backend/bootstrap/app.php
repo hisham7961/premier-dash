@@ -27,6 +27,7 @@ use App\Http\Middleware\SayBothDigests;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
+use App\Http\Middleware\StampAuthority;
 use App\Http\Middleware\StampPlatformState;
 use App\Http\Support\Refusal;
 use App\Http\Support\SpokenValidator;
@@ -78,6 +79,14 @@ return Application::configure(basePath: dirname(__DIR__))
          * error responses too, which it does because it wraps whatever came back.
          */
         $middleware->appendToGroup('api', StampPlatformState::class);
+        $middleware->appendToGroup('api', StampAuthority::class);
+
+        // Around authentication, so that a record that is not there and a page that is refused say it too.
+        // Who the reader is, it asks once the answer has come back.
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: StampAuthority::class,
+        );
         $middleware->appendToGroup('api', AskOnceWhileReading::class);
 
         // Whatever an act on an approval answers when it was given for something else, both fingerprints go

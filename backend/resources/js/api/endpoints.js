@@ -21,6 +21,8 @@ export const auth = {
     login: (payload) => api.post('/auth/login', payload),
     twoFactor: (payload) => api.post('/auth/login/two-factor', payload),
     me: () => api.get('/auth/me'),
+    /** What one page needs of its reader, and who can give it: asked where a link led to a page that is not theirs. */
+    whyClosed: (page, signal) => api.get(`/auth/pages/${encodeURIComponent(page)}`, { signal }),
     logout: () => api.post('/auth/logout'),
     logoutAll: () => api.post('/auth/logout-all'),
     sessions: () => api.get('/auth/sessions'),
@@ -1581,7 +1583,7 @@ export const reorder = {
 
 export const whatIf = {
     levers: (signal) => api.get('/analytics/what-if/levers', { signal }),
-    run: (payload) => api.post('/analytics/what-if', payload),
+    run: (payload, signal) => api.post('/analytics/what-if', payload, { signal }),
     scenarios: (params, signal) => api.get('/analytics/what-if/scenarios', { params, signal }),
     saveScenario: (payload) => api.post('/analytics/what-if/scenarios', payload),
     updateScenario: (id, payload) => api.patch(`/analytics/what-if/scenarios/${id}`, payload),

@@ -1,6 +1,8 @@
 /// The root: locale, theme, and which screen the current state calls for.
 library;
 
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 // The Material and Cupertino localizations moved into their own packages; only the widgets
 // layer's own delegate still lives in flutter_localizations, so the other two are hidden
@@ -18,7 +20,9 @@ import 'ui/screens/login_screen.dart';
 import 'ui/screens/password_screen.dart';
 import 'ui/screens/setup_screen.dart';
 import 'ui/screens/shell_screen.dart';
+import 'ui/screens/unreached_screen.dart';
 import 'ui/screens/update_screen.dart';
+import 'ui/widgets/reading.dart';
 
 class PremierApp extends StatefulWidget {
   const PremierApp({super.key});
@@ -78,6 +82,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused && _settings.biometricLock) {
       _auth.lock();
     }
+    if (state == AppLifecycleState.resumed) unawaited(_auth.lookedAtAgain());
   }
 
   @override
@@ -112,6 +117,9 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        // Above every page, so that whatever loads under it knows whose records are being read.
+        builder: (context, page) =>
+            ReadingScope(auth: _auth, filters: _filters, child: page ?? const SizedBox.shrink()),
         home: homeFor(stage: _auth.stage, auth: _auth, filters: _filters, settings: _settings),
       ),
     );
@@ -140,6 +148,7 @@ Widget homeFor({
   AuthStage.twoFactor => TwoFactorScreen(auth: auth),
   AuthStage.mustChangePassword => ForcePasswordScreen(auth: auth),
   AuthStage.locked => LockScreen(auth: auth),
+  AuthStage.unreached => UnreachedScreen(auth: auth),
   AuthStage.ready => ShellScreen(auth: auth, filters: filters, settings: settings),
   AuthStage.contractMismatch => UpdateScreen(auth: auth),
 };

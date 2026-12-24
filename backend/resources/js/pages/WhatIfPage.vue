@@ -28,21 +28,25 @@ import UiCard from '../components/UiCard.vue';
 import { whatIf as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { refusalsOf } from '../lib/refusals.js';
-import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t, locale } = useI18n();
-const auth = useAuthStore();
+const opens = useOpenable();
 const filters = useFilterStore();
 
 const filterOpen = ref(false);
 const chosen = ref([]);
-const running = ref(false);
-const result = ref(null);
-const refusal = ref(null);
 
 const levers = useResource((signal) => api.levers(signal));
+const simulation = useResource((signal, assumptions) => api.run({
+    assumptions,
+    ...filters.query,
+    currency: filters.currency ?? undefined,
+}, signal));
+const running = simulation.isLoading;
+const refusal = computed(() => (simulation.error.value ? refusalsOf(simulation.error.value, t, locale.value).join(' ') : null));
 
 const all = computed(() => levers.data.value?.data ?? []);
 const modelled = computed(() => all.value.filter((lever) => lever.modelled));
@@ -94,28 +98,14 @@ function drop(index) {
 
 const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'unclassified_expenses', 'net_profit'];
 
-async function run() {
+function run() {
     if (!chosen.value.length) return;
 
-    running.value = true;
-    refusal.value = null;
-
-    try {
-        const payload = await api.run({
-            assumptions: chosen.value.map((row) => ({ lever: row.lever, change_percent: Number(row.change_percent) })),
-            ...filters.query,
-            currency: filters.currency ?? undefined,
-        });
-        result.value = payload;
-    } catch (cause) {
-        result.value = null;
-        refusal.value = refusalsOf(cause, t, locale.value).join(' ');
-    } finally {
-        running.value = false;
-    }
+    simulation.load(chosen.value.map((row) => ({ lever: row.lever, change_percent: Number(row.change_percent) })));
 }
 
-const simulated = computed(() => result.value?.data ?? null);
+// What was simulated before a refusal is not what was asked for.
+const simulated = computed(() => (simulation.blocked.value ? null : simulation.data.value?.data ?? null));
 
 const rows = computed(() => {
     const data = simulated.value;
@@ -325,7 +315,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
             </template>
         </template>
 
-        <p v-if="auth.can('legal.view')" class="definition elsewhere">
+        <p v-if="opens({ name: 'legal.simulator' })" class="definition elsewhere">
             {{ t('whatIf.withTheLaw') }}
             <router-link :to="{ name: 'legal.simulator' }">{{ t('legal.modules.simulator') }}</router-link>
         </p>

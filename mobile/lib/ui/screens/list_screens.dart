@@ -17,6 +17,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
+import '../widgets/reading.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'record_detail_screens.dart';
@@ -59,7 +60,7 @@ class PagedList<T> extends StatefulWidget {
   State<PagedList<T>> createState() => PagedListState<T>();
 }
 
-class PagedListState<T> extends State<PagedList<T>> {
+class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedList<T>> {
   final _controller = ScrollController();
   final _items = <T>[];
 
@@ -75,6 +76,12 @@ class PagedListState<T> extends State<PagedList<T>> {
   /// landing after a newer one replaced the current period's records with the previous
   /// period's — under the heading of the current one. `mounted` does not answer this.
   int _generation = 0;
+
+  /// How the last attempt to begin the list again ended, where its former rows are still there.
+  LoadState? _notRefreshed;
+
+  /// The list was narrowed or is being read again: what is there answers the question before.
+  bool _replacing = false;
 
   @override
   void initState() {
@@ -156,13 +163,29 @@ class PagedListState<T> extends State<PagedList<T>> {
     );
   }
 
+  @override
   Future<void> refresh() => _load(1, replace: true);
+
+  @override
+  void forgetAnswer() {
+    _generation++;
+    _items.clear();
+    _total = 0;
+    _meta = const {};
+    _state = LoadState.idle;
+    _error = null;
+    _notRefreshed = null;
+    _replacing = false;
+  }
 
   Future<void> _load(int page, {bool replace = false}) async {
     final generation = ++_generation;
     setState(() {
+      if (asksAnother()) forgetAnswer();
+      _generation = generation;
       _state = LoadState.loading;
       _error = null;
+      _replacing = replace && _items.isNotEmpty;
     });
 
     try {
@@ -176,6 +199,8 @@ class PagedListState<T> extends State<PagedList<T>> {
         _total = result.total;
         _meta = result.meta;
         _state = _items.isEmpty ? LoadState.empty : LoadState.ready;
+        _notRefreshed = null;
+        _replacing = false;
       });
     } on ApiException catch (cause) {
       if (!mounted || generation != _generation) return;
@@ -186,6 +211,10 @@ class PagedListState<T> extends State<PagedList<T>> {
             : cause.isOffline
             ? LoadState.offline
             : LoadState.error;
+        // What this account may no longer read is not left lying there.
+        if (cause.isForbidden) _items.clear();
+        if (replace) _notRefreshed = _items.isEmpty ? null : _state;
+        _replacing = false;
       });
     }
   }
@@ -194,7 +223,7 @@ class PagedListState<T> extends State<PagedList<T>> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    if (_items.isEmpty && _state == LoadState.loading) {
+    if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -243,7 +272,13 @@ class PagedListState<T> extends State<PagedList<T>> {
                     Padding(padding: const EdgeInsets.only(bottom: 14), child: above),
                   if (widget.header != null) widget.header!,
                   ?widget.metaHeader?.call(context, _meta),
-                  if (_error != null && _error!.isOffline)
+                  if (_notRefreshed case final ended?)
+                    StaleNotice(
+                      state: ended,
+                      onRetry: _replacing ? null : refresh,
+                      margin: const EdgeInsets.only(bottom: 8),
+                    )
+                  else if (_error != null && _error!.isOffline)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: StatusChip(
@@ -264,7 +299,10 @@ class PagedListState<T> extends State<PagedList<T>> {
             );
           }
           if (index == _items.length + 1) return _tail(context);
-          return widget.itemBuilder(context, _items[index - 1]);
+          final row = widget.itemBuilder(context, _items[index - 1]);
+
+          // Seen to be waiting: these are the rows of the question before.
+          return _replacing ? Opacity(opacity: 0.55, child: row) : row;
         },
       ),
     );

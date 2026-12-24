@@ -27,7 +27,6 @@ function recordOf({ name, params, matched }) {
 
 const isSame = (one, other) => recordOf(one) === recordOf(other);
 const isPlace = ({ name, matched }) => matched.length > 0 && name !== undefined && !NOWHERE.includes(name);
-const mayOpen = ({ meta }, can) => [meta.permission ?? []].flat().every((permission) => can(permission));
 
 /** The list a record belongs to, for the same company. `known` is what only the record can say of it. */
 function listOf(router, { params, query, meta }, known = null) {
@@ -47,13 +46,13 @@ function listOf(router, { params, query, meta }, known = null) {
 }
 
 /** The page the reader came from, or null where the address holds nothing this application would open for them. */
-function placeBefore(router, route, can) {
+function placeBefore(router, route, opens) {
     const path = route.query.back;
     if (typeof path !== 'string' || !/^\/(?![/\\])/.test(path)) return null;
 
     const place = router.resolve(path);
 
-    return isPlace(place) && !isSame(place, route) && mayOpen(place, can) ? place : null;
+    return isPlace(place) && !isSame(place, route) && opens(place) ? place : null;
 }
 
 /**
@@ -76,19 +75,19 @@ export function nameOfPlace({ name, params, meta, matched }) {
  *
  * @param {import('vue-router').Router} router
  * @param {object} route the page they are on
- * @param {(permission: string) => boolean} can
+ * @param {(place: object) => boolean} opens whether a page is one of this reader's
  * @param {object} [known] what narrows the list, where only the record can say
  * @returns {Array<{to: string, name: string, isBefore: boolean}>} empty on a page that is not a record
  */
-export function trailOf(router, route, can, known) {
+export function trailOf(router, route, opens, known) {
     const list = listOf(router, route, known);
     if (list === null) return [];
 
-    const before = placeBefore(router, route, can);
+    const before = placeBefore(router, route, opens);
     const cameFromList = before !== null && isSame(before, list);
 
     return [
-        ...(mayOpen(list, can) ? [{ to: (cameFromList ? before : list).fullPath, name: nameOfPlace(list), isBefore: false }] : []),
+        ...(opens(list) ? [{ to: (cameFromList ? before : list).fullPath, name: nameOfPlace(list), isBefore: false }] : []),
         ...(before && !cameFromList ? [{ to: before.fullPath, name: nameOfPlace(before), isBefore: true }] : []),
     ];
 }

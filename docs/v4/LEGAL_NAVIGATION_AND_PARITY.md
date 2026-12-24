@@ -255,6 +255,7 @@ amounts they see there, the server decides for each.
 | `/legal/portal` | `PortalPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/reviews` | `PortalReviewsPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/reviews/:review` | `PortalReviewPage.vue` | `advice_screens.dart` |  |
+| `/legal/portal/rooms/:room` | `PortalRoomPage.vue` | `assigned_pieces.dart` |  |
 | `/legal/portal/requests` | `PortalRequestsPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/notes` | `PortalNotesPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/papers` | `PortalPapersPage.vue` | `portal_screen.dart` |  |

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Navigation\PageAccess;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\Notification;
 use App\Models\User;
@@ -27,6 +28,8 @@ final class NoticeRows
             $allowed,
         );
 
+        $opens = app(PageAccess::class)->openAmong($reader, $notices->pluck('deep_link', 'id')->all());
+
         return $notices->map(static fn (Notification $n): array => [
             'id' => $n->id,
             'type' => $n->type,
@@ -38,7 +41,8 @@ final class NoticeRows
             'body_en' => $n->body,
             'body_ar' => $n->body_ar,
             'data' => $n->data,
-            'deep_link' => $n->deep_link,
+            // A page that is not its reader's is not offered. What the notice says stays.
+            'deep_link' => $opens[$n->id] ? $n->deep_link : null,
             'company_id' => $n->company_id,
             'legal_entity_id' => $n->legal_entity_id,
             // One of these has to be selected for the page it opens to show what it is about. What one

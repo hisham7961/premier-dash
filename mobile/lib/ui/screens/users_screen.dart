@@ -53,8 +53,7 @@ import 'user_form_screen.dart';
 /// Whether this reader may open user administration at all.
 ///
 /// Both keys, and in the order the routes nest them. See the library comment.
-bool canAdministerUsers(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.manage_users');
+bool canAdministerUsers(SessionUser? user) => user != null && user.opens('admin.users');
 
 class UsersScreen extends StatefulWidget {
   const UsersScreen({super.key, required this.auth});

@@ -327,6 +327,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         Route::prefix('auth')->name('auth.')->group(function (): void {
             Route::get('me', [SessionController::class, 'me'])->name('me');
+            // Why a page is not theirs, for somebody who followed an address to it.
+            Route::get('pages/{page}', [SessionController::class, 'page'])->name('pages.show')->where('page', '[A-Za-z.\-]+');
             Route::post('logout', [SessionController::class, 'logout'])->name('logout');
             Route::post('logout-all', [SessionController::class, 'logoutAll'])->name('logout-all');
 

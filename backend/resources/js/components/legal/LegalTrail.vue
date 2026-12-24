@@ -7,7 +7,6 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UiIcon from '../UiIcon.vue';
 import { trailOf } from '../../lib/legalTrail.js';
-import { useAuthStore } from '../../stores/auth.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -18,7 +17,6 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
-const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const opens = useOpenable();
@@ -27,7 +25,7 @@ const here = route.path;
 // Following a link changes the address before this page is gone.
 const steps = computed((drawn) => (route.path !== here && drawn
     ? drawn
-    : trailOf(router, route, (permission) => auth.canSomewhere(permission), props.within?.query).filter(({ to }) => opens(to) !== null)));
+    : trailOf(router, route, opens, props.within?.query)));
 
 /** A link of its own begins as a line does. Inside "Back to …" the same words keep their small letter. */
 const alone = (words) => words.charAt(0).toUpperCase() + words.slice(1);

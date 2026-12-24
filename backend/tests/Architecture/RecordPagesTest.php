@@ -11,6 +11,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Navigation\PageRegistry;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\CashFlowAssumption;
 use App\Models\ClosingPeriod;
@@ -132,30 +133,24 @@ final class RecordPagesTest extends TestCase
     #[Test]
     public function a_decision_told_with_its_page_asks_for_what_that_page_asks(): void
     {
-        $routes = (string) file_get_contents(resource_path('js/router.js'));
-        $group = RecordPage::PAGES[ConsolidationGroup::class].':group(\\\\d+)/';
+        $group = RecordPage::PAGES[ConsolidationGroup::class].'1/';
         $on = [
             ApprovalOperation::PLANNED_CASH_APPROVE => RecordPage::LISTED_ON[CashFlowAssumption::class],
             ApprovalOperation::EXPENSE_KIND_APPROVE => RecordPage::LISTED_ON[ExpenseKindClassification::class],
             ApprovalOperation::REORDER_APPROVE => (string) parse_url((string) RecordPage::about(self::standIn(Product::class)), PHP_URL_PATH),
             ...RequestedRecords::READ_ON,
-            ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationStructure::class].'/:paper(\\\\d+)',
-            ApprovalOperation::CONSOLIDATION_POLICY_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationPolicy::class].'/:paper(\\\\d+)',
-            ApprovalOperation::CONSOLIDATION_CHART_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationChart::class].'/:paper(\\\\d+)',
-            ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationAdjustment::class].'/:paper(\\\\d+)',
+            ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationStructure::class].'/1',
+            ApprovalOperation::CONSOLIDATION_POLICY_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationPolicy::class].'/1',
+            ApprovalOperation::CONSOLIDATION_CHART_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationChart::class].'/1',
+            ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationAdjustment::class].'/1',
         ];
 
         self::assertEqualsCanonicalizing(array_keys(WaitingNotices::ON_ITS_PAGE), array_keys($on));
 
         foreach ($on as $operation => $path) {
-            self::assertSame(
-                1,
-                preg_match('~path: \''.preg_quote($path, '~').'\',.*?permission: (\[[^\]]+\]|\'[^\']+\')~s', $routes, $found),
-                "resources/js/router.js has no page {$path}",
-            );
-            preg_match_all("/'([a-z_.]+)'/", $found[1], $asked);
-
-            self::assertEqualsCanonicalizing($asked[1], WaitingNotices::ON_ITS_PAGE[$operation], $operation);
+            $page = PageRegistry::at($path);
+            self::assertNotNull($page, "there is no page at {$path}");
+            self::assertEqualsCanonicalizing($page->all, WaitingNotices::ON_ITS_PAGE[$operation], $operation);
         }
 
         // Whoever may give one of these decisions is shown the switch of the notice.
@@ -221,8 +216,8 @@ final class RecordPagesTest extends TestCase
     /** @return list<string> the web's paths, each as a pattern */
     private static function pages(): array
     {
-        $routes = (string) file_get_contents(resource_path('js/router.js'));
         // Every page has a name in its address. The one that takes in all the rest has none.
+        $routes = (string) file_get_contents(resource_path('js/router.js'));
         preg_match_all("~path: '(/[a-z][^']*)'~", $routes, $found);
         // The pages the two compliance workspaces share are written once, under a name for each.
         preg_match_all("~\\['(:module[^']*)', '\\w+'~", $routes, $shared);

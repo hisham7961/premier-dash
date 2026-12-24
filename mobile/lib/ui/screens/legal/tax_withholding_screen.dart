@@ -45,6 +45,7 @@ class TaxWithholdingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.otherTaxes,
+    page: 'legal.withholding',
     title: Strings.of(context)('legal.taxWork.withholding.title'),
     auth: auth,
     filters: filters,

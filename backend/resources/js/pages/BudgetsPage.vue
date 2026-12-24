@@ -38,14 +38,13 @@ import StatusChip from '../components/StatusChip.vue';
 import UiCard from '../components/UiCard.vue';
 import { budgets as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
-import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
 
 const { t, locale } = useI18n();
-const auth = useAuthStore();
 const filters = useFilterStore();
 
 const filterOpen = ref(false);
@@ -80,8 +79,9 @@ function subjectLabel(subject) {
 const memberLabel = ({ member_label: en, member_label_ar: ar }) => (locale.value === 'ar' ? (ar ?? en) : en);
 
 /** The page on which the budget for legal and compliance costs is set and changed. */
+const opens = useOpenable();
 const LEGAL_COSTS = '/legal/controls/legal_cost_forecast';
-const mayOpenLegalCosts = computed(() => ['legal.view', 'legal.view_financial_exposure', 'finance.view_expenses'].every((one) => auth.can(one)));
+const mayOpenLegalCosts = computed(() => opens(LEGAL_COSTS) !== null);
 const isLegalCosts = ({ scope, member_key: member }) => scope === 'expense_category' && member === 'legal_and_compliance';
 
 function bilingual(block) {

@@ -113,6 +113,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
       ),
       body: AsyncView<_Answer>(
         key: _view,
+        also: () => (_horizon, _basis, _scenario, _legalScenario),
         load: _load,
         builder: (context, answer, state) => switch (answer) {
           (plan: final plan?, refused: _) => _Body(

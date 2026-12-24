@@ -2,12 +2,10 @@
 ///
 /// What a page asks of somebody who works here stands in the table of
 /// `docs/v4/LEGAL_NAVIGATION_AND_PARITY.md`, which the web's `parityDocument.test.mjs` holds to the
-/// router. What an engagement opens to an adviser stands in the web's `lib/outsider.js`. To offer them
-/// one page more is no small slip: the server writes down every address it refused them, in a log the
+/// router. What an engagement opens to an adviser stands in the server's own table. To offer them one
+/// page more is no small slip: the server writes down every address it refused them, in a log the
 /// business reads.
 library;
-
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +15,7 @@ import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 
 import 'legal_pages.dart';
 import 'legal_screen.dart';
+import 'reader_pages.dart';
 
 /// The addresses that open a page here, each as the table writes it. An adviser's own pages are theirs
 /// whatever they are engaged for.
@@ -64,19 +63,33 @@ Future<Set<String>> _opened(
 }
 
 void main() {
-  final permissions = {for (final asked in asksFor.values) ...asked};
+  // Two pages ask for one of several beside what they ask for in full, which the server's table says.
+  final oneOf = {
+    for (final page in serverPages.values)
+      if (page['any'] case final List<dynamic> any)
+        '${page['address']}': [for (final one in any) '$one'],
+  };
+  final permissions = {
+    for (final asked in asksFor.values) ...asked,
+    for (final at in _pages.values) ...?oneOf[at],
+  };
 
   testWidgets(
     'a page opens to whoever holds all it asks for, and to nobody who lacks one of them',
     (tester) async {
       expect(permissions.length, greaterThan(8), reason: 'the table was not read');
 
-      for (final lacking in [null, ...permissions]) {
-        final held = permissions.difference({lacking});
+      for (final lacking in [
+        const <String>[],
+        for (final one in permissions) [one],
+        ...oneOf.values,
+      ]) {
+        final held = permissions.difference({...lacking});
 
         expect(await _opened(tester, held), {
           for (final MapEntry(key: address, value: at) in _pages.entries)
-            if (asksFor[at]!.every(held.contains)) address,
+            if (asksFor[at]!.every(held.contains) && (oneOf[at]?.any(held.contains) ?? true))
+              address,
         }, reason: 'without $lacking');
       }
     },
@@ -85,30 +98,17 @@ void main() {
   testWidgets('an engagement opens the same pages as on the web, but for the ones named here', (
     tester,
   ) async {
-    String web(String file) => File('../backend/resources/js/$file').readAsStringSync();
-    final addresses = {
-      for (final page in RegExp(
-        r"path: '(/legal[^']*)',\s*name: '([^']+)'",
-      ).allMatches(web('router.js')))
-        page[2]!: page[1]!.replaceAll(RegExp(r'\([^)]*\)'), ''),
-    };
-    Map<String, Set<String>> named(String list) {
-      final source = web('lib/outsider.js');
-      final from = source.indexOf('export const $list = {');
+    Map<String, Set<String>> named(String of) {
+      final found = <String, Set<String>>{};
+      for (final page in serverPages.values) {
+        if (page[of] case final String name) (found[name] ??= {}).add('${page['address']}');
+      }
 
-      return {
-        for (final part in RegExp(
-          r'^    (\w+): \[([^\]]*)\]',
-          multiLine: true,
-        ).allMatches(source.substring(from, source.indexOf('\n};', from))))
-          part[1]!: {
-            for (final page in RegExp("'([^']+)'").allMatches(part[2]!)) addresses[page[1]!]!,
-          },
-      };
+      return found;
     }
 
-    final parts = named('PAGES');
-    final byName = named('GIVEN_AS');
+    final parts = named('engaged_for');
+    final byName = named('given_as');
     expect(parts.length, greaterThan(6), reason: 'the list was not read');
     expect(byName.length, greaterThan(6), reason: 'the names were not read');
 

@@ -21,7 +21,6 @@ import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { myEngagement as api } from '../../api/endpoints.js';
-import { opensPage, PAGES } from '../../lib/outsider.js';
 import { raising } from '../../components/legal/portal/raising.js';
 import { today } from '../../lib/legalRisk.js';
 import { useAct } from '../../composables/useAct.js';
@@ -65,8 +64,8 @@ const requests = computed(() => [...held.value.requests].sort((a, b) => (b.state
 const close = async (request) => { if (await act.run(() => api.close(mine.entityId.value, request.id))) start.load(); };
 
 /** The page of the center each part leads to: the first of it that is open to them. */
-const pages = computed(() => Object.fromEntries(Object.entries(PAGES)
-    .map(([area, names]) => [area, names.find((page) => LISTS.has(page) && opensPage(mine.engagement.value, page))])
+const pages = computed(() => Object.fromEntries(Object.entries(mine.engagement.value?.open_pages ?? {})
+    .map(([area, names]) => [area, names.find((page) => LISTS.has(page))])
     .filter(([, page]) => page !== undefined)
     .map(([area, page]) => [area, { name: page, query: { entity: mine.entityId.value } }])));
 

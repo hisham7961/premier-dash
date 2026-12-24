@@ -8,6 +8,7 @@
  * another question, asked on its own and drawn quieter than what the books measured.
  */
 import { computed } from 'vue';
+import ClosedPart from '../../components/ClosedPart.vue';
 import ContestedRules from '../../components/legal/ContestedRules.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
@@ -26,6 +27,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { formatBucket, formatDate, formatDateRange, formatList } from '../../lib/format.js';
@@ -39,7 +41,9 @@ const opens = useOpenable();
 const registrations = opens({ name: 'legal.taxRegistrations' });
 
 const position = useEntityResource((entity, signal) => api.thresholds(entity, signal));
-const forecast = useEntityResource((entity, signal) => api.thresholdForecast(entity, signal));
+const auth = useAuthStore();
+const forecastIsClosed = computed(() => auth.closedPartOf('legal.thresholds', 'forecast') !== null);
+const forecast = useEntityResource((entity, signal) => (forecastIsClosed.value ? null : api.thresholdForecast(entity, signal)));
 
 const payload = computed(() => position.data.value?.data ?? null);
 const meta = computed(() => position.data.value?.meta ?? {});
@@ -209,6 +213,7 @@ const method = computed(() => {
           </p>
         </LeadFigure>
 
+        <ClosedPart part="forecast" />
         <PageSection v-if="others.length > 0" :title="t('legal.threshold.others')" framed>
           <DataTable :columns="columns" :rows="others" row-key="rule_version_id">
             <template #cell-title="{ row }">

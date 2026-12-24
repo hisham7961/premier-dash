@@ -20,6 +20,7 @@
  * plain text.
  */
 import { computed } from 'vue';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import MoreRows from './MoreRows.vue';
 import StateBlock from './StateBlock.vue';
@@ -68,11 +69,14 @@ const props = defineProps({
 const emit = defineEmits(['sort', 'retry']);
 
 const { t } = useI18n();
+const opens = useOpenable();
+/** Where a row leads its reader, or null: a record whose page is not theirs is a line of text. */
+const leads = (row) => (props.rowTo ? opens(props.rowTo(row)) : null);
 const { shown, isLong, all, toggle } = useFirstFew(() => props.rows, () => props.most);
 
 /** A row that opens at a press opens by a key as well. Where a cell holds a link of its own, that link is the way in. */
 function withinReach(row) {
-    if (props.rowTo && row && !row.querySelector('a, button, input')) row.setAttribute('tabindex', '0');
+    if (row?.dataset?.leads && !row.querySelector('a, button, input')) row.setAttribute('tabindex', '0');
 }
 
 /*
@@ -153,9 +157,10 @@ function ariaSort(column) {
                     v-for="row in shown"
                     :key="row[rowKey]"
                     :ref="withinReach"
-                    :class="{ 'tr--link': rowTo, 'tr--total': addsUp?.(row) }"
-                    @click="rowTo ? $router.push(rowTo(row)) : null"
-                    @keydown.enter.self="rowTo ? $router.push(rowTo(row)) : null"
+                    :data-leads="leads(row) ? 'yes' : null"
+                    :class="{ 'tr--link': leads(row), 'tr--total': addsUp?.(row) }"
+                    @click="leads(row) ? $router.push(leads(row)) : null"
+                    @keydown.enter.self="leads(row) ? $router.push(leads(row)) : null"
                 >
                     <td
                         v-for="column in columns"

@@ -3,7 +3,7 @@
  * application, or of the legal center alone.
  */
 import { computed } from 'vue';
-import { LEGAL_MODULES, PAGES_WITHIN, legalModuleAt, legalNavigation, wayIntoTheCenter } from '../lib/legalModules.js';
+import { LEGAL_MODULES, PAGES_WITHIN, legalModuleAt, legalNavigation } from '../lib/legalModules.js';
 import { leadsTo, menuOf } from '../components/SideNav.vue';
 import { tIn, useI18n } from '../i18n/index.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -19,7 +19,6 @@ export function useNamedPages() {
     const opens = useOpenable();
     const terminology = useTerminologyStore();
     const { t } = useI18n();
-    const parts = () => [auth.user?.legal_parts_off, auth.user?.legal_parts_resting];
 
     /** One page by the keys of its names, the first of which it is shown by. `within` are the keys of where it stands. */
     const called = (to, keys, within, stands) => ({
@@ -32,7 +31,7 @@ export function useNamedPages() {
 
     /** `beside` says which of the names it stands under is read next to it: in the center its group, and elsewhere the center. */
     const center = (beside) => {
-        const offered = legalNavigation(auth.canSomewhere, '/legal', ...parts()).flatMap(({ key: group, pages }) => pages.map(({ to, key }) => ({ to, key, group })));
+        const offered = legalNavigation(opens, '/legal').flatMap(({ key: group, pages }) => pages.map(({ to, key }) => ({ to, key, group })));
 
         return offered.flatMap(({ to, key, group }) => {
             const own = LEGAL_MODULES.find((module) => module.key === key);
@@ -51,10 +50,9 @@ export function useNamedPages() {
     const menu = () => {
         const shown = menuOf(t, terminology);
         const said = LANGUAGES.map((language) => menuOf((key) => tIn(language, key), USUAL));
-        const way = wayIntoTheCenter(auth.canSomewhere, ...parts());
 
         return shown.flatMap((group, g) => group.items.map((item, i) => ({
-            to: leadsTo(item, auth.can, way),
+            to: leadsTo(item, opens, auth.isFromOutside),
             title: item.label,
             within: t(`nav.${group.key}`),
             names: [[item.label, t(`nav.${group.key}`)], ...said.map((one, l) => [one[g].items[i].label, tIn(LANGUAGES[l], `nav.${group.key}`)])],

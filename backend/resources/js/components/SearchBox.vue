@@ -15,6 +15,7 @@ import { useRouter } from 'vue-router';
 import { search as searchApi } from '../api/endpoints.js';
 import { pagesCalled } from '../lib/pagesByName.js';
 import { hitAddress } from '../lib/searchHits.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -112,7 +113,10 @@ async function run(query) {
     loading.value = false;
 }
 
-watch(term, (value) => {
+const filters = useFilterStore();
+
+// The same words find other records in another company.
+watch([term, () => filters.companies], ([value], [before]) => {
     clearTimeout(timer);
     inflight?.abort();
     // What the last words found is not what these find, and a row that is no longer on show must
@@ -122,7 +126,7 @@ watch(term, (value) => {
     loading.value = query.length >= 2;
     if (!loading.value) return;
 
-    open.value = true;
+    if (value !== before) open.value = true;
     // Typing is faster than answering. Without this every keystroke is a scan of every kind of record.
     timer = setTimeout(() => run(query), 220);
 });

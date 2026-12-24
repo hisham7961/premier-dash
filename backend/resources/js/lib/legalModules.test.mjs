@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { PAGES } from '../testing/pages.mjs';
 import { LEGAL_GROUPS, LEGAL_MODULES, PAGES_WITHIN, legalModuleAt, legalNavigation, wayIntoTheCenter } from './legalModules.js';
 import en from '../i18n/en.js';
 import ar from '../i18n/ar.js';
@@ -11,6 +12,8 @@ import ar from '../i18n/ar.js';
 const router = readFileSync(new URL('../router.js', import.meta.url), 'utf8');
 const tabsIn = new URL('../components/legal/', import.meta.url);
 const everything = () => true;
+/** Which addresses of the center are open to somebody who holds this, by the server's own table. */
+const holding = (...held) => (address) => [...PAGES.values()].some((page) => page.address === address && page.all.every((key) => held.includes(key)));
 
 test('every page is in a group the center draws, and nothing is listed twice', () => {
     for (const { to, group } of LEGAL_MODULES) assert.ok(LEGAL_GROUPS.includes(group), `${to} is in '${group}'`);
@@ -71,7 +74,7 @@ test('one page and one group are marked, and they are the ones being read', () =
 });
 
 test('a reader is offered what they may open and nothing else', () => {
-    const reader = legalNavigation((key) => key === 'legal.view', '/legal');
+    const reader = legalNavigation(holding('legal.view'), '/legal');
     const offered = reader.flatMap((g) => g.pages).map((p) => p.key);
 
     assert.ok(offered.includes('entities'));
@@ -80,17 +83,16 @@ test('a reader is offered what they may open and nothing else', () => {
     // One of the three it asks for is not the three, and neither are two.
     const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
     for (const one of settings) {
-        assert.deepEqual(legalNavigation((key) => key === one, '/legal/tax'), []);
-        assert.deepEqual(legalNavigation((key) => key !== one && settings.includes(key), '/legal/tax'), []);
+        assert.deepEqual(legalNavigation(holding(one), '/legal/tax'), []);
+        assert.deepEqual(legalNavigation(holding(...settings.filter((key) => key !== one)), '/legal/tax'), []);
     }
 
     // A group is entered by the first page inside it that opens.
-    const finance = legalNavigation((key) => settings.includes(key), '/legal/tax');
+    const finance = legalNavigation(holding(...settings), '/legal/tax');
     assert.deepEqual(finance.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
 });
 
 test('the one entry of the main menu is there for whoever may open any page of the center, and leads to one of theirs', () => {
-    const holding = (...permissions) => (key) => permissions.includes(key);
     const settings = ['finance.view', 'finance.view_tax', 'tax.view_registrations'];
 
     assert.equal(wayIntoTheCenter(everything), '/legal');
@@ -114,7 +116,7 @@ test('a page behind another that is found by its name has a route, and that name
 });
 
 test('a part that is turned off is not offered, and neither is a group with nothing left in it', () => {
-    const offered = (off) => legalNavigation(everything, '/legal', off);
+    const offered = (off) => legalNavigation((address) => !off.includes(legalModuleAt(address).key), '/legal');
 
     assert.ok(!offered(['risks']).flatMap((g) => g.pages).some((p) => p.key === 'risks'));
     assert.deepEqual(offered(['industries', 'products', 'technology']).filter((g) => g.key === 'industry'), []);

@@ -30,7 +30,7 @@ Widget? reportLine(
   bool every = false,
 }) {
   // One that is only planned has nothing in any register, and the report would be about the others.
-  if (auth.fromOutside || !auth.may('reports.view') || of?['kind'] == 'planned') return null;
+  if (auth.fromOutside || !auth.opensPage('reports') || of?['kind'] == 'planned') return null;
   final strings = Strings.of(context);
 
   return LinkLine(

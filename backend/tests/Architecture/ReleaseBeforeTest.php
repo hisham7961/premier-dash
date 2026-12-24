@@ -38,6 +38,10 @@ final class ReleaseBeforeTest extends TestCase
             'addresses, GET v1/ledger/entry-lines, asks: permission:finance.view_journal_details as well',
             'drilldowns, ledger-lines: "finance.view_journal_details" in place of "finance.view"',
         ],
+        // PageAccessTest holds it. The apps of that release do not read it.
+        'Every signed-in answer says which rights it was given under, so that an open screen hears of a change.' => [
+            'before_every_address: App\Http\Middleware\StampAuthority as well',
+        ],
         // docs/UPGRADE.md, "Who may do what with tax". TaxPermissionMappingTest holds the migration.
         'The owner divided tax into permissions of its own, and whoever could do the same before was given them.' => [
             'addresses, GET v1/tax/consistency, asks: permission:tax.view_exposure as well',

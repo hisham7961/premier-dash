@@ -38,6 +38,7 @@ class SupplyKindsScreen extends StatelessWidget {
 
     return LegalPage(
       module: LegalModule.crossBorder,
+      page: 'legal.supply-kinds',
       title: strings('legal.crossBorder.tabs.kinds'),
       auth: auth,
       filters: filters,

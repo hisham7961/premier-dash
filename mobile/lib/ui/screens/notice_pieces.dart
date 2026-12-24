@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../models/papers.dart';
+import '../../models/reader_pages.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -60,7 +61,7 @@ Future<void> Function()? followNotice(
 
   final record = RegExp(r'^/(orders|invoices|products|admin/recoveries)/(\d+)$')
       .firstMatch(address);
-  if (record == null) return null;
+  if (record == null || !auth.opensPage(pageAt(address) ?? '')) return null;
 
   final id = int.parse(record[2]!);
   final title = noticeSays(Strings.of(context), row, 'title');
@@ -73,8 +74,7 @@ Future<void> Function()? followNotice(
   });
 }
 
-bool _maySeeFaults(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.view_errors');
+bool _maySeeFaults(SessionUser? user) => user != null && user.opens('admin.errors');
 
 /// The page about the Odoo account an address names, or null where this reader may not open it. An
 /// address written before accounts were named leaves the choice to the page.

@@ -25,8 +25,7 @@ import 'recovery_screen.dart';
 import 'second_factor_screen.dart';
 
 /// Both keys, in the order the routes nest them.
-bool mayRecoverAccounts(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.recover_accounts');
+bool mayRecoverAccounts(SessionUser? user) => user != null && user.opens('admin.recoveries');
 
 class RecoveriesScreen extends StatefulWidget {
   const RecoveriesScreen({super.key, required this.auth, this.person});

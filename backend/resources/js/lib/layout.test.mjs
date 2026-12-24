@@ -14,6 +14,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { asksOf } from '../testing/pages.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../../css/app.css', import.meta.url), 'utf8');
@@ -184,7 +185,8 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      * one of the three would open a page that can only refuse. The server's half is held by
      * `LegalBoundaryTest::the_migrated_tax_routes_keep_their_own_gate`.
      */
-    assert.match(router, /path: '\/legal\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: \['finance\.view', 'finance\.view_tax', 'tax\.view_registrations'\]/s);
+    assert.match(router, /path: '\/legal\/tax',\s*name: 'legal\.tax',[^}]*TaxPage\.vue'\)/s);
+    assert.deepEqual([...asksOf('legal.tax')].sort(), ['finance.view', 'finance.view_tax', 'tax.view_registrations']);
 
     /*
      * §3: "migrate navigation/deep links with compatibility redirects rather than removing
@@ -200,7 +202,8 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      */
     const nav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
     assert.ok(!nav.includes("to: '/admin/tax'"), 'the administration group still links to the tax screen');
-    assert.match(nav, /to: '\/legal', label: t\('nav\.legal'\).*permission: 'legal\.view'/);
+    assert.match(nav, /to: '\/legal', label: t\('nav\.legal'\)/);
+    assert.deepEqual(asksOf('legal.overview'), ['legal.view']);
     assert.equal(
         (nav.match(/to: '\/legal/g) ?? []).length,
         1,
@@ -208,11 +211,12 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
     );
 
     /*
-     * The center's own strip is where the tax module is reached, and its permission list has to
-     * match the router's or the center draws a link into `/forbidden`.
+     * The center's own strip is where the tax module is reached. It names the address and no
+     * permission: whose the page is comes from the server's table for the strip and the router alike.
      */
     const modules = readFileSync(new URL('../lib/legalModules.js', import.meta.url), 'utf8');
-    assert.match(modules, /to: '\/legal\/tax'[^}]*permission: \['finance\.view', 'finance\.view_tax', 'tax\.view_registrations'\]/);
+    assert.match(modules, /to: '\/legal\/tax'/);
+    assert.ok(!modules.includes('permission:'), 'the strip would ask for something else than the page');
 
     // And the four routes that had no caller now have one.
     const endpoints = readFileSync(new URL('../api/endpoints.js', import.meta.url), 'utf8');

@@ -13,6 +13,7 @@ import { figureColumns, figureNotes } from '../lib/figureNotes.js';
 import { formatList } from '../lib/format.js';
 import { isAvailable, isRange } from '../lib/metric.js';
 import { decimalSign } from '../lib/money.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -27,6 +28,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const opens = useOpenable();
 
 const notes = computed(() => figureNotes(props.figures, { t, locale: locale.value, basis: props.basis }));
 const columns = computed(() => figureColumns(props.figures.length));
@@ -46,7 +48,7 @@ function weight({ metric, tone }) {
       <div v-for="figure in figures" :key="figure.key" class="strip__figure" :class="{ 'strip__figure--link': figure.to }">
         <dt class="strip__label">{{ figure.label }}</dt>
         <dd class="strip__value" :class="weight(figure)">
-          <router-link v-if="figure.to" :to="figure.to" class="strip__link">
+          <router-link v-if="opens(figure.to)" :to="figure.to" class="strip__link">
             <span class="sr-only">{{ figure.label }}</span>
             <FigureValue :metric="figure.metric" :kind="figure.kind" :signed="figure.signed" />
           </router-link>

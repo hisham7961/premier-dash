@@ -10,6 +10,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/reader_pages.dart';
 import '../../../state/app_state.dart';
 import '../account_kinds_screen.dart';
 import '../cash_flow_screen.dart';
@@ -18,7 +19,6 @@ import '../reorder_screen.dart';
 import 'act_sheet.dart' show openPage;
 import 'legal_modules.dart';
 import 'legal_records.dart';
-import 'market_pieces.dart' show Rights;
 import 'of_entity.dart';
 import 'portal_screen.dart';
 
@@ -63,19 +63,14 @@ Future<void> Function()? legalLink(
   final module = LegalModule.at(address.path) ?? otherwise;
   if (module == null) return null;
 
+  final page = pageAt(address.path) ?? module.page;
+
   // What one business opened to an adviser from outside says nothing about what the next one did.
   final reader = entity == null ? auth.user : auth.user?.under(entity);
-  if (reader == null ||
-      !_alsoAsks(address.path).every(reader.canSomewhere) ||
-      !module.opensTo(
-        reader.canSomewhere,
-        reader.engagedFor,
-        given: reader.givenPages,
-        area: _readIn(address.path),
-        oneRecord: _givenByItself(address.path),
-      )) {
-    return null;
-  }
+  if (reader == null || !reader.opens(page)) return null;
+  // A subject of the law is read here on the page where its versions are prepared, so an adviser reads
+  // each of its rules and not the subject.
+  if (page == 'legal.pack' && reader.fromOutside) return null;
 
   final books = int.tryParse(address.queryParameters['company'] ?? '');
   final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
@@ -98,12 +93,12 @@ Future<void> Function()? legalLink(
       view.setView(place: place, activity: view.activity, asOf: view.asOf);
     }
     if (period != null) filters.legal.choosePeriod(period);
-    final page = record ?? module.screen(auth, filters);
+    final screen = record ?? module.screen(auth, filters);
 
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => entity == null && books == null
-            ? page
+            ? screen
             : OfEntity(
                 auth: auth,
                 filters: filters,
@@ -111,7 +106,7 @@ Future<void> Function()? legalLink(
                 booksOf: books,
                 ofOneCompany: _ofOneCompany.any(address.path.startsWith),
                 title: Strings.of(context)('legal.modules.${module.name}'),
-                page: (_) => page,
+                page: (_) => screen,
               ),
       ),
     );
@@ -133,52 +128,18 @@ const _ofOneCompany = [
 /// address, or this reader may not open it.
 Widget? _businessPageAt(Uri address, AuthController auth, FiltersController filters) =>
     switch (address.path) {
-      '/cash-flow' when auth.mayBeside('finance.view') => CashFlowScreen(
+      '/cash-flow' when auth.opensPage('cash-flow') => CashFlowScreen(auth: auth, filters: filters),
+      '/finance/account-kinds' when auth.opensPage('account-kinds') => AccountKindsScreen(
         auth: auth,
         filters: filters,
       ),
-      '/finance/account-kinds' when auth.mayBeside('finance.view_expenses') => AccountKindsScreen(
-        auth: auth,
-        filters: filters,
-      ),
-      '/reorder' when auth.mayBeside('inventory.view') => ReorderScreen(
+      '/reorder' when auth.opensPage('reorder') => ReorderScreen(
         auth: auth,
         filters: filters,
         product: int.tryParse(address.queryParameters['product'] ?? ''),
       ),
       _ => null,
     };
-
-/// What a page asks of its reader besides what the list it stands behind asks, as on the web.
-List<String> _alsoAsks(String path) => switch (path) {
-  '/legal/filings/adjustments' => const ['legal.view_financial_exposure', 'tax.view_exposure'],
-  _ when '$path/'.startsWith('/legal/filings/reports/') => const ['reports.view'],
-  _ when RegExp(r'^/legal/(entities/\d+/from-file|documents/\d+/redacted-copy)\b').hasMatch(path) =>
-    const ['legal.manage_documents'],
-  _ => const [],
-};
-
-/// Whether an address is of one record that is given to an adviser by itself, though the list it is
-/// on is a page about the whole entity: a duty, or one version of a rule.
-bool _givenByItself(String path) => RegExp(r'^/legal/(status|rules/versions)/\d+$').hasMatch(path);
-
-/// The part of the center an adviser from outside reads a page in, where it is not the part of the
-/// list it stands behind. Nothing for a page that no engagement opens.
-String? _readIn(String path) {
-  bool behind(String address) => path.startsWith('$address/');
-
-  return switch (path) {
-    '/legal/filings/adjustments' => 'tax',
-    _ when behind('/legal/jurisdictions') || behind('/legal/cross-border/treaties') => 'rules',
-    _ when behind('/legal/rules/packs') || '$path/'.startsWith('/legal/filings/reports/') => '',
-    _
-        when RegExp(
-          r'^/legal/(entities/\d+/(access|from-file|on)|documents/(\d+/redacted-copy|contracts))\b',
-        ).hasMatch(path) =>
-      '',
-    _ => null,
-  };
-}
 
 /// A page that is an adviser's own: where they start, one of their lists, or one question put to
 /// them. Null for whoever works here, who reads the same things on the engagement.

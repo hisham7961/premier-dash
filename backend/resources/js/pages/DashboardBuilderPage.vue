@@ -228,6 +228,10 @@ onMounted(async () => {
     await reloadList({ keep: false });
 });
 
+/* The one on show may not be there for the company just chosen, and then another opens. What is
+   being arranged stays. */
+watch(() => filters.companies, () => reloadList());
+
 /* The page's period, currency and tax basis are the dashboard's own default, so moving the
    date range re-asks rather than leaving yesterday's figures on the screen. */
 watch(

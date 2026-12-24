@@ -13,7 +13,7 @@ It has two parts.
   [what became of each](#what-was-missing-at-the-start) stands here.
 
 A document that points to a line of this file means the inventory of the start, which was the whole file
-then. Add 301 to such a number to find the line today.
+then. Add 302 to such a number to find the line today.
 
 ## What there is
 
@@ -116,7 +116,8 @@ files the centre comes through.
 | What it is | Where | Calls | Used by |
 |---|---|---|---|
 | **The web.** What is chosen for every page: companies, days, currency, and for the centre country, activity and day | `backend/resources/js/stores/filters.js` | `useFilterStore`, `legalQuery` | `backend/resources/js/composables/useLegalScope.js` |
-| **The web.** Who is signed in and what they may do | `backend/resources/js/stores/auth.js` | `useAuthStore` | `backend/resources/js/components/legal/LegalTrail.vue` |
+| **The web.** Who is signed in and what they may do | `backend/resources/js/stores/auth.js` | `useAuthStore`, `pageOf` | `backend/resources/js/composables/useOpenable.js` |
+| **The web.** Whether its reader may follow an address, asked by every menu, search and link | `backend/resources/js/composables/useOpenable.js` | `useOpenable` | `backend/resources/js/components/legal/LegalTrail.vue` |
 | **The web.** Asking the server, and the answer that comes too late | `backend/resources/js/composables/useResource.js` | `useResource` | `backend/resources/js/composables/useEntityRecord.js` |
 | **The web.** Loading, nothing, an error, not allowed, nobody can tell | `backend/resources/js/components/ResourceState.vue` | none to begin with | `backend/resources/js/components/legal/ApprovalDialog.vue` |
 | **The web.** Words in both languages, and numbers, dates and amounts as each language writes them | `backend/resources/js/i18n/index.js` | `useI18n` | `backend/resources/js/composables/useDialog.js` |

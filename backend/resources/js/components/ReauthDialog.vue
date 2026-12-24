@@ -133,7 +133,7 @@ const lasts = computed(() => {
 </script>
 
 <template>
-    <UiModal :open="open" :title="t('reauth.title')" size="sm" above @close="cancel">
+    <UiModal lightly :open="open" :title="t('reauth.title')" size="sm" above @close="cancel">
         <form class="reauth" @submit.prevent="confirm">
             <p class="t-body reauth__why">{{ t(strong ? 'reauth.whyEachTime' : 'reauth.why') }}</p>
 

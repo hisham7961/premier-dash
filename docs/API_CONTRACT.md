@@ -91,3 +91,46 @@ A nine-digit number is still a number, so it is answered with 409, not waved thr
 2. Leave `oldest_supported_client` alone unless you are deliberately cutting off old builds;
    raising it is what forces an App Store update on the owner's phone.
 3. Ship the app build before raising `oldest_supported_client` past the build in the field.
+
+# Which pages a reader has
+
+`GET /auth/me` names every page that is open to its reader in `user.pages`, by an id that is the name of
+the web's route. A page that is not theirs is not named, and no client keeps a list of permissions for it.
+The table is `app/Domain/Navigation/PageRegistry.php`; `PageRegistryTest` holds each row to what the
+addresses of that page ask for.
+
+```json
+"pages": {
+  "orders": { "state": "open" },
+  "sales": { "state": "partial", "parts": [ { "part": "analysis", "name": { "en": "…", "ar": "…" },
+             "needs": [ { "permission": "dashboard.view", "name": { "en": "…", "ar": "…" } } ] } ] },
+  "legal.taxPosition": { "state": "open", "companies": [3] },
+  "legal.risks": { "state": "off" }
+},
+"authority": "9f2c…"
+```
+
+| | |
+|---|---|
+| `state` | `open`; `partial`, where a section stays closed; `off`, where the owner has turned the part off |
+| `companies` | Held for these companies only. Absent where it is held for all of theirs |
+| `entities` | For an adviser from outside: the legal entities whose engagement opens it |
+| `resting` | Turned off, and still read |
+| `parts` | Each section that stays closed, by its name, and what it needs. `companies` in it are those it is open for |
+
+An engagement names its own in `open_pages`, by area, and in `closed_pages` those of its areas that were not
+given or that ended with it. `permissions`, `legal_parts_off` and
+`legal_parts_resting` are answered as before, for the phone app of the release before.
+
+**`X-Authority`** stands on every signed-in answer, refusals included, and is `user.authority`. It changes when
+what somebody may see changes: a role, a permission, a company, an engagement that runs out. It is a
+mark and not a secret, and nothing is granted by it. A client that reads another value than its own drops the
+answer, asks `/auth/me` again, draws its menus anew and asks for what it was reading once more. What was
+written is not sent twice.
+
+**`GET /auth/pages/{page}`** is asked where a link led to a page that is closed. It answers what is missing
+in plain words, whether one of them is enough, and the names of up to three owners who can give it. A name
+that is no page is a 404, and an adviser from outside is refused.
+
+None of this is the lock. Each address asks for its permission as it always did, and `PageRegistryTest`
+holds that nothing which decides whether an act is allowed asks the table.

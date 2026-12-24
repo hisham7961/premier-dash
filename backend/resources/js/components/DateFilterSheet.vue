@@ -225,7 +225,7 @@ function apply() {
 </script>
 
 <template>
-    <UiModal :open="open" :title="t(legal ? 'legal.view.title' : 'filters.range')" @close="$emit('close')">
+    <UiModal lightly :open="open" :title="t(legal ? 'legal.view.title' : 'filters.range')" @close="$emit('close')">
         <ViewChoices v-if="legal" v-model="view" :follows="follows" />
         <div v-else class="sheet">
             <div class="sheet__section">

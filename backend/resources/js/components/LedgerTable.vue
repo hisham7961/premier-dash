@@ -11,6 +11,7 @@ import { inLocale } from '../lib/bilingual.js';
 import { formatDate } from '../lib/format.js';
 import { decimalsOf } from '../lib/money.js';
 import { accountsOf, booksOf } from '../lib/reportShape.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -24,6 +25,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const opens = useOpenable();
 
 const SIDES = ['debit', 'credit'];
 
@@ -67,7 +69,7 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
                     <td class="what">
                         <bdi>{{ entry.description ?? entry.entry }}</bdi>
                         <span class="under under--facts">
-                            <router-link v-if="documentOf(entry)" :to="documentOf(entry)"><bdi>{{ entry.entry }}</bdi></router-link>
+                            <router-link v-if="opens(documentOf(entry))" :to="documentOf(entry)"><bdi>{{ entry.entry }}</bdi></router-link>
                             <bdi v-else-if="entry.description">{{ entry.entry }}</bdi>
                             <bdi v-for="fact in about(entry)" :key="fact">{{ fact }}</bdi>
                         </span>

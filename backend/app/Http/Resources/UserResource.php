@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Domain\Access\AuthorityMark;
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Work\Inbox;
+use App\Domain\Navigation\PageAccess;
 use App\Http\Support\EngagementView;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -40,6 +42,8 @@ class UserResource extends JsonResource
     public function toArray(Request $request): array
     {
         $scope = app(ScopeSelection::class);
+        $off = app(CapabilityStates::class)->offForReader($this->resource);
+        $resting = app(CapabilityStates::class)->offForReader($this->resource, resting: true);
 
         return [
             'id' => $this->id,
@@ -57,6 +61,14 @@ class UserResource extends JsonResource
                 'name' => $this->role?->name,
                 'name_ar' => $this->role?->name_ar,
             ]),
+            /*
+             * The pages this reader has, by the names both clients have for them. One that is not theirs
+             * is not in it. `authority` is what stands on every other answer as `X-Authority`: where the
+             * two differ, this was read before something changed.
+             */
+            'pages' => (object) app(PageAccess::class)->for($this->resource, $off, $resting),
+            'authority' => app(AuthorityMark::class)->of($this->resource),
+            // For what somebody may do on a page, and for the applications of the release before.
             'permissions' => $this->grantedPermissionKeys(),
             // What was given for named companies only, and which: a page about another company is
             // answered as though none of this were held.
@@ -105,8 +117,8 @@ class UserResource extends JsonResource
              * company is said beside that company, in `GET /legal/entities`. A register that is off
              * and still read stays in the menu, and is named by itself so that it can be marked.
              */
-            'legal_parts_off' => app(CapabilityStates::class)->offForReader($this->resource),
-            'legal_parts_resting' => app(CapabilityStates::class)->offForReader($this->resource, resting: true),
+            'legal_parts_off' => $off,
+            'legal_parts_resting' => $resting,
             /*
              * How much waits for this reader in the compliance centre, for the one entry of the menu.
              * With the session, because the menu is drawn from it and nothing more need be asked. Null

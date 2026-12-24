@@ -111,6 +111,11 @@ class AuthRepository {
   Future<SessionUser> me({List<Set<int>> Function()? onShow}) async =>
       SessionUser.from(await _api.get('/auth/me'), onShow: onShow);
 
+  /// Why a page is closed to this reader: the permissions it needs, whether one of them is enough, and
+  /// up to three people who can give them.
+  Future<Map<String, dynamic>> whyClosed(String page) async =>
+      mapOf((await _api.get('/auth/pages/$page'))['data']);
+
   /// Proves, mid-session, that the person holding this token still holds the credentials.
   ///
   /// Asked for by `EnsureRecentAuthentication` before an administrative act. The password is

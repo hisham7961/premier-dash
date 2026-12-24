@@ -25,7 +25,6 @@ import 'center_parts.dart';
 import 'compliance_pieces.dart' show FirstFew, RowTile, RowsCard;
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart' show LinkText, ReachBar;
 
 class CenterSettingsScreen extends StatefulWidget {
@@ -80,7 +79,7 @@ class _CenterSettingsScreenState extends State<CenterSettingsScreen> with Acts {
     regions: (context, _) => [
       AsyncSection<Json>(load: _ask, rows: 8, builder: (context, _) => _choices(context)),
       CenterParts(auth: widget.auth, filters: widget.filters),
-      if (widget.auth.may('admin.view') && widget.auth.may('admin.manage_settings'))
+      if (widget.auth.opensPage('admin.accounts'))
         LinkText(
           Strings.of(context)('legal.audit.classify'),
           onTap: () => nameAccounts(context, widget.auth, widget.filters),

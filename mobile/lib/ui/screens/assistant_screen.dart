@@ -1831,18 +1831,21 @@ class _SourceChip extends StatelessWidget {
     final id = int.tryParse(identity);
 
     final open = switch (source.kind) {
-      'customer' when identity.isNotEmpty => () => _push(
+      'customer' when identity.isNotEmpty && auth.opensPage('customer') => () => _push(
         context,
         CustomerDetailScreen(auth: auth, filters: filters, id: identity, title: source.label),
       ),
-      'product' when id != null => () => _push(
+      'product' when id != null && auth.opensPage('product') => () => _push(
         context,
         RecordDetailScreen.product(auth: auth, id: id, title: source.label, filters: filters),
       ),
-      'supplier' when identity.isNotEmpty => () => _push(
+      'supplier' when identity.isNotEmpty && auth.opensPage('supplier') => () => _push(
         context,
         SupplierDetailScreen(auth: auth, filters: filters, id: identity, title: source.label),
       ),
+      // A record nobody named by its page is what its address says. A kept answer is read after a right
+      // was taken away as well, and its sources are words then.
+      'customer' || 'product' || 'supplier' => null,
       _ => legalLink(context, source.href, auth: auth, filters: filters),
     };
 
@@ -1877,7 +1880,7 @@ class AskButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!(auth.user?.can('ai.use') ?? false)) return const SizedBox.shrink();
+    if (!(auth.user?.opens('assistant') ?? false)) return const SizedBox.shrink();
 
     final strings = Strings.of(context);
 

@@ -174,7 +174,8 @@ function followScope() {
 
     watchedFilters = filters;
     unwatchScope = watch(
-        () => scopeKey(filters.companies),
+        // What it lists depends on the permissions of its reader as well.
+        () => [scopeKey(filters.companies), useAuthStore().user?.authority].join(' '),
         () => {
             /*
              * Not for a reader who has gone. Sign-out clears the switcher's selection as part

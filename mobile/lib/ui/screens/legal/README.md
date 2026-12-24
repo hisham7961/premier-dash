@@ -6,9 +6,10 @@ ask again. The page gives it its regions.
 
 ## Adding a page
 
-1. **One row in `LegalModule`** (`legal_modules.dart`): its name, its group, the permissions it
-   costs, all three as they stand in the web's `LEGAL_MODULES`, and its arm in `screen`. That is
-   the navigation, the gate and the parity list at once. A page that stays at a desk is named in
+1. **One row in `LegalModule`** (`legal_modules.dart`): its name and its group, both as they
+   stand in the web's `LEGAL_MODULES`, the id of its page as the server names it, and its arm in
+   `screen`. That is the navigation and the parity list at once. Whose the page is the server says
+   with `/auth/me`, and the row asks for no permission. A page that stays at a desk is named in
    `legalWebOnly` with the reason instead.
 2. **One name in both tables** of `l10n/strings.dart`: `legal.modules.<name>`.
 3. **The screen**, a `StatelessWidget` that returns a `LegalPage`:
@@ -57,6 +58,9 @@ either language.
   figures never stand under another's name, not even while the next answer is on its way.
 - `AsyncSection` draws its own waiting, refusal and stale states. What else its question depends on
   goes into its `key`: `AsyncSection(key: ValueKey(status), …)`.
+- The reader and the chosen companies are part of every question by themselves (`reading.dart`): when
+  they change, `AsyncSection`, `AsyncView` and `PagedList` let go of what they hold and ask again. A
+  state that loads by hand takes `FollowsReading` and says how it forgets and how it asks.
 - **A list that can be read over every company the reader may open says so with `several: true`.** The
   frame then offers "All companies I may open" to whoever may read several at once, and every other
   page goes on showing one company and says which. See "A list of several companies" below.

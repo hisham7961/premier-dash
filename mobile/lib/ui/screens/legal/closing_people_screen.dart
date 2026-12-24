@@ -39,6 +39,7 @@ class ClosingPeopleScreen extends StatelessWidget {
 
     return LegalPage(
       module: LegalModule.closing,
+      page: 'legal.closing.people',
       title: Strings.of(context)('legal.closing.people.title'),
       auth: auth,
       filters: filters,

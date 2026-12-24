@@ -58,6 +58,9 @@ export default {
         },
     },
     session: {
+        unreachedBody: 'You are still signed in. It is tried again every few seconds, and the page you asked for opens as soon as it answers.',
+        unreachedOffline: 'There is no connection. You are still signed in, and the page you asked for opens as soon as it is back.',
+        signInAgain: 'Sign in again',
         endingTitle: {
             one: 'This session ends in a minute',
             other: 'This session ends in {n} minutes',
@@ -130,6 +133,7 @@ export default {
         6: 'Saturday',
     },
     nav: {
+        unreached: 'The server is not answering',
         accountKinds: 'Expense accounts without a kind',
         dashboard: 'Dashboard',
         statistics: 'Statistics',
@@ -16701,8 +16705,16 @@ export default {
         forbiddenTitle: 'Not available to your role',
         forbiddenBody: 'You do not have the permission this page needs. Ask the owner if you need it.',
         forbiddenNeeds: {
-            one: 'This page needs a permission you do not have: {names}. Ask the owner if you need it.',
-            other: 'This page needs permissions you do not have: {names}. Ask the owner if you need them.',
+            one: 'This page needs a permission you do not have: {names}.',
+            other: 'This page needs permissions you do not have: {names}.',
+        },
+        forbiddenNeedsOne: 'This page opens with any one of these permissions, and you have none of them: {names}.',
+        askOwner: 'Ask the owner if you need it.',
+        askOwnerNamed: 'If you need it, ask {people}.',
+        // A section of a page that stays closed, in its place on the page.
+        partNeeds: {
+            one: 'This part of the page needs a permission you do not have: {names}. Ask the owner if you need it.',
+            other: 'This part of the page needs permissions you do not have: {names}. Ask the owner if you need them.',
         },
         // The way back for somebody whose role has no dashboard.
         start: 'Your start page',

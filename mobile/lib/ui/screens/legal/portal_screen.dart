@@ -93,7 +93,7 @@ class _PortalScreenState extends State<PortalScreen> {
   Future<Json> _load() async {
     // Signing in has just said what they are engaged for. After that it is asked again, because an
     // engagement can end while its pages are open.
-    if (_asked) await widget.auth.renewEngagements();
+    if (_asked) await widget.auth.reread();
     _asked = true;
     if (!_stands) return const {};
 
@@ -233,12 +233,7 @@ class _Start extends StatelessWidget {
     ];
     final reader = desk.auth.user!;
     final pages = <(String, Widget Function())>[
-      for (final group in legalNavigation(
-        reader.can,
-        off: reader.partsOff,
-        engagedFor: reader.engagedFor,
-        given: reader.givenPages,
-      ).values)
+      for (final group in legalNavigation(reader).values)
         for (final module in group)
           (strings('legal.modules.${module.name}'), () => module.screen(desk.auth, desk.filters)),
       // They belong to two parts of the center. With both turned off there is nothing to ask.

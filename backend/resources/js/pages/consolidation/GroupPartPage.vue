@@ -4,6 +4,7 @@
  * are in, and of the days that part is of.
  */
 import { computed, watch } from 'vue';
+import OpenableName from '../../components/OpenableName.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
@@ -78,7 +79,7 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
         <DataTable :columns="columns" :rows="listed.data.value.data" :empty-text="word('noEntries')">
           <template #cell-on="{ value }"><span class="figures">{{ formatDate(value, locale) }}</span></template>
           <template #cell-entry="{ row }">
-            <router-link v-if="row.invoice_id" :to="{ name: 'invoice', params: { id: row.invoice_id } }" class="open"><bdi>{{ row.entry }}</bdi></router-link>
+            <OpenableName v-if="row.invoice_id" :to="{ name: 'invoice', params: { id: row.invoice_id } }" class="open"><bdi>{{ row.entry }}</bdi></OpenableName>
             <bdi v-else>{{ row.entry }}</bdi>
             <span v-if="row.label" class="aside"><bdi>{{ row.label }}</bdi></span>
           </template>

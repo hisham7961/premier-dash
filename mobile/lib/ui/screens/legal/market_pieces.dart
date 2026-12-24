@@ -23,17 +23,8 @@ import 'searched_list.dart';
 extension Rights on AuthController {
   bool may(String permission) => user?.can(permission) ?? false;
 
-  /// Whether a page of the business, beside the center, is theirs. What an engagement lets an adviser
-  /// from outside read is read in the center alone.
-  bool mayBeside(String permission) => !fromOutside && may(permission);
-
-  /// Whether a page of the center is theirs to open, for one company at least.
-  bool opens(LegalModule page) {
-    final reader = user;
-
-    return reader != null &&
-        page.opensTo(reader.canSomewhere, reader.engagedFor, given: reader.givenPages);
-  }
+  /// Whether a page of the center is theirs by its place in it.
+  bool opens(LegalModule page) => opensPage(page.page);
 }
 
 /// What a list is added to by: the words on its button, the sheet that asks, and what becomes of

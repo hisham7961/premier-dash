@@ -25,6 +25,7 @@ import { decisions as decisionsApi, insights as insightsApi } from '../api/endpo
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useUiStore } from '../stores/ui.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import { isolateFigures } from '../components/figureText.js';
 import { formatDate } from '../lib/format.js';
@@ -134,9 +135,10 @@ function shown(figures) {
 /** A day is written as every other day of the page is, a severity in its word, and whatever else came stands as it came. */
 const written = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, locale.value) : t(`quality.severity.${value}`, {}, value));
 
+const opens = useOpenable();
 /** Drill down to exactly the view the figures came from, period and all. */
 function look(where) {
-    if (!where?.route) return;
+    if (!opens(where?.route)) return;
     router.push({ path: where.route, query: { ...filters.query, ...(where.query ?? {}) } });
 }
 
@@ -288,10 +290,10 @@ watch(includeDismissed, load);
                         </ul>
 
                         <div class="finding__actions">
-                            <UiButton v-if="item.where" variant="ghost" size="sm" @click="look(item.where)">
+                            <UiButton v-if="opens(item.where?.route)" variant="ghost" size="sm" @click="look(item.where)">
                                 {{ t('insights.look') }}
                             </UiButton>
-                            <UiButton v-if="item.report" variant="ghost" size="sm" @click="openReport(item.report)">
+                            <UiButton v-if="item.report && opens('/reports')" variant="ghost" size="sm" @click="openReport(item.report)">
                                 {{ item.report.label }}
                             </UiButton>
                             <UiButton

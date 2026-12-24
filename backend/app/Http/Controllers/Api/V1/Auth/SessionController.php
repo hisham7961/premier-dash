@@ -8,6 +8,8 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\SignedInDevices;
+use App\Domain\Navigation\PageAccess;
+use App\Domain\Navigation\PageRegistry;
 use App\Domain\Sync\DataSource;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
@@ -41,6 +43,18 @@ class SessionController extends Controller
             'demo_mode' => DataSource::isDemo($accounts),
             'data_source' => DataSource::describe($accounts),
         ]);
+    }
+
+    /**
+     * Why a page is closed to whoever followed an address to it, in the names permissions have where
+     * they are given, and who gives them. The menus never say it: there the page is simply not drawn.
+     */
+    public function page(Request $request, string $page, PageAccess $access): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->json(['data' => $access->why($user, PageRegistry::find($page) ?? abort(404))]);
     }
 
     /** Revoke the token this request authenticated with. Other devices stay signed in. */

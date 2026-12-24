@@ -9,6 +9,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'reader_pages.dart';
+
 /// Each row of the menu: its name, the permission that offers it, and what it opens.
 const _rows = <String, (String?, String)>{
   'nav.dashboards': ('dashboard.view', 'DashboardsScreen'),
@@ -54,22 +56,47 @@ const _tabs = <(String?, String, String)>[
   ('inventory.view', 'nav.inventory', 'InventoryScreen'),
 ];
 
+/// What a page asks for since, beside what it asked for then: what the server asked all along for the
+/// address the page reads, and what the owner decided since. Somebody with the role of then has both.
+const _askedSince = <String, List<String>>{
+  'nav.outlook': ['dashboard.view_forecasts'],
+  'nav.subscriptions': ['dashboard.view', 'sales.view_subscriptions'],
+  'nav.cashFlow': ['dashboard.view'],
+  'nav.whatIf': ['dashboard.view', 'finance.view_simulations'],
+  'nav.reorder': ['dashboard.view'],
+  'nav.brands': ['admin.view'],
+  'nav.dataQuality': ['admin.view'],
+  'nav.odooAccounts': ['admin.view'],
+};
+
+/// The payments of customers and those to suppliers are asked for apart, and the page takes one of them.
+const _oneOfSince = <String, List<String>>{
+  'nav.payments': ['finance.view_receivables', 'finance.view_payables'],
+};
+
 void main() {
   // Without the remarks, which stand between the parts of some rows.
   final shell = File('lib/ui/screens/shell_screen.dart')
       .readAsStringSync()
       .replaceAll(RegExp(r'/\*[\s\S]*?\*/|^\s*//.*$', multiLine: true), '');
-  final row = RegExp(r"Icons\.\w+,\s*'([\w.]+)',\s*(?:'([\w.]+)'|null),\s*\(\)\s*=>\s*(\w+)\(");
+  final row = RegExp(r"Icons\.\w+,\s*'([\w.]+)',\s*(?:'([\w.-]+)'|null),\s*\(\)\s*=>\s*(\w+)\(");
   final now = {
     for (final found in row.allMatches(shell)) found.group(1)!: (found.group(2), found.group(3)!),
   };
 
   test('every row of the menu is there, for the same readers, and opens the same screen', () {
     expect(_rows, hasLength(32));
-    expect({
-      for (final name in _rows.keys)
-        if (now.containsKey(name)) name: now[name],
-    }, _rows);
+    expect(now.keys, containsAll(_rows.keys));
+    for (final MapEntry(key: name, value: (asked, screen)) in _rows.entries) {
+      final (page, opens) = now[name]!;
+      expect(opens, screen, reason: name);
+      // The search is no page of the table: everybody has it.
+      expect(page == null, name == 'nav.search', reason: name);
+      if (page == null) continue;
+      expect(serverPages, contains(page), reason: name);
+      expect({...asksOf(page)}, {?asked, ...?_askedSince[name]}, reason: name);
+      expect(serverPages[page]!['any'], _oneOfSince[name], reason: name);
+    }
   });
 
   /// What stands between two pieces of the shell, both of which have to be there.
@@ -84,16 +111,19 @@ void main() {
 
   test('the four tabs are the same, for the same readers, in the same order', () {
     final offered = RegExp(
-      r"if \((?:_allowed\('([\w.]+)'\)|_home\(\) case final Widget home)\)\s*\(\s*'([\w.]+)',\s*(\w+)",
+      r"if \((?:_isOpen\('([\w.]+)'\)|_home\(\) case final Widget home)\)\s*\(\s*'([\w.]+)',\s*(\w+)",
     ).allMatches(between('final tabs = <', '\n    ];'));
 
-    expect([for (final tab in offered) (tab.group(1), tab.group(2)!, tab.group(3)!)], _tabs);
+    expect([
+      for (final tab in offered)
+        (tab.group(1) == null ? null : asksOf(tab.group(1)!).single, tab.group(2)!, tab.group(3)!),
+    ], _tabs);
   });
 
   test('the first tab is the dashboard, unless this reader may not read one', () {
     final home = between('Widget? _home() {', '\n  }');
 
-    expect(home, contains("if (!_allowed('dashboard.view')) {"));
+    expect(home, contains("if (!_isOpen('dashboard')) {"));
     expect(home, endsWith('return DashboardScreen(auth: widget.auth, filters: widget.filters);'));
   });
 }

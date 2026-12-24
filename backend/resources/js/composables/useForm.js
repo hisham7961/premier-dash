@@ -20,11 +20,13 @@ export function useForm(form) {
     const { busy, refusals, error, run, forget } = useAct();
     const values = ref({});
     const errors = ref({});
+    let opened = '{}';
 
     function open() {
         forget();
         errors.value = {};
         values.value = openWith(form.fields, form.held);
+        opened = JSON.stringify(values.value);
     }
 
     /** @returns {Promise<{answer: unknown}|null>} null when it was not done */
@@ -57,5 +59,8 @@ export function useForm(form) {
         return { answer };
     }
 
-    return { values, errors, busy, refusals, open, submit };
+    /** Somebody filled something in that would be lost. */
+    const changed = () => JSON.stringify(values.value) !== opened;
+
+    return { values, errors, busy, refusals, changed, open, submit };
 }

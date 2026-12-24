@@ -7310,6 +7310,11 @@ const Map<String, String> _en = {
   'auth.disabled': 'This account has been deactivated. Contact the administrator.',
   'auth.offline': 'No connection to the server. Your details were not sent.',
   'auth.expired': 'Your session ended. Sign in again to continue.',
+  'session.unreachedTitle': 'The server is not answering',
+  'session.unreachedBody': 'You are still signed in. It is tried again every few seconds, and your pages open as soon as it answers.',
+  'session.unreachedOffline':
+      'There is no connection. You are still signed in, and your pages open as soon as it is back.',
+  'session.signInAgain': 'Sign in again',
   'auth.unavailable': 'The server could not answer just now. Try again shortly.',
   'auth.malformed':
       'The server answered with something this app could not read. The app may need updating.',
@@ -9209,10 +9214,14 @@ const Map<String, String> _en = {
   'state.offBody': 'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
-  'state.forbiddenNeedsOne':
-      'This page needs a permission you do not have: {names}. Ask the owner if you need it.',
-  'state.forbiddenNeeds':
-      'This page needs permissions you do not have: {names}. Ask the owner if you need them.',
+  'state.forbiddenNeedsOne': 'This page needs a permission you do not have: {names}.',
+  'state.forbiddenNeeds': 'This page needs permissions you do not have: {names}.',
+  'state.oneIsEnough':
+      'This page opens with any one of these permissions, and you have none of them: {names}.',
+  'state.askOwner': 'Ask the owner if you need it.',
+  'state.askOwnerNamed': 'If you need it, ask {people}.',
+  'state.partNeedsOne': 'This part of the page needs a permission you do not have: {names}. Ask the owner if you need it.',
+  'state.partNeeds': 'This part of the page needs permissions you do not have: {names}. Ask the owner if you need them.',
   // The permissions a page here can be missing, as the owner reads them where they are given.
   'permissions.named.legal.view': 'Open the Legal & Compliance Center',
   'permissions.named.legal.view_financial_exposure': 'View estimated liability and exposure',
@@ -22472,6 +22481,11 @@ const Map<String, String> _ar = {
   'auth.disabled': 'تم إيقاف هذا الحساب. تواصل مع المسؤول.',
   'auth.offline': 'لا يوجد اتصال بالخادم. لم تُرسل بياناتك.',
   'auth.expired': 'انتهت جلستك. سجّل الدخول مرة أخرى للمتابعة.',
+  'session.unreachedTitle': 'الخادم لا يستجيب',
+  'session.unreachedBody':
+      'ما زلت مسجّل الدخول. تُعاد المحاولة كل بضع ثوانٍ، وتُفتح صفحاتك فور استجابته.',
+  'session.unreachedOffline': 'لا يوجد اتصال. ما زلت مسجّل الدخول، وتُفتح صفحاتك فور عودته.',
+  'session.signInAgain': 'تسجيل الدخول من جديد',
   'auth.unavailable': 'تعذّر على الخادم الإجابة الآن. أعد المحاولة بعد قليل.',
   'auth.malformed': 'أجاب الخادم بشيء لا يستطيع التطبيق قراءته. قد يحتاج التطبيق إلى تحديث.',
   'auth.biometricPrompt': 'فتح لوحة بريمير',
@@ -24395,10 +24409,13 @@ const Map<String, String> _ar = {
   'state.offBody': 'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
-  'state.forbiddenNeedsOne':
-      'تحتاج هذه الصفحة إلى صلاحية ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
-  'state.forbiddenNeeds':
-      'تحتاج هذه الصفحة إلى صلاحيات ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
+  'state.forbiddenNeedsOne': 'تحتاج هذه الصفحة إلى صلاحية ليست لديك: {names}.',
+  'state.forbiddenNeeds': 'تحتاج هذه الصفحة إلى صلاحيات ليست لديك: {names}.',
+  'state.oneIsEnough': 'تكفي لفتح هذه الصفحة أي صلاحية من هذه، وليست لديك أي منها: {names}.',
+  'state.askOwner': 'اطلبها من المالك إذا كنت بحاجة إليها.',
+  'state.askOwnerNamed': 'إذا كنت بحاجة إليها فاطلبها من {people}.',
+  'state.partNeedsOne': 'يحتاج هذا الجزء من الصفحة إلى صلاحية ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
+  'state.partNeeds': 'يحتاج هذا الجزء من الصفحة إلى صلاحيات ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
   'permissions.named.legal.view': 'فتح مركز الشؤون القانونية والامتثال',
   'permissions.named.legal.view_financial_exposure': 'عرض الالتزام المقدَّر والتعرُّض',
   'permissions.named.tax.view_registrations': 'عرض التسجيلات والإعدادات الضريبية',

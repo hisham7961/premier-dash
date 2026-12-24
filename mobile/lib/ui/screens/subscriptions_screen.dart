@@ -138,6 +138,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       ),
       body: AsyncView<_Answer>(
         key: _answer,
+        also: () => (_days, _grain),
         load: _load,
         builder: (context, loaded, state) => _Body(
           answer: loaded,

@@ -5,31 +5,44 @@ chosen legal entity and one filing period, remembered from page to page. This is
 
 ## Add a page
 
-1. **Route.** A child of the `/legal` record in `router.js`, with its whole address, a name, and its
-   own permission:
+1. **The page, on the server.** One row in `app/Domain/Navigation/Pages/LegalPages.php`: its name, its
+   address, the permissions it opens with and what it asks the server first:
 
-   ```js
-   { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
+   ```php
+   new Page('legal.closing', '/legal/closing', [P::LEGAL_VIEW], ['legal.closing.periods.index']),
    ```
 
-2. **Navigation.** One row in `LEGAL_MODULES` (`lib/legalModules.js`), beside the others of its
-   group and with the same permission the route asks for:
+   `parts:` names a section that needs more, with a name in `lang/{en,ar}/pages.php`. The page opens
+   without it, and `<ClosedPart part="…" />` stands in its place. Then `php tools/navigation/table.php`
+   writes the table the web is tested with.
+
+2. **Its component.** A child of the `/legal` record in `router.js`, by the same name. No permission is
+   written there or in the menu: `/auth/me` says which pages a reader has.
 
    ```js
-   { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },
+   { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue') },
+   ```
+
+   In the menu it is one row of `LEGAL_MODULES` (`lib/legalModules.js`), beside the others of its group:
+
+   ```js
+   { to: '/legal/closing', key: 'closing', group: 'audit' },
    ```
 
 3. **Its name**, `legal.modules.closing`, in `i18n/en.js` and `i18n/ar.js`. One to three words: it is
    read in a column 200 pixels wide. The groups already have names.
 
-`legalModules.test.mjs` fails when any of the three is missing.
+`legalModules.test.mjs`, `router.test.mjs` and `PageRegistryTest` fail when any of the three is missing.
+
+A link to another page asks `useOpenable()` first, or is an `OpenableLink`: whoever may not open a page is
+not shown the way to it. `links.test.mjs` holds that outside the center and on the way out of it.
 
 **The page of one record**, such as `/legal/cases/12`, has no entry in the navigation, which keeps the
 longest listed address lit. Its route says which list it belongs to and what it is called on the way
 back to it, in words that end "Back to …":
 
 ```js
-{ path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view', within: 'legal.cases', label: 'legal.trail.case' } },
+{ path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { within: 'legal.cases', label: 'legal.trail.case' } },
 ```
 
 `within` may also be `{ name, query }`. A page that only a module's own tabs lead to needs the `label`
@@ -61,13 +74,13 @@ phone the screens stand on each other and the system's own back button does this
 
 Somebody from outside the business opens what was assigned to them, and nothing else. The server
 answers them from a list (`AdviserDoors`) and writes down every address it refuses, in a log the
-business reads. So a page is opened to them only when **everything** it asks for is on that list: add its
-name to `PAGES` in `lib/outsider.js`, under the part of an engagement it is in, and open it once
+business reads. So a page is opened to them only when **everything** it asks for is on that list: give
+its row in `app/Domain/Navigation/Pages/LegalPages.php` the part of an engagement it is in (`engagedFor`), and open it once
 with an adviser's session, looking for answers of 403 and 422.
 
 - An engagement names parts and opens nothing by itself. A list shows the records that were assigned, and says
   `legal.portal.assigned.none` where there are none. A page that counts over the whole entity is assigned by a
-  name of its own: put it in `GIVEN_AS` as well, and ask `auth.opensWhole(name)` before a page of records asks
+  name of its own: say it in the row of the page (`givenAs`), and ask `auth.opensWhole(name)` before a page of records asks
   for such a figure.
 - What the page asks for and an adviser is refused is not asked for: `auth.isFromOutside`. A section
   added later to a page that is open to them is held to the same, and so is every button on it.
@@ -115,6 +128,7 @@ const rows = computed(() => closing.data.value?.data ?? []);
 | `LegalPage` | The title and the page's padding. `entity` and `period` draw the two choosers; its content is drawn only once there is an entity. `whose` and `within` serve the way back. Slots: `actions` (beside the title), `choices` (beside the choosers), default. Do not draw your own `PageBody`, `PageHeader`, entity menu or link back. |
 | `useEntityResource(loader, also?)` | An answer about the chosen entity. `loader(entityId, signal)` runs again when the entity changes or when `also()` returns something else, and the previous entity's answer is cleared at once. |
 | `useCompanyResource(loader, also?)` | An answer about the chosen companies, for a page that is not about one entity: `loader(signal)`. |
+| `useResource(loader, options?)` | What all of these stand on, and what a page outside the center uses. The reader and the chosen companies are part of its question by themselves: when they change, the answer goes at once, a late one is dropped, and the page asks again. `also` names what a page narrows by itself; until the new answer comes, `isEarlier` is true and `ResourceState` dims what is there. |
 | `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity (see below). |
 | `useEntityBooks()` | `{ books, book, choose, closed }`: the books behind the chosen entity, read one set at a time. A company that is not on Odoo keeps its own. Their `id` is null, and a question about them names no `company_id`. `{ onOdoo: true }` leaves them out, for what only Odoo can answer. |
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |

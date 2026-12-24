@@ -949,11 +949,11 @@ class RecordLink extends StatelessWidget {
   Widget? _page() {
     final id = countOf(link?['id']);
 
-    // As the web asks: a page of the business by its permission, and the product's in the center.
     return switch (link?['type']) {
-      'invoice' || 'payment' when !auth.mayBeside('finance.view') => null,
-      'order' when !auth.mayBeside('sales.view') => null,
-      'purchase_order' when !auth.mayBeside('purchases.view') => null,
+      'invoice' when !auth.opensPage('invoice') => null,
+      'payment' when !auth.opensPage('payment') => null,
+      'order' when !auth.opensPage('order') => null,
+      'purchase_order' when !auth.opensPage('purchase-order') => null,
       'product' when !auth.opens(LegalModule.products) => null,
       'invoice' => RecordDetailScreen.invoice(
         auth: auth,

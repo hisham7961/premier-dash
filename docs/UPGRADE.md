@@ -552,6 +552,20 @@ higher than it was the day before.
 - **Redacted copies that were made before** stay as they are. One that is to go out again is better made anew: a
   passage is found in more ways of writing it now, and the finished copy is read back in the same way.
 
+### Which pages somebody is shown
+
+A page that is not open to somebody is in no menu, search, widget or link of theirs. Who follows an
+address to one is told which permission it needs and which owner to ask. Nobody's permissions change,
+and no address of the server opens or closes.
+
+A few pages asked for less than their own answer did, and opened on a refusal. They are offered now to whoever
+can read them: Outlook, Subscriptions, Cash flow, What if and Reorder also need the permission to see the
+dashboard (`dashboard.view`), with `dashboard.view_forecasts`, `sales.view_subscriptions` and
+`finance.view_simulations` for the first, the second and the fourth. Payments need the permission to see what
+is owed to the company or what it owes. A report, the matches and the entries of a group of companies need every
+permission its amounts are made of. A role that is missing one no longer sees the entry in its menu; give it the
+permission under Administration where the page is wanted.
+
 ### Papers, documents for an authority, and the key
 
 - **Documents for an authority made before the upgrade.** Where a layout or a taxonomy puts a number or a name

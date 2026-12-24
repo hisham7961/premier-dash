@@ -3,7 +3,8 @@
  * The answer a `useResource` holds, or what stands in its place until there is one.
  *
  * An answer already on screen stays there while the same question is asked again, so saving a row
- * does not blank the page around it. A question that has changed has been cleared, and draws the
+ * does not blank the page around it. Where only the page's own narrowing changed, it stands
+ * dimmed until the new answer comes. A question about somebody else has been cleared, and draws the
  * skeleton. A closed page repeats what the server said is missing, where it said so.
  */
 import { computed } from 'vue';
@@ -36,7 +37,9 @@ const closed = computed(() => {
 </script>
 
 <template>
-    <slot v-if="answered" />
+    <div v-if="answered" class="answer" :aria-busy="resource.isEarlier?.value ? 'true' : null">
+        <slot />
+    </div>
     <StateBlock
         v-else
         :state="state === 'idle' ? 'loading' : state"
@@ -45,3 +48,9 @@ const closed = computed(() => {
         @retry="resource.load()"
     />
 </template>
+
+<style scoped>
+/* It is there to say something, and takes no part in how the page is laid out. */
+.answer { display: contents; }
+.answer[aria-busy='true'] > :slotted(*) { opacity: 0.62; transition: opacity var(--motion-base) var(--exit); }
+</style>

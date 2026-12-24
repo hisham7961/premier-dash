@@ -21,6 +21,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import OpenableLink from '../components/legal/OpenableLink.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
@@ -554,9 +555,9 @@ watch(() => route.params.id, () => load());
                 <template #footer>
                     <p class="note">
                         {{ locale === 'ar' ? warehouses.note_ar : warehouses.note }}
-                        <router-link :to="`/stock?product_id=${product.id}`" class="note__link">
+                        <OpenableLink :to="`/stock?product_id=${product.id}`" class="note__link">
                             {{ t('products.seeByLocation') }}
-                        </router-link>
+                        </OpenableLink>
                     </p>
                 </template>
             </UiCard>

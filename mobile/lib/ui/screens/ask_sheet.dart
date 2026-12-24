@@ -125,7 +125,7 @@ class _AskAboutButtonState extends State<AskAboutButton> {
   }
 
   Future<void> _load() async {
-    if (!(widget.auth.user?.can('ai.use') ?? false)) return;
+    if (!(widget.auth.user?.opens('assistant') ?? false)) return;
 
     final capability = await askCapability(widget.auth);
 

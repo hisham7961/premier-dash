@@ -76,7 +76,7 @@ final class CapabilityRegisterTest extends TestCase
         $phone = $this->read('../mobile/lib/ui/screens/legal/legal_modules.dart');
 
         preg_match_all("/\\{ to: '[^']+',(?: also: '[^']+',)? key: '(\\w+)'/", $web, $onTheWeb);
-        preg_match_all('/^  (\w+)\(LegalGroup\.\w+, \[/m', $phone, $onThePhone);
+        preg_match_all('/^  (\w+)\(LegalGroup\.\w+\)[,;]$/m', $phone, $onThePhone);
         preg_match_all("/^  '(\\w+)':$/m", $phone, $atADesk);
 
         // What somebody opens with a link and no account is no part of the centre, and nobody turns it off.
@@ -91,9 +91,11 @@ final class CapabilityRegisterTest extends TestCase
         self::assertSame($phones, array_unique($phones));
 
         // Both menus leave out what is off, and neither keeps a list of its own of what may be.
-        self::assertStringContainsString('!off.includes(module.key)', $web);
-        self::assertStringContainsString('!off.contains(module.name)', $phone);
-        self::assertStringContainsString('legal_parts_off', $this->read('resources/js/components/legal/LegalNav.vue'));
+        // Each asks of every page whether it is open, and the server says which of them are off.
+        self::assertStringContainsString('opens(module.to)', $web);
+        self::assertStringContainsString("page.state !== 'off'", $this->read('resources/js/lib/pages.js'));
+        self::assertStringContainsString('opens(module.page)', $phone);
+        self::assertStringContainsString("static const off = 'off';", $this->read('../mobile/lib/models/reader_pages.dart'));
         self::assertStringContainsString("user['legal_parts_off']", $this->read('../mobile/lib/models/records.dart'));
     }
 
