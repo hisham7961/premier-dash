@@ -15,6 +15,7 @@ use App\Domain\Intelligence\Insights\Watch\SourcesStand;
 use App\Domain\Intelligence\Insights\Watch\SourceStanding;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\Proportion;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Strategy\Center\InTurn;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
@@ -221,11 +222,11 @@ final readonly class Performance
         $doubted = array_values(array_filter($known, static fn (Metric $one): bool => $one->isEstimated()));
 
         if (count($currencies) !== 1) {
-            return ['currency' => null, 'metric' => $metrics[array_key_last($metrics)], 'outlook' => null, 'doubted' => null];
+            return ['currency' => null, 'decimals' => null, 'metric' => $metrics[array_key_last($metrics)], 'outlook' => null, 'doubted' => null];
         }
 
         return [
-            'currency' => array_values($currencies)[0], 'metric' => null,
+            'currency' => array_values($currencies)[0], 'decimals' => CurrencyPrecision::for(array_values($currencies)[0]), 'metric' => null,
             'outlook' => $this->numbers->project(array_map(static fn (Metric $one, Figure $span): array => [
                 'on' => $span->days->startDate(), 'value' => $one->money()?->toDecimalString(),
             ], $metrics, $series), Grain::MONTH, $months, $today, DatedNumbers::SUM, $figure !== 'net_profit'),

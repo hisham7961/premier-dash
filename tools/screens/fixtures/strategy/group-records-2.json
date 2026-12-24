@@ -392,8 +392,8 @@
      "state": "need_not_known",
      "said": {
       "key": "strategy_group.capital.states.need_not_known",
-      "text": "What it takes is not known, so it has no place in the order.",
-      "text_ar": "لا يُعرف كم يحتاج، فلا موضع له في الترتيب."
+      "text": "What it takes is not known, so nothing of the sum is counted for it.",
+      "text_ar": "لا يُعرف كم يحتاج، فلا يُحسب له شيء من المتاح."
      },
      "because": [],
      "need": {

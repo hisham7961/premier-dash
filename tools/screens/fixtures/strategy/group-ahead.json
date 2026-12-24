@@ -283,7 +283,8 @@
        "left_out": [],
        "periods_since_the_last": 0
       },
-      "doubted": null
+      "doubted": null,
+      "decimals": 3
      }
     ]
    },
@@ -567,7 +568,8 @@
        "left_out": [],
        "periods_since_the_last": 0
       },
-      "doubted": null
+      "doubted": null,
+      "decimals": 2
      },
      {
       "book": "Harbour Riyadh",
@@ -839,7 +841,8 @@
        "left_out": [],
        "periods_since_the_last": 0
       },
-      "doubted": null
+      "doubted": null,
+      "decimals": 2
      }
     ]
    },

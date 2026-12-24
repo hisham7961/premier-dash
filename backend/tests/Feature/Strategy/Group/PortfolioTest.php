@@ -182,7 +182,7 @@ final class PortfolioTest extends TestCase
         $told = $this->getJson($this->group('ahead?figure=ledger_revenue&months=2', $this->ours, $this->twoBooks))->assertOk()->json('data');
         $this->assertSame([(int) $this->ours->id, (int) $this->twoBooks->id], array_column($told['companies'], 'company_id'));
         $this->assertSame(['told', '2026-06-30', 2], [$told['companies'][1]['state'], $told['companies'][1]['until'], count($told['companies'][1]['lines'])]);
-        $this->assertSame(['AED', 'SAR'], array_column($told['companies'][1]['lines'], 'currency'));
+        $this->assertSame([['AED', 2], ['SAR', 2]], array_map(static fn (array $line): array => [$line['currency'], $line['decimals']], $told['companies'][1]['lines']));
     }
 
     #[Test]

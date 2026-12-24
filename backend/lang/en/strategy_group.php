@@ -86,7 +86,7 @@ return [
         'states' => [
             'fits' => 'It fits into what is there.',
             'too_much' => 'It takes more than is left at this place.',
-            'need_not_known' => 'What it takes is not known, so it has no place in the order.',
+            'need_not_known' => 'What it takes is not known, so nothing of the sum is counted for it.',
             'waits_for' => 'It waits for another option that does not fit or is not here.',
             'waits_in_a_circle' => 'It and others wait for each other, so none of them can begin.',
             'not_beside' => 'It cannot stand beside an option that comes before it.',
