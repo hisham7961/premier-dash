@@ -36,8 +36,15 @@ final readonly class GapDesk
 
             if (! $gap->wasRecentlyCreated) {
                 $gap = StrategyMarketGap::query()->whateverItNeeds()->lockForUpdate()->findOrFail($gap->id);
-                $seenTo = max($gap->last_seen_on->toDateString(), $one['seen_to']);
-                $gap->fill(['last_seen_on' => $seenTo, 'asked' => Said::allToKept($one['asked']), 'offered' => Said::allToKept($one['offered']), 'against' => Said::allToKept($one['against']), 'confidence' => $one['confidence']->toKept()])->save();
+                $isTheirs = $gap->found_by === MarketBook::BY_A_PERSON;
+                // It rests on what was found this time, so it takes what this takes. The words of a person stay theirs.
+                $gap->fill([
+                    'last_seen_on' => max($gap->last_seen_on->toDateString(), $one['seen_to']), 'state' => $gap->state === StrategyMarketGap::GONE ? StrategyMarketGap::SUGGESTED : $gap->state,
+                    ...($isTheirs ? [] : [
+                        'offer_key' => $one['offer']?->key, 'offer_name' => $one['offer']?->name, 'needs' => self::needs($one), 'confidence' => $one['confidence']->toKept(),
+                        ...array_map(Said::allToKept(...), array_intersect_key($one, array_flip(['asked', 'offered', 'could', 'against']))),
+                    ]),
+                ])->save();
             }
 
             foreach ($one['evidence'] as $evidence) {
@@ -46,6 +53,34 @@ final readonly class GapDesk
 
             return $gap;
         });
+    }
+
+    /**
+     * A gap that was only suggested, and that nothing shows any more, is no longer waiting for anybody. What a person
+     * decided about one stays.
+     *
+     * @param  list<array<string, mixed>>  $found  all that was found this time, whether it was suggested or not
+     * @param  list<string>  $lookedAt  where it was looked for, and all of it was read
+     */
+    public function letGo(array $found, array $lookedAt): void
+    {
+        StrategyMarketGap::query()->whateverItNeeds()->where('state', StrategyMarketGap::SUGGESTED)->whereIn('found_by', $lookedAt)->whereNotIn('identity', array_map(self::identity(...), $found))->get()
+            ->each(static fn (StrategyMarketGap $gap): bool => $gap->update(['state' => StrategyMarketGap::GONE, 'against' => Said::allToKept([Said::of('strategy_markets.gaps.cause_is_gone')])]));
+    }
+
+    /** @param  array<string, mixed>  $one */
+    private static function identity(array $one): string
+    {
+        return hash('sha256', $one['kind'].'|'.($one['market']?->id ?? 0).'|'.SameThing::fold($one['subject']));
+    }
+
+    /**
+     * @param  array<string, mixed>  $one
+     * @return list<string>
+     */
+    private static function needs(array $one): array
+    {
+        return array_values(array_unique([...($one['market']?->needs ?? []), ...$one['needs']]));
     }
 
     /**
@@ -66,15 +101,18 @@ final readonly class GapDesk
         $words = static fn (?string $text): array => trim((string) $text) === '' ? [] : [Said::of('strategy_markets.in_words', ['words' => trim((string) $text)])];
 
         return DB::transaction(function () use ($who, $says, $by, $offer, $market, $today, $words): StrategyMarketGap|array {
-            $gap = $this->write($who, [
+            $gap = $this->write($who, $one = [
                 'kind' => $says['kind'], 'market' => $market, 'subject' => $says['subject'], 'subject_ar' => $says['subject_ar'] ?? null, 'offer' => $offer, 'found_by' => MarketBook::BY_A_PERSON, 'note' => $says['note'] ?? null,
                 'asked' => $words($says['asked']), 'offered' => $words($says['offered'] ?? null), 'could' => $words($says['could'] ?? null), 'against' => $words($says['against'] ?? null), 'language' => $says['language'] ?? null,
                 'confidence' => Confidence::of(Confidence::LOW, Said::of('strategy_markets.gaps.somebody_says')), 'seen_from' => $today, 'seen_to' => $today, 'needs' => $market?->needs ?? [],
             ], StrategyMarketGap::CONFIRMED, $by);
 
-            if (! $gap->wasRecentlyCreated) {
+            // One that this person cannot see, or that waits for nobody any more, is new for them.
+            if (! $gap->wasRecentlyCreated && $gap->state !== StrategyMarketGap::GONE && $gap->mayBeReadBy($by)) {
                 return ['gap_is_there'];
             }
+
+            $gap->wasRecentlyCreated || $gap->forceFill([...self::row($who, $one, StrategyMarketGap::CONFIRMED, $by), 'decided_because' => null])->save();
 
             $this->evidence->attach($gap, $this->evidence->keep($who->company, new EvidenceDraft(
                 EvidenceKind::STATEMENT, ['text' => $says['asked'], 'by' => (int) $by->id], Standing::OWNER_STATED, Said::of('strategy_markets.evidence.gap', ['what' => $says['subject']]), place: $market?->country,
@@ -95,16 +133,22 @@ final readonly class GapDesk
     /** @param  array<string, mixed>  $one */
     private function write(Knowledge $who, array $one, string $state, ?User $by = null): StrategyMarketGap
     {
+        return StrategyMarketGap::query()->whateverItNeeds()->createOrFirst(['legal_entity_id' => $who->company->id, 'identity' => self::identity($one)], self::row($who, $one, $state, $by));
+    }
+
+    /**
+     * @param  array<string, mixed>  $one
+     * @return array<string, mixed>
+     */
+    private static function row(Knowledge $who, array $one, string $state, ?User $by): array
+    {
         $offer = $one['offer'];
 
-        return StrategyMarketGap::query()->whateverItNeeds()->createOrFirst([
-            'legal_entity_id' => $who->company->id,
-            'identity' => hash('sha256', $one['kind'].'|'.($one['market']?->id ?? 0).'|'.SameThing::fold($one['subject'])),
-        ], [
+        return [
             'strategy_market_id' => $one['market']?->id, 'kind' => $one['kind'], 'subject' => mb_substr($one['subject'], 0, 300), 'subject_ar' => $one['subject_ar'] ?? null, 'offer_key' => $offer?->key, 'offer_name' => $offer?->name,
             'asked' => Said::allToKept($one['asked']), 'offered' => Said::allToKept($one['offered']), 'could' => Said::allToKept($one['could']), 'against' => Said::allToKept($one['against']), 'note' => $one['note'] ?? null,
             'language' => $one['language'] ?? null, 'state' => $state, 'found_by' => $one['found_by'], 'confidence' => $one['confidence']->toKept(), 'first_seen_on' => $one['seen_from'], 'last_seen_on' => $one['seen_to'],
-            'decided_by' => $by?->id, 'decided_at' => $by === null ? null : now(), 'profile_version_id' => $who->versionId, 'needs' => array_values(array_unique([...($one['market']?->needs ?? []), ...$one['needs']])),
-        ]);
+            'decided_by' => $by?->id, 'decided_at' => $by === null ? null : now(), 'profile_version_id' => $who->versionId, 'needs' => self::needs($one),
+        ];
     }
 }

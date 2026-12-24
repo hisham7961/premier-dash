@@ -8,7 +8,7 @@ import { formatPercent } from '../money.js';
 import { sentenceOf } from './words.js';
 
 export const STATE_TONES = {
-    suggested: 'info', followed: 'positive', confirmed: 'positive', set_aside: 'neutral', excluded: 'neutral', rejected: 'neutral',
+    suggested: 'info', followed: 'positive', confirmed: 'positive', set_aside: 'neutral', gone: 'neutral', excluded: 'neutral', rejected: 'neutral',
     draft: 'info', ready: 'positive', settled: 'positive', open: 'warning', not_needed: 'neutral', yes: 'positive', no: 'danger', unknown: 'neutral',
 };
 

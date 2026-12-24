@@ -21,7 +21,10 @@ class StrategyMarketGap extends Model
 
     public const SET_ASIDE = 'set_aside';
 
-    public const STATES = [self::SUGGESTED, self::CONFIRMED, self::SET_ASIDE];
+    /** Suggested by the server, and what it was found in no longer shows it. Nobody decided that. */
+    public const GONE = 'gone';
+
+    public const STATES = [self::SUGGESTED, self::CONFIRMED, self::SET_ASIDE, self::GONE];
 
     protected $guarded = ['id'];
 

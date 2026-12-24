@@ -939,9 +939,12 @@
                 "changed_at": "2026-12-20T08:00:00+00:00",
                 "decided_by": null,
                 "decided_at": null,
-                "decided_because": null
+                "decided_because": null,
+                "in_the_way": []
             }
         ],
-        "parts": []
+        "parts": [],
+        "left_out": [],
+        "withheld": false
     }
 }

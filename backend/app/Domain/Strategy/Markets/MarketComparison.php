@@ -8,6 +8,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
+use App\Domain\Strategy\Scoring\Score;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Models\StrategyMarket;
 use App\Models\StrategyMarketFact;
@@ -62,28 +63,32 @@ final readonly class MarketComparison
     {
         $today = $this->clock->today($who->company);
         $currency = $this->money->of($who);
-        $numbers = $this->facts->newest($markets->modelKeys(), $offerKey);
-        $raw = $places = [];
+        $numbers = $this->facts->newest($who, $markets->modelKeys(), $offerKey);
+        $withheld = $this->facts->withheld($markets->modelKeys());
+        $raw = $places = $guessed = [];
 
         foreach ($markets as $market) {
-            foreach ($numbers[$market->id] ?? [] as $measure => $facts) {
-                $raw[$market->id][$measure] = $this->read($measure, $facts, $currency, $today);
+            foreach ($numbers[$market->id] ?? [] as $measure => $things) {
+                foreach ($things as $facts) {
+                    $raw[] = ['market' => (int) $market->id, ...$this->read($who, $measure, $facts, $currency, $today)];
+                }
             }
         }
 
         foreach (self::PARTS as $part => $measures) {
-            $places[$part] = $this->place($measures, $markets->modelKeys(), $raw);
+            [$places[$part], $guessed[$part]] = $this->place($measures, $markets->modelKeys(), $raw, $withheld);
         }
 
         $told = [];
 
         foreach ($markets as $market) {
             $standing = $law[$market->id] ?? null;
-            $inputs = [...array_map(static fn (array $of): string|Said => $of[$market->id], $places), 'fit' => $this->fit($who, $market, $offerKey)];
+            $inputs = [...array_map(static fn (array $of): string|Said => $of[$market->id], $places), 'fit' => $this->fit($who, $market, $offerKey, $withheld[$market->id] ?? [])];
             $score = $this->scores->work(self::MODEL, $inputs, $who->company, $standing?->state === LegalStanding::BLOCKED ? $standing->blockers : []);
             $told[] = [
-                'market' => $market, 'score' => $score, 'raw' => array_values($raw[$market->id] ?? []), 'law' => $standing,
-                'has_to_hold' => $this->hasToHold($market, $standing, $numbers[$market->id] ?? []),
+                'market' => $market, 'score' => $score, 'raw' => array_values(array_filter($raw, static fn (array $one): bool => $one['market'] === (int) $market->id)), 'law' => $standing,
+                'has_to_hold' => $this->hasToHold($who, $market, $standing, $numbers[$market->id] ?? [], $withheld[$market->id] ?? []), 'sure' => self::sure($score),
+                'assumed_parts' => array_keys(array_filter($guessed, static fn (array $of): bool => in_array((int) $market->id, $of, true))),
             ];
         }
 
@@ -93,24 +98,28 @@ final readonly class MarketComparison
     /**
      * What would have to turn out true for this market to be worth going into, from what is not known of it.
      *
-     * @param  array<string, mixed>  $numbers  by measure
+     * @param  array<string, list<Collection<int, StrategyMarketFact>>>  $numbers  by measure
+     * @param  list<string>  $withheld  {@see MarketFacts::withheld()}
      * @return list<Said>
      */
-    public function hasToHold(StrategyMarket $market, ?LegalStanding $law, array $numbers): array
+    public function hasToHold(Knowledge $who, StrategyMarket $market, ?LegalStanding $law, array $numbers, array $withheld = []): array
     {
+        $year = $this->clock->today($who->company)->format('Y');
+        // What somebody supposes settles nothing.
+        $isKnown = static fn (string $measure): bool => array_any($numbers[$measure] ?? [], static fn (Collection $facts): bool => ! MarketFacts::isAGuess($facts->first(), $year));
         $say = static fn (string $what): Said => Said::of('strategy_markets.has_to_hold.'.$what);
         $names = $this->demandNames($market);
 
         return array_values(array_filter([
             $names === [] ? $say('somebody_asks_for_it') : null,
-            isset($numbers['price_level']) ? null : $say('price_covers_the_cost'),
-            isset($numbers['delivery_cost']) || isset($numbers['delivery_days']) ? null : $say('goods_get_there'),
-            $market->country === null ? null : match ($law?->state) {
+            $isKnown('price_level') ? null : $say('price_covers_the_cost'),
+            $isKnown('delivery_cost') || $isKnown('delivery_days') ? null : $say('goods_get_there'),
+            match ($law?->state) {
                 LegalStanding::CLEAR => null,
                 LegalStanding::BLOCKED => $say('law_blocker_is_settled'),
                 default => $say('law_allows_it'),
             },
-            isset($numbers['competitors_seen']) ? null : $say('there_is_room'),
+            $isKnown('competitors_seen') ? null : $say(in_array('competitors_seen', $withheld, true) ? 'there_is_room_withheld' : 'there_is_room'),
         ]));
     }
 
@@ -118,23 +127,25 @@ final readonly class MarketComparison
      * @param  Collection<int, StrategyMarketFact>  $facts
      * @return array<string, mixed>
      */
-    private function read(string $measure, Collection $facts, ?string $currency, CarbonImmutable $today): array
+    private function read(Knowledge $who, string $measure, Collection $facts, ?string $currency, CarbonImmutable $today): array
     {
         $one = $facts->first();
         // The middle of a span is where it stands beside another market; the span itself is told with it.
         $value = $one->value_to === null ? BigDecimal::of($one->value) : BigDecimal::of($one->value)->plus($one->value_to)->dividedBy(2, 6, RoundingMode::HalfUp);
         $isMoney = $one->unit === MarketTopic::MONEY;
-        $inOne = $isMoney && $facts->count() === 1 ? $this->money->put((string) $value, (string) $one->currency, $currency, $today) : null;
+        $inOne = $isMoney && $facts->count() === 1 ? $this->money->put($who, (string) $value, (string) $one->currency, $currency, $today) : null;
+        $countedAs = MarketFacts::countedAs($one);
+        $whyNot = match (true) {
+            $facts->count() > 1 => Said::of('strategy_markets.not_compared.sources_disagree'),
+            $countedAs === '' && in_array($measure, MarketTopic::SAY_OF_WHAT, true) => Said::of('strategy_markets.not_compared.nobody_said_what'),
+            $isMoney && $inOne === null => Said::of('strategy_markets.not_compared.'.($this->money->hasRatesOfItsOwn($who) ? 'no_rate' : 'no_rate_of_ours'), ['currency' => (string) $one->currency]),
+            default => null,
+        };
 
         return [
             'measure' => $measure, 'facts' => $facts->all(), 'year' => (int) MarketFacts::yearOf($one), 'in_one_currency' => $inOne, 'disagree' => $facts->count() > 1,
-            'comparable' => $facts->count() > 1 ? null : ($isMoney ? $inOne['amount'] ?? null : (string) $value),
-            'why_not' => match (true) {
-                $facts->count() > 1 => Said::of('strategy_markets.not_compared.sources_disagree'),
-                $isMoney && $inOne === null => Said::of('strategy_markets.not_compared.no_rate', ['currency' => (string) $one->currency]),
-                default => null,
-            },
-            'same_as' => SameThing::fold($one->definition),
+            'comparable' => $whyNot !== null ? null : ($isMoney ? $inOne['amount'] : (string) $value), 'why_not' => $whyNot, 'same_as' => $countedAs,
+            'is_a_guess' => MarketFacts::isAGuess($one, $today->format('Y')),
         ];
     }
 
@@ -143,49 +154,72 @@ final readonly class MarketComparison
      *
      * @param  list<string>  $measures
      * @param  list<int>  $ids
-     * @param  array<int, array<string, array<string, mixed>>>  $raw
-     * @return array<int, string|Said> nought to a hundred, or why not
+     * @param  list<array<string, mixed>>  $raw
+     * @param  array<int, list<string>>  $withheld
+     * @return array{0: array<int, string|Said>, 1: list<int>} nought to a hundred, or why not; and the markets that stand there by a guess
      */
-    private function place(array $measures, array $ids, array $raw): array
+    private function place(array $measures, array $ids, array $raw, array $withheld): array
     {
-        $why = array_fill_keys($ids, null);
+        $why = [];
+        $whyNone = static fn (int $id): Said => Said::of('strategy_markets.not_compared.'.(array_intersect($measures, $withheld[$id] ?? []) === [] ? 'nobody_wrote_it' : 'withheld'));
 
         foreach ($measures as $measure) {
-            $of = array_filter(array_map(static fn (array $one): ?array => $one[$measure] ?? null, $raw));
-            $group = $this->alike(array_filter($of, static fn (array $one): bool => $one['comparable'] !== null));
+            $of = array_filter($raw, static fn (array $one): bool => $one['measure'] === $measure);
+            $group = self::alike(array_filter($of, static fn (array $one): bool => $one['comparable'] !== null));
+            $isAlone = count(array_unique(array_column($of, 'market'))) < 2;
 
-            foreach ($of as $id => $one) {
-                $why[$id] ??= $one['why_not'] ?? Said::of(count($of) < 2 ? 'strategy_markets.not_compared.only_one' : 'strategy_markets.not_compared.counted_otherwise');
+            foreach ($of as $one) {
+                $why[$one['market']] ??= $one['why_not'] ?? Said::of($isAlone ? 'strategy_markets.not_compared.only_one' : 'strategy_markets.not_compared.counted_otherwise');
             }
 
             if (count($group) >= 2) {
                 $direction = MarketTopic::measure($measure)[2];
 
-                return array_combine($ids, array_map(static fn (int $id): string|Said => isset($group[$id])
-                    ? self::between($group[$id]['comparable'], array_column($group, 'comparable'), $direction)
-                    : $why[$id] ?? Said::of('strategy_markets.not_compared.nobody_wrote_it'), $ids));
+                return [
+                    array_combine($ids, array_map(static fn (int $id): string|Said => isset($group[$id]) ? self::between($group[$id]['comparable'], array_column($group, 'comparable'), $direction) : ($why[$id] ?? $whyNone($id)), $ids)),
+                    array_keys(array_filter($group, static fn (array $one): bool => $one['is_a_guess'])),
+                ];
             }
         }
 
-        return array_map(static fn (?Said $one): Said => $one ?? Said::of('strategy_markets.not_compared.nobody_wrote_it'), $why);
+        return [array_combine($ids, array_map(static fn (int $id): Said => $why[$id] ?? $whyNone($id), $ids)), []];
     }
 
     /**
-     * The largest group that counts the same thing at about the same time.
+     * The largest group that counts the same thing at about the same time. Numbers somebody counted decide which it
+     * is, and guesses only where these say nothing.
      *
-     * @param  array<int, array<string, mixed>>  $of
-     * @return array<int, array<string, mixed>>
+     * @param  list<array<string, mixed>>  $of
+     * @return array<int, array<string, mixed>> one for each market
      */
-    private function alike(array $of): array
+    private static function alike(array $of): array
     {
         $best = [];
+        $size = static fn (array $group): array => [count(array_filter($group, static fn (array $one): bool => ! $one['is_a_guess'])), count($group)];
 
         foreach ($of as $first) {
             $group = array_filter($of, static fn (array $one): bool => $one['same_as'] === $first['same_as'] && $one['year'] <= $first['year'] && $first['year'] - $one['year'] <= self::YEARS_APART);
-            $best = count($group) > count($best) ? $group : $best;
+            $group = array_column($group, null, 'market');
+            $best = $size($group) > $size($best) ? $group : $best;
         }
 
         return $best;
+    }
+
+    /**
+     * The points that are there whatever the missing parts turn out to be, and the most there could be with them.
+     *
+     * @return array{least: string, most: string}|null
+     */
+    private static function sure(Score $score): ?array
+    {
+        if ($score->value === null) {
+            return null;
+        }
+
+        $least = BigDecimal::of($score->value)->multipliedBy($score->coverage)->dividedBy(100, 2, RoundingMode::HalfUp);
+
+        return ['least' => (string) $least, 'most' => (string) $least->plus(100)->minus($score->coverage)->toScale(2, RoundingMode::HalfUp)];
     }
 
     /** @param  list<string>  $all */
@@ -202,15 +236,21 @@ final readonly class MarketComparison
         return (string) ($direction < 0 ? BigDecimal::of(100)->minus($at) : $at);
     }
 
-    /** How many of our offers somebody asks for there, out of a hundred. */
-    private function fit(Knowledge $who, StrategyMarket $market, ?string $offerKey): string|Said
+    /**
+     * How many of our offers somebody asks for there, out of a hundred.
+     *
+     * @param  list<string>  $withheld
+     */
+    private function fit(Knowledge $who, StrategyMarket $market, ?string $offerKey, array $withheld): string|Said
     {
         $offers = OfferAtHand::of($who);
         $offers = $offerKey === null ? $offers : array_intersect_key($offers, [$offerKey => true]);
         $names = $this->demandNames($market);
 
         if ($offers === [] || $names === []) {
-            return Said::of($offers === [] ? 'strategy_markets.not_compared.no_offer' : 'strategy_markets.not_compared.no_demand_seen');
+            return Said::of('strategy_markets.not_compared.'.match (true) {
+                $offers === [] => 'no_offer', in_array(MarketTopic::DEMAND, $withheld, true) => 'withheld', default => 'no_demand_seen',
+            });
         }
 
         $asked = array_filter($offers, static fn (OfferAtHand $one): bool => in_array($one->key, $names, true) || SameThing::isOneOf($one->names(), $names));
@@ -228,13 +268,13 @@ final readonly class MarketComparison
 
     /**
      * @param  list<array<string, mixed>>  $told
-     * @return list<int> the markets with a score, the highest first; one that the law blocks comes after them
+     * @return list<int> the markets with a score, by the points that are sure to be there, so that nothing missing lifts one; one that the law blocks comes after them
      */
     private static function order(array $told): array
     {
         $scored = array_values(array_filter($told, static fn (array $one): bool => $one['score']->value !== null));
-        usort($scored, static fn (array $one, array $other): int => [$one['score']->blockers !== [] ? 1 : 0] <=> [$other['score']->blockers !== [] ? 1 : 0]
-            ?: BigDecimal::of($other['score']->value)->compareTo($one['score']->value) ?: $one['market']->id <=> $other['market']->id);
+        usort($scored, static fn (array $one, array $other): int => ($one['law']?->state === LegalStanding::BLOCKED) <=> ($other['law']?->state === LegalStanding::BLOCKED)
+            ?: BigDecimal::of($other['sure']['least'])->compareTo($one['sure']['least']) ?: BigDecimal::of($other['score']->value)->compareTo($one['score']->value) ?: $one['market']->id <=> $other['market']->id);
 
         return array_map(static fn (array $one): int => (int) $one['market']->id, $scored);
     }

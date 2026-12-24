@@ -264,7 +264,8 @@
                             "rate_age_days": null
                         },
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -333,7 +334,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -402,7 +404,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -471,7 +474,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -540,7 +544,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -614,9 +619,15 @@
                             "rate_age_days": null
                         },
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     }
-                ]
+                ],
+                "sure": {
+                    "least": "31.80",
+                    "most": "81.80"
+                },
+                "assumed_parts": []
             },
             {
                 "market": {
@@ -909,7 +920,8 @@
                             "key": "strategy_markets.not_compared.no_rate",
                             "text": "There is no exchange rate for BHD.",
                             "text_ar": "لا يوجد سعر صرف لعملة BHD."
-                        }
+                        },
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -978,7 +990,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1047,9 +1060,12 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     }
-                ]
+                ],
+                "sure": null,
+                "assumed_parts": []
             },
             {
                 "market": {
@@ -1335,7 +1351,8 @@
                             "key": "strategy_markets.not_compared.no_rate",
                             "text": "There is no exchange rate for OMR.",
                             "text_ar": "لا يوجد سعر صرف لعملة OMR."
-                        }
+                        },
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1461,7 +1478,8 @@
                             "key": "strategy_markets.not_compared.sources_disagree",
                             "text": "Two sources say different things about the same year.",
                             "text_ar": "يذكر مصدران أمرين مختلفين عن السنة نفسها."
-                        }
+                        },
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1530,7 +1548,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1599,7 +1618,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1668,7 +1688,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1741,7 +1762,8 @@
                             "key": "strategy_markets.not_compared.no_rate",
                             "text": "There is no exchange rate for OMR.",
                             "text_ar": "لا يوجد سعر صرف لعملة OMR."
-                        }
+                        },
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1810,7 +1832,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -1883,8 +1906,16 @@
                             "key": "strategy_markets.not_compared.no_rate",
                             "text": "There is no exchange rate for OMR.",
                             "text_ar": "لا يوجد سعر صرف لعملة OMR."
-                        }
+                        },
+                        "is_a_guess": true
                     }
+                ],
+                "sure": {
+                    "least": "15.00",
+                    "most": "75.00"
+                },
+                "assumed_parts": [
+                    "entry"
                 ]
             },
             {
@@ -2101,7 +2132,26 @@
                         "text_ar": "لا يُعرف من الأوزان سوى 0%، ولا تُحسب درجة بأقل من 40%."
                     }
                 },
-                "law": null,
+                "law": {
+                    "state": "not_researched",
+                    "said": {
+                        "key": "strategy_core.law.not_researched",
+                        "text": "Nobody has looked into this in the compliance center.",
+                        "text_ar": "لم يبحث أحد في هذا في مركز الامتثال."
+                    },
+                    "blockers": [],
+                    "conditions": [
+                        {
+                            "key": "strategy_markets.law.no_country",
+                            "text": "No country is named for this market.",
+                            "text_ar": "لا يحدد هذا السوق أي بلد."
+                        }
+                    ],
+                    "costs": [],
+                    "references": [],
+                    "as_of": null,
+                    "oldest_on": null
+                },
                 "has_to_hold": [
                     {
                         "key": "strategy_markets.has_to_hold.somebody_asks_for_it",
@@ -2124,7 +2174,9 @@
                         "text_ar": "أن توجد مساحة إلى جانب من يبيعون هناك. لم يحصهم أحد بعد."
                     }
                 ],
-                "raw": []
+                "raw": [],
+                "sure": null,
+                "assumed_parts": []
             },
             {
                 "market": {
@@ -2380,7 +2432,9 @@
                         "text_ar": "أن توجد مساحة إلى جانب من يبيعون هناك. لم يحصهم أحد بعد."
                     }
                 ],
-                "raw": []
+                "raw": [],
+                "sure": null,
+                "assumed_parts": []
             },
             {
                 "market": {
@@ -2667,7 +2721,8 @@
                             "key": "strategy_markets.not_compared.no_rate",
                             "text": "There is no exchange rate for AED.",
                             "text_ar": "لا يوجد سعر صرف لعملة AED."
-                        }
+                        },
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -2736,7 +2791,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -2805,7 +2861,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -2874,7 +2931,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -2943,7 +3001,8 @@
                         ],
                         "in_one_currency": null,
                         "sources_disagree": false,
-                        "why_not": null
+                        "why_not": null,
+                        "is_a_guess": false
                     },
                     {
                         "measure": {
@@ -3016,9 +3075,12 @@
                             "key": "strategy_markets.not_compared.no_rate",
                             "text": "There is no exchange rate for AED.",
                             "text_ar": "لا يوجد سعر صرف لعملة AED."
-                        }
+                        },
+                        "is_a_guess": false
                     }
-                ]
+                ],
+                "sure": null,
+                "assumed_parts": []
             },
             {
                 "market": {
@@ -3247,7 +3309,9 @@
                         "text_ar": "أن توجد مساحة إلى جانب من يبيعون هناك. لم يحصهم أحد بعد."
                     }
                 ],
-                "raw": []
+                "raw": [],
+                "sure": null,
+                "assumed_parts": []
             }
         ]
     },

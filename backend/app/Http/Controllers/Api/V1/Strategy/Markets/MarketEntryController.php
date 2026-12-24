@@ -38,13 +38,16 @@ final class MarketEntryController extends Controller
             ->when(isset($asked['market']), static fn (Builder $query): Builder => $query->where('strategy_market_id', $asked['market']))
             ->orderByRaw("case state when 'ready' then 0 when 'draft' then 1 else 2 end")->orderByDesc('id')->paginate(50);
 
-        return response()->json(['data' => array_map($this->answer->entry(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        $who = $this->desk->knows($entity, $request);
+        $read = new \ArrayObject;
+
+        return response()->json(['data' => array_map(fn (StrategyMarketEntry $one): array => $this->answer->entry($one, $this->entries->whyNotReady($who, $one, $read)), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
     }
 
     public function attempt(TryEntryRequest $request, LegalEntity $entity): JsonResponse
     {
-        return $this->planned(function () use ($request): JsonResponse {
-            $worked = $this->entries->work($request->validated('plan'));
+        return $this->planned(function () use ($request, $entity): JsonResponse {
+            $worked = $this->entries->work($this->desk->knows($entity, $request), $request->validated('plan'));
 
             return $worked['problems'] === [] ? response()->json(['data' => ['figures' => $worked['figures']]]) : Refusal::because($worked['problems'], 'strategy_markets');
         });
@@ -55,7 +58,8 @@ final class MarketEntryController extends Controller
         $market = $this->desk->market((int) $request->validated('market_id'));
 
         return $this->planned(function () use ($request, $entity, $market): JsonResponse {
-            $entry = $this->entries->begin($this->desk->knows($entity, $request), $market, $request->validated(), $this->desk->lawOf($entity, $market, $request->validated('activity')), MarketDesk::reader($request));
+            $who = $this->desk->knows($entity, $request);
+            $entry = $this->entries->begin($who, $market, $request->validated(), $this->desk->lawOf($who, $market, $request->validated('activity')), MarketDesk::reader($request));
 
             return is_array($entry) ? Refusal::because($entry, 'strategy_markets') : response()->json(['data' => $this->whole($request, $entity, (int) $entry->id)], 201);
         });
@@ -71,7 +75,8 @@ final class MarketEntryController extends Controller
         $found = $this->desk->entry($entry);
 
         return $this->planned(function () use ($request, $entity, $found): JsonResponse {
-            $version = $this->entries->revise($this->desk->knows($entity, $request), $found, $request->validated(), $this->desk->lawOf($entity, $found->market, $request->validated('activity')), MarketDesk::reader($request));
+            $who = $this->desk->knows($entity, $request);
+            $version = $this->entries->revise($who, $found, $request->validated(), $this->desk->lawOf($who, $found->market, $request->validated('activity')), MarketDesk::reader($request));
 
             return is_array($version) ? Refusal::because($version, 'strategy_markets', in_array('somebody_wrote_a_newer_one', $version, true) ? 409 : 422) : response()->json(['data' => $this->whole($request, $entity, (int) $found->id)], 201);
         });
@@ -87,9 +92,9 @@ final class MarketEntryController extends Controller
     public function decide(DecideEntryRequest $request, LegalEntity $entity, int $entry): JsonResponse
     {
         $found = $this->desk->entry($entry);
-        $problems = $this->entries->decide($this->desk->knows($entity, $request), $found, $request->validated('decision'), $request->validated('because'), $this->desk->lawOf($entity, $found->market, $found->newest->activity), MarketDesk::reader($request));
+        $problems = $this->entries->decide($this->desk->knows($entity, $request), $found, (int) $request->validated('on_version'), $request->validated('decision'), $request->validated('because'), MarketDesk::reader($request));
 
-        return $problems === [] ? $this->show($request, $entity, $entry) : Refusal::because($problems, 'strategy_markets');
+        return $problems === [] ? $this->show($request, $entity, $entry) : Refusal::because($problems, 'strategy_markets', in_array('somebody_wrote_a_newer_one', $problems, true) ? 409 : 422);
     }
 
     /** What the paper still asks for, as a task of whoever takes it. */
@@ -108,11 +113,13 @@ final class MarketEntryController extends Controller
     {
         $entry = $this->desk->entry($id);
         $who = $this->desk->knows($entity, $request);
-        $law = $this->desk->lawOf($entity, $entry->market, $entry->newest->activity);
+        $law = $this->desk->lawOf($who, $entry->market, $entry->newest->activity);
+
+        $holdsBack = $this->entries->holdsBack($who, $entry, $entry->newest, $law);
 
         return [
-            ...$this->answer->entry($entry), 'newest' => MarketAnswer::version($entry->newest), 'law' => $entry->market->country === null ? null : $law,
-            'holds_back' => $this->entries->holdsBack($who, $entry, $entry->newest, $law),
+            ...$this->answer->entry($entry, array_values(array_filter($holdsBack, static fn (array $one): bool => $one['is_in_the_way']))), 'newest' => MarketAnswer::version($entry->newest), 'law' => $law->whole,
+            'holds_back' => $holdsBack,
             'versions' => $entry->versions()->with('madeBy')->orderByDesc('version')->get(['id', 'strategy_market_entry_id', 'version', 'made_by', 'created_at', 'needs'])->map(static fn ($one): array => [
                 'version' => $one->version, 'made_by' => $one->madeBy?->name, 'made_at' => $one->created_at->toIso8601String(),
             ])->all(),

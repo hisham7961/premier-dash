@@ -14,12 +14,13 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
+import { formatList } from '../../../lib/format.js';
 import { labelOf } from '../../../lib/strategy/markets.js';
 import { pointsOf, shareOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `[{ market, score, law, has_to_hold }]`, those with a place first. */
+    /** `[{ market, score, sure, assumed_parts, law, has_to_hold }]`, those with a place first. */
     markets: { type: Array, required: true },
     day: { type: String, default: null },
 });
@@ -30,11 +31,13 @@ const LAW = { clear: 'positive', blocked: 'danger', partly_known: 'warning' };
 const chosen = ref(null);
 const open = computed(() => props.markets.find(({ market }) => market.id === chosen.value) ?? props.markets[0] ?? null);
 const nameOf = (market) => inLocale(market, 'name', locale.value);
+/** What is sure to be there without the missing parts, and what there could be with them. */
+const spanOf = ({ sure }) => (sure && sure.least !== sure.most ? word('span', { least: pointsOf(sure.least, locale.value), most: pointsOf(sure.most, locale.value) }) : null);
 const columns = computed(() => [
     { key: 'name', label: word('market'), primary: true, prose: true },
     { key: 'score', label: word('score'), numeric: true }, { key: 'known', label: word('known'), numeric: true }, { key: 'law', label: word('law') }, { key: 'why', label: word('why') },
 ]);
-const rows = computed(() => props.markets.map((one) => ({ id: one.market.id, one, name: nameOf(one.market), relation: labelOf(one.market.relation, locale.value), score: pointsOf(one.score.value, locale.value), known: shareOf(one.score.coverage, locale.value) })));
+const rows = computed(() => props.markets.map((one) => ({ id: one.market.id, one, name: nameOf(one.market), relation: labelOf(one.market.relation, locale.value), score: pointsOf(one.score.value, locale.value), span: spanOf(one), known: shareOf(one.score.coverage, locale.value) })));
 const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 </script>
 
@@ -42,16 +45,17 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
   <div class="ranking">
     <DataTable :columns="columns" :rows="rows">
       <template #cell-name="{ row }"><span class="name"><OpenableName :to="`/strategy/markets/${row.id}`"><bdi>{{ row.name }}</bdi></OpenableName><small>{{ row.relation }}</small></span></template>
-      <template #cell-score="{ row }"><bdi v-if="row.score" class="score">{{ isolateFigures(t('strategy.parts.score.of', { value: row.score })) }}</bdi><span v-else class="none">{{ word('noScore') }}</span></template>
+      <template #cell-score="{ row }"><span v-if="row.score" class="points"><bdi class="score">{{ isolateFigures(t('strategy.parts.score.of', { value: row.score })) }}</bdi><small v-if="row.span">{{ isolateFigures(row.span) }}</small></span><span v-else class="none">{{ word('noScore') }}</span></template>
       <template #cell-known="{ row }"><span class="num">{{ row.known }}</span></template>
-      <template #cell-law="{ row }"><StatusChip v-if="row.one.law" :tone="LAW[row.one.law.state] ?? 'neutral'" :label="t(`strategy.parts.law.states.${row.one.law.state}`)" /><span v-else class="none">{{ word('noPlace') }}</span></template>
+      <template #cell-law="{ row }"><StatusChip :tone="LAW[row.one.law.state] ?? 'neutral'" :label="t(`strategy.parts.law.states.${row.one.law.state}`)" /></template>
       <template #cell-why="{ row }"><UiButton size="sm" variant="ghost" :aria-pressed="open?.market.id === row.id" :aria-label="word('whyOf', { market: row.name })" @click.stop="chosen = row.id">{{ word(open?.market.id === row.id ? 'isOpen' : 'show') }}</UiButton></template>
     </DataTable>
     <section v-if="open" class="why" :aria-label="word('whyOf', { market: nameOf(open.market) })">
       <ScoreCard :key="open.market.id" :title="nameOf(open.market)" :score="open.score" :name-of="partName" :as-of="day" />
       <div class="why__beside">
+        <p v-if="open.assumed_parts.length > 0" class="assumed">{{ word('assumed', { parts: formatList(open.assumed_parts.map(partName), locale) }) }}</p>
         <SaidLines :said="open.has_to_hold" :title="open.has_to_hold.length > 0 ? t('strategy.markets.market.hasToHold') : null" />
-        <LawCard v-if="open.law" :standing="open.law" />
+        <LawCard :standing="open.law" />
       </div>
     </section>
   </div>
@@ -62,6 +66,9 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 .name { display: grid; justify-items: start; gap: 2px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .name small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .score { font-weight: 600; }
+.points { display: grid; gap: 2px; white-space: normal; }
+.points small { font-size: 13px; color: var(--text-muted); }
+.assumed { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--warning-text); }
 .none { color: var(--text-muted); }
 .why { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .why__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; }
