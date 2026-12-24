@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 24616,
-    "web_count": 22219,
+    "count": 24617,
+    "web_count": 22220,
     "handset_count": 18846,
     "keys": [
         "abc.bandCount",
@@ -931,6 +931,7 @@
         "admin.audit.actions.platform_files.sealed",
         "admin.audit.actions.platform_installation.settled_after_restore",
         "admin.audit.actions.platform_installation.upgraded",
+        "admin.audit.actions.platform_installation.work_set_aside",
         "admin.audit.actions.platform_integration.configured",
         "admin.audit.actions.platform_integration.disabled",
         "admin.audit.actions.platform_integration.enabled",
