@@ -101,7 +101,7 @@ final class CenterViewTest extends TestCase
 
         $made = $this->callAs($this->insider, 'POST', $this->at('views'), $view)->assertCreated()->json('data');
         $this->assertSame(['country' => 'OM', 'range' => 'this_year'], $made['view']);
-        $this->callAs($this->insider, 'POST', $this->at('views'), $view)->assertUnprocessable()->assertJsonPath('message', 'A view of this company has that name already. Choose another name.');
+        $this->callAs($this->insider, 'POST', $this->at('views'), $view)->assertUnprocessable()->assertJsonPath('problems.0', 'view_name_taken');
         $this->callAs($this->insider, 'POST', $this->at('views', $this->twoBooks), $view)->assertCreated();
         $this->callAs($this->insider, 'POST', $this->at('views', $this->theirs), [])->assertNotFound();
 

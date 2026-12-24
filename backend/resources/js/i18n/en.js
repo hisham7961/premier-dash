@@ -15142,6 +15142,10 @@ export default {
                         turned_on: 'Strategic center turned on for a company',
                         turned_off: 'Strategic center turned off for a company',
                     },
+                    view: {
+                        saved: 'View of the strategic center saved',
+                        deleted: 'Saved view of the strategic center deleted',
+                    },
                     party: {
                         decided: 'Outside party confirmed or turned down',
                     },

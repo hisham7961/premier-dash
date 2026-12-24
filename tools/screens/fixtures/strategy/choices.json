@@ -1,0 +1,47 @@
+{
+  "data": {
+    "activity": [
+      {
+        "value": "activity:retail",
+        "name": "Retail",
+        "name_ar": "تجارة التجزئة"
+      }
+    ],
+    "brand": [
+      {
+        "value": "brand:1",
+        "name": "Rosalie",
+        "name_ar": "روزالي"
+      },
+      {
+        "value": "brand:2",
+        "name": "Harbour Goods",
+        "name_ar": null
+      }
+    ],
+    "product": [
+      {
+        "value": "offer:1",
+        "name": "Rose cream",
+        "name_ar": "كريم الورد"
+      }
+    ],
+    "category": [],
+    "market": [
+      {
+        "value": "market:KW",
+        "name": null,
+        "name_ar": null,
+        "country": "KW",
+        "is_planned": false
+      },
+      {
+        "value": "market:OM",
+        "name": null,
+        "name_ar": null,
+        "country": "OM",
+        "is_planned": true
+      }
+    ]
+  }
+}

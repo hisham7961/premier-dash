@@ -23,7 +23,7 @@
  * `session` (minutes until the token expires, for the end-of-session warning) for one screen
  * only. A `routes` entry may be `[status, body]` to answer with a refusal.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,6 +41,7 @@ const playwright = await import(process.env.PLAYWRIGHT_PATH ?? 'playwright');
 // everything under `default` instead of alongside it.
 const { chromium } = playwright.chromium ? playwright : playwright.default;
 
+const PAGES = JSON.parse(readFileSync(join(here, '../../backend/resources/js/testing/pages.json'), 'utf8'));
 const fixture = (name) => JSON.parse(readFileSync(join(FIX, name), 'utf8'));
 
 /*
@@ -82,6 +83,8 @@ const reportFixture = (url) => {
 const meAs = (lang, file = 'me.json') => {
   const me = fixture(file);
   if (lang && me.user?.preferences) me.user.preferences.locale = lang;
+  // An owner has every page there is. A narrower fixture says itself which are open.
+  if (me.user?.is_owner) me.user.pages ??= Object.fromEntries(PAGES.map(({ id }) => [id, { state: 'open' }]));
   return me;
 };
 
@@ -302,6 +305,19 @@ const routes = {
     fixture(request?.headers()['x-locale'] === 'ar' ? 'legal-approvals.json' : 'legal-approvals-en.json'),
   '**/api/v1/legal/approvals?*': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'legal-approvals.json' : 'legal-approvals-en.json'),
+  /*
+   * The strategic center: an address behind one of its doors is answered by the file of the same words,
+   * `strategy/companies/7/brands/3` by `fixtures/strategy/brands-3.json`, else `brands-one.json`, for whichever
+   * company, and `strategy/center/switch` by `center-switch.json`. One that has no file answers 404.
+   */
+  '**/api/v1/strategy/**': (url, request) => {
+    const [, door, rest] = /\/strategy\/(center|group|companies\/\d+)\/([^?]*)/.exec(url) ?? [null, '', ''];
+    const words = rest.replaceAll('/', '-');
+    const name = door.startsWith('companies') ? words : `${door}-${words}`;
+    const file = [name, name.replace(/-\d+/g, '-one')].find((one) => existsSync(join(FIX, 'strategy', `${one}.json`)));
+
+    return file ? fixture(`strategy/${file}.json`) : [404, { message: `No fixture strategy/${name}.json for ${request?.method()}` }];
+  },
   '**/api/v1/legal/entities': () => fixture('legal-entities.json'),
   '**/api/v1/legal/entities?*': () => fixture('legal-entities.json'),
   // §18's register. The two entity-scoped reads are matched before the generic entity routes

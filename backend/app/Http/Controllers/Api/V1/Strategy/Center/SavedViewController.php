@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Center;
 
+use App\Domain\Access\AuditLogger;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\SaveViewRequest;
 use App\Http\Support\Refusal;
@@ -20,6 +21,8 @@ final class SavedViewController extends Controller
 {
     /** More than anybody finds their way in. */
     private const MOST = 50;
+
+    public function __construct(private readonly AuditLogger $audit) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -42,14 +45,20 @@ final class SavedViewController extends Controller
             ['page' => $request->validated('page'), 'view' => $request->view()],
         );
 
-        return $view->wasRecentlyCreated
-            ? response()->json(['data' => self::told($view)], 201)
-            : Refusal::because(['view_name_taken'], 'strategy_web');
+        if (! $view->wasRecentlyCreated) {
+            return Refusal::because(['view_name_taken'], 'strategy_web');
+        }
+
+        $this->audit->log('strategy.view.saved', $view, actor: $request->user());
+
+        return response()->json(['data' => self::told($view)], 201);
     }
 
     public function destroy(Request $request, LegalEntity $entity, int $view): Response
     {
-        $this->theirs($request->user(), $entity)->findOrFail($view)->delete();
+        $kept = $this->theirs($request->user(), $entity)->findOrFail($view);
+        $kept->delete();
+        $this->audit->log('strategy.view.deleted', $kept, actor: $request->user());
 
         return response()->noContent();
     }
