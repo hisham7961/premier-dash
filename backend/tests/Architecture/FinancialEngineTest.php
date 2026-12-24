@@ -275,6 +275,10 @@ final class FinancialEngineTest extends TestCase
         'Domain/Intelligence/Insights/Detectors/MarginCompression.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/Receivables.php' => 'a ranking weight',
         'Domain/Intelligence/Insights/Detectors/RevenueShift.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Watch/MonthByMonth.php' => 'a ranking weight',
+        'Domain/Intelligence/Insights/Watch/OwnBooksMonths.php' => 'a ranking weight',
+        // How many of a customer's own gaps have to pass, which `CustomerDirectory` below takes as a ratio.
+        'Domain/Intelligence/Insights/Detectors/CustomerInactivity.php' => 'a count of gaps',
         'Domain/Intelligence/Insights/Detectors/StaleData.php' => 'a ranking weight, and hours',
 
         // A customer's average gap between orders, in days, and how many of those gaps have

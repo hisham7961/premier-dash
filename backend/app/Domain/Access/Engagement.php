@@ -120,6 +120,7 @@ final class Engagement
     public const NEVER_TOLD = [
         'daily_summary',
         'executive_brief',
+        'strategy_incident',
         'scheduled_report',
         'large_order',
         'large_payment',

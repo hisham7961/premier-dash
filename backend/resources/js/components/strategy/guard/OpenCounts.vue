@@ -1,0 +1,31 @@
+<script setup>
+/* How many incidents are open, by how grave they are, each the way to those incidents. */
+import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
+import StatusChip from '../../StatusChip.vue';
+import { formatNumber } from '../../../lib/format.js';
+import { openOf } from '../../../lib/strategy/guard.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** `{ critical, high, medium, low }`, without those there are none of. */
+    open: { type: Object, required: true },
+    /** Only those of one guardian. */
+    guardian: { type: String, default: null },
+});
+const { t, locale } = useI18n();
+const TONES = { critical: 'danger', high: 'danger', medium: 'warning', low: 'neutral' };
+const kinds = computed(() => openOf(props.open).map(({ severity, count }) => ({
+    severity, tone: TONES[severity], label: `${t(`strategy.parts.severity.${severity}`)} ${formatNumber(count, { locale: locale.value })}`,
+    to: { path: '/strategy/incidents', query: { severity, ...(props.guardian ? { guardian: props.guardian } : {}) } },
+})));
+</script>
+
+<template>
+  <span class="counts"><OpenableName v-for="one in kinds" :key="one.severity" class="counts__one" :to="one.to"><StatusChip :tone="one.tone" :label="one.label" /></OpenableName></span>
+</template>
+
+<style scoped>
+.counts { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.counts__one { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; }
+</style>

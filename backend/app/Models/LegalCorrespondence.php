@@ -12,6 +12,7 @@ use App\Models\Concerns\MadeByTheOfficer;
 use App\Models\Scopes\PrivilegeScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -67,6 +68,19 @@ class LegalCorrespondence extends Model
             'stated_amount' => 'decimal:6',
             'severity_inputs' => 'array',
         ];
+    }
+
+    /**
+     * The start of the day where the letter is from, kept as the moment it is.
+     *
+     * Whoever writes it says it by the clock of that place. The clock would be dropped on the way to the
+     * database, and a day in a place west of Greenwich would be read back as the day before.
+     *
+     * @return Attribute<string|null, mixed>
+     */
+    protected function responseDueAt(): Attribute
+    {
+        return Attribute::make(set: static fn (mixed $day): ?string => $day === null ? null : CarbonImmutable::parse($day)->utc()->toDateTimeString());
     }
 
     public function legalEntity(): BelongsTo

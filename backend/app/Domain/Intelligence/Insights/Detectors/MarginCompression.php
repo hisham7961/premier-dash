@@ -6,7 +6,9 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -27,10 +29,16 @@ use Brick\Math\RoundingMode;
  * margin going from 20% to 18% is a two-point fall, not a ten per cent one, and reporting it
  * the second way makes it sound either trivial or catastrophic depending on the base.
  */
-final class MarginCompression implements Detector
+final class MarginCompression implements AnswersNobody, Detector
 {
-    /** Two percentage points. Below that, pricing noise. */
-    private const POINTS = '2';
+    use HasLimits;
+
+    private const USUAL = [
+        // Two percentage points. Below that, pricing noise.
+        'points' => '2',
+    ];
+
+    private const SCALES = ['points'];
 
     public function __construct(private readonly Reading $reading) {}
 
@@ -44,7 +52,7 @@ final class MarginCompression implements Detector
         return Permissions::FINANCE_VIEW_PROFIT;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $now = $this->reading->total('margin_percent', $context, $user);
         $before = $this->reading->previous('margin_percent', $context, $user);
@@ -67,7 +75,7 @@ final class MarginCompression implements Detector
 
         $points = $current->minus($earlier);
 
-        if ($points->abs()->isLessThan(BigDecimal::of(self::POINTS))) {
+        if ($points->abs()->isLessThan(BigDecimal::of($this->at('points')))) {
             return [];
         }
 
@@ -108,12 +116,12 @@ final class MarginCompression implements Detector
                 'en' => 'Gross margin on confirmed sales lines, at ordered quantities — not the '
                     .'ledger\'s — recalculated '
                     .'from revenue and cost totals for each period, not averaged from line margins, '
-                    .'and compared in percentage points. Reported at a movement of '.self::POINTS
+                    .'and compared in percentage points. Reported at a movement of '.$this->at('points')
                     .' points or more. The dashboard\'s margin is another figure, read from the '
                     .'posted entries.',
                 'ar' => 'هامش الربح على سطور المبيعات المؤكّدة لا على دفتر الأستاذ؛ يُعاد حسابه من '
                     .'إجمالي الإيراد والتكلفة لكل فترة، لا من متوسط هوامش السطور، ويُقارَن بالنقاط '
-                    .'المئوية. يُعرض عند حركة '.Figures::inline((string) self::POINTS).' نقطة فأكثر. '
+                    .'المئوية. يُعرض عند حركة '.Figures::inline($this->at('points')).' نقطة فأكثر. '
                     .'وهامش لوحة المعلومات رقم آخر، يُقرأ من القيود المرحّلة.',
             ],
             direction: $fell ? Insight::DOWN : Insight::UP,

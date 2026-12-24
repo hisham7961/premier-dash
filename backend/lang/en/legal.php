@@ -505,6 +505,8 @@ return [
         'strategy.plan.approve' => 'Approve a strategic plan',
         'strategy.decision.approve' => 'Approve a strategic decision',
         'strategy.opportunity.advance' => 'Take an opportunity to its next stage',
+        'strategy.guardian.change' => 'Change what a guardian looks for',
+        'strategy.remedy.approve' => 'Go ahead with a remedy',
         'strategy.score_model.change' => 'Change what each part of a score weighs',
         'strategy.officer.mandate' => 'Set what the strategic officer may do',
         'research.budget.approve' => 'Approve a budget for research',
