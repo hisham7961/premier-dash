@@ -153,6 +153,8 @@ column by column. The page on the phone says so where somebody would look for it
 | Sources and research | Setting up a search service with its key, price and limits; entering a list of one's own | A key is copied out of the contract with the service, and an address out of a browser |
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
+| Competitors | Entering what one saw oneself: an item, a price with its terms, a campaign, a claim or a rating | Eight to twelve fields that are copied from a page or a receipt beside them. Everything else, the terms their prices are read by and the pages that are followed included, is on both |
+| One channel | Bringing the statistics of the account: figures or comments | The table is exported from the account on a computer and is a file there. What came of each table that was brought is on both |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
 | Decision | Writing how far a question reaches, its options with their money and levers, what is assumed and what counts for how much | Several options are weighed beside one another, and the money of one is a table of lines over months. All of it is read on the phone |
 

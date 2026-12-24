@@ -21,11 +21,24 @@ const strategyAddresses = <String, String>{
   'strategy.watched': '/strategy/watched/:item',
   'strategy.coverage': '/strategy/coverage',
   'strategy.exclusions': '/strategy/exclusions',
+<<<<<<< HEAD
   'strategy.warRoom': '/strategy/war-room',
   'strategy.boardSession': '/strategy/war-room/:session',
   'strategy.decisions': '/strategy/decisions',
   'strategy.request': '/strategy/decisions/requests/:request',
   'strategy.decision': '/strategy/decisions/:decision',
   'strategy.accountability': '/strategy/accountability',
+=======
+  'strategy.presence': '/strategy/presence',
+  'strategy.presenceSite': '/strategy/presence/:site',
+  'strategy.channels': '/strategy/channels',
+  'strategy.reputation': '/strategy/reputation',
+  'strategy.brandScore': '/strategy/brand-score',
+  'strategy.presenceAdvice': '/strategy/presence-advice',
+  'strategy.rivals': '/strategy/competitors',
+  'strategy.rival': '/strategy/competitors/:party',
+  'strategy.rivalsCompare': '/strategy/comparisons',
+  'strategy.rivalsChanges': '/strategy/changes',
+>>>>>>> wt/int
   'strategy.settings': '/strategy/settings',
 };

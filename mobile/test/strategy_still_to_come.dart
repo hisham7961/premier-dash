@@ -3,12 +3,6 @@
 library;
 
 const strategyStillToCome = <String>{
-  'strategy.presence',
-  'strategy.presenceSite',
-  'strategy.channels',
-  'strategy.reputation',
-  'strategy.brandScore',
-  'strategy.presenceAdvice',
   'strategy.plans',
   'strategy.plan',
   'strategy.objectives',
@@ -16,10 +10,6 @@ const strategyStillToCome = <String>{
   'strategy.analyses',
   'strategy.analysis',
   'strategy.health',
-  'strategy.rivals',
-  'strategy.rivalsCompare',
-  'strategy.rivalsChanges',
-  'strategy.rival',
   'strategy.guard',
   'strategy.guardian',
   'strategy.incidents',
