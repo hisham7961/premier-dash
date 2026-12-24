@@ -23,7 +23,8 @@ use Illuminate\Support\Facades\DB;
  * Pausing and stopping the work nobody asked for. Both hold from that moment, also for what waits in the queue
  * and for what is being done: it asks again before each piece. What is there is read as before.
  *
- * A pause is taken off by a person or by its day. What was stopped begins again with a mandate that is approved
+ * A pause is made longer by whoever may set one, never shorter: it would then go on by itself, and going on takes the
+ * password. It is taken off by a person or by its day. What was stopped begins again with a mandate that is approved
  * anew, because the old one was laid down with it.
  */
 final readonly class Pausing
@@ -48,6 +49,10 @@ final readonly class Pausing
         return $this->change($companyId, $by, function (StrategyCompany $row) use ($by, $ends, $because): array {
             if ($row->is_stopped) {
                 return ['it_is_stopped'];
+            }
+
+            if ($row->rests() && $ends !== null && ($row->paused_until === null || $ends < $row->paused_until)) {
+                return ['rests_longer_already'];
             }
 
             $row->forceFill(['is_paused' => true, 'paused_at' => $row->rests() ? $row->paused_at : now(), 'paused_by' => $by->id, 'paused_because' => $because, 'paused_until' => $ends?->utc()])->save();

@@ -215,6 +215,26 @@ final class DayOfTheOfficerTest extends TestCase
     }
 
     #[Test]
+    public function a_rest_is_made_longer_without_a_password_and_never_shorter(): void
+    {
+        $until = fn (?string $day) => $this->callAs($this->insider, 'POST', $this->officer('pause'), $day === null ? [] : ['until' => $day]);
+        $until('2027-06-10')->assertOk()->assertJsonPath('data.may.pause', true);
+        $until('2027-06-09')->assertUnprocessable()->assertJsonPath('problems', ['rests_longer_already']);
+        $until('2027-06-10')->assertOk();
+        $until('2027-06-12')->assertOk()->assertJsonPath('data.pause.until', '2027-06-12');
+        // Without an end it rests until a person lets it go on: no day may take the place of that.
+        $until(null)->assertOk()->assertJsonPath('data.pause.until', null)->assertJsonPath('data.may.pause', false);
+        $until('2027-12-31')->assertUnprocessable()->assertJsonPath('problems', ['rests_longer_already']);
+        $this->assertNull($this->unattended($this->ours, fn () => StrategyCompany::query()->sole()->paused_until));
+
+        $this->callAs($this->insider, 'POST', $this->officer('resume'))->assertOk();
+        $until('2027-06-03')->assertOk()->assertJsonPath('data.pause.until', '2027-06-03');
+        // One whose day has come rests no longer, so a new one may be as short as somebody likes.
+        $this->travelTo('2027-06-04 09:00:00');
+        $until('2027-06-04')->assertOk()->assertJsonPath('data.pause.until', '2027-06-04');
+    }
+
+    #[Test]
     public function whoever_may_not_see_every_figure_is_told_that_a_piece_was_done_and_not_what_it_came_to(): void
     {
         $this->piece('strategy.guard.look', static fn (): TurnTold => new TurnTold(TurnTold::DONE, [Said::of('strategy_cso.turn.reminded')], counts: ['news' => 7]));

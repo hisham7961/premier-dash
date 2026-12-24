@@ -63,7 +63,8 @@ final readonly class OfficerAnswer
             'today' => $run === null ? null : [...$this->runs(collect([$run]))[0], 'steps' => $this->steps($run, $reader)],
             'may' => [
                 'administer' => $administers,
-                'pause' => $administers && $this->switch->isOnFor($company) && $row?->is_stopped !== true,
+                // One that rests without an end cannot rest longer.
+                'pause' => $administers && $this->switch->isOnFor($company) && $row?->is_stopped !== true && ! ($row?->rests() === true && $row->paused_until === null),
                 'resume' => $administers && $row?->rests() === true && ! $row->is_stopped,
                 'stop' => $administers && $this->switch->isOnFor($company) && $row?->is_stopped !== true,
                 'propose' => $administers,
