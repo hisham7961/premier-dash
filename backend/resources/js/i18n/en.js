@@ -7969,6 +7969,7 @@ export default {
                 sitePages: { one: '1 page read in this search', other: '{n} pages read in this search' },
                 siteNotRead: 'Not read in this search: {why}',
                 sitesNotRead: { one: 'Its one site was not read', other: '{n} of {of} sites were not read' },
+                listsNotRead: { one: 'The site map of 1 site could not be read whole, so it may publish pages this search does not know of', other: 'The site maps of {n} sites could not be read whole, so they may publish pages this search does not know of' },
                 leftOver: { one: '1 page it knows of was left for a later search', other: '{n} pages it knows of were left for a later search' },
                 observed: 'New, and only observed',
                 known: 'Known already',

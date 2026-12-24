@@ -6,6 +6,7 @@ namespace App\Domain\Research\Reading;
 
 use App\Domain\Research\Allowance;
 use App\Domain\Research\LinkRule;
+use App\Domain\Research\NamedLinks;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
@@ -50,7 +51,7 @@ final class SiteFollower implements SiteReader
         $patterns = array_map(self::pattern(...), $rule->patterns);
         $seen = [$home->digest() => true];
         $read = [];
-        $level = [...$this->listed($from, $home, $rule, $allowance), ...self::linksOf($from, ['page', 'entry'])];
+        $level = [...$this->listed($from, $home, $rule, $allowance)->links, ...self::linksOf($from, ['page', 'entry'])];
 
         for ($depth = 1; $depth <= $rule->depth && $level !== []; $depth++) {
             $next = [];
@@ -92,20 +93,22 @@ final class SiteFollower implements SiteReader
         return $read;
     }
 
-    /**
-     * What the site's own lists name, the newest first.
-     *
-     * @return list<array{to: string, on?: ?string}>
-     */
-    public function named(ResearchPageVersion $from, LinkRule $rule, Allowance $allowance): array
+    public function named(ResearchPageVersion $from, LinkRule $rule, Allowance $allowance): NamedLinks
     {
         $home = Address::of((string) $from->page()->value('address'));
-        $links = $home === null ? [] : [...$this->listed($from, $home, $rule, $allowance), ...self::linksOf($from, ['page', 'entry'])];
 
-        return array_values(array_filter($links, static fn (array $one): bool => $home !== null && Address::of($one['to'])?->host === $home->host));
+        if ($home === null) {
+            return new NamedLinks([], false);
+        }
+
+        $listed = $this->listed($from, $home, $rule, $allowance);
+        $links = [...$listed->links, ...self::linksOf($from, ['page', 'entry'])];
+
+        return new NamedLinks(array_values(array_filter($links, static fn (array $one): bool => Address::of($one['to'])?->host === $home->host)), $listed->isWhole);
     }
 
-    private function listed(ResearchPageVersion $from, Address $home, LinkRule $rule, Allowance $allowance): array
+    /** What the site's own lists name, the newest first. */
+    private function listed(ResearchPageVersion $from, Address $home, LinkRule $rule, Allowance $allowance): NamedLinks
     {
         $lists = [
             ...array_map(static fn (string $one): array => ['to' => $one], $this->robots->kept($this->rules->of($home->host))->siteMaps ?? []),
@@ -113,24 +116,33 @@ final class SiteFollower implements SiteReader
         ];
         $found = [];
         $seen = [];
+        $isWhole = true;
 
-        while ($lists !== [] && count($seen) < self::MOST_LISTS) {
+        while ($lists !== []) {
             $address = Address::of(array_shift($lists)['to']);
 
             if ($address === null || $address->host !== $home->host || isset($seen[$address->digest()])) {
                 continue;
             }
 
+            if (count($seen) >= self::MOST_LISTS) {
+                $isWhole = false;
+
+                break;
+            }
+
             $seen[$address->digest()] = true;
             $version = $this->reader->read(new PageRequest($address->url, $rule->purpose, $rule->maxAge, against: $rule->against), $allowance)->version;
 
-            if ($version !== null) {
+            if ($version === null) {
+                $isWhole = false;
+            } else {
                 $found = [...$found, ...self::linksOf($version, ['page', 'entry'])];
                 $lists = [...$lists, ...self::newestFirst(self::linksOf($version, ['site_map']))];
             }
         }
 
-        return self::newestFirst($found);
+        return new NamedLinks(self::newestFirst($found), $isWhole);
     }
 
     /**

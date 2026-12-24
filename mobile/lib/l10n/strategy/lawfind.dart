@@ -84,6 +84,10 @@ const Map<String, String> lawfindEn = {
   'legal.lawSearch.walks.siteNotRead': 'Not read in this search: {why}',
   'legal.lawSearch.walks.sitesNotRead': '{n} of {of} sites were not read',
   'legal.lawSearch.walks.sitesNotReadOne': 'Its one site was not read',
+  'legal.lawSearch.walks.listsNotRead':
+      'The site maps of {n} sites could not be read whole, so they may publish pages this search does not know of',
+  'legal.lawSearch.walks.listsNotReadOne':
+      'The site map of 1 site could not be read whole, so it may publish pages this search does not know of',
   'legal.lawSearch.walks.leftOver': '{n} pages it knows of were left for a later search',
   'legal.lawSearch.walks.leftOverOne': '1 page it knows of was left for a later search',
   'legal.lawSearch.walks.observed': 'New, and only observed',
@@ -264,6 +268,16 @@ const Map<String, String> lawfindAr = {
   'legal.lawSearch.walks.sitesNotReadOne': 'لم يُقرأ موقعه الوحيد',
   'legal.lawSearch.walks.sitesNotReadTwo': 'لم يُقرأ {n} من موقعين',
   'legal.lawSearch.walks.sitesNotReadFew': 'لم يُقرأ {n} من {of} مواقع',
+  'legal.lawSearch.walks.listsNotRead':
+      'تعذرت قراءة خرائط {n} موقع كاملة، فقد تنشر صفحات لا يعرفها هذا البحث',
+  'legal.lawSearch.walks.listsNotReadOne':
+      'تعذرت قراءة خريطة موقع واحد كاملة، فقد ينشر صفحات لا يعرفها هذا البحث',
+  'legal.lawSearch.walks.listsNotReadTwo':
+      'تعذرت قراءة خريطتي موقعين كاملتين، فقد ينشران صفحات لا يعرفها هذا البحث',
+  'legal.lawSearch.walks.listsNotReadFew':
+      'تعذرت قراءة خرائط {n} مواقع كاملة، فقد تنشر صفحات لا يعرفها هذا البحث',
+  'legal.lawSearch.walks.listsNotReadMany':
+      'تعذرت قراءة خرائط {n} موقعاً كاملة، فقد تنشر صفحات لا يعرفها هذا البحث',
   'legal.lawSearch.walks.leftOver': 'تُركت {n} صفحة معروفة لبحث لاحق',
   'legal.lawSearch.walks.leftOverOne': 'تُركت صفحة معروفة واحدة لبحث لاحق',
   'legal.lawSearch.walks.leftOverTwo': 'تُركت صفحتان معروفتان لبحث لاحق',

@@ -84,6 +84,28 @@ final class LawWalksComeRoundTest extends TestCase
             ->assertJsonPath('data.0.sites_known', 2)->assertJsonPath('data.0.sites_not_read', 1)->assertJsonPath('data.0.observed', 2);
     }
 
+    #[Test]
+    public function a_site_map_that_cannot_be_read_while_the_front_page_can_is_told_and_does_not_look_like_everything_was_listed(): void
+    {
+        $shown = fn (LegalDiscovery $walk): array => $this->actingAs($this->reviewer())->getJson("/api/v1/legal/jurisdictions/{$this->place()->id}/discoveries/{$walk->id}")->assertOk()->json('data');
+        $this->aSite([
+            self::SITE.'/robots.txt' => ['headers' => ['Content-Type' => 'text/plain'], 'body' => "User-agent: *\nAllow: /\nSitemap: https://".self::SITE.'/sitemap.xml'],
+            self::SITE.'/sitemap.xml' => ['status' => 404, 'body' => ''],
+        ]);
+        $broken = $shown($this->walk());
+        self::assertSame([LegalDiscovery::DONE, 0, 1, null, false], [$broken['state']['code'], $broken['sites_not_read'], $broken['lists_not_read'], $broken['sites'][0]['not_read'], $broken['sites'][0]['is_listed_whole']]);
+
+        // Read again, whole this time.
+        $this->travel(2)->days();
+        $this->aSite();
+        $whole = $shown($this->walk());
+        self::assertSame([0, true], [$whole['lists_not_read'], $whole['sites'][0]['is_listed_whole']]);
+
+        // A walk from before says nothing of it.
+        LegalDiscovery::query()->latest('id')->firstOrFail()->forceFill(['sites' => [['host' => self::SITE, 'known_by' => $whole['sites'][0]['known_by']['code'], 'state' => 'read', 'pages' => 1]]])->save();
+        self::assertSame([0, null], [$shown(LegalDiscovery::query()->latest('id')->firstOrFail())['lists_not_read'], $shown(LegalDiscovery::query()->latest('id')->firstOrFail())['sites'][0]['is_listed_whole']]);
+    }
+
     /** The officer goes on to a search that is paid for only where the free way was gone to its end. */
     #[Test]
     public function a_subject_counts_as_walked_once_every_site_was_read_for_it_or_was_tried_three_times(): void
