@@ -936,6 +936,7 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        'api.v1.strategy.companies.markets.entries.decide',
         'api.v1.strategy.group.records.update',
         'api.v1.strategy.companies.capital_options.update',
         'api.v1.strategy.group.records.move',
