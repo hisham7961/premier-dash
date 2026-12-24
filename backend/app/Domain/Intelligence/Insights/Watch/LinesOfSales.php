@@ -7,6 +7,8 @@ namespace App\Domain\Intelligence\Insights\Watch;
 use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Insights\Insight;
@@ -18,6 +20,7 @@ use App\Domain\Money\MoneySum;
 use App\Domain\Support\Figures;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /**
@@ -25,12 +28,19 @@ use Carbon\CarbonImmutable;
  * is easily hidden in the total by what is won in another.
  *
  * It tells of the lines that fell, or, turned round, of those that grow while they are still small and
- * that nobody decided to grow. A line that grew by one order alone did not grow: that is one order.
+ * that nobody decided to grow. A line that grew by one order alone did not grow: that is one order. Of the
+ * others it is said how many customers stand behind the growth and what part of it the largest brought. Their name
+ * stands in no sentence: it is only in `named`, for whoever hands the finding to a reader to give or keep back.
  */
 final class LinesOfSales extends MonthByMonth
 {
     /** The dimension, and what a reader of its members has to hold. */
     public const BY = ['product', 'category', 'country', 'sales_team'];
+
+    /** Figures of a line that grows: how many customers bought more of it, and whether it would not have grown without one of them. */
+    public const BEHIND = 'customers_behind';
+
+    public const OF_ONE = 'out_of_one_customer';
 
     protected const USUAL = ['percent' => '25', 'share' => '10', 'at_most' => '3'];
 
@@ -99,7 +109,7 @@ final class LinesOfSales extends MonthByMonth
             }
 
             if (! $this->rising || $this->growsWithoutItsLargestOrder($one, $context)) {
-                $told[] = $this->told($one, $context);
+                $told[] = $this->told($one, $context, $this->rising ? $this->behind($one['key'], $context, $user) : null);
             }
         }
 
@@ -147,6 +157,53 @@ final class LinesOfSales extends MonthByMonth
         return $most;
     }
 
+    /**
+     * Which customers bought more of a line than before, and what the largest of them brought of what was added.
+     *
+     * @return array{count: int, part: string, of_one: bool, id: string, name: string}|null null where it cannot be told
+     */
+    private function behind(string $key, MetricContext $context, ?User $user): ?array
+    {
+        $names = [];
+        $moved = [];
+
+        foreach ([[$context, 1], [$context->withRange($context->range->previous()), -1]] as [$over, $sign]) {
+            $result = $this->ask(['metrics' => ['revenue'], 'dimensions' => ['customer'], 'filters' => [$this->dimension => [$key]], 'sort' => 'revenue', 'direction' => 'desc', 'limit' => AnalyticsQuery::MAX_LIMIT, 'totals' => false], $over, $user);
+
+            if ($result->totalGroups > count($result->rows)) {
+                return null;
+            }
+
+            foreach ($result->rows as $row) {
+                $customer = $row->keys['customer'] ?? null;
+                $sum = ($row->metrics['revenue'] ?? null) instanceof Metric ? $this->reading->amount($row->metrics['revenue']) : null;
+
+                // An order that names nobody, or an amount without a rate, may be anybody's.
+                if ($customer === null || $sum === null) {
+                    return null;
+                }
+
+                $names[$customer] ??= (string) ($row->labels['customer'] ?? '');
+                $moved[$customer] = ($moved[$customer] ?? BigDecimal::zero())->plus($sum->multipliedBy($sign));
+            }
+        }
+
+        $more = array_filter($moved, static fn (BigDecimal $by): bool => $by->isPositive());
+
+        if ($more === []) {
+            return null;
+        }
+
+        uasort($more, static fn (BigDecimal $a, BigDecimal $b): int => $b->compareTo($a));
+        $first = (string) array_key_first($more);
+        $sumOf = static fn (array $all): BigDecimal => array_reduce($all, static fn (BigDecimal $sum, BigDecimal $by): BigDecimal => $sum->plus($by), BigDecimal::zero());
+
+        return [
+            'count' => count($more), 'part' => Figures::percent($more[$first]->multipliedBy(100)->dividedBy($sumOf($more), 1, RoundingMode::HalfUp)),
+            'of_one' => ! $sumOf($moved)->minus($more[$first])->isPositive(), 'id' => $first, 'name' => $names[$first],
+        ];
+    }
+
     private function isWorthSaying(BigDecimal $change, BigDecimal $share): bool
     {
         // A line that already carries the sales is not growth nobody uses.
@@ -155,22 +212,36 @@ final class LinesOfSales extends MonthByMonth
             : $change->isLessThanOrEqualTo($this->limit('percent')->negated()) && $share->isGreaterThanOrEqualTo($this->limit('share'));
     }
 
-    /** @param  array{key: string, name: string, was: BigDecimal, is: BigDecimal, change: BigDecimal, share: BigDecimal}  $one */
-    private function told(array $one, MetricContext $context): Insight
+    /**
+     * @param  array{key: string, name: string, was: BigDecimal, is: BigDecimal, change: BigDecimal, share: BigDecimal}  $one
+     * @param  array{count: int, part: string, of_one: bool, id: string, name: string}|null  $behind
+     */
+    private function told(array $one, MetricContext $context, ?array $behind): Insight
     {
         $of = $context->reportingCurrency;
         $what = ['en' => (string) __('watch.lines.'.$this->dimension, [], 'en'), 'ar' => (string) __('watch.lines.'.$this->dimension, [], 'ar')];
 
+        $who = static fn (string $locale): string => (string) __('watch.behind_growth.'.match (true) {
+            $behind === null => 'not_known', $behind['of_one'] => 'one', default => 'several',
+        }, $behind === null ? [] : ['count' => (string) $behind['count'], 'part' => $locale === 'ar' ? Figures::inline($behind['part']) : $behind['part']], $locale);
+
         return $this->found($context, $this->rising ? Insight::INFORMATIONAL : Insight::NOTABLE, [
             'what' => $what, 'percent' => Figures::percent($one['change']->abs()), 'was' => Figures::money($one['was'], $of), 'is' => Figures::money($one['is'], $of),
             'share' => Figures::percent($one['share']), 'limit' => $this->at('percent').'%', 'least_share' => $this->at('share').'%',
+            ...($this->rising ? ['behind' => ['en' => $who('en'), 'ar' => $who('ar')]] : []),
         ], [
             'member' => $one['name'], 'current' => Figures::money($one['is'], $of), 'previous' => Figures::money($one['was'], $of),
             'change_percent' => Figures::percent($one['change']), 'share_before' => Figures::percent($one['share']),
+            ...($behind === null ? [] : [self::BEHIND => $behind['count'], 'largest_customer_share' => $behind['part'], self::OF_ONE => $behind['of_one']]),
         ], $one['is']->minus($one['was'])->abs(), $this->rising ? Insight::UP : Insight::DOWN, $this->dimension.':'.$one['key'],
             names: ['name' => $one['name']],
-            named: $this->dimension === 'product' ? [['kind' => 'product', 'id' => $one['key'], 'name' => $one['name']]] : [],
+            named: [
+                ...($this->dimension === 'product' ? [['kind' => 'product', 'id' => $one['key'], 'name' => $one['name']]] : []),
+                ...($behind === null ? [] : [['kind' => 'customer', 'id' => $behind['id'], 'name' => $behind['name']]]),
+            ],
             where: ['route' => '/statistics', 'query' => ['metric' => 'revenue', 'dimension' => $this->dimension, 'compare' => 'previous_period']],
-            words: $this->rising ? 'growing_line' : 'falling_line');
+            words: match (true) {
+                ! $this->rising => 'falling_line', $behind['of_one'] ?? false => 'growing_line_of_one', default => 'growing_line'
+            });
     }
 }

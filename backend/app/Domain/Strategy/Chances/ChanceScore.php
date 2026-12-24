@@ -45,7 +45,7 @@ final class ChanceScore
 
     private const ABILITY = ['none' => '0', 'partly' => '50', 'enough' => '100'];
 
-    private const STRENGTH = [StrategyOpportunitySign::FAINT => '33', StrategyOpportunitySign::FAIR => '67', StrategyOpportunitySign::STRONG => '100'];
+    private const STRENGTH = [StrategyOpportunitySign::THIN => '17', StrategyOpportunitySign::FAINT => '33', StrategyOpportunitySign::FAIR => '67', StrategyOpportunitySign::STRONG => '100'];
 
     /** A window that opens in so many days is near enough to prepare for. */
     private const SOON_DAYS = 90;

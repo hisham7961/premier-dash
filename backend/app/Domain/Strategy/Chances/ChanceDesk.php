@@ -231,6 +231,7 @@ final readonly class ChanceDesk
             'day_is_over' => array_filter([$asked['deferred_until'] ?? null, $asked['due_on'] ?? null], static fn (?string $day): bool => $day !== null && $day < $today) !== [],
             'evidence_missing' => $to === One::COMPLETED && trim((string) ($asked['evidence'] ?? '')) === '',
             'nobody_answers' => $takesAYes && $to !== One::AWAITING && ($asked['person_id'] ?? null) === null,
+            'paper_is_out_of_date' => $isMandate && $one->stage === One::APPROVED && ($paper = $this->stages->version($one)) !== null && WhatAPaperShows::isOver($paper, $today),
             // Turning something down costs nothing and asks nobody.
             'left_out_by_the_profile' => StagesOfAnOpportunity::isTakenUpAgain($one->stage, $to) && WhyUs::leftOutBy($who, $one->country, $one->titled['en'] ?? '', $one->titled['ar'] ?? '') !== null,
             'no_yes_for_this' => $takesAYes && in_array($to, [One::REJECTED, One::DEFERRED, One::ABANDONED], true),

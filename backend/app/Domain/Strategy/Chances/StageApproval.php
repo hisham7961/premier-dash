@@ -85,8 +85,9 @@ final readonly class StageApproval implements ApprovedRecord, HearsItIsNotAskedA
         $version = $record->paperVersion()->withoutGlobalScopes()->first();
         $newest = $record->paper_version_id === null ? null : $this->stages->version($one);
         $law = $this->law->standing($one);
-        // Work begins on the yes to a paper, so the paper is asked again on the day it begins.
-        $begins = $record->to_stage === StrategyOpportunity::IN_PROGRESS && $record->from_stage !== StrategyOpportunity::IN_PROGRESS;
+        // Work begins on the yes to a paper, and what is asked for before it began rests on that yes too, so the paper
+        // is asked again on the day.
+        $begins = $record->from_stage === StrategyOpportunity::APPROVED;
         $under = $version ?? ($begins ? $this->stages->version($one) : null);
 
         return array_keys(array_filter([

@@ -142,7 +142,7 @@ final readonly class ChanceBook
     {
         return $one->signs()->create([
             'legal_entity_id' => $one->legal_entity_id, 'round' => $round, 'finder' => $sign->finder, 'digest' => $sign->digest(), 'titled' => $sign->titled, 'told' => $sign->told, 'method' => $sign->method,
-            'figures' => [...$sign->figures, ...($sign->productIds === [] ? [] : ['product_ids' => $sign->productIds])], 'size' => $sign->size, 'strength' => $sign->strength, 'limitations' => $sign->limitations,
+            'figures' => [...$sign->figures, ...($sign->productIds === [] ? [] : ['product_ids' => $sign->productIds]), ...($sign->largestCustomer === null ? [] : [StrategyOpportunitySign::LARGEST_CUSTOMER => $sign->largestCustomer])], 'size' => $sign->size, 'strength' => $sign->strength, 'limitations' => $sign->limitations,
             'days_from' => $sign->days[0] ?? null, 'days_to' => $sign->days[1] ?? null, 'data_as_of' => $sign->asOf, 'link' => $sign->link, 'is_material' => $isMaterial,
             'seen_on' => $today->toDateString(), 'needs' => $sign->needs,
         ]);
