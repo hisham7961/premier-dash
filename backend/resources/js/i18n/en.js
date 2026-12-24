@@ -5222,6 +5222,7 @@ export default {
             lastDay: 'Last day',
             noEnd: 'No last day',
             you: '{name} (you)',
+            notBegun: 'Has not begun yet, and opens nothing until then.',
             noPages: 'Has no permission for the legal pages yet, so there is nothing to open.',
             others: 'Everybody else',
             othersBody: 'They reach it as an owner or through a company they hold. That is changed where companies are given to people, and not here.',

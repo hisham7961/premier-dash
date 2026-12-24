@@ -199,6 +199,23 @@ void main() {
     );
   });
 
+  testWidgets('an adviser engaged from a later day has not ended, and opens nothing yet', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _access({
+        'grants': [
+          _grant({'id': 14, 'kind': 'advisor', 'stands': false, 'ended': null}),
+        ],
+      }),
+    );
+
+    expect(page.says('Has not begun yet, and opens nothing until then.'), isTrue);
+    expect(page.says('ended'), isFalse);
+    expect(page.times('Take it back'), 1);
+  });
+
   testWidgets('somebody is let in for a purpose, and an adviser until a day', (tester) async {
     final page = await _open(
       tester,
