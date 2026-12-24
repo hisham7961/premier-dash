@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Profile\Facts;
 
 use App\Domain\Strategy\Profile\Registers\RegisterDesk;
+use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\StrategyProfileFact;
@@ -45,7 +46,7 @@ final readonly class FactBook
             $basis = hash('sha256', $draft->origin.'|'.$draft->basis);
             $said = $this->at($company, $draft->section, $draft->key, $draft->market);
             $holds = $said->firstWhere('state', StrategyProfileFact::CONFIRMED);
-            $same = $said->filter(static fn (StrategyProfileFact $one): bool => $one->fingerprint === $fingerprint);
+            $same = $said->filter(static fn (StrategyProfileFact $one): bool => FactShape::agree($one->value, $draft->value));
             $known = $same->first(static fn (StrategyProfileFact $one): bool => in_array($one->state, [StrategyProfileFact::CONFIRMED, StrategyProfileFact::PROPOSED], true));
 
             if ($known !== null && ! $this->isDue($known, $draft)) {
@@ -53,6 +54,10 @@ final readonly class FactBook
                 $this->desk->rests($company, $known, $draft->evidence);
 
                 return [$known, self::KNOWN];
+            }
+
+            if ($known !== null && $this->wasTurnedDownSince($known, $draft, $basis, $said)) {
+                return [null, self::TURNED_DOWN];
             }
 
             if ($known === null && $same->contains(static fn (StrategyProfileFact $one): bool => $one->basis === $basis && ! self::wasPassedByItsOwn($one, $said))) {
@@ -69,9 +74,11 @@ final readonly class FactBook
 
     /**
      * What a person of the company says. It holds from then on, unless something else holds there already
-     * that they did not say they have seen.
+     * that they did not say they have seen. What another voice offered there goes on waiting beside it.
      *
-     * @param  int|null  $insteadOf  the fact that holds there now, as they saw it
+     * Where something holds that they may not see they are told that, and the same whatever they say.
+     *
+     * @param  int|null  $insteadOf  the fact that holds there now, or that nobody knew anything of the part, as they saw it
      * @return array{0: StrategyProfileFact|null, 1: list<string>}
      */
     public function state(LegalEntity $company, FactDraft $draft, User $by, ?int $insteadOf = null, bool $isPublic = false): array
@@ -84,16 +91,26 @@ final readonly class FactBook
             $holds = $this->at($company, $draft->section, $draft->key, $draft->market)->firstWhere('state', StrategyProfileFact::CONFIRMED);
             $fingerprint = FactShape::fingerprint($draft->value);
 
+            if ($holds !== null && ! $holds->mayBeReadBy($by)) {
+                return [null, ['holds_out_of_sight']];
+            }
+
+            if ($holds === null && $insteadOf !== null && $draft->section !== Section::OFFERS
+                && $this->at($company, $draft->section, FactShape::notKnown($draft->section), null)->firstWhere('state', StrategyProfileFact::CONFIRMED)?->id === $insteadOf) {
+                // Said in the place of "nobody knows", it has a place of its own, and ends that when it holds.
+                $insteadOf = null;
+            }
+
             if ($holds?->id !== $insteadOf) {
                 return $holds !== null && $holds->fingerprint === $fingerprint ? [$holds, []] : [null, [$insteadOf === null ? 'something_holds_there' : 'changed_meanwhile']];
             }
 
-            if ($holds !== null && $holds->fingerprint === $fingerprint && $holds->language === $draft->language) {
+            if ($holds !== null && FactShape::written($holds->value) === FactShape::written($draft->value) && $holds->language === $draft->language) {
                 return [$holds, ['nothing_changes']];
             }
 
             $fact = $this->write($company, $draft, $fingerprint, hash('sha256', $draft->origin.'|'.$draft->basis), $by);
-            $this->confirm($company, $fact, $by, $isPublic, null);
+            $this->confirm($company, $fact, $by, $isPublic, null, isTheirWord: true);
 
             return [$fact, []];
         });
@@ -101,7 +118,7 @@ final readonly class FactBook
 
     /**
      * Confirm what was proposed or turn it down. What is confirmed ends what held there and whatever else
-     * waited there.
+     * waited there that this person may see.
      *
      * @return list<string> what stands in the way
      */
@@ -173,7 +190,7 @@ final readonly class FactBook
         foreach ($facts->whereIn('state', [StrategyProfileFact::CONFIRMED, StrategyProfileFact::PROPOSED])->groupBy(static fn (StrategyProfileFact $one): string => $one->place()) as $place => $said) {
             foreach ($said as $one) {
                 foreach ($said as $other) {
-                    if ($one->fingerprint !== $other->fingerprint && ! Origin::speaksWithOneVoice($one->origin, $other->origin)) {
+                    if (! FactShape::agree($one->value, $other->value) && ! Origin::speaksWithOneVoice($one->origin, $other->origin)) {
                         $found[$place] = $said->modelKeys();
                     }
                 }
@@ -203,16 +220,19 @@ final readonly class FactBook
         return $fact;
     }
 
-    private function confirm(LegalEntity $company, StrategyProfileFact $fact, User $by, bool $isPublic, ?string $because): void
+    private function confirm(LegalEntity $company, StrategyProfileFact $fact, User $by, bool $isPublic, ?string $because, bool $isTheirWord = false): void
     {
         foreach ($this->at($company, $fact->section, $fact->key, $fact->market) as $other) {
             if ($other->id === $fact->id) {
                 continue;
             }
 
+            // To say something is not to decide on what another voice says otherwise, and nobody decides on what they may not see.
+            $isSettled = $other->mayBeReadBy($by) && (! $isTheirWord || Origin::speaksWithOneVoice($other->origin, $fact->origin) || FactShape::agree($other->value, $fact->value));
+
             if ($other->state === StrategyProfileFact::CONFIRMED) {
                 $this->end($other, StrategyProfileFact::SUPERSEDED, $by, null, (int) $fact->id);
-            } elseif ($other->state === StrategyProfileFact::PROPOSED) {
+            } elseif ($other->state === StrategyProfileFact::PROPOSED && $isSettled) {
                 $this->end($other, StrategyProfileFact::REFUSED, $by, null, (int) $fact->id);
             }
         }
@@ -238,6 +258,18 @@ final readonly class FactBook
         return $known->state === StrategyProfileFact::CONFIRMED && Origin::speaksWithOneVoice($known->origin, $draft->origin)
             && $known->origin !== Origin::PERSON && FactShape::written($known->value) !== FactShape::written($draft->value)
             && $known->said_on->addDays(self::HOLDS_FOR_DAYS)->lessThan(CarbonImmutable::parse($draft->on));
+    }
+
+    /**
+     * Somebody looked at newer figures and left what holds as it is. That is asked again after a season, as
+     * it is after a confirmation, and never with the figures they turned down.
+     *
+     * @param  Collection<int, StrategyProfileFact>  $said
+     */
+    private function wasTurnedDownSince(StrategyProfileFact $holds, FactDraft $draft, string $basis, Collection $said): bool
+    {
+        return $said->contains(static fn (StrategyProfileFact $one): bool => $one->state === StrategyProfileFact::REFUSED && $one->basis === $basis && $one->id > $holds->id
+            && (FactShape::undated($one->value) === FactShape::undated($draft->value) || $one->said_on->addDays(self::HOLDS_FOR_DAYS)->greaterThanOrEqualTo(CarbonImmutable::parse($draft->on))));
     }
 
     /**

@@ -51,8 +51,8 @@ async function map() {
     if (await run(() => api.put(`/evidence-imports/${props.id}/mapping`, { mapping: chosen }))) { page.value = 1; table.load(); }
 }
 
-const STATES = ['new', 'differs', 'known', 'problem'];
-const TONES = { new: 'positive', differs: 'warning', known: 'neutral', problem: 'danger' };
+const STATES = ['new', 'differs', 'known', 'problem', 'withheld'];
+const TONES = { new: 'positive', differs: 'warning', known: 'neutral', problem: 'danger', withheld: 'warning' };
 const tabs = computed(() => [{ value: '', label: word('every') }, ...STATES.map((value) => ({ value, label: know.nameOf('row_states', value) }))]);
 const columns = computed(() => [
     { key: 'line', label: word('line'), numeric: true, width: '72px' },

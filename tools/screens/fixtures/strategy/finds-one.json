@@ -1,0 +1,696 @@
+{
+ "data": {
+  "id": 1,
+  "kind": {
+   "code": "competitor",
+   "en": "Competitor",
+   "ar": "منافس"
+  },
+  "name": "Lamia Beauty",
+  "name_ar": null,
+  "name_from": "their_word",
+  "address": "https://shop.example.test/",
+  "host": "shop.example.test",
+  "strength": {
+   "code": "strong",
+   "en": "Strong match",
+   "ar": "تطابق قوي"
+  },
+  "closeness": {
+   "code": "direct",
+   "en": "Direct: the same offer in the same place",
+   "ar": "مباشر: العرض نفسه في المكان نفسه"
+  },
+  "relevance": "90.77",
+  "coverage": "81.25",
+  "confidence": {
+   "level": "medium",
+   "because": [
+    {
+     "key": "strategy_core.because.one_source",
+     "text": "Only one source says it.",
+     "text_ar": "لا يذكره إلا مصدر واحد."
+    }
+   ]
+  },
+  "why": [
+   {
+    "key": "strategy_look.why.activity",
+    "text": "Its pages are about Cosmetics retail.",
+    "text_ar": "تتحدث صفحاته عن بيع مستحضرات التجميل."
+   },
+   {
+    "key": "strategy_look.why.offer",
+    "text": "It offers Lipstick.",
+    "text_ar": "يقدّم أحمر شفاه."
+   },
+   {
+    "key": "strategy_look.why.place",
+    "text": "It works in Kuwait.",
+    "text_ar": "يعمل في الكويت."
+   },
+   {
+    "key": "strategy_look.why.price",
+    "text": "Its prices are between half and twice ours.",
+    "text_ar": "أسعاره بين نصف أسعارنا وضعفها."
+   }
+  ],
+  "against": [
+   {
+    "key": "strategy_look.against.one_page_only",
+    "text": "Only one of its pages was read.",
+    "text_ar": "لم تُقرأ إلا صفحة واحدة من صفحاته."
+   }
+  ],
+  "is_exploratory": false,
+  "places": [
+   "KW"
+  ],
+  "decision": {
+   "code": "suggested",
+   "en": "Waits for an answer",
+   "ar": "بانتظار الرد"
+  },
+  "party_id": 1,
+  "found_on": "2026-12-24",
+  "seen_on": "2026-12-24",
+  "score": {
+   "value": "90.77",
+   "coverage": "81.25",
+   "model_version": 1,
+   "worked_on": "2026-12-24",
+   "blockers": [],
+   "parts": [
+    {
+     "key": "activity",
+     "value": "100",
+     "weight": "3",
+     "missing": null,
+     "contribution": "23.0769",
+     "title": {
+      "key": "strategy_look.relevance.parts.activity",
+      "text": "Does the same kind of business",
+      "text_ar": "يعمل في النشاط نفسه"
+     }
+    },
+    {
+     "key": "offer",
+     "value": "60",
+     "weight": "3",
+     "missing": null,
+     "contribution": "13.8462",
+     "title": {
+      "key": "strategy_look.relevance.parts.offer",
+      "text": "Offers the same things",
+      "text_ar": "يقدّم الأشياء نفسها"
+     }
+    },
+    {
+     "key": "model",
+     "value": "100",
+     "weight": "2",
+     "missing": null,
+     "contribution": "15.3846",
+     "title": {
+      "key": "strategy_look.relevance.parts.model",
+      "text": "Sells in the same way",
+      "text_ar": "يبيع بالطريقة نفسها"
+     }
+    },
+    {
+     "key": "role",
+     "value": "100",
+     "weight": "2",
+     "missing": null,
+     "contribution": "15.3846",
+     "title": {
+      "key": "strategy_look.relevance.parts.role",
+      "text": "Is what was looked for",
+      "text_ar": "هو ما جرى البحث عنه"
+     }
+    },
+    {
+     "key": "place",
+     "value": "100",
+     "weight": "2",
+     "missing": null,
+     "contribution": "15.3846",
+     "title": {
+      "key": "strategy_look.relevance.parts.place",
+      "text": "Works in the same places",
+      "text_ar": "يعمل في الأماكن نفسها"
+     }
+    },
+    {
+     "key": "brand",
+     "value": null,
+     "weight": "1",
+     "missing": {
+      "key": "strategy_look.not_known.not_seen_on_its_pages",
+      "text": "Not seen on the pages that were read.",
+      "text_ar": "لم يظهر في الصفحات التي قُرئت."
+     },
+     "contribution": null,
+     "title": {
+      "key": "strategy_look.relevance.parts.brand",
+      "text": "Carries the same brands",
+      "text_ar": "يبيع العلامات نفسها"
+     }
+    },
+    {
+     "key": "customers",
+     "value": null,
+     "weight": "1",
+     "missing": {
+      "key": "strategy_look.not_known.not_seen_on_its_pages",
+      "text": "Not seen on the pages that were read.",
+      "text_ar": "لم يظهر في الصفحات التي قُرئت."
+     },
+     "contribution": null,
+     "title": {
+      "key": "strategy_look.relevance.parts.customers",
+      "text": "Speaks to the same customers",
+      "text_ar": "يخاطب العملاء أنفسهم"
+     }
+    },
+    {
+     "key": "channel",
+     "value": null,
+     "weight": "1",
+     "missing": {
+      "key": "strategy_look.not_known.not_seen_on_its_pages",
+      "text": "Not seen on the pages that were read.",
+      "text_ar": "لم يظهر في الصفحات التي قُرئت."
+     },
+     "contribution": null,
+     "title": {
+      "key": "strategy_look.relevance.parts.channel",
+      "text": "Uses the same channels",
+      "text_ar": "يستخدم القنوات نفسها"
+     }
+    },
+    {
+     "key": "price_band",
+     "value": "100",
+     "weight": "1",
+     "missing": null,
+     "contribution": "7.6923",
+     "title": {
+      "key": "strategy_look.relevance.parts.price_band",
+      "text": "Has similar prices",
+      "text_ar": "أسعاره متقاربة"
+     }
+    }
+   ]
+  },
+  "trend": {
+   "points": [
+    {
+     "on": "2026-12-24",
+     "value": "90.77",
+     "coverage": "81.25",
+     "model_version": 1
+    }
+   ],
+   "change": null,
+   "why_not_compared": {
+    "key": "strategy_core.score.not_compared.only_one",
+    "text": "There is one score so far, so nothing to compare it with.",
+    "text_ar": "لا توجد حتى الآن سوى درجة واحدة، فلا شيء تُقارن به."
+   }
+  },
+  "claims": [
+   {
+    "what": {
+     "code": "name",
+     "en": "Name",
+     "ar": "الاسم"
+    },
+    "about": "Velvet Lipstick",
+    "state": {
+     "code": "single",
+     "en": "One source says so",
+     "ar": "قاله مصدر واحد"
+    },
+    "copies": 0,
+    "values": [
+     {
+      "unit": null,
+      "place": null,
+      "value": "Velvet Lipstick",
+      "sources": [
+       {
+        "host": "shop.example.test",
+        "kind": {
+         "code": "unknown",
+         "en": "Not known",
+         "ar": "غير معروف"
+        },
+        "address": "https://shop.example.test/",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": null,
+        "observation_id": 1
+       }
+      ],
+      "currency": null
+     }
+    ],
+    "sources": 1
+   },
+   {
+    "what": {
+     "code": "price",
+     "en": "Price",
+     "ar": "السعر"
+    },
+    "about": "Velvet Lipstick",
+    "state": {
+     "code": "disagreed",
+     "en": "Sources disagree",
+     "ar": "المصادر مختلفة"
+    },
+    "copies": 1,
+    "values": [
+     {
+      "unit": null,
+      "place": null,
+      "value": "5",
+      "sources": [
+       {
+        "host": "shop.example.test",
+        "kind": {
+         "code": "unknown",
+         "en": "Not known",
+         "ar": "غير معروف"
+        },
+        "address": "https://shop.example.test/",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": null,
+        "observation_id": 2
+       }
+      ],
+      "currency": "KWD",
+      "decimals": 3
+     },
+     {
+      "unit": null,
+      "place": null,
+      "value": "7",
+      "sources": [
+       {
+        "host": "market.example.test",
+        "kind": {
+         "code": "marketplace",
+         "en": "Marketplace",
+         "ar": "سوق إلكتروني"
+        },
+        "address": "https://market.example.test/lamia",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": "2026-12-01",
+        "observation_id": 99
+       }
+      ],
+      "currency": "KWD",
+      "decimals": 3
+     }
+    ],
+    "sources": 2
+   },
+   {
+    "what": {
+     "code": "availability",
+     "en": "Availability",
+     "ar": "التوفر"
+    },
+    "about": "Velvet Lipstick",
+    "state": {
+     "code": "single",
+     "en": "One source says so",
+     "ar": "قاله مصدر واحد"
+    },
+    "copies": 0,
+    "values": [
+     {
+      "unit": null,
+      "place": null,
+      "value": "in_stock",
+      "sources": [
+       {
+        "host": "shop.example.test",
+        "kind": {
+         "code": "unknown",
+         "en": "Not known",
+         "ar": "غير معروف"
+        },
+        "address": "https://shop.example.test/",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": null,
+        "observation_id": 3
+       }
+      ],
+      "currency": null,
+      "said": {
+       "code": "in_stock",
+       "en": "in stock",
+       "ar": "متوفر"
+      }
+     }
+    ],
+    "sources": 1
+   },
+   {
+    "what": {
+     "code": "name",
+     "en": "Name",
+     "ar": "الاسم"
+    },
+    "about": "Matte Lipstick",
+    "state": {
+     "code": "single",
+     "en": "One source says so",
+     "ar": "قاله مصدر واحد"
+    },
+    "copies": 0,
+    "values": [
+     {
+      "unit": null,
+      "place": null,
+      "value": "Matte Lipstick",
+      "sources": [
+       {
+        "host": "shop.example.test",
+        "kind": {
+         "code": "unknown",
+         "en": "Not known",
+         "ar": "غير معروف"
+        },
+        "address": "https://shop.example.test/",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": null,
+        "observation_id": 4
+       }
+      ],
+      "currency": null
+     }
+    ],
+    "sources": 1
+   },
+   {
+    "what": {
+     "code": "price",
+     "en": "Price",
+     "ar": "السعر"
+    },
+    "about": "Matte Lipstick",
+    "state": {
+     "code": "single",
+     "en": "One source says so",
+     "ar": "قاله مصدر واحد"
+    },
+    "copies": 0,
+    "values": [
+     {
+      "unit": null,
+      "place": null,
+      "value": "4",
+      "sources": [
+       {
+        "host": "shop.example.test",
+        "kind": {
+         "code": "unknown",
+         "en": "Not known",
+         "ar": "غير معروف"
+        },
+        "address": "https://shop.example.test/",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": null,
+        "observation_id": 5
+       }
+      ],
+      "currency": "KWD",
+      "decimals": 3
+     }
+    ],
+    "sources": 1
+   },
+   {
+    "what": {
+     "code": "availability",
+     "en": "Availability",
+     "ar": "التوفر"
+    },
+    "about": "Matte Lipstick",
+    "state": {
+     "code": "single",
+     "en": "One source says so",
+     "ar": "قاله مصدر واحد"
+    },
+    "copies": 0,
+    "values": [
+     {
+      "unit": null,
+      "place": null,
+      "value": "in_stock",
+      "sources": [
+       {
+        "host": "shop.example.test",
+        "kind": {
+         "code": "unknown",
+         "en": "Not known",
+         "ar": "غير معروف"
+        },
+        "address": "https://shop.example.test/",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": null,
+        "observation_id": 6
+       }
+      ],
+      "currency": null,
+      "said": {
+       "code": "in_stock",
+       "en": "in stock",
+       "ar": "متوفر"
+      }
+     }
+    ],
+    "sources": 1
+   },
+   {
+    "what": {
+     "code": "site_name",
+     "en": "Name of the site",
+     "ar": "اسم الموقع"
+    },
+    "about": "",
+    "state": {
+     "code": "single",
+     "en": "One source says so",
+     "ar": "قاله مصدر واحد"
+    },
+    "copies": 0,
+    "values": [
+     {
+      "unit": null,
+      "place": null,
+      "value": "Lamia Beauty",
+      "sources": [
+       {
+        "host": "shop.example.test",
+        "kind": {
+         "code": "unknown",
+         "en": "Not known",
+         "ar": "غير معروف"
+        },
+        "address": "https://shop.example.test/",
+        "version_id": 1,
+        "observed_on": "2026-12-24",
+        "published_on": null,
+        "observation_id": 7
+       }
+      ],
+      "currency": null
+     }
+    ],
+    "sources": 1
+   }
+  ],
+  "evidence": {
+   "rows": [
+    {
+     "id": 6,
+     "kind": "public_observation",
+     "role": "supports",
+     "said": {
+      "key": "strategy_look.is_given_as",
+      "text": "Velvet Lipstick is given as “in stock”.",
+      "text_ar": "توفر Velvet Lipstick: «متوفر»."
+     },
+     "source": null,
+     "quote": null,
+     "page": null,
+     "address": "https://shop.example.test/",
+     "standing": "observed_public",
+     "confidence": null,
+     "value": null,
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-24T00:00:00+00:00",
+     "fresh_until": "2027-03-24",
+     "limitations": [],
+     "stale": null
+    },
+    {
+     "id": 5,
+     "kind": "public_observation",
+     "role": "supports",
+     "said": {
+      "key": "strategy_look.is_given_as",
+      "text": "Velvet Lipstick is given as “in stock”.",
+      "text_ar": "توفر Velvet Lipstick: «متوفر»."
+     },
+     "source": null,
+     "quote": null,
+     "page": null,
+     "address": "https://shop.example.test/",
+     "standing": "observed_public",
+     "confidence": null,
+     "value": null,
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-24T00:00:00+00:00",
+     "fresh_until": "2027-03-24",
+     "limitations": [],
+     "stale": null
+    },
+    {
+     "id": 4,
+     "kind": "public_observation",
+     "role": "supports",
+     "said": null,
+     "source": null,
+     "quote": "Matte Lipstick: 4.000 KWD",
+     "page": null,
+     "address": "https://shop.example.test/",
+     "standing": "observed_public",
+     "confidence": null,
+     "value": "4.000",
+     "unit": null,
+     "currency": "KWD",
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-24T00:00:00+00:00",
+     "fresh_until": "2027-03-24",
+     "limitations": [],
+     "stale": null
+    },
+    {
+     "id": 3,
+     "kind": "public_observation",
+     "role": "supports",
+     "said": null,
+     "source": null,
+     "quote": "Velvet Lipstick: 5.000 KWD",
+     "page": null,
+     "address": "https://shop.example.test/",
+     "standing": "observed_public",
+     "confidence": null,
+     "value": "5.000",
+     "unit": null,
+     "currency": "KWD",
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-24T00:00:00+00:00",
+     "fresh_until": "2027-03-24",
+     "limitations": [],
+     "stale": null
+    },
+    {
+     "id": 2,
+     "kind": "public_observation",
+     "role": "supports",
+     "said": null,
+     "source": null,
+     "quote": "Matte Lipstick",
+     "page": null,
+     "address": "https://shop.example.test/",
+     "standing": "observed_public",
+     "confidence": null,
+     "value": null,
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-24T00:00:00+00:00",
+     "fresh_until": "2027-03-24",
+     "limitations": [],
+     "stale": null
+    },
+    {
+     "id": 1,
+     "kind": "public_observation",
+     "role": "supports",
+     "said": null,
+     "source": null,
+     "quote": "Velvet Lipstick",
+     "page": null,
+     "address": "https://shop.example.test/",
+     "standing": "observed_public",
+     "confidence": null,
+     "value": null,
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-24T00:00:00+00:00",
+     "fresh_until": "2027-03-24",
+     "limitations": [],
+     "stale": null
+    }
+   ],
+   "withheld": false
+  },
+  "may_be_the_same": [
+   {
+    "party_id": 6,
+    "name": "Gulf Cosmetics House",
+    "why": [
+     {
+      "key": "x",
+      "text": "Both name the same register number.",
+      "text_ar": "كلاهما يذكر رقم السجل نفسه."
+     }
+    ]
+   }
+  ],
+  "is_company_of_the_group": null,
+  "decided_by": null,
+  "decided_at": null,
+  "decided_because": null,
+  "profile_version_id": 1,
+  "last_run_id": 1,
+  "followed": []
+ }
+}

@@ -34,12 +34,7 @@ class StrategyBrandRole extends Model
             ->where(static fn (Builder $some): Builder => $some->whereNull('valid_to')->orWhere('valid_to', '>=', $day));
     }
 
-    public function isProven(): bool
-    {
-        return $this->legal_document_id !== null || $this->legal_entity_registration_id !== null;
-    }
-
-    /** @return array{0: string, 1: int}|null the kind of the paper that shows it, as `ProofOfARight` names it, and its number */
+    /** @return array{0: string, 1: int}|null the kind of the paper that was named for it, as `ProofOfARight` names it, and its number. Whether it holds is asked of the register */
     public function proof(): ?array
     {
         return match (true) {

@@ -112,7 +112,8 @@ final class FactShape
         // Two things in one place replace each other, so what can be there once has the name of what it is.
         $own = self::PREFIX[$section].':'.$name;
 
-        return [$key !== null && ! in_array($section, [Section::MARKETS, Section::LIMITS, Section::OPERATIONS], true) && str_starts_with($key, self::PREFIX[$section].':') ? $key : $own, $kept, []];
+        // What is said in the place of "nobody knows" is one of several that may follow, and has a place of its own.
+        return [$key !== null && $key !== self::notKnown($section) && ! in_array($section, [Section::MARKETS, Section::LIMITS, Section::OPERATIONS], true) && str_starts_with($key, self::PREFIX[$section].':') ? $key : $own, $kept, []];
     }
 
     /** The place where it stands that nobody knows anything of a whole part. */
@@ -129,11 +130,11 @@ final class FactShape
             : preg_match('/^'.self::PREFIX[$section].':[a-z0-9_-]{1,64}$/D', $key) === 1);
     }
 
-    /** What two sayings of one thing have in common, whatever figures stand beside it and in which order it was written. */
+    /** What two sayings of one thing have in common, whatever figures stand beside it, on which page it was read and in which order it was written. */
     public static function fingerprint(string|int|array|null $value): string
     {
         if (is_array($value)) {
-            unset($value['figures'], $value['as_of']);
+            unset($value['figures'], $value['as_of'], $value['address']);
 
             if (isset($value['items']) && is_array($value['items'])) {
                 $value['items'] = array_map(static fn (mixed $one): mixed => is_array($one) ? ($one['id'] ?? $one['name'] ?? null) : $one, $value['items']);
@@ -141,6 +142,25 @@ final class FactShape
         }
 
         return hash('sha256', self::written($value));
+    }
+
+    /**
+     * Whether two sayings of one place can both be right. A price that is said without its measure says
+     * nothing against one that names it.
+     */
+    public static function agree(string|int|array|null $one, string|int|array|null $other): bool
+    {
+        if (is_array($one) && is_array($other) && isset($one['price'], $other['price']) && isset($one['per']) !== isset($other['per'])) {
+            unset($one['per'], $other['per']);
+        }
+
+        return self::fingerprint($one) === self::fingerprint($other);
+    }
+
+    /** The value and its figures, whichever day they were read on. */
+    public static function undated(string|int|array|null $value): string
+    {
+        return self::written(is_array($value) ? array_diff_key($value, ['as_of' => null]) : $value);
     }
 
     /** One writing for one value, in whichever order it was kept. */

@@ -15194,6 +15194,32 @@ export default {
                     party: {
                         decided: 'Outside party confirmed or turned down',
                     },
+                    research: {
+                        started: 'Research on the web asked for',
+                        stopped: 'Research on the web stopped',
+                        again: 'Research on the web resumed',
+                    },
+                    exclusion: {
+                        added: 'Something left out of research',
+                        lifted: 'Exclusion from research lifted',
+                    },
+                    find: {
+                        decided: 'Something found by research confirmed or refused',
+                    },
+                    evidence: {
+                        corrected: 'Evidence corrected',
+                    },
+                    watchlist: {
+                        made: 'Watchlist created',
+                        changed: 'Watchlist changed',
+                        turned: 'Watchlist paused, stopped or resumed',
+                    },
+                    watch_item: {
+                        looked: 'Asked to look at something followed ahead of time',
+                        added: 'Something added to a watchlist',
+                        changed: 'How something is followed changed',
+                        turned: 'Following something paused, stopped or resumed',
+                    },
                     guardian: {
                         changed: 'How a guardian watches was changed',
                         asked_to_look: 'Guardian asked to look now',

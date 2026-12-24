@@ -1,0 +1,190 @@
+{
+ "data": [
+  {
+   "id": 2,
+   "kind": {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   "state": {
+    "code": "paused",
+    "en": "Paused, and goes on by itself",
+    "ar": "متوقف مؤقتًا ويكمل تلقائيًا"
+   },
+   "reason": {
+    "code": "budget_used_up",
+    "en": "The research budget is used up for now.",
+    "ar": "نفدت ميزانية البحث حاليًا."
+   },
+   "again_at": "2027-01-01T06:00:00+00:00",
+   "is_exploratory": true,
+   "asked_on": "2026-12-24",
+   "asked_by": {
+    "id": 2,
+    "name": "Noura Al-Salem"
+   },
+   "started_at": "2026-12-24T09:25:27+00:00",
+   "ended_at": "2026-12-24T09:25:28+00:00",
+   "limits": {
+    "pages": 40,
+    "sites": 12,
+    "renders": 3,
+    "searches": 8
+   },
+   "taken": {
+    "bytes": 1141,
+    "pages": 2,
+    "seconds": 2,
+    "searches": 7
+   },
+   "steps": 12,
+   "steps_over": 7,
+   "finds": 0
+  },
+  {
+   "id": 1,
+   "kind": {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   "state": {
+    "code": "finished",
+    "en": "Finished",
+    "ar": "انتهى"
+   },
+   "reason": null,
+   "again_at": null,
+   "is_exploratory": false,
+   "asked_on": "2026-12-24",
+   "asked_by": null,
+   "started_at": "2026-12-24T09:25:27+00:00",
+   "ended_at": "2026-12-24T09:25:28+00:00",
+   "limits": {
+    "pages": 40,
+    "sites": 12,
+    "renders": 3,
+    "searches": 8
+   },
+   "taken": {
+    "bytes": 1141,
+    "pages": 2,
+    "seconds": 2,
+    "searches": 7
+   },
+   "steps": 9,
+   "steps_over": 9,
+   "finds": 2
+  }
+ ],
+ "meta": {
+  "total": 2,
+  "per_page": 25,
+  "current_page": 1,
+  "last_page": 1,
+  "from": 1,
+  "to": 1,
+  "sort": "asked_on",
+  "direction": "desc",
+  "sortable": [
+   "asked_on",
+   "id"
+  ],
+  "sort_fallback": null,
+  "kinds": [
+   {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   {
+    "code": "manufacturer",
+    "en": "Manufacturer",
+    "ar": "مصنّع"
+   },
+   {
+    "code": "distributor",
+    "en": "Distributor",
+    "ar": "موزع"
+   },
+   {
+    "code": "partner",
+    "en": "Partner",
+    "ar": "شريك"
+   },
+   {
+    "code": "marketplace",
+    "en": "Marketplace",
+    "ar": "سوق إلكتروني"
+   },
+   {
+    "code": "product",
+    "en": "Similar product",
+    "ar": "منتج مشابه"
+   },
+   {
+    "code": "market",
+    "en": "Market",
+    "ar": "سوق"
+   },
+   {
+    "code": "report",
+    "en": "Report",
+    "ar": "تقرير"
+   },
+   {
+    "code": "app",
+    "en": "App",
+    "ar": "تطبيق"
+   },
+   {
+    "code": "trend",
+    "en": "Trend",
+    "ar": "اتجاه"
+   },
+   {
+    "code": "source",
+    "en": "Source",
+    "ar": "مصدر"
+   }
+  ],
+  "states": [
+   {
+    "code": "waiting",
+    "en": "Waits for its turn",
+    "ar": "بانتظار دوره"
+   },
+   {
+    "code": "running",
+    "en": "Being worked on",
+    "ar": "قيد العمل"
+   },
+   {
+    "code": "paused",
+    "en": "Paused, and goes on by itself",
+    "ar": "متوقف مؤقتًا ويكمل تلقائيًا"
+   },
+   {
+    "code": "finished",
+    "en": "Finished",
+    "ar": "انتهى"
+   },
+   {
+    "code": "stopped",
+    "en": "Stopped",
+    "ar": "أُوقف"
+   },
+   {
+    "code": "failed",
+    "en": "Nobody answered",
+    "ar": "لم يُجب أحد"
+   }
+  ]
+ }
+}

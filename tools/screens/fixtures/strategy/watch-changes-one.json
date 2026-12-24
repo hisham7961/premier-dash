@@ -1,0 +1,71 @@
+{
+ "data": {
+  "id": 1,
+  "item_id": 4,
+  "item": "Velvet Lipstick at Lamia",
+  "watched": {
+   "code": "price",
+   "en": "Price",
+   "ar": "سعر"
+  },
+  "kind": {
+   "code": "price",
+   "en": "Price",
+   "ar": "السعر"
+  },
+  "weight": {
+   "code": "major",
+   "en": "Major",
+   "ar": "كبير"
+  },
+  "said": {
+   "key": "strategy_look.changed.price_fell",
+   "text": "Velvet Lipstick went from 5.000 to 4.000 KWD, down 20%.",
+   "text_ar": "انخفض سعر Velvet Lipstick من 5.000 إلى 4.000 KWD، بنقص 20%."
+  },
+  "about": "Velvet Lipstick",
+  "before": "5",
+  "now": "4",
+  "unit": null,
+  "currency": "KWD",
+  "place": null,
+  "percent": "-20.00",
+  "how_many": 1,
+  "names": [],
+  "doubts": [],
+  "happened_on": null,
+  "published_on": null,
+  "seen_before_at": "2026-12-24T09:25:27+00:00",
+  "observed_at": "2026-12-25T09:25:28+00:00",
+  "address": "https://shop.example.test/",
+  "evidence": {
+   "rows": [
+    {
+     "id": 10,
+     "kind": "public_observation",
+     "role": "supports",
+     "said": null,
+     "source": null,
+     "quote": "Velvet Lipstick: 4.000 KWD",
+     "page": null,
+     "address": "https://shop.example.test/",
+     "standing": "observed_public",
+     "confidence": null,
+     "value": "4.000",
+     "unit": null,
+     "currency": "KWD",
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-25T00:00:00+00:00",
+     "fresh_until": "2026-12-26",
+     "limitations": [],
+     "stale": null
+    }
+   ],
+   "withheld": false
+  },
+  "decimals": 3
+ }
+}
