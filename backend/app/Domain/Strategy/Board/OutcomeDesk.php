@@ -44,9 +44,18 @@ final readonly class OutcomeDesk
             return ['its_days_are_not_over'];
         }
 
+        $began = $decision->began_on->toDateString();
+
+        // Days that were over before anything was done say nothing about it.
+        if ($began > $measure['to']) {
+            $this->waits($decision, Said::of('strategy_board.outcome.its_days_were_over', ['day' => $began]));
+
+            return ['its_days_were_over_before'];
+        }
+
         $days = DateRange::of($measure['from'], $measure['to']);
         [$after, $before, $value] = [['metric' => null, 'value' => $own, 'waits' => null, 'from' => $measure['from'], 'to' => $measure['to'], 'digest' => null], null, $own];
-        $could = [];
+        $could = $began > $measure['from'] ? [Said::of('strategy_board.outcome.began_inside_its_days', ['day' => $began])->toKept()] : [];
 
         if (! $isOwn) {
             $read = $this->measures->read($who, $measure['metric'], $days);

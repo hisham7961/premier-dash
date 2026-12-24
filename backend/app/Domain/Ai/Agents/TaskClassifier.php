@@ -427,6 +427,7 @@ final class TaskClassifier
         AskedAbout::METRIC => 'overview',
         AskedAbout::LEGAL_ENTITY => 'legal_standing',
         AskedAbout::AGREEMENT => 'legal_contract',
+        AskedAbout::STRATEGY_COMPANY => 'overview',
     ];
 
     /**

@@ -22,6 +22,7 @@ import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
 import 'figures.dart' show RowNotes;
+import 'forecast.dart' show gridStep;
 import 'motion.dart';
 import 'primitives.dart';
 
@@ -377,7 +378,7 @@ class AnalysisSeries extends StatelessWidget {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                horizontalInterval: highest <= 0 ? 1 : highest / 3,
+                horizontalInterval: gridStep(lowest, highest),
                 getDrawingHorizontalLine: (_) =>
                     FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
               ),

@@ -108,6 +108,11 @@ void main() {
       '/legal/jurisdictions/1/forms-of-company': {
         'data': {'forms': const <Json>[], 'unsettled': const <Json>[]},
       },
+      // What its public bodies publish is a part of the same page.
+      '/legal/jurisdictions/1/discoveries': {
+        'data': <Object>[],
+        'meta': {'total': 0, 'may_ask': false, 'subjects': <Object>[], 'sites': <Object>[]},
+      },
       '/legal/jurisdictions/1/rule-research': {
         'data': const <Json>[],
         'meta': {'may_ask': false, 'no_model': null, 'texts': const <Json>[]},

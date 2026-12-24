@@ -23,7 +23,8 @@ const TONES = { good: 'positive', watch: 'warning', act: 'danger', unknown: 'neu
 const { t, locale } = useI18n();
 const opens = useOpenable();
 const to = computed(() => opens(props.card.link ?? null));
-const holds = computed(() => Boolean(props.card.figure) || (props.card.count !== null && props.card.count !== undefined));
+/** Of what is not known a count of nought was never counted. */
+const holds = computed(() => Boolean(props.card.figure) || Boolean(props.card.count) || (props.card.count === 0 && props.card.state !== 'unknown'));
 </script>
 
 <template>

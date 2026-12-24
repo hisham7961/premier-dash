@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Board;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Board\NumbersInWords;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\Words;
 use App\Models\StrategyBoardWords;
@@ -54,6 +55,20 @@ final class WordsAndReportsTest extends TestCase
         $ask()->assertOk()->assertJsonPath('data.text', 'The north leads with 68.5 points.');
         $this->callAs($this->approver, 'POST', $this->at("board-sessions/{$session->id}/words"), ['language' => 'en'])->assertOk();
         $this->callAs($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]), 'POST', $this->at("board-sessions/{$session->id}/words"), ['language' => 'en'])->assertForbidden();
+    }
+
+    #[Test]
+    public function a_number_is_found_wherever_it_stands_and_however_it_is_written(): void
+    {
+        $given = ['key' => 'o4xk2', 'score' => '68.5', 'loss' => '-1250.75', 'most' => 5000000, 'on' => '2027-03-01', 'said' => 'At least half of the cash is left'];
+
+        foreach (['و5000 دينار', 'بـ9000 دينار', '٩٠٠٠ دينار', 'KWD9999 of profit', 'KD7000', 'six million dinars', 'ستة ملايين دينار', 'خمسين بالمئة', 'fifty percent', '68.5 million', '68.5M', 'a loss of -68.5', '½ of it', 'o4xk3 leads'] as $text) {
+            $this->assertNotSame([], NumbersInWords::strange($text, $given), $text);
+        }
+
+        foreach (['و68.5 نقطة', '٦٨٫٥', 'five million dinars', 'خمسة ملايين دينار', 'KWD5,000,000', '5M', '-1,250.75', 'a loss of 1,251', 'half of the cash', 'o4xk2 leads', 'one of them, from March 2027'] as $text) {
+            $this->assertSame([], NumbersInWords::strange($text, $given), $text);
+        }
     }
 
     #[Test]

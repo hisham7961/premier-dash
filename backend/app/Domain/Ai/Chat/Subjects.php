@@ -14,6 +14,8 @@ use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Legal\Workspace\ContractReading;
 use App\Domain\Legal\Workspace\DocumentReading;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Strategy\Center\CompaniesInReach;
+use App\Domain\Strategy\Center\StrategySwitch;
 use App\Models\AiMessageSource;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
@@ -58,6 +60,7 @@ final class Subjects
         AskedAbout::METRIC => Permissions::DASHBOARD_VIEW,
         AskedAbout::LEGAL_ENTITY => Permissions::LEGAL_VIEW,
         AskedAbout::AGREEMENT => Permissions::LEGAL_VIEW,
+        AskedAbout::STRATEGY_COMPANY => Permissions::STRATEGY_USE_AI,
     ];
 
     private const MAX_RANGE_DAYS = 1830;
@@ -97,7 +100,7 @@ final class Subjects
         $id = isset($raw['id']) && $raw['id'] !== '' ? (string) $raw['id'] : null;
         [$label, $reference] = $this->identify($kind, $id, $user);
         $entity = match ($kind) {
-            AskedAbout::LEGAL_ENTITY => (int) $id,
+            AskedAbout::LEGAL_ENTITY, AskedAbout::STRATEGY_COMPANY => (int) $id,
             AskedAbout::AGREEMENT => (int) $this->contracts->find((int) $id)?->legal_entity_id,
             default => null,
         };
@@ -184,6 +187,7 @@ final class Subjects
             AskedAbout::INVOICE => $this->invoice($id),
             AskedAbout::LEGAL_ENTITY => $this->legalEntity($id),
             AskedAbout::AGREEMENT => $this->agreement($id),
+            AskedAbout::STRATEGY_COMPANY => $this->companyOfTheCenter($id, $user),
             default => throw new SubjectRefused('unknown kind'),
         };
     }
@@ -273,6 +277,22 @@ final class Subjects
         }
 
         return [$entity->displayName(), null];
+    }
+
+    /**
+     * As the center itself is entered: whoever holds every book of the company, and only while the center is on for it.
+     *
+     * @return array{string, ?string}
+     */
+    private function companyOfTheCenter(string $id, User $user): array
+    {
+        $number = $this->numeric($id);
+
+        if (! $user->hasPermission(Permissions::STRATEGY_VIEW) || CompaniesInReach::whyNot($user, $number) !== null || ! app(StrategySwitch::class)->isOnFor($number)) {
+            throw new SubjectRefused('no such company in the center');
+        }
+
+        return $this->legalEntity($id);
     }
 
     /**

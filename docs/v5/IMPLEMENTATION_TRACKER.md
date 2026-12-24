@@ -41,9 +41,10 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | M5 expansion and opportunities | `markets`, `chances` | joined with what their readings led to: `markets`, `chances` |
 | M6 autopilot | `guard` | joined with what its reading led to |
 | M7 strategy and portfolio | `plans`, `group` | joined: `plans` (with what its reading led to), `group` (with what its reading led to) |
-| M8 board and memory | `board` | its server half stands; its pages are being built |
-| M9 office and one interface | `office`, `cso`, `phone2`, `phone3` (built as seven groups, `phonesa` to `phonesg`) | joined: `phonesa` (with what its reading led to); running: `office`, `cso`, `phonesb` to `phonesf` |
-| M10 final verification | `proof`, `fast5`, lead | open |
+| M8 board and memory | `board` | joined with what its reading led to |
+| M9 office and one interface | `office`, `cso`, `phone2`, `phone3` (built as seven groups, `phonesa` to `phonesg`) | joined with what their readings led to: `phonesa` to `phonesf`; running: `office` (its reading), `cso` (its server half), `phonesg` (the board on the phone) |
+| Where the pieces meet | `seamsa` (a joined party everywhere), `seamsb` (contracts), `seamsc` (what the readings left open) | running: `seamsa`, `seamsb`, `seamsc` |
+| M10 final verification | `proof`, `fast5`, lead | running: `proofa` (isolation) |
 
 Every piece goes the same way: the server half, its pages, **one** independent reading by somebody who did not build it, each finding with a probe,
 what was found repaired with a test, then it is joined. `core`, `bridges`, `fetch` and `spend` are joined with what their reading led to. `web` and

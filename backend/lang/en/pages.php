@@ -14,6 +14,9 @@ return [
             'reports' => ['figures' => 'The group’s figures'],
         ],
         'strategy' => [
+            'office' => ['ask' => 'Asking the assistant in the meeting', 'speak' => 'Asking aloud'],
+            'briefings' => ['write' => 'Having a brief written now'],
+            'brief' => ['follow' => 'Giving work and bringing decisions', 'word' => 'Having it put into words by the assistant', 'file' => 'Taking it as a file'],
             'accountability' => ['lessons' => 'Approving lessons'], 'decision' => ['acts' => 'What may be done with the decision'], 'warRoom' => ['calls' => 'Calling the board'],
             'opportunities' => ['acts' => 'Writing and changing opportunities'],
             'opportunity' => ['acts' => 'What may be done about it', 'money' => 'Money and feasibility papers'],

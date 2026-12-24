@@ -45,6 +45,7 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | `EvidenceDialog` | `path, what`; emits `close` | The same in a sheet, asked for when it is opened: the evidence itself, or a record with `evidence` in it. `StatementList` opens it by itself |
 | `LawCard` | `standing, title` | What the legal center says. Never a sentence of our own about law |
 | `LawLink` | `link, may, keep(link)`; emits `done` | A question for the compliance center, and the address where it was taken up there. It decides nothing |
+| `ModelWords` | `words, by` | Something put into words by a model, with who wrote it, from what and when. It is kept nowhere |
 | `ProjectFigures` | `figures, name` | What the feasibility engine made of a project: its cases side by side, what they rest on, what each lever would change. Its form is `lib/strategy/project.js` |
 | `CompareTable` | `things, lines, caption`; slots `cell-<line>` | Two or more things beside one another; on a phone a card for each line |
 | `StageBar` | `steps, at, stopped` | The step something is at |

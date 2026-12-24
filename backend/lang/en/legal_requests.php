@@ -212,6 +212,7 @@ return [
         'entry_lines' => 'Debit and credit',
         'expected_on' => 'Expected on',
         'reaches' => 'How far it reaches',
+        'to_know' => 'What the board said',
         'budget' => 'Budget',
         'assumptions' => 'Assumptions',
         'responsible' => 'Who answers for it',

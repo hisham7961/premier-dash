@@ -28,6 +28,8 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Quality/QualityCache.php' => ["':c'.implode('.', \$companies)", "':n'.implode('.', \$connections)", '$permissions'],
         // Whoever keeps an answer says what it rests on through `Legal\Tower\RestsOn::behind()`, which names the
         // reader with their rights and view: `KeptCashFlowTest` holds every caller to it.
+        'Domain/Strategy/Office/BriefWork.php' => 'the brief, who asked, for whom and the words of it, so that one request sent twice is one task',
+        'Domain/Strategy/Office/Tower.php' => 'the reader with every permission and company of theirs, the company, its day, its profile and what was written of it last',
         'Domain/Support/KeptAnswer.php' => ['hash(\'sha256\', $rests)'],
     ];
 
@@ -59,6 +61,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Sync/DataSource.php' => 'whether a connection holds demo rows beside live ones',
         'Http/Middleware/KeepAdvisersToTheirEngagement.php' => 'that a page an adviser opened was already written down this hour, and no answer',
         'Http/Middleware/RecordRefusedRecoveries.php' => 'that somebody met the limit of a recovery was already written down this hour, and no answer',
+        'Jobs/Strategy/WriteABrief.php' => 'the company, the kind and the days of a brief somebody asked for: how far it is, which everybody who reads its list is told',
         'Models/AppSetting.php' => 'platform settings',
         'Models/Currency.php' => 'which currencies are in use',
     ];

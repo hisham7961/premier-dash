@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Feasibility\InvalidProjectPlan;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Strategy\Board\Criteria;
 use App\Domain\Strategy\Board\DecisionDesk;
+use App\Domain\Strategy\Board\Holder;
 use App\Domain\Strategy\Board\Measures;
 use App\Domain\Strategy\Board\OutcomeDesk;
 use App\Domain\Strategy\Board\Packet;
@@ -66,13 +67,15 @@ final class DecisionsController extends Controller
     public function index(ListDecisionsRequest $request, LegalEntity $entity): JsonResponse
     {
         $state = $request->validated('state', 'live');
+        $nobodys = $request->validated('whose') === 'nobody';
+        $lost = $nobodys ? Holder::lost(StrategyDecision::query()->whateverItNeeds()->where('legal_entity_id', $entity->id)) : [];
         $of = static fn (bool $evenHidden) => StrategyDecision::query()->when($evenHidden, static fn ($all) => $all->whateverItNeeds())->where('legal_entity_id', $entity->id)
             ->when($state === 'live', static fn ($all) => $all->whereNotIn('state', StrategyDecision::OVER))
             ->when(! in_array($state, ['live', 'all'], true), static fn ($all) => $all->where('state', $state))
             ->when($request->validated('kind'), static fn ($all, string $kind) => $all->where('kind', $kind))
             ->when($request->validated('severity'), static fn ($all, string $severity) => $all->where('severity', $severity))
             ->when($request->validated('whose') === 'mine', static fn ($all) => $all->where('holder_id', $request->user()->id))
-            ->when($request->validated('whose') === 'nobody', static fn ($all) => $all->whereNull('holder_id'));
+            ->when($nobodys, static fn ($all) => $all->where(static fn ($either) => $either->whereNull('holder_id')->orWhereIn('id', $lost)));
         $found = $of(false)->with(['holder', 'askedBy'])->orderByRaw("array_position(array['critical','high','medium','low'], severity::text)")->orderByRaw('decide_by asc nulls last')->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));
 
         return response()->json([

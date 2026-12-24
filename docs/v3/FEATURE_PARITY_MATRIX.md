@@ -356,6 +356,7 @@ All eleven resolve to a handset screen:
 | Expenses | `finance.expenses` | Finance (tab) |
 | Targets | `targets` | Targets |
 | Legal and compliance | `legal.control-tower` | Legal and compliance |
+| Strategic control tower | `strategy.control-tower` | Strategic Intelligence Center |
 
 **Five of the first ten used to say "This panel opens on the web."** The mapping in
 `dashboards_screen.dart` covered the other five — in four arms, because `finance` and

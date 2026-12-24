@@ -212,6 +212,7 @@ return [
         'entry_lines' => 'المدين والدائن',
         'expected_on' => 'متوقَّع في',
         'reaches' => 'نطاقه',
+        'to_know' => 'ما قاله المجلس',
         'budget' => 'الميزانية',
         'assumptions' => 'الافتراضات',
         'responsible' => 'المسؤول عنه',

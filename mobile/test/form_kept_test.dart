@@ -6,13 +6,18 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 
 void main() {
   Object? answered = 'nothing yet';
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    List<FormAsk> asks = const [FormAsk.words('title', 'Title')],
+    String? Function(String name, Json answers)? wrong,
+  }) async {
     answered = 'nothing yet';
     await tester.pumpWidget(
       MaterialApp(
@@ -32,7 +37,8 @@ void main() {
                 FormSheet(
                   title: 'Open a case',
                   action: 'Open it',
-                  asks: (_) => const [FormAsk.words('title', 'Title')],
+                  asks: (_) => asks,
+                  wrong: wrong,
                   send: (answers) async => answers['title'],
                 ),
               ),
@@ -51,6 +57,35 @@ void main() {
     await tester.tapAt(const Offset(200, 10));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a number goes as the server reads it, and words go as they were typed', (
+    tester,
+  ) async {
+    const number = [FormAsk.words('title', 'Title', number: true)];
+    for (final (asks, typed, sent) in [
+      (number, '٤٥٠٠٠', '45000'),
+      (number, '۱۲٫۵', '12.5'),
+      (number, '1,234,567', '1234567'),
+      // It can be a hundred and a half or a thousand and five, so the server is left to refuse it.
+      (number, '100,5', '100,5'),
+      (const [FormAsk.words('title', 'Title')], 'المادة ٥', 'المادة ٥'),
+    ]) {
+      final seen = <Object?>{};
+      await open(
+        tester,
+        asks: asks,
+        wrong: (name, answers) {
+          seen.add(answers[name]);
+          return null;
+        },
+      );
+      await tester.enterText(find.byType(TextField), typed);
+      await tester.tap(find.text('Open it'));
+      await tester.pumpAndSettle();
+      expect(answered, sent, reason: typed);
+      expect(seen, {sent}, reason: 'it is judged as it is sent');
+    }
+  });
 
   testWidgets('a sheet somebody wrote in asks before it goes', (tester) async {
     await open(tester);

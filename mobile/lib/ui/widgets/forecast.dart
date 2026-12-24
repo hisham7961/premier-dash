@@ -28,6 +28,14 @@ import '../../models/forecast.dart';
 import '../../theme/app_theme.dart';
 import 'motion.dart';
 
+/// How far apart the lines of a grid stand that is drawn from [lowest] to [highest], nought always between
+/// them. It follows the whole of what is drawn, so there are about three lines whatever the figures come to.
+double gridStep(double lowest, double highest) {
+  final whole = (highest > 0 ? highest : 0.0) - (lowest < 0 ? lowest : 0.0);
+
+  return whole == 0 ? 1 : whole / 3;
+}
+
 class ForecastChart extends StatelessWidget {
   const ForecastChart({super.key, required this.forecast, this.height = 190});
 
@@ -105,9 +113,11 @@ class ForecastChart extends StatelessWidget {
 
     return Semantics(
       label: formats.facts([
-        strings.plural('outlook.nMeasured', history.length - supposed),
+        // One that holds estimates alone has nothing measured in it, and is not said to count some.
+        if (supposed < history.length)
+          strings.plural('outlook.nMeasured', history.length - supposed),
         if (supposed > 0) strings.plural('outlook.nEstimated', supposed),
-        strings.plural('outlook.nProjected', points.length),
+        if (points.isNotEmpty) strings.plural('outlook.nProjected', points.length),
       ]),
       child: ChartSweep(
         child: SizedBox(
@@ -125,7 +135,7 @@ class ForecastChart extends StatelessWidget {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                horizontalInterval: highest <= 0 ? 1 : highest / 3,
+                horizontalInterval: gridStep(lowest, highest),
                 getDrawingHorizontalLine: (_) =>
                     FlLine(color: colors.subtle.withValues(alpha: 0.18), strokeWidth: 1),
               ),

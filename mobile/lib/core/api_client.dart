@@ -115,6 +115,32 @@ class ApiException implements Exception {
   String toString() => 'ApiException($status $code): $message';
 }
 
+/// How the server answered, out of whatever a question ended with: questions asked together, as in
+/// `(a, b).wait`, end with what came of each. Among those, one that is closed to the reader counts
+/// first, because it decides whether anything that was read before may stay. Null where [thrown] is
+/// no answer of the server.
+ApiException? refusalIn(Object thrown) {
+  if (thrown is ApiException) return thrown;
+  if (thrown is! ParallelWaitError<Object?, Object?>) return null;
+
+  final ended = [
+    for (final one in switch (thrown.errors) {
+      (final Object? a, final Object? b) => [a, b],
+      (final Object? a, final Object? b, final Object? c) => [a, b, c],
+      final List<Object?> several => several,
+      _ => const <Object?>[],
+    })
+      if (one is AsyncError) one.error,
+  ];
+  final answers = ended.whereType<ApiException>().toList();
+  bool isClosed(ApiException one) =>
+      one.isUnauthenticated || one.isForbidden || one.saidAtTheDoor != null;
+
+  // What went wrong here beside an answer is no answer.
+  return answers.where(isClosed).firstOrNull ??
+      (answers.length == ended.length ? answers.firstOrNull : null);
+}
+
 /// An open download: where the bytes are coming from, and what the server called them.
 class DownloadHandle {
   const DownloadHandle({required this.bytes, this.contentType, this.filename, this.length});

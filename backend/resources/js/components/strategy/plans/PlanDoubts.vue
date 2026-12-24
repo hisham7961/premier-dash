@@ -6,7 +6,7 @@ import EvidenceDialog from '../EvidenceDialog.vue';
 import RowList from '../../legal/RowList.vue';
 import StepMatrix from '../StepMatrix.vue';
 import UiButton from '../../UiButton.vue';
-import { amountOf, LEVELS } from '../../../lib/strategy/plans.js';
+import { amountOf, countedIn, LEVELS } from '../../../lib/strategy/plans.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatPercent } from '../../../lib/money.js';
 import { quantityDecimals } from '../../../lib/format.js';
@@ -32,7 +32,7 @@ const assumptions = computed(() => version.value.assumptions.map((one) => ({
     about: [
         one.source ? word('source', { name: asWritten(one.source) }) : null,
         one.figure ? word(one.expected ? (one.tolerance ? 'watchedWithin' : 'watched') : 'watchedOnly', {
-            figure: sentenceOf(one.figure, locale.value), expected: amountOf(one.expected, {}, locale.value), span: t(`strategy.plans.form.spans.${one.over}`),
+            figure: sentenceOf(one.figure, locale.value), expected: amountOf(one.expected, countedIn(one), locale.value), span: t(`strategy.plans.form.spans.${one.over}`),
             percent: one.tolerance ? formatPercent(one.tolerance, { locale: locale.value, decimals: Math.min(quantityDecimals(one.tolerance), 2) }) : null,
         }) : word('notWatched'),
         stood(one.was) ? word('was', { was: stood(one.was) }) : null,
