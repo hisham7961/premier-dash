@@ -5,6 +5,7 @@ import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import ChangeRows from '../../../components/strategy/look/ChangeRows.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingHere from '../../../components/strategy/NothingHere.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RowList from '../../../components/legal/RowList.vue';
@@ -57,7 +58,7 @@ const row = (one) => ({
 const own = computed(() => (lists.data.value?.data ?? []).filter((one) => !one.is_the_centers).map(row));
 const suggested = computed(() => (lists.data.value?.data ?? []).filter((one) => one.is_the_centers).map(row));
 
-const changes = useStrategyList((ask, params) => ask('/watch-changes', { per_page: 10, ...params }), ['weight', 'watched', 'days'], { under: 'changes' });
+const changes = useStrategyList((ask, params) => ask('/watch-changes', { per_page: 10, ...params }), ['weight', 'watched', 'days'], { under: 'changes', opens: { days: 365 } });
 const any = computed(() => ({ value: '', label: t('strategy.look.any') }));
 const weights = computed(() => [any.value, ...optionsFrom(changes.meta.value?.weights, locale.value)]);
 const kinds = computed(() => [any.value, ...optionsFrom(meta.value?.kinds, locale.value)]);
@@ -84,7 +85,7 @@ const days = computed(() => [7, 30, 90, 365].map((n) => ({ value: n === 30 ? '' 
         <UiField :label="t('strategy.look.kind')" for-id="changes-kind"><UiSelect id="changes-kind" :options="kinds" :model-value="changes.filters.value.watched" @update:model-value="changes.set({ watched: $event })" /></UiField>
       </FilterBar>
       <ChangeRows v-if="changes.rows.value.length > 0" :changes="changes.rows.value" />
-      <p v-else class="note">{{ word(own.length + suggested.length === 0 ? 'nothingFollowed' : 'noChanges') }}</p>
+      <NothingHere v-else :list="changes" :none="word(own.length + suggested.length === 0 ? 'nothingFollowed' : 'noChanges')" :opens-with="word('days', { n: count(30) })" />
       <TablePager v-if="changes.meta.value?.last_page > 1" :meta="changes.meta.value" :per-page-options="[changes.meta.value.per_page]" @page="changes.set({ page: $event })" />
     </CenterRegion>
     <LegalDialog :dialog="dialog" />

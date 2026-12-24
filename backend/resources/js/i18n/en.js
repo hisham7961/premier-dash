@@ -285,6 +285,12 @@ export default {
             noForms: 'No legal form is recorded for your companies.',
             everything: 'Show everything',
             nothing: 'Nothing on record for what was chosen above.',
+            hidden: {
+                one: 'This list opens narrowed to: {opens}. Nothing fits that, and 1 entry is hidden by it.',
+                other: 'This list opens narrowed to: {opens}. Nothing fits that, and {n} entries are hidden by it.',
+            },
+            notEnded: 'What has not ended',
+            showHidden: 'Show all entries',
             namesNoPlace: { one: '1 more names no country, so it is not listed here.', other: '{n} more name no country, so they are not listed here.' },
             namesNoPlaceOf: 'Entries that name no country are not listed here. There are some in {companies}.',
             namesNoActivity: { one: '1 more names no activity, so it is not listed here.', other: '{n} more name no activity, so they are not listed here.' },

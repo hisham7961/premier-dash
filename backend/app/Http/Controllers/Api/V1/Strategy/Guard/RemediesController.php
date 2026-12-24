@@ -34,7 +34,7 @@ final class RemediesController extends Controller
     {
         $state = $request->validated('state', 'going');
         $found = StrategyRemedy::query()->with(['holder', 'askedBy', 'incident'])->whereHas('incident')->where('weight', '!=', StrategyRemedy::NOTHING)
-            ->whereIn('state', $state === 'going' ? self::GOING : [$state])
+            ->when($state !== 'all', static fn ($all) => $all->whereIn('state', $state === 'going' ? self::GOING : [$state]))
             ->when($request->validated('whose') === 'mine', static fn ($all) => $all->where('holder_id', $request->user()->id))
             ->orderByRaw('coalesce(due_on, measure_on) nulls last')->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));
 

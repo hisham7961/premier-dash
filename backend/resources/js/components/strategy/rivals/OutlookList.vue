@@ -7,12 +7,11 @@ import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
 import FilterBar from '../../legal/FilterBar.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RowList from '../../legal/RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import WatchOutlook from './WatchOutlook.vue';
@@ -28,8 +27,8 @@ const props = defineProps({ rival: { type: Number, default: null } });
 const { t, locale } = useI18n();
 const { choices } = useRivalForms();
 const word = (key, values) => t(`strategy.rivals.ahead.${key}`, values);
-const list = useStrategyList((ask, params) => ask('/rival-outlooks', { ...params, ...(props.rival ? { rival: props.rival } : {}) }), ['kind', 'state'], { also: () => props.rival, under: 'ahead' });
-const { resource, meta, filters, set, clear, isNarrowed } = list;
+const list = useStrategyList((ask, params) => ask('/rival-outlooks', { ...params, ...(props.rival ? { rival: props.rival } : {}) }), ['kind', 'state'], { also: () => props.rival, under: 'ahead', opens: { state: 'all' } });
+const { resource, meta, filters, set } = list;
 const lines = (all) => sentencesOf(all, locale.value).join(' ');
 
 const rows = computed(() => list.rows.value.map((one) => ({
@@ -48,7 +47,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
   <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource" :rows="6">
     <FilterBar class="narrow">
       <UiField :label="word('kind')" for-id="ahead-kind"><UiSelect id="ahead-kind" :options="choices('natures', ['forecast', 'observed_change', 'hypothesis', 'anomaly', 'to_watch'])" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
-      <UiField :label="word('state')" for-id="ahead-state"><UiSelect id="ahead-state" :options="[{ value: '', label: t('strategy.rivals.words.outlook_states.current') }, ...choices('outlook_states', ['settled', 'replaced']).slice(1)]" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
+      <UiField :label="word('state')" for-id="ahead-state"><UiSelect id="ahead-state" :options="[{ value: '', label: t('strategy.rivals.words.outlook_states.current') }, ...choices('outlook_states', ['settled', 'replaced']).slice(1), { value: 'all', label: t('strategy.parts.region.everything') }]" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
     </FilterBar>
     <RowList v-if="rows.length > 0" :rows="rows">
       <template #within="{ row }">
@@ -60,7 +59,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
         <OpenableLink v-else class="way" :to="row.to" :aria-label="`${t('strategy.rivals.changes.effect')}: ${row.name}`">{{ t('strategy.rivals.changes.effect') }}</OpenableLink>
       </template>
     </RowList>
-    <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton></NothingYet>
+    <NothingHere v-else :list="list" :none="word('none')" :opens-with="t('strategy.rivals.words.outlook_states.current')" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
   </CenterRegion>
 </template>

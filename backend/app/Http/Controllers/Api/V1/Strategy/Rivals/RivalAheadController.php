@@ -52,9 +52,10 @@ final class RivalAheadController extends Controller
     public function outlooks(Request $request, LegalEntity $entity): JsonResponse
     {
         $asked = $request->validate([
-            'rival' => ['sometimes', 'integer', 'min:1'], 'kind' => ['sometimes', Rule::in(StrategyRivalOutlook::KINDS)], 'state' => ['sometimes', Rule::in([StrategyRivalOutlook::CURRENT, StrategyRivalOutlook::REPLACED, StrategyRivalOutlook::SETTLED])],
+            'rival' => ['sometimes', 'integer', 'min:1'], 'kind' => ['sometimes', Rule::in(StrategyRivalOutlook::KINDS)], 'state' => ['sometimes', Rule::in([StrategyRivalOutlook::CURRENT, StrategyRivalOutlook::REPLACED, StrategyRivalOutlook::SETTLED, 'all'])],
         ]);
-        $page = StrategyRivalOutlook::query()->with(['party', 'item'])->whereHas('party')->where('state', $asked['state'] ?? StrategyRivalOutlook::CURRENT)
+        $state = $asked['state'] ?? StrategyRivalOutlook::CURRENT;
+        $page = StrategyRivalOutlook::query()->with(['party', 'item'])->whereHas('party')->when($state !== 'all', static fn (Builder $some): Builder => $some->where('state', $state))
             ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', $asked['rival']))
             ->when(isset($asked['kind']), static fn (Builder $some): Builder => $some->where('kind', $asked['kind']))
             ->orderByRaw("array_position(array['forecast', 'observed_change', 'hypothesis', 'anomaly', 'to_watch']::text[], kind::text)")->orderByDesc('worked_on')->orderBy('id')->paginate(RivalDesk::size($request, 50));

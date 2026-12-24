@@ -9,6 +9,7 @@
 import { computed, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStrategyResource, useStrategyView } from './useStrategyView.js';
+import { withWhatIsHidden } from '../lib/opening.js';
 
 /**
  * @param {(ask: Function, params: object, signal: AbortSignal) => Promise<object>} loader
@@ -17,8 +18,10 @@ import { useStrategyResource, useStrategyView } from './useStrategyView.js';
  * @param {() => unknown} [more.also] whatever else its answer depends on
  * @param {string} [more.under] what its filters stand under in the address of a page with several lists
  * @param {string} [more.of] as `useStrategyView` has it
+ * @param {object|(() => object|null)} [more.opens] for a list that opens narrowed: the filters that bring the
+ *        rest too, `{ state: 'all' }`. `NothingHere` says then what the opening hides, and leads there
  */
-export function useStrategyList(loader, names = [], { also = () => null, under = '', of = null } = {}) {
+export function useStrategyList(loader, names = [], { also = () => null, under = '', of = null, opens = null } = {}) {
     const route = useRoute();
     const router = useRouter();
     const { scope } = useStrategyView(of);
@@ -31,7 +34,8 @@ export function useStrategyList(loader, names = [], { also = () => null, under =
         ? before
         : Object.fromEntries(known.filter((name) => route.query[called(name)]).map((name) => [name, String(route.query[called(name)])]))));
 
-    const resource = useStrategyResource((ask, signal) => loader(ask, asked.value, signal), { also: () => [asked.value, also()], of });
+    const told = withWhatIsHidden(loader, opens);
+    const resource = useStrategyResource((ask, signal) => told(ask, asked.value, signal), { also: () => [asked.value, also()], of });
 
     /** What is true of the whole list stays on screen while a filter brings other rows, and goes with its company. */
     const meta = shallowRef(null);
@@ -56,6 +60,9 @@ export function useStrategyList(loader, names = [], { also = () => null, under =
         filters: computed(() => Object.fromEntries(names.map((name) => [name, asked.value[name] ?? '']))),
         /** One of the list's own filters leaves something out. */
         isNarrowed: computed(() => names.some((name) => asked.value[name])),
+        /** How many the way it opens leaves out, where it finds nothing. */
+        hidden: computed(() => resource.data.value?.meta?.hidden ?? 0),
+        showHidden: () => router.replace(address(typeof opens === 'function' ? opens() : opens)),
         address,
         set: (changes) => router.replace(address(changes)),
         clear: () => router.replace(address(Object.fromEntries(names.map((name) => [name, undefined])))),
