@@ -580,7 +580,7 @@ void main() {
 
     test('has the pages of the web, in its order, or says why one stays there', () {
       final web = Directory('../backend/resources/js/lib/strategy/pages');
-      if (!web.existsSync()) return;
+      if (!web.existsSync()) return markTestSkipped('the list of the web is not in this tree');
 
       final row = RegExp(
         r"\{[^{}]*?id: '([\w.]+)'[^{}]*?key: '(\w+)'(?:[^{}]*?(?:group|within): '([\w.]+)')?",

@@ -142,8 +142,9 @@ class _StrategyPageState extends State<StrategyPage> {
   Widget _within(BuildContext context, Map<String, dynamic> answer) {
     // Another answer can have come since, on a page that was opened over this one.
     final directory = _view.directory ?? answer;
-    if (directory['is_on'] != true)
+    if (directory['is_on'] != true) {
       return ClosedCenter.off(auth: widget.auth, filters: widget.filters);
+    }
     if (_view.companies.isEmpty) return const ClosedCenter.none();
 
     final group = _mayCompare ? _view.group : const <int>[];
