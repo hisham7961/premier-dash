@@ -120,6 +120,34 @@ final class AboutFigures implements SaysWhatIsAsked
             ->typed('why', $asked['reason'] ?? null);
     }
 
+    /**
+     * An entry, a file or a quiet month on its way into books kept by hand. What it holds is read in the
+     * books themselves: a request is read by many who may not open them.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function booked(array $asked, Said $said): void
+    {
+        $said->from('kind', 'legal_books.kinds', $asked['kind'] ?? null)
+            ->days('period', $asked['covers_from'] ?? null, $asked['covers_to'] ?? null)
+            ->count('lines', ($asked['lines'] ?? 0) ?: null);
+    }
+
+    /**
+     * That the books of a month are complete, with what is taken on by saying so.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function complete(array $asked, Said $said): void
+    {
+        $said->days('period', $asked['month_from'] ?? null, $asked['month_to'] ?? null)
+            ->items('taken_on', array_map(
+                static fn (int|string $reason): array => Said::listed('legal_books.completeness.reasons', (string) $reason),
+                array_keys((array) ($asked['taken_on'] ?? [])),
+            ))
+            ->count('accepted_as_missing', ($asked['gaps'] ?? 0) ?: null);
+    }
+
     /** @param array<string, mixed> $asked */
     private function close(array $asked, Said $said): void
     {

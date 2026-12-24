@@ -107,6 +107,7 @@ return [
         'explained' => 'Differences explained',
         'held_by' => 'Reasons it is held',
         'accepted_as_missing' => 'Accepted as missing',
+        'taken_on' => 'Taken on by saying yes',
         'approvers' => 'Approvers it takes',
         'what_is_missing' => 'What is missing',
         'approved_on' => 'Approved on',

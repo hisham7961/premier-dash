@@ -107,6 +107,7 @@ return [
         'explained' => 'فروق جرى تفسيرها',
         'held_by' => 'أسباب تعليقه',
         'accepted_as_missing' => 'نواقص جرى قبولها',
+        'taken_on' => 'ما تقبله الموافقة',
         'approvers' => 'عدد المعتمدين المطلوب',
         'what_is_missing' => 'ما ينقص',
         'approved_on' => 'تاريخ الاعتماد',
