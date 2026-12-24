@@ -118,7 +118,8 @@ test('an answer about the company that was left is dropped when it comes late', 
     });
     assert.match(page.text(), /OF-1/);
     const turning = page.click('Next').catch(() => null);
-    await new Promise((resolve) => { setTimeout(resolve, 20); });
+    // Until it has been asked for, however busy the machine is.
+    while (late === undefined) await new Promise((resolve) => { setTimeout(resolve, 2); });
     const choosing = page.choose([2]);
     late();
     await Promise.all([turning, choosing]);

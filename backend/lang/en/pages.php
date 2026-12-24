@@ -14,6 +14,8 @@ return [
             'reports' => ['figures' => 'The group’s figures'],
         ],
         'strategy' => [
+            'guardian' => ['settings' => 'How the guardian watches'],
+            'incident' => ['acts' => 'What may be done about it'],
             'knowledge' => ['imports' => 'Tables and papers of the company'],
             'sources' => ['sites' => 'The sites that were read'],
             'plan' => ['prepare' => 'Writing plans and saying how they go', 'approve' => 'Deciding on a plan', 'words' => 'Plans told in words by a model'],

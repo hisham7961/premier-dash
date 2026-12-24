@@ -30,7 +30,7 @@ final class AdviserDoorsBoundaryTest extends TestCase
     use RefreshDatabase;
 
     /** What an address can be filled with. One of these fits every place there is in one. */
-    private const FITS = ['1', '1:1', 'x', 'json', '2026', '2026-03'];
+    private const FITS = ['1', '1:1', 'x', 'json', '2026', '2026-03', 'revenue'];
 
     #[Test]
     public function nothing_but_what_is_written_down_answers_somebody_from_outside(): void

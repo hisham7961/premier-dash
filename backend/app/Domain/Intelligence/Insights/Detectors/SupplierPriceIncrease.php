@@ -6,20 +6,22 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Intelligence\Insights\MixedUnits;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Support\Figures;
-use App\Models\PurchaseOrder;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use Illuminate\Support\Facades\DB;
 
 /**
  * What the business is paying per unit, against what it paid last period.
@@ -52,13 +54,18 @@ use Illuminate\Support\Facades\DB;
  * five that cost the most. The figure is this period's own quantity at last period's price, which
  * is arithmetic on two measured numbers and is labelled as such.
  */
-final class SupplierPriceIncrease implements Detector
+final class SupplierPriceIncrease implements AnswersNobody, Detector
 {
-    /** Below this, a unit price has not meaningfully moved. */
-    private const THRESHOLD = '10';
+    use HasLimits;
 
-    /** At or above this, the rise is urgent rather than worth knowing. */
-    private const STEEP = '25';
+    private const USUAL = [
+        // Below this, a unit price has not meaningfully moved.
+        'percent' => '10',
+        // At or above this, the rise is urgent rather than worth knowing.
+        'urgent' => '25',
+    ];
+
+    private const SCALES = ['percent', 'urgent'];
 
     /** Supplier-and-product pairs read per period, biggest spend first. */
     private const CANDIDATES = 50;
@@ -76,19 +83,24 @@ final class SupplierPriceIncrease implements Detector
         return 'supplier_price_increase';
     }
 
+    public function alsoNeeds(Insight $found): array
+    {
+        return [Permissions::PURCHASES_VIEW];
+    }
+
     public function permission(): ?string
     {
         return Permissions::PURCHASES_VIEW_SUPPLIER_PRICING;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         // The gate above opens the unit price; the spend and the quantity beside it sit behind
         // `purchases.view`, and the engine answers a metric a reader may not see by throwing a
         // 403 rather than by withholding it. The shipped roles never grant the one without the
         // other, but a per-user grant can, and that reader should be told a check exists and was
         // not run - not have the detector fail inside the engine and report a blank.
-        if (! $user->hasPermission(Permissions::PURCHASES_VIEW)) {
+        if (! $context->can(Permissions::PURCHASES_VIEW)) {
             return Unavailable::notPermitted(
                 'the purchasing figures this comparison is built from',
                 'أرقام المشتريات التي تُبنى عليها هذه المقارنة',
@@ -127,7 +139,7 @@ final class SupplierPriceIncrease implements Detector
 
             $change = $this->reading->change($current['price'], $earlier['price']);
 
-            if ($change === null || $change->isNegative() || $change->isLessThan(BigDecimal::of(self::THRESHOLD))) {
+            if ($change === null || $change->isNegative() || $change->isLessThan(BigDecimal::of($this->at('percent')))) {
                 continue;
             }
 
@@ -165,7 +177,7 @@ final class SupplierPriceIncrease implements Detector
         $pair = $rise['pair'];
         $currency = $context->reportingCurrency;
         $percent = $rise['change']->toScale(1, RoundingMode::HalfUp);
-        $steep = $rise['change']->isGreaterThanOrEqualTo(BigDecimal::of(self::STEEP));
+        $steep = $rise['change']->isGreaterThanOrEqualTo(BigDecimal::of($this->at('urgent')));
 
         $priceNow = Figures::money($pair['price'], $currency);
         $priceBefore = Figures::money($rise['before'], $currency);
@@ -216,8 +228,8 @@ final class SupplierPriceIncrease implements Detector
                 'en' => 'Purchasing cost divided by quantity ordered on confirmed purchase orders, '
                     .'for one supplier and one product at a time, over '
                     .$context->range->startDate().' to '.$context->range->endDate().' against the '
-                    .'preceding period of the same length. Reported above '.self::THRESHOLD
-                    .'%, urgent at '.self::STEEP.'%. The '.self::CANDIDATES.' pairs with the '
+                    .'preceding period of the same length. Reported above '.$this->at('percent')
+                    .'%, urgent at '.$this->at('urgent').'%. The '.self::CANDIDATES.' pairs with the '
                     .'largest spend in each period are compared, so a rise on something rarely '
                     .'bought may not appear. A product bought in more than one unit of measure '
                     .'across the two periods is left out rather than compared: the mirror records '
@@ -227,8 +239,8 @@ final class SupplierPriceIncrease implements Detector
                     .'لمورّد واحد ومنتج واحد في كل مرة، من '
                     .Figures::inline($context->range->startDate()).' إلى '
                     .Figures::inline($context->range->endDate()).' مقابل الفترة السابقة بالطول '
-                    .'نفسه. وتُعرض فوق '.Figures::inline(self::THRESHOLD.'%').' وتكون عاجلة عند '
-                    .Figures::inline(self::STEEP.'%').'. وتُقارَن أكبر '
+                    .'نفسه. وتُعرض فوق '.Figures::inline($this->at('percent').'%').' وتكون عاجلة عند '
+                    .Figures::inline($this->at('urgent').'%').'. وتُقارَن أكبر '
                     .Figures::inline((string) self::CANDIDATES).' ثنائية إنفاقاً في كل فترة، فقد '
                     .'لا يظهر ارتفاع في صنف نادر الشراء. والمنتج الذي اشتُري بأكثر من وحدة قياس '
                     .'عبر الفترتين يُستبعد بدل أن يُقارَن: فالمرآة تسجّل الوحدة ولا تملك تحويلاً '
@@ -293,10 +305,10 @@ final class SupplierPriceIncrease implements Detector
      *
      * @return array<string, array{supplier_key: int|string, supplier: string, product_key: int|string, product: string, price: BigDecimal, quantity: BigDecimal}>
      */
-    private function pairs(MetricContext $context, User $user): array
+    private function pairs(MetricContext $context, ?User $user): array
     {
         $result = $this->engine->run(
-            AnalyticsQuery::fromArray([
+            AnalyticsQuery::asked([
                 'metrics' => ['average_purchase_price', 'purchase_cost', 'purchase_qty_ordered'],
                 'dimensions' => ['supplier', 'product'],
                 'sort' => 'purchase_cost',
@@ -305,7 +317,7 @@ final class SupplierPriceIncrease implements Detector
                 // Nothing reads the period's total here, and leaving the flag at its default
                 // would aggregate the whole period again without the grouping.
                 'totals' => false,
-            ], $user, $context->range),
+            ], $user, $context),
             $context,
         );
 
@@ -367,26 +379,7 @@ final class SupplierPriceIncrease implements Detector
             ...array_column($before, 'product_key'),
         ]));
 
-        if ($products === [] || $context->companyIds === []) {
-            return [];
-        }
-
-        $previous = $context->range->previous();
-
-        $rows = DB::table('purchase_order_items as f')
-            ->join('purchase_orders as h', 'h.id', '=', 'f.purchase_order_id')
-            ->whereNull('f.removed_at')
-            ->whereNull('h.removed_at')
-            ->whereIn('h.state', PurchaseOrder::ELIGIBLE_STATES)
-            ->whereIn('f.company_id', $context->companyIds)
-            ->whereIn('f.product_id', $products)
-            ->where('f.order_date', '>=', $previous->utcStart())
-            ->where('f.order_date', '<', $context->range->utcEndExclusive())
-            ->groupBy('f.product_id')
-            ->havingRaw('count(distinct coalesce(f.uom_odoo_id, -1)) > 1')
-            ->pluck('f.product_id');
-
-        return array_fill_keys($rows->all(), true);
+        return MixedUnits::among($products, $context, DateRange::of($context->range->previous()->start, $context->range->end));
     }
 
     /** One metric off a row as a decimal, or null where it has none to give. */

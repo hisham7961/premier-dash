@@ -68,7 +68,7 @@ final class Reading
      *
      * @throws InvalidAnalyticsQuery
      */
-    public function total(string $metric, MetricContext $context, User $user): Metric
+    public function total(string $metric, MetricContext $context, ?User $user): Metric
     {
         $this->forgetIfTheDataMoved();
         $key = $this->key($context, $user, $metric);
@@ -77,9 +77,9 @@ final class Reading
             return $this->totals[$key];
         }
 
-        $metrics = $this->askedWith($metric, $user);
+        $metrics = $this->askedWith($metric, $context);
         $result = $this->engine->run(
-            AnalyticsQuery::fromArray(['metrics' => $metrics, 'totals' => true], $user, $context->range),
+            AnalyticsQuery::asked(['metrics' => $metrics, 'totals' => true], $user, $context),
             $context,
         );
 
@@ -101,10 +101,10 @@ final class Reading
      *
      * @return list<string>
      */
-    private function askedWith(string $metric, User $user): array
+    private function askedWith(string $metric, MetricContext $context): array
     {
         return in_array($metric, self::OF_ONE_READING, true)
-            ? array_values(array_filter(self::OF_ONE_READING, static fn (string $one): bool => $one === $metric || $user->hasPermission(MetricRegistry::get($one)->permission)))
+            ? array_values(array_filter(self::OF_ONE_READING, static fn (string $one): bool => $one === $metric || $context->can(MetricRegistry::get($one)->permission)))
             : [$metric];
     }
 
@@ -113,7 +113,7 @@ final class Reading
      *
      * @throws InvalidAnalyticsQuery
      */
-    public function previous(string $metric, MetricContext $context, User $user): Metric
+    public function previous(string $metric, MetricContext $context, ?User $user): Metric
     {
         return $this->total($metric, $context->withRange($context->range->previous()), $user);
     }
@@ -125,7 +125,7 @@ final class Reading
      *
      * @throws InvalidAnalyticsQuery
      */
-    public function ranking(string $metric, string $dimension, MetricContext $context, User $user, int $limit = 5): array
+    public function ranking(string $metric, string $dimension, MetricContext $context, ?User $user, int $limit = 5): array
     {
         $this->forgetIfTheDataMoved();
         $key = $this->key($context, $user, $metric, $dimension, $limit);
@@ -135,7 +135,7 @@ final class Reading
         }
 
         $result = $this->engine->run(
-            AnalyticsQuery::fromArray([
+            AnalyticsQuery::asked([
                 'metrics' => [$metric],
                 'dimensions' => [$dimension],
                 'sort' => $metric,
@@ -146,7 +146,7 @@ final class Reading
                 // period a second time without the grouping to build a figure nothing reads —
                 // 211 ms a ranking on the benchmark dataset.
                 'totals' => false,
-            ], $user, $context->range),
+            ], $user, $context),
             $context,
         );
 
@@ -195,7 +195,7 @@ final class Reading
      */
     private function key(
         MetricContext $context,
-        User $user,
+        ?User $user,
         string $metric,
         ?string $dimension = null,
         ?int $limit = null,
@@ -208,7 +208,7 @@ final class Reading
             $context->range->key(),
             $context->reportingCurrency,
             $context->includeTax ? 'incl' : 'excl',
-            $user->getKey(),
+            $user?->getKey() ?? 'nobody',
         ]);
     }
 

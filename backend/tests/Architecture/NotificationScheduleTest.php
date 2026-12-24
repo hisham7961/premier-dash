@@ -28,6 +28,8 @@ final class NotificationScheduleTest extends TestCase
         NotificationTypes::ODOO_KEY_EXPIRED => 'odoo:key-reminders',
         // Told as each step is taken. The one step nobody takes is a recovery running out.
         NotificationTypes::ACCOUNT_RECOVERY => 'premier:expire-account-recoveries',
+        // Told by the turn that finds an incident, that sees it wait, or that sees a remedy late.
+        NotificationTypes::STRATEGY_INCIDENT => 'premier:strategy-turns',
         NotificationTypes::SCHEDULED_REPORT => 'premier:deliver-scheduled-reports',
     ];
 

@@ -9,7 +9,9 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -58,8 +60,10 @@ use Carbon\CarbonImmutable;
  * figure to some readers and not others, the card says how long the stock will last and against
  * what, and the linked report shows the money to whoever may see it.
  */
-final class ExcessInventory implements Detector
+final class ExcessInventory implements AnswersNobody, Detector
 {
+    use HasLimits;
+
     /** Cover measured. */
     private const MEASURED = 'measured';
 
@@ -89,12 +93,17 @@ final class ExcessInventory implements Detector
         return 'excess_inventory';
     }
 
+    public function alsoNeeds(Insight $found): array
+    {
+        return [Permissions::SALES_VIEW];
+    }
+
     public function permission(): ?string
     {
         return Permissions::INVENTORY_VIEW;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $candidates = $this->fullestShelves($context, $user);
 
@@ -384,17 +393,17 @@ final class ExcessInventory implements Detector
      *
      * @return list<int>
      */
-    private function fullestShelves(MetricContext $context, User $user): array
+    private function fullestShelves(MetricContext $context, ?User $user): array
     {
         $result = $this->engine->run(
-            AnalyticsQuery::fromArray([
+            AnalyticsQuery::asked([
                 'metrics' => ['stock_quantity'],
                 'dimensions' => ['product'],
                 'sort' => 'stock_quantity',
                 'direction' => 'desc',
                 'limit' => self::CANDIDATES,
                 'totals' => false,
-            ], $user, $context->range),
+            ], $user, $context),
             $context,
         );
 

@@ -14,6 +14,8 @@ return [
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
         'strategy' => [
+            'guardian' => ['settings' => 'كيف يراقب الحارس'],
+            'incident' => ['acts' => 'ما يمكن فعله حيالها'],
             'knowledge' => ['imports' => 'جداول الشركة وأوراقها'],
             'sources' => ['sites' => 'المواقع التي قُرئت'],
             'plan' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها', 'approve' => 'البت في الخطط', 'words' => 'صياغة الخطط بنموذج لغوي'],

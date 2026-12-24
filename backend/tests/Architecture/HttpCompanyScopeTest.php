@@ -243,6 +243,9 @@ final class HttpCompanyScopeTest extends TestCase
             'Domain/Strategy/Figures/CompanyFigures.php',
             // Gives that work, and whoever is told of a change, the companies of the one legal entity it is about, and hands back no figure.
             'Domain/Strategy/Center/InsideOneCompany.php',
+            // Asks the detectors for that work, over the companies of the one legal entity its turn is for. Each
+            // finding is kept with every permission its figures cost, and is read only by whoever holds them all.
+            'Domain/Strategy/Guard/LookEngine.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');
