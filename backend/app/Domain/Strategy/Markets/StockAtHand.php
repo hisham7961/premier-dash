@@ -31,73 +31,97 @@ final readonly class StockAtHand
     /** Offers looked at in one answer. */
     public const MOST = 12;
 
+    private const READ_FROM = [FactSource::INVENTORY, FactSource::SALES_LINES, FactSource::PURCHASE_LINES];
+
     public function __construct(private CompanyFigures $figures) {}
 
     /**
      * @param  list<OfferAtHand>  $offers
-     * @return list<array{offer: array<string, mixed>, why: Metric|null, books: list<array<string, mixed>>}>
+     * @return list<array{offer: array<string, mixed>, why: Metric|null, looked_at: int, in_all: int, books: list<array<string, mixed>>}> `looked_at` of the products `in_all` that the profile names for it
      */
     public function of(Knowledge $who, array $offers): array
     {
-        $ids = array_slice(array_values(array_unique(array_merge(...array_map(static fn (OfferAtHand $one): array => $one->productIds(), $offers)))), 0, ReorderEngine::MAX_PRODUCTS);
+        $all = array_values(array_unique(array_merge(...array_map(static fn (OfferAtHand $one): array => $one->productIds(), $offers))));
+        $ids = array_slice($all, 0, ReorderEngine::MAX_PRODUCTS);
         $shelves = $ids === [] ? null : $this->figures->shelvesOfEach($who->company, $ids);
 
-        return array_map(static function (OfferAtHand $offer) use ($shelves): array {
-            $books = [];
+        return array_map(static function (OfferAtHand $offer) use ($ids, $shelves): array {
+            [$books, $named] = [[], array_values(array_unique($offer->productIds()))];
+            $looked = array_values(array_intersect($named, $ids));
 
             foreach ($shelves['each'] ?? [] as $one) {
-                $its = array_values(array_intersect_key($one['products'], array_flip($offer->productIds())));
+                $its = array_values(array_intersect_key($one['products'], array_flip($looked)));
 
                 if ($its !== []) {
                     $books[] = [
                         'company_id' => $one['company_id'], 'name' => $one['name'], 'read_at' => ($one['sources'][FactSource::INVENTORY] ?? null)?->lastRead?->toIso8601String(),
-                        'products' => array_map(static fn (ReorderRecommendation $its): array => self::shelf($its, $one['sources']), $its),
+                        'sources' => array_map(static fn (string $source): array => [
+                            'source' => $source, 'name' => Said::of('strategy_markets.stock.sources.'.$source), 'is_old' => self::isOld($one['sources'][$source] ?? null),
+                            'read_at' => ($one['sources'][$source] ?? null)?->lastRead?->toIso8601String(),
+                        ], self::READ_FROM),
+                        'products' => array_map(static fn (ReorderRecommendation $its): array => self::shelf($its, $one['sources'], in_array($its->productId, $shelves['counted'], true)), $its),
                     ];
                 }
             }
 
             return ['offer' => $offer->told(), 'why' => match (true) {
                 $books !== [] => null,
-                $offer->productIds() !== [] && $shelves['why'] !== null => $shelves['why'],
+                $looked !== [] && $shelves['why'] !== null => $shelves['why'],
+                $looked === [] && $named !== [] => self::unknown(Unavailable::DATA_NOT_AVAILABLE, Said::of('strategy_markets.stock.not_looked_at', ['most' => ReorderEngine::MAX_PRODUCTS])),
                 default => self::unknown(Unavailable::DATA_NOT_AVAILABLE, Said::of('strategy_markets.stock.in_no_book')),
-            }, 'books' => $books];
+            }, 'looked_at' => count($looked), 'in_all' => count($named), 'books' => $books];
         }, $offers);
+    }
+
+    /** Read once, and not lately: what it said then is told with its day, and not as today's. */
+    private static function isOld(?SourceStanding $of): bool
+    {
+        return $of !== null && $of->lastRead !== null && in_array($of->state, [SourceStanding::FAILED, SourceStanding::STALE], true);
     }
 
     /**
      * @param  array<string, SourceStanding>  $sources
      * @return array<string, mixed>
      */
-    private static function shelf(ReorderRecommendation $one, array $sources): array
+    private static function shelf(ReorderRecommendation $one, array $sources, bool $isCounted): array
     {
-        $isRead = static fn (string $source): bool => isset($sources[$source]) && ! in_array($sources[$source]->state, [SourceStanding::NEVER, SourceStanding::ARRIVING], true);
+        $isRead = static fn (string $source): bool => ($sources[$source] ?? null)?->state === SourceStanding::READ || self::isOld($sources[$source] ?? null);
         $never = static fn (string $source): Metric => self::unknown(Unavailable::NEVER_SYNCED, Said::of('strategy_markets.stock.never_read.'.$source));
         [$shelf, $sales, $buying] = [$isRead(FactSource::INVENTORY), $isRead(FactSource::SALES_LINES), $isRead(FactSource::PURCHASE_LINES)];
+        // What each figure owes to a source that was not read lately.
+        $old = static fn (string ...$from): array => array_values(array_map(
+            static fn (string $source): Said => Said::of('strategy_markets.stock.last_read.'.$source, ['day' => $sources[$source]->lastRead->setTimezone(BusinessTime::zone())->toDateString()]),
+            array_filter($from, static fn (string $source): bool => self::isOld($sources[$source] ?? null)),
+        ));
+        $told = static fn (BigDecimal $value, string $source): Metric => $old($source) === [] ? Metric::ok($value) : self::estimated($value, $old($source));
         [$at, $demand, $free] = [$one->position, $one->demand, $one->position->free()];
         $unlike = $at->convertible ? null : Metric::missing(Unavailable::UNITS_DO_NOT_CONVERT, (string) $at->reason, (string) $at->reasonAr);
+        $uncounted = $isCounted ? null : self::unknown(Unavailable::DATA_NOT_AVAILABLE, Said::of('strategy_markets.stock.not_counted'));
         $quiet = $demand->isQuiet() ? self::unknown(Unavailable::NO_ACTIVITY, Said::of('strategy_markets.stock.nothing_sold')) : null;
         $pace = $unlike ?? match (true) {
             ! $sales => $never(FactSource::SALES_LINES),
             ! $demand->available => Metric::missing(Unavailable::INSUFFICIENT_HISTORY, (string) $demand->reason, (string) $demand->reasonAr),
             default => $quiet,
         };
-        $lasts = $shelf ? $pace : $never(FactSource::INVENTORY);
+        $onHand = $uncounted ?? $unlike ?? ($shelf ? $told($at->onHand, FactSource::INVENTORY) : $never(FactSource::INVENTORY));
+        $lasts = $uncounted ?? ($shelf ? $pace : $never(FactSource::INVENTORY));
         $today = CarbonImmutable::now(BusinessTime::zone());
         $days = $lasts !== null ? null : $demand->daysToConsume($free, $today);
         $elsewhere = $lasts ?? ($one->reorderPoint === null ? Metric::missing(Unavailable::DATA_NOT_AVAILABLE, (string) $one->reason, (string) $one->reasonAr) : null);
 
         return [
             'product_id' => $one->productId, 'name' => $one->productName, 'unit' => $at->unit,
-            'on_hand' => $unlike ?? ($shelf ? Metric::ok($at->onHand) : $never(FactSource::INVENTORY)),
-            'promised' => $unlike ?? ($sales ? Metric::ok($at->outstandingDemand) : $never(FactSource::SALES_LINES)),
-            'on_the_way' => $unlike ?? ($buying ? Metric::ok($at->incoming) : $never(FactSource::PURCHASE_LINES)),
+            'on_hand' => $onHand,
+            'promised' => $unlike ?? ($sales ? $told($at->outstandingDemand, FactSource::SALES_LINES) : $never(FactSource::SALES_LINES)),
+            'on_the_way' => $unlike ?? ($buying ? $told($at->incoming, FactSource::PURCHASE_LINES) : $never(FactSource::PURCHASE_LINES)),
             'next_arrives_on' => $buying && $unlike === null ? $at->nextIncomingDate : null,
             'lasts_days' => $lasts ?? ($days === null
                 ? self::unknown(Unavailable::DATA_NOT_AVAILABLE, Said::of('strategy_markets.stock.longer_than_told'))
-                : self::estimated($days, Said::of('strategy_markets.stock.by_the_pace'))),
+                : self::estimated($days, [Said::of('strategy_markets.stock.by_the_pace'), ...$old(FactSource::INVENTORY, FactSource::SALES_LINES)])),
             'runs_out_on' => $days === null ? null : $today->addDays($days)->toDateString(),
             'elsewhere' => $elsewhere ?? self::range(
-                $free->minus($one->reorderPoint), $free->plus($buying ? $at->incoming : 0)->minus($one->demandOverCover), Said::of('strategy_markets.stock.by_what_home_needs'),
+                $free->minus($one->reorderPoint), $free->plus($buying ? $at->incoming : 0)->minus($one->demandOverCover),
+                [Said::of('strategy_markets.stock.by_what_home_needs'), ...$old(...self::READ_FROM)],
             ),
             'supposes' => $elsewhere !== null ? [] : self::supposes($one, $buying),
         ];
@@ -119,17 +143,28 @@ final readonly class StockAtHand
         ]));
     }
 
-    /** Whole pieces that can go: a part of one cannot, and none is no less than none. */
-    private static function range(BigDecimal $low, BigDecimal $high, Said $basis): Metric
+    /**
+     * Whole pieces that can go: a part of one cannot, and none is no less than none.
+     *
+     * @param  list<Said>  $basis
+     */
+    private static function range(BigDecimal $low, BigDecimal $high, array $basis): Metric
     {
         $least = static fn (BigDecimal $one): BigDecimal => $one->isNegative() ? BigDecimal::zero() : $one->toScale(0, RoundingMode::Down);
 
-        return Metric::range($least($low), $least($high), $basis->in('en'), basisAr: $basis->in('ar'));
+        return Metric::range($least($low), $least($high), self::all($basis, 'en'), basisAr: self::all($basis, 'ar'));
     }
 
-    private static function estimated(int $value, Said $basis): Metric
+    /** @param  list<Said>  $basis */
+    private static function estimated(BigDecimal|int $value, array $basis): Metric
     {
-        return Metric::estimated($value, $basis->in('en'), basisAr: $basis->in('ar'));
+        return Metric::estimated($value, self::all($basis, 'en'), basisAr: self::all($basis, 'ar'));
+    }
+
+    /** @param  list<Said>  $said */
+    private static function all(array $said, string $language): string
+    {
+        return implode(' ', array_map(static fn (Said $one): string => $one->in($language), $said));
     }
 
     private static function unknown(string $reason, Said $why): Metric

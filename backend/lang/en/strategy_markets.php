@@ -120,6 +120,18 @@ return [
     ],
     'stock' => [
         'in_no_book' => 'The profile does not say which product of the books this is, so nobody can say what the warehouse holds of it.',
+        'not_looked_at' => 'So many products were asked about at once that this offer was not reached: at most :most are looked at together. Ask about it alone.',
+        'not_counted' => 'Odoo does not count the stock of this product, so there is no figure of it.',
+        'sources' => [
+            'inventory' => 'Stock',
+            'sales_lines' => 'Sales orders',
+            'purchase_lines' => 'Purchase orders',
+        ],
+        'last_read' => [
+            'inventory' => 'The stock was last read on :day.',
+            'sales_lines' => 'The sales orders were last read on :day.',
+            'purchase_lines' => 'The purchase orders were last read on :day.',
+        ],
         'nothing_sold' => 'None of it was sold lately, so nobody can say how long it lasts or how much home needs.',
         'longer_than_told' => 'It lasts longer than anybody can tell from what is sold now.',
         'by_the_pace' => 'At the pace expected from the orders so far.',

@@ -136,7 +136,9 @@ export default {
         onTheWay: 'On the way',
         arrives: 'Next due on {day}',
         supposes: 'What this supposes',
-        readAt: 'Stock read from Odoo on {at}.',
+        readAt: '{source}: read from Odoo on {at}.',
+        lastReadAt: '{source}: last read on {at}, not lately. Figures from it are of that day.',
+        lookedAt: '{looked} of the {all} products of this offer were looked at. The others are not told here.',
     },
     ranking: {
         market: 'Market',

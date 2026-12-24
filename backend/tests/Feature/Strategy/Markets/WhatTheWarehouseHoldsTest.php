@@ -116,6 +116,60 @@ final class WhatTheWarehouseHoldsTest extends TestCase
     }
 
     #[Test]
+    public function what_rests_on_a_reading_that_is_not_of_late_names_its_day_and_is_no_plain_figure(): void
+    {
+        DB::table('sync_checkpoints')->where('step_key', '!=', 'quants')->update(['last_success_at' => '2027-02-15 09:00:00', 'consecutive_failures' => 50]);
+
+        $book = $this->stock()['books'][0];
+        $its = $book['products'][0];
+
+        $this->assertSame(['inventory' => false, 'sales_lines' => true, 'purchase_lines' => true], array_column($book['sources'], 'is_old', 'source'));
+        $this->assertSame('2027-02-15T09:00:00+00:00', array_column($book['sources'], 'read_at', 'source')['sales_lines']);
+        $this->assertSame(['ok', 'estimated', 'estimated', 'estimated', 'range'], array_map(static fn (string $one): string => $its[$one]['state'], ['on_hand', 'promised', 'on_the_way', 'lasts_days', 'elsewhere']));
+        $this->assertSame('The sales orders were last read on 2027-02-15.', $its['promised']['basis']);
+        $this->assertStringEndsWith('The sales orders were last read on 2027-02-15.', $its['lasts_days']['basis']);
+        $this->assertStringEndsWith('The sales orders were last read on 2027-02-15. The purchase orders were last read on 2027-02-15.', $its['elsewhere']['basis']);
+    }
+
+    #[Test]
+    public function what_odoo_does_not_count_has_no_figure_on_hand_no_days_and_nothing_that_could_go(): void
+    {
+        DB::table('inventory_balances')->delete();
+
+        foreach ([['service', false], ['consu', false]] as [$type, $isStorable]) {
+            DB::table('products')->update(['product_type' => $type, 'is_storable' => $isStorable]);
+            $its = $this->stock()['books'][0]['products'][0];
+            $this->assertSame(['unavailable', 'unavailable', 'unavailable', null, '50'], [$its['on_hand']['state'], $its['lasts_days']['state'], $its['elsewhere']['state'], $its['runs_out_on'], self::told($its['promised'])]);
+            $this->assertStringContainsString('does not count', $its['on_hand']['detail']);
+        }
+
+        // What is counted and has no line stands at nought.
+        DB::table('products')->update(['is_storable' => true]);
+        $this->assertSame('0', self::told($this->stock()['books'][0]['products'][0]['on_hand']));
+    }
+
+    #[Test]
+    public function an_offer_says_how_many_of_its_products_were_looked_at_and_one_that_was_not_reached_says_so(): void
+    {
+        $many = array_map(function (int $one): int {
+            $this->mirror('ours')->product('Kind '.$one, odooId: 8000 + $one);
+
+            return (int) DB::table('products')->where('odoo_id', 8000 + $one)->value('id');
+        }, range(1, 105));
+        $this->weAre($this->ours, offers: [
+            'offer:range' => ['name' => 'Range', 'kind' => 'product', 'product_ids' => $many],
+            'offer:cream' => ['name' => 'Rose cream', 'kind' => 'product', 'product_ids' => [$this->cream]],
+        ]);
+
+        [$range, $cream] = $this->say('GET', "markets/{$this->market}/stock?offers[]=offer:range&offers[]=offer:cream")->assertOk()->json('data');
+
+        $this->assertSame([100, 105, 100], [$range['looked_at'], $range['in_all'], count($range['books'][0]['products'])]);
+        $this->assertSame([0, 1, []], [$cream['looked_at'], $cream['in_all'], $cream['books']]);
+        $this->assertStringContainsString('at most 100', $cream['why']['detail']);
+        $this->assertSame([1, 1], [$this->stock()['looked_at'], $this->stock()['in_all']]);
+    }
+
+    #[Test]
     public function a_product_of_one_account_is_told_for_that_account_alone(): void
     {
         $gulf = $this->productCalled('gulf', 'Rose cream');

@@ -17,7 +17,7 @@ class StrategyCompany extends Model
 
     protected function casts(): array
     {
-        return ['is_on' => 'boolean', 'is_paused' => 'boolean', 'turned_at' => 'immutable_datetime', 'paused_at' => 'immutable_datetime', 'paused_until' => 'immutable_datetime', 'is_stopped' => 'boolean'];
+        return ['is_on' => 'boolean', 'is_paused' => 'boolean', 'turned_at' => 'immutable_datetime', 'paused_at' => 'immutable_datetime', 'paused_until' => 'immutable_datetime', 'is_stopped' => 'boolean', 'pause_before_the_stop' => 'array'];
     }
 
     /** Nothing is done unasked for. A pause that has a day ends with it, whether or not anybody took it off. */

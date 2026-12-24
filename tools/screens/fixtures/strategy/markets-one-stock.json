@@ -1,75 +1,109 @@
 {
-    "data": [
+  "data": [
+    {
+      "offer": {
+        "key": "offer:cream",
+        "name": "Rose cream",
+        "name_ar": "كريم الورد",
+        "kind": "product"
+      },
+      "why": null,
+      "books": [
         {
-            "offer": {
-                "key": "offer:cream",
-                "name": "Rose cream",
-                "name_ar": "كريم الورد",
-                "kind": "product"
-            },
-            "why": null,
-            "books": [
+          "company_id": 1,
+          "name": "First Trading",
+          "read_at": "2027-06-15T05:50:00+00:00",
+          "products": [
+            {
+              "product_id": 11,
+              "name": "Rose cream",
+              "unit": "Units",
+              "on_hand": {
+                "state": "ok",
+                "value": "500"
+              },
+              "promised": {
+                "state": "ok",
+                "value": "50"
+              },
+              "on_the_way": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "never_synced",
+                "detail": "The purchase orders of this company have not been read from Odoo yet.",
+                "detail_ar": "لم تُقرأ طلبات شراء هذه الشركة من أودو بعد."
+              },
+              "next_arrives_on": null,
+              "lasts_days": {
+                "state": "estimated",
+                "value": 46,
+                "basis": "At the pace expected from the orders so far.",
+                "basis_ar": "بالوتيرة المتوقعة من الطلبات حتى الآن."
+              },
+              "runs_out_on": "2027-07-31",
+              "elsewhere": {
+                "state": "range",
+                "value": null,
+                "low": "350",
+                "high": "430",
+                "basis": "What is left once home is covered until new goods arrive.",
+                "basis_ar": "ما يبقى بعد تغطية السوق المحلي حتى تصل بضاعة جديدة."
+              },
+              "supposes": [
                 {
-                    "company_id": 1,
-                    "name": "First Trading",
-                    "read_at": "2027-06-15T05:50:00+00:00",
-                    "products": [
-                        {
-                            "product_id": 11,
-                            "name": "Rose cream",
-                            "unit": "Units",
-                            "on_hand": {
-                                "state": "ok",
-                                "value": "500"
-                            },
-                            "promised": {
-                                "state": "ok",
-                                "value": "50"
-                            },
-                            "on_the_way": {
-                                "state": "unavailable",
-                                "value": null,
-                                "reason": "never_synced",
-                                "detail": "The purchase orders of this company have not been read from Odoo yet.",
-                                "detail_ar": "لم تُقرأ طلبات شراء هذه الشركة من أودو بعد."
-                            },
-                            "next_arrives_on": null,
-                            "lasts_days": {
-                                "state": "estimated",
-                                "value": 46,
-                                "basis": "At the pace expected from the orders so far.",
-                                "basis_ar": "بالوتيرة المتوقعة من الطلبات حتى الآن."
-                            },
-                            "runs_out_on": "2027-07-31",
-                            "elsewhere": {
-                                "state": "range",
-                                "value": null,
-                                "low": "350",
-                                "high": "430",
-                                "basis": "What is left once home is covered until new goods arrive.",
-                                "basis_ar": "ما يبقى بعد تغطية السوق المحلي حتى تصل بضاعة جديدة."
-                            },
-                            "supposes": [
-                                {
-                                    "key": "strategy_markets.stock.supposes.pace",
-                                    "text": "About 10 Units a day are sold, as expected from the orders of the last 24 months.",
-                                    "text_ar": "يُباع نحو 10 وحدات في اليوم، بحسب المتوقع من طلبات آخر 24 شهرًا."
-                                },
-                                {
-                                    "key": "strategy_markets.stock.supposes.home",
-                                    "text": "Home takes 100 Units in the 10 days until new goods can be there.",
-                                    "text_ar": "يأخذ السوق المحلي 100 وحدة خلال 10 أيام إلى أن تصل بضاعة جديدة."
-                                },
-                                {
-                                    "key": "strategy_markets.stock.supposes.way_unknown",
-                                    "text": "Nobody can say what is on the way, so neither figure counts it.",
-                                    "text_ar": "لا يُعرف ما هو في الطريق، فلا يحسبه أي من الرقمين."
-                                }
-                            ]
-                        }
-                    ]
+                  "key": "strategy_markets.stock.supposes.pace",
+                  "text": "About 10 Units a day are sold, as expected from the orders of the last 24 months.",
+                  "text_ar": "يُباع نحو 10 وحدات في اليوم، بحسب المتوقع من طلبات آخر 24 شهرًا."
+                },
+                {
+                  "key": "strategy_markets.stock.supposes.home",
+                  "text": "Home takes 100 Units in the 10 days until new goods can be there.",
+                  "text_ar": "يأخذ السوق المحلي 100 وحدة خلال 10 أيام إلى أن تصل بضاعة جديدة."
+                },
+                {
+                  "key": "strategy_markets.stock.supposes.way_unknown",
+                  "text": "Nobody can say what is on the way, so neither figure counts it.",
+                  "text_ar": "لا يُعرف ما هو في الطريق، فلا يحسبه أي من الرقمين."
                 }
-            ]
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "source": "inventory",
+              "name": {
+                "key": "strategy_markets.stock.sources.inventory",
+                "text": "Stock",
+                "text_ar": "المخزون"
+              },
+              "is_old": false,
+              "read_at": "2027-06-15T05:50:00+00:00"
+            },
+            {
+              "source": "sales_lines",
+              "name": {
+                "key": "strategy_markets.stock.sources.sales_lines",
+                "text": "Sales orders",
+                "text_ar": "طلبات المبيعات"
+              },
+              "is_old": false,
+              "read_at": "2027-06-15T05:50:00+00:00"
+            },
+            {
+              "source": "purchase_lines",
+              "name": {
+                "key": "strategy_markets.stock.sources.purchase_lines",
+                "text": "Purchase orders",
+                "text_ar": "طلبات الشراء"
+              },
+              "is_old": false,
+              "read_at": null
+            }
+          ]
         }
-    ]
+      ],
+      "looked_at": 1,
+      "in_all": 1
+    }
+  ]
 }

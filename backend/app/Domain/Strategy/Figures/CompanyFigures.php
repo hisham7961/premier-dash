@@ -30,6 +30,7 @@ use App\Domain\Intelligence\Insights\Watch\SourceStanding;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
+use App\Domain\Intelligence\Reorder\KeptOnAShelf;
 use App\Domain\Intelligence\Reorder\ReorderEngine;
 use App\Domain\Intelligence\Reorder\ReorderRecommendation;
 use App\Domain\Strategy\Center\CompaniesInReach;
@@ -173,10 +174,11 @@ final readonly class CompanyFigures
 
     /**
      * What the shelves hold of a few products and how long it lasts, for each company in Odoo by itself, as the
-     * engine that plans what to buy says it. `why` instead where nothing of it may or can be read.
+     * engine that plans what to buy says it. `why` instead where nothing of it may or can be read, and `counted` are
+     * those whose stock Odoo keeps at all: of the others an empty shelf says nothing.
      *
      * @param  list<int>  $productIds
-     * @return array{why: Metric|null, each: list<array{company_id: int, name: string, sources: array<string, SourceStanding>, products: array<int, ReorderRecommendation>}>}
+     * @return array{why: Metric|null, counted: list<int>, each: list<array{company_id: int, name: string, sources: array<string, SourceStanding>, products: array<int, ReorderRecommendation>}>}
      */
     public function shelvesOfEach(LegalEntity $company, array $productIds): array
     {
@@ -185,13 +187,13 @@ final readonly class CompanyFigures
             ?? ($books->inOdoo === [] ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : null);
 
         if ($why !== null) {
-            return ['why' => $why, 'each' => []];
+            return ['why' => $why, 'counted' => [], 'each' => []];
         }
 
         $today = CarbonImmutable::now(BusinessTime::zone());
         $theirs = ReorderEngine::productsOfEach($productIds, $books->companyIds());
 
-        return ['why' => null, 'each' => array_map(fn (array $one): array => [
+        return ['why' => null, 'counted' => KeptOnAShelf::among($productIds), 'each' => array_map(fn (array $one): array => [
             'company_id' => $one['company_id'], 'name' => $one['name'],
             'sources' => $this->sources->of([FactSource::INVENTORY, FactSource::SALES_LINES, FactSource::PURCHASE_LINES], [$one['company_id']]),
             'products' => $theirs[$one['company_id']] === [] ? [] : $this->over([$one['company_id']], $one['currency'], DateRange::of($today, $today),

@@ -136,7 +136,9 @@ export default {
         onTheWay: 'في الطريق',
         arrives: 'أقرب وصول في {day}',
         supposes: 'ما يفترضه هذا الرقم',
-        readAt: 'قُرئ المخزون من أودو في {at}.',
+        readAt: '{source}: آخر قراءة من أودو في {at}.',
+        lastReadAt: '{source}: لم تُحدَّث منذ {at}. الأرقام المبنية عليها تعود إلى ذلك اليوم.',
+        lookedAt: 'نُظر في {looked} من منتجات هذا العرض البالغة {all}. الباقي غير مذكور هنا.',
     },
     ranking: {
         market: 'السوق',
