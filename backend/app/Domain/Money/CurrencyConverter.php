@@ -246,7 +246,8 @@ final class CurrencyConverter implements ExchangeRates
             $step === null => null,
             // Nearly every amount meets the rate of its own day, and there is nothing to count then.
             $step[1] === $date->toDateString() => 0,
-            default => (int) CarbonImmutable::parse($step[1])->startOfDay()->diffInDays($date),
+            // Between two days of the calendar, wherever the clock stands that the day was asked by.
+            default => (int) CarbonImmutable::parse($step[1])->startOfDay()->diffInDays(CarbonImmutable::parse($date->toDateString())),
         };
     }
 

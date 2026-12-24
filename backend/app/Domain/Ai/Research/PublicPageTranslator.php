@@ -14,6 +14,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Routing\Router;
 use App\Domain\Research\Languages\Translates;
 use App\Domain\Research\Languages\Translations;
+use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Search\SearchWhy;
 use App\Models\User;
 
@@ -24,6 +25,7 @@ final class PublicPageTranslator implements Translates
         private readonly AiChat $chat,
         private readonly Router $router,
         private readonly BudgetKeeper $budgets,
+        private readonly ResearchPauses $pauses,
     ) {}
 
     public function lines(array $lines, ?string $from, string $to, User $payer): array|string
@@ -37,6 +39,10 @@ final class PublicPageTranslator implements Translates
 
             if ($choice === null || $choice->isMock()) {
                 return Translations::NO_MODEL;
+            }
+
+            if ($this->pauses->stopsEverything()) {
+                return SearchWhy::STANDS_STILL;
             }
 
             // Research costs nothing without a budget that somebody set.

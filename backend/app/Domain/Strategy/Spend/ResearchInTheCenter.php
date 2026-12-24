@@ -7,8 +7,8 @@ namespace App\Domain\Strategy\Spend;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Research\Allowance;
+use App\Domain\Research\Limits\BudgetsInForce;
 use App\Domain\Research\Limits\Consumption;
-use App\Domain\Research\Limits\ResearchBudgets;
 use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Limits\Unit;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
@@ -31,7 +31,7 @@ final readonly class ResearchInTheCenter implements SaysWhatWaits, TellsTheTower
 
     public function __construct(
         private Consumption $consumption,
-        private ResearchBudgets $budgets,
+        private BudgetsInForce $budgets,
         private ResearchPauses $pauses,
         private EntityClock $clock,
     ) {}
@@ -44,10 +44,10 @@ final readonly class ResearchInTheCenter implements SaysWhatWaits, TellsTheTower
 
         $company = $ask->who->company;
         $today = $this->clock->today($company);
-        $whole = $this->budgets->inForce((int) $company->id)->filter(static fn (ResearchBudget $one): bool => $one->isForAllOfIt());
+        $whole = $this->budgets->of((int) $company->id)->filter(static fn (ResearchBudget $one): bool => $one->isForAllOfIt());
         $most = $this->consumption->boundsOf(Allowance::PAGES, $whole)[0]['windows'][Unit::MONTH];
         $taken = Consumption::sumOf($this->consumption->rowsOf((int) $company->id, Allowance::PAGES, $today), null, Unit::MONTH);
-        $stopped = $this->pauses->everywhere() !== null || ResearchPause::query()->where('legal_entity_id', $company->id)->whereNull('resumed_at')->exists();
+        $stopped = $this->pauses->everywhere() !== null || $this->pauses->open((int) $company->id)->whereNull('provider')->exists();
 
         [$state, $said] = match (true) {
             $stopped => [TowerCard::WATCH, 'stands_still'],
@@ -72,13 +72,13 @@ final readonly class ResearchInTheCenter implements SaysWhatWaits, TellsTheTower
         $mayDecide = $reader->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH);
         $asked = ResearchBudget::query()->where('legal_entity_id', $company->id)->where('state', ResearchBudget::WAITING)->with('approval')->orderBy('id')->get()
             ->map(fn (ResearchBudget $one): Waiting => new Waiting(
-                'spend.budget', (int) $one->id, Said::of('strategy_spend.waits.budget', ['work' => self::work($one->module)]),
+                'spend.budget', (int) $one->id, Said::of('strategy_spend.waits.budget', ['work' => self::work($one)]),
                 Severity::MEDIUM, $this->dayOf($company, $one->created_at), self::PAGE, $one->approval?->expires_at === null ? null : $this->dayOf($company, $one->approval->expires_at),
                 $mayDecide && ($reader->is_owner || (int) $one->asked_by !== (int) $reader->id),
             ));
-        $stopped = ResearchPause::query()->where('legal_entity_id', $company->id)->whereNull('resumed_at')->where('cause', ResearchPause::ASKS)->orderBy('id')->get()
+        $stopped = $this->pauses->open((int) $company->id)->where('cause', ResearchPause::ASKS)->orderBy('id')->get()
             ->map(fn (ResearchPause $one): Waiting => new Waiting(
-                'spend.used_up', (int) $one->id, Said::of('strategy_spend.waits.used_up', ['work' => self::work($one->module)]),
+                'spend.used_up', (int) $one->id, Said::of('strategy_spend.waits.used_up', ['work' => self::work($one)]),
                 Severity::HIGH, $this->dayOf($company, $one->paused_at), self::PAGE, isTheirs: $mayDecide,
             ));
 
@@ -86,11 +86,9 @@ final readonly class ResearchInTheCenter implements SaysWhatWaits, TellsTheTower
     }
 
     /** @return array{en: string, ar: string} */
-    private static function work(?string $module): array
+    private static function work(ResearchBudget|ResearchPause $one): array
     {
-        $key = $module === null ? 'strategy_spend.all_research' : 'strategy_spend.modules.'.$module;
-
-        return ['en' => (string) __($key, locale: 'en'), 'ar' => (string) __($key, locale: 'ar')];
+        return ['en' => BudgetDesk::workOf($one, 'en'), 'ar' => BudgetDesk::workOf($one, 'ar')];
     }
 
     private function dayOf(LegalEntity $company, \DateTimeInterface $at): string

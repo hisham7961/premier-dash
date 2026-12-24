@@ -8,7 +8,7 @@ never changed: another one is the next version.
 |---|---|
 | What a company may take and pay for its research, one row for each version, with who asked and who decided | `research_budgets` |
 | What was taken of pages, bytes, seconds, rendered pages and searches, by day, run, kind of work and watchlist, and how often a kept copy answered or a page refused | `research_usage` |
-| What stands still for a company, since when and why: somebody stopped it, or a budget is used up | `research_pauses` |
+| What stands still for a company, since when and why: somebody stopped it, or a budget is used up, and then the kind of work, the watchlist or the paid source it is for | `research_pauses` |
 | What several companies may take together in a month, and which they are | `research_ceilings`, `research_ceiling_companies` |
 
 The limits of free reading for every company and the pause of all of it are settings and no tables. The amounts

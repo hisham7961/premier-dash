@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Research\Allowance;
 use App\Domain\Research\BoundedAllowance;
 use App\Domain\Research\Languages\Translations;
+use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Observation;
 use App\Domain\Research\Observations;
 use App\Domain\Research\Search\AdapterDesk;
@@ -19,6 +20,7 @@ use App\Domain\Research\WebSearch;
 use App\Models\AiSpend;
 use App\Models\ResearchAdapter;
 use App\Models\ResearchPageVersion;
+use App\Models\ResearchPause;
 use App\Models\ResearchTranslation;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -123,6 +125,16 @@ final class ModelsInResearchTest extends TestCase
         $this->withAModel()->update(['is_enabled' => false]);
         self::assertSame(SearchWhy::NO_BUDGET, app(Translations::class)->make($version, 'ar', $this->payer));
         self::assertSame(0, ResearchTranslation::query()->count());
+    }
+
+    #[Test]
+    public function nothing_is_translated_while_all_research_stands_still(): void
+    {
+        $version = $this->aFeedInEnglish();
+        $this->withAModel();
+        app(ResearchPauses::class)->everywhereIs(ResearchPause::RESEARCH, $this->payer, 'A look at it');
+
+        self::assertSame(SearchWhy::STANDS_STILL, app(Translations::class)->make($version, 'ar', $this->payer));
     }
 
     private function aFeedInEnglish(): ResearchPageVersion
