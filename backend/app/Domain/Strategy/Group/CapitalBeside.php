@@ -40,19 +40,15 @@ final readonly class CapitalBeside
     /**
      * @param  Collection<int, StrategyCapitalOption>  $options  read by the reader
      * @param  array<string, string>|null  $weights
+     * @param  list<int>|null  $over  the companies whose ties count, and every one the reader may know of where none are named
      * @return array{rows: list<array<string, mixed>>, ties: Collection<int, StrategyCapitalTie>, outside: array<int, array<string, mixed>>, may_be: list<array<string, mixed>>, taken: Metric, spread: array<string, list<array<string, mixed>>>, needs: list<string>}
      */
-    public function weigh(Collection $options, User $reader, string $currency, ?Money $available, CarbonImmutable $ratesOn, ?array $weights = null): array
+    public function weigh(Collection $options, User $reader, string $currency, ?Money $available, CarbonImmutable $ratesOn, ?array $weights = null, ?array $over = null): array
     {
         $options = $options->keyBy('id');
         $ids = $options->keys()->map(intval(...))->all();
-        [$ties, $outside] = $this->ties($ids, $reader);
-        $ahead = static fn (int $id): array => $ties->filter(static fn (StrategyCapitalTie $one): bool => $one->kind === StrategyCapitalTie::DEPENDS_ON && (int) $one->option_id === $id)
-            // What went ahead is there already, and nothing waits for it any more.
-            ->reject(static fn (StrategyCapitalTie $one): bool => $one->other_state === StrategyCapitalOption::WENT_AHEAD)
-            ->map(static fn (StrategyCapitalTie $one): int => (int) $one->other_option_id)->values()->all();
-        $beside = static fn (int $id, array $kinds): array => $ties->filter(static fn (StrategyCapitalTie $one): bool => in_array($one->kind, $kinds, true) && in_array($id, [(int) $one->option_id, (int) $one->other_option_id], true))
-            ->map(static fn (StrategyCapitalTie $one): int => (int) $one->option_id === $id ? (int) $one->other_option_id : (int) $one->option_id)->values()->all();
+        // Nobody is told of a company they may not know of, not even as of one that is missing.
+        $tied = $this->entities->runOverThese($reader, $over ?? $this->allOfTheirs($reader), static fn (): TiesOfOptions => TiesOfOptions::around($ids));
         $in = $law = $scores = $asks = [];
 
         foreach ($options as $id => $option) {
@@ -61,16 +57,19 @@ final readonly class CapitalBeside
             $scores[$id] = CapitalScore::of($option, $in[$id], $law[$id], $weights);
             $asks[] = new CapitalAsk(
                 $id, $in[$id]->need, $in[$id]->most, CompanyAuthority::companiesBehind((int) $option->legal_entity_id)[0] ?? null, $scores[$id]->value, $in[$id]->beginsIn($option),
-                $ahead($id), $beside($id, [StrategyCapitalTie::CONFLICTS, StrategyCapitalTie::INSTEAD]), $beside($id, [StrategyCapitalTie::SAME]), $law[$id] instanceof LegalStanding && $law[$id]->state === LegalStanding::BLOCKED,
+                $tied->before($id), $tied->against($id), $tied->twins($id), $law[$id] instanceof LegalStanding && $law[$id]->state === LegalStanding::BLOCKED,
             );
         }
 
-        $laid = $this->order->lay($asks, $currency, $available, $ratesOn);
+        $laid = $this->order->lay($asks, $currency, $available, $ratesOn, $tied->thatWentAhead());
         $fit = array_values(array_filter($laid, static fn (LaidCapital $one): bool => $one->state === LaidCapital::FITS));
 
         return [
             'rows' => array_map(static fn (LaidCapital $one): array => ['option' => $options[$one->key], 'in' => $in[$one->key], 'law' => $law[$one->key], 'score' => $scores[$one->key], 'laid' => $one], $laid),
-            'ties' => $ties, 'outside' => $outside, 'may_be' => self::mayBe($options, $ties),
+            // An end that was not chosen is named, since something here stands as it does because of it.
+            'ties' => $tied->ties, 'outside' => $tied->ends->except($ids)->map(static fn (StrategyCapitalOption $one): array => [
+                'id' => (int) $one->id, 'company_id' => (int) $one->legal_entity_id, 'title' => $one->title, 'state' => $one->state,
+            ])->all(), 'may_be' => self::mayBe($options, $tied),
             'taken' => $taken = CapitalOrder::together(array_map(static fn (LaidCapital $one) => $one->need, $fit), $currency),
             'spread' => self::spread($fit, $options, $currency, $taken),
             'needs' => [
@@ -78,31 +77,6 @@ final readonly class CapitalBeside
                 ...(array_filter($law, static fn (LegalStanding|Said|null $one): bool => $one instanceof LegalStanding && ! in_array($one->state, [LegalStanding::NOT_PERMITTED, LegalStanding::OFF], true)) === [] ? [] : [Permissions::LEGAL_VIEW]),
             ],
         ];
-    }
-
-    /**
-     * The ties of these options, also those that lead to an option of a company that was not chosen but may be
-     * known. One that leads to a company the reader may not know of is not told, not even as one that is missing.
-     *
-     * @param  list<int>  $ids
-     * @return array{0: Collection<int, StrategyCapitalTie>, 1: array<int, array<string, mixed>>}
-     */
-    private function ties(array $ids, User $reader): array
-    {
-        if ($ids === []) {
-            return [collect(), []];
-        }
-
-        return $this->entities->runOverThese($reader, $this->allOfTheirs($reader), static function () use ($ids): array {
-            $ties = StrategyCapitalTie::query()->whereNull('ended_at')
-                ->where(static fn ($any) => $any->whereIn('option_id', $ids)->orWhereIn('other_option_id', $ids))->orderBy('id')->get();
-            $ends = StrategyCapitalOption::query()->whereKey($ties->pluck('option_id')->merge($ties->pluck('other_option_id'))->unique())->get()->keyBy('id');
-            $ties->each(static fn (StrategyCapitalTie $one) => $one->setAttribute('other_state', $ends[$one->other_option_id]->state));
-
-            return [$ties, $ends->except($ids)->map(static fn (StrategyCapitalOption $one): array => [
-                'id' => (int) $one->id, 'company_id' => (int) $one->legal_entity_id, 'title' => $one->title, 'state' => $one->state,
-            ])->all()];
-        });
     }
 
     /** @return list<int> every company this person could have chosen */
@@ -129,18 +103,17 @@ final readonly class CapitalBeside
      * concluded from them.
      *
      * @param  Collection<int, StrategyCapitalOption>  $options
-     * @param  Collection<int, StrategyCapitalTie>  $ties
      * @return list<array{kind: string, option_ids: array{0: int, 1: int}, said: Said}>
      */
-    private static function mayBe(Collection $options, Collection $ties): array
+    private static function mayBe(Collection $options, TiesOfOptions $tied): array
     {
-        $said = $ties->map(static fn (StrategyCapitalTie $one): string => min($one->option_id, $one->other_option_id).'-'.max($one->option_id, $one->other_option_id))->flip();
+        $said = $tied->ties->map(static fn (StrategyCapitalTie $one): string => min($one->option_id, $one->other_option_id).'-'.max($one->option_id, $one->other_option_id))->flip();
         $all = $options->sortKeys()->values()->all();
         $found = [];
 
         foreach ($all as $at => $one) {
             foreach (array_slice($all, $at + 1) as $other) {
-                if ($one->country === null || $one->country !== $other->country || isset($said[$one->id.'-'.$other->id])) {
+                if ($one->country === null || $one->country !== $other->country || isset($said[$one->id.'-'.$other->id]) || in_array((int) $other->id, $tied->twins((int) $one->id), true)) {
                     continue;
                 }
 

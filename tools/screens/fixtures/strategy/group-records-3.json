@@ -211,158 +211,29 @@
       "figures": null
      }
     ],
-    "together": [
+    "together": [],
+    "left_out": 2,
+    "together_none": null,
+    "left_out_because": [
      {
-      "currency": "KWD",
-      "months": [
-       {
-        "month": "",
-        "cash": "-21650.000",
-        "cash_so_far": "-21650.000"
-       },
-       {
-        "month": "2026-09-01",
-        "cash": "-1300.000",
-        "cash_so_far": "-22950.000"
-       },
-       {
-        "month": "2026-10-01",
-        "cash": "-1300.000",
-        "cash_so_far": "-24250.000"
-       },
-       {
-        "month": "2026-11-01",
-        "cash": "-1300.000",
-        "cash_so_far": "-25550.000"
-       },
-       {
-        "month": "2026-12-01",
-        "cash": "1625.000",
-        "cash_so_far": "-23925.000"
-       },
-       {
-        "month": "2027-01-01",
-        "cash": "1625.000",
-        "cash_so_far": "-22300.000"
-       },
-       {
-        "month": "2027-02-01",
-        "cash": "1625.000",
-        "cash_so_far": "-20675.000"
-       },
-       {
-        "month": "2027-03-01",
-        "cash": "1625.000",
-        "cash_so_far": "-19050.000"
-       },
-       {
-        "month": "2027-04-01",
-        "cash": "1625.000",
-        "cash_so_far": "-17425.000"
-       },
-       {
-        "month": "2027-05-01",
-        "cash": "1625.000",
-        "cash_so_far": "-15800.000"
-       },
-       {
-        "month": "2027-06-01",
-        "cash": "1625.000",
-        "cash_so_far": "-14175.000"
-       },
-       {
-        "month": "2027-07-01",
-        "cash": "1625.000",
-        "cash_so_far": "-12550.000"
-       },
-       {
-        "month": "2027-08-01",
-        "cash": "1625.000",
-        "cash_so_far": "-10925.000"
-       },
-       {
-        "month": "2027-09-01",
-        "cash": "1625.000",
-        "cash_so_far": "-9300.000"
-       },
-       {
-        "month": "2027-10-01",
-        "cash": "1625.000",
-        "cash_so_far": "-7675.000"
-       },
-       {
-        "month": "2027-11-01",
-        "cash": "1625.000",
-        "cash_so_far": "-6050.000"
-       },
-       {
-        "month": "2027-12-01",
-        "cash": "1625.000",
-        "cash_so_far": "-4425.000"
-       },
-       {
-        "month": "2028-01-01",
-        "cash": "1625.000",
-        "cash_so_far": "-2800.000"
-       },
-       {
-        "month": "2028-02-01",
-        "cash": "1625.000",
-        "cash_so_far": "-1175.000"
-       },
-       {
-        "month": "2028-03-01",
-        "cash": "1625.000",
-        "cash_so_far": "450.000"
-       },
-       {
-        "month": "2028-04-01",
-        "cash": "1625.000",
-        "cash_so_far": "2075.000"
-       },
-       {
-        "month": "2028-05-01",
-        "cash": "1625.000",
-        "cash_so_far": "3700.000"
-       },
-       {
-        "month": "2028-06-01",
-        "cash": "1625.000",
-        "cash_so_far": "5325.000"
-       },
-       {
-        "month": "2028-07-01",
-        "cash": "1625.000",
-        "cash_so_far": "6950.000"
-       },
-       {
-        "month": "2028-08-01",
-        "cash": "2925.000",
-        "cash_so_far": "9875.000"
-       }
-      ],
-      "need": {
-       "state": "estimated",
-       "value": "25550.000",
-       "currency": "KWD",
-       "decimals": 3,
-       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
-       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
-       "meta": {
-        "month": "2026-11-01"
-       }
-      },
-      "net_cash": {
-       "state": "estimated",
-       "value": "9875.000",
-       "currency": "KWD",
-       "decimals": 3,
-       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
-       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+      "option_id": 1,
+      "reason": "went_ahead",
+      "said": {
+       "key": "strategy_group.scenario.left_out.went_ahead",
+       "text": "“متجر ثانٍ في السالمية” already went ahead. What was paid for it may be out of the cash already.",
+       "text_ar": "مضى «متجر ثانٍ في السالمية» بالفعل، وقد يكون ما دُفع له قد خرج من النقد."
+      }
+     },
+     {
+      "option_id": 2,
+      "reason": "no_plan",
+      "said": {
+       "key": "strategy_group.scenario.left_out.no_plan",
+       "text": "“Open in Oman through a distributor” has only an amount and no plan by months.",
+       "text_ar": "لخيار «Open in Oman through a distributor» مبلغ فقط بلا خطة شهرية."
       }
      }
-    ],
-    "left_out": 1
+    ]
    },
    {
     "company_id": 11,
@@ -669,7 +540,9 @@
       }
      }
     ],
-    "left_out": 0
+    "left_out": 0,
+    "together_none": null,
+    "left_out_because": []
    },
    {
     "company_id": 9,
@@ -698,7 +571,9 @@
     },
     "options": [],
     "together": [],
-    "left_out": 0
+    "left_out": 0,
+    "together_none": null,
+    "left_out_because": []
    },
    {
     "company_id": 12,
@@ -727,7 +602,9 @@
     },
     "options": [],
     "together": [],
-    "left_out": 0
+    "left_out": 0,
+    "together_none": null,
+    "left_out_because": []
    }
   ],
   "said": {

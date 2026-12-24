@@ -14,7 +14,7 @@ final readonly class PortfolioFact implements JsonSerializable
     /**
      * @param  string  $key  the same for every company
      * @param  string|null  $value  a decimal that is no money and no metric, such as a score
-     * @param  Said|null  $whyNone  why there is nothing to compare
+     * @param  Said|null  $whyNone  why there is nothing to compare, or beside a figure what has to be known to read it
      * @param  string|null  $coverage  out of 100
      */
     public function __construct(

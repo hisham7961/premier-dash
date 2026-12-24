@@ -211,6 +211,29 @@ final class PortfolioTest extends TestCase
     }
 
     #[Test]
+    public function where_companies_meet_is_told_as_a_guess_until_somebody_confirmed_it_in_each(): void
+    {
+        $parties = [];
+        foreach ([[$this->ours, PartyRole::SUPPLIER], [$this->ownBooks, PartyRole::COMPETITOR]] as [$company, $role]) {
+            $parties[] = [$company, $this->unattended($company, fn () => app(PartyBook::class)->suggest($this->known($company), new PartyDraft(
+                'Bahar Supplies', 'look', [$role => [Said::of('strategy_core.because.one_source')]], Confidence::of('low', Said::of('strategy_core.because.one_source')), address: 'https://bahar.example.test/',
+            )))];
+        }
+        $told = function (): array {
+            $found = collect($this->getJson($this->group('ground', $this->ours, $this->ownBooks))->assertOk()->json('data.findings'))->firstWhere('kind', 'supplies_one_rivals_other');
+
+            return [$found['is_confirmed'], $found['said']['text']];
+        };
+        $guess = [false, 'One party seems to supply one of these companies and to compete with another. Not all of this is confirmed.'];
+
+        $this->assertSame($guess, $told());
+        foreach ($parties as $at => [$company, $party]) {
+            $this->unattended($company, fn () => app(PartyBook::class)->confirm($party, $this->owner));
+            $this->assertSame($at === 0 ? $guess : [true, 'One party supplies one of these companies and competes with another.'], $told());
+        }
+    }
+
+    #[Test]
     public function a_file_holds_what_its_reader_saw_and_is_withdrawn_with_the_right_to_it(): void
     {
         $made = $this->postJson($this->group('export?'.self::MAY_2026, $this->ours, $this->twoBooks), ['format' => 'csv'])->assertCreated();
