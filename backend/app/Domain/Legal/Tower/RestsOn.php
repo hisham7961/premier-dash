@@ -21,6 +21,7 @@ use App\Models\ClosingExplanation;
 use App\Models\ClosingPeriod;
 use App\Models\ClosingVersion;
 use App\Models\CompanyTaxSetting;
+use App\Models\ConsolidationGroupCompany;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
@@ -120,7 +121,7 @@ final readonly class RestsOn
     public const OF_EVERYBODY = [
         LegalRule::class, LegalRuleVersion::class, LegalSourceVersion::class, CountryPack::class, CountryPackVersion::class, Jurisdiction::class,
         LegalExchangeRateList::class, LegalExchangeRate::class, TaxTreaty::class, TaxTreatyVersion::class, TaxTreatyRate::class,
-        LegalModuleSwitch::class, AppSetting::class, User::class, ApprovalEvent::class,
+        LegalModuleSwitch::class, AppSetting::class, User::class, ApprovalEvent::class, ConsolidationGroupCompany::class,
     ];
 
     /** Every version of every row, whoever wrote it. */
@@ -150,7 +151,6 @@ final readonly class RestsOn
      */
     private function read(TowerScope $scope, array $ids): array
     {
-
         $theirs = $scope->entities->map(static fn (LegalEntity $entity): array => EntityBooks::verifiedCompanies($entity))->all();
         $companyIds = array_values(array_unique(array_merge(...array_values($theirs))));
         $everybody = implode('/', [self::SHAPE, config('app.version'), app()->getLocale(), $this->reader($scope), json_encode(self::everybodys(), JSON_THROW_ON_ERROR)]);
@@ -191,7 +191,7 @@ final readonly class RestsOn
             $scope->reader?->id, $may, $scope->reader?->isFromOutside(), $this->authority->isForAFile(),
             $scope->seesExposure, $tax->recorded, $tax->modelled, $scope->placeId, $scope->now->toDateString(),
             $this->entities->user()?->id, $this->entities->ids(), $this->entities->grantedIds(), $this->entities->givenWhole(),
-            $this->companies->user()?->id, $this->companies->ids(), $this->companies->isUnscoped(), $this->companies->nameableCompanyIds(),
+            $this->companies->user()?->id, $this->companies->ids(), $this->companies->isUnscoped(), $this->companies->nameableCompanyIds(), $this->companies->grantedIds(),
         ], JSON_THROW_ON_ERROR));
     }
 

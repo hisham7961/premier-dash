@@ -35,6 +35,7 @@ final class LegalFiguresComeFromTheRegistryTest extends TestCase
     private const CACHED = [
         'Domain/Legal/Capabilities/CapabilityStates.php' => 'Which parts of the centre are switched on.',
         'Domain/Legal/DataRooms/RoomGuests.php' => 'That an unknown link was tried from an address within the hour.',
+        'Domain/Legal/Tower/KeptParts.php' => 'The taxes and the readiness for an audit of each company. The version of the registry is in what its books rest on.',
     ];
 
     #[Test]

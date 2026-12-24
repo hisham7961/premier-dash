@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Analytics\KpiCacheVersion;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Tower\BooksMoved;
 use App\Models\Company;
 use App\Models\OdooCapability;
 use App\Models\SyncCheckpoint;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Whether anything read from the Odoo account behind a company changed.
@@ -25,7 +27,10 @@ final class BooksMovedSince implements BooksMoved
 
     public function of(array $companyIds): array
     {
-        $accounts = Company::query()->whereKey($companyIds)->pluck('odoo_connection_id', 'id')->map(static fn ($id): int => (int) $id);
+        // Its name, its currency and the account it is in are on its own row.
+        $rows = Company::query()->whereKey($companyIds)->toBase()->get(['id', 'odoo_connection_id', DB::raw("ctid::text || ' ' || xmin::text as state")]);
+        $accounts = $rows->pluck('odoo_connection_id', 'id')->map(static fn ($id): int => (int) $id);
+        $itself = $rows->pluck('state', 'id');
         $ids = $accounts->unique()->sort()->values()->all();
         $read = SyncCheckpoint::query()->whereIn('odoo_connection_id', $ids)->orderBy('id')
             ->get(['id', 'odoo_connection_id', 'last_success_at', 'backfill_complete', 'backfill_oldest_date'])->toBase()
@@ -39,8 +44,8 @@ final class BooksMovedSince implements BooksMoved
             ->selectRaw("odoo_connection_id, count(*) || ' ' || sum(hashtextextended(odoo_capabilities.ctid::text || ' ' || odoo_capabilities.xmin::text, 0)) as state")
             ->pluck('state', 'odoo_connection_id');
 
-        return $accounts->map(static fn (int $account): string => implode('/', [
-            $account, KpiCacheVersion::of([$account]), $read[$account] ?? '', $answers[$account] ?? '',
+        return $accounts->map(static fn (int $account, int $company): string => implode('/', [
+            MetricRegistry::version(), $itself[$company], $account, KpiCacheVersion::of([$account]), $read[$account] ?? '', $answers[$account] ?? '',
         ]))->all();
     }
 }

@@ -209,4 +209,25 @@ final class FilesThatWaitTest extends TestCase
         Artisan::call('premier:prune-exports');
         Storage::disk('local')->assertMissing($path);
     }
+
+    #[Test]
+    public function a_longer_register_asks_the_database_nothing_more_for_its_file(): void
+    {
+        config(['premier.exports.inline_rows' => 3000]);
+        $statements = function (): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->asked($this->checker(), ['columns' => []])->assertCreated();
+            DB::disableQueryLog();
+
+            return count(DB::getQueryLog());
+        };
+        $statements();
+        $few = $statements();
+        $row = (array) DB::table('compliance_records')->first();
+        unset($row['id']);
+        DB::table('compliance_records')->insert(array_fill(0, 200, $row));
+
+        self::assertSame($few, $statements());
+    }
 }

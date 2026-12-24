@@ -221,6 +221,12 @@ final readonly class LegalCostLedger
             ])->all();
     }
 
+    /** One of the two of {@see recorded()}, for whoever asks each over days of its own. */
+    public function inState(string $state, string $currency, CarbonImmutable $from, CarbonImmutable $to, int|array|null $entityId = null): Metric
+    {
+        return $this->sum($state, $currency, $from, $to, $entityId);
+    }
+
     /**
      * One recorded figure in one currency, or a named reason there is none.
      *

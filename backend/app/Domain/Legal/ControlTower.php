@@ -655,7 +655,7 @@ final readonly class ControlTower
                 );
             } else {
                 [$from, $until] = self::costsOver($key, $asOf);
-                $figure = $this->costs->recorded($currency, $from, $until, $ids)[$state];
+                $figure = $this->costs->inState($state, $currency, $from, $until, $ids);
             }
 
             $answers[] = $figure->withMeta([

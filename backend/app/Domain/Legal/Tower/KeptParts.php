@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tower;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -34,6 +35,7 @@ final readonly class KeptParts
         private TaxInScope $tax,
         private ReadinessForAudit $readiness,
         private RestsOn $rests,
+        private LegalEntityContext $entities,
     ) {}
 
     /** @return array{period: array{key: string, from: string, to: string}, estimated: Metric, recorded: Metric, companies: array<int, array{estimated: Metric, recorded: Metric}>, worked_out_at: ?string} */
@@ -85,7 +87,8 @@ final readonly class KeptParts
     private function kept(string $part, TowerScope $scope, Closure $workOut, ?Closure $pack = null, ?Closure $unpack = null): array
     {
         // Read before anything is worked out: what changes meanwhile makes the next reader ask again.
-        $keys = array_map(static fn (string $rests): string => 'legal-kept:'.$part.':'.$rests, $this->rests->of($scope));
+        $view = hash('sha256', $this->entities->cacheFingerprint());
+        $keys = array_map(static fn (string $rests): string => implode(':', ['legal-kept', $part, $view, $rests]), $this->rests->of($scope));
         $held = $keys === [] ? [] : Cache::many(array_values($keys));
         [$parts, $new, $at] = [[], [], []];
 
