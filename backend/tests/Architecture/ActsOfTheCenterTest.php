@@ -40,13 +40,14 @@ final class ActsOfTheCenterTest extends TestCase
     private const ASKS_NO_PASSWORD = [
         'Asks for a yes. The yes is given with a password' => ['companies.budgets.ask'],
         'Says no, takes back or ends. Nothing comes into force' => [
-            'companies.budgets.end', 'companies.budgets.refuse', 'companies.budgets.withdraw', 'companies.opportunities.moves.refuse', 'companies.plans.end', 'companies.plans.versions.refuse',
+            'companies.budgets.end', 'companies.budgets.refuse', 'companies.budgets.withdraw', 'companies.officer.mandates.withdraw', 'companies.opportunities.moves.refuse', 'companies.plans.end', 'companies.plans.versions.refuse',
         ],
         'Which public pages are read and when. Nothing is paid by it, and what is refused to everybody stays refused' => [
             'center.sources.browser.look', 'center.sources.lists.store', 'center.sources.lists.update', 'center.sources.lists.destroy', 'center.sources.pause',
             'center.sources.sites.store', 'center.sources.sites.update', 'center.sources.sites.standing', 'companies.research_pause.update',
         ],
         'Has a page translated out of a budget somebody approved' => ['center.sources.pages.translate'],
+        'Lets the officer rest. To let it go on takes the password' => ['companies.officer.pause', 'companies.officer.stop'],
         'Says whether something that was learned still holds' => ['companies.lessons.review'],
     ];
 
