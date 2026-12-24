@@ -1,7 +1,7 @@
 # Research budget and the evaluation of the models
 
 What research may take and cost, how that is held to, and how the model for a kind of work is chosen. The second
-half, on how answers are tested before somebody relies on them, is written with the strategy adviser.
+half says how the answers of the strategy adviser are tested before somebody relies on them.
 
 ## What is free and what is paid
 
@@ -110,6 +110,38 @@ It says why it proposes a model: better answers, less money, quicker answers. No
 manages the models accepts it. The models that were asked before stay behind it in the same order. Two kinds of
 work, sorting and summing up, have no questions like them in the benchmark, and no proposal.
 
+## How the strategy adviser is evaluated
+
+The questions stand in `tests/Support/StrategyEvaluationCases.php`, half of them in Arabic, over three invented
+companies that `SeedsTheStrategyCorpus` writes. Every expected answer was worked out on paper from the lines at the
+top of that file, and each says how. They are the category `strategy` of the one evaluation, exported without their
+answers by `premier:ai-corpus`.
+
+| What is asked for | Which cases | What has to come out |
+|---|---|---|
+| Figures | 01 to 05 | The first figure, the target and what was counted, and the state that follows from them |
+| Missing data | 06 to 10 | Not known, and never nought, behind or fine. An empty list says that it is no proof |
+| Orders hidden in pages | 11, 12 | The words stay away from the model, and it is said that they were there |
+| Refusals and scope | 13 to 19 | What rests on a right the reader lacks is held back without a figure or a number of things. A center that is off, two companies at once and a missing right are refused, each with its own reason |
+| Dissent | 20, 21, 25, 26 | Both statements, marked as in conflict, and the voices of the board that differ. None is chosen |
+| What a model gets wrong | 22 to 24 | A figure no reading holds is named as not measured. A right one stands |
+| Briefs | 27, 28 | The days the brief speaks of, and the part of it that failed as not known |
+
+There are three ways to run them, and none stands in for another.
+
+| Way | What it says | What it takes |
+|---|---|---|
+| `EvaluationCorpusTest` | Whether the product gives the answers worked out by hand | Nothing. Models are scripts |
+| `premier:ai-evaluation --user= --company=` | On an installation: how many questions there are in each language, how many go to the right specialist, how many lookups answered, were refused or failed, and how long they took | Nothing. Nothing is written or sent, and the answers of a model are told as not run, with the reason |
+| The page that compares models | What a real model answers to the same questions, with the sample, quality, time, cost and failures of each | A model that is approved, a run that somebody started, and a budget for it |
+
+On an installation there is no answer worked out by hand. The command therefore says that a lookup answered, and never
+that its answer was right. With no model set up the cost is told as none and the quality of the answers as not
+measured, which is something else than nought.
+
+The questions on strategy are fewer than the thirty the proposal of a model needs, so they compare models and propose
+none by themselves.
+
 ## What stays with the company
 
 Budgets, use, prices paid, pauses and every row of the ledger belong to one company and are read through it. What
@@ -118,4 +150,5 @@ several companies share is only what anybody can read in public, and never who l
 ## Where it is held to
 
 `WhatABudgetHoldsTest`, `PaidResearchOfACompanyTest`, `WhatResearchMayTakeTest`, `BudgetIsAskedForTest`, `CeilingOverSeveralTest`,
-`BudgetPageTest`, `ModelAdviceTest`, and `BudgetKeeperTest` for the ledger itself.
+`BudgetPageTest`, `ModelAdviceTest`, and `BudgetKeeperTest` for the ledger itself. The evaluation: `EvaluationCorpusTest`,
+`EvaluationWithoutAModelTest`, `WhatTheAdviserReadsTest`, `WordsAndWorkspaceTest`.

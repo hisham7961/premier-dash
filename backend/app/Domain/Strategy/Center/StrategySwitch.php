@@ -40,7 +40,7 @@ final readonly class StrategySwitch
     /** Whether work nobody asked for may be done for it: it is on, and nobody has paused it. */
     public function worksFor(LegalEntity|int $company): bool
     {
-        return $this->isOnFor($company) && ! $this->rowOf($company)?->is_paused;
+        return $this->isOnFor($company) && $this->rowOf($company)?->rests() === false;
     }
 
     /** @return array{on: bool, since: string|null, by: int|null, reason: string|null} */

@@ -457,7 +457,7 @@ return [
         'strategy.guardian.change' => 'تغيير ما يبحث عنه حارس',
         'strategy.remedy.approve' => 'المضي في معالجة',
         'strategy.score_model.change' => 'تغيير أوزان أجزاء درجة',
-        'strategy.officer.mandate' => 'تحديد ما يجوز للمسؤول الاستراتيجي',
+        'strategy.officer.mandate' => 'تحديد ما يجوز لمستشار الاستراتيجية',
         'research.budget.approve' => 'اعتماد ميزانية للبحث',
         'legal.governance_act.record' => 'تدوين قرار من قرارات الحوكمة',
         'legal.governance_registration.attest' => 'تدوين أن جهة رسمية سجّلت القرار',

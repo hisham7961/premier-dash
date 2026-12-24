@@ -173,6 +173,21 @@ final class SecondFactorCodesTest extends TestCase
     }
 
     #[Test]
+    public function a_code_is_read_in_the_digits_of_either_keyboard_and_is_one_code_in_both(): void
+    {
+        $typed = static fn (string $code): string => str_replace(range('0', '9'), mb_str_split('٠١٢٣٤٥٦٧٨٩'), $code);
+        $code = $this->codeOf($this->person);
+
+        $this->answer($this->attempt(), ['code' => $typed($code)])->assertOk();
+        $this->answer($this->attempt(), ['code' => $code])->assertUnprocessable()
+            ->assertJsonPath('errors.code.0', 'That code was used a moment ago. Wait for the next one.');
+
+        [$recovery] = $this->recoveryCodes();
+        $this->answer($this->attempt(), ['recovery_code' => $typed($recovery)])->assertOk();
+        self::assertSame(0, $this->person->refresh()->failed_login_count);
+    }
+
+    #[Test]
     public function the_stop_counts_wrong_codes_and_tells_a_locked_account_nothing_while_nobody_recovers_it(): void
     {
         [$recovery] = $this->recoveryCodes();

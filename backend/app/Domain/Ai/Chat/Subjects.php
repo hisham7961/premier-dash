@@ -132,7 +132,7 @@ final class Subjects
     {
         $arabic = app()->getLocale() === 'ar';
 
-        if ($kind === AskedAbout::LEGAL_ENTITY) {
+        if (in_array($kind, [AskedAbout::LEGAL_ENTITY, AskedAbout::STRATEGY_COMPANY], true)) {
             // Both spellings, because a reader writes whichever their keyboard is in.
             return LegalGround::identities(LegalEntity::query()->whereKey((int) $id)->get(), $arabic);
         }
