@@ -166,6 +166,9 @@ final class StrategicCenter
         try {
             $this->people();
 
+            // A site asked while the world was made waits its turn by the clock of today, which lies ahead of the days that follow.
+            ResearchHost::query()->update(['next_at' => null, 'rests_until' => null, 'failures' => 0]);
+
             foreach ($this->days as $daysAgo => $acts) {
                 $this->clockAt($daysAgo, 9);
 
