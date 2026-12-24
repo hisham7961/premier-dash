@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;

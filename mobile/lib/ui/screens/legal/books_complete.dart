@@ -148,14 +148,19 @@ class _CompletePanelState extends State<CompletePanel> {
   }
 
   static String? _because(Strings strings, Json month) {
-    if (rowsOf(month['reasons']).firstOrNull case final first?) return nameOf(strings, first);
+    // The word beside the month says it already.
+    if (month['state'] == 'no_data') return null;
+    if (month['approved_by'] == null) {
+      return switch (rowsOf(month['reasons']).firstOrNull) {
+        final first? => nameOf(strings, first),
+        null => null,
+      };
+    }
 
-    return month['approved_by'] == null
-        ? null
-        : strings('legal.books.hand.approvedBy', {
-            'who': named(month['approved_by']),
-            'on': dayIn(strings, month['approved_at']),
-          });
+    return strings('legal.books.hand.approvedBy', {
+      'who': named(month['approved_by']),
+      'on': dayIn(strings, month['approved_at']),
+    });
   }
 
   Widget _expected(BuildContext context, List<Json> months, Json meta) {

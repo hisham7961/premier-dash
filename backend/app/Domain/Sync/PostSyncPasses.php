@@ -6,6 +6,7 @@ namespace App\Domain\Sync;
 
 use App\Domain\Business\AccountsThatCarryTax;
 use App\Domain\Business\ExpenseKinds\KindsApplied;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\RateCalendar;
 use App\Domain\Support\AccountVersion;
 use App\Models\OdooCapability;
@@ -33,6 +34,9 @@ final class PostSyncPasses
      */
     public function runAll(): array
     {
+        // How many decimals a currency has is kept for a while, and this account may just have said it.
+        CurrencyPrecision::flush();
+
         $done = $this->everyPass();
 
         if (self::changedSomething($done)) {

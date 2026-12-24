@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentDisclosure;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Reports\ComplianceReports;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools\Definitions;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
@@ -17,7 +18,6 @@ use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;

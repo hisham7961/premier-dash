@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Records;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\Reading\Passage;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;

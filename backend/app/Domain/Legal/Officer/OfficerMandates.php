@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Analytics\Support\Turn;
-use App\Domain\Legal\EntityClock;
 use App\Models\LegalEntity;
 use App\Models\LegalOfficerMandate;
 use App\Models\User;

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Closing\ClosingDuties;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\LedgerReview;
@@ -20,6 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AtTheSameMoment;
 use Tests\Support\ClosesBooks;
 use Tests\Support\KeepsBooksByHand;
 use Tests\Support\NothingSoldBefore;
@@ -35,6 +38,7 @@ use Tests\TestCase;
  */
 final class ClosingOwnBooksTest extends TestCase
 {
+    use AtTheSameMoment;
     use ClosesBooks;
     use KeepsBooksByHand;
     use RecordsALegalEntity;
@@ -103,6 +107,35 @@ final class ClosingOwnBooksTest extends TestCase
 
         $this->reopenPeriod($this->clerk, $id, 'A bill came late');
         $this->book(['entry_date' => '2026-05-20', 'amount' => '9'])->assertCreated();
+    }
+
+    /** Both had looked before either said yes. An entry of the twentieth comes in while the month is being signed. */
+    #[Test]
+    public function what_comes_into_the_books_while_a_month_is_being_signed_is_not_signed_for_unseen(): void
+    {
+        $this->counted($this->book(), $this->clerk);
+        $this->agreesWithItsPapers($this->entity, '2026-05', 'Bank', '1250.50', 'AED');
+        $id = $this->readiedPeriod($this->clerk, $this->entity, ClosingScope::MONTH, '2026-05-15');
+        $this->callAs($this->clerk, 'POST', self::URL."/{$id}/review")->assertCreated();
+        $this->agreesTo($id, $this->closer($id, Permissions::LEGAL_REVIEW_CLOSING));
+        $this->callAs($this->clerk, 'POST', self::URL."/{$id}/approval")->assertCreated();
+        $approver = $this->closer($id, Permissions::LEGAL_APPROVE_CLOSING);
+        $held = [];
+        DB::listen(static function ($query) use (&$held): void {
+            if (preg_match('/from "(legal_entities|legal_closing_periods)".* for (share|update)/', $query->sql, $lock) === 1) {
+                $held[] = [$lock[1], $lock[2]];
+            }
+        });
+
+        $this->meanwhile(fn () => $this->counted($this->book(['entry_date' => '2026-05-20', 'amount' => '9']), $this->clerk));
+        $asked = $this->approvalWaitingOn($id);
+        [$given, $problems] = app(LegalEntityContext::class)->runUnscoped(static fn (): array => app(ApprovalGate::class)
+            ->approve((int) $asked->id, $approver, (string) $asked->payload_digest, qualification: 'Chartered accountant'));
+        $this->assertSame([null, ['state_moved']], [$given, $problems]);
+        $this->assertSame('in_review', ClosingPeriod::query()->withoutGlobalScopes()->findOrFail($id)->status);
+
+        // The other order is kept by the lock: the books of the company first, so that whoever books an entry waits.
+        $this->assertSame([['legal_entities', 'share'], ['legal_closing_periods', 'update']], array_slice($held, -2));
     }
 
     /** Whoever typed the entries made the figures. A colleague who ticks the steps does not take that from them, the owner included. */

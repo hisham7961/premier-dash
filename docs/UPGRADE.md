@@ -169,7 +169,9 @@ Figures and pages that read differently after this release, each with its reason
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **An outgoing proxy.** Requests to Odoo, to official sources, to monitoring, push and sign-in go straight to the
   address that was judged, and `HTTPS_PROXY` is not used for them. A server that reaches the internet only through
-  a proxy needs a way out for these.
+  a proxy names it as `OUTGOING_PROXY=http://host:port` in the server's file; it is empty as delivered. The proxy is
+  asked for a tunnel (`CONNECT`) to the judged address and not to the name, so it has to allow port 443 by address,
+  and the server still has to be able to look names up. An Odoo inside your own network is reached without it.
 - **An Odoo inside your own network** stays refused until the server's file allows it and people open its one
   address: [PRIVATE_ODOO.md](PRIVATE_ODOO.md). Nothing is to be done where every Odoo has a public address.
 - **An Odoo other than 19.** Each release is asked for what it has under the names it uses itself, from this
@@ -297,6 +299,10 @@ Figures and pages that read differently after this release, each with its reason
   expenses has used are lower by it. The Data Quality Center says for each company how much it is. Give the accounts a
   type in Odoo, or propose a kind under Finance, Expense accounts without a kind. That takes two people and two
   new permissions, `finance.classify_accounts` and `finance.approve_classification`, which no role is given.
+- **Long files.** A register of more than 3,000 lines and a package of evidence are written by a worker, on the
+  lane `exports`. Whoever asks is told so at once and finds the file among the exports when it is there. While no
+  worker runs on that lane it waits.
+- **Alerts about a target.** One that is open on the day of the upgrade is announced once more.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ### The invoice lines that have to be read again
@@ -308,6 +314,9 @@ could be counted several times. Amounts were never touched by it: the two halves
 An ordinary synchronisation does not reach these lines, because nothing about them changed in Odoo, and
 neither does a historical import. The comparison of the night does read them, and stops before step 4,
 which is a person's to decide.
+
+Finish the setup of the account first: `php artisan odoo:status --connection=<id>` has to say
+`Synchronises: yes`. Then, in this order:
 
 ```bash
 # 1. Where each account stands, and the next command with everything filled in. It asks Odoo nothing.
@@ -322,7 +331,8 @@ php artisan odoo:invoice-lines --connection=<id>
 # 4. Allow exactly the number that step 3 named.
 php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile --allow-large-removal --at-most=<number>
 
-# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's.
+# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's
+#    and says `complete`, with the same number under Odoo and Mirror.
 php artisan odoo:invoice-lines --connection=<id>
 php artisan odoo:verify-completeness --connection=<id> --step=invoice_items
 
@@ -340,8 +350,12 @@ What to compare with Odoo afterwards stands in
 
 - **Nothing is written to Odoo, nothing is deleted, and no quantity is divided by anything.** Odoo says
   what each line is. A line it does not return is marked as gone: it stays here and no figure counts it.
-- **Step 2 usually marks nothing.** The cost lines are more than a quarter of what is held, and so many
-  are never marked without being told. That is why there are steps 3 and 4.
+- **Step 2 usually marks nothing.** It ends with a number under "Refused". The cost lines are more than a
+  quarter of what is held, and so many are never marked without being told. That is why there are steps 3
+  and 4. In a small account, up to 100 lines are marked at once, and step 3 says that quantities can be counted.
+- **What the commands answer.** Steps 1, 3 and 5 answer 1 for as long as something is open, which is no
+  error. Steps 2 and 4 answer 0 also where they marked nothing: read what stands under "Refused".
+- **After a pass was put back** step 1 asks for the lines to be read again. Go on from step 2.
 - **How long it takes.** One request for each page of 200 lines, and one more: 501 for 100,000 lines.
   Step 1 names the number for the account and says how long an earlier pass took. It was never measured
   on a real Odoo.
@@ -590,6 +604,14 @@ What to do depends on what was recorded since the upgrade. Whatever it is, it is
 release's code, and the old code comes last: with that one in place `migrate:rollback` answers 0, says
 "Migration not found" for each and takes nothing back.
 
+**Which release you come from decides what is lost.** Everything below about the legal centre is for an
+installation that ran the release before it had one (`d61d8c7`). The release before this one (`fb44e9e6`) has
+the legal centre and goes on with it, on the new schema or on its own. What it does not have is what the
+migrations from `2027_05_02_090000` on brought. While its images run it asks for none of the narrower rights
+either: whoever may open the ledger there opens the entries of salaries, loans and shareholders again, and an
+adviser from outside sees again every record of the parts they were engaged for. Close those accounts first
+where that matters.
+
 **Nothing worth keeping was recorded in the legal centre.** Go back to the old images, as
 [RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read
 what is new in it. Its pages, its synchronisation and its workers ran on the new schema when that was
@@ -667,9 +689,17 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
 | `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
 | `2027_04_19_090000` | Nothing: how much of an entry each tax is and which document shows it is deleted, and the older release takes the whole entry for each. A tie that waited for somebody is taken off | Name the entries again after coming forward |
+| `2027_05_02_090000`, `2027_05_02_091000`, `2027_05_02_092000`, `2027_05_11_090000` | Nothing: which kind somebody proposed and somebody else approved for an account whose expenses Odoo does not classify, that a kind was taken back, and who may do either, are deleted. The older release treats such an expense as it did before | Restore the backup to have it, or propose and approve again after coming forward |
+| `2027_05_03_090000` | A rule that sorts a category under a brand no longer says for which Odoo account. Where two accounts had a rule for the same number the older one stays, for both | Look at the brands of categories after going back |
 | `2027_05_05_090000` | Nothing: the seven permissions on books kept by hand are deleted with whom they were given to, for every company and for one | Coming forward again they are given to whoever reads or writes these books then. Give the rest again by hand |
 | `2027_05_05_091000` | Nothing: who reviewed an entry, who has to answer for which company and which accounts are sensitive are deleted. Files that wait go back to being read only, and typed entries that never counted are deleted | Approve what waits before going back |
 | `2027_05_05_092000` | Nothing: what was expected in these books, the balances papers showed, what was noted as missing and who approved a month as complete are deleted | Restore the backup to have them |
+| `2027_05_06_090000` | The seven permissions on lines of the ledger, and whom they were given to | Nothing. The older release does not ask for them |
+| `2027_05_08_090000` | Nothing: which record was assigned to which adviser, and how far, is deleted. The older release opens to each adviser every record of the parts they are engaged for | End the engagements for which that is too much before going back. Coming forward again only open questions and papers handed over become assignments: assign the rest anew, or restore the backup |
+| `2027_05_09_090000` | Nothing: the approved addresses of an Odoo inside a private network, and the permission to approve them, are deleted. The older release refuses such an account | Approve them again after coming forward |
+| `2027_05_10_090000`, `2027_05_10_092000` | Nothing: which turn of a report or a check was missed and made up for, and which was taken, is deleted | Nothing. The next turn comes on its day |
+| `2027_05_10_091000` | Nothing: tasks about something outside the legal centre are deleted, because the older release knows no such task | Restore the backup to have them |
+| `2027_05_13_090000`, `2027_05_13_091000`, `2027_05_13_092000` | Nothing: when the records of an account changed last and what the checks found are deleted. Both are worked out again | Nothing |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
 | `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |

@@ -6,11 +6,11 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\EngagementInForce;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Calendar\CalendarView;
 use App\Domain\Legal\Calendar\LegalCalendar;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Work\WorkIsAbout;

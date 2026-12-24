@@ -77,14 +77,14 @@ String? shareText(Object? value) =>
     _unsaid(value) ? null : figureRun(_plain(value!), percent: true);
 
 /// A recorded amount in its own currency. Somebody wrote it, so it is printed as written.
-String? amountText(Object? value, Object? currency) {
+String? amountText(Object? value, Object? currency, {int? decimals}) {
   if (_unsaid(value)) return null;
 
   final written = _plain(value!);
   final amount = Decimal.tryParse(written);
 
   return figureRun(
-    amount == null ? written : const MoneyFormat().format(amount),
+    amount == null ? written : const MoneyFormat().format(amount, decimals: decimals),
     currency: _unsaid(currency) ? null : '$currency',
   );
 }

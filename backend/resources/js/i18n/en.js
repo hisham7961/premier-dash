@@ -3999,6 +3999,15 @@ export default {
                 body: 'What is given here holds for this company alone.',
                 owner: 'Owner, may do everything',
                 none: 'Nothing in these books',
+                does: {
+                    prepare: 'Prepare entries',
+                    record: 'Correct what others wrote',
+                    review: 'Review',
+                    approve: 'Approve',
+                    view_statements: 'Read the statements',
+                    view_sensitive: 'Read the sensitive accounts',
+                    export: 'Export',
+                },
                 give: 'Give somebody a right',
                 giveBody: 'Only what you hold here yourself, and never to yourself. Approving is given by an owner.',
                 giveSaid: 'Given.',
@@ -5213,6 +5222,7 @@ export default {
             lastDay: 'Last day',
             noEnd: 'No last day',
             you: '{name} (you)',
+            notBegun: 'Has not begun yet, and opens nothing until then.',
             noPages: 'Has no permission for the legal pages yet, so there is nothing to open.',
             others: 'Everybody else',
             othersBody: 'They reach it as an owner or through a company they hold. That is changed where companies are given to people, and not here.',
@@ -11563,6 +11573,9 @@ export default {
         // account: with one, the heading would be the same word above every company.
         connection: 'Odoo connection',
         selectConnection: 'Select all',
+        // Several companies together are a view for running the business and no consolidation.
+        addedUp: 'What these companies have is added up as it stands. What they sold to each other is still in it.',
+        keptTwice: '{one} and {other} look like one business kept in two Odoo accounts. Together, its figures are counted twice.',
     },
     range: {
         today: 'Today',
@@ -16442,6 +16455,8 @@ export default {
             group: { asset: 'Assets', liability: 'Liabilities', equity: 'Equity', income: 'Income', expense: 'Expenses' },
             saved: 'Role saved',
             takenBack: 'Role taken back',
+            booksHere: 'These books are kept here, so an account has no role. Mark the ones that only some people may see.',
+            opensWith: 'Their entries take “{right}”.',
             empty: 'No account here could have one of these roles.',
             meaning: 'What each role means',
         },

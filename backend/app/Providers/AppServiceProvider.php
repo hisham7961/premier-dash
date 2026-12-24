@@ -49,6 +49,7 @@ use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\GuardrailToolGuard;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
+use App\Domain\Analytics\Support\UnitKinds;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Approvals\DifferingDigests;
@@ -111,6 +112,7 @@ class AppServiceProvider extends ServiceProvider
         // and the nine KPI classes that fold money through it ask overlapping questions of the
         // same ledger within one screen. Scoped so a figure cannot outlive its request.
         $this->app->scoped(MoneyAggregator::class);
+        $this->app->scoped(UnitKinds::class);
 
         // One for the request, because it remembers which privileged papers this request has
         // already been recorded as opening.

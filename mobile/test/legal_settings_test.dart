@@ -576,6 +576,22 @@ void main() {
               _account(310, 'Partner account', 'liability'),
               _account(320, 'Bank facility', 'liability', 'loan_received'),
             ],
+            'books_kept_here': [
+              {
+                'entity_id': 4,
+                'entity_name': 'Kept By Hand',
+                'closed_accounts': [
+                  {
+                    'id': 1,
+                    'code': null,
+                    'name': 'Salaries',
+                    'marked_by': 'Mona',
+                    'marked_at': null,
+                  },
+                ],
+                'accounts': <Object>[],
+              },
+            ],
           },
           'meta': {
             'roles': [
@@ -591,6 +607,9 @@ void main() {
                   'description': 'What $label means.',
                   'description_ar': 'معنى الدور.',
                   'groups': groups,
+                  'opens_with': id == 'loan_received'
+                      ? {'name': 'See owners and loans', 'name_ar': 'رؤية الملّاك والقروض'}
+                      : null,
                 },
             ],
             'named': 1,
@@ -612,8 +631,13 @@ void main() {
     expect(_written(page).single.body, {'role': 'owner_current_account'});
 
     await page.tap('Bank facility');
+    expect(page.says('Their entries take “See owners and loans”.'), isTrue);
     await page.tap('No role');
     expect(_written(page).last.path, '/admin/account-roles/320');
     expect(_written(page).last.body, {'role': null});
+
+    // The accounts of books kept here have no role, and are marked on this page all the same.
+    await page.tap('Kept By Hand');
+    expect(page.says('Salaries'), isTrue);
   });
 }

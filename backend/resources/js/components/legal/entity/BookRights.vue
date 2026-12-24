@@ -5,6 +5,7 @@
  * company and for no other.
  */
 import { computed } from 'vue';
+import ClosedAccounts from './ClosedAccounts.vue';
 import FactList from '../FactList.vue';
 import FoldedPart from '../FoldedPart.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -24,14 +25,16 @@ const it = computed(() => rights.data.value.data);
 const meta = computed(() => rights.data.value.meta);
 const date = (value) => formatDate(value, locale.value);
 const named = (key) => nameOf(meta.value.permissions.find((one) => one.key === key), locale.value);
+/** What somebody does here, without saying where each time. */
+const does = (key) => t(`legal.books.rights.does.${key.replace('books.', '')}`, {}, named(key));
 const list = (values) => formatList(values, locale.value);
 
 const people = computed(() => it.value.people.map((one) => ({
     key: one.id, name: one.name,
-    about: [one.is_owner ? t('legal.books.rights.owner') : one.holds.length > 0 ? list(one.holds.map(named)) : t('legal.books.rights.none')],
+    about: [one.is_owner ? t('legal.books.rights.owner') : one.holds.length > 0 ? list(one.holds.map(does)) : t('legal.books.rights.none')],
 })));
 const grants = computed(() => it.value.grants.map((one) => ({
-    key: one.id, one, name: t('legal.books.rights.given', { what: named(one.permission), who: nameIn(one.user.name) }),
+    key: one.id, one, name: t('legal.books.rights.given', { what: does(one.permission), who: nameIn(one.user.name) }),
     about: [
         one.purpose,
         t('legal.record.byOn', { who: nameIn(one.given_by), on: date(one.given_at) }),
@@ -45,7 +48,6 @@ const rule = computed(() => [
     { key: 'why', label: t('legal.shared.why'), value: it.value.rule.because },
     { key: 'by', label: t('legal.books.rights.saidBy'), value: it.value.rule.said_by ? t('legal.record.byOn', { who: nameIn(it.value.rule.said_by), on: date(it.value.rule.said_at) }) : null, sentence: true },
 ].filter(({ value }) => value));
-const closed = computed(() => (it.value.closed_accounts ?? []).map((one) => ({ key: one.id, one, name: [one.name, one.code].filter(Boolean).join(' '), about: [t('legal.record.byOn', { who: nameIn(one.marked_by), on: date(one.marked_at) })] })));
 
 const give = () => dialog.ask({
     title: t('legal.books.rights.give'), body: t('legal.books.rights.giveBody'), action: t('legal.books.rights.give'), said: t('legal.books.rights.giveSaid'),
@@ -70,16 +72,6 @@ const sayRule = () => dialog.ask({
     ],
     send: (sent) => api.sayBooksRule(entityId.value, { ...sent, one_person_reviews_and_approves: sent.one_person_reviews_and_approves === 'one' }),
 });
-const keyOf = ({ code, name }) => JSON.stringify([code, name]);
-const mark = () => dialog.ask({
-    title: t('legal.books.rights.close'), body: t('legal.books.rights.closeBody'), action: t('legal.books.rights.close'),
-    fields: [{ key: 'account', type: 'choice', label: t('legal.books.account'), required: true, wide: true, options: meta.value.accounts.map((one) => ({ value: keyOf(one), label: [one.name, one.code].filter(Boolean).join(' ') })) }],
-    send: ({ account }) => { const [code, name] = JSON.parse(account); return api.closeAccount(entityId.value, { code, name, sensitive: true }); },
-});
-const open = (one) => dialog.ask({
-    title: t('legal.books.rights.open'), body: t('legal.books.rights.openBody'), action: t('legal.books.rights.open'),
-    send: () => api.closeAccount(entityId.value, { code: one.code, name: one.name, sensitive: false }),
-});
 </script>
 
 <template>
@@ -102,11 +94,7 @@ const open = (one) => dialog.ask({
 
       <template v-if="it.closed_accounts !== null">
         <h4 class="rights__name">{{ t('legal.books.rights.closed') }}</h4>
-        <RowList v-if="closed.length > 0" :rows="closed">
-          <template #acts="{ row }"><UiButton size="sm" variant="ghost" @click="open(row.one)">{{ t('legal.books.rights.open') }}</UiButton></template>
-        </RowList>
-        <p v-else class="rights__say">{{ t('legal.books.rights.noneClosed') }}</p>
-        <div v-if="meta.accounts.length > 0" class="rights__acts"><UiButton size="sm" @click="mark">{{ t('legal.books.rights.close') }}</UiButton></div>
+        <ClosedAccounts :entity-id="entityId" :closed="it.closed_accounts" :accounts="meta.accounts" :dialog="dialog" />
       </template>
     </ResourceState>
   </FoldedPart>

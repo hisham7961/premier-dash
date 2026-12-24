@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvaluation;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
 use App\Domain\Legal\Officer\Steps\Contracts;
 use App\Domain\Legal\Officer\Steps\Duties;

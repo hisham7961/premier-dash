@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;

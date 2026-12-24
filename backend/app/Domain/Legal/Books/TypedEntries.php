@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Books;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Money\CurrencyPrecision;

@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\LegalFactKey;
@@ -130,9 +131,14 @@ return static function (LegalDemoWorld $world): void {
         // ── Registrations. Kuwait's own number is the profile's to record ───────────────────
 
         $register = static fn (LegalEntity $entity, array $said): array => $write("entities/{$entity->id}/registrations", ['status' => 'active', ...$said]);
-        $register($trading, ['kind' => 'vat', 'number' => 'EXAMPLE-AE-4410', 'jurisdiction_id' => $this->emirates->id, 'registered_on' => '2025-02-10', 'effective_from' => '2025-03-01']);
+        // One for a tax counts once a second person has agreed. Two are agreed to, and one goes on waiting.
+        $counts = static function (LegalEntity $entity, array $said) use ($register, $agreed): void {
+            $register($entity, $said);
+            $agreed((int) DB::table('approvals')->where('operation', ApprovalOperation::TAX_REGISTRATION_CHANGE)->where('status', 'pending')->max('id'));
+        };
+        $counts($trading, ['kind' => 'vat', 'number' => 'EXAMPLE-AE-4410', 'jurisdiction_id' => $this->emirates->id, 'registered_on' => '2025-02-10', 'effective_from' => '2025-03-01']);
         $register($trading, ['kind' => 'corporate_tax', 'number' => 'EXAMPLE-CT-7781', 'jurisdiction_id' => $this->kuwait->id, 'registered_on' => '2024-01-15', 'effective_from' => '2024-01-01']);
-        $register($gulf, ['kind' => 'vat', 'number' => 'EXAMPLE-AE-9920', 'jurisdiction_id' => $this->emirates->id, 'registered_on' => '2019-10-20', 'effective_from' => '2019-11-01']);
+        $counts($gulf, ['kind' => 'vat', 'number' => 'EXAMPLE-AE-9920', 'jurisdiction_id' => $this->emirates->id, 'registered_on' => '2019-10-20', 'effective_from' => '2019-11-01']);
 
         // ── The registers beside the books ──────────────────────────────────────────────────
 

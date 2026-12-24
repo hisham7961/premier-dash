@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Products\ProductCaseNews;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;

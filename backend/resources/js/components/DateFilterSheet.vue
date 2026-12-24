@@ -12,7 +12,7 @@ import UiInput from './UiInput.vue';
 import UiSelect from './UiSelect.vue';
 import SegmentedTabs from './SegmentedTabs.vue';
 import ViewChoices from './legal/ViewChoices.vue';
-import { useFilterStore, RANGE_PRESETS, companyGroups } from '../stores/filters.js';
+import { useFilterStore, RANGE_PRESETS, companyGroups, keptTwiceAmong } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -161,6 +161,9 @@ function takeEvery() {
  * about the stored selection, the query or any endpoint changes.
  */
 const groups = computed(() => companyGroups(auth.companies));
+
+/* Said at the moment of choosing: a business kept in two accounts would be counted twice. */
+const keptTwice = computed(() => keptTwiceAmong(auth.user?.companies_kept_twice, auth.companies, companies.value));
 
 /*
  * One account is the common case, and a heading that is always the same word is noise. So the
@@ -329,6 +332,13 @@ function apply() {
                         </button>
                     </div>
                 </div>
+
+                <div aria-live="polite">
+                    <p v-if="companies.length > 1" class="t-body-sm sheet__note">{{ t('filters.addedUp') }}</p>
+                    <p v-for="pair in keptTwice" :key="`${pair.one}|${pair.other}`" class="t-body-sm sheet__note sheet__note--look">
+                        {{ t('filters.keptTwice', pair) }}
+                    </p>
+                </div>
             </div>
 
             <div class="sheet__row">
@@ -452,6 +462,13 @@ function apply() {
     background: var(--brand-50);
     border-color: var(--brand-500);
     color: var(--brand-ink);
+}
+.sheet__note {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+}
+.sheet__note--look {
+    color: var(--warning-text);
 }
 .sheet__error {
     margin: 0;

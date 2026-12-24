@@ -179,7 +179,7 @@ onMounted(load);
                 <template #cell-period="{ row }">
                     <span class="cell">
                         <span>{{ t(`targets.${row.period_type}`) }}</span>
-                        <span class="cell__sub num">
+                        <span class="cell__sub figures">
                             {{ formatDate(row.period_start, locale) }} – {{ formatDate(row.period_end, locale) }}
                         </span>
                     </span>

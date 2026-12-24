@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;

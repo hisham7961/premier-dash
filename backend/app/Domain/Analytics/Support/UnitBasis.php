@@ -67,10 +67,13 @@ final class UnitBasis
      * `unit_group` is `category:<id>` for a unit from Odoo 18 or earlier and `reference:<root>`
      * for one from 19.0, where categories no longer exist and units convert inside the tree
      * of their root unit. A row written before the column existed falls back to its category.
+     *
+     * Odoo's number of a set is another set in the next account, so the account is part of it.
+     * Whether two sets of two accounts are the same kind of quantity is for {@see UnitKinds}.
      */
     public static function group(string $alias = self::ALIAS): string
     {
-        return "coalesce({$alias}.unit_group, 'category:' || {$alias}.category_odoo_id)";
+        return "({$alias}.odoo_connection_id || ':' || coalesce({$alias}.unit_group, 'category:' || {$alias}.category_odoo_id))";
     }
 
     /**
@@ -113,7 +116,7 @@ final class UnitBasis
             // not convert into each other. By our own identity, because Odoo's number of a unit is
             // another unit in the next account.
             'uom_count' => "COUNT(DISTINCT {$alias}.id) FILTER (WHERE {$rows})",
-            'uom_categories' => 'COUNT(DISTINCT '.self::group($alias).") FILTER (WHERE {$rows})",
+            'uom_groups' => 'string_agg(DISTINCT '.self::group($alias).", '|') FILTER (WHERE {$rows})",
             'uom_units' => "string_agg(DISTINCT {$alias}.name, '|') FILTER (WHERE {$rows})",
             // The category's reference unit, which is what a converted total is counted in.
             'uom_reference' => "max(coalesce({$alias}.reference_name, {$alias}.name)) FILTER (WHERE {$rows})",
@@ -124,8 +127,20 @@ final class UnitBasis
             'uom_converted' => "SUM(({$quantity}) * {$toReference}) FILTER (WHERE ({$rows}) and {$usable})",
             // And what no ratio can be found for, as it was recorded.
             'uom_unplaced' => "SUM({$quantity}) FILTER (WHERE ({$rows}) and not ({$usable}))",
-            'uom_group' => 'max('.self::group($alias).") FILTER (WHERE {$rows})",
         ];
+    }
+
+    /**
+     * The kinds of quantity the lines of a figure are of. More than one cannot be added.
+     *
+     * @param  array<string, mixed>  $companions
+     * @return list<string>
+     */
+    public static function kinds(array $companions): array
+    {
+        $groups = (string) ($companions['uom_groups'] ?? '');
+
+        return $groups === '' ? [] : app(UnitKinds::class)->of(explode('|', $groups));
     }
 
     /**
@@ -140,7 +155,7 @@ final class UnitBasis
         }
 
         $count = (int) ($companions['uom_count'] ?? 0);
-        $categories = (int) ($companions['uom_categories'] ?? 0);
+        $kinds = self::kinds($companions);
         $rows = (int) ($companions['uom_rows'] ?? 0);
         $unknown = (int) ($companions['uom_unknown_rows'] ?? 0);
         $converted = $companions['uom_converted'] ?? null;
@@ -157,12 +172,12 @@ final class UnitBasis
 
         // 4. Units that do not convert. Checked before the partial case: a sum across categories
         //    is wrong whether or not every line was placed.
-        if ($categories > 1) {
-            return self::notOneUnit($metric, $units, ['unit_categories' => $categories]);
+        if (count($kinds) > 1) {
+            return self::notOneUnit($metric, self::named($units, $companions), ['unit_categories' => count($kinds)]);
         }
 
         // Nor into the unit of the product, where that one belongs to another category.
-        if ($into instanceof ProductUnit && $converted !== null && ($companions['uom_group'] ?? null) !== $into->group) {
+        if ($into instanceof ProductUnit && $converted !== null && $kinds !== app(UnitKinds::class)->of([$into->group])) {
             return self::notOneUnit($metric, array_values(array_unique([...$units, $into->name])), ['unit_categories' => 2]);
         }
 
@@ -221,6 +236,19 @@ final class UnitBasis
             'converted_from' => $units,
             'converted_to' => (string) $target,
         ]);
+    }
+
+    /**
+     * The units a refusal names. Two accounts can call two things by one name, and "Unit" that does
+     * not go with "Unit" is not a reason: there the reference units are named beside them.
+     *
+     * @param  list<string>  $units
+     * @param  array<string, mixed>  $companions
+     * @return list<string>
+     */
+    private static function named(array $units, array $companions): array
+    {
+        return count($units) > 1 ? $units : array_values(array_unique([...$units, (string) ($companions['uom_reference'] ?? '')]));
     }
 
     /**

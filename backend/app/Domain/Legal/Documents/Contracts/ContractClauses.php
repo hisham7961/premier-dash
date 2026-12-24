@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Contracts;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Documents\Contracts\ContractVocabulary as Words;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;

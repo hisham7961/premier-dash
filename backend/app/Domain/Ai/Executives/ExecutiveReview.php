@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Executives;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\AgentRegistry;
@@ -18,7 +20,6 @@ use App\Domain\Ai\Executives\Steps\Risks;
 use App\Domain\Ai\Executives\Steps\Taxes;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Domain\Legal\Officer\ReviewsTogether;
@@ -255,7 +256,7 @@ final class ExecutiveReview implements ReviewsTogether
             // among them: half of what an amount of tax takes would close the step to whoever asked.
             'permissions' => array_values(array_unique([
                 Permissions::LEGAL_VIEW, ...$step->needs(), ...$told->permissions,
-                ...array_filter($step->opens(), $by->mayReadFiguresOf(...)),
+                ...CompanyAuthority::whatOpened($by, $step->opens(), $companies),
             ])),
             'finished_at' => now(),
         ])->save();

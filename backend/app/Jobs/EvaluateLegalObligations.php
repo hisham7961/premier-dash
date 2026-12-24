@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Obligations\EarlierPeriods;
 use App\Domain\Legal\Obligations\LicenceRenewals;

@@ -46,12 +46,15 @@ class Formats {
   /// (A *localised* pair is different: its month names make each end strong-RTL, and those
   /// are isolated individually, as `targets_screen.dart` does.)
   ///
+  /// One day is that day, and not a stretch from itself to itself.
+  ///
   /// An en dash rather than an arrow, for the same reason: an arrow asserts a direction, and
   /// in a paragraph that may be laid out either way that assertion cannot be kept.
   String? range(String? startIso, String? endIso) {
     final from = date(startIso);
     final to = date(endIso);
     if (from == '—' || to == '—') return null;
+    if (from == to) return '$firstStrongIsolate$from$popDirectionalIsolate';
 
     return '$firstStrongIsolate$from – $to$popDirectionalIsolate';
   }

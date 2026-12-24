@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Products;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Legal\EntityClock;
 use App\Models\ProductAdverseEvent;
 use App\Models\ProductRecall;
 

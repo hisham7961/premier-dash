@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Intake\RecordsFile;
 use App\Domain\Legal\Intake\RecordsImport;

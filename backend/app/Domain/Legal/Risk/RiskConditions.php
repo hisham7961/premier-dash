@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Risk;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\CodedValue;
 use App\Domain\Legal\Rules\LawOfAPlace;

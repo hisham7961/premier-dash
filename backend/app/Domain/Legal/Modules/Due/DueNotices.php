@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Due;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Calendar\LeadTime;
 use App\Domain\Legal\Capabilities\CapabilityStates;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;

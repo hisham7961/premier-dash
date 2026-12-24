@@ -14,21 +14,22 @@
 
 ## 3. What is kept between requests
 
-| What | Key holds | Lives |
+| What | Door | Holds until |
 |---|---|---|
-| Dashboard, sales, finance (`Analytics\KpiService`) | version, metric registry version, view, companies, days, currency, tax basis, rights | 60 s |
-| Insights (`Intelligence\Insights\InsightCache`) | the same with its shape | 60 s |
-| Data quality (`Quality\QualityCache`) | version, shape, companies, accounts, checks, rights, legal fingerprint | 600 s |
-| Availability of reports | version, companies | short |
-| What a register lacks (`App\Providers\Legal\WhatRecordsLack`) | fingerprint of the records and the last entry of the trail | until it changes |
-| Whether an account carries a tax (`accounting_accounts.carries_tax`, `Business\AccountsThatCarryTax`) | the account; nothing means nobody has looked, and its lines are closed | given with the page that brings a tax, taken back by the pass after a reading |
-| Rates by day (table `currency_rate_days`) | account, company, currency, day | until rates change |
+| Dashboard, sales, finance, cash flow, insights | `Analytics\KpiService`, `Intelligence\Insights\InsightCache` | the account of one of the companies changed, or 60 s |
+| Places of a year (products, customers) | `Intelligence\Abc\KeptRanking::remember($what, $context, $reader, $read)` | a record, a rate or a setting changed, at most 15 min |
+| Tax and readiness of a company | `Legal\Tower\KeptParts::tax/readiness($scope)`, the one door to both | anything `RestsOn` names changed, at most 10 min |
+| Findings of the heavy checks | `Quality\KeptFindings`, worked out by the job `WorkOutQualityFindings` | the next reading that changed something |
+| What a register lacks | `App\Providers\Legal\WhatRecordsLack` | a record or the trail moved |
+| Whether an account of the chart carries a tax | `accounting_accounts.carries_tax`, `Business\AccountsThatCarryTax` | given with the page that brings a tax, taken back by the pass after a reading. Nothing there means nobody has looked, and the lines are closed |
+| Rates by day | table `currency_rate_days` | a rate changed |
 
-- The **version** is asked with `KpiCacheVersion::of($connectionIds)`. It is one number for the installation: every reading of any account raises it, so nothing that carries it lives much longer than a minute. `bump()` is for whoever changes what figures rest on.
+- **One number for each Odoo account.** `KpiCacheVersion::of($connectionIds)` or `::ofCompanies($ids)` in a key; `::changedAt([$account, …])` says when the last record of it really changed. A reading that brought nothing moves neither, and one account leaves the answers of the other alone. What is written by hand moves the number of the installation (`Providers\Intelligence\FiguresRestOn`).
+- Every one of them says **when it was worked out**, and its page shows it.
 - Within one request: `Support\ReadOnce::of($what, $read)`, and under the legal scope `LegalEntityContext::once($what, $read)`, whose key holds the reader and the companies in view. Neither remembers in a request that writes.
 - Lines of the ledger by kind: `LedgerDisclosure::countedByKind()` once, then `openOf()` and `withheldOf()` from its answer, and `first()` for the page. Never `kindOf()` over the whole ledger for each of the three.
-- The legal centre keeps nothing else: tower, morning summary, calendar and inbox are worked out anew each time.
 - Only plain arrays can be kept (`cache.serializable_classes` is false). What a key has to hold: `sec` §7.
+- **A long file** is written by a worker: over `EXPORT_INLINE_ROWS` lines the answer is 202 and the file appears among the exports. A new kind of file is made by a class that carries `Reporting\MadeLater` (`makes`, `isStillTheirs`, `finish`); the web takes it with `ExportsMenu`, the phone with `WaitedFile`.
 
 ## 4. Rules for a new page
 1. A key names companies, account, rights or reader, currency, tax basis, day in the entity's zone, version of the data, of the rules and of the shape. Where one cannot be named, nothing is kept.
@@ -46,10 +47,9 @@
 - **Guardians that ask through a page's engine.** Take only companies whose account was read since the last run (`sync_jobs`), share one reading among all guardians of a run, use the lane `strategy`, never one job for each reader. Do not run the quality sweep a second time: read its findings.
 - **Watchlists worked out when opened.** Work them out when an observation arrives, for the lists that hold its subject: index (subject type, subject id, list).
 - **Histories without end.** Write a row when the value changed, and `last_seen_at` on the last one; unique (source, subject, what, observed on), index (subject, what, observed on desc); large texts and pictures outside the table; a stated age after which days become weeks. "Latest" is read from a current row, not by sorting the history.
-- **The version.** An observation of V5 never raises `KpiCacheVersion`: no page would be kept any more. V5 has its own version for each company (profile version and a number of its evidence).
+- **The version.** An observation of V5 never raises the number of an Odoo account: nothing of it is a record of Odoo. V5 has its own number for each company (profile version and a number of its evidence).
 
 ## 6. Limits that stand
-- The control tower, the calendar and the inbox are over their budget at the size of §1 with nothing kept; tax and readiness are worked out live for each entity.
-- One version for all accounts: a reading of one empties the answers of the other.
-- The quality sweep reads whole tables; adding up before the join, a two-step distinct count, an index on `uom_id` and more `work_mem` were tried and bring nothing. Only keeping its findings helps.
-- A package of evidence prints through the browser for longer than a request should last: it belongs in the queue.
+- A page that asks an engine for a year (sales of a year, insights, cash flow, products to see to first) pays for it when nothing is kept. Times and budgets: `docs/pre-v5-review/PERFORMANCE_RESULTS.md`. Sums kept for each day would help; they are not built.
+- The first reader after a change waits for what is kept. Whoever needs a figure early in the morning works it out in a turn before.
+- The heavy checks read whole tables. They run after a reading, never in a page.

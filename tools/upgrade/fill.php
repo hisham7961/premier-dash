@@ -17,8 +17,13 @@ declare(strict_types=1);
 use App\Domain\Platform\EncryptedAtRest;
 use Illuminate\Encryption\Encrypter;
 
+/** Where the libraries are: beside this folder, or in the image that runs this and has them somewhere else. */
+$backend = getenv('BACKEND') ?: __DIR__.'/../../backend';
+
 require __DIR__.'/connect.php';
-require __DIR__.'/../../backend/vendor/autoload.php';
+// Which columns are sealed is what this release says, also where the older one runs this and does not know it.
+require __DIR__.'/../../backend/app/Domain/Platform/EncryptedAtRest.php';
+require $backend.'/vendor/autoload.php';
 
 /** How many records a table is given, how often one is tried, and after how many tries from the start again. */
 const WANTED = 2;
@@ -162,7 +167,7 @@ function cut(array $column, string $value): string
 $count = static fn (string $table): int => (int) $pdo->query("select count(*) from \"{$table}\"")->fetchColumn();
 
 /** What the platform keeps sealed has to open with its key, or `premier:upgrade` takes the key for another installation's. */
-$key = getenv('APP_KEY') ?: trim((string) (parse_ini_file(__DIR__.'/../../backend/.env', false, INI_SCANNER_RAW)['APP_KEY'] ?? ''), '"');
+$key = getenv('APP_KEY') ?: (preg_match('/^APP_KEY="?([^"\s]+)/m', (string) @file_get_contents($backend.'/.env'), $said) === 1 ? $said[1] : '');
 $seal = new Encrypter(str_starts_with($key, 'base64:') ? base64_decode(substr($key, 7)) : $key, 'AES-256-CBC');
 
 /** The refusal of the database, or null where it took the record. */
@@ -290,18 +295,21 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
 };
 
 $tables = tables($pdo);
-$pdo->beginTransaction();
-$pdo->exec('set constraints all deferred');
 
-// Again for those that wanted a record of a table that came after them.
+// Again for those that wanted a record of a table that came after them. One transaction a table: a database
+// with the settings it is delivered with has not room for the locks of all of them together.
 for ($round = 0; $round < 3; $round++) {
     foreach ($tables as $table) {
+        $pdo->beginTransaction();
+        $pdo->exec('set constraints all deferred');
+
         for ($n = $count($table); $n < WANTED && ($round === 0 || $n === 0) && $make($table); $n++) {
         }
+
+        $pdo->commit();
     }
 }
 
-$pdo->commit();
 $empty = array_values(array_filter($tables, static fn (string $table): bool => $count($table) === 0));
 
 printf("   %d of %d tables hold records\n", count($tables) - count($empty), count($tables));

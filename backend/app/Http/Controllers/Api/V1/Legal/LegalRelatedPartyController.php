@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\CrossBorder\CrossBorderRecords;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
@@ -14,7 +15,6 @@ use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\RelatedParties;
 use App\Domain\Legal\CrossBorder\TwoSides;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
-use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;

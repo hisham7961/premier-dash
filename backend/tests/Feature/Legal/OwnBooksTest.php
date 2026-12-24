@@ -103,6 +103,10 @@ final class OwnBooksTest extends TestCase
         $read = $this->bring($this->entity, $longer)->assertCreated()->json('data');
         $this->assertSame(['read' => 6, 'new' => 2, 'repeated' => 4, 'refused' => 0], $read['rows']);
 
+        // Both files are in the list, each with who brought it.
+        $listed = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'books'))->assertOk()->json('data');
+        $this->assertSame([$this->clerk->name, $this->clerk->name], array_column($listed, 'read_by'));
+
         $this->passed($this->entity, $read['id']);
         $this->assertSame('1520.25', $this->figure($this->ownBooks()['currencies'][0]['income']));
 

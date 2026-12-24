@@ -301,6 +301,7 @@ final class AdviserAssignmentsTest extends TestCase
         self::assertStringNotContainsString('#', (string) $made->getContent(), 'the word that opens the room to a guest was said');
         self::assertSame('Papers for a loan', $made->json('data.0.title'));
 
+        self::assertContains($room->name, array_column($this->portal('')->json('data.assigned'), 'title'), 'a room somebody was let into has no name on their page');
         $inside = $this->portal('rooms/'.$room->id)->assertOk()->assertSee('The trade licence');
         self::assertStringContainsString('no-store', (string) $inside->headers->get('Cache-Control'));
         $line = (int) DB::table('legal_data_room_documents')->where('legal_data_room_id', $room->id)->value('id');

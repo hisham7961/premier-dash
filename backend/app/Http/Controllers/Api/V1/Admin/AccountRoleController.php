@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Business\AccountRoles;
 use App\Http\Controllers\Controller;
+use App\Http\Support\SensitiveAccounts;
 use App\Models\AccountingAccount;
 use App\Models\Company;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +28,7 @@ final class AccountRoleController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly CompanyContext $companies,
+        private readonly SensitiveAccounts $sensitive,
     ) {}
 
     /** One company's accounts that some role could sit on, with the one each has. */
@@ -35,23 +37,25 @@ final class AccountRoleController extends Controller
         $request->validate(['company_id' => ['sometimes', 'integer']]);
 
         $id = $request->filled('company_id') ? $request->integer('company_id') : $this->companies->first();
-        abort_if($id === null, 404);
-        abort_unless($this->companies->isGranted((int) $id), 404);
+        abort_unless($id === null || $this->companies->isGranted((int) $id), 404);
 
-        $company = Company::query()->findOrFail($id);
-        $accounts = AccountRoles::forCompany($company);
+        // A business none of whose companies is on Odoo has no such accounts, and may have books kept here.
+        $company = $id === null ? null : Company::query()->findOrFail($id);
+        $accounts = $company === null ? [] : AccountRoles::forCompany($company);
 
         return response()->json([
             'data' => [
-                'company_id' => $company->id,
-                'company_name' => $company->name,
+                'company_id' => $company?->id,
+                'company_name' => $company?->name,
                 'accounts' => collect($accounts)
                     ->map(static fn (array $row, int $accountId): array => ['account_id' => $accountId, ...$row])
                     ->values()->all(),
+                // An account of books kept here has no role: it is marked by itself, on this page as well.
+                'books_kept_here' => $this->sensitive->booksKeptHere($request->user()),
             ],
             'meta' => [
                 'roles' => collect(AccountRoles::catalogue())
-                    ->map(static fn (array $role, string $key): array => ['id' => $key, ...$role])
+                    ->map(static fn (array $role, string $key): array => ['id' => $key, ...$role, 'opens_with' => SensitiveAccounts::opensWith($key)])
                     ->values()->all(),
                 'named' => count(array_filter(array_column($accounts, 'role'))),
                 'note' => 'Kept in Premier and never written to Odoo. An account with no role here is left out of the checks that need one.',

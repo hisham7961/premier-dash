@@ -1088,7 +1088,7 @@ final class QueryEngine
                 $companions[$name] = $record->{'c_'.$id.'_'.$name} ?? null;
             }
 
-            if (isset($companions['uom_group'])) {
+            if (isset($companions['uom_groups'])) {
                 $counted[$row][$id] = ['metric' => $metric, 'companions' => $companions];
             }
 

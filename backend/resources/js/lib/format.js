@@ -243,8 +243,10 @@ export function formatChoice(items, locale = 'en') {
     return joined(items, locale, { style: 'long', type: 'disjunction' });
 }
 
+/** A name in Latin letters stands apart in an Arabic list, or the word that joins it to the next is drawn on its wrong side. */
 function joined(items, locale, how) {
-    const clean = (items ?? []).filter((item) => item !== null && item !== undefined && item !== '').map(String);
+    const clean = (items ?? []).filter((item) => item !== null && item !== undefined && item !== '').map(String)
+        .map((item) => (locale === 'ar' && /^[A-Za-z]/.test(item) ? `\u2068${item}\u2069` : item));
 
     try {
         return new Intl.ListFormat(locale, how).format(clean);

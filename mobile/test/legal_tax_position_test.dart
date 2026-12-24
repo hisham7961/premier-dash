@@ -561,7 +561,7 @@ void main() {
                 'by': 'recorded_place',
                 'sales': 1,
                 'label': 'By the place somebody recorded',
-                'label_ar': 'بالمكان الذي سجّله أحدهم',
+                'label_ar': 'بالمكان المسجَّل للبيع نفسه',
               },
             ],
             'why_open': {'en': 'Nobody recorded the place of 2.', 'ar': 'لم يسجّل أحد مكان 2.'},

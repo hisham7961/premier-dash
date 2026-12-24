@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Consolidation;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Consolidation\Matching\MatchFinder;
 use App\Domain\Consolidation\Papers\PaperDesk;
@@ -20,6 +21,7 @@ use App\Models\ConsolidationRun;
 use App\Models\ConsolidationRunPart;
 use App\Models\ConsolidationStructure;
 use App\Models\LegalEntityFact;
+use App\Models\User;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -210,6 +212,30 @@ final class ConsolidationFiguresTest extends TestCase
         $this->approveAccounts();
 
         self::assertSame('6003.1', $this->plain($this->stated($this->report(), 'assets')));
+    }
+
+    /**
+     * The pages of sales and finance show several companies together by adding them, and do not wait for
+     * a ruling. So whoever chooses the two is told, among the companies they hold and no others.
+     */
+    #[Test]
+    public function where_companies_are_chosen_the_two_that_look_like_one_business_are_named_until_somebody_rules_that_they_are_two(): void
+    {
+        DB::table('companies')->where('id', $this->head->id)->update(['vat' => 'XX-55512']);
+        DB::table('companies')->where('id', $this->dollars->id)->update(['vat' => 'xx 55512']);
+        $lower = min($this->head->id, $this->dollars->id);
+        $pair = [['company_id' => $lower, 'other_company_id' => max($this->head->id, $this->dollars->id)]];
+
+        $named = fn (User $reader): array => $this->actingAs($reader->fresh())->getJson('/api/v1/auth/me')->assertOk()->json('user.companies_kept_twice');
+        $holdsBoth = $this->userWith([Permissions::SALES_VIEW, Permissions::REPORTS_VIEW_COMBINED], [$this->head->id, $this->dollars->id]);
+        $holdsOne = $this->userWith([Permissions::SALES_VIEW, Permissions::REPORTS_VIEW_COMBINED], [$this->head->id, $this->riyals->id]);
+        self::assertSame($pair, $named($holdsBoth));
+        self::assertSame([], $named($holdsOne));
+
+        $this->approved(ConsolidationStructure::class, $this->structure() + ['rulings' => [[
+            'company_id' => $this->dollars->id, 'other_company_id' => $this->head->id, 'verdict' => ConsolidationPairRuling::DIFFERENT, 'basis' => 'A fixture paper.',
+        ]]]);
+        self::assertSame([], $named($holdsBoth));
     }
 
     // -------------------------------------------------------------- dealings between companies

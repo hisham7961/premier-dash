@@ -210,6 +210,9 @@ final readonly class ReadScope
      * A legal entity is every company behind it. With nothing named there is nothing one given for a
      * named company could be about, and it opens nothing.
      *
+     * One written down with a company opened the part of that company alone, and is asked for that one:
+     * {@see CompanyAuthority::whatOpened()}.
+     *
      * @param  list<int>  $companyIds
      * @param  list<int>  $legalEntityIds
      */
@@ -217,6 +220,12 @@ final readonly class ReadScope
     {
         if ($this->isOwner || in_array($permission, $this->permissions, true)) {
             return true;
+        }
+
+        [$permission, $company] = [...explode(CompanyAuthority::FOR_ONE, $permission, 2), null];
+
+        if ($company !== null) {
+            return in_array($permission, $this->permissions, true) || in_array((int) $company, $this->byCompany[$permission] ?? [], true);
         }
 
         $given = $this->byCompany[$permission] ?? [];
@@ -245,6 +254,14 @@ final readonly class ReadScope
      */
     private static function today(array $permissions): array
     {
-        return array_values(array_unique(array_merge(...array_map(static fn (string $one): array => Permissions::figuresNeed($one), array_values($permissions)))));
+        return array_values(array_unique(array_merge(...array_map(self::figuresNeed(...), array_values($permissions)))));
+    }
+
+    /** @return list<string> each with the company the first was written down with */
+    private static function figuresNeed(string $written): array
+    {
+        [$permission, $company] = [...explode(CompanyAuthority::FOR_ONE, $written, 2), null];
+
+        return array_map(static fn (string $one): string => $company === null ? $one : $one.CompanyAuthority::FOR_ONE.$company, Permissions::figuresNeed($permission));
     }
 }

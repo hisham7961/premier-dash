@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Guardrails;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;

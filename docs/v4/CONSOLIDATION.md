@@ -1,9 +1,17 @@
 # Books of a group, across Odoo accounts
 
-The one place where figures of several companies kept in several Odoo accounts are added together. It
-is decision 1 in [OWNER_DECISIONS.md](OWNER_DECISIONS.md). Everywhere else each account stands by
-itself. The code is `backend/app/Domain/Consolidation`, the pages are under `/finance/consolidation` on
-both clients, and the tables are those that begin with `consolidation_`.
+The one place where the books of several companies kept in several Odoo accounts are brought to one
+currency, one list of accounts and one total under rules somebody approved. It is decision 1 in
+[OWNER_DECISIONS.md](OWNER_DECISIONS.md). Books, taxes and legal figures of two accounts are added here and
+nowhere else.
+
+The pages of sales and finance are another matter. They show one company, unless somebody who may view
+companies together chooses several, of one account or of two. Then what each has is added as it stands,
+and nothing is taken out. Where companies are chosen both clients say so, and name two that look like one
+business kept in two accounts, because it would be counted twice there.
+
+The code of the consolidation is `backend/app/Domain/Consolidation`, the pages are under
+`/finance/consolidation` on both clients, and the tables are those that begin with `consolidation_`.
 
 Nothing is written to Odoo, no policy, rate, ownership or match is made up, and what is missing is said
 in place of the figure.

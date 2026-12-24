@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Requirements;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;

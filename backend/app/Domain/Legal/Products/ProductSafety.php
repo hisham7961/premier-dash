@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Corrections;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Jurisdiction;

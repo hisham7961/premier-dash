@@ -46,8 +46,9 @@ const nameOf = (person) => (person.you ? t('legal.access.you', { name: asWritten
 
 /* ── Who is let in by name ─────────────────────────────────────────────────────────────── */
 
-const standing = computed(() => access.value.grants.filter((grant) => grant.stands));
-const over = computed(() => access.value.grants.filter((grant) => !grant.stands));
+// One that begins on a later day has not ended: it stands with the others, and says that it opens nothing yet.
+const standing = computed(() => access.value.grants.filter((grant) => grant.stands || !grant.ended));
+const over = computed(() => access.value.grants.filter((grant) => !grant.stands && grant.ended));
 
 const byNameColumns = computed(() => [
     { key: 'person', label: t('legal.access.person'), primary: true, prose: true },
@@ -145,7 +146,8 @@ async function end() {
           <template #cell-person="{ row }">
             <span class="name"><bdi>{{ nameOf(row.person) }}</bdi></span>
             <span class="under">{{ kindName(row.kind) }}</span>
-            <span v-if="!row.person.opens_the_centre" class="under">{{ t('legal.access.noPages') }}</span>
+            <span v-if="!row.stands" class="under">{{ t('legal.access.notBegun') }}</span>
+            <span v-else-if="!row.person.opens_the_centre" class="under">{{ t('legal.access.noPages') }}</span>
           </template>
           <template #cell-purpose="{ row }"><bdi>{{ row.purpose ?? t('legal.access.notRecorded') }}</bdi></template>
           <template #cell-until="{ row }"><bdi>{{ row.expires_at ? formatDate(row.expires_at, locale) : t('legal.access.noEnd') }}</bdi></template>

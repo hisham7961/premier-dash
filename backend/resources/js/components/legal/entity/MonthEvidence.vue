@@ -35,6 +35,7 @@ const date = (value) => formatDate(value, locale.value);
 const named = (one) => [one.name, one.code].filter(Boolean).join(' ');
 const money = (value, currency) => amount(value, currency, locale.value);
 
+const others = computed(() => (it.value.reasons ?? []).slice(it.value.approved_by ? 0 : 1));
 const facts = computed(() => [
     { key: 'put', label: t('legal.books.complete.putBy'), value: nameIn(it.value.put_by) },
     { key: 'yes', label: t('legal.books.complete.approvedBy'), value: it.value.approved_by ? t('legal.record.byOn', { who: nameIn(it.value.approved_by), on: date(it.value.approved_at) }) : null, sentence: true },
@@ -102,8 +103,9 @@ const writes = computed(() => props.rights.prepare || props.rights.review);
 
 <template>
   <ResourceState :resource="found" :rows="3">
-    <ul v-if="it.reasons?.length > 0" class="month__why">
-      <li v-for="one in it.reasons" :key="one.code">{{ isolateFigures(nameOf(one, locale)) }}</li>
+    <!-- The first of them stands beside the month, unless somebody has approved it all the same. -->
+    <ul v-if="others.length > 0" class="month__why">
+      <li v-for="one in others" :key="one.code">{{ isolateFigures(nameOf(one, locale)) }}</li>
     </ul>
     <p v-if="it.word_is_over" class="month__over">{{ t('legal.books.complete.wordIsOver') }}</p>
     <FactList v-if="facts.length > 0" :facts="facts" />

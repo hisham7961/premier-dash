@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\DataRooms\RoomGuests;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;

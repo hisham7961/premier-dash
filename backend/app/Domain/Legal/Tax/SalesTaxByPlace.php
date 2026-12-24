@@ -345,7 +345,7 @@ final class SalesTaxByPlace
         if ($why !== null) {
             [$name, $nameAr] = $there->place->names();
             $lines[] = new TaxComputationLine(
-                'sales:open', TaxComputationLine::LINE, 'Sales not settled to fall under '.$name, 'مبيعات لم يُحسم خضوعها لـ'.$nameAr,
+                'sales:open', TaxComputationLine::LINE, 'Sales not settled to fall under '.$name, 'مبيعات لم يُحسم خضوعها للضريبة في '.$nameAr,
                 Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $why[0], $why[1], ['documents' => count($there->openSales)]),
                 self::base($trade->by([], $books, $from, $to, SoldTo::on($there->openSales, $there->place->country())), $in),
             );

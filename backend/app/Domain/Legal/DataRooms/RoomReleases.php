@@ -6,10 +6,10 @@ namespace App\Domain\Legal\DataRooms;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;

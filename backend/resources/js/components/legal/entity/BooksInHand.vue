@@ -25,11 +25,18 @@ const { entityId, dialog } = useEntityRecord();
 const hand = useAbout((entity, signal) => api.booksInHand(entity, signal));
 const words = computed(() => ({ t, tn, locale: locale.value }));
 const LISTS = ['to_approve', 'to_review', 'mine', 'of_others'];
+/** What it is, then its day and what it rests on, then who had it in hand. What wants attention has a line of its own. */
+function linesOf(one) {
+    const [what, ...rest] = contentsOf(one, words.value);
+    const way = wayOf(one, words.value);
+
+    return [what, rest.join('. '), way.filter((line) => typeof line === 'string').join('. '), ...way.filter((line) => typeof line !== 'string')];
+}
 const lists = computed(() => LISTS.map((key) => ({
     key, name: t(`legal.books.hand.lists.${key}`),
     rows: (hand.data.value?.data[key] ?? []).map((one) => ({
         key: one.id, record: one,
-        name: recordName(one, words.value), about: [...contentsOf(one, words.value), ...wayOf(one, words.value)],
+        name: recordName(one, words.value), about: linesOf(one),
         amount: one.amount ? amount(one.amount, one.currency, locale.value) : null,
         state: nameOf(one.state_name, locale.value), tone: TONES[one.state],
     })),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Access\AdviserAccountWatch;
+use App\Domain\Access\EntityClock;
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Chat\ConsultationsInMemory;
 use App\Domain\Ai\Executives\ExecutiveReview;
@@ -45,7 +46,6 @@ use App\Domain\Legal\Derived\TradeInTheBooks;
 use App\Domain\Legal\Documents\Contracts\ContractDecision;
 use App\Domain\Legal\Documents\Contracts\KeepsDraftPapers;
 use App\Domain\Legal\Documents\Contracts\WordsAClause;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;

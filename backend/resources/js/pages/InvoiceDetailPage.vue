@@ -319,7 +319,7 @@ onMounted(load);
 .line__taxes--unread { font-style: italic; }
 .line__counts { font-weight: 600; }
 
-.ledger__head { padding: 14px 16px 0; }
+.ledger__head { padding: 14px 16px 12px; }
 .ledger__note {
     margin: 0 0 10px;
     font-size: 12.5px;

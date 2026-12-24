@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Profile;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;

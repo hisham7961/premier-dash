@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
@@ -20,7 +21,6 @@ use App\Domain\Legal\Audit\AuditProblems;
 use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Reporting\AuditFindingsView;

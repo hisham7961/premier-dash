@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Analytics\Support;
 
-use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
+use App\Domain\Support\Figures;
 use App\Models\AccountingEntryLine;
-use Brick\Math\RoundingMode;
 
 /**
  * Whether it is known what kind of expense every posting behind a figure is.
@@ -76,7 +75,7 @@ final class ExpenseBasis
     /** @return array{en: string, ar: string} */
     public static function said(int $postings, ?Money $amount = null): array
     {
-        $sum = $amount === null ? null : $amount->amount->toScale(CurrencyPrecision::for($amount->currency), RoundingMode::HalfUp).' '.$amount->currency;
+        $sum = $amount === null ? null : Figures::money($amount->amount, $amount->currency);
 
         return $postings === 1 ? [
             'en' => 'It is not known what kind of expense one of the postings of this period is'.($sum === null ? '' : ': '.$sum).'. It stands beside the '

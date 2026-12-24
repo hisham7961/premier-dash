@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\Derived\DerivedFigures;
@@ -11,7 +12,6 @@ use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\LimitPassage;
 use App\Domain\Legal\Derived\LimitPassages;
 use App\Domain\Legal\Derived\SoldInto;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\FirstPeriod;

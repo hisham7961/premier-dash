@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Books\BooksInTurn;
 use App\Domain\Legal\Books\TypedEntries;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\WindowOfBooks;
 use App\Http\Support\BookRecordShown;
 use App\Http\Support\OwnBooksDoor;
+use App\Http\Support\SensitiveAccounts;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
@@ -104,7 +105,7 @@ final class EntityEntriesController extends EntityRecordController
         $entity = (int) $owner->id;
         $writes = array_filter([Permissions::BOOKS_PREPARE, Permissions::BOOKS_RECORD, Permissions::BOOKS_VIEW_STATEMENTS], static fn (string $one): bool => OwnBooksDoor::may($reader, $one, $entity)) !== [];
         [$accounts, $inAll] = $writes ? OwnBooks::accounts($owner) : [[], 0];
-        $closed = OwnBooksDoor::seesTheClosed($reader, $entity) ? [] : AccountsClosed::of($entity);
+        $closed = SensitiveAccounts::closedTo($reader, $entity);
         $open = array_values(array_filter($accounts, static fn (array $one): bool => ! in_array(AccountsClosed::nameOf($one['code'], $one['name']), $closed, true)));
 
         return [
@@ -145,7 +146,7 @@ final class EntityEntriesController extends EntityRecordController
 
         $reader = $this->actor($request);
         // One side of an entry tells the other, so an entry on an account that is closed is closed with it.
-        $closed = OwnBooksDoor::seesTheClosed($reader, $entity) ? [] : AccountsClosed::of($entity);
+        $closed = SensitiveAccounts::closedTo($reader, $entity);
         $open = static fn (Builder $all): Builder => $closed === [] ? $all : $all->whereNotIn('id', AccountsClosed::only(LegalAccountingEntry::query()->where('legal_entity_id', $entity), $closed)->select('legal_accounting_import_id'));
 
         $typed = LegalAccountingImport::query()->with(BookRecordShown::WITH)->counts()->tap($open)

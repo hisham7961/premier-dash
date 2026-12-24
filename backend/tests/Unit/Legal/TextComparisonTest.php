@@ -84,6 +84,24 @@ final class TextComparisonTest extends TestCase
         self::assertSame(['The rate is five.', 'Paid each quarter.', 'Kept five years.'], array_values(array_filter(explode("\n", $words))));
     }
 
+    #[Test]
+    public function what_a_page_hides_by_a_class_of_its_own_styles_is_not_among_its_words_either(): void
+    {
+        $page = '<html><head><style>/* .plain{display:none} */ .a, .b { display : none !important } .c{color:red;visibility:hidden} .d{font-size:0px}'
+            .'.tab{display:none} .tab.open{display:block} .fold{display:none} .late{display:none} .late{display:block} .faint{opacity:0}'
+            .'@media print{.screen{display:none}} @media (max-width:600px){.wide{display:none}}</style><style media="print">.nav{display:none}</style>'
+            .'<script>$(".fold").toggle()</script></head><body><main>'
+            .'<p class="x a">Not a.</p><p class="b">Not b.</p><p class="c">Not c.</p><p class="d">Not d.</p><p class="a" style="display:block">Shown after all.</p>'
+            .'<p class="plain">Plain.</p><p class="tab">Tab.</p><p class="fold">Folded.</p><p class="late">Late.</p><p class="faint">Faint.</p>'
+            .'<p class="screen">Screen.</p><p class="wide">Wide.</p><p class="nav">Paper.</p><p class="a-b">Another.</p></main></body></html>';
+        $words = static fn (string $said): array => array_values(array_filter(explode("\n", $said)));
+
+        self::assertSame(['Shown after all.', 'Plain.', 'Tab.', 'Folded.', 'Late.', 'Faint.', 'Screen.', 'Wide.', 'Paper.', 'Another.'], $words(HtmlText::of($page)));
+
+        // What was kept of the page before its styles were looked at is still known as the same page.
+        self::assertContains('Not a.', $words(HtmlText::withoutItsStyles($page)));
+    }
+
     /**
      * @param  array{do: string, words: string}  $part
      * @return array{do: string, words: string}

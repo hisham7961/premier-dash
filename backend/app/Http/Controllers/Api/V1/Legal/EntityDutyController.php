@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Obligations\DutiesByHand;
 use App\Domain\Legal\RecordPage;

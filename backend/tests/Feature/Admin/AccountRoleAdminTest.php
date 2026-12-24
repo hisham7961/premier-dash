@@ -46,6 +46,12 @@ final class AccountRoleAdminTest extends TestCase
         ]);
         self::assertSame(1, $body['meta']['named']);
 
+        // The page says which of them take a permission of their own, and which one.
+        $opens = array_column($body['meta']['roles'], 'opens_with', 'id');
+        self::assertSame([Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS, Permissions::FINANCE_VIEW_STOCK_JOURNALS, null], [
+            $opens[AccountRoles::LOAN_RECEIVED]['permission'], $opens[AccountRoles::STOCK_VALUATION]['permission'], $opens[AccountRoles::DEFERRED_REVENUE],
+        ]);
+
         $this->actingAs($admin)->patchJson("/api/v1/admin/account-roles/{$loan->id}", ['role' => null])->assertOk();
         self::assertSame(0, AccountRole::query()->withoutGlobalScopes()->count());
 

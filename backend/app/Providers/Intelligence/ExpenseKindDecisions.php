@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\WaitingChange;
+use App\Domain\Business\ExpenseKinds\ExpenseKind;
 use App\Domain\Business\ExpenseKinds\KindsSaid;
 use App\Domain\Business\ExpenseKinds\UnknownKinds;
 use App\Domain\Legal\Closing\ClosingLifecycle;
@@ -36,6 +37,8 @@ final readonly class ExpenseKindDecisions implements DecisionRule, HearsWhenDrop
     public const ODOO_SAYS_IT = 'odoo_says_the_kind_itself';
 
     public const CLOSED = 'some_of_these_days_are_closed';
+
+    public const NOTHING_TO_TAKE_BACK = 'no_kind_stands_on_these_days';
 
     public function __construct(
         private ApprovalGate $gate,
@@ -72,6 +75,7 @@ final readonly class ExpenseKindDecisions implements DecisionRule, HearsWhenDrop
                 self::ODOO_SAYS_IT => KindsSaid::odooSaysIt($accountId),
                 self::CLOSED => self::closedDays($companyId, $from, $to)->isNotEmpty(),
                 WaitingChange::ALREADY_WAITING => KindsSaid::isWaiting($companyId, $accountId),
+                self::NOTHING_TO_TAKE_BACK => $kind === ExpenseKind::NOT_KNOWN && ! KindsSaid::standsOn($companyId, $accountId, $from, $to),
             ]));
 
             if ($problems !== []) {

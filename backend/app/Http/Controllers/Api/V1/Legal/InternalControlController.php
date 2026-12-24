@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Modules\Controls\ControlRegister;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary as Words;
 use App\Domain\Legal\Modules\Controls\InternalControls;

@@ -1011,6 +1011,22 @@ class FiltersController extends ChangeNotifier {
 
   List<Company> available = const [];
 
+  /// Pairs of [available] that look like one business kept in two Odoo accounts, as the session says it.
+  List<({int one, int other})> keptTwice = const [];
+
+  /// Those of them that [chosen] holds both of, by name.
+  Iterable<({String one, String other})> keptTwiceIn(Set<int> chosen) sync* {
+    final names = {
+      for (final company in available)
+        if (chosen.contains(company.id)) company.id: company.displayName,
+    };
+    for (final pair in keptTwice) {
+      if ((names[pair.one], names[pair.other]) case (final String one, final String other)) {
+        yield (one: one, other: other);
+      }
+    }
+  }
+
   /// The legal entity and the filing period the Legal Center is looking at.
   final LegalScope legal = LegalScope();
 
@@ -1188,6 +1204,7 @@ class FiltersController extends ChangeNotifier {
     taxBasis = 'excluding_tax';
     tax = 'excluding';
     available = const [];
+    keptTwice = const [];
     canCombine = false;
     legal.reset();
     notifyListeners();

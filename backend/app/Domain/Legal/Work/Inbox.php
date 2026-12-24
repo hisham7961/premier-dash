@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Books\BooksInTurn;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Domain\Support\PeriodName;
@@ -410,6 +412,7 @@ final class Inbox
         $withheld = array_flip($this->elsewhere->among($pending));
         $mine = $pending->filter(fn (Approval $request): bool => ! isset($withheld[(int) $request->id])
             && $this->gate->mayAnswer($reader, $request));
+        [$ofBooks, $mine] = $mine->partition(static fn (Approval $request): bool => $request->operation === ApprovalOperation::OWN_BOOKS_RECORD);
         $pages = RequestedRecords::pagesOf($mine);
 
         foreach ($mine as $request) {
@@ -428,6 +431,71 @@ final class Inbox
                 'link' => '/legal/approvals?request='.$request->id,
                 'record' => $pages[(int) $request->id],
                 'request' => $request,
+            ];
+        }
+
+        return [...$items, ...$this->books($reader, $ofBooks)];
+    }
+
+    /**
+     * The records of books kept here that wait for this reader: one line for each company, because a month
+     * brings many of them and they are answered one after the other on its page.
+     *
+     * @param  Collection<int, Approval>  $toApprove  the ones they may approve
+     * @return list<array<string, mixed>>
+     */
+    private function books(User $reader, Collection $toApprove): array
+    {
+        $waiting = [];
+
+        foreach ($toApprove as $request) {
+            $entity = (int) $request->legal_entity_id;
+
+            if ($request->subject_id !== null && BooksInTurn::isClosedTo($reader, $entity, (int) $request->subject_id)) {
+                continue;
+            }
+
+            $waiting[$entity]['approve'] = ($waiting[$entity]['approve'] ?? 0) + 1;
+            $waiting[$entity]['since'][] = (string) self::instant($request->getRawOriginal('requested_at'));
+        }
+
+        foreach (BooksInTurn::toReview($reader) as $entity => $records) {
+            $waiting[$entity]['review'] = $records['records'];
+            $waiting[$entity]['since'][] = $records['since'];
+        }
+
+        $items = [];
+
+        foreach ($waiting as $entity => $one) {
+            $say = static fn (string $locale): string => implode(' ', array_filter([
+                isset($one['review']) ? trans_choice('legal_books.waits_for_review', $one['review'], ['count' => $one['review']], $locale) : null,
+                isset($one['approve']) ? trans_choice('legal_books.waits_for_approval', $one['approve'], ['count' => $one['approve']], $locale) : null,
+            ]));
+
+            $items[] = [
+                'key' => 'books:'.$entity,
+                'kind' => self::DECISION,
+                'id' => $entity,
+                'state' => self::WAITING,
+                'on' => null,
+                'since' => min($one['since']),
+                'entity_id' => $entity,
+                'company_id' => null,
+                'place_id' => null,
+                'link' => RecordPage::booksOf($entity),
+                'title' => ['en' => $say('en'), 'ar' => $say('ar')],
+                'is_title_withheld' => false,
+                'about' => null,
+                'period_key' => null,
+                'closes_here' => false,
+                'may_hand_on' => false,
+                'detail' => null,
+                'what' => null,
+                'blocked_reason' => null,
+                'target_on' => null,
+                'statutory_due_on' => null,
+                'deadline_absence' => null,
+                'from' => null,
             ];
         }
 
@@ -529,7 +597,7 @@ final class Inbox
             $company = $item['company_id'] === null ? null : $companies->get($item['company_id']);
 
             return [
-                'key' => $item['kind'].':'.$item['id'],
+                'key' => $item['key'] ?? $item['kind'].':'.$item['id'],
                 'kind' => Worded::of('inbox_kind', $item['kind']),
                 'id' => $item['id'],
                 'what' => $item['what'],

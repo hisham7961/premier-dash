@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Books\Completeness;
 use App\Domain\Legal\Books\MonthStanding;
 use App\Domain\Legal\ControlTower;
 use App\Domain\Legal\Derived\OwnBooks;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Legal\Tower\StandingOfEach;

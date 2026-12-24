@@ -15,7 +15,7 @@ import { isolateFigures } from './figureText.js';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { basisText, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
-import { figuresAreSupposed } from '../composables/useEstimates.js';
+import { basisSaidAbove, figuresAreSupposed } from '../composables/useEstimates.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -55,7 +55,12 @@ const reason = computed(() => unavailableText(props.metric, t, locale.value));
 
 /* What an estimate rests on, in the tile and not only behind its mark, which a finger cannot hover over. */
 const saidAlready = figuresAreSupposed();
-const basis = computed(() => (!saidAlready && isEstimate(props.metric) && props.metric.basis ? basisText(props.metric, t, locale.value) : null));
+const above = basisSaidAbove();
+const basis = computed(() => {
+    const said = !saidAlready && isEstimate(props.metric) && props.metric.basis ? basisText(props.metric, t, locale.value) : null;
+
+    return said === above.value ? null : said;
+});
 
 /*
  * The figure as the reader sees it, used as the span's key so the cross-fade replays when —

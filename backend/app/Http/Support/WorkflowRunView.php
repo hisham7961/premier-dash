@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Domain\Legal\Modules\Workflows\WorkflowVocabulary as Words;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\EntityClock;
+use App\Domain\Access\EntityClock;
 use App\Models\LegalSourceVersion;
 use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;

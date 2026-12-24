@@ -82,6 +82,17 @@ test('what is not known, not enough or not told is said', async () => {
     });
 });
 
+test('an adviser engaged from a later day has not ended, and opens nothing yet', async () => {
+    const later = grant({ id: 14, kind: 'advisor', stands: false, person: person({ name: 'Example counsel' }), expires_at: '2027-02-22T20:59:59Z' });
+
+    await using({ [PATH]: access({ grants: [later] }) }, {}, (page) => {
+        const text = page.text();
+        assert.match(text, /Example counsel/);
+        assert.match(text, /Has not begun yet, and opens nothing until then\./);
+        assert.doesNotMatch(text, /that has ended|that have ended/);
+    });
+});
+
 test('nobody let in by name is a sentence and not an empty table', async () => {
     await using({ [PATH]: access({ grants: [] }) }, {}, (page) => assert.match(page.text(), /Let in by name\n.*Nobody\. Whoever opens these records does so as an owner or through a company\./s));
 });

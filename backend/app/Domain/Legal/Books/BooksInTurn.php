@@ -173,7 +173,7 @@ final class BooksInTurn
 
         return match (true) {
             $import->state !== LegalAccountingImport::REVIEWED || (int) $import->approval_id !== (int) $request->id => ['not_the_next_state:import'],
-            AccountsClosed::areIn((int) $entity->id, (int) $import->id) && ! CompanyAuthority::holdsForEntity($by, Permissions::BOOKS_VIEW_SENSITIVE, (int) $entity->id) => ['some_of_it_is_closed_to_you:import'],
+            self::isClosedTo($by, (int) $entity->id, (int) $import->id) => ['some_of_it_is_closed_to_you:import'],
             default => self::whyItCannotCount($entity, $import),
         };
     }
@@ -220,6 +220,43 @@ final class BooksInTurn
             $import->kind, $import->covers_from?->toDateString(), $import->covers_to?->toDateString(), $import->source_note,
             $import->evidence_document_id, $import->reverses_id, $import->reversal_reason, $import->file_sha256, $lines,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * What this person could read and pass on now, by entity: nothing they prepared, and nothing with an
+     * account in it that is closed to them.
+     *
+     * @return array<int, array{records: int, since: string}>
+     */
+    public static function toReview(User $by): array
+    {
+        $handedIn = LegalAccountingImport::query()->where('state', LegalAccountingImport::HANDED_IN)->orderBy('id')->get()->groupBy('legal_entity_id');
+        $found = [];
+
+        foreach ($handedIn as $entityId => $records) {
+            if (! CompanyAuthority::holdsForEntity($by, Permissions::BOOKS_REVIEW, (int) $entityId)) {
+                continue;
+            }
+
+            $theirs = $records->filter(static fn (LegalAccountingImport $one): bool => ! $one->isPreparedBy($by) && ! self::isClosedTo($by, (int) $entityId, (int) $one->id));
+
+            if ($theirs->isNotEmpty()) {
+                $found[(int) $entityId] = ['records' => $theirs->count(), 'since' => (string) $theirs->map(self::handedInAt(...))->min()];
+            }
+        }
+
+        return $found;
+    }
+
+    /** Whether something of a record stands on an account this person may not see. */
+    public static function isClosedTo(User $by, int $entityId, int $importId): bool
+    {
+        return ! CompanyAuthority::holdsForEntity($by, Permissions::BOOKS_VIEW_SENSITIVE, $entityId) && AccountsClosed::areIn($entityId, $importId);
+    }
+
+    private static function handedInAt(LegalAccountingImport $record): string
+    {
+        return (string) ($record->handed_in_at ?? $record->created_at)?->toIso8601String();
     }
 
     /**
