@@ -96,6 +96,25 @@ return [
         'selling_price' => 'Selling prices', 'discount' => 'Discounts', 'sales_volume' => 'Quantity sold', 'purchase_cost' => 'Purchase cost', 'operating_expenses' => 'Operating expenses',
     ],
     'assumed' => ':lever by :percent%',
+    'cost' => [
+        'every' => ['once' => 'once', 'month' => 'a month'],
+        'bases' => ['quoted' => 'Quoted', 'assumed' => 'Assumed'],
+        'said' => [
+            'quoted' => 'It costs :amount, :every. Written down by :who from an offer of :on (:from). :end',
+            'assumed' => 'It is assumed to cost :amount, :every. Written down by :who on what stood on :on (:from). :end',
+        ],
+        'somebody' => 'somebody',
+        'no_end' => 'Nobody said until when it holds.',
+        'holds_until' => 'It holds until :day.',
+        'held_until' => 'It held until :day and is an old one now.',
+        'left_unknown' => 'What is left is not known: it takes what the way would bring and what it costs in one currency.',
+        'left_basis' => 'What the way would bring under its assumptions over :days days, less what it is said to cost. A monthly cost is counted for those days, and one that is paid once is counted whole.',
+        'order' => [
+            'taken_in' => 'The order takes in what was written down of the costs: for :ways ways the cost and the gain are known in one currency, and the one that leaves most stands first. The others stay where they were.',
+            'not_taken_in' => 'The costs that were written down do not change the order. For that at least two ways need a cost that still holds and a gain in the same currency.',
+            'withheld' => 'The order does not take the costs in, since you may not see what the ways would bring.',
+        ],
+    ],
     'sources' => [
         'sales_lines' => 'sales', 'sales_orders' => 'sales orders', 'invoices' => 'invoices', 'invoice_lines' => 'invoice lines', 'payments' => 'payments', 'inventory' => 'stock', 'subscriptions' => 'subscriptions',
         'purchase_lines' => 'purchases', 'purchase_orders' => 'purchase orders', 'receipts' => 'receipts', 'deliveries' => 'deliveries', 'operating_expense_lines' => 'expenses', 'income_lines' => 'income entries',
@@ -161,6 +180,7 @@ return [
         'woke' => 'The day it was put off to has come.', 'taken' => ':who has it.', 'snoozed' => 'Put off until :until.', 'muted' => 'Muted. It is still watched and nobody is told.', 'woken' => 'Opened again.', 'closed' => 'Closed: :verdict.',
         'judged' => 'Judged: :verdict.', 'left_as_it_is' => 'Left as it is, on purpose.', 'nobody_took_it' => 'Nobody took it within :days days. Whoever runs the center was told.',
         'remedy_asked' => 'Approval asked for: :way.', 'remedy_approved' => 'Approved: :way.', 'remedy_refused' => 'Refused: :way.', 'remedy_started' => 'Begun: :way.', 'remedy_done' => 'Done: :way.', 'remedy_dropped' => 'Dropped: :way.',
+        'remedy_cost_said' => 'It was written down what it costs: :way.', 'remedy_cost_taken_back' => 'What it costs was taken back: :way.',
         'remedy_late' => 'Not done by :day: :way.', 'remedy_measured' => 'Measured: :way. :outcome.',
     ],
     'ways' => [
@@ -226,6 +246,7 @@ return [
         'may_not_see_it' => 'This person may not see everything the incident rests on. Give it to somebody who may.',
         'snooze_out_of_range' => 'Choose a day from tomorrow on, at most 90 days ahead.',
         'not_in_this_state' => 'This is no longer possible: it changed in the meantime. Load it again.',
+        'nothing_has_no_cost' => 'Leaving it as it is has no cost to write down.', 'cost_was_asked_with_it' => 'Approval was asked for with the cost as it stands. Take that request back first.', 'cost_day_to_come' => 'Choose today or an earlier day.',
         'work_is_underway' => 'Something is under way for it. Finish or drop that first.',
         'incident_is_closed' => 'The incident is closed. Open it again first.',
         'day_has_gone' => 'Choose today or a later day.', 'day_out_of_range' => 'Choose a day between the day it began and today.',

@@ -322,7 +322,9 @@
     "book": null,
     "verdict": null,
     "verdict_said": null
-   }
+   },
+   "cost": null,
+   "may_say_cost": true
   },
   {
    "id": 1,
@@ -648,7 +650,9 @@
     "book": null,
     "verdict": null,
     "verdict_said": null
-   }
+   },
+   "cost": null,
+   "may_say_cost": false
   },
   {
    "id": 2,
@@ -979,7 +983,9 @@
     "book": null,
     "verdict": null,
     "verdict_said": null
-   }
+   },
+   "cost": null,
+   "may_say_cost": false
   }
  ],
  "meta": {

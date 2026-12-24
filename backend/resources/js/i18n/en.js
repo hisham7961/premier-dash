@@ -15530,6 +15530,7 @@ export default {
                         started: 'Remedy begun',
                         done: 'Remedy done',
                         dropped: 'Remedy given up',
+                        cost_said: 'Cost of a remedy written down',
                     },
                     profile: {
                         version_made: 'New version of the company profile made',

@@ -22,7 +22,7 @@ final readonly class ApprovalOfARemedy implements ApprovedRecord, HearsItIsNotAs
 {
     public const TABLE = 'strategy_remedies';
 
-    public function __construct(private ApprovalGate $gate) {}
+    public function __construct(private ApprovalGate $gate, private CostOfAWay $costs) {}
 
     /**
      * @param  array<string, mixed>  $chosen  why, by whom, and until when
@@ -47,9 +47,12 @@ final readonly class ApprovalOfARemedy implements ApprovedRecord, HearsItIsNotAs
                 return ['not_in_this_state'];
             }
 
-            $held->forceFill([...$chosen, 'title' => self::title($held, $held->incident()->firstOrFail()), 'asked' => array_map(static fn (array $one): string => (string) __('strategy_guard.assumed', [
-                'lever' => __('strategy_guard.levers.'.$one['lever']), 'percent' => $one['percent'],
-            ]), $held->assumptions)]);
+            $held->forceFill([...$chosen, 'title' => self::title($held, $held->incident()->firstOrFail()), 'asked' => [
+                ...array_map(static fn (array $one): string => (string) __('strategy_guard.assumed', [
+                    'lever' => __('strategy_guard.levers.'.$one['lever']), 'percent' => $one['percent'],
+                ]), $held->assumptions),
+                ...($held->cost === null ? [] : [$this->costs->inWords($held)->in(app()->getLocale())]),
+            ]]);
             [$request, $problems] = $this->gate->request(
                 ApprovalOperation::STRATEGY_REMEDY_APPROVE, $by, $this->whatIsApproved($held)->payload(),
                 legalEntityId: (int) $held->legal_entity_id, subjectType: self::TABLE, subjectId: (int) $held->id,
@@ -95,6 +98,8 @@ final readonly class ApprovalOfARemedy implements ApprovedRecord, HearsItIsNotAs
             version: $record->version,
             contentDigest: hash('sha256', json_encode([
                 $record->incident_id, $record->way, $record->version, $record->digest, $record->because, $record->holder_id, $record->due_on?->toDateString(),
+                // Only where there is one, so that what was asked before a cost could be written down still holds.
+                ...($record->cost === null ? [] : [$record->cost]),
             ], JSON_THROW_ON_ERROR)),
             assumptions: $record->asked ?? [],
             responsibleId: $record->holder_id === null ? null : (int) $record->holder_id,

@@ -1936,6 +1936,8 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.guard.remedies.choose' => 'Go on with one way, with the reason. One inside the house begins and opens a task. One that touches money, prices or people is sent for approval. To leave it as it is closes the incident with that reason.',
         'api.v1.strategy.companies.guard.remedies.start' => 'Begin a way that was approved. The approval holds for what was asked and is used once.',
         'api.v1.strategy.companies.guard.remedies.done' => 'Say what was done and on which day. The figure is asked again after the days that were agreed.',
+        'api.v1.strategy.companies.guard.remedies.cost' => 'Write down what a way costs: an amount, once or a month, quoted or assumed, from where, on which day and until when it holds. It is told as the word of whoever wrote it. Refused while the way waits for approval or was approved, since the yes is to what was asked.',
+        'api.v1.strategy.companies.guard.remedies.cost.take-back' => 'Take back what was written down of the cost of a way. Nothing is known of it again.',
         'api.v1.strategy.companies.guard.remedies.drop' => 'Give up a way, with the reason. A request that waits is taken back.',
         'api.v1.strategy.companies.guard.forecasts.index' => 'What was forecast of the months ahead, kept as it was first said, with what came in and how far off it was. How reliable the forecasts of a figure are is told from three checked ones on.',
         'api.v1.strategy.companies.markets.choices' => 'What the forms and filters about markets are filled from: every list by its names, the measures with their units, and the offers, activities and markets of the company.',

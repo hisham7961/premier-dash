@@ -47,7 +47,7 @@ class StrategyRemedy extends Model
 
     protected function casts(): array
     {
-        return ['titled' => 'array', 'told' => 'array', 'expected' => 'array', 'assumptions' => 'array', 'simulated' => 'array', 'cost' => 'array', 'benefit' => 'array', 'measure_of' => 'array', 'before' => 'array', 'after' => 'array', 'change' => 'array', 'beside' => 'array', 'asked' => 'array', 'waits' => 'array', 'rank' => 'integer', 'version' => 'integer', 'measure_days' => 'integer', 'due_on' => 'immutable_date', 'started_on' => 'immutable_date', 'done_on' => 'immutable_date', 'measure_on' => 'immutable_date', 'measured_at' => 'immutable_datetime'];
+        return ['titled' => 'array', 'told' => 'array', 'expected' => 'array', 'assumptions' => 'array', 'simulated' => 'array', 'cost' => 'array', 'benefit' => 'array', 'cost_at' => 'immutable_datetime', 'measure_of' => 'array', 'before' => 'array', 'after' => 'array', 'change' => 'array', 'beside' => 'array', 'asked' => 'array', 'waits' => 'array', 'rank' => 'integer', 'version' => 'integer', 'measure_days' => 'integer', 'due_on' => 'immutable_date', 'started_on' => 'immutable_date', 'done_on' => 'immutable_date', 'measure_on' => 'immutable_date', 'measured_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<StrategyIncident, $this> */
@@ -60,6 +60,12 @@ class StrategyRemedy extends Model
     public function holder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'holder_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function costBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cost_by')->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */

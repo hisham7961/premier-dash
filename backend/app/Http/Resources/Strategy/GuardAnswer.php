@@ -12,6 +12,7 @@ use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\Connected;
+use App\Domain\Strategy\Guard\CostOfAWay;
 use App\Domain\Strategy\Guard\Due;
 use App\Domain\Strategy\Guard\GuardWords;
 use App\Domain\Strategy\Guard\Questions;
@@ -148,6 +149,7 @@ final class GuardAnswer
     /** @return array<string, mixed> with everything on it that this reader may see */
     public static function wholeIncident(StrategyIncident $one, User $reader): array
     {
+        [$ways, $order] = app(CostOfAWay::class)->ordered($one->remedies()->with(['holder', 'askedBy', 'costBy'])->orderBy('rank')->get(), $reader);
         $clues = array_values(array_filter($one->diagnosis, static fn (array $clue): bool => self::holds($reader, $clue['needs'], $one)));
 
         return [
@@ -160,7 +162,9 @@ final class GuardAnswer
             'connected' => array_map(static fn (array $other): array => [
                 'id' => (int) $other['incident']->id, 'title' => self::two($other['incident']->titled), 'severity' => $other['incident']->severity, 'how' => $other['how'],
             ], Connected::with($one)),
-            'remedies' => $one->remedies()->with(['holder', 'askedBy'])->orderBy('rank')->get()->map(static fn (StrategyRemedy $remedy): array => self::remedy($remedy, $reader))->values()->all(),
+            'remedies' => $ways->map(static fn (StrategyRemedy $remedy): array => self::remedy($remedy, $reader))->all(),
+            // What the order of the ways rests on where somebody wrote down what one costs.
+            'remedies_order' => $order,
             'history' => $one->steps()->with('person')->orderByDesc('id')->limit(100)->get()->map(static fn (StrategyIncidentStep $step): array => [
                 'step' => $step->step, 'said' => Said::fromKept($step->said), 'note' => $step->note, 'by' => $step->person?->name, 'at' => $step->created_at->toIso8601String(),
             ])->values()->all(),
@@ -195,7 +199,8 @@ final class GuardAnswer
             'state' => $one->state, 'state_said' => Said::of('strategy_guard.remedy_states.'.$one->state), 'weight' => $one->weight, 'weight_said' => Said::of('strategy_guard.weights.'.$one->weight),
             'needs_approval' => $one->weight === StrategyRemedy::MATERIAL, 'risk' => $one->risk, 'effort' => $one->effort, 'role' => $one->role, 'role_said' => Said::of('strategy_guard.roles.'.$one->role), 'rank' => $one->rank,
             'assumptions' => array_map(static fn (array $given): array => $given + ['name' => Said::of('strategy_guard.levers.'.$given['lever'])], $one->assumptions),
-            // What it costs beside this is not known here, and that is said by leaving it out and not by a nought.
+            // Nothing here knows what it costs. It is there where somebody wrote it down, as their word, and else it is not said at all.
+            'cost' => app(CostOfAWay::class)->told($one, $reader), 'may_say_cost' => $one->weight !== StrategyRemedy::NOTHING && in_array($one->state, [StrategyRemedy::OFFERED, StrategyRemedy::UNDERWAY], true),
             'simulated' => $maySee ? ['days' => $simulated['days'], 'lines' => array_map(static fn (array $line): array => [
                 'figure' => $line['figure'], 'now' => Metric::fromKept($line['now']), 'then' => Metric::fromKept($line['then']), 'change' => Metric::fromKept($line['change']),
             ], $simulated['lines'])] : null,
