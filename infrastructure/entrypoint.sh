@@ -17,9 +17,8 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-# The public/storage symlink belongs to whichever container serves files, and only to that one.
-if [ "$1" = "php-fpm" ]; then
-  php artisan storage:link || true
-fi
+# There is no `storage:link` here. No stored file has an address of its own: each is handed out by the
+# application, to whoever may have it. The user this runs as may not write beside the pages either, so the
+# link could never be made, and every start left an error in the list of errors instead.
 
 exec "$@"
