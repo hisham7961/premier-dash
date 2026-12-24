@@ -1,0 +1,67 @@
+{
+ "data": [
+  {
+   "id": 16,
+   "section": "positioning",
+   "key": "position:price_level",
+   "market": null,
+   "value": {
+    "kind": "price_level",
+    "level": "middle"
+   },
+   "language": null,
+   "standing": "observed_public",
+   "origin": "public",
+   "found_as": null,
+   "said_on": "2026-12-18",
+   "last_found_on": "2026-12-18",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": true
+  },
+  {
+   "id": 12,
+   "section": "positioning",
+   "key": "position:price_level",
+   "market": null,
+   "value": {
+    "kind": "price_level",
+    "level": "premium"
+   },
+   "language": null,
+   "standing": "owner_stated",
+   "origin": "person",
+   "found_as": null,
+   "said_on": "2026-12-20",
+   "last_found_on": "2026-12-20",
+   "state": "confirmed",
+   "is_public": false,
+   "stated_by": {
+    "id": 4,
+    "name": "Rana Haddad"
+   },
+   "decided_by": {
+    "id": 4,
+    "name": "Rana Haddad"
+   },
+   "decided_at": "2026-12-20T09:00:00+00:00",
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": true
+  }
+ ],
+ "meta": {
+  "total": 2,
+  "page": 1,
+  "pages": 1,
+  "last_page": 1,
+  "per_page": 50,
+  "conflicts": 1,
+  "waiting": 9
+ }
+}

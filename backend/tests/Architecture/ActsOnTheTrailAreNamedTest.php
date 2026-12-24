@@ -42,6 +42,8 @@ use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
+use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
+use App\Http\Controllers\Api\V1\Strategy\Know\FactController;
 use App\Providers\OdooServiceProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -66,6 +68,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        FactController::class => [
+            'strategy.profile.fact_stated', 'strategy.profile.fact_confirmed', 'strategy.profile.fact_refused', 'strategy.profile.fact_withdrawn', 'strategy.profile.fact_opened', 'strategy.profile.fact_closed',
+        ],
+        DecidesRows::class => ['strategy.brand.decided', 'strategy.offer.decided', 'strategy.asset.decided'],
         OdooServiceProvider::class => [
             'admin.odoo_private_requested', 'admin.odoo_private_approved', 'admin.odoo_private_tested', 'admin.odoo_private_activated', 'admin.odoo_private_closed',
         ],

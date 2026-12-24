@@ -1,0 +1,286 @@
+{
+ "data": {
+  "seal": "7d7d193f4b1ec6393d7a971228058c32c13249edcc025ab71c792baa30c96e51",
+  "changes": [
+   {
+    "section": "brands",
+    "what": "added",
+    "key": "brand:1",
+    "before": null,
+    "after": {
+     "key": "brand:1",
+     "value": {
+      "id": 1,
+      "name": "Dune Rose",
+      "name_ar": null,
+      "role": "agent",
+      "roles": [
+       {
+        "role": "agent",
+        "country": "KW",
+        "from": "2024-12-01",
+        "to": "2027-11-30",
+        "is_proven": true
+       },
+       {
+        "role": "distributor",
+        "country": "AE",
+        "from": null,
+        "to": null,
+        "is_proven": false
+       }
+      ],
+      "product_brand_id": 1
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      3,
+      22,
+      23
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "brands",
+    "what": "added",
+    "key": "brand:2",
+    "before": null,
+    "after": {
+     "key": "brand:2",
+     "value": {
+      "id": 2,
+      "name": "Amber Coast",
+      "name_ar": "ساحل العنبر",
+      "role": null,
+      "roles": [],
+      "product_brand_id": null
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      21
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "offers",
+    "what": "added",
+    "key": "offer:4",
+    "before": null,
+    "after": {
+     "key": "offer:4",
+     "value": {
+      "id": 4,
+      "name": "Night cream",
+      "name_ar": "كريم ليلي",
+      "kind": "product",
+      "brand_id": 1,
+      "category": "Creams",
+      "family": "Face care",
+      "sku": "NC-1X",
+      "gtin": "4006381333931",
+      "pack": "50 ml",
+      "published": [
+       {
+        "per": "piece",
+        "price": "12.5",
+        "currency": "KWD",
+        "country": "KW",
+        "on": "2026-12-20",
+        "standing": "owner_stated"
+       }
+      ]
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      24
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "offers",
+    "what": "added",
+    "key": "offer:5",
+    "before": null,
+    "after": {
+     "key": "offer:5",
+     "value": {
+      "id": 5,
+      "name": "Care at home",
+      "name_ar": null,
+      "kind": "package",
+      "brand_id": 1,
+      "period": {
+       "every": 1,
+       "unit": "month"
+      },
+      "features": [
+       "One visit",
+       "Free delivery"
+      ]
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      25
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "positioning",
+    "what": "changed",
+    "key": "position:price_level",
+    "before": {
+     "key": "position:price_level",
+     "value": {
+      "kind": "price_level",
+      "level": "premium"
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      16
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    },
+    "after": {
+     "key": "position:price_level",
+     "value": {
+      "kind": "price_level",
+      "level": "premium"
+     },
+     "standing": "conflicting",
+     "evidence_ids": [
+      16,
+      20
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "goals",
+    "what": "added",
+    "key": "goal:7f0c2b37d4cf",
+    "before": null,
+    "after": {
+     "key": "goal:7f0c2b37d4cf",
+     "value": {
+      "by": "2027-06-01",
+      "name": "Sell through pharmacies",
+      "priority": 2
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      17
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "assets",
+    "what": "added",
+    "key": "asset:1",
+    "before": null,
+    "after": {
+     "key": "asset:1",
+     "value": {
+      "id": 1,
+      "kind": "website",
+      "address": "https://www.dunerose.example/kw/",
+      "name": null,
+      "name_ar": null,
+      "role": "official",
+      "brand_id": 1,
+      "country": "KW",
+      "language": "ar",
+      "is_supported": false
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      27
+     ],
+     "language": null,
+     "market": "KW",
+     "on": "2026-12-20",
+     "is_public": true
+    }
+   },
+   {
+    "section": "assets",
+    "what": "added",
+    "key": "asset:2",
+    "before": null,
+    "after": {
+     "key": "asset:2",
+     "value": {
+      "id": 2,
+      "kind": "instagram",
+      "address": "https://www.instagram.com/dunerose.example",
+      "name": null,
+      "name_ar": null,
+      "role": "official",
+      "brand_id": 1,
+      "country": null,
+      "language": null,
+      "is_supported": false
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      28
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": false
+    }
+   },
+   {
+    "section": "aliases",
+    "what": "added",
+    "key": "alias:4",
+    "before": null,
+    "after": {
+     "key": "alias:4",
+     "value": {
+      "name": "night cream",
+      "name_ar": "كريم ليلي",
+      "kind": "keyword",
+      "of": null
+     },
+     "standing": "owner_stated",
+     "evidence_ids": [
+      30
+     ],
+     "language": null,
+     "market": null,
+     "on": "2026-12-20",
+     "is_public": true
+    }
+   }
+  ],
+  "hidden": 0,
+  "may_make": true
+ }
+}
