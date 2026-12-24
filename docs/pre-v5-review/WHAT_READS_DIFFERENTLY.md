@@ -60,6 +60,17 @@ Seven permissions over journals are new. They are given by name, for a company, 
 | Expenses in the list of entries | Without the cost of sales, which is a kind of its own |
 | Amounts compared with Odoo | Blank, with the reason. That two figures differ is still told |
 
+## Menus
+Every entry of a menu, tile, row and link follows the rights of whoever looks, on the web and on the phone. No permission was given or taken by this, and no address opened or closed: what is gone from a menu opened on a refusal before.
+| Where | What changed |
+|---|---|
+| Outlook, Subscriptions, Cash flow, What if, Reorder | Gone from the menu of a role without "View dashboard" or without the page's own permission |
+| Payments | Offered to whoever may see what customers owe or what is owed to suppliers |
+| The figures, entries and files of a group | Offered to whoever may read all of its amounts. Until the permissions over journals are given that is the owner |
+| A page of which a part is closed | Opens, and names the part and the permission it needs |
+| A name that leads to a page the reader may not open | Is text and no link |
+| Notices about planned cash and orders to place | Go to whoever also holds "View dashboard", because their page needs it. The list of what waits still holds them |
+
 ## The assistant
 | Where | What changed |
 |---|---|

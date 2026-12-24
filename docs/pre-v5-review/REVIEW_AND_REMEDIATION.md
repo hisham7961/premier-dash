@@ -86,8 +86,8 @@ Each line is held by at least one test that failed on the code of V4. The files 
 - After another company is chosen, nothing of the first is left on any page, and a late answer is dropped. Both sweeps take their pages from the router, so a new page falls under them.
 - A refusal takes the figures away that may no longer be read. A server that does not answer does not sign anybody out. A form that holds something asks before it goes.
 
-**Navigation by right** (`Access/PageAccessTest`, `Architecture/PageRegistryTest`, `backend/resources/js/ownRights.test.mjs`)
-- One table on the server says which pages a person may open, as a whole or in part, and in which companies. The web draws its menus from it and names no permission itself. The lock stays where it was: every address asks for itself.
+**Navigation by right** (`Access/PageAccessTest`, `Architecture/PageRegistryTest`, `backend/resources/js/ownRights.test.mjs`, `mobile/test/reader_pages_test.dart`)
+- One table on the server says which pages a person may open, as a whole or in part, and in which companies. The web and the phone draw their menus from it and name no permission themselves. The lock stays where it was: every address asks for itself.
 - Each signed-in answer carries a mark of the rights it was given under. Where the mark has moved, the answer is dropped, the menus are drawn anew and the question is asked once more; a write is never sent twice.
 - An address that leads to a closed page says what it needs and who can give it. A page of which a part is closed names the part.
 
