@@ -6,6 +6,7 @@ namespace App\Providers\Strategy;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Ai\Tools\Strategy\StrategyGround;
+use App\Domain\Ai\Tools\Strategy\StrategyLines;
 use App\Domain\Ai\Wording\StrategyWriter;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchModule;
@@ -18,6 +19,7 @@ use App\Models\LegalEntity;
 use App\Models\StrategyPlanVersion;
 use App\Models\StrategyPresenceAdvice;
 use App\Models\User;
+use JsonSerializable;
 
 /**
  * Finished records put into words by the one assistant. Whoever asks has to be allowed to ask it about that
@@ -33,6 +35,8 @@ final readonly class WordsFromAModel implements PutsIntoWords
             $finished instanceof CanBeWorded => [$finished->toWord(), []],
             $finished instanceof StrategyPlanVersion => self::plan($finished),
             $finished instanceof StrategyPresenceAdvice => [self::advice($finished), $finished->needs ?? []],
+            // A meeting or a brief comes as this reader may read it, so nothing in it is more than they may see.
+            $finished instanceof JsonSerializable => [self::record($finished), []],
             default => [null, []],
         };
 
@@ -75,5 +79,46 @@ final readonly class WordsFromAModel implements PutsIntoWords
     private static function advice(StrategyPresenceAdvice $one): ToWord
     {
         return new ToWord((int) $one->legal_entity_id, 'advice', array_values(array_filter([$one->said, ...($one->why ?? []), ...($one->steps ?? [])])), [], 'words:advice:'.$one->id);
+    }
+
+    private static function record(JsonSerializable $finished): ?ToWord
+    {
+        $its = get_object_vars($finished);
+        $company = $its['companyId'] ?? $its['brief']->legal_entity_id ?? null;
+        $sentences = self::sentences($finished);
+
+        return $company === null || $sentences === [] ? null
+            : new ToWord((int) $company, 'record', $sentences, self::namesIn($sentences), 'words:record:'.substr(hash('sha256', (string) json_encode($finished)), 0, 24));
+    }
+
+    /**
+     * Every sentence in it, in the order it stands there. Keys, codes and bare numbers are none.
+     *
+     * @return list<Said|array<string, mixed>|string>
+     */
+    private static function sentences(mixed $in): array
+    {
+        return match (true) {
+            $in instanceof Said => [$in],
+            $in instanceof JsonSerializable => self::sentences($in->jsonSerialize()),
+            is_array($in) && is_string($in['key'] ?? null) && isset($in['text'], $in['text_ar']) => [['en' => $in['text'], 'ar' => $in['text_ar']]],
+            is_array($in) && is_string($in['key'] ?? null) && is_array($in['with'] ?? null) => [Said::fromKept($in)],
+            is_array($in) => array_merge(...array_map(self::sentences(...), array_values($in)) ?: [[]]),
+            is_string($in) && str_contains(trim($in), ' ') => [$in],
+            default => [],
+        };
+    }
+
+    /**
+     * Whatever was put into a sentence by name, and is no figure and no day.
+     *
+     * @param  list<Said|array<string, mixed>|string>  $sentences
+     * @return list<string>
+     */
+    private static function namesIn(array $sentences): array
+    {
+        $with = array_merge(...array_map(static fn (mixed $one): array => $one instanceof Said ? array_values(array_diff_key($one->with, StrategyLines::WHOLE_SENTENCES)) : [], $sentences) ?: [[]]);
+
+        return array_values(array_unique(array_filter($with, static fn (mixed $one): bool => is_string($one) && preg_match('/\p{L}{2}/u', $one) === 1 && mb_strlen($one) <= 120)));
     }
 }

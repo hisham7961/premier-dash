@@ -12,6 +12,7 @@ use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Strategy\Ports\CanBeWorded;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\ToWord;
+use App\Domain\Strategy\Said;
 use App\Models\AiSpend;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -109,6 +110,29 @@ final class WordsAndWorkspaceTest extends TestCase
         self::assertNull($words('en'));
         self::assertNull($words('en'));
         self::assertSame(4, AiSpend::query()->where('purpose', 'strategy_words')->where('legal_entity_id', $this->ours->id)->where('module', 'officer')->count());
+    }
+
+    #[Test]
+    public function a_meeting_or_a_brief_is_worded_from_the_sentences_its_reader_was_given(): void
+    {
+        $this->switchTheAssistantOn();
+        $this->budgetFor($this->ours, ['paid_sources' => ['scripted']]);
+        $this->bindTheScript(['Harbour Goods opened 12 shops, and the finance voice objects.']);
+        $paper = new readonly class((int) $this->ours->id) implements \JsonSerializable
+        {
+            public function __construct(public int $companyId) {}
+
+            public function jsonSerialize(): array
+            {
+                return ['question' => 'Shall we follow?', 'facts' => [['key' => 'shops', 'said' => Said::of('strategy_plans.in_words', ['words' => 'Harbour Goods opened 12 shops'])]], 'voices' => [['voice' => 'finance', 'reasons' => [['key' => 'x', 'text' => 'It costs too much', 'text_ar' => 'التكلفة مرتفعة']]]]];
+            }
+        };
+
+        self::assertStringContainsString('12 shops', (string) app(PutsIntoWords::class)->about($paper, $this->asker, 'en')?->text);
+        $sent = $this->wordsSentToTheModel();
+        self::assertStringContainsString('It costs too much', $sent);
+        self::assertStringContainsString('Shall we follow?', $sent);
+        self::assertStringNotContainsString('- finance', $sent);
     }
 
     #[Test]

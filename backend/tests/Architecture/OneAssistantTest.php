@@ -15,6 +15,7 @@ use App\Domain\Ai\Research\PublicPageTranslator;
 use App\Domain\Ai\Research\PublicWebSearch;
 use App\Domain\Ai\Research\RuleDrafter;
 use App\Domain\Ai\Verification\ModelVerifier;
+use App\Domain\Ai\Wording\StrategyWriter;
 use App\Http\Controllers\Api\V1\AiChatController;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -80,12 +81,12 @@ final class OneAssistantTest extends TestCase
         )));
     }
 
-    /** Five of them are no conversation: a model tried once, a changed text explained, a clause worded, a rule drafted and the web searched for where a law is published, each with a prompt of its own. */
+    /** Six of them are no conversation: a model tried once, a changed text explained, a clause worded, a finished record of the strategic center worded, a rule drafted and the web searched for where a law is published, each with a prompt of its own. */
     #[Test]
     public function nobody_else_writes_what_a_model_is_sent(): void
     {
         self::assertSame(
-            [Answerer::class, ChangeExplainer::class, ClauseWriter::class, PublicPageTranslator::class, PublicWebSearch::class, RuleDrafter::class, ModelVerifier::class],
+            [Answerer::class, ChangeExplainer::class, ClauseWriter::class, PublicPageTranslator::class, PublicWebSearch::class, RuleDrafter::class, ModelVerifier::class, StrategyWriter::class],
             self::whereCodeSays('/[\'"]role[\'"]\s*=>\s*[\'"](?:system|assistant|user|tool)[\'"]/'),
         );
     }

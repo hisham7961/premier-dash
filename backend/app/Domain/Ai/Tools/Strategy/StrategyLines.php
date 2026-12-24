@@ -28,6 +28,9 @@ final class StrategyLines
     /** The keys of a sentence whose value is of that kind of name. Any other word in one is a name of its own. */
     private const NAMES = ['customer' => 'customer', 'supplier' => 'supplier', 'product' => 'product', 'offer' => 'product', 'person' => 'person', 'brand' => 'brand', 'category' => 'category'];
 
+    /** What somebody wrote in their own words. It is no name, and as one it would leave as a reference and say nothing. */
+    public const WHOLE_SENTENCES = ['words' => 1, 'because' => 1, 'reason' => 1, 'why' => 1, 'note' => 1, 'text' => 1];
+
     /** @var list<array<string, mixed>> */
     private array $rows = [];
 
@@ -187,7 +190,7 @@ final class StrategyLines
     /** @param array<array-key, mixed> $with */
     private function namesIn(array $with, ?string $kind = null): void
     {
-        foreach ($with as $key => $value) {
+        foreach (array_diff_key($with, self::WHOLE_SENTENCES) as $key => $value) {
             $kind = is_string($key) ? (self::NAMES[$key] ?? 'named') : ($kind ?? 'named');
 
             match (true) {

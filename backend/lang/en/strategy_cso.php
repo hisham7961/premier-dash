@@ -134,8 +134,7 @@ return [
     'words' => [
         'plan' => 'You put a strategic plan into words for the people who carry it out.',
         'advice' => 'You draft a short public text for a channel of the company, following the advice below. A person reads it before anything is published.',
-        'decision' => 'You put a paper for a decision into words for the people who decide. Give the reasons for and against the same room.',
-        'brief' => 'You put a brief of the company into words for its managers, the most pressing first.',
+        'record' => 'You put a finished record of the company into words for its managers, the most pressing first. Where it holds reasons for and against, give both the same room.',
         'of_a_plan' => [
             'plan' => 'The plan is called :name. It runs from :from to :to.',
             'objective' => 'Objective: :name. Reason: :why. Due: :due.',
