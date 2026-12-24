@@ -270,6 +270,14 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 | Rules in one file of a law pack | 300 | `PackFile::MOST_RULES` | The file is refused |
 | Test cases of one rule | 40 | `RuleCases::MOST` | The rule cannot be saved |
 | An official page that is fetched | 8 MB | `premier.legal.fetch.max_bytes`, `LEGAL_FETCH_MAX_BYTES` | It is not kept, and the source shows that it could not be read |
+| Pages read in a day where law is looked for and no company asked | 400, at most 5,000 | `LawLimits`, `pages_a_day` | The walks stop and go on the next day |
+| What such pages may weigh in a day | 300 MB, at most 5,000 MB | `LawLimits`, `megabytes_a_day` | The same |
+| Pages opened in the browser on such a day | 40, at most 500 | `LawLimits`, `renders_a_day` | The page is noted as one that needs a browser |
+| Free searches on such a day | 30, at most 300 | `LawLimits`, `searches_a_day` | No further search that day |
+| Pages of one walk for one place and one subject | 40, at most 200 | `LawLimits`, `pages_a_walk` | The walk ends and says how far it came |
+| Days before a place is walked again | 7, at most 90 | `LawLimits`, `days_between_walks` | It is not walked before |
+| Places walked in one night | 5, at most 50 | `LawLimits`, `places_a_day` | The next ones come the next night |
+| Days between two looks at a page kept as observed | 3, at most 60 | `LawLimits`, `days_between_looks` | It is not looked at before |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
 | Reviewed research about a country that the strategic center calls something clear on | 365 days | `premier.legal.research_current_days`, `LEGAL_RESEARCH_CURRENT_DAYS` | It is told with its day, as partly known, and nothing is called clear on it |
@@ -347,6 +355,7 @@ not fit is not made, and says so.
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
 | A public page that is read | 4 MB | `premier.research.max_bytes`, `RESEARCH_MAX_BYTES` | The connection is closed and the page is refused as too large |
+| A public paper that is read, where the reader was told to look for one | 8 MB | `premier.research.max_document_bytes`, `RESEARCH_MAX_DOCUMENT_BYTES` | It is not read, and the page that names it says why |
 | Waiting for such a page, all its redirections together | 20 seconds | `premier.research.timeout_seconds`, `RESEARCH_TIMEOUT_SECONDS` | The reading failed, and says so |
 | Redirections it follows | 5 | `premier.research.max_redirects` | The same |
 | Tries after a connection that broke or an error of the server | 1 | `premier.research.retries` | The reading failed, and the host is left alone for a while |

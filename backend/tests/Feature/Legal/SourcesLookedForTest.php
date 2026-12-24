@@ -388,9 +388,9 @@ final class SourcesLookedForTest extends TestCase
         $this->aBudgetForTheLaw();
         $this->officersTurn($this->asker);
         $search = LegalSourceSearch::query()->sole();
-        app(SourceSearches::class)->carryOut((int) $search->id);
+        app(SourceSearches::class)->carryOut((int) $search->id, (int) $this->entity()->id);
 
-        self::assertSame([LegalSourceSearch::DONE, null], [$search->refresh()->state, $search->cost_usd], $search->why.": what a company spent is not on the shared row");
+        self::assertSame([LegalSourceSearch::DONE, null], [$search->refresh()->state, $search->cost_usd], $search->why.': what a company spent is not on the shared row');
         self::assertSame([(int) $this->entity()->id, ResearchModule::LAW], [(int) AiSpend::query()->sole()->legal_entity_id, AiSpend::query()->sole()->module]);
     }
 

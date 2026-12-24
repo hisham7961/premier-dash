@@ -24,7 +24,7 @@ final class LookForTheLaw implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public int $timeout = 900;
 
-    public function __construct(public readonly int $walkId)
+    public function __construct(public readonly int $walkId, public readonly ?int $companyId = null)
     {
         $this->onQueue('legal');
         $this->afterCommit();
@@ -42,7 +42,7 @@ final class LookForTheLaw implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public function handle(Discoveries $discoveries): void
     {
-        $discoveries->carryOut($this->walkId);
+        $discoveries->carryOut($this->walkId, $this->companyId);
     }
 
     public function failed(?Throwable $e): void

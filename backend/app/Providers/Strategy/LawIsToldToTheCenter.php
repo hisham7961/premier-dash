@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Strategy;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Discovery\TellsOfTheLaw;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
@@ -18,14 +19,18 @@ use Carbon\CarbonImmutable;
  */
 final readonly class LawIsToldToTheCenter implements TellsOfTheLaw
 {
-    public function __construct(private Changes $changes) {}
+    public function __construct(private Changes $changes, private LegalEntityContext $entities) {}
 
     public function reads(LegalSourceChange $change, array $companies): void
     {
         $about = ['source_standing' => (string) $change->source?->review_state, 'jurisdiction_id' => $change->source?->jurisdiction_id];
 
-        foreach (LegalEntity::query()->withoutLegalEntityScope()->findMany($companies) as $company) {
-            $this->changes->tell($company, new Change(Change::LAW, CarbonImmutable::parse($change->detected_at), 'source_change', (int) $change->id, $about));
+        foreach ($companies as $id) {
+            $company = $this->entities->runOnly((int) $id, static fn (): ?LegalEntity => LegalEntity::query()->find($id));
+
+            if ($company !== null) {
+                $this->changes->tell($company, new Change(Change::LAW, CarbonImmutable::parse($change->detected_at), 'source_change', (int) $change->id, $about));
+            }
         }
     }
 }

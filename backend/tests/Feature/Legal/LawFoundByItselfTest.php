@@ -31,6 +31,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InventedWeb;
+use Tests\Support\KeepsLegalDocuments;
 use Tests\Support\RecordsALegalEntity;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -43,6 +44,7 @@ use Tests\TestCase;
 final class LawFoundByItselfTest extends TestCase
 {
     use InventedWeb;
+    use KeepsLegalDocuments;
     use RecordsALegalEntity;
     use RefreshDatabase;
     use SignsInAfresh;
@@ -169,6 +171,27 @@ final class LawFoundByItselfTest extends TestCase
         self::assertSame(0, LegalSource::query()->count());
         self::assertEqualsCanonicalizing(['robots_file_forbids_it', 'blocked_by_the_site'], $walk->finds()->pluck('why')->all());
         self::assertSame([], array_filter($this->asked(), static fn (string $line): bool => str_contains($line, 'labour-law')), 'nobody asked for it');
+    }
+
+    /** Laws are published as papers more often than as pages. */
+    #[Test]
+    public function a_paper_is_read_and_one_that_is_only_pictures_waits_for_a_person(): void
+    {
+        $paper = static fn (string $bytes): array => ['headers' => ['Content-Type' => 'application/pdf'], 'body' => $bytes];
+        $this->aSite([
+            self::SITE.'/sitemap.xml' => ['headers' => ['Content-Type' => 'application/xml'], 'body' => '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://'.self::SITE.'/customs-law.pdf</loc></url><url><loc>https://'.self::SITE.'/tax-decree-scanned.pdf</loc></url></urlset>'],
+            self::SITE.'/customs-law.pdf' => $paper($this->pdf(['Article 1. A duty of three parts is paid on every invented good that enters.'])),
+            self::SITE.'/tax-decree-scanned.pdf' => $paper($this->scannedPdf()),
+        ]);
+        $this->walk();
+
+        $read = $this->found('/customs-law.pdf');
+        self::assertSame(['legal_pdf', LegalSource::OBSERVED], [$read->kind, $read->review_state]);
+        self::assertStringContainsString('A duty of three parts', (string) LegalSourceText::query()->where('legal_source_id', $read->id)->sole()->words());
+
+        $pictures = $this->found('/tax-decree-scanned.pdf');
+        self::assertSame('a_picture_of_a_text', LegalObservedSource::query()->where('legal_source_id', $pictures->id)->value('last_reason'));
+        self::assertSame(['a_picture_of_a_text'], LegalEvidenceRequest::query()->pluck('why')->all(), 'a person is asked for that one alone');
     }
 
     #[Test]

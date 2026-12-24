@@ -116,7 +116,7 @@ final readonly class SourceSearches
             $this->companies->isFor($for, $search, $officerOf ?? $by, $officerOf !== null);
         }
 
-        LookForLegalSources::dispatch((int) $search->id);
+        LookForLegalSources::dispatch((int) $search->id, $for === null ? null : (int) $for->id);
 
         return [$search, []];
     }
@@ -152,7 +152,7 @@ final readonly class SourceSearches
     }
 
     /** Do it once. A second worker with the same message finds it taken. */
-    public function carryOut(int $searchId): void
+    public function carryOut(int $searchId, ?int $company = null): void
     {
         $mine = LegalSourceSearch::query()->whereKey($searchId)->where('state', LegalSourceSearch::WAITING)
             ->update(['state' => LegalSourceSearch::RUNNING, 'started_at' => now(), 'updated_at' => now()]);
@@ -177,7 +177,15 @@ final readonly class SourceSearches
             return;
         }
 
-        $errand = $this->companies->errandOf($search);
+        $errand = $this->companies->errandOf($search, $company);
+
+        // What a company asked for is never paid for by anybody else.
+        if ($errand === null && $this->companies->isACompanys($search)) {
+            $this->end($search, self::NOT_ALLOWED);
+
+            return;
+        }
+
         $allowance = $errand === null ? $this->allowances->of($by) : $this->allowances->ofCompany($errand->legalEntity, 'law-search:'.$search->id, $by, true);
         $answer = $this->web->find(
             self::nameOf($search->jurisdiction),

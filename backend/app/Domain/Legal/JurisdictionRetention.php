@@ -216,6 +216,8 @@ final class JurisdictionRetention
         'legal_rule_research_runs',
         // And where it was looked for on the web.
         'legal_source_searches',
+        // The sites its public bodies publish on, and the walks through them.
+        'legal_host_rules', 'legal_discoveries',
     ];
 
     /**

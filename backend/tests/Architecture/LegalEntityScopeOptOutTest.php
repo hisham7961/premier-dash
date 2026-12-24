@@ -54,6 +54,10 @@ final class LegalEntityScopeOptOutTest extends TestCase
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const ALLOWED = [
+        'Domain/Legal/Discovery/CompanyLawResearch.php::isACompanys' => [
+            'kinds' => ['probes'],
+            'why' => 'A walk or a search is a shared row that does not say a company asked for it. Before one is carried out on nobody\'s account, it is asked whether it is some company\'s, so that it is stopped and not paid for by another. The answer is yes or no.',
+        ],
         'Domain/Legal/LegalEntityDirectory.php::problemsWith' => [
             'kinds' => ['probes'],
             'why' => 'The duplicate-registration check behind `legal_entities_registration_unique`. '

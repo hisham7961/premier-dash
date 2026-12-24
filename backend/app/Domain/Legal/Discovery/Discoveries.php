@@ -112,12 +112,12 @@ final readonly class Discoveries
         }
 
         $this->audit->log(self::ASKED, $walk, [], ['jurisdiction_id' => (int) $place->id, 'topic' => $topic, 'cause' => $walk->cause], $for === null ? $by : null);
-        LookForTheLaw::dispatch((int) $walk->id);
+        LookForTheLaw::dispatch((int) $walk->id, $for === null ? null : (int) $for->id);
 
         return [$walk, []];
     }
 
-    public function carryOut(int $walkId): void
+    public function carryOut(int $walkId, ?int $company = null): void
     {
         $isMine = LegalDiscovery::query()->whereKey($walkId)->where('state', LegalDiscovery::WAITING)
             ->update(['state' => LegalDiscovery::RUNNING, 'started_at' => now(), 'updated_at' => now()]) === 1;
@@ -127,7 +127,15 @@ final readonly class Discoveries
         }
 
         $walk = LegalDiscovery::query()->with('jurisdiction')->findOrFail($walkId);
-        $errand = $this->companies->errandOf($walk);
+        $errand = $this->companies->errandOf($walk, $company);
+
+        // What a company asked for is never carried out on anybody else's account.
+        if ($errand === null && $this->companies->isACompanys($walk)) {
+            $this->end($walk, self::CUT_OFF);
+
+            return;
+        }
+
         $allowance = $errand === null ? $this->allowances->ofNobody() : $this->allowances->ofCompany($errand->legalEntity, 'law-discovery:'.$walk->id, $errand->asker, false);
         $sites = array_slice($this->hosts->ofPlace((int) $walk->jurisdiction_id), 0, self::SITES);
 

@@ -398,6 +398,30 @@ final class PlaceRuleResearchTest extends TestCase
     }
 
     /** @return array{0: CountryPack, 1: CountryPackVersion} */
+    #[Test]
+    public function drafts_are_laid_beside_the_approved_rule_and_the_comparison_changes_nothing(): void
+    {
+        [$approved] = $this->activeFilingRules([[
+            'expression' => ['always' => true], 'ruleOverrides' => ['key' => 'vat.standard', 'kind' => 'rate', 'title' => 'The rate that holds'],
+            'outcome' => ['rate' => '4', 'unit' => 'percent'],
+        ]]);
+        $this->heldText(self::RATE);
+        $this->theModelAnswers([self::aRate()]);
+        $run = $this->asked();
+        $before = DB::table('legal_rule_versions')->orderBy('id')->get()->toJson();
+        $address = "/api/v1/legal/jurisdictions/{$this->place->id}/rule-research/{$run->id}/comparison";
+
+        $rows = $this->actingAs($this->asker)->getJson($address)->assertOk()->json('data');
+        self::assertCount(1, $rows);
+        self::assertSame(['differs', (int) $approved->id, self::RATE], [$rows[0]['says']['code'], $rows[0]['approved']['version_id'], $rows[0]['draft']['passage']]);
+        self::assertContains('outcome', array_column($rows[0]['differs'], 'code'));
+        self::assertSame($before, DB::table('legal_rule_versions')->orderBy('id')->get()->toJson());
+
+        $elsewhere = $this->subJurisdiction();
+        $this->getJson("/api/v1/legal/jurisdictions/{$elsewhere->id}/rule-research/{$run->id}/comparison")->assertNotFound();
+        $this->actingAs($this->userWith([], []))->getJson($address)->assertForbidden();
+    }
+
     private function aSubject(): array
     {
         $packs = app(CountryPackRegistry::class);

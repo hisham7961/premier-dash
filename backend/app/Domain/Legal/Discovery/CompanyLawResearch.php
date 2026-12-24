@@ -59,11 +59,21 @@ final readonly class CompanyLawResearch
         ]));
     }
 
-    /** Whose account the work is on, or null where no company asked for it. */
-    public function errandOf(LegalDiscovery|LegalSourceSearch $work): ?LegalResearchErrand
+    /** What this company asked for with it, or null where it is not this company's. */
+    public function errandOf(LegalDiscovery|LegalSourceSearch $work, ?int $company): ?LegalResearchErrand
     {
-        $column = $work instanceof LegalDiscovery ? 'legal_discovery_id' : 'legal_source_search_id';
+        return $company === null ? null : $this->entities->runOnly($company, static fn (): ?LegalResearchErrand => LegalResearchErrand::query()
+            ->with(['legalEntity', 'asker'])->where(self::columnOf($work), $work->id)->first());
+    }
 
-        return LegalResearchErrand::query()->withoutLegalEntityScope()->with(['legalEntity' => static fn ($company) => $company->withoutLegalEntityScope(), 'asker'])->where($column, $work->id)->orderBy('id')->first();
+    /** Whether a company asked for it. Which one is not said. */
+    public function isACompanys(LegalDiscovery|LegalSourceSearch $work): bool
+    {
+        return LegalResearchErrand::query()->withoutLegalEntityScope()->where(self::columnOf($work), $work->id)->exists();
+    }
+
+    private static function columnOf(LegalDiscovery|LegalSourceSearch $work): string
+    {
+        return $work instanceof LegalDiscovery ? 'legal_discovery_id' : 'legal_source_search_id';
     }
 }

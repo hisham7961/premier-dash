@@ -8,7 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
-use App\Domain\Legal\Worded;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
