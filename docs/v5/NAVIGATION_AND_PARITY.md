@@ -137,6 +137,8 @@ and `reader_pages_test.dart` the addresses with the table of the server.
 | Tables | Tables | Rows that open, or a card for each when things are compared |
 | Fields of points and grids | Drawn, with a table | Drawn, with the list under them |
 | Settings | Switches, reasons, permissions in words | The same |
+| Several companies side by side | A table with a column for each company | A card for each company, or a line for each fact with every company beneath it. What is known of none of them stands folded, each with its reason |
+| The law that is looked for by itself | Parts of the page of official sources, chosen above it | Pages of their own, opened from the page of official sources; what one company wants opens from its legal officer as well |
 
 ### What stays on the web
 
@@ -166,6 +168,8 @@ column by column. The page on the phone says so where somebody would look for it
 | Partners, one partner | Adding a business and describing it | What it handles, its risks and its contact are copied from its own pages |
 | Opportunity | Judging a side of it, with a range, a list of risks and the evidence behind it; joining two that are the same | Twelve forms, each with rows of its own, and evidence that is chosen out of what is kept |
 | Feasibility papers | Writing a paper and a new version of it | It is written part by part over the figures the server works out after each part, and kept only at the end |
+| Uses of capital | Writing one and changing it: its amount, or the plan it is worked out from, and what it rests on | The amounts come out of offers and papers, or out of a plan by months that is made on the web |
+| What is written down over several companies | Writing a what if or an arrangement between companies, and changing what stands in any record | A choice for every company and every option beside one another. A choice of companies and an order are kept, renamed, moved on and set aside on both, and options are tied and untied on both |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
 addresses are confirmed, refused, archived and brought back on both. A market is followed and set aside, a gap is

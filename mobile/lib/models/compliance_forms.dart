@@ -10,6 +10,7 @@ import '../core/formats.dart';
 import '../l10n/strings.dart';
 import 'compliance.dart';
 import 'json.dart';
+import 'sources.dart' show plainNumber;
 
 /// What was answered so far, by the key of the question.
 typedef Answers = Map<String, Object?>;
@@ -127,25 +128,10 @@ Answers formValues(List<Question> questions, [List<Json> held = const []]) {
   };
 }
 
-final _grouped = RegExp(r'^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$');
-
 /// A figure as the server reads it, or as it was typed where a comma could mean either thing:
 /// `100,5` is a hundred and a half to one person and a thousand and five without its comma. The
 /// server refuses that one, and nobody has to find a tenfold amount later.
-String figureTyped(Object? typed) {
-  final latin = String.fromCharCodes([
-    for (final code in '${typed ?? ''}'.replaceAll(RegExp(r'\s'), '').runes)
-      switch (code) {
-        >= 0x0660 && <= 0x0669 => code - 0x0660 + 0x30,
-        >= 0x06f0 && <= 0x06f9 => code - 0x06f0 + 0x30,
-        0x066b => 0x2e,
-        0x066c => 0x2c,
-        _ => code,
-      },
-  ]);
-
-  return latin.contains(',') && !_grouped.hasMatch(latin) ? latin : latin.replaceAll(',', '');
-}
+String figureTyped(Object? typed) => plainNumber(typed);
 
 /// The offset the business keeps all year, as an instant is written.
 String get _offset => '+${Formats.businessOffset.inHours.toString().padLeft(2, '0')}:00';

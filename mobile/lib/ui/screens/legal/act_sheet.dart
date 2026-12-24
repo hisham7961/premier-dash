@@ -114,7 +114,9 @@ mixin Acts<W extends StatefulWidget> on State<W> {
       await work();
 
       return true;
-    } on ApiException catch (cause) {
+    } catch (thrown) {
+      final cause = refusalIn(thrown);
+      if (cause == null) rethrow;
       if (mounted) {
         setState(() {
           refusals = explain(cause);
@@ -994,7 +996,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
     final missing = ask._kind == _Asks.yes ? answer != true : '${answer ?? ''}'.trim().isEmpty;
     if (ask.required && missing) return Strings.of(context)('legal.frame.needed');
 
-    return widget.wrong?.call(ask.name, _answers);
+    return widget.wrong?.call(ask.name, _sent);
   }
 
   Future<void> _send([Json more = const {}]) async {

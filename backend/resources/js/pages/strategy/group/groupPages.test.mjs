@@ -98,6 +98,12 @@ test('days that are not over are refused with their sentence, and the rest of th
     assert.ok(!text.includes('Try again'));
 });
 
+test('an order that cannot be laid says why, and the page stays', async () => {
+    const text = (await open(LAID, { answers: { [`POST ${GROUP}/capital/laid`]: refusal(422, { message: 'KWD is not in use here.', errors: { currency: ['KWD is not in use here.'] } }) } })).text();
+    has(text, ['KWD is not in use here.', 'Weigh differently']);
+    assert.ok(!text.includes('Try again'));
+});
+
 test('a group report that somebody may not see is told as that, and none at all as none', async () => {
     const { scope } = fixture('group-reports');
     const closed = await open('portfolio/compare', { answers: { [`${GROUP}/reports`]: { scope, data: { state: 'not_permitted', needs: { en: 'Seeing consolidated accounts', ar: 'رؤية الحسابات الموحدة' }, reports: [] } } } });
