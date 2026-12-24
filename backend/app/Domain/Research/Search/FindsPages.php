@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Research\Search;
+
+use App\Domain\Research\Allowance;
+use App\Domain\Research\SearchAnswer;
+use App\Domain\Research\SearchRequest;
+
+/** One way to find pages by words. {@see Searches} decides which are asked, and in which order. */
+interface FindsPages
+{
+    /** One of the keys of `ResearchAdapter`. */
+    public function key(): string;
+
+    /** Why it cannot be asked now, or null. A code with its words in `strategy_fetch`. */
+    public function whyNot(): ?string;
+
+    /** What one search may cost at the most, in millionths of a US dollar. Nought is free. */
+    public function price(): int;
+
+    public function find(SearchRequest $request, Allowance $allowance): SearchAnswer;
+}

@@ -20,6 +20,8 @@ final class Why
 
     public const BEING_READ = 'being_read_already';
 
+    public const BROWSER_BUSY = 'browser_is_busy';
+
     // Refused.
     public const NOT_AN_ADDRESS = 'not_a_public_address';
 
@@ -48,6 +50,8 @@ final class Why
     public const KIND_NOT_READ = 'kind_of_file_not_read';
 
     public const NOT_WHAT_IT_SAYS = 'not_the_kind_it_says';
+
+    public const LED_ELSEWHERE = 'page_led_to_another_site';
 
     // Blocked.
     public const LOGIN = 'login';
@@ -89,6 +93,10 @@ final class Why
     public const REDIRECT_NOWHERE = 'redirect_without_a_target';
 
     public const LETTERS_UNKNOWN = 'letters_not_readable';
+
+    public const BROWSER_DOWN = 'browser_does_not_answer';
+
+    public const BROWSER_OPEN = 'browser_without_its_cell';
 
     // Needs a browser.
     public const A_SCRIPT = 'page_is_written_by_a_script';

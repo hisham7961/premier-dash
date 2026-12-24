@@ -6,8 +6,10 @@ namespace Tests\Feature\Research;
 
 use App\Domain\Research\Allowance;
 use App\Domain\Research\Extraction\Extracted;
+use App\Domain\Research\Languages\Translations;
 use App\Domain\Research\Observation;
 use App\Domain\Research\PageRead;
+use App\Domain\Research\Search\SearchWhy;
 use App\Domain\Research\SourceKind;
 use App\Domain\Research\Why;
 use App\Models\ResearchHost;
@@ -31,6 +33,7 @@ final class WordsOfTheReaderTest extends TestCase
         $codes = [
             'states' => [...$constants(PageRead::class), ResearchPage::MOVED],
             'why' => $constants(Why::class),
+            'search' => [...$constants(SearchWhy::class), Translations::NOTHING_LEFT, Translations::FIGURES_CHANGED],
             'used_up' => $constants(Allowance::class),
             'kinds' => SourceKind::all(),
             'limits' => array_values(array_unique(array_merge(...array_map(SourceKind::limitsOf(...), SourceKind::all())))),

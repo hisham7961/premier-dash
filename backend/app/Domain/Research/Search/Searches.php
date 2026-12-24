@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Research\Search;
+
+use App\Domain\Research\Allowance;
+use App\Domain\Research\Rules\HostRules;
+use App\Domain\Research\Rules\KillSwitch;
+use App\Domain\Research\SearchAnswer;
+use App\Domain\Research\SearchHit;
+use App\Domain\Research\SearchRequest;
+use App\Domain\Research\Way\Address;
+use App\Domain\Research\WebSearch;
+
+/**
+ * Asks the free ways first, and then at the most one that costs money.
+ *
+ * Which one that is, is settled before anybody is asked: the search service where it is on, and otherwise
+ * the model with web search where that is on. When it fails the other is not asked in its place, because
+ * nobody agreed to pay twice. A hit is a lead: it says where to read, and nothing about what stands there.
+ */
+final class Searches implements WebSearch
+{
+    /**
+     * @param  list<FindsPages>  $free  in the order they are asked
+     * @param  list<FindsPages>  $paid  the first that is turned on is the one
+     */
+    public function __construct(
+        private readonly KillSwitch $switch,
+        private readonly HostRules $rules,
+        private readonly array $free,
+        private readonly array $paid,
+    ) {}
+
+    public function find(SearchRequest $request, Allowance $allowance): SearchAnswer
+    {
+        $off = $this->switch->whyNot();
+
+        if ($off !== null) {
+            return new SearchAnswer(SearchAnswer::PAUSED, reason: $off);
+        }
+
+        if (! Words::mayGoOut($request->words)) {
+            return new SearchAnswer(SearchAnswer::FAILED, reason: SearchWhy::NOT_THESE_WORDS);
+        }
+
+        if (! $allowance->take(Allowance::SEARCHES, 1)) {
+            return new SearchAnswer(SearchAnswer::OVER_BUDGET, reason: $allowance->why());
+        }
+
+        $answers = [];
+        $hits = [];
+
+        foreach ($this->free as $way) {
+            $why = $way->whyNot();
+            $answers[] = $answer = $why === null ? $way->find($request, $allowance) : new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $way->key(), reason: $why);
+            $hits = $this->joined($hits, $answer->hits, $request->most);
+        }
+
+        $wide = null;
+
+        if (count($hits) < $request->most) {
+            $wide = $this->wide($request, $allowance);
+            $answers[] = $wide;
+            $hits = $this->joined($hits, $wide->hits, $request->most);
+        }
+
+        return $this->told($answers, $wide, $hits);
+    }
+
+    private function wide(SearchRequest $request, Allowance $allowance): SearchAnswer
+    {
+        $why = null;
+
+        foreach ($this->paid as $way) {
+            $no = $way->whyNot();
+
+            if ($no === SearchWhy::TURNED_OFF) {
+                $why ??= $no;
+
+                continue;
+            }
+
+            return match (true) {
+                $no === SearchWhy::DAY_IS_FULL => new SearchAnswer(SearchAnswer::OVER_BUDGET, adapter: $way->key(), reason: $no),
+                $no !== null => new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $way->key(), reason: $no),
+                ! $request->mayPay => new SearchAnswer(SearchAnswer::NO_PROVIDER, adapter: $way->key(), reason: SearchWhy::NOT_ALLOWED_TO_PAY),
+                ! $allowance->take(Allowance::MONEY, $way->price()) => new SearchAnswer(SearchAnswer::OVER_BUDGET, adapter: $way->key(), reason: $allowance->why()),
+                default => $way->find($request, $allowance),
+            };
+        }
+
+        return new SearchAnswer(SearchAnswer::NO_PROVIDER, reason: $why ?? SearchWhy::TURNED_OFF);
+    }
+
+    /**
+     * @param  list<SearchAnswer>  $answers
+     * @param  list<SearchHit>  $hits
+     */
+    private function told(array $answers, ?SearchAnswer $wide, array $hits): SearchAnswer
+    {
+        $asked = array_values(array_map(static fn (SearchAnswer $one): array => [
+            'adapter' => (string) $one->adapter, 'state' => $one->state, 'reason' => $one->reason, 'hits' => count($one->hits),
+        ], array_filter($answers, static fn (SearchAnswer $one): bool => $one->adapter !== null)));
+        $answered = array_values(array_filter($answers, static fn (SearchAnswer $one): bool => $one->state === SearchAnswer::ANSWERED));
+
+        if ($answered === []) {
+            // The way to the whole web says more about why there is no answer than a list that is empty.
+            $last = $wide ?? $answers[array_key_last($answers)];
+
+            return new SearchAnswer($last->state, adapter: $last->adapter, reason: $last->reason, asked: $asked);
+        }
+
+        $by = array_find($answered, static fn (SearchAnswer $one): bool => $one->hits !== []) ?? $answered[0];
+        // Lists were looked through and the web was not. That is no "nothing there".
+        $isPart = $wide !== null && $wide->state !== SearchAnswer::ANSWERED;
+
+        return new SearchAnswer(SearchAnswer::ANSWERED, $hits, $by->adapter, $wide?->cost, $wide?->currency, $isPart ? SearchWhy::ONLY_KNOWN_PLACES : null, $asked);
+    }
+
+    /**
+     * Without the addresses that are none, those that are never read, and what is there already.
+     *
+     * @param  list<SearchHit>  $hits
+     * @param  list<SearchHit>  $more
+     * @return list<SearchHit>
+     */
+    private function joined(array $hits, array $more, int $most): array
+    {
+        $seen = array_fill_keys(array_map(static fn (SearchHit $one): string => $one->address, $hits), true);
+
+        foreach ($more as $one) {
+            $to = Address::of($one->address);
+
+            if ($to === null || $to->hasNoEnd() || isset($seen[$to->url]) || count($hits) >= $most || $this->rules->whyNot($to) !== null) {
+                continue;
+            }
+
+            $seen[$to->url] = true;
+            $hits[] = new SearchHit($to->url, self::line($one->title, 200), self::line($one->snippet, 300));
+        }
+
+        return $hits;
+    }
+
+    private static function line(string $said, int $length): string
+    {
+        return mb_substr(trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(mb_scrub($said)), ENT_QUOTES | ENT_HTML5))), 0, $length);
+    }
+}

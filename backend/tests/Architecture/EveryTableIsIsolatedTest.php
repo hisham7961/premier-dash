@@ -59,6 +59,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         ],
         'Public pages, what stood on them and the rules for reading them. No row says who asked or why' => [
             'research_hosts', 'research_pages', 'research_page_versions', 'research_observations', 'research_visits',
+            'research_adapters', 'research_lists', 'research_translations',
         ],
         'How a check of the books works, in its own words' => ['books_audit_methods'],
         'How this installation is set up' => [

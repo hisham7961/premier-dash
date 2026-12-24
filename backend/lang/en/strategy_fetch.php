@@ -62,6 +62,33 @@ return [
         'page_is_written_by_a_script' => 'The page is empty until a script has run.',
         'pages_of_the_day_for_this_host' => 'As many pages as are allowed in a day were asked of this site.',
         'kept_copy_is_recent' => 'The copy kept here is recent enough.',
+        'browser_is_busy' => 'The browser is busy with another page. This one is asked for again later.',
+        'page_led_to_another_site' => 'A script on the page led on to another site, and that is not followed.',
+        'browser_does_not_answer' => 'The browser for such pages does not answer.',
+        'browser_without_its_cell' => 'The browser runs without the enclosure it is to keep each page in.',
+    ],
+
+    // Why a search was not made, or what it leaves open.
+    'search' => [
+        'turned_off' => 'It is turned off.',
+        'no_lists_entered' => 'No public list has been entered yet.',
+        'no_list_for_this_language_or_place' => 'It does not cover this language, place or kind of page.',
+        'list_address_not_usable' => 'The address of the list cannot be used.',
+        'no_addresses_given' => 'No addresses of the company were given to look through.',
+        'no_key' => 'No key has been entered.',
+        'no_price' => 'Nobody has written down what a search costs.',
+        'searches_of_the_day_used_up' => 'The searches allowed for one day are used up.',
+        'key_not_accepted' => 'The service does not accept the key.',
+        'service_did_not_answer' => 'The service did not answer, or not in a way that could be read.',
+        'service_allows_no_more' => 'The service allows no more searches for now.',
+        'no_model_with_search' => 'No model that can search the web is connected.',
+        'no_budget' => 'No budget allows for it.',
+        'nobody_answers_for_the_cost' => 'Whoever turned it on no longer has an account here. Somebody has to turn it on anew.',
+        'words_may_not_go_out' => 'These words may not leave: they are empty, too long, or hold an address or a long number.',
+        'only_free_ways_were_asked' => 'Only the ways that cost nothing were to be asked.',
+        'only_known_places_were_searched' => 'Only known lists and addresses were looked through, not the whole web.',
+        'nothing_left_to_translate' => 'There is nothing left to translate here.',
+        'translation_changed_figures' => 'The translation did not keep the figures of the original, so it was thrown away.',
     ],
 
     // What an allowance ran out of.

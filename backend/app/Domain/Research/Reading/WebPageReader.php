@@ -17,7 +17,6 @@ use App\Domain\Research\Rules\Pace;
 use App\Domain\Research\Rules\RobotsDesk;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\Way\Arrival;
-use App\Domain\Research\Way\Door;
 use App\Domain\Research\Why;
 use App\Models\ResearchHost;
 use App\Models\ResearchPage;
@@ -37,16 +36,12 @@ final class WebPageReader implements PageReader
     /** How long an answer that brought no page is taken for the answer, in seconds. */
     private const NOT_ASKED_AGAIN_FOR = 3_600;
 
-    /** What another try a moment later may bring. */
-    private const PASSES = [Why::NO_CONNECTION, Why::BROKEN_OFF, Why::SERVER_ERROR];
-
     public function __construct(
         private readonly KillSwitch $switch,
         private readonly HostRules $rules,
         private readonly RobotsDesk $robots,
         private readonly Pace $pace,
-        private readonly Door $door,
-        private readonly Extractor $extractor,
+        private readonly Approach $approach,
         private readonly PageKeeper $keeper,
         private readonly ?RendersPages $browser = null,
     ) {}
@@ -120,7 +115,7 @@ final class WebPageReader implements PageReader
 
     private function fetched(PageRequest $request, Address $address, ResearchHost $host, ResearchPage $page, Allowance $allowance): PageRead
     {
-        $no = $this->mayAsk($address, $host, $allowance);
+        $no = $this->approach->mayAsk($address, $host, $allowance);
 
         if ($no === null && ! $allowance->take(Allowance::PAGES, 1)) {
             $no = [PageRead::OVER_BUDGET, (string) $allowance->why()];
@@ -132,7 +127,7 @@ final class WebPageReader implements PageReader
 
         $last = $page->newestVersion();
         $marks = $last?->extraction === Extractor::VERSION ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
-        $arrival = $this->ask($address, $host, $marks, $allowance);
+        $arrival = $this->approach->ask($address, $host, $marks, $allowance);
 
         // What the request took is known only now, and may end the allowance.
         $allowance->take(Allowance::BYTES, $arrival->bytes);
@@ -173,7 +168,7 @@ final class WebPageReader implements PageReader
         }
 
         $this->pace->wentWell($host);
-        $read = $this->extracted($arrival, $host);
+        $read = $this->approach->extracted($arrival, $host);
         $access = 'plain';
 
         if ($read instanceof Extracted && $read->needsAScript) {
@@ -191,87 +186,6 @@ final class WebPageReader implements PageReader
         return new PageRead($state, null, $page, $version, $previous, CarbonImmutable::now());
     }
 
-    /**
-     * Whether an address may be asked for now: its robots file, and a turn at its host.
-     *
-     * @return array{string, string}|null
-     */
-    private function mayAsk(Address $address, ResearchHost $host, Allowance $allowance): ?array
-    {
-        if ($host->rests_until?->isFuture() === true) {
-            return [PageRead::PAUSED, Why::HOST_RESTS];
-        }
-
-        $robots = $this->robots->of($host);
-
-        return match (true) {
-            is_array($robots) => $robots,
-            ! $robots->allows($address->path) => [PageRead::REFUSED, Why::ROBOTS],
-            default => $this->pace->turnAt($host, $robots->secondsBetween, $allowance),
-        };
-    }
-
-    /** @param  array<string, string>  $marks */
-    private function ask(Address $address, ResearchHost $host, array $marks, Allowance $allowance): Arrival
-    {
-        $tries = 1 + max(0, (int) config('premier.research.retries'));
-
-        while (true) {
-            $arrival = $this->door->get($address, max(1, (int) config('premier.research.max_bytes')), fn (Address $next): ?array => $this->mayGoOn($next, $address, $host, $allowance), $marks);
-            $why = ($arrival->no ?? Barrier::byStatus($arrival))[1] ?? null;
-
-            if (--$tries < 1 || ! in_array($why, self::PASSES, true) || $arrival->wait() !== null || $this->switch->whyNot() !== null
-                || $this->pace->turnAt($host, $this->robots->kept($host)?->secondsBetween, $allowance) !== null) {
-                return $arrival;
-            }
-        }
-    }
-
-    /** @return array{string, string}|null */
-    private function mayGoOn(Address $next, Address $asked, ResearchHost $host, Allowance $allowance): ?array
-    {
-        $off = $this->switch->whyNot();
-
-        if ($off !== null) {
-            return [PageRead::PAUSED, $off];
-        }
-
-        if (Barrier::isASignIn($next, $asked)) {
-            return [PageRead::BLOCKED, Why::LOGIN];
-        }
-
-        $no = $next->hasNoEnd() ? [PageRead::REFUSED, Why::ENDLESS] : $this->rules->whyNot($next);
-
-        if ($no !== null) {
-            return $no;
-        }
-
-        // Within one host the way on belongs to the same turn.
-        return $next->host === $host->host
-            ? ($this->robots->kept($host)?->allows($next->path) === true ? null : [PageRead::REFUSED, Why::ROBOTS])
-            : $this->mayAsk($next, $this->rules->of($next->host), $allowance);
-    }
-
-    /** @return Extracted|array{string, string} */
-    private function extracted(Arrival $arrival, ResearchHost $host): Extracted|array
-    {
-        $file = KindOfFile::of($arrival->body, $arrival->header('content-type'), $arrival->header('content-disposition'), max(1, (int) config('premier.research.max_bytes')));
-        $text = $file->kind === null ? null : PlainWords::of($file->body, $arrival->header('content-type'));
-
-        if ($file->kind === null || $text === null || str_contains($text, "\0")) {
-            return $file->no ?? [PageRead::FAILED, Why::LETTERS_UNKNOWN];
-        }
-
-        $read = $this->extractor->read($file->kind, $text, $arrival->address, $arrival->headers, $host->excerpt_length ?? (int) config('premier.research.excerpt_length'));
-
-        if ($read === null) {
-            return [PageRead::FAILED, Why::NOT_UNDERSTOOD];
-        }
-
-        return $read->isReserved ? [PageRead::REFUSED, Why::RESERVED]
-            : ($file->kind === KindOfFile::HTML ? Barrier::onPage($text, $read->wording, $read->isFree) : null) ?? $read;
-    }
-
     /** @return array{Extracted|array{string, string}, Arrival, string} */
     private function rendered(PageRequest $request, ResearchPage $page, ResearchHost $host, Arrival $arrival, Allowance $allowance): array
     {
@@ -285,14 +199,27 @@ final class WebPageReader implements PageReader
             return [[PageRead::OVER_BUDGET, (string) $allowance->why()], $arrival, 'plain'];
         }
 
+        // It is one more visit to the same site, and waits for its turn like the first.
+        $no = $this->pace->turnAt($host, $this->robots->kept($host)?->secondsBetween, $allowance);
+
+        if ($no !== null) {
+            return [$no, $arrival, 'plain'];
+        }
+
         $shown = $this->browser->render($arrival->address);
         $allowance->take(Allowance::BYTES, $shown->bytes);
         $allowance->take(Allowance::SECONDS, (int) ceil($shown->milliseconds / 1_000));
-        $read = $shown->no ?? $this->extracted($shown, $host);
+        $read = $shown->no ?? Barrier::byStatus($shown) ?? $this->movedByItsScript($shown, $arrival, $host, $allowance) ?? $this->approach->extracted($shown, $host);
         $told = is_array($read) ? $read : ($read->needsAScript ? $needs : [PageRead::READ, null]);
         $this->keeper->note($host, $page, ResearchVisit::RENDER, $told, $shown);
 
         return [is_array($read) || $read->needsAScript ? $told : $read, $shown, 'rendered'];
+    }
+
+    /** @return array{string, string}|null why the part of the site a script went on to may not be read */
+    private function movedByItsScript(Arrival $shown, Arrival $asked, ResearchHost $host, Allowance $allowance): ?array
+    {
+        return $shown->address->url === $asked->address->url ? null : $this->approach->mayGoOn($shown->address, $asked->address, $host, $allowance);
     }
 
     /**

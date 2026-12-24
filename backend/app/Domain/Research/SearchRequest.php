@@ -16,6 +16,8 @@ final readonly class SearchRequest
     /**
      * @param  string  $language  two letters
      * @param  string|null  $country  two letters, or null for no place in particular
+     * @param  list<string>  $within  addresses the one who asks already has, looked through first. They are kept nowhere
+     * @param  bool  $mayPay  whether a way that costs money may be asked where the free ones found too little
      */
     public function __construct(
         public string $words,
@@ -23,5 +25,7 @@ final readonly class SearchRequest
         public ?string $country = null,
         public string $kind = self::PAGES,
         public int $most = 10,
+        public array $within = [],
+        public bool $mayPay = true,
     ) {}
 }

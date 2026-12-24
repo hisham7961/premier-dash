@@ -12,7 +12,12 @@ namespace App\Domain\Research;
  */
 final class BoundedAllowance implements Allowance
 {
+    /** What all reading needs. The other units bound only what is asked for by them. */
+    private const OF_EVERYTHING = [self::PAGES, self::BYTES, self::SECONDS];
+
     private ?string $usedUp = null;
+
+    private bool $isOver = false;
 
     /** @var array<string, int> */
     private array $taken = [];
@@ -33,17 +38,25 @@ final class BoundedAllowance implements Allowance
 
     public function take(string $unit, int $amount): bool
     {
-        if ($this->usedUp !== null) {
+        if ($this->isOver) {
             return false;
         }
 
-        $this->taken[$unit] = ($this->taken[$unit] ?? 0) + max(0, $amount);
+        $all = ($this->taken[$unit] ?? 0) + max(0, $amount);
+        $isEnough = $all <= ($this->bounds[$unit] ?? 0);
+        $needsAll = in_array($unit, self::OF_EVERYTHING, true);
 
-        if ($this->taken[$unit] > ($this->bounds[$unit] ?? 0)) {
-            $this->usedUp = $unit;
+        // A page was read by the time its length is known. A search that was refused was not made.
+        if ($isEnough || $needsAll) {
+            $this->taken[$unit] = $all;
         }
 
-        return $this->usedUp === null;
+        if (! $isEnough) {
+            $this->usedUp = $unit;
+            $this->isOver = $needsAll;
+        }
+
+        return $isEnough;
     }
 
     public function why(): ?string

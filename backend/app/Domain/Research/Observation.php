@@ -63,6 +63,7 @@ final readonly class Observation
      * @param  string|null  $validUntil  the day until which the page says it holds
      * @param  string|null  $said  the words of the page, also where `value` is the number read from them
      * @param  list<string>  $doubts
+     * @param  list<array{language: string, words: string, by: string, on: string}>  $translations  beside the original, each with who made it
      */
     public function __construct(
         public int $id,
@@ -85,6 +86,7 @@ final readonly class Observation
         public ?string $validUntil = null,
         public ?string $said = null,
         public array $doubts = [],
+        public array $translations = [],
     ) {}
 
     public function isSure(): bool

@@ -16,6 +16,9 @@ class ResearchVisit extends Model
 
     public const RENDER = 'render';
 
+    /** An address that held the words of a search. Only the host is noted. */
+    public const SEARCH = 'search';
+
     public $timestamps = false;
 
     protected $guarded = ['id'];

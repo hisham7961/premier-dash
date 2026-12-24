@@ -8,7 +8,6 @@ use App\Domain\Research\PageRead;
 use App\Domain\Research\Why;
 use App\Domain\Support\AddressRefused;
 use App\Domain\Support\CappedBody;
-use App\Domain\Support\PublicRequest;
 use Closure;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -85,11 +84,9 @@ final class Door
         }
 
         try {
-            $authority = trim((string) config('premier.research.egress_authority'));
             $response = Http::withOptions([
-                ...app(PublicRequest::class)->optionsFor($address->url, self::proxy()),
+                ...WayForResearch::to($address->url),
                 ...$page->options(),
-                'verify' => $authority === '' ? true : $authority,
                 'decode_content' => 'gzip, deflate',
             ])
                 ->withHeaders(['Accept' => 'text/html, application/xhtml+xml, application/xml;q=0.9, */*;q=0.5', ...$headers])
@@ -127,14 +124,6 @@ final class Door
             $body === null ? $page->ceiling : strlen($body),
             self::since($began),
         );
-    }
-
-    /** The operator's own way out for research, where one is named. */
-    private static function proxy(): ?string
-    {
-        $named = trim((string) config('premier.research.egress_proxy'));
-
-        return $named === '' ? null : $named;
     }
 
     /** In a word of ours. What a client says can hold a name inside the network or a sign-in to a proxy. */

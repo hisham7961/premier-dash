@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** One fact as it stood on a page, with the words it was read from, how it was read and what speaks against it. */
 class ResearchObservation extends Model
@@ -26,5 +27,11 @@ class ResearchObservation extends Model
     public function version(): BelongsTo
     {
         return $this->belongsTo(ResearchPageVersion::class, 'research_page_version_id');
+    }
+
+    /** @return HasMany<ResearchTranslation, $this> */
+    public function translations(): HasMany
+    {
+        return $this->hasMany(ResearchTranslation::class)->orderBy('language');
     }
 }

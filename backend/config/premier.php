@@ -545,6 +545,16 @@ return [
         // Where that proxy opens what passes through it, the file with the authority it signs with.
         'egress_authority' => env('RESEARCH_EGRESS_AUTHORITY'),
 
+        // Ask that proxy for the name and not for the judged address. Only for one that opens what passes
+        // and judges every address itself: it looks the name up once more, and there ours no longer counts.
+        'egress_by_name' => (bool) env('RESEARCH_EGRESS_BY_NAME', false),
+
+        // The browser for pages a script writes, as http://renderer:3100. Empty is none, and such a page is
+        // told as one that needs a browser. It goes out by a gate of its own.
+        'renderer_url' => env('RESEARCH_RENDERER_URL'),
+        'render_seconds' => (int) env('RESEARCH_RENDER_SECONDS', 20),
+        'render_requests' => 120,
+
         // Hosts that are never read, with everything under their names.
         'never_hosts' => array_values(array_filter(array_map(
             static fn (string $host): string => mb_strtolower(trim($host)),

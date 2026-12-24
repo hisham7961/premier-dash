@@ -62,6 +62,33 @@ return [
         'page_is_written_by_a_script' => 'الصفحة فارغة إلى أن يعمل نص برمجي فيها.',
         'pages_of_the_day_for_this_host' => 'بلغ عدد الصفحات المطلوبة من هذا الموقع اليوم حدّه.',
         'kept_copy_is_recent' => 'النسخة المحفوظة هنا حديثة بما يكفي.',
+        'browser_is_busy' => 'المتصفح مشغول بصفحة أخرى، وستُطلب هذه لاحقاً.',
+        'page_led_to_another_site' => 'نقل برنامجٌ في الصفحة القارئَ إلى موقع آخر، ولا يُتبع ذلك.',
+        'browser_does_not_answer' => 'المتصفح المخصص لهذه الصفحات لا يجيب.',
+        'browser_without_its_cell' => 'يعمل المتصفح دون العزل الذي يجب أن يفتح كل صفحة داخله.',
+    ],
+
+    // Why a search was not made, or what it leaves open.
+    'search' => [
+        'turned_off' => 'موقوف.',
+        'no_lists_entered' => 'لم تُدخل أي قائمة عامة بعد.',
+        'no_list_for_this_language_or_place' => 'لا يغطي هذه اللغة أو هذا المكان أو هذا النوع من الصفحات.',
+        'list_address_not_usable' => 'عنوان القائمة غير صالح للاستعمال.',
+        'no_addresses_given' => 'لم تُعطَ عناوين للشركة كي يُبحث فيها.',
+        'no_key' => 'لم يُدخل مفتاح.',
+        'no_price' => 'لم يكتب أحد كلفة البحث الواحد.',
+        'searches_of_the_day_used_up' => 'استُنفدت عمليات البحث المسموح بها لليوم.',
+        'key_not_accepted' => 'الخدمة لا تقبل المفتاح.',
+        'service_did_not_answer' => 'لم تُجب الخدمة، أو أجابت بما لا يُقرأ.',
+        'service_allows_no_more' => 'لا تسمح الخدمة بمزيد من البحث الآن.',
+        'no_model_with_search' => 'لا يوجد نموذج متصل يستطيع البحث في الويب.',
+        'no_budget' => 'لا توجد ميزانية تسمح بذلك.',
+        'nobody_answers_for_the_cost' => 'لم يعد لمن شغّله حساب هنا، ويلزم أن يشغّله شخص آخر من جديد.',
+        'words_may_not_go_out' => 'لا يجوز أن تخرج هذه الكلمات: فهي فارغة أو طويلة جداً أو فيها عنوان أو رقم طويل.',
+        'only_free_ways_were_asked' => 'طُلب البحث بالطرق المجانية وحدها.',
+        'only_known_places_were_searched' => 'بُحث في القوائم والعناوين المعروفة وحدها، لا في الويب كله.',
+        'nothing_left_to_translate' => 'لم يبق هنا ما يُترجم.',
+        'translation_changed_figures' => 'لم تحافظ الترجمة على أرقام الأصل، فلم تُحفظ.',
     ],
 
     // What an allowance ran out of.
