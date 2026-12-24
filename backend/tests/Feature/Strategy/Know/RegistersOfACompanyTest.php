@@ -251,5 +251,18 @@ final class RegistersOfACompanyTest extends TestCase
         self::assertSame(['b.example.test', 'd.example.test', 'a.example.test', 'c.example.test'], array_column($by('country')->json('data'), 'host'));
         $by('brand')->assertJsonPath('data.0.brand', ['id' => $brand, 'name' => 'Rosalie', 'name_ar' => null])->assertJsonPath('data.1.brand', null)->assertJsonPath('meta.last_page', 1)->assertJsonPath('meta.per_page', 50);
         $this->callAs($this->insider, 'GET', $this->at($this->ours, 'assets?by=address'))->assertUnprocessable();
+
+        // The bar over the page narrows it in its own words, and a brand opens with all that is under it.
+        $this->callAs($this->insider, 'GET', $this->at($this->ours, "assets?brand=brand:{$brand}&activity=activity:retail"))->assertOk()->assertJsonPath('meta.total', 0);
+        $this->callAs($this->insider, 'GET', $this->at($this->ours, "assets?brand=brand:{$brand}"))->assertOk()->assertJsonPath('meta.total', 1);
+        $this->callAs($this->insider, 'GET', $this->at($this->ours, 'assets?brand=Rosalie'))->assertUnprocessable();
+
+        foreach (['Soap', 'Night cream'] as $name) {
+            $this->callAs($this->insider, 'POST', $this->at($this->ours, 'offers'), ['kind' => 'product', 'name' => $name, 'strategy_brand_id' => $brand])->assertCreated();
+        }
+
+        $this->callAs($this->insider, 'GET', $this->at($this->ours, "offers?brand=brand:{$brand}"))->assertOk()->assertJsonPath('meta.total', 2);
+        $this->callAs($this->insider, 'GET', $this->at($this->ours, "brands?brand=brand:{$brand}"))->assertOk()->assertJsonPath('meta.total', 1);
+        $this->callAs($this->insider, 'GET', $this->at($this->ours, "brands/{$brand}"))->assertOk()->assertJsonCount(2, 'data.offers')->assertJsonPath('data.offers.0.brand.name', 'Rosalie');
     }
 }

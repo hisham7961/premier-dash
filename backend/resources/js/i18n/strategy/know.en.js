@@ -1,1 +1,137 @@
-export default {};
+/* Who the company is: onboarding, what is known of it, its brands and what it sells, and its addresses. */
+export default {
+    pages: { onboarding: 'Onboarding', knowledge: 'Business identity and knowledge', assets: 'Digital assets', brands: 'Brands and products', brand: 'Brand' },
+    identity: { all: 'Identity', legal_name: 'Legal name', name: 'Trading name', country: 'Country', form: 'Legal form', currency: 'Currency of the books', model: 'How it earns money' },
+    priorities: { 1: 'First priority', 2: 'Second priority', 3: 'Third priority' },
+    figures: { inventory_value: 'Value of stock', stock_cover_days: 'Stock lasts for', receipt_on_time_rate: 'Received on time', average_receipt_delay: 'Average delay', cost_of_sales: 'Cost of sales', operating_expenses: 'Operating expenses' },
+    says: {
+        days: '{n} days', figure: '{name}: {value}', estimated: '{said} (estimated)', band: 'From {low} to {high}. The middle price is {middle}.',
+        per: '{price} per {per}', price: 'Our published price', every: 'Every {n} × {unit}', everyOne: 'Every {unit}', noRole: 'What the company is to it is not said yet', by: 'By {day}', measure: 'Measured by {measure}',
+        everywhere: 'everywhere', proven: 'proven by a document', notProven: 'no proof named', sku: 'Item code {number}', gtin: 'Barcode {number}', ownWord: 'Ours by the company’s own word', foundOn: 'Found on {day}',
+    },
+    missing: { title: 'This is not here', body: 'It was removed, or it belongs to another company. Go back to the list.' },
+    decide: {
+        all: 'Choose all on this page', chosen: { one: '{n} chosen', other: '{n} chosen' }, public: 'May be used in public searches', confirm: 'Confirm', refuse: 'Refuse',
+        confirmOf: 'It is so: {name}', refuseOf: 'It is not so: {name}', isSo: 'It is so', isNotSo: 'It is not so',
+        confirmDone: { one: '{n} confirmed.', other: '{n} confirmed.' }, refuseDone: { one: '{n} refused.', other: '{n} refused.' },
+    },
+    record: { why: 'Why it is proposed', change: 'Change', archive: 'Archive', archiveBody: 'It is no longer used. Its history stays, and it can be brought back.', restore: 'Bring back', confirmAfterAll: 'Confirm after all' },
+    history: {
+        title: 'What became of it', none: 'Nothing has changed since it was entered.', nothing: 'nothing', other: 'other words', changed: '{column}: from {from} to {to}',
+        columns: {
+            name: 'Name', name_ar: 'Arabic name', kind: 'Kind', role: 'Role', country: 'Country', language: 'Language', audience: 'Audience', activity: 'Activity', looked_every: 'How often it is read', note: 'Note', is_public: 'Used in public searches',
+            family: 'Family', category: 'Category', sku: 'Item code', gtin: 'Barcode', unit: 'Unit', pack: 'Pack', period_every: 'Length of the period', period_unit: 'Unit of the period', features: 'Features', limits: 'Limits',
+            valid_from: 'From', valid_to: 'Until', supported_by: 'Also shown by', address: 'Address',
+        },
+    },
+    knowledge: {
+        title: 'Business identity and knowledge', subtitle: 'What the center knows about the company, and what each statement rests on.', add: 'Add a statement',
+        tabs: { known: 'What is known', waiting: 'To confirm', waitingN: 'To confirm ({n})', version: 'Versions', brought: 'Files' },
+        notThereNow: 'This statement no longer holds. The next version will say so.', notFound: 'The statement could not be opened. Try again.',
+        firstTitle: 'The profile is not written yet', firstReady: 'Confirmed statements are waiting. Make the first version, and research and comparisons start from it.', firstEmpty: 'Nothing is confirmed yet. Start with what the records of the company say.',
+        toOnboarding: 'Start the onboarding', toDraft: 'See the first version',
+    },
+    standing: {
+        title: 'How complete the profile is', parts: '{there} of {of} parts are written.', nobody: 'nobody by name', version: 'Version {n}, made on {day} by {name}.', noVersion: 'No version has been made yet.',
+        planned: 'The company is planned, so nothing comes from books.', noBooks: 'No Odoo company is linked. What is known comes from people, files and public pages.', books: { one: 'Linked to {n} Odoo company.', other: 'Linked to {n} Odoo companies.' },
+        hidden: 'Some confirmed changes are not open to you.', old: { one: '{n} statement is older than a season and worth another look.', other: '{n} statements are older than a season and worth another look.' },
+        waiting: 'What waits for you', nothingWaits: 'Nothing waits. Everything that was found has been decided.',
+        waits: {
+            conflicts: { one: '{n} matter where sources disagree', other: '{n} matters where sources disagree' }, facts: { one: '{n} statement to confirm', other: '{n} statements to confirm' },
+            brands: { one: '{n} brand to confirm', other: '{n} brands to confirm' }, offers: { one: '{n} product or service to confirm', other: '{n} products and services to confirm' },
+            assets: { one: '{n} address or name to confirm', other: '{n} addresses and names to confirm' }, version: { one: '{n} confirmed change not in the profile yet', other: '{n} confirmed changes not in the profile yet' },
+        },
+        why: {
+            conflicts: 'Neither is used as certain until you decide.', facts: 'They were found in the records, in files or on public pages.', brands: 'They were found in the products of the books.',
+            offers: 'They were found in sales and subscriptions.', assets: 'They were found on pages of the company.', version: 'Make a version, and research starts from it.',
+        },
+        readyFor: 'What the profile is enough for', ready: { ready: 'Enough', exploratory: 'Broad results only', missing: 'Not enough' },
+        doubles: 'One number for two products', double: { sku: 'Item code {number}', gtin: 'Barcode {number}' }, doubleNote: 'At least one of them is wrong. Open each and correct it.', doubleOpen: 'Open product {n}',
+    },
+    sections: {
+        count: { one: '{n} statement.', other: '{n} statements.' }, add: 'Add', addTo: 'Add to: {section}', toRegister: 'Open the list', change: 'Open', openOf: 'Open: {what}', isPublic: 'used in public searches',
+        open: { missing: 'Something is missing.', unknown: 'Something is marked as not known.', conflicting: 'Sources disagree.', withheld: 'Part of it is not open to you.' },
+        emptyTitle: 'Parts with nothing in them', withheld: 'What is here is not open to you.', mayBeNone: 'Nothing is said. The company may have none.', missing: 'Nothing is written yet.',
+    },
+    waiting: {
+        state: 'State', section: 'Part of the profile', origin: 'Where it comes from', conflicts: 'Sources disagree', all: 'All', everySection: 'Every part', everyOrigin: 'Every source',
+        choose: 'Choose', about: 'About', says: 'What it says', standing: 'How it is known', on: 'Last found',
+        nothing: 'Nothing waits to be confirmed.', noConflicts: 'No two sources disagree.', noneSo: 'No statement fits what is chosen.', clear: 'Show what waits',
+    },
+    conflicts: { right: 'This is right', rightOf: 'This is right: {says}', open: 'Details', openOf: 'Details: {says}', decided: 'It is decided. The other stays in the history.' },
+    fact: {
+        back: 'Back to the list', about: 'About this statement', also: 'Also', origin: 'Comes from', statedBy: 'Stated by', saidOn: 'Since', foundAgain: 'Found again', decided: 'Decided by', because: 'Reason', market: 'For', language: 'Language',
+        public: 'Public searches', isPublic: 'May be named in them.', isNotPublic: 'Is not named in them.', neverPublic: 'Is never named in them.', openPublic: 'Allow in public searches', closePublic: 'Keep out of public searches',
+        disputed: 'Another source says something else. Neither is used as certain until somebody decides.', correct: 'Correct', refuseBody: 'It is not proposed again without new evidence.',
+        withdraw: 'Withdraw', withdrawBody: 'It no longer holds and leaves the next version. Its history stays.',
+        ask: 'Ask for a check', askTitle: 'Ask somebody to find out what is right', askBody: 'It becomes a task. The statement stays as it is until somebody corrects it.', askAct: 'Create the task', asked: 'The task was created.', askText: 'What should be found out?', askUntil: 'Until',
+        tasks: 'Tasks about it', taskOf: 'With {name}', taskOfNobody: 'Nobody has taken it yet', taskUntil: 'Until {day}', history: 'What was said here before', historyNote: 'Every statement about the same thing, the newest first.', open: 'Open',
+    },
+    changes: {
+        what: { added: 'New', removed: 'Gone', changed: 'Changed' }, was: 'Was: {says}', is: 'Is now: {says}', restsOtherwise: '{says}. {before} before, {after} now.', none: 'Nothing has changed.', hidden: 'Other changes are not open to you.',
+    },
+    versions: {
+        next: 'What the next version would change', nextNote: 'Confirmed since the last version. Research, comparisons and advice use a version, so nothing changes for them until you make one.',
+        make: 'Make the version', makeTitle: 'Make this version of the profile?', makeBody: 'It is kept as it is and never changed. Advice that rests on what changed is looked at again.', made: 'The new version holds from now on.', note: 'Note', noteHint: 'What was the reason for the change?',
+        somebodyElse: 'Somebody who may see every change has to make this version.', all: 'Versions', none: 'No version has been made yet.', version: 'Version', madeOn: 'Made on', madeBy: 'Made by', number: 'Version {n}', madeLine: 'Made on {day} by {name}.',
+        back: 'All versions', first: 'What the first version says', against: 'What changed since version {n}', compareWith: 'Compare with',
+    },
+    imports: {
+        title: 'Tables', note: 'Products, addresses or statements from a CSV or XLSX file. You see every row before anything is taken.', none: 'No table was brought yet.', bring: 'Bring a table', bringTitle: 'Bring a table', bringAct: 'Read the table',
+        bringBody: 'The first row holds the headings. Nothing is taken over before you have seen the rows.', kind: 'What it holds', file: 'File', fileHint: 'CSV or XLSX, up to 10 MB and 2,000 rows.', broughtBy: 'Brought by', broughtAt: 'Brought on', state: 'State', back: 'All tables', about: 'About this table',
+        takenBy: 'Taken in by', droppedBy: 'Dropped by', came: 'What came of it', counts: 'New: {new}. On record already: {known}. Left out: {left}.', mapping: 'Which column says what', mappingNote: 'The columns were matched by their headings. Correct what is wrong.', noColumn: 'No column', column: 'Column {n}',
+        missing: 'Choose a column for: {columns}.', map: 'Read the rows again', rows: 'What each row would be', rowsNote: 'Rows that cannot be read are left out.', every: 'All', line: 'Row', becomes: 'What it is', noRows: 'No row of this kind.',
+        take: 'Take it in', takeBody: 'The new rows go to the lists and wait there until somebody confirms them.', taken: 'The table was taken in.', drop: 'Drop it', dropBody: 'Nothing of it is used.', dropped: 'The table was dropped.', toWhatWaits: 'Confirm what came of it',
+    },
+    papers: {
+        title: 'Papers', note: 'Catalogues, product sheets and brand guidelines. A statement can name the paper it rests on.', none: 'No paper was brought yet.', bring: 'Bring a paper', bringTitle: 'Bring a paper', bringAct: 'Bring it', bringBody: 'Its text is read, also from scans. It is seen only by those who may write the profile.',
+        brought: 'The paper is here. Reading it can take a few minutes.', file: 'File', name: 'Title', nameHint: 'Leave it empty to use the name of the file.', pages: 'Pages', broughtAt: 'Brought on', state: 'Text', read: 'Read', notRead: 'Not read yet', back: 'All papers',
+        notReadYet: 'The text of this paper is not read yet. That can take a few minutes.', again: 'Look again', numbers: 'Barcodes in it', numbersNote: 'Each with the line it stands in, and the product that has it here.', gtin: 'Barcode', line: 'Line', offer: 'Our product', openOffer: 'Open the product', notHere: 'Not on record',
+        words: 'Its text', isCut: 'Only the beginning is shown.', noWords: 'No text was found in this paper.',
+    },
+    look: {
+        note: 'The center can read brands, products, markets, customers, suppliers and stock in the records of the company, and propose them here.', act: 'Read the records', waits: 'The records are being read. This can take a minute.',
+        found: 'New: {new}. Known already: {known}.', nothingNew: 'Nothing new was found. Known already: {known}.', couldNot: 'What could not be read',
+    },
+    onboarding: {
+        title: 'Getting to know the company', subtitle: 'Confirm what the records say, and answer only what nobody has said yet. Stop whenever you like.', purpose: 'What it is needed for', purposeHint: 'It decides which questions come first.', done: '{done} of {of} questions are settled',
+        finished: 'Every question has an answer', finishedNote: 'Look through the changes and make a version of the profile. Research and comparisons start from it.', toVersion: 'See the changes', toKnowledge: 'Everything that is known about the company',
+        groups: { first: 'Needed first', then: 'Makes the result better', later: 'Can wait', done: 'Settled' }, states: { to_confirm: 'To confirm', to_answer: 'Open', not_known: 'Nobody knows', done: 'Settled' }, waits: { one: '{n} finding to confirm', other: '{n} findings to confirm' },
+        open: 'Open', saidAlready: 'Confirmed', seeAll: 'See all of it', isItSo: 'Is it so?', notKnown: 'It is on record that nobody knows this. An answer takes its place.', answer: 'Your answer', another: 'Add another', save: 'Save the answer', nobody: 'Nobody knows', later: 'Later', next: 'Next question',
+        enter: { brands: 'Add a brand', offers: 'Add a product or service', assets: 'Add an address', aliases: 'Add a name or a keyword' }, toRegister: 'Open the list', mayNot: 'You can read this. Answers come from those who may write the profile.',
+    },
+    assets: {
+        title: 'Our digital assets', subtitle: 'The sites, shops, accounts, names and words the company is found by.', noPassword: 'Only public pages are read. No password and no right to post is ever needed.',
+        search: 'Search addresses and names', state: 'State', by: 'Side by side by', alive: 'In use and waiting', all: 'All', noGroups: 'No grouping', kind: 'Kind', role: 'Official or reseller', language: 'Language', audience: 'Audience', everyKind: 'Every kind', everyRole: 'Both', everyLanguage: 'Every language', everyAudience: 'Every audience',
+        groups: { brand: 'Brand', activity: 'Activity', role: 'Role', country: 'Country', language: 'Language', audience: 'Audience' }, groupless: '{by}: not said', choose: 'Choose', address: 'Address or name', ours: 'Whose it is', look: 'How it is read',
+        ofReseller: 'Of a reseller', supported: 'Ours, also shown elsewhere', ownWord: 'Ours by the company’s word', neverLooked: 'Not read yet', none: 'No address and no name was entered yet. Begin with the website of the company.', noneSo: 'Nothing fits what is chosen.', clear: 'Show all in use',
+        back: 'All digital assets', open: 'Open the page', lookNow: 'Read it now', lookStarted: 'The page is being read. Load this page again in a moment.', called: 'Name', whose: 'Whose it is',
+        whoseReseller: 'It belongs to a reseller. It is read, and never counted as ours.', whoseSupported: 'The company says it is its own, and other evidence shows it too:', whoseWord: 'The company says it is its own. Nothing else shows it yet.', belongs: 'Where it belongs', every: 'Read', last: 'Last read', went: 'How that went',
+    },
+    brands: {
+        title: 'Brands and products', subtitle: 'What the company is to each brand, and what it sells.', tabs: { brands: 'Brands', offers: 'Products and services' }, search: 'Search brands', state: 'State', alive: 'In use and waiting', all: 'All', choose: 'Choose',
+        name: 'Brand', role: 'What the company is to it', offers: 'Products in it', assets: 'Addresses', everywhere: 'everywhere', unproven: 'No proof named for part of it', noRole: 'Not said yet', none: 'No brand was entered or found yet.', noneSo: 'No brand fits what is chosen.', clear: 'Show all in use',
+    },
+    offers: {
+        search: 'Search names, item codes and barcodes', state: 'State', alive: 'In use and waiting', all: 'All', kind: 'Kind', everyKind: 'Every kind', choose: 'Choose', name: 'Name', brand: 'Brand', sku: 'Item code', gtin: 'Barcode', none: 'No product and no service was entered or found yet.', noneSo: 'Nothing fits what is chosen.', clear: 'Show all in use', back: 'All products and services',
+        family: 'Family', category: 'Category', unit: 'Unit', pack: 'Pack', period: 'Period', features: 'Features', limits: 'Limits', books: 'In the books', inBooks: 'Linked to products of the books.', notInBooks: 'Not linked to a product of the books.', about: 'About it',
+        prices: 'Prices', pricesNote: 'What the company asks and what it was paid are two things and stay apart.', asked: 'What we ask', noneAsked: 'No price of ours is on record.', openPrice: 'What it rests on', paid: 'What we were paid on average', paidDays: 'From sales of {days}.',
+    },
+    brand: {
+        title: 'Brand', roleIs: 'What the company is to this brand', noRole: 'Not said yet', roles: 'Role by country', rolesNote: 'A role is never concluded from sales. It is said by a person and proven by a document.', noRoles: 'Nobody has said yet what the company is to this brand.', everywhere: 'everywhere',
+        fromTo: 'From {from} to {to}', from: 'Since {from}', to: 'Until {to}', proof: 'Proven by: {title}', proofNotOpen: 'Proven by a document that is not open to you', noProof: 'No proof named', saidBy: 'Stated by {name}', withdrawn: 'Withdrawn on {day}', isWithdrawn: 'Withdrawn', isProven: 'Proven', notProven: 'Not proven', openProof: 'Open the document',
+        offers: 'What is sold under it', noOffers: 'No product or service is entered for this brand.', assets: 'Where it is found', noAssets: 'No address and no name is entered for this brand.', about: 'About it', otherName: 'Other name', books: 'In the books', inBooks: 'Linked to a brand of the books.', notInBooks: 'Not linked to a brand of the books.',
+    },
+    form: {
+        addTitle: 'Add a statement about the company', add: 'Add it', added: 'It is on record.', correctTitle: 'Correct this statement', correct: 'Correct it', corrected: 'The correction holds. What was said before stays in the history.', correctBody: 'It takes the place of what holds now.', save: 'Save', change: 'Change',
+        section: 'Part of the profile', what: 'What it is about', kind: 'Kind', activity: 'Activity', activityHint: 'Leave it empty to write one that is not in the list.', country: 'Country', marketState: 'Is the company there?', name: 'Name', currencyHint: 'Three letters, such as KWD.', models: 'How it earns money',
+        priceLevel: 'Compared with the market', riskLevel: 'How much risk', amount: 'Amount', text: 'In your words', by: 'By', measure: 'How it is measured', priority: 'Priority', language: 'Language', paper: 'Rests on this paper', paperHint: 'Leave it empty where it is your own word.', public: 'May be used in public searches', publicHint: 'Searches on the web can then name it.',
+        brand: 'Brand', brandName: 'Name of the brand', offerName: 'Name', note: 'Note', family: 'Family', category: 'Category', sku: 'Item code', gtin: 'Barcode', gtinHint: 'The digits under the bars.', unit: 'Unit', pack: 'Pack', periodEvery: 'Billed every', periodUnit: 'Unit of the period', features: 'Features', planLimits: 'Limits', wordsHint: 'One after another, each confirmed with Enter.',
+        price: 'Price', per: 'Per', perHint: 'Such as piece, month or user.', priceCountry: 'Only for this country', priceAddress: 'Page where it stands',
+        assetWhat: 'What do you want to add?', assetWhats: { address: 'A page or an account', word: 'A name or a keyword' }, address: 'Address', addressHint: 'Copied from the browser, such as https://example.com/shop.', assetKind: 'Kind of page', assetKindHint: 'Accounts of social networks and app stores are recognised by their address.', wordKind: 'What it is',
+        assetName: 'Name', assetRole: 'Whose it is', assetRoleHint: 'Choose reseller for a page the company does not run itself.', offer: 'Product or service', audience: 'Audience', lookedEvery: 'Read it',
+        role: 'What the company is to it', roleCountryHint: 'Leave it empty where it holds everywhere.', from: 'From', to: 'Until', proof: 'Proven by', proofHint: 'A document or a registration of the compliance center.', noProofs: 'No document that could prove it is open to you. It can be named later.',
+        addBrand: 'Add a brand', addOffer: 'Add a product or service', addPrice: 'Add a price', changePrice: 'Change the price', priceBody: 'This is the price the company publishes, and not what it was paid.', savePrice: 'Save the price',
+        addAsset: 'Add an address or a name', addAssetBody: 'It is on record as the company’s own by your word.', giveRole: 'Add a role', giveRoleBody: 'One role for each country, or one for everywhere.', changeRole: 'Change proof or end', endRole: 'Withdraw the role', endRoleBody: 'It no longer holds. It stays in the history.',
+    },
+};

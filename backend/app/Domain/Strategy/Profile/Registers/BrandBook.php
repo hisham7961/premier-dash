@@ -179,7 +179,7 @@ final readonly class BrandBook
     private function rests(LegalEntity $company, StrategyBrandRole $role, StrategyBrand $brand, ?ProofOfARight $proof, User $by): void
     {
         $draft = $proof === null
-            ? new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => $brand->name.': '.$role->role.($role->country === null ? '' : ', '.$role->country), 'by' => (int) $by->id], Standing::OWNER_STATED, place: $role->country)
+            ? new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => $brand->name.': '.trans("strategy_know.roles.{$role->role}", [], $by->locale === 'en' ? 'en' : 'ar'), 'by' => (int) $by->id], Standing::OWNER_STATED, place: $role->country)
             : new EvidenceDraft(EvidenceKind::LEGAL_REFERENCE, ['type' => $proof->type, 'id' => $proof->id, 'version' => $proof->version, 'link' => $proof->link], Origin::standing(Origin::REGISTER),
                 said: Said::of('strategy_know.proof.'.$proof->type, ['title' => $proof->title]), place: $role->country, freshUntil: $proof->until, needs: $proof->needs);
         $kept = $this->evidence->keep($company, $draft);

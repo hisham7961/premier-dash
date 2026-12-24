@@ -48,7 +48,7 @@ final class BrandController extends Controller
     {
         $reader = $request->user();
         $alive = [StrategyBrand::PROPOSED, StrategyBrand::CONFIRMED];
-        $of = static fn (string $model) => $model::query()->with(['statedBy', 'decidedBy'])->where('legal_entity_id', $entity->id)->where('strategy_brand_id', $brand->id)->whereIn('state', $alive)->orderBy('id')->limit(100)->get();
+        $of = static fn (string $model) => $model::query()->with(['statedBy', 'decidedBy', 'brand'])->where('legal_entity_id', $entity->id)->where('strategy_brand_id', $brand->id)->whereIn('state', $alive)->orderBy('id')->limit(100)->get();
         $roles = StrategyBrandRole::query()->with(['statedBy', 'withdrawnBy'])->where('strategy_brand_id', $brand->id)->orderByDesc('id')->get();
 
         return response()->json(['data' => [

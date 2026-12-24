@@ -68,11 +68,14 @@ trait DecidesRows
      */
     private function listed(Request $request, LegalEntity $company, string $of, array $columns): Builder
     {
-        $asked = $request->validate(['state' => ['sometimes', Rule::in(['alive', 'all', $of::PROPOSED, $of::CONFIRMED, $of::REFUSED, $of::ARCHIVED])], 'q' => ['sometimes', 'nullable', 'string', 'max:120']]);
+        $asked = $request->validate(['state' => ['sometimes', Rule::in(['alive', 'all', $of::PROPOSED, $of::CONFIRMED, $of::REFUSED, $of::ARCHIVED])], 'q' => ['sometimes', 'nullable', 'string', 'max:120'], 'brand' => ['sometimes', 'string', 'regex:/^brand:\d{1,18}$/D']]);
+        // As the bar over every page of the center names it.
+        $brand = isset($asked['brand']) ? (int) substr($asked['brand'], 6) : null;
         $state = $asked['state'] ?? 'alive';
         $words = trim((string) ($asked['q'] ?? ''));
 
         return $of::query()->with($of === StrategyBrand::class ? ['statedBy', 'decidedBy'] : ['statedBy', 'decidedBy', 'brand'])->where('legal_entity_id', $company->id)
+            ->when($brand !== null, static fn (Builder $some): Builder => $some->where($of === StrategyBrand::class ? 'id' : 'strategy_brand_id', $brand))
             ->when($state === 'alive', static fn (Builder $some): Builder => $some->whereIn('state', [$of::PROPOSED, $of::CONFIRMED]))
             ->when(! in_array($state, ['alive', 'all'], true), static fn (Builder $some): Builder => $some->where('state', $state))
             ->when($words !== '', static fn (Builder $some): Builder => $some->where(static function (Builder $any) use ($columns, $words): void {

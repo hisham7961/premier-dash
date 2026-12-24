@@ -33,9 +33,11 @@ final class AssetController extends Controller
         $asked = $request->validate([
             'kind' => ['sometimes', Rule::in(StrategyAsset::KINDS)], 'role' => ['sometimes', Rule::in([StrategyAsset::OFFICIAL, StrategyAsset::RESELLER])],
             'brand_id' => ['sometimes', 'integer'], 'country' => ['sometimes', 'string', 'size:2'], 'language' => ['sometimes', 'string', 'size:2'],
-            'audience' => ['sometimes', Rule::in(StrategyAsset::AUDIENCES)], 'activity' => ['sometimes', 'string', 'max:48'],
+            'audience' => ['sometimes', Rule::in(StrategyAsset::AUDIENCES)], 'activity' => ['sometimes', 'string', 'max:64'],
             'by' => ['sometimes', Rule::in(['brand', 'activity', 'role', 'country', 'language', 'audience'])],
         ]);
+        // The bar over the page names an activity by its statement, `activity:retail`.
+        $asked = isset($asked['activity']) ? ['activity' => (string) preg_replace('/^activity:/', '', $asked['activity'])] + $asked : $asked;
         $by = ($asked['by'] ?? null) === 'brand' ? 'strategy_brand_id' : $asked['by'] ?? null;
         $page = $this->listed($request, $entity, StrategyAsset::class, ['name', 'name_ar', 'address'])
             ->when(isset($asked['brand_id']), static fn (Builder $some): Builder => $some->where('strategy_brand_id', $asked['brand_id']));

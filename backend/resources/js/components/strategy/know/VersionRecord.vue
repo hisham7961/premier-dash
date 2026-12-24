@@ -1,0 +1,48 @@
+<script setup>
+/* One version of the profile as it was made, and what it said otherwise than the one before it or another. */
+import { computed, ref, useId, watch } from 'vue';
+import DifferenceList from './DifferenceList.vue';
+import OpenedRecord from './OpenedRecord.vue';
+import PageSection from '../../PageSection.vue';
+import SectionStatements from './SectionStatements.vue';
+import UiField from '../../UiField.vue';
+import UiSelect from '../../UiSelect.vue';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const props = defineProps({ id: { type: Number, required: true } });
+const emit = defineEmits(['back']);
+const { t, locale } = useI18n();
+const ids = useId();
+const word = (key, more) => t(`strategy.know.versions.${key}`, more);
+const n = (value) => formatNumber(value, { locale: locale.value });
+
+/** The one it is compared with, or null for the one before it. */
+const against = ref(null);
+watch(() => props.id, () => { against.value = null; });
+const version = useStrategyResource((ask) => ask(`/profile/versions/${props.id}`, against.value ? { against: against.value } : {}), { also: () => [props.id, against.value] });
+const others = computed(() => Array.from({ length: Math.min(props.id - 1, 50) }, (_, index) => ({ value: props.id - 1 - index, label: word('number', { n: n(props.id - 1 - index) }) })));
+</script>
+
+<template>
+  <OpenedRecord v-slot="{ one }" :resource="version" :back="word('back')" @back="emit('back')">
+    <header>
+      <h2>{{ word('number', { n: n(one.version) }) }}</h2>
+      <p>{{ isolateFigures(word('madeLine', { day: formatDateTime(one.made_at, locale), name: asWritten(one.made_by?.name ?? '') })) }}</p>
+      <p v-if="one.note"><bdi>{{ one.note }}</bdi></p>
+    </header>
+    <PageSection :title="one.against === null ? word('first') : word('against', { n: n(one.against) })">
+      <template v-if="others.length > 1" #actions><UiField :label="word('compareWith')" :for-id="`${ids}-against`"><UiSelect :id="`${ids}-against`" :options="others" :model-value="against ?? id - 1" @update:model-value="against = Number($event)" /></UiField></template>
+      <DifferenceList :changes="one.changes" :hidden="one.hidden" />
+    </PageSection>
+    <SectionStatements :sections="one.sections" :withheld="one.withheld" :version="one.version" />
+  </OpenedRecord>
+</template>
+
+<style scoped>
+header h2 { margin: 0; font-size: 22px; line-height: 1.5; color: var(--text); }
+header p { margin: 4px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+</style>
