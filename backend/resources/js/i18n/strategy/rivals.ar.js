@@ -120,7 +120,7 @@ export default {
         title: 'ما قد يعنيه لنا', note: 'افتراضات محسوبة من أرقامنا. ولا يتغير أي سعر من أسعارنا.', withheld: 'بعض هذه الأرقام غير متاح لك، ولم يُعرض.',
         offer: 'عرضنا', now: 'مقابل سعرهم الآن', after: 'مقابل سعرهم إن صدق التوقع', afterNote: 'بسعر صرف اليوم.', beside: 'سعرنا {ours} وسعرهم {theirs}. {way}',
         of: 'أرقام {name}', ofAll: 'أرقام الشركة', days: 'مقاسة في {days}', cases: 'لو تغيّرت مبيعاتنا', limits: 'ما ينبغي تذكّره',
-        case: { title: 'الافتراض', volumeSame: 'تبقى المبيعات كما هي', volumeDown: 'نبيع أقل بنسبة {share}', volumeUp: 'نبيع أكثر بنسبة {share}', priceDown: 'ينخفض سعرنا بنسبة {share}', priceUp: 'يرتفع سعرنا بنسبة {share}', priceSame: 'يبقى سعرنا كما هو' },
+        case: { title: 'الافتراض', volumeSame: 'تبقى المبيعات كما هي', volumeDown: 'نبيع أقل بنسبة {share}', volumeUp: 'نبيع أكثر بنسبة {share}', priceDown: 'ينخفض سعرنا بنسبة {share}', priceUp: 'يرتفع سعرنا بنسبة {share}' },
         figures: { revenue: 'المبيعات', revenue_change: 'تغيّر المبيعات', gross_profit: 'الربح الإجمالي', margin_percent: 'هامش الربح', quantity: 'الوحدات المباعة', stock: 'المخزون', stock_cover_days: 'أيام كفاية المخزون', recurring_revenue: 'الإيرادات المتكررة', active: 'الاشتراكات النشطة' },
         suppose: { volume: 'تتغير مبيعاتنا بنسبة', volumeHint: 'نسبة مئوية. استخدم السالب للانخفاض، مثل -15.', price: 'يتغير سعرنا بنسبة', priceHint: 'نسبة مئوية. يمكن تركها فارغة.', act: 'احسب هذه الحالة' },
         law: 'المسجَّل عن {country}',
@@ -140,7 +140,7 @@ export default {
     compare: {
         subtitle: 'ما نقدّمه مقابل ما يقدّمونه، على الأساس نفسه.', view: 'العرض', views: { prices: 'الأسعار', matches: 'ما يقابل بعضه' },
         title: 'الأسعار المعلنة جنباً إلى جنب', titleOffer: 'أسعار العروض جنباً إلى جنب', asOf: 'بتاريخ {day}', ours: 'عرضنا', chooseOffers: 'عروضنا', chooseRivals: 'المنافسون', priceKind: 'أي أسعارهم',
-        below: 'أقل من سعرنا بنسبة {share}', above: 'أعلى من سعرنا بنسبة {share}', same: 'مساوٍ لسعرنا', basis: '{basis}: سعرنا {ours} وسعرهم {theirs}', farOff: 'بعيد عن بقية الأسعار', differences: 'الفروق', differencesOf: 'فروق {what}',
+        below: 'أقل من سعرنا بنسبة {share}', above: 'أعلى من سعرنا بنسبة {share}', same: 'مساوٍ لسعرنا', basis: '{basis}: سعرنا {ours} وسعرهم {theirs}', farOff: 'بعيد عن بقية الأسعار', differences: 'الحدود والفروق', differencesOf: 'حدود وفروق {what}',
         stated: 'مذكور في {day}', paid: 'متوسط المدفوع', paidAt: 'متوسط المدفوع، {name}', inFull: 'الميزات والأسعار مع مرور الوقت', allOffers: 'كل العروض',
         among: { below: 'نحن أقل بنسبة {share} من وسط {n} أسعار قابلة للمقارنة. {basis}: {middle}.', above: 'نحن أعلى بنسبة {share} من وسط {n} أسعار قابلة للمقارنة. {basis}: {middle}.', same: 'نحن عند وسط {n} أسعار قابلة للمقارنة. {basis}: {middle}.' },
         none: 'لم يوضع بعد أي من عروضهم مقابل أحد عروضنا. اختر عرضاً في الأعلى، أو اربط أحد عروضهم به من صفحة المنافس.', noRivals: 'لا يوجد منافس متابَع بعد.', toDirectory: 'الانتقال إلى المنافسين', noOffers: 'لا يذكر ملف الشركة أي عرض بعد.',
@@ -151,7 +151,7 @@ export default {
     },
     forms: {
         name: 'الاسم', address: 'الموقع', markets: 'الدول التي يبيعون فيها', kind: 'نوع المنافس', kindBecause: 'سبب هذا النوع', scope: 'فيمَ ينافسوننا', tax: 'الضريبة', shipping: 'التوصيل',
-        pageKind: 'ما الذي في الصفحة', seenOn: 'يوم المشاهدة', itemKind: 'ما هو', itemName: 'الاسم', brand: 'العلامة', category: 'الفئة', size: 'الحجم والعبوة', period: 'كم مرة يُدفع', gtin: 'الرمز الشريطي', features: 'الميزات التي يذكرونها', limits: 'الحدود', where: 'الصفحة التي ورد فيها',
+        pageKind: 'ما الذي في الصفحة', seen_on: 'يوم المشاهدة', itemKind: 'ما هو', itemName: 'الاسم', brand: 'العلامة', category: 'الفئة', size: 'الحجم والعبوة', period: 'كم مرة يُدفع', gtin: 'الرمز الشريطي', features: 'الميزات التي يذكرونها', limits: 'الحدود', where: 'الصفحة التي ورد فيها',
         priceKind: 'نوع السعر', amount: 'السعر', place: 'الدولة', seller: 'البائع', valid_from: 'من', valid_until: 'حتى', sightingKind: 'ما الذي شوهد', value: 'بكلمات قليلة', availability: 'التوفر', topic: 'موضوع الرقم', rating: 'التقييم من خمسة', sample: 'عدد من قيّموا',
         hints: {
             address: 'عنوان عام يبدأ بـ https.', kind: 'إن تُرك فارغاً حُسب مما يقدّمه الطرفان.', scope: 'مثل العناية بالشعر في الكويت. وليس لازماً أن ينافسونا في كل شيء.', tax: 'كيف تُعرض أسعارهم عادةً.', page: 'صفحة عامة واحدة، مثل قائمة منتجاتهم أو باقاتهم.',

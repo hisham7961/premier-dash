@@ -68,7 +68,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 
     <CenterRegion :title="word('title')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld">
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.state" :aria-label="word('state')" @update:model-value="set({ state: $event })" /></div>
-      <FilterBar>
+      <FilterBar class="narrow">
         <SearchField id="rivals-search" :label="word('search')" :model-value="filters.words" @update:model-value="set({ words: $event })" />
         <UiField :label="word('columns.kind')" for-id="rivals-kind"><UiSelect id="rivals-kind" :options="choices('kinds', ['direct', 'indirect', 'aspirational', 'open'])" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
       </FilterBar>
@@ -93,6 +93,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </template>
 
 <style scoped>
+.narrow { margin-block-end: 12px; }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .tabs { margin-block-end: 12px; max-width: 100%; overflow-x: auto; }
 .name { font-weight: 600; color: var(--brand-ink); text-decoration: none; overflow-wrap: anywhere; }

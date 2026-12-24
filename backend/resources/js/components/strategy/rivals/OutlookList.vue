@@ -46,7 +46,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource" :rows="6">
-    <FilterBar>
+    <FilterBar class="narrow">
       <UiField :label="word('kind')" for-id="ahead-kind"><UiSelect id="ahead-kind" :options="choices('natures', ['forecast', 'observed_change', 'hypothesis', 'anomaly', 'to_watch'])" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
       <UiField :label="word('state')" for-id="ahead-state"><UiSelect id="ahead-state" :options="[{ value: '', label: t('strategy.rivals.words.outlook_states.current') }, ...choices('outlook_states', ['settled', 'replaced']).slice(1)]" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
     </FilterBar>
@@ -66,6 +66,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </template>
 
 <style scoped>
+.narrow { margin-block-end: 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 6px 2px; }
 .way { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 </style>

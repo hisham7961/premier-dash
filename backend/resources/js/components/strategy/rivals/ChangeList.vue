@@ -41,7 +41,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource" :rows="6">
-    <FilterBar :hidden="[filters.from, filters.to].filter(Boolean).length">
+    <FilterBar class="narrow" :hidden="[filters.from, filters.to].filter(Boolean).length">
       <UiField :label="word('weight')" for-id="changes-weight"><UiSelect id="changes-weight" :options="choices('weights', ['material', 'notable', 'minor'])" :model-value="filters.weight" @update:model-value="set({ weight: $event })" /></UiField>
       <UiField :label="word('side')" for-id="changes-side"><UiSelect id="changes-side" :options="choices('dimensions', DIMENSIONS)" :model-value="filters.dimension" @update:model-value="set({ dimension: $event })" /></UiField>
       <template #more>
@@ -63,6 +63,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </template>
 
 <style scoped>
+.narrow { margin-block-end: 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 6px; }
 .way { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 </style>

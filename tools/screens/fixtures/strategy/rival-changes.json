@@ -47,8 +47,8 @@
             "because": [
                 {
                     "key": "strategy_rivals.weight.of_its_kind",
-                    "text": "Changes of this kind weigh this much.",
-                    "text_ar": "هذا وزن التغييرات من هذا النوع."
+                    "text": "Every change of this kind counts this much.",
+                    "text_ar": "هذه أهمية كل تغيير من هذا النوع."
                 }
             ],
             "was_seen_on": null,
@@ -155,8 +155,8 @@
             "because": [
                 {
                     "key": "strategy_rivals.weight.of_its_kind",
-                    "text": "Changes of this kind weigh this much.",
-                    "text_ar": "هذا وزن التغييرات من هذا النوع."
+                    "text": "Every change of this kind counts this much.",
+                    "text_ar": "هذه أهمية كل تغيير من هذا النوع."
                 }
             ],
             "was_seen_on": null,
@@ -757,8 +757,8 @@
             "because": [
                 {
                     "key": "strategy_rivals.weight.of_its_kind",
-                    "text": "Changes of this kind weigh this much.",
-                    "text_ar": "هذا وزن التغييرات من هذا النوع."
+                    "text": "Every change of this kind counts this much.",
+                    "text_ar": "هذه أهمية كل تغيير من هذا النوع."
                 }
             ],
             "was_seen_on": null,
@@ -945,8 +945,8 @@
             "because": [
                 {
                     "key": "strategy_rivals.weight.of_its_kind",
-                    "text": "Changes of this kind weigh this much.",
-                    "text_ar": "هذا وزن التغييرات من هذا النوع."
+                    "text": "Every change of this kind counts this much.",
+                    "text_ar": "هذه أهمية كل تغيير من هذا النوع."
                 }
             ],
             "was_seen_on": null,
@@ -1189,8 +1189,8 @@
             "because": [
                 {
                     "key": "strategy_rivals.weight.of_its_kind",
-                    "text": "Changes of this kind weigh this much.",
-                    "text_ar": "هذا وزن التغييرات من هذا النوع."
+                    "text": "Every change of this kind counts this much.",
+                    "text_ar": "هذه أهمية كل تغيير من هذا النوع."
                 }
             ],
             "was_seen_on": null,

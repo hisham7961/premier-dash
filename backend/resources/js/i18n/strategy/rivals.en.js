@@ -120,7 +120,7 @@ export default {
         title: 'What it may come to for us', note: 'Assumptions worked out with our own figures. No price of ours is changed.', withheld: 'Some of these figures are not open to you, and are left out.',
         offer: 'Our offer', now: 'Beside theirs now', after: 'Beside theirs, if the forecast holds', afterNote: 'At the rate of today.', beside: 'Ours {ours}, theirs {theirs}. {way}',
         of: 'Figures of {name}', ofAll: 'Figures of the company', days: 'Measured {days}', cases: 'If our sales moved', limits: 'What to keep in mind',
-        case: { title: 'Assumption', volumeSame: 'Sales stay as they are', volumeDown: 'We sell {share} less', volumeUp: 'We sell {share} more', priceDown: 'Our own price is {share} lower', priceUp: 'Our own price is {share} higher', priceSame: 'Our own price stays' },
+        case: { title: 'Assumption', volumeSame: 'Sales stay as they are', volumeDown: 'We sell {share} less', volumeUp: 'We sell {share} more', priceDown: 'Our own price is {share} lower', priceUp: 'Our own price is {share} higher' },
         figures: { revenue: 'Sales', revenue_change: 'Change in sales', gross_profit: 'Gross profit', margin_percent: 'Margin', quantity: 'Units sold', stock: 'In stock', stock_cover_days: 'Days the stock lasts', recurring_revenue: 'Recurring revenue', active: 'Active subscriptions' },
         suppose: { volume: 'Our sales move by', volumeHint: 'In percent. Minus for fewer, for example -15.', price: 'Our own price moves by', priceHint: 'In percent. May stay empty.', act: 'Work out this case' },
         law: 'On record about {country}',
@@ -140,7 +140,7 @@ export default {
     compare: {
         subtitle: 'What we offer beside what they offer, on the same basis.', view: 'View', views: { prices: 'Prices', matches: 'What belongs together' },
         title: 'List prices side by side', titleOffer: 'Offer prices side by side', asOf: 'As of {day}', ours: 'Ours', chooseOffers: 'Our offers', chooseRivals: 'Competitors', priceKind: 'Which of their prices',
-        below: '{share} below ours', above: '{share} above ours', same: 'The same as ours', basis: '{basis}: ours {ours}, theirs {theirs}', farOff: 'Far from the others', differences: 'Differences', differencesOf: 'Differences of {what}',
+        below: '{share} below ours', above: '{share} above ours', same: 'The same as ours', basis: '{basis}: ours {ours}, theirs {theirs}', farOff: 'Far from the others', differences: 'Limits and differences', differencesOf: 'Limits and differences of {what}',
         stated: 'Stated {day}', paid: 'Paid on average', paidAt: 'Paid on average, {name}', inFull: 'Features and prices over time', allOffers: 'All offers',
         among: { below: 'We are {share} below the middle of {n} prices that compare. {basis}: {middle}.', above: 'We are {share} above the middle of {n} prices that compare. {basis}: {middle}.', same: 'We are in the middle of {n} prices that compare. {basis}: {middle}.' },
         none: 'Nothing of theirs has been laid beside an offer of ours yet. Choose an offer above, or lay an item beside it on the page of a competitor.', noRivals: 'No competitor is followed yet.', toDirectory: 'Go to the competitors', noOffers: 'The company profile names no offer yet.',
@@ -151,7 +151,7 @@ export default {
     },
     forms: {
         name: 'Name', address: 'Site', markets: 'Countries they sell in', kind: 'Kind of competitor', kindBecause: 'Why this kind', scope: 'What they compete in', tax: 'Tax', shipping: 'Delivery',
-        pageKind: 'What stands on the page', seenOn: 'Seen on', itemKind: 'What it is', itemName: 'Name', brand: 'Brand', category: 'Category', size: 'Size and pack', period: 'How often it is paid', gtin: 'Barcode', features: 'Features they name', limits: 'Limits', where: 'Page it stands on',
+        pageKind: 'What stands on the page', seen_on: 'Seen on', itemKind: 'What it is', itemName: 'Name', brand: 'Brand', category: 'Category', size: 'Size and pack', period: 'How often it is paid', gtin: 'Barcode', features: 'Features they name', limits: 'Limits', where: 'Page it stands on',
         priceKind: 'Kind of price', amount: 'Price', place: 'Country', seller: 'Seller', valid_from: 'From', valid_until: 'Until', sightingKind: 'What was seen', value: 'In a few words', availability: 'Availability', topic: 'What the figure is about', rating: 'Rating out of five', sample: 'How many gave a rating',
         hints: {
             address: 'A public address that begins with https.', kind: 'Empty: it is worked out from what both offer.', scope: 'For example hair care in Kuwait. They need not compete with us in everything.', tax: 'How their prices are shown as a rule.', page: 'One public page, for example their catalogue or their plans.',

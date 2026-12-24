@@ -208,7 +208,7 @@ return [
         'beside_ours' => 'It stands beside an offer of yours.',
         'not_beside_ours' => 'It stands beside no offer of yours.',
         'our_market' => 'It is in a market of yours.',
-        'of_its_kind' => 'Changes of this kind weigh this much.',
+        'of_its_kind' => 'Every change of this kind counts this much.',
         'in_doubt' => 'What was read does not fit what was read before.',
     ],
     'weights' => [

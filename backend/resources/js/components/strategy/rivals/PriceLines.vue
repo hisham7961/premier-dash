@@ -40,7 +40,7 @@ const rows = computed(() => drawn.value.flatMap(({ key, name, points }) => point
 <template>
   <ChartFigure v-if="isLine" :title="title" :says="says" :days="days" :unit="currency" :method="[word('byMonth'), ...method]">
     <TrendChart v-if="drawn.length === 1" :points="drawn[0].points" :currency="currency" :decimals="decimals" :label="label" grain="month" />
-    <AnalysisChart v-else kind="line" :rows="rows" metric="price" :definition="{ value_type: 'money', aggregation: 'average' }" dimension="rival" :currency="currency" :currency-decimals="decimals" :label="label" grain="month" :complete="false" />
+    <AnalysisChart v-else kind="line" :rows="rows" metric="price" :definition="{ value_type: 'money', aggregation: 'average' }" dimension="rival" :currency="currency" :currency-decimals="decimals" :label="label" grain="month" />
   </ChartFigure>
   <p v-else class="none">{{ word('tooShort') }}</p>
 </template>

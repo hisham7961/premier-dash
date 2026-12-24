@@ -89,6 +89,18 @@ competitor, taking over what is theirs, or making reviews. A person chooses, say
 is looked at again. Then the same number of days before and after are laid side by side, with the sentence that this
 does not show what caused it.
 
+## Where it stands
+
+| Page | What it holds |
+|---|---|
+| `/strategy/competitors` | Whom the company follows, by state, kind, words and country, and whom the research suggested |
+| `/strategy/competitors/:party` | One of them in six parts (`?tab=` items, prices, offers, changes, evidence; without it the overview), one item with `&item=` |
+| `/strategy/comparisons` | Ours beside theirs, one offer in full with `?offer=`, and what belongs together with `?view=matches` |
+| `/strategy/changes` | What changed, what may follow (`?view=ahead`) and what was chosen (`?view=answers`); one of them with `?change=`, `?outlook=` or `?response=` |
+
+A cell that does not compare shows the reason and the recorded price, and no distance. A chart holds only prices on
+one basis, and a month without a reading is a gap. The table under it holds every reading as it was recorded.
+
 ## Limits
 
 - A competitor's pages are read as the rules for public pages allow, within the budget of the company, at most 80

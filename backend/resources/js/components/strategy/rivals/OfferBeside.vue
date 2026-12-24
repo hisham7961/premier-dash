@@ -57,8 +57,8 @@ const drawn = computed(() => {
 const nameOf = (id) => inLocale(props.rivals.find((one) => one.id === id), 'name', locale.value) ?? '';
 const currency = computed(() => oneCurrency(drawn.value.lines.flatMap(({ points }) => points.map(({ money }) => money))));
 const columns = computed(() => [{ key: 'day', label: word('columns.day'), primary: true }, { key: 'who', label: word('columns.who') }, { key: 'recorded', label: word('columns.recorded') }, { key: 'basis', label: word('columns.basis') }, { key: 'where', label: word('columns.where') }]);
-const readings = computed(() => answer.value.lines.flatMap((line) => line.points.map(({ price, on_basis: money }) => ({
-    id: price.id, price, seen: price.seen_on, day: formatDate(price.seen_on, locale.value), who: nameOf(line.rival_id), basis: money ? `${moneyOf(money, locale.value)} ${labelOf(line.basis, locale.value) ?? ''}`.trim() : word('noBasis'), where: price.place ? countryName(price.place, locale.value) : t('strategy.parts.notKnown'),
+const readings = computed(() => answer.value.lines.flatMap((line) => line.points.filter(({ price }) => price.kind === props.kind).map(({ price, on_basis: money }) => ({
+    id: price.id, price, seen: price.seen_on, day: formatDate(price.seen_on, locale.value), who: nameOf(line.rival_id), basis: money ? moneyOf(money, locale.value) : word('noBasis'), of: money ? labelOf(line.basis, locale.value) : null, where: price.place ? countryName(price.place, locale.value) : t('strategy.parts.notKnown'),
 }))).sort((one, other) => other.seen.localeCompare(one.seen)));
 </script>
 
@@ -75,7 +75,7 @@ const readings = computed(() => answer.value.lines.flatMap((line) => line.points
         :says="answer.ours_on_basis ? word('oursNow', { amount: moneyOf(answer.ours_on_basis, locale) }) : null"
       />
       <p v-else-if="readings.length > 0" class="note">{{ word('noSharedBasis') }}</p>
-      <DataTable v-if="readings.length > 0" class="readings" :columns="columns" :rows="readings" :most="8"><template #cell-recorded="{ row }"><RivalPrice :price="row.price" plain /></template></DataTable>
+      <DataTable v-if="readings.length > 0" class="readings" :columns="columns" :rows="readings" :most="8"><template #cell-recorded="{ row }"><RivalPrice :price="row.price" plain /></template><template #cell-basis="{ row }">{{ row.basis }}<small v-if="row.of">{{ row.of }}</small></template></DataTable>
       <NothingYet v-else :text="word('noReadings')" />
     </template>
   </CenterRegion>
@@ -83,5 +83,6 @@ const readings = computed(() => answer.value.lines.flatMap((line) => line.points
 
 <style scoped>
 .note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.readings small { display: block; font-size: 12.5px; color: var(--text-muted); }
 .readings { margin-block-start: 16px; }
 </style>

@@ -61,7 +61,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
 <template>
   <CenterRegion :title="word(`titles.${shows}`)" :subtitle="word(`notes.${shows}`)" :resource="resource" :rows="6">
     <template v-if="mayAdd" #actions><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
-    <FilterBar :hidden="[filters.gone, filters.beside_ours].filter(Boolean).length">
+    <FilterBar class="narrow" :hidden="[filters.gone, filters.beside_ours].filter(Boolean).length">
       <SearchField id="items-search" :label="word('search')" :model-value="filters.words" @update:model-value="set({ words: $event })" />
       <UiField :label="word('kind')" for-id="items-kind"><UiSelect id="items-kind" :options="choices('item_kinds', ['product', 'service', 'plan', 'app'])" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
       <template #more>
@@ -85,6 +85,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
 </template>
 
 <style scoped>
+.narrow { margin-block-end: 12px; }
 .name { font-weight: 600; overflow-wrap: anywhere; }
 .about { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 </style>

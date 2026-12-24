@@ -18,6 +18,8 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.rivals.compare.${key}`, values);
 const pair = computed(() => (props.cell.state === 'compares' ? props.cell.pair : null));
+/** What limits the comparison before what merely differs. */
+const mind = computed(() => [...props.cell.limits, ...props.cell.differences]);
 const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 </script>
 
@@ -28,11 +30,10 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
     <SaidLines v-else :said="cell.why" />
     <template v-if="cell.item">
       <OpenableLink class="cell__item" :to="`/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`"><bdi>{{ inLocale(cell.item, 'name', locale) }}</bdi></OpenableLink>
-      <StatusChip :label="labelOf(cell.match.verdict, locale)" />
+      <div class="cell__chips"><StatusChip :label="labelOf(cell.match.verdict, locale)" /><StatusChip v-if="cell.match.state.value === 'suggested'" tone="warning" :label="labelOf(cell.match.state, locale)" /></div>
       <RivalPrice v-if="price" :price="price" />
       <StatusChip v-if="cell.is_far_off" tone="warning" :label="word('farOff')" />
-      <SaidLines :said="cell.limits" />
-      <details v-if="cell.differences.length > 0" class="cell__more"><summary :aria-label="word('differencesOf', { what: asWritten(cell.item.name) })">{{ word('differences') }}</summary><SaidLines :said="cell.differences" /></details>
+      <details v-if="mind.length > 0" class="cell__more"><summary :aria-label="word('differencesOf', { what: asWritten(cell.item.name) })">{{ word('differences') }}</summary><SaidLines :said="mind" /></details>
     </template>
   </div>
 </template>
@@ -42,6 +43,7 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 .cell p { margin: 0; }
 .cell__far { font-size: 15px; }
 .cell__basis { color: var(--text-muted); }
+.cell__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cell__item { color: var(--brand-ink); overflow-wrap: anywhere; }
 .cell__more summary { width: fit-content; padding-block: 4px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
 </style>

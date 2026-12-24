@@ -31,9 +31,13 @@ const rows = computed(() => found.value.map((one) => ({
 
 <template>
   <CenterRegion :title="word('listTitle')" :subtitle="word('listNote')" :resource="resource" :withheld="(answer) => answer.meta.withheld">
-    <FilterBar><UiField :label="word('state')" for-id="answers-state"><UiSelect id="answers-state" :options="choices('response_states', ['chosen', 'carried_out', 'looked_at', 'dropped'])" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField></FilterBar>
+    <FilterBar class="narrow"><UiField :label="word('state')" for-id="answers-state"><UiSelect id="answers-state" :options="choices('response_states', ['chosen', 'carried_out', 'looked_at', 'dropped'])" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField></FilterBar>
     <RowList v-if="rows.length > 0" :rows="rows" />
     <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton></NothingYet>
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
   </CenterRegion>
 </template>
+
+<style scoped>
+.narrow { margin-block-end: 12px; }
+</style>
