@@ -29,6 +29,8 @@ use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\OpensReports;
 use App\Domain\Legal\Advisers\SignOffDecision;
+use App\Domain\Legal\Books\CompletenessDecision;
+use App\Domain\Legal\Books\OwnBooksDecision;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Capabilities\RegisterSwitches;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
@@ -281,6 +283,8 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
             $rules->register(ApprovalOperation::CONTRACT_TEXT_APPROVE, ContractDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
+            $rules->register(ApprovalOperation::OWN_BOOKS_RECORD, OwnBooksDecision::class);
+            $rules->register(ApprovalOperation::OWN_BOOKS_COMPLETE, CompletenessDecision::class);
             $rules->register(ApprovalOperation::RISK_FINE_LOWER, RiskFineDecision::class);
             $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
             $rules->register(ApprovalOperation::TAX_REGISTRATION_CHANGE, RegistrationChanges::class);

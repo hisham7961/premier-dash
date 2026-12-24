@@ -49,6 +49,7 @@ trait HoldsTwoEntities
     private function holderOf(array $companies, array $without = []): User
     {
         return $this->userWith(array_values(array_diff([
+            Permissions::BOOKS_PREPARE, Permissions::BOOKS_VIEW_STATEMENTS,
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
             Permissions::LEGAL_APPROVE_ACTIONS, Permissions::FINANCE_VIEW,

@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\GuardrailWorld;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
 
@@ -41,6 +42,7 @@ use Tests\TestCase;
 final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
 {
     use GuardrailWorld;
+    use KeepsBooksByHand;
     use RefreshDatabase;
     use WritesDatedLegalRecords;
 
@@ -181,10 +183,11 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
     {
         $reader = $this->readsDealingsOf($this->abroad);
         // Books of its own, so that it is not for want of any.
-        $this->actingAs($reader)->postJson("/api/v1/legal/entities/{$this->abroad->id}/books/entries", [
+        $writes = $this->bookPerson(Permissions::BOOKS_PREPARE, $this->abroad);
+        $this->counted($this->actingAs($writes)->postJson("/api/v1/legal/entities/{$this->abroad->id}/books/entries", [
             'entry_date' => '2026-06-02', 'amount' => '400', 'currency' => 'KWD', 'source_note' => 'Receipt',
             'debit_name' => 'Bank', 'debit_type' => 'asset', 'credit_name' => 'Fees', 'credit_type' => 'income',
-        ])->assertCreated();
+        ]), $writes);
 
         $undeclared = $this->reportOf($reader, LegalReports::TRANSFER_PRICING)['meta'];
         self::assertSame([false, true], [$undeclared['available'], str_contains($undeclared['unavailable_reason'], 'Nobody was declared')]);

@@ -15,10 +15,12 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/reports.dart' show ReportColumn;
 import '../../widgets/choice_menu.dart';
+import '../../widgets/primitives.dart';
 import '../../widgets/report_tables.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'audit_pieces.dart' show AuditStanding;
+import 'books_in_hand.dart' show bookStanding;
 import 'closing_finding_screen.dart' show OwnFindingScreen, checkRows;
 import 'company_pieces.dart';
 import 'company_words.dart' show todayHere;
@@ -207,6 +209,19 @@ class _StatementsPanelState extends State<StatementsPanel> {
     );
   }
 
+  /// The same days as on the screen. The file says as well how far its months are known to be complete.
+  Future<Object?> _take(String format, Json it) async {
+    final desk = widget.desk;
+    final path = await desk.record.statementFile(_which, {
+      'from': it['from'],
+      'to': it['to'],
+      'format': format,
+    });
+    if (mounted) await shareDownload(context, desk.auth, path, '$_which-${it['to']}.$format');
+
+    return null;
+  }
+
   Widget _drawn(BuildContext context, Json answer) {
     final strings = Strings.of(context);
     final it = mapOf(answer['data']);
@@ -221,14 +236,48 @@ class _StatementsPanelState extends State<StatementsPanel> {
       );
     }
 
-    return StatementView(
-      columns: [for (final column in rowsOf(it['columns'])) ReportColumn.from(column)],
-      // It names the company in one language, and the page is read in the other as well.
-      rows: [
-        for (final row in rows) {...row, 'company': widget.desk.name(strings)},
+    final standing = mapOf(it['completeness']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        // Figures out of months nobody approved as complete are never drawn as if they were final.
+        if (standing.isNotEmpty && standing['state'] != 'approved')
+          SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StandingChip(bookStanding(strings, standing)),
+                ),
+                ProseText(inLanguage(strings, standing['en'], standing['ar']) ?? ''),
+              ],
+            ),
+          ),
+        StatementView(
+          columns: [for (final column in rowsOf(it['columns'])) ReportColumn.from(column)],
+          // It names the company in one language, and the page is read in the other as well.
+          rows: [
+            for (final row in rows) {...row, 'company': widget.desk.name(strings)},
+          ],
+          // A line adds up entries of several months, and those are opened by month above.
+          opens: (_) => null,
+        ),
+        if (widget.desk.mayTakeBooks)
+          ActRow([
+            for (final format in const ['xlsx', 'csv'])
+              RecordAct(
+                strings('legal.books.statements.exportAs', {
+                  'format': strings('legal.audit.file.$format'),
+                }),
+                () => _take(format, it),
+                quiet: true,
+              ),
+          ]),
       ],
-      // A line adds up entries of several months, and those are opened by month above.
-      opens: (_) => null,
     );
   }
 }
@@ -251,8 +300,7 @@ class OwnChecks extends StatelessWidget {
     builder: _made,
   );
 
-  /// How it stands. A month nobody has said anything of was not looked at, so finding nothing in the
-  /// others is no answer about it.
+  /// How it stands. Finding nothing is no answer about a month that is not known to be complete.
   static (String, Signal) _standing(Strings strings, Json it, int found) {
     String said(String key) => strings('legal.books.checks.$key');
     if (countOf(it['lines']) == 0) return (said('nothingBooked'), Signal.none);
@@ -271,7 +319,10 @@ class OwnChecks extends StatelessWidget {
     }
 
     final findings = rowsOf(it['findings']);
-    final missing = mapOf(it['months_missing']);
+    final missing = mapOf(
+      it['months_missing'] ??
+          (countOf(it['lines']) > 0 && it['clean'] != true ? it['completeness'] : null),
+    );
     final (standing, signal) = _standing(
       strings,
       it,

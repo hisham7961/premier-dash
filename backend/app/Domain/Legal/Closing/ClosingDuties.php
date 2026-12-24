@@ -107,8 +107,9 @@ final class ClosingDuties
     }
 
     /**
-     * Who entered what the books say for days of the period: typed or undid an entry, read or accepted a
-     * file, or said that nothing was booked. Only books that are kept here have anybody; the figures of a
+     * Who entered what the books say for days of the period: wrote or undid an entry, brought in a file, or
+     * said that nothing was booked. Whoever approved that judged the work of others, so it keeps them from
+     * nothing here, except where one person still did both. Only books that are kept here have anybody; the figures of a
      * company come from Odoo.
      *
      * @return list<int>
@@ -128,8 +129,8 @@ final class ClosingDuties
             ->counts()
             ->whereDate('covers_from', '<=', $period->period_end->toDateString())
             ->whereDate('covers_to', '>=', $period->period_start->toDateString())
-            ->get(['read_by', 'accepted_by'])
-            ->flatMap(static fn (LegalAccountingImport $row): array => [$row->read_by, $row->accepted_by])
+            ->get(['read_by', 'prepared_by', 'worked_on_by', 'accepted_by', 'before_the_rule'])
+            ->flatMap(static fn (LegalAccountingImport $row): array => [...$row->workers(), $row->before_the_rule ? $row->accepted_by : null])
             ->filter()->map(intval(...))->unique()->values()->all();
     }
 

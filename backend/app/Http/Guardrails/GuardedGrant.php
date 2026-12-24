@@ -18,12 +18,14 @@ use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Domain\Legal\Status\EvidenceRegister;
+use App\Http\Controllers\Api\V1\Legal\BookCompletenessController;
 use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Support\AskedEngagement;
 use App\Models\Approval;
 use App\Models\CashFlowAssumption;
 use App\Models\ClosingPeriod;
 use App\Models\ConsolidationGroup;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalAdviceReview;
 use App\Models\LegalDataRoom;
 use App\Models\LegalEntity;
@@ -89,6 +91,8 @@ final class GuardedGrant
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => self::behindAClose($request, $operation),
             FilingApproval::REVIEW, FilingApproval::APPROVE => self::behindAFiling($request, $operation),
             ApprovalOperation::ADVISER_RULE_SIGN_OFF, ApprovalOperation::ADVISER_REPORT_APPROVAL => self::behindAReview($request, $operation),
+            ApprovalOperation::OWN_BOOKS_RECORD => self::behindABookRecord($request),
+            ApprovalOperation::OWN_BOOKS_COMPLETE => BookCompletenessController::waiting((int) $request->route('entity'), (string) $request->route('month'))?->approval,
             // The page of settings lists every company its reader holds, whichever are in view.
             ApprovalOperation::TAX_SETTINGS_CHANGE => $this->books->opened(null, static fn (): ?Approval => TaxChangeController::one((int) $request->route('approval'))),
             ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE, ApprovalOperation::CONSOLIDATION_POLICY_APPROVE,
@@ -121,6 +125,13 @@ final class GuardedGrant
         return $approval->consolidation_group_id !== null
             ? ConsolidationGroup::query()->find($approval->consolidation_group_id)?->companyIds() ?? []
             : ($approval->company_id === null ? [] : [(int) $approval->company_id]);
+    }
+
+    /** What was brought into the books the address names, by the company it is in. */
+    private static function behindABookRecord(Request $request): ?Approval
+    {
+        return LegalAccountingImport::query()->where('legal_entity_id', (int) $request->route('entity'))->with('approval')
+            ->find((int) $request->route('import'))?->approval;
     }
 
     /** The structure, policy, accounts or entry of a group that the address names. */

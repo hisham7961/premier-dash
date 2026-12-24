@@ -21,6 +21,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClassConstant;
 use Tests\Support\HoldsTwoEntities;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
@@ -31,6 +32,7 @@ use Tests\TestCase;
 final class IntercompanyLedgersTest extends TestCase
 {
     use HoldsTwoEntities;
+    use KeepsBooksByHand;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -305,10 +307,11 @@ final class IntercompanyLedgersTest extends TestCase
         ]);
         UserLegalEntityAccess::query()->create(['user_id' => $this->both->id, 'legal_entity_id' => $this->sister->id]);
         // Typed by somebody who may read every entry of its books.
-        $this->ask($this->userWith([], isOwner: true), 'POST', "entities/{$this->sister->id}/books/entries", [
+        $writes = $this->userWith([], isOwner: true);
+        $this->counted($this->ask($writes, 'POST', "entities/{$this->sister->id}/books/entries", [
             'entry_date' => '2026-11-10', 'amount' => '1000', 'currency' => 'KWD', 'source_note' => 'Bill',
             'debit_name' => 'Purchases', 'debit_type' => 'expense', 'credit_name' => 'Owed to suppliers', 'credit_type' => 'liability',
-        ])->assertCreated();
+        ]), $writes);
 
         $here = $this->ledgers($party);
         $sold = $here->json('data.flows.0');

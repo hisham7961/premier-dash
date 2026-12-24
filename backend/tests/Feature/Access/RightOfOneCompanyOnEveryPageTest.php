@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\KeepsBooks;
+use Tests\Support\KeepsBooksByHand;
 use Tests\Support\LinksALegalEntity;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -51,6 +52,7 @@ final class RightOfOneCompanyOnEveryPageTest extends TestCase
 {
     use BuildsAnApprovedRule;
     use KeepsBooks;
+    use KeepsBooksByHand;
     use LinksALegalEntity;
     use RefreshDatabase;
     use SignsInAfresh;
@@ -144,13 +146,13 @@ final class RightOfOneCompanyOnEveryPageTest extends TestCase
         $this->own = $this->legalEntity(null, ['jurisdiction_id' => $this->place->id, 'country_code' => 'XA', 'functional_currency' => 'KWD', 'formation_date' => '2026-01-01']);
         $this->registered($this->own, 'OWN-VAT-300');
 
-        $this->callAs($this->owner, 'POST', self::at($this->own, 'books/entries'), [
+        $this->counted($this->callAs($this->owner, 'POST', self::at($this->own, 'books/entries'), [
             'entry_date' => '2026-11-13', 'amount' => '7431', 'debit_name' => 'Bank', 'debit_type' => 'asset', 'credit_name' => 'Fees', 'credit_type' => 'income',
             'description' => 'Consulting', 'source_note' => 'Invented for this test',
-        ])->assertCreated();
+        ]), $this->owner);
 
         foreach ([['2026-01', '2026-10'], ['2026-12', '2026-12']] as [$from, $until]) {
-            $this->callAs($this->owner, 'POST', self::at($this->own, 'books/quiet-months'), ['from' => $from, 'until' => $until, 'source_note' => 'The office was closed'])->assertCreated();
+            $this->counted($this->callAs($this->owner, 'POST', self::at($this->own, 'books/quiet-months'), ['from' => $from, 'until' => $until, 'source_note' => 'The office was closed']), $this->owner);
         }
 
         $this->paid($this->own, self::YEAR + ['tax' => TaxType::CORPORATE_INCOME, 'amount' => '84.440']);

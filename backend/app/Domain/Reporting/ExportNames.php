@@ -21,6 +21,7 @@ final class ExportNames
         'audit_findings' => ['en' => 'Findings of the checks on the books', 'ar' => 'نتائج فحوص الدفاتر'],
         'transfer_pricing_workpaper' => ['en' => 'Transfer pricing file', 'ar' => 'ملف تسعير المعاملات'],
         'compliance_report' => ['en' => 'Compliance report', 'ar' => 'تقرير الامتثال'],
+        'own_books' => ['en' => 'Statement out of the books kept here', 'ar' => 'قائمة من الدفاتر المحفوظة هنا'],
         'combined_view' => ['en' => 'Combined view of a group', 'ar' => 'عرض مجمّع لمجموعة'],
         'formal_consolidation' => ['en' => 'Formal consolidation of a group', 'ar' => 'توحيد رسمي لمجموعة'],
     ];

@@ -3,7 +3,8 @@
  * The books of a company that is not on Odoo, a month at a time: what came in, what went out, and
  * the months nobody has said anything about.
  *
- * An entry is typed here one at a time. A month in which nothing happened has none, so that can be
+ * An entry is typed here one at a time, and counts once somebody else reviewed it and a third person
+ * approved it. A month in which nothing happened has none, so that can be
  * said too: until somebody does, no figure takes it for nought.
  */
 import { computed, reactive, ref } from 'vue';
@@ -21,12 +22,13 @@ import { formatDecimal } from '../../../lib/money.js';
 import { isolateFigures } from '../../figureText.js';
 import { inLanguage, nameIn, today } from '../../../lib/legalRisk.js';
 import { isAvailable, unavailableText } from '../../../lib/metric.js';
+import { paperName } from '../../../lib/ownBooks.js';
 import { nameOf } from '../../../lib/entityWords.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { entityId, company, may, dialog, paper, changed } = useEntityRecord();
+const { entityId, company, dialog, paper, changed } = useEntityRecord();
 const year = ref(null);
 const months = useAbout((entity, signal) => api.bookMonths(entity, year.value ? { year: year.value } : {}, signal), () => year.value);
 const meta = computed(() => months.data.value?.meta ?? null);
@@ -44,10 +46,11 @@ function came({ income, expenses }) {
 
     return lacks ? unavailableText(lacks, t, locale.value) : t('legal.books.months.came', { income: inWords(income), expenses: inWords(expenses) });
 }
-const closed = computed(() => [['noExpenses', meta.value.why_no_expenses], ['noEntries', meta.value.why_no_entries]]
+const closed = computed(() => (meta.value.why_no_months ? [] : [['noExpenses', meta.value.why_no_expenses], ['noEntries', meta.value.why_no_entries]])
     .filter(([, why]) => why).map(([key, why]) => ({ key, text: t(`legal.books.months.${key}`, { why: unavailableText(why, t, locale.value) }) })));
-/** An entry is typed by whoever may read the others. */
-const mayType = computed(() => may.write && !meta.value?.why_no_entries);
+/** Whoever prepares or records entries here types them. Whether they may read the others is another right. */
+const mayType = computed(() => meta.value !== null && (meta.value.rights.prepare || meta.value.rights.record));
+const mayApprove = computed(() => meta.value?.rights.approve === true);
 const quietIn = (month) => meta.value.quiet.find(({ from, to }) => from.slice(0, 7) <= month && month <= to.slice(0, 7));
 const rows = computed(() => (months.data.value?.data ?? []).map((one) => ({
     key: one.month, month: one,
@@ -110,26 +113,49 @@ function withAccounts(sent) {
     return body;
 }
 
-function add(month = null) {
+/** What a draft says already, in the words of the form. An account that is not in the list any more is typed again. */
+function heldBy(entry) {
+    if (entry === null) return {};
+    const sides = SIDES.map((side) => {
+        const { code, name, type } = entry[side];
+        const key = keyOf({ code, name, type: type.key });
+
+        return meta.value.accounts.some((one) => keyOf(one) === key)
+            ? { [`${side}_account`]: key }
+            : { [`${side}_account`]: ANOTHER, [`${side}_name`]: name, [`${side}_type`]: type.key, [`${side}_code`]: code ?? '' };
+    });
+
+    return Object.assign({
+        entry_date: entry.date, amount: entry.amount, currency: entry.currency,
+        description: entry.description ?? '', reference: entry.reference ?? '', source_note: entry.source_note ?? '', evidence_document_id: entry.document?.id ?? '',
+    }, ...sides);
+}
+
+/** A new entry, or a draft of one that is put right. */
+function add(month = null, draft = null) {
     const isThere = ref(false);
     const start = month === null || today().startsWith(month) ? today() : `${month}-01`;
 
     dialog.ask({
-        title: t('legal.books.entry.add'), body: t('legal.books.entry.addBody'), action: t('legal.books.entry.book'), size: 'lg', said: t('legal.books.entry.booked'),
+        held: heldBy(draft),
+        title: t(draft === null ? 'legal.books.entry.add' : 'legal.books.entry.change'), body: t('legal.books.entry.addBody'), action: t('legal.books.entry.book'), size: 'lg', said: t('legal.books.entry.booked'),
         fields: [
             { key: 'entry_date', type: 'date', label: t('legal.shared.date'), start, required: true },
             { key: 'amount', type: 'money', label: t('legal.books.entry.amount'), currency: 'currency', startCurrency: meta.value.currency ?? company.value?.functional_currency ?? '', required: true },
             ...SIDES.flatMap(accountBoxes),
             { key: 'description', type: 'text', label: t('legal.books.entry.what'), wide: true },
             { key: 'reference', type: 'text', label: t('legal.books.entry.number') },
-            paper(),
+            paper(draft?.document ? { known: [{ value: draft.document.id, label: paperName(draft.document, { t, locale: locale.value }) }] } : {}),
             { key: 'source_note', type: 'text', label: t('legal.record.source'), hint: t('legal.books.entry.sourceHint'), wide: true },
+            ...(draft === null ? [{ key: 'hand_in', type: 'choice', label: t('legal.books.entry.handIn'), start: 'now', required: true, wide: true, options: ['now', 'later'].map((value) => ({ value, label: t(`legal.books.entry.hand_in.${value}`) })) }] : []),
             // Asked only once the server has said that the same entry is already there.
             { key: 'again', type: 'yes_no', label: t('legal.books.entry.again'), wide: true, when: () => isThere.value },
         ],
         send: async (sent) => {
             try {
-                return await api.bookEntry(entityId.value, withAccounts(sent));
+                const { hand_in: when, ...body } = withAccounts(sent);
+
+                return await (draft === null ? api.bookEntry(entityId.value, { ...body, hand_in: when === 'now' }) : api.changeEntry(entityId.value, draft.id, body));
             } catch (error) {
                 isThere.value = isThere.value || (error?.payload?.problems ?? []).includes('already_here:again');
                 throw error;
@@ -172,8 +198,11 @@ const sayQuiet = (month = '', months = silent.value) => dialog.ask({
 const takeBack = (word) => dialog.ask({
     title: t('legal.books.months.takeBack'), body: t('legal.books.months.takeBackBody'), action: t('legal.books.months.takeBack'), danger: true,
     fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true }],
-    send: (sent) => api.closeBooks(entityId.value, word.id, sent),
+    send: (sent) => api.withdrawBooks(entityId.value, word.id, sent),
 });
+
+// A draft is opened from the list of what is on its way, and this form writes it.
+defineExpose({ change: (draft) => add(null, draft) });
 </script>
 
 <template>
@@ -186,31 +215,32 @@ const takeBack = (word) => dialog.ask({
         <span>{{ t('legal.books.months.year') }}</span>
         <UiSelect :model-value="meta.year" :options="meta.years.map((one) => ({ value: one, label: String(one) }))" @update:model-value="year = Number($event)" />
       </label>
+      <p v-if="meta.why_no_months" class="months__closed">{{ isolateFigures(t('legal.books.months.noMonths', { why: unavailableText(meta.why_no_months, t, locale) })) }}</p>
       <p v-for="one in closed" :key="one.key" class="months__closed">{{ isolateFigures(one.text) }}</p>
       <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
         <MonthEntries v-if="row.month.state === 'booked' && opened.has(row.key)" :month="row.key" @reverse="reverse" />
         <template v-else-if="row.quiet">
           <FactList :facts="factsOf(row.quiet)" />
-          <div v-if="may.write" class="months__acts"><UiButton size="sm" variant="ghost" @click="takeBack(row.quiet)">{{ t('legal.books.months.takeBack') }}</UiButton></div>
+          <div v-if="mayApprove" class="months__acts"><UiButton size="sm" variant="ghost" @click="takeBack(row.quiet)">{{ t('legal.books.months.takeBack') }}</UiButton></div>
         </template>
         <template v-else-if="row.month.state !== 'booked'">
           <p class="months__why">{{ t(`legal.books.months.why.${row.month.state}`) }}</p>
-          <div v-if="may.write" class="months__acts">
-            <UiButton v-if="mayType" size="sm" @click="add(row.key)">{{ t('legal.books.entry.add') }}</UiButton>
+          <div v-if="mayType" class="months__acts">
+            <UiButton size="sm" @click="add(row.key)">{{ t('legal.books.entry.add') }}</UiButton>
             <UiButton v-if="row.month.state === 'unknown'" size="sm" variant="ghost" @click="sayQuiet(row.key)">{{ t('legal.books.months.quiet') }}</UiButton>
           </div>
         </template>
       </OpeningRows>
-      <p v-else class="months__none">{{ t('legal.books.months.none') }}</p>
+      <p v-else-if="!meta.why_no_months" class="months__none">{{ t('legal.books.months.none') }}</p>
     </ResourceState>
   </PageSection>
   <PageSection v-else-if="before" :title="t('legal.books.before.title')" :subtitle="t('legal.books.before.intro')">
-    <template v-if="may.write && before.length > 0" #actions>
+    <template v-if="mayType && before.length > 0" #actions>
       <UiButton size="sm" @click="sayQuiet('', before)">{{ t('legal.books.months.quiet') }}</UiButton>
     </template>
     <OpeningRows v-if="meta.quiet.length > 0" v-slot="{ row }" :rows="meta.quiet.map((word) => ({ key: word.id, word, name: spanOf(word), about: null, state: t('legal.books.months.quiet'), tone: 'neutral' }))">
       <FactList :facts="factsOf(row.word)" />
-      <div v-if="may.write" class="months__acts"><UiButton size="sm" variant="ghost" @click="takeBack(row.word)">{{ t('legal.books.months.takeBack') }}</UiButton></div>
+      <div v-if="mayApprove" class="months__acts"><UiButton size="sm" variant="ghost" @click="takeBack(row.word)">{{ t('legal.books.months.takeBack') }}</UiButton></div>
     </OpeningRows>
     <p v-else class="months__none">{{ t('legal.books.before.none') }}</p>
   </PageSection>
