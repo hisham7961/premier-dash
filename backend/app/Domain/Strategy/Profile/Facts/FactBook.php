@@ -218,7 +218,7 @@ final readonly class FactBook
         }
 
         // Whoever says something of a part has said that it is known.
-        if ($fact->value !== null) {
+        if ($fact->value !== null && in_array($fact->section, FactShape::SECTIONS, true)) {
             $this->at($company, $fact->section, FactShape::notKnown($fact->section), null)->where('state', StrategyProfileFact::CONFIRMED)
                 ->each(fn (StrategyProfileFact $one) => $this->end($one, StrategyProfileFact::SUPERSEDED, $by, null, (int) $fact->id));
         }

@@ -36,7 +36,7 @@ final readonly class AssetScout
     public const PURPOSE = 'presence';
 
     /** The pages of a site that name its accounts and its number. */
-    private const WHERE_IT_SAYS_SO = ['#/(?:contact|about|store|stores|branches|app|legal|imprint)[^/]*/?$#i', '#/(?:pages|en|ar)/(?:contact|about)[^/]*/?$#i'];
+    private const WHERE_IT_SAYS_SO = ['/(?:contact|about|stores?|branches|apps?|legal|imprint)[^/]*/?$'];
 
     private const MOST_PAGES = 4;
 

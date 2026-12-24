@@ -103,7 +103,13 @@ final class EvidenceImportController extends Controller
     {
         $problems = $this->imports->map($entity, $import, array_filter($request->validated('mapping'), static fn (mixed $at): bool => $at !== null));
 
-        return $problems !== [] ? Refusal::because($problems, 'strategy_know') : response()->json(['data' => $this->told($entity, $import->refresh())]);
+        if ($problems !== []) {
+            return Refusal::because($problems, 'strategy_know');
+        }
+
+        $this->audit->log('strategy.evidence_import.mapped', $import, context: ['legal_entity_id' => (int) $entity->id, 'columns' => array_keys($request->validated('mapping'))], actor: $request->user());
+
+        return response()->json(['data' => $this->told($entity, $import->refresh())]);
     }
 
     public function take(Request $request, LegalEntity $entity, StrategyEvidenceImport $import): JsonResponse

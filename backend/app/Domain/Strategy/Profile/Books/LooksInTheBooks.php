@@ -29,7 +29,7 @@ final readonly class LooksInTheBooks implements TakesATurn
 
     public function dueSlot(LegalEntity $company, CarbonImmutable $now): ?string
     {
-        return $now->startOfWeek()->toDateString();
+        return $now->startOfWeek(CarbonImmutable::MONDAY)->toDateString();
     }
 
     public function take(Turn $turn): TurnTold
