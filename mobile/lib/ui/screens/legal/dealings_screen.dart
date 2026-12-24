@@ -40,6 +40,7 @@ class DealingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.crossBorder,
+    page: 'legal.by-country',
     title: Strings.of(context)('legal.crossBorder.tabs.dealings'),
     auth: auth,
     filters: filters,

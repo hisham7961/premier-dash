@@ -220,8 +220,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
           onChange: _setChange,
           onRun: _run,
           // Taxes, licences and company rules are not among the levers.
-          onLaw:
-              LegalModule.simulator.permissions.every((key) => widget.auth.user?.can(key) ?? false)
+          onLaw: widget.auth.opensPage(LegalModule.simulator.page)
               ? () => openPage<void>(
                   context,
                   LegalModule.simulator.screen(widget.auth, widget.filters),

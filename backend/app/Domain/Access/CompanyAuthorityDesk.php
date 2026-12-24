@@ -91,7 +91,7 @@ final class CompanyAuthorityDesk
 
     /**
      * End a grant now, one that has not begun as well. Closing a door is never the dangerous half, so
-     * whoever may give permissions out may do it to any of them.
+     * whoever may give permissions out may do it to any of them, for the companies they hold.
      *
      * @return array{0: UserCompanyPermission|null, 1: list<string>}
      */
@@ -201,6 +201,8 @@ final class CompanyAuthorityDesk
             // What an outside account may do is said by its engagement, which also says for what.
             $to->isFromOutside() => ['engaged_and_not_given_authority'],
             in_array($permission, $to->grantedPermissionKeys(), true) => ['held_for_every_company_already'],
+            // Before the next one, which would tell whoever gives where somebody has access that they have not.
+            CompanyContext::heldBy($by, $companyIds) !== $companyIds => $this->problemsWithWhoGives($by, $permission, $companyIds) ?: ['not_yours_to_give'],
             array_diff($companyIds, CompanyContext::givenTo($to)) !== [] => ['company_not_theirs'],
             default => [],
         };

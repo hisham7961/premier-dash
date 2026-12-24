@@ -26,6 +26,8 @@ final readonly class Page
      * @param  string|null  $engagedFor  the area of an engagement that opens it to an adviser from outside.
      *                                   Only where every address the page asks answers them: what they are
      *                                   refused is written down as an attempt
+     * @param  string|null  $givenAs  the name a page about the whole entity is given to an adviser under
+     *                                (`AdviserAssignments::REGISTERS`). The area alone does not open it
      * @param  bool  $forAdvisers  one of the adviser's own pages, which nobody who works here has
      */
     public function __construct(
@@ -36,6 +38,7 @@ final readonly class Page
         public array $any = [],
         public array $parts = [],
         public ?string $engagedFor = null,
+        public ?string $givenAs = null,
         public bool $forAdvisers = false,
     ) {}
 

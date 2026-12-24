@@ -1,6 +1,8 @@
 /// The root: locale, theme, and which screen the current state calls for.
 library;
 
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 // The Material and Cupertino localizations moved into their own packages; only the widgets
 // layer's own delegate still lives in flutter_localizations, so the other two are hidden
@@ -80,6 +82,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused && _settings.biometricLock) {
       _auth.lock();
     }
+    if (state == AppLifecycleState.resumed) unawaited(_auth.lookedAtAgain());
   }
 
   @override

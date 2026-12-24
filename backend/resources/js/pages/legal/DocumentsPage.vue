@@ -38,7 +38,8 @@ const { t, tn, locale } = useI18n();
 const router = useRouter();
 const words = useLegalVocabulary();
 const { entityId } = useLegalEntity();
-const mayAdd = computed(() => useAuthStore().can('legal.manage_documents'));
+const auth = useAuthStore();
+const mayAdd = computed(() => auth.can('legal.manage_documents'));
 
 words.ensure('documents', 'authorities');
 
@@ -178,15 +179,15 @@ function added(document) {
     <StateBlock
       v-if="resource.isReady.value && meta && !hasAny && !narrowed && rows.length === 0"
       state="empty"
-      :title="t('legal.document.emptyTitle')"
-      :body="t('legal.document.emptyBody')"
+      :title="auth.isFromOutside ? null : t('legal.document.emptyTitle')"
+      :body="t(auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.document.emptyBody')"
     />
     <PageSection v-else :title="heading" framed>
       <template #actions>
         <router-link v-if="narrowed" :to="list.address({}, { alone: true })" class="all">{{ t('legal.document.showAll') }}</router-link>
       </template>
       <ResourceState :resource="resource" :rows="6">
-        <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.document.noMatchTitle')" :body="t('legal.document.noMatchBody')" />
+        <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.document.noMatchTitle')" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.document.noMatchBody')" />
         <DocumentRows v-else :rows="rows" :several="every" />
       </ResourceState>
     </PageSection>

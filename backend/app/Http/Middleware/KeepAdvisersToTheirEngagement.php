@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
@@ -43,6 +44,7 @@ final class KeepAdvisersToTheirEngagement
 
     public function __construct(
         private readonly EngagementInForce $engagements,
+        private readonly AdviserAssignments $assignments,
         private readonly CapabilityStates $parts,
         private readonly AuditLogger $audit,
     ) {}
@@ -133,6 +135,20 @@ final class KeepAdvisersToTheirEngagement
         }
 
         $this->engagements->hold($user, $engagement);
+        $register = $heading === AdviserDoors::FILES ? $this->registerOfFile($user, $request->route()?->parameters() ?? []) : AdviserDoors::registerOf($request);
+
+        // The page itself, or the file made of it, has to have been given and still be.
+        if ($heading === AdviserDoors::FILES || $register !== null) {
+            if ($register === null || ! $this->assignments->opensRegister($user, $register, (int) $engagement->legal_entity_id)) {
+                return $this->refuse($user, $route, 'not_assigned', about: $engagement);
+            }
+
+            if (AdviserDoors::givesACopy($route) && ! $this->assignments->mayTakeRegister($user, $register)) {
+                return $this->refuse($user, $route, 'no_copies', about: $engagement);
+            }
+        }
+
+        $this->engagements->hold($user, $engagement, $register === null ? AdviserDoors::workedOutFrom($route) : AdviserAssignments::readBy($register));
         $answer = $next($request);
 
         if ($isAnArea && $answer->isSuccessful()) {
@@ -207,7 +223,27 @@ final class KeepAdvisersToTheirEngagement
      */
     private function entityOfFile(User $user, array $address): ?int
     {
-        $file = ReportExport::query()
+        $about = $this->file($user, $address)?->legalEntityIds() ?? [];
+
+        return count($about) === 1 ? $about[0] : null;
+    }
+
+    /**
+     * The page a file of theirs was made of. An adviser makes files of nothing else.
+     *
+     * @param  array<string, mixed>  $address
+     */
+    private function registerOfFile(User $user, array $address): ?string
+    {
+        $made = $this->file($user, $address)?->filters ?? [];
+
+        return ($made['view'] ?? null) === 'compliance_report' && is_string($made['dataset'] ?? null) ? AdviserAssignments::REPORT.$made['dataset'] : null;
+    }
+
+    /** @param  array<string, mixed>  $address */
+    private function file(User $user, array $address): ?ReportExport
+    {
+        return ReportExport::query()
             ->where('user_id', $user->id)
             ->when(
                 isset($address['token']),
@@ -215,9 +251,6 @@ final class KeepAdvisersToTheirEngagement
                 static fn ($files) => $files->whereKey((int) ($address['export'] ?? 0)),
             )
             ->first();
-        $about = $file?->legalEntityIds() ?? [];
-
-        return count($about) === 1 ? $about[0] : null;
     }
 
     private function unknown(User $user, ?string $route, ?int $asked): JsonResponse
@@ -248,12 +281,18 @@ final class KeepAdvisersToTheirEngagement
             return;
         }
 
+        // Which record it was, so that the trail answers who opened what.
+        $records = array_map(intval(...), array_filter(
+            array_diff_key($request->route()?->originalParameters() ?? [], array_flip(self::NAMES_AN_ENTITY)),
+            static fn (mixed $value): bool => is_scalar($value) && ctype_digit((string) $value),
+        ));
+
         $this->audit->log('advisor.read', $user, [], [
             'legal_entity_id' => (int) $engagement->legal_entity_id,
             'engagement_id' => (int) $engagement->id,
             'area' => $area,
             'route' => $request->route()?->getName(),
-        ], $user);
+        ] + array_filter(['records' => $records, 'page' => AdviserDoors::registerOf($request)]), $user);
     }
 
     /**

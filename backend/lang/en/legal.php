@@ -544,6 +544,7 @@ return [
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
         'admin.account.recover' => 'Let somebody back into their account',
         'finance.planned_cash.approve' => 'Approve a planned receipt or payment',
+        'finance.expense_kind.approve' => 'Approve the kind of an expense account',
         'inventory.reorder.approve' => 'Approve what to buy and how much',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',

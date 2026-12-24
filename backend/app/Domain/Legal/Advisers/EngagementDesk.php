@@ -41,6 +41,7 @@ final class EngagementDesk
         private readonly Reviews $reviews,
         private readonly AdviceRequests $requests,
         private readonly WhatMayBeAsked $asked,
+        private readonly Assignments $assignments,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -148,8 +149,15 @@ final class EngagementDesk
             'replaces_id' => $before->first()?->id,
         ]);
 
+        $by = User::query()->withTrashed()->find($approval->requested_by);
+
+        // What was given goes on with it, where the new terms still name its part. Nothing is added.
+        foreach ($before as $replaced) {
+            $this->assignments->carryOver($by, $replaced, $engagement);
+        }
+
         // A longer end or a wider list is the same work going on, so nothing already asked is asked again.
-        $this->settleOpenWork($engagement->user, $entityId, User::query()->withTrashed()->find($approval->requested_by));
+        $this->settleOpenWork($engagement->user, $entityId, $by);
 
         return $engagement;
     }
@@ -195,6 +203,7 @@ final class EngagementDesk
                 return [null, $problems];
             }
 
+            $this->assignments->closeRooms($by, $ended);
             $this->audit->log(self::ENDED, $ended->user, [], [
                 'legal_entity_id' => (int) $ended->legal_entity_id,
                 'engagement_id' => (int) $ended->id,

@@ -111,6 +111,11 @@ class AuthRepository {
   Future<SessionUser> me({List<Set<int>> Function()? onShow}) async =>
       SessionUser.from(await _api.get('/auth/me'), onShow: onShow);
 
+  /// Why a page is closed to this reader: the permissions it needs, whether one of them is enough, and
+  /// up to three people who can give them.
+  Future<Map<String, dynamic>> whyClosed(String page) async =>
+      mapOf((await _api.get('/auth/pages/$page'))['data']);
+
   /// Proves, mid-session, that the person holding this token still holds the credentials.
   ///
   /// Asked for by `EnsureRecentAuthentication` before an administrative act. The password is
@@ -1171,6 +1176,29 @@ class PlanningRepository {
         'legal_scenario': ?legalScenario,
       },
     ),
+  );
+
+  /// The expense accounts Odoo gives no kind for, with what was said of each and what waits.
+  Future<Map<String, dynamic>> accountKinds() => _api.get('/finance/account-kinds');
+
+  /// Proposes one: `{account_id, kind, valid_from, valid_to, reason, evidence}`.
+  Future<Map<String, dynamic>> proposeAccountKind(int company, Map<String, dynamic> said) =>
+      _api.post('/finance/account-kinds/$company', body: said);
+
+  /// `how` is `approved`, `refused` or `withdrawn`.
+  Future<Map<String, dynamic>> answerAccountKind(
+    int company,
+    int id,
+    String how, {
+    String? note,
+    String? seenDigest,
+  }) => _api.post(
+    '/finance/account-kinds/$company/$id/${switch (how) {
+      'approved' => 'approval',
+      'refused' => 'refusal',
+      _ => 'withdrawal',
+    }}',
+    body: {'note': ?note, 'seen_digest': ?seenDigest},
   );
 
   /// What somebody expects to come in or to go out before any document shows it, with what became of

@@ -197,8 +197,8 @@ Set<String> _engineEvidenceKeys() {
   // also catches the keys of arrays a check passes between its own methods. Those never reach
   // a payload, so demanding a name for one would put a word in this dictionary for something
   // no reader can ever see, which is its own small untruth. Each entry below was checked
-  // against the source: all seven occur only inside `MissingCurrencyRates`' internal
-  // `$refused` rows (`book`, `reporting`, `company_id`, `months`, `total_months`) or in the
+  // against the source: all six occur only inside `MissingCurrencyRates`' internal
+  // `$refused` rows (`book`, `reporting`, `company_id`, `total_months`) or in the
   // `['findings' => …, 'examined' => …]` each leg returns to the method that called it. The
   // evidence those findings actually carry — `base_currency`, `reporting_currency`,
   // `months_checked`, `months_without_a_rate`, `leg`, `first_month`, `last_month`,
@@ -207,13 +207,17 @@ Set<String> _engineEvidenceKeys() {
   //
   // `tax`, `place`, `when`, `because`, `first`, `second`, `count` and `most` are the words `TaxInAgreement`
   // fills a sentence in with before it leaves the server. Its evidence is named and required too.
+  // `kind`, `id` and `name` are the rows a check hands to `Finding::naming()`: whom its examples call by
+  // name, so that a model is given a reference. They stay on the server and are no evidence.
   return keys..removeAll(const [
+    'kind',
+    'id',
+    'name',
     'en',
     'ar',
     'book',
     'reporting',
     'company_id',
-    'months',
     'total_months',
     'findings',
     'examined',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\Forecast\Anomaly;
 use App\Domain\Intelligence\Forecast\AnomalyDetector;
@@ -42,7 +43,10 @@ use Brick\Math\RoundingMode;
  */
 final class UnusualExpense implements Detector
 {
-    public function __construct(private readonly SeriesScan $scan) {}
+    public function __construct(
+        private readonly SeriesScan $scan,
+        private readonly FinanceMetrics $finance,
+    ) {}
 
     public function key(): string
     {
@@ -83,6 +87,7 @@ final class UnusualExpense implements Detector
         $seasonObservations = $scanned['season_observations'] ?? null;
 
         $high = $worst->direction === Anomaly::HIGH;
+        $beside = $this->besideThem($context);
         $currency = $context->reportingCurrency;
         $observed = Figures::money($worst->observed, $currency);
         $expected = Figures::money($worst->expected, $currency);
@@ -116,12 +121,12 @@ final class UnusualExpense implements Detector
                     .($high
                         ? 'The ledger lines behind it say what was bought.'
                         : 'A period whose bills are not all entered yet reads the same way as a '
-                            .'cheap one.'),
+                            .'cheap one.').$beside['en'],
                 'ar' => $observedAr.' مقابل المعتاد '.$expectedAr.' لهذه الفترة. عُثر على '
                     .$found.' حالة. '
                     .($high
                         ? 'وبنود القيود خلفه تقول ما الذي اشتُري.'
-                        : 'والفترة التي لم تُدخَل كل فواتيرها بعدُ تُقرأ كالفترة الرخيصة نفسها.'),
+                        : 'والفترة التي لم تُدخَل كل فواتيرها بعدُ تُقرأ كالفترة الرخيصة نفسها.').$beside['ar'],
             ],
             figures: [
                 // The reader's label; the exact bucket key travels in the drilldown below,
@@ -226,5 +231,26 @@ final class UnusualExpense implements Detector
                 ],
             ],
         )];
+    }
+
+    /**
+     * What stands beside these costs because nobody knows its kind: one of its months may be the unusual one.
+     *
+     * @return array{en: string, ar: string}
+     */
+    private function besideThem(MetricContext $context): array
+    {
+        $unknown = $this->finance->unclassifiedExpenses($context)->money();
+
+        if ($unknown === null || $unknown->isZero()) {
+            return ['en' => '', 'ar' => ''];
+        }
+
+        $amount = Figures::money($unknown->toResponseString(), $context->reportingCurrency);
+
+        return [
+            'en' => ' Another '.$amount.' of expenses in these dates is of a kind nobody has said, and is not among them.',
+            'ar' => ' وهناك مصروفات أخرى في هذه التواريخ قدرها '.Figures::inline($amount).' لم يذكر أحد صنفها، وهي ليست ضمنها.',
+        ];
     }
 }

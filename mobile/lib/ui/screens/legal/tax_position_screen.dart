@@ -81,14 +81,14 @@ class TaxPositionScreen extends StatelessWidget {
           TaxReports(desk, book),
         WaysOn([
           for (final (title, page) in [
-            (
-              'legal.taxWork.tabs.compare',
-              () => TaxReconciliationScreen(auth: auth, filters: filters),
-            ),
-            // Figures worked out from rules, which not every reader may see.
-            if (desk.mayReadWorkings)
+            if (auth.opensPage('legal.taxReconciliation'))
+              (
+                'legal.taxWork.tabs.compare',
+                () => TaxReconciliationScreen(auth: auth, filters: filters),
+              ),
+            if (auth.opensPage('legal.taxWorkings'))
               ('legal.taxWork.tabs.working', () => TaxWorkingsScreen(auth: auth, filters: filters)),
-            if (desk.mayReadModelled)
+            if (auth.opensPage('legal.taxAlternatives'))
               (
                 'legal.taxWork.tabs.alternatives',
                 () => TaxAlternativesScreen(auth: auth, filters: filters),

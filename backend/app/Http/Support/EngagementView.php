@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AdviserInvitations;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
@@ -55,9 +56,20 @@ final class EngagementView
             'entity' => $names[(int) $one->legal_entity_id],
             // What the clients draw their pages from while this engagement is the one chosen.
             'permissions' => $one->stands() ? Engagement::keysOf($one) : [],
-            // The pages of the centre each area of it opens, or opened while it stood.
-            'pages' => (object) PageRegistry::engagedFor(self::terms($one)['areas']),
+            // The pages about the whole entity that were given by name. The others hold what was given one by one.
+            'pages' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one) : [],
+            'pages_to_take' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one, toTake: true) : [],
+            // The pages of the centre it opens now, by area, and those of its areas that stay closed under it.
+            ...self::pagesUnder($adviser, $one),
         ])->all();
+    }
+
+    /** @return array{open_pages: object, closed_pages: list<string>} */
+    private static function pagesUnder(User $adviser, UserLegalEntityAccess $one): array
+    {
+        $pages = PageRegistry::engagedFor(self::terms($one)['areas'], $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one) : null);
+
+        return ['open_pages' => (object) $pages['open_pages'], 'closed_pages' => $pages['closed_pages']];
     }
 
     /** @return array<string, mixed> */

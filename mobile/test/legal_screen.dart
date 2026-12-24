@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'adviser_doors.dart';
 import 'fonts.dart';
+import 'reader_pages.dart';
 
 /// One request the page made.
 typedef Asked = ({String method, String path, Map<String, String> query, Object? body, Uri url});
@@ -60,6 +61,19 @@ Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const 
   'meta': {'registered': entities.length, 'planned': 0},
 };
 
+/// The names pages about the whole entity are given to an adviser under, as the server has them.
+const wholePages = [
+  'compliance_standing',
+  'tax_position',
+  'tax_registrations',
+  'tax_thresholds',
+  'corporate_file',
+  'governance',
+  'risk_picture',
+  'law',
+  'report:requirements',
+];
+
 /// An engagement as `/auth/me` names it to the adviser from outside it was given to: with the first
 /// of [legalEntities], for its papers, and standing.
 Map<String, dynamic> engagement([Map<String, dynamic> over = const {}]) => {
@@ -72,6 +86,9 @@ Map<String, dynamic> engagement([Map<String, dynamic> over = const {}]) => {
   'from': '2026-01-01',
   'until': '2026-12-31',
   'areas': const ['documents'],
+  // Every page about the whole entity that can be given by name, unless a test says which.
+  'pages': wholePages,
+  'pages_to_take': const <String>[],
   'opens': const <String>[],
   'copies': false,
   'ended_at': null,
@@ -93,7 +110,7 @@ Map<String, dynamic> signedIn({
   List<Map<String, dynamic>> companies = const [],
   List<Map<String, dynamic>>? engagements,
 }) => {
-  'data': {
+  'data': withPages({
     'id': 1,
     'name': 'Reader',
     'email': 'reader@example.test',
@@ -102,7 +119,7 @@ Map<String, dynamic> signedIn({
     'company_permissions': given,
     'companies': companies,
     if (engagements != null) ...{'from_outside': true, 'engagements': engagements},
-  },
+  }),
 };
 
 /// What a record the legal officer made says of that, as every kind of record carries it.
@@ -440,6 +457,7 @@ class _Server extends http.BaseClient {
     final known =
         _answers['${request.method} $path'] ??
         (request.method == 'GET' ? _answers[path] : null) ??
+        (path.startsWith('/auth/pages/') ? whyClosed(path.split('/').last) : null) ??
         _otherwise;
     final answer = known is Function
         ? await (known as FutureOr<Object> Function(Asked))(question)

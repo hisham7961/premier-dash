@@ -12,10 +12,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
-import '../../../models/papers.dart' show together;
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/own_page.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -69,7 +69,7 @@ class LegalPage extends StatefulWidget {
     this.several = false,
     this.period = false,
     this.follows = const {},
-    this.area,
+    this.page,
     this.now,
     this.actions = const [],
     this.floatingAction,
@@ -99,9 +99,8 @@ class LegalPage extends StatefulWidget {
   /// The parts of the center's view its answer can be narrowed by. The page offers no others.
   final Set<ViewPart> follows;
 
-  /// The part an engagement has to open before an adviser from outside may read this page, for a page
-  /// that is read in another part of the center than the one it is listed under.
-  final String? area;
+  /// The id the server knows this page by, where it is another than the one it is listed under.
+  final String? page;
 
   /// The day the periods on offer are counted back from. Stated by a test; today otherwise.
   final DateTime? now;
@@ -167,36 +166,16 @@ class _LegalPageState extends State<LegalPage> {
 
   String get _companiesKey => (_companies.toList()..sort()).join(',');
 
+  String get _page => widget.page ?? widget.module.page;
+
   /// Asked here as well as by the navigation, because a page is also opened from an alert, a task or
-  /// a search hit, and a role can be taken away while the page is on the screen.
-  bool get _permitted {
-    final reader = widget.auth.user;
-
-    return reader != null &&
-        widget.module.opensTo(reader.canSomewhere, reader.engagedFor, area: widget.area);
-  }
-
-  /// The permissions this page needs and its reader has for no company, so that they know what to ask
-  /// the owner for. Null where one of them has no name among this app's words.
-  String? _missing(Strings strings) {
-    final missing = [
-      for (final one in widget.module.permissions)
-        if (!(widget.auth.user?.canSomewhere(one) ?? false))
-          strings.or('permissions.named.$one', ''),
-    ];
-    if (missing.isEmpty || missing.contains('')) return null;
-
-    return strings.plural('state.forbiddenNeeds', missing.length, {
-      'names': together(strings, [for (final name in missing) isolated(name)]),
-    });
-  }
+  /// a search hit, and a role can be taken away while the page is on the screen. What is turned off for
+  /// everything this reader can open is still reached by an alert or a link, and says so.
+  bool get _isOpen => widget.auth.user?.opens(_page) ?? false;
 
   /// An adviser from outside reads for the one business that engaged them: they choose among no
   /// companies, and what the center needs from its own staff is not theirs to put right.
   bool get _fromOutside => widget.auth.fromOutside;
-
-  /// The one thing they can do about it is to ask whoever engaged them.
-  bool get _notPart => _fromOutside && !_permitted;
 
   /// Several companies at once are a permission of their own, and somebody from outside reads for one
   /// business at a time. Neither is asked for here, and the server refuses it whatever is asked.
@@ -215,11 +194,6 @@ class _LegalPageState extends State<LegalPage> {
           for (final part in widget.follows)
             if (part != ViewPart.form || !widget.entity || _ofEvery) part,
         };
-
-  /// Turned off for everything this reader can open. An alert or a link still reaches the page.
-  bool get _isOff => widget.auth.user?.partsOff.contains(widget.module.name) ?? false;
-
-  bool get _isOpen => _permitted && !_isOff;
 
   Future<Map<String, dynamic>> _directory() async {
     final companies = {..._companies};
@@ -278,13 +252,7 @@ class _LegalPageState extends State<LegalPage> {
           if (!_isOpen)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 28),
-              child: StateBlock(
-                state: _permitted ? LoadState.off : LoadState.forbidden,
-                title: _notPart ? Strings.of(context)('legal.portal.notPart') : null,
-                body: _notPart
-                    ? Strings.of(context)('legal.portal.notPartBody')
-                    : _missing(Strings.of(context)),
-              ),
+              child: ClosedPage(auth: widget.auth, page: _page),
             )
           else if (_ofEvery)
             // Not of the companies chosen at the top, so it stands while they change: a record opened
@@ -388,7 +356,8 @@ class _LegalPageState extends State<LegalPage> {
                   ),
                 ]
               : [
-                  if (rests)
+                  // It is read from the tax figures of the whole entity.
+                  if (rests && (widget.auth.user?.opensWhole('tax_position') ?? false))
                     RegisterAtRest(
                       widget.module,
                       auth: widget.auth,

@@ -219,7 +219,8 @@ final class GuardrailGate
         }
 
         /** @var Approval|null $approval */
-        $approval = $this->requestsLikeThis($attempt, $assessment)->usable()->latest('decided_at')->first();
+        $approval = $this->requestsLikeThis($attempt, $assessment)->usable()->latest('decided_at')->get()
+            ->first($this->approvals->stillGivenBy(...));
 
         return $approval;
     }
@@ -257,7 +258,7 @@ final class GuardrailGate
     {
         foreach ($releases as $release) {
             $still = $release instanceof Approval
-                ? Approval::query()->whereKey($release->id)->usable()->lockForUpdate()->exists()
+                ? Approval::query()->whereKey($release->id)->usable()->lockForUpdate()->exists() && $this->approvals->stillGivenBy($release)
                 : LegalGuardrailRelease::query()->withoutGlobalScope(GuardrailScope::class)
                     ->whereKey($release->id)->standing()->lockForUpdate()->exists();
 

@@ -28,10 +28,7 @@ class EntityAccessScreen extends StatelessWidget {
   final int id;
 
   /// Whoever may let somebody in may see who is.
-  static bool isFor(AuthController auth) => const [
-    'legal.manage_entities',
-    'legal.manage_advisors',
-  ].any((permission) => auth.user?.can(permission) ?? false);
+  static bool isFor(AuthController auth) => auth.opensPage('legal.entity-access');
 
   LegalRepository get _legal => LegalRepository(auth.api);
 

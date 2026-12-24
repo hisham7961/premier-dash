@@ -107,7 +107,7 @@ test('a link to a record opens the screen that is named here', () => {
 test('the pages in the navigation of the phone are the ones named here', () => {
     const list = read(`${SCREENS}legal_modules.dart`);
     const [, modules] = /enum LegalModule \{([\s\S]*?);\n/.exec(list);
-    const offered = [...modules.matchAll(/^ {2}(\w+)\(LegalGroup\.\w+,/gm)].map(([, name]) => name);
+    const offered = [...modules.matchAll(/^ {2}(\w+)\(LegalGroup\.\w+\)/gm)].map(([, name]) => name);
     const kept = [.../legalWebOnly = <String, String>\{([\s\S]*?)\n\};/.exec(list)[1].matchAll(/^ {2}'(\w+)':/gm)].map(([, name]) => name);
 
     assert.ok(offered.length > 25 && kept.length > 0);

@@ -181,6 +181,9 @@ final class AdviserWorkTest extends TestCase
         $this->travelTo(now()->startOfSecond());
         $at = [now()->toIso8601String()];
         $duty = $this->dutyOf($this->cedar);
+        // One they were not given is as unknown to them as one that does not exist.
+        $this->asks(['title' => 'The receipt of the first quarter', 'subject_kind' => 'obligation', 'subject_id' => $duty->id])->assertUnprocessable()->assertJsonPath('problems', ['subject_unknown']);
+        $this->assign($this->engagement, 'obligation', (int) $duty->id);
         $asked = $this->asks(['title' => 'The receipt of the first quarter', 'subject_kind' => 'obligation', 'subject_id' => $duty->id])
             ->assertCreated()
             ->assertJsonPath('data.state', LegalAdviceRequest::OPEN)

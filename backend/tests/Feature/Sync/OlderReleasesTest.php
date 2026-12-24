@@ -112,7 +112,7 @@ final class OlderReleasesTest extends TestCase
     }
 
     #[Test]
-    public function an_expense_without_a_kind_is_counted_once_and_only_the_split_is_an_estimate(): void
+    public function an_expense_without_a_kind_is_taken_off_once_and_stands_beside_the_operating_expenses(): void
     {
         $this->posting(1, 'income', 'income', credit: '5000.000');
         $this->posting(2, 'expense_direct_cost', 'expense', debit: '2000.000');
@@ -124,7 +124,9 @@ final class OlderReleasesTest extends TestCase
         $this->posting(4, null, 'expense', debit: '300.000');
 
         self::assertSame(['3000.000', Metric::ESTIMATED], $this->said($finance->grossProfit($this->june())));
-        self::assertSame(['1000.000', Metric::ESTIMATED], $this->said($finance->operatingExpenses($this->june())));
+        self::assertSame(['700.000', Metric::ESTIMATED], $this->said($finance->operatingExpenses($this->june())));
+        self::assertSame(['300.000', Metric::OK], $this->said($finance->unclassifiedExpenses($this->june())));
+        self::assertSame(['2300.000', Metric::ESTIMATED], $this->said($finance->operatingProfit($this->june())));
         self::assertSame(1, $finance->costOfSales($this->june())->meta[ExpenseBasis::UNKNOWN]);
         // It is taken off once whichever of the two it is.
         self::assertSame(['2000.000', Metric::OK], $this->said($finance->netProfit($this->june())));

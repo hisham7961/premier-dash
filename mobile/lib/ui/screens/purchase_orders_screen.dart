@@ -23,6 +23,7 @@ import '../../models/records.dart' hide Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/company_chip.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
@@ -293,137 +294,141 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: AsyncView<Map<String, dynamic>>(
-        load: () => auth.records.purchaseOrder(id),
-        builder: (context, data, state) {
-          if (data.isEmpty) {
-            return StateBlock(state: LoadState.empty, body: strings('purchases.empty'));
-          }
+    return OwnPage(
+      auth: auth,
+      page: 'purchase-order',
+      child: Scaffold(
+        appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        body: AsyncView<Map<String, dynamic>>(
+          load: () => auth.records.purchaseOrder(id),
+          builder: (context, data, state) {
+            if (data.isEmpty) {
+              return StateBlock(state: LoadState.empty, body: strings('purchases.empty'));
+            }
 
-          final formats = Formats(Localizations.localeOf(context).languageCode);
-          final currency = data['currency'] as String?;
-          final orderState = '${data['state'] ?? 'unknown'}';
-          // A heading or a note between the goods is no line of its own.
-          final items = ((data['items'] as List?) ?? const [])
-              .whereType<Map>()
-              .where((line) => line['is_note'] != true)
-              .toList();
-          final pricingWithheld = data['pricing_unavailable_reason'] != null;
+            final formats = Formats(Localizations.localeOf(context).languageCode);
+            final currency = data['currency'] as String?;
+            final orderState = '${data['state'] ?? 'unknown'}';
+            // A heading or a note between the goods is no line of its own.
+            final items = ((data['items'] as List?) ?? const [])
+                .whereType<Map>()
+                .where((line) => line['is_note'] != true)
+                .toList();
+            final pricingWithheld = data['pricing_unavailable_reason'] != null;
 
-          final facts = <(String, String?)>[
-            // V3 §22's source company and source account, read through the one helper the
-            // shared record layouts use, so the two screens cannot drift apart on when the
-            // account is worth naming.
-            ...recordSourceRows(strings, data),
-            (strings('purchases.supplier'), (data['supplier'] as Map?)?['name'] as String?),
-            (strings('purchases.reference'), data['supplier_reference'] as String?),
-            (strings('purchases.date'), formats.date(data['date_order'] as String?)),
-            (strings('purchases.approved'), formats.date(data['approved_at'] as String?)),
-            (strings('purchases.expected'), formats.date(data['expected_date'] as String?)),
-            (strings('purchases.buyer'), data['buyer'] as String?),
-          ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
+            final facts = <(String, String?)>[
+              // V3 §22's source company and source account, read through the one helper the
+              // shared record layouts use, so the two screens cannot drift apart on when the
+              // account is worth naming.
+              ...recordSourceRows(strings, data),
+              (strings('purchases.supplier'), (data['supplier'] as Map?)?['name'] as String?),
+              (strings('purchases.reference'), data['supplier_reference'] as String?),
+              (strings('purchases.date'), formats.date(data['date_order'] as String?)),
+              (strings('purchases.approved'), formats.date(data['approved_at'] as String?)),
+              (strings('purchases.expected'), formats.date(data['expected_date'] as String?)),
+              (strings('purchases.buyer'), data['buyer'] as String?),
+            ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-            children: [
-              SectionCard(
-                // Not the order number: the screen is already titled with it.
-                title: strings('details.title'),
-                trailing: StatusChip(
-                  strings.or('purchases.state.$orderState', orderState),
-                  tone: purchaseStateTone(context, orderState),
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              children: [
+                SectionCard(
+                  // Not the order number: the screen is already titled with it.
+                  title: strings('details.title'),
+                  trailing: StatusChip(
+                    strings.or('purchases.state.$orderState', orderState),
+                    tone: purchaseStateTone(context, orderState),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          // Note 6, at the top of the record: whose order this is, in that
+                          // company's own colour, before the two statuses. The facts block below
+                          // still states it in words — this is the glance, not the statement.
+                          ...companyHeaderChips(filters, data),
+                          if (data['receipt_status'] != null)
+                            StatusChip(
+                              '${strings('purchases.receiptStatus')}: '
+                              '${strings.or('purchases.receipt.${data['receipt_status']}', '${data['receipt_status']}')}',
+                              tone: receiptTone(context, data['receipt_status'] as String?),
+                            ),
+                          if (data['invoice_status'] != null)
+                            StatusChip(
+                              '${strings('purchases.invoiceStatus')}: '
+                              '${strings.or('purchases.billing.${data['invoice_status']}', '${data['invoice_status']}')}',
+                              tone: billingTone(context, data['invoice_status'] as String?),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      for (final (label, value) in facts) _Fact(label: label, value: value!),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                if (!pricingWithheld) ...[
+                  const SizedBox(height: 12),
+                  SectionCard(
+                    title: strings('details.totals'),
+                    subtitle: currency,
+                    child: Column(
                       children: [
-                        // Note 6, at the top of the record: whose order this is, in that
-                        // company's own colour, before the two statuses. The facts block below
-                        // still states it in words — this is the glance, not the statement.
-                        ...companyHeaderChips(filters, data),
-                        if (data['receipt_status'] != null)
-                          StatusChip(
-                            '${strings('purchases.receiptStatus')}: '
-                            '${strings.or('purchases.receipt.${data['receipt_status']}', '${data['receipt_status']}')}',
-                            tone: receiptTone(context, data['receipt_status'] as String?),
-                          ),
-                        if (data['invoice_status'] != null)
-                          StatusChip(
-                            '${strings('purchases.invoiceStatus')}: '
-                            '${strings.or('purchases.billing.${data['invoice_status']}', '${data['invoice_status']}')}',
-                            tone: billingTone(context, data['invoice_status'] as String?),
+                        _Amount(
+                          label: strings('purchases.untaxed'),
+                          value: data['amount_untaxed'],
+                          currency: currency,
+                          decimals: data['currency_decimals'] as int?,
+                        ),
+                        _Amount(
+                          label: strings('purchases.tax'),
+                          value: data['amount_tax'],
+                          currency: currency,
+                          decimals: data['currency_decimals'] as int?,
+                        ),
+                        _Amount(
+                          label: strings('purchases.total'),
+                          value: data['amount_total'],
+                          currency: currency,
+                          decimals: data['currency_decimals'] as int?,
+                          strong: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (pricingWithheld) ...[
+                  const SizedBox(height: 12),
+                  SectionCard(
+                    child: Text(
+                      strings('purchases.pricingForbidden'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+                if (items.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  SectionCard(
+                    title: strings.plural('purchases.lines', items.length),
+                    child: Column(
+                      children: [
+                        for (final line in items)
+                          _Line(
+                            line: line.cast<String, dynamic>(),
+                            currency: currency,
+                            decimals: data['currency_decimals'] as int?,
+                            pricingWithheld: pricingWithheld,
                           ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    for (final (label, value) in facts) _Fact(label: label, value: value!),
-                  ],
-                ),
-              ),
-              if (!pricingWithheld) ...[
-                const SizedBox(height: 12),
-                SectionCard(
-                  title: strings('details.totals'),
-                  subtitle: currency,
-                  child: Column(
-                    children: [
-                      _Amount(
-                        label: strings('purchases.untaxed'),
-                        value: data['amount_untaxed'],
-                        currency: currency,
-                        decimals: data['currency_decimals'] as int?,
-                      ),
-                      _Amount(
-                        label: strings('purchases.tax'),
-                        value: data['amount_tax'],
-                        currency: currency,
-                        decimals: data['currency_decimals'] as int?,
-                      ),
-                      _Amount(
-                        label: strings('purchases.total'),
-                        value: data['amount_total'],
-                        currency: currency,
-                        decimals: data['currency_decimals'] as int?,
-                        strong: true,
-                      ),
-                    ],
                   ),
-                ),
+                ],
               ],
-              if (pricingWithheld) ...[
-                const SizedBox(height: 12),
-                SectionCard(
-                  child: Text(
-                    strings('purchases.pricingForbidden'),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
-              if (items.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                SectionCard(
-                  title: strings.plural('purchases.lines', items.length),
-                  child: Column(
-                    children: [
-                      for (final line in items)
-                        _Line(
-                          line: line.cast<String, dynamic>(),
-                          currency: currency,
-                          decimals: data['currency_decimals'] as int?,
-                          pricingWithheld: pricingWithheld,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -156,15 +156,14 @@ class AuthController extends ChangeNotifier {
   }
 
   /// A phone lies for hours with the app open, and the number grows old. It is asked for again as
-  /// the menu that shows it is opened, four times an hour at most, and nothing else in the answer
-  /// is taken.
+  /// the menu that shows it is opened, four times an hour at most.
   Future<void> recountWaiting() async {
-    if (!(user?.can('legal.view') ?? false)) return;
+    if (!(user?.opens('legal.overview') ?? false)) return;
     if (DateTime.now().difference(_waitingHeardAt) < const Duration(minutes: 15)) return;
     _waitingHeardAt = DateTime.now();
 
     try {
-      heardWaiting((await auth.me()).legalWaiting);
+      await reread();
     } catch (_) {
       // The older number stands. The next page to ask for anything says what is wrong.
     }
@@ -282,7 +281,7 @@ class AuthController extends ChangeNotifier {
       final me = await _whoIsSignedIn();
       user = me.under(user?.engagedBy);
       legalWaiting.value = me.legalWaiting;
-      _waitingHeardAt = DateTime.now();
+      _waitingHeardAt = _readAt = DateTime.now();
       stage = me.mustChangePassword ? AuthStage.mustChangePassword : AuthStage.ready;
     } on ApiException catch (error) {
       if (error.isContractMismatch) {
@@ -346,6 +345,9 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether a page is theirs by its id, for one company at least, and turned on.
+  bool opensPage(String id) => user?.opens(id) ?? false;
+
   /// Whoever is signed in works for somebody else and was let in by an engagement.
   bool get fromOutside => user?.fromOutside ?? false;
 
@@ -355,31 +357,75 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The reading of an adviser's engagements that is under way, if any.
-  Future<void>? _renewing;
+  /// When it was last heard what this reader may open.
+  DateTime _readAt = DateTime.now();
 
-  /// Asks again what an adviser is engaged for: an engagement can end while its pages are open. The
-  /// one they are at work under stays the one, ended or not, so that the page can say that it ended.
+  /// The reading of who this is that is under way, if any.
+  Future<void>? _rereading;
+
+  /// Asks again who this is and what they may open: after another company was chosen, when the app is
+  /// looked at again, and whenever an answer says that the rights it was given under are not those this
+  /// app holds. What an adviser is engaged for is part of it: the engagement they are at work under stays
+  /// the one, ended or not, so that the page can say that it ended.
   ///
-  /// The requests of one page are refused together, so one reading answers for them all.
-  Future<void> renewEngagements() => _renewing ??= () async {
+  /// What is asked for together is answered by one reading.
+  Future<void> reread() => _rereading ??= () async {
+    final before = user;
     final me = await _whoIsSignedIn();
     // Whoever signed out meanwhile is not brought back by an answer that was on its way.
-    if (user?.id != me.id) return;
+    if (before == null || user?.id != me.id) return;
+    _readAt = DateTime.now();
+    heardWaiting(me.legalWaiting);
     user = me.under(user?.engagedBy);
     notifyListeners();
-  }().whenComplete(() => _renewing = null);
+  }().whenComplete(() => _rereading = null);
 
-  /// Which parts of the center are on comes with who is signed in, as an adviser's engagements do, and
-  /// is asked again once somebody turned one on or off.
-  Future<void> renewParts() => renewEngagements();
+  /// An answer came under these rights. Returns whether they were not the ones this app held.
+  Future<bool> _hearAuthority(String mark) async {
+    final held = user?.authority;
+    if (held == null || held == mark) return false;
+
+    await reread();
+
+    return true;
+  }
+
+  /// After this long out of sight the menus are not believed without asking.
+  static const awayForLong = Duration(minutes: 5);
+
+  /// The app came to the front, [at] this moment.
+  Future<void> lookedAtAgain({DateTime? at}) async {
+    if (user == null || stage != AuthStage.ready) return;
+    if ((at ?? DateTime.now()).difference(_readAt) < awayForLong) return;
+
+    try {
+      await reread();
+    } catch (_) {
+      // The menus stand as they were, and the next page to ask for anything says what is wrong.
+    }
+  }
+
+  /// Another company was chosen. What is held for named companies only is judged by it.
+  Future<void> choseCompanies() async {
+    if (user == null || fromOutside) return;
+
+    try {
+      await reread();
+    } catch (_) {
+      // As above.
+    }
+  }
+
+  /// Which parts of the center are on comes with who is signed in, and is asked again once somebody
+  /// turned one on or off.
+  Future<void> renewParts() => reread();
 
   /// Reading them can be refused too, and must not wait for its own end: no page would ever be told.
   Future<void> _hearOfARefusal(String path) async {
     if (!fromOutside || path == '/auth/me') return;
 
     try {
-      await renewEngagements();
+      await reread();
     } catch (_) {
       // What they were engaged for stands as it was, and the page says that it was refused.
     }
@@ -462,6 +508,7 @@ class AuthController extends ChangeNotifier {
       },
       onReauthRequired: (refusal) => confirmIdentity(refusal, AuthRepository(client)),
       onForbidden: _hearOfARefusal,
+      onAuthority: _hearAuthority,
       onAdvised: _sayWhatAPolicySaid,
     );
     client

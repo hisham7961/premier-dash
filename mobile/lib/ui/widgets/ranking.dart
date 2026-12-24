@@ -370,6 +370,10 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     unawaited(_run());
   }
 
+  /// A row of a customer or a product leads to its page, for whom that page is theirs. For anybody else it
+  /// is a line of figures.
+  bool get _leadsToARecord => _records.contains(_dimension) && widget.auth.opensPage(_dimension);
+
   bool get _canDrill =>
       _next.containsKey(_dimension) &&
       widget.dimensions.contains(_next[_dimension]) &&
@@ -635,9 +639,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 metric: _metric,
                 info: result.definition(_metric),
                 share: _share(result, result.rows[i]),
-                onTap: _records.contains(_dimension) || _canDrill
-                    ? () => _open(result.rows[i])
-                    : null,
+                onTap: _leadsToARecord || _canDrill ? () => _open(result.rows[i]) : null,
               ),
             // A row says why its figure is not there; why one is an estimate takes a sentence.
             RowNotes(

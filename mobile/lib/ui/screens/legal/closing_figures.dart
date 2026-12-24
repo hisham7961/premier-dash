@@ -412,7 +412,7 @@ class _WorkingPaper extends StatelessWidget {
           ],
         ),
       ],
-      foot: register != null && (desk.auth.user?.can('reports.view') ?? false)
+      foot: register != null && (desk.auth.user?.opens('reports') ?? false)
           ? LinkText(
               said('register'),
               onTap: () => openReport(

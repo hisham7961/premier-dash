@@ -55,11 +55,7 @@ class LegalNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final groups = legalNavigation(
-      (permission) => auth.user?.canSomewhere(permission) ?? false,
-      off: auth.user?.partsOff ?? const [],
-      engagedFor: auth.user?.engagedFor,
-    );
+    final groups = legalNavigation(auth.user);
 
     // One page is nothing to choose between.
     if (groups.values.fold(0, (n, pages) => n + pages.length) < 2) return const SizedBox.shrink();

@@ -116,6 +116,7 @@ class EntitiesComparedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.crossBorder,
+    page: 'legal.entities-compared',
     title: Strings.of(context)('legal.crossBorder.tabs.entities'),
     auth: auth,
     filters: filters,

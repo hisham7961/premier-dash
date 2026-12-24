@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Attachments\AttachmentView;
@@ -114,7 +115,8 @@ final class LegalDocumentView
         return [
             ...$shown,
             // The paper of a draft says what the draft says, a price in it included.
-            'may_download' => $shown['may_download'] && ContractStanding::lackedForPaper($reader, $document) === null,
+            'may_download' => $shown['may_download'] && ContractStanding::lackedForPaper($reader, $document) === null
+                && (! $reader->isFromOutside() || app(AdviserAssignments::class)->mayTakeThePaper($reader, $document)),
             'jurisdiction' => self::named($document->jurisdiction),
             'authority' => self::named($document->authority),
             'expiry' => $this->expiry->of($document, null, $windowDays ?? DocumentExpiry::DEFAULT_WINDOW_DAYS),

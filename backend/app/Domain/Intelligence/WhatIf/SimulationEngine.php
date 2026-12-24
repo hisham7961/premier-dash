@@ -6,8 +6,10 @@ namespace App\Domain\Intelligence\WhatIf;
 
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Closure;
@@ -34,7 +36,10 @@ use Closure;
  *   gross′   = revenue′ − cost′
  *   margin′  = gross′ ÷ revenue′ × 100
  *   opex′    = opex × operating_expenses
- *   net′     = gross′ − opex′
+ *   net′     = gross′ − opex′ − unknown
+ *
+ * `unknown` is what was spent on expenses whose kind is not known. It is measured, no assumption moves
+ * it, and it is taken off the result as it stands.
  *
  * Volume multiplies both sides because selling a tenth more means buying a tenth more; a price
  * change multiplies revenue alone. That is the whole model, and it is deliberately the whole model:
@@ -154,9 +159,13 @@ final class SimulationEngine
             'gross_profit' => $gross,
             'gross_margin_percent' => $this->margin($gross, $revenue),
             'operating_expenses' => $to['operating_expenses'],
-            'net_profit' => $to['net_profit']->isAvailable()
-                ? $this->difference($gross, $to['operating_expenses'])
-                : $this->withhold($to['net_profit']),
+            ...(self::ofUnknownKind($to) === null ? [] : [ExpenseBasis::AMOUNT => self::ofUnknownKind($to)]),
+            // Sales that arrive with a cost leave no result here while this side's own cost is not known.
+            'net_profit' => match (true) {
+                ! $to['net_profit']->isAvailable() => $this->withhold($to['net_profit']),
+                ! $gross->isAvailable() && $moved['cost_of_sales']->isAvailable() => $this->withhold($gross),
+                default => $this->net($to['net_profit'], $gross, $revenue, $to['operating_expenses'], self::ofUnknownKind($to)),
+            },
         ];
 
         return [
@@ -218,18 +227,22 @@ final class SimulationEngine
     }
 
     /**
-     * The six measured figures, exactly as the finance screen reads them.
+     * The six measured figures, exactly as the finance screen reads them, and beside them what was
+     * spent on expenses whose kind is not known, where there are any.
      *
      * @return array<string, Metric>
      */
     public function baseline(MetricContext $context): array
     {
+        $unknown = $this->finance->unclassifiedExpenses($context);
+
         return [
             'revenue' => $this->finance->ledgerRevenue($context),
             'cost_of_sales' => $this->finance->costOfSales($context),
             'gross_profit' => $this->finance->grossProfit($context),
             'gross_margin_percent' => $this->finance->grossMarginPercent($context),
             'operating_expenses' => $this->finance->operatingExpenses($context),
+            ...(($unknown->meta[ExpenseBasis::UNKNOWN] ?? 0) === 0 ? [] : [ExpenseBasis::AMOUNT => $unknown]),
             'net_profit' => $this->finance->netProfit($context),
         ];
     }
@@ -260,9 +273,8 @@ final class SimulationEngine
             ? $this->margin($gross, $revenue)
             : $this->withhold($baseline['gross_margin_percent']);
 
-        $net = $baseline['net_profit']->isAvailable()
-            ? $this->difference($gross, $expenses)
-            : $this->withhold($baseline['net_profit']);
+        $unknown = self::ofUnknownKind($baseline);
+        $net = $this->net($baseline['net_profit'], $gross, $revenue, $expenses, $unknown);
 
         return [
             'revenue' => $revenue,
@@ -270,8 +282,55 @@ final class SimulationEngine
             'gross_profit' => $gross,
             'gross_margin_percent' => $margin,
             'operating_expenses' => $expenses,
+            ...($unknown === null ? [] : [ExpenseBasis::AMOUNT => $unknown]),
             'net_profit' => $net,
         ];
+    }
+
+    /**
+     * What is left once every expense is taken, by the rule the measured figure keeps: income less all
+     * expenses. A measured result without a gross profit is one of a period in which no cost of sales
+     * was posted, so there is none to take a second time.
+     */
+    private function net(Metric $measured, Metric $gross, Metric $revenue, Metric $expenses, ?Metric $unknown = null): Metric
+    {
+        if (! $measured->isAvailable()) {
+            return $this->withhold($measured);
+        }
+
+        $left = $gross->isAvailable()
+            ? $this->difference($gross, $expenses)
+            : self::asSureAs($this->difference($revenue, $expenses), $measured);
+
+        return $unknown === null ? $left : $this->difference($left, $unknown);
+    }
+
+    /**
+     * What was spent on expenses of no known kind, where the measured figures hold it.
+     *
+     * @param  array<string, Metric>  $figures
+     */
+    private static function ofUnknownKind(array $figures): ?Metric
+    {
+        return $figures[ExpenseBasis::AMOUNT] ?? null;
+    }
+
+    /**
+     * A simulated figure, no surer than what it was worked out from.
+     *
+     * What every simulated figure says of itself is on this one already, so only the rest is added.
+     */
+    private static function asSureAs(Metric $simulated, Metric ...$parts): Metric
+    {
+        foreach ($parts as $part) {
+            $also = trim(str_replace(self::BASIS, '', (string) $part->basis));
+
+            if ($part->isEstimated() && $also !== '') {
+                $simulated = $simulated->doubted($also, trim(str_replace(self::BASIS_AR, '', (string) ($part->basisAr ?? $part->basis))));
+            }
+        }
+
+        return $simulated;
     }
 
     /**
@@ -342,12 +401,12 @@ final class SimulationEngine
             return $this->withhold($base);
         }
 
-        return Metric::estimated(
+        return self::asSureAs(Metric::estimated(
             $money->multipliedBy($factor),
             self::BASIS,
             ['factor' => (string) $factor, 'measured' => $money->toResponseString()],
             self::BASIS_AR,
-        );
+        ), $base);
     }
 
     /** Left minus right, withheld the moment either side is. */
@@ -364,10 +423,10 @@ final class SimulationEngine
             return $this->withhold($right);
         }
 
-        return Metric::estimated($a->minus($b), self::BASIS, [
+        return self::asSureAs(Metric::estimated($a->minus($b), self::BASIS, [
             'minuend' => $a->toResponseString(),
             'subtrahend' => $b->toResponseString(),
-        ], self::BASIS_AR);
+        ], self::BASIS_AR), $left, $right);
     }
 
     /**
@@ -389,16 +448,34 @@ final class SimulationEngine
             return $this->withhold($revenue);
         }
 
-        if ($revenueMoney->isZero()) {
-            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue under this scenario.', detailAr: 'لا إيراد وفق هذا الافتراض.');
+        if (($none = self::withoutIncome($revenueMoney)) !== null) {
+            return $none;
         }
 
         $percent = $grossMoney->amount
-            ->dividedBy($revenueMoney->amount, 6, RoundingMode::HalfUp)
             ->multipliedBy(100)
-            ->toScale(2, RoundingMode::HalfUp);
+            ->dividedBy($revenueMoney->amount, 2, RoundingMode::HalfUp);
 
-        return Metric::estimated($percent, self::BASIS, ['unit' => 'percent'], self::BASIS_AR);
+        return self::asSureAs(Metric::estimated($percent, self::BASIS, ['unit' => 'percent'], self::BASIS_AR), $gross, $revenue);
+    }
+
+    /**
+     * Why nothing can be divided by this revenue, or null where it can.
+     *
+     * A period of reversals has a negative one, and a negative profit over it reads as a healthy
+     * share. The measured margin is withheld there, and a scenario knows no more than it.
+     */
+    private static function withoutIncome(Money $revenue): ?Metric
+    {
+        return match (true) {
+            $revenue->isZero() => Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue under this scenario.', detailAr: 'لا إيراد وفق هذا الافتراض.'),
+            $revenue->isNegative() => Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'Net revenue is negative in this period, so a margin percentage would not mean what it appears to mean.',
+                detailAr: 'صافي الإيراد في هذه الفترة سالب، فلو حُسبت نسبة الهامش لدلّت على غير ما يبدو منها.',
+            ),
+            default => null,
+        };
     }
 
     /**
@@ -460,9 +537,8 @@ final class SimulationEngine
                 ? Metric::unavailable(Unavailable::NO_ACTIVITY, 'The measured figure is zero, so a percentage change says nothing.', detailAr: 'الرقم المقيس صفر، فلا معنى لنسبة التغيّر.')
                 : Metric::estimated(
                     $change->amount
-                        ->dividedBy($from->amount->abs(), 6, RoundingMode::HalfUp)
                         ->multipliedBy(100)
-                        ->toScale(2, RoundingMode::HalfUp),
+                        ->dividedBy($from->amount->abs(), 2, RoundingMode::HalfUp),
                     self::BASIS,
                     ['unit' => 'percent'],
                     self::BASIS_AR,
@@ -543,6 +619,10 @@ final class SimulationEngine
      * the same operating expenses, and some cost of sales is a fixed purchase — so the figure is
      * published with the assumption written beside it rather than on its own.
      *
+     * It is worked out from the amounts, expenses x revenue / gross profit, and never from the margin
+     * a reader is shown, which is rounded. Where no cost of sales was posted every unit of revenue
+     * goes towards the expenses, and the figure is as sure as the result of that period is.
+     *
      * Where the simulated margin is nought or negative there is no break-even revenue at all: every
      * further sale widens the loss. That is said, not withheld silently.
      *
@@ -551,59 +631,73 @@ final class SimulationEngine
      */
     private function breakEven(array $scenario): array
     {
-        $margin = $scenario['gross_margin_percent'];
-        $expenses = $scenario['operating_expenses'];
+        $unknown = self::ofUnknownKind($scenario);
+        // What is of no known kind has to be earned as well, and the figure is doubted for it already.
+        $expenses = $unknown === null ? $scenario['operating_expenses'] : $this->joined($scenario['operating_expenses'], $unknown);
         $revenue = $scenario['revenue'];
+        $isCosted = $scenario['gross_profit']->isAvailable() || ! $scenario['net_profit']->isAvailable();
+        $contribution = $isCosted ? $scenario['gross_profit'] : $revenue;
 
-        $assumes = 'Assumes cost of sales moves with revenue and operating expenses do not.';
-        $assumesAr = 'يفترض أن تكلفة المبيعات تتحرّك مع الإيراد وأن المصروفات التشغيلية لا تتحرّك.';
+        $assumes = $isCosted
+            ? 'Assumes cost of sales moves with revenue and operating expenses do not.'
+            : 'No cost of what was sold is posted in this period, so all of the revenue is taken to cover the operating expenses, which are assumed not to move with it.';
+        $assumesAr = $isCosted
+            ? 'يفترض أن تكلفة المبيعات تتحرّك مع الإيراد وأن المصروفات التشغيلية لا تتحرّك.'
+            : 'لم تُرحَّل في هذه الفترة تكلفة لما بيع، فالإيراد كله محسوب لتغطية المصروفات التشغيلية، ويُفترض أنها لا تتحرّك معه.';
 
-        foreach ([$margin, $expenses, $revenue] as $needed) {
+        $without = fn (Metric $why): array => [
+            'revenue' => $this->withhold($why),
+            'distance' => $this->withhold($why),
+            'assumes' => $assumes,
+            'assumes_ar' => $assumesAr,
+        ];
+
+        foreach ([$contribution, $expenses, $revenue] as $needed) {
             if (! $needed->isAvailable()) {
-                return [
-                    'revenue' => $this->withhold($needed),
-                    'distance' => $this->withhold($needed),
-                    'assumes' => $assumes,
-                    'assumes_ar' => $assumesAr,
-                ];
+                return $without($needed);
             }
         }
 
-        $marginValue = $margin->value;
+        $contributionMoney = $contribution->money();
         $expenseMoney = $expenses->money();
         $revenueMoney = $revenue->money();
 
-        if (! $marginValue instanceof BigDecimal || $expenseMoney === null || $revenueMoney === null) {
-            return [
-                'revenue' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
-                'distance' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
-                'assumes' => $assumes,
-                'assumes_ar' => $assumesAr,
-            ];
+        if ($contributionMoney === null || $expenseMoney === null || $revenueMoney === null) {
+            return $without(Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE));
         }
 
-        if ($marginValue->isNegativeOrZero()) {
-            $none = Metric::unavailable(
+        if (($none = self::withoutIncome($revenueMoney)) !== null) {
+            return $without($none);
+        }
+
+        if (! $contributionMoney->isPositive()) {
+            return $without(Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'At this margin no amount of revenue covers the operating expenses: every further sale adds to the loss.',
                 detailAr: 'عند هذا الهامش لا يغطي أي إيراد المصروفاتِ التشغيلية: فكل بيع إضافي يزيد الخسارة.',
-            );
-
-            return ['revenue' => $none, 'distance' => $none, 'assumes' => $assumes, 'assumes_ar' => $assumesAr];
+            ));
         }
 
-        $needed = $expenseMoney->dividedBy($marginValue->dividedBy(100, 8, RoundingMode::HalfUp));
+        $needed = Money::of(
+            (string) $expenseMoney->amount
+                ->multipliedBy($revenueMoney->amount)
+                ->dividedBy($contributionMoney->amount, Money::SCALE, RoundingMode::HalfUp),
+            $revenueMoney->currency,
+        );
+        $restsOn = [$contribution, $expenses, $revenue, ...($isCosted ? [] : [$scenario['net_profit']])];
 
         return [
-            'revenue' => Metric::estimated($needed, self::BASIS.' '.$assumes, [
-                'operating_expenses' => $expenseMoney->toResponseString(),
-                'margin_percent' => (string) $marginValue,
-            ], self::BASIS_AR.' '.$assumesAr),
-            'distance' => Metric::estimated($revenueMoney->minus($needed), self::BASIS, [
+            'revenue' => self::asSureAs(Metric::estimated($needed, self::BASIS.' '.$assumes, [
+                'operating_expenses' => $scenario['operating_expenses']->money()?->toResponseString(),
+                ...($unknown === null ? [] : [ExpenseBasis::AMOUNT => $unknown->money()?->toResponseString()]),
+                'simulated_revenue' => $revenueMoney->toResponseString(),
+                'contribution' => $contributionMoney->toResponseString(),
+            ], self::BASIS_AR.' '.$assumesAr), ...$restsOn),
+            'distance' => self::asSureAs(Metric::estimated($revenueMoney->minus($needed), self::BASIS, [
                 'simulated_revenue' => $revenueMoney->toResponseString(),
                 'break_even_revenue' => $needed->toResponseString(),
                 'reading' => 'Positive is revenue above break-even; negative is the shortfall.',
-            ], self::BASIS_AR),
+            ], self::BASIS_AR), ...$restsOn),
             'assumes' => $assumes,
             'assumes_ar' => $assumesAr,
         ];
@@ -739,6 +833,16 @@ final class SimulationEngine
                 'severity' => 'warning',
                 'message' => 'A volume assumption scales the period\'s revenue and cost of sales by the same share, which supposes the mix of what sells does not change. Selling a tenth more of the cheapest line is not the same money as a tenth more of everything.',
                 'message_ar' => 'افتراض الحجم يضرب إيراد المدة وتكلفة مبيعاتها بالنسبة نفسها، وهذا يفترض أن مزيج ما يُباع لا يتغيّر. وبيع عُشر إضافي من أرخص صنف ليس مال عُشر إضافي من كل شيء.',
+            ];
+        }
+
+        if (self::ofUnknownKind($baseline) !== null) {
+            $warnings[] = [
+                'code' => 'some_expenses_are_of_a_kind_not_known',
+                'severity' => 'warning',
+                'figure' => ExpenseBasis::AMOUNT,
+                'message' => 'The kind of some of this period\'s expenses is not known. No assumption moves them: they are taken off the result as they stand, although some may be the cost of what was sold and would move with the sales.',
+                'message_ar' => 'صنف بعض مصروفات هذه المدة غير معروف. لا يحرّكها أي افتراض: تُطرح من النتيجة كما هي، وقد يكون بعضها تكلفة ما بيع فيتحرّك مع المبيعات.',
             ];
         }
 

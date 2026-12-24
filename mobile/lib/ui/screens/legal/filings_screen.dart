@@ -75,7 +75,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
                 _Register(key: _register, desk: desk, view: subject.view, first: answer),
           ),
           WaysOn([
-            if (auth.may('reports.view'))
+            if (auth.opensPage('legal.filing.reports'))
               (
                 title: strings('legal.filing.tabs.reports'),
                 figure: null,
@@ -83,9 +83,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
                 page: () => FilingReportsScreen(auth: auth, filters: widget.filters),
               ),
             // They are read with the taxes, which an engagement opens apart from the returns.
-            if (auth.may('legal.view_financial_exposure') &&
-                auth.may('tax.view_exposure') &&
-                desk.opens('tax'))
+            if (auth.opensPage('legal.filing.adjustments'))
               (
                 title: strings('legal.filing.tabs.adjustments'),
                 figure: null,
@@ -185,7 +183,11 @@ class _RegisterState extends State<_Register> with Acts {
               state: LoadState.empty,
               title: said('title'),
               body: widget.view.isEmpty || closed
-                  ? said(closed ? 'notOpen' : 'none')
+                  ? closed
+                        ? said('notOpen')
+                        : widget.desk.fromOutside
+                        ? strings('legal.portal.assigned.none')
+                        : said('none')
                   : strings('legal.view.nothing'),
             ),
           ),

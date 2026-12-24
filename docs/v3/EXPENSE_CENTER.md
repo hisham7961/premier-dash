@@ -132,7 +132,7 @@ the one place in this layer where that is right. An account nobody has classifie
 account; it is an account about which nobody has said anything. Withholding every unclassified
 expense would hide most of a new company's book behind a permission nobody granted, and would teach
 administrators that classifying things makes them visible — the wrong lesson for a boundary. The figures
-go the same way: an expense whose kind Odoo does not say is counted, and said to be of unknown kind (§5).
+go the same way: an expense whose kind is not known is shown with its amount and said to be of unknown kind (§5).
 
 **The consequence, stated plainly: the protection is only as good as the mapping.** A company that
 has classified nothing withholds nothing, because there is nothing on file that says which of its
@@ -183,15 +183,22 @@ rather than trusting the two filters to be complements.
 expense posted this month may be paid next month, and nothing here says when it was settled. It is
 the expense less the non-cash charge, which is what the label says.
 
-**An expense whose kind Odoo does not say is counted.** The kind is the type of the account, and a line has
+**An expense whose kind is not known stands beside, not in.** The kind is the type of the account, and a line has
 none while the chart is still arriving, or for good where Odoo 14 or 15 has a type of account the company made
-itself. Both engines used to leave such a line out, because a bare `NOT IN` over a null is unknown. The
-expenses were then too low and the profit too high by it, and nothing beside the figure said so. It is now
-counted with the everyday operating expenses by one condition both engines share,
-`AccountingEntryLine::whereKindIsNot()`, and every figure that rests on the kind is an estimate that says how
-many such postings there are (`ExpenseBasis`): operating expenses, those without depreciation, depreciation
-itself, gross profit and its margin. The ex-depreciation filter is spelled `IS DISTINCT FROM` for the same
-line, so the two halves go on adding up to the whole. `DepreciationSplitTest` and `OlderReleasesTest` hold it.
+itself. Such an expense is in no figure that names a kind: `unclassified_expenses` carries its amount, and operating
+expenses, those without depreciation, depreciation itself, gross profit, its margin and operating profit are estimates
+that name it (`ExpenseBasis`). Net profit takes it off, and the statement of profit and loss gives it a section of
+its own. Both engines read the kind in one place, `AccountingEntryLine::kindSql()`: what Odoo says, and where it says
+nothing what was approved here. `DepreciationSplitTest` and `OlderReleasesTest` hold it.
+
+**Who may say it.** Under *Finance, Expense accounts without a kind* somebody with `finance.classify_accounts` proposes a
+kind for an account with its first day, a reason and what it rests on. Somebody else with
+`finance.approve_classification` decides, with the password. Both are asked for company by company, and both need
+`finance.view_expenses`; an account of salaries needs `finance.view_payroll_expenses` too. Its days may not touch a
+period whose books are closed: the period is reopened first. Every version is kept in `expense_kind_classifications`
+with who proposed, who decided and what ended it. `account_type` is Odoo's and is never written: what was approved is
+kept beside it on the posting (`classified_kind`), and gives way at the first reading in which Odoo names a type.
+`AccountKindsTest` holds it.
 
 **The ratio.** `expense_to_revenue` is operating expenses over invoiced revenue as a percentage.
 Numerator and denominator come from the same book through different tables and on different dates —
@@ -218,6 +225,7 @@ figure in that position, so a second silent one is a failing test. See
 | `operating_expenses` (dashboard) | Ledger | `accounting_entry_lines`, posted, expense group, excluding cost of revenue | Accounting date, company currency |
 | `operating_expenses` (reports) | BI | `FactSource::OPERATING_EXPENSE_LINES` | The same, clause for clause |
 | `expense_entry_count` | BI | The same source | How many postings make up the figure |
+| `unclassified_expenses` | Both | The same lines, where neither Odoo nor an approved decision says the kind | Stands beside every figure above; in net profit and total expenses |
 | `depreciation_expense` | BI | The same source, `account_type = 'expense_depreciation'` | The non-cash charge, typed by Odoo itself |
 | `cash_operating_expenses` | BI | The same source, everything else | Operating expenses less depreciation |
 | `expense_to_revenue` | BI | Both of the above over `invoiced_revenue` | Two tables of one book, on two date bases |

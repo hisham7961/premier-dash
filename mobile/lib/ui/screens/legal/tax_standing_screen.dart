@@ -35,6 +35,7 @@ class TaxStandingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.taxRegistrations,
+    page: 'legal.taxStanding',
     title: Strings.of(context)('legal.taxRegister.tabs.standing'),
     auth: auth,
     filters: filters,
@@ -149,6 +150,7 @@ class _Standing extends StatelessWidget {
             rows: [for (final one in place.answers) row(one)],
             foot:
                 desk.desk.opens('corporate') &&
+                    desk.desk.opensWhole('corporate_file') &&
                     place.answers.any((one) => one['question'] == 'permanent_establishment')
                 ? LinkText(
                     said('presence'),

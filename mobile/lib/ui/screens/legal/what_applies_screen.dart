@@ -55,6 +55,7 @@ class _WhatAppliesScreenState extends State<WhatAppliesScreen> {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.discovery,
+    page: 'legal.discovery.duties',
     title: Strings.of(context)('legal.applies.oneTitle'),
     auth: widget.auth,
     filters: widget.filters,

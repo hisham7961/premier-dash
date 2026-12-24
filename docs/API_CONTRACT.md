@@ -118,7 +118,8 @@ addresses of that page ask for.
 | `resting` | Turned off, and still read |
 | `parts` | Each section that stays closed, by its name, and what it needs. `companies` in it are those it is open for |
 
-An engagement names its own in `pages`, by area. `permissions`, `legal_parts_off` and
+An engagement names its own in `open_pages`, by area, and in `closed_pages` those of its areas that were not
+given or that ended with it. `permissions`, `legal_parts_off` and
 `legal_parts_resting` are answered as before, for the phone app of the release before.
 
 **`X-Authority`** stands on every signed-in answer, refusals included, and is `user.authority`. It changes when

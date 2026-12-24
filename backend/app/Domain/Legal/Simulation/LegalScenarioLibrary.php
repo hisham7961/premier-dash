@@ -377,7 +377,7 @@ final class LegalScenarioLibrary
 
         return match (true) {
             $latest->isPending() => [...$none, 'state' => 'waiting', 'approval_id' => (int) $latest->id],
-            $latest->isUsable() => [
+            $latest->isUsable() && $this->approvals->stillGivenBy($latest) => [
                 'state' => 'approved',
                 'approval_id' => (int) $latest->id,
                 'decided_by' => $latest->decider?->name,

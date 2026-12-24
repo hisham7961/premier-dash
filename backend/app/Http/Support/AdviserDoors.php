@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\Engagement;
 use App\Http\Middleware\KeepAdvisersToTheirEngagement;
+use Illuminate\Http\Request;
 
 /**
  * Every address of this platform that answers somebody from outside the business.
@@ -16,7 +18,8 @@ use App\Http\Middleware\KeepAdvisersToTheirEngagement;
  *
  * {@see KeepAdvisersToTheirEngagement} asks it on every request. The permission on each route is
  * asked after it as for anybody else, so being on the list opens a page and not what is withheld on
- * it.
+ * it. And a page of records shows those that were assigned, while a page about the whole entity opens
+ * only where the page itself was.
  */
 final class AdviserDoors
 {
@@ -81,7 +84,6 @@ final class AdviserDoors
         'filings' => [
             'legal.filings.index', 'legal.filings.show', 'legal.filings.submission.gate',
             'legal.filings.documents.download',
-            'legal.entities.filing-draft', 'legal.entities.filing-options',
             'legal.filing-forms.index', 'legal.filing-forms.show', 'legal.filing-forms.vocabulary',
             'legal.filing-layouts.index', 'legal.filing-layouts.show', 'legal.filing-layouts.preview',
             'legal.taxonomies.index', 'legal.taxonomies.show', 'legal.taxonomies.concepts',
@@ -140,6 +142,60 @@ final class AdviserDoors
         ],
     ];
 
+    /**
+     * The pages about the whole entity among them, by the name each is given under. Being engaged for the
+     * part they stand in does not open them: the page itself has to have been assigned.
+     *
+     * @var array<string, list<string>>
+     */
+    private const REGISTERS = [
+        'compliance_standing' => [
+            'legal.status.index', 'legal.status.show', 'legal.status.missing', 'legal.status.uncovered', 'legal.obligations.matrix',
+        ],
+        'tax_position' => [
+            'legal.entities.tax-position', 'legal.entities.taxes-abroad', 'legal.entities.tax-reconciliation', 'legal.entities.tax-working',
+            'legal.entities.tax-workings.index', 'legal.tax-workings.show', 'legal.entities.other-taxes', 'legal.entities.tax-withholding',
+            'legal.entities.tax-adjustments.index', 'legal.entities.tax-alternatives', 'legal.entities.tax-credits.index',
+            'legal.entities.tax-lateness', 'legal.entities.tax-loss-schedule', 'legal.entities.tax-period-results.index',
+            'legal.entities.tax-provisions.index', 'legal.entities.tax-registers', 'legal.entities.tax-settlements.index',
+            'legal.entities.tax-withheld-abroad.index',
+        ],
+        'tax_registrations' => ['legal.entities.tax-registrations'],
+        'tax_thresholds' => ['legal.entities.thresholds', 'legal.entities.thresholds.forecast'],
+        'corporate_file' => [
+            'legal.entities.show', 'legal.entities.twin', 'legal.entities.completeness', 'legal.entities.timeline', 'legal.entities.facts.index', 'legal.entities.footprint',
+            'legal.entities.ownership', 'legal.entities.capital', 'legal.entities.related-parties.index', 'legal.entities.arrangements.index', 'legal.entities.arrangements.show',
+            'legal.entities.establishments.index', 'legal.entities.activities.index', 'legal.entities.authorities',
+            'legal.entities.lifecycle.index', 'legal.entities.successions.index', 'legal.entities.presences.index',
+            'legal.entities.books.index', 'legal.entities.books.show',
+        ],
+        'governance' => ['legal.entities.governance-acts.index', 'legal.entities.governance-acts.show', 'legal.entities.governance-standing'],
+        'risk_picture' => ['legal.entities.risk-heatmap', 'legal.entities.penalty-exposure', 'legal.entities.penalty-forecast'],
+        'law' => [
+            'legal.packs.index', 'legal.packs.show', 'legal.packs.rules.index', 'legal.packs.rules.show',
+            'legal.rules.in-force', 'legal.rules.conflicts', 'legal.rule-grammar', 'legal.jurisdictions.coverage',
+            'legal.sources.index', 'legal.sources.show', 'legal.sources.coverage', 'legal.sources.texts.index', 'legal.sources.texts.show',
+            'legal.changes.index', 'legal.changes.forthcoming', 'legal.changes.show', 'legal.treaties.index', 'legal.treaties.coverage',
+        ],
+    ];
+
+    /** One compliance report, whose name stands in the address or in what was sent. */
+    private const REPORTS = ['legal.entities.compliance-reports.show', 'legal.entities.compliance-reports.export'];
+
+    /**
+     * What a page about one record works its answer out from beside that record. A number a tax authority
+     * gave is a line of a return and says whose periods an obligation runs in; it is masked there for
+     * whoever may not read it, and left out of the sum it would be missing.
+     *
+     * @var array<string, list<string>>
+     */
+    private const WORKED_OUT_FROM = [
+        'legal.filings.show' => ['registration'],
+        'legal.filings.submission.gate' => ['registration'],
+        'legal.obligations.show' => ['registration'],
+        'legal.obligations.index' => ['registration'],
+    ];
+
     /** The ones that give a copy away, which an engagement allows apart from what it opens. */
     private const COPIES = [
         'exports.show',
@@ -148,6 +204,8 @@ final class AdviserDoors
         'legal.entities.compliance-reports.export',
         'legal.portal.documents.download',
         'legal.portal.reviews.file',
+        'legal.portal.reports.file',
+        'legal.portal.rooms.documents.copy',
     ];
 
     /**
@@ -179,6 +237,41 @@ final class AdviserDoors
     public static function givesACopy(?string $route): bool
     {
         return in_array(self::shorn($route), self::COPIES, true);
+    }
+
+    /**
+     * The page about the whole entity a request asks for, by the name it is assigned under. Null where it
+     * asks for records, which are given one by one.
+     */
+    public static function registerOf(Request $request): ?string
+    {
+        $name = self::shorn($request->route()?->getName());
+
+        if (in_array($name, self::REPORTS, true)) {
+            $report = $request->route('dataset') ?? $request->input('dataset');
+
+            return AdviserAssignments::REPORT.(is_string($report) ? $report : '');
+        }
+
+        foreach (self::REGISTERS as $register => $routes) {
+            if (in_array($name, $routes, true)) {
+                return $register;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<string> the kinds of record a page about one record is worked out from */
+    public static function workedOutFrom(?string $route): array
+    {
+        return self::WORKED_OUT_FROM[self::shorn($route) ?? ''] ?? [];
+    }
+
+    /** @return array<string, list<string>> the pages about a whole entity and the addresses of each */
+    public static function registers(): array
+    {
+        return self::REGISTERS;
     }
 
     /** The table that says whose the record in an address is, by the name of its place in it. */

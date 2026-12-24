@@ -6,6 +6,7 @@ namespace App\Domain\Access;
 
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -29,24 +30,73 @@ final class EngagementInForce
     /** The engagement this request is held to, by id, and whose it is. */
     private ?int $held = null;
 
-    private ?int $holder = null;
+    private ?User $holder = null;
 
-    /** Hold this request to one engagement, or to none. */
-    public function hold(User $user, ?UserLegalEntityAccess $engagement): void
+    /** @var list<string> the kinds of record the page this request is about reads whole */
+    private array $readWhole = [];
+
+    /**
+     * Hold this request to one engagement, or to none.
+     *
+     * @param  list<string>  $readWhole  the kinds of record that page works its answer out from, and that
+     *                                   are therefore not narrowed to the ones that were given by number
+     */
+    public function hold(User $user, ?UserLegalEntityAccess $engagement, array $readWhole = []): void
     {
-        $this->holder = (int) $user->id;
+        $this->holder = $user;
         $this->held = $engagement === null ? null : (int) $engagement->id;
+        $this->readWhole = $readWhole;
     }
 
     public function release(): void
     {
         $this->holder = null;
         $this->held = null;
+        $this->readWhole = [];
+    }
+
+    /**
+     * Do something in this request as whoever holds a link would, who is nobody here: what is in a room was
+     * chosen for the room, and is not narrowed again by what else its reader was given.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public function asAGuest(Closure $callback): mixed
+    {
+        $before = [$this->holder, $this->held, $this->readWhole];
+        $this->release();
+
+        try {
+            return $callback();
+        } finally {
+            [$this->holder, $this->held, $this->readWhole] = $before;
+        }
     }
 
     public function isHeld(User $user): bool
     {
-        return $this->holder !== null && $this->holder === (int) $user->id;
+        return $this->holder !== null && (int) $this->holder->id === (int) $user->id;
+    }
+
+    /** Whose request this is, where it is held. */
+    public function holder(): ?User
+    {
+        return $this->holder;
+    }
+
+    /** The number of the engagement this request is held to. Whether it still stands is asked where it is read. */
+    public function heldId(User $user): ?int
+    {
+        return $this->isHeld($user) ? $this->held : null;
+    }
+
+    /** @return list<string> */
+    public function readWhole(User $user): array
+    {
+        return $this->isHeld($user) && $this->held !== null ? $this->readWhole : [];
     }
 
     /** The engagement this request is held to, while it still stands. */

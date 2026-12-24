@@ -23,6 +23,7 @@ final class MainPages
             new Page('abc', '/abc', [P::DASHBOARD_VIEW], ['analytics.abc.options']),
             new Page('sales', '/sales', [P::SALES_VIEW], ['sales'], parts: ['analysis' => [P::DASHBOARD_VIEW]]),
             new Page('subscriptions', '/subscriptions', [P::SALES_VIEW, P::DASHBOARD_VIEW, P::SALES_VIEW_SUBSCRIPTIONS], ['analytics.subscriptions.movement']),
+            new Page('account-kinds', '/finance/account-kinds', [P::FINANCE_VIEW_EXPENSES], ['finance.account-kinds.index']),
             new Page('finance', '/finance', [P::FINANCE_VIEW], ['finance'], parts: ['latePayers' => [P::FINANCE_VIEW_RECEIVABLES]]),
             new Page('cash-flow', '/cash-flow', [P::FINANCE_VIEW, P::DASHBOARD_VIEW], ['analytics.cash-flow']),
             new Page('budgets', '/budgets', [P::TARGETS_VIEW], ['budgets.index']),

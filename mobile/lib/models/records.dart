@@ -7,6 +7,7 @@ library;
 import '../core/formats.dart';
 import 'metric.dart';
 import 'json.dart';
+import 'reader_pages.dart';
 
 class Company {
   const Company({
@@ -681,6 +682,8 @@ class SessionUser {
     this.roleNameAr,
     this.partsOff = const [],
     this.partsResting = const [],
+    this.pages,
+    this.authority,
     this.legalWaiting,
     this.reportingCurrency,
     this.fromOutside = false,
@@ -759,6 +762,14 @@ class SessionUser {
   /// owed all the same.
   final List<String> partsResting;
 
+  /// The pages that are theirs, by the id both clients know a page by. One that is closed is not named.
+  /// Null from a server of the release before, which says nothing of pages: see [askedBefore].
+  final Map<String, OpenPage>? pages;
+
+  /// A mark of what they may see and do now. It changes with a role, a permission, a company or an
+  /// engagement, and stands on every answer of the server as well.
+  final String? authority;
+
   /// How much waits for this reader in the Legal & Compliance Center, in every company they may
   /// open. Null where the center is not theirs or the server could not say.
   final int? legalWaiting;
@@ -783,6 +794,28 @@ class SessionUser {
   /// The parts of the legal center it opens. Null for whoever works here, whom no engagement holds.
   List<String>? get engagedFor =>
       fromOutside ? [for (final area in listOf(engagement?['areas'])) '$area'] : null;
+
+  /// The pages about the whole entity that were given to them by name, `report:` before a report's.
+  /// The parts name what may be given, and open none of these. Null for whoever works here, and from a
+  /// server of the release before, where the part opened them all.
+  List<String>? get givenPages => fromOutside && (pages != null || engagement?['pages'] != null)
+      ? [for (final page in listOf(engagement?['pages'])) '$page']
+      : null;
+
+  /// Whether a page about the whole entity is theirs to read as far as an engagement goes.
+  bool opensWhole(String page) => givenPages?.contains(page) ?? true;
+
+  /// The reports they may ask for by name. Null for whoever works here, who is offered them all.
+  List<String>? get givenReports => fromOutside && !engagedIn('reports')
+      ? const []
+      : givenPages
+            ?.where((page) => page.startsWith('report:'))
+            .map((page) => page.substring(7))
+            .toList();
+
+  /// Whether a report is theirs to take away as a file, as far as an engagement goes.
+  bool mayTakeReport(String report) =>
+      !fromOutside || listOf(engagement?['pages_to_take']).contains('report:$report');
 
   /// Whether a part of the center is theirs to open as far as an engagement goes.
   bool engagedIn(String area) => engagedFor?.contains(area) ?? true;
@@ -816,6 +849,9 @@ class SessionUser {
       roleName: roleName,
       roleNameAr: roleNameAr,
       partsOff: partsOff,
+      partsResting: partsResting,
+      pages: pages,
+      authority: authority,
       legalWaiting: legalWaiting,
       reportingCurrency: reportingCurrency,
       fromOutside: true,
@@ -840,6 +876,53 @@ class SessionUser {
   /// Whether they may in the books this one legal entity keeps here.
   bool canAt(String permission, int entity) =>
       can(permission) || (givenAt[permission]?.contains(entity) ?? false);
+
+  /// What the server said of a page, or null where it is not theirs. For an adviser it is one of the
+  /// engagement they are working under: what one business opened is not open in the next.
+  OpenPage? pageOf(String id) {
+    final said = pages;
+    if (said == null) return _pageBefore(id);
+    final entities = said[id]?.entities;
+
+    return entities == null || entities.contains(engagedBy) ? said[id] : null;
+  }
+
+  /// Whether a page can be offered: it is theirs, for one company at least, and it is turned on.
+  bool opens(String id) => !(pageOf(id)?.isOff ?? true);
+
+  /// Whether a page is in a part they are engaged for, and was not given to them.
+  bool isNotGiven(String id) => listOf(engagement?['closed_pages']).contains(id);
+
+  /// The section of a page that stays closed for what is on the screen, or null where it is open. It is
+  /// asked before the server is: a section is not asked for in order to be refused.
+  ClosedPart? closedPart(String page, String part) {
+    if (pages == null) {
+      return (askedOfAPartBefore[(page, part)] ?? const []).every(can) ? null : ClosedPart(part);
+    }
+    final closed = pageOf(page)?.parts.where((one) => one.part == part).firstOrNull;
+    final openFor = closed?.openFor;
+    final isCovered =
+        openFor != null &&
+        (onShow?.call() ?? const []).any(
+          (companies) => companies.isNotEmpty && openFor.containsAll(companies),
+        );
+
+    return isCovered ? null : closed;
+  }
+
+  /// The same judged by this app, for a server that does not say it.
+  OpenPage? _pageBefore(String id) {
+    final asked = askedOfBefore(id);
+    if (asked == null || !asked.asks.every(canSomewhere)) return null;
+    final isTheirs = !fromOutside || const {'notifications', 'settings'}.contains(id);
+    if (!isTheirs && !(engagedFor?.contains(asked.area) ?? false)) return null;
+    final part = capabilityOf(id);
+
+    return OpenPage(
+      state: partsOff.contains(part) ? OpenPage.off : OpenPage.open,
+      resting: partsResting.contains(part),
+    );
+  }
 
   /// Whether they may anywhere at all, which is what opens a page. The page says for which company
   /// it stays closed.
@@ -892,6 +975,14 @@ class SessionUser {
       roleNameAr: mapOf(user['role'])['name_ar'] as String?,
       partsOff: [for (final part in listOf(user['legal_parts_off'])) '$part'],
       partsResting: [for (final part in listOf(user['legal_parts_resting'])) '$part'],
+      // Without a page of theirs PHP writes an empty list. A server of the release before writes none.
+      pages: user.containsKey('pages')
+          ? {
+              for (final MapEntry(:key, :value) in mapOf(user['pages']).entries)
+                key: OpenPage.from(mapOf(value)),
+            }
+          : null,
+      authority: user['authority'] as String?,
       legalWaiting: (user['legal_waiting'] as num?)?.toInt(),
       reportingCurrency: mapOf(user['preferences'])['reporting_currency'] as String?,
       fromOutside: user['from_outside'] == true,

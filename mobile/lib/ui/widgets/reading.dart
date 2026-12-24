@@ -1,7 +1,7 @@
 /// Whose records are on the screen, for everything that loads some.
 ///
-/// The companies chosen at the top and the reader who is signed in belong to every question a page
-/// asks. [ReadingScope] stands above the whole application and [FollowsReading] is what loads
+/// The companies chosen at the top, the reader who is signed in and what they may see now belong to every
+/// question a page asks. [ReadingScope] stands above the whole application and [FollowsReading] is what loads
 /// under it: when either changes, what stood there goes before the next frame is drawn, an answer
 /// on its way is dropped, and the same thing is asked again. No page has to remember to.
 library;
@@ -43,7 +43,7 @@ class _ReadingScopeState extends State<ReadingScope> {
 
     return (
       byNobody: widget.auth.user == null,
-      whose: '${widget.auth.user?.id}|${companies.join(',')}',
+      whose: '${widget.auth.user?.id}|${widget.auth.user?.authority}|${companies.join(',')}',
       which: '$query',
     );
   }

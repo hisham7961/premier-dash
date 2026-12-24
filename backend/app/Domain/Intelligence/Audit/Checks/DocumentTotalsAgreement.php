@@ -106,7 +106,7 @@ final class DocumentTotalsAgreement extends CompanyCheck
             $unknown = AccountingEntryLine::whereKindIsNot(
                 $books->table('accounting_entry_lines', 'l'),
                 [AccountingEntryLine::RECEIVABLE_TYPE, AccountingEntryLine::PAYABLE_TYPE],
-                'l.account_type',
+                'l',
             )
                 ->whereColumn('l.invoice_id', 'i.id')
                 ->whereNull('l.product_odoo_id')

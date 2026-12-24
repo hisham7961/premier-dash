@@ -105,15 +105,13 @@ final class DepreciationSplitTest extends TestCase
     }
 
     #[Test]
-    public function an_expense_whose_kind_odoo_does_not_say_is_counted_and_all_three_say_so(): void
+    public function an_expense_whose_kind_is_not_known_stands_beside_all_three_and_each_says_how_much_it_is(): void
     {
         /*
          * An account without a kind is one of Odoo 14 or 15 whose type the business named itself, or
-         * one this mirror has not reached yet. Its postings were in none of the three figures, here
-         * and on the dashboard alike, so profit stood too high by them and nothing beside it said why.
-         *
-         * They are expenses whatever their kind. They are counted, not as depreciation, and each
-         * figure is an estimate for as long as one of them is in its period.
+         * one this mirror has not reached yet. It may be depreciation, a cost of sales or an everyday
+         * expense. It is in none of the three, it is a figure of its own, and each of the three is an
+         * estimate with that amount beside it for as long as one is in its period.
          */
         $orphan = $this->account(7200, '6200', 'Utilities', 'expense');
         $this->entry(9004, $orphan, debit: '300.000');
@@ -122,15 +120,21 @@ final class DepreciationSplitTest extends TestCase
             ->where('odoo_id', 9004)
             ->update(['account_type' => null]);
 
-        $result = $this->ask(['operating_expenses', 'depreciation_expense', 'cash_operating_expenses']);
+        $split = ['operating_expenses', 'depreciation_expense', 'cash_operating_expenses'];
+        $result = $this->ask([...$split, 'unclassified_expenses', 'expense_entry_count']);
 
-        self::assertSame('2300.000', $this->money($result->totals['operating_expenses']));
-        self::assertSame('1500.000', $this->money($result->totals['cash_operating_expenses']));
+        self::assertSame('2000.000', $this->money($result->totals['operating_expenses']));
+        self::assertSame('1200.000', $this->money($result->totals['cash_operating_expenses']));
         self::assertSame('800.000', $this->money($result->totals['depreciation_expense']));
+        self::assertSame('300.000', $this->money($result->totals['unclassified_expenses']));
+        self::assertFalse($result->totals['unclassified_expenses']->isEstimated());
+        self::assertSame('2', (string) $result->totals['expense_entry_count']->value);
 
-        foreach ($result->totals as $figure) {
-            self::assertTrue($figure->isEstimated());
-            self::assertSame(1, $figure->meta[ExpenseBasis::UNKNOWN]);
+        foreach ($split as $id) {
+            self::assertTrue($result->totals[$id]->isEstimated());
+            self::assertSame(1, $result->totals[$id]->meta[ExpenseBasis::UNKNOWN]);
+            self::assertSame('300.000', $result->totals[$id]->meta[ExpenseBasis::AMOUNT]);
+            self::assertStringContainsString('300.000 KWD', (string) $result->totals[$id]->basis);
         }
     }
 

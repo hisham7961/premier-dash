@@ -16,11 +16,16 @@ const named = (permission) => { const words = permission.replace(/[._]/g, ' '); 
 /** Every permission a page asks for, by its id. */
 export const asksOf = (id) => PAGES.get(id)?.all ?? [];
 
-/** The pages of the areas of an engagement, as `/auth/me` gives them with it. */
-export const pagesEngagedFor = (areas) => Object.fromEntries(areas.map((area) => [
-    area,
-    table.filter((page) => page.engaged_for === area).map(({ id }) => id),
-]));
+/** The pages of the areas of an engagement, as `/auth/me` gives them with it. Without `given` it does not stand. */
+export function pagesEngagedFor(areas, given) {
+    const isOpen = ({ given_as: as }) => given !== null && (!as || given.includes(as));
+    const of = (area) => table.filter((page) => page.engaged_for === area);
+
+    return {
+        open_pages: Object.fromEntries(areas.map((area) => [area, of(area).filter(isOpen).map(({ id }) => id)]).filter(([, ids]) => ids.length > 0)),
+        closed_pages: areas.flatMap((area) => of(area).filter((page) => !isOpen(page)).map(({ id }) => id)),
+    };
+}
 
 /** Why a page is closed to somebody who holds these, as `/auth/pages/{page}` answers. Null for a page nobody knows. */
 export function whyClosed(id, held = []) {
@@ -50,9 +55,9 @@ function pagesOf(user) {
     if (user.pages) return user;
 
     if (user.from_outside) {
-        const engagements = (user.engagements ?? []).map((one) => ({ pages: pagesEngagedFor(one.areas ?? []), ...one }));
+        const engagements = (user.engagements ?? []).map((one) => ({ ...pagesEngagedFor(one.areas ?? [], one.state === 'standing' ? one.pages ?? [] : null), ...one }));
         const own = table.filter((page) => !page.engaged_for && (page.for_advisers || ['notifications', 'settings'].includes(page.id)));
-        const opened = engagements.filter(({ state }) => state === 'standing').flatMap(({ entity, pages }) => Object.values(pages).flat().map((id) => [id, entity.id]));
+        const opened = engagements.filter(({ state }) => state === 'standing').flatMap(({ entity, open_pages: opens }) => Object.values(opens).flat().map((id) => [id, entity.id]));
 
         return {
             ...user,

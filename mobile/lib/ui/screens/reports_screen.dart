@@ -55,6 +55,9 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
+  /// Whether a report can be sent out on a schedule by this reader.
+  bool get _mayDeliver => widget.auth.user?.closedPart('reports', 'schedules') == null;
+
   ReportInfo? _report;
   ReportAnswer? _answer;
   ApiException? _error;
@@ -231,7 +234,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         filters: widget.filters,
       );
     }
-    if (source['type'] != 'invoice' || !(widget.auth.user?.can('finance.view') ?? false)) {
+    if (source['type'] != 'invoice' || !widget.auth.opensPage('invoice')) {
       return null;
     }
 
@@ -787,7 +790,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           IconButton(
             tooltip: strings('reports.deliveriesTitle'),
             icon: const Icon(Icons.schedule_send_outlined),
-            onPressed: (widget.auth.user?.can('reports.export') ?? false) ? _openSchedules : null,
+            onPressed: _mayDeliver ? _openSchedules : null,
           ),
           FilterButton(filters: widget.filters),
         ],
@@ -939,8 +942,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                       label: Text(strings('reports.saveSetup')),
                     ),
-                    if ((widget.auth.user?.can('reports.export') ?? false) &&
-                        report.fileNeeds == null)
+                    if (_mayDeliver && report.fileNeeds == null)
                       OutlinedButton.icon(
                         onPressed: answer?.available == false ? null : _schedule,
                         icon: const Icon(Icons.schedule_outlined, size: 18),

@@ -29,6 +29,15 @@ final class AuthorityRefusal
     }
 
     /**
+     * A company. One that is not theirs and one that nobody has are answered alike, so that the numbers
+     * of the others are not found by trying.
+     */
+    public static function toOpenACompany(): JsonResponse
+    {
+        return self::because('company', 'company_not_held', null, 422);
+    }
+
+    /**
      * An account, whose password they would set (`password`) or which they would bring back (`restore`).
      *
      * @param  string  $problem  a key of the words for that act

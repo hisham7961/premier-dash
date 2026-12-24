@@ -227,7 +227,7 @@ final class FilingWords
             'The authority\'s system answered something this platform cannot take for a decision. It is kept as it came, and no decision is recorded.',
             'ردّ نظام الجهة بما لا يمكن لهذه المنصة أن تعدّه قراراً. حُفظ الرد كما ورد ولم يُسجَّل قرار.',
         ],
-        'sending_not_approved' => ['Nobody has approved sending this document.', 'لم يعتمد أحد إرسال هذا المستند.'],
+        'sending_not_approved' => ['No approval to send this document stands.', 'لا يوجد اعتماد قائم لإرسال هذا المستند.'],
         'invented_is_not_sent' => ['It is written on a form or in a taxonomy that was invented for trying the software. Nothing of that kind is sent to an authority.', 'أُعدّ على نموذج أو تصنيف مخترع لتجربة البرنامج، ولا يُرسل شيء من ذلك إلى جهة.'],
     ];
 

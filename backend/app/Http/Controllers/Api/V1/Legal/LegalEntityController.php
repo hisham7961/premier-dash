@@ -71,6 +71,15 @@ use Illuminate\Http\Request;
  */
 class LegalEntityController extends Controller
 {
+    /**
+     * What this list leaves out for somebody from outside. It is how they choose which business they are
+     * working for, and the rest is the business's own file, which is given by its name.
+     */
+    private const KEPT_FROM_ADVISERS = [
+        'registration_number' => null, 'tax_identification_number' => null, 'formation_date' => null, 'dissolution_date' => null, 'notes' => null,
+        'fact_count' => null, 'establishment_count' => null, 'registration_count' => null,
+    ];
+
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly CompanyContext $companies,
@@ -91,6 +100,7 @@ class LegalEntityController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $outside = $request->user()?->isFromOutside() === true;
         $query = LegalEntity::query()
             ->with(['jurisdiction:id,code,level,name,name_ar,country_code'])
             ->withCount(['facts' => fn ($facts) => $facts->aboutTheEntity(), 'establishments', 'registrations']);
@@ -116,7 +126,7 @@ class LegalEntityController extends Controller
             $query->where(fn ($inner) => $inner->where('name', 'ilike', $term)
                 ->orWhere('name_ar', 'ilike', $term)
                 ->orWhere('short_name', 'ilike', $term)
-                ->orWhere('registration_number', 'ilike', $term));
+                ->when(! $outside, static fn ($also) => $also->orWhere('registration_number', 'ilike', $term)));
         }
 
         $entities = $query->orderBy('name')->get();
@@ -133,7 +143,7 @@ class LegalEntityController extends Controller
         $own = ReadableBooks::ownOf($ids);
 
         return response()->json([
-            'data' => $entities->map(fn (LegalEntity $entity): array => $this->present(
+            'data' => $entities->map(fn (LegalEntity $entity): array => ($outside ? self::KEPT_FROM_ADVISERS : []) + $this->present(
                 $entity,
                 $links->get($entity->id)?->all() ?? [],
                 $taxes,

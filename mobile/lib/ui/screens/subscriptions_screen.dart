@@ -1388,9 +1388,14 @@ class _Unconvertible extends StatelessWidget {
           const SizedBox(height: 6),
           for (final currency in currencies)
             Text(
-              strings.plural('subscriptions.unconvertibleLine', currency.subscriptions, {
-                'currency': currency.currency,
-              }),
+              [
+                strings.plural('subscriptions.unconvertibleLine', currency.subscriptions, {
+                  'currency': currency.currency,
+                }),
+                if (currency.amount != null)
+                  Formats(strings.locale.languageCode)
+                      .decimal(Decimal.tryParse(currency.amount!), places: currency.places),
+              ].join(': '),
               style: theme.textTheme.bodySmall,
             ),
         ],

@@ -39,6 +39,10 @@ class OutlookScreen extends StatefulWidget {
   State<OutlookScreen> createState() => _OutlookScreenState();
 }
 
+/// Only a figure that adds up over the days can be carried on: no balance, and no share of another.
+List<MetricInfo> _projected(List<MetricInfo> metrics) =>
+    metrics.where((m) => m.aggregation == 'additive' && m.valueType != 'percent').toList();
+
 class _OutlookScreenState extends State<OutlookScreen> {
   String _metric = 'revenue';
 
@@ -101,6 +105,10 @@ class _OutlookScreenState extends State<OutlookScreen> {
         load: () async {
           final query = widget.filters.analyticsQuery;
           final metrics = await widget.auth.intelligence.metrics(query);
+          // The list leaves out what this reader may not see, and the page begins with the first that is
+          // left. Another choice of theirs that was taken away since goes the same way.
+          final own = _projected(metrics);
+          if (own.isNotEmpty && !own.any((one) => one.id == _metric)) _metric = own.first.id;
           final forecast = await widget.auth.intelligence.forecast(_question);
           return (forecast: forecast, metrics: metrics);
         },
@@ -155,8 +163,7 @@ class _Body extends StatelessWidget {
   /// Only figures that make sense extended. A balance is a position at a moment and a ratio
   /// is not additive over time; projecting either from a run of buckets would be arithmetic
   /// about nothing. The catalogue already excludes anything this reader may not see.
-  List<MetricInfo> get _projectable =>
-      metrics.where((m) => m.aggregation == 'additive' && m.valueType != 'percent').toList();
+  List<MetricInfo> get _projectable => _projected(metrics);
 
   MetricInfo? get _chosen {
     for (final option in metrics) {

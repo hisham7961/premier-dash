@@ -13,6 +13,7 @@ import 'advice_screens.dart';
 import 'adviser_acts.dart';
 import 'adviser_pieces.dart';
 import 'adviser_screen.dart';
+import 'assigned_pieces.dart';
 import 'compliance_pieces.dart';
 import 'document_screen.dart';
 import 'paper_pieces.dart';
@@ -122,6 +123,8 @@ class _Engagement {
             ),
           ),
         ),
+      // The engagement opens nothing by itself, so this says what they can see at all.
+      AssignedPart(desk: desk, engagement: one),
       if (_stands || reviews.isNotEmpty)
         _list(
           context,

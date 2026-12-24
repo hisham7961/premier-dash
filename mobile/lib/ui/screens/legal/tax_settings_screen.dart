@@ -21,6 +21,7 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../filter_sheet.dart';
+import '../../widgets/own_page.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'compliance_pieces.dart' show RowTile, RowsCard, StateChip;
@@ -134,7 +135,9 @@ class _CompaniesState extends State<_Companies> {
           filters: widget.filters,
         ),
         if (notShown != null) ProseText(notShown, style: Theme.of(context).textTheme.bodySmall),
-        _Disagreements(auth: widget.auth, filters: widget.filters),
+        widget.auth.user?.closedPart('legal.tax', 'consistency') == null
+            ? _Disagreements(auth: widget.auth, filters: widget.filters)
+            : ClosedSection(auth: widget.auth, page: 'legal.tax', part: 'consistency'),
       ],
     );
   }

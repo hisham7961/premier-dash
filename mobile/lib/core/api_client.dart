@@ -64,6 +64,7 @@ class ApiException implements Exception {
   /// What the door for people from outside turns a request away with.
   static const _doors = {
     'outside_engagement',
+    'not_assigned',
     'one_entity_at_a_time',
     'which_engagement',
     'no_engagement',
@@ -153,6 +154,10 @@ typedef Forbidden = Future<void> Function(String path);
 /// It is said beside the answer, which may be a file with no room in it for a sentence, so it is
 /// passed on here and no screen has to remember to. What a policy stopped needs nothing of the kind:
 /// that is a refusal, with its reason as its message.
+/// An answer came under these rights. Returns whether they were not the ones this app held, which it has
+/// read again by then. Throws where that could not be read.
+typedef Authority = Future<bool> Function(String mark);
+
 typedef Advised = void Function(String message);
 
 /// What this build was compiled against, and what the server last said it serves. The second
@@ -167,6 +172,7 @@ class ApiClient {
     this.onContractMismatch,
     this.onReauthRequired,
     this.onForbidden,
+    this.onAuthority,
     this.onAdvised,
     http.Client? inner,
   }) : _http = inner ?? http.Client();
@@ -180,6 +186,7 @@ class ApiClient {
   /// Raises the password prompt in front of an administrative act. See [ReauthRequired].
   final ReauthRequired? onReauthRequired;
   final Forbidden? onForbidden;
+  final Authority? onAuthority;
   final Advised? onAdvised;
   final http.Client _http;
 
@@ -240,7 +247,7 @@ class ApiClient {
   Future<DownloadHandle> openDownload(String path) =>
       _guarded(path, () => _withReauth(() => _openDownload(path)));
 
-  Future<DownloadHandle> _openDownload(String path) async {
+  Future<DownloadHandle> _openDownload(String path, {bool again = false}) async {
     final uri = _uri(path);
     final token = await readToken();
 
@@ -258,6 +265,17 @@ class ApiClient {
       throw ApiException(status: 0, code: 'timeout', message: 'timeout');
     } catch (_) {
       throw ApiException(status: 0, code: 'network', message: 'network');
+    }
+
+    // A file made under other rights is not saved. It is asked for again by whoever may still have it.
+    final areOthers = await _hearAuthority(
+      path,
+      streamed.headers,
+      token,
+    ).onError<ApiException>((error, _) => streamed.statusCode < 400 ? throw error : false);
+    if (areOthers && streamed.statusCode < 400) {
+      await streamed.stream.drain<void>();
+      if (!again) return _openDownload(path, again: true);
     }
 
     // A refusal is small and is JSON, so it is read in full to get the reason out of it: an
@@ -339,6 +357,7 @@ class ApiClient {
 
     final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
     if (reported != null) serverContract = reported;
+    await _hearAuthority(path, response.headers, token).onError<ApiException>((_, _) => false);
 
     return _check(response, token);
   }
@@ -353,8 +372,22 @@ class ApiClient {
       path,
       () => _withReauth(() async {
         final (response, token) = await _raw(method, path, query: query, body: body);
+        // What was written, and what was refused, says so itself whether or not the menus could be
+        // read again. A figure given under rights nobody could look up is not shown.
+        final isAFigure = method == 'GET' && response.statusCode < 400;
+        final areOthers = await _hearAuthority(
+          path,
+          response.headers,
+          token,
+        ).onError<ApiException>((error, _) => isAFigure ? throw error : false);
+        if (!areOthers || !isAFigure) return _check(response, token);
 
-        return _check(response, token);
+        // It was given under other rights than those the screen was drawn with, and may be one from
+        // before that came late. It is dropped and asked for once more, now that the menus are right.
+        // What was written stands: doing it twice is worse than hearing of it once.
+        final (again, now) = await _raw(method, path, query: query, body: body);
+
+        return _check(again, now);
       }),
     );
   }
@@ -416,6 +449,18 @@ class ApiClient {
   }
 
   /// The session [token] belonged to is over. One that was opened since then is not.
+  /// Every signed-in answer carries a mark of the rights it was given under, refusals included. Who this
+  /// is and what they may open is read again before anything is done with an answer under other rights.
+  /// One to a session that is over says nothing about the one opened since.
+  Future<bool> _hearAuthority(String path, Map<String, String> headers, String? token) async {
+    final mark = headers['x-authority'];
+    final hear = onAuthority;
+    if (mark == null || mark.isEmpty || hear == null || path.startsWith('/auth/')) return false;
+    if ((await readToken() ?? '') != (token ?? '')) return false;
+
+    return hear(mark);
+  }
+
   Future<void> _ended(String? token) async {
     if ((await readToken() ?? '') == (token ?? '')) onUnauthenticated?.call();
   }

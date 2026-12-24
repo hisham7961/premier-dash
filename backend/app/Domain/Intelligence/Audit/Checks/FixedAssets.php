@@ -13,6 +13,7 @@ use App\Domain\Intelligence\Audit\Fact;
 use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Quality\Finding;
+use App\Models\AccountingEntryLine;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -80,7 +81,7 @@ final class FixedAssets extends CompanyCheck
         $assets = $books->table('accounting_entry_lines', 'l')->where('l.move_state', 'posted')
             ->where('l.account_type', 'asset_fixed')->where('l.date', '<=', $books->to());
         $wear = $books->table('accounting_entry_lines', 'l')->where('l.move_state', 'posted')
-            ->where('l.account_type', 'expense_depreciation')->where('l.date', '<=', $books->to());
+            ->whereRaw(AccountingEntryLine::kindSql('l').' = ?', [AccountingEntryLine::DEPRECIATION_TYPE])->where('l.date', '<=', $books->to());
 
         $carried = (clone $assets)->selectRaw('count(*) as lines, coalesce(sum(l.balance::numeric), 0) as balance, min(l.date) as since')->first();
         $yearAgo = CarbonImmutable::parse($books->to())->subMonthsNoOverflow(self::YEAR)->toDateString();

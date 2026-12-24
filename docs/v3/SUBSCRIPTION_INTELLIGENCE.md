@@ -97,12 +97,17 @@ closing = opening + new + expansion − contraction − churned
 
 | Component | Read as |
 |---|---|
-| **opening** | the book's value at the window's first observed date |
+| **opening** | the book's value the evening before the first day of the window |
 | **new** | subscriptions observed for the first time inside the window, excluding `first_sighting` rows |
 | **expansion** | an existing subscription observed at a higher monthly amount |
 | **contraction** | an existing subscription observed at a lower monthly amount |
 | **churned** | a subscription whose stage left the billing state inside the window |
 | **closing** | the book's value at the window's last observed date |
+
+**The opening is the book as it was the evening before the first day** (`opened_on`), so the opening of
+one period is the closing of the one before it and what ended on the first day is churn of this period.
+Where nothing was observed before, it is the first observation. Contracts no rate converts are in none of
+the amounts and rates: `is_complete` is false and `incomplete` names their currencies.
 
 If the identity does not hold, that is a defect and not a rounding note; it is asserted rather
 than assumed.
@@ -153,6 +158,11 @@ window rather than a period of history, and it has an endpoint of its own.
 
 §39's upcoming-renewal insight reads this schedule.
 
+**An amount to come in another currency is converted at today's rate**, for no rate exists for a day that
+has not come; `converted_on` and `notes` say so. A date already past keeps the rate of that day. Where
+there is no rate the amount is named in its own currency (`unconvertible`), a contract Odoo gives no amount
+for is counted in `without_amount`, and in both cases `is_complete` is false and the total says it.
+
 ---
 
 ## 7. Cohorts and lifetime
@@ -172,7 +182,9 @@ Cohorts are followed for 12 month ends (`HORIZON_MONTHS`), over a window of 1–
 **Lifetime is two figures, not one average**, because mixing them understates the answer badly:
 a book of contracts that are all still running has an average *completed* lifetime of nothing at
 all, and an average *elapsed* lifetime of however long they have run — and only the second is
-informative. Both are read from Odoo's own dates, so neither needs an observation.
+informative. Both are read from Odoo's own dates, so neither needs an observation. A lifetime is
+completed only once the end date has passed and Odoo no longer has the contract running: the planned end
+of a contract that runs is no end.
 
 ---
 

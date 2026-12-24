@@ -132,7 +132,7 @@ class _Permissions extends StatelessWidget {
 
   String _companies(Strings strings) {
     if (reach['implicit'] == true) return strings('users.everyCompany');
-    final names = [for (final one in rowsOf(reach['companies'])) named(one['name'])];
+    final names = _companiesHeld(strings, reach);
 
     return names.isEmpty ? strings('permissions.reachNone') : together(strings, names);
   }
@@ -145,7 +145,7 @@ class _Permissions extends StatelessWidget {
   Widget _permission(BuildContext context, Json one) {
     final strings = Strings.of(context);
     String said(String key, [Json? args]) => strings('permissions.$key', args);
-    final forSome = [for (final company in rowsOf(one['companies'])) named(company['name'])];
+    final forSome = _companiesHeld(strings, one);
     final needed = [
       for (final other in rows)
         if (listOf(one['refines']).contains(other['key'])) _name(strings, other),
@@ -235,6 +235,17 @@ class _Permissions extends StatelessWidget {
   }
 }
 
+/// The companies somebody else's access opens, as this reader may be told them: those they hold
+/// themselves by name, and how many there are besides.
+List<String> _companiesHeld(Strings strings, Json of) {
+  final others = (of['other_companies'] as num?)?.toInt() ?? 0;
+
+  return [
+    for (final one in rowsOf(of['companies'])) named(one['name']),
+    if (others > 0) strings.plural('permissions.otherCompanies', others),
+  ];
+}
+
 // ─── For named companies only ───
 
 class _ForCompanies extends StatelessWidget {
@@ -251,6 +262,7 @@ class _ForCompanies extends StatelessWidget {
       final grants = rowsOf(mapOf(answer['data'])['grants']);
       final offers = rowsOf(mapOf(answer['meta'])['can_give']);
       final over = grants.where(grantIsOver).length;
+      final others = (mapOf(answer['data'])['other_grants'] as num?)?.toInt() ?? 0;
       Future<void> done(Object _) => SectionedPage.refresh(context);
 
       return Panel(
@@ -261,6 +273,7 @@ class _ForCompanies extends StatelessWidget {
           for (final one in grants)
             if (!grantIsOver(one))
               CompanyGrantRow(one, taking: takingBack(strings, auth, one, person), done: done),
+          if (others > 0) NothingYet(strings.plural('permissions.otherGrants', others)),
           if (over > 0)
             FoldedPart(
               title: strings.plural('legal.closing.people.over', over),
@@ -372,7 +385,7 @@ class _WhoDecides extends StatelessWidget {
                   for (final one in people)
                     said('from.${one['source']}', {
                       'name': named(one['name']),
-                      'companies': all(one['companies']),
+                      'companies': together(strings, _companiesHeld(strings, one)),
                     }),
                 ],
               },

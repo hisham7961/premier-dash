@@ -116,9 +116,11 @@ final class BudgetProgress
         }
 
         $groups = [];
+        $grouped = $this->group($budgets);
+        $years = $this->wholeYears($budgets);
 
-        foreach ($this->group($budgets) as $members) {
-            $groups[] = $this->answerGroup($members, $context, $user);
+        foreach ($grouped as $key => $members) {
+            $groups[] = $this->answerGroup($members, $years[$key] ?? $members, $context, $user);
         }
 
         return ['groups' => $groups, 'warnings' => $warnings];
@@ -134,6 +136,40 @@ final class BudgetProgress
             ?? ($today->lessThan($start) ? self::notBegun() : null)
             ?? $this->withoutAccounts($subject)
             ?? $this->actualBetween($subject, $start, $today->min($start->endOfYear()->startOfDay()), $context, $user);
+    }
+
+    /**
+     * Every budget of the years the asked ones stand in, keyed as `group()` keys them.
+     *
+     * A reader looking at September is handed September's budget, and the plan of the year is still
+     * all twelve. Which periods are listed is the reader's choice; what the year comes to is not.
+     * Read under the model's own company scope, for the subjects asked about and no others.
+     *
+     * @param  list<Budget>  $budgets
+     * @return array<string, list<Budget>>
+     */
+    private function wholeYears(array $budgets): array
+    {
+        if ($budgets === []) {
+            return [];
+        }
+
+        $years = array_map(static fn (Budget $budget): int => $budget->period_start->year, $budgets);
+        $among = static fn (string $column): array => array_values(array_unique(
+            array_map(static fn (Budget $budget): string => (string) $budget->{$column}, $budgets),
+        ));
+
+        $all = Budget::query()
+            ->whereIn('company_id', $among('company_id'))
+            ->whereIn('measure', $among('measure'))
+            ->whereIn('scope', $among('scope'))
+            ->whereIn('member_key', $among('member_key'))
+            ->whereIn('period_type', $among('period_type'))
+            ->whereBetween('period_start', [min($years).'-01-01', max($years).'-12-31'])
+            ->get()
+            ->all();
+
+        return $this->group($all);
     }
 
     /**
@@ -171,10 +207,11 @@ final class BudgetProgress
     }
 
     /**
-     * @param  list<Budget>  $budgets
+     * @param  list<Budget>  $budgets  the periods asked about
+     * @param  list<Budget>  $wholeYear  every period budgeted in the year they stand in
      * @return array<string, mixed>
      */
-    private function answerGroup(array $budgets, MetricContext $context, User $user): array
+    private function answerGroup(array $budgets, array $wholeYear, MetricContext $context, User $user): array
     {
         $first = $budgets[0];
         $measure = (string) $first->measure;
@@ -216,7 +253,7 @@ final class BudgetProgress
                     fn (Budget $budget): array => $this->withheldPeriod($budget, $refusal),
                     $budgets,
                 ),
-                'year' => $this->withheldYear($budgets, $refusal),
+                'year' => $this->withheldYear($wholeYear, $refusal),
             ];
         }
 
@@ -235,7 +272,7 @@ final class BudgetProgress
         return [
             'subject' => $identity,
             'periods' => $periods,
-            'year' => $this->year($subject, $budgets, $context, $user, $unknown),
+            'year' => $this->year($subject, $wholeYear, $context, $user, $unknown),
         ];
     }
 
@@ -409,15 +446,15 @@ final class BudgetProgress
         $actualMoney = $actual->money();
 
         $variance = $actualMoney->minus($plannedMoney);
-        $ratio = $this->ratio($actualMoney, $plannedMoney);
+        $ratio = $this->ratio($actualMoney, $plannedMoney)->asSureAs($planned, $actual);
         $expected = $this->expectedToDate($plannedMoney, $shape);
 
         return [
             ...$row,
-            'variance' => Metric::ok($variance),
-            'variance_percent' => $this->percentOf($variance, $plannedMoney),
+            'variance' => Metric::ok($variance)->asSureAs($planned, $actual),
+            'variance_percent' => $this->percentOf($variance, $plannedMoney)->asSureAs($planned, $actual),
             $direction === BudgetMeasure::DIRECTION_EARN ? 'achievement_percent' : 'consumption_percent' => $ratio,
-            'remaining' => Metric::ok($plannedMoney->minus($actualMoney)),
+            'remaining' => Metric::ok($plannedMoney->minus($actualMoney))->asSureAs($planned, $actual),
             'expected_to_date' => $expected,
             'favourable' => $direction === BudgetMeasure::DIRECTION_EARN
                 ? ! $variance->isNegative()
@@ -578,9 +615,8 @@ final class BudgetProgress
         }
 
         $pace = $actual->amount->minus($expectedMoney->amount)
-            ->dividedBy($expectedMoney->amount, Money::SCALE, RoundingMode::HalfUp)
             ->multipliedBy(100)
-            ->toScale(2, RoundingMode::HalfUp);
+            ->dividedBy($expectedMoney->amount, 2, RoundingMode::HalfUp);
 
         return $pace->compareTo(BigDecimal::of(self::AT_RISK_BEHIND_PERCENT)) <= 0 ? 'at_risk' : 'on_track';
     }
@@ -667,24 +703,20 @@ final class BudgetProgress
         /** @var Money $actualMoney */
         $actualMoney = $actual->money();
 
-        $forecast = $this->runRate($actualMoney, $elapsedDays, $yearDays);
+        $forecast = $this->runRate($actualMoney, $elapsedDays, $yearDays)->asSureAs($actual);
         $forecastMoney = $forecast->money();
 
         return [
             ...$shape,
             'budget' => $plan,
             'actual_to_date' => $actual,
-            $direction === BudgetMeasure::DIRECTION_EARN ? 'achievement_percent' : 'consumption_percent' => $this->ratio($actualMoney, $planMoney),
-            'remaining' => Metric::ok($planMoney->minus($actualMoney)),
+            $direction === BudgetMeasure::DIRECTION_EARN ? 'achievement_percent' : 'consumption_percent' => $this->ratio($actualMoney, $planMoney)->asSureAs($plan, $actual),
+            'remaining' => Metric::ok($planMoney->minus($actualMoney))->asSureAs($plan, $actual),
             'forecast' => $forecast,
             'forecast_variance' => $forecastMoney === null
                 ? $this->withhold($forecast)
-                : Metric::estimated(
-                    $forecastMoney->minus($planMoney),
-                    self::RUN_RATE_BASIS,
-                    ['basis' => 'straight_line'],
-                    self::RUN_RATE_BASIS_AR,
-                ),
+                : Metric::ok($forecastMoney->minus($planMoney), ['basis' => $forecast->meta['basis'] ?? null])
+                    ->asSureAs($plan, $forecast),
         ];
     }
 
@@ -772,9 +804,8 @@ final class BudgetProgress
 
         return Metric::ok(
             $actual->amount
-                ->dividedBy($planned->amount, Money::SCALE, RoundingMode::HalfUp)
                 ->multipliedBy(100)
-                ->toScale(2, RoundingMode::HalfUp),
+                ->dividedBy($planned->amount, 2, RoundingMode::HalfUp),
             ['unit' => 'percent'],
         );
     }
@@ -792,9 +823,8 @@ final class BudgetProgress
 
         return Metric::ok(
             $difference->amount
-                ->dividedBy($planned->amount, Money::SCALE, RoundingMode::HalfUp)
                 ->multipliedBy(100)
-                ->toScale(2, RoundingMode::HalfUp),
+                ->dividedBy($planned->amount, 2, RoundingMode::HalfUp),
             ['unit' => 'percent'],
         );
     }

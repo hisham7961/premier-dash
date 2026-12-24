@@ -8,12 +8,13 @@ library;
 import 'dart:async';
 import 'dart:math' show max;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import 'account_sync_screen.dart';
 import 'analytics_screens.dart';
@@ -70,7 +71,8 @@ class ShellScreen extends StatefulWidget {
   State<ShellScreen> createState() => _ShellScreenState();
 }
 
-/// An entry of the shell: its icon, its name, the permission it needs and the page it opens.
+/// An entry of the shell: its icon, its name, the id of its page, and what it opens.
+/// The search is no page of the table and has none.
 typedef _Entry = (IconData, String, String?, Widget Function());
 
 class _ShellScreenState extends State<ShellScreen> {
@@ -112,6 +114,15 @@ class _ShellScreenState extends State<ShellScreen> {
     if (stood && _engaged == (business, false)) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
+
+    final reader = widget.auth.user;
+    if (reader == null || reader.fromOutside) return;
+    widget.filters.setCanCombine(reader.can('reports.view_combined'));
+    // A company that was taken away is chosen no longer, and one that was given can be.
+    final held = {for (final company in reader.companies) company.id};
+    if (held.isNotEmpty && !setEquals(held, {for (final one in widget.filters.available) one.id})) {
+      widget.filters.setAvailable(reader.companies, landing: reader.selectedCompanyIds);
+    }
   }
 
   @override
@@ -144,6 +155,8 @@ class _ShellScreenState extends State<ShellScreen> {
       } catch (_) {
         // Left empty on purpose, for the reason in the docblock.
       }
+      // What is held for named companies only depends on which are chosen.
+      await widget.auth.choseCompanies();
     }());
   }
 
@@ -241,13 +254,7 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 
   /// The first page of the legal center that is this reader's, which is where its one entry leads.
-  LegalModule? get _center {
-    final user = widget.auth.user;
-
-    return user == null || user.fromOutside
-        ? null
-        : wayIntoTheCenter(user.canSomewhere, off: user.partsOff);
-  }
+  LegalModule? get _center => widget.auth.fromOutside ? null : wayIntoTheCenter(widget.auth.user);
 
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
@@ -261,25 +268,25 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.space_dashboard_outlined,
             'nav.dashboards',
-            'dashboard.view',
+            'dashboards',
             () => DashboardsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.query_stats_rounded,
             'nav.statistics',
-            'dashboard.view',
+            'statistics',
             () => StatisticsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.insights_outlined,
             'nav.explorer',
-            'dashboard.view',
+            'explorer',
             () => ExplorerScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.trending_up_rounded,
             'nav.outlook',
-            'dashboard.view',
+            'outlook',
             () => OutlookScreen(auth: widget.auth, filters: widget.filters),
           ),
           // Recurring revenue sits with the overview screens, as it does on the web, and
@@ -287,32 +294,32 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.autorenew_rounded,
             'nav.subscriptions',
-            'sales.view',
+            'subscriptions',
             () => SubscriptionsScreen(auth: widget.auth, filters: widget.filters),
           ),
           // Beside the finances of one company, as on the web, where finance itself is a tab here.
           (
             Icons.account_tree_outlined,
             'nav.consolidation',
-            'finance.view_consolidation',
+            'consolidation',
             () => GroupsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.flag_outlined,
             'nav.insights',
-            'dashboard.view',
+            'insights',
             () => InsightsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.bookmark_border_rounded,
             'nav.decisions',
-            'dashboard.view',
+            'decisions',
             () => DecisionsScreen(auth: widget.auth),
           ),
           (
             Icons.adjust_rounded,
             'nav.targets',
-            'targets.view',
+            'targets',
             () => TargetsScreen(auth: widget.auth, filters: widget.filters),
           ),
         ],
@@ -326,7 +333,7 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.balance_rounded,
             'nav.legal',
-            'legal.view',
+            'legal.overview',
             () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
           ),
         ],
@@ -340,31 +347,31 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.account_balance_wallet_rounded,
             'nav.cashFlow',
-            'finance.view',
+            'cash-flow',
             () => CashFlowScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.account_balance_wallet_rounded,
             'nav.budgets',
-            'targets.view',
+            'budgets',
             () => BudgetsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.alt_route_rounded,
             'nav.whatIf',
-            'finance.view',
+            'what-if',
             () => WhatIfScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.inventory_rounded,
             'nav.reorder',
-            'inventory.view',
+            'reorder',
             () => ReorderScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.donut_large_rounded,
             'nav.abc',
-            'dashboard.view',
+            'abc',
             () => ConcentrationScreen(auth: widget.auth, filters: widget.filters),
           ),
         ],
@@ -375,43 +382,43 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.receipt_long_outlined,
             'nav.orders',
-            'sales.view',
+            'orders',
             () => OrdersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.people_alt_outlined,
             'nav.customers',
-            'sales.view_customers',
+            'customers',
             () => CustomersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.shopping_cart_outlined,
             'nav.purchases',
-            'purchases.view',
+            'purchase-orders',
             () => PurchaseOrdersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.local_shipping_outlined,
             'nav.suppliers',
-            'purchases.view',
+            'suppliers',
             () => SuppliersScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.request_quote_outlined,
             'nav.invoices',
-            'finance.view',
+            'invoices',
             () => InvoicesScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.account_balance_wallet_outlined,
             'nav.payments',
-            'finance.view',
+            'payments',
             () => PaymentsScreen(auth: widget.auth),
           ),
           (
             Icons.inventory_2_outlined,
             'nav.products',
-            'products.view',
+            'products',
             () => ProductsScreen(auth: widget.auth, filters: widget.filters),
           ),
           // Beside products, because that is what a brand is a grouping of. The web keeps it
@@ -420,13 +427,13 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.label_outline_rounded,
             'nav.brands',
-            'products.manage_brands',
+            'admin.brands',
             () => BrandsScreen(auth: widget.auth),
           ),
           (
             Icons.warehouse_outlined,
             'nav.stock',
-            'inventory.view',
+            'stock',
             // With no filters the screen draws no company label and, worse, sends no
             // company narrowing at all — so narrowing the sheet to one company still
             // showed every company's shelves. Both halves of note 2's first complaint.
@@ -435,7 +442,7 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.local_shipping_rounded,
             'nav.deliveries',
-            'inventory.view',
+            'deliveries',
             () => DeliveriesScreen(auth: widget.auth),
           ),
         ],
@@ -448,7 +455,7 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.auto_awesome_outlined,
             'nav.assistant',
-            'ai.use',
+            'assistant',
             () => AssistantScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
@@ -460,38 +467,36 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.summarize_outlined,
             'nav.reports',
-            // What the server gates the reports catalogue on. Offered on `dashboard.view`
-            // the entry appeared for readers who met a 403 the moment they opened it.
-            'reports.view',
+            'reports',
             () => ReportsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.folder_zip_outlined,
             'nav.exports',
-            'reports.export',
+            'exports',
             () => ExportsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.notifications_none_rounded,
             'nav.notifications',
-            null,
+            'notifications',
             () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.functions_rounded,
             'nav.definitions',
-            null,
+            'definitions',
             () => DefinitionsScreen(auth: widget.auth),
           ),
           // Beside "how figures work", because this is the other half of that question: what
           // in the mirror would make one of those figures wrong, and which figures. §46 names
           // Data Quality in its improve list, and the web-only exception it grants is for
           // sensitive administration — reading the findings writes nothing, starts nothing,
-          // and contacts Odoo not at all. Gated on what the server gates the endpoint on.
+          // and contacts Odoo not at all.
           (
             Icons.rule_rounded,
             'nav.dataQuality',
-            'admin.view_sync_health',
+            'admin.dataQuality',
             () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
           ),
           // How the reading of each Odoo account goes, and whether what is kept here says the same
@@ -499,13 +504,13 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.sync_rounded,
             'nav.synchronisation',
-            'admin.view_sync_health',
+            'admin.sync',
             () => AccountSyncScreen(auth: widget.auth),
           ),
           (
             Icons.compare_arrows_rounded,
             'reconciliation.title',
-            'admin.view_sync_health',
+            'admin.reconciliation',
             () => ComparisonScreen(auth: widget.auth),
           ),
           // Beside Data Quality, because it answers the question one layer further back: not
@@ -514,13 +519,12 @@ class _ShellScreenState extends State<ShellScreen> {
           // the rest of the administration lives; this entry exists because an expiring key
           // is time-bound and three taps is the wrong distance for it.
           //
-          // Gated on both permissions the screen itself is gated on. The screen reads and
-          // writes nothing — it cannot even reach the owner's Odoo server — so it is not the
+          // The screen reads and writes nothing — it cannot even reach the owner's Odoo server — so it is not the
           // sensitive administration §46 keeps off the handset.
           (
             Icons.hub_outlined,
             'nav.odooAccounts',
-            'admin.manage_odoo',
+            'admin.odoo',
             () => OdooAccountsScreen(auth: widget.auth),
           ),
 
@@ -538,13 +542,13 @@ class _ShellScreenState extends State<ShellScreen> {
           (
             Icons.error_outline_rounded,
             'nav.errors',
-            'admin.view_errors',
+            'admin.errors',
             () => ErrorsScreen(auth: widget.auth),
           ),
           (
             Icons.settings_outlined,
             'app.settings',
-            null,
+            'settings',
             () => SettingsScreen(auth: widget.auth, settings: widget.settings),
           ),
         ],
@@ -565,13 +569,13 @@ class _ShellScreenState extends State<ShellScreen> {
   /// The legal center is one entry for whoever may open any page of it. It leads to the first of those
   /// that is theirs, which for whoever may read the center is its overview, as the row says.
   _Entry? _leadsTo(_Entry entry) {
-    final (icon, key, permission, _) = entry;
-    if (key != 'nav.legal') return _allowed(permission) ? entry : null;
+    final (icon, key, page, _) = entry;
+    if (key != 'nav.legal') return page == null || _isOpen(page) ? entry : null;
 
     return switch (_center) {
       null => null,
       LegalModule.overview => entry,
-      final center => (icon, key, null, () => center.screen(widget.auth, widget.filters)),
+      final center => (icon, key, center.page, () => center.screen(widget.auth, widget.filters)),
     };
   }
 
@@ -582,40 +586,23 @@ class _ShellScreenState extends State<ShellScreen> {
       (
         Icons.notifications_none_rounded,
         'nav.notifications',
-        null,
+        'notifications',
         () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
       ),
       (
         Icons.settings_outlined,
         'app.settings',
-        null,
+        'settings',
         () => SettingsScreen(auth: widget.auth, settings: widget.settings),
       ),
     ],
   );
 
-  /// Two gates for an administration page, not one. `routes/api.php` wraps the whole
-  /// `/admin` prefix in `permission:admin.view` and then puts the page's own key on the
-  /// route inside it — its own comment says so — and this table stated only the second. A
-  /// Manager holds `admin.view_sync_health` without `admin.view`, so Data Quality was
-  /// offered to them and answered 403 the moment they opened it, with nothing on screen to
-  /// say whether the page was broken or simply not theirs. Derived from the prefix once
-  /// here rather than repeated on every admin row, so a new admin destination inherits it.
-  bool _allowed(String? permission) {
-    if (permission == null) return true;
+  bool _isOpen(String page) => widget.auth.user?.opens(page) ?? false;
 
-    final user = widget.auth.user;
-    // What an engagement opens to an adviser is opened in the pages of the legal center alone: the
-    // figures it lets them read there do not make this app's own finance page theirs.
-    if (user == null || user.fromOutside) return false;
-    // Brands are named after products and kept under `/admin` all the same.
-    if ((permission.startsWith('admin.') || permission == 'products.manage_brands') &&
-        !user.can(_adminSection)) {
-      return false;
-    }
-
-    return user.can(permission);
-  }
+  /// A page of the menu, for as long as it is this reader's.
+  Widget _own(String? id, Widget page) =>
+      id == null ? page : OwnPage(auth: widget.auth, page: id, child: page);
 
   /// The page the app opens on, or nothing where one of the other tabs is that page.
   ///
@@ -627,16 +614,16 @@ class _ShellScreenState extends State<ShellScreen> {
     if (widget.auth.fromOutside) {
       return PortalScreen(auth: widget.auth, filters: widget.filters);
     }
-    if (!_allowed('dashboard.view')) {
+    if (!_isOpen('dashboard')) {
       if (_center == LegalModule.overview) {
         return LegalModule.overview.screen(widget.auth, widget.filters);
       }
-      if (const ['sales.view', 'finance.view', 'inventory.view'].any(_allowed)) return null;
+      if (const ['sales', 'finance', 'inventory'].any(_isOpen)) return null;
 
       for (final (_, entries) in _menu()) {
-        for (final (_, key, permission, page) in entries) {
+        for (final (_, _, id, page) in entries) {
           // What everybody may open is nowhere to start.
-          if (permission != null || key == 'nav.legal') return page();
+          if (id != null && !_ofEverybody.contains(id)) return page();
         }
       }
     }
@@ -673,7 +660,7 @@ class _ShellScreenState extends State<ShellScreen> {
                         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ),
-                for (final (icon, labelKey, _, builder) in entries)
+                for (final (icon, labelKey, id, builder) in entries)
                   ListTile(
                     // Tighter than a default list row. More than thirty destinations at 71 points
                     // apiece is eight on a phone screen and a scroll for the rest; at 56 it
@@ -697,7 +684,7 @@ class _ShellScreenState extends State<ShellScreen> {
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       Navigator.of(this.context)
-                          .push(MaterialPageRoute<void>(builder: (_) => builder()));
+                          .push(MaterialPageRoute<void>(builder: (_) => _own(id, builder())));
                     },
                   ),
               ],
@@ -740,15 +727,15 @@ class _ShellScreenState extends State<ShellScreen> {
           setState(() => _tab = name);
         }),
       for (final (group, entries) in menu)
-        for (final (_, key, _, page) in entries)
-          if (key != 'nav.search') called(key, group, to(page)),
+        for (final (_, key, id, page) in entries)
+          if (key != 'nav.search') called(key, group, to(() => _own(id, page()))),
       for (final (_, name, _, page) in administrationPages(widget.auth))
         if (!inTheMenu.contains(strings(name))) called(name, 'settings.administration', to(page)),
     ];
   }
 
-  /// The permission that reaches the administration section at all, whatever is inside it.
-  static const String _adminSection = 'admin.view';
+  /// The pages of every account, whatever their role.
+  static const _ofEverybody = {'notifications', 'definitions', 'settings'};
 
   /// How much larger than normal the reader has asked their text to be.
   static double _textScale(BuildContext context) => MediaQuery.textScalerOf(context).scale(12) / 12;
@@ -764,7 +751,7 @@ class _ShellScreenState extends State<ShellScreen> {
           const Icon(Icons.space_dashboard_outlined),
           const Icon(Icons.space_dashboard_rounded),
         ),
-      if (_allowed('sales.view'))
+      if (_isOpen('sales'))
         (
           'nav.sales',
           SalesScreen(auth: widget.auth, filters: widget.filters),
@@ -773,14 +760,14 @@ class _ShellScreenState extends State<ShellScreen> {
           const UprightIcon(Icons.trending_up_outlined),
           const UprightIcon(Icons.trending_up_rounded),
         ),
-      if (_allowed('finance.view'))
+      if (_isOpen('finance'))
         (
           'nav.finance',
           FinanceScreen(auth: widget.auth, filters: widget.filters),
           const Icon(Icons.account_balance_outlined),
           const Icon(Icons.account_balance_rounded),
         ),
-      if (_allowed('inventory.view'))
+      if (_isOpen('inventory'))
         (
           'nav.inventory',
           InventoryScreen(auth: widget.auth, filters: widget.filters),

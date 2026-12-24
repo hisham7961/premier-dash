@@ -74,7 +74,9 @@ class _RisksScreenState extends State<RisksScreen> {
           AsyncSection<(Json, _Cost?)>(
             load: () => bothOf(
               risksOf(desk).list({...subject.view, ..._asked(const {}, _any)}),
-              desk.every ? Future.value() : _costOf(desk, _any, subject.view),
+              desk.every || !desk.opensWhole('risk_picture')
+                  ? Future.value()
+                  : _costOf(desk, _any, subject.view),
             ),
             panel: true,
             rows: 4,
@@ -87,7 +89,10 @@ class _RisksScreenState extends State<RisksScreen> {
               only: widget.only,
             ),
           ),
-          if (can('legal.view_financial_exposure') && !desk.every) RiskForecast(risksOf(desk)),
+          if (can('legal.view_financial_exposure') &&
+              !desk.every &&
+              desk.opensWhole('risk_picture'))
+            RiskForecast(risksOf(desk)),
         ];
       },
     );
@@ -290,7 +295,8 @@ class _RegisterState extends State<_Register> with Acts {
               panel: true,
               builder: (context, read) => _cost(read),
             )
-        else ...[
+        // An adviser who was not given all of them together reads the ones that were assigned.
+        else if (widget.desk.every) ...[
           if (_found == _any)
             _each(widget.first)
           else
@@ -661,7 +667,13 @@ class _RowsState extends State<_Rows> {
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
         child: StateBlock(
           state: LoadState.empty,
-          body: strings(widget.narrowed ? 'legal.risk.noneMatch' : 'legal.risk.noneRecorded'),
+          body: strings(
+            widget.narrowed
+                ? 'legal.risk.noneMatch'
+                : widget.desk.fromOutside
+                ? 'legal.portal.assigned.none'
+                : 'legal.risk.noneRecorded',
+          ),
         ),
       );
     }

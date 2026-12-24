@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Concerns;
 
+use App\Models\Scopes\AdviserScope;
 use App\Models\Scopes\LegalEntityScope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -41,6 +42,8 @@ trait LegalEntityScoped
     public static function bootLegalEntityScoped(): void
     {
         static::addGlobalScope(new LegalEntityScope);
+        // Beside it and on every one of them: which records of the entity somebody from outside was given.
+        static::addGlobalScope(new AdviserScope);
     }
 
     /**

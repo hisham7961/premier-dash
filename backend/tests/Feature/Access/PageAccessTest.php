@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Access;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AuthorityMark;
 use App\Domain\Access\Permissions;
+use App\Domain\Navigation\Page;
 use App\Domain\Navigation\PageRegistry;
 use App\Http\Support\NoticeRows;
+use App\Models\AdviserAssignment;
 use App\Models\Notification;
 use App\Models\Permission;
 use App\Models\User;
@@ -130,27 +133,41 @@ final class PageAccessTest extends TestCase
         self::assertArrayNotHasKey('legal.taxRegistrations', $pages);
     }
 
-    public function test_an_adviser_has_their_own_pages_and_those_of_what_they_are_engaged_for(): void
+    public function test_an_adviser_has_their_own_pages_and_those_they_were_given_under_what_they_are_engaged_for(): void
     {
         [$one, $other] = [$this->entityOf(null), $this->entityOf(null)];
         $adviser = $this->adviserFromOutside();
         $this->engage($adviser, $one, ['areas' => ['obligations']]);
-        $this->engage($adviser, $other, ['areas' => ['obligations', 'tax']]);
+        $this->assign($this->engage($adviser, $other, ['areas' => ['obligations', 'tax']]), AdviserAssignment::REGISTER, 'tax_position');
         $this->engage($adviser, $this->entityOf(null), ['areas' => ['cases'], 'expires_at' => now()->subDay()]);
 
         $user = $this->me($adviser)->assertOk()->json('user');
 
         self::assertSame(['state' => 'open'], $user['pages']['legal.portal']);
-        self::assertEqualsCanonicalizing([$one->id, $other->id], $user['pages']['legal.status']['entities']);
+        // A list of records comes with its area; a page about the whole entity with its name.
+        self::assertEqualsCanonicalizing([$one->id, $other->id], $user['pages']['legal.calendar']['entities']);
         self::assertSame([$other->id], $user['pages']['legal.taxPosition']['entities']);
 
-        foreach (['legal.risks', 'legal.overview', 'dashboard', 'sales', 'definitions'] as $closed) {
+        foreach (['legal.status', 'legal.thresholds', 'legal.risks', 'legal.overview', 'dashboard', 'sales', 'definitions'] as $closed) {
             self::assertArrayNotHasKey($closed, $user['pages']);
         }
 
         $of = collect($user['engagements'])->keyBy('entity.id');
-        self::assertContains('legal.taxPosition', $of[$other->id]['pages']['tax']);
-        self::assertSame(['obligations'], array_keys($of[$one->id]['pages']));
+        self::assertContains('legal.taxPosition', $of[$other->id]['open_pages']['tax']);
+        self::assertSame(['obligations'], array_keys($of[$one->id]['open_pages']));
+        self::assertSame(['legal.status'], $of[$one->id]['closed_pages']);
+    }
+
+    public function test_a_page_about_a_whole_entity_is_given_under_a_name_that_exists_in_its_area(): void
+    {
+        $named = array_filter(PageRegistry::all(), static fn (Page $page): bool => $page->givenAs !== null);
+
+        foreach ($named as $id => $page) {
+            self::assertSame($page->engagedFor, AdviserAssignments::areaOfRegister((string) $page->givenAs), $id);
+        }
+
+        // The picture of all risks is a figure on the list of them, and no page of its own.
+        self::assertEqualsCanonicalizing(array_values(array_diff(array_keys(AdviserAssignments::REGISTERS), ['risk_picture'])), array_values(array_unique(array_column(PageRegistry::written(), 'given_as'))));
     }
 
     public function test_somebody_who_follows_an_address_to_a_closed_page_is_told_what_it_needs_and_whom_to_ask(): void

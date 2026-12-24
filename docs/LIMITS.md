@@ -198,7 +198,6 @@ They grow. The first two are the ones to watch in a backup.
 | Length of a question | 4,000 characters | `Conversations::MAX_QUESTION` | Refused with 422 |
 | Time for one answer | 90 seconds | `premier.ai.answer_deadline_seconds`, `AI_ANSWER_DEADLINE_SECONDS` | It says that it took too long and asks for a narrower question. Nothing is answered from part of a reading |
 | Longest answer a model is asked for | 3,000 tokens | `premier.ai.answer_max_tokens`, `AI_ANSWER_MAX_TOKENS` | It is shown and says that it was cut short |
-| Answers kept before whom they name was written down with them | not handed to a model again while names are withheld | `Conversations::context` | The reader keeps them; a question that builds on one is best asked again in full |
 | Turns with the model in one answer | 6 | `Answerer::MAX_TURNS` | It says that it reached no answer |
 | Look-ups in the figures and records in one answer | 12 | `ToolRegistry::CALL_CEILING` | Further ones are refused to the model |
 | Legal entities in one answer | 8 | `LegalGround::MOST_ENTITIES` | The answer says how many were left out |
@@ -229,6 +228,9 @@ What may be spent is a budget the owner sets on its page. It is checked before e
 holds for all turns of one question together. A question that does not fit is refused, and one that no longer
 fits halfway shows what was read by then and says why it stopped. A call that had left counts, whether or not
 an answer came back. A routing profile can also say what one request may cost at most.
+
+An answer kept before whom it names was written down beside it is not handed to a model again while names are
+withheld. The reader keeps it; a question that builds on such an answer is best asked again in full.
 
 ## 9. The legal centre
 

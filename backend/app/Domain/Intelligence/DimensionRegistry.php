@@ -225,6 +225,7 @@ final class DimensionRegistry
                     FactSource::RETURNED_GOODS => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::OPERATING_EXPENSE_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                     FactSource::INCOME_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
+                    FactSource::RESULT_LINES => ['key' => 'f.company_id', 'label' => 'dim_company.name', 'joins' => [['alias' => 'dim_company', 'sql' => 'left join companies as dim_company on dim_company.id = f.company_id']]],
                 ],
             ),
             /*
@@ -253,6 +254,7 @@ final class DimensionRegistry
                     FactSource::RETURNED_GOODS => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
                     FactSource::OPERATING_EXPENSE_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
                     FactSource::INCOME_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
+                    FactSource::RESULT_LINES => ['key' => 'f.odoo_connection_id', 'label' => 'dim_connection.name', 'joins' => [['alias' => 'dim_connection', 'sql' => 'left join odoo_connections as dim_connection on dim_connection.id = f.odoo_connection_id']]],
                 ],
             ),
             new DimensionDefinition(

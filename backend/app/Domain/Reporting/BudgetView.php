@@ -65,6 +65,7 @@ final class BudgetView
         ['key' => 'year_forecast_variance', 'type' => ValueType::MONEY, 'en' => 'Year-end against plan (estimate)', 'ar' => 'نهاية العام مقابل الخطة (تقدير)'],
 
         ['key' => 'notes', 'type' => 'text', 'en' => 'What could not be read', 'ar' => 'ما تعذّرت قراءته'],
+        ['key' => 'estimate', 'type' => 'text', 'en' => 'Why the actual is an estimate', 'ar' => 'لماذا الفعلي تقدير'],
     ];
 
     /**
@@ -132,6 +133,9 @@ final class BudgetView
                     'year_forecast_variance' => self::decimal($year['forecast_variance'] ?? null),
 
                     'notes' => self::whatIsMissing($period, $year, $arabic),
+                    'estimate' => $period['actual'] instanceof Metric && $period['actual']->isEstimated()
+                        ? $period['actual']->basisIn($arabic ? 'ar' : 'en')
+                        : null,
                 ];
 
                 yield array_map(

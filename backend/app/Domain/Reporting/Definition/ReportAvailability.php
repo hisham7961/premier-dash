@@ -182,13 +182,14 @@ final class ReportAvailability
 
             /*
              * Posted expense lines, narrowed exactly as the expense fact source narrows them —
-             * `internal_group = expense` and not a cost-of-sales account. A business whose
+             * `internal_group = expense` and not a cost-of-sales account, one whose kind is not known
+             * among them, because the report has a figure for those. A business whose
              * accountant posts only sales has nothing for an expense report to show, and an
              * empty expense table reads as a company that spent nothing last quarter.
              */
             'expenses' => AccountingEntryLine::query()
                 ->where('move_state', 'posted')
-                ->operatingExpense()
+                ->expenseBesideCostOfSales()
                 ->exists(),
 
             // Not "does Odoo support subscriptions", which is a question about the installation

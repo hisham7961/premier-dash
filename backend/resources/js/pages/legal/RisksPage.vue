@@ -63,8 +63,10 @@ function window(key) {
 
 const inWindow = () => ({ ...view.value, from: foundFrom(found.value), to: today() });
 const askedOf = () => JSON.stringify([view.value, found.value]);
-const exposure = useEntityResource((entity, signal) => api.exposure(entity, inWindow(), signal), askedOf, { alone: true });
-const grid = useEntityResource((entity, signal) => api.grid(entity, { ...inWindow(), open: true }, signal), askedOf, { alone: true });
+/** All risks together are a page of their own to an adviser. Without it they read the ones they were given. */
+const together = computed(() => auth.opensWhole('risk_picture'));
+const exposure = useEntityResource(async (entity, signal) => (together.value ? api.exposure(entity, inWindow(), signal) : null), askedOf, { alone: true });
+const grid = useEntityResource(async (entity, signal) => (together.value ? api.grid(entity, { ...inWindow(), open: true }, signal) : null), askedOf, { alone: true });
 /** What is open in each company, whatever the register below is narrowed to. One company has its own figures for it. */
 const open = useEntityResource(async (entity, signal) => (entity === EVERY
     ? api.list(entity, { ...view.value, open: true, per_page: 1, ...(filters.value.found ? window(found.value) : {}) }, signal)
@@ -177,7 +179,7 @@ function recorded() {
       <EachCompany :meta="open.data.value?.meta" :address="register.address" :figures="each" />
       <p class="none">{{ t('legal.risk.oneByOne') }}</p>
     </ResourceState>
-    <ResourceState v-else :resource="exposure">
+    <ResourceState v-else-if="together" :resource="exposure">
       <div class="cost">
         <LeadFigure v-if="mayReadMoney" :label="t('legal.risk.potential')" :metric="money.potential">
           <ul class="scope figures">
@@ -208,7 +210,7 @@ function recorded() {
       </PageSection>
     </ResourceState>
 
-    <PageSection v-if="!every" :title="t('legal.risk.heat')">
+    <PageSection v-if="!every && together" :title="t('legal.risk.heat')">
       <ResourceState :resource="grid">
         <p v-if="cells.cells.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.risk.noneRecorded') }}</p>
         <RiskGrid v-else :grid="cells" @open="openCell" />
@@ -230,13 +232,13 @@ function recorded() {
         </template>
       </FilterBar>
       <ResourceState :resource="register.resource">
-        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : 'legal.risk.noneRecorded')" :retryable="false" />
+        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.risk.noneRecorded')" :retryable="false" />
         <RiskTable v-else :rows="rows" :every="every" />
         <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
       </ResourceState>
     </PageSection>
 
-    <PageSection v-if="mayReadMoney && !every" :title="t('legal.risk.forecast')"><PenaltyForecast /></PageSection>
+    <PageSection v-if="mayReadMoney && !every && together" :title="t('legal.risk.forecast')"><PenaltyForecast /></PageSection>
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 

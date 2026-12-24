@@ -67,7 +67,7 @@ class ProductMarketsScreen extends StatelessWidget {
         ),
         _Markets(product, auth: auth, filters: filters),
         _Parts(product, auth: auth, filters: filters),
-        if (auth.mayBeside('products.view'))
+        if (auth.opensPage('product'))
           WaysOn([
             (
               title: strings('legal.products.backToBooks'),

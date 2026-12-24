@@ -41,7 +41,12 @@ Future<LegalScreen> _advisers(
   tester,
   LegalModule.advisors,
   permissions: looksAfterAdvisers,
-  answers: {_people: advisers(people), _engaged: engagedHere(engaged), ...more},
+  answers: {
+    _people: advisers(people),
+    _engaged: engagedHere(engaged),
+    '$_engaged/4/assignments': assigned(),
+    ...more,
+  },
   locale: locale,
   textScale: textScale,
 );
@@ -242,6 +247,7 @@ void main() {
         id: 4,
       ),
       answers: {
+        '$_engaged/4/assignments': assigned(),
         '$_engaged/4': {
           'data': _given({
             'reviews': const <Json>[],
@@ -258,6 +264,81 @@ void main() {
     expect(page.lines, contains(en('legal.adviser.answer.title')));
     expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
+  });
+
+  Future<LegalScreen> theirPage(
+    WidgetTester tester,
+    List<Json> rows, {
+    Map<String, Object>? more,
+  }) => openLegalScreen(
+    tester,
+    LegalModule.advisors,
+    permissions: looksAfterAdvisers,
+    page: (auth, filters) => EngagementScreen(
+      desk: Desk(auth: auth, filters: filters, entity: _entity),
+      id: 4,
+    ),
+    answers: {
+      '$_engaged/4': {
+        'data': _given({
+          for (final list in const ['reviews', 'requests', 'notes', 'documents'])
+            list: const <Json>[],
+        }),
+        'meta': {'choices': choices, 'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.')},
+      },
+      '$_engaged/4/assignments': assigned(rows),
+      ...?more,
+    },
+  );
+
+  testWidgets(
+    'an engagement says what the adviser sees, and that it is nothing until it is given',
+    (tester) async {
+      var page = await theirPage(tester, const []);
+      expect(page.says(en('legal.adviser.assign.none')), isTrue);
+
+      page = await theirPage(tester, [
+        given(),
+        given({'id': 22, 'title': 'The lease', 'state': 'taken_back', 'ended_by': 'Huda Example'}),
+      ]);
+      expect(page.says('The bank asks for the renewed licence'), isTrue);
+      expect(page.says('To draft the reply.'), isTrue);
+      expect(page.says(en('legal.adviser.assign.toRead')), isTrue);
+      expect(page.says(en('legal.adviser.assign.overOne')), isTrue);
+    },
+  );
+
+  testWidgets('a record is given by its name, for a purpose, to read or to take away', (
+    tester,
+  ) async {
+    final page = await theirPage(
+      tester,
+      const [],
+      more: {
+        '$_engaged/4/assignable': {
+          'data': [
+            {'id': 12, 'title': 'The bank asks for the renewed licence', 'title_ar': null},
+          ],
+        },
+        'POST $_engaged/4/assignments': {'data': const <Json>[]},
+      },
+    );
+    await page.tap(en('legal.adviser.assign.act'));
+    // A letter is the only kind this engagement names, so it is chosen already.
+    expect(page.lines, isNot(contains('A case')));
+    expect(page.lines, isNot(contains(en('legal.adviser.assign.page'))));
+    await page.tap(en('legal.adviser.assign.which'));
+    await page.enter(en('app.search'), 'bank');
+    await page.tap('The bank asks for the renewed licence');
+    await page.enter(en('legal.adviser.assign.purpose'), 'To draft the reply.');
+    await page.tap(en('legal.adviser.assign.send'));
+
+    expect(page.sent('POST', '$_engaged/4/assignments'), {
+      'kind': 'letter',
+      'subject_ids': [12],
+      'purpose': 'To draft the reply.',
+      'copies': false,
+    });
   });
 
   testWidgets('an engagement with a company that is not on show opens all the same', (
@@ -302,6 +383,7 @@ void main() {
           ],
           'meta': {'registered': 1, 'planned': 0},
         },
+        '/legal/entities/2/engagements/8/assignments': assigned(),
         '/legal/entities/2/engagements/8': {
           'data': _given({
             'id': 8,
@@ -474,6 +556,7 @@ void main() {
         id: 4,
       ),
       answers: {
+        '$_engaged/4/assignments': assigned(),
         '$_engaged/4': {
           'data': _given({
             for (final part in ['reviews', 'requests', 'notes', 'documents']) part: const <Json>[],

@@ -13,6 +13,7 @@ use App\Models\AppSetting;
 use App\Models\CashFlowAssumption;
 use App\Models\Company;
 use App\Models\ConsolidationStructure;
+use App\Models\ExpenseKindClassification;
 use App\Models\Notification;
 use App\Models\Product;
 use App\Models\User;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConsolidatesAGroup;
+use Tests\Support\PostsExpensesOfUnknownKind;
 use Tests\TestCase;
 
 /**
@@ -33,6 +35,7 @@ use Tests\TestCase;
 final class DecisionWaitingTest extends TestCase
 {
     use ConsolidatesAGroup;
+    use PostsExpensesOfUnknownKind;
     use RefreshDatabase;
 
     /** What it takes to open the page and decide there, by what is decided. */
@@ -40,6 +43,7 @@ final class DecisionWaitingTest extends TestCase
         ApprovalOperation::PLANNED_CASH_APPROVE => [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_PLAN_CASH],
         ApprovalOperation::REORDER_APPROVE => [Permissions::DASHBOARD_VIEW, Permissions::INVENTORY_VIEW, Permissions::INVENTORY_DECIDE_REORDER],
         ApprovalOperation::TAX_SETTINGS_CHANGE => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_APPROVE_SETTINGS],
+        ApprovalOperation::EXPENSE_KIND_APPROVE => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_APPROVE_CLASSIFICATION],
         ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION],
     ];
 
@@ -217,6 +221,10 @@ final class DecisionWaitingTest extends TestCase
                 'currency_code' => 'KWD', 'active' => true, 'synced_at' => now(),
             ]), '/reorder?product='.$product->id],
             ApprovalOperation::TAX_SETTINGS_CHANGE => [$this->head, '/legal/tax'],
+            ApprovalOperation::EXPENSE_KIND_APPROVE => [ExpenseKindClassification::query()->create([
+                'company_id' => $this->head->id, 'accounting_account_id' => $this->account($this->head, 602, 'Services', null)->id, 'kind' => 'expense',
+                'valid_from' => '2026-04-01', 'reason' => 'Services bought in', 'proposed_by' => $by->id,
+            ]), '/finance/account-kinds'],
         };
 
         [, $problems] = app(ApprovalGate::class)->request(

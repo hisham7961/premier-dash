@@ -287,6 +287,12 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Work somebody could not open.** Work given out earlier stays with whoever has it. Where they may not
   open what it is about, its words are withheld from them, or it leaves their list where it is about a letter.
   Give it to somebody else.
+- **Expenses whose kind Odoo does not say.** It concerns Odoo 14 and 15 where a company made account types of its
+  own, and it changes figures. Such an expense no longer counts as an operating expense: it stands beside them with its
+  amount, and net profit is what it was. Operating expenses, the ratio of expenses to revenue and what a budget on
+  expenses has used are lower by it. The Data Quality Center says for each company how much it is. Give the accounts a
+  type in Odoo, or propose a kind under Finance, Expense accounts without a kind. That takes two people and two
+  new permissions, `finance.classify_accounts` and `finance.approve_classification`, which no role is given.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ### The invoice lines that have to be read again
@@ -413,8 +419,8 @@ role had it and on the person where the person differs from the role.
 - **One thing is wider than before.** A registration can be written in the tax settings and in the company's
   own file, and one permission now covers both. Whoever could change it in one of them can ask for a
   change in the other. Neither counts until it is approved.
-- **Advisers from outside** keep what their engagement opens. An engagement that names the tax pages or the
-  corporate file opens registrations, one that opens the accounts opens amounts of tax, and one that allows
+- **Advisers from outside** read what is assigned to them. An engagement that names the tax pages or the
+  corporate file lets registrations be assigned, one that opens the accounts opens amounts of tax, and one that allows
   copies allows files with tax in them where either of the two is open.
 
 ### Who decides, and who counts as a second person
@@ -482,8 +488,16 @@ higher than it was the day before.
 - **What is filled in.** The migration `2027_04_15_093000` reads from the invitations, the recoveries and the
   audit trail who let each adviser in. What a colleague says about an account is said by a person, so after the
   upgrade nobody has said it of any account yet.
+- **What an adviser sees is assigned record by record.** An engagement says which kinds may be assigned and
+  opens none of them. The migration `2027_05_08_090000` turns what every standing engagement had in hand into
+  assignments: the records of open questions and the papers that were handed over. Nothing else is carried
+  over, so until more is assigned an adviser finds their own pages, those records and nothing besides. Whoever
+  manages an engagement is given one task to say what its adviser is to see, on the page of the engagement.
+- **Totals are assigned by name.** The compliance score, the tax position, the thresholds, the picture of the
+  risks, the file of the company, its governance, the law in force and each report count over the whole
+  entity. Each is assigned by its own name, and is closed until it is.
 - **What an adviser is told.** Of a question put to them, of work given to them, of their own account and of
-  days in the parts their engagement opens, and of nothing else. Whether a matter is taken on is for the business
+  days in the records assigned to them, and of nothing else. Whether a matter is taken on is for the business
   to say, so what only an adviser had taken on waits for an answer again, and colleagues can be told of it once
   more.
 - **Questions put to an adviser whose engagement has ended** are handed on to the next one where it opens the

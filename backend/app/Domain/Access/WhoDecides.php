@@ -19,9 +19,9 @@ final class WhoDecides
     /**
      * By permission. There is nobody under one that only an owner holds.
      *
-     * @return array<string, list<array{id: int, name: string, source: string, companies: list<array{id: int, name: string|null}>}>>
+     * @return array<string, list<array{id: int, name: string, source: string, companies: list<array{id: int, name: string|null}>, other_companies: int}>>
      */
-    public static function today(): array
+    public static function today(User $reader): array
     {
         $holders = array_fill_keys(Permissions::givenByAnOwnerOnly(), []);
         $names = Company::query()->get(['id', 'name', 'display_name_override'])->keyBy('id');
@@ -42,11 +42,13 @@ final class WhoDecides
                 $companies = $source === null ? ($person->companyPermissions()[$permission] ?? []) : [];
 
                 if ($source !== null || $companies !== []) {
+                    $shown = CompanyContext::heldBy($reader, $companies);
                     $holders[$permission][] = [
                         'id' => (int) $person->id,
                         'name' => (string) $person->name,
                         'source' => $source ?? EffectivePermissions::FOR_COMPANIES,
-                        'companies' => array_map(static fn (int $id): array => ['id' => $id, 'name' => $names[$id]?->displayName()], $companies),
+                        'companies' => array_map(static fn (int $id): array => ['id' => $id, 'name' => $names[$id]?->displayName()], $shown),
+                        'other_companies' => count($companies) - count($shown),
                     ];
                 }
             }

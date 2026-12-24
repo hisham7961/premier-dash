@@ -6,9 +6,10 @@ ask again. The page gives it its regions.
 
 ## Adding a page
 
-1. **One row in `LegalModule`** (`legal_modules.dart`): its name, its group, the permissions it
-   costs, all three as they stand in the web's `LEGAL_MODULES`, and its arm in `screen`. That is
-   the navigation, the gate and the parity list at once. A page that stays at a desk is named in
+1. **One row in `LegalModule`** (`legal_modules.dart`): its name and its group, both as they
+   stand in the web's `LEGAL_MODULES`, the id of its page as the server names it, and its arm in
+   `screen`. That is the navigation and the parity list at once. Whose the page is the server says
+   with `/auth/me`, and the row asks for no permission. A page that stays at a desk is named in
    `legalWebOnly` with the reason instead.
 2. **One name in both tables** of `l10n/strings.dart`: `legal.modules.<name>`.
 3. **The screen**, a `StatelessWidget` that returns a `LegalPage`:

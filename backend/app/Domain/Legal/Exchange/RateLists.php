@@ -105,7 +105,9 @@ final readonly class RateLists
             ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
             ->where(static fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->with('requester:id,name')
-            ->orderBy('id')->get()->keyBy('subject_id');
+            ->orderBy('id')->get()
+            ->filter(fn (Approval $open): bool => $open->isPending() || $this->approvals->stillGivenBy($open))
+            ->keyBy('subject_id');
     }
 
     /**

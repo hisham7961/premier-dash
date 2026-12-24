@@ -136,4 +136,18 @@ final class LoginEmailNormalisationTest extends TestCase
             'a wrong-case known address must not be distinguishable from an unknown one',
         );
     }
+
+    /** The limit is counted before anything has looked at the shape of what was sent. */
+    #[Test]
+    public function a_list_where_a_name_or_a_challenge_belongs_is_refused_with_its_field_and_counted(): void
+    {
+        $this->postJson('/api/v1/auth/login', ['email' => ['x'], 'password' => 'x', 'device_name' => 'x'])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson('/api/v1/auth/login/two-factor', ['challenge_token' => ['x'], 'code' => '123456'])->assertUnprocessable()->assertJsonValidationErrors('challenge_token');
+
+        foreach (range(2, 5) as $again) {
+            $this->postJson('/api/v1/auth/login', ['email' => ['x']])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/v1/auth/login', ['email' => ['x']])->assertTooManyRequests();
+    }
 }

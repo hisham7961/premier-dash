@@ -20,9 +20,9 @@ const log = useResource((signal) => props.load(asked.value, signal));
 watch(asked, () => log.load(), { immediate: true });
 
 const rows = computed(() => log.data.value?.data ?? []);
-/** A page that was opened is named by the part of the center it is in, and a refusal by its reason. */
-const more = ({ area_label: area, why }) => {
-    const line = [area && inLocale(area, 'name', locale.value), why && t(`legal.adviser.log.why.${why}`, {}, '')].filter(Boolean).join(': ');
+/** A page that was opened is named by the part of the center it is in and by the record, and a refusal by its reason. */
+const more = ({ area_label: area, about, why }) => {
+    const line = [area && inLocale(area, 'name', locale.value), about && inLocale(about, 'name', locale.value), why && t(`legal.adviser.log.why.${why}`, {}, '')].filter(Boolean).join(': ');
 
     return line.charAt(0).toUpperCase() + line.slice(1);
 };

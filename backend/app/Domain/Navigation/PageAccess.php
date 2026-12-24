@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Navigation;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Permissions;
 use App\Models\User;
@@ -33,7 +34,7 @@ final readonly class PageAccess
     /** Theirs as well as everybody else's, whatever an adviser is engaged for. */
     private const OF_ANY_ACCOUNT = ['notifications', 'settings'];
 
-    public function __construct(private EngagementInForce $engagements) {}
+    public function __construct(private EngagementInForce $engagements, private AdviserAssignments $assignments) {}
 
     /**
      * What is held for named companies only is said with those companies, so that the answer stays true
@@ -149,7 +150,7 @@ final readonly class PageAccess
     }
 
     /**
-     * @param  array<string, list<int>>  $engaged
+     * @param  array<int, array{open_pages: array<string, list<string>>, closed_pages: list<string>}>  $engaged
      * @return array<string, mixed>|null
      */
     private static function asAdviser(Page $page, array $engaged): ?array
@@ -158,15 +159,15 @@ final readonly class PageAccess
             return $page->forAdvisers || in_array($page->id, self::OF_ANY_ACCOUNT, true) ? ['state' => self::OPEN] : null;
         }
 
-        $entities = $engaged[$page->engagedFor] ?? [];
+        $entities = array_keys(array_filter($engaged, static fn (array $one): bool => in_array($page->id, $one['open_pages'][$page->engagedFor] ?? [], true)));
 
         return $entities === [] ? null : ['state' => self::OPEN, 'entities' => $entities];
     }
 
     /**
-     * What somebody from outside is engaged for today, or null for everybody who works here.
+     * What the engagements of somebody from outside open today, or null for everybody who works here.
      *
-     * @return array<string, list<int>>|null legal entities by area
+     * @return array<int, array{open_pages: array<string, list<string>>, closed_pages: list<string>}>|null by legal entity
      */
     private function engaged(User $reader): ?array
     {
@@ -177,12 +178,10 @@ final readonly class PageAccess
         $engaged = [];
 
         foreach ($this->engagements->standing($reader) as $one) {
-            foreach ($one->areas ?? [] as $area) {
-                $engaged[$area][] = (int) $one->legal_entity_id;
-            }
+            $engaged[(int) $one->legal_entity_id] = PageRegistry::engagedFor($one->areas ?? [], $this->assignments->registers($reader, $one));
         }
 
-        return array_map(static fn (array $entities): array => array_values(array_unique($entities)), $engaged);
+        return $engaged;
     }
 
     /**

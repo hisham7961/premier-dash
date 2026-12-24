@@ -14,6 +14,7 @@ import { asWritten, saidIn } from '../lib/bilingual.js';
 import { formatList } from '../lib/format.js';
 import { IN_NO_TABLE } from '../lib/pages.js';
 import { useI18n } from '../i18n/index.js';
+import { isInTheirPart } from '../lib/outsider.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useResource } from '../composables/useResource.js';
 
@@ -42,8 +43,11 @@ watch(answer, async (now) => {
     if (auth.pageOf(page.value) !== null) router.replace(attempted.value);
 });
 
+/** For an adviser: a page of a kind they are engaged for, of which nothing was given to them. */
+const isTheirPart = computed(() => auth.isFromOutside && attempted.value !== null && isInTheirPart(auth.engagement, router.resolve(attempted.value).name));
+
 const why = computed(() => {
-    if (auth.isFromOutside) return t('legal.portal.notPartBody');
+    if (auth.isFromOutside) return t(isTheirPart.value ? 'legal.portal.assigned.askFor' : 'legal.portal.notPartBody');
     if (told.isLoading.value) return '';
 
     const { needs = [], ask = [], one_is_enough: oneIsEnough } = answer.value ?? {};
@@ -63,7 +67,7 @@ const why = computed(() => {
         <StateBlock
             page
             state="forbidden"
-            :title="t(auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
+            :title="t(isTheirPart ? 'legal.portal.assigned.none' : auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
             :body="why"
             :retryable="false"
         />

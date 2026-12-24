@@ -42,6 +42,7 @@ class TaxMattersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.taxRegistrations,
+    page: 'legal.taxMatters',
     title: Strings.of(context)('legal.taxRegister.tabs.matters'),
     auth: auth,
     filters: filters,
@@ -66,13 +67,13 @@ class TaxMattersScreen extends StatelessWidget {
 /// may not open, has none here.
 Widget? pageOfMatter(TaxDesk desk, Object? matter) {
   final TaxDesk(:auth, :filters) = desk;
-  // Behind one of the leading pages, and open to whoever may open that one.
-  Widget? behind(LegalModule module, [Widget Function()? page]) =>
-      auth.opens(module) ? page?.call() ?? module.screen(auth, filters) : null;
-  Widget? register(TaxRegister register) => behind(
-    LegalModule.taxLedger,
+  // One of the leading pages, or one behind it by its own id.
+  Widget? behind(LegalModule module, [(String, Widget Function())? page]) =>
+      auth.opensPage(page?.$1 ?? module.page) ? page?.$2() ?? module.screen(auth, filters) : null;
+  Widget? register(TaxRegister register) => behind(LegalModule.taxLedger, (
+    'legal.taxLedger.register',
     () => TaxRegisterScreen(auth: auth, filters: filters, register: register),
-  );
+  ));
 
   return switch (matter) {
     'vat' || 'gst' || 'sales_tax' => behind(LegalModule.taxPosition),
@@ -80,27 +81,27 @@ Widget? pageOfMatter(TaxDesk desk, Object? matter) {
     'digital_services' ||
     'customs' ||
     'payroll' => behind(LegalModule.otherTaxes),
-    'withholding' => behind(
-      LegalModule.otherTaxes,
+    'withholding' => behind(LegalModule.otherTaxes, (
+      'legal.withholding',
       () => TaxWithholdingScreen(auth: auth, filters: filters),
-    ),
-    'residency' || 'economic_nexus' => behind(
-      LegalModule.taxRegistrations,
+    )),
+    'residency' || 'economic_nexus' => behind(LegalModule.taxRegistrations, (
+      'legal.taxStanding',
       () => TaxStandingScreen(auth: auth, filters: filters),
-    ),
+    )),
     // Two that are read in another part of the center than the taxes.
-    'treaties' when desk.desk.opens('rules') => TreatiesScreen(auth: auth, filters: filters),
-    'permanent_establishment' when desk.desk.opens('corporate') => PresenceScreen(
-      auth: auth,
-      filters: filters,
-    ),
+    'treaties' when auth.opensPage(auth.fromOutside ? 'legal.rules' : 'legal.treaties') =>
+      TreatiesScreen(auth: auth, filters: filters),
+    'permanent_establishment'
+        when auth.opensPage(auth.fromOutside ? 'legal.entities' : 'legal.presence') =>
+      PresenceScreen(auth: auth, filters: filters),
     'registration_monitoring' => behind(LegalModule.thresholds),
     'filing' => behind(LegalModule.filings),
     'payments' || 'refunds' || 'penalties' => behind(LegalModule.taxLedger),
-    'optimization' when desk.mayReadModelled => behind(
-      LegalModule.taxPosition,
+    'optimization' => behind(LegalModule.taxPosition, (
+      'legal.taxAlternatives',
       () => TaxAlternativesScreen(auth: auth, filters: filters),
-    ),
+    )),
     'credits' => register(TaxRegister.credits),
     'losses' => register(TaxRegister.results),
     'provisions' => register(TaxRegister.provisions),

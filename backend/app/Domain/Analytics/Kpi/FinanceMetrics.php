@@ -11,9 +11,11 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -177,8 +179,8 @@ class FinanceMetrics
                 )
                 : Metric::missing(
                     Unavailable::ACCOUNTS_NOT_CLASSIFIED,
-                    'No entry of this period is known to be the cost of what was sold, and Odoo does not say what kind of expense some of the others are.',
-                    'لا يُعرف في هذه الفترة قيد لتكلفة ما بيع، ولا يقول أودو ما نوع المصروف في بعض القيود الأخرى.',
+                    'No entry of this period is known to be the cost of what was sold, and the kind of expense is not known for some of the others.',
+                    'لا يُعرف في هذه الفترة قيد لتكلفة ما بيع، وصنف المصروف غير معروف في بعض القيود الأخرى.',
                 );
         }
 
@@ -275,27 +277,45 @@ class FinanceMetrics
         }
 
         $percent = $grossMoney->amount
-            ->dividedBy($revenueMoney->amount, 6, RoundingMode::HalfUp)
             ->multipliedBy(100)
-            ->toScale(2, RoundingMode::HalfUp);
+            ->dividedBy($revenueMoney->amount, 2, RoundingMode::HalfUp);
 
         return Metric::ok($percent, ['unit' => 'percent'])->asSureAs($gross, $revenue);
     }
 
     /**
-     * Operating expenses: expense accounts other than cost of revenue.
+     * Operating expenses: the expenses known to be something else than the cost of what was sold.
      *
-     * COGS is excluded here so that revenue − COGS − expenses is a clean chain and no amount
-     * is subtracted twice. An expense whose kind Odoo does not say is counted here, so that none
-     * is left out of the chain, and {@see ExpenseBasis} says so.
+     * An expense whose kind neither Odoo nor anybody here has said is not among them. It is in
+     * {@see unclassifiedExpenses()} beside this, {@see ExpenseBasis} says how much that is, and
+     * {@see netProfit()} takes both off, so none is left out of the chain or subtracted twice.
      */
     public function operatingExpenses(MetricContext $context): Metric
     {
-        return $this->withKindsWeighed($context, $this->expensesPosted($context));
+        return $this->withKindsWeighed($context, $this->operatingPosted($context));
     }
 
-    /** Every expense but the cost of sales the ledger names as such. */
-    private function expensesPosted(MetricContext $context): Metric
+    /** The operating expenses whose kind is known. */
+    private function operatingPosted(MetricContext $context): Metric
+    {
+        return $this->expensesWhere($context, static fn (Builder $lines): Builder => $lines->operatingExpense());
+    }
+
+    /**
+     * The expenses whose kind is not known: Odoo does not say it, and nobody here has had it approved.
+     *
+     * A known amount of an unknown kind. It is as sure as the books are, and it is what the figures of a
+     * known kind are doubted by.
+     */
+    public function unclassifiedExpenses(MetricContext $context): Metric
+    {
+        $amount = $this->expensesWhere($context, static fn (Builder $lines): Builder => $lines->ofUnknownKind());
+
+        return $amount->isAvailable() ? $amount->withMeta([ExpenseBasis::UNKNOWN => $this->expensesOfUnknownKind($context)]) : $amount;
+    }
+
+    /** @param  Closure(Builder<AccountingEntryLine>): Builder<AccountingEntryLine>  $which */
+    private function expensesWhere(MetricContext $context, Closure $which): Metric
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_EXPENSES)) !== null) {
             return $guard;
@@ -305,34 +325,25 @@ class FinanceMetrics
             return $missing;
         }
 
-        return $this->summed(
-            $context,
-            WhatWasRead::LEDGER,
-            $this->ledgerQuery($context)->operatingExpense(),
-            'debit - credit',
-            'date',
-        );
+        return $this->summed($context, WhatWasRead::LEDGER, $which($this->ledgerQuery($context)), 'debit - credit', 'date');
     }
 
     /**
-     * Net profit = ledger revenue − cost of sales − operating expenses.
+     * Operating profit = known gross profit less known operating expenses.
      *
-     * An expense of unknown kind is subtracted once whichever of the two it is, so it does not make
-     * this figure an estimate as it does the two before it.
+     * What an expense of unknown kind would take off it is not known, only that it would take
+     * something, so it is doubted by the amount of them. Where there is no gross profit to state there
+     * is none to take the expenses off, and the reason is the same.
      */
-    public function netProfit(MetricContext $context): Metric
+    public function operatingProfit(MetricContext $context): Metric
     {
-        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
-            return $guard;
-        }
-
         $gross = $this->grossPosted($context);
 
         if (! $gross->isAvailable()) {
             return $gross;
         }
 
-        $expenses = $this->expensesPosted($context);
+        $expenses = $this->operatingPosted($context);
 
         if (! $expenses->isAvailable()) {
             return $expenses;
@@ -345,10 +356,82 @@ class FinanceMetrics
             return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
         }
 
-        return Metric::ok($grossMoney->minus($expenseMoney), [
+        return $this->withKindsWeighed($context, Metric::ok($grossMoney->minus($expenseMoney), [
             'gross_profit' => $grossMoney->toResponseString(),
             'operating_expenses' => $expenseMoney->toResponseString(),
-        ])->asSureAs($gross, $expenses);
+        ])->asSureAs($gross, $expenses));
+    }
+
+    /**
+     * Net profit = ledger revenue − every expense, whatever its kind.
+     *
+     * Whether a cost of sales is known decides what gross profit there is, not what is left at the
+     * end: a company that sells services posts none and has its result all the same, the one its
+     * balance sheet carries. An expense of unknown kind is subtracted once whichever it is, so it
+     * does not make this figure an estimate as it does the ones before it.
+     *
+     * Where goods were invoiced and none of their cost is in the books, the books are short of an
+     * expense, and the figure says so.
+     */
+    public function netProfit(MetricContext $context): Metric
+    {
+        if (($guard = $this->guard($context, Permissions::FINANCE_VIEW_PROFIT)) !== null) {
+            return $guard;
+        }
+
+        $revenue = $this->ledgerRevenue($context);
+
+        if (! $revenue->isAvailable()) {
+            return $revenue;
+        }
+
+        $cost = $this->costPosted($context);
+        $isCosted = $cost->isAvailable();
+
+        if (! $isCosted && ! in_array($cost->reason, [Unavailable::NO_COST_BASIS, Unavailable::ACCOUNTS_NOT_CLASSIFIED], true)) {
+            return $cost;
+        }
+
+        // All of them in one sum: what is of no known kind is taken off with the rest.
+        $expenses = $this->expensesWhere($context, static fn (Builder $lines): Builder => $lines->expenseBesideCostOfSales());
+
+        if (! $expenses->isAvailable()) {
+            return $expenses;
+        }
+
+        $unknown = $this->expensesOfUnknownKind($context) === 0 ? null : $this->unclassifiedExpenses($context)->money();
+        $revenueMoney = $revenue->money();
+        $costMoney = $isCosted ? $cost->money() : Money::zero($context->reportingCurrency);
+        $expenseMoney = $expenses->money();
+
+        if ($revenueMoney === null || $costMoney === null || $expenseMoney === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        $net = Metric::ok($revenueMoney->minus($costMoney)->minus($expenseMoney), [
+            ...($isCosted ? ['gross_profit' => $revenueMoney->minus($costMoney)->toResponseString()] : ['cost_of_sales_posted' => false]),
+            'operating_expenses' => ($unknown === null ? $expenseMoney : $expenseMoney->minus($unknown))->toResponseString(),
+            ...($unknown === null ? [] : [ExpenseBasis::AMOUNT => $unknown->toResponseString()]),
+        ])->asSureAs($revenue, $cost, $expenses);
+
+        return $isCosted || ! $this->goodsWereInvoiced($context) ? $net : $net->doubted(
+            'Goods were invoiced in this period and no entry is known to be their cost, so the result may be lower than this.',
+            'فُوترت بضائع في هذه الفترة ولا يُعرف قيد لتكلفتها، فقد تكون النتيجة أقل من هذا.',
+        );
+    }
+
+    /** Whether anything but services was sold in the period. A product of unknown type proves nothing. */
+    private function goodsWereInvoiced(MetricContext $context): bool
+    {
+        return InvoiceItem::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('company_id', $context->companyIds)
+            ->posted()
+            ->customerDocuments()
+            ->commercialLines()
+            ->whereBetween('invoice_date', [$context->range->startDate(), $context->range->endDate()])
+            ->whereHas('product', static fn (Builder $product): Builder => $product->where('product_type', '<>', 'service'))
+            ->exists();
     }
 
     /**
@@ -811,17 +894,22 @@ class FinanceMetrics
         );
     }
 
-    /** The same figure, doubted where some of the period's expenses are of unknown kind. */
+    /**
+     * The same figure, doubted where the kind of some of the period's expenses is not known, with what
+     * they come to for a reader who may see expenses.
+     */
     private function withKindsWeighed(MetricContext $context, Metric $figure): Metric
     {
-        return $figure->isAvailable()
-            ? ExpenseBasis::decide($figure, [ExpenseBasis::UNKNOWN => $this->expensesOfUnknownKind($context)])
-            : $figure;
+        $postings = $figure->isAvailable() ? $this->expensesOfUnknownKind($context) : 0;
+
+        return $postings === 0
+            ? $figure
+            : ExpenseBasis::beside($figure, $postings, $this->unclassifiedExpenses($context)->money());
     }
 
     /** Asked anew each time: an index holds these postings alone, and most books have none. */
     private function expensesOfUnknownKind(MetricContext $context): int
     {
-        return $this->ledgerQuery($context)->expense()->whereNull('account_type')->count();
+        return $this->ledgerQuery($context)->ofUnknownKind()->count();
     }
 }

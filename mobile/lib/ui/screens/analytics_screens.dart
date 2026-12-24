@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
+import '../../models/json.dart';
 import '../../models/metric.dart';
 import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
@@ -21,6 +22,8 @@ import '../widgets/primitives.dart';
 import '../widgets/ranking.dart';
 import '../widgets/standing.dart';
 import '../widgets/states.dart';
+import '../widgets/own_page.dart';
+import 'account_kinds_screen.dart';
 import 'customers_screen.dart';
 import 'assistant_screen.dart';
 import 'filter_sheet.dart';
@@ -183,15 +186,19 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
        * identically.
        */
       const SizedBox(height: 14),
-      RankingPanel(
-        auth: widget.auth,
-        filters: widget.filters,
-        dimensions: _groupings,
-        metrics: _rankable,
-        storageKey: 'premier.sales.ranking',
-      ),
-      const SizedBox(height: 14),
-      TradingCalendar(auth: widget.auth, filters: widget.filters),
+      if (widget.auth.user?.closedPart('sales', 'analysis') != null)
+        ClosedSection(auth: widget.auth, page: 'sales', part: 'analysis')
+      else ...[
+        RankingPanel(
+          auth: widget.auth,
+          filters: widget.filters,
+          dimensions: _groupings,
+          metrics: _rankable,
+          storageKey: 'premier.sales.ranking',
+        ),
+        const SizedBox(height: 14),
+        TradingCalendar(auth: widget.auth, filters: widget.filters),
+      ],
     ];
   }
 
@@ -248,6 +255,13 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
     final strings = Strings.of(context);
     final working = (data['working_capital'] as Map?)?.cast<String, dynamic>() ?? const {};
     final ageing = (working['receivables_ageing'] as Map?)?.cast<String, dynamic>() ?? const {};
+    // Nearly every company has no expense of a kind not known, and is shown no figure for it.
+    final unknown =
+        (num.tryParse(
+              '${mapOf(mapOf(data['profitability'])['unclassified_expenses'])['value'] ?? ''}',
+            ) ??
+            0) !=
+        0;
 
     return [
       for (final (key, titleKey) in const [
@@ -261,15 +275,27 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
             child: MetricGrid(
               children: [
                 for (final entry in (data[key] as Map).cast<String, dynamic>().entries)
-                  MetricTile(
-                    label: strings('kpi.${entry.key}'),
-                    metricKey: entry.key,
-                    metric: Metric.from(entry.value),
-                    dense: true,
-                  ),
+                  if (entry.key != 'unclassified_expenses' || unknown)
+                    MetricTile(
+                      label: strings('kpi.${entry.key}'),
+                      metricKey: entry.key,
+                      metric: Metric.from(entry.value),
+                      dense: true,
+                    ),
               ],
             ),
           ),
+          if (key == 'profitability' && unknown && widget.auth.opensPage('account-kinds'))
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => openPage<void>(
+                  context,
+                  AccountKindsScreen(auth: widget.auth, filters: widget.filters),
+                ),
+                child: Text(strings('accountKinds.give')),
+              ),
+            ),
           const SizedBox(height: 14),
         ],
       if (working.isNotEmpty)
@@ -308,10 +334,10 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
       // cannot: a customer can owe nothing today and still have taken sixty days over
       // every invoice they ever paid. It is not scoped to the period, so it loads itself
       // once rather than on every filter change.
-      if (widget.auth.user?.can('finance.view_receivables') ?? false) ...[
-        const SizedBox(height: 14),
-        _SlowPayers(auth: widget.auth, filters: widget.filters),
-      ],
+      const SizedBox(height: 14),
+      widget.auth.user?.closedPart('finance', 'latePayers') == null
+          ? _SlowPayers(auth: widget.auth, filters: widget.filters)
+          : ClosedSection(auth: widget.auth, page: 'finance', part: 'latePayers'),
       // The way in for whoever works with tax and has nothing to do in the compliance center.
       if (widget.auth.opens(LegalModule.tax)) ...[
         const SizedBox(height: 6),
@@ -417,12 +443,14 @@ class _SlowPayerRow extends StatelessWidget {
           });
 
     return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) =>
-              CustomerDetailScreen(auth: auth, filters: filters, id: payer.id, title: name),
-        ),
-      ),
+      onTap: auth.opensPage('customer')
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) =>
+                    CustomerDetailScreen(auth: auth, filters: filters, id: payer.id, title: name),
+              ),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Column(

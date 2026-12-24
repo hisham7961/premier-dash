@@ -20,6 +20,7 @@ import 'legal_advice.dart';
 import 'legal_company.dart' show companyOf, recordOf, sectionOf;
 import 'legal_papers.dart' show Reading, aroundPapers, paper, paperRow, papers, place;
 import 'legal_screen.dart';
+import 'reader_pages.dart';
 
 const _papers = '/legal/entities/1/documents';
 const _reports = '/legal/entities/1/compliance-reports';
@@ -208,7 +209,7 @@ void main() {
     tester,
   ) async {
     for (final module in LegalModule.values) {
-      if (module.engagedArea == 'documents') continue;
+      if (serverPages[module.page]!['engaged_for'] == 'documents') continue;
       final page = await openLegalScreen(
         tester,
         module,

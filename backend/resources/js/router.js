@@ -66,6 +66,8 @@ export const routes = [
         name: 'subscriptions',
         component: () => import('./pages/SubscriptionsPage.vue'),
     },
+    // The server links here (`RecordPage`), and so does the page that says how good the data is.
+    { path: '/finance/account-kinds', name: 'account-kinds', component: () => import('./pages/AccountKindsPage.vue') },
     { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue') },
     /*
      * Groups of companies whose books are added together. It is a workspace of its own beside the
@@ -664,6 +666,7 @@ export const routes = [
             { path: '/legal/portal/requests', name: 'legal.portal.requests', component: () => import('./pages/legal/PortalRequestsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.requests' } },
             { path: '/legal/portal/notes', name: 'legal.portal.notes', component: () => import('./pages/legal/PortalNotesPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.notes' } },
             { path: '/legal/portal/papers', name: 'legal.portal.papers', component: () => import('./pages/legal/PortalPapersPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.papers' } },
+            { path: '/legal/portal/rooms/:room(\\d+)', name: 'legal.portal.room', component: () => import('./pages/legal/PortalRoomPage.vue'), meta: { fromOutside: true, within: 'legal.portal', label: 'legal.trail.room' } },
             { path: '/legal/portal/reports', name: 'legal.portal.reports', component: () => import('./pages/legal/PortalReportsPage.vue'), meta: { fromOutside: true, ofAPart: true, label: 'legal.portal.tabs.reports' } },
             { path: '/legal/portal/log', name: 'legal.portal.log', component: () => import('./pages/legal/PortalLogPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.log' } },
             /*

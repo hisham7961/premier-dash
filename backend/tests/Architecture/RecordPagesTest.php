@@ -25,6 +25,7 @@ use App\Models\ConsolidationChart;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationStructure;
+use App\Models\ExpenseKindClassification;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalFormDefinition;
@@ -135,6 +136,7 @@ final class RecordPagesTest extends TestCase
         $group = RecordPage::PAGES[ConsolidationGroup::class].'1/';
         $on = [
             ApprovalOperation::PLANNED_CASH_APPROVE => RecordPage::LISTED_ON[CashFlowAssumption::class],
+            ApprovalOperation::EXPENSE_KIND_APPROVE => RecordPage::LISTED_ON[ExpenseKindClassification::class],
             ApprovalOperation::REORDER_APPROVE => (string) parse_url((string) RecordPage::about(self::standIn(Product::class)), PHP_URL_PATH),
             ...RequestedRecords::READ_ON,
             ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => $group.RecordPage::OF_A_GROUP[ConsolidationStructure::class].'/1',

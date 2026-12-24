@@ -53,22 +53,31 @@ final class PageRegistry
     }
 
     /**
-     * The pages that areas of an engagement open.
+     * The pages of the areas of an engagement: those that are open under it, and those about the whole
+     * entity that were not given by their name.
      *
      * @param  list<string>  $areas
-     * @return array<string, list<string>> ids by area
+     * @param  list<string>|null  $given  the names that were, or null while the engagement does not stand
+     * @return array{open_pages: array<string, list<string>>, closed_pages: list<string>} ids, by area where they open
      */
-    public static function engagedFor(array $areas): array
+    public static function engagedFor(array $areas, ?array $given): array
     {
-        $opened = array_fill_keys($areas, []);
+        $opens = array_fill_keys($areas, []);
+        $closed = [];
 
         foreach (self::all() as $id => $page) {
-            if (isset($opened[$page->engagedFor])) {
-                $opened[$page->engagedFor][] = $id;
+            if (! isset($opens[$page->engagedFor])) {
+                continue;
+            }
+
+            if ($given !== null && ($page->givenAs === null || in_array($page->givenAs, $given, true))) {
+                $opens[$page->engagedFor][] = $id;
+            } else {
+                $closed[] = $id;
             }
         }
 
-        return $opened;
+        return ['open_pages' => array_filter($opens), 'closed_pages' => $closed];
     }
 
     /**
@@ -86,6 +95,7 @@ final class PageRegistry
             'parts' => $page->parts,
             'capability' => $page->capability(),
             'engaged_for' => $page->engagedFor,
+            'given_as' => $page->givenAs,
             'for_advisers' => $page->forAdvisers,
         ], static fn (mixed $said): bool => ! in_array($said, [[], null, false], true)), self::all()));
     }

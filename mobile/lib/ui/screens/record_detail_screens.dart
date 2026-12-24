@@ -24,6 +24,7 @@ import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'legal/crossing_link.dart';
 import 'legal/product_markets_card.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 
@@ -158,46 +159,50 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final id = widget.id;
     final kind = widget.kind;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: ScreenTitle(widget.title),
-        actions: [
-          if (widget.filters != null && widget.askKind != null)
-            AskAboutButton(
-              auth: auth,
-              filters: widget.filters!,
-              subject: AskSubject(kind: widget.askKind!, id: '$id', label: widget.title),
-              compact: true,
-            ),
-          if (widget.filters != null && kind == RecordKind.product)
-            FilterButton(filters: widget.filters!),
-        ],
-      ),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _reload,
-        load: () => switch (kind) {
-          RecordKind.order => auth.records.order(id),
-          RecordKind.invoice => auth.records.invoice(id),
-          RecordKind.product => auth.records.product(id, widget.filters?.query),
-          RecordKind.payment => auth.records.payment(id),
-          RecordKind.delivery => auth.records.delivery(id),
-        },
-        builder: (context, data, state) {
-          if (data.isEmpty) {
-            return StateBlock(state: LoadState.empty, body: strings('state.empty'));
-          }
+    return OwnPage(
+      auth: widget.auth,
+      page: widget.kind.name,
+      child: Scaffold(
+        appBar: AppBar(
+          title: ScreenTitle(widget.title),
+          actions: [
+            if (widget.filters != null && widget.askKind != null)
+              AskAboutButton(
+                auth: auth,
+                filters: widget.filters!,
+                subject: AskSubject(kind: widget.askKind!, id: '$id', label: widget.title),
+                compact: true,
+              ),
+            if (widget.filters != null && kind == RecordKind.product)
+              FilterButton(filters: widget.filters!),
+          ],
+        ),
+        body: AsyncView<Map<String, dynamic>>(
+          key: _reload,
+          load: () => switch (kind) {
+            RecordKind.order => auth.records.order(id),
+            RecordKind.invoice => auth.records.invoice(id),
+            RecordKind.product => auth.records.product(id, widget.filters?.query),
+            RecordKind.payment => auth.records.payment(id),
+            RecordKind.delivery => auth.records.delivery(id),
+          },
+          builder: (context, data, state) {
+            if (data.isEmpty) {
+              return StateBlock(state: LoadState.empty, body: strings('state.empty'));
+            }
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-            children: switch (kind) {
-              RecordKind.order => _order(context, data),
-              RecordKind.invoice => _invoice(context, data),
-              RecordKind.product => _product(context, data),
-              RecordKind.payment => _payment(context, data),
-              RecordKind.delivery => _delivery(context, data),
-            },
-          );
-        },
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              children: switch (kind) {
+                RecordKind.order => _order(context, data),
+                RecordKind.invoice => _invoice(context, data),
+                RecordKind.product => _product(context, data),
+                RecordKind.payment => _payment(context, data),
+                RecordKind.delivery => _delivery(context, data),
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -317,7 +322,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         const SizedBox(height: 14),
         _ledgerItems(context, (data['ledger_items'] as Map).cast<String, dynamic>()),
       ],
-      if (widget.filters case final filters? when widget.auth.user?.can('legal.view') ?? false)
+      if (widget.filters case final filters?
+          when widget.auth.user?.opens('legal.crossing-document') ?? false)
         CrossingLink(auth: widget.auth, filters: filters, invoice: data),
     ];
   }
@@ -601,7 +607,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       ),
       // Whether it may be sold somewhere belongs beside how it sells. Only for those who can open
       // the file behind it.
-      if (widget.filters case final filters? when widget.auth.user?.can('legal.view') ?? false) ...[
+      if (widget.filters case final filters?
+          when widget.auth.user?.opens('legal.product') ?? false) ...[
         const SizedBox(height: 14),
         ProductMarketsCard(auth: widget.auth, filters: filters, product: widget.id),
       ],

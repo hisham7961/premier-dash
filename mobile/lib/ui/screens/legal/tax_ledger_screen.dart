@@ -110,7 +110,7 @@ class TaxLedgerScreen extends StatelessWidget {
               ),
             ],
           ),
-          if (desk.mayReadModelled)
+          if (desk.auth.opensPage('legal.taxLedger.register'))
             WaysOn([
               for (final register in TaxRegister.values)
                 (

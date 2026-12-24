@@ -5,8 +5,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/consolidation.dart';
+import '../../../models/reader_pages.dart';
 import '../../../state/app_state.dart';
-import '../legal/market_pieces.dart' show Rights;
 import 'entries_screen.dart';
 import 'group_pieces.dart';
 import 'group_screen.dart';
@@ -34,7 +34,7 @@ Widget groupPart(GroupDesk desk, GroupPart part, {String? list}) => switch (part
 /// no such address, or this reader may not open what is behind it.
 Widget? groupPageAt(Uri address, AuthController auth, FiltersController filters) {
   if (!'${address.path}/'.startsWith('$_root/')) return null;
-  if (!auth.may('finance.view_consolidation')) return null;
+  if (!auth.opensPage(pageAt(address.path) ?? 'consolidation')) return null;
 
   final parts = address.path.substring(_root.length).split('/').where((part) => part.isNotEmpty);
   final (names, numbers) = (parts.toList(), [for (final part in parts) int.tryParse(part)]);

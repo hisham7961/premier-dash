@@ -204,6 +204,8 @@ class KpiService
                     'gross_profit' => $this->finance->grossProfit($context),
                     'gross_margin_percent' => $this->finance->grossMarginPercent($context),
                     'operating_expenses' => $this->finance->operatingExpenses($context),
+                    'operating_profit' => $this->finance->operatingProfit($context),
+                    'unclassified_expenses' => $this->finance->unclassifiedExpenses($context),
                     'net_profit' => $this->finance->netProfit($context),
                 ],
                 'cash' => [

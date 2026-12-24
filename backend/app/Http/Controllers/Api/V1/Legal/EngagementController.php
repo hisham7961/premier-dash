@@ -332,7 +332,7 @@ final class EngagementController extends Controller
     /** What the adviser did for this entity, and what was done about their engagement. */
     public function activity(Request $request, LegalEntity $entity, int $engagement): JsonResponse
     {
-        return AdviserLog::page(AdviserActivity::of($this->of($entity, $engagement), $request->integer('per_page', 50)));
+        return AdviserLog::page(AdviserActivity::of($this->of($entity, $engagement), $request->integer('per_page', 50)), $request->user());
     }
 
     /** The engagement under this entity's address, or no answer at all. */

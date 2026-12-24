@@ -53,8 +53,7 @@ import 'user_form_screen.dart';
 /// Whether this reader may open user administration at all.
 ///
 /// Both keys, and in the order the routes nest them. See the library comment.
-bool canAdministerUsers(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.manage_users');
+bool canAdministerUsers(SessionUser? user) => user != null && user.opens('admin.users');
 
 class UsersScreen extends StatefulWidget {
   const UsersScreen({super.key, required this.auth});
@@ -333,9 +332,13 @@ class _UserRow extends StatelessWidget {
 
     final companies = user.impliesEveryCompany
         ? strings('users.everyCompany')
-        : user.companies.isEmpty
+        : user.companies.isEmpty && user.otherCompanies == 0
         ? strings('users.noCompanies')
-        : user.companies.map((c) => c.name).join('، ');
+        : [
+            for (final company in user.companies) company.name,
+            if (user.otherCompanies > 0)
+              strings.plural('permissions.otherCompanies', user.otherCompanies),
+          ].join('، ');
 
     return Opacity(
       // A deactivated account is drawn, and drawn as inactive. The alternative the web

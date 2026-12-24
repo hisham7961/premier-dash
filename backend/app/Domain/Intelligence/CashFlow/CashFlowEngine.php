@@ -204,6 +204,7 @@ final class CashFlowEngine
                 ],
                 'recurring_costs' => [
                     'in_window' => $recurring['total'],
+                    'of_unknown_kind' => $recurring['of_unknown_kind'],
                     'expected_before_the_as_of_date' => $recurring['expected_before_the_as_of_date'],
                     'irregular_series' => $recurring['irregular'],
                     'series' => $recurring['series'],
@@ -388,7 +389,7 @@ final class CashFlowEngine
 
             $out[$bucket] = Metric::ok(
                 ($moneyA ?? Money::zero($currency))->plus($moneyB ?? Money::zero($currency)),
-            );
+            )->asSureAs($a, $b);
         }
 
         return $out;
@@ -551,6 +552,19 @@ final class CashFlowEngine
                     .'الراتب المستحق داخل هذه المدة لا يظهر في البيان إلا إذا سُجِّلت له مطالبة '
                     .'فعلاً. ويلزم على الأقل '.RecurringCostReader::MIN_OCCURRENCES.' تكرارات '
                     .'بفاصل ثابت قبل وصف شيء بأنه متكرّر.',
+            ];
+        }
+
+        $untold = $recurring['of_unknown_kind'] ?? null;
+
+        if ($untold?->money() !== null && ! $untold->money()->isZero()) {
+            $warnings[] = [
+                'code' => 'recurring_costs_of_a_kind_not_known',
+                'figure' => $untold,
+                'en' => 'The kind of expense is not known for some of these recurring costs. They are counted, and what they come to '
+                    .'is stated by itself: one of them may be depreciation, which nobody pays.',
+                'ar' => 'صنف المصروف غير معروف في بعض هذه التكاليف المتكررة. وهي محسوبة هنا ومجموعها مذكور وحده: '
+                    .'فقد يكون منها إهلاك لا يدفعه أحد.',
             ];
         }
 
