@@ -1145,7 +1145,8 @@
    "a_fit_says_what_speaks_for_it_and_what_against_and_how_much_is_known",
    "a_find_is_opened_with_its_reasons_and_decided_about",
    "a weak lead is called one, and a fit that is not known is no nought",
-   "two sources that disagree both stand there with their day, and a copy is counted once"
+   "two sources that disagree both stand there with their day, and a copy is counted once",
+   "a_price_is_held_against_the_price_of_the_same_thing_and_of_as_much_of_it"
   ],
   "remaining": "Comparable units belong to rivals."
  },
@@ -1155,7 +1156,9 @@
   "tests": [
    "with_a_thin_profile_everything_is_a_lead_and_the_missing_facts_are_named",
    "without_a_public_word_nothing_is_asked",
-   "a weak lead is called one, and a fit that is not known is no nought"
+   "a weak lead is called one, and a fit that is not known is no nought",
+   "addresses_beyond_the_number_of_sites_are_not_read_and_the_plan_names_them",
+   "one_worker_at_a_time_takes_what_a_run_may_take_and_nobody_sends_a_second"
   ]
  },
  "S6.23": {
@@ -1199,7 +1202,8 @@
    "a_market_the_profile_leaves_out_is_not_looked_in",
    "something_is_left_out_with_a_reason_and_let_in_again",
    "the words are shown with where each is from, and leave only when somebody sends them",
-   "something is left out with a reason and let in again"
+   "something is left out with a reason and let in again",
+   "what_somebody_stops_while_a_step_is_on_its_way_stays_stopped"
   ]
  },
  "S7.5": {
@@ -1393,7 +1397,12 @@
    "what_was_public_when_it_was_planned_and_is_not_any_more_is_kept_back",
    "a_search_is_made_of_public_words_a_common_word_and_a_place_and_says_where_each_is_from",
    "opening_the_center_shows_what_was_found_and_neither_the_words_nor_a_button",
-   "the words are shown with where each is from, and leave only when somebody sends them"
+   "the words are shown with where each is from, and leave only when somebody sends them",
+   "what_everybody_says_goes_out",
+   "an_address_carries_nothing_out_that_words_may_not",
+   "what_the_company_keeps_to_itself_today_stays_here_before_the_profile_is_approved_again",
+   "a_market_that_is_planned_is_not_named_from_a_list_either",
+   "an_address_that_was_typed_is_asked_about_again_before_it_is_opened"
   ],
   "remaining": "Names of employees and the other sides of contracts in the compliance center are not known to the gate: whoever types such a name sends it."
  },
@@ -1447,7 +1456,9 @@
   "tests": [
    "what_cannot_be_seen_says_so_and_keeps_what_was_seen_last",
    "a_list_is_made_filled_changed_and_put_to_rest",
-   "what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it"
+   "what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it",
+   "a_price_that_cannot_be_seen_keeps_the_last_one_with_its_day_and_says_why",
+   "a_page_that_goes_after_a_day_it_did_not_answer_is_told_as_gone_and_once"
   ]
  },
  "S9.4": {
@@ -1482,7 +1493,8 @@
   "tests": [
    "two_sources_that_disagree_both_stand_there_and_a_copy_is_no_second_source",
    "a_market_that_one_source_names_is_a_weak_lead_until_a_second_one_does",
-   "two sources that disagree both stand there with their day, and a copy is counted once"
+   "two sources that disagree both stand there with their day, and a copy is counted once",
+   "two_hosts_of_one_house_and_two_sites_of_one_company_are_one_source"
   ]
  },
  "S9.8": {
@@ -1930,7 +1942,8 @@
    "a_list_is_made_filled_changed_and_put_to_rest",
    "a_followed_word_tells_a_new_page_once_it_was_read",
    "a_law_is_read_from_the_compliance_center_and_told_only_to_whoever_may_read_it_there",
-   "a list is made with everything the server asks for"
+   "a list is made with everything the server asks for",
+   "the_words_of_a_followed_search_are_read_by_whoever_may_see_the_sources_and_the_others_are_told_why_not"
   ]
  },
  "S27.2": {
@@ -1941,7 +1954,10 @@
    "a_price_that_is_gone_from_the_page_is_no_price_of_nought",
    "what_is_found_is_a_candidate_with_its_evidence_and_never_more_than_that",
    "suggestions stand apart from what is followed, and are taken up where they stand",
-   "what is followed stands with now beside before, both days, and its next visit"
+   "what is followed stands with now beside before, both days, and its next visit",
+   "a_price_in_another_currency_is_told_with_both_and_without_a_share",
+   "what_a_followed_word_named_waits_until_it_was_read_and_is_told_when_it_cannot_be",
+   "what_a_list_leaves_out_is_left_out_of_its_searches_and_below_that_site_too"
   ]
  },
  "S27.3": {

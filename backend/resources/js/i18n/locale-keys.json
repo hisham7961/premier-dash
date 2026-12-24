@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 19785,
-    "web_count": 17780,
+    "count": 19787,
+    "web_count": 17782,
     "handset_count": 13508,
     "keys": [
         "abc.bandCount",
@@ -18857,6 +18857,7 @@
         "strategy.look.plan.askedToday",
         "strategy.look.plan.begin",
         "strategy.look.plan.begun",
+        "strategy.look.plan.beyond",
         "strategy.look.plan.from",
         "strategy.look.plan.limits",
         "strategy.look.plan.problems",
@@ -18951,6 +18952,7 @@
         "strategy.look.value.references",
         "strategy.look.value.unclear",
         "strategy.look.value.until",
+        "strategy.look.value.waiting",
         "strategy.look.value.what",
         "strategy.look.watch.add",
         "strategy.look.watch.changeList",
