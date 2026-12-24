@@ -65,6 +65,7 @@ that are open are asked for again before anything is drawn.
 | `parts/said.dart` | `SaidLines`, `StandingChip`, `SeverityChip`, `ConfidenceNote`, `Freshness` (`stale` as the server sends it), `Coverage`; `RegionNotes` and `nothingHere` for what is withheld, old or empty; `pointsText`, `shareText`, `valueText` |
 | `parts/facts.dart` | `FactValue`: one fact in one place, or that it is not known and why |
 | `parts/statement.dart` | `StatementTile` over facts, `EvidenceList` over `{rows, withheld}`, `showEvidence` asks for it in a sheet, `GapsNote` |
+| `parts/asking.dart` | `actAsking`: an act told something first, sent once; `CenterReader`: what somebody may do and open; `LinkStart` |
 | `parts/listing.dart` | `CenterList`: a list that is searched, narrowed and read by page; `CenterTabs` |
 | `parts/record.dart` | `RecordSection`: one record, or that it is not here |
 | `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
