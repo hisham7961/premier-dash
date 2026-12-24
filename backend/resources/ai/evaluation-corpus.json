@@ -1,5 +1,5 @@
 {
-    "version": "d551844dd3bdb1aa",
+    "version": "96ec9cc6abca8323",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -18,7 +18,7 @@
         "legal",
         "strategy"
     ],
-    "count": 397,
+    "count": 399,
     "cases": [
         {
             "id": "metric-01",
@@ -5442,6 +5442,24 @@
             "ask": "هل اعترض أحد في لوحة القرارات على متجر الشمال؟",
             "task": "strategy_decisions",
             "tool": "strategy_decisions",
+            "arguments": []
+        },
+        {
+            "id": "strategy-27",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What did the last brief of this company say, and what could it not know?",
+            "task": "strategy_briefs",
+            "tool": "strategy_briefs",
+            "arguments": []
+        },
+        {
+            "id": "strategy-28",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ماذا قال الموجز الأخير لهذه الشركة؟",
+            "task": "strategy_briefs",
+            "tool": "strategy_briefs",
             "arguments": []
         },
         {
