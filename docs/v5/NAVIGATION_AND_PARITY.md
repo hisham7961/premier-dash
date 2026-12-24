@@ -209,7 +209,7 @@ Both are built from one code, and nothing in the center asks which of the two it
 | Going back | The gesture or button of the system | The swipe from the edge |
 
 A figure of a brief opens the page of finance with its companies and its days on both. No choice of companies is
-stored by that. What was said of a party that became another one, what somebody answered before a question was asked
+stored by that, and whoever may not bring those companies into view together is offered no such way. What was said of a party that became another one, what somebody answered before a question was asked
 again and the plans an incident led to are told on both.
 
 A notice that names a page of the center opens it on both, after the rights and the companies of the reader are

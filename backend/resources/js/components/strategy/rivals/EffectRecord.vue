@@ -42,6 +42,12 @@ const one = computed(() => effect.data.value?.data ?? null);
 const about = computed(() => one.value.about);
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 const count = (value) => formatNumber(value, { locale: locale.value });
+/** What became of an outlook that stands no more, and on which day. */
+const became = computed(() => {
+    const { state, settled_on: on } = about.value;
+
+    return !state || state.value === 'current' ? null : `${labelOf(state, locale.value)}. ${on ? day(on) : ''}`.trim();
+});
 const nature = computed(() => (props.of === 'change' ? about.value.nature : about.value.kind));
 
 const facts = computed(() => (props.of === 'change'
@@ -81,6 +87,8 @@ const suppose = [
           <OpenableLink class="way" :to="`/strategy/competitors/${about.party.id}`"><bdi>{{ inLocale(about.party, 'name', locale) }}</bdi></OpenableLink>
           <OpenableLink v-if="about.item" class="way" :to="`/strategy/competitors/${about.party.id}?tab=items&item=${about.item.id}`"><bdi>{{ about.item.name }}</bdi></OpenableLink>
         </div>
+        <p v-if="about.out_of_date" class="note" role="status">{{ sentenceOf(about.out_of_date, locale) }}</p>
+        <p v-if="became" class="note">{{ became }}</p>
         <p class="note">{{ of === 'change' ? word('asSeen') : t(`strategy.rivals.ahead.means.${nature.value}`) }}</p>
         <FactList :facts="facts" />
         <SaidLines :said="about.because ?? about.limits" :title="word(of === 'change' ? 'why' : 'limitsOfIt')" />

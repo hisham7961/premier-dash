@@ -1275,15 +1275,13 @@ class FiltersController extends ChangeNotifier {
 
   /// What a link names is what its page shows: the days it is about, and the companies where every one
   /// of them is among those the reader may choose, and several only for whoever may see them added.
-  /// As above, nothing is stored.
+  /// The days of one company are not shown over another: where its companies cannot come along, nothing
+  /// does. As above, nothing is stored.
   void follow(Map<String, String> named) {
+    if (!canFollow(named)) return;
     final before = signature;
-    final said = (named['companies'] ?? '').split(',').where((id) => id.isNotEmpty);
-    final ids = {for (final id in said) int.tryParse(id)};
-    final theirs = {for (final company in available) company.id};
-    if (ids.isNotEmpty && theirs.containsAll(ids) && (ids.length == 1 || canCombine)) {
-      companyIds = {...ids.nonNulls};
-    }
+    final ids = _companiesOf(named);
+    if (ids.isNotEmpty) companyIds = {...ids.nonNulls};
 
     final range = named['range'];
     final (start, end) = (_dayOf(named['start']), _dayOf(named['end']));
@@ -1298,6 +1296,20 @@ class FiltersController extends ChangeNotifier {
 
     if (signature != before) notifyListeners();
   }
+
+  /// Whether the page a link leads to can show what the link is about. One that names no company is about
+  /// those in view.
+  bool canFollow(Map<String, String> named) {
+    final ids = _companiesOf(named);
+    final theirs = {for (final company in available) company.id};
+
+    return ids.isEmpty || theirs.containsAll(ids) && (ids.length == 1 || canCombine);
+  }
+
+  static Set<int?> _companiesOf(Map<String, String> named) => {
+    for (final id in (named['companies'] ?? '').split(','))
+      if (id.isNotEmpty) int.tryParse(id),
+  };
 
   static DateTime? _dayOf(String? said) =>
       RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(said ?? '') ? DateTime.tryParse(said!) : null;

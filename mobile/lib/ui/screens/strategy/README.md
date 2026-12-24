@@ -55,9 +55,10 @@ What stays on the web is named in `strategyWebOnly` with its reason. Only a form
 
 `strategyLink(context, address, auth: ..., filters: ...)` opens an address of the center, and is null where
 this app has no such page or it is not the reader's. Draw no tap target then. `legalLink` hands over what
-begins with `/strategy/`, so notices, the assistant, tasks and reports open these pages as well. It opens `/finance` and
-`/insights` with the companies and the days that stand in the address (`FiltersController.follow`), and stores no choice. The companies
-that are open are asked for again before anything is drawn.
+begins with `/strategy/`, so notices, the assistant, tasks and reports open these pages as well. It opens
+`/finance` and `/insights` with the companies and the days that stand in the address
+(`FiltersController.follow`), and stores no choice. Where the reader cannot bring all of them into view
+(`canFollow`) it is null. The companies that are open are asked for again before anything is drawn.
 
 ## Shared parts
 

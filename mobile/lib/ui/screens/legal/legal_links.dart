@@ -45,6 +45,9 @@ Future<void> Function()? legalLink(
     return () => openPage(context, page);
   }
   if (_figuresAt(address, auth, filters) case final page?) {
+    // A figure of companies this reader cannot bring into view is on no page of theirs.
+    if (!filters.canFollow(address.queryParameters)) return null;
+
     // The days and the companies of a figure come along, or its page would show another one.
     return () {
       filters.follow(address.queryParameters);

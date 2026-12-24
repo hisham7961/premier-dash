@@ -228,6 +228,18 @@ function fromUrl() {
     return null;
 }
 
+const idsIn = (companies) => [...new Set(String(companies ?? '').split(',').filter(Boolean).map(Number))];
+
+/**
+ * Whether the companies a link names can be shown together to this reader. A link that names none is about
+ * those in view.
+ */
+export function canFollow(companies, granted, mayCombine) {
+    const ids = idsIn(companies);
+
+    return ids.every((id) => (granted ?? []).some((company) => company.id === id)) && (ids.length <= 1 || mayCombine);
+}
+
 export const useFilterStore = defineStore('filters', {
     state: () => ({
         range: 'last_30_days',
@@ -340,10 +352,11 @@ export const useFilterStore = defineStore('filters', {
          * @param {boolean} mayCombine  whether the reader holds `reports.view_combined`
          */
         follow({ range, start, end, companies }, granted, mayCombine) {
-            const ids = String(companies ?? '').split(',').filter(Boolean).map(Number);
-            const isTheirs = ids.length > 0 && ids.every((id) => (granted ?? []).some((company) => company.id === id));
+            // The days of one company are not shown over another: where its companies cannot come, nothing does.
+            if (!canFollow(companies, granted, mayCombine)) return;
+            const ids = idsIn(companies);
 
-            if (isTheirs && (ids.length === 1 || mayCombine)) this.setCompanies(ids);
+            if (ids.length > 0) this.setCompanies(ids);
             if (range === 'custom' && isDay(start) && isDay(end)) this.setCustomRange(start, end);
             else if (RANGE_PRESETS.includes(range)) this.setRange(range);
         },

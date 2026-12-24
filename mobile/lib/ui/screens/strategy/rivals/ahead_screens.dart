@@ -233,11 +233,7 @@ class OutlookList extends StatelessWidget {
               if (_expected(strings, one) case final days?) t('expected', {'days': days}),
               if (instead.isNotEmpty) t('instead', {'why': instead.join(' ')}),
               if (isToWatch) sentencesOf(strings, one['limits']).join(' '),
-              if (!isCurrent)
-                [
-                  '${codedOf(strings, one['state']) ?? ''}.',
-                  ?dayOf(context, one['settled_on']),
-                ].join(' '),
+              _became(context, one),
             ],
             children: [
               if (!isToWatch)
@@ -253,6 +249,17 @@ class OutlookList extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// What became of one that stands no more, and on which day. Null while it stands.
+String? _became(BuildContext context, Json one) {
+  final state = mapOrNull(one['state']);
+  if (state == null || state['value'] == 'current') return null;
+
+  return [
+    '${codedOf(Strings.of(context), state) ?? ''}.',
+    ?dayOf(context, one['settled_on']),
+  ].join(' ');
 }
 
 /// The days something is expected on, inside a sentence.
@@ -585,6 +592,10 @@ class _About extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
+        if (sentenceOf(strings, about['out_of_date']) case final said?)
+          NoteBox(tone: Urgency.warning, lines: [said]),
+        if (!isChange)
+          if (_became(context, about) case final said?) ProseText(said),
         Wrap(
           spacing: 8,
           runSpacing: 6,

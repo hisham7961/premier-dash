@@ -30,24 +30,32 @@ const dialog = useDialog(() => emit('changed'));
 const word = (key, values) => t(`strategy.rivals.overview.${key}`, values);
 const mayJudge = computed(() => auth.can('strategy.evaluate_sources'));
 
+/** The answers that stand against each other on a term of their prices, one time each. */
+const answersOn = (term) => {
+    const said = new Set([props.rival, ...(props.rival.terms?.also_said ?? [])].map((one) => one[term]).filter((one) => one && one !== 'unknown'));
+
+    return [...said].map((one) => t(`strategy.rivals.words.${term}.${one}`)).join(locale.value === 'ar' ? '، ' : ', ');
+};
 const facts = computed(() => {
     const { kind, markets, scope, tax, shipping, terms, address, aliases } = props.rival;
     const termsOf = (one) => `${t(`strategy.rivals.words.tax.${one.tax}`)}. ${t(`strategy.rivals.words.shipping.${one.shipping}`)}`;
+    const saidOn = (term, value) => (terms?.disputed?.includes(term) ? word('twoAnswers', { said: answersOn(term) }) : `${t(`strategy.rivals.words.${term}.${value}`)}.`);
+    const before = (kind.is_said_by_a_person ? kind.worked_out !== kind.value : true) && kind.out_of_date ? sentenceOf(kind.out_of_date, locale.value) : null;
     const line = (key, value, more = {}) => ({ key, label: word(key), value, sentence: true, ...more });
 
     return [
         line('kind', labelOf(kind, locale.value), { note: kind.is_said_by_a_person
             ? word('saidBy', { name: asWritten(kind.said_by ?? word('somebody')), day: formatDate(kind.said_at, locale.value) })
-            : word('workedOut') }),
+            : [word('workedOut'), before].filter(Boolean).join(' ') }),
         line('because', kind.is_said_by_a_person ? asWritten(kind.said_because) : sentencesOf(kind.because, locale.value).join(' ') || null),
         // What somebody said goes first, and what was worked out is still told where it differs.
-        line('reckoned', kind.is_said_by_a_person && kind.worked_out && kind.worked_out !== kind.value ? t(`strategy.rivals.words.kinds.${kind.worked_out}`) : null, { note: sentencesOf(kind.worked_out_because, locale.value).join(' ') }),
+        line('reckoned', kind.is_said_by_a_person && kind.worked_out && kind.worked_out !== kind.value ? t(`strategy.rivals.words.kinds.${kind.worked_out}`) : null, { note: [before, ...sentencesOf(kind.worked_out_because, locale.value)].filter(Boolean).join(' ') }),
         ...(kind.also_said ?? []).map((other, at) => line('alsoSaid', labelOf(other, locale.value), {
             key: `alsoSaid${at}`, note: [word('saidBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }), other.because ? asWritten(other.because) : null].filter(Boolean).join(' '),
         })),
         line('markets', markets?.length ? formatList(markets.map((code) => countryName(code, locale.value)), locale.value) : t('strategy.parts.notKnown')),
         line('scope', scope ? asWritten(scope) : null),
-        line('terms', termsOf({ tax, shipping }), { note: word(terms?.disputed?.length ? 'termsDisputed' : 'termsNote') }),
+        line('terms', `${saidOn('tax', tax)} ${saidOn('shipping', shipping)}`, { note: word(terms?.disputed?.length ? 'termsDisputed' : 'termsNote') }),
         ...(terms?.also_said ?? []).map((other, at) => line('alsoSaid', [termsOf(other), other.scope ? asWritten(other.scope) : null].filter(Boolean).join(' '), {
             key: `alsoTerms${at}`, note: word('saidBy', { name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value) }),
         })),
@@ -73,10 +81,18 @@ const sayKind = () => dialog.ask(() => ({
     title: word('changeKind'), body: word('changeKindNote'), fields: fields.kind.value, held: props.rival.kind.is_said_by_a_person ? { kind: props.rival.kind.value, because: props.rival.kind.said_because } : {},
     send: (body) => center.patch(`/rivals/${props.rival.id}`, { kind: body.kind ?? null, ...(body.kind ? { because: body.because } : {}) }),
 }));
-const sayTerms = () => dialog.ask(() => ({
-    title: word('changeTerms'), body: word('changeTermsNote'), fields: fields.terms.value, held: { tax: props.rival.tax, shipping: props.rival.shipping, scope: props.rival.scope },
-    send: (body) => center.patch(`/rivals/${props.rival.id}`, body),
-}));
+/** What two answers stand on is left open: whoever saves says which one holds. */
+const sayTerms = () => dialog.ask(() => {
+    const { terms, tax, shipping, scope } = props.rival;
+    const isOpen = (key) => (terms?.disputed ?? []).includes(key);
+
+    return {
+        title: word('changeTerms'), body: word('changeTermsNote'),
+        fields: fields.terms.value.map((field) => (isOpen(field.key) ? { ...field, hint: [word('twoToSettle', { said: answersOn(field.key) }), field.hint].filter(Boolean).join(' ') } : field)),
+        held: Object.fromEntries(Object.entries({ tax, shipping, scope }).filter(([key]) => !isOpen(key))),
+        send: (body) => center.patch(`/rivals/${props.rival.id}`, body),
+    };
+});
 </script>
 
 <template>

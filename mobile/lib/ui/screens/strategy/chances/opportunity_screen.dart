@@ -534,6 +534,9 @@ class _Chance extends StatelessWidget {
         spacing: 12,
         children: [
           if (its != null) ...[
+            // Before the outcome: of a paper from before, that one is not of today either.
+            if (sentenceOf(desk.strings, its['out_of_date']) case final said?)
+              NoteBox(tone: Urgency.warning, lines: [said]),
             SaidLines(mapOf(its['gaps'])['rows'], title: desk.t('paper.lacks'), isInTheWay: true),
             if (its['verdict'] != null)
               Align(alignment: AlignmentDirectional.centerStart, child: desk.chip(its['verdict'])),

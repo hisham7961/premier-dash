@@ -39,6 +39,10 @@ class RivalReader extends CenterReader {
 String rivalSays(BuildContext context, String key, [Map<String, Object?>? args]) =>
     Strings.of(context)('strategy.rivals.$key', args);
 
+/// That a kind which was worked out is of before, in the words of the server. Null where a person said it.
+Object? workedKindOfBefore(Json kind) =>
+    kind['is_said_by_a_person'] == true ? null : kind['out_of_date'];
+
 /// `{amount, currency, decimals}` in one piece that a sentence of either direction leaves as it is.
 String? moneyOf(Object? money) => switch (mapOrNull(money)) {
   null => null,

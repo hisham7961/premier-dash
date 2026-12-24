@@ -318,6 +318,139 @@ void main() {
       expect(screen.says('new prices are kept without saying'), isFalse);
     });
 
+    testWidgets('a term with two answers is told with both, and the other term as it is', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.rival', const {'party': '1'}, _rival());
+      expect(
+        screen.says(
+          'Two answers stand against each other: Tax included, Without tax. Delivery not stated.',
+        ),
+        isTrue,
+      );
+      expect(screen.lines, isNot(contains('Tax included. Delivery not stated.')));
+    });
+
+    testWidgets('two answers on a term are settled by nobody who did not choose one', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.rival',
+        const {'party': '1'},
+        {
+          ..._rival(),
+          'PATCH $_at/rivals/1': const {'data': <String, dynamic>{}},
+        },
+      );
+      await tester.tap(find.text('Actions').first);
+      await screen.settle();
+      await screen.tap('Terms of their prices');
+      expect(screen.says('Tax included, Without tax. What is chosen here settles it.'), isTrue);
+      await screen.enter('What they compete in', 'Skin care');
+      await screen.tap('Save');
+      expect(_sent(screen), isEmpty);
+
+      await screen.tap('Tax');
+      await screen.tap('Without tax');
+      await screen.tap('Save');
+      expect(_sent(screen).single.body, {
+        'scope': 'Skin care',
+        'tax': 'excluded',
+        'shipping': 'unknown',
+      });
+    });
+
+    testWidgets('a kind that was worked out before says so, and one a person said does not', (
+      tester,
+    ) async {
+      const before = 'Of before they were joined.';
+      for (final (isSaid, worked, times) in [
+        (false, 'direct', 1),
+        (true, 'direct', 0),
+        (true, 'indirect', 1),
+      ]) {
+        final screen = await _open(
+          tester,
+          'strategy.rival',
+          const {'party': '1'},
+          {
+            '$_at/rivals/1': _with('rivals-one', {
+              'kind': {
+                ..._data('rivals-one')['kind'] as Map,
+                'value': 'direct',
+                'is_said_by_a_person': isSaid,
+                'worked_out': worked,
+                'out_of_date': _said(before),
+              },
+            }),
+          },
+        );
+        expect(screen.times(before), times, reason: '$isSaid $worked');
+      }
+    });
+
+    testWidgets('its row in the list says that closeness and kind are of before', (tester) async {
+      const before = 'Of before they were joined.';
+      final answer = centerAnswer('rivals');
+      final row = ((answer['data'] as List).first as Map).cast<String, dynamic>();
+      for (final (fit, isSaid, says) in [
+        ({...?row['fit'] as Map?, 'value': '60', 'out_of_date': _said(before)}, true, true),
+        (null, false, true),
+        (null, true, false),
+      ]) {
+        final screen = await _open(tester, 'strategy.rivals', const {}, {
+          '$_at/rivals': {
+            ...answer,
+            'data': [
+              {
+                ...row,
+                'fit': fit,
+                'kind': {
+                  ...row['kind'] as Map,
+                  'is_said_by_a_person': isSaid,
+                  'out_of_date': _said(before),
+                },
+              },
+            ],
+          },
+        });
+        expect(screen.says(before), says, reason: '$fit $isSaid');
+      }
+    });
+
+    testWidgets('what may follow says by itself that it is of before and was replaced', (
+      tester,
+    ) async {
+      final about = (_data('rival-outlooks-one-effect')['about'] as Map).cast<String, dynamic>();
+      Future<LegalScreen> shown(Map<String, Object?> over) => _open(
+        tester,
+        'strategy.rivalsChanges',
+        const {'outlook': '5'},
+        {
+          '$_at/rival-outlooks/5/effect': _with('rival-outlooks-one-effect', {
+            'about': {...about, ...over},
+          }),
+        },
+      );
+
+      final old = await shown({
+        'state': _coded('replaced', 'Replaced'),
+        'settled_on': '2026-10-02',
+        'out_of_date': _said('Worked out before two were joined.'),
+      });
+      expect(old.lines, contains('Worked out before two were joined.'));
+      expect(old.says('Replaced. 2 Oct 2026'), isTrue);
+
+      final current = await shown({
+        'state': _coded('current', 'Stands'),
+        'settled_on': null,
+        'out_of_date': null,
+      });
+      expect(current.says('Worked out before'), isFalse);
+      expect(current.says('Stands'), isFalse);
+    });
+
     testWidgets('a closeness of before says that it is out of date', (tester) async {
       final screen = await _open(tester, 'strategy.rival', const {'party': '1'}, _rival());
       expect(screen.says('Worked out before two competitors were joined'), isTrue);
@@ -422,6 +555,33 @@ void main() {
       },
     );
     expect(screen.lines, contains('What this rests on has changed since it was written.'));
+  });
+
+  testWidgets('a yes is asked for with the paper said to be of before, above its outcome', (
+    tester,
+  ) async {
+    const before = 'What this rests on has changed since it was written.';
+    await _open(
+      tester,
+      'strategy.opportunity',
+      const {'opportunity': '2'},
+      {
+        '$_at/opportunities/2': _with('opportunities-2', {
+          'papers': [
+            for (final paper in _data('opportunities-2')['papers'] as List)
+              {...paper as Map, 'out_of_date': _said(before)},
+          ],
+        }),
+        '$_at/opportunities/choices': centerAnswer('opportunities-choices'),
+      },
+    );
+    final (said, outcome) = (find.text(before), find.text('What was asked for is met'));
+    expect(said, findsWidgets);
+    expect(tester.getTopLeft(said.first).dy, lessThan(tester.getTopLeft(outcome.first).dy));
+    expect(
+      tester.getTopLeft(said.first).dy,
+      lessThan(tester.getTopLeft(find.text('Approve').first).dy),
+    );
   });
 
   testWidgets('a paper whose last day is over says it in the list and gives no other outcome', (
@@ -674,6 +834,53 @@ void main() {
       );
       expect(chosen, 0);
       expect(told, 1);
+    });
+
+    testWidgets('is no way for whoever may not add its companies', (tester) async {
+      final ways = <String, bool>{};
+      await openStrategy(
+        tester,
+        pages: _pages,
+        permissions: _all,
+        answers: const {},
+        page: (auth, filters) {
+          filters
+            ..setCanCombine(false)
+            ..setAvailable(books, landing: const [1]);
+
+          return Builder(
+            builder: (context) {
+              for (final of in ['companies=2,3&', 'companies=9&', 'companies=3&', '']) {
+                ways[of] =
+                    legalLink(
+                      context,
+                      '/finance?${of}range=last_90_days',
+                      auth: auth,
+                      filters: filters,
+                    ) !=
+                    null;
+              }
+
+              return const SizedBox();
+            },
+          );
+        },
+      );
+      expect(ways, {
+        'companies=2,3&': false,
+        'companies=9&': false,
+        'companies=3&': true,
+        '': true,
+      });
+    });
+
+    test('takes its days and its companies together or neither', () {
+      for (final (canCombine, companies) in [(false, '2,3'), (true, '2,9'), (true, 'x')]) {
+        final filters = standing(canCombine: canCombine);
+        final before = filters.signature;
+        filters.follow({...days, 'companies': companies});
+        expect(filters.signature, before, reason: companies);
+      }
     });
 
     test('of a company that is not theirs, or of several they may not add, keeps their own', () {
