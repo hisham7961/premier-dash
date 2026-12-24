@@ -46,6 +46,10 @@ class ChancesRepository {
   Future<void> move(int id, int revision, Json move) =>
       _desk.post('$_at/$id/moves', {...move, 'revision': revision});
 
+  /// This one closes and points to [into], which goes on.
+  Future<void> join(int id, int revision, {required int into, required String because}) =>
+      _desk.post('$_at/$id/join', {'into': into, 'because': because, 'revision': revision});
+
   /// `approve` or `refuse`, bound to the digest of what was read. The server asks for the password.
   Future<void> answer(int id, int move, String answer, {required Object? digest, Object? note}) =>
       _desk.post('$_at/$id/moves/$move/$answer', {'digest': digest, 'note': ?note});

@@ -611,16 +611,8 @@ permission under Administration where the page is wanted.
 The center is off after the upgrade and reads nothing. An owner turns it on, for the installation and then for
 each company, under "Settings of the center" (`/strategy/settings`). Turning it off again stops all unattended work
 at once and keeps what was recorded. What it may spend stands under "Budget", which sites are read or paused under
-"Sources and research"; neither needs this file. These are set on the server, in `.env.prod`, and hold after the next `up -d`:
-
-| Setting | What it does | Left empty |
-|---|---|---|
-| `RESEARCH_ENABLED` | `false` keeps every request for a public page in, whatever a company has turned on | Reading is on |
-| `RESEARCH_CONTACT` | An address of yours that goes out with each request, so that a site can write to whoever reads it | Only the name of the reader goes out |
-| `RESEARCH_MEASURED_FROM` | From where pages are read, in a few words, such as a city. It stands beside every time our own site was measured | The page says that the place is not known, and the time is told all the same |
-| `RESEARCH_NEVER_HOSTS` | Names that are never read, with commas between them: systems of your own that have a public address | Only the inner networks are closed |
-| `RESEARCH_RENDERER_URL` | The browser for pages that are empty until a script has run. It starts with `--profile browser` | Such a page is told as one that needs a browser, and nothing is said of what stands on it |
-| `RESEARCH_EGRESS_PROXY` | The way out, where this server has none of its own | Requests go straight out |
+"Sources and research"; neither needs this file. The settings of the server, and what holds where one is left empty,
+stand in one place: [v5/UPGRADE.md](v5/UPGRADE.md), section 6.
 
 The digital presence of a company has no setting beside these. Which sites and channels are looked at follows from
 the assets in its profile and from the competitors somebody confirmed, five of them at the most. A site of ours is

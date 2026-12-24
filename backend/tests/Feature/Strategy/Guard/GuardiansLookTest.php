@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Research\Rules\KillSwitch;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Contracts\Change;
@@ -88,6 +89,21 @@ final class GuardiansLookTest extends TestCase
         $this->unattended($this->ours, static fn () => $kept->forceFill(['method_version' => null])->save());
         $told = collect($this->callAs($this->insider, 'GET', $this->guardAt('/forecasts'))->assertOk()->json('data.forecasts'))->firstWhere('id', $kept->id);
         $this->assertSame(ForecastMethod::label($kept->method), $told['method_label']);
+    }
+
+    #[Test]
+    public function the_books_are_watched_while_everything_outside_is_closed(): void
+    {
+        app(KillSwitch::class)->pause($this->userWith([], isOwner: true));
+        config(['ai.default' => null, 'premier.research.enabled' => false]);
+        Http::fake(['*' => Http::response('Down for repairs', 503)]);
+        $this->salesThatFall();
+
+        $this->assertSame('done', $this->look()?->came_to['state']);
+        $found = $this->incident('sales_fall');
+        $this->assertSame('open', $found?->state);
+        $this->assertGreaterThan(1, $this->unattended($this->ours, static fn (): int => $found->remedies()->count()));
+        Http::assertNothingSent();
     }
 
     #[Test]

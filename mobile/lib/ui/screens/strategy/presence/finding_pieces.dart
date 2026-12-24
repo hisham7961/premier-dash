@@ -14,6 +14,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/asking.dart';
+import '../parts/former.dart';
 import '../parts/law_link.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -152,6 +153,7 @@ class FindingScreen extends StatelessWidget {
         if (webAddress(one['address']) case final address?) AddressLine(address),
         DecidedNote(one),
         if (one['because'] case final String why) QuoteText(why),
+        FormerAnswers(one['answered_before']),
         ConfidenceNote(mapOf(one['confidence'])),
         Facts([
           (t('country'), countryName(strings, one['country'])),

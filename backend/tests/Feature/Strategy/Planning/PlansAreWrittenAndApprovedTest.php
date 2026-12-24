@@ -6,6 +6,7 @@ namespace Tests\Feature\Strategy\Planning;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Ports\LegalStanding;
+use App\Domain\Strategy\Profile\Section;
 use App\Models\StrategyKeyResult;
 use App\Models\StrategyPlanVersion;
 use Illuminate\Database\QueryException;
@@ -191,6 +192,20 @@ final class PlansAreWrittenAndApprovedTest extends TestCase
         $this->say('GET', 'plans/'.$side->json('data.plans.0.id').'/roadmap')->assertOk()->assertJsonPath('data.lines.0.figures.cases.base.figures.net_cash.value', '600.000')
             ->assertJsonMissingPath('data.lines.0.figures.sensitivity');
         $this->say('POST', 'plans', $this->aPlan(['initiatives' => [[...$work[0], 'project' => [...$project, 'months' => 0]]]]))->assertStatus(422)->assertJsonPath('errors_ar', static fn (array $told): bool => $told !== []);
+    }
+
+    #[Test]
+    public function a_plan_is_held_against_the_budget_the_company_named_for_as_long_as_it_names_it(): void
+    {
+        // It asks for 500.
+        $plan = $this->begun();
+        $budget = static fn (string $amount): array => [Section::LIMITS => [self::says('limit:budget', ['kind' => 'budget', 'amount' => $amount, 'currency' => 'KWD'], needs: [P::STRATEGY_VIEW_FINANCE])]];
+
+        foreach ([[[], false], [$budget('500'), false], [$budget('499.999'), true], [$budget('900'), false]] as [$more, $isMore]) {
+            $this->travel(1)->minutes();
+            $this->weAre(more: $more);
+            $this->assertSame($isMore, in_array('more_than_the_limit', array_column($this->say('GET', "plans/{$plan}")->assertOk()->json('data.version.open'), 'what'), true), json_encode($more));
+        }
     }
 
     #[Test]

@@ -227,6 +227,7 @@ const Map<String, String> guardEn = {
   'strategy.guard.incident.seen': 'Found',
   'strategy.guard.incident.seenTimesOne': 'Once, on {last}',
   'strategy.guard.incident.seenTimes': '{n} times, last on {last}',
+  'strategy.guard.incident.plansNote': 'The work of a plan does not end an incident. It is over when the guardian does not find it any more.',
   'strategy.guard.incident.reopenedOne': 'It came back once',
   'strategy.guard.incident.reopened': 'It came back {n} times',
   'strategy.guard.incident.escalated': 'It was raised on {day} because nobody took it',
@@ -688,6 +689,8 @@ const Map<String, String> guardAr = {
   'strategy.guard.incident.seenTimesTwo': 'مرتين، آخرهما في {last}',
   'strategy.guard.incident.seenTimesFew': '{n} مرات، آخرها في {last}',
   'strategy.guard.incident.seenTimes': '{n} مرة، آخرها في {last}',
+  'strategy.guard.incident.plansNote':
+      'إنجاز عمل في الخطة لا ينهي الحادثة. تنتهي حين لا يعود الحارس يجدها.',
   'strategy.guard.incident.reopenedOne': 'عادت مرة واحدة',
   'strategy.guard.incident.reopenedTwo': 'عادت مرتين',
   'strategy.guard.incident.reopenedFew': 'عادت {n} مرات',

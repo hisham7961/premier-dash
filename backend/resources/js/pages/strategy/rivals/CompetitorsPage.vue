@@ -23,7 +23,7 @@ import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { labelOf, PARTY_TONES } from '../../../lib/strategy/rivals.js';
-import { pointsOf, shareOf } from '../../../lib/strategy/words.js';
+import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -50,6 +50,8 @@ const columns = computed(() => [['name', { primary: true }], ['kind'], ['fit', {
 const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'name', locale.value), kind: labelOf(one.kind, locale.value),
     fit: one.fit?.value ? isolateFigures(word('fit', { value: pointsOf(one.fit.value, locale.value), share: shareOf(one.fit.coverage, locale.value) })) : word('noFit'),
+    // One engine works out both. A kind that somebody said is no answer of it.
+    before: sentenceOf(one.fit?.out_of_date ?? (one.kind.is_said_by_a_person ? null : one.kind.out_of_date), locale.value),
     markets: one.markets?.length ? formatList(one.markets.slice(0, 3).map((code) => countryName(code, locale.value)), locale.value) : t('strategy.parts.notKnown'),
     items: count(one.items), changes: one.material_changes > 0 ? count(one.material_changes) : word('noChange'),
     read: one.last_read_at ? formatDate(one.last_read_at, locale.value) : word(one.pages > 0 ? 'neverRead' : 'noPage'),
@@ -77,6 +79,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
           <span v-if="row.one.our_company" class="line">{{ t('strategy.rivals.standing.ourCompany', { name: inLocale(row.one.our_company, 'name', locale) }) }}</span>
           <StatusChip v-if="row.one.state.value !== 'confirmed'" :tone="PARTY_TONES[row.one.state.value]" :label="labelOf(row.one.state, locale)" />
         </template>
+        <template #cell-fit="{ row }">{{ row.fit }}<span v-if="row.before" class="line">{{ row.before }}</span></template>
         <template #cell-read="{ row }">{{ row.read }}<span v-if="row.one.pages_not_read > 0" class="line">{{ word('notRead', { n: count(row.one.pages_not_read), of: count(row.one.pages) }) }}</span></template>
       </DataTable>
       <NothingHere v-else :list="list" :none="word('none')" :opens-with="word('live')"><UiButton v-if="mayName" size="sm" @click="name">{{ word('name') }}</UiButton></NothingHere>
