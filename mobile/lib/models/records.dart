@@ -1097,10 +1097,14 @@ class SearchGroup {
     required this.route,
     required this.total,
     required this.hits,
+    this.label,
   });
 
   final String type;
   final String route;
+
+  /// What the server calls the kind, `{en, ar}`, where no word of this app does.
+  final ({String en, String ar})? label;
   final int total;
   final List<SearchHit> hits;
 
@@ -1109,6 +1113,9 @@ class SearchGroup {
   static SearchGroup from(Map<String, dynamic> row) => SearchGroup(
     type: '${row['type'] ?? ''}',
     route: '${row['route'] ?? ''}',
+    label: row['label'] == null
+        ? null
+        : (en: '${row['label']}', ar: '${row['label_ar'] ?? row['label']}'),
     total: row['total'] as int? ?? 0,
     hits: ((row['results'] as List?) ?? const [])
         .whereType<Map>()

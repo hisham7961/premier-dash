@@ -1,5 +1,5 @@
-/// One box, every page and every kind of record the reader may open. Opened from the legal center,
-/// what it holds alone.
+/// One box, every page and every kind of record the reader may open. Opened from a center, what that
+/// holds alone.
 ///
 /// A page is found by its name in either language, before any record: at once where this app names
 /// the page, and with the answer where only the server does.
@@ -29,11 +29,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
-import '../../data/legal_choices.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart';
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
 import 'customers_screen.dart';
@@ -44,25 +44,49 @@ import 'named_pages.dart';
 import 'purchase_orders_screen.dart';
 import 'record_detail_screens.dart';
 import 'shell_screen.dart';
+import 'strategy/strategy_nav.dart';
 import 'suppliers_screen.dart';
+
+/// What a search inside one center looks through, in place of everything.
+class SearchOfACenter {
+  const SearchOfACenter({
+    required this.hint,
+    required this.ask,
+    required this.pages,
+    this.notAsked,
+    this.leadsTo,
+  });
+
+  /// The key of what stands in the empty box.
+  final String hint;
+
+  /// The records of the center by a word in them. Null where nothing is in view to ask of, and then
+  /// [notAsked] says why.
+  final Future<SearchAnswer?> Function(String term) ask;
+  final String? notAsked;
+  final List<NamedPage> Function(BuildContext context) pages;
+
+  /// Whether a hit opens a page here. One that does not is a line of text.
+  final bool Function(BuildContext context, String link)? leadsTo;
+}
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({
     super.key,
     required this.auth,
     required this.filters,
-    this.ofTheCenter = false,
+    this.within,
     this.pages = const [],
   });
 
   final AuthController auth;
   final FiltersController filters;
 
-  /// The pages outside the legal center that this reader may open: the tabs and the menu.
+  /// The pages outside the centers that this reader may open: the tabs and the menu.
   final List<NamedPage> pages;
 
-  /// Whether only what the Legal & Compliance Center holds is searched.
-  final bool ofTheCenter;
+  /// The center whose records and pages alone are searched. Null for the search over everything.
+  final SearchOfACenter? within;
 
   /// The server's own floor. Below it the endpoint answers 422, so the screen does not ask.
   static const int minimumTerm = 2;
@@ -85,6 +109,9 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
   int _issued = 0;
 
   SearchAnswer? _answer;
+
+  /// The center had nothing in view to ask of.
+  bool _isAskedOfNobody = false;
   String _term = '';
   bool _busy = false;
   bool _failed = false;
@@ -146,12 +173,14 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     asksAnother();
 
     try {
-      final answer = widget.ofTheCenter
-          ? await LegalChoices(widget.auth.api).search(term)
-          : await widget.auth.records.search(term);
+      final answer = switch (widget.within) {
+        final center? => await center.ask(term),
+        null => await widget.auth.records.search(term),
+      };
       if (!mounted || mine != _issued) return;
       setState(() {
         _answer = answer;
+        _isAskedOfNobody = answer == null;
         _busy = false;
         _failed = false;
       });
@@ -175,7 +204,8 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
   /// Whether the page of what was found is this reader's. A record that leads by an address is asked of the
   /// links, which know every page of the center.
   bool _isOpen(String type, SearchHit hit) =>
-      hit.link != null ||
+      (hit.link != null &&
+          (widget.within?.leadsTo?.call(context, hit.link!) ?? true)) ||
       type == 'consolidation_group' ||
       widget.auth.opensPage(type.replaceAll('_', '-'));
 
@@ -257,8 +287,12 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
   List<NamedPage> _pages(BuildContext context) => [
     ...pagesCalled([
       ...widget.pages,
-      if (!widget.auth.fromOutside)
-        ...pagesOfTheCenter(context, widget.auth, widget.filters, inside: widget.ofTheCenter),
+      if (widget.within case final center?)
+        ...center.pages(context)
+      else if (!widget.auth.fromOutside) ...[
+        ...pagesOfTheCenter(context, widget.auth, widget.filters, inside: false),
+        ...pagesOfStrategy(context, widget.auth, widget.filters, inside: false),
+      ],
     ], _term),
     if (!_busy)
       for (final (:to, :title, :within) in _answer?.pages ?? const <PageHit>[])
@@ -284,7 +318,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
             if (term.length >= SearchScreen.minimumTerm) _run(term);
           },
           decoration: InputDecoration(
-            hintText: strings(widget.ofTheCenter ? 'legal.search.hint' : 'search.hint'),
+            hintText: strings(widget.within?.hint ?? 'search.hint'),
             hintMaxLines: 2,
             border: InputBorder.none,
             isDense: true,
@@ -324,13 +358,13 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     final pages = _pages(context);
     final answer = _failed ? null : _answer;
 
-    Widget heading(String type, int total) => Padding(
+    Widget heading(String name, int total) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              strings('search.groups.$type'),
+              name,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(color: colors.muted),
             ),
           ),
@@ -356,7 +390,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
         if (pages.isNotEmpty) ...[
-          heading('page', pages.length),
+          heading(strings('search.groups.page'), pages.length),
           for (final page in pages.take(_pagesShown))
             row(page.title, page.within, onTap: () => page.open(context)),
           if (pages.length > _pagesShown) more(pages.length - _pagesShown),
@@ -378,6 +412,11 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
           ),
           const PanelSkeleton(panel: false, rows: 5, scrollable: false),
         ],
+        if (widget.within?.notAsked case final why? when _isAskedOfNobody)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
+            child: ProseText(strings(why), style: muted),
+          ),
         if (answer != null && answer.isEmpty && pages.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 48),
@@ -388,7 +427,10 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
             ),
           ),
         for (final group in answer?.groups ?? const <SearchGroup>[]) ...[
-          heading(group.type, group.total),
+          heading(switch (group.label) {
+            final own? => strings.isArabic ? own.ar : own.en,
+            null => strings('search.groups.${group.type}'),
+          }, group.total),
           for (final hit in group.hits)
             row(
               hit.title,

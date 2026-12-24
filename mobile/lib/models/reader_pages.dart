@@ -9,6 +9,7 @@
 library;
 
 import 'json.dart';
+import 'strategy_pages.dart';
 
 /// One page of a reader.
 class OpenPage {
@@ -76,6 +77,7 @@ Set<int>? _numbers(Object? said) => said is List ? {for (final id in said) idOf(
 
 /// Where each page stands on the web, which is what a link names. `:id` is any one record.
 const pageAddresses = <String, String>{
+  ...strategyAddresses,
   'dashboard': '/',
   'statistics': '/statistics',
   'explorer': '/explorer',

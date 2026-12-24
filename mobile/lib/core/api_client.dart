@@ -58,7 +58,7 @@ class ApiException implements Exception {
 
   /// The reader may open it, and the part of the center it is in is turned off. Nothing about their
   /// account would change the answer, so it is not said as a refusal.
-  bool get isTurnedOff => status == 403 && code == 'not_turned_on';
+  bool get isTurnedOff => status == 403 && (code == 'not_turned_on' || code == 'strategy_is_off');
   bool get isValidation => status == 422;
 
   /// What the door for people from outside turns a request away with.

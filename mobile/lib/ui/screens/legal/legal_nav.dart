@@ -3,10 +3,12 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/legal_choices.dart';
 import '../../../state/app_state.dart';
 import '../center/center_nav.dart';
 import '../search_screen.dart';
 import 'legal_modules.dart';
+import 'legal_pages.dart';
 
 class LegalNav extends StatelessWidget {
   const LegalNav({super.key, required this.current, required this.auth, required this.filters});
@@ -30,7 +32,15 @@ class LegalNav extends StatelessWidget {
         ? null
         : (
             label: 'legal.search.label',
-            page: () => SearchScreen(auth: auth, filters: filters, ofTheCenter: true),
+            page: () => SearchScreen(
+              auth: auth,
+              filters: filters,
+              within: SearchOfACenter(
+                hint: 'legal.search.hint',
+                ask: (term) => LegalChoices(auth.api).search(term),
+                pages: (context) => pagesOfTheCenter(context, auth, filters, inside: true),
+              ),
+            ),
           ),
   );
 }
