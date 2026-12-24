@@ -34,7 +34,7 @@ const others = computed(() => Array.from({ length: Math.min(props.id - 1, 50) },
       <p>{{ isolateFigures(word('madeLine', { day: formatDateTime(one.made_at, locale), name: asWritten(one.made_by?.name ?? '') })) }}</p>
       <p v-if="one.note"><bdi>{{ one.note }}</bdi></p>
     </header>
-    <PageSection :title="one.against === null ? word('first') : word('against', { n: n(one.against) })">
+    <PageSection v-if="one.against !== null" :title="word('against', { n: n(one.against) })">
       <template v-if="others.length > 1" #actions><UiField :label="word('compareWith')" :for-id="`${ids}-against`"><UiSelect :id="`${ids}-against`" :options="others" :model-value="against ?? id - 1" @update:model-value="against = Number($event)" /></UiField></template>
       <DifferenceList :changes="one.changes" :hidden="one.hidden" />
     </PageSection>
@@ -43,6 +43,6 @@ const others = computed(() => Array.from({ length: Math.min(props.id - 1, 50) },
 </template>
 
 <style scoped>
-header h2 { margin: 0; font-size: 22px; line-height: 1.5; color: var(--text); }
+header h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--text); }
 header p { margin: 4px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 </style>

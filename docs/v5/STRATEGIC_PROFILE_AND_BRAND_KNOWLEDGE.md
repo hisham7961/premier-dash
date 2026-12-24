@@ -85,3 +85,17 @@ never can be, and nothing that takes a further permission to read can.
 
 The books are asked once a week and when somebody presses the button. An address is read as often as somebody chose for it:
 never, daily, weekly or monthly. A statement older than 180 days is shown as old.
+
+## 10. The pages
+
+| Page | What a person does there |
+|---|---|
+| Onboarding, `/strategy/onboarding` | Chooses what it is needed for, has the records read, and goes through one question at a time. What was found is asked as "is it so?"; a box to write in is there only for what nobody said. "Nobody knows" is an answer. It can be left at any question. |
+| Business identity and knowledge, `/strategy/knowledge` | Sees each part with its standing, decides what waits, settles sources that disagree side by side, makes and compares versions, and brings tables and papers. |
+| Digital assets, `/strategy/assets` | Finds the addresses, names and words by brand, activity, role, country, language or audience, and sees whose word makes each ours and how its last reading went. |
+| Brands and products, `/strategy/brands` | Keeps the brands and what is sold. A price that is asked and the average that was paid stand in two columns. |
+| Brand, `/strategy/brands/{brand}` | Keeps the role by country and days with its proof. A role without one says so. |
+
+A statement, a version, a table, a paper, an offer and an address each open in the address of their page (`?fact=`, `?version=`,
+`?import=`, `?paper=`, `?offer=`, `?asset=`), so that each can be handed on. Whoever may read and not write sees all
+of it and nothing to press; the files somebody brought are shown only to those who may write the profile.

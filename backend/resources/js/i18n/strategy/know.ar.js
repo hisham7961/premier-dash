@@ -17,7 +17,7 @@ export default {
     },
     record: { why: 'سبب الاقتراح', change: 'تعديل', archive: 'أرشفة', archiveBody: 'لن يُستخدم بعد الآن. يبقى سجله، ويمكن إعادته.', restore: 'إعادة', confirmAfterAll: 'تأكيده رغم الرفض' },
     history: {
-        title: 'سجل التغييرات', none: 'لم يتغير شيء منذ إدخاله.', nothing: 'لا شيء', other: 'نص آخر', changed: '{column}: من {from} إلى {to}',
+        title: 'سجل التغييرات', none: 'لم يتغير شيء منذ إدخاله.', nothing: 'لا شيء', other: 'نص آخر', changed: '{column}: من {from} إلى {to}', set: '{column}: {to}',
         columns: {
             name: 'الاسم', name_ar: 'الاسم العربي', kind: 'النوع', role: 'الصفة', country: 'الدولة', language: 'اللغة', audience: 'الجمهور', activity: 'النشاط', looked_every: 'تكرار القراءة', note: 'ملاحظة', is_public: 'الاستخدام في البحث العام',
             family: 'العائلة', category: 'الفئة', sku: 'رمز الصنف', gtin: 'الباركود', unit: 'الوحدة', pack: 'العبوة', period_every: 'طول المدة', period_unit: 'وحدة المدة', features: 'المزايا', limits: 'الحدود',
@@ -78,7 +78,7 @@ export default {
         next: 'ما سيغيّره الإصدار التالي', nextNote: 'ما أُكِّد منذ آخر إصدار. يعمل البحث والمقارنة والتوصيات من إصدار محدد، فلا يتغير فيها شيء حتى تنشئ إصدارًا جديدًا.',
         make: 'إنشاء الإصدار', makeTitle: 'هل تنشئ هذا الإصدار من ملف الشركة؟', makeBody: 'يُحفظ كما هو ولا يتغير أبدًا. تُراجع التوصيات المبنية على ما تغيّر.', made: 'أصبح الإصدار الجديد ساريًا.', note: 'ملاحظة', noteHint: 'ما سبب التغيير؟',
         somebodyElse: 'يجب أن ينشئ هذا الإصدار من يحق له الاطلاع على كل التغييرات.', all: 'الإصدارات', none: 'لم يُنشأ أي إصدار بعد.', version: 'الإصدار', madeOn: 'أُنشئ في', madeBy: 'أنشأه', number: 'الإصدار {n}', madeLine: 'أنشأه {name} في {day}.',
-        back: 'كل الإصدارات', first: 'ما يقوله الإصدار الأول', against: 'ما تغيّر منذ الإصدار {n}', compareWith: 'مقارنة مع',
+        back: 'كل الإصدارات', against: 'ما تغيّر منذ الإصدار {n}', compareWith: 'مقارنة مع',
     },
     imports: {
         title: 'الجداول', note: 'منتجات أو عناوين أو بيانات من ملف CSV أو XLSX. ترى كل صف قبل أن يؤخذ منه شيء.', none: 'لم يُرفع أي جدول بعد.', bring: 'رفع جدول', bringTitle: 'رفع جدول', bringAct: 'قراءة الجدول',

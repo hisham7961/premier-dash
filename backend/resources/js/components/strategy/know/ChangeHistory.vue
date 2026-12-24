@@ -20,8 +20,10 @@ const know = useKnow();
 /** The codes that have a name in the lists of the server. */
 const LISTS = { audience: ['audiences'], looked_every: ['how_often'], role: ['roles', 'asset_roles'], kind: ['offer_kinds', 'asset_kinds'], period_unit: ['periods'], activity: ['activities'] };
 
+const isNothing = (value) => value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
+
 function written(column, value) {
-    if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return t('strategy.know.history.nothing');
+    if (isNothing(value)) return t('strategy.know.history.nothing');
     if (typeof value === 'boolean') return t(value ? 'app.yes' : 'app.no');
     if (column === 'country') return countryName(value, locale.value);
     if (column === 'language') return languageName(value, locale.value);
@@ -35,7 +37,7 @@ const rows = computed(() => props.changes.map((one, index) => ({
     key: index, name: know.nameOf('changes', one.what) ?? one.what,
     about: [
         // A number of another record says nothing to a reader, and what became of it is on its own page.
-        ...Object.entries(one.changes ?? {}).filter(([column]) => !/_id$|^needs$|^proof/.test(column)).map(([column, { from, to }]) => t('strategy.know.history.changed', {
+        ...Object.entries(one.changes ?? {}).filter(([column]) => !/_id$|^needs$|^proof/.test(column)).map(([column, { from, to }]) => t(isNothing(from) ? 'strategy.know.history.set' : 'strategy.know.history.changed', {
             column: t(`strategy.know.history.columns.${column}`), from: written(column, from), to: written(column, to),
         })),
         formatFacts([one.by?.name ? asWritten(one.by.name) : null, one.at ? formatDateTime(one.at, locale.value) : null], locale.value),

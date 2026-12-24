@@ -17,7 +17,7 @@ export default {
     },
     record: { why: 'Why it is proposed', change: 'Change', archive: 'Archive', archiveBody: 'It is no longer used. Its history stays, and it can be brought back.', restore: 'Bring back', confirmAfterAll: 'Confirm after all' },
     history: {
-        title: 'What became of it', none: 'Nothing has changed since it was entered.', nothing: 'nothing', other: 'other words', changed: '{column}: from {from} to {to}',
+        title: 'What became of it', none: 'Nothing has changed since it was entered.', nothing: 'nothing', other: 'other words', changed: '{column}: from {from} to {to}', set: '{column}: {to}',
         columns: {
             name: 'Name', name_ar: 'Arabic name', kind: 'Kind', role: 'Role', country: 'Country', language: 'Language', audience: 'Audience', activity: 'Activity', looked_every: 'How often it is read', note: 'Note', is_public: 'Used in public searches',
             family: 'Family', category: 'Category', sku: 'Item code', gtin: 'Barcode', unit: 'Unit', pack: 'Pack', period_every: 'Length of the period', period_unit: 'Unit of the period', features: 'Features', limits: 'Limits',
@@ -74,7 +74,7 @@ export default {
         next: 'What the next version would change', nextNote: 'Confirmed since the last version. Research, comparisons and advice use a version, so nothing changes for them until you make one.',
         make: 'Make the version', makeTitle: 'Make this version of the profile?', makeBody: 'It is kept as it is and never changed. Advice that rests on what changed is looked at again.', made: 'The new version holds from now on.', note: 'Note', noteHint: 'What was the reason for the change?',
         somebodyElse: 'Somebody who may see every change has to make this version.', all: 'Versions', none: 'No version has been made yet.', version: 'Version', madeOn: 'Made on', madeBy: 'Made by', number: 'Version {n}', madeLine: 'Made on {day} by {name}.',
-        back: 'All versions', first: 'What the first version says', against: 'What changed since version {n}', compareWith: 'Compare with',
+        back: 'All versions', against: 'What changed since version {n}', compareWith: 'Compare with',
     },
     imports: {
         title: 'Tables', note: 'Products, addresses or statements from a CSV or XLSX file. You see every row before anything is taken.', none: 'No table was brought yet.', bring: 'Bring a table', bringTitle: 'Bring a table', bringAct: 'Read the table',
