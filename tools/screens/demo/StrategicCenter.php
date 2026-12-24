@@ -159,7 +159,8 @@ final class StrategicCenter
     {
         $before = ['queue.default' => config('queue.default')];
         // A job is done where it is asked for, and the clock of the day it was asked on holds in it.
-        config(['queue.default' => 'sync']);
+        // The sources of the law were read with one public body named. What follows walks others too.
+        config(['queue.default' => 'sync', 'premier.legal.fetch.allowed_hosts' => []]);
         $this->nothingLeaves();
         krsort($this->days);
 
