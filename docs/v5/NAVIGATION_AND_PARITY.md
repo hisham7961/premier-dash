@@ -154,6 +154,7 @@ column by column. The page on the phone says so where somebody would look for it
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
+| One guardian | What it looks for: how sensitive it is, its days, the questions it leaves out and their limits | Every limit is weighed against the usual one beside it. How it watches, a look now and the change the center suggests are on the phone |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
 addresses are confirmed, refused, archived and brought back on both.
