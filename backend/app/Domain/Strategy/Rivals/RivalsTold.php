@@ -35,6 +35,7 @@ use App\Models\StrategyRivalResponse;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** What the competitors of a company put on the pages that all parts of the center share. */
 final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower
@@ -144,12 +145,15 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
         $changes = $this->changes($from, $to, $ask->reader === null)->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE])
             // Somebody who was said to be no competitor is none, whatever was read of them before.
             ->whereHas('party', static fn (Builder $party): Builder => $theirs($party)->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
-            ->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get();
+            ->with(['party' => static fn (BelongsTo $party): BelongsTo => $party->whateverItNeeds()])->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get();
 
         $new = $theirs(RivalBook::all())->where('state', StrategyParty::CONFIRMED)->where('decided_at', '>=', $ask->days->utcStart())->where('decided_at', '<', $ask->days->utcEndExclusive())->orderByDesc('decided_at')->limit($ask->most(self::MOST_FACTS))->get();
         $facts = [
             ...$changes->map(static fn (StrategyRivalChange $one): BriefFact => new BriefFact(
-                Said::fromKept($one->said), self::SEVERITY[$one->weight], $one->seen_on->toDateString(), needs: $one->needs, link: RivalLinks::change((int) $one->id), matter: 'party:'.$one->strategy_party_id.':'.$one->dimension,
+                // Whom nobody has confirmed is told with that.
+                $one->party?->state === StrategyParty::SUGGESTED ? Said::of('strategy_rivals.brief.of_suggested', ['said' => Said::fromKept($one->said)]) : Said::fromKept($one->said),
+                self::SEVERITY[$one->weight], $one->seen_on->toDateString(), needs: array_values(array_unique([...$one->needs, ...$one->party->needs ?? []])), link: RivalLinks::change((int) $one->id), matter: 'party:'.$one->strategy_party_id.':'.$one->dimension,
+                cameTo: isset($one->is['amount'], $one->is['currency']) ? $one->is['amount'].' '.$one->is['currency'] : null,
             ))->all(),
             ...$new->map(fn (StrategyParty $one): BriefFact => new BriefFact(
                 Said::of('strategy_rivals.brief.new', ['who' => self::name($one)]), Severity::MEDIUM, CarbonImmutable::instance($one->decided_at)->setTimezone($this->clock->zoneOf($ask->who->company)['zone'])->toDateString(),
@@ -157,14 +161,15 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
             ))->all(),
         ];
 
+        // That nothing changed, or nothing else, is only known where every page was read in these days.
+        $read = $this->reading($ask->who->company, $from, $to);
+        $isAllRead = $read['pages'] > 0 && $read['read'] === $read['pages'];
+
         if ($facts !== []) {
-            return BriefPart::of('rivals', $title, $facts);
+            return BriefPart::of('rivals', $title, $facts, $isAllRead);
         }
 
-        // That nothing changed is only known where every page was read in these days.
-        $read = $this->reading($ask->who->company, $from, $to);
-
-        return $read['pages'] > 0 && $read['read'] === $read['pages'] ? BriefPart::nothingChanged('rivals', $title) : null;
+        return $isAllRead ? BriefPart::nothingChanged('rivals', $title) : null;
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow

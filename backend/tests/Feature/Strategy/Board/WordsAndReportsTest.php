@@ -9,12 +9,18 @@ use App\Domain\Strategy\Board\NumbersInWords;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Markets\MarketFacts;
+use App\Domain\Strategy\Markets\MarketTopic;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\Words;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
+use App\Models\ReportExport;
 use App\Models\StrategyBoardWords;
 use App\Models\StrategyFind;
+use App\Models\StrategyMarket;
+use App\Models\StrategyMarketFact;
 use App\Models\StrategyParty;
 use App\Models\StrategyRivalChange;
 use App\Models\User;
@@ -144,6 +150,54 @@ final class WordsAndReportsTest extends TestCase
         // Whoever was said to be no competitor leaves no line, and another company's file has none of this.
         $this->unattended($this->ours, fn () => StrategyParty::query()->where('name', 'Quay Goods')->update(['state' => StrategyParty::REJECTED, 'decided_because' => 'Not one']));
         $this->assertNotContains('Changed at a competitor', array_column($this->rowsOf((string) $this->report($days)->json('data.download_url')), 0));
+    }
+
+    #[Test]
+    public function the_name_of_a_competitor_takes_its_own_right_when_the_file_is_made_and_when_it_is_opened(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, ...self::EXPORTS, P::STRATEGY_VIEW_SOURCES]);
+        (new Rivals)->makeFor($this->ours, $this->owner);
+        $this->unattended($this->ours, static fn () => StrategyParty::query()->where('name', 'Quay Goods')->update(['needs' => json_encode([P::STRATEGY_VIEW_SOURCES])]));
+        $this->travelTo('2027-06-02 09:00:00');
+        $days = ['from' => '2027-01-31', 'to' => '2027-01-31'];
+        $made = $this->report($days)->assertCreated()->assertJsonPath('data.some_are_withheld', false);
+        $address = (string) $made->json('data.download_url');
+        $this->assertContains('Quay Goods', array_column($this->rowsOf($address), 2));
+        $this->assertContains(P::STRATEGY_VIEW_SOURCES, ReportExport::query()->withoutGlobalScopes()->findOrFail($made->json('data.id'))->filters['relies_on']);
+
+        // Whoever does not hold it gets no line of that competitor, neither its name nor its address, and is told so.
+        $this->unattended($this->ours, static fn () => StrategyParty::query()->whateverItNeeds()->where('name', 'Quay Goods')->update(['needs' => json_encode([P::STRATEGY_ADMINISTER])]));
+        $rows = $this->rowsOf((string) $this->report($days)->assertCreated()->assertJsonPath('data.some_are_withheld', true)->json('data.download_url'));
+        $this->assertNotContains('Changed at a competitor', array_column($rows, 0));
+        $this->assertStringContainsString('Rows were left out', implode(' ', array_column($rows, 0)));
+    }
+
+    #[Test]
+    public function a_line_says_how_sure_it_is_for_which_year_and_on_which_day_its_page_was_last_read(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, ...self::EXPORTS]);
+        (new Rivals)->makeFor($this->ours, $this->owner);
+        (new Markets)->makeFor($this->ours, $this->owner);
+        $this->travelTo('2027-06-02 09:00:00');
+        $this->unattended($this->ours, function (): void {
+            StrategyParty::query()->where('name', 'Quay Goods')->update(['state' => StrategyParty::SUGGESTED, 'decided_by' => null, 'decided_at' => null]);
+            $desk = app(EvidenceDesk::class);
+
+            foreach (['2026-12-01 08:00:00', '2027-01-31 08:00:00'] as $at) {
+                $desk->attach(StrategyRivalChange::query()->sole(), $desk->keep($this->ours, new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => 'Seen '.$at, 'by' => (int) $this->owner->id, 'address' => 'https://quay.example.test/soap'], Standing::OBSERVED_PUBLIC, Said::of('strategy_guard.incident', ['title' => 'Seen']), observedAt: CarbonImmutable::parse($at))), EvidenceKind::SUPPORTS);
+            }
+
+            $enter = fn (array $with): StrategyMarketFact => app(MarketFacts::class)->enter(app(CompanyKnowledge::class)->of($this->ours), StrategyMarket::query()->firstOrFail(), ['measure' => array_key_first(MarketTopic::MEASURES), 'currency' => 'KWD', 'seen_on' => '2027-06-01', 'basis' => 'assumed', 'nature' => 'estimate', 'about_from' => '2031-01-01', 'about_to' => '2031-12-31', 'definition' => 'Our own guess', ...$with], $this->owner);
+            $enter(['value' => '400000', 'instead_of' => $enter(['value' => '9000000'])->id]);
+        });
+
+        $moved = array_column($this->rowsOf((string) $this->report(['from' => '2027-01-31', 'to' => '2027-01-31'])->json('data.download_url')), null, 0)['Changed at a competitor'];
+        $this->assertSame(['Minor. Not decided yet', 'https://quay.example.test/soap', '2027-01-31'], [$moved[4], $moved[6], $moved[7]]);
+        $seen = array_values(array_filter($this->rowsOf((string) $this->report()->json('data.download_url')), static fn (array $row): bool => $row[0] === 'Seen of a market'));
+        $this->assertSame([
+            ['Assumed. Estimate. Another number has taken its place', 'Market size: 9000000 KWD. For 2031', 'No page is named', ''],
+            ['Assumed. Estimate', 'Market size: 400000 KWD. For 2031', 'No page is named', ''],
+        ], array_map(static fn (array $row): array => array_slice($row, 4), $seen));
     }
 
     /** @return list<list<string>> the lines of a file, as a table reads them */

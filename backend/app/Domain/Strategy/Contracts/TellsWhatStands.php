@@ -12,6 +12,9 @@ use App\Domain\Strategy\Profile\Knowledge;
  */
 interface TellsWhatStands
 {
-    /** @return list<BriefFact> each with its `matter`; asked by unattended work, so `needs` says who may read it */
+    /** The part of a brief these belong to. */
+    public function section(): string;
+
+    /** @return list<BriefFact> all of them, for one that is left out would be taken for over; each with its `matter`; asked by unattended work, so `needs` says who may read it */
     public function standing(Knowledge $who): array;
 }

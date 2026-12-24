@@ -36,7 +36,7 @@ final readonly class OtherParts
 
     public function findings(Knowledge $who, Question $question, DateRange $days): ToldFromOutside
     {
-        $told = [];
+        [$told, $still] = [[], []];
         $heard = [];
         $isWhole = true;
         $ask = static function (callable $speaks) use (&$isWhole): mixed {
@@ -55,23 +55,28 @@ final readonly class OtherParts
             $part = $speaks instanceof WhatTheGuardiansTell ? null : $ask(static fn (): ?BriefPart => $speaks->part(new BriefAsk($who, $days, wantsAll: true)));
 
             if ($part !== null && in_array($part->section, self::FROM_OUTSIDE, true)) {
-                $heard[] = $part->section;
+                // One thing it tells of vouches for nothing else: heard is who read everything in these days.
+                if ($part->isAllRead) {
+                    $heard[] = $part->section;
+                }
+
                 $told = [...$told, ...array_map(static fn (BriefFact $fact): array => [$part->section, $fact], $part->facts)];
             }
         }
 
         foreach ($this->standing as $stands) {
-            $told = [...$told, ...array_map(static fn (BriefFact $fact): array => ['markets', $fact], $ask(static fn (): array => $stands->standing($who)) ?? [])];
+            $still = [...$still, ...array_map(static fn (BriefFact $fact): array => [$stands->section(), $fact], $ask(static fn (): array => $stands->standing($who)) ?? [])];
         }
 
         $found = [];
 
-        foreach ($told as [$section, $fact]) {
+        // What stands goes first: its sentence is as true in half a year as it is today.
+        foreach ([...$still, ...$told] as [$section, $fact]) {
             // That something is not known is no finding.
             if (! $fact->isUnknown && Watching::rank($fact->severity) < Watching::rank(Severity::LOW)) {
                 $one = self::finding($question, $section, $fact, $days);
-                // The same sentence of one matter, in a brief and among what stands, is said once.
-                $found[$one->subject.'|'.$one->titled['en']] ??= $one;
+                // One time of one matter, in a brief and among what stands, is said once.
+                $found[$one->subject.'|'.($one->event['id'] ?? $one->titled['en'])] ??= $one;
             }
         }
 
@@ -87,6 +92,7 @@ final readonly class OtherParts
             $question, $fact->severity, 'flat', $said, ['en' => $in('body', 'en'), 'ar' => $in('body', 'ar')], ['en' => $in('method', 'en'), 'ar' => $in('method', 'ar')],
             $fact->link === null ? null : ['said' => null, 'where' => ['route' => $fact->link]], array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
             $fact->matter ?? $section.':'.substr(hash('sha256', json_encode([self::shape($fact->said->toKept()), $fact->link], JSON_THROW_ON_ERROR)), 0, 24), $days,
+            event: $fact->matter === null || $fact->event() === null ? null : ['id' => $fact->event(), 'part' => $section, 'on' => $fact->on, 'came_to' => $fact->cameTo],
         );
     }
 

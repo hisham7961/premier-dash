@@ -161,6 +161,7 @@ return [
         'opens_tasks' => 'Opens tasks by itself', 'tells_from' => 'Tells from', 'told_to' => 'People it tells', 'quiet_days' => 'Quiet days', 'priority' => 'Priority',
     ],
     'steps' => [
+        'more' => 'More of it was found: :what.',
         'opened' => 'Found for the first time.', 'worse' => 'It got worse: it was :was and is now :now.', 'eased' => 'It eased: it was :was and is now :now.', 'reopened' => 'Found again after it was over.', 'settled' => 'It was looked for and not found any more.',
         'woke' => 'The day it was put off to has come.', 'taken' => ':who has it.', 'snoozed' => 'Put off until :until.', 'muted' => 'Muted. It is still watched and nobody is told.', 'woken' => 'Opened again.', 'closed' => 'Closed: :verdict.',
         'judged' => 'Judged: :verdict.', 'left_as_it_is' => 'Left as it is, on purpose.', 'nobody_took_it' => 'Nobody took it within :days days. Whoever runs the center was told.',

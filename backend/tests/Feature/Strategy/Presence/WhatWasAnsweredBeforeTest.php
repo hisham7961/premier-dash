@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Presence;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Models\StrategyMention;
+use App\Models\StrategyPresenceFinding;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InventedWeb;
@@ -69,5 +70,24 @@ final class WhatWasAnsweredBeforeTest extends TestCase
         $this->say('POST', "mentions/{$mention}/decision", ['state' => 'open'])->assertOk()->assertJsonPath('data.decided_by', null)
             ->assertJsonPath('data.answered_before.0.by', $this->owner->name)->assertJsonPath('data.answered_before.0.because', 'Another house');
         $this->say('POST', "mentions/{$mention}/decision", ['state' => 'looked_at'])->assertOk()->assertJsonPath('data.decided_by', $this->insider->name)->assertJsonCount(1, 'data.answered_before');
+    }
+
+    #[Test]
+    public function what_was_opened_again_by_an_older_release_names_nobody_who_decided(): void
+    {
+        $this->unattended($this->ours, function (): void {
+            (new Presence)->makeFor($this->ours, $this->owner);
+            $by = ['decided_by' => $this->owner->id, 'decided_at' => now()];
+            StrategyMention::query()->update(['state' => 'open', ...$by]);
+            StrategyPresenceFinding::query()->update(['state' => 'set_aside', 'because' => 'We know it.', ...$by]);
+        });
+        $day = require database_path('migrations/2027_06_22_091000_an_incident_knows_what_happened_in_it.php');
+        $day->down();
+        $day->up();
+        $this->unattended($this->ours, function (): void {
+            $this->assertNull(StrategyMention::query()->firstOrFail()->decided_by);
+            // Who really answered stays where it is.
+            $this->assertSame((int) $this->owner->id, (int) StrategyPresenceFinding::query()->firstOrFail()->decided_by);
+        });
     }
 }

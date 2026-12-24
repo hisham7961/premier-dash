@@ -498,6 +498,7 @@ return [
         'none_material' => 'Nothing that weighs a lot was seen.',
     ],
     'brief' => [
+        'of_suggested' => ':said (whether they compete with us is not decided yet)',
         'title' => 'Competitors',
         'new' => 'New competitor: :who',
     ],

@@ -20,9 +20,11 @@ use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Contracts\TellsWhatStands;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Models\LegalEntity;
@@ -35,11 +37,14 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /** What our sites, channels and name put on the pages that all parts of the center share. */
-final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower
+final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower, TellsWhatStands
 {
     private const READ_WITHIN_DAYS = 8;
 
     private const MOST_WAITING = 20;
+
+    /** From this severity on a brief and a guardian are told. */
+    private const TOLD = [Severity::CRITICAL, Severity::HIGH, Severity::MEDIUM];
 
     private const MOST_FACTS = 6;
 
@@ -125,29 +130,51 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         [$from, $to] = [$ask->days->start->toDateString(), $ask->days->end->toDateString()];
         $title = Said::of('strategy_presence.brief.title');
         $forWhoeverMayRead = $ask->reader === null;
-        $findings = Finding::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', Finding::OPEN)->whereIn('severity', [Severity::CRITICAL, Severity::HIGH, Severity::MEDIUM])
-            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()
-            ->map(static fn (Finding $one): BriefFact => new BriefFact(Said::fromKept($one->said), $one->severity, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id),
-                // One that was cleared and is there again is seen from another day on.
-                about: 'finding:'.$one->id.':'.$one->first_seen_on->toDateString(), matter: 'presence:'.$one->id));
+        $findings = Finding::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', Finding::OPEN)->whereIn('severity', self::TOLD)
+            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()->map(self::ofAFinding(...));
         $mentions = StrategyMention::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', '!=', StrategyMention::SET_ASIDE)
-            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw('issue is null')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()
-            ->map(static fn (StrategyMention $one): BriefFact => new BriefFact(
-                $one->issue === null ? Said::of('strategy_presence.brief.named', ['where' => $one->host]) : Said::of('strategy_presence.waits.mention', ['where' => $one->host, 'issue' => Said::of('strategy_presence.issues.'.$one->issue)]),
-                $one->issue === null ? Severity::LOW : Severity::MEDIUM, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::mention((int) $one->id),
-                matter: 'mention:'.mb_substr($one->host, 0, 150).':'.$one->issue,
-            ));
+            ->whereBetween('first_seen_on', [$from, $to])->orderByRaw('issue is null')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()->map(self::ofAMention(...));
         $facts = [...$findings, ...$mentions];
 
+        // That nothing is new, or nothing else, is only known where every site was gone through in these days or since.
+        $sites = PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->get();
+        $isAllRead = $sites->isNotEmpty() && $sites->every(static fn (StrategyPresencePlace $one): bool => $one->walked_at !== null && $one->walked_at->toDateString() >= $from);
+
         if ($facts !== []) {
-            return BriefPart::of('presence', $title, array_slice($facts, 0, $ask->most(2 * self::MOST_FACTS)));
+            return BriefPart::of('presence', $title, array_slice($facts, 0, $ask->most(2 * self::MOST_FACTS)), $isAllRead);
         }
 
-        // That nothing is new is only known where every site was gone through in these days or since.
-        $sites = PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->get();
-        $isKnown = $sites->isNotEmpty() && $sites->every(static fn (StrategyPresencePlace $one): bool => $one->walked_at !== null && $one->walked_at->toDateString() >= $from);
+        return $isAllRead ? BriefPart::nothingChanged('presence', $title) : null;
+    }
 
-        return $isKnown ? BriefPart::nothingChanged('presence', $title) : null;
+    public function section(): string
+    {
+        return 'presence';
+    }
+
+    /** What is open on our own sites, and what looks wrong elsewhere and nobody has looked at, whenever it was first seen. */
+    public function standing(Knowledge $who): array
+    {
+        return [
+            ...Finding::query()->whateverItNeeds()->where('state', Finding::OPEN)->whereHas('place', static fn (Builder $place): Builder => $place->whateverItNeeds()->whereNull('strategy_party_id')->where('is_followed', true))->where('legal_entity_id', $who->company->id)->whereIn('severity', self::TOLD)->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->get()->map(self::ofAFinding(...)),
+            ...StrategyMention::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('state', StrategyMention::OPEN)->whereNotNull('issue')->orderByDesc('id')->get()->map(self::ofAMention(...)),
+        ];
+    }
+
+    private static function ofAFinding(Finding $one): BriefFact
+    {
+        return new BriefFact(Said::fromKept($one->said), $one->severity, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id),
+            // One that was cleared and is there again is seen from another day on.
+            about: 'finding:'.$one->id.':'.$one->first_seen_on->toDateString(), matter: 'presence:'.$one->id);
+    }
+
+    private static function ofAMention(StrategyMention $one): BriefFact
+    {
+        return new BriefFact(
+            $one->issue === null ? Said::of('strategy_presence.brief.named', ['where' => $one->host]) : Said::of('strategy_presence.waits.mention', ['where' => $one->host, 'issue' => Said::of('strategy_presence.issues.'.$one->issue)]),
+            $one->issue === null ? Severity::LOW : Severity::MEDIUM, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::mention((int) $one->id),
+            matter: 'mention:'.mb_substr($one->host, 0, 150).':'.$one->issue,
+        );
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow

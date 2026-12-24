@@ -148,7 +148,8 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
                 StrategyWatchChange::MAJOR => Severity::HIGH,
                 StrategyWatchChange::NOTABLE => Severity::MEDIUM,
                 default => Severity::LOW,
-            }, $one->observed_at->toDateString(), evidenceIds: $links->get($one->id, collect())->pluck('strategy_evidence_id')->map(intval(...))->all(), needs: $one->needs ?? [], link: self::WATCHED.'/'.$one->strategy_watch_item_id, about: 'change:'.$one->id, matter: self::matter($one, $theirs),
+            }, $one->observed_at->toDateString(), evidenceIds: $links->get($one->id, collect())->pluck('strategy_evidence_id')->map(intval(...))->all(), needs: array_values(array_unique([...$one->needs ?? [], ...$one->item->needs ?? []])), link: self::WATCHED.'/'.$one->strategy_watch_item_id, about: 'change:'.$one->id, matter: self::matter($one, $theirs),
+            cameTo: $one->now !== null && $one->currency !== null ? $one->now.' '.$one->currency : null,
         ))->all();
         $found = $this->suggested($company)->whereBetween('found_on', [$ask->days->startDate(), $ask->days->endDate()])->count();
 
@@ -156,15 +157,16 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
             $facts[] = new BriefFact(Said::of('strategy_look.brief.found', ['count' => $found]), Severity::LOW, link: self::FINDS);
         }
 
+        // Quiet, or that there is nothing else, is told only where everything that is followed was really seen in these days.
+        $followed = $this->items($company);
+        $isAllRead = $followed->isNotEmpty() && $followed->every(static fn (StrategyWatchItem $one): bool => $one->state !== StrategyWatchItem::WATCHED
+            || ($one->seen_at !== null && $one->seen_at->toDateString() >= $ask->days->startDate()));
+
         if ($facts !== []) {
-            return BriefPart::of('look', $title, $facts);
+            return BriefPart::of('look', $title, $facts, $isAllRead);
         }
 
-        // Quiet is told only where everything that is followed was really seen in these days.
-        $followed = $this->items($company);
-
-        return $followed->isNotEmpty() && $followed->every(static fn (StrategyWatchItem $one): bool => $one->state !== StrategyWatchItem::WATCHED
-            || ($one->seen_at !== null && $one->seen_at->toDateString() >= $ask->days->startDate())) ? BriefPart::nothingChanged('look', $title) : null;
+        return $isAllRead ? BriefPart::nothingChanged('look', $title) : null;
     }
 
     /** Which side of a competitor a change is about, as the piece that reads competitors names it. */

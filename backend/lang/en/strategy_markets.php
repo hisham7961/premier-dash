@@ -435,6 +435,7 @@ return [
         'title' => 'Markets',
         'market' => 'New market worth a look: :market',
         'gap' => 'New gap in the market: :what',
+        'gap_stands' => 'A confirmed gap in the market that nobody uses yet, known since :day: :what',
         'entry' => 'Ready to be decided on: :what',
         'entry_held' => 'Marked as ready, and something is in the way now: :what',
     ],

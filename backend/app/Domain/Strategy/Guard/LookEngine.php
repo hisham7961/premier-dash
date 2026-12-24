@@ -378,7 +378,13 @@ final class LookEngine
     private function toldBy(StrategyGuardian $guardian, Question $question, array $parts): array
     {
         return $parts === [] ? [] : StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('cause', $question->cause)
-            ->whereIn('impact->figures->section', $parts)->pluck('subject')->map(static fn (string $subject): array => ['book' => null, 'subject' => $subject])->values()->all();
+            ->where(static function ($any) use ($parts): void {
+                $any->whereIn('impact->figures->section', $parts);
+
+                foreach ($parts as $part) {
+                    $any->orWhereJsonContains('events', [['part' => $part]]);
+                }
+            })->pluck('subject')->map(static fn (string $subject): array => ['book' => null, 'subject' => $subject])->values()->all();
     }
 
     private static function isDoubtful(?SourceStanding $stands): bool
