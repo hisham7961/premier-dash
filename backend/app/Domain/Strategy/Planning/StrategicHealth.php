@@ -16,7 +16,6 @@ use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Profile\Knowledge;
-use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\Score;
 use App\Domain\Strategy\Scoring\ScoreDesk;
@@ -168,7 +167,7 @@ final readonly class StrategicHealth
     /** @return array{0: string|Said, 1: list<Said>} */
     private function lawOf(Knowledge $who): array
     {
-        $places = array_values(array_unique(array_filter(array_map(static fn (Statement $one): ?string => $one->market, $who->markets('present')))));
+        $places = $who->countries('present');
         $points = $blockers = [];
 
         foreach ($places as $country) {

@@ -94,7 +94,7 @@ final readonly class AnalysisDrawn
     /** @return list<array{country: string, standing: LegalStanding}> */
     private function lawIn(Knowledge $who, StrategyAnalysis $analysis): array
     {
-        $places = $analysis->frame['countries'] ?? array_filter(array_map(static fn (Statement $one): ?string => $one->market, $who->markets()));
+        $places = $analysis->frame['countries'] ?? $who->countries();
         $places = array_slice(array_values(array_unique($places)), 0, 8);
 
         return array_map(fn (string $country): array => ['country' => $country, 'standing' => $this->law->standing($who->company, $country)], $places);

@@ -29,6 +29,20 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Finder\Finder;
+use Tests\Feature\Strategy\Board\ADecisionLivesTest;
+use Tests\Feature\Strategy\Board\TheBoardKeepsToTheProfileTest;
+use Tests\Feature\Strategy\Center\CenterViewTest;
+use Tests\Feature\Strategy\Chances\WhatIsFoundTest;
+use Tests\Feature\Strategy\Chances\YesToAPaperTest;
+use Tests\Feature\Strategy\Look\ResearchRunsTest;
+use Tests\Feature\Strategy\Look\WordsThatLeaveTest;
+use Tests\Feature\Strategy\Markets\GoingInTest;
+use Tests\Feature\Strategy\Planning\AnalysesTest;
+use Tests\Feature\Strategy\Planning\PlansAreWrittenAndApprovedTest;
+use Tests\Feature\Strategy\Planning\PlansLiveOnTest;
+use Tests\Feature\Strategy\Planning\WhatPlansTellTest;
+use Tests\Feature\Strategy\Presence\OurNameElsewhereTest;
 use Tests\Support\LooksAround;
 use Tests\TestCase;
 
@@ -51,6 +65,35 @@ final class WhatTheProfileChangesTest extends TestCase
     /** What each question needs that is no part of the profile. It is laid down once and stays as it is. */
     private const STANDS_OUTSIDE = [
         'peers' => 'peers', 'kindOfRival' => 'shelf', 'comparison' => 'shelf', 'followed' => 'shelf', 'ourPage' => 'places', 'campaign' => 'places', 'markets' => 'regions', 'standing' => 'demand', 'gaps' => 'demand', 'fit' => 'chance', 'meeting' => 'sister',
+    ];
+
+    /** Whoever reads what the profile says, and the question above, or the test elsewhere, that tries it with another one. */
+    private const READS = [
+        'Board/DecisionWriting' => TheBoardKeepsToTheProfileTest::class.'::the_advice_follows_the_budget_of_the_company',
+        'Board/PacketMaker' => TheBoardKeepsToTheProfileTest::class.'::the_advice_follows_the_budget_of_the_company',
+        'Board/WhatChanged' => ADecisionLivesTest::class.'::what_changes_after_the_request_or_the_yes_takes_both_away',
+        'Center/WhatToNarrowBy' => CenterViewTest::class.'::a_page_can_be_narrowed_to_what_the_approved_profile_names_and_this_reader_may_see',
+        'Chances/ChanceDesk' => 'fit', 'Chances/ChanceScore' => 'fit', 'Chances/WhyUs' => 'fit',
+        'Chances/Finders/WhereWePlanToBe' => WhatIsFoundTest::class.'::test_what_the_profile_leaves_out_is_not_brought_up',
+        'Chances/StagesOfAnOpportunity' => YesToAPaperTest::class.'::test_work_begins_only_while_the_law_the_evidence_and_the_profile_still_allow_it',
+        'Discovery/Exclusions' => ResearchRunsTest::class.'::what_is_left_out_is_neither_read_nor_kept',
+        'Discovery/FindsDesk' => 'peers', 'Discovery/Relevance' => 'peers', 'Discovery/ResearchPlanner' => 'words',
+        'Discovery/QuerySanitiser' => WordsThatLeaveTest::class.'::what_is_not_public_stops_the_question_and_says_why',
+        'Group/WhereItStands' => 'meeting',
+        'Markets/EntryDesk' => GoingInTest::class.'::a_paper_is_worked_out_by_the_engine_says_what_holds_it_back_and_is_ready_only_when_all_is_settled',
+        'Markets/MarketBook' => 'markets', 'Markets/MarketIdeas' => 'markets', 'Markets/OfferAtHand' => 'gaps', 'Markets/OfferFit' => 'standing',
+        'Parties/PartyBook' => 'followed', 'Parties/WhatIsOurs' => 'party',
+        'Planning/AnalysisDesk' => AnalysesTest::class.'::a_map_is_drawn_between_two_named_things_and_says_who_is_not_on_it',
+        'Planning/AnalysisDrawn' => AnalysesTest::class.'::law_and_tax_are_read_from_the_compliance_center_and_kept_nowhere_here',
+        'Planning/NamedInProfile' => WhatPlansTellTest::class.'::a_difference_names_people_themes_and_products_and_not_the_keys_they_are_kept_by',
+        'Planning/PlanFromQuestion' => PlansLiveOnTest::class.'::twice_the_sales_in_a_year_becomes_a_draft_step_by_step',
+        'Planning/PlanReviewing' => PlansLiveOnTest::class.'::a_changed_profile_or_law_has_the_plans_looked_at_and_the_work_asks_whether_the_center_is_on',
+        'Planning/PlanStanding' => PlansAreWrittenAndApprovedTest::class.'::a_plan_is_held_against_the_budget_the_company_named_for_as_long_as_it_names_it',
+        'Planning/PlanWriting' => PlansAreWrittenAndApprovedTest::class.'::what_does_not_fit_together_is_refused_and_leaves_nothing_behind',
+        'Planning/StrategicHealth' => 'health',
+        'Presence/Advice/Adviser' => 'campaign', 'Presence/OurSide' => 'ourPage', 'Presence/PresencePlaces' => 'ourPage', 'Presence/Sites/SiteJudge' => 'ourPage',
+        'Presence/Reputation/MentionReader' => OurNameElsewhereTest::class.'::a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are',
+        'Rivals/OurMarkets' => 'kindOfRival', 'Rivals/OurOffers' => 'comparison', 'Rivals/PeerFit' => 'kindOfRival',
     ];
 
     /** @var array<string, int> */
@@ -136,6 +179,27 @@ final class WhatTheProfileChangesTest extends TestCase
     }
 
     /** Another version is approved, and every part of the center is told of it as it is in life. @param  array<string, list<array{0: string, 1: array<string, mixed>}>>  $says */
+    #[Test]
+    public function whoever_reads_the_profile_is_tried_with_another_one(): void
+    {
+        $reads = [];
+
+        foreach (Finder::create()->files()->name('*.php')->in(app_path('Domain/Strategy'))->notPath('#^Profile/#') as $file) {
+            // `limits` of a question of a guardian are its own.
+            if (preg_match('/(?:\\$who|\\$known|\\$written|\\$knowledge|\\$profile|\\$seen)->(?:activities|brands|offers|markets|countries|segments|channels|positioning|goals|limits|exclusions|assets|aliases|operations|section)\\(/', $file->getContents()) === 1) {
+                $reads[] = substr($file->getRelativePathname(), 0, -4);
+            }
+        }
+
+        $this->assertEqualsCanonicalizing(array_keys(self::READS), $reads, 'Another reader of the profile: name the question it is tried with.');
+        $asked = array_column(self::engines(), 0);
+
+        foreach (self::READS as $reader => $by) {
+            [$class, $method] = [...explode('::', $by), null];
+            $this->assertTrue($method === null ? in_array($by, $asked, true) : method_exists($class, $method), "{$reader}: {$by}");
+        }
+    }
+
     private function writes(LegalEntity $company, array $says): void
     {
         $who = $this->profile($company, self::statements($says));
