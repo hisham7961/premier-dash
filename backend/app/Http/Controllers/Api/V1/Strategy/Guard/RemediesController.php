@@ -33,7 +33,7 @@ final class RemediesController extends Controller
     public function index(ListRemediesRequest $request, LegalEntity $entity): JsonResponse
     {
         $state = $request->validated('state', 'going');
-        $found = StrategyRemedy::query()->with(['holder', 'askedBy', 'incident'])->whereHas('incident')->where('weight', '!=', StrategyRemedy::NOTHING)
+        $found = StrategyRemedy::query()->with(['holder', 'askedBy', 'incident.holder'])->whereHas('incident')->where('weight', '!=', StrategyRemedy::NOTHING)
             ->whereIn('state', $state === 'going' ? self::GOING : [$state])
             ->when($request->validated('whose') === 'mine', static fn ($all) => $all->where('holder_id', $request->user()->id))
             ->orderByRaw('coalesce(due_on, measure_on) nulls last')->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));

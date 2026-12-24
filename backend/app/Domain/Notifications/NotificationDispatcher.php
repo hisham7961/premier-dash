@@ -27,7 +27,7 @@ use App\Models\Notification;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
@@ -43,6 +43,9 @@ use Illuminate\Support\Facades\Log;
  */
 final class NotificationDispatcher
 {
+    /** The place a title has, in letters. */
+    private const TITLE = 255;
+
     /** @var Collection<int, User>|null */
     private ?Collection $users = null;
 
@@ -403,6 +406,12 @@ final class NotificationDispatcher
             ->get();
     }
 
+    /** A title holds the names of what it is about, and names have no limit. Its place has one. */
+    private static function asLongAsATitle(?string $title): ?string
+    {
+        return $title === null || mb_strlen($title) <= self::TITLE ? $title : rtrim(mb_substr($title, 0, self::TITLE - 1)).'…';
+    }
+
     /**
      * @param  array{acknowledged_at?: mixed, acknowledged_by?: mixed}  $takenOn
      * @return bool whether this person was told, which a duplicate or a silenced type is not
@@ -463,8 +472,8 @@ final class NotificationDispatcher
                     'type' => $candidate->type,
                     'severity' => $candidate->severity,
                     'level' => $candidate->level,
-                    'title' => $candidate->title,
-                    'title_ar' => $candidate->titleAr,
+                    'title' => self::asLongAsATitle($candidate->title),
+                    'title_ar' => self::asLongAsATitle($candidate->titleAr),
                     'body' => $candidate->body,
                     'body_ar' => $candidate->bodyAr,
                     'data' => $data,
@@ -477,7 +486,7 @@ final class NotificationDispatcher
                     ...$takenOn,
                 ],
             );
-        } catch (QueryException $e) {
+        } catch (UniqueConstraintViolationException $e) {
             // Two runners raced on the unique index. The other one wrote it; that is the
             // dedupe doing its job, not a failure.
             $this->outcomes['duplicate']++;
