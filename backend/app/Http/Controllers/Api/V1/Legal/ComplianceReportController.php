@@ -9,23 +9,19 @@ use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Reports\ComplianceReports;
 use App\Domain\Legal\Modules\Reports\ReportColumn;
 use App\Domain\Reporting\MissingPdfBrowser;
-use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Http\Support\NamedEntities;
 use App\Models\ComplianceReportDefinition;
-use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
+use App\Providers\Legal\ComplianceReportFiles;
 use App\Providers\Legal\EvidencePackages;
-use Carbon\CarbonImmutable;
-use Generator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -46,11 +42,9 @@ class ComplianceReportController extends Controller
 
     private const PER_PAGE = 50;
 
-    /** What a question can be narrowed by, on the screen, under a name and in a file alike. */
-    private const NARROWED_BY = ['module', 'status', 'jurisdiction_id', 'documents', 'from', 'to'];
-
     public function __construct(
         private readonly ComplianceReports $reports,
+        private readonly ComplianceReportFiles $files,
         private readonly LegalEntityContext $context,
         private readonly AuditLogger $audit,
     ) {}
@@ -126,7 +120,7 @@ class ComplianceReportController extends Controller
                 ), array_slice($answer['rows'], ($page - 1) * $size, $size)),
             ],
             'meta' => [
-                ...self::about($entities),
+                ...ComplianceReportFiles::about($entities),
                 'total' => count($answer['rows']),
                 'page' => $page,
                 'per_page' => $size,
@@ -171,7 +165,7 @@ class ComplianceReportController extends Controller
             [
                 'dataset' => $data['dataset'],
                 'columns' => $columns,
-                'filters' => [...self::narrowed($data), ...(count($entities) > 1 ? ['entities' => self::ids($entities)] : [])],
+                'filters' => [...self::narrowed($data), ...(count($entities) > 1 ? ['entities' => ComplianceReportFiles::ids($entities)] : [])],
                 'created_by' => $this->reader($request)->id,
             ],
         );
@@ -191,18 +185,14 @@ class ComplianceReportController extends Controller
     }
 
     /** The report as a file: the columns on the screen, every row of it. */
-    public function export(Request $request, LegalEntity $entity, ReportRunner $runner): JsonResponse
+    public function export(Request $request, LegalEntity $entity): JsonResponse
     {
-        $made = $this->write($request, [$entity], $runner);
-
-        return $made instanceof JsonResponse ? $made : response()->json($made, 201);
+        return $this->write($request, [$entity]);
     }
 
-    public function exportAcross(Request $request, ReportRunner $runner): JsonResponse
+    public function exportAcross(Request $request): JsonResponse
     {
-        $made = $this->write($request, $this->named($request), $runner);
-
-        return $made instanceof JsonResponse ? $made : response()->json($made, 201);
+        return $this->write($request, $this->named($request));
     }
 
     /** Everything the registers of one entity rest on, as one package, for whoever may see all of it. */
@@ -214,14 +204,16 @@ class ComplianceReportController extends Controller
             throw MissingPermission::of($lacks, $reader, 'legal.evidence_package_not_permitted');
         }
 
-        return response()->json(['data' => self::exported($packages->make($entity, $reader, app()->getLocale()))], 201);
+        return self::exported($packages->takesLong($entity)
+            ? $packages->later($entity, $reader, app()->getLocale())
+            : $packages->make($entity, $reader, app()->getLocale()));
     }
 
     /**
      * @param  list<LegalEntity>  $entities  None where one that was named is not found.
-     * @return JsonResponse|array{data: array<string, mixed>, meta: array<string, int>} A refusal, or the file that was written.
+     * @return JsonResponse A refusal, the file that was written, or the row it will be written into.
      */
-    private function write(Request $request, array $entities, ReportRunner $runner): JsonResponse|array
+    private function write(Request $request, array $entities): JsonResponse
     {
         $data = $request->validate([
             'dataset' => ['required', 'string', Rule::in(array_column($this->reports->describe(), 'key'))],
@@ -246,35 +238,15 @@ class ComplianceReportController extends Controller
             return $this->refused($problems);
         }
 
-        $answer = $this->reports->rows($entities, $data['dataset'], $data, $reader);
-        $asked = self::narrowed($data);
-        $locale = app()->getLocale();
+        $asked = [$entities, $data['dataset'], $data['format'], array_map(static fn (ReportColumn $column): string => $column->key, $columns), self::narrowed($data), $reader, app()->getLocale()];
 
-        $export = $runner->runView(
-            $reader,
-            $data['format'],
-            [
-                'view' => 'compliance_report',
-                'dataset' => $data['dataset'],
-                ...self::about($entities),
-                'columns' => array_map(static fn (ReportColumn $column): string => $column->key, $columns),
-                'relies_on' => $answer['relies_on'],
-                ...$asked,
-            ],
-            [
-                'locale' => $locale,
-                'period' => self::period($asked, $locale === 'ar'),
-                'companies' => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (LegalEntity $one): string => $one->displayName($locale), $entities)),
-                'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'),
-            ],
-            static fn (string $locale): array => self::file($entities, $data['dataset'], $columns, $answer, $asked, $locale),
-        );
+        if ($this->files->takesLong($entities, $data['dataset'], $data)) {
+            return self::exported($this->files->later(...$asked));
+        }
 
-        return ['data' => self::exported($export), 'meta' => [
-            'rows' => count($answer['rows']),
-            'withheld' => $answer['withheld'],
-            'retention_hours' => (int) config('premier.exports.retention_hours', 48),
-        ]];
+        $made = $this->files->make(...$asked);
+
+        return self::exported($made['export'], ['rows' => $made['rows'], 'withheld' => $made['withheld']]);
     }
 
     /** @return list<LegalEntity> */
@@ -298,74 +270,6 @@ class ComplianceReportController extends Controller
         return $entities === [] ? ['unknown:entities'] : [];
     }
 
-    /**
-     * @param  list<LegalEntity>  $entities
-     * @return list<int>
-     */
-    private static function ids(array $entities): array
-    {
-        return array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $entities);
-    }
-
-    /**
-     * Whose the answer is, as the row of a file records it for the day it is collected.
-     *
-     * @param  list<LegalEntity>  $entities
-     * @return array<string, int|list<int>>
-     */
-    private static function about(array $entities): array
-    {
-        return count($entities) === 1 ? ['legal_entity_id' => (int) $entities[0]->id] : ['legal_entity_ids' => self::ids($entities)];
-    }
-
-    /**
-     * @param  list<LegalEntity>  $entities
-     * @param  list<ReportColumn>  $columns
-     * @param  array{rows: list<object>, withheld: int, undated: int}  $answer
-     * @param  array<string, mixed>  $asked
-     * @return array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: Generator, notes: list<string>}
-     */
-    private static function file(array $entities, string $dataset, array $columns, array $answer, array $asked, string $locale): array
-    {
-        $arabic = $locale === 'ar';
-        $notes = [$arabic
-            ? 'ما لم يُقيَّم ليس مستوفى، وما لم يُسجَّل ليس دليلاً على أنه غير موجود.'
-            : 'Not assessed is not the same as met, and nothing recorded is not proof that nothing exists.'];
-
-        // Whoever opens the file did not see the choices it was made with.
-        $to = array_column(ComplianceReports::narrowedTo($dataset, $asked, isset($asked['jurisdiction_id']) ? Jurisdiction::query()->find($asked['jurisdiction_id']) : null), $arabic ? 'ar' : 'en');
-
-        if ($to !== []) {
-            $notes[] = ($arabic ? 'هذه ليست القائمة كاملة. ' : 'This is not the whole list. ').implode(' ', $to);
-        }
-
-        if ($answer['undated'] > 0) {
-            $notes[] = $arabic
-                ? 'سطور لا تحمل تاريخاً يضعها في الفترة ولم تُدرج، وعددها '.$answer['undated'].'.'
-                : 'Lines left out because they carry no day that would place them in the period: '.$answer['undated'].'.';
-        }
-
-        if ($answer['withheld'] > 0) {
-            $notes[] = $arabic
-                ? 'سطور من مجالات لا تملك صلاحية فتحها ولم تُدرج، وعددها '.$answer['withheld'].'.'
-                : 'Lines left out because they are from areas you may not open: '.$answer['withheld'].'.';
-        }
-
-        return [
-            // Several are named under the title, and again on every line.
-            'title' => ComplianceReports::nameOf($dataset)[$arabic ? 1 : 0].(count($entities) === 1 ? ' - '.$entities[0]->displayName($locale) : ''),
-            'columns' => array_map(static fn (ReportColumn $column): string => $column->key, $columns),
-            'types' => array_map(static fn (ReportColumn $column): string => $column->type, $columns),
-            'headers' => array_map(static fn (ReportColumn $column): string => $arabic ? $column->labelAr : $column->label, $columns),
-            'rows' => (static function () use ($columns, $answer, $locale): Generator {
-                foreach ($answer['rows'] as $row) {
-                    yield array_map(static fn (ReportColumn $column): string|int|null => $column->printed($row, $locale), $columns);
-                }
-            })(),
-            'notes' => $notes,
-        ];
-    }
-
     /** @return array<string, list<mixed>> */
     private static function question(): array
     {
@@ -387,25 +291,7 @@ class ComplianceReportController extends Controller
      */
     private static function narrowed(array $data): array
     {
-        return array_filter(array_intersect_key($data, array_flip(self::NARROWED_BY)), static fn ($value): bool => filled($value));
-    }
-
-    /**
-     * The days a file answers for: the period asked about, or the day it was made.
-     *
-     * @param  array<string, mixed>  $asked
-     */
-    private static function period(array $asked, bool $arabic): string
-    {
-        $from = $asked['from'] ?? null;
-        $to = $asked['to'] ?? null;
-
-        return match (true) {
-            $from !== null && $to !== null => $arabic ? "من {$from} إلى {$to}" : "{$from} to {$to}",
-            $from !== null => $arabic ? "منذ {$from}" : "since {$from}",
-            $to !== null => $arabic ? "حتى {$to}" : "until {$to}",
-            default => BusinessTime::today()->toDateString(),
-        };
+        return array_filter(array_intersect_key($data, array_flip(ComplianceReportFiles::NARROWED_BY)), static fn ($value): bool => filled($value));
     }
 
     /**
@@ -436,15 +322,27 @@ class ComplianceReportController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private static function exported(ReportExport $export): array
+
+    /**
+     * A file that is there answers 201 and where to fetch it. One a worker has to write first answers 202 and
+     * the row to ask after at `/exports/{export}`, which says when it is ready, or why it stopped.
+     *
+     * @param  array<string, int>  $meta  what is known of a file that is there
+     */
+    private static function exported(ReportExport $export, array $meta = []): JsonResponse
     {
-        return [
-            'id' => (int) $export->id,
-            'format' => $export->format,
-            'status' => $export->status,
-            'row_count' => $export->row_count,
-            'expires_at' => $export->expires_at?->toIso8601String(),
-            'download_url' => $export->status === ReportExport::COMPLETED ? url('/api/v1/exports/download/'.$export->download_token) : null,
-        ];
+        $waits = in_array($export->status, ReportExport::IN_FLIGHT, true);
+
+        return response()->json([
+            'data' => [
+                'id' => (int) $export->id,
+                'format' => $export->format,
+                'status' => $export->status,
+                'row_count' => $export->row_count,
+                'expires_at' => $export->expires_at?->toIso8601String(),
+                'download_url' => $export->status === ReportExport::COMPLETED ? url('/api/v1/exports/download/'.$export->download_token) : null,
+            ],
+            'meta' => [...$meta, 'retention_hours' => (int) config('premier.exports.retention_hours', 48)],
+        ], $waits ? 202 : 201);
     }
 }

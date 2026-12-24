@@ -562,6 +562,50 @@ test('whoever may see all of it takes what the registers rest on as one package'
     });
 });
 
+test('a file that takes long is watched where it was asked for, saved when it is there, and says why where it stops', async () => {
+    const area_ = area({ key: 'compliance_reports', label: 'Reports', label_ar: 'التقارير', panels: ['reports'], record_kinds: [] });
+    const columns = [column('label', 'text', 'Entry', 'القيد')];
+    const row = (status, over = {}) => ({ data: { id: 7, format: 'csv', status, download_url: null, progress_rows: 0, ...over }, meta: { retention_hours: 48 } });
+    const answers = (then) => ({
+        [`${OF}/compliance-modules/compliance_reports`]: areaPage({ ...area_, requirements: {}, entries: {}, waiting: {} }), '/legal/compliance-modules': areas(area_),
+        [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+        [`${OF}/compliance-reports`]: {
+            data: { reports: [{ key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is asked.', about_ar: 'ما هو مطلوب.', columns, statuses: [], period: '', period_ar: '', counts_documents: false }], saved: [] },
+            meta: { formats: ['csv'], entities: [], documents: [], may_package: false },
+        },
+        [`${OF}/compliance-reports/requirements`]: { data: { dataset: 'requirements', columns, rows: [] }, meta: { legal_entity_id: 1, total: 9000, page: 1, per_page: 50, pages: 180, withheld: 0, undated: 0 } },
+        [`POST ${OF}/compliance-reports/exports`]: row('queued'),
+        '/exports/7': () => then.shift(),
+        '/exports/download/fixture-token': () => new Response('fixture'),
+    });
+    const until = async (page, words) => {
+        for (let tries = 0; tries < 60 && !words.test(page.text()); tries += 1) await new Promise((done) => { setTimeout(done, 100); });
+        assert.match(page.text(), words);
+    };
+
+    const saved = [];
+    const { createElement } = document;
+    document.createElement = (tag) => (tag === 'a' ? { click() { saved.push(this.download); }, remove() {} } : createElement(tag));
+    try {
+        await look('/legal/controls/compliance_reports', answers([row('running', { progress_rows: 5000 }), row('completed', { download_url: 'https://fixtures.test/api/v1/exports/download/fixture-token' })]), {}, async (page) => {
+            await page.click('Download as CSV');
+            await until(page, /waiting its turn\..*kept for 48 hours under\s+Exports/s);
+            await until(page, /being written\..*5,000/s);
+            assert.deepEqual(saved, []);
+            await until(page, /ready and was saved/);
+            assert.match(saved.join(), /^compliance-requirements-\d{4}-\d{2}-\d{2}\.csv$/);
+            assert.equal(page.asked.filter(({ method }) => method === 'POST').length, 1, 'the work was asked for again');
+        });
+        await look('/legal/controls/compliance_reports', answers([row('failed', { error: 'Your role no longer includes what this file would hold.', error_ar: 'لم تعد صلاحياتك تشمل ما كان سيحتويه هذا الملف.' })]), {}, async (page) => {
+            await page.click('Download as CSV');
+            await until(page, /The file was not made\. Your role no longer includes what this file would hold\./);
+        });
+        assert.equal(saved.length, 1);
+    } finally {
+        document.createElement = createElement;
+    }
+});
+
 /* ── Arabic ───────────────────────────────────────────────────────────────────────────── */
 
 /* ── What legal work costs ────────────────────────────────────────────────────────────── */

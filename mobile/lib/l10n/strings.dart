@@ -8847,6 +8847,15 @@ const Map<String, String> _en = {
   // rows, and a button that keeps offering "Stop" reads as a button that did nothing.
   'exports.cancelRequested': 'Stopping at the next block of rows',
   'exports.progressRows': '{n} rows so far',
+  'exports.waited.queued':
+      'This file is long, so it is prepared in the background. It is waiting its turn.',
+  'exports.waited.running':
+      'This file is long, so it is prepared in the background. It is being written.',
+  'exports.waited.completed': 'The file is ready.',
+  'exports.waited.failed': 'The file was not made.',
+  'exports.waited.cancelled': 'The file was stopped.',
+  'exports.waited.stay':
+      'It opens here as soon as it is ready. If you leave this page, find it under Reports.',
   'exports.queuedNote':
       'Being produced in the background. It appears under recent runs when it is ready.',
 
@@ -11044,6 +11053,7 @@ const Map<String, String> _en = {
   'admin.audit.actions.export.created': 'Report generated',
   'admin.audit.actions.export.downloaded': 'Report downloaded',
   'admin.audit.actions.export.failed': 'Report failed',
+  'admin.audit.actions.export.requested': 'Report asked for',
   'admin.audit.actions.legal.closing_period_opened': 'Closing of a period opened',
   'admin.audit.actions.legal.closing_state_moved': 'Closing moved to another stage',
   'admin.audit.actions.legal.closing_stage_requested': 'Next stage of a closing requested',
@@ -23911,6 +23921,12 @@ const Map<String, String> _ar = {
   'exports.cancel': 'إيقاف',
   'exports.cancelRequested': 'سيتوقّف عند الدفعة التالية من الصفوف',
   'exports.progressRows': '{n} صفاً حتى الآن',
+  'exports.waited.queued': 'هذا الملف طويل، لذلك يُعد في الخلفية. وهو ينتظر دوره.',
+  'exports.waited.running': 'هذا الملف طويل، لذلك يُعد في الخلفية. تجري كتابته الآن.',
+  'exports.waited.completed': 'الملف جاهز.',
+  'exports.waited.failed': 'لم يُنشأ الملف.',
+  'exports.waited.cancelled': 'أُوقف الملف.',
+  'exports.waited.stay': 'يُفتح هنا فور جاهزيته. وإن غادرت هذه الصفحة فستجده في التقارير.',
   'exports.queuedNote': 'يجري الإنشاء في الخلفية، وسيظهر ضمن آخر التشغيلات عند الجاهزية.',
 
   'finance.title': 'المالية',
@@ -26176,6 +26192,7 @@ const Map<String, String> _ar = {
   'admin.audit.actions.export.created': 'توليد تقرير',
   'admin.audit.actions.export.downloaded': 'تنزيل تقرير',
   'admin.audit.actions.export.failed': 'فشل توليد تقرير',
+  'admin.audit.actions.export.requested': 'طلب تقرير',
   'admin.audit.actions.legal.closing_period_opened': 'فُتح إقفال فترة',
   'admin.audit.actions.legal.closing_state_moved': 'انتقل إقفال إلى مرحلة أخرى',
   'admin.audit.actions.legal.closing_stage_requested': 'طُلبت المرحلة التالية من إقفال',

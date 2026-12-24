@@ -26,6 +26,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use WeakMap;
 
@@ -318,6 +319,28 @@ final readonly class ComplianceReports
         }
 
         return (blank($from) || $last === null || $last >= $from) && (blank($to) || $first === null || $first <= $to);
+    }
+
+    /**
+     * How many lines have to be read for a report, before it is narrowed to anything but one area.
+     *
+     * @param  list<int>  $entities
+     */
+    public function linesBehind(array $entities, string $dataset, ?string $module = null): int
+    {
+        $of = static fn (Builder $all): int => $all->whereIn('legal_entity_id', $entities)
+            ->when(filled($module) && $dataset !== self::EVIDENCE && $dataset !== self::CONTROLS, static fn (Builder $all): Builder => $all->where('module_key', $module))
+            ->count();
+
+        return match ($dataset) {
+            self::REQUIREMENTS => $of(ComplianceRequirement::query()->current()),
+            self::REGISTERS => $of(ComplianceRecord::query()->live()),
+            self::CONTROLS => $of(ComplianceControl::query()->active()),
+            self::EVIDENCE => $of(ComplianceEvidence::query()),
+            // The days are those of both, and nobody knows how many fall in the period until they are read.
+            self::DATES => $of(ComplianceRequirement::query()->current()) + $of(ComplianceRecord::query()->live()),
+            default => 0,
+        };
     }
 
     /** @return Collection<int, ComplianceRequirement> */

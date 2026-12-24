@@ -13,8 +13,10 @@ import UiButton from '../../../UiButton.vue';
 import UiField from '../../../UiField.vue';
 import UiInput from '../../../UiInput.vue';
 import UiSelect from '../../../UiSelect.vue';
+import WaitedFile from '../../../WaitedFile.vue';
 import { compliance as api, exportsApi } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
+import { useWaitedFile } from '../../../../composables/useWaitedFile.js';
 import { useI18n } from '../../../../i18n/index.js';
 import { choicesFrom, said } from '../../../../lib/compliance.js';
 import { saveResponse, tokenOf } from '../../../../lib/download.js';
@@ -114,11 +116,14 @@ const keep = () => props.actions.ask({
 const forget = (saved) => props.actions.act(`forget-${saved.id}`, () => api.forgetReport(props.entity, saved.id), 'legal.compliance.report.forgotten');
 
 const taking = ref(null);
+const { waited, ready } = useWaitedFile();
 async function fetched(format, name, make) {
+    if (taking.value !== null) return;
     taking.value = format;
     try {
-        const made = await make();
-        const file = await exportsApi.download(tokenOf(made.data.download_url));
+        const made = await ready(await make());
+        if (made === null) return;
+        const file = await exportsApi.download(tokenOf(made.download_url));
         // The server names every table taken from a screen alike, so the name is given here.
         await saveResponse({ blob: () => file.blob() }, `compliance-${name}-${toApiDate(new Date())}.${format}`);
     } catch (error) {
@@ -154,6 +159,7 @@ const takeAll = () => fetched('zip', 'evidence-package', () => api.evidencePacka
           </template>
         </div>
       </template>
+      <WaitedFile v-if="waited && waited.format !== 'zip'" :file="waited" />
       <div v-if="report" class="choices">
         <UiField v-if="!only" :label="t('legal.compliance.report.which')" for-id="report-which" class="choices__wide">
           <UiSelect id="report-which" :model-value="asked.dataset" :options="known.reports.map((one) => ({ value: one.key, label: said(one, locale) }))" @update:model-value="ask" />
@@ -197,6 +203,7 @@ const takeAll = () => fetched('zip', 'evidence-package', () => api.evidencePacka
       <template v-if="known.mayPackage" #actions>
         <UiButton size="sm" :loading="taking === 'zip'" @click="takeAll">{{ t('legal.compliance.report.packageTake') }}</UiButton>
       </template>
+      <WaitedFile v-if="waited && waited.format === 'zip'" :file="waited" />
       <FileNeeds :needs="known.packageNeeds" />
     </PageSection>
   </ResourceState>

@@ -14,6 +14,7 @@ use App\Domain\Legal\Modules\Reports\ReportColumn;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\BundledTable;
+use App\Domain\Reporting\MadeLater;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
@@ -41,7 +42,7 @@ use Illuminate\Support\Collection;
  * Composed here because it hands the legal module's registers to the reporting module's writer, and
  * neither may import the other.
  */
-final class EvidencePackages
+final class EvidencePackages implements MadeLater
 {
     /** The page's own reports, in the order somebody checking reads them. */
     private const REPORTS = [ComplianceReports::REQUIREMENTS, ComplianceReports::REGISTERS, ComplianceReports::CONTROLS, ComplianceReports::EVIDENCE];
@@ -70,7 +71,7 @@ final class EvidencePackages
         return ReportPackages::whatIsMissing(ReportPackages::EVIDENCE, $reader);
     }
 
-    public function make(LegalEntity $entity, User $by, string $locale): ReportExport
+    public function make(LegalEntity $entity, User $by, string $locale, ?ReportExport $export = null): ReportExport
     {
         $arabic = $locale === 'ar';
         $name = $entity->displayName($locale);
@@ -95,7 +96,36 @@ final class EvidencePackages
                     'statement' => self::statement(),
                 ],
             ],
+            $export,
         );
+    }
+
+    /** Whether there is more in it than its reader is made to wait for. */
+    public function takesLong(LegalEntity $entity): bool
+    {
+        $lines = array_sum(array_map(fn (string $report): int => $this->reports->linesBehind([(int) $entity->id], $report), self::REPORTS));
+
+        return ComplianceReportFiles::hasAWorker() && $lines > (int) config('premier.exports.inline_rows', 3000);
+    }
+
+    public function later(LegalEntity $entity, User $by, string $locale): ReportExport
+    {
+        return $this->runner->queue($by, ReportPackages::EVIDENCE, 'zip', ['legal_entity_id' => (int) $entity->id, 'language' => $locale]);
+    }
+
+    public function makes(ReportExport $export): bool
+    {
+        return $export->report_key === ReportPackages::EVIDENCE;
+    }
+
+    public function isStillTheirs(ReportExport $export, User $reader): bool
+    {
+        return self::whatIsMissing($reader) === null;
+    }
+
+    public function finish(ReportExport $export, User $reader): void
+    {
+        $this->make(LegalEntity::query()->findOrFail($export->legalEntityIds()[0]), $reader, $export->filters['language'] ?? 'en', $export);
     }
 
     /**

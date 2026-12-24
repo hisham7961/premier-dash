@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Reporting\MadeLater;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\Redactor;
@@ -59,7 +61,7 @@ class RunReportExport implements ShouldQueue
         );
     }
 
-    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities): void
+    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities, AuthorityInView $authority): void
     {
         $export = ReportExport::query()->with('user')->find($this->exportId);
 
@@ -149,7 +151,26 @@ class RunReportExport implements ShouldQueue
         // that needs to know whose they are.
         $entities->resolve($export->user, $about);
 
+        $maker = collect(app()->tagged(MadeLater::class))->first(static fn (MadeLater $one): bool => $one->makes($export));
+
+        // Everything in it is asked for as something that leaves, as it is where nobody waits.
+        if ($maker !== null && ! $authority->forAFile(static fn (): bool => $maker->isStillTheirs($export, $export->user))) {
+            $export->forceFill([
+                'status' => ReportExport::FAILED,
+                'error' => 'What this file holds is no longer open to this account.',
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            return;
+        }
+
         try {
+            if ($maker !== null) {
+                $authority->forAFile(static fn () => $maker->finish($export, $export->user));
+
+                return;
+            }
+
             $runner->run(
                 $export->user,
                 $export->report_key,

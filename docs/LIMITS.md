@@ -70,6 +70,7 @@ works it out, the others wait for it.
 | Rows in one package of papers, all its tables together | 500,000 | `premier.exports.package_max_rows`, `EXPORT_PACKAGE_MAX_ROWS` | The same |
 | Time to write one file | 600 seconds | `premier.exports.budget_seconds`, `EXPORT_BUDGET_SECONDS` | The same. The clock is read every 500 rows |
 | Longest period written while somebody waits | 93 days | `premier.exports.inline_days`, `EXPORT_INLINE_DAYS` | A longer one goes to the exports lane, and so does one without a period |
+| Most lines of the compliance registers written while somebody waits | 3,000 | `premier.exports.inline_rows`, `EXPORT_INLINE_ROWS` | A longer report and a larger package of evidence go to the exports lane, and the page shows how they stand |
 | How long the request waits for that lane | 3 seconds | `premier.exports.inline_wait_seconds`, `EXPORT_INLINE_WAIT_SECONDS` | It answers 202 and the page asks again until the file is there |
 | Files written at the same time | 2 | `horizon.defaults.supervisor-exports.maxProcesses` | The next one waits |
 | Exports one person may ask for | 6 a minute | limiter `exports` | 429 |

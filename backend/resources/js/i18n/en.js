@@ -12782,6 +12782,18 @@ export default {
         // of rows, not the instant it is asked for, and a button that keeps saying "Stop"
         // reads as a button that did not work.
         cancelRequested: 'Stopping at the next block of rows',
+        // A file that takes longer than a page, where it was asked for.
+        waited: {
+            queued: 'This file is long, so it is prepared in the background. It is waiting its turn.',
+            running: 'This file is long, so it is prepared in the background. It is being written.',
+            completed: 'The file is ready and was saved.',
+            failed: 'The file was not made.',
+            cancelled: 'The file was stopped.',
+            stay: {
+                one: 'It is saved here as soon as it is ready. If you leave this page, it is kept for 1 hour under',
+                other: 'It is saved here as soon as it is ready. If you leave this page, it is kept for {n} hours under',
+            },
+        },
         progressRows: '{n} rows so far',
         queuedNote: 'This report is being produced in the background. It will appear below when it is ready.',
         chooseReport: 'Choose a report',
@@ -14987,6 +14999,7 @@ export default {
                     reauth_failed: 'Password confirmation failed',
                 },
                 export: {
+                    requested: 'Report asked for',
                     created: 'Report generated',
                     downloaded: 'Report downloaded',
                     integrity_failed: 'Stored report was not the one that was made',

@@ -99,6 +99,7 @@ use App\Domain\Quality\LegalReadiness;
 use App\Domain\Quality\TaxAgreement;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
+use App\Domain\Reporting\MadeLater;
 use App\Http\Support\AskableRecords;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
@@ -115,10 +116,12 @@ use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
+use App\Providers\Legal\ComplianceReportFiles;
 use App\Providers\Legal\ContractPapers;
 use App\Providers\Legal\CustomersWhoHeldTaxBack;
 use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
+use App\Providers\Legal\EvidencePackages;
 use App\Providers\Legal\FindingsInSearch;
 use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
@@ -204,6 +207,7 @@ class LegalServiceProvider extends ServiceProvider
             $app->make(LedgerReview::class),
         ));
         $this->app->bind(ClosingSnapshot::class, BooksSnapshot::class);
+        $this->app->tag([ComplianceReportFiles::class, EvidencePackages::class], MadeLater::class);
         $this->app->bind(BooksMoved::class, BooksMovedSince::class);
 
         $this->app->scoped(RuleReports::class, RuleReportRows::class);
