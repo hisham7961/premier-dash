@@ -28,7 +28,7 @@ final class AddPointRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:500', 'url:https'],
             'says' => ['sometimes', 'array:'.implode(',', self::NUMBERS)],
             'says.basis' => ['nullable', Rule::in([AnalysisDesk::PUBLISHED, AnalysisDesk::PROXY, ...AmountBasis::ALL])],
-            'says.definition' => ['nullable', 'string', 'max:500'], 'says.stands_for' => ['nullable', 'string', 'max:500'], 'says.year' => ['nullable', 'integer', 'between:1990,2100'],
+            'says.definition' => ['nullable', 'string', 'max:500'], 'says.stands_for' => ['nullable', 'string', 'max:500'], 'says.quote' => ['nullable', 'string', 'max:500'], 'says.year' => ['nullable', 'integer', 'between:1990,2100'],
             'says.growth' => ['nullable', 'string', 'regex:/^-?\d{1,4}(\.\d{1,2})?$/'],
             'says.our_share' => ['nullable', 'string', 'regex:/^\d{1,3}(\.\d{1,3})?$/'], 'says.largest_rival_share' => ['nullable', 'string', 'regex:/^(?!0+(\.0+)?$)\d{1,3}(\.\d{1,3})?$/'],
             'says.offer_key' => ['nullable', 'string', 'max:80'],
@@ -43,5 +43,5 @@ final class AddPointRequest extends FormRequest
     public const USES = ['product', 'marketing', 'inventory', 'technology', 'expansion', 'partnership', 'other'];
 
     /** What a point can say beside its words. Which of them it takes is asked by the kind of analysis. */
-    private const NUMBERS = ['basis', 'definition', 'stands_for', 'year', 'growth', 'our_share', 'largest_rival_share', 'offer_key', 'party_id', 'x', 'y', 'levers', 'use', 'amount', 'currency', 'source', 'plan_id', 'initiative_key', 'project'];
+    private const NUMBERS = ['basis', 'definition', 'stands_for', 'quote', 'year', 'growth', 'our_share', 'largest_rival_share', 'offer_key', 'party_id', 'x', 'y', 'levers', 'use', 'amount', 'currency', 'source', 'plan_id', 'initiative_key', 'project'];
 }

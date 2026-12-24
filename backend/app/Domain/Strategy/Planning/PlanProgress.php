@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Planning;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Goals\GoalSpan;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
@@ -103,31 +104,43 @@ final readonly class PlanProgress
 
         foreach ($version?->keyResults()->whateverItNeeds()->where('measure', StrategyKeyResult::METRIC)->orderBy('position')->get() ?? [] as $result) {
             $today = CarbonImmutable::parse($this->clock->today($who->company)->toDateString());
-            $span = GoalSpan::endingBy($result->over, $result->over === GoalSpan::DAY ? $today : $today->subDay());
-            $newest = StrategyPlanReading::query()->whateverItNeeds()->where('strategy_plan_id', $plan->id)->where('key_result_key', $result->key)->where('measured', self::measured($result))->max('on_day');
+            $targetOn = CarbonImmutable::parse($result->target_on);
+            // The span a goal is judged by is read even where nobody looked in the month after it.
+            $spans = [
+                ...($today->isAfter($targetOn) && $result->over !== GoalSpan::DAY ? [GoalSpan::endingBy($result->over, $targetOn)] : []), GoalSpan::endingBy($result->over, $result->over === GoalSpan::DAY ? $today : $today->subDay()),
+            ];
 
-            if (now()->toDateTimeImmutable() >= $until) {
-                break;
+            foreach ($spans as $span) {
+                if (now()->toDateTimeImmutable() >= $until) {
+                    break 2;
+                }
+
+                if (self::isRead($plan, $result, $span, $today)) {
+                    continue;
+                }
+
+                $figure = $this->figures->metric($who->company, $result->metric, $span);
+                $told['read']++;
+
+                // What nobody knows is no reading. The span is looked at again tomorrow.
+                if (! $figure->metric->isAvailable()) {
+                    $told['unknown']++;
+
+                    continue;
+                }
+
+                $this->keep($plan, $result, $span->endDate(), $figure->metric->toKept(), $this->evidence->keep($who->company, EvidenceDraft::ofFigure($figure)), null, null, $figure);
             }
-
-            if ($newest !== null && ($result->over === GoalSpan::DAY ? CarbonImmutable::parse($newest)->addWeek()->isAfter($today) : $newest >= $span->endDate())) {
-                continue;
-            }
-
-            $figure = $this->figures->metric($who->company, $result->metric, $span);
-            $told['read']++;
-
-            // What nobody knows is no reading. The span is looked at again tomorrow.
-            if (! $figure->metric->isAvailable()) {
-                $told['unknown']++;
-
-                continue;
-            }
-
-            $this->keep($plan, $result, $span->endDate(), $figure->metric->toKept(), $this->evidence->keep($who->company, EvidenceDraft::ofFigure($figure)), null, null, $figure);
         }
 
         return $told;
+    }
+
+    /** Whether a span was read already, or for something that stands on a day whether this week was. */
+    private static function isRead(StrategyPlan $plan, StrategyKeyResult $result, DateRange $span, CarbonImmutable $today): bool
+    {
+        return StrategyPlanReading::query()->whateverItNeeds()->where('strategy_plan_id', $plan->id)->where('key_result_key', $result->key)->where('measured', self::measured($result))
+            ->when($result->over === GoalSpan::DAY, static fn ($its) => $its->where('on_day', '>', $today->subWeek()->toDateString()), static fn ($its) => $its->where('on_day', $span->endDate()))->exists();
     }
 
     /** What is measured by a key result, so that readings of something else are told apart from it. */

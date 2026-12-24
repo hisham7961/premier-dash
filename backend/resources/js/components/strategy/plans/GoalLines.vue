@@ -2,7 +2,7 @@
 /*
  * Objectives with their key results: where each began, where it stands, where it should be by now, what is wanted
  * and what the past alone leads to. The target and the forecast are two columns, because one is a wish and the
- * other an expectation.
+ * other an expectation. A goal whose day has passed shows how it stood then, and what came later beneath it.
  */
 import { computed, ref } from 'vue';
 import DataTable from '../../DataTable.vue';
@@ -57,7 +57,8 @@ const rowOf = (line) => ({
     baseline: cell(figureOf(line.baseline, line, locale.value), day(line.baseline_on)),
     actual: cell(figureOf(line.actual, line, locale.value), daysOf(line.days, locale.value) ?? day(line.readings?.at(-1)?.on),
         !isAvailable(line.reached_percent) ? null : decimalSign(line.reached_percent.value) < 0 ? word('fartherOff') : word('reached', { percent: formatPercent(line.reached_percent.value, { locale: locale.value, decimals: 0 }) }),
-        isAvailable(line.trend) ? word(line.is_getting_better === null || Number(line.trend.value) === 0 ? 'trendFlat' : line.is_getting_better ? 'trendBetter' : 'trendWorse', { change: signed(line.trend, line) }) : null),
+        isAvailable(line.trend) ? word(line.is_getting_better === null || Number(line.trend.value) === 0 ? 'trendFlat' : line.is_getting_better ? 'trendBetter' : 'trendWorse', { change: signed(line.trend, line) }) : null,
+        line.later ? word('later', { amount: figureOf(line.later.metric, line, locale.value), days: daysOf(line.later.days, locale.value) }) : null),
     expected: cell(figureOf(line.expected_now, line, locale.value), isAvailable(line.variance) ? word('variance', { amount: signed(line.variance, line) }) : null),
     target: cell(amountOf(line.target, line, locale.value), line.target_on ? word('by', { day: day(line.target_on) }) : null),
     forecast: cell(figureOf(line.forecast, line, locale.value), isAvailable(line.forecast_against_target) ? word('against', { amount: signed(line.forecast_against_target, line) }) : null),
@@ -99,6 +100,7 @@ const groups = computed(() => props.objectives.map((one) => {
           <div class="goals__name">
             <strong><bdi>{{ row.name }}</bdi></strong>
             <StatusChip :tone="GOAL_TONES[row.state.value]" :label="sentenceOf(row.state.label, locale)" />
+            <small v-if="row.why_not_known">{{ isolateFigures(sentenceOf(row.why_not_known, locale)) }}</small>
             <small v-if="row.measured && row.measured !== row.name">{{ row.measured }}</small>
             <small v-if="row.person"><bdi>{{ row.person.name }}</bdi></small>
             <div class="goals__does">

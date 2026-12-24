@@ -15,7 +15,7 @@ export const LEVERS = ['selling_price', 'discount', 'sales_volume', 'purchase_co
 export const USES = ['product', 'marketing', 'inventory', 'technology', 'expansion', 'partnership', 'other'];
 /** What a point of each kind says beside its words. */
 const SAYS = {
-    bcg: ['basis', 'definition', 'stands_for', 'year', 'growth', 'our_share', 'largest_rival_share', 'offer_key'],
+    bcg: ['basis', 'definition', 'stands_for', 'quote', 'year', 'growth', 'our_share', 'largest_rival_share', 'offer_key'],
     positioning: ['party_id', 'x', 'y'],
     capital: ['use', 'amount', 'currency', 'basis', 'source'],
 };
@@ -67,6 +67,7 @@ export function useAnalysisForms(done) {
             { key: 'basis', type: 'choice', label: word('marketBasis'), hint: word('marketBasisHint'), required: true, options: choicesFrom(['published', 'proxy'], (one) => word(`marketBases.${one}`)) },
             { key: 'definition', type: 'text', wide: true, label: word('definition'), hint: word('definitionHint'), required: true },
             { key: 'stands_for', type: 'text', wide: true, label: word('standsFor'), hint: word('standsForHint'), required: true, when: ({ basis }) => basis === 'proxy' },
+            { key: 'quote', type: 'text', wide: true, label: word('quote'), hint: word('quoteHint'), when: ({ basis }) => basis === 'published' },
             { key: 'year', type: 'number', label: word('year'), required: true },
             { key: 'growth', type: 'percent', label: word('growth'), required: true },
             { key: 'our_share', type: 'percent', label: word('ourShare'), required: true },

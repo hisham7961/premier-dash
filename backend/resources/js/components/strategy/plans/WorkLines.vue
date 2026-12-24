@@ -9,7 +9,7 @@ import ProjectFigures from '../ProjectFigures.vue';
 import RowList from '../../legal/RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import { amountOf, lastsFrom, WORK_TONES } from '../../../lib/strategy/plans.js';
+import { amountOf, figureOf, lastsFrom, WORK_TONES } from '../../../lib/strategy/plans.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatFacts, formatList } from '../../../lib/format.js';
@@ -30,6 +30,8 @@ const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.work.${key}`, values);
 const names = (keys, all) => formatList(keys.map((key) => all.find((one) => one.key === key)?.name).filter(Boolean).map(asWritten), locale.value);
 const stepOf = (step) => formatFacts([step.on ? word('noted', { day: formatDate(step.on, locale.value) }) : null, step.by ? word('by', { name: asWritten(step.by) }) : null], locale.value);
+
+const evenOf = ({ even_way: way }) => (way ? word('evenWay', { amount: figureOf(way.value, way.value, locale.value), name: asWritten(way.of) }) : null);
 
 const rows = computed(() => props.lines.map((one) => {
     const theme = props.themes.find(({ key }) => key === one.theme_key);
@@ -61,7 +63,7 @@ const rows = computed(() => props.lines.map((one) => {
       <p v-if="row.line.step.note" class="work__note"><bdi>{{ row.line.step.note }}</bdi></p>
       <ul v-if="row.line.milestones.length > 0" class="work__stones" :aria-label="word('milestones')">
         <li v-for="stone in row.line.milestones" :key="stone.key">
-          <span class="work__stone">{{ isolateFigures(formatFacts([asWritten(stone.name), formatDate(stone.on, locale)], locale)) }}</span>
+          <span class="work__stone">{{ isolateFigures(formatFacts([asWritten(stone.name), formatDate(stone.on, locale)], locale)) }}<small v-if="evenOf(stone)">{{ isolateFigures(evenOf(stone)) }}</small></span>
           <StatusChip v-if="stone.step && stone.step.state.value !== 'not_begun'" :tone="WORK_TONES[stone.step.state.value]" :label="sentenceOf(stone.step.state.label, locale)" />
           <StatusChip v-if="stone.is_late" tone="danger" :label="word('isLate')" />
           <UiButton v-if="note" size="sm" variant="ghost" :aria-label="`${word('noteStep')}: ${stone.name}`" @click="note(row.line, stone)">{{ word('noteStep') }}</UiButton>
@@ -78,4 +80,5 @@ const rows = computed(() => props.lines.map((one) => {
 .work__stones { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; }
 .work__stones li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px; padding-inline-start: 12px; border-inline-start: 2px solid var(--border-strong); }
 .work__stone { font-size: 13.5px; line-height: 1.6; color: var(--text); }
+.work__stone small { display: block; font-size: 12.5px; color: var(--text-muted); }
 </style>

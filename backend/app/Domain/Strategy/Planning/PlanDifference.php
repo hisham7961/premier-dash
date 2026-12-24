@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Planning;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyInitiative;
 use App\Models\StrategyKeyResult;
@@ -15,15 +16,19 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * What one version of a plan says that another does not, line by line by the keys that stay. A target that became
- * easier is named as such, so that nobody mistakes it for success.
+ * easier is named as such, so that nobody mistakes it for success, and so is a goal that is measured in another way
+ * or from another start: what it reaches now says nothing beside what it reached before.
  */
 final class PlanDifference
 {
     /** What makes a change one that strategy rests on. */
-    private const WEIGHTY = ['countries', 'segment_keys', 'offer_keys', 'starts_on', 'ends_on', 'priority', 'target', 'target_on', 'budget', 'country', 'project', 'expected'];
+    private const WEIGHTY = ['countries', 'segment_keys', 'offer_keys', 'starts_on', 'ends_on', 'priority', 'target', 'target_on', 'budget', 'country', 'project', 'expected', 'tolerance', ...self::MEASURES];
+
+    /** What makes a goal another goal under the same name. */
+    private const MEASURES = ['metric', 'over', 'better', 'unit', 'currency', 'baseline', 'baseline_on'];
 
     /**
-     * @return array{changes: list<array{part: string, key: string|null, name: string|null, how: string, fields: list<array{field: string, was: mixed, now: mixed}>, is_material: bool}>, easier_targets: list<array{key: string, name: string, was: string, now: string}>, is_material: bool, withheld: bool}
+     * @return array{changes: list<array{part: string, key: string|null, name: string|null, how: string, fields: list<array{field: string, was: mixed, now: mixed}>, is_material: bool}>, easier_targets: list<array{key: string, name: string, was: string, now: string}>, measured_otherwise: list<array{key: string, name: string, fields: list<string>}>, is_material: bool, withheld: bool}
      */
     public static function between(Knowledge $who, StrategyPlanVersion $was, StrategyPlanVersion $now, User $reader): array
     {
@@ -53,6 +58,7 @@ final class PlanDifference
 
         return [
             'changes' => $changes, 'easier_targets' => self::easier($before['key_results'], $after['key_results']),
+            'measured_otherwise' => self::otherwise($before['key_results'], $after['key_results']),
             'is_material' => array_any($changes, static fn (array $one): bool => $one['is_material']),
             'withheld' => ! PlanApproval::isShownWhole($was, $reader) || ! PlanApproval::isShownWhole($now, $reader),
         ];
@@ -94,13 +100,14 @@ final class PlanDifference
             'objectives' => $rows('objectives', static fn (StrategyObjective $one): array => ['name' => $one->name, 'theme_key' => $one->theme_key, 'why' => $one->why, 'due_on' => $one->due_on?->toDateString(), 'person_id' => $one->person_id]),
             'key_results' => $rows('keyResults', static fn (StrategyKeyResult $one): array => [
                 'name' => $one->name, 'metric' => $one->metric, 'over' => $one->over, 'unit' => $one->unit, 'currency' => $one->currency, 'better' => $one->better, 'target' => (string) BigDecimal::of($one->target)->strippedOfTrailingZeros(),
-                'target_on' => $one->target_on->toDateString(), 'person_id' => $one->person_id, 'baseline_on' => $one->baseline_on?->toDateString(),
+                'target_on' => $one->target_on->toDateString(), 'person_id' => $one->person_id, 'baseline' => self::began($one), 'baseline_on' => $one->baseline_on?->toDateString(), 'note' => $one->note,
             ]),
             'initiatives' => $rows('initiatives', static fn (StrategyInitiative $one): array => array_diff_key([
                 'name' => $one->name, 'what' => $one->what, 'theme_key' => $one->theme_key, 'objective_keys' => $one->objective_keys, 'starts_on' => $one->starts_on?->toDateString(), 'due_on' => $one->due_on?->toDateString(), 'person_id' => $one->person_id,
-                'country' => $one->country, 'budget' => $one->budget_amount === null ? null : BigDecimal::of($one->budget_amount)->strippedOfTrailingZeros().' '.$one->budget_currency, 'means' => $one->means, 'waits_for' => $one->waits_for,
+                'country' => $one->country, 'budget' => $one->budget_amount === null ? null : BigDecimal::of($one->budget_amount)->strippedOfTrailingZeros().' '.$one->budget_currency,
+                'budget_basis' => $one->budget_basis, 'budget_source' => $one->budget_source, 'means' => $one->means, 'waits_for' => $one->waits_for,
                 'milestones' => array_map(static fn (array $stone): string => $stone['on'].' '.$stone['name'], $one->milestones), 'project' => $one->project === null ? null : hash('sha256', (string) json_encode($one->project)),
-            ], PlanStanding::showsMoney($reader, $company) ? [] : ['budget' => 1, 'project' => 1])),
+            ], PlanStanding::showsMoney($reader, $company) ? [] : ['budget' => 1, 'budget_basis' => 1, 'budget_source' => 1, 'project' => 1])),
         ];
     }
 
@@ -129,6 +136,34 @@ final class PlanDifference
     private static function weighs(array $fields): bool
     {
         return array_intersect(array_column($fields, 'field'), self::WEIGHTY) !== [];
+    }
+
+    /** Where a goal began, or null where nobody knew. */
+    private static function began(StrategyKeyResult $one): ?string
+    {
+        $began = $one->baseline === null ? null : Metric::fromKept($one->baseline)->decimal();
+
+        return $began === null ? null : BigDecimal::of($began)->strippedOfTrailingZeros().($one->currency === null ? '' : ' '.$one->currency);
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $was
+     * @param  array<string, array<string, mixed>>  $now
+     * @return list<array{key: string, name: string, fields: list<string>}>
+     */
+    private static function otherwise(array $was, array $now): array
+    {
+        $told = [];
+
+        foreach (array_intersect_key($now, $was) as $key => $one) {
+            $fields = array_values(array_filter(self::MEASURES, static fn (string $field): bool => $one[$field] !== $was[$key][$field]));
+
+            if ($fields !== []) {
+                $told[] = ['key' => (string) $key, 'name' => $one['name'], 'fields' => $fields];
+            }
+        }
+
+        return $told;
     }
 
     /**

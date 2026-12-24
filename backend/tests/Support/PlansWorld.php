@@ -28,7 +28,7 @@ trait PlansWorld
 
     private User $decider;
 
-    private const SEES = [P::STRATEGY_VIEW_FINANCE, P::FINANCE_VIEW, P::DASHBOARD_VIEW_FORECASTS];
+    private const SEES = [P::STRATEGY_VIEW_FINANCE, P::FINANCE_VIEW, P::DASHBOARD_VIEW, P::DASHBOARD_VIEW_FORECASTS];
 
     /** @param  list<string>  $more */
     private function openThePlans(array $more = []): void

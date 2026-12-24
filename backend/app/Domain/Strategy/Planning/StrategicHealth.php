@@ -201,7 +201,7 @@ final readonly class StrategicHealth
         $good = $known = 0;
 
         foreach (StrategyPlan::query()->where('state', StrategyPlan::IN_FORCE)->with('inForce')->get() as $plan) {
-            $counts = $plan->inForce === null ? [] : $this->scorecard->counts($who, $plan->inForce, $plan->inForce->keyResults()->get());
+            $counts = $plan->inForce === null ? [] : $this->scorecard->standing($who, $plan->inForce, $plan->inForce->keyResults()->get())['counts'];
             $good += ($counts[GoalProgress::REACHED] ?? 0) + ($counts[GoalProgress::ON_TRACK] ?? 0);
             $known += array_sum($counts) - ($counts[GoalProgress::NOT_KNOWN] ?? 0);
             $steps = PlanProgress::newest($plan);

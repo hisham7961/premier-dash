@@ -109,10 +109,7 @@ final readonly class PlanFromQuestion
                     'person_id' => $by->id, 'note' => $say('a_target_is_no_promise'),
                 ]],
             ]],
-            'assumptions' => $from === null ? [] : [[
-                'text' => $say('the_base_holds'), 'basis' => 'verified', 'metric' => $asked['metric'], 'over' => $asked['over'], 'expected' => $from, 'tolerance' => '10',
-            ]],
-            'initiatives' => $this->work($asked, $objective, $theme, $today, $until, $checks, $from, $target, $places, $who, $say),
+            'initiatives' => $this->work($asked, $objective, $theme, $today, $until, $checks, $places, $who, $say),
         ], $by, question: [...$asked, 'asked_on' => $today->toDateString()], steps: $steps);
     }
 
@@ -226,20 +223,20 @@ final readonly class PlanFromQuestion
 
     /**
      * The work a goal of this kind begins with. Each line is a question somebody has to settle for this company, with
-     * its days; what the answer is, nobody writes before it is known.
+     * its days; what the answer is, nobody writes before it is known. No line names a figure, since not everybody who
+     * may read the work may read what it is about.
      *
      * @param  array<string, mixed>  $asked
      * @param  list<CarbonImmutable>  $checks
      * @param  list<string>  $places
      * @return list<array<string, mixed>>
      */
-    private function work(array $asked, string $objective, string $theme, CarbonImmutable $today, CarbonImmutable $until, array $checks, ?string $from, ?string $target, array $places, Knowledge $who, \Closure $say): array
+    private function work(array $asked, string $objective, string $theme, CarbonImmutable $today, CarbonImmutable $until, array $checks, array $places, Knowledge $who, \Closure $say): array
     {
         $selling = array_filter(array_map(static fn (Statement $one): ?string => $one->market, $who->markets('present')));
         $isNewPlace = array_diff($places, $selling) !== [] && $selling !== [];
         $first = $today->addMonthNoOverflow()->min($until);
         $lines = array_values(array_filter(['find_out', MeasuredBy::family($asked['metric']).'_first', MeasuredBy::family($asked['metric']).'_second', $isNewPlace ? 'new_place' : null]));
-        $way = $from === null || $target === null ? [] : GoalProgress::evenWay($from, $today, $target, $until, $checks);
         $before = null;
         $work = [];
 
@@ -249,9 +246,7 @@ final readonly class PlanFromQuestion
             $work[] = [
                 'key' => $key, 'name' => $say('work.'.$line.'.name'), 'what' => $say('work.'.$line.'.what'), 'objective_keys' => [$objective], 'theme_key' => $theme,
                 'starts_on' => $begins->toDateString(), 'due_on' => ($at === 0 ? $first : $until)->toDateString(), 'waits_for' => $before === null ? [] : [$before],
-                'milestones' => $at !== 1 ? [] : array_map(static fn (CarbonImmutable $day, int $n): array => [
-                    'name' => isset($way[$n]) ? $say('look', ['value' => $way[$n]['value']]) : $say('look_again'), 'on' => $day->toDateString(),
-                ], $checks, array_keys($checks)),
+                'milestones' => $at !== 1 ? [] : array_map(static fn (CarbonImmutable $day): array => ['name' => $say('look_again'), 'on' => $day->toDateString()], $checks),
             ];
             $before ??= $key;
         }

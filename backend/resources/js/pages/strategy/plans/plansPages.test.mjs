@@ -69,6 +69,26 @@ test('a version that waits is approved as it was read, with the target it makes 
     assert.deepEqual(sent(page), [['POST', '/plans/1/versions/2/approve', { digest: waiting.data.version.digest }]]);
 });
 
+test('a goal measured in another way is told before the yes, beside the targets that became easier', async () => {
+    const told = structuredClone(fixture('plans-one-difference'));
+    told.data.measured_otherwise = [{ key: 'sales', name: 'Sales in a month', fields: ['metric', 'baseline'] }];
+    const page = await open('plans/1?version=2', { answers: { '/plans/1': fixture('plans-one-waiting'), '/plans/1/difference': told } });
+    has(page.text(), ['This version measures a goal in another way', 'Changed: Figure']);
+    await page.click('Approve');
+    has(page.text(), ['It makes these targets easier to reach', 'These goals are measured in another way from then on: Sales in a month.']);
+});
+
+test('a goal whose day has passed shows how it stood then and what came later, and a milestone its even way', async () => {
+    const told = structuredClone(fixture('plans-one-scorecard'));
+    const line = told.data.lines[0];
+    line.later = { metric: { ...line.actual, value: '8200.000' }, days: { start: '2026-11-01', end: '2026-11-30' } };
+    line.why_not_known = { key: 'x', text: 'Last looked at on Jul 14, 2026.', text_ar: 'x' };
+    has((await open('plans/1?tab=goals', { answers: { '/plans/1/scorecard': told } })).text(), ['After its day: 8,200 KWD', 'Last looked at on Jul 14, 2026.']);
+    const work = structuredClone(fixture('plans-one-roadmap'));
+    work.data.lines[0].milestones[0].even_way = { of: 'Sales in a month', value: { state: 'estimated', value: '9100.000', currency: 'KWD', decimals: 3, basis: 'x', basis_ar: 'x' } };
+    has((await open('plans/1?tab=work', { answers: { '/plans/1/roadmap': work } })).text(), ['On an even way: 9,100 KWD (Sales in a month)']);
+});
+
 test('whoever wrote on a version does not approve it, and whoever may only look has nothing to press', async () => {
     const own = structuredClone(fixture('plans-one-waiting'));
     own.data.version.may.is_among_its_writers = true;

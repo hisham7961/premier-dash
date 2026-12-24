@@ -50,7 +50,7 @@ final class SavePlanRequest extends FormRequest
             'assumptions.*.key' => $key, 'assumptions.*.text' => ['required', 'string', 'max:1000'], 'assumptions.*.basis' => ['sometimes', $basis], 'assumptions.*.source' => ['nullable', 'string', 'max:300'],
             'assumptions.*.evidence_ids' => ['sometimes', 'array', 'max:10'], 'assumptions.*.evidence_ids.*' => ['integer', 'min:1'],
             'assumptions.*.metric' => ['nullable', 'string', 'max:80'], 'assumptions.*.over' => ['required_with:assumptions.*.metric', Rule::in(GoalSpan::ALL)],
-            'assumptions.*.expected' => ['nullable', 'string', ...$number], 'assumptions.*.tolerance' => ['nullable', 'string', 'regex:/^\d{1,3}(\.\d{1,2})?$/'],
+            'assumptions.*.expected' => ['nullable', 'required_with:assumptions.*.metric', 'string', ...$number], 'assumptions.*.tolerance' => ['nullable', 'required_with:assumptions.*.metric', 'string', 'regex:/^\d{1,3}(\.\d{1,2})?$/'],
 
             'risks' => ['sometimes', 'array', 'max:40'],
             'risks.*.key' => $key, 'risks.*.text' => ['required', 'string', 'max:1000'], 'risks.*.likelihood' => ['nullable', Rule::in(['low', 'medium', 'high'])], 'risks.*.effect' => ['nullable', Rule::in(['low', 'medium', 'high'])],

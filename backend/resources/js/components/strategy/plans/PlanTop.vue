@@ -1,7 +1,8 @@
 <script setup>
 /*
  * Which version is on the screen, how it stands and what can be done with it. One that waits is answered here:
- * the targets it makes easier stand before the yes, and the yes goes to exactly what was read.
+ * the targets it makes easier and the goals it measures otherwise stand before the yes, and the yes goes to exactly
+ * what was read.
  */
 import { computed } from 'vue';
 import AlertBanner from '../../AlertBanner.vue';
@@ -9,7 +10,7 @@ import DecisionBar from '../DecisionBar.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { formatDate, formatDateTime, formatFacts, formatNumber, quantityDecimals } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatFacts, formatList, formatNumber, quantityDecimals } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { planAt, VERSION_TONES } from '../../../lib/strategy/plans.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -34,6 +35,15 @@ const isBeside = computed(() => ['draft', 'waiting'].includes(version.value.stat
 const difference = useStrategyResource((ask) => ask(`/plans/${props.plan.id}/difference`, { from: props.plan.version_in_force, to: version.value.version }), { ready: () => isBeside.value, also: () => [props.plan.id, version.value.version, version.value.revision] });
 const easier = computed(() => (isBeside.value ? difference.data.value?.data.easier_targets ?? [] : []));
 
+/** Goals under the same name that are not the same goal any more: another figure, another start, the other direction. */
+const otherwise = computed(() => (isBeside.value ? difference.data.value?.data.measured_otherwise ?? [] : []));
+const named = (all) => formatList(all.map(({ name }) => asWritten(name)), locale.value);
+/** What a yes does, with what it does to the goals told first. */
+const effectOf = () => [
+    easier.value.length > 0 ? word('approveEasier', { names: named(easier.value) }) : word('approveBody'),
+    otherwise.value.length > 0 ? word('approveOtherwise', { names: named(otherwise.value) }) : null,
+].filter(Boolean).join(' ');
+
 /** `12000 2027-06-30`, as the server compares two targets, in the words of the page. */
 const goalOf = (told) => { const [amount, day] = told.split(' '); return word('goal', { amount: formatNumber(amount, { locale: locale.value, decimals: quantityDecimals(amount) }), day: formatDate(day, locale.value) }); };
 
@@ -53,7 +63,7 @@ const acts = computed(() => {
     const hasDraft = props.plan.versions.some(({ state }) => state.value === 'draft');
 
     return [
-        may.answer && now.digest && (!may.is_among_its_writers || auth.isOwner) ? { key: 'approve', label: word('approve'), main: true, title: word('approveTitle', { name: now.name }), body: easier.value.length > 0 ? word('approveEasier', { names: easier.value.map(({ name }) => asWritten(name)).join(locale.value === 'ar' ? '، ' : ', ') }) : word('approveBody'), said: word('approved') } : null,
+        may.answer && now.digest && (!may.is_among_its_writers || auth.isOwner) ? { key: 'approve', label: word('approve'), main: true, title: word('approveTitle', { name: now.name }), body: effectOf(), said: word('approved') } : null,
         may.answer ? { key: 'refuse', label: word('refuse'), danger: true, reason: true, said: word('refused') } : null,
         may.withdraw ? { key: 'withdraw', label: word('withdraw'), body: word('withdrawBody'), said: word('withdrawn') } : null,
         may.write ? { key: 'submit', label: word('submit'), main: true, body: word('submitBody'), said: word('submitted') } : null,
@@ -98,6 +108,7 @@ function done(answer) {
     <p v-if="plan.ended" class="top__note">{{ isolateFigures(word('endedBy', { name: asWritten(plan.ended.by), at: formatDateTime(plan.ended.at, locale) })) }}: <bdi>{{ plan.ended.because }}</bdi></p>
     <AlertBanner v-if="version.withheld" tone="info" :body="word('withheld')" />
     <AlertBanner v-if="easier.length > 0" :title="word('easier')" :body="easier.map(({ name, was, now }) => word('easierOne', { name: asWritten(name), was: goalOf(was), now: goalOf(now) })).join(' ')" />
+    <AlertBanner v-if="otherwise.length > 0" :title="word('otherwise')" :body="otherwise.map(({ name, fields }) => word('otherwiseOne', { name: asWritten(name), what: formatList(fields.map((field) => t(`strategy.plans.difference.fields.${field}`)), locale) })).join(' ')" />
     <p v-if="version.may.answer && version.may.is_among_its_writers && !auth.isOwner" class="top__note">{{ word('oneOfTheWriters') }}</p>
     <DecisionBar :acts="acts" :act="act" @done="done" />
   </section>

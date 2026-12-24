@@ -149,7 +149,8 @@ final class PlansLiveOnTest extends TestCase
         // The even way at the end of each quarter, and the day itself.
         $stones = $made->json('data.version.initiatives.1.milestones');
         $this->assertSame(['2026-09-30', '2026-12-31', '2027-03-31', '2027-06-30', '2027-07-15'], array_column($stones, 'on'));
-        $this->assertStringContainsString('24000', $stones[4]['name']);
+        $this->assertSame('24000.000', $stones[4]['even_way']['value']['value']);
+        $this->assertDoesNotMatchRegularExpression('/\d/', implode(' ', array_column($stones, 'name')), 'A name is read by everybody who may open the plan.');
         $this->say('POST', 'plans/'.$made->json('data.id').'/versions/1/submit', ['revision' => 1])->assertOk();
     }
 

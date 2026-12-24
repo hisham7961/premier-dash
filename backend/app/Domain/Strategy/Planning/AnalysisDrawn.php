@@ -47,6 +47,9 @@ final readonly class AnalysisDrawn
 
     private const MOST_ROWS = 30;
 
+    /** A share of a market older than this many years is said to be old. */
+    private const YEARS_A_SHARE_HOLDS = 3;
+
     public function __construct(
         private CompanyFigures $figures, private ReadsTheLaw $law, private SimulationEngine $simulation, private BooksOfACompany $books, private CompanyContext $companies, private EntityClock $clock,
     ) {}
@@ -61,7 +64,7 @@ final readonly class AnalysisDrawn
             StrategyAnalysis::BCG => $this->matrix($who, $analysis, $items),
             StrategyAnalysis::POSITIONING => self::map($analysis, $items),
             StrategyAnalysis::SCENARIOS => $this->cases($who, $items, $reader),
-            StrategyAnalysis::CAPITAL => $this->money($who, $items),
+            StrategyAnalysis::CAPITAL => $this->money($who, $analysis, $items),
             default => $this->places($who, $analysis, $items),
         };
     }
@@ -114,7 +117,7 @@ final readonly class AnalysisDrawn
             $leads = $relative->isGreaterThanOrEqualTo($lines['share']);
 
             return [
-                'item_id' => (int) $one->id, 'name' => $one->text, 'growth' => $says['growth'], 'relative_share' => (string) $relative, 'is_a_proxy' => $says['basis'] === AnalysisDesk::PROXY, 'year' => (int) $says['year'],
+                'item_id' => (int) $one->id, 'name' => $one->text, 'growth' => $says['growth'], 'relative_share' => (string) $relative, 'is_a_proxy' => $says['basis'] === AnalysisDesk::PROXY, 'standing' => $one->standing, 'words_of_the_source' => $says['quote'] ?? null, 'year' => (int) $says['year'],
                 'field' => ['value' => $field = match (true) {
                     $isGrowing && $leads => 'star',
                     $leads => 'cash_cow',
@@ -132,6 +135,7 @@ final readonly class AnalysisDrawn
             'notes' => array_values(array_filter([
                 in_array(true, $bases, true) ? Said::of('strategy_plans.matrix.some_are_proxies') : null,
                 count($bases) > 1 ? Said::of('strategy_plans.matrix.not_the_same_basis') : null,
+                $placed !== [] && min(array_column($placed, 'year')) < $this->clock->today($who->company)->year - self::YEARS_A_SHARE_HOLDS ? Said::of('strategy_plans.matrix.old_year', ['year' => min(array_column($placed, 'year'))]) : null,
                 count(array_unique(array_column($placed, 'year'))) > 1 ? Said::of('strategy_plans.matrix.not_the_same_year') : null,
             ])),
             'instead' => $this->ourOffers($who, $analysis->frame['by'] ?? 'category'),
@@ -173,7 +177,7 @@ final readonly class AnalysisDrawn
         $parties = StrategyParty::query()->whereKey($items->map(static fn (StrategyAnalysisItem $one): mixed => $one->says['party_id'] ?? null)->filter()->all())->pluck('name', 'id');
         $axes = $analysis->frame['axes'] ?? [];
         $isWhole = static fn (StrategyAnalysisItem $one): bool => isset($one->says['x'], $one->says['y']);
-        $point = static fn (StrategyAnalysisItem $one): array => ['item_id' => (int) $one->id, 'is_us' => $one->place === 'us', 'name' => $parties[$one->says['party_id'] ?? 0] ?? $one->text, 'x' => $one->says['x'] ?? null, 'y' => $one->says['y'] ?? null];
+        $point = static fn (StrategyAnalysisItem $one): array => ['item_id' => (int) $one->id, 'is_us' => $one->place === 'us', 'standing' => $one->standing, 'name' => $parties[$one->says['party_id'] ?? 0] ?? $one->text, 'x' => $one->says['x'] ?? null, 'y' => $one->says['y'] ?? null];
 
         return [
             'axes' => $axes, 'drawn' => $items->filter($isWhole)->map($point)->values()->all(), 'not_drawn' => $items->reject($isWhole)->map($point)->values()->all(),
@@ -223,13 +227,39 @@ final readonly class AnalysisDrawn
     }
 
     /**
+     * The plan in force that holds the work an option names, where what was approved covers what is asked, and what is
+     * to be said of it. An amount beyond it, in another currency or beside no amount is not approved with it.
+     *
+     * @param  Collection<int, StrategyPlan>  $inForce
+     * @param  array<string, mixed>  $says
+     * @return array{0: StrategyPlan|null, 1: Said}
+     */
+    private static function approval(Collection $inForce, array $says, int $of): array
+    {
+        $plan = isset($says['initiative_key']) ? $inForce->first(static fn (StrategyPlan $one): bool => (int) $one->id === $of) : null;
+        $work = $plan?->inForce?->initiatives->first(static fn (StrategyInitiative $its): bool => $its->key === $says['initiative_key']);
+
+        if ($work === null) {
+            return [null, Said::of('strategy_plans.capital.not_approved')];
+        }
+
+        $with = ['plan' => $plan->name, 'version' => $plan->inForce->version];
+
+        return match (true) {
+            $work->budget_amount === null => [null, Said::of('strategy_plans.capital.approved_without_an_amount', $with)],
+            $work->budget_currency !== $says['currency'] || BigDecimal::of($says['amount'])->isGreaterThan($work->budget_amount) => [null, Said::of('strategy_plans.capital.approved_another_amount', [...$with, 'amount' => InSentence::amount(BigDecimal::of($work->budget_amount)->strippedOfTrailingZeros().' '.$work->budget_currency)])],
+            default => [$plan, Said::of('strategy_plans.capital.approved_with', $with)],
+        };
+    }
+
+    /**
      * What money could be put to, side by side. Nothing here is decided and nothing is paid: an option is approved
      * with the plan its work stands in.
      *
      * @param  Collection<int, StrategyAnalysisItem>  $items
      * @return array<string, mixed>
      */
-    private function money(Knowledge $who, Collection $items): array
+    private function money(Knowledge $who, StrategyAnalysis $analysis, Collection $items): array
     {
         $today = $this->clock->today($who->company)->toDateString();
         $cash = $this->figures->metric($who->company, 'cash', DateRange::of($today, $today));
@@ -239,11 +269,11 @@ final readonly class AnalysisDrawn
         return [
             'cash' => $cash, 'limits' => $limits, 'note' => Said::of('strategy_plans.capital.nothing_is_paid'),
             'missing' => $items->isEmpty() ? [Said::of('strategy_plans.missing.option')] : [],
-            'options' => $items->map(static function (StrategyAnalysisItem $one) use ($cash, $limits, $inForce): array {
+            'options' => $items->map(static function (StrategyAnalysisItem $one) use ($cash, $limits, $inForce, $analysis): array {
                 $says = $one->says;
                 $most = array_values(array_filter($limits, static fn (array $limit): bool => $limit['currency'] === $says['currency'] && BigDecimal::of($says['amount'])->isGreaterThan((string) $limit['amount'])));
                 $base = $says['figures']['cases']['base']['figures'] ?? null;
-                $plan = $inForce->first(static fn (StrategyPlan $plan): bool => isset($says['initiative_key']) && $plan->inForce?->initiatives->contains(static fn (StrategyInitiative $its): bool => $its->key === $says['initiative_key']));
+                [$plan, $approval] = self::approval($inForce, $says, (int) ($says['plan_id'] ?? $analysis->strategy_plan_id));
 
                 return [
                     'item_id' => (int) $one->id, 'name' => $one->text, 'use' => ['value' => $says['use'], 'label' => Said::of('strategy_plans.capital.uses.'.$says['use'])],
@@ -254,7 +284,7 @@ final readonly class AnalysisDrawn
                     'worst' => isset($says['figures']['cases']['worst']['figures']) ? array_intersect_key($says['figures']['cases']['worst']['figures'], array_flip(['net_cash', 'lowest_cash', 'npv'])) : null,
                     'feasibility' => $base === null ? Said::of('strategy_plans.capital.no_calculation') : null,
                     'approved_with' => $plan === null ? null : ['plan_id' => (int) $plan->id, 'plan' => $plan->name, 'version' => $plan->inForce->version],
-                    'said' => $plan === null ? Said::of('strategy_plans.capital.not_approved') : Said::of('strategy_plans.capital.approved_with', ['plan' => $plan->name, 'version' => $plan->inForce->version]),
+                    'said' => $approval,
                 ];
             })->values()->all(),
         ];

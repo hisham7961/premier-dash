@@ -53,6 +53,7 @@ return [
         'missed' => 'Missed',
         'not_known' => 'Not known',
     ],
+    'last_looked_at' => 'Last looked at on :day. That is too long ago to say how it stands.',
     'steps_of_work' => [
         'not_begun' => 'Not begun',
         'underway' => 'Under way',
@@ -138,6 +139,7 @@ return [
         'some_are_proxies' => 'Some of these rest on figures that stand in for the real ones.',
         'not_the_same_basis' => 'Published figures and stand-ins are drawn together and cannot be compared closely.',
         'not_the_same_year' => 'The figures are of different years.',
+        'old_year' => 'Some figures are of :year. A market may look otherwise by now.',
         'instead' => 'What our own books can say: how our sales grew, what was left of them, and the share of each in our own sales. It says nothing about any market.',
         'no_sales' => 'No sales were found in these twelve months.',
     ],
@@ -154,6 +156,8 @@ return [
         'no_calculation' => 'Nobody has worked out what it brings in.',
         'not_approved' => 'It is not part of any plan in force.',
         'approved_with' => 'Approved with ":plan", version :version.',
+        'approved_without_an_amount' => 'The work is approved with ":plan", version :version, without an amount.',
+        'approved_another_amount' => '":plan", version :version, approved :amount for this work. What is asked for here is not covered by it.',
         'uses' => [
             'product' => 'Product',
             'marketing' => 'Marketing',
@@ -243,8 +247,6 @@ return [
     ],
     'from_a_question' => [
         'a_target_is_no_promise' => 'This is what is wanted. It is no forecast and no promise.',
-        'the_base_holds' => 'The figure this plan starts from stays about where it was when the plan was written.',
-        'look' => 'Look at it: an even way would have come to about :value.',
         'look_again' => 'Look at how far it has come.',
         'work' => [
             'find_out' => [
@@ -314,6 +316,7 @@ return [
         'law_changed' => ':country: what the law asks for is not what it was when this was handed in.',
         'result_missed' => 'Not reached by its day: :name',
         'result_behind' => 'Behind: :name',
+        'result_not_counted' => 'Not counted since :day: :name',
         'work_dropped' => 'Dropped: :name',
         'work_held_up' => 'Held up: :name',
         'work_late' => 'Late: :name',
@@ -327,12 +330,15 @@ return [
             'law_changed' => 'The work planned there has to be checked against it.',
             'forecast' => 'If it goes on as before, it comes to about :ahead by :on.',
             'no_forecast' => 'There is too little to say where it goes.',
+            'forecast_not_shown' => 'Where it is heading is not shown to you.',
+            'result_not_counted' => 'How it stands is not known until somebody counts it again.',
             'work' => 'Other work that waits for it: :count.',
             'analyses_changed' => 'The plan was approved with them.',
             'days_are_over' => 'It is measured no further, and a new one can be written on it.',
         ],
         'ways' => [
             'keep_the_target' => 'Keep the target: from now on about :pace more every month.',
+            'keep_the_target_less' => 'Keep the target: from now on about :pace less every month.',
             'move_the_day' => 'Keep the target and give it more time.',
             'lower_the_target' => 'Lower the target, and say what is given up with it.',
         ],
@@ -405,11 +411,13 @@ return [
     'turns' => [
         'read' => 'Results read: :count.',
         'unknown' => 'Results that could not be read: :count.',
+        'failed' => 'Plans that could not be looked at: :count.',
         'reviewed' => 'Plans looked at: :plans. With something to decide: :open. Drafts written: :drafts.',
     ],
     'problems' => [
         'part_not_shown' => 'Part of this is not open to you, so it cannot be changed or approved by you.',
         'span_does_not_fit' => 'This figure is not measured over that span.',
+        'expected_is_missing' => 'Say what is expected of the figure, and how far it may lie from that.',
         'needs_a_source' => 'Say where this amount or statement comes from, or mark it as assumed.',
         'evidence_not_found' => 'The evidence named was not found.',
         'figure_not_shown' => 'This figure is not open to you.',
@@ -456,6 +464,7 @@ return [
         'more_than_the_whole' => 'The two shares come to more than the whole market.',
         'say_what_is_counted' => 'Say which market this is and what it counts.',
         'needs_a_published_source' => 'A published figure needs its published source.',
+        'source_does_not_hold' => 'The source is contradicted, was corrected since, or nobody knows what it is worth. It cannot carry a published figure.',
         'say_what_it_stands_for' => 'Say what this figure stands in for.',
         'party_not_found' => 'That company is not confirmed in the book of companies.',
         'price_needs_a_volume' => 'A change of price or discount needs a change of volume beside it, even if it is nought.',

@@ -374,6 +374,7 @@ not fit is not made, and says so.
 | How long the list of visits is kept | 90 days | `premier.research.visit_days` | Older lines are deleted at night |
 | Months a goal is carried forward from | 24 | `GoalsMeasured::MONTHS_READ` | Older months are not looked at |
 | Strategic plans side by side | 4 | `PlanMaterialController::MOST_SIDE_BY_SIDE` | The comparison is refused |
+| How long a reading says how a goal of a plan stands | 45 days | `GoalProgress::READING_HOLDS_DAYS` | The goal is told as not known, with the day of the reading |
 
 ## 12. What has no ceiling
 

@@ -36,6 +36,9 @@ final readonly class ReadsPlansDaily implements TakesATurn
     {
         $told = $this->work->read($this->knowledge->of($turn->company), $turn->until);
 
-        return new TurnTold($told['read'] === 0 ? TurnTold::NOTHING : TurnTold::DONE, [Said::of('strategy_plans.turns.read', ['count' => $told['read'] - $told['unknown']])], $told['unknown'] === 0 ? [] : [Said::of('strategy_plans.turns.unknown', ['count' => $told['unknown']])], $told);
+        return new TurnTold($told['read'] === 0 && ! isset($told['failed']) ? TurnTold::NOTHING : TurnTold::DONE, [Said::of('strategy_plans.turns.read', ['count' => $told['read'] - $told['unknown']])], [
+            ...($told['unknown'] === 0 ? [] : [Said::of('strategy_plans.turns.unknown', ['count' => $told['unknown']])]),
+            ...(isset($told['failed']) ? [Said::of('strategy_plans.turns.failed', ['count' => $told['failed']])] : []),
+        ], $told);
     }
 }

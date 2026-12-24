@@ -31,6 +31,12 @@ final readonly class GoalProgress implements JsonSerializable
 
     public const STATES = [self::REACHED, self::ON_TRACK, self::BEHIND, self::MISSED, self::NOT_KNOWN];
 
+    /**
+     * How many days a reading says how something stands. A plan is looked at by the month; what nobody looked at for
+     * half a month longer is not known, whatever it was then.
+     */
+    public const READING_HOLDS_DAYS = 45;
+
     private function __construct(
         public string $state,
         public Metric $target,
@@ -43,11 +49,19 @@ final readonly class GoalProgress implements JsonSerializable
         public ?bool $isGettingBetter,
     ) {}
 
-    /** @param  bool  $upIsBetter  more of it is what is wanted */
+    /**
+     * @param  CarbonImmutable  $today  the day the number is of
+     * @param  bool  $upIsBetter  more of it is what is wanted
+     * @param  CarbonImmutable|null  $asked  the day on which somebody wants to know, where that is not the day of the number
+     */
     public static function of(
         Metric $baseline, CarbonImmutable $baselineOn, string $target, CarbonImmutable $targetOn, Metric $actual, Metric $before, Metric $forecast,
-        CarbonImmutable $today, bool $upIsBetter, ?string $currency = null,
+        CarbonImmutable $today, bool $upIsBetter, ?string $currency = null, ?CarbonImmutable $asked = null,
     ): self {
+        $asked ??= $today;
+        $isOver = $asked->isAfter($targetOn);
+        $isOld = self::isOld($today, $asked, $targetOn);
+        $by = $isOver || $isOld ? $asked->min($targetOn) : $today;
         $told = static fn (BigDecimal $value, Metric ...$of): Metric => Metric::ok($currency === null ? $value->strippedOfTrailingZeros() : Money::of($value, $currency))->asSureAs(...$of);
         $evenly = static fn (Metric $one): Metric => $one->doubted('As if every day on the way brought the same.', 'كأن كل يوم على الطريق يجلب المقدار نفسه.');
         $unknown = static fn (Metric ...$of): Metric => collect($of)->first(static fn (Metric $one): bool => ! $one->isAvailable() || $one->decimal() === null) ?? Metric::unavailable(Unavailable::WORKED_OUT_FROM_AN_UNKNOWN);
@@ -56,16 +70,20 @@ final readonly class GoalProgress implements JsonSerializable
         $aim = $currency === null ? Metric::ok($to->strippedOfTrailingZeros()) : Metric::ok(Money::of($to, $currency));
 
         $whole = (int) $baselineOn->diffInDays($targetOn);
-        $gone = max(0, min($whole, (int) $baselineOn->diffInDays($today, false)));
+        $gone = max(0, min($whole, (int) $baselineOn->diffInDays($by, false)));
         $expected = $from === null ? null : ($whole <= 0 ? $to : $from->plus($to->minus($from)->multipliedBy($gone)->dividedBy($whole, 6, RoundingMode::HalfUp)));
         $isAsGood = static fn (BigDecimal $one, BigDecimal $as): bool => $upIsBetter ? $one->isGreaterThanOrEqualTo($as) : $one->isLessThanOrEqualTo($as);
         $way = $from === null ? null : $to->minus($from);
+        // What is left and how far it is off are told of today, or of the day of the goal. An old number says neither.
+        [$read, $now] = [$now, $isOld ? null : $now];
+        $reading = $actual;
+        $actual = $isOld && $read !== null ? Metric::missing(Unavailable::NOT_YET_MEASURED, 'Its last reading is too old to say how it stands.', 'آخر قراءة له أقدم من أن تدل على وضعه.') : $actual;
 
         return new self(
             match (true) {
                 $now === null => self::NOT_KNOWN,
                 $isAsGood($now, $to) => self::REACHED,
-                $today->isAfter($targetOn) => self::MISSED,
+                $isOver => self::MISSED,
                 $expected === null => self::NOT_KNOWN,
                 $isAsGood($now, $expected) => self::ON_TRACK,
                 default => self::BEHIND,
@@ -76,10 +94,16 @@ final readonly class GoalProgress implements JsonSerializable
             $now === null ? Metric::missingAs($unknown($actual)) : $told($to->minus($now), $actual),
             $now === null || $way === null || $way->isZero() ? Metric::missingAs($now === null || $way === null ? $unknown($baseline, $actual) : Metric::unavailable(Unavailable::NOTHING_TO_COMPARE))
                 : Metric::ok($now->minus($from)->multipliedBy(100)->dividedBy($way, 1, RoundingMode::HalfUp))->asSureAs($baseline, $actual),
-            $now === null || $was === null ? Metric::missingAs($unknown($actual, $before)) : $told($now->minus($was), $actual, $before),
+            $read === null || $was === null ? Metric::missingAs($unknown($reading, $before)) : $told($read->minus($was), $reading, $before),
             $then === null ? Metric::missingAs($unknown($forecast)) : $told($then->minus($to), $forecast),
-            $now === null || $was === null || $now->isEqualTo($was) ? null : $now->isGreaterThan($was) === $upIsBetter,
+            $read === null || $was === null || $read->isEqualTo($was) ? null : $read->isGreaterThan($was) === $upIsBetter,
         );
+    }
+
+    /** Whether a reading was too long ago to say how a goal stands when somebody asks, or stood on its day. */
+    public static function isOld(CarbonImmutable $of, CarbonImmutable $asked, CarbonImmutable $targetOn): bool
+    {
+        return $of->diffInDays($asked->min($targetOn), false) > self::READING_HOLDS_DAYS;
     }
 
     /**

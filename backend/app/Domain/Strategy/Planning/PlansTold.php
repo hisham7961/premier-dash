@@ -63,13 +63,13 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
             return [...$cards, new TowerCard('plans.goals', Said::of('strategy_plans.tower.goals'), TowerCard::UNKNOWN, Said::of('strategy_plans.tower.no_plan'), link: PlanPages::ALL)];
         }
 
-        [$good, $bad, $unknown] = $this->results($ask, $plan->all());
+        [$good, $bad, $unknown, $asOf] = $this->results($ask, $plan->all());
         $late = $this->late($plan->all(), $ask->who->company);
         $cards[] = new TowerCard('plans.goals', Said::of('strategy_plans.tower.goals'), match (true) {
             $bad > 0 => TowerCard::WATCH,
-            $good > 0 => TowerCard::GOOD,
+            $good > 0 => $unknown === 0 ? TowerCard::GOOD : TowerCard::PLAIN,
             default => TowerCard::UNKNOWN,
-        }, Said::of('strategy_plans.tower.results', ['good' => $good, 'bad' => $bad, 'unknown' => $unknown]), count: $good + $bad + $unknown, asOf: $ask->days->endDate(), link: PlanPages::OBJECTIVES);
+        }, Said::of('strategy_plans.tower.results', ['good' => $good, 'bad' => $bad, 'unknown' => $unknown]), count: $good + $bad + $unknown, asOf: $asOf ?? $ask->days->endDate(), link: PlanPages::OBJECTIVES);
         $late === 0 || $cards[] = new TowerCard('plans.late', Said::of('strategy_plans.tower.late'), TowerCard::ACT, Said::of('strategy_plans.tower.late_ones', ['count' => $late]), count: $late, link: PlanPages::INITIATIVES);
 
         return $cards;
@@ -131,7 +131,9 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         }
 
         foreach ($all(StrategyPlanStep::query())->whereBetween('on_day', [$from, $to])->whereIn('state', [StrategyPlanStep::DONE, StrategyPlanStep::HELD_UP])->whereNull('milestone_key')->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $step) {
-            $name = $all(StrategyInitiative::query())->where('key', $step->initiative_key)->orderByDesc('id')->value('name');
+            // A key says which work it is within its own plan, and a draft has no work that was done.
+            $name = $all(StrategyInitiative::query())->where('key', $step->initiative_key)->whereHas('version', static fn (Builder $its): Builder => $its->whateverItNeeds()->where('strategy_plan_id', $step->strategy_plan_id)
+                ->whereIn('state', [StrategyPlanVersion::IN_FORCE, StrategyPlanVersion::REPLACED]))->orderByDesc('strategy_plan_version_id')->value('name');
             $name === null || $facts[] = new BriefFact(Said::of('strategy_plans.brief.'.$step->state, ['work' => $name]), $step->state === StrategyPlanStep::HELD_UP ? Severity::MEDIUM : Severity::LOW, $step->on_day->toDateString(), needs: $step->needs, link: PlanPages::plan((int) $step->strategy_plan_id));
         }
 
@@ -164,19 +166,22 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
 
     /**
      * @param  array<int, StrategyPlan>  $plans
-     * @return array{0: int, 1: int, 2: int} going as they should, not, and not known
+     * @return array{0: int, 1: int, 2: int, 3: string|null} going as they should, not, and not known, and the day of the oldest reading they rest on
      */
     private function results(TowerAsk $ask, array $plans): array
     {
-        $all = [];
+        $all = $days = [];
 
         foreach ($plans as $plan) {
-            foreach ($plan->inForce === null ? [] : $this->scorecard->counts($ask->who, $plan->inForce, $plan->inForce->keyResults()->get()) as $state => $count) {
+            $stands = $plan->inForce === null ? ['counts' => [], 'as_of' => null] : $this->scorecard->standing($ask->who, $plan->inForce, $plan->inForce->keyResults()->get());
+            $days[] = $stands['as_of'];
+
+            foreach ($stands['counts'] as $state => $count) {
                 $all[$state] = ($all[$state] ?? 0) + $count;
             }
         }
 
-        return [($all[GoalProgress::REACHED] ?? 0) + ($all[GoalProgress::ON_TRACK] ?? 0), ($all[GoalProgress::BEHIND] ?? 0) + ($all[GoalProgress::MISSED] ?? 0), $all[GoalProgress::NOT_KNOWN] ?? 0];
+        return [($all[GoalProgress::REACHED] ?? 0) + ($all[GoalProgress::ON_TRACK] ?? 0), ($all[GoalProgress::BEHIND] ?? 0) + ($all[GoalProgress::MISSED] ?? 0), $all[GoalProgress::NOT_KNOWN] ?? 0, array_filter($days) === [] ? null : min(array_filter($days))];
     }
 
     /** @param  array<int, StrategyPlan>  $plans */

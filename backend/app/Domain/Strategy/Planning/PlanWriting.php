@@ -124,6 +124,13 @@ final readonly class PlanWriting
             $problems[] = in_array($says['basis'], self::NAMES_ITS_SOURCE, true) && blank($says['source']) && $says['evidence_ids'] === [] && $metric === null ? 'needs_a_source' : null;
             $problems[] = $says['evidence_ids'] !== [] && StrategyEvidence::query()->whereKey($says['evidence_ids'])->count() !== count(array_unique($says['evidence_ids'])) ? 'evidence_not_found' : null;
 
+            // A figure nobody said what to expect of cannot be watched.
+            if ($metric !== null && (blank($one['expected'] ?? null) || blank($one['tolerance'] ?? null))) {
+                $problems[] = 'expected_is_missing';
+
+                continue;
+            }
+
             if ($metric !== null) {
                 $figure = $this->read($who, $metric, $one['over'], $this->clock->today($who->company));
                 $was = $stood[$key] ?? null;

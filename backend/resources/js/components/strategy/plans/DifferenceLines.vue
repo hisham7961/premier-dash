@@ -26,7 +26,7 @@ const read = useStrategyResource((ask) => ask(`/plans/${props.plan}/difference`,
 const DAYS = ['starts_on', 'ends_on', 'due_on', 'target_on', 'baseline_on'];
 const FIGURES = ['target', 'expected'];
 /** Codes the server sends, with the family of their words. */
-const CODES = { likelihood: 'strategy.parts.severity', effect: 'strategy.parts.severity', basis: 'strategy.parts.project.bases', over: 'strategy.plans.form.spans', better: 'strategy.plans.form.betters', priority: 'strategy.plans.form.priorities' };
+const CODES = { likelihood: 'strategy.parts.severity', effect: 'strategy.parts.severity', basis: 'strategy.parts.project.bases', budget_basis: 'strategy.parts.project.bases', over: 'strategy.plans.form.spans', better: 'strategy.plans.form.betters', priority: 'strategy.plans.form.priorities' };
 
 function written(field, value) {
     if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return word('nothing');

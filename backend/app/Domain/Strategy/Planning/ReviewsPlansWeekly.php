@@ -38,6 +38,6 @@ final readonly class ReviewsPlansWeekly implements TakesATurn
         $told = $this->work->review($who, $turn->until);
         $isWeighed = $this->work->weigh($who);
 
-        return new TurnTold($told['plans'] === 0 && ! $isWeighed ? TurnTold::NOTHING : TurnTold::DONE, [Said::of('strategy_plans.turns.reviewed', ['plans' => $told['plans'], 'open' => $told['open'], 'drafts' => $told['drafts']])], [], [...$told, 'health' => $isWeighed ? 1 : 0]);
+        return new TurnTold($told['plans'] === 0 && ! isset($told['failed']) && ! $isWeighed ? TurnTold::NOTHING : TurnTold::DONE, [Said::of('strategy_plans.turns.reviewed', ['plans' => $told['plans'], 'open' => $told['open'], 'drafts' => $told['drafts']])], isset($told['failed']) ? [Said::of('strategy_plans.turns.failed', ['count' => $told['failed']])] : [], [...$told, 'health' => $isWeighed ? 1 : 0]);
     }
 }

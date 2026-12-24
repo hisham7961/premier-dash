@@ -21,10 +21,13 @@ use App\Domain\Strategy\Standing;
 use App\Models\StrategyAnalysis;
 use App\Models\StrategyAnalysisItem;
 use App\Models\StrategyEvidence;
+use App\Models\StrategyInitiative;
 use App\Models\StrategyParty;
 use App\Models\StrategyPlan;
+use App\Models\StrategyPlanVersion;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -180,6 +183,8 @@ final readonly class AnalysisDesk
                 blank($numbers['definition'] ?? null) ? 'say_what_is_counted' : null,
                 // A share nobody can look up is an invented one.
                 ($numbers['basis'] ?? null) === self::PUBLISHED && ! $isShown ? 'needs_a_published_source' : null,
+                // And one that is contradicted, corrected since or of unknown worth carries no share either.
+                ($numbers['basis'] ?? null) === self::PUBLISHED && $isShown && ! $evidence->contains(self::holds(...)) ? 'source_does_not_hold' : null,
                 ($numbers['basis'] ?? null) === self::PROXY && blank($numbers['stands_for'] ?? null) ? 'say_what_it_stands_for' : null,
                 isset($numbers['offer_key']) && ! in_array($numbers['offer_key'], array_map(static fn (Statement $one): string => $one->key, $who->offers()), true) ? 'not_in_the_profile' : null,
             ],
@@ -195,9 +200,22 @@ final readonly class AnalysisDesk
                 isset($numbers['amount'], $numbers['currency'], $numbers['basis'], $numbers['use']) ? null : 'numbers_are_missing',
                 in_array($numbers['basis'] ?? null, PlanWriting::NAMES_ITS_SOURCE, true) && blank($numbers['source'] ?? null) && $evidence->isEmpty() ? 'needs_a_source' : null,
                 isset($numbers['plan_id']) && ! StrategyPlan::query()->whereKey($numbers['plan_id'])->exists() ? 'plan_not_found' : null,
+                isset($numbers['initiative_key']) && ! self::isWorkOf($numbers['plan_id'] ?? $analysis->strategy_plan_id, $numbers['initiative_key']) ? 'initiative_not_there' : null,
             ],
             default => [],
         };
+    }
+
+    private static function holds(StrategyEvidence $one): bool
+    {
+        return PlanWriting::isShown($one) && ! in_array($one->standing, [Standing::CONFLICTING, Standing::UNKNOWN], true) && ! StrategyEvidence::query()->whateverItNeeds()->where('supersedes_id', $one->id)->exists();
+    }
+
+    /** Work is named within a plan. A key that looks alike in another plan is other work. */
+    private static function isWorkOf(int|string|null $plan, string $key): bool
+    {
+        return $plan !== null && StrategyInitiative::query()->where('key', $key)->whereHas('version', static fn (Builder $its): Builder => $its->where('strategy_plan_id', (int) $plan)
+            ->whereNotIn('state', [StrategyPlanVersion::LEFT, StrategyPlanVersion::REFUSED]))->exists();
     }
 
     /**

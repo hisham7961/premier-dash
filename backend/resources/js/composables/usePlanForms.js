@@ -189,8 +189,8 @@ export function usePlanForms(plan, done) {
                 evidenceField(known),
                 { key: 'metric', type: 'choice', label: word('watchedBy'), hint: word('watchedByHint'), options: figures(all) },
                 { key: 'over', type: 'choice', label: word('over'), required: true, when: ({ metric }) => Boolean(metric), options: ({ metric }) => spans(all, metric) },
-                { key: 'expected', type: 'number', label: word('expected'), when: ({ metric }) => Boolean(metric) },
-                { key: 'tolerance', type: 'percent', label: word('tolerance'), hint: word('toleranceHint'), when: ({ metric }) => Boolean(metric) },
+                { key: 'expected', type: 'number', label: word('expected'), required: true, when: ({ metric }) => Boolean(metric) },
+                { key: 'tolerance', type: 'percent', label: word('tolerance'), hint: word('toleranceHint'), required: true, when: ({ metric }) => Boolean(metric) },
             ],
             send: (body) => save({ assumptions: partWith(version(), 'assumptions', one?.key ?? null, kept({ ...body, evidence_ids: idsOf(body.evidence_ids) })) }),
         };

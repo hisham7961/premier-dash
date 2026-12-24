@@ -46,7 +46,8 @@ function saysOf({ says }) {
     const levers = says.levers?.length ? word('changes', { levers: formatList(says.levers.map((one) => `${t(`strategy.plans.levers.${one.lever}`)} ${formatPercent(one.percent, { locale: locale.value, signed: true, decimals: Math.min(quantityDecimals(one.percent), 2) })}`), locale.value) }) : null;
     const amount = says.amount ? word('asks', { amount: `${formatNumber(says.amount, { locale: locale.value, decimals: quantityDecimals(says.amount) })} ${says.currency}`, use: t(`strategy.plans.uses.${says.use}`), basis: t(`strategy.parts.project.bases.${says.basis}`) }) : null;
 
-    return [share, says.definition ? word('counts', { what: asWritten(says.definition) }) : null, says.basis === 'proxy' ? { text: word('proxy', { what: asWritten(says.stands_for) }), tone: 'danger' } : null, levers, amount];
+    return [share, says.definition ? word('counts', { what: asWritten(says.definition) }) : null, says.basis === 'proxy' ? { text: word('proxy', { what: asWritten(says.stands_for) }), tone: 'danger' } : null,
+        says.basis === 'published' && says.our_share ? (says.quote ? word('quoted', { words: asWritten(says.quote) }) : { text: word('notQuoted'), tone: 'danger' }) : null, levers, amount];
 }
 
 const rows = computed(() => props.points.map((one) => ({

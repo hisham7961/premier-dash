@@ -9,7 +9,9 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Goals\GoalProgress;
+use App\Domain\Money\Money;
 use App\Domain\Strategy\Planning\GoalsMeasured;
+use App\Domain\Strategy\Planning\InSentence;
 use App\Domain\Strategy\Planning\MeasuredBy;
 use App\Domain\Strategy\Planning\NamedInProfile;
 use App\Domain\Strategy\Planning\Needed;
@@ -31,7 +33,9 @@ use App\Models\StrategyPlanStep;
 use App\Models\StrategyPlanVersion;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /** What is told of a plan. A coded value goes with its words, and what a reader may not see is counted and not shown. */
 final readonly class PlanAnswer
@@ -54,7 +58,7 @@ final readonly class PlanAnswer
                 'owner' => self::person($shown->owner), 'countries' => $shown->countries ?? [], 'objectives' => $shown->objectives()->count(), 'initiatives' => $shown->initiatives()->count(), 'budget' => PlanStanding::showsMoney($reader, (int) $plan->legal_entity_id) ? PlanStanding::budget($shown) : null,
             ],
             'drafts' => $plan->versions()->where('state', StrategyPlanVersion::DRAFT)->count(), 'waiting_version' => $plan->versions()->where('state', StrategyPlanVersion::WAITING)->value('version'),
-            'results' => $plan->inForce === null ? null : self::counted($this->scorecard->counts($who, $plan->inForce, $plan->inForce->keyResults()->get())),
+            'results' => $plan->inForce === null ? null : self::counted($this->scorecard->standing($who, $plan->inForce, $plan->inForce->keyResults()->get())['counts']),
             'late' => count(array_filter($line, static fn (array $one): bool => $one['is_late'])),
             'has_open_review' => StrategyPlanReview::query()->where('strategy_plan_id', $plan->id)->where('state', StrategyPlanReview::OPEN)->exists(),
             'ended' => $plan->state !== StrategyPlan::ENDED ? null : ['by' => $plan->decidedBy?->name, 'at' => $plan->decided_at?->toIso8601String(), 'because' => $plan->decided_because],
@@ -88,8 +92,8 @@ final readonly class PlanAnswer
                 ...$one->only(['key', 'name', 'theme_key', 'why']), 'due_on' => self::day($one->due_on), 'person' => self::person($one->person),
                 'key_results' => $results->where('objective_key', $one->key)->map(self::keyResult(...))->values()->all(),
             ])->all(),
-            'initiatives' => $version->initiatives()->with('person')->orderBy('position')->get()->map(static fn (StrategyInitiative $one): array => self::initiative($one, $money))->all(),
-            'budget' => $money ? PlanStanding::budget($version) : null, 'steps' => PlanFromQuestion::told($version->steps ?? [], $reader, $company), 'question' => $version->origin === StrategyPlanVersion::FROM_A_QUESTION ? $plan->question : null,
+            'initiatives' => $version->initiatives()->with('person')->orderBy('position')->get()->map(static fn (StrategyInitiative $one): array => self::initiative($one, $money, $results))->all(),
+            'budget' => $money ? PlanStanding::budget($version) : null, 'steps' => PlanFromQuestion::told($version->steps ?? [], $reader, $company), 'question' => $version->origin === StrategyPlanVersion::FROM_A_QUESTION ? self::question($plan, $version, $reader, $company) : null,
             'reasons' => self::points($version->reasons, $reader, $company),
             'law' => $law, 'open' => $this->standing->open($who, $plan, $version, $law), 'withheld' => ! $isWhole,
             'made_by' => $version->madeBy?->name, 'made_at' => $version->created_at?->toIso8601String(), 'submitted_by' => $version->submittedBy?->name, 'submitted_at' => $version->submitted_at?->toIso8601String(),
@@ -125,7 +129,10 @@ final readonly class PlanAnswer
                 return [
                     ...self::keyResult($line['result']), 'state' => self::coded('progress', $progress->state), 'actual' => $line['actual'], 'days' => $line['days'], 'parts' => $line['figure'] === null ? [] : $line['figure']->parts,
                     'expected_now' => $progress->expectedNow, 'variance' => $progress->variance, 'left' => $progress->left, 'reached_percent' => $progress->reachedPercent,
-                    'trend' => $progress->trend, 'is_getting_better' => $progress->isGettingBetter, 'forecast' => $line['forecast'], 'forecast_against_target' => $progress->forecastAgainstTarget, 'readings' => $line['readings'],
+                    'trend' => $progress->trend, 'is_getting_better' => $progress->isGettingBetter, 'forecast' => $line['forecast'], 'forecast_against_target' => $progress->forecastAgainstTarget, 'later' => $line['later'],
+                    // An old reading is shown with its day, and is not told as how things stand.
+                    'why_not_known' => $progress->state === GoalProgress::NOT_KNOWN && $line['days'] !== null && $line['actual']->isAvailable() ? Said::of('strategy_plans.last_looked_at', ['day' => InSentence::day($line['days']->endDate())]) : null,
+                    'readings' => $line['readings'],
                 ];
             }, $lines),
             'withheld' => $version->keyResults()->whateverItNeeds()->count() - count($lines), 'note' => Said::of('strategy_plans.a_target_is_no_forecast'),
@@ -138,11 +145,12 @@ final readonly class PlanAnswer
         $money = PlanStanding::showsMoney($reader, (int) $version->legal_entity_id);
         $steps = PlanProgress::isFollowed($version) ? PlanProgress::newest($plan) : [];
         $initiatives = $version->initiatives()->with('person')->get()->keyBy('key');
+        $results = $version->keyResults()->get();
         $today = $this->clock->today($who->company)->toDateString();
 
         return [
-            'lines' => array_map(static function (array $one) use ($initiatives, $steps, $today, $money): array {
-                $its = self::initiative($initiatives[$one['key']], $money, isLine: true);
+            'lines' => array_map(static function (array $one) use ($initiatives, $steps, $today, $money, $results): array {
+                $its = self::initiative($initiatives[$one['key']], $money, $results, isLine: true);
                 // Of work that is done or dropped nothing is late any more.
                 $isOver = in_array($steps[$one['key']]['state'] ?? null, [StrategyPlanStep::DONE, StrategyPlanStep::DROPPED], true);
                 $its['milestones'] = array_map(static function (array $stone) use ($one, $steps, $today, $isOver): array {
@@ -187,11 +195,51 @@ final readonly class PlanAnswer
         return $day?->toDateString();
     }
 
-    /** @return array<string, mixed> what it costs and brings in only for whoever may read amounts of the center */
-    private static function initiative(StrategyInitiative $one, bool $money, bool $isLine = false): array
+    /**
+     * What was asked. The number that was wanted belongs to the figure it was wanted of.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function question(StrategyPlan $plan, StrategyPlanVersion $version, User $reader, int $company): ?array
+    {
+        $base = array_find($version->steps ?? [], static fn (array $one): bool => $one['key'] === 'base');
+
+        return $plan->question === null || Needed::holds($reader, $base['needs'] ?? [], $company) ? $plan->question : array_diff_key($plan->question, ['by' => 1]);
+    }
+
+    /**
+     * What an even way would come to on the day of a milestone, for whoever may see the key result the work serves.
+     * It is worked out when it is read and kept nowhere, and where the work serves several nothing is picked.
+     *
+     * @param  Collection<int, StrategyKeyResult>  $results  the ones this reader may see
+     * @return array{of: string, value: Metric}|null
+     */
+    private static function evenWay(StrategyInitiative $one, string $day, Collection $results): ?array
+    {
+        $its = $results->whereIn('objective_key', $one->objective_keys);
+        $result = $its->count() === 1 ? $its->first() : null;
+        $from = $result?->baseline === null ? null : Metric::fromKept($result->baseline)->decimal();
+
+        if ($from === null) {
+            return null;
+        }
+
+        $value = GoalProgress::evenWay($from, CarbonImmutable::parse($result->baseline_on), (string) $result->target, CarbonImmutable::parse($result->target_on), [CarbonImmutable::parse($day)])[0]['value'];
+
+        return ['of' => $result->name, 'value' => Metric::estimated($result->currency === null ? BigDecimal::of($value) : Money::of($value, $result->currency), 'As if every day on the way brought the same.', basisAr: 'كأن كل يوم على الطريق يجلب المقدار نفسه.')];
+    }
+
+    /**
+     * What it costs and brings in only for whoever may read amounts of the center.
+     *
+     * @param  Collection<int, StrategyKeyResult>  $results
+     * @return array<string, mixed>
+     */
+    private static function initiative(StrategyInitiative $one, bool $money, Collection $results, bool $isLine = false): array
     {
         return [
-            ...$one->only(['key', 'name', 'what', 'theme_key', 'objective_keys', 'country', 'means', 'waits_for', 'milestones']), 'person' => self::person($one->person),
+            ...$one->only(['key', 'name', 'what', 'theme_key', 'objective_keys', 'country', 'means', 'waits_for']), 'person' => self::person($one->person),
+            'milestones' => array_map(static fn (array $stone): array => [...$stone, 'even_way' => self::evenWay($one, $stone['on'], $results)], $one->milestones),
             'starts_on' => self::day($one->starts_on), 'due_on' => self::day($one->due_on),
             'money_is_withheld' => ! $money && ($one->budget_amount !== null || $one->project !== null),
             'budget' => ! $money || $one->budget_amount === null ? null : ['amount' => self::number($one->budget_amount), 'currency' => $one->budget_currency, 'basis' => self::coded('basis', $one->budget_basis), 'source' => $one->budget_source],
@@ -244,7 +292,7 @@ final readonly class PlanAnswer
     {
         return array_map(static fn (array $one): array => [
             'kind' => $one['kind'], 'item_key' => $one['item_key'], 'needs_approval' => $one['is_material'], 'said' => Said::fromKept($one['said']), 'was' => $one['was'], 'now' => $one['now'],
-            'effect' => Said::fromKept($one['effect']), 'ways' => Said::allFromKept($one['ways']),
+            'effect' => Needed::holds($reader, $one['effect_needs'] ?? [], $company) ? Said::fromKept($one['effect']) : Said::of('strategy_plans.review.effect.forecast_not_shown'), 'ways' => Said::allFromKept($one['ways']),
         ], Needed::for($points, $reader, $company));
     }
 
