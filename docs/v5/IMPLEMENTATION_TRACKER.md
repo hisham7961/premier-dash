@@ -18,13 +18,14 @@ States: open, running, joined (merged and checked), gate passed. Figures of rows
 | Lane `gateway`: one judge of addresses, decision 6 (Odoo on a private network) | joined |
 | Lane `aifix`: what leaves for a model, what was spent | joined |
 | Lane `menu`: decision 9 (navigation by right, web and phone) | joined |
-| Speed of the named slow answers: `fastlaw` (law) and `fastbiz` (business) | joined; the measurement at the gate is to come |
+| Speed of the named slow answers: `fastlaw` (law) and `fastbiz` (business) | joined and measured against V4: `docs/pre-v5-review/PERFORMANCE_RESULTS.md` |
 | Independent readers of the joined tree: figures; work, gateway and upgrade; rights | done, one round; what they reproduced is corrected |
 | What the lanes left open (`tail`) | joined |
 | New and changed pages looked at, web and phone (`look`) | joined |
-| Speed of the ledger after decision 5 (`fastledger`) | running |
-| Last things of the look: links of an adviser (`polish`), words and colours (`polish2`) | running |
-| Readiness gate: `docs/pre-v5-review/`, whole pipeline green | running: pipeline green on `09b5fb3b` (run 51501346179); upgrade rehearsals from V4 and V3 in containers, the measurement on a quiet machine and the decision are to come |
+| Speed of the ledger after decision 5 (`fastledger`) | joined |
+| Last things of the look: links of an adviser (`polish`), words and colours (`polish2`) | joined |
+| Readiness gate: `docs/pre-v5-review/` | **gate passed**: the decision with its runs is `docs/pre-v5-review/READINESS_DECISION.md` |
+| The cash flow, kept as long as nothing it rests on has changed (`fastcash`) | running beside wave A: of the nine slow answers it is the one that gained least |
 
 Decision 2 (legal research) is built on the shared research service of V5 (pieces `fetch`, `spend`, `lawfind`), as the directive allows.
 
