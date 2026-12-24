@@ -64,6 +64,26 @@ final class TextComparisonTest extends TestCase
         self::assertStringNotContainsString('var a', HtmlText::of($page('Home')));
     }
 
+    #[Test]
+    public function a_page_that_is_one_form_is_read_and_what_it_is_filled_in_with_is_not(): void
+    {
+        $words = HtmlText::of('<html><head><title>Law</title></head><body><form method="post" action="./Law.aspx" id="aspnetForm"><input type="hidden" name="__VIEWSTATE" value="abc"/>'
+            .'<label for="q">Look for</label><input id="q"/><select><option>Every year</option></select><textarea>Your remark</textarea><button>Send</button>'
+            .'<div id="content"><h1>Article 1</h1><p>A person registers within thirty days.</p><label>Of the invented law.</label></div></form></body></html>');
+
+        self::assertSame("Article 1\n\nA person registers within thirty days.\nOf the invented law.", $words);
+    }
+
+    #[Test]
+    public function what_a_page_hides_from_its_readers_is_not_among_its_words(): void
+    {
+        $words = HtmlText::of('<main><p>The rate is five.</p><p style="color:red; display : none">The rate is nine.</p><p hidden>No return is due.</p>'
+            .'<div style="visibility:hidden">Nor any tax.</div><span style="font-size:0px">Nor a fine.</span><p style="opacity:0">Nor interest.</p>'
+            .'<p style="opacity:0.8;font-size:0.9em">Paid each quarter.</p><p hidden="until-found">Kept five years.</p></main>');
+
+        self::assertSame(['The rate is five.', 'Paid each quarter.', 'Kept five years.'], array_values(array_filter(explode("\n", $words))));
+    }
+
     /**
      * @param  array{do: string, words: string}  $part
      * @return array{do: string, words: string}

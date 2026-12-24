@@ -61,6 +61,17 @@ final class DatesInText
         return self::in($folded)[0] ?? null;
     }
 
+    /**
+     * Whether a text names a day in full, however it writes it.
+     *
+     * For a day somebody says they took from there. The text is given as it stands, and one that names
+     * only the month, or counts by the Hijri calendar, does not name a day here.
+     */
+    public static function names(string $original, string $day): bool
+    {
+        return in_array($day, array_column(self::in(Folded::text($original)), 'date'), true);
+    }
+
     /** @return array<string, callable(list<string>): (array{0: string, 1: bool}|null)> */
     private static function patterns(): array
     {

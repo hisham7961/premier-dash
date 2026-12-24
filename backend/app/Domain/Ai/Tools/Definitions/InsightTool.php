@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Tools\Definitions;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Privacy\Identities;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\OpensMore;
@@ -77,7 +78,7 @@ final class InsightTool implements AiTool, OpensMore
 
     public function ceiling(): string
     {
-        // The concentration detector names a customer, so this can carry an identity.
+        // Findings name customers, suppliers, products and brands.
         return Classification::CONFIDENTIAL;
     }
 
@@ -163,19 +164,11 @@ final class InsightTool implements AiTool, OpensMore
                 ),
             ];
 
-            // A named customer is an identity: declared here so the minimiser tokenises it by
-            // id rather than leaving the name in the sentence.
-            if (isset($insight->figures['customer'], $insight->figures['customer_id'])) {
-                $entities[] = [
-                    'kind' => 'customer',
-                    'id' => $insight->figures['customer_id'],
-                    'name' => (string) $insight->figures['customer'],
-                ];
-                $sources[] = [
-                    'kind' => 'customer',
-                    'id' => $insight->figures['customer_id'],
-                    'label' => (string) $insight->figures['customer'],
-                ];
+            // Whoever the finding calls by name, as its detector wrote it down: declared here, so that
+            // each goes out as a token and the answer cites the record it names.
+            foreach ($insight->named as $one) {
+                $entities[] = $one;
+                $sources[$one['kind'].':'.$one['id']] = ['kind' => $one['kind'], 'id' => $one['id'], 'label' => $one['name']];
             }
         }
 
@@ -199,8 +192,9 @@ final class InsightTool implements AiTool, OpensMore
                 'checks_run' => count($found['ran']),
             ],
             classification: $entities === [] ? Classification::INTERNAL : Classification::CONFIDENTIAL,
-            entities: $entities,
-            sources: $sources,
+            // The companies too: a reading that is late says whose it is.
+            entities: [...$entities, ...Identities::ofCompaniesNumbered($context->companyIds())],
+            sources: array_values($sources),
             note: $couldNotCheck === [] ? null : [
                 'en' => 'Some checks could not run for this period.',
                 'ar' => 'تعذّر إجراء بعض الفحوص لهذه الفترة.',

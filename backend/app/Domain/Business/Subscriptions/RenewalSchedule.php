@@ -198,8 +198,11 @@ final class RenewalSchedule
              * already carries `odoo_connection_id`, for the reason its own comment gives; this
              * count did not.
              */
-            if ($row->customer_odoo_id !== null) {
-                $key = (int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->customer_odoo_id;
+            $key = $row->customer_odoo_id === null
+                ? null
+                : (int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->customer_odoo_id;
+
+            if ($key !== null) {
 
                 if ($isOverdue) {
                     $overdueCustomers[$key] = true;
@@ -238,6 +241,8 @@ final class RenewalSchedule
                 'order_name' => $row->order_name,
                 'company_id' => (int) $row->company_id,
                 'customer_odoo_id' => (int) $row->customer_odoo_id,
+                // Who it is across accounts, and null where Odoo wrote nobody down.
+                'customer_key' => $key,
                 'customer_name' => $row->customer_name,
                 'due_on' => $due,
                 // Negative where the date has passed and Odoo has not moved it on. Reported rather
