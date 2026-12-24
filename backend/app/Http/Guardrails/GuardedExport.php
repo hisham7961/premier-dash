@@ -27,6 +27,7 @@ use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 use App\Models\SavedAnalysis;
 use App\Models\TransferPricingWorkpaper;
+use App\Models\StrategyPaperVersion;
 use App\Models\User;
 use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\ClosingPackages;
@@ -34,6 +35,7 @@ use App\Providers\Legal\FilingDocuments;
 use App\Providers\Legal\TaxWorkingRecords;
 use App\Providers\Legal\TaxWorkpapers;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
@@ -67,6 +69,8 @@ final class GuardedExport
 
     public const OWN_BOOKS = 'own_books';
 
+    public const FEASIBILITY_PAPER = ReportPackages::FEASIBILITY;
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly ReportSubjects $subjects,
@@ -83,6 +87,7 @@ final class GuardedExport
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
             self::TAX_WORKPAPER => $this->ofATaxWorking($request, $user),
             self::EVIDENCE_PACKAGE => $this->ofTheRegisters($request, $user),
+            self::FEASIBILITY_PAPER => $this->ofAPaper($request, $user),
             self::ADVISOR_PACK => $this->forAnAdvisor($request, $user),
             self::CONSOLIDATION => self::ofAGroup($request, $user),
             self::OWN_BOOKS => self::ofOwnBooks($request, $user),
@@ -280,6 +285,20 @@ final class GuardedExport
     }
 
     /** What the compliance registers of one legal person rest on, as it is that day. */
+    private function ofAPaper(Request $request, User $user): ?GuardrailAttempt
+    {
+        $entity = $request->route('entity');
+        [$paper, $version] = array_map(static fn (string $of): int => (int) (($its = $request->route($of)) instanceof Model ? $its->getKey() : $its), ['paper', 'version']);
+        $company = $entity instanceof LegalEntity ? (int) $entity->id : (int) $entity;
+        $kept = StrategyPaperVersion::query()->where('legal_entity_id', $company)->where('strategy_paper_id', $paper)->where('version', $version)->first();
+
+        if ($kept === null || ! ReportPackages::permits(self::FEASIBILITY_PAPER, $user)) {
+            return null;
+        }
+
+        return self::file($user, self::FEASIBILITY_PAPER, (string) $request->input('format', 'pdf'), [null, null], [], [$company], ['paper' => $paper, 'version' => $version, 'digest' => $kept->digest, 'language' => app()->getLocale()]);
+    }
+
     private function ofTheRegisters(Request $request, User $user): ?GuardrailAttempt
     {
         $entity = $request->route('entity');

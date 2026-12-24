@@ -89,7 +89,7 @@ final readonly class ChanceDesk
     public function change(Knowledge $who, One $one, array $says, int $revision, User $by): array
     {
         $problems = [
-            ...$this->notHere($who, $says['owner_id'] ?? null),
+            ...$this->notHere($who, $says['owner_id'] ?? null, $one),
             ...(isset($says['next_review_on']) && $says['next_review_on'] < $this->clock->today($who->company)->toDateString() ? ['day_is_over'] : []),
         ];
 
@@ -212,7 +212,7 @@ final readonly class ChanceDesk
             'no_yes_for_this' => $takesAYes && in_array($to, [One::REJECTED, One::DEFERRED, One::ABANDONED], true),
             'money_not_yours' => ($sum !== null || $to === One::AWAITING) && ! $this->score->mayRead($by, $who->company, [Permissions::STRATEGY_VIEW_FINANCE]),
         ]));
-        $problems = [...$problems, ...$this->notHere($who, $asked['person_id'] ?? null)];
+        $problems = [...$problems, ...$this->notHere($who, $asked['person_id'] ?? null, $one)];
 
         if ($problems !== []) {
             return $problems;
@@ -277,7 +277,7 @@ final readonly class ChanceDesk
     /** @return list<string> */
     public function giveTask(Knowledge $who, One $one, string $title, ?string $detail, ?string $on, ?User $for, User $by): array
     {
-        $problems = $this->notHere($who, $for?->id);
+        $problems = $this->notHere($who, $for?->id, $one);
 
         if ($problems !== [] || ! in_array($one->stage, One::OPEN, true)) {
             return $problems !== [] ? $problems : ['it_is_settled'];
@@ -325,10 +325,15 @@ final readonly class ChanceDesk
     }
 
     /** @return list<string> */
-    private function notHere(Knowledge $who, ?int $person): array
+    private function notHere(Knowledge $who, ?int $person, ?One $of = null): array
     {
         $one = $person === null ? null : User::query()->find($person);
 
-        return $person === null || ($one !== null && WhoCanOwn::isOne($one, $who)) ? [] : ['person_not_here'];
+        return match (true) {
+            $person === null => [],
+            $one === null || ! WhoCanOwn::isOne($one, $who) => ['person_not_here'],
+            $of !== null && ! $this->score->mayRead($one, $who->company, $of->needs) => ['person_may_not_see_it'],
+            default => [],
+        };
     }
 }

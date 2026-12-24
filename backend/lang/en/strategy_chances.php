@@ -105,6 +105,7 @@ return [
     'about_paper' => 'The figures follow from the amounts and assumptions in the paper. They are no promise, and they replace no advice on law, tax or investment.',
     'not_saved' => 'This was not saved.', 'not_found' => 'There is no such opportunity.', 'paper_not_found' => 'There is no such paper.',
     'problems' => [
+        'not_in_order' => 'The expected figure lies between the lowest and the highest.', 'person_may_not_see_it' => 'This person may not see what it rests on.',
         'somebody_was_faster' => 'Somebody changed this in the meantime. Look at it again before you save.', 'somebody_wrote_a_newer_one' => 'Somebody wrote a newer version in the meantime.', 'waits_for_an_answer' => 'It waits for an answer. Take the request back before you change it.',
         'is_joined_to_another' => 'It was joined to another opportunity.', 'not_into_this_one' => 'It cannot be joined to this one.', 'is_under_way' => 'It is approved or under way and is not joined.', 'it_is_settled' => 'It is settled. Take it up again first.',
         'left_out_by_the_profile' => 'The approved profile leaves this out.', 'offer_not_found' => 'This product or service is not in the approved profile.', 'person_not_here' => 'This person does not work on this company here.', 'day_is_over' => 'This day is over.', 'day_missing' => 'Name a day.',
