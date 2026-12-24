@@ -15,6 +15,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\SitsWithTheBoard;
 use Tests\Support\StrategyRecords\Office;
 use Tests\Support\StrategyRecords\Plans;
@@ -24,6 +25,7 @@ use Tests\TestCase;
 /** Whatever a model writes about a record of the center tells the numbers of that record, or nobody gets to see it. */
 final class NoNumberIsMadeUpTest extends TestCase
 {
+    use LooksForAFigure;
     use RefreshDatabase;
     use SitsWithTheBoard;
 
@@ -73,6 +75,6 @@ final class NoNumberIsMadeUpTest extends TestCase
 
         $refused = AuditLog::query()->where('action', 'strategy.words.refused')->get();
         $this->assertCount(12, $refused);
-        $this->assertStringNotContainsString('987', (string) json_encode($refused->pluck('context')), 'the trail repeats what the model made up');
+        self::assertFigureNowhere('987', $refused->pluck('context')->all(), 'the trail repeats what the model made up');
     }
 }
