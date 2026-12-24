@@ -12,6 +12,7 @@ use App\Domain\Strategy\Board\Packet;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Officer\Terms;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
@@ -123,6 +124,24 @@ final class TheBoardIsHeardTest extends TestCase
 
         $this->assertSame(1, StrategyBoardResult::query()->withoutGlobalScopes()->count());
         $this->assertSame(8, StrategyBoardVoice::query()->withoutGlobalScopes()->count());
+    }
+
+    #[Test]
+    public function a_meeting_the_adviser_called_waits_while_following_up_is_off_and_one_a_person_called_is_held(): void
+    {
+        Queue::fake();
+        $id = (int) $this->act($this->opened(), 'sessions')->assertCreated()->json('data.id');
+        $its = static fn (): StrategyBoardSession => StrategyBoardSession::query()->withoutGlobalScopes()->findOrFail($id);
+        $its()->update(['called_by' => null]);
+        $terms = Terms::usual()->toKept();
+        $asked = $this->callAs($this->owner, 'POST', $this->at('officer/mandates'), [...$terms, 'duties' => ['follow_up' => 'off'] + $terms['duties'], 'responsible_id' => $this->owner->id, 'because' => 'We agreed.'])->assertCreated()->json('data');
+        $this->callAs($this->owner, 'POST', $this->at('officer/mandates/'.$asked['id'].'/approve'), ['digest' => $asked['approval']['digest']])->assertOk();
+
+        app()->call([new HoldTheBoard((int) $this->ours->id, $id), 'handle']);
+        $this->assertSame(['asked', 0], [$its()->state, (int) $its()->attempts]);
+        $its()->update(['called_by' => $this->insider->id]);
+        app()->call([new HoldTheBoard((int) $this->ours->id, $id), 'handle']);
+        $this->assertSame('heard', $its()->state);
     }
 
     #[Test]

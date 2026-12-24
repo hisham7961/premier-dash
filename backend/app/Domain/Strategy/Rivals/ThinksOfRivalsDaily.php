@@ -34,7 +34,7 @@ final readonly class ThinksOfRivalsDaily implements TakesATurn
 
     public function take(Turn $turn): TurnTold
     {
-        $told = $this->work->think($this->knowledge->of($turn->company), $turn->until);
+        $told = $this->work->think($this->knowledge->of($turn->company), $turn);
 
         return new TurnTold(
             $told['is_over'] ? TurnTold::PARTLY : TurnTold::DONE, [Said::of('strategy_rivals.turn.thought', ['count' => $told['looked_at']])],

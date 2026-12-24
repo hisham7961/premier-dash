@@ -9,7 +9,11 @@ use App\Domain\Strategy\Board\BoardRoom;
 use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Center\WhoAsked;
+use App\Domain\Strategy\Officer\Duties;
+use App\Domain\Strategy\Officer\Mandates;
+use App\Domain\Strategy\Officer\Terms;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Models\StrategyBoardSession;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -29,9 +33,16 @@ final class HoldTheBoard implements ShouldQueue
         $this->afterCommit();
     }
 
-    public function handle(Turns $turns, BoardRoom $room, CompanyKnowledge $knowledge): void
+    public function handle(Turns $turns, BoardRoom $room, CompanyKnowledge $knowledge, Mandates $mandates): void
     {
-        $turns->workFor($this->entityId, function ($company) use ($room, $knowledge): void {
+        $turns->workFor($this->entityId, function ($company) use ($room, $knowledge, $mandates): void {
+            $isAskedFor = StrategyBoardSession::query()->whateverItNeeds()->whereKey($this->sessionId)->value('called_by') !== null;
+
+            // One the adviser called went through its day. Where the mandate ended meanwhile it waits, and is held once that is allowed.
+            if (! $isAskedFor && $mandates->of($this->entityId)->modeOf(Duties::FOLLOW_UP) === Terms::OFF) {
+                return;
+            }
+
             $session = $room->claim($this->sessionId);
 
             if ($session === null) {

@@ -38,11 +38,13 @@ final class StrategyOpportunitiesTool extends StrategyTool
         $all = self::seen($lines, static fn () => StrategyOpportunity::query()->whereNull('joined_to_id')->when($stage !== null, static fn ($some) => $some->where('stage', $stage))->when($stage === null, static fn ($some) => $some->whereIn('stage', StrategyOpportunity::OPEN)));
         $lines->count('opportunities', (clone $all)->count());
 
-        foreach ($all->orderByDesc('last_seen_on')->orderByDesc('id')->limit(StrategyLines::MOST)->get() as $one) {
+        foreach ($lines->first($all->orderByDesc('last_seen_on')->orderByDesc('id'), StrategyLines::MOST) as $one) {
             $lines->add($one->titled, $one->next_step ?? Said::of('strategy_chances.types.'.$one->type), match ($one->stage) {
-                StrategyOpportunity::APPROVED => Kinds::APPROVED,
-                StrategyOpportunity::IN_PROGRESS, StrategyOpportunity::COMPLETED => Kinds::CARRIED_OUT,
-                StrategyOpportunity::OUTCOME_REVIEW, StrategyOpportunity::LEARNED => Kinds::MEASURED,
+                StrategyOpportunity::APPROVED, StrategyOpportunity::IN_PROGRESS => Kinds::APPROVED,
+                StrategyOpportunity::COMPLETED => Kinds::CARRIED_OUT,
+                StrategyOpportunity::LEARNED => Kinds::MEASURED,
+                // It may have been given up as well as completed; its state says that somebody looks back at it.
+                StrategyOpportunity::OUTCOME_REVIEW, StrategyOpportunity::ABANDONED => null,
                 default => Kinds::SUGGESTION,
             }, ChanceWords::of('stages', $one->stage), ($one->next_step_on ?? $one->last_seen_on)?->toDateString(), ChancePages::one($one), ['opportunity', (int) $one->id]);
         }

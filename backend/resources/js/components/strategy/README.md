@@ -69,6 +69,7 @@ done now) and `approval` (it opens a request and does nothing itself). While a r
 
 ## From the rest of the application
 
-`DataTable` for every list, with `TablePager`, `SearchField` and `FilterBar`; `FirstFew` and `FoldedPart` for
+`AskingTalk` with `useAsking(subject)` wherever something can be asked about: turns, offered questions, the box and
+the microphone; what stands before the first question is its slot `start`. `DataTable` for every list, with `TablePager`, `SearchField` and `FilterBar`; `FirstFew` and `FoldedPart` for
 what is long; `PlainForm` and `LegalDialog` for writing; `OpenableLink` for whatever leads to another record.
 Cards of unequal height in one row stand in a grid; the parts keep their contents at the top.

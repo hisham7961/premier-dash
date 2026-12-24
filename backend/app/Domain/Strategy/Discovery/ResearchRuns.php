@@ -23,6 +23,7 @@ use App\Domain\Research\SiteReader;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\WebSearch;
 use App\Domain\Strategy\Center\WhoAsked;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Parties\PartyRole;
 use App\Domain\Strategy\Parties\PublicPlace;
 use App\Domain\Strategy\Profile\Gap;
@@ -126,7 +127,7 @@ final readonly class ResearchRuns
     }
 
     /** Take step after step until the run is over, its time is up or nothing more is given. */
-    public function carryOn(StrategyResearchRun $run, Knowledge $who, \DateTimeInterface $until): StrategyResearchRun
+    public function carryOn(StrategyResearchRun $run, Knowledge $who, Turn|\DateTimeInterface $until): StrategyResearchRun
     {
         $lock = self::lock($run);
 
@@ -141,7 +142,7 @@ final readonly class ResearchRuns
         }
     }
 
-    private function work(StrategyResearchRun $run, Knowledge $who, \DateTimeInterface $until): StrategyResearchRun
+    private function work(StrategyResearchRun $run, Knowledge $who, Turn|\DateTimeInterface $until): StrategyResearchRun
     {
         if (! WhoAsked::stillMay($run->asked_by === null ? null : (int) $run->asked_by, (int) $run->legal_entity_id)) {
             StrategyResearchRun::query()->whateverItNeeds()->whereKey($run->id)->whereIn('state', StrategyResearchRun::OPEN)
@@ -163,7 +164,7 @@ final readonly class ResearchRuns
         $allowance = new WithinTheAim($budget, $run->limits, $run->taken);
         $before = $run->taken;
 
-        while (now()->isBefore($until) && ($step = $this->next($run)) !== null) {
+        while (! Turn::isOver($until) && ($step = $this->next($run)) !== null) {
             if ($run->refresh()->state === StrategyResearchRun::STOPPED) {
                 $step->update(['state' => StrategyResearchStep::WAITING]);
 

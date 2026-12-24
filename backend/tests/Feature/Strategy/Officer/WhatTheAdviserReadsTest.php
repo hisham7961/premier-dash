@@ -25,7 +25,9 @@ use App\Domain\Strategy\Rivals\RivalBook;
 use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\Permission;
+use App\Models\StrategyCompany;
 use App\Models\StrategyIncident;
+use App\Models\StrategyOfficerStep;
 use App\Models\StrategyProfileVersion;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
@@ -106,6 +108,8 @@ final class WhatTheAdviserReadsTest extends TestCase
     public function every_line_says_what_it_is_and_names_what_it_names(): void
     {
         $told = $this->read('strategy_competitors', $this->asker, $this->ours);
+        // Both clients draw it as a mark, beside the name and not after the details.
+        self::assertSame(['what' => 'dimension', 'kind' => 'mark'], array_slice(array_column($told->data['columns'], 'kind', 'key'), 0, 2));
         $rival = $told->data['rows'][0]['group'];
 
         self::assertSame(['Karizma Rival', trans('strategy_cso.kinds.'.Kinds::RECORDED)], [$rival['what'], $rival['kind']]);
@@ -207,6 +211,60 @@ final class WhatTheAdviserReadsTest extends TestCase
 
         $this->asker->permissionOverrides()->detach(Permission::query()->where('key', P::STRATEGY_VIEW_FINANCE)->value('id'));
         self::assertStringNotContainsString('Sales of one product', json_encode($mine(), JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    public function the_adviser_says_first_how_it_stands_and_calls_carried_out_only_what_was_done(): void
+    {
+        $rows = fn (): array => array_column($this->read('strategy_adviser', $this->asker, $this->ours)->data['rows'], 'group');
+        $line = static fn (array $rows, string $what): ?array => collect($rows)->firstWhere('what', $what);
+        $this->unattended($this->ours, function (): void {
+            $step = StrategyOfficerStep::query()->sole();
+
+            foreach ([StrategyOfficerStep::FAILED, StrategyOfficerStep::WAITS_FOR_A_YES, StrategyOfficerStep::LEFT_OUT, StrategyOfficerStep::NOTHING] as $state) {
+                $step->replicate()->forceFill(['slot' => $state, 'state' => $state])->save();
+            }
+        });
+
+        $told = $rows();
+        $duty = trans('strategy_cso.duties.drafts.name');
+        $this->assertSame(trans('strategy_cso.tools.adviser_works'), $told[0]['says']);
+        $this->assertSame(trans('strategy_cso.modes.alone'), $line($told, $duty)['says']);
+        $this->assertArrayNotHasKey('kind', $line($told, $duty), 'The usual terms were approved by nobody.');
+        $kinds = collect($told)->where('what', trans('strategy_cso.parts.guard_look'))->pluck('kind', 'says');
+        $this->assertSame([trans('strategy_cso.steps.done')], $kinds->filter(static fn (?string $kind): bool => $kind === trans('strategy_cso.kinds.carried_out'))->keys()->all());
+        $this->assertCount(5, $kinds);
+
+        $stands = fn (array $as) => StrategyCompany::query()->withoutGlobalScopes()->where('legal_entity_id', $this->ours->id)->update($as);
+        // On the clock of the company the pause ends with the beginning of the third of June.
+        $stands(['is_paused' => true, 'paused_at' => now(), 'paused_until' => '2027-06-02 21:00:00']);
+        $this->assertSame(trans('strategy_cso.tower.paused_until', ['day' => '2027-06-02']), $rows()[0]['says']);
+        $stands(['is_stopped' => true, 'paused_until' => null]);
+        $told = $rows();
+        $this->assertSame([trans('strategy_cso.tower.stopped'), null], [$told[0]['says'], $line($told, $duty)]);
+    }
+
+    #[Test]
+    public function no_figure_leaves_in_the_name_or_the_reason_of_a_draft_and_a_year_does(): void
+    {
+        $this->unattended($this->ours, fn () => StrategyProfileVersion::make($this->ours, [Section::OFFERS => [new Statement('offer:oud', ['name' => 'Oud 24', 'kind' => 'product'], Standing::OWNER_STATED)]], $this->owner));
+        $isOffered = function (string $name, string $because): bool {
+            try {
+                return $this->read('strategy_draft', $this->asker, $this->ours, 'en', ['draft' => 'decision', 'name' => $name, 'because' => $because])->offers !== [];
+            } catch (ToolRefused) {
+                return false;
+            }
+        };
+
+        foreach (['Invest 750,000 KWD in Egypt', 'Egypt for a 35% return', 'Open 2028 shops', 'مصر مقابل ٧٥٠ دينار', 'Two million for Egypt', 'Oud 24 for 30 dinars'] as $name) {
+            $this->assertFalse($isOffered($name, 'It fits what we do.'), $name);
+        }
+
+        foreach (['It costs 2000 dinars a month and brings 1950 more.', 'It is paid back in 2027 days.', 'We could stop before 2028 KWD are spent.', 'It costs ۷۵۰ dinars.', 'It saves ten percent.', 'يوفر عشرين ألف دينار.'] as $because) {
+            $this->assertFalse($isOffered('Egypt', $because), $because);
+        }
+
+        $this->assertTrue($isOffered('Sell Oud 24 in Egypt', 'Rivals open there in 2028, and nobody sells Oud 24 yet.'));
     }
 
     /** @param array<string, mixed> $arguments */

@@ -38,8 +38,8 @@ final readonly class LooksForMentionsWeekly implements TakesATurn
     {
         $who = $this->knowledge->of($turn->company);
 
-        $told = $this->work->lookForMentions($who, $turn->slot, $turn->until);
-        $told['new'] > 0 && $this->work->think($who);
+        $told = $this->work->lookForMentions($who, $turn->slot, $turn);
+        $told['new'] > 0 && $turn->isStillWanted() && $this->work->think($who);
         $counts = ['searches' => $told['searches'], 'pages' => $told['pages'], 'new' => $told['new']];
 
         return new TurnTold(match (true) {

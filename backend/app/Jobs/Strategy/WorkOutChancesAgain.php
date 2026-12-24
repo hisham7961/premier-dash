@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Center\Turns;
-use App\Domain\Strategy\Chances\ChanceScore;
-use App\Domain\Strategy\Profile\CompanyKnowledge;
-use App\Models\StrategyOpportunity;
+use App\Domain\Strategy\Chances\WeighsChancesAgain;
+use App\Domain\Strategy\Contracts\Turn;
+use App\Domain\Strategy\Officer\Rounds;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -26,7 +25,7 @@ final class WorkOutChancesAgain implements ShouldBeUniqueUntilProcessing, Should
 
     public int $timeout = 600;
 
-    public function __construct(public readonly int $entityId)
+    public function __construct(public readonly int $entityId, public readonly bool $isAskedFor = false)
     {
         $this->onQueue('strategy');
         $this->afterCommit();
@@ -34,7 +33,7 @@ final class WorkOutChancesAgain implements ShouldBeUniqueUntilProcessing, Should
 
     public function uniqueId(): string
     {
-        return "strategy-chances-again:{$this->entityId}";
+        return "strategy-chances-again:{$this->entityId}:".($this->isAskedFor ? 'asked' : 'changed');
     }
 
     public function uniqueFor(): int
@@ -42,19 +41,16 @@ final class WorkOutChancesAgain implements ShouldBeUniqueUntilProcessing, Should
         return 1800;
     }
 
-    public function handle(Turns $turns, ChanceScore $score, CompanyKnowledge $knowledge, EntityClock $clock): void
+    /** What a person asked for is done at once. What only follows from a change takes its place in the day of the adviser. */
+    public function handle(Turns $turns, Rounds $rounds, WeighsChancesAgain $again): void
     {
-        $turns->workFor($this->entityId, static function ($company) use ($score, $knowledge, $clock): void {
-            $who = $knowledge->of($company);
+        if (! $this->isAskedFor) {
+            TakeATurn::go($this->entityId, $rounds->afterAChange($this->entityId, WeighsChancesAgain::NAME));
 
-            foreach (StrategyOpportunity::query()->whateverItNeeds()->with('legalEntity')->whereIn('stage', StrategyOpportunity::OPEN)->whereNull('worked_at')->lazyById(100) as $one) {
-                try {
-                    $score->assess($one, $who, $clock->today($company));
-                } catch (Throwable $e) {
-                    report($e);
-                }
-            }
-        });
+            return;
+        }
+
+        $turns->workFor($this->entityId, static fn ($company) => $again->take(new Turn($company, 'asked', now()->addMinutes(9)->toDateTimeImmutable())));
     }
 
     /** Whatever is left is worked out by the next look of the day. */
