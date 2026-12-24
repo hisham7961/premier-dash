@@ -61,7 +61,7 @@ const rows = computed(() => props.lines.map((one) => {
       <p v-if="row.line.step.note" class="work__note"><bdi>{{ row.line.step.note }}</bdi></p>
       <ul v-if="row.line.milestones.length > 0" class="work__stones" :aria-label="word('milestones')">
         <li v-for="stone in row.line.milestones" :key="stone.key">
-          <span class="work__stone"><bdi>{{ stone.name }}</bdi>, {{ isolateFigures(formatDate(stone.on, locale)) }}</span>
+          <span class="work__stone">{{ isolateFigures(formatFacts([asWritten(stone.name), formatDate(stone.on, locale)], locale)) }}</span>
           <StatusChip v-if="stone.step && stone.step.state.value !== 'not_begun'" :tone="WORK_TONES[stone.step.state.value]" :label="sentenceOf(stone.step.state.label, locale)" />
           <StatusChip v-if="stone.is_late" tone="danger" :label="word('isLate')" />
           <UiButton v-if="note" size="sm" variant="ghost" :aria-label="`${word('noteStep')}: ${stone.name}`" @click="note(row.line, stone)">{{ word('noteStep') }}</UiButton>

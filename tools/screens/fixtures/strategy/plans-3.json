@@ -355,8 +355,8 @@
      "said": [
       {
        "key": "strategy_plans.steps.base",
-       "text": "Invoiced sales after credit notes stood at 108000.000 KWD from 2025-07-01 to 2026-06-30. What is wanted by 2027-07-15 is 216000.000 KWD.",
-       "text_ar": "بلغ مؤشر «المبيعات المفوترة بعد إشعارات الخصم» 108000.000 KWD من 2025-07-01 إلى 2026-06-30. والمطلوب بحلول 2027-07-15 هو 216000.000 KWD."
+       "text": "Invoiced sales after credit notes stood at 108,000.000 KWD from Jul 1, 2025 to Jun 30, 2026. What is wanted by Jul 15, 2027 is 216,000.000 KWD.",
+       "text_ar": "بلغ مؤشر «المبيعات المفوترة بعد إشعارات الخصم» 108,000.000 KWD من 1 يوليو 2025 إلى 30 يونيو 2026. والمطلوب بحلول 15 يوليو 2027 هو 216,000.000 KWD."
       }
      ]
     },
@@ -403,13 +403,13 @@
      "said": [
       {
        "key": "strategy_plans.steps.cases",
-       "text": "If it goes on as before, it comes to about 108000.000 KWD by 2027-07-15.",
-       "text_ar": "إذا استمر الوضع كما كان، فسيبلغ نحو 108000.000 KWD بحلول 2027-07-15."
+       "text": "If it goes on as before, it comes to about 108,000.000 KWD by Jul 15, 2027.",
+       "text_ar": "إذا استمر الوضع كما كان، فسيبلغ نحو 108,000.000 KWD بحلول 15 يوليو 2027."
       },
       {
        "key": "strategy_plans.steps.cases_and_target",
-       "text": "The target is 216000.000 KWD. It is what is wanted and no forecast.",
-       "text_ar": "الهدف هو 216000.000 KWD. وهو ما نريده وليس توقعاً."
+       "text": "The target is 216,000.000 KWD. It is what is wanted and no forecast.",
+       "text_ar": "الهدف هو 216,000.000 KWD. وهو ما نريده وليس توقعاً."
       }
      ]
     },

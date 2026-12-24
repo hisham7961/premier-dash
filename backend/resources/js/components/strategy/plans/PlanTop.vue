@@ -38,7 +38,7 @@ const easier = computed(() => (isBeside.value ? difference.data.value?.data.easi
 const goalOf = (told) => { const [amount, day] = told.split(' '); return word('goal', { amount: formatNumber(amount, { locale: locale.value, decimals: quantityDecimals(amount) }), day: formatDate(day, locale.value) }); };
 
 const about = computed(() => formatFacts([
-    word('version', { n: version.value.version }), sentenceOf(version.value.origin.label, locale.value),
+    word('version', { n: version.value.version }), version.value.origin.value === 'person' ? null : sentenceOf(version.value.origin.label, locale.value),
     version.value.made_by ? word('madeBy', { name: asWritten(version.value.made_by), at: formatDateTime(version.value.made_at, locale.value) }) : formatDateTime(version.value.made_at, locale.value),
 ], locale.value));
 const others = computed(() => [

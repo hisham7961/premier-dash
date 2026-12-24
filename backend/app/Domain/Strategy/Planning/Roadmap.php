@@ -59,7 +59,7 @@ final class Roadmap
                 $first = $initiatives->get($before);
 
                 if ($first?->due_on !== null && $one->starts_on !== null && $one->starts_on->lessThanOrEqualTo($first->due_on)) {
-                    $conflicts[] = Said::of('strategy_plans.roadmap.begins_too_early', ['first' => $first->name, 'day' => $first->due_on->toDateString()]);
+                    $conflicts[] = Said::of('strategy_plans.roadmap.begins_too_early', ['first' => $first->name, 'day' => InSentence::day($first->due_on->toDateString())]);
                 }
 
                 if (($steps[$before]['state'] ?? null) === StrategyPlanStep::DROPPED) {

@@ -20,7 +20,7 @@ const rows = computed(() => props.plans.map((one) => {
     const results = (one.results ?? []).filter(({ count }) => count > 0);
 
     return {
-        key: one.id, one, name: one.name, to: `/strategy/plans/${one.id}`, state: sentenceOf(one.state.label, locale.value), tone: VERSION_TONES[one.state.value], done: ['replaced', 'ended'].includes(one.state.value),
+        key: one.id, one, name: one.name, to: `/strategy/plans/${one.id}`, state: sentenceOf(one.state.label, locale.value), tone: VERSION_TONES[one.state.value],
         about: [
             shown?.summary ? { text: asWritten(shown.summary) } : null,
             formatFacts([shown ? lastsFrom(shown.starts_on, shown.ends_on, (key, values) => t(`strategy.plans.${key}`, values), locale.value) : null, shown?.owner ? asWritten(shown.owner.name) : word('noOwner'), shown?.countries.length > 0 ? formatList(shown.countries.map((code) => countryName(code, locale.value)), locale.value) : null], locale.value),

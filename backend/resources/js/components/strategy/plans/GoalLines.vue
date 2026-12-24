@@ -46,7 +46,7 @@ const columns = computed(() => [
 const signed = (metric, line) => {
     const amount = figureOf(metric, line, locale.value);
 
-    return amount && decimalSign(metric.value) > 0 ? `+${amount}` : amount;
+    return amount && decimalSign(metric.value) > 0 ? asWritten(`+${amount.replace(/[\u2068\u2069]/g, '')}`) : amount;
 };
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 const cell = (main, ...more) => ({ main, more: more.filter(Boolean) });
@@ -56,7 +56,7 @@ const rowOf = (line) => ({
     measured: line.figure ? sentenceOf(line.figure, locale.value) : null,
     baseline: cell(figureOf(line.baseline, line, locale.value), day(line.baseline_on)),
     actual: cell(figureOf(line.actual, line, locale.value), daysOf(line.days, locale.value) ?? day(line.readings?.at(-1)?.on),
-        isAvailable(line.reached_percent) ? word('reached', { percent: formatPercent(line.reached_percent.value, { locale: locale.value, decimals: 0 }) }) : null,
+        !isAvailable(line.reached_percent) ? null : decimalSign(line.reached_percent.value) < 0 ? word('fartherOff') : word('reached', { percent: formatPercent(line.reached_percent.value, { locale: locale.value, decimals: 0 }) }),
         isAvailable(line.trend) ? word(line.is_getting_better === null || Number(line.trend.value) === 0 ? 'trendFlat' : line.is_getting_better ? 'trendBetter' : 'trendWorse', { change: signed(line.trend, line) }) : null),
     expected: cell(figureOf(line.expected_now, line, locale.value), isAvailable(line.variance) ? word('variance', { amount: signed(line.variance, line) }) : null),
     target: cell(amountOf(line.target, line, locale.value), line.target_on ? word('by', { day: day(line.target_on) }) : null),
@@ -67,9 +67,9 @@ const rowOf = (line) => ({
 const notesOf = (lines) => [...new Set(lines.flatMap((line) => [
     line.how_it_is_worked_out ? `${line.name}: ${sentenceOf(line.how_it_is_worked_out, locale.value)}` : null,
     line.note ? `${line.name}: ${line.note}` : null,
-    ...['baseline', 'actual', 'forecast'].filter((key) => line[key] && !isAvailable(line[key])).map((key) => `${line.name}, ${word(key)}: ${unavailableText(line[key], t, locale.value)}`),
-    isAvailable(line.expected_now) ? basisText(line.expected_now, t, locale.value) : null,
-    isAvailable(line.forecast) ? basisText(line.forecast, t, locale.value) : null,
+    ...['baseline', 'actual', 'forecast'].filter((key) => line[key] && !isAvailable(line[key])).map((key) => `${formatFacts([line.name, word(key)], locale.value)}: ${unavailableText(line[key], t, locale.value)}`),
+    isAvailable(line.expected_now) ? `${word('expected')}: ${basisText(line.expected_now, t, locale.value)}` : null,
+    isAvailable(line.forecast) ? `${word('forecast')}: ${basisText(line.forecast, t, locale.value)}` : null,
 ]).filter(Boolean))];
 
 const groups = computed(() => props.objectives.map((one) => {
@@ -94,7 +94,7 @@ const groups = computed(() => props.objectives.map((one) => {
         </div>
         <div v-if="$slots.acts" class="goals__acts"><slot name="acts" :objective="one" /></div>
       </header>
-      <DataTable v-if="one.rows.length > 0" :columns="columns" :rows="one.rows">
+      <DataTable v-if="one.rows.length > 0" class="goals__table" :columns="columns" :rows="one.rows">
         <template #cell-name="{ row }">
           <div class="goals__name">
             <strong><bdi>{{ row.name }}</bdi></strong>
@@ -130,6 +130,7 @@ const groups = computed(() => props.objectives.map((one) => {
 .goals h3 { margin: 0; font-size: 16px; line-height: 1.6; font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
 .goals header p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .goals header .goals__why { max-width: 70ch; color: var(--text); }
+@media (min-width: 761px) { .goals__table { overflow: clip; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); } }
 .goals__acts, .goals__does { display: flex; flex-wrap: wrap; gap: 4px; }
 .goals__name { display: grid; gap: 4px; justify-items: start; }
 .goals__name small, .goals__figure small { font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }

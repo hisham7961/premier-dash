@@ -220,10 +220,10 @@ final readonly class PlanReviewing
             $ahead = $line['forecast']->isAvailable() ? $line['forecast'] : null;
             $kind = $progress->state === GoalProgress::MISSED ? 'result_missed' : 'result_behind';
             $found[] = self::point($kind, $result->key, true, Said::of('strategy_plans.review.'.$kind, ['name' => $result->name]), self::said($progress->target), self::said($line['actual']), match (true) {
-                $ahead !== null => Said::of('strategy_plans.review.effect.forecast', ['ahead' => self::said($ahead), 'on' => $result->target_on->toDateString()]),
+                $ahead !== null => Said::of('strategy_plans.review.effect.forecast', ['ahead' => InSentence::amount(self::said($ahead)), 'on' => InSentence::day($result->target_on->toDateString())]),
                 default => Said::of('strategy_plans.review.effect.no_forecast'),
             }, $result->needs, $kind === 'result_missed' || $pace === null ? [Said::of('strategy_plans.review.ways.move_the_day'), Said::of('strategy_plans.review.ways.lower_the_target')] : [
-                Said::of('strategy_plans.review.ways.keep_the_target', ['pace' => self::told($pace, $line['actual'])]), Said::of('strategy_plans.review.ways.move_the_day'), Said::of('strategy_plans.review.ways.lower_the_target'),
+                Said::of('strategy_plans.review.ways.keep_the_target', ['pace' => InSentence::amount(self::told($pace, $line['actual']))]), Said::of('strategy_plans.review.ways.move_the_day'), Said::of('strategy_plans.review.ways.lower_the_target'),
             ]);
         }
 
@@ -270,7 +270,7 @@ final readonly class PlanReviewing
     private function days(Knowledge $who, StrategyPlanVersion $version): array
     {
         return $version->ends_on->toDateString() >= $this->clock->today($who->company)->toDateString() ? []
-            : [self::point('days_are_over', null, true, Said::of('strategy_plans.review.days_are_over', ['day' => $version->ends_on->toDateString()]), null, null, Said::of('strategy_plans.review.effect.days_are_over'))];
+            : [self::point('days_are_over', null, true, Said::of('strategy_plans.review.days_are_over', ['day' => InSentence::day($version->ends_on->toDateString())]), null, null, Said::of('strategy_plans.review.effect.days_are_over'))];
     }
 
     /** @param  list<int>  $ids */

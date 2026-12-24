@@ -43,7 +43,8 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
     <SaidLines v-if="drawn.refusal" :said="[drawn.refusal, ...drawn.missing]" :title="word('notDrawn')" />
     <SaidLines v-else-if="drawn.missing.length > 0" :said="drawn.missing" :title="word('missing')" />
     <PageSection v-if="drawn.instead" :title="word('instead')" :subtitle="`${sentenceOf(drawn.instead.said, locale)} ${daysOf({ start: drawn.instead.from, end: drawn.instead.to }, locale)}`">
-      <DataTable :columns="columns" :rows="rows" :most="12" :empty-title="sentenceOf(drawn.instead.why_none, locale)">
+      <p v-if="rows.length === 0" class="fields__none">{{ sentenceOf(drawn.instead.why_none, locale) }}</p>
+      <DataTable v-else :columns="columns" :rows="rows" :most="12">
         <template #cell-sales="{ row }"><FigureValue :metric="row.sales" /></template>
         <template v-for="key in ['growth', 'share', 'margin']" :key="key" #[`cell-${key}`]="{ row }"><FigureValue :metric="row[key]" kind="percent" /></template>
       </DataTable>
@@ -53,4 +54,5 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
 
 <style scoped>
 .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.fields__none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 </style>

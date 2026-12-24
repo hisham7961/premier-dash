@@ -81,8 +81,8 @@
      "now": "7600.000 KWD",
      "effect": {
       "key": "strategy_plans.review.effect.forecast",
-      "text": "If it goes on as before, it comes to about 7600.000 KWD by 2027-06-30.",
-      "text_ar": "إذا استمر الوضع كما كان، فسيبلغ نحو 7600.000 KWD بحلول 2027-06-30."
+      "text": "If it goes on as before, it comes to about 7,600.000 KWD by Jun 30, 2027.",
+      "text_ar": "إذا استمر الوضع كما كان، فسيبلغ نحو 7,600.000 KWD بحلول 30 يونيو 2027."
      },
      "ways": [
       {

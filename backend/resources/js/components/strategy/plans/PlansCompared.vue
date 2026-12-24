@@ -6,7 +6,7 @@ import FigureValue from '../../FigureValue.vue';
 import { amountOf, lastsFrom, sumsOf } from '../../../lib/strategy/plans.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
-import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatFacts, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -48,7 +48,7 @@ function saysOf(one, key) {
       <template #cell-work="{ thing }">
         <span class="compared__cell">
           <span v-for="one in planOf(thing).work" :key="one.name">
-            <bdi>{{ one.name }}</bdi><template v-if="one.due_on">, {{ isolateFigures(formatDate(one.due_on, locale)) }}</template>
+            {{ isolateFigures(formatFacts([asWritten(one.name), one.due_on ? formatDate(one.due_on, locale) : null], locale)) }}
             <small v-if="one.cases?.base">{{ word('leaves') }} <FigureValue :metric="one.cases.base.figures.net_cash" /></small>
             <small v-if="one.cases?.worst">{{ word('atWorst') }} <FigureValue :metric="one.cases.worst.figures.net_cash" /></small>
           </span>

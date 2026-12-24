@@ -13,7 +13,7 @@ import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { planAt, REVIEW_TONES } from '../../../lib/strategy/plans.js';
+import { amountOf, planAt, REVIEW_TONES } from '../../../lib/strategy/plans.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -30,8 +30,14 @@ const path = computed(() => `/plans/${props.plan.id}/reviews`);
 const read = useStrategyResource((ask) => ask(path.value), { also: () => path.value });
 const mayPrepare = computed(() => auth.can('strategy.prepare'));
 
-/** A day or an amount as the server compared them. */
-const shown = (value) => (/^\d{4}-\d\d-\d\d$/.test(value ?? '') ? formatDate(value, locale.value) : value);
+/** A day or an amount as the server compared them: `2027-06-30`, `7600.000 KWD`, or a question mark for what is not known. */
+function shown(value) {
+    if (/^\d{4}-\d\d-\d\d$/.test(value ?? '')) return formatDate(value, locale.value);
+    if (value === '?') return t('strategy.parts.notKnown');
+    const [amount, currency = null] = String(value ?? '').split(' ');
+
+    return /^-?\d+(?:\.\d+)?$/.test(amount) ? amountOf(amount, { currency }, locale.value) : value;
+}
 const rowsOf = (review) => review.found.map((one, index) => ({
     key: `${one.kind}/${one.item_key}/${index}`, one, name: sentenceOf(one.said, locale.value),
     about: [
@@ -90,6 +96,6 @@ async function put(review, { reason }) {
 .reviews__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .reviews__ways { margin-block-start: 6px; font-size: 13.5px; line-height: 1.7; color: var(--text); }
 .reviews__ways p { margin: 0; font-weight: 600; }
-.reviews__ways ul { margin: 0; padding-inline-start: 18px; }
+.reviews__ways ul { margin: 0; padding-inline-start: 18px; list-style: disc; }
 .reviews__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 </style>

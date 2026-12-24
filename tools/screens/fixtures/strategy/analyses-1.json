@@ -118,8 +118,8 @@
     "language": null,
     "said": {
      "key": "strategy_plans.found.fell",
-     "text": "Invoiced sales after credit notes fell by 12.3% in the twelve months from 2025-10-01 to 2026-09-30.",
-     "text_ar": "انخفض مؤشر «المبيعات المفوترة بعد إشعارات الخصم» بنسبة 12.3% خلال الاثني عشر شهراً من 2025-10-01 إلى 2026-09-30."
+     "text": "Invoiced sales after credit notes fell by 12.3% in the twelve months from Oct 1, 2025 to Sep 30, 2026.",
+     "text_ar": "انخفض مؤشر «المبيعات المفوترة بعد إشعارات الخصم» بنسبة 12.3% خلال الاثني عشر شهراً من 1 أكتوبر 2025 إلى 30 سبتمبر 2026."
     },
     "says": null,
     "figures": null,

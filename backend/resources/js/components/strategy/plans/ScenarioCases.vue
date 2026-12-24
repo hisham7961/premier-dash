@@ -7,6 +7,7 @@ import ListNotes from '../../legal/ListNotes.vue';
 import SaidLines from '../SaidLines.vue';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { isolateFigures } from '../../figureText.js';
+import { formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isAvailable, unavailableText } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -17,7 +18,11 @@ const word = (key, values) => t(`strategy.plans.scenarios.${key}`, values);
 const LINES = [['revenue', 'money'], ['cost_of_sales', 'money'], ['gross_profit', 'money'], ['gross_margin_percent', 'percent'], ['operating_expenses', 'money'], ['net_profit', 'money']];
 
 const things = computed(() => [{ key: 'now', name: word('now') }, ...props.drawn.cases.map((one) => ({ key: String(one.item_id), name: one.name }))]);
-const lines = computed(() => [...LINES.map(([key, kind]) => ({ key, kind, label: word(`figures.${key}`) })), { key: 'break_even', kind: 'money', label: word('figures.break_even') }]);
+const all = computed(() => [...LINES.map(([key, kind]) => ({ key, kind, label: word(`figures.${key}`) })), { key: 'break_even', kind: 'money', label: word('figures.break_even') }]);
+/** A line nobody can fill in for any case is named once beneath, with the reason, and takes no room of its own. */
+const isKnown = (line) => things.value.some((thing) => isAvailable(cellOf(thing, line).figure));
+const lines = computed(() => all.value.filter(isKnown));
+const unknown = computed(() => all.value.filter((line) => !isKnown(line)).map(({ label }) => label));
 function cellOf(thing, line) {
     if (thing.key === 'now') return { figure: line.key === 'break_even' ? null : props.drawn.baseline[line.key] };
     const one = props.drawn.cases.find(({ item_id: id }) => String(id) === thing.key);
@@ -26,6 +31,7 @@ function cellOf(thing, line) {
 }
 /** Why something is not known and what the model leaves out, each once. */
 const notes = computed(() => [...new Set([
+    unknown.value.length > 0 ? word('unknown', { names: formatList(unknown.value, locale.value) }) : null,
     ...Object.values(props.drawn.baseline ?? {}).filter((one) => one && !isAvailable(one)).map((one) => unavailableText(one, t, locale.value)),
     ...props.drawn.cases.flatMap((one) => (one.warnings ?? []).map((it) => inLocale(it, 'message', locale.value))),
     ...props.drawn.cases.map((one) => (one.break_even ? inLocale(one.break_even, 'assumes', locale.value) : null)),

@@ -3,6 +3,7 @@
  * read, and a version as it is sent back. A part that is saved replaces the whole of that part by its keys, so
  * everything that was read goes back with what was changed.
  */
+import { asWritten } from '../bilingual.js';
 import { formatDate, formatNumber, quantityDecimals } from '../format.js';
 import { formatDecimal, formatPercent } from '../money.js';
 import { isAvailable } from '../metric.js';
@@ -35,11 +36,17 @@ export function amountOf(value, { unit, currency, measure }, locale) {
     if (currency) return `${formatDecimal(value, { decimals: quantityDecimals(value), locale })} ${currency}`;
     if (['percent', 'percentage'].includes(unit)) return formatPercent(value, { locale, decimals: Math.min(quantityDecimals(value), 2) });
 
-    return measure === 'counted' && unit ? `${number(value, locale)} ${unit}` : number(value, locale);
+    return measure === 'counted' && unit ? asWritten(`${number(value, locale)} ${unit}`) : number(value, locale);
 }
 
 /** The same of a figure, or null where it is not known. */
-export const figureOf = (metric, line, locale) => (isAvailable(metric) ? amountOf(metric.value, { ...line, currency: metric.currency ?? null }, locale) : null);
+export function figureOf(metric, line, locale) {
+    if (!isAvailable(metric)) return null;
+    // What was worked out of two counts is no finer than a tenth: nobody opens 1.505 shops.
+    const value = line.measure === 'counted' && quantityDecimals(metric.value) > 1 ? Number(metric.value).toFixed(1) : metric.value;
+
+    return amountOf(value, { ...line, currency: metric.currency ?? null }, locale);
+}
 
 /** Sums in several currencies beside one another, never added. */
 export const sumsOf = (sums, locale) => (sums ?? []).map(({ amount, currency, decimals }) => `${formatDecimal(amount, { decimals, locale })} ${currency}`);

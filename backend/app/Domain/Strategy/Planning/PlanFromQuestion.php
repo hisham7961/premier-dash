@@ -153,7 +153,7 @@ final readonly class PlanFromQuestion
 
         return $from === null
             ? self::step('base', self::MISSING, [Said::of('strategy_plans.steps.base_unknown', ['figure' => $figure, 'why' => $base->metric->explained()]), Said::of('strategy_plans.steps.base_needed')], $needs)
-            : self::step('base', self::FOUND, [Said::of('strategy_plans.steps.base', ['figure' => $figure, 'value' => self::written($from, $base->metric), 'from' => $base->days->startDate(), 'to' => $base->days->endDate(), 'target' => self::written((string) $target, $base->metric), 'until' => $asked['until']])], $needs);
+            : self::step('base', self::FOUND, [Said::of('strategy_plans.steps.base', ['figure' => $figure, 'value' => self::written($from, $base->metric), 'from' => InSentence::day($base->days->startDate()), 'to' => InSentence::day($base->days->endDate()), 'target' => self::written((string) $target, $base->metric), 'until' => InSentence::day($asked['until'])])], $needs);
     }
 
     /** @return array<string, mixed> */
@@ -195,7 +195,7 @@ final readonly class PlanFromQuestion
             return self::step('cases', self::MISSING, [Said::of('strategy_plans.steps.cases_unknown', ['why' => $ahead->explained()])], $needs);
         }
 
-        $said = [Said::of('strategy_plans.steps.cases', ['value' => self::written($ahead->decimal(), $ahead), 'until' => $asked['until']])];
+        $said = [Said::of('strategy_plans.steps.cases', ['value' => self::written($ahead->decimal(), $ahead), 'until' => InSentence::day($asked['until'])])];
 
         if (isset($ahead->meta['lower'], $ahead->meta['upper'])) {
             $said[] = Said::of('strategy_plans.steps.cases_between', ['low' => self::written($ahead->meta['lower'], $ahead), 'high' => self::written($ahead->meta['upper'], $ahead)]);
@@ -291,7 +291,7 @@ final readonly class PlanFromQuestion
     {
         $money = $like->money();
 
-        return $money === null ? $value : Money::of($value, $money->currency)->toResponseString().' '.$money->currency;
+        return InSentence::amount($money === null ? $value : Money::of($value, $money->currency)->toResponseString().' '.$money->currency);
     }
 
     /**

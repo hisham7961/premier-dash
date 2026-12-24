@@ -36,7 +36,7 @@ const forms = useAnalysisForms(() => list.resource.load());
 const begin = () => forms.open((plans.data.value?.data ?? []).filter(({ state }) => ['draft', 'in_force'].includes(state.value)), (answer) => router.push(analysisAt(answer.data.id)), { kind: list.filters.value.kind });
 
 const rows = computed(() => list.rows.value.map((one) => ({
-    key: one.id, name: one.name, to: analysisAt(one.id), done: one.state.value === 'ended',
+    key: one.id, name: one.name, to: analysisAt(one.id),
     state: one.suggested > 0 ? tn('strategy.plans.studies.wait', one.suggested) : null, tone: 'warning',
     about: [
         formatFacts([sentenceOf(one.kind.label, locale.value), tn('strategy.plans.studies.points', one.points), one.plan ? word('ofPlan', { name: asWritten(one.plan.name) }) : null], locale.value),

@@ -91,7 +91,7 @@ final readonly class AnalysisLook
             $rose = ! str_starts_with($change, '-');
             $told['suggested'] += $this->desk->suggest(
                 $analysis, $rose === MeasuredBy::moreIsBetter($id) ? 'strength' : 'weakness', $id,
-                Said::of('strategy_plans.found.'.($rose ? 'rose' : 'fell').($isShare ? '_points' : ''), ['figure' => MeasuredBy::said($id), 'change' => ltrim($change, '-'), 'from' => $now->startDate(), 'to' => $now->endDate()]), $now->endDate(),
+                Said::of('strategy_plans.found.'.($rose ? 'rose' : 'fell').($isShare ? '_points' : ''), ['figure' => MeasuredBy::said($id), 'change' => ltrim($change, '-'), 'from' => InSentence::day($now->startDate()), 'to' => InSentence::day($now->endDate())]), $now->endDate(),
                 [$this->evidence->keep($who->company, EvidenceDraft::ofFigure($here)), $this->evidence->keep($who->company, EvidenceDraft::ofFigure($before))],
             ) ? 1 : 0;
         }
@@ -142,7 +142,7 @@ final readonly class AnalysisLook
             return Said::of('strategy_plans.found.not_known', ['figure' => MeasuredBy::said($metric), 'why' => Said::of('strategy_plans.found.nothing_to_share')]);
         }
 
-        $said = Said::of('strategy_plans.found.'.$place, ['count' => count($largest), 'share' => $share, 'from' => $days->startDate(), 'to' => $days->endDate()]);
+        $said = Said::of('strategy_plans.found.'.$place, ['count' => count($largest), 'share' => $share, 'from' => InSentence::day($days->startDate()), 'to' => InSentence::day($days->endDate())]);
 
         return $this->desk->suggest($analysis, $place, $metric, $said, $days->endDate(), [$this->evidence->keep($who->company, new EvidenceDraft(
             EvidenceKind::ESTIMATE, ['method' => 'strategy.plans.share_of_the_largest', 'inputs' => ['metric' => $metric, 'by' => $dimension, 'largest' => count($largest)]], Standing::ESTIMATED, $said, $share, 'percent',

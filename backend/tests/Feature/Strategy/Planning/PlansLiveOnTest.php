@@ -102,6 +102,7 @@ final class PlansLiveOnTest extends TestCase
         $this->assertSame(['markets', 'sales'], [$found['profile_changed']['item_key'], $found['result_behind']['item_key']]);
         // 1300 are left, with eight whole months to go.
         $this->assertStringContainsString('162.500 KWD', $found['result_behind']['ways'][0]['text']);
+        $this->assertDoesNotMatchRegularExpression('/\d{4}-\d\d-\d\d/', implode(' ', [...array_column(array_column($review['found'], 'effect'), 'text'), ...array_column(array_column($review['found'], 'effect'), 'text_ar')]), 'A sentence says a day as people do.');
         $this->assertArrayNotHasKey('law_changed', $found);
         $this->assertSame(1, $review['withheld']);
 
