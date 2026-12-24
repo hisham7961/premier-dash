@@ -866,6 +866,100 @@
    "test_an_adviser_has_their_own_pages_and_those_they_were_given_under_what_they_are_engaged_for"
   ]
  },
+ "O1": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v4/SECURITY_TEST_MATRIX.md",
+  "tests": [
+   "every_address_costs_the_keys_it_should",
+   "every_other_key_together_opens_none_of_it",
+   "seeing_a_group_is_not_preparing_for_it_and_preparing_is_not_approving",
+   "without_every_key_of_a_balance_sheet_there_is_a_group_and_no_figure",
+   "three_companies_in_three_currencies_agree_to_the_last_decimal",
+   "a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day",
+   "income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was",
+   "what_other_owners_have_is_stated_beside_the_totals",
+   "nothing_that_adds_a_group_up_names_what_speaks_to_odoo",
+   "whoever_adds_over_several_companies_asks_whether_they_may_be_added",
+   "whoever_hands_companies_to_a_reader_that_adds_has_asked"
+  ],
+  "notes": "Every test of ConsolidationDoorsTest, ConsolidationFiguresTest, ConsolidationNeverReachesOdooTest, BooksOfTwoAccountsAreKeptApartTest was run."
+ },
+ "O2": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v4/SECURITY_TEST_MATRIX.md",
+  "tests": [
+   "a_recovery_is_read_only_by_whoever_may_recover_accounts",
+   "each_act_takes_a_password_and_a_code_given_for_it_a_moment_ago",
+   "a_code_confirms_once_and_a_recovery_code_never",
+   "how_somebody_was_checked_is_required_and_stands_in_no_log",
+   "everything_that_was_open_ends_when_a_recovery_begins",
+   "nobody_signs_in_until_it_is_over",
+   "a_link_works_once_in_its_hour_and_one_answer_covers_every_other_case",
+   "a_link_goes_with_the_right_of_whoever_made_it",
+   "whoever_decides_an_operation_of_two_people_is_let_back_in_by_two",
+   "what_the_business_wants_two_people_for_counts_as_well",
+   "nobody_with_a_role_as_it_is_shipped_takes_a_second_person_where_an_owner_opens",
+   "the_queues_open_to_whoever_administers_and_not_to_whoever_reads_the_state_of_the_sync"
+  ],
+  "notes": "Every test of AccountRecoveryTest, RecoveryDoorsTest, PrivilegedAccountTest was run."
+ },
+ "O3": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v4/SECURITY_TEST_MATRIX.md",
+  "tests": [
+   "every_address_of_tax_asks_for_a_permission_of_its_own_or_judges_each_figure",
+   "an_address_that_asks_at_the_door_is_closed_without_what_it_asks_for",
+   "a_page_shows_each_figure_to_whoever_holds_its_permissions_and_withholds_that_one_from_the_rest",
+   "nothing_that_can_be_read_shows_tax_to_whoever_lacks_both_permissions_to_see_it",
+   "what_was_given_for_one_company_shows_nothing_of_the_other",
+   "a_list_over_both_is_closed_to_whom_one_of_them_was_given",
+   "who_may_change_one_company_changes_nothing_at_the_other",
+   "who_may_approve_for_one_company_decides_nothing_about_the_other",
+   "whatever_a_role_held_it_opens_the_same_doors_and_no_other",
+   "the_one_door_that_closes_does_so_only_for_whoever_had_no_part_in_tax",
+   "whoever_could_write_a_registration_in_one_place_may_ask_for_it_in_the_other",
+   "somebody_whose_account_differs_from_their_role_keeps_what_they_themselves_could_do",
+   "it_takes_effect_when_somebody_else_who_may_approve_it_agrees",
+   "a_no_leaves_it_as_it_was",
+   "a_yes_is_to_what_was_asked_and_to_nothing_that_moved_since",
+   "an_owner_who_asks_does_not_agree_to_it_either"
+  ],
+  "notes": "Every test of TaxDoorsTest, TaxGrantsByCompanyTest, TaxPermissionMappingTest, TaxSetUpWaitsTest was run."
+ },
+ "O4": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v4/SECURITY_TEST_MATRIX.md",
+  "tests": [
+   "the_named_reviewer_reviews_and_the_approver_signs",
+   "the_list_begins_with_what_is_open_and_names_who_signed_the_rest",
+   "what_a_reader_is_offered_is_what_they_may_do_next",
+   "a_signed_period_offers_only_its_reopening",
+   "nobody_takes_two_of_the_three_parts_of_one_close",
+   "an_owner_who_prepared_a_close_is_refused_its_approval",
+   "a_year_takes_two_approvers_and_one_person_is_not_both",
+   "a_delegate_approves_for_the_company_and_the_days_they_were_given_and_not_once_it_is_revoked",
+   "nothing_a_close_is_made_of_names_what_speaks_to_odoo"
+  ],
+  "notes": "Every test of ClosingSignOffTest, ClosingDutiesTest, ClosingNeverReachesOdooTest was run."
+ },
+ "O5": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v4/SECURITY_TEST_MATRIX.md",
+  "tests": [
+   "turning_the_register_off_changes_no_balance_and_no_cash",
+   "turning_it_off_asks_for_a_reason_and_lists_what_stays_owed",
+   "a_register_that_is_off_is_read_and_takes_only_what_ends_a_liability",
+   "a_return_of_a_register_that_is_off_says_so_and_takes_only_what_became_of_it",
+   "what_was_said_before_is_kept_with_who_said_it",
+   "tax_reports_are_offered_as_long_as_tax_is_on_record",
+   "whoever_does_not_hold_the_company_reads_none_of_it",
+   "a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone",
+   "once_its_return_is_handed_in_the_same_tax_is_owed_on_the_record_and_counted_once",
+   "what_was_paid_of_it_has_left_already",
+   "a_tax_that_is_an_entry_in_the_books_is_counted_from_the_books_alone"
+  ],
+  "notes": "Every test of TaxLiabilityStaysTest, EarlierRegistrationsTest, TaxInCashFlowTest was run."
+ },
  "S0.3": {
   "state": "tested",
   "evidence": "database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php, tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php",
@@ -881,6 +975,16 @@
    "the_center_arrives_empty_and_turned_off",
    "nothing_in_the_center_writes_to_anybody_outside"
   ]
+ },
+ "S0.5": {
+  "state": "tested",
+  "evidence": "backend/tests/Architecture/NothingOfTheCenterLeavesTest.php, backend/tests/Support/WhatMayLeave.php, backend/tests/Support/NothingLeavesUnseen.php, backend/tests/Architecture/StrategyBoundaryTest.php",
+  "tests": [
+   "nothing_in_them_reaches_odoo",
+   "nothing_in_them_reads_a_mirrored_table",
+   "what_is_on_record_about_an_account_is_told_without_asking_odoo"
+  ],
+  "notes": "Read from the code to the end of every class the center uses, and watched in every test: a mirrored row is changed by the synchronisation alone."
  },
  "S1.1": {
   "state": "tested",
@@ -1129,6 +1233,18 @@
    "a_mandate_is_asked_for_by_one_person_and_approved_by_another_with_a_password"
   ]
  },
+ "S3.6": {
+  "state": "tested",
+  "evidence": "backend/tests/Architecture/NothingOfTheCenterLeavesTest.php, backend/tests/Support/WhatMayLeave.php, backend/tests/Support/NothingLeavesUnseen.php",
+  "tests": [
+   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to",
+   "whatever_the_center_uses_comes_to_no_other_door_than_these",
+   "what_is_on_record_about_an_account_is_told_without_asking_odoo",
+   "the_public_is_asked_for_a_page_and_for_nothing_else",
+   "no_address_of_the_center_is_for_an_act_outside"
+  ],
+  "notes": ""
+ },
  "S3.7": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Officer/RemindsOfWhatWaits.php, app/Domain/Notifications/NotificationTypes.php",
@@ -1217,6 +1333,19 @@
   "tests": [
    "every_entry_of_a_piece_is_given_what_is_known_of_the_company"
   ]
+ },
+ "S4.7": {
+  "state": "tested",
+  "evidence": "backend/tests/Architecture/StrategyBoundaryTest.php, backend/tests/Architecture/SecurityOfTheCenterTest.php, backend/tests/Architecture/NothingOfTheCenterLeavesTest.php, backend/tests/Support/WhatMayLeave.php, backend/tests/Support/NothingLeavesUnseen.php",
+  "tests": [
+   "nothing_in_them_reaches_odoo",
+   "the_center_opens_no_address_itself",
+   "no_figure_goes_through_a_binary_fraction",
+   "nothing_in_research_knows_a_company",
+   "whatever_the_center_uses_comes_to_no_other_door_than_these",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_center"
+  ],
+  "notes": ""
  },
  "S4.8": {
   "state": "tested",
@@ -4099,6 +4228,26 @@
   ],
   "notes": "For pages and what a search returns. Uploads and messages are met by the shared document pipeline."
  },
+ "S28.12": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, backend/tests/Architecture/SecurityOfTheCenterTest.php",
+  "tests": [
+   "every_threat_of_the_specification_says_what_holds_and_names_tests_that_are_there",
+   "every_other_test_it_names_is_there_and_so_is_every_file"
+  ],
+  "notes": ""
+ },
+ "S28.13": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Strategy/Ports/NotToBeSaid.php, backend/app/Domain/Strategy/Ports/FairWords.php, backend/app/Domain/Ai/Answer/Overstated.php, backend/tests/Feature/Strategy/Center/NothingUnfairIsSaidTest.php",
+  "tests": [
+   "each_of_the_three_is_recognised_in_both_languages_and_fair_words_are_left_alone",
+   "no_sentence_of_the_center_says_one_of_them",
+   "what_a_model_words_so_is_dropped_whoever_answers_the_port",
+   "an_answer_of_the_assistant_that_says_one_is_contradicted_beneath_it"
+  ],
+  "notes": "Known ways of saying one of the three, in both languages. A list of ways is never the last one."
+ },
  "S29.1": {
   "state": "implemented",
   "evidence": "docs/v5/ARCHITECTURE_AND_REUSE.md, docs/v5/data/core.md",
@@ -4164,6 +4313,18 @@
    "one_part_that_breaks_is_no_silence_and_keeps_no_other_from_being_heard"
   ]
  },
+ "S30.14": {
+  "state": "partial",
+  "evidence": ".github/workflows/ci.yml, scripts/tests/backup-restore.test.sh, backend/app/Domain/Legal/Restore/EntityRestore.php, docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md",
+  "tests": [
+   "the_pipeline_reads_the_packages_of_all_three_and_the_whole_history",
+   "the_strategic_center_comes_back_off_and_its_budgets_ended",
+   "turning_it_on_or_off_takes_the_permission_and_a_password",
+   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to"
+  ],
+  "notes": "Scans, way out, backup and restore and switches are done.",
+  "remaining": "Migration there and back on a database with data, which is point 6 of the brief and handed to somebody else."
+ },
  "S30.15": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Center/StrategySwitch.php, app/Domain/Strategy/Center/Turns.php",
@@ -4218,6 +4379,15 @@
   "notes": "The first half stands. The half on the evaluation of answers is written by piece cso.",
   "remaining": "The first half stands. The half on the evaluation of answers is written by piece cso."
  },
+ "S32.10": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, backend/tests/Architecture/SecurityOfTheCenterTest.php",
+  "tests": [
+   "every_threat_of_the_specification_says_what_holds_and_names_tests_that_are_there",
+   "every_other_test_it_names_is_there_and_so_is_every_file"
+  ],
+  "notes": ""
+ },
  "S32.11": {
   "state": "tested",
   "evidence": "docs/v5/NAVIGATION_AND_PARITY.md",
@@ -4236,6 +4406,15 @@
    "only_the_words_of_a_page_and_the_list_of_visits_leave_and_every_fact_and_conclusion_stays",
    "work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade"
   ]
+ },
+ "X31.1": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, backend/tests/Architecture/SecurityOfTheCenterTest.php",
+  "tests": [
+   "every_engine_the_owner_names_is_used_the_way_the_page_says",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_center"
+  ],
+  "notes": ""
  },
  "X32.1": {
   "state": "partial",
@@ -4263,6 +4442,16 @@
   "tests": [
    "what somebody may not open is not in their navigation, and without a page there is no way in"
   ]
+ },
+ "A1.3": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, backend/tests/Architecture/SecurityOfTheCenterTest.php, backend/app/Domain/Strategy/Figures/CompanyFigures.php",
+  "tests": [
+   "every_engine_the_owner_names_is_used_the_way_the_page_says",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_center",
+   "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided"
+  ],
+  "notes": "The ABC analysis gives the best sellers their class."
  },
  "A3.1": {
   "state": "tested",
@@ -4351,6 +4540,17 @@
    "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
   ],
   "remaining": "Finding changes by itself needs the watchlists (piece look). Brave Search and Tavily were not asked for real: no key was at hand."
+ },
+ "A4.6": {
+  "state": "tested",
+  "evidence": "backend/tests/Architecture/NothingOfTheCenterLeavesTest.php, backend/tests/Support/WhatMayLeave.php, backend/tests/Support/NothingLeavesUnseen.php",
+  "tests": [
+   "whatever_the_center_uses_comes_to_no_other_door_than_these",
+   "what_is_on_record_about_an_account_is_told_without_asking_odoo",
+   "the_public_is_asked_for_a_page_and_for_nothing_else",
+   "no_address_of_the_center_is_for_an_act_outside"
+  ],
+  "notes": ""
  },
  "A5.1": {
   "state": "tested",
@@ -4478,5 +4678,15 @@
    "a point with one unknown value is in the list and not in the picture"
   ],
   "remaining": "The pages of the pieces. Companies, filters, search, address, saved views and the charts with their captions stand."
+ },
+ "A6.4": {
+  "state": "tested",
+  "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, backend/tests/Architecture/SecurityOfTheCenterTest.php",
+  "tests": [
+   "the_five_decisions_and_the_nine_each_name_the_classes_that_hold_them",
+   "the_client_itself_refuses_a_mutating_method_and_sends_nothing",
+   "whatever_the_center_uses_comes_to_no_other_door_than_these"
+  ],
+  "notes": "The classes of the five decisions and of the nine were run once together. The whole suite is run by the lead at the last joining."
  }
 }
