@@ -55,17 +55,22 @@ class StrategyDesk {
   Future<Map<String, dynamic>> read(String path, [Map<String, dynamic>? more]) =>
       api.get(at(path), query: asking(more));
 
+  /// The address of something done at this desk. The server reads which companies it is about out of
+  /// the address and never out of what is sent.
+  String _doing(String path) =>
+      isOfAGroup ? '${at(path)}?entities=${companies.join(',')}' : at(path);
+
   Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) =>
-      api.post(at(path), body: body ?? const {});
+      api.post(_doing(path), body: body ?? const {});
 
   Future<Map<String, dynamic>> put(String path, [Map<String, dynamic>? body]) =>
-      api.put(at(path), body: body ?? const {});
+      api.put(_doing(path), body: body ?? const {});
 
   Future<Map<String, dynamic>> patch(String path, [Map<String, dynamic>? body]) =>
-      api.patch(at(path), body: body ?? const {});
+      api.patch(_doing(path), body: body ?? const {});
 
   Future<Map<String, dynamic>> delete(String path, [Map<String, dynamic>? body]) =>
-      api.delete(at(path), body: body);
+      api.delete(_doing(path), body: body);
 
   @override
   String toString() => '${at('')}?${asking()}';
