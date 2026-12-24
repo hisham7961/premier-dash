@@ -199,6 +199,16 @@ final class WatchingTest extends TestCase
     }
 
     #[Test]
+    public function a_worker_may_ask_the_compliance_center_about_a_law_with_nobody_signed_in(): void
+    {
+        $item = $this->follow(['kind' => 'law', 'name' => 'Rules in Kuwait', 'country' => 'KW']);
+        $seen = $this->visit($item);
+
+        $this->assertNotSame(LegalStanding::NOT_PERMITTED, $this->unattended($this->ours, fn (): string => $item->fresh()->now['state']));
+        $this->assertSame([], $this->changesOf($item));
+    }
+
+    #[Test]
     public function a_law_is_read_from_the_compliance_center_and_told_only_to_whoever_may_read_it_there(): void
     {
         $law = fn (string $state, int $version): mixed => $this->mock(ReadsTheLaw::class)->shouldReceive('standing')
