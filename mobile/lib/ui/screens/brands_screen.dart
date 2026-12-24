@@ -23,6 +23,7 @@ import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/brands.dart';
+import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
@@ -652,7 +653,7 @@ class _BrandSheetState extends State<_BrandSheet> {
                   helperMaxLines: 3,
                 ),
                 validator: (value) {
-                  final text = (value ?? '').trim();
+                  final text = plainNumber(value);
                   if (text.isEmpty) return null;
                   final number = int.tryParse(text);
 
@@ -700,7 +701,7 @@ class _BrandSheetState extends State<_BrandSheet> {
     if (!(_form.currentState?.validate() ?? false)) return;
 
     final arabic = _nameAr.text.trim();
-    final order = int.tryParse(_sortOrder.text.trim());
+    final order = int.tryParse(plainNumber(_sortOrder.text));
 
     Navigator.of(context).pop(
       _BrandDraft(

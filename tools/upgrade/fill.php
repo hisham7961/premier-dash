@@ -43,9 +43,10 @@ const TIED_TO = [
 
 /**
  * What nobody can invent. A seal says under the key of the server which entries the audit trail holds, so one
- * that is made up reads as a trail that somebody has touched.
+ * that is made up reads as a trail that somebody has touched. And what waits for an older release to be gone is
+ * a piece of work as it stood, which `premier:before-older-release` puts there.
  */
-const NOT_INVENTED = ['audit_seals'];
+const NOT_INVENTED = ['audit_seals', 'tasks_set_aside'];
 
 mt_srand((int) ($argv[2] ?? 20261223));
 
@@ -112,11 +113,15 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
         $name === 'of_currency' => 'USD',
         // The older release never wrote another, though its database would have taken any word.
         $name === 'format' => 'csv',
+        $table === 'ai_budgets' && $name === 'scope' => 'global',
         str_contains($name, 'currency') => 'KWD',
         in_array($name, ['country_code', 'jurisdiction_code', 'jurisdiction'], true) => 'KW',
         preg_match('/hash|sha256|digest|fingerprint/', $name) === 1 => hash('sha256', (string) $number),
         str_contains($name, 'email') => "invented{$number}@example.test",
         $name === 'address' => "https://example.test/{$number}",
+        $name === 'host' => "invented{$number}.example.test",
+        // Words that stand in every text this invents.
+        $name === 'passage' => 'invented',
         default => "invented_{$number}",
     });
 };
@@ -219,7 +224,8 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
 
     $free = array_filter($columns[$table], static fn (array $c, string $name): bool => $c['is_identity'] !== 'YES' && $c['is_generated'] !== 'ALWAYS'
         && ! ($name === 'id' && $c['column_default'] !== null), ARRAY_FILTER_USE_BOTH);
-    $must = array_filter($free, static fn (array $c, string $name): bool => in_array($name, ['created_at', 'updated_at'], true) || ($c['is_nullable'] === 'NO' && $c['column_default'] === null), ARRAY_FILTER_USE_BOTH);
+    // What is kept sealed is filled as well, or a new key would have nothing to be tried on.
+    $must = array_filter($free, static fn (array $c, string $name): bool => in_array($name, ['created_at', 'updated_at', ...(EncryptedAtRest::COLUMNS[$table] ?? [])], true) || ($c['is_nullable'] === 'NO' && $c['column_default'] === null), ARRAY_FILTER_USE_BOTH);
     $tied = [];
 
     foreach ($keys[$table] ?? [] as $key) {

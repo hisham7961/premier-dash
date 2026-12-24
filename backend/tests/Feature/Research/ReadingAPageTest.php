@@ -99,6 +99,30 @@ final class ReadingAPageTest extends TestCase
         self::assertStringContainsString('steel', (string) $second?->refresh()->wording);
     }
 
+    /** The site has a mark for the page and would answer that nothing changed. */
+    #[Test]
+    public function a_page_whose_words_were_let_go_has_its_words_and_its_addresses_again_once_it_is_read_again(): void
+    {
+        $page = str_replace('</main>', '<a href="/other-lamp">Another lamp</a></main>', self::LAMP);
+        $this->web(['shop.example.test/lamp' => ['php' => '$is = str_contains($request, "If-None-Match"); $said = $is ? "" : '.var_export($page, true).';
+            $send("HTTP/1.1 ".($is ? "304 Not Modified" : "200 OK")."\r\nConnection: close\r\nETag: \"one\"\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ".strlen($said)."\r\n\r\n".$said);']]);
+        $first = $this->readPage('https://shop.example.test/lamp')->version;
+        self::assertNotSame([], (array) $first?->links);
+        $this->travel(200)->days();
+        self::assertSame(1, app(LettingGo::class)->run()['wordings']);
+        self::assertSame([null, []], [$first?->refresh()->wording, (array) $first->links]);
+
+        $again = $this->readPage('https://shop.example.test/lamp');
+
+        // The text is the one that stood there, so nobody is told of a change.
+        self::assertSame(PageRead::UNCHANGED, $again->state);
+        self::assertSame($first->wording_digest, $again->version?->wording_digest);
+        self::assertStringContainsString('brass', (string) $again->version->wording);
+        self::assertNotSame([], (array) $again->version->links);
+        self::assertNull($first->refresh()->wording);
+        self::assertTrue($again->page?->changed_at?->isBefore(now()->subDays(100)));
+    }
+
     #[Test]
     public function a_recent_copy_is_the_answer_without_asking_the_site_and_an_old_one_is_not(): void
     {

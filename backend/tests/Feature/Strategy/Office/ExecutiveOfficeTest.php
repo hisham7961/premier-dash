@@ -200,6 +200,24 @@ final class ExecutiveOfficeTest extends TestCase
     }
 
     #[Test]
+    public function a_pause_that_is_over_is_none_and_the_rest_is_kept_beside_it(): void
+    {
+        $this->travelTo('2026-07-05 08:00:00 Asia/Kuwait');
+        $keep = fn (array $what) => $this->callAs($this->insider, 'PUT', $this->officeAt('/settings'), $what);
+        $keep(['paused_until' => '2026-07-06'])->assertOk()->assertJsonPath('data.paused_until', '2026-07-06');
+
+        // Its last day is still one of the pause: 23:30 in Kuwait, and half an hour later it is over.
+        $this->travelTo('2026-07-06 20:30:00 UTC');
+        $this->callAs($this->insider, 'GET', $this->officeAt('/settings'))->assertOk()->assertJsonPath('data.paused_until', '2026-07-06');
+        $this->travelTo('2026-07-06 21:00:00 UTC');
+        $this->callAs($this->insider, 'GET', $this->officeAt('/settings'))->assertOk()->assertJsonPath('data.paused_until', null);
+
+        // A form that was open before then sends the day back that it was given.
+        $keep(['paused_until' => '2026-07-06', 'language' => 'ar'])->assertOk()->assertJsonPath('data.language', 'ar')->assertJsonPath('data.paused_until', null);
+        $keep(['paused_until' => '2026-07-05', 'language' => 'en'])->assertUnprocessable()->assertJsonPath('problems', ['the_day_has_gone']);
+    }
+
+    #[Test]
     public function the_meeting_answers_out_of_the_brief_and_is_nobody_elses(): void
     {
         $this->callAs($this->insider, 'POST', $this->officeAt('/meetings'))->assertUnprocessable()->assertJsonPath('problems', ['no_brief_yet']);

@@ -111,9 +111,10 @@ final class AskingAboutAnEntityWithoutACompanyTest extends TestCase
             }
 
             // By its name, which is how the trial of a policy tells them apart afterwards.
-            $legal = str_starts_with($key, 'legal_');
-            self::assertSame($legal, in_array($key, $offered, true), $key);
-            self::assertSame($legal, $why !== ToolRefused::NO_COMPANIES, $key);
+            // What the strategic center holds is of a legal person too, whether or not Odoo has books of it.
+            $ofARecord = str_starts_with($key, 'legal_') || str_starts_with($key, 'strategy_');
+            self::assertSame($ofARecord, in_array($key, $offered, true), $key);
+            self::assertSame($ofARecord, $why !== ToolRefused::NO_COMPANIES, $key);
         }
     }
 

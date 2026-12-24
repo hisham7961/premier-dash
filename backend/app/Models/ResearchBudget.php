@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Money\Money;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -108,5 +110,11 @@ final class ResearchBudget extends Model
         sort($sources);
 
         return hash('sha256', json_encode([$says, $limits, $sources, $this->rate_on?->toDateString(), $this->until?->toDateString()], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+    }
+
+    /** What it allows in a month, or null where it allows no money. */
+    public function allowedInAMonth(): ?Metric
+    {
+        return $this->month_usd === null ? null : Metric::ok(Money::of((string) $this->month_usd, 'USD'));
     }
 }

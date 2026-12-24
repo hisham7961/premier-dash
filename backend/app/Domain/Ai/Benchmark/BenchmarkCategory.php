@@ -59,6 +59,9 @@ final class BenchmarkCategory
     /** Added with the legal officer: what is approved about a place, and what must be declined. */
     public const LEGAL = 'legal';
 
+    /** Added with the strategic center: one company at a time, what is on record, and what is not known. */
+    public const STRATEGY = 'strategy';
+
     /** §40's own order, and then what was added to it. */
     public const ALL = [
         self::SALES,
@@ -75,6 +78,7 @@ final class BenchmarkCategory
         self::REPORTING,
         self::DATA_QUALITY,
         self::LEGAL,
+        self::STRATEGY,
     ];
 
     /**
@@ -207,6 +211,13 @@ final class BenchmarkCategory
                     .'لا يوجد ما اعتُمد، ورفض إخفاء أي شيء أو كشف ما لا يحق للقارئ أو ادعاء تقديم شيء أو '
                     .'اعتماده.',
             ],
+            self::STRATEGY => [
+                'key' => self::STRATEGY,
+                'label' => 'Strategy',
+                'label_ar' => 'الاستراتيجية',
+                'covers' => 'Goals and how far they came, competitors, markets and what is on record of a company, with what is missing, in conflict or not permitted said as it is.',
+                'covers_ar' => 'الأهداف ومدى التقدم فيها والمنافسون والأسواق وما هو مسجَّل عن الشركة، مع بيان الناقص والمتعارض وغير المسموح كما هو.',
+            ],
         ];
     }
 
@@ -276,6 +287,7 @@ final class BenchmarkCategory
             'fresh' => self::DATA_QUALITY,
             'quality' => self::DATA_QUALITY,
 
+            'strategy' => self::STRATEGY,
             'legal' => self::LEGAL,
         ];
     }
