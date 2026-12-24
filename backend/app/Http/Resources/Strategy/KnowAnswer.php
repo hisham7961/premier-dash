@@ -13,10 +13,17 @@ use App\Models\StrategyProfileFact;
 use App\Models\StrategyProfileVersion;
 use App\Models\StrategyRegisterChange;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /** How the facts, the registers and the versions of a company are told. Shapes only: nothing is asked for here. */
 final class KnowAnswer
 {
+    /** @return array{total: int, page: int, pages: int, last_page: int, per_page: int} */
+    public static function pages(LengthAwarePaginator $page): array
+    {
+        return ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage()];
+    }
+
     /** @return array<string, mixed> */
     public static function fact(StrategyProfileFact $one): array
     {
@@ -39,7 +46,7 @@ final class KnowAnswer
     public static function offer(StrategyOffer $one): array
     {
         return [
-            'id' => (int) $one->id, 'kind' => $one->kind, 'name' => $one->name, 'name_ar' => $one->name_ar, 'brand_id' => $one->strategy_brand_id === null ? null : (int) $one->strategy_brand_id,
+            'id' => (int) $one->id, 'kind' => $one->kind, 'name' => $one->name, 'name_ar' => $one->name_ar, 'brand_id' => $one->strategy_brand_id === null ? null : (int) $one->strategy_brand_id, 'brand' => self::named($one->brand),
             'family' => $one->family, 'category' => $one->category, 'sku' => $one->sku, 'gtin' => $one->gtin, 'unit' => $one->unit, 'pack' => $one->pack,
             'period' => $one->period_unit === null ? null : ['every' => (int) $one->period_every, 'unit' => $one->period_unit],
             'features' => $one->features, 'limits' => $one->limits, 'is_in_the_books' => $one->links !== [], 'note' => $one->note, ...self::decided($one),
@@ -51,7 +58,7 @@ final class KnowAnswer
     {
         return [
             'id' => (int) $one->id, 'kind' => $one->kind, 'address' => $one->address, 'host' => $one->host, 'name' => $one->name, 'name_ar' => $one->name_ar,
-            'brand_id' => $one->strategy_brand_id === null ? null : (int) $one->strategy_brand_id, 'offer_id' => $one->strategy_offer_id === null ? null : (int) $one->strategy_offer_id,
+            'brand_id' => $one->strategy_brand_id === null ? null : (int) $one->strategy_brand_id, 'brand' => self::named($one->brand), 'offer_id' => $one->strategy_offer_id === null ? null : (int) $one->strategy_offer_id,
             'activity' => $one->activity, 'role' => $one->role, 'country' => $one->country, 'language' => $one->language, 'audience' => $one->audience,
             // The word of whoever entered it, and what else shows it.
             'is_supported' => $one->supported_by !== [], 'supported_by' => Said::allFromKept($one->supported_by),
@@ -79,6 +86,12 @@ final class KnowAnswer
     public static function version(StrategyProfileVersion $one): array
     {
         return ['version' => (int) $one->version, 'made_at' => $one->approved_at->toIso8601String(), 'made_by' => self::person($one->approvedBy), 'note' => $one->note];
+    }
+
+    /** @return array{id: int, name: string, name_ar: string|null}|null */
+    private static function named(?StrategyBrand $one): ?array
+    {
+        return $one === null ? null : ['id' => (int) $one->id, 'name' => $one->name, 'name_ar' => $one->name_ar];
     }
 
     /** @return array{id: int, name: string}|null */

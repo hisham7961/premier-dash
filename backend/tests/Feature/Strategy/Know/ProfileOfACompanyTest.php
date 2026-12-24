@@ -291,4 +291,30 @@ final class ProfileOfACompanyTest extends TestCase
             ->assertJsonPath('data.tasks.0.kind', 'strategy.know.correct')->assertJsonPath('data.tasks.0.is_mine', true);
         $this->callAs($this->insider, 'POST', $this->at($this->ours, "facts/{$fact->id}/ask"), ['text' => 'Ask the shop', 'to' => $this->reader->id])->assertUnprocessable();
     }
+
+    #[Test]
+    public function what_a_statement_of_the_profile_rests_on_is_read_by_whoever_may_read_the_statement(): void
+    {
+        $this->say(['section' => 'markets', 'value' => ['country' => 'KW', 'state' => 'present']]);
+        $this->say(['section' => 'limits', 'value' => ['kind' => 'budget', 'amount' => '5000', 'currency' => 'KWD']]);
+        $this->makeAVersion();
+        $reader = $this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]);
+        $of = $this->at($this->ours, 'profile/evidence');
+
+        $this->callAs($reader, 'GET', $of.'?section=markets&key=market:KW')->assertOk()->assertJsonCount(1, 'data.rows')->assertJsonPath('data.rows.0.kind', 'statement')->assertJsonPath('data.withheld', false);
+        $this->callAs($reader, 'GET', $of.'?section=markets&key=market:KW&version=1')->assertOk()->assertJsonCount(1, 'data.rows');
+        $this->callAs($reader, 'GET', $of.'?section=limits&key=limit:budget')->assertNotFound();
+        $this->callAs($reader, 'GET', $of.'?section=markets&key=market:SA')->assertNotFound();
+        $this->callAs($reader, 'GET', $of.'?section=markets&key=market:KW&version=2')->assertNotFound();
+    }
+
+    #[Test]
+    public function the_lists_of_names_say_what_the_reader_may_do_here(): void
+    {
+        $reader = $this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]);
+        $of = $this->at($this->ours, 'profile/choices');
+
+        $this->callAs($reader, 'GET', $of)->assertOk()->assertJsonPath('data.may', ['profile' => false, 'assets' => false]);
+        $this->callAs($this->insider, 'GET', $of)->assertOk()->assertJsonPath('data.may.profile', true)->assertJsonPath('data.purposes.0', ['value' => 'research', 'name' => 'Research on the web', 'name_ar' => 'البحث في الويب']);
+    }
 }

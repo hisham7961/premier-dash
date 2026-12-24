@@ -34,17 +34,20 @@ final class AssetController extends Controller
             'kind' => ['sometimes', Rule::in(StrategyAsset::KINDS)], 'role' => ['sometimes', Rule::in([StrategyAsset::OFFICIAL, StrategyAsset::RESELLER])],
             'brand_id' => ['sometimes', 'integer'], 'country' => ['sometimes', 'string', 'size:2'], 'language' => ['sometimes', 'string', 'size:2'],
             'audience' => ['sometimes', Rule::in(StrategyAsset::AUDIENCES)], 'activity' => ['sometimes', 'string', 'max:48'],
+            'by' => ['sometimes', Rule::in(['brand', 'activity', 'role', 'country', 'language', 'audience'])],
         ]);
+        $by = ($asked['by'] ?? null) === 'brand' ? 'strategy_brand_id' : $asked['by'] ?? null;
         $page = $this->listed($request, $entity, StrategyAsset::class, ['name', 'name_ar', 'address'])
             ->when(isset($asked['brand_id']), static fn (Builder $some): Builder => $some->where('strategy_brand_id', $asked['brand_id']));
 
-        foreach (array_diff_key($asked, ['brand_id' => null]) as $column => $value) {
+        foreach (array_diff_key($asked, ['brand_id' => null, 'by' => null]) as $column => $value) {
             $page->where($column, $value);
         }
 
-        $page = $page->orderBy('kind')->orderBy('host')->orderBy('id')->paginate(50);
+        // Side by side what belongs together, over all pages. What waits stays first inside each.
+        $page = $page->when($by !== null, static fn (Builder $some): Builder => $some->reorder()->orderByRaw("{$by} asc nulls last")->orderByRaw('case when state = ? then 0 else 1 end', [StrategyAsset::PROPOSED]))->orderBy('kind')->orderBy('host')->orderBy('id')->paginate(50);
 
-        return response()->json(['data' => array_map(KnowAnswer::asset(...), $page->items()), 'meta' => self::counted($page)]);
+        return response()->json(['data' => array_map(KnowAnswer::asset(...), $page->items()), 'meta' => KnowAnswer::pages($page)]);
     }
 
     public function show(Request $request, LegalEntity $entity, StrategyAsset $asset, EvidenceDesk $evidence): JsonResponse

@@ -111,6 +111,21 @@ final readonly class EvidenceDesk
     }
 
     /**
+     * The same for pieces that are named by number, as the version of a profile names them.
+     *
+     * @param  list<int>  $ids
+     */
+    public function among(LegalEntity $company, array $ids, User $reader): EvidenceRead
+    {
+        $all = StrategyEvidence::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->whereKey($ids)->orderByDesc('observed_at')->orderByDesc('id')->get();
+        $stale = $this->whyStale($all);
+        $rows = $all->filter(static fn (StrategyEvidence $one): bool => self::mayRead($reader, $one))
+            ->each(static fn (StrategyEvidence $one) => $one->setAttribute('role', EvidenceKind::SUPPORTS)->setAttribute('stale', $stale[$one->id] ?? null))->values();
+
+        return new EvidenceRead($rows, $rows->count() !== $all->count());
+    }
+
+    /**
      * What a record rests on that no longer holds, and why: then its conclusion has to be looked at again.
      * It says how it stands and nothing of what it says, so it is told to whoever may see the record.
      *

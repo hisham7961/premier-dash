@@ -16,6 +16,7 @@ use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Know\BringPaperRequest;
+use App\Http\Resources\Strategy\KnowAnswer;
 use App\Http\Support\Refusal;
 use App\Models\AiAttachment;
 use App\Models\LegalEntity;
@@ -44,7 +45,7 @@ final class PaperController extends Controller
         $files = $this->files($entity, array_map(static fn (StrategyEvidence $one): int => (int) $one->source['attachment_id'], $page->items()));
 
         return response()->json(['data' => array_map(static fn (StrategyEvidence $one): array => self::told($one, $files[(int) $one->source['attachment_id']] ?? null), $page->items()),
-            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+            'meta' => KnowAnswer::pages($page)]);
     }
 
     public function show(LegalEntity $entity, int $paper): JsonResponse

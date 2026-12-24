@@ -41,7 +41,7 @@ final class BrandController extends Controller
 
         return response()->json(['data' => array_map(static fn (StrategyBrand $one): array => [
             ...KnowAnswer::brand($one, $roles[(int) $one->id] ?? []), 'offers' => (int) ($offers[$one->id] ?? 0), 'assets' => (int) ($assets[$one->id] ?? 0),
-        ], $page->items()), 'meta' => self::counted($page)]);
+        ], $page->items()), 'meta' => KnowAnswer::pages($page)]);
     }
 
     public function show(Request $request, LegalEntity $entity, StrategyBrand $brand, WorkingProfile $working, EvidenceDesk $evidence, KnowsTheRegister $register): JsonResponse

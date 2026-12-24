@@ -22,6 +22,7 @@ return [
             Route::get('draft', [ProfileController::class, 'draft'])->name('draft');
             Route::get('choices', [ProfileController::class, 'choices'])->name('choices');
             Route::get('questions', [ProfileController::class, 'questions'])->name('questions');
+            Route::get('evidence', [ProfileController::class, 'evidence'])->name('evidence');
             Route::get('versions', [ProfileController::class, 'index'])->name('versions.index');
             Route::get('versions/{version}', [ProfileController::class, 'version'])->whereNumber('version')->name('versions.show');
             Route::post('versions', [ProfileController::class, 'store'])->middleware($profile)->name('versions.store');

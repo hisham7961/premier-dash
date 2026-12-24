@@ -39,7 +39,7 @@ final class EvidenceImportController extends Controller
     {
         $page = StrategyEvidenceImport::query()->with(['broughtBy', 'takenBy'])->where('legal_entity_id', $entity->id)->orderByDesc('id')->paginate(25);
 
-        return response()->json(['data' => array_map(KnowAnswer::import(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(KnowAnswer::import(...), $page->items()), 'meta' => KnowAnswer::pages($page)]);
     }
 
     public function show(Request $request, LegalEntity $entity, StrategyEvidenceImport $import): JsonResponse
@@ -183,7 +183,7 @@ final class EvidenceImportController extends Controller
             ...KnowAnswer::import($import), 'headings' => $import->columns, 'mapping' => (object) $import->mapping, 'may_say' => Columns::of($import->kind),
             'missing' => Columns::missing($import->kind, $import->mapping),
             'rows' => array_map(static fn (array $one): array => [...$one, 'said' => (object) $one['said'], 'details' => Refusal::sentences($one['problems'], 'strategy_know')], array_slice($rows, ($page - 1) * 50, 50)),
-            'meta' => ['total' => count($rows), 'page' => $page, 'pages' => max(1, (int) ceil(count($rows) / 50))],
+            'meta' => ['total' => count($rows), 'page' => $page, 'pages' => $pages = max(1, (int) ceil(count($rows) / 50)), 'last_page' => $pages, 'per_page' => 50],
         ];
     }
 }

@@ -42,7 +42,7 @@ final class OfferController extends Controller
             ->when(isset($asked['brand_id']), static fn (Builder $some): Builder => $some->where('strategy_brand_id', $asked['brand_id']))
             ->orderBy('name')->orderBy('id')->paginate(50);
 
-        return response()->json(['data' => array_map(KnowAnswer::offer(...), $page->items()), 'meta' => self::counted($page)]);
+        return response()->json(['data' => array_map(KnowAnswer::offer(...), $page->items()), 'meta' => KnowAnswer::pages($page)]);
     }
 
     public function show(Request $request, LegalEntity $entity, StrategyOffer $offer, EvidenceDesk $evidence, RealizedPrices $realized): JsonResponse

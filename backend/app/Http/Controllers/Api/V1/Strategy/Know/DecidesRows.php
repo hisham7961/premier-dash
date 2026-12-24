@@ -72,7 +72,7 @@ trait DecidesRows
         $state = $asked['state'] ?? 'alive';
         $words = trim((string) ($asked['q'] ?? ''));
 
-        return $of::query()->with(['statedBy', 'decidedBy'])->where('legal_entity_id', $company->id)
+        return $of::query()->with($of === StrategyBrand::class ? ['statedBy', 'decidedBy'] : ['statedBy', 'decidedBy', 'brand'])->where('legal_entity_id', $company->id)
             ->when($state === 'alive', static fn (Builder $some): Builder => $some->whereIn('state', [$of::PROPOSED, $of::CONFIRMED]))
             ->when(! in_array($state, ['alive', 'all'], true), static fn (Builder $some): Builder => $some->where('state', $state))
             ->when($words !== '', static fn (Builder $some): Builder => $some->where(static function (Builder $any) use ($columns, $words): void {
@@ -95,11 +95,5 @@ trait DecidesRows
     private static function theirWord(User $by, string $said): EvidenceDraft
     {
         return new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => $said, 'by' => (int) $by->id], Standing::OWNER_STATED);
-    }
-
-    /** @return array{total: int, page: int, pages: int} */
-    private static function counted(mixed $page): array
-    {
-        return ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()];
     }
 }

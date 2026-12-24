@@ -63,7 +63,7 @@ final class FactController extends Controller
 
         return response()->json([
             'data' => array_map(static fn (StrategyProfileFact $one): array => [...KnowAnswer::fact($one), 'is_disputed' => in_array((int) $one->id, $disputed, true)], $page->items()),
-            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'conflicts' => count($conflicts), 'waiting' => $alive->where('state', StrategyProfileFact::PROPOSED)->count()],
+            'meta' => [...KnowAnswer::pages($page), 'conflicts' => count($conflicts), 'waiting' => $alive->where('state', StrategyProfileFact::PROPOSED)->count()],
         ]);
     }
 

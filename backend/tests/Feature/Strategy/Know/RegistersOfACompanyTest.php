@@ -237,4 +237,19 @@ final class RegistersOfACompanyTest extends TestCase
         self::assertSame([null, 'keyword', true], [$sections['aliases'][0]->value['of'], $sections['aliases'][0]->value['kind'], $sections['aliases'][0]->isPublic]);
         self::assertSame(0, $this->unattended($this->ours, static fn (): int => StrategyProfileFact::query()->count() + StrategyOffer::query()->where('origin', Origin::BOOKS)->count()));
     }
+
+    #[Test]
+    public function addresses_stand_together_by_what_somebody_asks_for_and_name_their_brand(): void
+    {
+        $brand = (int) $this->callAs($this->insider, 'POST', $this->at($this->ours, 'brands'), ['name' => 'Rosalie'])->assertCreated()->json('data.id');
+
+        foreach ([['a.example.test', 'SA', null], ['b.example.test', 'KW', $brand], ['c.example.test', null, null], ['d.example.test', 'KW', null]] as [$host, $country, $of]) {
+            $this->callAs($this->insider, 'POST', $this->at($this->ours, 'assets'), ['address' => "https://{$host}", 'kind' => 'website', 'country' => $country, 'strategy_brand_id' => $of])->assertCreated();
+        }
+
+        $by = fn (string $what) => $this->callAs($this->insider, 'GET', $this->at($this->ours, 'assets?by='.$what))->assertOk();
+        self::assertSame(['b.example.test', 'd.example.test', 'a.example.test', 'c.example.test'], array_column($by('country')->json('data'), 'host'));
+        $by('brand')->assertJsonPath('data.0.brand', ['id' => $brand, 'name' => 'Rosalie', 'name_ar' => null])->assertJsonPath('data.1.brand', null)->assertJsonPath('meta.last_page', 1)->assertJsonPath('meta.per_page', 50);
+        $this->callAs($this->insider, 'GET', $this->at($this->ours, 'assets?by=address'))->assertUnprocessable();
+    }
 }
