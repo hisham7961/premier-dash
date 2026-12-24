@@ -39,7 +39,7 @@ final class WhatIsReadOutsideIsDescribedAsItIsTest extends TestCase
         self::assertStringContainsString('older than '.HowComplete::HOLDS_FOR_DAYS.' days', $page);
         self::assertStringContainsString('asked again after '.(new \ReflectionClassConstant(FactBook::class, 'HOLDS_FOR_DAYS'))->getValue().' days', $page);
 
-        $known = array_map(static fn ($one): string => $one->path, StrategyPages::all());
+        $known = array_map(static fn ($one): string => $one->address, StrategyPages::all());
         preg_match_all('/`(\/strategy\/[^`]+)`/', $page, $named);
         self::assertGreaterThan(4, count($named[1]));
         self::assertSame([], array_diff(array_map(static fn (string $one): string => (string) preg_replace('/\{(\w+)\}/', ':$1', $one), $named[1]), $known));

@@ -48,7 +48,7 @@ final class TheCenterRestsOnWhatStoodTest extends TestCase
     {
         self::assertSame(1, preg_match('/Logical concepts to map into actual architecture: (.+?)\.\s/', $this->document('docs/specifications/MASTER_V5.md'), $said));
         self::assertSame(1, preg_match('/^\| Named in §29 .+?\n\|[-|]+\n(.+?)\n\n/ms', $this->document(self::MAP), $map));
-        $rows = array_map(static fn (string $line): array => array_map(trim(...), explode('|', trim($line, '| '), 3)), explode("\n", $map[1]));
+        $rows = array_map(static fn (string $line): array => array_map(trim(...), array_slice(explode('|', $line), 1, 3)), explode("\n", $map[1]));
 
         self::assertSame(explode('; ', $said[1]), array_column($rows, 0));
         $there = Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false);
