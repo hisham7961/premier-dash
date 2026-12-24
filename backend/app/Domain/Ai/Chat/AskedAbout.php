@@ -61,7 +61,10 @@ final class AskedAbout
      * The kinds a legal record is behind. What the law says of them has no tax basis and no
      * currency to be shown in, so the sentence above the question claims neither.
      */
-    public const LEGAL = [self::LEGAL_ENTITY, self::AGREEMENT, self::STRATEGY_COMPANY];
+    public const OF_A_LEGAL_PERSON = [self::LEGAL_ENTITY, self::AGREEMENT, self::STRATEGY_COMPANY];
+
+    /** Those of them the legal centre opens. The strategic center has a permission of its own. */
+    public const LEGAL = [self::LEGAL_ENTITY, self::AGREEMENT];
 
     /** @return list<string> */
     public static function kinds(): array
@@ -124,7 +127,7 @@ final class AskedAbout
         $tax = TaxPresentation::labels()[$this->taxPresentation][$arabic ? 'ar' : 'en'];
         $named = $this->reference === null ? $this->label : $this->label.' ('.$this->reference.')';
 
-        if (in_array($this->kind, self::LEGAL, true)) {
+        if (in_array($this->kind, self::OF_A_LEGAL_PERSON, true)) {
             return $arabic
                 ? 'القارئ يسأل من داخل صفحة '.$noun.': «'.$named.'».'."\n".'أجب عن هذا الشيء تحديداً ما لم يطلب غير ذلك.'
                 : 'The reader is asking from the page of the '.$noun.': "'.$named.'".'."\n".'Answer about that one unless they ask for something else.';
@@ -155,7 +158,7 @@ final class AskedAbout
     {
         // The filters of the page behind are no part of a question about the law, and the name the
         // tools know a contract by is for them and not for a reader.
-        $isLegal = in_array($this->kind, self::LEGAL, true);
+        $isLegal = in_array($this->kind, self::OF_A_LEGAL_PERSON, true);
 
         return [
             'kind' => $this->kind,
