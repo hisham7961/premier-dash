@@ -8,6 +8,7 @@
  * browser-side addition.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import { onBeforeRouteUpdate, useRoute } from 'vue-router';
 import ClosedPart from '../components/ClosedPart.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
@@ -46,6 +47,11 @@ const { t, tn, locale } = useI18n();
  */
 const terminology = useTerminologyStore();
 terminology.load();
+
+// A figure told elsewhere leads here with its books and its days. Before the first question is asked.
+const follow = ({ query }) => filters.follow(query, auth.companies, auth.can('reports.view_combined'));
+follow(useRoute());
+onBeforeRouteUpdate(follow);
 
 const filterOpen = ref(false);
 const { data, state, load, blocked } = useResource((signal) => analytics.finance(filters.query, signal));

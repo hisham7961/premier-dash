@@ -1,0 +1,216 @@
+{
+  "data": {
+    "rhythms": {
+      "daily": {
+        "is_on": true,
+        "hour": 7,
+        "weekdays": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "weekday": null,
+        "day": null,
+        "month": null
+      },
+      "weekly": {
+        "is_on": false,
+        "hour": 7,
+        "weekdays": null,
+        "weekday": 0,
+        "day": null,
+        "month": null
+      },
+      "monthly": {
+        "is_on": false,
+        "hour": 7,
+        "weekdays": null,
+        "weekday": null,
+        "day": 1,
+        "month": null
+      },
+      "quarterly": {
+        "is_on": false,
+        "hour": 7,
+        "weekdays": null,
+        "weekday": null,
+        "day": 1,
+        "month": 1
+      },
+      "annual": {
+        "is_on": true,
+        "hour": 7,
+        "weekdays": null,
+        "weekday": null,
+        "day": 1,
+        "month": 1
+      }
+    },
+    "puts_first": [
+      "guard",
+      "rivals"
+    ],
+    "language": null,
+    "tells_from": "critical",
+    "answer_within_hours": 4,
+    "paused_until": null,
+    "stand_in": {
+      "id": 4,
+      "name": "Hamad Al-Mutairi",
+      "may_still_see_it": true
+    },
+    "kinds": [
+      {
+        "kind": "daily",
+        "name": {
+          "key": "strategy_office.kinds.daily",
+          "text": "Daily brief",
+          "text_ar": "الموجز اليومي"
+        }
+      },
+      {
+        "kind": "weekly",
+        "name": {
+          "key": "strategy_office.kinds.weekly",
+          "text": "Weekly brief",
+          "text_ar": "الموجز الأسبوعي"
+        }
+      },
+      {
+        "kind": "monthly",
+        "name": {
+          "key": "strategy_office.kinds.monthly",
+          "text": "Monthly brief",
+          "text_ar": "الموجز الشهري"
+        }
+      },
+      {
+        "kind": "quarterly",
+        "name": {
+          "key": "strategy_office.kinds.quarterly",
+          "text": "Quarterly brief",
+          "text_ar": "الموجز الفصلي"
+        }
+      },
+      {
+        "kind": "annual",
+        "name": {
+          "key": "strategy_office.kinds.annual",
+          "text": "Annual brief",
+          "text_ar": "الموجز السنوي"
+        }
+      }
+    ],
+    "sections": [
+      {
+        "key": "books",
+        "name": {
+          "key": "strategy_office.sections.books",
+          "text": "How the business did",
+          "text_ar": "أداء الشركة"
+        }
+      },
+      {
+        "key": "guard",
+        "name": {
+          "key": "strategy_office.sections.guard",
+          "text": "What the guardians found",
+          "text_ar": "ما وجده الحراس"
+        }
+      },
+      {
+        "key": "plans",
+        "name": {
+          "key": "strategy_office.sections.plans",
+          "text": "Plans and goals",
+          "text_ar": "الخطط والأهداف"
+        }
+      },
+      {
+        "key": "chances",
+        "name": {
+          "key": "strategy_office.sections.chances",
+          "text": "Opportunities",
+          "text_ar": "الفرص"
+        }
+      },
+      {
+        "key": "rivals",
+        "name": {
+          "key": "strategy_office.sections.rivals",
+          "text": "Competitors",
+          "text_ar": "المنافسون"
+        }
+      },
+      {
+        "key": "presence",
+        "name": {
+          "key": "strategy_office.sections.presence",
+          "text": "Sites, channels and reputation",
+          "text_ar": "المواقع والقنوات والسمعة"
+        }
+      },
+      {
+        "key": "markets",
+        "name": {
+          "key": "strategy_office.sections.markets",
+          "text": "Markets",
+          "text_ar": "الأسواق"
+        }
+      },
+      {
+        "key": "look",
+        "name": {
+          "key": "strategy_office.sections.look",
+          "text": "Research and watchlists",
+          "text_ar": "البحث وقوائم المتابعة"
+        }
+      },
+      {
+        "key": "know",
+        "name": {
+          "key": "strategy_office.sections.know",
+          "text": "What we know about ourselves",
+          "text_ar": "ما نعرفه عن أنفسنا"
+        }
+      }
+    ],
+    "zone": "Asia/Kuwait",
+    "channels": [
+      {
+        "key": "in_app",
+        "name": "In the app",
+        "name_ar": "داخل التطبيق",
+        "available": true,
+        "reason": null,
+        "reason_ar": null
+      },
+      {
+        "key": "push",
+        "name": "Push to the phone",
+        "name_ar": "إشعار على الهاتف",
+        "available": false,
+        "reason": "No push service is connected to this installation, so nothing can reach a phone that is not open on the app.",
+        "reason_ar": "لا توجد خدمة إشعارات موصولة بهذه النسخة، فلا يصل شيء إلى هاتف لا يفتح التطبيق."
+      },
+      {
+        "key": "email",
+        "name": "E-mail",
+        "name_ar": "البريد الإلكتروني",
+        "available": false,
+        "reason": "No mail service is connected to this installation, so an alert cannot be e-mailed.",
+        "reason_ar": "لا توجد خدمة بريد موصولة بهذه النسخة، فلا يمكن إرسال التنبيه بالبريد."
+      },
+      {
+        "key": "whatsapp",
+        "name": "WhatsApp",
+        "name_ar": "واتساب",
+        "available": false,
+        "reason": "WhatsApp needs a business account and approved message templates, and none is connected.",
+        "reason_ar": "يحتاج واتساب إلى حساب أعمال ونماذج رسائل معتمدة، ولا يوجد حساب موصول."
+      }
+    ]
+  }
+}

@@ -111,7 +111,7 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
             ->where(static fn (Builder $any): Builder => $any->where(static fn (Builder $its): Builder => $its->where('state', StrategyCapitalOption::ASKED)->whereBetween('asked_at', $in))
                 // One that is over is not written any more, so the day it was last touched is the day it ended.
                 ->orWhere(static fn (Builder $its): Builder => $its->whereIn('state', [StrategyCapitalOption::WENT_AHEAD, StrategyCapitalOption::TURNED_DOWN])->whereBetween('updated_at', $in)))
-            ->orderBy('id')->limit(self::MOST)->get();
+            ->orderBy('id')->limit($ask->most(self::MOST))->get();
 
         return $rows->isEmpty() ? null : BriefPart::of('group', Said::of('strategy_group.brief.title'), $rows->map(static fn (StrategyCapitalOption $one): BriefFact => new BriefFact(
             Said::of('strategy_group.brief.'.$one->state, ['title' => $one->title]), Severity::LOW,

@@ -25,13 +25,17 @@
 /**
  * The `context` object for `POST /ai/conversations/ask`.
  *
- * @param {{kind: string, id?: string|number|null}} subject what the reader is looking at
+ * @param {{kind: string, id?: string|number|null, range?: {preset: string, start?: string, end?: string}}} subject what the reader is looking at
  * @param {{range: string, start: ?string, end: ?string, currency: ?string, tax: string}} filters
  *        the global filter, as the store holds it
  */
 export function askContext(subject, filters) {
     // What is in a contract does not depend on the period or the currency of the page behind.
     if (subject.kind === 'agreement') return { kind: subject.kind, id: String(subject.id) };
+
+    // A subject that is about certain days is asked about over those, and not over the days, the currency
+    // and the tax basis of a page it has nothing to do with.
+    if (subject.range) return { kind: subject.kind, id: String(subject.id), range: subject.range };
 
     const range = { preset: filters.range };
 

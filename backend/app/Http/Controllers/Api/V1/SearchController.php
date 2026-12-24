@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Business\GlobalSearch;
 use App\Domain\Navigation\PageAccess;
+use App\Domain\Strategy\Office\CenterInTheSearch;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Closure;
@@ -28,11 +29,23 @@ final class SearchController extends Controller
     public function __construct(
         private readonly GlobalSearch $search,
         private readonly CompanyContext $companies,
+        private readonly CenterInTheSearch $center,
     ) {}
 
     public function __invoke(Request $request): JsonResponse
     {
-        return $this->answer($request, $this->search->run(...));
+        $answer = $this->search->run(...);
+
+        return $this->answer($request, function (User $reader, string $term, int $perGroup) use ($answer): array {
+            $found = $answer($reader, $term, $perGroup);
+            // The center is asked one company at a time and on its own terms, so it stands beside the rest.
+            $center = $this->center->find($reader, $term, $perGroup);
+
+            return [
+                ...$found, 'groups' => [...$found['groups'], ...$center['groups']], 'searched' => [...$found['searched'], ...array_column($center['groups'], 'type')],
+                'skipped' => $center['left_out'] === 0 ? $found['skipped'] : [...$found['skipped'], ['type' => 'strategy', 'reason' => 'not_all_companies', 'companies' => $center['left_out']]],
+            ];
+        });
     }
 
     /** The box inside the legal center: its own records, and which of them its reader may not search. */
