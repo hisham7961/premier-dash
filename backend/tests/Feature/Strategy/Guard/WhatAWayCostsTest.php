@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Strategy\Guard;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions as P;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\StrategyRemedy;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -105,6 +107,47 @@ final class WhatAWayCostsTest extends TestCase
             $held->forceFill(['cost' => ['amount' => '3000'] + $held->cost])->save();
         });
         $this->callAs($this->insider, 'POST', $this->guardAt("/remedies/{$way->id}/start"))->assertUnprocessable();
+    }
+
+    #[Test]
+    public function a_way_that_goes_on_by_a_yes_keeps_the_cost_the_yes_was_given_to(): void
+    {
+        $this->write('run_an_offer', ['amount' => '300'])->assertOk();
+        $way = $this->way('run_an_offer');
+        $asked = $this->callAs($this->insider, 'POST', $this->guardAt("/remedies/{$way->id}/choose"), ['because' => 'July is quiet'])->assertOk()->json('data.approval_id');
+        $this->answered($asked);
+        $this->callAs($this->insider, 'POST', $this->guardAt("/remedies/{$way->id}/start"))->assertOk()->assertJsonPath('data.state', 'underway')->assertJsonPath('data.may_say_cost', false);
+
+        $this->write('run_an_offer', ['amount' => '300000'])->assertUnprocessable()->assertJsonPath('problems', ['cost_was_asked_with_it']);
+        $this->callAs($this->insider, 'DELETE', $this->guardAt("/remedies/{$way->id}/cost"))->assertUnprocessable();
+        $this->assertSame('300.000', $this->seen('run_an_offer')['cost']['metric']['value']);
+    }
+
+    #[Test]
+    public function the_trail_says_that_an_amount_became_another_and_names_neither(): void
+    {
+        foreach (['100', '100', '250'] as $amount) {
+            $this->write('call_who_buys_less', ['amount' => $amount])->assertOk();
+        }
+
+        $said = AuditLog::query()->where('action', 'strategy.remedy.cost_said')->orderBy('id')->get();
+        $this->assertSame([false, false, true], $said->map(static fn (AuditLog $one): bool => $one->context['amount_is_another'])->all());
+        $this->assertStringNotContainsString('250', (string) json_encode([$said->last()->changes, $said->last()->context]));
+    }
+
+    #[Test]
+    public function an_old_price_leaves_nothing_to_tell_and_one_without_an_end_is_old_after_a_year(): void
+    {
+        $before = array_column($this->whole()['remedies'], 'way');
+        $this->write('call_who_buys_less', ['amount' => '900000'])->assertOk();
+        $today = $this->unattended($this->ours, fn (): CarbonImmutable => app(EntityClock::class)->today($this->ours));
+
+        foreach ([[['on' => $today->subDays(366)->toDateString()], true], [['on' => $today->subDays(365)->toDateString()], false], [['on' => '2026-06-01', 'holds_until' => $today->subDay()->toDateString()], true]] as [$with, $isOld]) {
+            $told = $this->write('raise_prices', ['amount' => '1', ...$with])->assertOk()->json('data.cost');
+            $this->assertSame([$isOld, $isOld ? 'unavailable' : 'estimated'], [$told['is_old'], $told['left']['state']]);
+            $this->assertSame($isOld, str_contains($told['said']['text'], 'old one'));
+            $this->assertSame($isOld, array_column($this->whole()['remedies'], 'way') === $before);
+        }
     }
 
     #[Test]

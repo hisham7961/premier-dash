@@ -36,7 +36,6 @@ return [
         'office_briefs' => 'Briefs',
         'board_follow' => 'Follow-up of decisions',
         'officer_remind' => 'Reminders of what waits',
-        'parties_follow' => 'Bringing together what belongs to parties that became one',
         'know_books' => 'Comparing the profile with the books',
         'know_assets' => 'Looking at assets and registrations',
         'plans_read' => 'Measuring the plans',

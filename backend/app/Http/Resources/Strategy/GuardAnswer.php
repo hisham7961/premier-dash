@@ -203,7 +203,7 @@ final class GuardAnswer
             'needs_approval' => $one->weight === StrategyRemedy::MATERIAL, 'risk' => $one->risk, 'effort' => $one->effort, 'role' => $one->role, 'role_said' => Said::of('strategy_guard.roles.'.$one->role), 'rank' => $one->rank,
             'assumptions' => array_map(static fn (array $given): array => $given + ['name' => Said::of('strategy_guard.levers.'.$given['lever'])], $one->assumptions),
             // Nothing here knows what it costs. It is there where somebody wrote it down, as their word, and else it is not said at all.
-            'cost' => app(CostOfAWay::class)->told($one, $reader), 'may_say_cost' => $one->weight !== StrategyRemedy::NOTHING && in_array($one->state, [StrategyRemedy::OFFERED, StrategyRemedy::UNDERWAY], true),
+            'cost' => app(CostOfAWay::class)->told($one, $reader), 'may_say_cost' => CostOfAWay::isOpen($one),
             'simulated' => $maySee ? ['days' => $simulated['days'], 'lines' => array_map(static fn (array $line): array => [
                 'figure' => $line['figure'], 'now' => Metric::fromKept($line['now']), 'then' => Metric::fromKept($line['then']), 'change' => Metric::fromKept($line['change']),
             ], $simulated['lines'])] : null,

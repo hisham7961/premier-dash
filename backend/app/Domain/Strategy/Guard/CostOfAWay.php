@@ -35,6 +35,9 @@ final readonly class CostOfAWay
 
     public const BASES = ['quoted', 'assumed'];
 
+    /** A price of which nobody said how long it holds is an old one after a year. */
+    public const HOLDS_FOR_DAYS = 365;
+
     /** What a way would leave, as the simulation tells it. */
     private const BRINGS = 'net_profit';
 
@@ -54,8 +57,8 @@ final readonly class CostOfAWay
             $problems = array_values(array_filter([
                 $incident === null ? 'incident_is_closed' : null,
                 $held->weight === StrategyRemedy::NOTHING ? 'nothing_has_no_cost' : null,
-                // Whoever says yes says it to the cost that was asked with it.
-                in_array($held->state, [StrategyRemedy::WAITING, StrategyRemedy::APPROVED], true) ? 'cost_was_asked_with_it' : null,
+                // Whoever says yes says it to the cost that was asked with it, and the way goes on by that yes.
+                self::isAskedWithIt($held) ? 'cost_was_asked_with_it' : null,
                 in_array($held->state, [StrategyRemedy::DONE, StrategyRemedy::MEASURED, StrategyRemedy::DROPPED, StrategyRemedy::REFUSED], true) ? 'not_in_this_state' : null,
                 $cost !== null && $cost['on'] > $this->today($held) ? 'cost_day_to_come' : null,
             ]));
@@ -70,11 +73,24 @@ final readonly class CostOfAWay
                 ? ['cost' => null, 'cost_by' => null, 'cost_at' => null]
                 : ['cost' => ['amount' => Money::of($cost['amount'], $cost['currency'])->toDecimalString()] + $cost, 'cost_by' => $by->id, 'cost_at' => now()])->save();
             IncidentBook::step($incident, $cost === null ? 'remedy_cost_taken_back' : 'remedy_cost_said', ['way' => GuardWords::way($held->way)], $by);
-            $this->audit->log('strategy.remedy.cost_said', $held, ['cost' => ['from' => self::onTheTrail($was), 'to' => self::onTheTrail($held->cost)]], actor: $by);
+            $this->audit->log('strategy.remedy.cost_said', $held, ['cost' => ['from' => self::onTheTrail($was), 'to' => self::onTheTrail($held->cost)]], [
+                'amount_is_another' => $was !== null && $held->cost !== null && [$was['amount'], $was['currency']] !== [$held->cost['amount'], $held->cost['currency']],
+            ], actor: $by);
             $remedy->setRawAttributes($held->refresh()->getAttributes(), true);
 
             return [];
         });
+    }
+
+    /** Whether it can be written down or changed while the way stands as it does. */
+    public static function isOpen(StrategyRemedy $remedy): bool
+    {
+        return $remedy->weight !== StrategyRemedy::NOTHING && in_array($remedy->state, [StrategyRemedy::OFFERED, StrategyRemedy::UNDERWAY], true) && ! self::isAskedWithIt($remedy);
+    }
+
+    private static function isAskedWithIt(StrategyRemedy $remedy): bool
+    {
+        return in_array($remedy->state, [StrategyRemedy::WAITING, StrategyRemedy::APPROVED], true) || ($remedy->state === StrategyRemedy::UNDERWAY && $remedy->approval_id !== null);
     }
 
     /** @return array<string, mixed>|null */
@@ -101,7 +117,7 @@ final readonly class CostOfAWay
     {
         $cost = $remedy->cost ?? [];
         $end = match (true) {
-            $cost['holds_until'] === null => Said::of('strategy_guard.cost.no_end'),
+            $cost['holds_until'] === null => Said::of('strategy_guard.cost.'.($this->isOld($remedy) ? 'no_end_and_old' : 'no_end')),
             $this->isOld($remedy) => Said::of('strategy_guard.cost.held_until', ['day' => $cost['holds_until']]),
             default => Said::of('strategy_guard.cost.holds_until', ['day' => $cost['holds_until']]),
         };
@@ -154,6 +170,10 @@ final readonly class CostOfAWay
 
     private function left(StrategyRemedy $remedy, User $reader): Metric
     {
+        if ($this->isOld($remedy)) {
+            return Metric::unavailable('not_known', self::line('left_old', 'en'), detailAr: self::line('left_old', 'ar'));
+        }
+
         $left = $this->leaves($remedy, $reader);
 
         return $left === null
@@ -194,7 +214,9 @@ final readonly class CostOfAWay
 
     private function isOld(StrategyRemedy $remedy): bool
     {
-        return ($remedy->cost['holds_until'] ?? null) !== null && $remedy->cost['holds_until'] < $this->today($remedy);
+        $cost = $remedy->cost;
+
+        return $cost !== null && ($cost['holds_until'] ?? CarbonImmutable::parse($cost['on'])->addDays(self::HOLDS_FOR_DAYS)->toDateString()) < $this->today($remedy);
     }
 
     private function today(StrategyRemedy $remedy): string

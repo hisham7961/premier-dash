@@ -57,7 +57,6 @@ final class Duties
         'strategy.board.follow' => [self::FOLLOW_UP, 2],
         'strategy.board.again' => [self::FOLLOW_UP, 2],
         'strategy.officer.remind' => [self::FOLLOW_UP, 2],
-        'strategy.parties.follow' => [self::DATA_CHECKS, 2],
         'strategy.know.books' => [self::DATA_CHECKS, 2],
         'strategy.know.assets' => [self::MONITORING, 3, self::PUBLIC_RESEARCH],
         'strategy.plans.read' => [self::SCORECARDS, 3],
