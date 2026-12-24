@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Strategy;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Evidence\EvidenceRead;
 use App\Domain\Strategy\Said;
@@ -63,6 +65,8 @@ final class EvidenceAnswer
             'value' => self::written($one->value, $one->currency),
             'unit' => $one->unit,
             'currency' => $one->currency,
+            // Where the books of the company are several, what each of them says by itself.
+            'parts' => array_map(static fn (array $part): array => self::part((string) ($part['name'] ?? ''), Metric::fromKept($part['metric'])), $one->kind === EvidenceKind::INTERNAL_FIGURE ? $source['parts'] ?? [] : []),
             'place' => $one->place,
             'happened_from' => $one->happened_from?->toDateString(),
             'happened_to' => $one->happened_to?->toDateString(),
@@ -72,6 +76,12 @@ final class EvidenceAnswer
             'limitations' => Said::allFromKept($one->limitations),
             'stale' => $one->getAttribute('stale'),
         ];
+    }
+
+    /** @return array{name: string, value: string|null, currency: string|null, why: Said|null} */
+    private static function part(string $name, Metric $metric): array
+    {
+        return ['name' => $name, 'value' => self::written($metric->decimal(), $metric->money()?->currency), 'currency' => $metric->money()?->currency, 'why' => EvidenceDraft::doubt($metric)];
     }
 
     /** The digits that were read, and not the noughts the column fills up with. An amount keeps the places of its currency. */

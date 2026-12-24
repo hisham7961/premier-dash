@@ -27,7 +27,10 @@ final readonly class Change
     /** A piece of evidence was corrected or has aged. */
     public const EVIDENCE = 'evidence';
 
-    public const KINDS = [self::PROFILE, self::SYNC, self::PUBLIC, self::LAW, self::PLAN, self::BUDGET, self::EVIDENCE];
+    /** Two parties of the book are one. `recordId` is the one that goes, and `about` names the one that stays as `party:<number>`. */
+    public const PARTY = 'party';
+
+    public const KINDS = [self::PROFILE, self::SYNC, self::PUBLIC, self::LAW, self::PLAN, self::BUDGET, self::EVIDENCE, self::PARTY];
 
     /**
      * @param  string|null  $recordType  the table of what changed, and `recordId` the row. A job may keep both

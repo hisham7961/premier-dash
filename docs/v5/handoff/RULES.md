@@ -21,7 +21,8 @@ names instead of searching the tree, and look into the code where you call it.
 
 `S=/tmp/premier-v4`, your worktree `W=$S/wt/<name>` on branch `wt/<name>`, your database `pd_<name>`. Nothing else is yours to change: not
 `/home/user/premier-dash`, not another worktree, branch or database. Shell state does not persist between commands, so use absolute
-paths and set `DB_DATABASE=pd_<name>` each time. `vendor/` and `node_modules/` are shared: never run composer or npm install. Never run
+paths and set `DB_DATABASE=pd_<name>` each time. `vendor/` and `node_modules/` are shared by every tree, file by file: never change a line in
+them, and never run composer or npm install. Never run
 `premier:openapi` or `premier:locale-manifest`, and never edit `docs/v5/REQUIREMENT_COMPLETION_MATRIX.md`, `tools/v5/delivered.json`,
 `docs/openapi.json`, `ARCHITECTURE.md` or `ModuleBoundaryTest`: the lead does those (one exception: `core` adds the two modules of V5 to the last two).
 Do not push. Start no agents.
@@ -60,6 +61,9 @@ No screenshots and no demonstration server unless your brief says so: every page
 - A tool, a job, an export or a kept answer that trusts an earlier check. The right is asked where the data is read, when it is read.
 - An id from a request that was looked up without its company. A stranger's record is 404, before anything else is validated.
 - The server's day taken for the company's. `EntityClock::today($entity)`; from 20:00 UTC on it is tomorrow in the Gulf.
+- A moment that is not told in UTC where it goes to the database. The day of a company begins at midnight on its own clock; what is
+  compared with a column, or kept in one, is that moment `->utc()`. A column that keeps days gets the day. Every test watches for this
+  (`tests/Support/TimesAreToldInUtc.php`) and names the line.
 - A test that builds a state the product cannot reach, or that looks for a short number inside random text.
 - Words: a sentence that explains the project instead of the figure, an internal name on a screen, English inside Arabic.
 

@@ -169,6 +169,33 @@ final class ScoreDeskTest extends TestCase
         $this->assertCount(1, $this->readingAs($this->owner, fn (): ScoreTrend => app(ScoreDesk::class)->trend('brand.health', $this->ours))->scores);
     }
 
+    /** 80 in all on the first day, 90 on the second morning, and 20 later that day out of what not everybody may see. */
+    #[Test]
+    public function a_trend_leaves_out_a_day_whose_last_score_is_withheld_and_says_that_it_does(): void
+    {
+        $of = static fn (string $value): array => ['reach' => $value, 'trust' => $value, 'price' => $value];
+        $this->on('2027-03-01', fn () => $this->kept($of('80')));
+        $this->on('2027-03-02', fn () => [$this->kept($of('90')), $this->kept($of('20'), [P::FINANCE_VIEW_PROFIT])]);
+        $read = fn ($reader): ScoreTrend => $this->on('2027-03-02', fn () => $this->readingAs($reader, fn (): ScoreTrend => app(ScoreDesk::class)->trend('brand.health', $this->ours)));
+
+        $trend = $read($this->insider);
+        $this->assertSame([['80.00'], true, null, 'strategy_core.score.not_compared.withheld'], [array_column($trend->jsonSerialize()['points'], 'value'), $trend->withheld, $trend->change, $trend->whyNotCompared->key]);
+        $this->assertSame(['-60.00', false], [$read($this->owner)->change, $read($this->owner)->withheld]);
+    }
+
+    /** 100 for reach alone is 50 by the weights of before and 10 by those of after. */
+    #[Test]
+    public function two_scores_are_not_compared_where_the_declared_weights_became_others(): void
+    {
+        $its = ['reach' => '100', 'trust' => '0', 'price' => '0'];
+        $this->on('2027-03-01', fn () => $this->kept($its));
+        app(ScoreModels::class)->register(new ScoreModel('brand.health', ['reach' => '10', 'trust' => '70', 'price' => '20'], '50', 'strategy_core.score'));
+        $this->on('2027-03-02', fn () => $this->kept($its));
+
+        $trend = $this->trend('2027-03-02');
+        $this->assertSame([['50.00', '10.00'], null, 'strategy_core.score.not_compared.other_weights'], [array_column($trend->jsonSerialize()['points'], 'value'), $trend->change, $trend->whyNotCompared->key]);
+    }
+
     /**
      * @param  array<string, string|Said|null>  $inputs
      * @param  list<Said>  $blockers
