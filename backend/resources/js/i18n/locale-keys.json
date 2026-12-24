@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 24901,
+    "count": 24900,
     "web_count": 22491,
-    "handset_count": 18898,
+    "handset_count": 18934,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -21200,7 +21200,6 @@
         "strategy.look.pages.watched",
         "strategy.look.pages.watchlist",
         "strategy.look.pages.watchlists",
-        "strategy.look.phone.latestOf",
         "strategy.look.phone.shownOf",
         "strategy.look.plan.addresses",
         "strategy.look.plan.askedToday",
