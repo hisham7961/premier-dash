@@ -1,0 +1,116 @@
+{
+ "data": {
+  "id": 4,
+  "kind": "product",
+  "name": "Night cream",
+  "name_ar": "كريم ليلي",
+  "brand_id": 1,
+  "brand": {
+   "id": 1,
+   "name": "Dune Rose",
+   "name_ar": null
+  },
+  "family": "Face care",
+  "category": "Creams",
+  "sku": "NC-1X",
+  "gtin": "4006381333931",
+  "unit": null,
+  "pack": "50 ml",
+  "period": null,
+  "features": [],
+  "limits": [],
+  "is_in_the_books": false,
+  "note": null,
+  "state": "confirmed",
+  "origin": "person",
+  "why": [],
+  "is_public": false,
+  "stated_by": {
+   "id": 4,
+   "name": "Rana Haddad"
+  },
+  "decided_by": {
+   "id": 4,
+   "name": "Rana Haddad"
+  },
+  "decided_at": "2026-12-20T09:00:00+00:00",
+  "because": null,
+  "published": [
+   {
+    "id": 17,
+    "section": "offers",
+    "key": "price:4",
+    "market": "KW",
+    "value": {
+     "per": "piece",
+     "price": "12.5",
+     "currency": "KWD"
+    },
+    "language": null,
+    "standing": "owner_stated",
+    "origin": "person",
+    "found_as": null,
+    "said_on": "2026-12-20",
+    "last_found_on": "2026-12-20",
+    "state": "confirmed",
+    "is_public": false,
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_at": "2026-12-20T09:00:00+00:00",
+    "because": null,
+    "superseded_by_id": null,
+    "is_disputed": false
+   }
+  ],
+  "realized": null,
+  "evidence": {
+   "rows": [
+    {
+     "id": 24,
+     "kind": "statement",
+     "role": "supports",
+     "said": null,
+     "source": {
+      "text": "Rana Haddad",
+      "text_ar": "Rana Haddad"
+     },
+     "quote": "Night cream",
+     "page": null,
+     "address": null,
+     "standing": "owner_stated",
+     "confidence": null,
+     "value": null,
+     "unit": null,
+     "currency": null,
+     "place": null,
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-20T09:00:00+00:00",
+     "fresh_until": null,
+     "limitations": [],
+     "stale": null
+    }
+   ],
+   "withheld": false
+  },
+  "history": [
+   {
+    "what": "entered",
+    "changes": {},
+    "because": null,
+    "by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "at": "2026-12-20T09:00:00+00:00"
+   }
+  ]
+ }
+}

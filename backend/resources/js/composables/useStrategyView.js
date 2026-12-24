@@ -87,6 +87,8 @@ export function useStrategyApi(of = null) {
     const sends = (method) => (path, body) => { const [address, options] = to(path); return api[method](address, body, options); };
 
     return {
+        /** What a form offers, asked for when it is opened. A page reads with `useStrategyResource`. */
+        get: (path, params = {}) => strategy.get(scope.value, path, params),
         post: sends('post'),
         put: sends('put'),
         patch: sends('patch'),

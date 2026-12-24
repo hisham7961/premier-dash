@@ -184,6 +184,9 @@ final class HttpCompanyScopeTest extends TestCase
         // Named one by one. Whatever joins this list holds figures nobody's permission was checked
         // for, and has to say who decides what a reader is shown.
         $allowed = [
+            // What a product is called, its numbers and its unit, for the numbers a question was answered with
+            // and in the books it was asked of. No figure is in it.
+            'Domain/Business/ProductCards.php',
             // Hands back findings; `ClosingReadiness::readFor()` withholds them.
             'Domain/Intelligence/Audit/BooksAudit.php',
             // Stores what a close was signed on. A package is written only for a reader who may

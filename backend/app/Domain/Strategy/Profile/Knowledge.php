@@ -143,6 +143,12 @@ final readonly class Knowledge implements JsonSerializable
         return $this->section(Section::ALIASES);
     }
 
+    /** @return list<Statement> */
+    public function operations(): array
+    {
+        return $this->section(Section::OPERATIONS);
+    }
+
     /**
      * What is missing, unknown or said in two ways. Something this reader may not see is told as that and
      * never as missing.

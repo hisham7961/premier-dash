@@ -26,6 +26,8 @@ use App\Models\SyncRun;
 use App\Models\WorkTurn;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -39,12 +41,14 @@ final class StrategyTurnsTest extends TestCase
     use RefreshDatabase;
     use StrategyWorld;
 
-    /** The parts of the center that are built take turns too, and have tests of their own. */
-    private const MADE_HERE = 'strategy.test.';
+    /** Holds the parts of a test and no part of the center: here it is asked how turns are taken, not whose there are. */
+    private Container $parts;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->parts = new Container;
+        $this->app->when(Turns::class)->needs(ContainerContract::class)->give(fn (): Container => $this->parts);
         $this->openTheStrategy();
         $this->travelTo('2027-06-01 09:00:00');
     }
@@ -64,7 +68,7 @@ final class StrategyTurnsTest extends TestCase
             [(int) $this->ours->id, 'strategy.test.brief', '2027-06-01', 'research'],
             [(int) $this->ownBooks->id, 'strategy.test.brief', '2027-06-01', 'research'],
             [(int) $this->planned->id, 'strategy.test.brief', '2027-06-01', 'research'],
-        ], Queue::pushed(TakeATurn::class)->filter(static fn (TakeATurn $job): bool => str_starts_with($job->name, self::MADE_HERE))->map(static fn (TakeATurn $job): array => [$job->entityId, $job->name, $job->slot, $job->queue])->values()->all());
+        ], Queue::pushed(TakeATurn::class)->map(static fn (TakeATurn $job): array => [$job->entityId, $job->name, $job->slot, $job->queue])->all());
     }
 
     #[Test]
@@ -102,7 +106,7 @@ final class StrategyTurnsTest extends TestCase
 
         $this->assertSame([[null, [$this->ours->id], [$this->books['ours']->id], 0, 1]], $saw);
         $this->assertSame([WorkTurn::FINISHED, 3, 'done'], [$turn->state, $turn->came_to['counts']['read'], $turn->came_to['state']]);
-        $this->assertSame([], $this->due());
+        $this->assertSame([], $this->unattended($this->ours, fn () => app(Turns::class)->due($this->ours)));
     }
 
     #[Test]
@@ -180,7 +184,7 @@ final class StrategyTurnsTest extends TestCase
             $this->travel(11)->minutes();
         }
 
-        $this->assertSame(['strategy.test.refused'], $this->due());
+        $this->assertSame(['strategy.test.refused'], array_map(static fn (array $one): string => $one['part']->name(), app(Turns::class)->due($this->ours)));
     }
 
     #[Test]
@@ -195,7 +199,7 @@ final class StrategyTurnsTest extends TestCase
 
         $this->assertNull($this->take('strategy.test.brief'));
         $this->assertSame([WorkTurn::FAILED, 'it_did_not_finish'], [$this->rowOf('strategy.test.brief')->state, $this->rowOf('strategy.test.brief')->why]);
-        $this->assertSame([], $this->due());
+        $this->assertSame([], app(Turns::class)->due($this->ours));
     }
 
     #[Test]
@@ -237,7 +241,7 @@ final class StrategyTurnsTest extends TestCase
 
     private function part(string $name, Closure $work, ?string $slot = '2027-06-01', string $queue = 'strategy'): void
     {
-        $this->app->instance($name, new class($name, $work, $slot, $queue) implements TakesATurn
+        $this->parts->instance($name, new class($name, $work, $slot, $queue) implements TakesATurn
         {
             public function __construct(private string $name, private Closure $work, private ?string $slot, private string $queue) {}
 
@@ -261,7 +265,7 @@ final class StrategyTurnsTest extends TestCase
                 return ($this->work)($turn);
             }
         });
-        $this->app->tag($name, TakesATurn::class);
+        $this->parts->tag($name, TakesATurn::class);
     }
 
     /**
@@ -293,13 +297,5 @@ final class StrategyTurnsTest extends TestCase
     private function synced(string $at): void
     {
         SyncRun::query()->forceCreate(['odoo_connection_id' => $this->books['ours']->odoo_connection_id, 'mode' => 'incremental', 'status' => 'succeeded', 'finished_at' => $at]);
-    }
-
-    /** @return list<string> the parts of this test that are due */
-    private function due(): array
-    {
-        $names = $this->unattended($this->ours, fn (): array => array_map(static fn (array $one): string => $one['part']->name(), app(Turns::class)->due($this->ours)));
-
-        return array_values(array_filter($names, static fn (string $name): bool => str_starts_with($name, self::MADE_HERE)));
     }
 }

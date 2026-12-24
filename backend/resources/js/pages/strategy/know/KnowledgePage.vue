@@ -1,0 +1,111 @@
+<script setup>
+/*
+ * What is known about the company: the profile everything in the center works with, what waits for a
+ * person, the versions, and the tables and papers somebody brought. A statement, a version, a table and
+ * a paper open in the address, so that each can be handed on.
+ */
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import BroughtPapers from '../../../components/strategy/know/BroughtPapers.vue';
+import BroughtTables from '../../../components/strategy/know/BroughtTables.vue';
+import FactRecord from '../../../components/strategy/know/FactRecord.vue';
+import FactTable from '../../../components/strategy/know/FactTable.vue';
+import ImportRecord from '../../../components/strategy/know/ImportRecord.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageSection from '../../../components/PageSection.vue';
+import PaperRecord from '../../../components/strategy/know/PaperRecord.vue';
+import ProfileStanding from '../../../components/strategy/know/ProfileStanding.vue';
+import ProfileVersions from '../../../components/strategy/know/ProfileVersions.vue';
+import ResourceState from '../../../components/ResourceState.vue';
+import SectionStatements from '../../../components/strategy/know/SectionStatements.vue';
+import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import UiButton from '../../../components/UiButton.vue';
+import VersionRecord from '../../../components/strategy/know/VersionRecord.vue';
+import { formatNumber } from '../../../lib/format.js';
+import { provideKnow, useOpened } from '../../../composables/useKnow.js';
+import { useDialog } from '../../../composables/useDialog.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStatementForm } from '../../../composables/useStatementForm.js';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
+import { useUiStore } from '../../../stores/ui.js';
+
+const { t, locale } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const here = route.path;
+const know = provideKnow();
+const api = useStrategyApi();
+const profile = useStrategyResource((ask) => ask('/profile'));
+const form = useStatementForm(know);
+const dialog = useDialog(() => { profile.load(); });
+
+const word = (key, more) => t(`strategy.know.knowledge.${key}`, more);
+const opened = Object.fromEntries(['fact', 'version', 'import', 'paper'].map((name) => [name, useOpened(name)]));
+
+const waiting = computed(() => { const { facts = 0, conflicts = 0 } = profile.data.value?.data.how.waiting ?? {}; return facts || conflicts; });
+const tabs = computed(() => ['known', 'waiting', 'version', ...(know.may.value.profile ? ['brought'] : [])].map((value) => ({
+    value, label: value === 'waiting' && waiting.value > 0 ? word('tabs.waitingN', { n: formatNumber(waiting.value, { locale: locale.value }) }) : word(`tabs.${value}`),
+})));
+/** A link of another page names a state or a version and no tab. */
+const tab = computed((before) => {
+    if (route.path !== here) return before ?? 'known';
+    const { tab: named, state, version } = route.query;
+    const wanted = named ?? (state ? 'waiting' : version ? 'version' : 'known');
+
+    return tabs.value.some(({ value }) => value === wanted) ? wanted : 'known';
+});
+const go = (value) => router.replace({ path: here, query: { entity: route.query.entity, tab: value === 'known' ? undefined : value } });
+
+/** The profile names a statement by its place. The page of it is found by the one that holds there now. */
+async function find({ section, key, market }) {
+    try {
+        const { data } = await api.get('/facts', { state: 'confirmed', section });
+        const fact = data.find((one) => one.key === key && (one.market ?? null) === (market ?? null));
+        if (fact) opened.fact.open(fact.id);
+        else useUiStore().toast(word('notThereNow'), 'info');
+    } catch {
+        useUiStore().toast(word('notFound'), 'danger');
+    }
+}
+</script>
+
+<template>
+  <StrategyPage :title="word('title')" :subtitle="word('subtitle')">
+    <template #actions>
+      <UiButton v-if="know.may.value.profile" variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(form.add())">{{ word('add') }}</UiButton>
+    </template>
+    <ResourceState :resource="know.choices" :rows="6">
+      <FactRecord v-if="opened.fact.id.value" :id="opened.fact.id.value" @back="opened.fact.close()" @open="opened.fact.open" @changed="profile.load()" />
+      <VersionRecord v-else-if="opened.version.id.value" :id="opened.version.id.value" @back="opened.version.close()" />
+      <ImportRecord v-else-if="opened.import.id.value" :id="opened.import.id.value" @back="opened.import.close()" @changed="profile.load()" />
+      <PaperRecord v-else-if="opened.paper.id.value" :id="opened.paper.id.value" @back="opened.paper.close()" />
+      <div v-else class="tabs">
+        <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="word('title')" @update:model-value="go" />
+        <ResourceState v-if="tab === 'known'" :resource="profile" :rows="8">
+          <div v-if="profile.data.value" class="tabs__parts">
+            <ProfileStanding :profile="profile.data.value.data" />
+            <PageSection v-if="profile.data.value.data.version === null" :title="word('firstTitle')">
+              <p class="note">{{ word(profile.data.value.data.changes_since.count > 0 ? 'firstReady' : 'firstEmpty') }}</p>
+              <p class="ways"><router-link to="/strategy/onboarding">{{ word('toOnboarding') }}</router-link><router-link v-if="profile.data.value.data.changes_since.count > 0" to="/strategy/knowledge?tab=version">{{ word('toDraft') }}</router-link></p>
+            </PageSection>
+            <SectionStatements :sections="profile.data.value.data.sections" :withheld="profile.data.value.data.withheld" :how="profile.data.value.data.how.sections" :may="know.may.value.profile" @add="dialog.ask(form.add({ section: $event }))" @find="find" />
+          </div>
+        </ResourceState>
+        <FactTable v-else-if="tab === 'waiting'" @changed="profile.load()" />
+        <div v-else-if="tab === 'version'" class="tabs__parts"><ProfileVersions @changed="profile.load()" /></div>
+        <div v-else class="tabs__parts"><BroughtTables /><BroughtPapers /></div>
+      </div>
+    </ResourceState>
+    <LegalDialog :dialog="dialog" />
+  </StrategyPage>
+</template>
+
+<style scoped>
+.tabs { display: grid; gap: 18px; min-width: 0; }
+.tabs > :deep(.seg) { justify-self: start; }
+.tabs__parts { display: grid; gap: 28px; min-width: 0; }
+.note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.ways { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+.ways a { color: var(--brand-ink); }
+</style>

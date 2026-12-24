@@ -1,0 +1,769 @@
+{
+ "data": {
+  "questions": [
+   {
+    "section": "identity",
+    "key": "legal_name",
+    "ask": {
+     "key": "strategy_know.ask.identity_legal_name",
+     "text": "What is the full name of the company?",
+     "text_ar": "ما الاسم الكامل للشركة؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.identity",
+     "text": "Every search and every comparison starts from it.",
+     "text_ar": "كل بحث وكل مقارنة يبدأ منها."
+    },
+    "needed": "later",
+    "unknown_key": "legal_name",
+    "waiting": 1,
+    "state": "to_confirm",
+    "choices": []
+   },
+   {
+    "section": "identity",
+    "key": "country",
+    "ask": {
+     "key": "strategy_know.ask.identity_country",
+     "text": "In which country is it registered or planned?",
+     "text_ar": "في أي دولة سُجلت أو يُخطط لتسجيلها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.identity",
+     "text": "Every search and every comparison starts from it.",
+     "text_ar": "كل بحث وكل مقارنة يبدأ منها."
+    },
+    "needed": "later",
+    "unknown_key": "country",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "identity",
+    "key": "currency",
+    "ask": {
+     "key": "strategy_know.ask.identity_currency",
+     "text": "In which currency does it keep its books?",
+     "text_ar": "بأي عملة تمسك دفاترها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.identity",
+     "text": "Every search and every comparison starts from it.",
+     "text_ar": "كل بحث وكل مقارنة يبدأ منها."
+    },
+    "needed": "later",
+    "unknown_key": "currency",
+    "waiting": 1,
+    "state": "to_confirm",
+    "choices": []
+   },
+   {
+    "section": "identity",
+    "key": "model",
+    "ask": {
+     "key": "strategy_know.ask.identity_model",
+     "text": "How does the company earn its money?",
+     "text_ar": "كيف تحقق الشركة دخلها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.identity",
+     "text": "Every search and every comparison starts from it.",
+     "text_ar": "كل بحث وكل مقارنة يبدأ منها."
+    },
+    "needed": "later",
+    "unknown_key": "model",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": [
+     {
+      "value": "sells_goods",
+      "name": "Sells goods",
+      "name_ar": "بيع البضائع"
+     },
+     {
+      "value": "services",
+      "name": "Sells services",
+      "name_ar": "بيع الخدمات"
+     },
+     {
+      "value": "subscriptions",
+      "name": "Subscriptions",
+      "name_ar": "اشتراكات"
+     },
+     {
+      "value": "licences",
+      "name": "Licences",
+      "name_ar": "تراخيص"
+     },
+     {
+      "value": "projects",
+      "name": "Projects",
+      "name_ar": "مشاريع"
+     },
+     {
+      "value": "commission",
+      "name": "Commission",
+      "name_ar": "عمولات"
+     },
+     {
+      "value": "advertising",
+      "name": "Advertising",
+      "name_ar": "إعلانات"
+     },
+     {
+      "value": "rent",
+      "name": "Rent",
+      "name_ar": "تأجير"
+     }
+    ]
+   },
+   {
+    "section": "segments",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.segments",
+     "text": "Who buys from it?",
+     "text_ar": "من يشتري منها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.segments",
+     "text": "Demand is read for the customers it wants.",
+     "text_ar": "يُقرأ الطلب بحسب العملاء المستهدفين."
+    },
+    "needed": "later",
+    "unknown_key": "segment:not-known",
+    "waiting": 1,
+    "state": "to_confirm",
+    "choices": [
+     {
+      "value": "consumer",
+      "name": "Consumers",
+      "name_ar": "الأفراد"
+     },
+     {
+      "value": "business",
+      "name": "Businesses",
+      "name_ar": "الشركات"
+     },
+     {
+      "value": "public_body",
+      "name": "Public bodies",
+      "name_ar": "جهات حكومية"
+     },
+     {
+      "value": "other",
+      "name": "Others",
+      "name_ar": "آخرون"
+     }
+    ]
+   },
+   {
+    "section": "channels",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.channels",
+     "text": "Through which channels does it sell?",
+     "text_ar": "عبر أي قنوات تبيع؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.channels",
+     "text": "Costs and reach differ from channel to channel.",
+     "text_ar": "تختلف التكلفة والوصول من قناة إلى أخرى."
+    },
+    "needed": "later",
+    "unknown_key": "channel:not-known",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": [
+     {
+      "value": "own_site",
+      "name": "Own site",
+      "name_ar": "موقع خاص"
+     },
+     {
+      "value": "shop",
+      "name": "Shop",
+      "name_ar": "متجر"
+     },
+     {
+      "value": "marketplace",
+      "name": "Marketplace",
+      "name_ar": "سوق إلكتروني"
+     },
+     {
+      "value": "app",
+      "name": "App",
+      "name_ar": "تطبيق"
+     },
+     {
+      "value": "social",
+      "name": "Social networks",
+      "name_ar": "شبكات اجتماعية"
+     },
+     {
+      "value": "wholesale",
+      "name": "Wholesale",
+      "name_ar": "جملة"
+     },
+     {
+      "value": "distributor",
+      "name": "Distributors",
+      "name_ar": "موزعون"
+     },
+     {
+      "value": "direct",
+      "name": "Direct sales",
+      "name_ar": "بيع مباشر"
+     },
+     {
+      "value": "other",
+      "name": "Other",
+      "name_ar": "أخرى"
+     }
+    ]
+   },
+   {
+    "section": "positioning",
+    "key": "position:value_proposition",
+    "ask": {
+     "key": "strategy_know.ask.positioning_value_proposition",
+     "text": "Why do customers choose it?",
+     "text_ar": "لماذا يختارها العملاء؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.positioning",
+     "text": "A recommendation has to fit what the company stands for.",
+     "text_ar": "يجب أن تناسب التوصية ما تمثله الشركة."
+    },
+    "needed": "later",
+    "unknown_key": "position:value_proposition",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "positioning",
+    "key": "position:peers",
+    "ask": {
+     "key": "strategy_know.ask.positioning_peers",
+     "text": "With what kind of companies does it compare itself?",
+     "text_ar": "بأي نوع من الشركات تقارن نفسها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.positioning",
+     "text": "A recommendation has to fit what the company stands for.",
+     "text_ar": "يجب أن تناسب التوصية ما تمثله الشركة."
+    },
+    "needed": "later",
+    "unknown_key": "position:peers",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "positioning",
+    "key": "position:reach",
+    "ask": {
+     "key": "strategy_know.ask.positioning_reach",
+     "text": "How far does it want to reach?",
+     "text_ar": "إلى أي نطاق تريد أن تصل؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.positioning",
+     "text": "A recommendation has to fit what the company stands for.",
+     "text_ar": "يجب أن تناسب التوصية ما تمثله الشركة."
+    },
+    "needed": "later",
+    "unknown_key": "position:reach",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "limits",
+    "key": "limit:budget",
+    "ask": {
+     "key": "strategy_know.ask.limits_budget",
+     "text": "How much may be spent on growth?",
+     "text_ar": "ما المبلغ المتاح للإنفاق على النمو؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.limits",
+     "text": "No plan goes beyond them.",
+     "text_ar": "لا تتجاوزها أي خطة."
+    },
+    "needed": "later",
+    "unknown_key": "limit:budget",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "limits",
+    "key": "limit:working_capital",
+    "ask": {
+     "key": "strategy_know.ask.limits_working_capital",
+     "text": "How much money may be tied up in stock and credit?",
+     "text_ar": "ما المبلغ الذي يمكن تجميده في المخزون والبيع الآجل؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.limits",
+     "text": "No plan goes beyond them.",
+     "text_ar": "لا تتجاوزها أي خطة."
+    },
+    "needed": "later",
+    "unknown_key": "limit:working_capital",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "limits",
+    "key": "limit:capacity",
+    "ask": {
+     "key": "strategy_know.ask.limits_capacity",
+     "text": "What can it not do more of today?",
+     "text_ar": "ما الذي لا تستطيع زيادته اليوم؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.limits",
+     "text": "No plan goes beyond them.",
+     "text_ar": "لا تتجاوزها أي خطة."
+    },
+    "needed": "later",
+    "unknown_key": "limit:capacity",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "limits",
+    "key": "limit:risk",
+    "ask": {
+     "key": "strategy_know.ask.limits_risk",
+     "text": "How much risk is acceptable?",
+     "text_ar": "ما مستوى المخاطرة المقبول؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.limits",
+     "text": "No plan goes beyond them.",
+     "text_ar": "لا تتجاوزها أي خطة."
+    },
+    "needed": "later",
+    "unknown_key": "limit:risk",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": [
+     {
+      "value": "low",
+      "name": "Low",
+      "name_ar": "منخفض"
+     },
+     {
+      "value": "medium",
+      "name": "Medium",
+      "name_ar": "متوسط"
+     },
+     {
+      "value": "high",
+      "name": "High",
+      "name_ar": "مرتفع"
+     }
+    ]
+   },
+   {
+    "section": "exclusions",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.exclusions",
+     "text": "What must stay out of every plan?",
+     "text_ar": "ما الذي يجب استبعاده من كل خطة؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.exclusions",
+     "text": "Nothing excluded is recommended.",
+     "text_ar": "لا يُوصى بشيء مستبعد."
+    },
+    "needed": "later",
+    "unknown_key": "exclusion:not-known",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": [
+     {
+      "value": "market",
+      "name": "A country",
+      "name_ar": "دولة"
+     },
+     {
+      "value": "party",
+      "name": "A company or person",
+      "name_ar": "شركة أو شخص"
+     },
+     {
+      "value": "domain",
+      "name": "A site",
+      "name_ar": "موقع"
+     },
+     {
+      "value": "activity",
+      "name": "An activity",
+      "name_ar": "نشاط"
+     }
+    ]
+   },
+   {
+    "section": "operations",
+    "key": "operation:suppliers",
+    "ask": {
+     "key": "strategy_know.ask.operations_suppliers",
+     "text": "Who supplies it?",
+     "text_ar": "من يورّد لها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.operations",
+     "text": "A plan has to be possible with what there is.",
+     "text_ar": "يجب أن تكون الخطة ممكنة بالموارد المتاحة."
+    },
+    "needed": "later",
+    "unknown_key": "operation:suppliers",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "operations",
+    "key": "operation:logistics",
+    "ask": {
+     "key": "strategy_know.ask.operations_logistics",
+     "text": "How do goods reach its customers?",
+     "text_ar": "كيف تصل البضاعة إلى عملائها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.operations",
+     "text": "A plan has to be possible with what there is.",
+     "text_ar": "يجب أن تكون الخطة ممكنة بالموارد المتاحة."
+    },
+    "needed": "later",
+    "unknown_key": "operation:logistics",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "operations",
+    "key": "operation:marketing",
+    "ask": {
+     "key": "strategy_know.ask.operations_marketing",
+     "text": "What marketing runs today?",
+     "text_ar": "ما أنشطة التسويق القائمة اليوم؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.operations",
+     "text": "A plan has to be possible with what there is.",
+     "text_ar": "يجب أن تكون الخطة ممكنة بالموارد المتاحة."
+    },
+    "needed": "later",
+    "unknown_key": "operation:marketing",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "operations",
+    "key": "operation:manufacturing",
+    "ask": {
+     "key": "strategy_know.ask.operations_manufacturing",
+     "text": "Who makes its products?",
+     "text_ar": "من يصنع منتجاتها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.operations",
+     "text": "A plan has to be possible with what there is.",
+     "text_ar": "يجب أن تكون الخطة ممكنة بالموارد المتاحة."
+    },
+    "needed": "later",
+    "unknown_key": "operation:manufacturing",
+    "waiting": 0,
+    "state": "to_answer",
+    "choices": []
+   },
+   {
+    "section": "activities",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.activities",
+     "text": "What does the company do?",
+     "text_ar": "ما الأنشطة التي تمارسها الشركة؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.activities",
+     "text": "They decide which rules, markets and competitors matter.",
+     "text_ar": "تحدد القواعد والأسواق والمنافسين المهمين."
+    },
+    "needed": "first",
+    "unknown_key": "activity:not-known",
+    "waiting": 0,
+    "state": "done",
+    "choices": [
+     {
+      "value": "trading",
+      "name": "Product trading and distribution",
+      "name_ar": "تجارة وتوزيع المنتجات"
+     },
+     {
+      "value": "retail",
+      "name": "Retail",
+      "name_ar": "البيع بالتجزئة"
+     },
+     {
+      "value": "wholesale",
+      "name": "Wholesale",
+      "name_ar": "البيع بالجملة"
+     },
+     {
+      "value": "ecommerce",
+      "name": "E-commerce",
+      "name_ar": "التجارة الإلكترونية"
+     },
+     {
+      "value": "services",
+      "name": "Services",
+      "name_ar": "الخدمات"
+     },
+     {
+      "value": "saas",
+      "name": "SaaS and subscriptions",
+      "name_ar": "البرمجيات كخدمة والاشتراكات"
+     },
+     {
+      "value": "software",
+      "name": "Software and applications",
+      "name_ar": "البرمجيات والتطبيقات"
+     },
+     {
+      "value": "projects",
+      "name": "Projects and contracts",
+      "name_ar": "المشاريع والعقود"
+     },
+     {
+      "value": "cosmetics",
+      "name": "Cosmetics and personal care",
+      "name_ar": "مستحضرات التجميل والعناية الشخصية"
+     },
+     {
+      "value": "food_supplements",
+      "name": "Food supplements",
+      "name_ar": "المكمّلات الغذائية"
+     },
+     {
+      "value": "import_export",
+      "name": "Import and export",
+      "name_ar": "الاستيراد والتصدير"
+     },
+     {
+      "value": "hosting",
+      "name": "Hosting and data centres",
+      "name_ar": "الاستضافة ومراكز البيانات"
+     },
+     {
+      "value": "mobile_apps",
+      "name": "Mobile applications",
+      "name_ar": "تطبيقات الهاتف"
+     },
+     {
+      "value": "logistics",
+      "name": "Logistics and delivery",
+      "name_ar": "الخدمات اللوجستية والتوصيل"
+     },
+     {
+      "value": "digital_services",
+      "name": "Digital services",
+      "name_ar": "الخدمات الرقمية"
+     }
+    ]
+   },
+   {
+    "section": "brands",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.brands",
+     "text": "Which brands does it own or sell?",
+     "text_ar": "ما العلامات التجارية التي تملكها أو تبيعها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.brands",
+     "text": "Research on a brand depends on what the company is to it.",
+     "text_ar": "يتوقف البحث عن العلامة على صفة الشركة تجاهها."
+    },
+    "needed": "then",
+    "unknown_key": null,
+    "waiting": 0,
+    "state": "done",
+    "choices": []
+   },
+   {
+    "section": "offers",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.offers",
+     "text": "What does it sell?",
+     "text_ar": "ماذا تبيع؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.offers",
+     "text": "Prices and rivals are compared product by product.",
+     "text_ar": "تُقارن الأسعار والمنافسون منتجا بمنتج."
+    },
+    "needed": "then",
+    "unknown_key": null,
+    "waiting": 3,
+    "state": "done",
+    "choices": []
+   },
+   {
+    "section": "markets",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.markets",
+     "text": "In which countries does it sell, and where does it plan to?",
+     "text_ar": "في أي دول تبيع، وأين تخطط للبيع؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.markets",
+     "text": "Research is done country by country.",
+     "text_ar": "يُجرى البحث دولة بدولة."
+    },
+    "needed": "then",
+    "unknown_key": "market:not-known",
+    "waiting": 0,
+    "state": "done",
+    "choices": [
+     {
+      "value": "present",
+      "name": "Sells there",
+      "name_ar": "تبيع فيها"
+     },
+     {
+      "value": "planned",
+      "name": "Plans to sell there",
+      "name_ar": "تخطط للبيع فيها"
+     }
+    ]
+   },
+   {
+    "section": "goals",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.goals",
+     "text": "What does it want to reach, and by when?",
+     "text_ar": "ما الذي تريد تحقيقه، ومتى؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.goals",
+     "text": "Opportunities are ranked by what they add to a goal.",
+     "text_ar": "تُرتب الفرص بحسب ما تضيفه إلى الأهداف."
+    },
+    "needed": "then",
+    "unknown_key": "goal:not-known",
+    "waiting": 0,
+    "state": "done",
+    "choices": []
+   },
+   {
+    "section": "assets",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.assets",
+     "text": "Which sites, shops and accounts are its own?",
+     "text_ar": "ما المواقع والمتاجر والحسابات الخاصة بها؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.assets",
+     "text": "What is its own is never taken for a rival.",
+     "text_ar": "ما يخصها لا يُحسب منافسا."
+    },
+    "needed": "later",
+    "unknown_key": null,
+    "waiting": 0,
+    "state": "done",
+    "choices": []
+   },
+   {
+    "section": "positioning",
+    "key": "position:price_level",
+    "ask": {
+     "key": "strategy_know.ask.positioning_price_level",
+     "text": "How do its prices compare with the market?",
+     "text_ar": "ما مستوى أسعارها مقارنة بالسوق؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.positioning",
+     "text": "A recommendation has to fit what the company stands for.",
+     "text_ar": "يجب أن تناسب التوصية ما تمثله الشركة."
+    },
+    "needed": "later",
+    "unknown_key": "position:price_level",
+    "waiting": 1,
+    "state": "done",
+    "choices": [
+     {
+      "value": "low",
+      "name": "Below the market",
+      "name_ar": "أقل من السوق"
+     },
+     {
+      "value": "middle",
+      "name": "With the market",
+      "name_ar": "في مستوى السوق"
+     },
+     {
+      "value": "high",
+      "name": "Above the market",
+      "name_ar": "أعلى من السوق"
+     },
+     {
+      "value": "premium",
+      "name": "Premium",
+      "name_ar": "فاخر"
+     }
+    ]
+   },
+   {
+    "section": "aliases",
+    "key": null,
+    "ask": {
+     "key": "strategy_know.ask.aliases",
+     "text": "Under which other names and words is it known?",
+     "text_ar": "بأي أسماء وكلمات أخرى تُعرف؟"
+    },
+    "why": {
+     "key": "strategy_know.ask_because.aliases",
+     "text": "Pages about the company are found by them.",
+     "text_ar": "بها يُعثر على الصفحات التي تتحدث عن الشركة."
+    },
+    "needed": "later",
+    "unknown_key": null,
+    "waiting": 0,
+    "state": "done",
+    "choices": []
+   }
+  ],
+  "done": 8,
+  "of": 26
+ },
+ "meta": {
+  "purpose": "research",
+  "purposes": [
+   "research",
+   "matching",
+   "comparison",
+   "presence",
+   "market",
+   "opportunity",
+   "autopilot",
+   "planning",
+   "board"
+  ]
+ }
+}
