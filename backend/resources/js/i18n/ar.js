@@ -134,6 +134,7 @@ export default {
         6: 'السبت',
     },
     nav: {
+        accountKinds: 'حسابات مصروفات بلا صنف',
         dashboard: 'اللوحة الرئيسية',
         statistics: 'الإحصاء',
         explorer: 'المستكشف',
@@ -15487,7 +15488,9 @@ export default {
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
                 finance: {
-                    expense_kind: { source_says_it: 'أُخذ صنف حساب مصروفات من أودو' },
+                    expense_kind: {
+                        source_says_it: 'أُخذ صنف حساب مصروفات من أودو',
+                    },
                     consolidation: {
                         group_opened: 'فُتحت مجموعة شركات',
                         group_renamed: 'أُعيدت تسمية مجموعة شركات',

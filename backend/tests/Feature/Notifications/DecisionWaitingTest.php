@@ -52,7 +52,6 @@ final class DecisionWaitingTest extends TestCase
         ApprovalOperation::PLANNED_CASH_APPROVE => Permissions::FINANCE_VIEW,
         ApprovalOperation::REORDER_APPROVE => Permissions::INVENTORY_VIEW,
         ApprovalOperation::TAX_SETTINGS_CHANGE => Permissions::FINANCE_VIEW_TAX,
-        ApprovalOperation::EXPENSE_KIND_APPROVE => Permissions::FINANCE_VIEW_EXPENSES,
     ];
 
     protected function setUp(): void

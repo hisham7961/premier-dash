@@ -130,6 +130,7 @@ export default {
         6: 'Saturday',
     },
     nav: {
+        accountKinds: 'Expense accounts without a kind',
         dashboard: 'Dashboard',
         statistics: 'Statistics',
         explorer: 'Explorer',
@@ -14796,7 +14797,9 @@ export default {
                     held: 'Report kept past its end',
                 },
                 finance: {
-                    expense_kind: { source_says_it: 'Kind of an expense account taken from Odoo' },
+                    expense_kind: {
+                        source_says_it: 'Kind of an expense account taken from Odoo',
+                    },
                     consolidation: {
                         group_opened: 'Group of companies opened',
                         group_renamed: 'Group of companies renamed',
