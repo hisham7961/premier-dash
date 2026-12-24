@@ -86,7 +86,19 @@ trait InventedWeb
     private const SITES = <<<'PHP'
         $folder = '%FOLDER%';
         $at = stream_socket_server('tcp://127.0.0.1:%PORT%');
-        $counts = [];
+        // Each one that comes is served beside the others: a browser holds lines open that it asks nothing on.
+        pcntl_signal(SIGCHLD, SIG_IGN);
+        $before = static function (string $what) use ($folder): int {
+            $kept = fopen($folder.'/counts', 'c+');
+            flock($kept, LOCK_EX);
+            $counts = json_decode((string) stream_get_contents($kept), true) ?: [];
+            $times = $counts[$what] ?? 0;
+            ftruncate($kept, 0);
+            rewind($kept);
+            fwrite($kept, json_encode([$what => $times + 1] + $counts));
+            fclose($kept);
+            return $times;
+        };
         $head = static function ($one): string {
             for ($all = ''; ! str_contains($all, "\r\n\r\n");) {
                 $more = fread($one, 1);
@@ -99,19 +111,19 @@ trait InventedWeb
         while (true) {
             $one = @stream_socket_accept($at, 60);
             if ($one === false) { continue; }
+            if (pcntl_fork() !== 0) { fclose($one); continue; }
             stream_set_timeout($one, 5);
-            if (preg_match('/^CONNECT (\S+) /', $head($one), $to) !== 1) { fclose($one); continue; }
+            if (preg_match('/^CONNECT (\S+) /', $head($one), $to) !== 1) { exit; }
             fwrite($one, "HTTP/1.1 200 Connection established\r\n\r\n");
             stream_context_set_option($one, ['ssl' => ['local_cert' => $folder.'/site.pem', 'verify_peer' => false]]);
-            if (@stream_socket_enable_crypto($one, true, STREAM_CRYPTO_METHOD_TLS_SERVER) !== true) { fclose($one); continue; }
+            if (@stream_socket_enable_crypto($one, true, STREAM_CRYPTO_METHOD_TLS_SERVER) !== true) { exit; }
             $request = $head($one);
-            if (preg_match('/^(\S+) (\S+) .*?\r\nHost: ([^\r\n]+)/s', $request, $said) !== 1) { fclose($one); continue; }
+            if (preg_match('/^(\S+) (\S+) .*?\r\nHost: ([^\r\n]+)/s', $request, $said) !== 1) { exit; }
             [, $method, $path, $host] = $said;
             file_put_contents($folder.'/asked', $to[1].' '.$host.' '.($method === 'GET' ? '' : $method.' ').$path."\n", FILE_APPEND);
             $pages = json_decode(file_get_contents($folder.'/pages.json'), true);
             $page = $pages[$host.$path] ?? ['status' => 404, 'body' => ''];
-            $asked = $counts[$host.$path] ?? 0;
-            $counts[$host.$path] = $asked + 1;
+            $asked = $before($host.$path);
             $send = static fn (string $bytes): bool => @fwrite($one, $bytes) === strlen($bytes);
 
             if (isset($page['php'])) {
@@ -124,6 +136,7 @@ trait InventedWeb
             }
 
             @fclose($one);
+            exit;
         }
         PHP;
 }

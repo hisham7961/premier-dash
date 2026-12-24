@@ -15194,6 +15194,44 @@ export default {
                     party: {
                         decided: 'Outside party confirmed or turned down',
                     },
+                    profile: {
+                        version_made: 'New version of the company profile made',
+                        books_asked: 'Books asked who the company is',
+                        fact_stated: 'Statement about the company entered',
+                        fact_confirmed: 'Statement about the company confirmed',
+                        fact_refused: 'Statement about the company refused',
+                        fact_withdrawn: 'Statement about the company withdrawn',
+                        fact_opened: 'Statement about the company allowed in public searches',
+                        fact_closed: 'Statement about the company kept out of public searches',
+                    },
+                    brand: {
+                        entered: 'Brand of the company entered',
+                        changed: 'Brand of the company changed',
+                        decided: 'Brands confirmed, refused or archived',
+                        role_given: 'Role towards a brand entered',
+                        role_mended: 'Role towards a brand changed',
+                        role_taken_back: 'Role towards a brand ended',
+                    },
+                    offer: {
+                        entered: 'Product or service entered',
+                        changed: 'Product or service changed',
+                        decided: 'Products and services confirmed, refused or archived',
+                    },
+                    asset: {
+                        entered: 'Digital asset entered',
+                        changed: 'Digital asset changed',
+                        decided: 'Digital assets confirmed, refused or archived',
+                        looked_at: 'Reading of a digital asset asked for',
+                    },
+                    evidence_import: {
+                        brought: 'Table of the company brought in',
+                        mapped: 'Columns of a table named',
+                        taken: 'Rows of a table taken in',
+                        dropped: 'Table of the company dropped',
+                    },
+                    paper: {
+                        brought: 'Paper of the company brought in',
+                    },
                 },
                 finance: {
                     expense_kind: {

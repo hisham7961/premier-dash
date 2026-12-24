@@ -14,6 +14,7 @@ return [
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
         'strategy' => [
+            'knowledge' => ['imports' => 'جداول الشركة وأوراقها'],
             'sources' => ['sites' => 'المواقع التي قُرئت'],
             'presence' => ['look' => 'طلب قراءة موقع أو قناة الآن'],
             'presenceSite' => ['look' => 'طلب قراءة موقع أو قناة الآن', 'judge' => 'الحكم على ما وُجد'],

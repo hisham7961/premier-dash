@@ -1,0 +1,551 @@
+{
+ "data": {
+  "id": 1,
+  "name": "Dune Rose",
+  "name_ar": null,
+  "is_in_the_books": true,
+  "note": null,
+  "role": "agent",
+  "roles": [
+   {
+    "role": "agent",
+    "country": "KW",
+    "from": "2024-12-01",
+    "to": "2027-11-30",
+    "is_proven": true
+   },
+   {
+    "role": "distributor",
+    "country": "AE",
+    "from": null,
+    "to": null,
+    "is_proven": false
+   }
+  ],
+  "state": "confirmed",
+  "origin": "books",
+  "why": [
+   {
+    "key": "strategy_know.found.sold_last_year",
+    "text": "Sold in the last twelve months",
+    "text_ar": "بيع خلال آخر اثني عشر شهرا"
+   }
+  ],
+  "is_public": false,
+  "stated_by": null,
+  "decided_by": {
+   "id": 4,
+   "name": "Rana Haddad"
+  },
+  "decided_at": "2026-12-20T09:00:00+00:00",
+  "because": null,
+  "rights": [
+   {
+    "id": 2,
+    "role": "distributor",
+    "country": "AE",
+    "from": null,
+    "to": null,
+    "is_proven": false,
+    "proof": null,
+    "note": "Agreed by phone in October",
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "withdrawn_by": null,
+    "withdrawn_at": null
+   },
+   {
+    "id": 1,
+    "role": "agent",
+    "country": "KW",
+    "from": "2024-12-01",
+    "to": "2027-11-30",
+    "is_proven": true,
+    "proof": {
+     "type": "legal_document",
+     "id": 1,
+     "title": "Agency agreement for the Gulf",
+     "title_ar": "اتفاقية وكالة الخليج",
+     "from": null,
+     "until": null,
+     "link": "/legal/documents/1"
+    },
+    "note": null,
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "withdrawn_by": null,
+    "withdrawn_at": null
+   }
+  ],
+  "offers": [
+   {
+    "id": 1,
+    "kind": "product",
+    "name": "Night cream",
+    "name_ar": null,
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "family": null,
+    "category": null,
+    "sku": "NC-1",
+    "gtin": null,
+    "unit": "Units",
+    "pack": null,
+    "period": null,
+    "features": [],
+    "limits": [],
+    "is_in_the_books": true,
+    "note": null,
+    "state": "proposed",
+    "origin": "books",
+    "why": [
+     {
+      "key": "strategy_know.found.sold_last_year",
+      "text": "Sold in the last twelve months",
+      "text_ar": "بيع خلال آخر اثني عشر شهرا"
+     }
+    ],
+    "is_public": false,
+    "stated_by": null,
+    "decided_by": null,
+    "decided_at": null,
+    "because": null
+   },
+   {
+    "id": 2,
+    "kind": "product",
+    "name": "Day cream",
+    "name_ar": null,
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "family": null,
+    "category": null,
+    "sku": "DC-1",
+    "gtin": null,
+    "unit": "Units",
+    "pack": null,
+    "period": null,
+    "features": [],
+    "limits": [],
+    "is_in_the_books": true,
+    "note": null,
+    "state": "proposed",
+    "origin": "books",
+    "why": [
+     {
+      "key": "strategy_know.found.sold_last_year",
+      "text": "Sold in the last twelve months",
+      "text_ar": "بيع خلال آخر اثني عشر شهرا"
+     }
+    ],
+    "is_public": false,
+    "stated_by": null,
+    "decided_by": null,
+    "decided_at": null,
+    "because": null
+   },
+   {
+    "id": 3,
+    "kind": "product",
+    "name": "Soap",
+    "name_ar": null,
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "family": null,
+    "category": null,
+    "sku": "SO-1",
+    "gtin": null,
+    "unit": "Units",
+    "pack": null,
+    "period": null,
+    "features": [],
+    "limits": [],
+    "is_in_the_books": true,
+    "note": null,
+    "state": "proposed",
+    "origin": "books",
+    "why": [
+     {
+      "key": "strategy_know.found.sold_last_year",
+      "text": "Sold in the last twelve months",
+      "text_ar": "بيع خلال آخر اثني عشر شهرا"
+     }
+    ],
+    "is_public": false,
+    "stated_by": null,
+    "decided_by": null,
+    "decided_at": null,
+    "because": null
+   },
+   {
+    "id": 4,
+    "kind": "product",
+    "name": "Night cream",
+    "name_ar": "كريم ليلي",
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "family": "Face care",
+    "category": "Creams",
+    "sku": "NC-1X",
+    "gtin": "4006381333931",
+    "unit": null,
+    "pack": "50 ml",
+    "period": null,
+    "features": [],
+    "limits": [],
+    "is_in_the_books": false,
+    "note": null,
+    "state": "confirmed",
+    "origin": "person",
+    "why": [],
+    "is_public": false,
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_at": "2026-12-20T09:00:00+00:00",
+    "because": null
+   },
+   {
+    "id": 5,
+    "kind": "package",
+    "name": "Care at home",
+    "name_ar": null,
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "family": null,
+    "category": null,
+    "sku": null,
+    "gtin": null,
+    "unit": null,
+    "pack": null,
+    "period": {
+     "every": 1,
+     "unit": "month"
+    },
+    "features": [
+     "One visit",
+     "Free delivery"
+    ],
+    "limits": [],
+    "is_in_the_books": false,
+    "note": null,
+    "state": "confirmed",
+    "origin": "person",
+    "why": [],
+    "is_public": false,
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_at": "2026-12-20T09:00:00+00:00",
+    "because": null
+   }
+  ],
+  "assets": [
+   {
+    "id": 1,
+    "kind": "website",
+    "address": "https://www.dunerose.example/kw/",
+    "host": "dunerose.example",
+    "name": null,
+    "name_ar": null,
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "offer_id": null,
+    "activity": null,
+    "role": "official",
+    "country": "KW",
+    "language": "ar",
+    "audience": "consumer",
+    "is_supported": false,
+    "supported_by": [],
+    "looked_every": "never",
+    "looked_at": "2026-12-19T08:00:00+00:00",
+    "look_state": "read",
+    "look_reason": null,
+    "found_from_id": null,
+    "note": null,
+    "state": "confirmed",
+    "origin": "person",
+    "why": [],
+    "is_public": true,
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_at": "2026-12-20T09:00:00+00:00",
+    "because": null
+   },
+   {
+    "id": 2,
+    "kind": "instagram",
+    "address": "https://www.instagram.com/dunerose.example",
+    "host": "instagram.com",
+    "name": null,
+    "name_ar": null,
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "offer_id": null,
+    "activity": null,
+    "role": "official",
+    "country": null,
+    "language": null,
+    "audience": null,
+    "is_supported": false,
+    "supported_by": [],
+    "looked_every": "never",
+    "looked_at": null,
+    "look_state": null,
+    "look_reason": null,
+    "found_from_id": null,
+    "note": null,
+    "state": "confirmed",
+    "origin": "person",
+    "why": [],
+    "is_public": false,
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_at": "2026-12-20T09:00:00+00:00",
+    "because": null
+   },
+   {
+    "id": 3,
+    "kind": "marketplace",
+    "address": "https://shop.gulfcare.example/dune-rose",
+    "host": "shop.gulfcare.example",
+    "name": null,
+    "name_ar": null,
+    "brand_id": 1,
+    "brand": {
+     "id": 1,
+     "name": "Dune Rose",
+     "name_ar": null
+    },
+    "offer_id": null,
+    "activity": null,
+    "role": "reseller",
+    "country": "AE",
+    "language": null,
+    "audience": null,
+    "is_supported": false,
+    "supported_by": [],
+    "looked_every": "never",
+    "looked_at": null,
+    "look_state": null,
+    "look_reason": null,
+    "found_from_id": null,
+    "note": null,
+    "state": "confirmed",
+    "origin": "person",
+    "why": [],
+    "is_public": false,
+    "stated_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "decided_at": "2026-12-20T09:00:00+00:00",
+    "because": null
+   }
+  ],
+  "evidence": {
+   "rows": [
+    {
+     "id": 23,
+     "kind": "statement",
+     "role": "supports",
+     "said": null,
+     "source": {
+      "text": "Rana Haddad",
+      "text_ar": "Rana Haddad"
+     },
+     "quote": "Dune Rose: Distributor",
+     "page": null,
+     "address": null,
+     "standing": "owner_stated",
+     "confidence": null,
+     "value": null,
+     "unit": null,
+     "currency": null,
+     "place": "AE",
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-20T09:00:00+00:00",
+     "fresh_until": null,
+     "limitations": [],
+     "stale": null
+    },
+    {
+     "id": 22,
+     "kind": "legal_reference",
+     "role": "supports",
+     "said": {
+      "key": "strategy_know.proof.legal_document",
+      "text": "Document: Agency agreement for the Gulf",
+      "text_ar": "مستند: اتفاقية وكالة الخليج"
+     },
+     "source": null,
+     "quote": null,
+     "page": null,
+     "address": null,
+     "standing": "verified_internal",
+     "confidence": null,
+     "value": null,
+     "unit": null,
+     "currency": null,
+     "place": "KW",
+     "happened_from": null,
+     "happened_to": null,
+     "published_on": null,
+     "observed_at": "2026-12-20T09:00:00+00:00",
+     "fresh_until": null,
+     "limitations": [],
+     "stale": null
+    },
+    {
+     "id": 3,
+     "kind": "internal_figure",
+     "role": "supports",
+     "said": {
+      "key": "strategy_know.rests_on.brand_sold",
+      "text": "Revenue of Dune Rose",
+      "text_ar": "إيراد Dune Rose"
+     },
+     "source": {
+      "text": "Revenue (orders)",
+      "text_ar": "الإيراد (حسب أوامر البيع)"
+     },
+     "quote": null,
+     "page": null,
+     "address": null,
+     "standing": "verified_internal",
+     "confidence": null,
+     "value": "1000.000",
+     "unit": "money",
+     "currency": "KWD",
+     "place": null,
+     "happened_from": "2025-12-21",
+     "happened_to": "2026-12-20",
+     "published_on": null,
+     "observed_at": "2026-12-20T09:00:00+00:00",
+     "fresh_until": null,
+     "limitations": [],
+     "stale": null
+    }
+   ],
+   "withheld": false
+  },
+  "history": [
+   {
+    "what": "role_given",
+    "changes": {
+     "role": {
+      "to": "distributor",
+      "from": null
+     },
+     "country": {
+      "to": "AE",
+      "from": null
+     }
+    },
+    "because": null,
+    "by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "at": "2026-12-20T09:00:00+00:00"
+   },
+   {
+    "what": "role_given",
+    "changes": {
+     "role": {
+      "to": "agent",
+      "from": null
+     },
+     "country": {
+      "to": "KW",
+      "from": null
+     }
+    },
+    "because": null,
+    "by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "at": "2026-12-20T09:00:00+00:00"
+   },
+   {
+    "what": "confirm",
+    "changes": {},
+    "because": null,
+    "by": {
+     "id": 4,
+     "name": "Rana Haddad"
+    },
+    "at": "2026-12-20T09:00:00+00:00"
+   },
+   {
+    "what": "entered",
+    "changes": {},
+    "because": null,
+    "by": null,
+    "at": "2026-12-20T09:00:00+00:00"
+   }
+  ]
+ }
+}

@@ -14,6 +14,7 @@ return [
             'reports' => ['figures' => 'The group’s figures'],
         ],
         'strategy' => [
+            'knowledge' => ['imports' => 'Tables and papers of the company'],
             'sources' => ['sites' => 'The sites that were read'],
             'presence' => ['look' => 'Having a site or channel looked at now'],
             'presenceSite' => ['look' => 'Having a site or channel looked at now', 'judge' => 'Judging what was found'],

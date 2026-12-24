@@ -15,6 +15,7 @@ use App\Domain\Ai\Routing\Router;
 use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Fetch\Search\KeptPages;
 use App\Domain\Legal\Fetch\Search\PagesFound;
+use App\Domain\Research\Limits\ResearchPauses;
 use App\Models\LegalAuthority;
 use App\Models\LegalSourceFind;
 use App\Models\User;
@@ -44,6 +45,7 @@ final class SourceFinder implements FindsOfficialPages
         private readonly AiChat $chat,
         private readonly Router $router,
         private readonly BudgetKeeper $budgets,
+        private readonly ResearchPauses $pauses,
     ) {}
 
     public function whyNot(): ?string
@@ -62,6 +64,7 @@ final class SourceFinder implements FindsOfficialPages
             // A stand-in would make up an address, and one that is made up looks like any other.
             $choice->isMock() => PagesFound::NO_SEARCHER,
             ! $choice->model->costKnown(), $choice->model->cost_per_web_search === null => PagesFound::NO_PRICE,
+            $this->pauses->stopsEverything() => PagesFound::RESEARCH_STANDS_STILL,
             default => null,
         };
     }
@@ -73,6 +76,15 @@ final class SourceFinder implements FindsOfficialPages
 
             if (! AiGateway::enabled() || $choice->isMock()) {
                 return PagesFound::nothing(PagesFound::NO_SEARCHER);
+            }
+
+            // It is asked for no company, so the pause of one is not asked, and a limit over whoever pays holds the money.
+            if ($this->pauses->stopsEverything()) {
+                return PagesFound::nothing(PagesFound::RESEARCH_STANDS_STILL);
+            }
+
+            if ($this->budgets->budgetsFor($payer) === []) {
+                return PagesFound::nothing(PagesFound::NO_SPENDING_LIMIT);
             }
 
             $held = $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, $purpose, self::SEARCHES, ceiling: $choice->profile->per_request_ceiling);

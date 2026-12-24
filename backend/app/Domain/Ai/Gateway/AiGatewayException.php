@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Gateway;
 
+use App\Domain\Research\Limits\UsedUp;
+
 /**
  * An AI request that did not produce an answer, carrying which failure it was.
  *
@@ -19,13 +21,17 @@ final class AiGatewayException extends \RuntimeException
 {
     private ?Charged $charged = null;
 
-    /** @param array{en: string, ar: string}|null $said in place of the sentence every failure of this kind has */
+    /**
+     * @param  array{en: string, ar: string}|null  $said  in place of the sentence every failure of this kind has
+     * @param  UsedUp|null  $usedUp  what a person said should follow, where a budget of research is what refused
+     */
     public function __construct(
         public readonly string $failure,
         string $message,
         public readonly ?int $status = null,
         public readonly ?int $retryAfter = null,
         private readonly ?array $said = null,
+        public readonly ?UsedUp $usedUp = null,
     ) {
         parent::__construct($message);
     }

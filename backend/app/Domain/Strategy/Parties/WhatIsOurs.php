@@ -13,7 +13,6 @@ use App\Domain\Support\Reading\Folded;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
 use App\Models\StrategyParty;
-use Illuminate\Support\Collection;
 
 /**
  * Whether somebody who was found outside is the company itself: its site, its brand, its number.
@@ -24,13 +23,18 @@ use Illuminate\Support\Collection;
  */
 final readonly class WhatIsOurs
 {
+    /** The kinds of a {@see PartyDraft} our own numbers are of. */
+    private const REGISTER = 'register';
+
+    private const TAX = 'vat';
+
     /** What a person said or a record proves. What was only guessed calls nobody ours. */
     private const SURE = [Standing::VERIFIED_INTERNAL, Standing::OWNER_STATED];
 
     /**
      * @param  list<string>  $names  folded
      * @param  list<PublicPlace>  $places
-     * @param  list<string>  $numbers  as {@see self::number()} writes them
+     * @param  list<array{kind: string, number: string, country: string|null}>  $numbers  by the kinds of {@see PartyDraft}, as {@see self::number()} writes them
      */
     private function __construct(private array $names, private array $places, private array $numbers) {}
 
@@ -38,7 +42,7 @@ final readonly class WhatIsOurs
     {
         $own = [
             ...array_filter($who->identity(), static fn (Statement $one): bool => str_ends_with($one->key, 'legal_name') || $one->key === 'name'),
-            ...array_filter($who->brands(), static fn (Statement $one): bool => is_array($one->value) && ($one->value['role'] ?? null) === 'owner'),
+            ...array_filter($who->brands(), static fn (Statement $one): bool => is_array($one->value) && in_array($one->value['role'] ?? null, ['owner', 'own_label'], true)),
         ];
         $keys = array_map(static fn (Statement $one): string => $one->key, $own);
         $own = [...$own, ...array_filter($who->aliases(), static fn (Statement $one): bool => is_array($one->value) && in_array($one->value['of'] ?? null, $keys, true))];
@@ -63,7 +67,7 @@ final readonly class WhatIsOurs
 
         return match (true) {
             $place !== null && array_filter($this->places, static fn (PublicPlace $ours): bool => $ours->isTheSameAs($place)) !== [] => Said::of('strategy_core.party_is_ours.address'),
-            array_intersect(array_map(self::number(...), array_values($find->identifiers)), $this->numbers) !== [] => Said::of('strategy_core.party_is_ours.number'),
+            $this->hasANumberOf($find->identifiers, $find->markets, [$find->name, $find->nameAr]) => Said::of('strategy_core.party_is_ours.number'),
             $place === null && $find->identifiers === [] && $this->hasTheNameOf([$find->name, $find->nameAr]) => Said::of('strategy_core.party_is_ours.name'),
             default => null,
         };
@@ -77,7 +81,33 @@ final readonly class WhatIsOurs
 
     public function isTheParty(StrategyParty $party): bool
     {
-        return array_intersect(array_map(self::number(...), array_values($party->identifiers)), $this->numbers) !== [] || $this->hasTheNameOf([$party->name, $party->name_ar]);
+        return $this->hasANumberOf($party->identifiers, $party->markets, []) || $this->hasTheNameOf([$party->name, $party->name_ar]);
+    }
+
+    /**
+     * A number is ours only among numbers of its own kind, and one of a register only in the country of that
+     * register. Where nobody knows the country, it takes our name as well.
+     *
+     * @param  array<string, string>  $identifiers
+     * @param  list<string>  $markets
+     * @param  list<string|null>  $names
+     */
+    private function hasANumberOf(array $identifiers, array $markets, array $names): bool
+    {
+        $markets = array_map(strtoupper(...), $markets);
+
+        foreach ($this->numbers as $ours) {
+            if (! isset($identifiers[$ours['kind']]) || self::number($identifiers[$ours['kind']]) !== $ours['number']) {
+                continue;
+            }
+
+            if ($ours['kind'] !== self::REGISTER || in_array($ours['country'], $markets, true)
+                || (($markets === [] || $ours['country'] === null) && $this->hasTheNameOf($names))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -102,14 +132,21 @@ final readonly class WhatIsOurs
      */
     private static function with(LegalEntity $company, array $names, array $addresses): self
     {
-        /** @var Collection<int, string> $numbers */
-        $numbers = LegalEntityRegistration::query()->where('legal_entity_id', $company->id)->whereNotNull('number')->pluck('number')
-            ->push($company->registration_number, $company->tax_identification_number)->filter();
+        $numbers = [[self::REGISTER, $company->registration_number, $company->country_code], [self::TAX, $company->tax_identification_number, $company->country_code]];
+
+        foreach (LegalEntityRegistration::query()->with('jurisdiction')->where('legal_entity_id', $company->id)->whereNotNull('number')->get() as $one) {
+            // What it is known by to those who insure or tax its people stands on no public page.
+            if (! $one->isOfAnEmployer()) {
+                $numbers[] = [$one->isOfATax() ? self::TAX : self::REGISTER, $one->number, $one->jurisdiction?->country_code];
+            }
+        }
 
         return new self(
             self::folded([$company->name, $company->name_ar, $company->short_name, ...$names]),
             array_values(array_filter(array_map(PublicPlace::of(...), $addresses))),
-            $numbers->map(static fn (mixed $one): string => self::number((string) $one))->filter()->unique()->values()->all(),
+            array_values(array_filter(array_map(static fn (array $one): array => [
+                'kind' => $one[0], 'number' => self::number((string) $one[1]), 'country' => $one[2] === null ? null : strtoupper($one[2]),
+            ], $numbers), static fn (array $one): bool => $one['number'] !== '')),
         );
     }
 

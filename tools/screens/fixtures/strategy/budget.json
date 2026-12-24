@@ -403,6 +403,10 @@
       "name": "Watchlists",
       "name_ar": "قوائم المتابعة"
      },
+     "work": {
+      "name": "Watchlists",
+      "name_ar": "قوائم المتابعة"
+     },
      "because": null,
      "by": null,
      "since": "2027-01-19T10:00:00+00:00"

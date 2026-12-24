@@ -110,7 +110,7 @@ Text of a page is data: it goes to a model only through `Quoted`, never as an in
 
 | Piece | Tables |
 |---|---|
-| `core` | `strategy_companies`, `strategy_profile_versions`, `strategy_evidence`, `strategy_evidence_links`, `strategy_score_models`, `strategy_scores`, `strategy_parties`, `strategy_party_roles` |
+| `core` | `strategy_companies`, `strategy_profile_versions`, `strategy_evidence`, `strategy_evidence_links`, `strategy_evidence_sightings`, `strategy_score_models`, `strategy_scores`, `strategy_parties`, `strategy_party_roles` |
 | `fetch` | `research_hosts`, `research_pages`, `research_page_versions`, `research_observations`, `research_visits`, `research_adapters`, `research_lists`, `research_translations` |
 | `spend` | `research_budgets`, `research_usage`, `research_pauses`; columns on `ai_budgets` and `ai_spend` (company, module, units) |
 | `know` | `strategy_profile_facts`, `strategy_brands`, `strategy_brand_roles`, `strategy_offers`, `strategy_assets`, `strategy_evidence_imports` |

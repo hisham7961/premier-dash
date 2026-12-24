@@ -67,7 +67,7 @@ final readonly class ChangeOfWeights implements ApprovedRecord, HearsItIsNotAske
             $proposal = StrategyScoreProposal::query()->create([
                 'legal_entity_id' => $company->id, 'model' => $model, 'instead_of' => $version, 'weights' => $weights,
                 'least_coverage' => $leastCoverage, 'title' => mb_substr($now->nameIn(app()->getLocale()), 0, 255), 'changes' => $changes,
-                'because' => $because, 'proposed_by' => $by->id,
+                'because' => $because, 'proposed_by' => $by->id, 'made_against' => self::fingerprint($now, $declared),
             ])->refresh();
             [$request, $problems] = $this->gate->request(
                 ApprovalOperation::STRATEGY_SCORE_MODEL_CHANGE, $by, $this->whatIsApproved($proposal)->payload(),
@@ -116,7 +116,36 @@ final readonly class ChangeOfWeights implements ApprovedRecord, HearsItIsNotAske
 
     public function objections(Model $record, User $by): array
     {
-        return $this->latestVersion($record) === $record->instead_of ? [] : ['other_weights_hold'];
+        if ($this->latestVersion($record) !== $record->instead_of) {
+            return ['other_weights_hold'];
+        }
+
+        $declared = ($this->models->all()[$record->model] ?? null)?->weights;
+
+        if ($declared === null) {
+            return ['state_moved'];
+        }
+
+        [$now] = $this->desk->inForce($record->model, LegalEntity::query()->findOrFail($record->legal_entity_id));
+
+        // Approved now, they would leave out a part the score has got since, or take the place of others than were shown.
+        return array_diff_key($declared, $record->weights) === [] && array_diff_key($record->weights, $declared) === []
+            && in_array($record->made_against, [null, self::fingerprint($now, $declared)], true) ? [] : ['state_moved'];
+    }
+
+    /**
+     * The parts of a score and the weights that hold for them.
+     *
+     * @param  array<string, string>  $declared
+     */
+    private static function fingerprint(ScoreModel $now, array $declared): string
+    {
+        $parts = array_keys($declared);
+        $weights = array_map(self::plain(...), $now->weights);
+        sort($parts);
+        ksort($weights);
+
+        return hash('sha256', json_encode([$parts, $weights, self::plain($now->leastCoverage)], JSON_THROW_ON_ERROR));
     }
 
     public function decided(Model $record, Approval $decided, User $by): void
