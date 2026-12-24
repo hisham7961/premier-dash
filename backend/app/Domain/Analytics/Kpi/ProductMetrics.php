@@ -6,6 +6,7 @@ namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\AnswerUnits;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\OrderLineBasis;
 use App\Domain\Analytics\Support\Unavailable;
@@ -15,7 +16,7 @@ use App\Models\SalesOrderItem;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What is selling, by product, category and brand.
@@ -46,21 +47,9 @@ class ProductMetrics
             return [];
         }
 
-        $groups = $this->baseQuery($context)
-            ->join('products', 'products.id', '=', 'sales_order_items.product_id')
-            ->selectRaw('sales_order_items.product_id as dim_key,
-                MAX(products.name) as dim_name,
-                MAX(products.default_code) as dim_sku,
-                sales_order_items.currency_code as agg_currency,
-                sales_order_items.order_date::date as agg_date,
-                sales_order_items.company_id as agg_company,
-                SUM(sales_order_items.price_subtotal) as agg_amount,
-                COUNT(*) as agg_count')
-            ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
-            ->get()
-            ->groupBy('dim_key');
+        $lines = $this->baseQuery($context)->join('products', 'products.id', '=', 'sales_order_items.product_id');
 
-        return $this->rank($groups, $this->orderedBy('sales_order_items.product_id', $context), $context, $by, $limit, 'product');
+        return $this->rank($lines, 'sales_order_items.product_id', 'MAX(products.name)', 'MAX(products.default_code)', $context, $by, $limit, 'product');
     }
 
     /**
@@ -78,23 +67,9 @@ class ProductMetrics
             return [];
         }
 
-        $groups = $this->baseQuery($context)
-            ->leftJoin('product_brands', 'product_brands.id', '=', 'sales_order_items.product_brand_id')
-            ->selectRaw("COALESCE(sales_order_items.product_brand_id::text, 'unassigned') as dim_key,
-                MAX(COALESCE(product_brands.name, 'Unassigned')) as dim_name,
-                NULL::text as dim_sku,
-                sales_order_items.currency_code as agg_currency,
-                sales_order_items.order_date::date as agg_date,
-                sales_order_items.company_id as agg_company,
-                SUM(sales_order_items.price_subtotal) as agg_amount,
-                COUNT(*) as agg_count")
-            ->groupBy('dim_key', 'agg_currency', 'agg_date', 'agg_company')
-            ->get()
-            ->groupBy('dim_key');
+        $lines = $this->baseQuery($context)->leftJoin('product_brands', 'product_brands.id', '=', 'sales_order_items.product_brand_id');
 
-        $ordered = $this->orderedBy("COALESCE(sales_order_items.product_brand_id::text, 'unassigned')", $context);
-
-        return $this->rank($groups, $ordered, $context, $by, $limit, 'brand');
+        return $this->rank($lines, "COALESCE(sales_order_items.product_brand_id::text, 'unassigned')", "MAX(COALESCE(product_brands.name, 'Unassigned'))", 'NULL::text', $context, $by, $limit, 'brand');
     }
 
     /**
@@ -183,44 +158,47 @@ class ProductMetrics
     }
 
     /**
-     * @param  Collection<array-key, Collection<int, object>>  $groups
-     * @param  array<array-key, Metric>  $ordered
-     * @return list<array{key: string, name: string, sku: ?string, value: ?string, quantity: ?string, quantity_state: string, quantity_reason: ?string, units: list<string>, state: string}>
+     * The first of them by what they brought in or by how many, each amount at the rate of its own day.
+     *
+     * The database adds up and only the ones shown are named: a year of trade is a row for every product,
+     * day and currency, and folding those here took twenty seconds and more memory than a request has.
+     *
+     * @param  Builder<SalesOrderItem>  $lines  already joined to what names them
+     * @return list<array<string, mixed>>
      */
-    private function rank($groups, array $ordered, MetricContext $context, string $by, int $limit, string $kind): array
+    private function rank(Builder $lines, string $key, string $name, string $sku, MetricContext $context, string $by, int $limit, string $kind): array
     {
-        $result = [];
+        $ordered = $this->orderedBy($key, $context);
+        $values = array_intersect_key($this->aggregator->sumByKey(
+            $lines, $key, 'sales_order_items.price_subtotal', 'sales_order_items.currency_code', BusinessTime::localDate('sales_order_items.order_date'),
+            $context->reportingCurrency, 'sales_order_items.company_id', 'sales_order_items.odoo_connection_id',
+        ), $ordered);
 
-        foreach ($groups as $key => $rows) {
-            $metric = $this->aggregator->fold($rows, $context->reportingCurrency);
-            $quantity = $ordered[$key] ?? null;
+        $by = $by === 'quantity' ? $ordered : $values;
+        // An amount nobody can give stands after every one that is known, and never as nought.
+        $ranks = array_map(static fn (string|int $one): array => ['key' => $one, 'rank' => PartnerIdentity::rankOf($by[$one])], array_keys($values));
+        usort($ranks, static fn (array $a, array $b): int => PartnerIdentity::compareRanks($b['rank'], $a['rank']) ?: strnatcmp((string) $a['key'], (string) $b['key']));
 
-            // Its last line was taken out between the two readings.
-            if ($quantity === null) {
-                continue;
-            }
+        $shown = array_column(array_slice($ranks, 0, $limit), 'key');
+        $names = $shown === [] ? collect() : $lines->clone()->toBase()
+            ->selectRaw("{$key} as dim_key, {$name} as dim_name, {$sku} as dim_sku")
+            ->whereIn(DB::raw($key), $shown)
+            ->groupByRaw($key)
+            ->get()
+            ->keyBy('dim_key');
 
-            $result[] = [
-                'key' => (string) $key,
-                'name' => (string) ($rows->first()->dim_name ?? '—'),
-                'sku' => $rows->first()->dim_sku ?? null,
-                'value' => $metric->decimal(),
-                'quantity' => $quantity->decimal(),
-                'quantity_state' => $quantity->state,
-                'quantity_reason' => $quantity->reason,
-                'units' => $quantity->meta['units'] ?? [],
-                'state' => $metric->state,
-                'kind' => $kind,
-            ];
-        }
-
-        usort($result, static fn (array $a, array $b) => $by === 'quantity'
-            // A quantity that is none is neither the most nor the least.
-            ? ((($a['quantity'] === null) <=> ($b['quantity'] === null))
-                ?: BigDecimal::of($b['quantity'] ?? '0')->compareTo(BigDecimal::of($a['quantity'] ?? '0')))
-            : BigDecimal::of($b['value'] ?? '0')->compareTo(BigDecimal::of($a['value'] ?? '0')));
-
-        return array_slice($result, 0, $limit);
+        return array_map(static fn (string|int $one): array => [
+            'key' => (string) $one,
+            'name' => (string) ($names[$one]->dim_name ?? '—'),
+            'sku' => $names[$one]->dim_sku ?? null,
+            'value' => $values[$one]->decimal(),
+            'quantity' => $ordered[$one]->decimal(),
+            'quantity_state' => $ordered[$one]->state,
+            'quantity_reason' => $ordered[$one]->reason,
+            'units' => $ordered[$one]->meta['units'] ?? [],
+            'state' => $values[$one]->state,
+            'kind' => $kind,
+        ], $shown);
     }
 
     /** @return Builder<SalesOrderItem> */

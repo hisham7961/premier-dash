@@ -150,6 +150,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'sync_errors' => ['What an import could not read, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::a_failure_in_one_account_does_not_touch_the_others_checkpoint'],
         'sync_jobs' => ['An import that was asked for, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::synchronising_one_account_leaves_the_others_checkpoint_alone'],
         'sync_runs' => ['An import that ran, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::synchronising_one_account_leaves_the_others_checkpoint_alone'],
+        'quality_findings_kept' => ['What the checks found in one set of companies of one account, given only to whoever holds that set.', 'tests/Feature/Quality/KeptFindingsTest.php::a_reader_of_one_company_is_never_given_what_was_kept_for_two'],
         'reconciliation_runs' => ['A comparison with one Odoo account.', 'tests/Feature/Reporting/V3ReportFamiliesTest.php::a_reconciliation_report_shows_only_the_companies_in_scope'],
         'reconciliation_checks' => ['One figure of that comparison, filtered to the companies in scope.', 'tests/Feature/Reporting/V3ReportFamiliesTest.php::a_reconciliation_report_shows_only_the_companies_in_scope'],
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 
@@ -26,7 +27,7 @@ use App\Domain\Quality\QualityScope;
  * company behind it. A branch resolving while its parent does not is how a customer total splits
  * into several, which is worse than one name being blank.
  */
-final class UnresolvedCustomerRelationships extends MirrorCheck
+final class UnresolvedCustomerRelationships extends MirrorCheck implements KeptForItsAccount
 {
     public function key(): string
     {

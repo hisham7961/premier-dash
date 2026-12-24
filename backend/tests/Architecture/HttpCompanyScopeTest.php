@@ -230,6 +230,10 @@ final class HttpCompanyScopeTest extends TestCase
             // Carries an audit of the past over the companies it was asked about by somebody who held them
             // all. `LegalAuditController` withholds its figures from whoever may not see them.
             'Jobs/CarryLegalAudit.php',
+            // Works out what the checks of the mirror find in one set of companies of one account. It is
+            // given only to whoever holds exactly that set, and `QualityCenter` asks the permission of each
+            // check of whoever reads.
+            'Jobs/WorkOutQualityFindings.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');
