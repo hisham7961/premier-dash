@@ -17,6 +17,8 @@ const Map<String, String> partsEn = {
   'strategy.parts.standing.estimated': 'Estimated',
   'strategy.parts.standing.unknown': 'Not known',
   'strategy.parts.standing.conflicting': 'Sources disagree',
+  'strategy.parts.rest.says': '{shown} of {total} are listed here.',
+  'strategy.parts.rest.next': 'Show the next ones',
   'strategy.parts.missing.title': 'This is not here',
   'strategy.parts.missing.body':
       'It was removed, or it belongs to another company. Go back to the list.',
@@ -192,6 +194,8 @@ const Map<String, String> partsAr = {
   'strategy.parts.standing.estimated': 'تقديري',
   'strategy.parts.standing.unknown': 'غير معروف',
   'strategy.parts.standing.conflicting': 'المصادر مختلفة',
+  'strategy.parts.rest.says': 'المعروض هنا {shown} من أصل {total}.',
+  'strategy.parts.rest.next': 'عرض ما يليها',
   'strategy.parts.missing.title': 'هذا غير موجود',
   'strategy.parts.missing.body': 'حُذف أو يخص شركة أخرى. ارجع إلى القائمة.',
   'strategy.parts.decision.reason': 'السبب',

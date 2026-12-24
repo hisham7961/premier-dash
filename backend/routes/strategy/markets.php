@@ -37,6 +37,7 @@ return [
                 Route::get('facts/{fact}/evidence', [MarketFactController::class, 'evidence'])->name('facts.evidence');
                 Route::get('series', [MarketFactController::class, 'series'])->name('series');
                 Route::get('offers', [MarketFitController::class, 'offers'])->name('offers');
+                Route::get('stock', [MarketFitController::class, 'stock'])->name('stock');
                 Route::post('margins', [MarketFitController::class, 'margins'])->middleware($prepare)->name('margins');
             });
 

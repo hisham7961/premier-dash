@@ -9,6 +9,7 @@ import DataTable from '../../DataTable.vue';
 import FactList from '../../legal/FactList.vue';
 import FigureValue from '../../FigureValue.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
+import OfferStock from './OfferStock.vue';
 import SaidLines from '../SaidLines.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -36,6 +37,9 @@ const offers = useStrategyResource((ask) => ask(`/markets/${props.market}/offers
 const dialog = useDialog();
 /** What came of a price that was tried, by the key of the offer. */
 const tried = ref({});
+/** The offers whose stock was asked for. */
+const stocks = ref([]);
+const turnStock = (key) => { stocks.value = stocks.value.includes(key) ? stocks.value.filter((one) => one !== key) : [...stocks.value, key]; };
 
 const count = (value) => formatNumber(value, { locale: locale.value });
 const names = (list) => (list?.length > 0 ? formatList(list.map(asWritten), locale.value) : null);
@@ -78,10 +82,12 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
         <header>
           <h3><bdi>{{ row.name }}</bdi></h3>
           <StatusChip v-if="row.stands" tone="info" :label="labelOf(row.stands, locale)" />
-          <UiButton v-if="mayTry" size="sm" class="offer__try" :aria-label="`${word('try')}: ${row.name}`" @click="tryIt(row.one)">{{ word('try') }}</UiButton>
+          <UiButton size="sm" class="offer__acts" :aria-expanded="stocks.includes(row.key)" :aria-label="`${word('stock')}: ${row.name}`" @click="turnStock(row.key)">{{ word('stock') }}</UiButton>
+          <UiButton v-if="mayTry" size="sm" :aria-label="`${word('try')}: ${row.name}`" @click="tryIt(row.one)">{{ word('try') }}</UiButton>
         </header>
         <FactList :facts="row.facts" />
         <SaidLines :said="row.one.open" :title="row.one.open.length > 0 ? word('open') : null" />
+        <OfferStock v-if="stocks.includes(row.key)" :market="market" :offer="row.one.offer" />
         <div v-if="tried[row.key]" class="tried" role="status">
           <h4>{{ word('tried') }}</h4>
           <DataTable :columns="columns" :rows="triedRows(tried[row.key])">
@@ -96,6 +102,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
     </div>
     <div class="room">
       <h3>{{ word('room') }}</h3>
+      <p v-if="capacity.length > 0">{{ word('roomOf') }}</p>
       <p v-for="line in capacity" :key="line"><bdi>{{ line }}</bdi></p>
       <SaidLines v-if="capacity.length === 0" :said="offers.data.value?.meta.capacity_is_open" />
     </div>
@@ -109,7 +116,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 .offer:first-child { padding-block-start: 0; }
 .offer header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .offer h3, .room h3 { margin: 0; font-size: 16px; font-weight: 600; }
-.offer__try { margin-inline-start: auto; }
+.offer__acts { margin-inline-start: auto; }
 .tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px; background: var(--surface-sunken); border-radius: var(--radius-sm); }
 .tried h4 { margin: 0; font-size: 14px; font-weight: 600; }
 .tried p, .room p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }

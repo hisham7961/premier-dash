@@ -142,6 +142,25 @@ test('a price that was tried shows what is left, and says that it is not kept', 
     assert.ok(page.text().includes('This was only tried and is not kept.'));
 });
 
+test('what could be sold elsewhere is a range with what it supposes, and what is not known says why', async () => {
+    const page = await open('markets/3', { answers: { '/markets/3/stock': fixture('markets-one-stock') } });
+    assert.equal(asked(page, '/markets/3/stock').length, 0, 'the warehouse is looked into when somebody asks');
+    await page.click('Look into the warehouse: Rose cream');
+    const text = page.text();
+    for (const words of ['Could be sold elsewhere', '350', '430', 'What this supposes', 'Home takes 100 Units', 'The purchase orders of this company have not been read from Odoo yet.', 'In the words of the company profile.']) assert.ok(text.includes(words), words);
+});
+
+test('the stock of an offer says which source was not read lately, and how many of its products were looked at', async () => {
+    const [one] = fixture('markets-one-stock').data;
+    const [book] = one.books;
+    const sources = book.sources.map((source) => (source.source === 'sales_lines' ? { ...source, is_old: true, read_at: '2027-02-15T06:00:00+00:00' } : source));
+    const page = await open('markets/3', { answers: { '/markets/3/stock': { data: [{ ...one, looked_at: 100, in_all: 105, books: [{ ...book, sources }] }] } } });
+    await page.click('Look into the warehouse: Rose cream');
+    const text = page.text();
+    for (const words of ['Stock: read from Odoo on', 'Sales orders: last read on', 'not lately', '100 of the 105 products']) assert.ok(text.includes(words), words);
+    assert.ok(!text.includes('Purchase orders: '), 'what was never read has no day');
+});
+
 test('a paper says first what is in its way, cannot be made ready with that, and an earlier version stays as it was', async () => {
     const page = await open('expansion/1', { answers: { 'POST /market-entries/1/tasks': fixture('market-entries-one'), 'POST /market-entries/1/decision': fixture('market-entries-one') } });
     const text = page.text();

@@ -57,7 +57,7 @@ final readonly class StrategyWriter
 
     public function write(ToWord $asked, Errand $errand, User $reader, string $language): ?Words
     {
-        $lines = array_values(array_filter(array_map(static fn (mixed $one): string => self::inWords($one, $language), $asked->sentences), static fn (string $one): bool => trim($one) !== ''));
+        $lines = $asked->inWords($language);
         $facts = implode("\n", array_map(static fn (string $one): string => '- '.str_replace("\n", ' ', $one), array_filter($lines, static fn (string $one): bool => Quoted::scan($one) === [])));
 
         if ($facts === '' || mb_strlen($facts) > self::MOST_LETTERS || ! AiGateway::enabled()) {
@@ -150,15 +150,5 @@ final readonly class StrategyWriter
         preg_match_all('/\d+(?:[.,]\d+)*/', $plain, $found);
 
         return array_values(array_unique(array_map(static fn (string $one): string => str_replace(',', '', $one), $found[0])));
-    }
-
-    private static function inWords(mixed $one, string $language): string
-    {
-        return match (true) {
-            $one instanceof Said => $one->in($language),
-            is_array($one) && isset($one['key']) => Said::fromKept($one)->in($language),
-            is_array($one) => (string) ($one[$language] ?? $one['en'] ?? ''),
-            default => (string) $one,
-        };
     }
 }

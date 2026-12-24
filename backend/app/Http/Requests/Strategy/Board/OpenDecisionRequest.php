@@ -26,6 +26,8 @@ final class OpenDecisionRequest extends FormRequest
             'severity' => ['sometimes', Rule::in(Severity::ALL)],
             'decide_by' => ['sometimes', 'nullable', 'string', 'date_format:Y-m-d'],
             'holder_id' => ['sometimes', 'integer', 'min:1'],
+            // The conversation it was offered in, where it came from one. Only the asker's own is taken.
+            'conversation_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             ...ContentOfADecision::rules(),
             'question' => ['required', 'string', 'max:300'],
         ];

@@ -278,6 +278,13 @@ return [
         'answer_deadline_seconds' => (int) env('AI_ANSWER_DEADLINE_SECONDS', 90),
 
         /*
+         * How long a question waits inside its request for the answer to the one before it in the same
+         * conversation. Together with its own answer it has to end before nginx does. Past that it is refused
+         * without having been asked, and the clients put it again.
+         */
+        'turn_wait_seconds' => (int) env('AI_TURN_WAIT_SECONDS', 20),
+
+        /*
          * The longest answer a model is asked for, in its own tokens: some two thousand words of
          * English and half that of Arabic. Always sent, because the money held for a call is worked
          * out from it, and a call that may write without end cannot be held for. An answer that

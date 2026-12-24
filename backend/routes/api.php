@@ -52,6 +52,7 @@ use App\Http\Controllers\Api\V1\Consolidation\PaperController as ConsolidationPa
 use App\Http\Controllers\Api\V1\Consolidation\PolicyController as ConsolidationPolicyController;
 use App\Http\Controllers\Api\V1\Consolidation\ReportController as ConsolidationReportController;
 use App\Http\Controllers\Api\V1\Consolidation\StructureController as ConsolidationStructureController;
+use App\Http\Controllers\Api\V1\ConversationsKeptController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardBuilderController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -839,6 +840,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::post('gateway/probe', [AiAdminController::class, 'probeGateway'])->name('gateway.probe');
                 Route::post('gateway/discover', [AiAdminController::class, 'discoverModels'])->name('gateway.discover');
                 Route::put('privacy', [AiAdminController::class, 'savePrivacy'])->name('privacy.save');
+                // How long conversations are kept. What a period would take is asked before it is set.
+                Route::get('conversations-kept', [ConversationsKeptController::class, 'show'])->name('conversations_kept');
+                Route::get('conversations-kept/outlook', [ConversationsKeptController::class, 'outlook'])->name('conversations_kept.outlook');
+                Route::put('conversations-kept', [ConversationsKeptController::class, 'save'])->middleware('reauth')->name('conversations_kept.save');
                 Route::post('providers', [AiAdminController::class, 'saveProvider'])->name('providers.store');
                 Route::put('providers/{provider}', [AiAdminController::class, 'saveProvider'])->name('providers.update');
                 Route::put('models/{model}', [AiAdminController::class, 'saveModel'])->name('models.update');

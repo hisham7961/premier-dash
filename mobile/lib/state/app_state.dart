@@ -16,6 +16,7 @@ import '../core/env.dart';
 import '../core/secure_store.dart';
 import '../platform/fault_reporter.dart';
 import '../data/downloads.dart';
+import '../data/open_questions.dart';
 import '../data/repositories.dart';
 import '../l10n/strings.dart';
 import '../models/records.dart';
@@ -208,6 +209,9 @@ class AuthController extends ChangeNotifier {
   RecordsRepository get records => RecordsRepository(api);
   IntelligenceRepository get intelligence => IntelligenceRepository(api);
   AssistantRepository get assistant => AssistantRepository(api);
+
+  /// What was asked of it and not yet seen answered. It goes with the session.
+  final openQuestions = OpenQuestions();
   NotificationsRepository get notifications => NotificationsRepository(api);
   ExportsRepository get exports => ExportsRepository(api);
   ReportsRepository get reports => ReportsRepository(api);
@@ -814,6 +818,7 @@ class AuthController extends ChangeNotifier {
   /// out, where the device is still the same device.
   Future<void> _endSession({bool forgetDevice = false}) async {
     // Before whatever listens below, which would draw this reader's pages once more.
+    openQuestions.clear();
     user = null;
     // What this business calls things: the words are a fact about what kind of business the
     // signed-out reader's company is, `load()` returns immediately while it reads `ready`,

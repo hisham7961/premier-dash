@@ -34,7 +34,8 @@ const all = computed(() => coverage.data.value?.data ?? null);
 const stands = computed(() => (all.value?.stands ?? []).filter(({ count: n }) => n > 0));
 const followed = computed(() => stands.value.filter(({ code }) => code !== 'suggested').reduce((sum, one) => sum + one.count, 0));
 const fresh = computed(() => stands.value.find(({ code }) => code === 'fresh')?.count ?? 0);
-const lead = computed(() => word('lead', { fresh: count(fresh.value), all: count(followed.value) }));
+/** Nothing that is followed is no share of nothing: it is said, and no count stands for it. */
+const lead = computed(() => word(followed.value === 0 ? 'noneFollowed' : 'lead', { fresh: count(fresh.value), all: count(followed.value) }));
 
 const options = computed(() => [{ value: '', label: t('strategy.look.any') }, ...stands.value.map((one) => ({ value: one.code, label: t('strategy.look.run.each', { what: said(one, locale.value), n: count(one.count) }) }))]);
 const columns = computed(() => [

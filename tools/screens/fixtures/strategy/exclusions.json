@@ -60,5 +60,12 @@
     "ar": "كلمة"
    }
   ]
+ },
+ "meta": {
+  "total": 2,
+  "in_force": 1,
+  "lifted": 1,
+  "current_page": 1,
+  "last_page": 1
  }
 }

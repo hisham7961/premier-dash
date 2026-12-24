@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\QueryEngine;
+use App\Domain\Intelligence\Reorder\KeptOnAShelf;
 use App\Domain\Intelligence\Reorder\ReorderEngine;
 use App\Domain\Intelligence\Reorder\ReorderRecommendation;
 use App\Domain\Support\Figures;
@@ -57,7 +58,8 @@ final class ShelvesAhead extends MonthByMonth
     {
         $sold = $this->members(['revenue', 'qty_ordered'], 'product', $context, $user, self::LOOKED_AT)['members'];
         $rises = $this->growing && $sold !== [] ? $this->rises($sold, $context, $user) : [];
-        $products = $this->growing ? array_keys($rises) : array_keys($sold);
+        // What is sold and never counted, as a service is, has no shelf to run empty.
+        $products = KeptOnAShelf::among(array_map(intval(...), array_keys($this->growing ? $rises : $sold)));
 
         if ($products === []) {
             return [];
@@ -67,7 +69,7 @@ final class ShelvesAhead extends MonthByMonth
         $found = [];
         $unknown = 0;
 
-        foreach ($this->reorder->recommend(array_map(intval(...), $products), $context) as $byProduct) {
+        foreach ($this->reorder->recommend($products, $context) as $byProduct) {
             foreach ($byProduct as $one) {
 
                 if ($one->risk === ReorderRecommendation::NOT_ASSESSABLE && (! $one->demand->available || ! $one->position->free()->isPositive())) {

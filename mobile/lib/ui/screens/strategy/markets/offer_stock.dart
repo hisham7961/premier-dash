@@ -1,0 +1,146 @@
+/// What the warehouse holds of one offer, how long it lasts at home, and how much of it could be sold
+/// elsewhere: a range with everything it supposes beneath it. What nobody knows is said with its reason
+/// and is never nought.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../models/json.dart';
+import '../../../../models/metric.dart';
+import '../../../../models/papers.dart' hide valueText;
+import '../../../widgets/metrics.dart';
+import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart';
+import '../parts/said.dart';
+import '../parts/told.dart' show notesOf;
+import 'market_desk.dart';
+
+/// Looked up once somebody asks: it goes through the books of every company behind the offer.
+class OfferStock extends StatefulWidget {
+  const OfferStock(this.desk, {super.key, required this.market, required this.offer});
+
+  final MarketDesk desk;
+  final int market;
+
+  /// `{key, name, name_ar}`.
+  final Json offer;
+
+  @override
+  State<OfferStock> createState() => _OfferStockState();
+}
+
+class _OfferStockState extends State<OfferStock> {
+  bool _isOpen = false;
+
+  MarketDesk get _desk => widget.desk;
+
+  String _t(String key, [Map<String, Object?>? args]) => _desk.t('stock.$key', args);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          expanded: _isOpen,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _isOpen = !_isOpen),
+            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+            icon: Icon(_isOpen ? Icons.expand_less : Icons.expand_more, size: 20),
+            label: Text(_desk.t('offers.stock')),
+          ),
+        ),
+      ),
+      if (_isOpen)
+        AsyncSection<Json>(
+          rows: 2,
+          load: () => _desk.repository.stock(widget.market, widget.offer['key']),
+          builder: _answer,
+        ),
+    ],
+  );
+
+  Widget _answer(BuildContext context, Json answer) {
+    final books = rowsOf(answer['books']);
+    int many(String key) => (answer[key] as num?)?.toInt() ?? 0;
+    final (looked, all) = (many('looked_at'), many('in_all'));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        if (inLanguage(
+              _desk.strings,
+              mapOf(answer['why'])['detail'],
+              mapOf(answer['why'])['detail_ar'],
+            )
+            case final why?)
+          ProseText(why)
+        else if (looked < all)
+          ProseText(_t('lookedAt', {'looked': _desk.count(looked), 'all': _desk.count(all)})),
+        for (final book in books) ...[
+          for (final one in rowsOf(book['products']))
+            _product(context, one, book, books.length > 1),
+          for (final source in rowsOf(book['sources']))
+            if (source['read_at'] != null) _read(context, source),
+        ],
+      ],
+    );
+  }
+
+  Widget _product(BuildContext context, Json one, Json book, bool isOneOfSeveral) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    final figures = [
+      for (final (label, key) in const [
+        ('elsewhere', 'elsewhere'),
+        ('lasts', 'lasts_days'),
+        ('onHand', 'on_hand'),
+        ('promised', 'promised'),
+        ('onTheWay', 'on_the_way'),
+      ])
+        (_t(label), Metric.from(one[key])),
+    ];
+    final days = [
+      if (one['runs_out_on'] != null) _t('runsOut', {'day': _desk.day(one['runs_out_on'])}),
+      if (one['next_arrives_on'] != null) _t('arrives', {'day': _desk.day(one['next_arrives_on'])}),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        ProseText(
+          [
+            isolated('${one['name']}'),
+            if (one['unit'] case final String unit) isolated('($unit)'),
+          ].join(' '),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        if (isOneOfSeveral) Text(isolated('${book['name']}'), style: small),
+        for (final (label, metric) in figures)
+          FigureRow(
+            start: Text(label, style: small),
+            end: MetricText(metric, kind: MetricKind.count),
+          ),
+        for (final line in days) ProseText(line, style: small),
+        SaidLines(notesOf(_desk.strings, figures), isQuiet: true),
+        SaidLines(one['supposes'], title: _t('supposes')),
+      ],
+    );
+  }
+
+  /// Figures that rest on an old reading are of that day, and it is said louder.
+  Widget _read(BuildContext context, Json source) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    final isOld = source['is_old'] == true;
+
+    return ProseText(
+      _t(isOld ? 'lastReadAt' : 'readAt', {
+        'source': sentenceOf(_desk.strings, source['name']) ?? '',
+        'at': _desk.time(source['read_at']),
+      }),
+      style: isOld ? small?.copyWith(fontWeight: FontWeight.w600) : small,
+    );
+  }
+}

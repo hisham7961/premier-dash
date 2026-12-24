@@ -482,7 +482,11 @@ void main() {
       expect(screen.lines, contains('1 of 4'));
       expect(screen.says('50,610.000'), isTrue);
       expect(screen.lines, contains('Quantity sold +5%'));
-      expect(screen.lines, contains('What a way costs beside this is not known here.'));
+      // A cost is the word of whoever wrote it down, an old one is told as old, and the others are not known.
+      expect(screen.says('Written down by Invented Person'), isTrue);
+      expect(screen.says('is an old one now'), isTrue);
+      expect(screen.says('do not change the order'), isTrue);
+      expect(screen.says('Nobody here knows what a way costs.'), isTrue);
 
       await screen.tap('Choose this way');
       expect(screen.says('It is sent for approval. Nothing begins before the yes.'), isTrue);
@@ -490,6 +494,92 @@ void main() {
       await screen.tap('Choose this way');
       expect(_sent(screen).single.body, {'because': 'Prices are low'});
       expect(screen.lines, contains('It was sent for approval'));
+    });
+
+    testWidgets('are given a cost as the word of whoever writes it down, on its own day', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          'PUT $_at/remedies/3/cost': {'data': <String, dynamic>{}},
+        },
+      );
+      // Only where the server lets it be said: a way that went for its yes keeps the cost it was asked with.
+      expect(screen.lines.where((line) => line == 'Write down the cost'), hasLength(1));
+      expect(screen.lines, isNot(contains('Take the cost back')));
+
+      await screen.tap('Write down the cost');
+      expect(screen.lines, contains('What it costs: Raise selling prices'));
+      await screen.enter('Amount', '٤٥٠٫٥');
+      await screen.tap('How often');
+      await screen.tap('Every month');
+      await screen.tap('What it rests on');
+      await screen.tap('An offer somebody made');
+      await screen.enter('Where it comes from', 'A print shop');
+      await screen.tap('Day of the offer or the assumption');
+      await screen.tap('OK');
+      await screen.tap('Save the cost');
+
+      final body = _of(_sent(screen).single.body);
+      expect(DateTime.tryParse('${body.remove('on')}'), isNotNull);
+      expect(body, {
+        'amount': '450.5',
+        'currency': 'KWD',
+        'every': 'month',
+        'basis': 'quoted',
+        'from': 'A print shop',
+        'holds_until': null,
+      });
+      expect(screen.lines, contains('The cost is written down.'));
+    });
+
+    testWidgets('have a cost that can be changed or taken back while it is open', (tester) async {
+      final cost = {
+        ..._of(_remedies()[1]['cost']),
+        'is_old': false,
+        'left': {'state': 'ok', 'value': '120.000', 'currency': 'KWD', 'decimals': 3},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({
+            'remedies': [
+              {..._remedies()[2], 'cost': cost, 'may_say_cost': true},
+            ],
+          }),
+          'PUT $_at/remedies/3/cost': {'data': <String, dynamic>{}},
+          'DELETE $_at/remedies/3/cost': {'data': <String, dynamic>{}},
+        },
+      );
+      expect(screen.says('450.000'), isTrue);
+      expect(screen.lines, contains('Would be left of the gain:'));
+      expect(screen.says('+120.000'), isTrue);
+      expect(screen.lines, isNot(contains('Old price')));
+
+      await screen.tap('Actions');
+      await screen.tap('Change the cost');
+      await screen.enter('Where it comes from', 'A second offer');
+      await screen.tap('Save the cost');
+      expect(_sent(screen).single.body, {
+        'amount': '450',
+        'currency': 'KWD',
+        'every': 'month',
+        'basis': 'quoted',
+        'from': 'A second offer',
+        'on': '2027-03-02',
+        'holds_until': '2027-04-01',
+      });
+
+      await screen.tap('Actions');
+      await screen.tap('Take the cost back');
+      await screen.tap('Take the cost back');
+      expect(_sent(screen).last.method, 'DELETE');
+      expect(screen.lines, contains('The cost was taken back.'));
     });
 
     testWidgets('say that a figure is withheld, and never that there is none', (tester) async {

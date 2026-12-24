@@ -107,7 +107,7 @@ final readonly class MeetingDesk
             return ['no_such_conversation'];
         }
 
-        $meeting->forceFill(['ai_conversation_id' => $its->id])->save();
+        $meeting->forceFill(['ai_conversation_id' => $its->id, 'conversation_gone_at' => null])->save();
         $this->audit->log('strategy.meeting.held_in', $meeting, [], ['conversation_id' => (int) $its->id], actor: $person);
 
         return [];

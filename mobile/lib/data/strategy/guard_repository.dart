@@ -56,5 +56,10 @@ class GuardRepository {
   Future<void> onRemedy(Object? id, String how, [Json? body]) =>
       _desk.post('guard/remedies/$id/$how', body);
 
+  /// What somebody says a way costs: `{amount, currency, every, basis, from, on, holds_until}`.
+  Future<void> sayCost(Object? way, Json cost) => _desk.put('guard/remedies/$way/cost', cost);
+
+  Future<void> takeCostBack(Object? way) => _desk.delete('guard/remedies/$way/cost');
+
   Future<Json> forecasts() => _data('guard/forecasts');
 }

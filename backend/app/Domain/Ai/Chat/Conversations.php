@@ -149,7 +149,7 @@ final class Conversations
         $reply = $this->record($conversation, [
             'role' => AiMessage::ASSISTANT,
             'content' => $answer->text,
-            'blocks' => $answer->rendered($locale === 'ar'),
+            'blocks' => self::offeredHere($answer->rendered($locale === 'ar'), $conversation),
             'state' => $answer->state,
             /*
              * §30's execution history: which specialist answered, as what, and why.
@@ -215,6 +215,7 @@ final class Conversations
             'legal_entity_ids' => array_values(array_unique([...$conversation->legalEntityIds(), ...$entities])),
             'message_count' => $conversation->messages()->count(),
             'last_message_at' => now(),
+            'waiting_for' => null,
             'locale' => $locale,
             'profile_key' => $profileKey,
         ])->save();
@@ -235,19 +236,39 @@ final class Conversations
     }
 
     /**
+     * A question for the decision board that is offered here takes the number of this conversation with it, so
+     * that the decision can lead back to it.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @return list<array<string, mixed>>
+     */
+    private static function offeredHere(array $blocks, AiConversation $conversation): array
+    {
+        return array_map(static fn (array $block): array => ($block['type'] ?? null) === Block::OFFER && preg_match('~^/strategy/companies/\d+/decisions$~D', (string) ($block['path'] ?? '')) === 1
+            ? [...$block, 'parameters' => [...$block['parameters'], 'conversation_id' => (int) $conversation->id]]
+            : $block, $blocks);
+    }
+
+    /**
      * Start one. The title comes from the first question, not from the model: naming a
      * conversation is not worth a paid call, and a model asked to name it would be given the
      * question again for no reason.
+     *
+     * `$waitingFor` names what its first question is about, until that has an answer. Two that begin with the
+     * same one are one conversation. See `Threads`.
      */
-    public function start(User $user, CompanyContext $companies, string $locale = 'en', ?string $title = null): AiConversation
+    public function start(User $user, CompanyContext $companies, string $locale = 'en', ?string $title = null, ?string $waitingFor = null): AiConversation
     {
-        return AiConversation::query()->create([
-            'user_id' => $user->id,
+        $its = [
             'title' => $title,
             'locale' => $locale,
             'company_ids' => $companies->ids(),
             'connection_ids' => $companies->connectionIds(),
-        ]);
+        ];
+
+        return $waitingFor === null
+            ? AiConversation::query()->create(['user_id' => $user->id, ...$its])
+            : AiConversation::query()->createOrFirst(['user_id' => $user->id, 'waiting_for' => $waitingFor], $its);
     }
 
     /**

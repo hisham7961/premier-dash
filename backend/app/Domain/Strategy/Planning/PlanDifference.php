@@ -28,12 +28,13 @@ final class PlanDifference
     private const MEASURES = ['metric', 'over', 'better', 'unit', 'currency', 'baseline', 'baseline_on'];
 
     /**
-     * @return array{changes: list<array{part: string, key: string|null, name: string|null, how: string, fields: list<array{field: string, was: mixed, now: mixed}>, is_material: bool}>, easier_targets: list<array{key: string, name: string, was: string, now: string}>, measured_otherwise: list<array{key: string, name: string, fields: list<string>}>, is_material: bool, withheld: bool}
+     * @return array{changes: list<array{part: string, key: string|null, name: string|null, how: string, fields: list<array{field: string, was: mixed, now: mixed}>, is_material: bool, counted_in?: array{was: array{unit: string, currency: string|null}|null, now: array{unit: string, currency: string|null}|null}}>, easier_targets: list<array{key: string, name: string, was: string, now: string}>, measured_otherwise: list<array{key: string, name: string, fields: list<string>}>, is_material: bool, withheld: bool}
      */
     public static function between(Knowledge $who, StrategyPlanVersion $was, StrategyPlanVersion $now, User $reader): array
     {
         [$before, $after] = [self::told($was, $reader), self::told($now, $reader)];
         $name = self::namer($who, $before, $after);
+        [$countedBefore, $countedAfter] = [self::countedIn($was, $reader), self::countedIn($now, $reader)];
         $changes = [];
         $frame = array_map($name, self::fields($before['frame'], $after['frame']));
 
@@ -51,6 +52,8 @@ final class PlanDifference
                     $changes[] = [
                         'part' => $part, 'key' => (string) $key, 'name' => ($new ?? $old)['name'] ?? ($new ?? $old)['text'] ?? null, 'how' => $how, 'fields' => $fields,
                         'is_material' => $how === 'changed' ? self::weighs($fields) : in_array($part, ['themes', 'objectives', 'key_results', 'initiatives'], true),
+                        // It may watch another figure now, and what was expected then was counted in what the other one is.
+                        ...($part === 'assumptions' ? ['counted_in' => ['was' => $countedBefore[$key] ?? null, 'now' => $countedAfter[$key] ?? null]] : []),
                     ];
                 }
             }
@@ -109,6 +112,20 @@ final class PlanDifference
                 'milestones' => array_map(static fn (array $stone): string => $stone['on'].' '.$stone['name'], $one->milestones), 'project' => $one->project === null ? null : hash('sha256', (string) json_encode($one->project)),
             ], PlanStanding::showsMoney($reader, $company) ? [] : ['budget' => 1, 'budget_basis' => 1, 'budget_source' => 1, 'project' => 1])),
         ];
+    }
+
+    /**
+     * What the expected value of each assumption is counted in, as its figure was when the line was written.
+     *
+     * @return array<string, array{unit: string, currency: string|null}>
+     */
+    private static function countedIn(StrategyPlanVersion $version, User $reader): array
+    {
+        $watched = array_filter(Needed::for($version->assumptions, $reader, (int) $version->legal_entity_id), static fn (array $one): bool => isset($one['metric']));
+
+        return array_column(array_map(static fn (array $one): array => ['key' => $one['key'], 'in' => [
+            'unit' => MeasuredBy::unit($one['metric']), 'currency' => is_array($one['was']['value'] ?? null) ? $one['was']['value']['currency'] ?? null : null,
+        ]], $watched), 'in', 'key');
     }
 
     /**

@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/open_questions.dart';
 import '../../../core/api_client.dart';
 import '../../../core/voice.dart';
 import '../../../data/workspace_repository.dart';
@@ -260,7 +261,11 @@ class _TalkState extends State<_Talk> with Acts {
   void initState() {
     super.initState();
     _learn();
-    if (widget.conversation case final id?) _goOn(id);
+    if (widget.conversation case final id?) {
+      _goOn(id);
+    } else {
+      _pickUp();
+    }
   }
 
   @override
@@ -322,6 +327,7 @@ class _TalkState extends State<_Talk> with Acts {
         _turns = earlier.messages;
         _opening = null;
       });
+      _pickUp();
       bringIntoView(_asked);
     } on ApiException catch (cause) {
       if (!mounted || mine != _thread) return;
@@ -337,6 +343,8 @@ class _TalkState extends State<_Talk> with Acts {
   }
 
   void _startAgain() {
+    final open = widget.auth.openQuestions;
+    (busy ? open.begunAnother : open.noLongerWaits)(_place);
     _question.clear();
     _clear();
   }
@@ -346,35 +354,62 @@ class _TalkState extends State<_Talk> with Acts {
     final typed = _question.text.trim();
     if (busy || _closed || (intent == null && typed.length < 2)) return;
 
-    final mine = _thread;
     setState(() {
       // One that could not be opened is not gone on with.
       if (_opening != null) _conversation = null;
       _opening = null;
-      _turns = [
-        ..._turns,
-        ChatMessage(
-          id: -1,
-          role: 'user',
-          state: 'answered',
-          content: intent == null ? typed : _offers.labelFor(intent),
-          blocks: const [],
-          sources: const [],
-          pending: true,
-        ),
-      ];
       if (intent == null) _question.clear();
     });
+    final (assistant, conversation) = (widget.auth.assistant, _conversation);
+    final about = askContext(_subject, widget.filters);
+    await _follow(
+      widget.auth.openQuestions.put(
+        _place,
+        said: intent == null ? typed : _offers.labelFor(intent),
+        typed: intent == null,
+        conversation: conversation,
+        send: (apart, waitsFor) => assistant.ask(
+          question: intent == null ? typed : null,
+          intent: intent,
+          context: about,
+          conversation: conversation,
+          apart: apart,
+          waitsFor: waitsFor,
+        ),
+      ),
+    );
+  }
+
+  /// Where what is asked here is kept while nobody is here.
+  String get _place =>
+      OpenQuestions.placeOf(askContext(_subject, widget.filters), widget.filters.companyIds);
+
+  /// What was asked here before somebody left, if its answer was not seen.
+  void _pickUp() {
+    final one = widget.auth.openQuestions.leftAt(_place, _conversation);
+    if (one == null) return;
+    if (_conversation != null && one.arrivedIn == _conversation) {
+      return widget.auth.openQuestions.seen(_place, one);
+    }
+    // The server has the question already, and the answer not yet.
+    if (_turns.isNotEmpty && _turns.last.role == 'user') _turns = [..._turns]..removeLast();
+    unawaited(_follow(one));
+  }
+
+  /// Shows a question that is being answered, and its answer when it comes.
+  Future<void> _follow(OpenQuestion one) async {
+    final (mine, place) = (_thread, _place);
+    setState(() => _turns = [..._turns, one.pending]);
     bringIntoView(_asked);
 
+    int? joined;
     final answered = await act(() async {
-      final reply = await widget.auth.assistant.ask(
-        question: intent == null ? typed : null,
-        intent: intent,
-        context: askContext(_subject, widget.filters),
-        conversation: _conversation,
-      );
-      if (mine != _thread) return;
+      final reply = await one.answer;
+      if (!mounted || mine != _thread) return;
+      if (reply.joined) {
+        joined = reply.conversation.id;
+        return;
+      }
       _conversation = reply.conversation.id;
       // The server's own record of the question carries the subject it read and the words it wrote.
       _turns = [..._turns.where((turn) => !turn.pending), reply.question, reply.message];
@@ -382,12 +417,14 @@ class _TalkState extends State<_Talk> with Acts {
     if (!mounted) return;
     if (answered) widget.answered();
     if (mine != _thread) return;
+    widget.auth.openQuestions.seen(place, one);
 
+    if (joined case final id?) return _goOn(id);
     if (answered) {
       bringIntoView(_asked);
     } else {
       setState(() => _turns = _turns.where((turn) => !turn.pending).toList());
-      if (intent == null) _question.text = typed;
+      if (one.typed) _question.text = one.said;
     }
   }
 

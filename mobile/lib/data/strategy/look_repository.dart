@@ -58,8 +58,9 @@ class LookRepository {
 
   // ─── What is left out ───
 
-  /// `{in_force, lifted, kinds}`.
-  Future<Json> exclusions() => _one('exclusions');
+  /// The whole answer: `{in_force, lifted, kinds}`, a page of them.
+  /// With `total` in the `meta`, and only what the profile leaves out comes on the first page alone.
+  Future<Json> exclusions([int page = 1]) => _desk.read('exclusions', {'page': page});
 
   Future<void> leaveOut(Json said) => _desk.post('exclusions', said);
 
@@ -98,6 +99,11 @@ class LookRepository {
 
   Future<Json> changes(Map<String, String> filters, int page) =>
       _list('watch-changes', filters, page);
+
+  /// Every change of one watched thing, fifty at a time and the latest first.
+  Future<List<Json>> history(int item, int page) async => rowsOf(
+    (await _desk.read('watch-changes', {'item_id': item, 'per_page': 50, 'page': page}))['data'],
+  );
 
   /// What a change rests on, as `{rows, withheld}`.
   Future<Json> evidenceOf(int change) async =>

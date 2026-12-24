@@ -291,6 +291,7 @@ return [
         'strategy_is_off' => 'The strategic center is off for this company, so nothing is approved in it now.',
         'unknown' => 'What this was asked about is not there any more.',
         'center_is_off' => 'The strategic center is off for this company.',
+        'rests_longer_already' => 'The adviser rests longer than that already. A rest is not made shorter: let the adviser go on, which takes your password, then pause it anew until that day.',
         'it_is_stopped' => 'The adviser was stopped. It begins again once a mandate is approved.',
         'it_rests' => 'The adviser is paused or stopped. Let it go on first.',
         'step_does_not_wait' => 'This piece of work is not waiting for an answer any more.',

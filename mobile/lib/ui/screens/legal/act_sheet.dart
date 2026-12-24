@@ -30,7 +30,10 @@ Future<T?> openPage<T>(BuildContext context, Widget page) =>
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 
 void sayDone(BuildContext context, String words) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(words)));
+    // What an act before this one said is over: its words would hold these back for as long as they stand.
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(words)));
 
 Color? toneColor(BuildContext context, Urgency? tone) {
   final colors = PremierColors.of(context);

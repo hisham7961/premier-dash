@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Research\NothingIsRead;
@@ -25,6 +26,7 @@ use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Scoring\ScoreModels;
 use App\Domain\Strategy\Work\KindsOfWork;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -81,6 +83,6 @@ final class StrategyServiceProvider extends ServiceProvider
         }
 
         // Whoever answers it, now or later.
-        $this->app->extend(PutsIntoWords::class, static fn (PutsIntoWords $writer): PutsIntoWords => new FairWords($writer));
+        $this->app->extend(PutsIntoWords::class, static fn (PutsIntoWords $writer, Application $app): PutsIntoWords => new FairWords($writer, $app->make(AuditLogger::class)));
     }
 }

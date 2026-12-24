@@ -50,6 +50,7 @@ function ended() {
       <div class="room__sides">
         <MeetingAnswers :meeting="meeting" :work="work" />
         <div class="room__beside">
+          <p v-if="meeting.conversation_gone_at" class="room__gone">{{ isolateFigures(word('conversationGone', { at: when(meeting.conversation_gone_at) })) }}</p>
           <MeetingTalk :meeting="meeting" />
           <MeetingReports :meeting="meeting" :work="work" @done="read.load()" />
         </div>
@@ -60,6 +61,7 @@ function ended() {
 </template>
 
 <style scoped>
+.room__gone { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .room, .room__beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
 .room__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .room__head > :first-child { flex: 1 1 16rem; }

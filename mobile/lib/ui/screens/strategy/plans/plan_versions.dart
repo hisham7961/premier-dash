@@ -126,14 +126,16 @@ class DifferenceCard extends StatelessWidget {
             : line['measure'],
       };
     }
-    final line = rowsOf(version['assumptions'])
-        .where((assumption) => assumption['key'] == one['key'])
-        .firstOrNull;
+    // An assumption can watch another figure than it did, and the server says what each of the two was
+    // counted in.
+    if (mapOrNull(one['counted_in']) case final counted?) return mapOf(counted[side]);
 
-    // Another figure can have been counted in something else, and nothing here says in what.
-    return line == null || (side == 'was' && changed.containsKey('metric'))
-        ? const {}
-        : countedIn(line);
+    return countedIn(
+      rowsOf(version['assumptions'])
+              .where((assumption) => assumption['key'] == one['key'])
+              .firstOrNull ??
+          const {},
+    );
   }
 
   static String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>

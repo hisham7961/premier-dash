@@ -195,6 +195,7 @@ export default {
         language: 'Language',
         earlier: 'Earlier meetings',
         running: 'Open',
+        conversationGone: 'The conversation this meeting was held in is gone since {at}.',
         ended: 'Ended {at}',
         opened: 'Opened {at}',
         end: 'End the meeting',

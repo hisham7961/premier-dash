@@ -28,8 +28,10 @@ import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
 import UiIcon from '../components/UiIcon.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
+import { isolateFigures } from '../components/figureText.js';
 import { saveResponse } from '../lib/download.js';
-import { formatFacts } from '../lib/format.js';
+import { formatDate, formatFacts } from '../lib/format.js';
+import { begunAnother, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useDictation } from '../composables/useDictation.js';
@@ -45,12 +47,16 @@ const list = ref([]);
 const listFailed = ref(false);
 /** Nobody knows yet whether there is one, which is not the same as there being none. */
 const listComing = ref(true);
+/** How long they are kept: `undefined` until it is known, null where there is no end. */
+const keptDays = ref(undefined);
 const current = ref(null);
 const messages = ref([]);
 const question = ref('');
 const sending = ref(false);
 const loading = ref(true);
 const failed = ref(false);
+/** Deleted since it was listed, by this reader elsewhere or because its days were over. */
+const gone = ref(false);
 const withheld = ref(0);
 const thread = ref(null);
 
@@ -342,9 +348,10 @@ async function loadList() {
     const mine = listsAsked;
 
     try {
-        const { data } = await api.list();
+        const { data, meta } = await api.list();
         if (mine !== listsAsked) return;
         list.value = data ?? [];
+        keptDays.value = meta?.kept_days ?? null;
         listFailed.value = false;
     } catch {
         if (mine !== listsAsked) return;
@@ -355,6 +362,14 @@ async function loadList() {
     listComing.value = false;
 }
 
+/** What a row says of its end: the day, when it is near, or what keeps it beyond that. */
+const SOON_DAYS = 14;
+function endOf(item) {
+    if (!item.goes_on || Date.parse(item.goes_on) - Date.now() > SOON_DAYS * 86400000) return null;
+
+    return item.needed_for ? t(`assistant.kept.neededFor.${item.needed_for}`) : t('assistant.kept.goesOn', { day: formatDate(item.goes_on, locale.value) });
+}
+
 async function open(id) {
     if (!id) return;
     // Whatever was being read aloud belonged to the conversation being left.
@@ -363,7 +378,9 @@ async function open(id) {
     dictation.forget();
     loading.value = true;
     failed.value = false;
+    gone.value = false;
     turnOf += 1;
+    sending.value = false;
     const mine = turnOf;
 
     try {
@@ -376,15 +393,21 @@ async function open(id) {
         // Nothing is carried by opening a conversation: the reader chooses, per question,
         // which of its files they are asking about.
         carried.value = [];
+        pickUp(id);
         await scroll();
-    } catch {
-        if (mine === turnOf) failed.value = true;
+    } catch (error) {
+        if (mine !== turnOf) return;
+        gone.value = error.status === 404;
+        failed.value = !gone.value;
+        // One that is gone does not stay in the list either.
+        if (gone.value) loadList();
     } finally {
         if (mine === turnOf) loading.value = false;
     }
 }
 
 function startNew() {
+    (sending.value ? begunAnother : noLongerWaits)(here());
     leaveConversation();
     question.value = '';
 }
@@ -395,6 +418,7 @@ function leaveConversation() {
     sending.value = false;
     loading.value = false;
     failed.value = false;
+    gone.value = false;
     current.value = null;
     messages.value = [];
     withheld.value = 0;
@@ -409,6 +433,24 @@ async function ask() {
     const asked = question.value.trim();
     if (asked.length < 2 || sending.value) return;
 
+    const place = here();
+    const about = { said: asked, conversation: current.value?.id ?? null };
+    question.value = '';
+    // The transcript has been read and asked, so the caution has done its job.
+    dictation.forget();
+
+    await follow(place, about, put(place, about, {
+        send: api.ask,
+        body: {
+            question: asked,
+            ...(current.value ? { conversation_id: current.value.id } : {}),
+            ...(carried.value.length ? { attachment_ids: carried.value } : {}),
+        },
+    }));
+}
+
+/** Show a question that is being answered, and its answer when it comes. */
+async function follow(place, asked, answer) {
     sending.value = true;
     const mine = turnOf;
 
@@ -416,22 +458,21 @@ async function ask() {
     // so a question that fails to send does not sit on screen looking answered.
     messages.value = [
         ...messages.value,
-        { id: 'pending', role: 'user', state: 'answered', content: asked, blocks: [], sources: [] },
+        { id: 'pending', role: 'user', state: 'answered', content: asked.said, blocks: [], sources: [] },
     ];
-    question.value = '';
-    // The transcript has been read and asked, so the caution has done its job.
-    dictation.forget();
     await scroll();
 
     try {
-        const body = await api.ask({
-            question: asked,
-            ...(current.value ? { conversation_id: current.value.id } : {}),
-            ...(carried.value.length ? { attachment_ids: carried.value } : {}),
-        });
-
+        const body = await answer;
         if (mine !== turnOf) return;
 
+        seen(place, answer);
+        if (body.data.joined) {
+            // It went into a conversation begun before, and what was said in it is not on the page.
+            await Promise.all([open(body.data.conversation.id), loadList()]);
+
+            return;
+        }
         current.value = body.data.conversation;
         /*
          * The server's own record of both halves. The question is not rebuilt from the text
@@ -439,7 +480,7 @@ async function ask() {
          * the subject, where the question came from a record's screen.
          */
         messages.value = [
-            ...messages.value.filter((m) => m.id !== 'pending'),
+            ...messages.value.filter((m) => !['pending', body.data.question.id, body.data.message.id].includes(m.id)),
             body.data.question,
             body.data.message,
         ];
@@ -450,12 +491,26 @@ async function ask() {
         await scroll();
     } catch (error) {
         if (mine !== turnOf) return;
+        seen(place, answer);
         messages.value = messages.value.filter((m) => m.id !== 'pending');
-        question.value = asked;
+        question.value = asked.said;
         ui.toast(reasonOf(error, t('assistant.failed')), 'danger');
     } finally {
         if (mine === turnOf) sending.value = false;
     }
+}
+
+/** Which question of this page is kept while nobody is here: the one asked for these companies. */
+const here = () => placeOf(null, filters.companies);
+
+/** What was asked here before somebody left, if its answer was not seen. */
+function pickUp(id = null) {
+    const place = here();
+    const one = leftAt(place, id);
+    if (!one) return;
+    // The server has the question already, and the answer not yet.
+    if (messages.value.at(-1)?.role === 'user') messages.value = messages.value.slice(0, -1);
+    follow(place, one, one.answer);
 }
 
 async function remove(id) {
@@ -476,12 +531,7 @@ async function remove(id) {
 /** Bring the newest turn into view after it lands. */
 async function scroll() {
     await nextTick();
-
-    const last = thread.value?.lastElementChild;
-
-    if (last instanceof HTMLElement) {
-        last.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }
+    thread.value?.lastElementChild?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
 }
 
 function noteTone(block) {
@@ -503,6 +553,7 @@ async function loadLimits() {
 onMounted(async () => {
     await Promise.all([loadStatus(), loadList(), loadLimits()]);
     loading.value = false;
+    if (!current.value && !sending.value) pickUp();
 });
 
 /*
@@ -512,6 +563,8 @@ onMounted(async () => {
  * listened to when they are not.
  */
 onUnmounted(() => {
+    // An answer that comes now was not seen, and is kept for whoever comes back.
+    turnOf += 1;
     clearTimeout(askingAgain);
     stopSpeaking();
     dictation.cancel();
@@ -540,6 +593,7 @@ watch(() => filters.companies, () => {
                     <UiButton variant="ghost" size="sm" @click="startNew">{{ t('assistant.new') }}</UiButton>
                 </div>
 
+                <p v-if="keptDays !== undefined && list.length" class="rail__empty">{{ keptDays === null ? t('assistant.kept.always') : isolateFigures(tn('assistant.kept.days', keptDays, { n: keptDays })) }}</p>
                 <StateBlock v-if="listFailed" state="error" @retry="loadList" />
                 <p v-else-if="!list.length && !listComing" class="rail__empty">{{ t('assistant.noConversations') }}</p>
 
@@ -571,6 +625,7 @@ watch(() => filters.companies, () => {
                                 }}
                             </span>
                             <span class="rail__item-meta">{{ item.message_count }}</span>
+                            <span v-if="endOf(item)" class="rail__item-end">{{ isolateFigures(endOf(item)) }}</span>
                         </button>
                     </li>
                 </ul>
@@ -584,9 +639,10 @@ watch(() => filters.companies, () => {
                     :body="blockers.join(' ')"
                 />
 
-                <h1 v-if="loading || failed || messages.length > 0" class="sr-only">{{ t('assistant.openerTitle') }}</h1>
+                <h1 v-if="loading || failed || gone || messages.length > 0" class="sr-only">{{ t('assistant.openerTitle') }}</h1>
                 <div ref="thread" class="thread">
                     <StateBlock v-if="loading" state="loading" :rows="3" />
+                    <StateBlock v-else-if="gone" state="empty" :retryable="false" :title="t('assistant.gone')" :body="t('assistant.goneBody')" />
                     <StateBlock v-else-if="failed" state="error" :retryable="true" @retry="open(current?.id)" />
 
                     <div v-else-if="!messages.length" class="opener">
@@ -864,6 +920,7 @@ watch(() => filters.companies, () => {
 .rail__item {
     min-width: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
@@ -890,13 +947,14 @@ watch(() => filters.companies, () => {
 }
 
 .rail__item-title {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.rail__item-end { flex: 1 0 100%; color: var(--text-muted); font-size: 0.75rem; line-height: 1.5; }
 .rail__item-meta {
     color: var(--text-muted);
     font-size: 0.6875rem;

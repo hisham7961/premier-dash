@@ -49,7 +49,7 @@ const terminology = useTerminologyStore();
 terminology.load();
 
 // A figure told elsewhere leads here with its books and its days. Before the first question is asked.
-const follow = ({ query }) => filters.follow(query, auth.companies, auth.can('reports.view_combined'));
+const follow = ({ query }) => filters.follow(query, auth.companies, auth.mayCombine);
 follow(useRoute());
 onBeforeRouteUpdate(follow);
 

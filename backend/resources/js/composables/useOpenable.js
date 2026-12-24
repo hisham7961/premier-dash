@@ -30,7 +30,7 @@ export function useOpenable() {
         const page = moved ? router.resolve(moved) : found;
         if (page.name === 'not-found') return null;
         // A figure of companies this reader cannot bring into view is on no page of theirs.
-        if (page.name === 'finance' && !canFollow(page.query.companies, auth.companies, auth.can('reports.view_combined'))) return null;
+        if (page.name === 'finance' && !canFollow(page.query.companies, auth.companies, auth.mayCombine)) return null;
         if (auth.isFromOutside) return mayFollow(under(page), page) ? address : null;
 
         return IN_NO_TABLE.includes(page.name) || isOffered(auth.pageOf(page.name)) ? address : null;
