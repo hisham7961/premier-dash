@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
-import { decimalsOf, moneyDecimals } from './money.js';
+import { decimalsOf, decimalsOfTick, moneyDecimals } from './money.js';
 
 test('an amount carries its own precision, so a KWD figure keeps its fils', () => {
     // The server writes each amount at its own currency's scale. Reading it back as a
@@ -54,4 +54,9 @@ test('the figure\'s own scale is never the fallback for a record row', () => {
     // be what replaces it.
     assert.equal(decimalsOf('105.000000'), 6);
     assert.equal(moneyDecimals(undefined), 3);
+});
+
+test('the ticks of an axis under ten keep what tells them apart, and those above it stay whole', () => {
+    assert.deepEqual([0, 0.2, 0.25, 1, 1.5, 12, 1500].map(decimalsOfTick), [0, 1, 2, 0, 1, 0, 0]);
+    assert.equal(decimalsOfTick(0.1 + 0.2), 1);
 });

@@ -1,0 +1,905 @@
+{
+    "data": {
+        "id": 1,
+        "party_id": 1,
+        "kind": "product",
+        "kind_label": {
+            "key": "strategy_rivals.item_kinds.product",
+            "text": "Product",
+            "text_ar": "منتج"
+        },
+        "name": "Shampoo Rose, 250ml",
+        "name_ar": "شامبو الورد 250 مل",
+        "brand": "Quay",
+        "category": "Hair care",
+        "identifiers": {
+            "gtin": "6291041500213"
+        },
+        "size": {
+            "kind": "volume",
+            "amount": "250.000000",
+            "said": {
+                "key": "strategy_rivals.measures.volume",
+                "text": "250 ml",
+                "text_ar": "250 مل"
+            }
+        },
+        "pack": 1,
+        "period": null,
+        "features": [
+            "Rose water",
+            "Pump bottle"
+        ],
+        "limits": [],
+        "address": "https://quay-goods.example/shampoo-rose",
+        "first_seen_on": "2026-04-10",
+        "last_seen_on": "2027-06-12",
+        "gone_since": null,
+        "is_by_hand": false,
+        "prices": {
+            "list": {
+                "id": 15,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.900",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.900",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-06-12",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            "offer": {
+                "id": 16,
+                "kind": "offer",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.offer",
+                    "text": "Price of an offer",
+                    "text_ar": "سعر عرض"
+                },
+                "amount": {
+                    "amount": "1.500",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.500",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-06-12",
+                "valid_from": null,
+                "valid_until": "2027-06-30",
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            }
+        },
+        "history": [
+            {
+                "id": 1,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.500",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.500",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-04-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 2,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.530",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.530",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-05-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 3,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.560",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.560",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-06-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 4,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.590",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.590",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-07-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 5,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.620",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.620",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-08-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 6,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.650",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.650",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-09-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 7,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.680",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.680",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-10-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 8,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.710",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.710",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-11-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 9,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.740",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.740",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2026-12-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 10,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.770",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.770",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-01-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 11,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.800",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.800",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-02-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 12,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.830",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.830",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-03-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 13,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.860",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.860",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-04-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 14,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.890",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.890",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-05-10",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 15,
+                "kind": "list",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.list",
+                    "text": "List price",
+                    "text_ar": "السعر المعلن"
+                },
+                "amount": {
+                    "amount": "1.900",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.900",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-06-12",
+                "valid_from": null,
+                "valid_until": null,
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            },
+            {
+                "id": 16,
+                "kind": "offer",
+                "kind_label": {
+                    "key": "strategy_rivals.price_kinds.offer",
+                    "text": "Price of an offer",
+                    "text_ar": "سعر عرض"
+                },
+                "amount": {
+                    "amount": "1.500",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "base": {
+                    "amount": "1.500",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "rate_age_days": 0,
+                "seen_on": "2027-06-12",
+                "valid_from": null,
+                "valid_until": "2027-06-30",
+                "place": "KW",
+                "seller": null,
+                "tax": {
+                    "value": "included",
+                    "label": {
+                        "key": "strategy_rivals.tax.included",
+                        "text": "Tax included",
+                        "text_ar": "شامل الضريبة"
+                    }
+                },
+                "shipping": {
+                    "value": "extra",
+                    "label": {
+                        "key": "strategy_rivals.shipping.extra",
+                        "text": "Delivery costs extra",
+                        "text_ar": "التوصيل برسوم إضافية"
+                    }
+                },
+                "shipping_amount": null,
+                "doubts": [],
+                "is_by_hand": true,
+                "evidence_from_page": false
+            }
+        ],
+        "matches": [
+            {
+                "id": 1,
+                "offer_key": "offer.shampoo",
+                "offer_name": "Rose shampoo 250 ml",
+                "item": {
+                    "id": 1,
+                    "name": "Shampoo Rose, 250ml",
+                    "party_id": 1,
+                    "party": "Quay Goods"
+                },
+                "verdict": {
+                    "value": "exact",
+                    "label": {
+                        "key": "strategy_rivals.verdicts.exact",
+                        "text": "The same",
+                        "text_ar": "مطابق"
+                    }
+                },
+                "state": {
+                    "value": "confirmed",
+                    "label": {
+                        "key": "strategy_rivals.match_states.confirmed",
+                        "text": "Confirmed by a person",
+                        "text_ar": "أكّده شخص"
+                    }
+                },
+                "basis": [
+                    {
+                        "key": "strategy_rivals.match.same_gtin",
+                        "text": "The barcode is the same.",
+                        "text_ar": "الرمز الشريطي نفسه."
+                    }
+                ],
+                "against": [],
+                "confidence": {
+                    "level": "high",
+                    "because": [
+                        {
+                            "key": "strategy_rivals.match.a_person_said",
+                            "text": "A person decided it.",
+                            "text_ar": "قرّره شخص."
+                        }
+                    ]
+                },
+                "look_again": null,
+                "decided_by": "Mariam Example",
+                "decided_at": "2027-06-15T08:00:00+00:00",
+                "decided_because": null
+            }
+        ]
+    }
+}

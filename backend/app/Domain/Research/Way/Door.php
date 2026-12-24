@@ -9,6 +9,7 @@ use App\Domain\Research\Why;
 use App\Domain\Support\AddressRefused;
 use App\Domain\Support\CappedBody;
 use Closure;
+use DateTimeImmutable;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -84,8 +85,10 @@ final class Door
         }
 
         try {
+            $way = WayForResearch::to($address->url);
             $response = Http::withOptions([
-                ...WayForResearch::to($address->url),
+                ...$way,
+                'curl' => ($way['curl'] ?? []) + [CURLOPT_CERTINFO => true],
                 ...$page->options(),
                 'decode_content' => 'gzip, deflate',
             ])
@@ -123,7 +126,21 @@ final class Door
             $hops,
             $body === null ? $page->ceiling : strlen($body),
             self::since($began),
+            certificateUntil: self::certificateOf($response),
         );
+    }
+
+    private static function certificateOf(Response $response): ?DateTimeImmutable
+    {
+        // Such a proxy opens what passes and shows a certificate of its own.
+        if (config('premier.research.egress_by_name')) {
+            return null;
+        }
+
+        $said = $response->handlerStats()['certinfo'][0]['Expire date'] ?? null;
+        $at = is_string($said) ? strtotime($said) : false;
+
+        return $at === false ? null : new DateTimeImmutable('@'.$at);
     }
 
     /** In a word of ours. What a client says can hold a name inside the network or a sign-in to a proxy. */

@@ -1,0 +1,100 @@
+{
+  "data": {
+    "id": 1,
+    "address": "https://bazaar.example.test/rose",
+    "host": "bazaar.example.test",
+    "title": "Rose shampoo 250 ml",
+    "kind": {
+      "value": "shop",
+      "label": {
+        "key": "strategy_presence.mention_kinds.shop",
+        "text": "Shop",
+        "text_ar": "متجر"
+      }
+    },
+    "nature": {
+      "value": "possible_issue",
+      "label": {
+        "key": "strategy_presence.natures.possible_issue",
+        "text": "Possible issue",
+        "text_ar": "مشكلة محتملة"
+      }
+    },
+    "issue": {
+      "value": "price_far_below",
+      "label": {
+        "key": "strategy_presence.issues.price_far_below",
+        "text": "A price far below ours",
+        "text_ar": "سعر أقل بكثير من سعرنا"
+      }
+    },
+    "strength": {
+      "value": "moderate",
+      "label": {
+        "key": "strategy_presence.strengths.moderate",
+        "text": "Some signs",
+        "text_ar": "بعض العلامات"
+      }
+    },
+    "signs": [
+      {
+        "key": "strategy_presence.signs.price_far_below",
+        "text": "It asks 0.900 KWD. Our lowest price is 2.500 KWD.",
+        "text_ar": "تطلب 0.900 KWD. أقل سعر لدينا 2.500 KWD."
+      },
+      {
+        "key": "strategy_presence.signs.same_number",
+        "text": "It is the same article by its trade number.",
+        "text_ar": "هو الصنف نفسه بحسب رقمه التجاري."
+      }
+    ],
+    "next_step": {
+      "key": "strategy_presence.next.price_far_below",
+      "text": "Compare the article, its size and its day, and ask purchasing whether the price is possible.",
+      "text_ar": "قارن الصنف وحجمه ويومه، واسأل المشتريات هل هذا السعر ممكن."
+    },
+    "names": [
+      "offer:1",
+      "brand:1"
+    ],
+    "concerns": [],
+    "rating": null,
+    "price": {
+      "amount": "0.900",
+      "currency": "KWD"
+    },
+    "country": null,
+    "language": "en",
+    "published_on": null,
+    "first_seen_on": "2027-06-14",
+    "last_seen_on": "2027-06-14",
+    "found_by": "person",
+    "added_by": "Noura Invented",
+    "party": null,
+    "state": {
+      "value": "open",
+      "label": {
+        "key": "strategy_presence.mention_states.open",
+        "text": "To look at",
+        "text_ar": "تنتظر النظر"
+      }
+    },
+    "asks_the_law": true,
+    "law_link": null,
+    "decided_by": null,
+    "decided_at": null,
+    "because": null
+  },
+  "meta": {
+    "called": {
+      "brand:1": {
+        "name": "Rosalie",
+        "name_ar": "روزالي"
+      },
+      "offer:1": {
+        "name": "Rose shampoo 250 ml",
+        "name_ar": "شامبو الورد 250 مل"
+      }
+    }
+  }
+}

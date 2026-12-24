@@ -355,6 +355,9 @@ not fit is not made, and says so.
 | Between two requests to one host | 3 seconds | `premier.research.seconds_between`, `RESEARCH_SECONDS_BETWEEN` | The work waits. A robots file or a person can ask for longer, not for less |
 | Waiting for a turn at a host | 10 seconds | `premier.research.longest_wait` | The page is told as paused and is asked for at another time |
 | Pages asked of one host in a day | 300 | `premier.research.pages_a_day`, `RESEARCH_PAGES_A_DAY` | Nothing more is asked of it that day. A person can set another number for a host |
+| Pages of one of our own sites in one round, beside its first | 46 | `SiteWalk::MOST` | Nothing more is read of it that week, and the site says that it was not gone through whole |
+| Looks at single pages of a site | 400 days | `PresenceAtWork::KEPT_DAYS` | Older ones are deleted. What was found and the scores stay |
+| Rows of statistics of a channel in one file | 5,000 | `ChannelController::MOST_ROWS` | The whole file is refused and nothing is written |
 | How long a robots file is believed | 24 hours | `premier.research.robots_hours` | It is asked for again before the next page |
 | Errors in a row before a host rests | 5 | `premier.research.breaker_failures` | It rests, and one request is tried after the rest |
 | The first such rest | 60 minutes | `premier.research.breaker_minutes` | Each further error doubles it, up to a day |

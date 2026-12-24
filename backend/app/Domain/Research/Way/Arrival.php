@@ -22,6 +22,8 @@ final readonly class Arrival
         public int $milliseconds = 0,
         /** Whether nothing of it was still on its way when it was handed over. */
         public bool $isWhole = true,
+        /** Until when the certificate of the site holds, where it was the site that showed one. */
+        public ?\DateTimeImmutable $certificateUntil = null,
     ) {}
 
     public function header(string $name): string

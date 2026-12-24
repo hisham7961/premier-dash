@@ -43,6 +43,9 @@ use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Strategy\Group\GroupDesk as StrategyGroupDesk;
 use App\Domain\Strategy\Group\OptionDesk as GroupOptionDesk;
 use App\Domain\Strategy\Guard\IncidentDesk;
+use App\Domain\Strategy\Presence\Advice\AdviceDesk;
+use App\Domain\Strategy\Presence\Findings;
+use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
@@ -71,6 +74,15 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        AdviceDesk::class => [
+            'strategy.presence_advice.taken', 'strategy.presence_advice.done', 'strategy.presence_advice.dropped',
+        ],
+        Findings::class => [
+            'strategy.presence_finding.set_aside', 'strategy.presence_finding.opened_again', 'strategy.presence_finding.law_linked',
+        ],
+        Mentions::class => [
+            'strategy.mention.open', 'strategy.mention.looked_at', 'strategy.mention.set_aside',
+        ],
         FactController::class => [
             'strategy.profile.fact_stated', 'strategy.profile.fact_confirmed', 'strategy.profile.fact_refused', 'strategy.profile.fact_withdrawn', 'strategy.profile.fact_opened', 'strategy.profile.fact_closed',
         ],

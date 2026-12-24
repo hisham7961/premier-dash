@@ -24,7 +24,7 @@ import * as echarts from 'echarts/core';
 import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import { formatDecimal, formatPercent } from '../lib/money.js';
+import { decimalsOfTick, formatDecimal, formatPercent } from '../lib/money.js';
 import { formatBucket, formatDate, quantityDecimals } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
 import { isAvailable, isEstimate } from '../lib/metric.js';
@@ -328,7 +328,7 @@ function buildOption() {
                 isolate(
                     kindOfMetric.value === 'percent'
                         ? `${value}%`
-                        : formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true }),
+                        : formatDecimal(String(value), { decimals: decimalsOfTick(value), locale: locale.value, compact: true }),
                 ),
         },
     };

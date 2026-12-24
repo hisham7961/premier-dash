@@ -1,0 +1,339 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "party_id": 1,
+            "kind": "plan",
+            "kind_label": {
+                "key": "strategy_rivals.item_kinds.plan",
+                "text": "Plan",
+                "text_ar": "باقة"
+            },
+            "name": "Glow box",
+            "name_ar": null,
+            "brand": null,
+            "category": "Subscriptions",
+            "identifiers": [],
+            "size": null,
+            "pack": null,
+            "period": {
+                "value": "month",
+                "label": {
+                    "key": "strategy_rivals.periods.month",
+                    "text": "Monthly",
+                    "text_ar": "شهري"
+                }
+            },
+            "features": [
+                "Four products",
+                "Free delivery"
+            ],
+            "limits": [
+                "One box a month",
+                "Six months at least"
+            ],
+            "address": null,
+            "first_seen_on": "2027-06-12",
+            "last_seen_on": "2027-06-12",
+            "gone_since": null,
+            "is_by_hand": false,
+            "prices": {
+                "list": {
+                    "id": 19,
+                    "kind": "list",
+                    "kind_label": {
+                        "key": "strategy_rivals.price_kinds.list",
+                        "text": "List price",
+                        "text_ar": "السعر المعلن"
+                    },
+                    "amount": {
+                        "amount": "8.500",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "base": {
+                        "amount": "8.500",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "rate_age_days": 0,
+                    "seen_on": "2027-06-12",
+                    "valid_from": null,
+                    "valid_until": null,
+                    "place": "KW",
+                    "seller": null,
+                    "tax": {
+                        "value": "included",
+                        "label": {
+                            "key": "strategy_rivals.tax.included",
+                            "text": "Tax included",
+                            "text_ar": "شامل الضريبة"
+                        }
+                    },
+                    "shipping": {
+                        "value": "included",
+                        "label": {
+                            "key": "strategy_rivals.shipping.included",
+                            "text": "Delivery included",
+                            "text_ar": "شامل التوصيل"
+                        }
+                    },
+                    "shipping_amount": null,
+                    "doubts": [],
+                    "is_by_hand": true,
+                    "evidence_from_page": false
+                }
+            },
+            "is_beside_ours": true
+        },
+        {
+            "id": 2,
+            "party_id": 1,
+            "kind": "product",
+            "kind_label": {
+                "key": "strategy_rivals.item_kinds.product",
+                "text": "Product",
+                "text_ar": "منتج"
+            },
+            "name": "Night serum 50 ml",
+            "name_ar": null,
+            "brand": "Quay",
+            "category": "Skin care",
+            "identifiers": [],
+            "size": {
+                "kind": "volume",
+                "amount": "50.000000",
+                "said": {
+                    "key": "strategy_rivals.measures.volume",
+                    "text": "50 ml",
+                    "text_ar": "50 مل"
+                }
+            },
+            "pack": 1,
+            "period": null,
+            "features": [
+                "Vitamin C",
+                "Glass bottle"
+            ],
+            "limits": [],
+            "address": null,
+            "first_seen_on": "2027-02-10",
+            "last_seen_on": "2027-06-12",
+            "gone_since": null,
+            "is_by_hand": false,
+            "prices": {
+                "list": {
+                    "id": 18,
+                    "kind": "list",
+                    "kind_label": {
+                        "key": "strategy_rivals.price_kinds.list",
+                        "text": "List price",
+                        "text_ar": "السعر المعلن"
+                    },
+                    "amount": {
+                        "amount": "26.00",
+                        "currency": "USD",
+                        "decimals": 2
+                    },
+                    "base": {
+                        "amount": "8.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "rate_age_days": 11,
+                    "seen_on": "2027-06-12",
+                    "valid_from": null,
+                    "valid_until": null,
+                    "place": "KW",
+                    "seller": null,
+                    "tax": {
+                        "value": "included",
+                        "label": {
+                            "key": "strategy_rivals.tax.included",
+                            "text": "Tax included",
+                            "text_ar": "شامل الضريبة"
+                        }
+                    },
+                    "shipping": {
+                        "value": "extra",
+                        "label": {
+                            "key": "strategy_rivals.shipping.extra",
+                            "text": "Delivery costs extra",
+                            "text_ar": "التوصيل برسوم إضافية"
+                        }
+                    },
+                    "shipping_amount": null,
+                    "doubts": [],
+                    "is_by_hand": true,
+                    "evidence_from_page": false
+                }
+            },
+            "is_beside_ours": true
+        },
+        {
+            "id": 4,
+            "party_id": 1,
+            "kind": "product",
+            "kind_label": {
+                "key": "strategy_rivals.item_kinds.product",
+                "text": "Product",
+                "text_ar": "منتج"
+            },
+            "name": "Scented candle",
+            "name_ar": null,
+            "brand": null,
+            "category": "Home",
+            "identifiers": [],
+            "size": null,
+            "pack": null,
+            "period": null,
+            "features": [],
+            "limits": [],
+            "address": null,
+            "first_seen_on": "2027-06-12",
+            "last_seen_on": "2027-06-12",
+            "gone_since": null,
+            "is_by_hand": false,
+            "prices": [],
+            "is_beside_ours": false
+        },
+        {
+            "id": 1,
+            "party_id": 1,
+            "kind": "product",
+            "kind_label": {
+                "key": "strategy_rivals.item_kinds.product",
+                "text": "Product",
+                "text_ar": "منتج"
+            },
+            "name": "Shampoo Rose, 250ml",
+            "name_ar": "شامبو الورد 250 مل",
+            "brand": "Quay",
+            "category": "Hair care",
+            "identifiers": {
+                "gtin": "6291041500213"
+            },
+            "size": {
+                "kind": "volume",
+                "amount": "250.000000",
+                "said": {
+                    "key": "strategy_rivals.measures.volume",
+                    "text": "250 ml",
+                    "text_ar": "250 مل"
+                }
+            },
+            "pack": 1,
+            "period": null,
+            "features": [
+                "Rose water",
+                "Pump bottle"
+            ],
+            "limits": [],
+            "address": "https://quay-goods.example/shampoo-rose",
+            "first_seen_on": "2026-04-10",
+            "last_seen_on": "2027-06-12",
+            "gone_since": null,
+            "is_by_hand": false,
+            "prices": {
+                "list": {
+                    "id": 15,
+                    "kind": "list",
+                    "kind_label": {
+                        "key": "strategy_rivals.price_kinds.list",
+                        "text": "List price",
+                        "text_ar": "السعر المعلن"
+                    },
+                    "amount": {
+                        "amount": "1.900",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "base": {
+                        "amount": "1.900",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "rate_age_days": 0,
+                    "seen_on": "2027-06-12",
+                    "valid_from": null,
+                    "valid_until": null,
+                    "place": "KW",
+                    "seller": null,
+                    "tax": {
+                        "value": "included",
+                        "label": {
+                            "key": "strategy_rivals.tax.included",
+                            "text": "Tax included",
+                            "text_ar": "شامل الضريبة"
+                        }
+                    },
+                    "shipping": {
+                        "value": "extra",
+                        "label": {
+                            "key": "strategy_rivals.shipping.extra",
+                            "text": "Delivery costs extra",
+                            "text_ar": "التوصيل برسوم إضافية"
+                        }
+                    },
+                    "shipping_amount": null,
+                    "doubts": [],
+                    "is_by_hand": true,
+                    "evidence_from_page": false
+                },
+                "offer": {
+                    "id": 16,
+                    "kind": "offer",
+                    "kind_label": {
+                        "key": "strategy_rivals.price_kinds.offer",
+                        "text": "Price of an offer",
+                        "text_ar": "سعر عرض"
+                    },
+                    "amount": {
+                        "amount": "1.500",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "base": {
+                        "amount": "1.500",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "rate_age_days": 0,
+                    "seen_on": "2027-06-12",
+                    "valid_from": null,
+                    "valid_until": "2027-06-30",
+                    "place": "KW",
+                    "seller": null,
+                    "tax": {
+                        "value": "included",
+                        "label": {
+                            "key": "strategy_rivals.tax.included",
+                            "text": "Tax included",
+                            "text_ar": "شامل الضريبة"
+                        }
+                    },
+                    "shipping": {
+                        "value": "extra",
+                        "label": {
+                            "key": "strategy_rivals.shipping.extra",
+                            "text": "Delivery costs extra",
+                            "text_ar": "التوصيل برسوم إضافية"
+                        }
+                    },
+                    "shipping_amount": null,
+                    "doubts": [],
+                    "is_by_hand": true,
+                    "evidence_from_page": false
+                }
+            },
+            "is_beside_ours": true
+        }
+    ],
+    "meta": {
+        "total": 4,
+        "page": 1,
+        "pages": 1,
+        "last_page": 1,
+        "per_page": 50
+    }
+}

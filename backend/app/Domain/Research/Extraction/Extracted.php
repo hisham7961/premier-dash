@@ -45,6 +45,8 @@ final readonly class Extracted
         public bool $isFree = true,
         public bool $isReserved = false,
         public bool $needsAScript = false,
+        /** @var array<string, mixed>|null how the page is made, {@see PageBuild}. Null for what is no page */
+        public ?array $build = null,
     ) {}
 
     /** The same, with one more sign beside it. */
