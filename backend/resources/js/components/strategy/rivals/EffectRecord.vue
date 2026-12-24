@@ -1,0 +1,111 @@
+<script setup>
+/* One change or one outlook in full: what was seen or is expected, on what it rests, what it may come to for us, and what could be done. No price of ours is moved from here. */
+import { computed, ref } from 'vue';
+import CenterRegion from '../CenterRegion.vue';
+import ChartFigure from '../ChartFigure.vue';
+import ConfidenceNote from '../ConfidenceNote.vue';
+import EffectFigures from './EffectFigures.vue';
+import FactList from '../../legal/FactList.vue';
+import ForecastChart from '../../ForecastChart.vue';
+import LawCard from '../LawCard.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import PlainForm from '../../legal/PlainForm.vue';
+import RecordState from '../../legal/RecordState.vue';
+import ResponseChoices from './ResponseChoices.vue';
+import SaidLines from '../SaidLines.vue';
+import StatusChip from '../../StatusChip.vue';
+import WatchOutlook from './WatchOutlook.vue';
+import { countryName } from '../../../lib/countries.js';
+import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
+import { decimalsOf, formatPercent } from '../../../lib/money.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+import { labelOf, NATURE_TONES, WEIGHT_TONES } from '../../../lib/strategy/rivals.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const props = defineProps({
+    /** change | outlook */
+    of: { type: String, required: true },
+    id: { type: String, required: true },
+});
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.rivals.effect.${key}`, values);
+/** What somebody supposes in place of the usual cases. */
+const supposed = ref(null);
+const asked = computed(() => (supposed.value === null ? {} : { 'suppose[0][volume]': '0', 'suppose[1][volume]': supposed.value.volume, 'suppose[1][price]': supposed.value.price ?? '0' }));
+const effect = useStrategyResource((ask) => ask(`/rival-${props.of}s/${props.id}/effect`, asked.value), { also: () => [props.of, props.id, asked.value] });
+const one = computed(() => effect.data.value?.data ?? null);
+const about = computed(() => one.value.about);
+const day = (value) => (value ? formatDate(value, locale.value) : null);
+const count = (value) => formatNumber(value, { locale: locale.value });
+const nature = computed(() => (props.of === 'change' ? about.value.nature : about.value.kind));
+
+const facts = computed(() => (props.of === 'change'
+    ? [{ key: 'seen', label: word('seen'), value: day(about.value.seen_on) }, { key: 'before', label: word('before'), value: day(about.value.was_seen_on) }]
+    : [
+        { key: 'expected', label: word('expected'), value: about.value.expected_from ? daysOf({ start: about.value.expected_from, end: about.value.expected_to ?? about.value.expected_from }, locale.value) : null, sentence: true },
+        { key: 'worked', label: word('workedOn'), value: day(about.value.worked_on) },
+    ]));
+const forecast = computed(() => {
+    const said = props.of === 'outlook' ? about.value.forecast : null;
+    if (!said) return null;
+    const { method_label: method, sample, horizon, accuracy } = said;
+
+    return {
+        ...said, currency: about.value.basis.currency, decimals: Math.max(2, ...said.points.map(({ value }) => decimalsOf(value))),
+        days: { start: said.history[0]?.bucket ?? said.points[0].bucket, end: said.points.at(-1).bucket },
+        how: [
+            word('method', { method: saidIn(method, locale.value), n: count(sample), ahead: count(horizon) }),
+            accuracy?.mape !== null && accuracy?.mape !== undefined ? word('error', { share: formatPercent(accuracy.mape, { locale: locale.value, decimals: 1 }), n: count(accuracy.buckets_scored) }) : word('noError'),
+            said.points.every(({ lower }) => lower === null) ? word('noRange') : word('range'),
+        ],
+    };
+});
+const suppose = [
+    { key: 'volume', type: 'percent', label: word('suppose.volume'), hint: isolateFigures(word('suppose.volumeHint')), required: true },
+    { key: 'price', type: 'percent', label: word('suppose.price'), hint: word('suppose.priceHint') },
+];
+</script>
+
+<template>
+  <RecordState :resource="effect" :title="word('missing')" :body="word('missingBody')">
+    <template v-if="one">
+      <CenterRegion :title="isolateFigures(sentenceOf(about.said, locale))">
+        <div class="head">
+          <StatusChip :tone="NATURE_TONES[nature.value]" :dot="nature.value === 'to_watch'" :label="labelOf(nature, locale)" />
+          <StatusChip v-if="about.weight" :tone="WEIGHT_TONES[about.weight.value]" :label="labelOf(about.weight, locale)" />
+          <OpenableLink class="way" :to="`/strategy/competitors/${about.party.id}`"><bdi>{{ inLocale(about.party, 'name', locale) }}</bdi></OpenableLink>
+          <OpenableLink v-if="about.item" class="way" :to="`/strategy/competitors/${about.party.id}?tab=items&item=${about.item.id}`"><bdi>{{ about.item.name }}</bdi></OpenableLink>
+        </div>
+        <p class="note">{{ of === 'change' ? word('asSeen') : t(`strategy.rivals.ahead.means.${nature.value}`) }}</p>
+        <FactList :facts="facts" />
+        <SaidLines :said="about.because ?? about.limits" :title="word(of === 'change' ? 'why' : 'limitsOfIt')" />
+        <SaidLines v-if="about.instead" :said="about.instead" :title="word('instead')" />
+        <ConfidenceNote v-if="about.confidence && nature.value !== 'to_watch'" :confidence="about.confidence" />
+        <WatchOutlook v-if="of === 'outlook' && nature.value === 'to_watch'" :outlook="about" />
+        <ChartFigure v-if="forecast" class="chart" :title="word('chart')" :days="forecast.days" :unit="forecast.currency" :method="forecast.how">
+          <ForecastChart :history="forecast.history" :points="forecast.points" :currency="forecast.currency" :currency-decimals="forecast.decimals" :grain="forecast.grain" :label="word('chart')" />
+        </ChartFigure>
+      </CenterRegion>
+
+      <CenterRegion :title="word('title')" :subtitle="word('note')">
+        <NothingYet v-if="effect.data.value.meta.withheld" :text="word('withheld')" />
+        <EffectFigures :effect="one" />
+        <PlainForm v-if="one.accounts.length > 0 || one.subscriptions" class="suppose" :fields="suppose" :action="word('suppose.act')" :send="(body) => { supposed = body; }" />
+      </CenterRegion>
+
+      <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />
+      <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" />
+    </template>
+  </RecordState>
+</template>
+
+<style scoped>
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.way { display: inline-flex; align-items: center; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
+.note { margin: 6px 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.chart, .suppose { margin-block-start: 16px; }
+</style>

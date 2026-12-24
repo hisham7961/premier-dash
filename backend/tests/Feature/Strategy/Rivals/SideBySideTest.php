@@ -42,7 +42,7 @@ final class SideBySideTest extends TestCase
         // What it costs for a time is no list price and does not take its place.
         $this->asks($quay, $item, '2027-06-12', '1.500', ['kind' => 'offer', 'valid_until' => '2027-06-30']);
 
-        $cell = $this->say('GET', 'rival-comparisons')->assertOk()->json('data.rows.0.cells.0');
+        $cell = $this->say('GET', 'rival-comparisons')->assertOk()->assertJsonPath('data.rows.0.offer.size.said.text', '250 ml')->json('data.rows.0.cells.0');
         $this->assertSame(['compares', 'exact', 'suggested'], [$cell['state'], $cell['match']['verdict']['value'], $cell['match']['state']['value']]);
         $this->assertSame(['0.800', '0.720', '-10.0'], [$cell['pair']['ours']['amount'], $cell['pair']['theirs']['amount'], $cell['pair']['percent']]);
         $this->assertSame(['list', 'offer'], array_keys($cell['item']['prices']));
@@ -173,5 +173,10 @@ final class SideBySideTest extends TestCase
         $line = $this->say('GET', 'rival-comparisons/series?offers[]=offer.shampoo')->assertOk()->assertJsonPath('data.ours_on_basis.amount', '0.800')->json('data.lines.0');
         $this->assertSame(['3.000', '3.600'], array_column(array_column(array_column($line['points'], 'price'), 'amount'), 'amount'));
         $this->assertSame(['0.600', '0.720'], array_column(array_column($line['points'], 'on_basis'), 'amount'));
+
+        // 2.500 for 500 ml, seen most of a year before ours was stated: too far apart to compare, and still a point of their line.
+        $this->asks($quay, $item, '2026-08-01', '2.500');
+        $line = $this->say('GET', 'rival-comparisons/series?offers[]=offer.shampoo')->json('data.lines.0');
+        $this->assertSame(['0.500', '0.600', '0.720'], array_column(array_column($line['points'], 'on_basis'), 'amount'));
     }
 }

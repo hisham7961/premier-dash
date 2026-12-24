@@ -13,6 +13,7 @@ use App\Models\StrategyParty;
 use App\Models\StrategyRivalItem;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /** What every address about competitors begins with: who asks, what the company says of itself, and whom it is about. */
 final readonly class RivalDesk
@@ -45,5 +46,20 @@ final readonly class RivalDesk
         abort_unless($reader instanceof User, 401);
 
         return $reader;
+    }
+
+    /** How many rows a page of a list has, where its reader chose. */
+    public static function size(Request $request, int $usual): int
+    {
+        return (int) ($request->validate(['per_page' => ['sometimes', 'integer', 'min:1', 'max:100']])['per_page'] ?? $usual);
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, *>  $page
+     * @return array{total: int, page: int, pages: int, last_page: int, per_page: int}
+     */
+    public static function pages(LengthAwarePaginator $page): array
+    {
+        return ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage()];
     }
 }

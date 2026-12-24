@@ -8,6 +8,7 @@ use App\Domain\Intelligence\Comparable\PricePair;
 use App\Domain\Intelligence\Comparable\StatedPrice;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Rivals\Comparison;
 use App\Domain\Strategy\Rivals\OurOffer;
 use App\Domain\Strategy\Rivals\SightingKinds;
 use App\Domain\Strategy\Said;
@@ -122,7 +123,8 @@ final class RivalAnswer
     /** @return array<string, mixed> */
     public static function offer(OurOffer $offer): array
     {
-        return ['key' => $offer->key, 'name' => $offer->name, 'name_ar' => $offer->nameAr, 'kind' => $offer->kind, 'brand' => $offer->brand, 'category' => $offer->category, 'period' => $offer->period, 'features' => $offer->features, 'limits' => $offer->limits, 'price' => self::stated($offer->price)];
+        return ['key' => $offer->key, 'name' => $offer->name, 'name_ar' => $offer->nameAr, 'kind' => $offer->kind, 'brand' => $offer->brand, 'category' => $offer->category, 'size' => $offer->measure === null ? null : ['kind' => $offer->measure->kind, 'amount' => $offer->measure->amount, 'said' => Comparison::sized($offer->measure)],
+            'period' => $offer->period, 'features' => $offer->features, 'limits' => $offer->limits, 'price' => self::stated($offer->price)];
     }
 
     /** @return array<string, mixed>|null */
@@ -190,6 +192,18 @@ final class RivalAnswer
         return [...$effect, 'position' => $position === null ? null : ['now' => self::pair($position['now']), 'after' => self::pair($position['after']), 'why_none' => $position['why_none']]];
     }
 
+    /** The effect as it was worked out on that day, in the shape of one of today. @param  array<string, mixed>|null  $effect @return array<string, mixed>|null */
+    private static function keptEffect(?array $effect): ?array
+    {
+        foreach (['now', 'after'] as $when) {
+            if (is_string($basis = $effect['position'][$when]['basis'] ?? null)) {
+                $effect['position'][$when]['basis'] = ['value' => $basis, 'label' => Said::of('strategy_rivals.bases.'.$basis)];
+            }
+        }
+
+        return $effect;
+    }
+
     /** @return array<string, mixed> */
     public static function response(StrategyRivalResponse $one, bool $isWhole = false): array
     {
@@ -199,7 +213,7 @@ final class RivalAnswer
             'chosen' => ['value' => $one->chosen, 'label' => Said::of("strategy_rivals.responses.{$one->chosen}.title")], 'because' => $one->because, 'success' => $one->success, 'metric' => $one->metric, 'review_on' => $one->review_on->toDateString(),
             'state' => ['value' => $one->state, 'label' => Said::of('strategy_rivals.response_states.'.$one->state)], 'chosen_by' => $one->chosenBy?->name, 'chosen_at' => $one->created_at->toIso8601String(),
             'carried_out_on' => $one->carried_out_on?->toDateString(), 'carried_out_by' => $one->carriedOutBy?->name, 'carried_out_note' => $one->carried_out_note, 'looked_at_on' => $one->looked_at_on?->toDateString(), 'looked_at_by' => $one->lookedAtBy?->name,
-            'outcome' => $one->outcome, 'lesson' => $one->lesson, ...$isWhole ? ['effect' => $one->effect] : [],
+            'outcome' => $one->outcome, 'lesson' => $one->lesson, ...$isWhole ? ['effect' => self::keptEffect($one->effect)] : [],
         ];
     }
 

@@ -62,14 +62,14 @@ final class RivalRecordController extends Controller
             // What is on offer at the moment: on the last day a price of it was seen.
             ->when($request->boolean('offers'), static fn (Builder $some): Builder => $some->whereHas('prices', static fn (Builder $price): Builder => $price->where('kind', StrategyRivalPrice::OFFER)
                 ->ofTheLastDay()))
-            ->orderBy('name')->orderBy('id')->paginate(50);
+            ->orderBy('name')->orderBy('id')->paginate(RivalDesk::size($request, 50));
         $ids = array_map(static fn (StrategyRivalItem $one): int => (int) $one->id, $page->items());
         $latest = Comparison::latest($ids);
         $beside = ItemMatches::besideOurs($ids);
 
         return response()->json([
             'data' => array_map(static fn (StrategyRivalItem $one): array => [...RivalAnswer::item($one, $latest[(int) $one->id] ?? []), 'is_beside_ours' => isset($beside[(int) $one->id])], $page->items()),
-            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()],
+            'meta' => RivalDesk::pages($page),
         ]);
     }
 
@@ -92,9 +92,9 @@ final class RivalRecordController extends Controller
         $page = StrategyRivalSighting::query()->with('item')->where('strategy_party_id', $this->desk->party($party)->id)
             ->when(isset($asked['dimension']), static fn (Builder $some): Builder => $some->where('dimension', $asked['dimension']))
             ->when(! $request->boolean('gone'), static fn (Builder $some): Builder => $some->whereNull('gone_since'))
-            ->orderByDesc('last_seen_on')->orderByDesc('id')->paginate(50);
+            ->orderByDesc('last_seen_on')->orderByDesc('id')->paginate(RivalDesk::size($request, 50));
 
-        return response()->json(['data' => array_map(RivalAnswer::sighting(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(RivalAnswer::sighting(...), $page->items()), 'meta' => RivalDesk::pages($page)]);
     }
 
     public function evidence(Request $request, LegalEntity $entity, int $party, EvidenceDesk $evidence): JsonResponse

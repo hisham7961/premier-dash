@@ -132,7 +132,7 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
 
         if ($changes->isNotEmpty()) {
             return BriefPart::of('rivals', $title, $changes->map(static fn (StrategyRivalChange $one): BriefFact => new BriefFact(
-                Said::fromKept($one->said), self::SEVERITY[$one->weight], $one->seen_on->toDateString(), needs: $one->needs, link: RivalLinks::party((int) $one->strategy_party_id).'?tab=changes&change='.$one->id,
+                Said::fromKept($one->said), self::SEVERITY[$one->weight], $one->seen_on->toDateString(), needs: $one->needs, link: RivalLinks::change((int) $one->id),
             ))->values()->all());
         }
 

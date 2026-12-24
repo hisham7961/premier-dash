@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Rivals;
 
+use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Profile\Purpose;
 use App\Domain\Strategy\Rivals\PeerFit;
@@ -24,6 +25,7 @@ use App\Models\StrategyRival;
 use App\Models\StrategyRivalChange;
 use App\Models\StrategyRivalItem;
 use App\Models\StrategyRivalPage;
+use App\Models\StrategyRivalPrice;
 use App\Models\StrategyRivalSighting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -40,11 +42,11 @@ final class RivalController extends Controller
     {
         $asked = $request->validate([
             'state' => ['sometimes', Rule::in(['live', ...StrategyParty::STATES])], 'kind' => ['sometimes', Rule::in([...StrategyRival::KINDS, 'open'])],
-            'words' => ['sometimes', 'string', 'max:100'], 'market' => ['sometimes', 'regex:/^[A-Z]{2}$/'],
+            'words' => ['sometimes', 'string', 'max:100'], 'country' => ['sometimes', 'regex:/^[A-Z]{2}$/'],
         ]);
         $state = $asked['state'] ?? 'live';
         $page = ($state === 'live' ? RivalBook::followed() : RivalBook::all()->where('state', $state))
-            ->when(isset($asked['market']), static fn (Builder $some): Builder => $some->whereJsonContains('markets', $asked['market']))
+            ->when(isset($asked['country']), static fn (Builder $some): Builder => $some->whereJsonContains('markets', $asked['country']))
             ->when(isset($asked['words']), static fn (Builder $some): Builder => $some->where(static function (Builder $any) use ($asked): void {
                 $like = '%'.addcslashes($asked['words'], '%_\\').'%';
                 $any->where('name', 'ilike', $like)->orWhere('name_ar', 'ilike', $like)->orWhere('domain', 'ilike', $like);
@@ -53,7 +55,7 @@ final class RivalController extends Controller
                 $of = StrategyRival::query()->whereRaw('coalesce(said_kind, worked_kind) = ?', [$asked['kind']])->select('strategy_party_id');
                 $asked['kind'] === 'open' ? $some->whereNotIn('id', StrategyRival::query()->whereRaw('coalesce(said_kind, worked_kind) is not null')->select('strategy_party_id')) : $some->whereIn('id', $of);
             })
-            ->orderByRaw("case state when 'confirmed' then 0 when 'suggested' then 1 else 2 end")->orderBy('name')->orderBy('id')->paginate(25);
+            ->orderByRaw("case state when 'confirmed' then 0 when 'suggested' then 1 else 2 end")->orderBy('name')->orderBy('id')->paginate(RivalDesk::size($request, 25));
         $ids = array_map(static fn (StrategyParty $one): int => (int) $one->id, $page->items());
         $rivals = StrategyRival::query()->with(['saidBy', 'score'])->whereIn('strategy_party_id', $ids)->get()->keyBy('strategy_party_id');
         $count = static fn (Builder $of): array => $of->whereIn('strategy_party_id', $ids)->groupBy('strategy_party_id')->selectRaw('strategy_party_id, count(*) as many')->pluck('many', 'strategy_party_id')->all();
@@ -66,10 +68,10 @@ final class RivalController extends Controller
         return response()->json([
             'data' => array_map(static fn (StrategyParty $one): array => [
                 ...RivalAnswer::party($one, $rivals[$one->id] ?? null), 'fit' => self::fit($rivals[$one->id] ?? null), 'items' => (int) ($items[$one->id] ?? 0), 'material_changes' => (int) ($changes[$one->id] ?? 0),
-                'pages' => (int) ($read[$one->id]->pages ?? 0), 'pages_not_read' => (int) ($read[$one->id]->not_read ?? 0), 'last_read_at' => self::moment($read[$one->id]->last ?? null), 'our_company' => $ours[$one->id] ?? null,
+                'pages' => (int) ($read[$one->id]->pages ?? 0), 'pages_not_read' => (int) ($read[$one->id]->not_read ?? 0), 'last_read_at' => self::moment($read[$one->id]->last ?? null), 'our_company' => self::company($ours[$one->id] ?? null),
             ], $page->items()),
             'meta' => [
-                'total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'readiness' => $this->desk->knows($entity)->isReadyFor(Purpose::COMPARISON),
+                ...RivalDesk::pages($page), 'readiness' => $this->desk->knows($entity)->isReadyFor(Purpose::COMPARISON),
                 'withheld' => RivalBook::followed()->count() !== RivalBook::followed()->whateverItNeeds()->count(),
             ],
         ]);
@@ -146,14 +148,20 @@ final class RivalController extends Controller
         $rival = StrategyRival::query()->with(['saidBy', 'score'])->where('strategy_party_id', $party->id)->first();
         $seen = StrategyRivalSighting::query()->where('strategy_party_id', $party->id)->whereNull('gone_since')->groupBy('dimension')->selectRaw('dimension, count(*) as many, max(last_seen_on) as last')->toBase()->get()->keyBy('dimension');
         $items = StrategyRivalItem::query()->where('strategy_party_id', $party->id)->whereNull('gone_since');
+        // What they sell and what it costs is counted by their items, and everything else by what was seen of it.
+        $sides = array_filter([
+            ...$seen->all(),
+            SightingKinds::PRODUCT => (clone $items)->toBase()->selectRaw('count(*) as many, max(last_seen_on) as last')->first(),
+            SightingKinds::PRICE => StrategyRivalPrice::query()->whereIn('strategy_rival_item_id', (clone $items)->select('id'))->toBase()->selectRaw('count(distinct strategy_rival_item_id) as many, max(seen_on) as last')->first(),
+        ], static fn (object $one): bool => (int) $one->many > 0);
 
         return [
-            ...RivalAnswer::party($party->refresh(), $rival), 'aliases' => $party->aliases, 'identifiers' => (object) $party->identifiers, 'fit' => self::fit($rival), 'confidence' => $party->confidence,
-            'state_because' => $party->decided_because, 'our_company' => $this->parties->companiesOf(RivalDesk::reader($request), [$party])[$party->id] ?? null,
+            ...RivalAnswer::party($party->refresh(), $rival), 'aliases' => $party->aliases, 'identifiers' => (object) $party->identifiers, 'fit' => self::fit($rival), 'confidence' => Confidence::fromKept($party->confidence),
+            'state_because' => $party->decided_because, 'our_company' => self::company($this->parties->companiesOf(RivalDesk::reader($request), [$party])[$party->id] ?? null),
             'may_be_the_same' => array_map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'domain' => $one->domain], $this->parties->mayBeTheSame($party)),
             'items' => $items->count(), 'dimensions' => array_map(static fn (string $one): array => [
-                'value' => $one, 'label' => Said::of('strategy_rivals.dimensions.'.$one), 'count' => (int) ($seen[$one]->many ?? 0), 'last_seen_on' => $seen[$one]->last ?? null,
-                'why_none' => isset($seen[$one]) ? null : Said::of('strategy_rivals.nothing_seen.'.$one),
+                'value' => $one, 'label' => Said::of('strategy_rivals.dimensions.'.$one), 'count' => (int) ($sides[$one]->many ?? 0), 'last_seen_on' => $sides[$one]->last ?? null,
+                'why_none' => isset($sides[$one]) ? null : Said::of('strategy_rivals.nothing_seen.'.$one),
             ], SightingKinds::DIMENSIONS),
             'pages' => StrategyRivalPage::query()->where('strategy_party_id', $party->id)->where('is_followed', true)->orderByRaw("case kind when 'site' then 0 else 1 end")->orderBy('id')->limit(RivalBook::MOST_PAGES)->get()->map(RivalAnswer::page(...))->all(),
         ];
@@ -164,7 +172,15 @@ final class RivalController extends Controller
     {
         $score = $rival?->score;
 
-        return $score === null ? null : ['value' => $score->value, 'coverage' => $score->coverage, 'parts' => $score->parts, 'model' => PeerFit::MODEL];
+        return $score === null ? null : ['value' => $score->value, 'coverage' => $score->coverage, 'parts' => array_map(static fn (array $part): array => [
+            ...$part, 'label' => Said::of('strategy_rivals.fit.parts.'.$part['key']), 'missing' => $part['missing'] === null ? null : Said::fromKept($part['missing']),
+        ], $score->parts), 'model' => PeerFit::MODEL];
+    }
+
+    /** @return array{id: int, name: string, name_ar: ?string}|null */
+    private static function company(?LegalEntity $company): ?array
+    {
+        return $company === null ? null : ['id' => (int) $company->id, 'name' => $company->name, 'name_ar' => $company->name_ar];
     }
 
     private static function moment(?string $at): ?string

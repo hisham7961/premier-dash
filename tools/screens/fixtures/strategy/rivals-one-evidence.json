@@ -1,0 +1,40 @@
+{
+    "data": {
+        "rows": [
+            {
+                "id": 17,
+                "kind": "statement",
+                "role": "supports",
+                "said": null,
+                "source": {
+                    "text": "Mariam Example",
+                    "text_ar": "Mariam Example"
+                },
+                "quote": "1.500 KWD",
+                "page": null,
+                "address": null,
+                "standing": "owner_stated",
+                "confidence": null,
+                "value": null,
+                "unit": null,
+                "currency": null,
+                "parts": [],
+                "place": null,
+                "happened_from": "2027-06-12",
+                "happened_to": "2027-06-12",
+                "published_on": null,
+                "observed_at": "2027-06-15T08:00:00+00:00",
+                "fresh_until": null,
+                "limitations": [
+                    {
+                        "key": "strategy_rivals.entered_by_a_person",
+                        "text": "Written down by a person and not read from a page.",
+                        "text_ar": "كتبها شخص ولم تُقرأ من صفحة."
+                    }
+                ],
+                "stale": null
+            }
+        ],
+        "withheld": false
+    }
+}

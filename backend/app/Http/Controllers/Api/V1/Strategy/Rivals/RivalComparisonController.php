@@ -79,11 +79,9 @@ final class RivalComparisonController extends Controller
             $lines[] = [
                 'rival_id' => $cell['party_id'], 'item' => $item instanceof StrategyRivalItem ? ['id' => (int) $item->id, 'name' => $item->name] : null, 'why' => $item === null ? $cell['why'] : [],
                 // Each point on the basis both share, where they share one, and as it stood on the page in any case.
-                'points' => $item === null ? [] : array_map(function (StrategyRivalPrice $price) use ($offer, $item, $cell, $row, $who): array {
-                    $pair = $this->comparison->pair($offer, $item, $price, $cell['match']->verdict, $row['currency'], $this->offers->money($who)[1]);
-
-                    return ['price' => RivalAnswer::price($price), 'on_basis' => $pair instanceof PricePair && $pair->compares() ? $pair->theirs : null];
-                }, $this->comparison->history($item, $offer, $since)['points']),
+                'points' => $item === null ? [] : array_map(fn (StrategyRivalPrice $price): array => [
+                    'price' => RivalAnswer::price($price), 'on_basis' => $this->comparison->onTheSharedBasis($offer, $item, $price, $cell['match']->verdict, $row['currency'], $this->offers->money($who)[1]),
+                ], $this->comparison->history($item, $offer, $since)['points']),
                 'basis' => RivalAnswer::pair($cell['pair'] ?? null)['basis'] ?? null,
             ];
         }
@@ -104,9 +102,9 @@ final class RivalComparisonController extends Controller
             ->when(isset($asked['verdict']), static fn (Builder $some): Builder => $some->where('verdict', $asked['verdict']))
             ->when(isset($asked['offer']), static fn (Builder $some): Builder => $some->where('offer_key', $asked['offer']))
             ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->whereHas('item', static fn (Builder $item): Builder => $item->where('strategy_party_id', $asked['rival'])))
-            ->orderByRaw("case state when 'suggested' then 0 else 1 end, case verdict when 'exact' then 0 when 'substitute' then 1 else 2 end")->orderBy('offer_name')->orderBy('id')->paginate(50);
+            ->orderByRaw("case state when 'suggested' then 0 else 1 end, case verdict when 'exact' then 0 when 'substitute' then 1 else 2 end")->orderBy('offer_name')->orderBy('id')->paginate(RivalDesk::size($request, 50));
 
-        return response()->json(['data' => array_map(RivalAnswer::match(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(RivalAnswer::match(...), $page->items()), 'meta' => RivalDesk::pages($page)]);
     }
 
     /** What a person says of an offer of ours and an item of theirs, whether it was suggested or not. */

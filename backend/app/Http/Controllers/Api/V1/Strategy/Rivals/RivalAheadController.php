@@ -43,9 +43,9 @@ final class RivalAheadController extends Controller
             ->when(isset($asked['weight']), static fn (Builder $some): Builder => $some->where('weight', $asked['weight']))
             ->when(isset($asked['from']), static fn (Builder $some): Builder => $some->where('seen_on', '>=', $asked['from']))
             ->when(isset($asked['to']), static fn (Builder $some): Builder => $some->where('seen_on', '<=', $asked['to']))
-            ->orderByDesc('seen_on')->orderByDesc('id')->paginate(50);
+            ->orderByDesc('seen_on')->orderByDesc('id')->paginate(RivalDesk::size($request, 50));
 
-        return response()->json(['data' => array_map(RivalAnswer::change(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(RivalAnswer::change(...), $page->items()), 'meta' => RivalDesk::pages($page)]);
     }
 
     public function outlooks(Request $request, LegalEntity $entity): JsonResponse
@@ -56,9 +56,9 @@ final class RivalAheadController extends Controller
         $page = StrategyRivalOutlook::query()->with(['party', 'item'])->whereHas('party')->where('state', $asked['state'] ?? StrategyRivalOutlook::CURRENT)
             ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', $asked['rival']))
             ->when(isset($asked['kind']), static fn (Builder $some): Builder => $some->where('kind', $asked['kind']))
-            ->orderByRaw("array_position(array['forecast', 'observed_change', 'hypothesis', 'anomaly', 'to_watch']::text[], kind::text)")->orderByDesc('worked_on')->orderBy('id')->paginate(50);
+            ->orderByRaw("array_position(array['forecast', 'observed_change', 'hypothesis', 'anomaly', 'to_watch']::text[], kind::text)")->orderByDesc('worked_on')->orderBy('id')->paginate(RivalDesk::size($request, 50));
 
-        return response()->json(['data' => array_map(RivalAnswer::outlook(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(RivalAnswer::outlook(...), $page->items()), 'meta' => RivalDesk::pages($page)]);
     }
 
     public function effectOfAChange(SupposeRequest $request, LegalEntity $entity, int $change): JsonResponse
@@ -85,9 +85,9 @@ final class RivalAheadController extends Controller
         $asked = $request->validate(['rival' => ['sometimes', 'integer', 'min:1'], 'state' => ['sometimes', Rule::in(StrategyRivalResponse::STATES)]]);
         $page = StrategyRivalResponse::query()->with(['party', 'change', 'outlook', 'chosenBy', 'carriedOutBy', 'lookedAtBy'])->whereHas('party')
             ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->where('strategy_party_id', $asked['rival']))
-            ->when(isset($asked['state']), static fn (Builder $some): Builder => $some->where('state', $asked['state']))->orderByDesc('id')->paginate(25);
+            ->when(isset($asked['state']), static fn (Builder $some): Builder => $some->where('state', $asked['state']))->orderByDesc('id')->paginate(RivalDesk::size($request, 25));
 
-        return response()->json(['data' => array_map(static fn (StrategyRivalResponse $one): array => RivalAnswer::response($one), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'withheld' => $this->withheld()]]);
+        return response()->json(['data' => array_map(static fn (StrategyRivalResponse $one): array => RivalAnswer::response($one), $page->items()), 'meta' => [...RivalDesk::pages($page), 'withheld' => $this->withheld()]]);
     }
 
     public function response(Request $request, LegalEntity $entity, int $response): JsonResponse

@@ -125,6 +125,20 @@ final readonly class Comparison
         return $this->prices->between($offer->price, self::stated($item, $price), $currency, $companyId, isTheSamePack: $verdict === StrategyItemMatch::EXACT && self::hasOurNumber($offer, $item));
     }
 
+    /** What theirs came to on the basis both share, on the day it was seen: for a line over time, which is no comparison with a price of ours of another day. */
+    public function onTheSharedBasis(OurOffer $offer, StrategyRivalItem $item, StrategyRivalPrice $price, string $verdict, ?string $currency, ?int $companyId): ?Money
+    {
+        if ($offer->price === null || $currency === null) {
+            return null;
+        }
+
+        $ours = $offer->price;
+        $thatDay = new StatedPrice($ours->amount, $price->seen_on->toDateString(), $ours->measure, $ours->period, $ours->place, $ours->tax, $ours->shipping, $ours->shippingAmount, $ours->isSure);
+        $pair = $this->prices->between($thatDay, self::stated($item, $price), $currency, $companyId, isTheSamePack: $verdict === StrategyItemMatch::EXACT && self::hasOurNumber($offer, $item));
+
+        return $pair->compares() ? $pair->theirs : null;
+    }
+
     public static function stated(StrategyRivalItem $item, StrategyRivalPrice $price): StatedPrice
     {
         return new StatedPrice(
@@ -252,7 +266,7 @@ final readonly class Comparison
         return $found;
     }
 
-    private static function sized(Measure $measure): Said
+    public static function sized(Measure $measure): Said
     {
         return Said::of('strategy_rivals.measures.'.$measure->kind.($measure->pack > 1 ? '_pack' : ''), ['amount' => $measure->amount, 'pack' => $measure->pack]);
     }

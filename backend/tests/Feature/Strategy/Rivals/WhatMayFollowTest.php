@@ -41,6 +41,10 @@ final class WhatMayFollowTest extends TestCase
         $told = collect($this->say('GET', 'rival-outlooks?rival='.$quay)->assertOk()->json('data'))->keyBy('kind.value');
         $this->assertSame(['forecast', 'hypothesis', 'observed_change'], $told->keys()->sort()->values()->all());
         $this->assertStringContainsString('13 times without lowering it: 32.5%', $told['observed_change']['said']['text']);
+        // A day in a sentence reads as people write it, in both languages.
+        $this->assertStringContainsString('since 10 April 2026', $told['observed_change']['said']['text']);
+        $this->assertStringContainsString('10 أبريل 2026', $told['observed_change']['said']['text_ar']);
+        $this->assertStringContainsString('in August 2027', $told['forecast']['said']['text']);
         $this->assertCount(3, $told['hypothesis']['instead']);
         $this->assertContains('strategy_rivals.ahead.no_intention', array_column($told['hypothesis']['limits'], 'key'));
 

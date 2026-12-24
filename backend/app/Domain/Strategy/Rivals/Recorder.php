@@ -127,12 +127,23 @@ final class Recorder
             'doubts' => $draft->doubts, 'research_observation_id' => $seen?->id,
         ]);
 
+        $this->stoodThere($item);
+
         if ($price->wasRecentlyCreated) {
             $evidence = $this->rest($price, $seen, $draft->amount->toResponseString().' '.$draft->amount->currency);
             $this->sayWhatMoved($item, $price, $before, $evidence);
         }
 
         return $price;
+    }
+
+    /** Whoever sees a price sees the item it belongs to. */
+    private function stoodThere(StrategyRivalItem $item): void
+    {
+        $item->update([
+            'first_seen_on' => min($this->day, $item->first_seen_on->toDateString()), 'last_seen_on' => max($this->day, $item->last_seen_on->toDateString()),
+            'gone_since' => $item->gone_since === null || $this->day >= $item->gone_since->toDateString() ? null : $item->gone_since,
+        ]);
     }
 
     /** After every price of an item was written: an offer that stood there before and no longer does. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy;
 
+use App\Domain\Support\PeriodName;
 use InvalidArgumentException;
 use JsonSerializable;
 
@@ -15,7 +16,8 @@ use JsonSerializable;
  * its language.
  *
  * The key names a line of `lang/<locale>/strategy_<piece>.php`. A value may be `['en' => …, 'ar' => …]`
- * where it reads differently in the two languages, or another sentence.
+ * where it reads differently in the two languages, or another sentence. A day or a month is given as the
+ * records keep it, `2027-06-12` or `2027-06`, and read as people write it.
  */
 final readonly class Said implements JsonSerializable
 {
@@ -39,6 +41,7 @@ final readonly class Said implements JsonSerializable
         $with = array_map(static fn (mixed $value): string => match (true) {
             $value instanceof self => $value->in($locale),
             is_array($value) => (string) ($value[$locale] ?? $value['en'] ?? ''),
+            is_string($value) && preg_match('/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/', $value, $found) === 1 => isset($found[2]) ? PeriodName::day($value, $locale) : PeriodName::month($value.'-01', $locale),
             default => (string) $value,
         }, $this->with);
 

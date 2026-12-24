@@ -113,6 +113,35 @@ final class RivalDoorsTest extends TestCase
     }
 
     #[Test]
+    public function the_directory_is_cut_by_country_and_by_the_size_somebody_chose(): void
+    {
+        $this->named('Quay Goods');
+        $this->named('Dune Care');
+        $this->named('Cape Store', ['markets' => ['AE']]);
+
+        $this->say('GET', 'rivals?country=AE')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Cape Store');
+        $this->say('GET', 'rivals?per_page=2')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta.last_page', 2)->assertJsonPath('meta.per_page', 2);
+        $this->say('GET', 'rivals?per_page=5000')->assertStatus(422);
+    }
+
+    #[Test]
+    public function whoever_sees_a_price_sees_the_item_and_each_side_says_when_it_was_last_seen(): void
+    {
+        $quay = $this->named('Quay Goods');
+        $soap = $this->shows($quay, '2027-04-10', ['name' => 'Rose shampoo 250 ml']);
+        $this->shows($quay, '2027-04-10', ['name' => 'Glow box']);
+        $sides = fn (): array => array_column(array_slice($this->say('GET', "rivals/{$quay}")->assertOk()->json('data.dimensions'), 0, 2), null, 'value');
+
+        $this->assertSame([2, 0], [$sides()['product']['count'], $sides()['price']['count']]);
+        $this->assertNotNull($sides()['price']['why_none']);
+
+        $this->asks($quay, $soap, '2027-06-12', '1.900')->assertCreated();
+
+        $this->assertSame([1, '2027-06-12', null], [$sides()['price']['count'], $sides()['price']['last_seen_on'], $sides()['price']['why_none']]);
+        $this->say('GET', "rivals/{$quay}/items/{$soap}")->assertOk()->assertJsonPath('data.first_seen_on', '2027-04-10')->assertJsonPath('data.last_seen_on', '2027-06-12');
+    }
+
+    #[Test]
     public function a_reading_is_queued_for_a_followed_page_only(): void
     {
         Queue::fake();
