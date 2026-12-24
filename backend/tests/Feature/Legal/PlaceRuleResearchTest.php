@@ -439,6 +439,50 @@ final class PlaceRuleResearchTest extends TestCase
         $this->actingAs($this->userWith([], []))->getJson($address)->assertForbidden();
     }
 
+    #[Test]
+    public function several_approved_rules_on_the_matter_are_named_and_none_is_picked(): void
+    {
+        $approved = $this->activeFilingRules([
+            ['expression' => ['always' => true], 'ruleOverrides' => ['key' => 'vat.standard', 'kind' => 'rate', 'title' => 'The rate that holds'], 'outcome' => ['rate' => '5', 'unit' => 'percent']],
+            ['expression' => ['always' => true], 'ruleOverrides' => ['key' => 'vat.reduced', 'kind' => 'rate', 'title' => 'The reduced rate'], 'outcome' => ['rate' => '0', 'unit' => 'percent']],
+        ]);
+        $line = $this->besideTheLaw();
+
+        self::assertSame(['several', null, []], [$line['says']['code'], $line['approved'], $line['differs']]);
+        self::assertEqualsCanonicalizing(array_map(static fn (LegalRuleVersion $one): int => (int) $one->id, $approved), array_column($line['others'], 'version_id'));
+    }
+
+    #[Test]
+    public function a_rule_approved_for_a_later_day_is_told_with_its_day(): void
+    {
+        $this->travelTo('2026-10-05 09:00:00');
+        [$approved] = $this->activeFilingRules([['expression' => ['always' => true], 'effectiveFrom' => '2027-01-01', 'ruleOverrides' => ['key' => 'vat.standard', 'kind' => 'rate', 'title' => 'The rate that will hold'], 'outcome' => ['rate' => '5', 'unit' => 'percent']]]);
+        $line = $this->besideTheLaw();
+
+        self::assertSame(['later', null], [$line['says']['code'], $line['approved']]);
+        self::assertSame([[(int) $approved->id, '2027-01-01']], array_map(static fn (array $one): array => [$one['version_id'], $one['effective_from']], $line['others']));
+    }
+
+    #[Test]
+    public function that_no_approved_rule_speaks_of_it_is_said_only_where_none_does(): void
+    {
+        $line = $this->besideTheLaw();
+
+        self::assertSame(['new', null, []], [$line['says']['code'], $line['approved'], $line['others']]);
+    }
+
+    /** @return array<string, mixed> one draft of a rate, laid beside what is approved */
+    private function besideTheLaw(): array
+    {
+        $this->heldText(self::RATE);
+        $this->theModelAnswers([self::aRate(['key' => 'vat.on_a_sale'])]);
+        $run = $this->asked();
+        $rows = $this->actingAs($this->asker)->getJson("/api/v1/legal/jurisdictions/{$this->place->id}/rule-research/{$run->id}/comparison")->assertOk()->json('data');
+        self::assertCount(1, $rows);
+
+        return $rows[0];
+    }
+
     private function aSubject(): array
     {
         $packs = app(CountryPackRegistry::class);

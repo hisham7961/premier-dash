@@ -36,7 +36,7 @@ defineExpose({ load: list.resource.load });
 </script>
 
 <template>
-  <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="list.resource">
+  <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="list.resource" :withheld="(answer) => answer.meta.withheld">
     <template v-if="mayEnter" #actions><UiButton size="sm" @click="$emit('enter', list.filters.value.topic || null)">{{ word('enter') }}</UiButton></template>
     <UiField class="topic" :label="word('topic')" for-id="market-topic"><UiSelect id="market-topic" :options="options" :model-value="list.filters.value.topic" @update:model-value="list.set({ topic: $event })" /></UiField>
     <RowList v-if="rows.length > 0" :rows="rows">

@@ -53,6 +53,7 @@ const rows = computed(() => (offers.data.value?.data ?? []).map((one) => ({
             tn('strategy.markets.offers.seen', one.prices.seen, { day: formatDate(one.prices.oldest_on, locale.value) }),
         ], locale.value) : null },
         { key: 'notAdded', label: word('notAdded'), value: one.prices?.not_added > 0 ? word('notAddedSays', { n: count(one.prices.not_added) }) : null, sentence: true },
+        { key: 'assumed', label: word('assumed'), value: one.prices?.assumed > 0 ? word('assumedSays', { n: count(one.prices.assumed) }) : null, sentence: true },
         { key: 'ours', label: word('ours'), sentence: true, value: one.ours ? formatFacts([amount(one.ours.amount, one.ours.currency), one.ours.there && one.ours.currency !== one.prices?.currency ? word('there', { amount: amount(one.ours.there, one.prices.currency) }) : null], locale.value) : null },
         { key: 'both', label: word('both'), value: names(one.channels.both), sentence: true },
         { key: 'notOurs', label: word('notOurs'), value: names(one.channels.not_ours), sentence: true },

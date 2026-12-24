@@ -35,6 +35,16 @@ final class WithReasons
     }
 
     /**
+     * @param  list<array<string, mixed>>  $kept
+     * @param  list<string>  $keys  the names of their sentences
+     * @return list<array<string, mixed>>
+     */
+    public static function only(array $kept, array $keys): array
+    {
+        return array_values(array_filter($kept, static fn (array $one): bool => in_array($one['key'], $keys, true)));
+    }
+
+    /**
      * What a record with these reasons takes: nothing, as soon as one of them can be read without it.
      *
      * @param  list<array<string, mixed>>  ...$lists

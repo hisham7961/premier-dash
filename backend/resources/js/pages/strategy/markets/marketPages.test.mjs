@@ -163,7 +163,7 @@ test('a paper says first what is in its way, cannot be made ready with that, and
     const free = await open('expansion/1', { answers: { '/market-entries/1': { data: { ...paper, holds_back: paper.holds_back.filter((one) => !one.is_in_the_way) } }, 'POST /market-entries/1/decision': { data: paper } } });
     await free.click('Make it ready');
     await free.click('Make it ready');
-    assert.deepEqual(sent(free), [['POST', '/market-entries/1/decision', { decision: 'ready' }]]);
+    assert.deepEqual(sent(free), [['POST', '/market-entries/1/decision', { decision: 'ready', on_version: paper.version }]]);
 });
 
 test('other numbers are worked out beside the paper and forgotten, and a refusal is told in its own words', async () => {
@@ -209,4 +209,26 @@ test('a yes that has run out is not shown as one, a point that takes a paper say
     const [[method, path, answer], [, , decision]] = sent(page);
     assert.deepEqual([method, path, answer.answer], ['PUT', '/partners/1/checks/terms', 'no']);
     assert.deepEqual(decision, { decision: 'exclude', because: 'Works for a rival' });
+});
+
+test('a paper that was called ready says what holds it back now, and the law is told of every market', async () => {
+    const [first, ...others] = fixture('market-entries').data;
+    const said = { text: 'Something in the compliance center blocks it in Oman.', text_ar: 'يوجد في مركز الامتثال ما يمنع ذلك في عُمان.' };
+    const held = { ...first, state: { value: 'ready', label: { text: 'Ready', text_ar: 'جاهزة' } }, in_the_way: [{ what: 'law_blocks_it', said, is_in_the_way: true }] };
+    const page = await open('expansion', { answers: { '/market-entries': { ...fixture('market-entries'), data: [held, ...others] } } });
+    for (const words of ['It was called ready, and is held back now.', said.text]) assert.ok(page.text().includes(words), words);
+    await page.click('Why Salons that buy for their clients stands where it does');
+    assert.ok(page.text().includes('No country is named for this market.'));
+});
+
+test('the order of markets says what is sure and what is assumed, and what is withheld or left out is told', async () => {
+    const page = await open('expansion');
+    for (const words of ['Between 31.8 and 81.8, depending on what is missing', 'The order goes by the points that are sure']) assert.ok(page.text().includes(words), words);
+    await page.click('Why Oman stands where it does');
+    assert.ok(page.text().includes('These parts rest on what somebody assumes: Cost of'));
+
+    const all = fixture('markets');
+    const gone = { ...all.data[0], id: 99, name: 'Yemen', name_ar: 'اليمن', state: { value: 'gone', label: { text: 'Gone', text_ar: 'انتهى' } }, because: [{ text: 'Nothing speaks for it any more.', text_ar: 'لم يعد له سبب.' }] };
+    const list = (await open('markets', { answers: { '/markets': { data: [{ ...all.data[0], left_out: [{ code: 'QA', name: 'Qatar', name_ar: 'قطر' }] }, gone], meta: { ...all.meta, withheld: true } } } })).text();
+    for (const words of ['Part of this is not open to you.', 'The profile leaves out Qatar', 'One suggestion nothing speaks for any more']) assert.ok(list.includes(words), words);
 });

@@ -60,6 +60,9 @@ final class MarketTopic
         'monthly_cost' => ['costs', self::MONEY, -1],
     ];
 
+    /** A price, a cost, a time or a count says nothing until somebody says of what: one of coffee and one of tyres are not alike. */
+    public const SAY_OF_WHAT = ['price_level', 'entry_cost', 'monthly_cost', 'delivery_cost', 'delivery_days', 'competitors_seen'];
+
     /** @return array{0: string, 1: string, 2: int} */
     public static function measure(string $key): array
     {

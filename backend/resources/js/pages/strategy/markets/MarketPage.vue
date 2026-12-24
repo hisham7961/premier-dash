@@ -66,11 +66,13 @@ const facts = computed(() => [
     { key: 'decided', label: t(`strategy.markets.market.${one.value.state.value === 'set_aside' ? 'setAsideBy' : 'followedBy'}`), value: one.value.decided_by ? formatFacts([asWritten(one.value.decided_by), formatDateTime(one.value.decided_at, locale.value)], locale.value) : null, note: one.value.decided_because, sentence: true },
     { key: 'official', label: word('official'), sentence: true, value: one.value.official.state ? formatFacts([labelOf(one.value.official.state, locale.value), one.value.official.at ? formatDateTime(one.value.official.at, locale.value) : null], locale.value) : one.value.kind.value === 'country' ? word('officialNever') : null, note: sentenceOf(one.value.official.reason, locale.value) },
 ]);
+/** What was counted in more than one way is one measure. */
+const measures = computed(() => [...new Map(one.value.numbers.map(({ measure }) => [measure.value, measure])).values()]);
 const parts = computed(() => one.value.parts.map((part) => ({ key: part.id, name: inLocale(part, 'name', locale.value), to: `/strategy/markets/${part.id}`, about: [labelOf(part.kind, locale.value)] })));
 
 const acts = computed(() => (!may.value.follow ? [] : [
     ...(one.value.state.value !== 'followed' ? [{ key: 'followed', label: word('follow'), main: true, said: word('isFollowed') }] : []),
-    ...(one.value.state.value !== 'set_aside' && one.value.relation.value !== 'present' ? [{ key: 'set_aside', label: word('setAside'), title: word('setAsideTitle', { name: name.value }), reason: true, said: word('isSetAside') }] : []),
+    ...(one.value.state.value !== 'set_aside' && !(one.value.kind.value === 'country' && one.value.relation.value === 'present') ? [{ key: 'set_aside', label: word('setAside'), title: word('setAsideTitle', { name: name.value }), reason: true, said: word('isSetAside') }] : []),
     ...(one.value.kind.value === 'country' && one.value.state.value !== 'set_aside' ? [{ key: 'reading', label: word('readOfficial'), said: word('isRead') }] : []),
 ]));
 const act = (key, { reason }) => (key === 'reading' ? center.post(`/markets/${id.value}/reading`, {}) : center.post(`/markets/${id.value}/decision`, { decision: key, ...(reason ? { because: reason } : {}) }));
@@ -90,21 +92,22 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
       <section class="stands">
         <StatusChip :tone="STATE_TONES[one.state.value]" :label="labelOf(one.state, locale)" />
         <StatusChip v-if="one.is_left_out_by_the_profile" tone="warning" :label="t('strategy.markets.list.leftOut')" />
+        <StatusChip v-else-if="one.left_out.length > 0" tone="warning" :label="t('strategy.markets.list.leftOutIn', { places: formatList(one.left_out.map((place) => inLocale(place, 'name', locale)), locale) })" />
         <DecisionBar :acts="acts" :act="act" @done="market.load()" />
         <SaidLines class="stands__why" :said="one.because" :title="word('because')" />
       </section>
 
-      <CenterRegion :title="t('strategy.markets.numbers.title')" :subtitle="t('strategy.markets.numbers.subtitle')">
+      <CenterRegion :title="t('strategy.markets.numbers.title')" :subtitle="t('strategy.markets.numbers.subtitle')" :withheld="one.withheld">
         <template v-if="may.judge" #actions><UiButton size="sm" :disabled="!areReady" @click="enter()">{{ t('strategy.markets.numbers.enter') }}</UiButton></template>
         <MarketNumbers v-if="one.numbers.length > 0" :numbers="one.numbers" :market="one.id" :offer-name="choices.offerName" :may-replace="may.judge" @replace="enter({ fact: $event })" />
         <NothingYet v-else :text="t('strategy.markets.numbers.none')" />
       </CenterRegion>
-      <MarketSeries v-if="one.numbers.length > 0" :market="one.id" :measures="one.numbers.map(({ measure }) => measure)" />
+      <MarketSeries v-if="one.numbers.length > 0" :market="one.id" :measures="measures" />
       <MarketWords ref="words" :market="one.id" :topics="choices.options('topics')" :may-enter="may.judge && areReady" @enter="enter({ topic: $event ?? 'demand' })" @replace="enter({ fact: $event })" />
 
       <div class="beside">
         <CenterRegion :title="word('hasToHold')" :subtitle="word('hasToHoldNote')" :is-empty="() => one.has_to_hold.length === 0" :empty="word('nothingToHold')"><SaidLines :said="one.has_to_hold" /></CenterRegion>
-        <CenterRegion :title="word('law')" :is-empty="() => one.law === null" :empty="word('noLaw')"><LawCard :standing="one.law" /></CenterRegion>
+        <CenterRegion :title="word('law')"><LawCard :standing="one.law" /></CenterRegion>
       </div>
       <MarketOffers :market="one.id" :currency="one.place?.currency ?? null" :forms="forms" :may-try="may.prepare && areReady" />
 

@@ -47,6 +47,15 @@ final readonly class MarketFacts
     /** After so many days a number of a year is worth another look. */
     private const FRESH_FOR = 400;
 
+    /** How much a number may be relied on, the surest first. */
+    private const COUNTED = 0;
+
+    private const ESTIMATED = 1;
+
+    private const SUPPOSED = 2;
+
+    private const TO_COME = 3;
+
     public function __construct(private EvidenceDesk $evidence, private EntityClock $clock, private AuditLogger $audit, private MarketBook $book) {}
 
     /**
@@ -119,15 +128,17 @@ final readonly class MarketFacts
     }
 
     /**
-     * The newest number of each measure of each market. Where two sources say different things of the same year, both
-     * come back, and nobody may choose between them but a person.
+     * The newest number of each thing that was counted in each market. A guess and a number for a year to come stand
+     * only where nobody counted. Where two sources say different things of the same thing in the same year, both come
+     * back, and nobody may choose between them but a person. One source that says something new has corrected itself.
      *
      * @param  list<int>  $marketIds
-     * @return array<int, array<string, Collection<int, StrategyMarketFact>>> market, measure, and one fact or several that disagree
+     * @return array<int, array<string, list<Collection<int, StrategyMarketFact>>>> market, measure, and for each thing counted one fact or several that disagree
      */
-    public function newest(array $marketIds, ?string $offerKey = null): array
+    public function newest(Knowledge $who, array $marketIds, ?string $offerKey = null): array
     {
         $newest = [];
+        $year = $this->clock->today($who->company)->format('Y');
         $all = $this->current()->with('enteredBy')->whereIn('strategy_market_id', $marketIds)->whereNotNull('measure')->whereNotNull('value')
             ->where(static fn (Builder $any): Builder => $any->whereNull('offer_key')->when($offerKey !== null, static fn (Builder $or): Builder => $or->orWhere('offer_key', $offerKey)))
             ->orderBy('id')->get()->groupBy(['strategy_market_id', 'measure']);
@@ -136,19 +147,82 @@ final readonly class MarketFacts
             foreach ($measures as $measure => $facts) {
                 // What was said of the offer itself says more than what was said of the market as a whole.
                 $facts = $offerKey !== null && $facts->contains('offer_key', $offerKey) ? $facts->where('offer_key', $offerKey) : $facts;
-                $last = $facts->max(self::yearOf(...));
-                $newest[(int) $market][$measure] = $facts->filter(static fn (StrategyMarketFact $one): bool => self::yearOf($one) === $last)
-                    ->unique(static fn (StrategyMarketFact $one): string => self::plain($one->value).'|'.self::plain($one->value_to).'|'.$one->currency.'|'.$one->offer_key)->values();
+                $newest[(int) $market][$measure] = $facts->groupBy(self::countedAs(...))->map(static fn (Collection $of): Collection => self::standing($of, $year))->values()->all();
             }
         }
 
         return $newest;
     }
 
+    /** What a number counts, in one spelling: two numbers are laid beside each other only where this is the same. */
+    public static function countedAs(StrategyMarketFact $fact): string
+    {
+        $names = array_map(SameThing::fold(...), $fact->names);
+        sort($names);
+
+        return implode('|', array_filter([SameThing::fold($fact->definition), ...$names, $fact->offer_key]));
+    }
+
+    /** Nobody counted it: somebody supposes it, or it is for a year that has not come. */
+    public static function isAGuess(StrategyMarketFact $fact, string $year): bool
+    {
+        return self::sureness($fact, $year) >= self::SUPPOSED;
+    }
+
+    /**
+     * What there is of each market that this reader may not see: measures and topics by their names, and only where
+     * nothing of the same is open to them.
+     *
+     * @param  list<int>  $marketIds
+     * @return array<int, list<string>>
+     */
+    public function withheld(array $marketIds): array
+    {
+        $of = static fn (Builder $facts): array => $facts->whereIn('strategy_market_id', $marketIds)->toBase()->selectRaw('distinct strategy_market_id as market, coalesce(measure, topic) as what')->get()
+            ->map(static fn (object $one): string => $one->market.'|'.$one->what)->all();
+        $told = [];
+
+        foreach (array_diff($of($this->current()->whateverItNeeds()), $of($this->current())) as $one) {
+            [$market, $what] = explode('|', $one, 2);
+            $told[(int) $market][] = $what;
+        }
+
+        return $told;
+    }
+
     /** The year a fact is about, or the one it was seen in where it says no other. */
     public static function yearOf(StrategyMarketFact $fact): string
     {
         return ($fact->about_to ?? $fact->seen_on)->format('Y');
+    }
+
+    private static function sureness(StrategyMarketFact $fact, string $year): int
+    {
+        return match (true) {
+            self::yearOf($fact) > $year => self::TO_COME,
+            $fact->basis === self::ASSUMED => self::SUPPOSED,
+            $fact->nature === 'estimate' => self::ESTIMATED,
+            default => self::COUNTED,
+        };
+    }
+
+    /**
+     * @param  Collection<int, StrategyMarketFact>  $facts  of one thing in one market
+     * @return Collection<int, StrategyMarketFact>
+     */
+    private static function standing(Collection $facts, string $year): Collection
+    {
+        $surest = $facts->min(static fn (StrategyMarketFact $one): int => self::sureness($one, $year));
+        $facts = $facts->filter(static fn (StrategyMarketFact $one): bool => self::sureness($one, $year) === $surest);
+        $about = $surest === self::TO_COME ? $facts->min(self::yearOf(...)) : $facts->max(self::yearOf(...));
+
+        return $facts->filter(static fn (StrategyMarketFact $one): bool => self::yearOf($one) === $about)
+            ->groupBy(static fn (StrategyMarketFact $one): string => SameThing::fold($one->source_name) ?: 'by '.$one->entered_by)
+            ->flatMap(static function (Collection $ofOne): Collection {
+                $last = $ofOne->max(static fn (StrategyMarketFact $one): string => $one->seen_on->toDateString());
+
+                return $ofOne->filter(static fn (StrategyMarketFact $one): bool => $one->seen_on->toDateString() === $last);
+            })->sortBy('id')->unique(static fn (StrategyMarketFact $one): string => self::plain($one->value).'|'.self::plain($one->value_to).'|'.$one->currency)->values();
     }
 
     /** The digits that were given, without the noughts a column fills up with. */
@@ -176,6 +250,7 @@ final readonly class MarketFacts
             'size_needs_a_definition' => $says['topic'] === MarketTopic::SIZE && ! $has('definition'),
             'size_needs_a_year' => $says['topic'] === MarketTopic::SIZE && ! $has('about_to'),
             'count_needs_how_much_was_looked_at' => ($says['measure'] ?? null) === 'competitors_seen' && ! $has('definition'),
+            'price_needs_what_was_priced' => ($says['measure'] ?? null) === 'price_level' && ! $has('definition') && ! $has('offer_key') && $says['names'] === [],
             'day_to_come' => $says['seen_on'] > $today || (string) ($says['published_on'] ?? '') > $today,
             'source_not_named' => in_array($says['basis'], [self::OBSERVED, self::QUOTED], true) && ! $has('source_name'),
             'needs_a_paper' => $says['basis'] === self::VERIFIED && ! isset($says['evidence_id']),

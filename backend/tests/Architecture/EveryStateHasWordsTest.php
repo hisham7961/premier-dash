@@ -36,7 +36,6 @@ final class EveryStateHasWordsTest extends TestCase
         'books_audit_units.state' => 'Counted in columns with headings of their own. What was not looked at gives its reason in words.',
         'company_mailboxes.state' => 'The list holds the ones authorised, each with who and since when. One withdrawn is not on it.',
         'compliance_record_deadlines.state' => 'A date, or a sentence of `RecordVocabulary::clockWords` that says why there is none.',
-        'compliance_record_readings.outcome' => 'The page says where a reading stands in the words of `PaperReading::STATES`.',
         'jurisdictions.coverage_status' => 'The pages say what `PlaceCoverage` counts. This column is worked out from the packs and shown to nobody.',
         'legal_audit_periods.state' => 'Counted in columns with headings of their own.',
         'legal_audit_remediation_requests.state' => 'It follows its task, and the task is what is shown.',

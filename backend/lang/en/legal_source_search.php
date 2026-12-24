@@ -23,6 +23,8 @@ return [
         'no_model_that_searches' => 'No model that searches the web was allowed to be asked any more.',
         'no_answer' => 'The model did not answer, so nothing was found.',
         'it_did_not_search' => 'The model named pages without returning one it had searched, so none of them was kept. Whoever administers the assistant can check that its provider searches the web for it.',
+        'the_company_does_not_want_it' => 'The company it was asked for no longer wants it looked for or paid for, so nothing was looked for.',
+        'place_switched_off' => 'This place was switched off before its turn came, so nothing was looked for.',
         'cut_off' => 'The work was cut off before anything was written down.',
         'not_allowed_any_more' => 'Whoever asked may no longer ask for this, so nothing was looked for.',
         'paid_research_is_off' => 'Paid research was switched off before its turn came.',

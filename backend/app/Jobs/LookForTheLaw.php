@@ -47,6 +47,6 @@ final class LookForTheLaw implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public function failed(?Throwable $e): void
     {
-        app(Discoveries::class)->wasCutOff($this->walkId);
+        app(Discoveries::class)->wasCutOff($this->walkId, $this->companyId);
     }
 }

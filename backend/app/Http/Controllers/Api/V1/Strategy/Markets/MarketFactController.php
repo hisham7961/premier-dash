@@ -34,16 +34,17 @@ final class MarketFactController extends Controller
         $asked = $request->validate([
             'topic' => ['nullable', Rule::in(MarketTopic::ALL)], 'offer' => ['nullable', 'string', 'max:160'], 'earlier' => ['nullable', 'boolean'], 'in_words' => ['nullable', 'boolean'],
         ]);
-        $page = ($request->boolean('earlier') ? StrategyMarketFact::query() : $this->facts->current())->with(['enteredBy', 'replacedBy'])->where('strategy_market_id', $market)
+        $all = ($request->boolean('earlier') ? StrategyMarketFact::query() : $this->facts->current())->with(['enteredBy', 'replacedBy'])->where('strategy_market_id', $market)
             ->when(isset($asked['topic']), static fn (Builder $query): Builder => $query->where('topic', $asked['topic']))
             ->when(isset($asked['offer']), static fn (Builder $query): Builder => $query->where('offer_key', $asked['offer']))
             // The numbers of a market are answered with the market itself.
-            ->when($request->boolean('in_words'), static fn (Builder $query): Builder => $query->whereNull('measure'))
-            ->orderByDesc('seen_on')->orderByDesc('id')->paginate(50);
+            ->when($request->boolean('in_words'), static fn (Builder $query): Builder => $query->whereNull('measure'));
+        $withheld = $all->clone()->count() !== $all->clone()->whateverItNeeds()->count();
+        $page = $all->orderByDesc('seen_on')->orderByDesc('id')->paginate(50);
 
         return response()->json([
             'data' => array_map(static fn (StrategyMarketFact $one): array => [...MarketAnswer::fact($one), 'replaced_by' => $one->replacedBy === null ? null : (int) $one->replacedBy->id], $page->items()),
-            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()],
+            'meta' => ['withheld' => $withheld, 'total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()],
         ]);
     }
 

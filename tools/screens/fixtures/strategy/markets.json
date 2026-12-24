@@ -72,7 +72,8 @@
             "decided_at": null,
             "decided_because": null,
             "facts": 8,
-            "gaps": 1
+            "gaps": 1,
+            "left_out": []
         },
         {
             "id": 2,
@@ -146,7 +147,8 @@
             "decided_at": null,
             "decided_because": null,
             "facts": 3,
-            "gaps": 0
+            "gaps": 0,
+            "left_out": []
         },
         {
             "id": 3,
@@ -220,7 +222,8 @@
             "decided_at": null,
             "decided_because": null,
             "facts": 22,
-            "gaps": 4
+            "gaps": 4,
+            "left_out": []
         },
         {
             "id": 6,
@@ -322,7 +325,8 @@
             "decided_at": "2026-12-20T08:00:00+00:00",
             "decided_because": null,
             "facts": 0,
-            "gaps": 0
+            "gaps": 0,
+            "left_out": []
         },
         {
             "id": 7,
@@ -403,7 +407,8 @@
             "decided_at": "2026-12-20T08:00:00+00:00",
             "decided_because": null,
             "facts": 0,
-            "gaps": 0
+            "gaps": 0,
+            "left_out": []
         },
         {
             "id": 4,
@@ -477,7 +482,8 @@
             "decided_at": null,
             "decided_because": null,
             "facts": 6,
-            "gaps": 0
+            "gaps": 0,
+            "left_out": []
         },
         {
             "id": 5,
@@ -551,7 +557,8 @@
             "decided_at": null,
             "decided_because": null,
             "facts": 0,
-            "gaps": 0
+            "gaps": 0,
+            "left_out": []
         },
         {
             "id": 8,
@@ -621,10 +628,12 @@
             "decided_at": "2026-12-20T08:00:00+00:00",
             "decided_because": "Too far for a first year",
             "facts": 0,
-            "gaps": 0
+            "gaps": 0,
+            "left_out": []
         }
     ],
     "meta": {
+        "withheld": false,
         "total": 8,
         "page": 1,
         "pages": 1,

@@ -74,6 +74,7 @@ final class LawResearchShown
     public static function walk(LegalDiscovery $walk): array
     {
         $became = $walk->finds->countBy('state');
+        $sites = collect($walk->sites ?? []);
 
         return [
             ...$walk->only(['id', 'topic', 'pages', 'searches']),
@@ -87,6 +88,8 @@ final class LawResearchShown
             'asked_at' => $walk->asked_at->toIso8601String(),
             'ended_at' => $walk->ended_at?->toIso8601String(),
             'observed' => $became[LegalDiscoveryFind::OBSERVED] ?? 0, 'known' => $became[LegalDiscoveryFind::KNOWN] ?? 0, 'refused' => $became[LegalDiscoveryFind::REFUSED] ?? 0,
+            // What a finished walk did not come to: sites it knows of and could not read, and pages that were named and not opened.
+            'sites_known' => $sites->count(), 'sites_not_read' => $sites->whereNotIn('state', ['read', 'unchanged'])->count(), 'left_over' => $walk->left_over,
         ];
     }
 
@@ -100,7 +103,7 @@ final class LawResearchShown
             'sites' => array_map(static fn (array $site): array => [
                 'host' => $site['host'], 'known_by' => self::say('known_by', $site['known_by']), 'pages' => $site['pages'],
                 // Null where the site was read. Otherwise why it was not, and what was read elsewhere still stands.
-                'not_read' => in_array($site['state'], ['read', 'unchanged'], true) ? null : self::outcome($site['state']),
+                'not_read' => in_array($site['state'], ['read', 'unchanged'], true) ? null : self::why($site['state']),
             ], $walk->sites ?? []),
             'finds' => $walk->finds->map(static fn (LegalDiscoveryFind $find): array => [
                 ...$find->only(['id', 'address', 'host', 'title']),
@@ -118,7 +121,7 @@ final class LawResearchShown
      */
     public static function observed(LegalObservedSource $seen): array
     {
-        $source = $seen->source;
+        $source = $seen->source->setRelation('observation', $seen);
 
         return [
             'id' => (int) $source->id,
@@ -138,7 +141,7 @@ final class LawResearchShown
             'published_on' => $seen->published_on?->toDateString(), 'modified_on' => $seen->modified_on?->toDateString(),
             'effective_on' => $seen->effective_on?->toDateString(), 'effective_quote' => $seen->effective_quote,
             'effective_doubt' => $seen->effective_doubt === null ? null : self::say('doubt', $seen->effective_doubt),
-            'found_at' => $seen->found_at->toIso8601String(), 'read_at' => $seen->read_at?->toIso8601String(), 'next_look_at' => $seen->next_look_at->toIso8601String(),
+            'found_at' => $seen->found_at->toIso8601String(), 'read_at' => $seen->read_at?->toIso8601String(), 'next_look_at' => ObservedReading::watches($source) ? $seen->next_look_at->toIso8601String() : null,
             'not_read' => $seen->last_reason === null ? null : self::why($seen->last_reason),
             'open_changes' => (int) ($source->open_changes_count ?? 0),
             'taken_up_by' => $seen->taker?->name, 'taken_up_at' => $seen->taken_up_at?->toIso8601String(),

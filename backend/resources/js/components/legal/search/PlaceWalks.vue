@@ -51,12 +51,18 @@ watch(() => walk.value?.is_under_way, (now, before) => { if (before === true && 
 
 const topicOf = (one) => (one.topic_name ? said(one.topic_name, locale.value) : words('everySubject'));
 const nameOf = (one) => inOneLine([topicOf(one), formatDate(one.asked_at, locale.value)], locale.value);
+/** What a search did not come to, which its state alone does not say. */
+const notWhole = (one) => inOneLine([
+    one.sites_not_read > 0 && tn('legal.lawSearch.walks.sitesNotRead', one.sites_known, { n: count(one.sites_not_read), of: count(one.sites_known) }),
+    one.left_over > 0 && tn('legal.lawSearch.walks.leftOver', one.left_over, { n: count(one.left_over) }),
+].filter(Boolean), locale.value);
 const about = computed(() => [
     words(walk.value.asked_by ? 'beganBy' : 'began', { cause: said(walk.value.cause, locale.value), name: asWritten(walk.value.asked_by), when: formatDateTime(walk.value.asked_at, locale.value) }),
     walk.value.cause.code === 'company'
         ? words('onCompany')
         : !walk.value.is_under_way && inOneLine([tn('legal.lawSearch.walks.pages', walk.value.pages, { n: count(walk.value.pages) }), tn('legal.lawSearch.walks.searches', walk.value.searches, { n: count(walk.value.searches) })], locale.value),
     walk.value.why && said(walk.value.why, locale.value),
+    !walk.value.is_under_way && notWhole(walk.value),
 ].filter(Boolean));
 
 /** The sites as they are known now, each with how it went in the search that is open. */
@@ -140,7 +146,8 @@ function turn(to) {
               <template #within="{ row }"><p class="where"><a :href="row.address" target="_blank" rel="noopener noreferrer" dir="ltr">{{ row.address }}</a></p></template>
             </RowList>
           </section>
-          <NothingYet v-if="groups.length === 0" :text="words('nothing')" />
+          <!-- Where no site was read there is nothing to say of what they hold, and why stands above. -->
+          <NothingYet v-if="groups.length === 0 && walk.sites_known > walk.sites_not_read" :text="words('nothing')" />
           <UiButton v-if="isCut || all" size="sm" variant="ghost" class="more" @click="all = !all">{{ all ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: count(walk.finds.length) }) }}</UiButton>
         </template>
       </ResourceState>
@@ -151,6 +158,7 @@ function turn(to) {
           <li v-for="one in earlier" :key="one.id">
             <button type="button" @click="choose(one.id)"><bdi>{{ nameOf(one) }}</bdi></button>
             <span v-if="!one.is_under_way">{{ isolateFigures(words('counts', { observed: count(one.observed), refused: count(one.refused) })) }}</span>
+            <span v-if="!one.is_under_way && notWhole(one)">{{ isolateFigures(notWhole(one)) }}</span>
           </li>
         </ul>
       </div>

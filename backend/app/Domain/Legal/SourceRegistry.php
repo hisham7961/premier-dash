@@ -341,6 +341,8 @@ final class SourceRegistry
             'reviewed_by' => $by->id,
             'reviewed_at' => now(),
         ])->save();
+        // From here on it is read as was decided, and no longer because it was found by itself.
+        $source->observation()->update(['reading_decided_at' => now()]);
 
         return [$source->fresh(), []];
     }

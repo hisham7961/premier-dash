@@ -29,15 +29,16 @@ final class MarketGapController extends Controller
             'kind' => ['nullable', Rule::in(GapDesk::KINDS)], 'state' => ['nullable', Rule::in(StrategyMarketGap::STATES)], 'market' => ['nullable', 'integer', 'min:1'], 'offer' => ['nullable', 'string', 'max:160'], 'words' => ['nullable', 'string', 'max:120'],
         ]);
         $like = '%'.addcslashes($asked['words'] ?? '', '%_\\').'%';
-        $page = StrategyMarketGap::query()->with(['market.place', 'decidedBy'])
+        $all = StrategyMarketGap::query()->with(['market.place', 'decidedBy'])
             ->when(isset($asked['kind']), static fn (Builder $query): Builder => $query->where('kind', $asked['kind']))
             ->when(isset($asked['state']), static fn (Builder $query): Builder => $query->where('state', $asked['state']))
             ->when(isset($asked['market']), static fn (Builder $query): Builder => $query->where('strategy_market_id', $asked['market']))
             ->when(isset($asked['offer']), static fn (Builder $query): Builder => $query->where('offer_key', $asked['offer']))
-            ->when(isset($asked['words']), static fn (Builder $query): Builder => $query->where(static fn (Builder $any): Builder => $any->where('subject', 'ilike', $like)->orWhere('subject_ar', 'ilike', $like)))
-            ->orderByRaw("case state when 'suggested' then 0 when 'confirmed' then 1 else 2 end")->orderByDesc('last_seen_on')->orderByDesc('id')->paginate(50);
+            ->when(isset($asked['words']), static fn (Builder $query): Builder => $query->where(static fn (Builder $any): Builder => $any->where('subject', 'ilike', $like)->orWhere('subject_ar', 'ilike', $like)));
+        $withheld = $all->clone()->count() !== $all->clone()->whateverItNeeds()->count();
+        $page = $all->orderByRaw("case state when 'suggested' then 0 when 'confirmed' then 1 when 'set_aside' then 2 else 3 end")->orderByDesc('last_seen_on')->orderByDesc('id')->paginate(50);
 
-        return response()->json(['data' => array_map($this->answer->gap(...), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map($this->answer->gap(...), $page->items()), 'meta' => ['withheld' => $withheld, 'total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
     }
 
     public function store(EnterGapRequest $request, LegalEntity $entity): JsonResponse

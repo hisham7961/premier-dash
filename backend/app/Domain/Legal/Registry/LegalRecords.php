@@ -50,6 +50,8 @@ use App\Models\LegalOfficerProposal;
 use App\Models\LegalOfficerRun;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
+use App\Models\LegalResearchErrand;
+use App\Models\LegalResearchPreference;
 use App\Models\LegalRisk;
 use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
@@ -106,7 +108,10 @@ final class LegalRecords
             new LegalRecordKind('rule_drafts', LegalRuleResearchRun::class, 'Legal/Packs', 'Drafts of rules from official texts', 'مسودات قواعد من نصوص رسمية', ['legal.rule_research.']),
             new LegalRecordKind('source', LegalSource::class, 'Legal/Monitoring', 'Legal source', 'مصدر قانوني', ['legal.source.', 'legal.source_version.', 'legal.source_text.', 'legal.source_check.', 'legal.observed_source.']),
             new LegalRecordKind('source_search', LegalSourceSearch::class, 'Legal/Fetch', 'Search for where a law is published', 'بحث عن جهة نشر القانون', ['legal.source_search.', 'legal.source_find.']),
-            new LegalRecordKind('law_discovery', LegalDiscovery::class, 'Legal/Discovery', 'Walk through the sites of public bodies', 'جولة في مواقع الجهات الرسمية', ['legal.law_discovery.', 'legal.law_research.', 'legal.host_rule.']),
+            new LegalRecordKind('law_discovery', LegalDiscovery::class, 'Legal/Discovery', 'Walk through the sites of public bodies', 'جولة في مواقع الجهات الرسمية', ['legal.law_discovery.', 'legal.law_research.limits_', 'legal.host_rule.']),
+            // What one company asked for and wants. The shared walk above names no company, so these stand on that company's own trail.
+            new LegalRecordKind('law_errand', LegalResearchErrand::class, 'Legal/Discovery', 'Research into the law for a company', 'بحث في القانون لأجل شركة'),
+            new LegalRecordKind('law_wishes', LegalResearchPreference::class, 'Legal/Discovery', 'What a company wants looked for in the law', 'ما تريد الشركة البحث عنه في القانون', ['legal.law_research.preferences_']),
             new LegalRecordKind('source_change', LegalSourceChange::class, 'Legal/Monitoring', 'Change in a published text', 'تغيّر في نص منشور', ['legal.source_change.']),
             new LegalRecordKind('change_recommendation', LegalChangeRecommendation::class, 'Legal/Monitoring', 'What a change may mean', 'ما قد يعنيه التغيّر', ['legal.change_recommendation.']),
             new LegalRecordKind('treaty', TaxTreaty::class, 'Legal/CrossBorder', 'Tax treaty', 'اتفاقية ضريبية', ['legal.treaty']),

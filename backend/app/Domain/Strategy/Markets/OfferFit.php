@@ -42,7 +42,7 @@ final readonly class OfferFit
         foreach (OfferAtHand::of($who) as $offer) {
             $ofIt = $facts->filter(static fn (StrategyMarketFact $one): bool => $one->offer_key === $offer->key || SameThing::isOneOf($offer->names(), $one->names));
             $asked = $ofIt->where('topic', MarketTopic::DEMAND)->values();
-            $band = $this->band($who, $market, $ofIt->where('topic', MarketTopic::PRICES));
+            $band = $this->band($who, $market, $offer, $facts->where('topic', MarketTopic::PRICES));
             $told[] = [
                 'offer' => $offer->told(), 'asked_for' => $asked->all(), 'problems' => $ofIt->where('topic', MarketTopic::PROBLEMS)->values()->all(), 'prices' => $band,
                 'ours' => $this->ours($who, $market, $offer, $band), 'channels' => $channels,
@@ -71,15 +71,17 @@ final readonly class OfferFit
     }
 
     /**
-     * What is asked for a thing there, in one currency: the lowest, the middle and the highest of what was seen.
+     * What is asked for one offer there, in one currency: the lowest, the middle and the highest of what was seen.
+     * Only prices of the same goods in the same pack stand in it, and none that somebody supposes.
      *
-     * @param  Collection<int, StrategyMarketFact>  $facts
-     * @return array{low: string, middle: string, high: string, currency: string, seen: int, not_added: int, oldest_on: string}|null
+     * @param  Collection<int, StrategyMarketFact>  $facts  the prices of the market, of whatever they are
+     * @return array{low: string, middle: string, high: string, currency: string, seen: int, assumed: int, not_added: int, oldest_on: string}|null
      */
-    public function band(Knowledge $who, StrategyMarket $market, Collection $facts): ?array
+    public function band(Knowledge $who, StrategyMarket $market, OfferAtHand $offer, Collection $facts): ?array
     {
         $today = $this->clock->today($who->company);
-        $facts = $facts->filter(static fn (StrategyMarketFact $one): bool => $one->unit === MarketTopic::MONEY && $one->seen_on->gte($today->subDays(self::PRICE_DAYS)));
+        $facts = $facts->filter(static fn (StrategyMarketFact $one): bool => $one->unit === MarketTopic::MONEY && $one->seen_on->gte($today->subDays(self::PRICE_DAYS)) && self::isPriceOf($one, $offer));
+        [$assumed, $facts] = $facts->partition(static fn (StrategyMarketFact $one): bool => MarketFacts::isAGuess($one, $today->format('Y')));
         // The currency of the place, or the only one that was seen.
         $currency = ($market->country === null ? null : $this->places->currency($market->country)) ?? ($facts->pluck('currency')->unique()->count() === 1 ? $facts->first()->currency : $this->money->of($who));
         $prices = [];
@@ -87,7 +89,7 @@ final readonly class OfferFit
 
         foreach ($facts as $one) {
             foreach (array_filter([$one->value, $one->value_to]) as $amount) {
-                $put = $one->currency === $currency ? MarketFacts::plain($amount) : $this->money->put((string) $amount, (string) $one->currency, $currency, $today)['amount'] ?? null;
+                $put = $one->currency === $currency ? MarketFacts::plain($amount) : $this->money->put($who, (string) $amount, (string) $one->currency, $currency, $today)['amount'] ?? null;
                 $put === null ? $left++ : $prices[] = BigDecimal::of($put);
             }
         }
@@ -103,8 +105,18 @@ final readonly class OfferFit
 
         return [
             'low' => $say($prices[0]), 'middle' => $say($middle), 'high' => $say($prices[count($prices) - 1]), 'currency' => (string) $currency,
-            'seen' => count($prices), 'not_added' => $left, 'oldest_on' => $facts->min('seen_on')->toDateString(),
+            'seen' => count($prices), 'assumed' => $assumed->count(), 'not_added' => $left, 'oldest_on' => $facts->min('seen_on')->toDateString(),
         ];
+    }
+
+    /** Of the offer itself, or of goods by the same whole name. The category it belongs to says nothing of a price. */
+    private static function isPriceOf(StrategyMarketFact $fact, OfferAtHand $offer): bool
+    {
+        $ours = array_filter([$offer->name, $offer->nameAr]);
+
+        return $fact->offer_key === $offer->key
+            ? $fact->names === [] || array_any($fact->names, static fn (string $name): bool => array_all($ours, static fn (string $our): bool => ! SameThing::areOtherPacks($name, $our)))
+            : $fact->offer_key === null && array_any($fact->names, static fn (string $name): bool => array_any($ours, static fn (string $our): bool => SameThing::isOnePiece($name, $our)));
     }
 
     /**
@@ -118,6 +130,7 @@ final readonly class OfferFit
     public function margins(Knowledge $who, array $prices, string $currency, array $costs): array
     {
         $month = $this->clock->today($who->company)->startOfMonth()->toDateString();
+        $company = $this->money->companyOf($who);
         $told = [];
 
         foreach ($prices as $price) {
@@ -126,7 +139,7 @@ final readonly class OfferFit
                 ...array_map(static fn (array $one, int $at): array => array_filter([
                     'key' => 'cost_'.$at, 'name' => $one['name'], 'kind' => 'variable_cost', 'currency' => $one['currency'], 'basis' => $one['basis'], 'source' => $one['source'] ?? null, 'amounts' => [$one['amount']],
                 ], static fn (mixed $of): bool => $of !== null), $costs, array_keys($costs)),
-            ]]))->base();
+            ]]), $company)->base();
             $left = $case->contribution->value;
             $told[] = [
                 'name' => $price['name'], 'price' => $price['amount'], 'currency' => $currency, 'left' => $case->contribution, 'left_percent' => $case->contributionMargin,
@@ -149,7 +162,7 @@ final readonly class OfferFit
             return null;
         }
 
-        $there = $band === null ? null : ($ours['currency'] === $band['currency'] ? $ours['amount'] : $this->money->put($ours['amount'], $ours['currency'], $band['currency'], $this->clock->today($who->company))['amount'] ?? null);
+        $there = $band === null ? null : ($ours['currency'] === $band['currency'] ? $ours['amount'] : $this->money->put($who, $ours['amount'], $ours['currency'], $band['currency'], $this->clock->today($who->company))['amount'] ?? null);
 
         return [...$ours, 'there' => $there, 'stands' => $there === null ? null : match (true) {
             BigDecimal::of($there)->isLessThan($band['low']) => 'below',

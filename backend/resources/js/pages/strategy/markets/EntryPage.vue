@@ -60,7 +60,7 @@ const acts = computed(() => (!mayPrepare.value ? [] : [
     ...(one.value.state.value !== 'draft' ? [{ key: 'draft', label: word('makeDraft'), said: word('isDraft') }] : []),
     ...(one.value.state.value !== 'set_aside' ? [{ key: 'set_aside', label: t('strategy.markets.market.setAside'), title: word('setAsideTitle'), reason: true, said: word('isSetAside') }] : []),
 ]));
-const act = (key, { reason }) => center.post(`/market-entries/${id.value}/decision`, { decision: key, ...(reason ? { because: reason } : {}) });
+const act = (key, { reason }) => center.post(`/market-entries/${id.value}/decision`, { decision: key, on_version: one.value.version, ...(reason ? { because: reason } : {}) });
 const revise = () => dialog.ask(forms.writeEntry((body) => center.post(`/market-entries/${id.value}/versions`, body), { version: one.value.newest }));
 const tryOther = () => dialog.ask(forms.tryPlan(one.value.newest, (body) => center.post('/market-entries/trial', body), (answer) => { tried.value = answer.data.figures; }));
 
@@ -90,7 +90,7 @@ const versions = computed(() => one.value.versions.map((each) => ({
           <SaidLines :said="inTheWay" :title="inTheWay.length > 0 ? word('inTheWay') : null" tone="danger" />
           <SaidLines class="weigh" :said="toWeigh" :title="toWeigh.length > 0 ? word('toWeigh') : null" />
         </CenterRegion>
-        <CenterRegion :title="t('strategy.markets.market.law')" :is-empty="() => one.law === null" :empty="t('strategy.markets.market.noLaw')"><LawCard :standing="one.law" /></CenterRegion>
+        <CenterRegion :title="t('strategy.markets.market.law')"><LawCard :standing="one.law" /></CenterRegion>
       </div>
       <CenterRegion v-if="tried" :title="word('tried')" :subtitle="word('triedNote')">
         <template #actions><UiButton size="sm" variant="ghost" @click="tried = null">{{ word('forget') }}</UiButton></template>

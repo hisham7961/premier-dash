@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Markets;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Figures\CompanyFigures;
@@ -43,25 +44,35 @@ final readonly class MarketIdeas
     {
         $known = $this->named($who);
         $new = 0;
+        [$fromCustomers, $wereRead] = $this->fromCustomers($who);
+        $countries = $this->countries($who, $known, $fromCustomers);
+        $online = [];
 
-        foreach (array_slice($this->countries($who, $known), 0, self::MOST) as $country => $because) {
+        foreach (array_slice($countries, 0, self::MOST) as $country => $because) {
             $new += $this->book->suggest($who, ['kind' => StrategyMarket::COUNTRY, 'country' => $country], $because)->wasRecentlyCreated ? 1 : 0;
         }
 
         foreach ($this->marketplaces($who) as $one) {
-            $new += $this->book->suggest($who, $one, [WithReasons::kept(Said::of('strategy_markets.because.marketplace', ['who' => ['en' => $one['name'], 'ar' => $one['name_ar'] ?? $one['name']]]))])->wasRecentlyCreated ? 1 : 0;
+            $because = [WithReasons::kept(Said::of('strategy_markets.because.marketplace', ['who' => ['en' => $one['name'], 'ar' => $one['name_ar'] ?? $one['name']]]), $one['needs'])];
+            unset($one['needs']);
+            $online[SameThing::fold($one['name'])] = $because;
+            $new += $this->book->suggest($who, $one, $because)->wasRecentlyCreated ? 1 : 0;
         }
+
+        // Books that could not be read say nothing about customers, and not that there are none.
+        $this->book->renew($who, $countries, $online, $wereRead ? [] : ['strategy_markets.because.customers']);
 
         return $new;
     }
 
     /**
      * @param  list<string>  $known
+     * @param  array<string, list<array<string, mixed>>>  $fromCustomers
      * @return array<string, list<array<string, mixed>>> the most reasons first
      */
-    private function countries(Knowledge $who, array $known): array
+    private function countries(Knowledge $who, array $known, array $fromCustomers): array
     {
-        $ideas = array_merge_recursive($this->fromCustomers($who), $this->fromParties(), $this->fromTheRegion($known), $this->fromWhatWasSeen($who));
+        $ideas = array_merge_recursive($fromCustomers, $this->fromParties(), $this->fromTheRegion($who, $known), $this->fromWhatWasSeen($who));
         $ideas = array_filter($ideas, fn (string $country): bool => PlaceBook::isACountry($country) && ! in_array($country, $known, true) && ! $this->book->isLeftOut($who, $country), ARRAY_FILTER_USE_KEY);
         uksort($ideas, static fn (string $one, string $other): int => [count($ideas[$other]), $one] <=> [count($ideas[$one]), $other]);
 
@@ -74,14 +85,15 @@ final readonly class MarketIdeas
         return array_values(array_unique(array_filter(array_map(static fn (Statement $one): mixed => is_array($one->value) ? $one->value['country'] ?? $one->market : $one->market, $who->markets()))));
     }
 
-    /** @return array<string, list<array<string, mixed>>> */
+    /** @return array{0: array<string, list<array<string, mixed>>>, 1: bool} the countries, and whether the books could be read */
     private function fromCustomers(Knowledge $who): array
     {
         $today = $this->clock->today($who->company);
         $needs = $this->figures->needs($who->company, ['revenue'], ['country']);
         $ideas = [];
+        $all = $this->figures->askEach($who->company, ['metrics' => ['revenue'], 'dimensions' => ['country'], 'limit' => 100], DateRange::of($today->subDays(self::DAYS), $today));
 
-        foreach ($this->figures->askEach($who->company, ['metrics' => ['revenue'], 'dimensions' => ['country'], 'limit' => 100], DateRange::of($today->subDays(self::DAYS), $today)) as $books) {
+        foreach ($all as $books) {
             foreach ($books['result']->rows as $row) {
                 $sold = $row->metrics['revenue']->value;
                 $country = strtoupper((string) $row->keys['country']);
@@ -92,7 +104,17 @@ final readonly class MarketIdeas
             }
         }
 
-        return $ideas;
+        return [$ideas, self::wereRead($all)];
+    }
+
+    /**
+     * Whether every one of the books gave an answer. An empty one with a reason is a question nobody could answer.
+     *
+     * @param  list<array<string, mixed>>  $all
+     */
+    public static function wereRead(array $all): bool
+    {
+        return $all !== [] && array_all($all, static fn (array $books): bool => $books['result']->rows !== [] || array_all($books['result']->totals, static fn (Metric $one): bool => $one->isAvailable()));
     }
 
     /** @return array<string, list<array<string, mixed>>> */
@@ -100,31 +122,42 @@ final readonly class MarketIdeas
     {
         $at = [];
 
-        foreach ($this->parties()->get(['id', 'name', 'name_ar', 'markets']) as $party) {
+        foreach ($this->parties()->orderBy('id')->get(['id', 'legal_entity_id', 'name', 'name_ar', 'markets', 'needs']) as $party) {
             foreach ($party->markets as $country) {
                 $at[$country][] = $party;
             }
         }
 
-        return array_map(static fn (array $parties): array => [WithReasons::kept(Said::of('strategy_markets.because.parties', ['count' => count($parties), 'who' => [
-            'en' => $parties[0]->name, 'ar' => $parties[0]->name_ar ?? $parties[0]->name,
-        ]]))], $at);
+        // A name that only a few may read is counted and told only where no open one speaks for the place.
+        return array_map(static function (array $parties): array {
+            $open = array_values(array_filter($parties, static fn (StrategyParty $one): bool => $one->needs === []));
+            $told = $open === [] ? $parties : $open;
+
+            return [WithReasons::kept(Said::of('strategy_markets.because.parties', ['count' => count($told), 'who' => [
+                'en' => $told[0]->name, 'ar' => $told[0]->name_ar ?? $told[0]->name,
+            ]]), $open === [] ? array_values(array_unique(array_merge(...array_map(static fn (StrategyParty $one): array => $one->needs, $told)))) : [])];
+        }, $at);
     }
 
     /**
      * @param  list<string>  $known
      * @return array<string, list<array<string, mixed>>>
      */
-    private function fromTheRegion(array $known): array
+    private function fromTheRegion(Knowledge $who, array $known): array
     {
-        $ideas = [];
+        $ideas = $needs = [];
+
+        foreach ($who->markets() as $one) {
+            $country = is_array($one->value) ? $one->value['country'] ?? $one->market : $one->market;
+            $country === null || $needs[$country] = $one->needs;
+        }
 
         foreach ($known as $country) {
             foreach ($this->places->besideIn($country) as $beside) {
                 $region = $this->places->region($country);
                 $ideas[$beside] = [WithReasons::kept(Said::of('strategy_markets.because.same_region', [
                     'region' => ['en' => $region->name, 'ar' => $region->name_ar ?? $region->name], 'country' => $this->places->name($country),
-                ]))];
+                ]), $needs[$country] ?? [])];
             }
         }
 
@@ -134,7 +167,7 @@ final readonly class MarketIdeas
     /** @return array<string, list<array<string, mixed>>> */
     private function fromWhatWasSeen(Knowledge $who): array
     {
-        return StrategyEvidence::query()->where('kind', EvidenceKind::PUBLIC_OBSERVATION)->whereNotNull('place')
+        return StrategyEvidence::query()->where('kind', EvidenceKind::PUBLIC_OBSERVATION)->whereNotNull('place')->whereRaw("needs = '[]'::jsonb")
             // A number of a statistical office exists for every country and speaks for none.
             ->whereRaw("coalesce(source->>'method', '') <> 'series'")
             ->where('observed_at', '>=', $this->clock->today($who->company)->subDays(self::EVIDENCE_DAYS)->utc())
@@ -149,7 +182,7 @@ final readonly class MarketIdeas
 
         return $this->parties()->whereHas('roles', static fn (Builder $role): Builder => $role->where('role', PartyRole::MARKETPLACE))->orderBy('id')->limit(self::MOST)->get()
             ->reject(static fn (StrategyParty $one): bool => SameThing::isOneOf([$one->name, $one->name_ar], $sold))
-            ->map(static fn (StrategyParty $one): array => ['kind' => StrategyMarket::ONLINE, 'name' => $one->name, 'name_ar' => $one->name_ar, 'countries' => array_values(array_filter($one->markets, PlaceBook::isACountry(...)))])->values()->all();
+            ->map(static fn (StrategyParty $one): array => ['kind' => StrategyMarket::ONLINE, 'name' => $one->name, 'name_ar' => $one->name_ar, 'countries' => array_values(array_filter($one->markets, PlaceBook::isACountry(...))), 'needs' => $one->needs])->values()->all();
     }
 
     /** @return Builder<StrategyParty> */
