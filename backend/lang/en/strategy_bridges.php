@@ -22,6 +22,7 @@ return [
         'asked' => ':about: :text (read on :day)',
         'risk' => 'Possible risk: :text (read on :day)',
         'cost' => ':about, as read on :day',
+        'read_long_ago' => 'Some of this was last read on :day, more than :days days ago. Whether it has changed since is not known.',
         'only_above' => 'No approved rules of :place itself are on record. The rules named here are those of what it is part of.',
         'missing' => [
             'nobody_has_researched_it' => ':about: nobody has researched it.',

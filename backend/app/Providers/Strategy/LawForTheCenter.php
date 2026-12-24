@@ -89,6 +89,12 @@ final readonly class LawForTheCenter implements ReadsTheLaw
 
         $found = new FoundInTheLaw;
         $this->researched($found, $company, $place, $activity, $reader);
+        $current = max(1, (int) config('premier.legal.research_current_days'));
+
+        if ($old = $found->oldestBefore($this->clock->date($company)->subDays($current)->toDateString())) {
+            $found->condition(Said::of('strategy_bridges.law.read_long_ago', ['day' => $old, 'days' => (string) $current]), open: true);
+        }
+
         $isCovered = $this->ruled($found, $place, $on);
         $this->ownPosition($found, $company, $place, $reader);
 

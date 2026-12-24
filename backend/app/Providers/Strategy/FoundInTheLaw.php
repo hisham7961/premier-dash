@@ -37,6 +37,12 @@ final class FoundInTheLaw
         }
     }
 
+    /** The oldest day of what is told here where that is before the day named, so that it may have changed since. */
+    public function oldestBefore(string $day): ?string
+    {
+        return $this->oldest !== null && $this->oldest < $day ? $this->oldest : null;
+    }
+
     public function condition(Said $said, bool $open = false): void
     {
         $this->conditions[] = $said;

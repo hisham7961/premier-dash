@@ -165,6 +165,14 @@ final class LawForTheCenterTest extends TestCase
         $standing = $this->standing();
         $this->assertCount(2, $missing($standing));
         $this->assertSame(LegalStanding::CLEAR, $standing->state);
+
+        // The same research, read longer ago than counts as current, is told with its day and is not called clear.
+        config(['premier.legal.research_current_days' => 44]);
+        $this->assertSame(LegalStanding::CLEAR, $this->standing()->state);
+        config(['premier.legal.research_current_days' => 43]);
+        $aged = $this->standing();
+        $this->assertSame(LegalStanding::PARTLY_KNOWN, $aged->state);
+        $this->assertStringContainsString('2026-06-01', (string) collect($aged->conditions)->firstWhere('key', 'strategy_bridges.law.read_long_ago')?->in('ar'));
     }
 
     #[Test]
