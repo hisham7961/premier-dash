@@ -16,7 +16,8 @@ Once a day, from six in the morning by the clock of the company, and whenever so
 
 Each question ends in one of these: found, nothing, does not apply, held (the books of its days were not read, or
 not far enough back), unavailable (too little to work with), failed. Only the first two are answers. A question
-that was not answered is asked again over the days since the last answer, so nothing is skipped.
+that was not answered is asked again over the days since the last answer, so nothing is skipped. A part of the center that
+could not speak of a day is asked for that day again, as far back as 30 days.
 
 An opportunity is one row for one idea about one subject. What is seen again changes only the day it was last
 seen. A sign is written down when it is new to its opportunity.
@@ -89,6 +90,11 @@ no budget, a budget below what is needed or in another currency, no last day, a 
 
 **Outcome.** Without a gap, a paper says go when every condition is met, the law does not block it, the profile does
 not leave it out and there is enough capacity. Otherwise it says no and names each reason.
+
+Whoever may not read the law is told of a paper what follows without it. Where nothing else speaks against it they
+see no outcome, whether the law allows it, forbids it or was never read, so that the paper says nothing of it. A paper
+written by somebody who may not read the law is a draft that says so. The part of the score on the law is read with
+nobody in between, and stays as it was when somebody without that right changes an opportunity.
 
 Writing again makes a new version. The digest covers its number, language, content, figures, gaps, outcome, law
 and the version of the engine, and is what a yes is given to.

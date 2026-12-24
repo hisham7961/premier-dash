@@ -14,6 +14,7 @@ use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyOpportunitySign;
 use Carbon\CarbonImmutable;
+use Throwable;
 
 /**
  * What the parts of the center that look outside have found and kept: markets and gaps, what others changed, how we
@@ -56,27 +57,64 @@ final readonly class WhatThePartsFound implements Finder
         $from = $since === null ? $last->subDays(self::DAYS_BACK_AT_MOST - 1) : max(CarbonImmutable::parse($since, $today->getTimezone())->addDay(), $last->subDays(self::DAYS_BACK_AT_MOST - 1));
         $signs = [];
         $isThere = false;
+        $silent = $broken = null;
 
         foreach ($this->parts as $speaks) {
-            for ($day = $from; $day->lessThanOrEqualTo($last); $day = $day->addDay()) {
-                $part = $speaks->part(new BriefAsk($who, DateRange::of($day->toDateString(), $day->toDateString())));
+            [$isIts, $kept, $firstSilent, $error] = $this->heard($speaks, $section, $who, $from, $last);
+            $broken ??= $error;
 
-                if ($part?->section !== $section) {
-                    // A part speaks of one thing. One that says nothing on a day may speak on the next.
-                    if ($part !== null) {
-                        break;
-                    }
-
-                    continue;
-                }
-
-                $isThere = true;
-                $signs = [...$signs, ...array_filter(array_map(static fn (BriefFact $fact): ?Sign => self::sign($section, $fact, $day->toDateString()), $part->facts))];
+            if ($isIts) {
+                [$isThere, $signs, $silent] = [true, [...$signs, ...$kept], $firstSilent];
             }
         }
 
-        // A part that kept silent did not say that there was nothing.
-        return $isThere || $from->greaterThan($last) ? Answer::of(array_values($signs), $last->toDateString()) : Answer::none(Answer::UNAVAILABLE, Said::of('strategy_chances.looked.nobody_told'));
+        if (! $isThere && $from->lessThanOrEqualTo($last)) {
+            // A part that kept silent did not say that there was nothing.
+            return $broken === null ? Answer::none(Answer::UNAVAILABLE, Said::of('strategy_chances.looked.nobody_told')) : Answer::none(Answer::FAILED);
+        }
+
+        // A day the part could not speak of yet is asked for again, and what came after it is not found twice.
+        $until = ($silent === null ? $last : $silent->subDay())->toDateString();
+
+        return $signs === [] && $silent !== null ? Answer::none(Answer::UNAVAILABLE, Said::of('strategy_chances.looked.nobody_told')) : Answer::of($signs, $until);
+    }
+
+    /**
+     * What one part says day by day. A part that breaks is as silent as one that does not know, and the others are heard.
+     *
+     * @return array{0: bool, 1: list<Sign>, 2: CarbonImmutable|null, 3: Throwable|null} whether it speaks of this, what it said, the first day it could not speak of, what broke
+     */
+    private function heard(SpeaksInABrief $speaks, string $section, Knowledge $who, CarbonImmutable $from, CarbonImmutable $last): array
+    {
+        $signs = [];
+        $isIts = false;
+        $silent = null;
+
+        for ($day = $from; $day->lessThanOrEqualTo($last); $day = $day->addDay()) {
+            try {
+                $part = $speaks->part(new BriefAsk($who, DateRange::of($day->toDateString(), $day->toDateString())));
+            } catch (Throwable $e) {
+                report($e);
+
+                return [$isIts, $signs, $silent ?? $day, $e];
+            }
+
+            if ($part === null) {
+                $silent ??= $day;
+
+                continue;
+            }
+
+            if ($part->section !== $section) {
+                // A part speaks of one thing.
+                return [false, [], null, null];
+            }
+
+            $isIts = true;
+            $signs = [...$signs, ...array_values(array_filter(array_map(static fn (BriefFact $fact): ?Sign => self::sign($section, $fact, $day->toDateString()), $part->facts)))];
+        }
+
+        return [$isIts, $signs, $silent, null];
     }
 
     private static function sign(string $section, BriefFact $fact, string $day): ?Sign

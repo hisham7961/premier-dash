@@ -12,9 +12,15 @@ use App\Domain\Strategy\Chances\Finders\Answer;
 use App\Domain\Strategy\Chances\Finders\Finder;
 use App\Domain\Strategy\Chances\Finders\InOurFigures;
 use App\Domain\Strategy\Chances\Finders\Sign;
+use App\Domain\Strategy\Chances\Finders\WhatThePartsFound;
 use App\Domain\Strategy\Chances\LookForChances;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\BriefFact;
+use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Contracts\Severity;
+use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Parties\PartyDraft;
 use App\Domain\Strategy\Parties\PartyRole;
@@ -190,6 +196,61 @@ final class WhatIsFoundTest extends TestCase
         $this->callAs($this->insider, 'GET', $this->chancesAt('/'.$bundle->id, $this->twoBooks))->assertNotFound();
         $this->callAs($this->insider, 'GET', $this->chancesAt('', $this->twoBooks))->assertOk()->assertJsonPath('meta.total', 0);
         $this->callAs($this->insider, 'GET', $this->chancesAt('', $this->theirs))->assertNotFound();
+    }
+
+    public function test_what_the_other_parts_found_is_heard_day_by_day_and_a_silent_day_is_asked_for_again(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $speaks = new class implements SpeaksInABrief
+        {
+            /** @var array<string, list<BriefFact>> by day; a day that is not here is one it cannot speak of */
+            public array $says = [];
+
+            public function part(BriefAsk $ask): ?BriefPart
+            {
+                $its = $this->says[$ask->days->startDate()] ?? null;
+
+                return $its === null ? null : ($its === [] ? BriefPart::nothingChanged('rivals', Said::of('strategy_chances.tower.title')) : BriefPart::of('rivals', Said::of('strategy_chances.tower.title'), $its));
+            }
+        };
+        $breaks = new class implements SpeaksInABrief
+        {
+            public function part(BriefAsk $ask): ?BriefPart
+            {
+                throw new RuntimeException('Broken');
+            }
+        };
+        $fact = static fn (string $link): BriefFact => new BriefFact(Said::of('strategy_core.party_may_be.same_name'), Severity::HIGH, needs: [P::SALES_VIEW], link: $link);
+        $finder = new WhatThePartsFound([$breaks, $speaks]);
+        $ask = fn (string $question, ?string $since): Answer => $this->unattended($this->ours, fn (): Answer => $finder->ask($question, app(CompanyKnowledge::class)->of($this->ours), CarbonImmutable::parse('2026-07-06', 'Asia/Kuwait'), $since));
+
+        self::assertSame('failed', $ask('outside_rivals', '2026-07-02')->state, 'The one that broke may be the one that knows.');
+        $speaks->says = ['2026-07-03' => [], '2026-07-04' => [], '2026-07-05' => []];
+        self::assertSame(['nothing', '2026-07-05'], [($said = $ask('outside_rivals', '2026-07-02'))->state, $said->until]);
+        $speaks->says = ['2026-07-03' => [], '2026-07-05' => []];
+        self::assertSame('unavailable', $ask('outside_rivals', '2026-07-02')->state, 'Of one day it knew nothing.');
+        $speaks->says['2026-07-05'] = [$fact('/strategy/rivals/3')];
+        $said = $ask('outside_rivals', '2026-07-02');
+        self::assertSame(['found', '2026-07-03', 1], [$said->state, $said->until, count($said->signs)], 'The day in between is asked for again.');
+        self::assertSame([P::SALES_VIEW], $said->signs[0]->needs);
+        self::assertSame('competitive_gap', $said->signs[0]->type);
+    }
+
+    public function test_a_party_is_an_opportunity_only_once_somebody_confirmed_what_it_is(): void
+    {
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $party = $this->unattended($this->ours, fn (): StrategyParty => app(PartyBook::class)->suggest(app(CompanyKnowledge::class)->of($this->ours), new PartyDraft(
+            name: 'Harbour Lines', foundBy: 'person', roles: [PartyRole::DISTRIBUTOR => []], confidence: Confidence::of(Confidence::MEDIUM, Said::of('strategy_core.party_may_be.same_name')),
+        )));
+        $this->findChances();
+        self::assertNull($this->chance('reach_through'));
+        $this->unattended($this->ours, fn () => StrategyParty::query()->whereKey($party->id)->update(['state' => StrategyParty::CONFIRMED, 'decided_at' => now(), 'decided_by' => $this->owner->id]));
+        $this->laterBy(1);
+        $this->findChances();
+        $found = $this->chance('reach_through');
+        self::assertSame(['distribution', (int) $party->id, 'discover'], [$found->type, (int) $found->party_id, $found->stage], 'It is a thing to look into, and not a relation that stands.');
     }
 
     public function test_somebody_may_ask_for_a_look_now_and_it_is_made_once(): void
