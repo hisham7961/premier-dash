@@ -972,6 +972,15 @@ final class GenerateOpenApi extends Command
         // gateway refusal. Found by holding this map against the controllers rather than by
         // reading: neither code was in the document.
         'api.v1.ai.conversations.voice.transcribe',
+        // Decided or ended in the meantime, or a name or a page that stands on the list already.
+        'api.v1.strategy.companies.finds.confirm',
+        'api.v1.strategy.companies.finds.reject',
+        'api.v1.strategy.companies.finds.exclude',
+        'api.v1.strategy.companies.research.runs.stop',
+        'api.v1.strategy.companies.research.runs.again',
+        'api.v1.strategy.companies.watched.look',
+        'api.v1.strategy.companies.watchlists.update',
+        'api.v1.strategy.companies.watchlists.follow',
     ];
 
     /**
