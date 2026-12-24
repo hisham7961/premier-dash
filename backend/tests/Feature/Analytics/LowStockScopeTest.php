@@ -139,6 +139,55 @@ final class LowStockScopeTest extends TestCase
     }
 
     #[Test]
+    public function the_nearest_rule_wins_and_one_that_says_nothing_about_low_stock_leaves_it_to_the_next(): void
+    {
+        $brand = DB::table('product_brands')->insertGetId([
+            'name' => 'Pharma Co', 'slug' => 'pharma-co', 'is_active' => true,
+            'sort_order' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $another = Product::query()->create([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 502, 'company_id' => null,
+            'name' => 'Tape', 'default_code' => 'TAP-1', 'product_type' => 'consu',
+            'is_storable' => true, 'uom_name' => 'Units', 'list_price' => '1.000',
+            'standard_price' => '0.500', 'currency_code' => 'KWD', 'active' => true, 'synced_at' => now(),
+        ])->id;
+        DB::table('products')->where('id', $this->productId)->update(['product_brand_id' => $brand]);
+        $this->balance($this->companyId, '100', 7003, $another);
+        $this->balance($this->otherCompanyId, '100', 7004, $another);
+
+        // From the widest to the nearest: each is heard as soon as it stands, and none after it is heard again.
+        $steps = [
+            [900, ['company_id' => $this->companyId]],
+            [800, ['product_brand_id' => $brand]],
+            [700, ['company_id' => $this->companyId, 'product_brand_id' => $brand]],
+            [600, ['product_id' => $this->productId]],
+            [500, ['company_id' => $this->companyId, 'product_id' => $this->productId]],
+            // Beside another rule of the same width the smaller number of its order goes first, then the newer one.
+            [400, ['company_id' => $this->companyId, 'product_id' => $this->productId, 'priority' => 40]],
+            [300, ['company_id' => $this->companyId, 'product_id' => $this->productId, 'priority' => 40]],
+        ];
+
+        foreach ($steps as [$amount, $rule]) {
+            $this->written($rule + ['low_stock_qty' => (string) $amount]);
+            // Neither of these speaks about this product: one is off, the other says nothing about low stock.
+            $this->written($rule + ['low_stock_qty' => '1', 'is_active' => false, 'priority' => 1]);
+            $this->written($rule + ['low_stock_qty' => null, 'priority' => 1]);
+
+            $rows = $this->inventory->lowStockForCompanies([$this->companyId, $this->otherCompanyId]);
+            $mine = array_values(array_filter($rows, fn (array $row): bool => $row['company_id'] === $this->companyId && $row['product_id'] === $this->productId));
+
+            self::assertCount(1, $mine);
+            self::assertSame($amount.'.000000', $mine[0]['threshold']);
+        }
+
+        // A rule that names a product is about that product, also where it names its brand as well.
+        $this->written(['company_id' => $this->otherCompanyId, 'product_id' => $another, 'product_brand_id' => $brand, 'low_stock_qty' => '250']);
+        $theirs = $this->inventory->lowStockForCompanies([$this->otherCompanyId]);
+
+        self::assertEquals([$this->productId => '600.000000', $another => '250.000000'], array_column($theirs, 'threshold', 'product_id'));
+    }
+
+    #[Test]
     public function a_product_counted_as_unconfigured_is_one_this_company_has_no_rule_for(): void
     {
         /*
@@ -168,19 +217,26 @@ final class LowStockScopeTest extends TestCase
 
     private function rule(?int $companyId, string $quantity, int $id = 1): void
     {
-        DB::table('inventory_thresholds')->insert([
+        $this->written([
             'company_id' => $companyId, 'product_id' => $this->productId,
-            'low_stock_qty' => $quantity, 'expiry_warning_days' => 30,
-            'priority' => 10 + $id, 'is_active' => true,
+            'low_stock_qty' => $quantity, 'priority' => 10 + $id,
+        ]);
+    }
+
+    /** @param array<string, mixed> $rule */
+    private function written(array $rule): void
+    {
+        DB::table('inventory_thresholds')->insert($rule + [
+            'expiry_warning_days' => 30, 'priority' => 50, 'is_active' => true,
             'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 
-    private function balance(int $companyId, string $quantity, int $odooId): void
+    private function balance(int $companyId, string $quantity, int $odooId, ?int $productId = null): void
     {
         DB::table('inventory_balances')->insert([
             'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId,
-            'company_id' => $companyId, 'product_id' => $this->productId,
+            'company_id' => $companyId, 'product_id' => $productId ?? $this->productId,
             'product_odoo_id' => 501, 'location_odoo_id' => 8, 'location_usage' => 'internal',
             'quantity' => $quantity, 'reserved_quantity' => '0', 'available_quantity' => $quantity,
             'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),

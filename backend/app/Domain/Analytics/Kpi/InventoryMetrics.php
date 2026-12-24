@@ -369,9 +369,11 @@ class InventoryMetrics
             ->join('products', 'products.id', '=', 'shelf.product_id')
             ->leftJoinSub($onHand, 'oh', static function ($join): void {
                 $join->on('oh.product_id', '=', 'shelf.product_id')->on('oh.company_id', '=', 'shelf.company_id');
-            })
-            ->joinLateral($this->lowStockRule(), 't_rule')
-            ->whereRaw('COALESCE(oh.qty, 0) <= t_rule.low_stock_qty')
+            });
+        $threshold = $this->joinLowStockRule($rows);
+
+        $rows = $rows
+            ->whereRaw("COALESCE(oh.qty, 0) <= {$threshold}")
             // More than the highest amount anybody set is under none of them, so its own is not looked for.
             ->where(DB::raw('COALESCE(oh.qty, 0)'), '<=', DB::table('inventory_thresholds')->where('is_active', true)->selectRaw('max(low_stock_qty)')
                 ->where(static fn ($for) => $for->whereNull('company_id')->orWhereIn('company_id', $companyIds)))
@@ -382,8 +384,8 @@ class InventoryMetrics
                     ->whereNull('products.removed_at')
                     ->where('products.active', true)
                     ->where('products.is_storable', true)))
-            ->selectRaw('shelf.product_id, shelf.company_id, COALESCE(oh.qty, 0) as qty, products.default_code as sku,
-                products.name, t_rule.low_stock_qty as threshold')
+            ->selectRaw("shelf.product_id, shelf.company_id, COALESCE(oh.qty, 0) as qty, products.default_code as sku,
+                products.name, {$threshold} as threshold")
             ->orderByRaw('COALESCE(oh.qty, 0) ASC')
             ->orderBy('products.name')
             ->orderBy('shelf.product_id')
@@ -624,27 +626,42 @@ class InventoryMetrics
      * The one low-stock rule that applies to a product in a company: the product's, then its
      * brand's, then the company's, and at each width one that names the company before one that
      * names none. A rule without a low-stock figure leaves the question to the next one.
+     *
+     * The best rule of each width is taken once for all shelves and joined. Asked shelf by shelf, a catalogue
+     * of thousands went through every rule for each of its products.
+     *
+     * @return string what the rule allows, as SQL, empty where no rule speaks
      */
-    private function lowStockRule(): \Illuminate\Database\Query\Builder
+    private function joinLowStockRule(\Illuminate\Database\Query\Builder $shelves): string
     {
-        return DB::table('inventory_thresholds as t')
-            ->select('t.low_stock_qty')
-            ->where('t.is_active', true)
-            ->whereNotNull('t.low_stock_qty')
-            ->whereRaw('(t.company_id is null or t.company_id = shelf.company_id)')
-            ->whereRaw('(
-                (t.product_id is not null and t.product_id = shelf.product_id)
-                or (t.product_id is null and t.product_brand_id is not null
-                    and t.product_brand_id = products.product_brand_id)
-                or (t.product_id is null and t.product_brand_id is null
-                    and t.company_id = shelf.company_id)
-            )')
-            ->orderByRaw('case when t.product_id is not null then 0
-                when t.product_brand_id is not null then 1 else 2 end')
-            ->orderByRaw('case when t.company_id is not null then 0 else 1 end')
-            ->orderBy('t.priority')
-            ->orderByDesc('t.id')
-            ->limit(1);
+        $about = ['t.product_id' => 'shelf.product_id', 't.product_brand_id' => 'products.product_brand_id'];
+        $threshold = [];
+
+        foreach ([['t.product_id', true], ['t.product_id', false], ['t.product_brand_id', true], ['t.product_brand_id', false], [null, true]] as $width => [$subject, $named]) {
+            $of = array_filter([$named ? 't.company_id' : null, $subject]);
+            $rules = DB::table('inventory_thresholds as t')
+                ->selectRaw('distinct on ('.implode(', ', $of).') '.implode(', ', $of).', t.low_stock_qty')
+                ->where('t.is_active', true)
+                ->whereNotNull('t.low_stock_qty')
+                ->whereNull('t.company_id', not: $named)
+                // A rule that names a product is about that product, also where it names a brand as well.
+                ->whereNull('t.product_id', not: $subject === 't.product_id')
+                ->when($subject !== 't.product_id', static fn ($wider) => $wider->whereNull('t.product_brand_id', not: $subject !== null))
+                ->orderByRaw(implode(', ', $of).', t.priority, t.id desc');
+
+            $shelves->leftJoinSub($rules, "rule_{$width}", static function ($join) use ($width, $subject, $named, $about): void {
+                if ($named) {
+                    $join->on("rule_{$width}.company_id", '=', 'shelf.company_id');
+                }
+
+                if ($subject !== null) {
+                    $join->on("rule_{$width}.".substr($subject, 2), '=', $about[$subject]);
+                }
+            });
+            $threshold[] = "rule_{$width}.low_stock_qty";
+        }
+
+        return 'COALESCE('.implode(', ', $threshold).')';
     }
 
     /**
