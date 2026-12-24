@@ -32,7 +32,7 @@ final class RivalAnswer
     {
         return [
             'id' => (int) $party->id, 'name' => $party->name, 'name_ar' => $party->name_ar, 'address' => $party->address, 'domain' => $party->domain, 'markets' => $party->markets,
-            'state' => ['value' => $party->state, 'label' => Said::of('strategy_rivals.states.'.$party->state)],
+            'state' => ['value' => $party->state, 'label' => Said::of('strategy_rivals.states.'.($party->left_out_from === null ? $party->state : 'left_out_by_the_profile'))],
             'kind' => self::kind($rival), 'scope' => $rival?->scope, 'tax' => $rival->tax ?? 'unknown', 'shipping' => $rival->shipping ?? 'unknown', 'terms' => self::terms($rival),
         ];
     }

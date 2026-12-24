@@ -27,6 +27,7 @@ return [
         'confirmed' => 'مؤكد',
         'excluded' => 'غير متابَع',
         'rejected' => 'ليس منافساً',
+        'left_out_by_the_profile' => 'يستبعده ملف الشركة',
         'merged' => 'مدموج مع آخر',
     ],
     'kinds' => [
