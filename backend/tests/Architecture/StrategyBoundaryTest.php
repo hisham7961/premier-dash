@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Standing;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
+use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ReadsTheLegalCode;
 use Tests\TestCase;
@@ -41,6 +44,9 @@ final class StrategyBoundaryTest extends TestCase
         'strategy_score_models' => 'weights somebody approved',
         'strategy_score_proposals' => 'weights somebody asks for',
     ];
+
+    /** What the pieces stand on. It says what is known, and concludes nothing itself. */
+    private const GROUND = ['Approval', 'Center', 'Contracts', 'Evidence', 'Figures', 'Parties', 'Ports', 'Profile', 'Scoring', 'Work'];
 
     #[Test]
     public function nothing_in_them_reaches_odoo(): void
@@ -93,6 +99,46 @@ final class StrategyBoundaryTest extends TestCase
             && preg_match('/\bHttp::|\bGuzzleHttp\b|\bcurl_\w+\(|\bfsockopen\(|file_get_contents\(\s*[\'"]https?:/', $code) === 1, ARRAY_FILTER_USE_BOTH));
 
         $this->assertSame([], $found);
+    }
+
+    /** What it works out stays in the application, and a file leaves by the one door every file leaves by. */
+    #[Test]
+    public function nothing_in_the_center_writes_to_anybody_outside(): void
+    {
+        $found = array_keys(array_filter($this->code(), static fn (string $code): bool => preg_match('/\bMail::|\bNotification::route\(|\bmail\(|\bSmtpTransport\b|\bftp_\w+\(|\bproc_open\(|\bshell_exec\(/', $code) === 1));
+
+        $this->assertSame([], $found);
+    }
+
+    /** A binary fraction cannot hold a tenth, so an amount that went through one is another amount. */
+    #[Test]
+    public function no_figure_goes_through_a_binary_fraction(): void
+    {
+        $found = array_keys(array_filter($this->code(), static fn (string $code, string $path): bool => str_starts_with($path, 'Domain/Strategy/')
+            && preg_match('/\(float\)|\bfloatval\(|\bnumber_format\(|[?:]\s*float\b/', $code) === 1, ARRAY_FILTER_USE_BOTH));
+
+        $this->assertSame([], $found);
+    }
+
+    /**
+     * What a piece concludes about a company rests on what is known of it, so whoever is given a company is
+     * given its knowledge as well. Asked of every piece that is there, whichever were built since.
+     */
+    #[Test]
+    public function every_entry_of_a_piece_is_given_what_is_known_of_the_company(): void
+    {
+        $pieces = array_filter(array_keys($this->code()), static fn (string $path): bool => preg_match('#^Domain/Strategy/(\w+)/#', $path, $in) === 1 && ! in_array($in[1], self::GROUND, true));
+        $found = array_merge([], ...array_map(self::entriesWithoutKnowledge(...), array_values(array_map(static fn (string $path): string => 'App\\'.strtr(substr($path, 0, -4), '/', '\\'), $pieces))));
+
+        $this->assertSame([], $found);
+
+        // The rule finds what it is meant to find.
+        $this->assertSame(['concludes'], array_map(static fn (string $entry): string => Str::after($entry, '::'), self::entriesWithoutKnowledge((new class
+        {
+            public function concludes(LegalEntity $company): void {}
+
+            public function knows(LegalEntity $company, Knowledge $who): void {}
+        })::class)));
     }
 
     /** Pages of the public are shared, and one that said for whom it was read would tell the others. */
@@ -165,6 +211,29 @@ final class StrategyBoundaryTest extends TestCase
         foreach (['sections' => Section::ALL, 'standing' => Standing::ALL] as $list => $codes) {
             $this->assertSame([], array_diff($codes, array_keys((array) trans('strategy_core.'.$list))), $list);
         }
+    }
+
+    /** @return list<string> public methods that take a company and not what is known of it, unless a contract asks for exactly that */
+    private static function entriesWithoutKnowledge(string $class): array
+    {
+        if (! class_exists($class)) {
+            return [];
+        }
+
+        $about = new \ReflectionClass($class);
+        $agreed = array_merge([], ...array_map(static fn (\ReflectionClass $contract): array => array_column($contract->getMethods(), 'name'), array_values($about->getInterfaces())));
+        $found = [];
+
+        foreach ($about->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            $takes = array_map(static fn (\ReflectionParameter $one): string => ltrim((string) $one->getType(), '?'), $method->getParameters());
+
+            if ($method->class === $class && ! $method->isConstructor() && ! in_array($method->name, $agreed, true)
+                && in_array(LegalEntity::class, $takes, true) && ! in_array(Knowledge::class, $takes, true)) {
+                $found[] = $class.'::'.$method->name;
+            }
+        }
+
+        return $found;
     }
 
     /** @return array<string, string> by its place under `app/`, without its comments */
