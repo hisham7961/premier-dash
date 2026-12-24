@@ -9,6 +9,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Guard\Course;
 use App\Domain\Strategy\Guard\IncidentDesk;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Guard\CloseIncidentRequest;
 use App\Http\Requests\Strategy\Guard\JudgeIncidentRequest;
@@ -57,9 +58,9 @@ final class IncidentsController extends Controller
     }
 
     /** The figure it is about, month after month. No figure is a kind of incident nothing is measured for, or one this reader may not see. */
-    public function course(LegalEntity $entity, StrategyIncident $incident, Course $course): JsonResponse
+    public function course(LegalEntity $entity, StrategyIncident $incident, Course $course, CompanyKnowledge $knowledge): JsonResponse
     {
-        return response()->json(['data' => GuardAnswer::course($course->of($entity, $incident))]);
+        return response()->json(['data' => GuardAnswer::course($course->of($knowledge->of($entity), $incident))]);
     }
 
     /** Whoever could take it: they reach the company and may see every figure it rests on. */

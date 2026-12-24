@@ -8,7 +8,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Insights\Watch\WhyItMoved;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
-use App\Models\LegalEntity;
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyIncident;
 use Carbon\CarbonImmutable;
 
@@ -25,7 +25,7 @@ final readonly class Course
     public function __construct(private Questions $questions, private CompanyFigures $figures) {}
 
     /** @return array{metric: string, of_all: bool, points: list<Figure>}|null */
-    public function of(LegalEntity $company, StrategyIncident $incident): ?array
+    public function of(Knowledge $who, StrategyIncident $incident): ?array
     {
         $latest = $incident->findings()->orderByDesc('id')->first();
         $kind = $latest === null ? null : $this->questions->get($latest->detector)?->why;
@@ -36,7 +36,7 @@ final readonly class Course
         }
 
         $to = CarbonImmutable::parse((string) $incident->findings()->max('days_to'))->startOfDay();
-        $points = $this->figures->series($company, $metric, 'month', DateRange::of($to->startOfMonth()->subMonths(self::MONTHS - 1), $to));
+        $points = $this->figures->series($who->company, $metric, 'month', DateRange::of($to->startOfMonth()->subMonths(self::MONTHS - 1), $to));
 
         return $points === [] ? null : ['metric' => $metric, 'of_all' => ($incident->impact['key'] ?? null) !== null, 'points' => $points];
     }
