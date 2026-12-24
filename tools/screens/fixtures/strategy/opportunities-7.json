@@ -1,0 +1,1168 @@
+{
+    "data": {
+        "id": 7,
+        "title": "Gift boxes for the holidays",
+        "title_ar": "صناديق هدايا للأعياد",
+        "type": {
+            "value": "product",
+            "label": {
+                "key": "strategy_chances.types.product",
+                "text": "Product",
+                "text_ar": "منتج"
+            }
+        },
+        "scope": {
+            "value": "offer",
+            "label": {
+                "key": "strategy_chances.scopes.offer",
+                "text": "A product or service",
+                "text_ar": "منتج أو خدمة"
+            }
+        },
+        "country": "KW",
+        "stage": {
+            "value": "simulate",
+            "label": {
+                "key": "strategy_chances.stages.simulate",
+                "text": "Figures",
+                "text_ar": "أرقام"
+            }
+        },
+        "round": 1,
+        "reopened": false,
+        "score": {
+            "model": "chances.opportunity",
+            "model_version": 1,
+            "value": "83.82",
+            "coverage": "85.00",
+            "parts": [
+                {
+                    "key": "demand",
+                    "weight": "15",
+                    "value": "100",
+                    "contribution": "17.6471",
+                    "missing": null
+                },
+                {
+                    "key": "fit",
+                    "weight": "15",
+                    "value": "75",
+                    "contribution": "13.2353",
+                    "missing": null
+                },
+                {
+                    "key": "profitability",
+                    "weight": "15",
+                    "value": "100",
+                    "contribution": "17.6471",
+                    "missing": null
+                },
+                {
+                    "key": "ability",
+                    "weight": "10",
+                    "value": "100",
+                    "contribution": "11.7647",
+                    "missing": null
+                },
+                {
+                    "key": "finance",
+                    "weight": "10",
+                    "value": "50",
+                    "contribution": "5.8824",
+                    "missing": null
+                },
+                {
+                    "key": "law",
+                    "weight": "10",
+                    "value": "100",
+                    "contribution": "11.7647",
+                    "missing": null
+                },
+                {
+                    "key": "competition",
+                    "weight": "5",
+                    "value": "33",
+                    "contribution": "1.9412",
+                    "missing": null
+                },
+                {
+                    "key": "timing",
+                    "weight": "5",
+                    "value": null,
+                    "contribution": null,
+                    "missing": {
+                        "key": "strategy_chances.missing.no_window",
+                        "text": "No day is known by which it has to be used.",
+                        "text_ar": "لا يُعرف يوم يجب الاستفادة منه قبله."
+                    }
+                },
+                {
+                    "key": "risk",
+                    "weight": "5",
+                    "value": "67",
+                    "contribution": "3.9412",
+                    "missing": null
+                },
+                {
+                    "key": "evidence",
+                    "weight": "10",
+                    "value": null,
+                    "contribution": null,
+                    "missing": {
+                        "key": "strategy_chances.missing.no_evidence",
+                        "text": "Nothing was found for it yet.",
+                        "text_ar": "لم يُعثر على ما يدعمه بعد."
+                    }
+                }
+            ],
+            "blockers": [],
+            "why_none": null
+        },
+        "blockers": [],
+        "why_us": [
+            {
+                "key": "strategy_chances.why_us.planned_market",
+                "text": "The company wants to be in Kuwait.",
+                "text_ar": "تريد الشركة أن تكون في الكويت."
+            },
+            {
+                "key": "strategy_chances.why_us.goal",
+                "text": "It serves the goal: Be in Kuwait by spring",
+                "text_ar": "يخدم الهدف: أن نكون في الكويت قبل الربيع"
+            }
+        ],
+        "owner": {
+            "id": 91,
+            "name": "Mariam Al-Sabah"
+        },
+        "next_step": null,
+        "next_step_on": null,
+        "next_review_on": "2026-08-01",
+        "deferred_until": null,
+        "found_on": "2026-07-06",
+        "last_seen_on": "2026-07-06",
+        "found_by": "person",
+        "joined_to": null,
+        "link": "/strategy/pipeline/7?entity=7",
+        "revision": 14,
+        "is_settled": false,
+        "stages": [
+            {
+                "value": "discover",
+                "label": {
+                    "key": "strategy_chances.stages.discover",
+                    "text": "Found",
+                    "text_ar": "مكتشفة"
+                }
+            },
+            {
+                "value": "qualify",
+                "label": {
+                    "key": "strategy_chances.stages.qualify",
+                    "text": "First look",
+                    "text_ar": "نظرة أولى"
+                }
+            },
+            {
+                "value": "research",
+                "label": {
+                    "key": "strategy_chances.stages.research",
+                    "text": "Research",
+                    "text_ar": "بحث"
+                }
+            },
+            {
+                "value": "evaluate",
+                "label": {
+                    "key": "strategy_chances.stages.evaluate",
+                    "text": "Assessment",
+                    "text_ar": "تقييم"
+                }
+            },
+            {
+                "value": "simulate",
+                "label": {
+                    "key": "strategy_chances.stages.simulate",
+                    "text": "Figures",
+                    "text_ar": "أرقام"
+                }
+            },
+            {
+                "value": "plan",
+                "label": {
+                    "key": "strategy_chances.stages.plan",
+                    "text": "Plan",
+                    "text_ar": "خطة"
+                }
+            },
+            {
+                "value": "awaiting_approval",
+                "label": {
+                    "key": "strategy_chances.stages.awaiting_approval",
+                    "text": "Waiting for approval",
+                    "text_ar": "بانتظار الموافقة"
+                }
+            },
+            {
+                "value": "approved",
+                "label": {
+                    "key": "strategy_chances.stages.approved",
+                    "text": "Approved",
+                    "text_ar": "موافق عليها"
+                }
+            },
+            {
+                "value": "rejected",
+                "label": {
+                    "key": "strategy_chances.stages.rejected",
+                    "text": "Turned down",
+                    "text_ar": "مرفوضة"
+                }
+            },
+            {
+                "value": "deferred",
+                "label": {
+                    "key": "strategy_chances.stages.deferred",
+                    "text": "Put off",
+                    "text_ar": "مؤجلة"
+                }
+            },
+            {
+                "value": "in_progress",
+                "label": {
+                    "key": "strategy_chances.stages.in_progress",
+                    "text": "Under way",
+                    "text_ar": "قيد التنفيذ"
+                }
+            },
+            {
+                "value": "completed",
+                "label": {
+                    "key": "strategy_chances.stages.completed",
+                    "text": "Completed",
+                    "text_ar": "مكتملة"
+                }
+            },
+            {
+                "value": "abandoned",
+                "label": {
+                    "key": "strategy_chances.stages.abandoned",
+                    "text": "Given up",
+                    "text_ar": "متروكة"
+                }
+            },
+            {
+                "value": "outcome_review",
+                "label": {
+                    "key": "strategy_chances.stages.outcome_review",
+                    "text": "Looking back",
+                    "text_ar": "مراجعة النتيجة"
+                }
+            },
+            {
+                "value": "learned",
+                "label": {
+                    "key": "strategy_chances.stages.learned",
+                    "text": "Learned from",
+                    "text_ar": "استُفيد منها"
+                }
+            }
+        ],
+        "score_about": {
+            "key": "strategy_chances.about",
+            "text": "The score is a priority from 0 to 100. It says what to look at first, and neither how likely success is nor what to do.",
+            "text_ar": "الدرجة أولوية من 0 إلى 100. تقول بماذا نبدأ، ولا تقول ما احتمال النجاح ولا ما يجب فعله."
+        },
+        "score_parts": {
+            "demand": {
+                "key": "strategy_chances.score.parts.demand",
+                "text": "Demand",
+                "text_ar": "الطلب"
+            },
+            "fit": {
+                "key": "strategy_chances.score.parts.fit",
+                "text": "Fits the company",
+                "text_ar": "مناسبتها للشركة"
+            },
+            "profitability": {
+                "key": "strategy_chances.score.parts.profitability",
+                "text": "Return on what it costs",
+                "text_ar": "العائد على تكلفتها"
+            },
+            "ability": {
+                "key": "strategy_chances.score.parts.ability",
+                "text": "Ability to do it",
+                "text_ar": "القدرة على تنفيذها"
+            },
+            "finance": {
+                "key": "strategy_chances.score.parts.finance",
+                "text": "Within the budget",
+                "text_ar": "ضمن الميزانية"
+            },
+            "law": {
+                "key": "strategy_chances.score.parts.law",
+                "text": "Law",
+                "text_ar": "القانون"
+            },
+            "competition": {
+                "key": "strategy_chances.score.parts.competition",
+                "text": "Room beside competitors",
+                "text_ar": "المتسع بين المنافسين"
+            },
+            "timing": {
+                "key": "strategy_chances.score.parts.timing",
+                "text": "Timing",
+                "text_ar": "التوقيت"
+            },
+            "risk": {
+                "key": "strategy_chances.score.parts.risk",
+                "text": "Low risk",
+                "text_ar": "قلة المخاطر"
+            },
+            "evidence": {
+                "key": "strategy_chances.score.parts.evidence",
+                "text": "Evidence",
+                "text_ar": "الأدلة"
+            }
+        },
+        "trend": {
+            "points": [
+                {
+                    "on": "2026-07-06",
+                    "value": "83.82",
+                    "coverage": "85.00",
+                    "model_version": 1
+                },
+                {
+                    "on": "2026-09-04",
+                    "value": "83.82",
+                    "coverage": "85.00",
+                    "model_version": 1
+                }
+            ],
+            "change": "0.00",
+            "why_not_compared": null,
+            "withheld": false
+        },
+        "confidence": {
+            "level": "unknown",
+            "because": [
+                {
+                    "key": "strategy_chances.confidence.no_sign",
+                    "text": "Nothing found stands behind it yet.",
+                    "text_ar": "لا شيء مما وُجد يدعمه بعد."
+                }
+            ]
+        },
+        "first_step": null,
+        "offers": [],
+        "says": [
+            {
+                "field": "fit",
+                "label": {
+                    "key": "strategy_chances.fields.fit",
+                    "text": "Why it fits",
+                    "text_ar": "لماذا تناسبنا"
+                },
+                "state": "nobody_said",
+                "why": {
+                    "key": "strategy_chances.missing.nobody_said",
+                    "text": "Nobody has said anything about this yet.",
+                    "text_ar": "لم يقل أحد شيئاً عن هذا بعد."
+                }
+            },
+            {
+                "field": "demand",
+                "label": {
+                    "key": "strategy_chances.fields.demand",
+                    "text": "Demand",
+                    "text_ar": "الطلب"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "language": "en",
+                "evidence_ids": [],
+                "level": {
+                    "value": "high",
+                    "label": {
+                        "key": "strategy_chances.levels.high",
+                        "text": "High",
+                        "text_ar": "مرتفع"
+                    }
+                },
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            },
+            {
+                "field": "competition",
+                "label": {
+                    "key": "strategy_chances.fields.competition",
+                    "text": "Competition",
+                    "text_ar": "المنافسة"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "language": "en",
+                "evidence_ids": [],
+                "level": {
+                    "value": "medium",
+                    "label": {
+                        "key": "strategy_chances.levels.medium",
+                        "text": "Medium",
+                        "text_ar": "متوسط"
+                    }
+                },
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            },
+            {
+                "field": "capability",
+                "label": {
+                    "key": "strategy_chances.fields.capability",
+                    "text": "Ability",
+                    "text_ar": "القدرة"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "language": "en",
+                "evidence_ids": [],
+                "level": {
+                    "value": "enough",
+                    "label": {
+                        "key": "strategy_chances.levels.enough",
+                        "text": "Enough",
+                        "text_ar": "كافية"
+                    }
+                },
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            },
+            {
+                "field": "effort",
+                "label": {
+                    "key": "strategy_chances.fields.effort",
+                    "text": "Effort",
+                    "text_ar": "الجهد"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "language": "en",
+                "evidence_ids": [],
+                "level": {
+                    "value": "medium",
+                    "label": {
+                        "key": "strategy_chances.levels.medium",
+                        "text": "Medium",
+                        "text_ar": "متوسط"
+                    }
+                },
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            },
+            {
+                "field": "value",
+                "label": {
+                    "key": "strategy_chances.fields.value",
+                    "text": "Expected value",
+                    "text_ar": "القيمة المتوقعة"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "low": "20000",
+                "high": "30000",
+                "currency": "KWD",
+                "language": "en",
+                "evidence_ids": [],
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            },
+            {
+                "field": "cost",
+                "label": {
+                    "key": "strategy_chances.fields.cost",
+                    "text": "Expected cost",
+                    "text_ar": "التكلفة المتوقعة"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "low": "8000",
+                "high": "9000",
+                "currency": "KWD",
+                "language": "en",
+                "evidence_ids": [],
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            },
+            {
+                "field": "financing",
+                "label": {
+                    "key": "strategy_chances.fields.financing",
+                    "text": "Cash and financing",
+                    "text_ar": "النقد والتمويل"
+                },
+                "state": "nobody_said",
+                "why": {
+                    "key": "strategy_chances.missing.nobody_said",
+                    "text": "Nobody has said anything about this yet.",
+                    "text_ar": "لم يقل أحد شيئاً عن هذا بعد."
+                }
+            },
+            {
+                "field": "constraints",
+                "label": {
+                    "key": "strategy_chances.fields.constraints",
+                    "text": "Limits",
+                    "text_ar": "القيود"
+                },
+                "state": "nobody_said",
+                "why": {
+                    "key": "strategy_chances.missing.nobody_said",
+                    "text": "Nobody has said anything about this yet.",
+                    "text_ar": "لم يقل أحد شيئاً عن هذا بعد."
+                }
+            },
+            {
+                "field": "risks",
+                "label": {
+                    "key": "strategy_chances.fields.risks",
+                    "text": "Risks",
+                    "text_ar": "المخاطر"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "items": [
+                    {
+                        "what": "Rent goes up",
+                        "level": "medium",
+                        "answer": "A lease of three years"
+                    }
+                ],
+                "language": "en",
+                "evidence_ids": [],
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            },
+            {
+                "field": "timing",
+                "label": {
+                    "key": "strategy_chances.fields.timing",
+                    "text": "When it can be used",
+                    "text_ar": "متى يمكن الاستفادة منها"
+                },
+                "state": "nobody_said",
+                "why": {
+                    "key": "strategy_chances.missing.nobody_said",
+                    "text": "Nobody has said anything about this yet.",
+                    "text_ar": "لم يقل أحد شيئاً عن هذا بعد."
+                }
+            },
+            {
+                "field": "alternatives",
+                "label": {
+                    "key": "strategy_chances.fields.alternatives",
+                    "text": "Other ways",
+                    "text_ar": "الطرق الأخرى"
+                },
+                "state": "known",
+                "why": null,
+                "on": "2026-07-06",
+                "items": [
+                    {
+                        "what": "Sell there through a partner"
+                    }
+                ],
+                "language": "en",
+                "evidence_ids": [],
+                "basis": {
+                    "value": "assumed",
+                    "label": {
+                        "key": "strategy_chances.basis.assumed",
+                        "text": "Assumed",
+                        "text_ar": "افتراض"
+                    }
+                },
+                "by": "Mariam Al-Sabah"
+            }
+        ],
+        "law": {
+            "state": "clear",
+            "said": {
+                "key": "strategy_core.law.clear",
+                "text": "It was looked into, and nothing on record stands in the way.",
+                "text_ar": "بُحث في الأمر، وليس في السجلات ما يمنع."
+            },
+            "country": "KW",
+            "as_of": "2026-07-01",
+            "blockers": [],
+            "conditions": [],
+            "references": []
+        },
+        "signs": [],
+        "evidence": {
+            "rows": [
+                {
+                    "id": 8,
+                    "kind": "statement",
+                    "role": "supports",
+                    "said": null,
+                    "source": {
+                        "text": "Mariam Al-Sabah",
+                        "text_ar": "Mariam Al-Sabah"
+                    },
+                    "quote": "Asked for every winter.",
+                    "page": null,
+                    "address": null,
+                    "standing": "owner_stated",
+                    "confidence": null,
+                    "value": null,
+                    "unit": null,
+                    "currency": null,
+                    "parts": [],
+                    "place": null,
+                    "happened_from": null,
+                    "happened_to": "2026-07-06",
+                    "published_on": null,
+                    "observed_at": "2026-07-06T05:00:00+00:00",
+                    "fresh_until": null,
+                    "limitations": [],
+                    "stale": null
+                }
+            ],
+            "withheld": false
+        },
+        "moves": [
+            {
+                "id": 19,
+                "round": 1,
+                "kind": {
+                    "value": "step",
+                    "label": {
+                        "key": "strategy_chances.moves.step",
+                        "text": "Next stage",
+                        "text_ar": "المرحلة التالية"
+                    }
+                },
+                "from": {
+                    "value": "evaluate",
+                    "label": {
+                        "key": "strategy_chances.stages.evaluate",
+                        "text": "Assessment",
+                        "text_ar": "تقييم"
+                    }
+                },
+                "to": {
+                    "value": "simulate",
+                    "label": {
+                        "key": "strategy_chances.stages.simulate",
+                        "text": "Figures",
+                        "text_ar": "أرقام"
+                    }
+                },
+                "state": {
+                    "value": "made",
+                    "label": {
+                        "key": "strategy_chances.move_states.made",
+                        "text": "Done",
+                        "text_ar": "تمت"
+                    }
+                },
+                "said": null,
+                "because": null,
+                "sign_id": null,
+                "person": null,
+                "due_on": null,
+                "budget": null,
+                "is_outside": false,
+                "evidence_id": null,
+                "approval_id": null,
+                "by": "Mariam Al-Sabah",
+                "at": "2026-07-06T05:00:00+00:00",
+                "answered_by": null,
+                "answered_at": null
+            },
+            {
+                "id": 18,
+                "round": 1,
+                "kind": {
+                    "value": "step",
+                    "label": {
+                        "key": "strategy_chances.moves.step",
+                        "text": "Next stage",
+                        "text_ar": "المرحلة التالية"
+                    }
+                },
+                "from": {
+                    "value": "research",
+                    "label": {
+                        "key": "strategy_chances.stages.research",
+                        "text": "Research",
+                        "text_ar": "بحث"
+                    }
+                },
+                "to": {
+                    "value": "evaluate",
+                    "label": {
+                        "key": "strategy_chances.stages.evaluate",
+                        "text": "Assessment",
+                        "text_ar": "تقييم"
+                    }
+                },
+                "state": {
+                    "value": "made",
+                    "label": {
+                        "key": "strategy_chances.move_states.made",
+                        "text": "Done",
+                        "text_ar": "تمت"
+                    }
+                },
+                "said": null,
+                "because": null,
+                "sign_id": null,
+                "person": null,
+                "due_on": null,
+                "budget": null,
+                "is_outside": false,
+                "evidence_id": null,
+                "approval_id": null,
+                "by": "Mariam Al-Sabah",
+                "at": "2026-07-06T05:00:00+00:00",
+                "answered_by": null,
+                "answered_at": null
+            },
+            {
+                "id": 17,
+                "round": 1,
+                "kind": {
+                    "value": "step",
+                    "label": {
+                        "key": "strategy_chances.moves.step",
+                        "text": "Next stage",
+                        "text_ar": "المرحلة التالية"
+                    }
+                },
+                "from": {
+                    "value": "qualify",
+                    "label": {
+                        "key": "strategy_chances.stages.qualify",
+                        "text": "First look",
+                        "text_ar": "نظرة أولى"
+                    }
+                },
+                "to": {
+                    "value": "research",
+                    "label": {
+                        "key": "strategy_chances.stages.research",
+                        "text": "Research",
+                        "text_ar": "بحث"
+                    }
+                },
+                "state": {
+                    "value": "made",
+                    "label": {
+                        "key": "strategy_chances.move_states.made",
+                        "text": "Done",
+                        "text_ar": "تمت"
+                    }
+                },
+                "said": null,
+                "because": null,
+                "sign_id": null,
+                "person": null,
+                "due_on": null,
+                "budget": null,
+                "is_outside": false,
+                "evidence_id": null,
+                "approval_id": null,
+                "by": "Mariam Al-Sabah",
+                "at": "2026-07-06T05:00:00+00:00",
+                "answered_by": null,
+                "answered_at": null
+            },
+            {
+                "id": 16,
+                "round": 1,
+                "kind": {
+                    "value": "step",
+                    "label": {
+                        "key": "strategy_chances.moves.step",
+                        "text": "Next stage",
+                        "text_ar": "المرحلة التالية"
+                    }
+                },
+                "from": {
+                    "value": "discover",
+                    "label": {
+                        "key": "strategy_chances.stages.discover",
+                        "text": "Found",
+                        "text_ar": "مكتشفة"
+                    }
+                },
+                "to": {
+                    "value": "qualify",
+                    "label": {
+                        "key": "strategy_chances.stages.qualify",
+                        "text": "First look",
+                        "text_ar": "نظرة أولى"
+                    }
+                },
+                "state": {
+                    "value": "made",
+                    "label": {
+                        "key": "strategy_chances.move_states.made",
+                        "text": "Done",
+                        "text_ar": "تمت"
+                    }
+                },
+                "said": null,
+                "because": null,
+                "sign_id": null,
+                "person": null,
+                "due_on": null,
+                "budget": null,
+                "is_outside": false,
+                "evidence_id": null,
+                "approval_id": null,
+                "by": "Mariam Al-Sabah",
+                "at": "2026-07-06T05:00:00+00:00",
+                "answered_by": null,
+                "answered_at": null
+            }
+        ],
+        "waits_for": null,
+        "papers": [
+            {
+                "id": 3,
+                "name": "Gift boxes",
+                "round": 1,
+                "version": 1,
+                "written_on": "2026-07-06T05:00:00+00:00",
+                "by": "Mariam Al-Sabah",
+                "verdict": {
+                    "value": "open",
+                    "label": {
+                        "key": "strategy_chances.verdicts.open",
+                        "text": "Nothing is recommended: something is lacking",
+                        "text_ar": "لا توصية: ينقص شيء أساسي"
+                    },
+                    "because": [],
+                    "withheld": false
+                },
+                "gaps": {
+                    "rows": [
+                        {
+                            "key": "no_figures",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_figures",
+                                "text": "The chosen way has no figures.",
+                                "text_ar": "لا أرقام للطريق المختار."
+                            }
+                        },
+                        {
+                            "key": "no_evidence",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_evidence",
+                                "text": "No evidence is named.",
+                                "text_ar": "لم يُذكر أي دليل."
+                            }
+                        },
+                        {
+                            "key": "capacity_not_known",
+                            "said": {
+                                "key": "strategy_chances.gaps.capacity_not_known",
+                                "text": "It is not known whether the capacity is enough.",
+                                "text_ar": "لا يُعرف إن كانت الطاقة كافية."
+                            }
+                        },
+                        {
+                            "key": "tax_not_settled",
+                            "said": {
+                                "key": "strategy_chances.gaps.tax_not_settled",
+                                "text": "Nobody has said whether tax was looked at.",
+                                "text_ar": "لم يحدد أحد إن كان قد نُظر في الضريبة."
+                            }
+                        },
+                        {
+                            "key": "no_criteria",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_criteria",
+                                "text": "Nobody has said what has to be met to go ahead.",
+                                "text_ar": "لم يحدد أحد ما يجب أن يتحقق للمضي."
+                            }
+                        },
+                        {
+                            "key": "no_risks",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_risks",
+                                "text": "No risks are named.",
+                                "text_ar": "لم تُذكر مخاطر."
+                            }
+                        },
+                        {
+                            "key": "no_stops",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_stops",
+                                "text": "Nobody has said when to stop.",
+                                "text_ar": "لم يحدد أحد متى يُتوقف."
+                            }
+                        },
+                        {
+                            "key": "no_roadmap",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_roadmap",
+                                "text": "There are no steps.",
+                                "text_ar": "لا توجد خطوات."
+                            }
+                        },
+                        {
+                            "key": "no_measures",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_measures",
+                                "text": "Nobody has said how the outcome is measured.",
+                                "text_ar": "لم يحدد أحد كيف تُقاس النتيجة."
+                            }
+                        },
+                        {
+                            "key": "nobody_answers",
+                            "said": {
+                                "key": "strategy_chances.gaps.nobody_answers",
+                                "text": "Nobody answers for it.",
+                                "text_ar": "لا مسؤول عنه."
+                            }
+                        },
+                        {
+                            "key": "no_budget",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_budget",
+                                "text": "No budget is named.",
+                                "text_ar": "لم تُذكر ميزانية."
+                            }
+                        },
+                        {
+                            "key": "no_last_day",
+                            "said": {
+                                "key": "strategy_chances.gaps.no_last_day",
+                                "text": "No last day is named.",
+                                "text_ar": "لم يُحدد آخر يوم."
+                            }
+                        }
+                    ],
+                    "withheld": false
+                },
+                "review": {
+                    "value": "draft",
+                    "label": {
+                        "key": "strategy_chances.file.reviewed.draft",
+                        "text": "Draft, not approved",
+                        "text_ar": "مسودة لم يوافق عليها أحد"
+                    }
+                },
+                "needed": null,
+                "opportunity": {
+                    "id": 7,
+                    "title": "Gift boxes for the holidays",
+                    "title_ar": "صناديق هدايا للأعياد",
+                    "stage": {
+                        "value": "simulate",
+                        "label": {
+                            "key": "strategy_chances.stages.simulate",
+                            "text": "Figures",
+                            "text_ar": "أرقام"
+                        }
+                    }
+                },
+                "link": "/strategy/papers/3?entity=7"
+            }
+        ],
+        "tasks": [],
+        "next": [
+            {
+                "to": {
+                    "value": "plan",
+                    "label": {
+                        "key": "strategy_chances.stages.plan",
+                        "text": "Plan",
+                        "text_ar": "خطة"
+                    }
+                },
+                "conditions": [
+                    {
+                        "key": "alternatives",
+                        "said": {
+                            "key": "strategy_chances.conditions.alternatives",
+                            "text": "Other ways are named.",
+                            "text_ar": "ذُكرت الطرق الأخرى."
+                        },
+                        "is_met": true,
+                        "withheld": false
+                    },
+                    {
+                        "key": "paper",
+                        "said": {
+                            "key": "strategy_chances.conditions.paper",
+                            "text": "There is a feasibility paper with figures.",
+                            "text_ar": "توجد دراسة جدوى فيها أرقام."
+                        },
+                        "is_met": false,
+                        "withheld": false
+                    }
+                ],
+                "takes_a_reason": false,
+                "takes_a_yes": false,
+                "takes_a_day": false,
+                "takes_evidence": false
+            },
+            {
+                "to": {
+                    "value": "discover",
+                    "label": {
+                        "key": "strategy_chances.stages.discover",
+                        "text": "Found",
+                        "text_ar": "مكتشفة"
+                    }
+                },
+                "conditions": [],
+                "takes_a_reason": true,
+                "takes_a_yes": false,
+                "takes_a_day": false,
+                "takes_evidence": false
+            },
+            {
+                "to": {
+                    "value": "qualify",
+                    "label": {
+                        "key": "strategy_chances.stages.qualify",
+                        "text": "First look",
+                        "text_ar": "نظرة أولى"
+                    }
+                },
+                "conditions": [],
+                "takes_a_reason": true,
+                "takes_a_yes": false,
+                "takes_a_day": false,
+                "takes_evidence": false
+            },
+            {
+                "to": {
+                    "value": "research",
+                    "label": {
+                        "key": "strategy_chances.stages.research",
+                        "text": "Research",
+                        "text_ar": "بحث"
+                    }
+                },
+                "conditions": [],
+                "takes_a_reason": true,
+                "takes_a_yes": false,
+                "takes_a_day": false,
+                "takes_evidence": false
+            },
+            {
+                "to": {
+                    "value": "evaluate",
+                    "label": {
+                        "key": "strategy_chances.stages.evaluate",
+                        "text": "Assessment",
+                        "text_ar": "تقييم"
+                    }
+                },
+                "conditions": [],
+                "takes_a_reason": true,
+                "takes_a_yes": false,
+                "takes_a_day": false,
+                "takes_evidence": false
+            },
+            {
+                "to": {
+                    "value": "rejected",
+                    "label": {
+                        "key": "strategy_chances.stages.rejected",
+                        "text": "Turned down",
+                        "text_ar": "مرفوضة"
+                    }
+                },
+                "conditions": [],
+                "takes_a_reason": true,
+                "takes_a_yes": false,
+                "takes_a_day": false,
+                "takes_evidence": false
+            },
+            {
+                "to": {
+                    "value": "deferred",
+                    "label": {
+                        "key": "strategy_chances.stages.deferred",
+                        "text": "Put off",
+                        "text_ar": "مؤجلة"
+                    }
+                },
+                "conditions": [],
+                "takes_a_reason": true,
+                "takes_a_yes": false,
+                "takes_a_day": true,
+                "takes_evidence": false
+            }
+        ],
+        "withheld": false,
+        "may": {
+            "prepare": true,
+            "see_money": true,
+            "approve": true
+        }
+    }
+}

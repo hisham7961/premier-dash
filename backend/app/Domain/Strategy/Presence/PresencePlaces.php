@@ -88,10 +88,10 @@ final class PresencePlaces
         return self::all()->whereNull('strategy_party_id')->where('is_followed', true);
     }
 
-    /** @return Builder<StrategyPresencePlace> */
+    /** @return Builder<StrategyPresencePlace> of those who are confirmed as competitors at this moment, and not when their list was last brought in line */
     public static function ofPeers(): Builder
     {
-        return self::all()->whereNotNull('strategy_party_id')->where('is_followed', true);
+        return self::all()->where('is_followed', true)->whereHas('party', static fn (Builder $party): Builder => self::areCompetitors($party));
     }
 
     public static function digest(string $address): ?string
@@ -131,9 +131,14 @@ final class PresencePlaces
     /** @return Collection<int, StrategyParty> */
     private function peers(Knowledge $who): Collection
     {
-        return StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('state', StrategyParty::CONFIRMED)
-            ->whereNotNull('address')->whereHas('roles', static fn (Builder $role): Builder => $role->where('role', PartyRole::COMPETITOR))
+        return self::areCompetitors(StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id))->whereNotNull('address')
             ->orderBy('decided_at')->orderBy('id')->limit(self::MOST_PEERS)->get();
+    }
+
+    /** @param  Builder<StrategyParty>  $parties  @return Builder<StrategyParty> */
+    private static function areCompetitors(Builder $parties): Builder
+    {
+        return $parties->where('state', StrategyParty::CONFIRMED)->whereHas('roles', static fn (Builder $role): Builder => $role->where('role', PartyRole::COMPETITOR));
     }
 
     private function brandKey(Knowledge $who, mixed $id): ?string

@@ -1,0 +1,228 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "name": "Two countries in a year",
+   "state": {
+    "value": "in_force",
+    "label": {
+     "key": "strategy_plans.states.in_force",
+     "text": "In force",
+     "text_ar": "سارية"
+    }
+   },
+   "instead_of": null,
+   "question": null,
+   "started_by": "Dana Salem",
+   "started_at": "2026-07-15T09:00:00+00:00",
+   "version_in_force": 1,
+   "shown": {
+    "version": 1,
+    "state": {
+     "value": "in_force",
+     "label": {
+      "key": "strategy_plans.version_states.in_force",
+      "text": "In force",
+      "text_ar": "سارية"
+     }
+    },
+    "summary": "We bring sales back to where they were and open in one more country, with one shop and no debt.",
+    "starts_on": "2026-07-01",
+    "ends_on": "2027-06-30",
+    "owner": {
+     "id": 3,
+     "name": "Dana Salem"
+    },
+    "countries": [
+     "KW",
+     "BH"
+    ],
+    "objectives": 2,
+    "initiatives": 3,
+    "budget": [
+     {
+      "amount": "12000.000",
+      "currency": "BHD",
+      "decimals": 3
+     },
+     {
+      "amount": "4500.000",
+      "currency": "KWD",
+      "decimals": 3
+     }
+    ]
+   },
+   "drafts": 0,
+   "waiting_version": 2,
+   "results": [
+    {
+     "state": {
+      "value": "reached",
+      "label": {
+       "key": "strategy_plans.progress.reached",
+       "text": "Reached",
+       "text_ar": "تحقق"
+      }
+     },
+     "count": 0
+    },
+    {
+     "state": {
+      "value": "on_track",
+      "label": {
+       "key": "strategy_plans.progress.on_track",
+       "text": "On track",
+       "text_ar": "على المسار"
+      }
+     },
+     "count": 1
+    },
+    {
+     "state": {
+      "value": "behind",
+      "label": {
+       "key": "strategy_plans.progress.behind",
+       "text": "Behind",
+       "text_ar": "متأخر"
+      }
+     },
+     "count": 0
+    },
+    {
+     "state": {
+      "value": "missed",
+      "label": {
+       "key": "strategy_plans.progress.missed",
+       "text": "Missed",
+       "text_ar": "لم يتحقق"
+      }
+     },
+     "count": 0
+    },
+    {
+     "state": {
+      "value": "not_known",
+      "label": {
+       "key": "strategy_plans.progress.not_known",
+       "text": "Not known",
+       "text_ar": "غير معروف"
+      }
+     },
+     "count": 2
+    }
+   ],
+   "late": 1,
+   "has_open_review": true,
+   "ended": null
+  },
+  {
+   "id": 3,
+   "name": "Double our sales in a year",
+   "state": {
+    "value": "draft",
+    "label": {
+     "key": "strategy_plans.states.draft",
+     "text": "Being written",
+     "text_ar": "قيد الكتابة"
+    }
+   },
+   "instead_of": null,
+   "question": "Double our sales in a year",
+   "started_by": "Dana Salem",
+   "started_at": "2026-07-15T09:00:00+00:00",
+   "version_in_force": null,
+   "shown": {
+    "version": 1,
+    "state": {
+     "value": "draft",
+     "label": {
+      "key": "strategy_plans.version_states.draft",
+      "text": "Draft",
+      "text_ar": "مسودة"
+     }
+    },
+    "summary": "Double our sales in a year",
+    "starts_on": "2026-07-15",
+    "ends_on": "2027-07-15",
+    "owner": {
+     "id": 3,
+     "name": "Dana Salem"
+    },
+    "countries": [
+     "KW"
+    ],
+    "objectives": 1,
+    "initiatives": 3,
+    "budget": []
+   },
+   "drafts": 1,
+   "waiting_version": null,
+   "results": null,
+   "late": 0,
+   "has_open_review": false,
+   "ended": null
+  },
+  {
+   "id": 2,
+   "name": "Stay at home and go online",
+   "state": {
+    "value": "draft",
+    "label": {
+     "key": "strategy_plans.states.draft",
+     "text": "Being written",
+     "text_ar": "قيد الكتابة"
+    }
+   },
+   "instead_of": {
+    "id": 1,
+    "name": "Two countries in a year"
+   },
+   "question": null,
+   "started_by": "Dana Salem",
+   "started_at": "2026-07-15T09:00:00+00:00",
+   "version_in_force": null,
+   "shown": {
+    "version": 1,
+    "state": {
+     "value": "draft",
+     "label": {
+      "key": "strategy_plans.version_states.draft",
+      "text": "Draft",
+      "text_ar": "مسودة"
+     }
+    },
+    "summary": "We bring sales back to where they were and open in one more country, with one shop and no debt.",
+    "starts_on": "2026-07-01",
+    "ends_on": "2027-06-30",
+    "owner": {
+     "id": 3,
+     "name": "Dana Salem"
+    },
+    "countries": [
+     "KW"
+    ],
+    "objectives": 2,
+    "initiatives": 1,
+    "budget": [
+     {
+      "amount": "6000.000",
+      "currency": "KWD",
+      "decimals": 3
+     }
+    ]
+   },
+   "drafts": 1,
+   "waiting_version": null,
+   "results": null,
+   "late": 0,
+   "has_open_review": false,
+   "ended": null
+  }
+ ],
+ "meta": {
+  "total": 3,
+  "page": 1,
+  "per_page": 25,
+  "last_page": 1
+ }
+}

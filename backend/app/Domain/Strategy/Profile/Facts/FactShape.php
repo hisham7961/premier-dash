@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Strategy\Parties\WhatIsOurs;
 use App\Domain\Strategy\Profile\Section;
+use App\Domain\Support\Reading\AmountsInText;
 
 /**
  * What may stand in each section of a profile and under which key, so that a fact reads the same whoever
@@ -183,7 +184,7 @@ final class FactShape
         return match ($key) {
             'legal_name', 'name' => is_array($value) ? self::names($value) : [null, ['name_missing']],
             'country' => CountryCodes::known($code) ? [$code, []] : [null, ['country_unknown']],
-            'currency' => preg_match('/^[A-Z]{3}$/D', $code) === 1 ? [$code, []] : [null, ['currency_unknown']],
+            'currency' => in_array($code, AmountsInText::inUse(), true) ? [$code, []] : [null, ['currency_unknown']],
             'form' => is_string($value) && trim($value) !== '' ? [mb_substr(trim($value), 0, 120), []] : [null, ['not_understood']],
             'model' => self::model($value),
             default => [null, ['no_such_statement']],
@@ -287,7 +288,7 @@ final class FactShape
     {
         $kind = $value['kind'] ?? null;
         $amount = is_string($value['amount'] ?? null) && preg_match('/^\d{1,15}(\.\d{1,3})?$/D', $value['amount']) === 1 ? $value['amount'] : null;
-        $currency = is_string($value['currency'] ?? null) && preg_match('/^[A-Z]{3}$/D', $value['currency']) === 1 ? $value['currency'] : null;
+        $currency = in_array($value['currency'] ?? null, AmountsInText::inUse(), true) ? $value['currency'] : null;
         $kept = self::said([
             'kind' => $kind, 'amount' => $amount, 'currency' => $currency, 'text' => self::text($value['text'] ?? null),
             'level' => $kind === 'risk' && in_array($value['level'] ?? null, ['low', 'medium', 'high'], true) ? $value['level'] : null,

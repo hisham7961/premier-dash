@@ -1,0 +1,871 @@
+{
+ "data": {
+  "id": 6,
+  "kind": {
+   "value": "scenarios",
+   "label": {
+    "key": "strategy_plans.analyses.scenarios",
+    "text": "Scenarios side by side",
+    "text_ar": "مقارنة السيناريوهات"
+   }
+  },
+  "name": "If prices change",
+  "state": {
+   "value": "live",
+   "label": {
+    "key": "strategy_plans.analysis_states.live",
+    "text": "In use",
+    "text_ar": "مستخدم"
+   }
+  },
+  "frame": [],
+  "plan": null,
+  "points": 2,
+  "suggested": 0,
+  "made_by": "Dana Salem",
+  "made_at": "2026-10-15T09:00:00+00:00",
+  "looked_at": null,
+  "items": [
+   {
+    "id": 11,
+    "place": {
+     "value": "case",
+     "label": {
+      "key": "strategy_plans.places.case",
+      "text": "Case",
+      "text_ar": "حالة"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "Dearer and fewer",
+    "language": "en",
+    "said": null,
+    "says": {
+     "levers": [
+      {
+       "lever": "selling_price",
+       "percent": "10"
+      },
+      {
+       "lever": "sales_volume",
+       "percent": "-5"
+      }
+     ]
+    },
+    "figures": null,
+    "weight": null,
+    "standing": "owner_stated",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   },
+   {
+    "id": 12,
+    "place": {
+     "value": "case",
+     "label": {
+      "key": "strategy_plans.places.case",
+      "text": "Case",
+      "text_ar": "حالة"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "More of the same",
+    "language": "en",
+    "said": null,
+    "says": {
+     "levers": [
+      {
+       "lever": "sales_volume",
+       "percent": "5"
+      }
+     ]
+    },
+    "figures": null,
+    "weight": null,
+    "standing": "owner_stated",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   }
+  ],
+  "suggestions": [],
+  "withheld": 0,
+  "drawn": {
+   "why_none": null,
+   "days": {
+    "preset": "custom",
+    "start": "2025-10-01",
+    "end": "2026-09-30",
+    "days": 365,
+    "granularity": "month"
+   },
+   "note": {
+    "text": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+    "text_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة."
+   },
+   "baseline": {
+    "revenue": {
+     "state": "ok",
+     "value": "102600.000",
+     "currency": "KWD",
+     "decimals": 3,
+     "meta": {
+      "records": 12,
+      "currencies": [
+       "KWD"
+      ]
+     }
+    },
+    "cost_of_sales": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "no_cost_basis",
+     "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+     "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+    },
+    "gross_profit": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "no_cost_basis",
+     "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+     "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+    },
+    "gross_margin_percent": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "no_cost_basis",
+     "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+     "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+    },
+    "operating_expenses": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "not_permitted",
+     "detail": "You do not have permission to see this figure.",
+     "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+    },
+    "net_profit": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "not_permitted",
+     "detail": "You do not have permission to see this figure.",
+     "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+    }
+   },
+   "cases": [
+    {
+     "item_id": 11,
+     "name": "Dearer and fewer",
+     "scenario": {
+      "revenue": {
+       "state": "estimated",
+       "value": "107217.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1.0450000000000000",
+        "measured": "102600.000"
+       }
+      },
+      "cost_of_sales": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "gross_profit": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "gross_margin_percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "operating_expenses": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "not_permitted",
+       "detail": "You do not have permission to see this figure.",
+       "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+      },
+      "net_profit": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "not_permitted",
+       "detail": "You do not have permission to see this figure.",
+       "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+      }
+     },
+     "impact": {
+      "revenue": {
+       "change": {
+        "state": "estimated",
+        "value": "4617.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+        "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+        "meta": {
+         "from": "102600.000",
+         "to": "107217.000"
+        }
+       },
+       "change_percent": {
+        "state": "estimated",
+        "value": "4.50",
+        "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+        "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+        "meta": {
+         "unit": "percent"
+        }
+       }
+      },
+      "cost_of_sales": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       }
+      },
+      "gross_profit": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       }
+      },
+      "gross_margin_percent": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       }
+      },
+      "operating_expenses": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       }
+      },
+      "net_profit": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       }
+      }
+     },
+     "break_even": {
+      "revenue": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "distance": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "assumes": "Assumes cost of sales moves with revenue and operating expenses do not.",
+      "assumes_ar": "يفترض أن تكلفة المبيعات تتحرّك مع الإيراد وأن المصروفات التشغيلية لا تتحرّك."
+     },
+     "sensitivity": [
+      {
+       "lever": "selling_price",
+       "label": "Selling price",
+       "label_ar": "سعر البيع",
+       "step_percentage_points": "5.00",
+       "points": [
+        {
+         "change_percent": "5.00",
+         "is_the_assumption": false,
+         "revenue": {
+          "state": "estimated",
+          "value": "102343.500",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "0.9975000000000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        },
+        {
+         "change_percent": "10",
+         "is_the_assumption": true,
+         "revenue": {
+          "state": "estimated",
+          "value": "107217.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "1.0450000000000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        },
+        {
+         "change_percent": "15.00",
+         "is_the_assumption": false,
+         "revenue": {
+          "state": "estimated",
+          "value": "112090.500",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "1.0925000000000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        }
+       ]
+      },
+      {
+       "lever": "sales_volume",
+       "label": "Sales volume",
+       "label_ar": "حجم المبيعات",
+       "step_percentage_points": "5.00",
+       "points": [
+        {
+         "change_percent": "-10.00",
+         "is_the_assumption": false,
+         "revenue": {
+          "state": "estimated",
+          "value": "101574.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "0.9900000000000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        },
+        {
+         "change_percent": "-5",
+         "is_the_assumption": true,
+         "revenue": {
+          "state": "estimated",
+          "value": "107217.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "1.0450000000000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        },
+        {
+         "change_percent": "0.00",
+         "is_the_assumption": false,
+         "revenue": {
+          "state": "estimated",
+          "value": "112860.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "1.1000000000000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        }
+       ]
+      }
+     ],
+     "warnings": [
+      {
+       "code": "these_figures_are_simulated",
+       "severity": "info",
+       "message": "Every figure in the scenario column is supposed, not recorded. Nothing here is an accounting figure, nothing here is written to Odoo, and no historical record has changed.",
+       "message_ar": "كل رقم في عمود السيناريو مفترَض لا مسجَّل. لا شيء هنا رقم محاسبي، ولا يُكتب شيء منه إلى أودو، ولم يتغيّر أي سجل تاريخي."
+      },
+      {
+       "code": "operating_expenses_are_moved_as_one_block",
+       "severity": "warning",
+       "message": "Operating expenses are moved as a single block. Rent does not rise with sales and commission does, and this chain cannot tell them apart, so a volume assumption leaves every expense where it was and an expense assumption moves them all together.",
+       "message_ar": "تُحرَّك المصروفات التشغيلية ككتلة واحدة. فالإيجار لا يرتفع مع المبيعات والعمولة ترتفع، وهذه السلسلة لا تفرّق بينهما: لذا يترك افتراض الحجم كل مصروف مكانه، ويحرّك افتراض المصروفات جميعها معاً."
+      },
+      {
+       "code": "volume_assumes_the_same_mix",
+       "severity": "warning",
+       "message": "A volume assumption scales the period's revenue and cost of sales by the same share, which supposes the mix of what sells does not change. Selling a tenth more of the cheapest line is not the same money as a tenth more of everything.",
+       "message_ar": "افتراض الحجم يضرب إيراد المدة وتكلفة مبيعاتها بالنسبة نفسها، وهذا يفترض أن مزيج ما يُباع لا يتغيّر. وبيع عُشر إضافي من أرخص صنف ليس مال عُشر إضافي من كل شيء."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "cost_of_sales",
+       "reason": "no_cost_basis",
+       "message": "The measured cost of sales is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "gross_profit",
+       "reason": "no_cost_basis",
+       "message": "The measured gross profit is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "operating_expenses",
+       "reason": "not_permitted",
+       "message": "The measured operating expenses is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "net_profit",
+       "reason": "not_permitted",
+       "message": "The measured net profit is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      }
+     ]
+    },
+    {
+     "item_id": 12,
+     "name": "More of the same",
+     "scenario": {
+      "revenue": {
+       "state": "estimated",
+       "value": "107730.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1.05000000",
+        "measured": "102600.000"
+       }
+      },
+      "cost_of_sales": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "gross_profit": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "gross_margin_percent": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "operating_expenses": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "not_permitted",
+       "detail": "You do not have permission to see this figure.",
+       "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+      },
+      "net_profit": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "not_permitted",
+       "detail": "You do not have permission to see this figure.",
+       "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+      }
+     },
+     "impact": {
+      "revenue": {
+       "change": {
+        "state": "estimated",
+        "value": "5130.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+        "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+        "meta": {
+         "from": "102600.000",
+         "to": "107730.000"
+        }
+       },
+       "change_percent": {
+        "state": "estimated",
+        "value": "5.00",
+        "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+        "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+        "meta": {
+         "unit": "percent"
+        }
+       }
+      },
+      "cost_of_sales": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       }
+      },
+      "gross_profit": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       }
+      },
+      "gross_margin_percent": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "no_cost_basis",
+        "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+       }
+      },
+      "operating_expenses": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       }
+      },
+      "net_profit": {
+       "change": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       },
+       "change_percent": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "not_permitted",
+        "detail": "You do not have permission to see this figure.",
+        "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+       }
+      }
+     },
+     "break_even": {
+      "revenue": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "distance": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "assumes": "Assumes cost of sales moves with revenue and operating expenses do not.",
+      "assumes_ar": "يفترض أن تكلفة المبيعات تتحرّك مع الإيراد وأن المصروفات التشغيلية لا تتحرّك."
+     },
+     "sensitivity": [
+      {
+       "lever": "sales_volume",
+       "label": "Sales volume",
+       "label_ar": "حجم المبيعات",
+       "step_percentage_points": "5.00",
+       "points": [
+        {
+         "change_percent": "0.00",
+         "is_the_assumption": false,
+         "revenue": {
+          "state": "estimated",
+          "value": "102600.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "1.00000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        },
+        {
+         "change_percent": "5",
+         "is_the_assumption": true,
+         "revenue": {
+          "state": "estimated",
+          "value": "107730.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "1.05000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        },
+        {
+         "change_percent": "10.00",
+         "is_the_assumption": false,
+         "revenue": {
+          "state": "estimated",
+          "value": "112860.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+          "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+          "meta": {
+           "factor": "1.10000000",
+           "measured": "102600.000"
+          }
+         },
+         "net_profit": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "not_permitted",
+          "detail": "You do not have permission to see this figure.",
+          "detail_ar": "ليس لديك صلاحية لعرض هذا الرقم."
+         }
+        }
+       ]
+      }
+     ],
+     "warnings": [
+      {
+       "code": "these_figures_are_simulated",
+       "severity": "info",
+       "message": "Every figure in the scenario column is supposed, not recorded. Nothing here is an accounting figure, nothing here is written to Odoo, and no historical record has changed.",
+       "message_ar": "كل رقم في عمود السيناريو مفترَض لا مسجَّل. لا شيء هنا رقم محاسبي، ولا يُكتب شيء منه إلى أودو، ولم يتغيّر أي سجل تاريخي."
+      },
+      {
+       "code": "operating_expenses_are_moved_as_one_block",
+       "severity": "warning",
+       "message": "Operating expenses are moved as a single block. Rent does not rise with sales and commission does, and this chain cannot tell them apart, so a volume assumption leaves every expense where it was and an expense assumption moves them all together.",
+       "message_ar": "تُحرَّك المصروفات التشغيلية ككتلة واحدة. فالإيجار لا يرتفع مع المبيعات والعمولة ترتفع، وهذه السلسلة لا تفرّق بينهما: لذا يترك افتراض الحجم كل مصروف مكانه، ويحرّك افتراض المصروفات جميعها معاً."
+      },
+      {
+       "code": "volume_assumes_the_same_mix",
+       "severity": "warning",
+       "message": "A volume assumption scales the period's revenue and cost of sales by the same share, which supposes the mix of what sells does not change. Selling a tenth more of the cheapest line is not the same money as a tenth more of everything.",
+       "message_ar": "افتراض الحجم يضرب إيراد المدة وتكلفة مبيعاتها بالنسبة نفسها، وهذا يفترض أن مزيج ما يُباع لا يتغيّر. وبيع عُشر إضافي من أرخص صنف ليس مال عُشر إضافي من كل شيء."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "cost_of_sales",
+       "reason": "no_cost_basis",
+       "message": "The measured cost of sales is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "gross_profit",
+       "reason": "no_cost_basis",
+       "message": "The measured gross profit is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "operating_expenses",
+       "reason": "not_permitted",
+       "message": "The measured operating expenses is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      },
+      {
+       "code": "a_measured_figure_is_missing_so_its_scenario_is_too",
+       "severity": "warning",
+       "figure": "net_profit",
+       "reason": "not_permitted",
+       "message": "The measured net profit is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.",
+       "message_ar": "الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

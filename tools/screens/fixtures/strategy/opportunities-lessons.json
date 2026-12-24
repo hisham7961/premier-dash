@@ -1,0 +1,133 @@
+{
+    "data": [
+        {
+            "id": 2,
+            "round": 1,
+            "kind": {
+                "value": "outcome",
+                "label": {
+                    "key": "strategy_chances.reviews.outcome",
+                    "text": "At the end",
+                    "text_ar": "في النهاية"
+                }
+            },
+            "on": "2026-09-04",
+            "stood": [
+                {
+                    "on": "2026-08-20",
+                    "state": {
+                        "value": "not_known",
+                        "label": {
+                            "key": "strategy_chances.readings.not_known",
+                            "text": "Not known yet",
+                            "text_ar": "غير معروف بعد"
+                        }
+                    },
+                    "actual": null,
+                    "measure": "orders",
+                    "expected": "100"
+                },
+                {
+                    "on": "2026-08-31",
+                    "state": {
+                        "value": "worse",
+                        "label": {
+                            "key": "strategy_chances.readings.worse",
+                            "text": "Worse than agreed",
+                            "text_ar": "أسوأ مما اتُّفق"
+                        }
+                    },
+                    "actual": "300",
+                    "measure": "visitors",
+                    "expected": "500"
+                }
+            ],
+            "reasons": [
+                "Too few people pass by."
+            ],
+            "chosen": {
+                "value": "repair",
+                "label": {
+                    "key": "strategy_chances.ways.repair",
+                    "text": "Put one thing right",
+                    "text_ar": "إصلاح أمر واحد"
+                }
+            },
+            "outcome": {
+                "value": "partly",
+                "label": {
+                    "key": "strategy_chances.outcomes.partly",
+                    "text": "Reached in part",
+                    "text_ar": "تحقق جزئياً"
+                }
+            },
+            "lesson": "Count the people who pass before a lease is signed.",
+            "language": "en",
+            "next_review_on": null,
+            "by": "Mariam Al-Sabah",
+            "opportunity": {
+                "id": 1,
+                "title": "A shop in Kuwait",
+                "title_ar": "متجر في الكويت",
+                "type": {
+                    "value": "market",
+                    "label": {
+                        "key": "strategy_chances.types.market",
+                        "text": "Market",
+                        "text_ar": "سوق"
+                    }
+                },
+                "scope": {
+                    "value": "market",
+                    "label": {
+                        "key": "strategy_chances.scopes.market",
+                        "text": "A market",
+                        "text_ar": "سوق"
+                    }
+                },
+                "country": "KW",
+                "stage": {
+                    "value": "outcome_review",
+                    "label": {
+                        "key": "strategy_chances.stages.outcome_review",
+                        "text": "Looking back",
+                        "text_ar": "مراجعة النتيجة"
+                    }
+                },
+                "round": 1,
+                "reopened": false,
+                "score": {
+                    "value": "83.82",
+                    "coverage": "85.00",
+                    "why_none": null
+                },
+                "blockers": [],
+                "why_us": {
+                    "key": "strategy_chances.why_us.planned_market",
+                    "text": "The company wants to be in Kuwait.",
+                    "text_ar": "تريد الشركة أن تكون في الكويت."
+                },
+                "owner": {
+                    "id": 91,
+                    "name": "Mariam Al-Sabah"
+                },
+                "next_step": null,
+                "next_step_on": null,
+                "next_review_on": null,
+                "deferred_until": null,
+                "found_on": "2026-07-06",
+                "last_seen_on": "2026-07-06",
+                "found_by": "person",
+                "joined_to": null,
+                "link": "/strategy/pipeline/1?entity=7"
+            }
+        }
+    ],
+    "meta": {
+        "total": 1,
+        "current_page": 1,
+        "per_page": 25,
+        "last_page": 1,
+        "withheld": false
+    }
+}

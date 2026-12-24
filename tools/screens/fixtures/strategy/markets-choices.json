@@ -1,0 +1,1262 @@
+{
+    "data": {
+        "kinds": [
+            {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            {
+                "value": "area",
+                "label": {
+                    "key": "strategy_markets.kinds.area",
+                    "text": "Part of a country",
+                    "text_ar": "جزء من بلد"
+                }
+            },
+            {
+                "value": "segment",
+                "label": {
+                    "key": "strategy_markets.kinds.segment",
+                    "text": "Segment",
+                    "text_ar": "شريحة"
+                }
+            },
+            {
+                "value": "niche",
+                "label": {
+                    "key": "strategy_markets.kinds.niche",
+                    "text": "Niche",
+                    "text_ar": "سوق متخصص"
+                }
+            },
+            {
+                "value": "online",
+                "label": {
+                    "key": "strategy_markets.kinds.online",
+                    "text": "Online market",
+                    "text_ar": "سوق إلكتروني"
+                }
+            }
+        ],
+        "states": [
+            {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترح"
+                }
+            },
+            {
+                "value": "followed",
+                "label": {
+                    "key": "strategy_markets.states.followed",
+                    "text": "Followed",
+                    "text_ar": "متابَع"
+                }
+            },
+            {
+                "value": "set_aside",
+                "label": {
+                    "key": "strategy_markets.states.set_aside",
+                    "text": "Set aside",
+                    "text_ar": "مستبعد"
+                }
+            }
+        ],
+        "relations": [
+            {
+                "value": "present",
+                "label": {
+                    "key": "strategy_markets.relations.present",
+                    "text": "The company sells there",
+                    "text_ar": "تبيع الشركة هناك"
+                }
+            },
+            {
+                "value": "planned",
+                "label": {
+                    "key": "strategy_markets.relations.planned",
+                    "text": "The company wants to go there",
+                    "text_ar": "تنوي الشركة الدخول إليه"
+                }
+            },
+            {
+                "value": "new",
+                "label": {
+                    "key": "strategy_markets.relations.new",
+                    "text": "New to the company",
+                    "text_ar": "جديد على الشركة"
+                }
+            }
+        ],
+        "buyers": [
+            {
+                "value": "consumers",
+                "label": {
+                    "key": "strategy_markets.buyers.consumers",
+                    "text": "People at home",
+                    "text_ar": "الأفراد"
+                }
+            },
+            {
+                "value": "businesses",
+                "label": {
+                    "key": "strategy_markets.buyers.businesses",
+                    "text": "Businesses",
+                    "text_ar": "الشركات"
+                }
+            },
+            {
+                "value": "both",
+                "label": {
+                    "key": "strategy_markets.buyers.both",
+                    "text": "Both",
+                    "text_ar": "كلاهما"
+                }
+            }
+        ],
+        "models": [
+            {
+                "value": "sells_goods",
+                "label": {
+                    "key": "strategy_markets.models.sells_goods",
+                    "text": "Selling goods",
+                    "text_ar": "بيع السلع"
+                }
+            },
+            {
+                "value": "services",
+                "label": {
+                    "key": "strategy_markets.models.services",
+                    "text": "Services",
+                    "text_ar": "الخدمات"
+                }
+            },
+            {
+                "value": "subscriptions",
+                "label": {
+                    "key": "strategy_markets.models.subscriptions",
+                    "text": "Subscriptions",
+                    "text_ar": "الاشتراكات"
+                }
+            },
+            {
+                "value": "licences",
+                "label": {
+                    "key": "strategy_markets.models.licences",
+                    "text": "Licences",
+                    "text_ar": "التراخيص"
+                }
+            },
+            {
+                "value": "projects",
+                "label": {
+                    "key": "strategy_markets.models.projects",
+                    "text": "Projects",
+                    "text_ar": "المشاريع"
+                }
+            },
+            {
+                "value": "commission",
+                "label": {
+                    "key": "strategy_markets.models.commission",
+                    "text": "Commission",
+                    "text_ar": "العمولة"
+                }
+            },
+            {
+                "value": "advertising",
+                "label": {
+                    "key": "strategy_markets.models.advertising",
+                    "text": "Advertising",
+                    "text_ar": "الإعلانات"
+                }
+            },
+            {
+                "value": "rent",
+                "label": {
+                    "key": "strategy_markets.models.rent",
+                    "text": "Rent",
+                    "text_ar": "الإيجار"
+                }
+            }
+        ],
+        "topics": [
+            {
+                "value": "demand",
+                "label": {
+                    "key": "strategy_markets.topics.demand",
+                    "text": "Demand",
+                    "text_ar": "الطلب"
+                }
+            },
+            {
+                "value": "size",
+                "label": {
+                    "key": "strategy_markets.topics.size",
+                    "text": "Size",
+                    "text_ar": "الحجم"
+                }
+            },
+            {
+                "value": "segments",
+                "label": {
+                    "key": "strategy_markets.topics.segments",
+                    "text": "Segments",
+                    "text_ar": "الشرائح"
+                }
+            },
+            {
+                "value": "problems",
+                "label": {
+                    "key": "strategy_markets.topics.problems",
+                    "text": "Problems of buyers",
+                    "text_ar": "مشكلات المشترين"
+                }
+            },
+            {
+                "value": "competition",
+                "label": {
+                    "key": "strategy_markets.topics.competition",
+                    "text": "Competition",
+                    "text_ar": "المنافسة"
+                }
+            },
+            {
+                "value": "prices",
+                "label": {
+                    "key": "strategy_markets.topics.prices",
+                    "text": "Prices",
+                    "text_ar": "الأسعار"
+                }
+            },
+            {
+                "value": "channels",
+                "label": {
+                    "key": "strategy_markets.topics.channels",
+                    "text": "Channels",
+                    "text_ar": "القنوات"
+                }
+            },
+            {
+                "value": "distribution",
+                "label": {
+                    "key": "strategy_markets.topics.distribution",
+                    "text": "Distribution",
+                    "text_ar": "التوزيع"
+                }
+            },
+            {
+                "value": "logistics",
+                "label": {
+                    "key": "strategy_markets.topics.logistics",
+                    "text": "Logistics",
+                    "text_ar": "الخدمات اللوجستية"
+                }
+            },
+            {
+                "value": "fit",
+                "label": {
+                    "key": "strategy_markets.topics.fit",
+                    "text": "Fit for the place",
+                    "text_ar": "الملاءمة للمكان"
+                }
+            },
+            {
+                "value": "digital",
+                "label": {
+                    "key": "strategy_markets.topics.digital",
+                    "text": "Digital habits",
+                    "text_ar": "العادات الرقمية"
+                }
+            },
+            {
+                "value": "technology",
+                "label": {
+                    "key": "strategy_markets.topics.technology",
+                    "text": "Technology",
+                    "text_ar": "التقنية"
+                }
+            },
+            {
+                "value": "economy",
+                "label": {
+                    "key": "strategy_markets.topics.economy",
+                    "text": "Economy",
+                    "text_ar": "الاقتصاد"
+                }
+            },
+            {
+                "value": "entry",
+                "label": {
+                    "key": "strategy_markets.topics.entry",
+                    "text": "Ways of going in",
+                    "text_ar": "طرق الدخول"
+                }
+            },
+            {
+                "value": "costs",
+                "label": {
+                    "key": "strategy_markets.topics.costs",
+                    "text": "Costs",
+                    "text_ar": "التكاليف"
+                }
+            },
+            {
+                "value": "partners",
+                "label": {
+                    "key": "strategy_markets.topics.partners",
+                    "text": "Partners",
+                    "text_ar": "الشركاء"
+                }
+            },
+            {
+                "value": "uncertainty",
+                "label": {
+                    "key": "strategy_markets.topics.uncertainty",
+                    "text": "What is uncertain",
+                    "text_ar": "ما هو غير مؤكد"
+                }
+            }
+        ],
+        "bases": [
+            {
+                "value": "verified",
+                "label": {
+                    "key": "strategy_markets.bases.verified",
+                    "text": "Verified by a paper",
+                    "text_ar": "مؤكد بمستند"
+                }
+            },
+            {
+                "value": "quoted",
+                "label": {
+                    "key": "strategy_markets.bases.quoted",
+                    "text": "Quoted",
+                    "text_ar": "عرض سعر"
+                }
+            },
+            {
+                "value": "observed",
+                "label": {
+                    "key": "strategy_markets.bases.observed",
+                    "text": "Seen in public",
+                    "text_ar": "ملاحظ علناً"
+                }
+            },
+            {
+                "value": "stated",
+                "label": {
+                    "key": "strategy_markets.bases.stated",
+                    "text": "Said by a person",
+                    "text_ar": "صرّح به شخص"
+                }
+            },
+            {
+                "value": "assumed",
+                "label": {
+                    "key": "strategy_markets.bases.assumed",
+                    "text": "Assumed",
+                    "text_ar": "افتراض"
+                }
+            }
+        ],
+        "natures": [
+            {
+                "value": "fact",
+                "label": {
+                    "key": "strategy_markets.natures.fact",
+                    "text": "Fact",
+                    "text_ar": "حقيقة"
+                }
+            },
+            {
+                "value": "measurement",
+                "label": {
+                    "key": "strategy_markets.natures.measurement",
+                    "text": "Measurement",
+                    "text_ar": "قياس"
+                }
+            },
+            {
+                "value": "statement",
+                "label": {
+                    "key": "strategy_markets.natures.statement",
+                    "text": "Statement",
+                    "text_ar": "تصريح"
+                }
+            },
+            {
+                "value": "claim",
+                "label": {
+                    "key": "strategy_markets.natures.claim",
+                    "text": "Claim",
+                    "text_ar": "ادعاء"
+                }
+            },
+            {
+                "value": "opinion",
+                "label": {
+                    "key": "strategy_markets.natures.opinion",
+                    "text": "Opinion",
+                    "text_ar": "رأي"
+                }
+            },
+            {
+                "value": "estimate",
+                "label": {
+                    "key": "strategy_markets.natures.estimate",
+                    "text": "Estimate",
+                    "text_ar": "تقدير"
+                }
+            },
+            {
+                "value": "relative",
+                "label": {
+                    "key": "strategy_markets.natures.relative",
+                    "text": "Relative to others",
+                    "text_ar": "نسبي إلى غيره"
+                }
+            }
+        ],
+        "gap_kinds": [
+            {
+                "value": "asked_for",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.asked_for",
+                    "text": "Asked for, and we have nothing like it",
+                    "text_ar": "مطلوب ولا نملك ما يشبهه"
+                }
+            },
+            {
+                "value": "not_sold_there",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.not_sold_there",
+                    "text": "Asked for where we do not sell",
+                    "text_ar": "مطلوب حيث لا نبيع"
+                }
+            },
+            {
+                "value": "complaint",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.complaint",
+                    "text": "Complaint of buyers",
+                    "text_ar": "شكوى المشترين"
+                }
+            },
+            {
+                "value": "price_band",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.price_band",
+                    "text": "A price range nobody serves well",
+                    "text_ar": "نطاق سعري لا يُخدم جيداً"
+                }
+            },
+            {
+                "value": "service",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.service",
+                    "text": "A service that is missing",
+                    "text_ar": "خدمة ناقصة"
+                }
+            },
+            {
+                "value": "plan_for_the_place",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.plan_for_the_place",
+                    "text": "A plan made for the place",
+                    "text_ar": "باقة مناسبة للمكان"
+                }
+            },
+            {
+                "value": "nearby",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.nearby",
+                    "text": "A need close to ours",
+                    "text_ar": "حاجة قريبة من مجالنا"
+                }
+            },
+            {
+                "value": "sold_out_elsewhere",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.sold_out_elsewhere",
+                    "text": "Sold out at others",
+                    "text_ar": "نفد لدى الآخرين"
+                }
+            },
+            {
+                "value": "not_delivered",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.not_delivered",
+                    "text": "Ordered from us and not delivered yet",
+                    "text_ar": "طُلب منا ولم يُسلَّم بعد"
+                }
+            }
+        ],
+        "gap_states": [
+            {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.gap_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترحة"
+                }
+            },
+            {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_markets.gap_states.confirmed",
+                    "text": "Confirmed",
+                    "text_ar": "مؤكدة"
+                }
+            },
+            {
+                "value": "set_aside",
+                "label": {
+                    "key": "strategy_markets.gap_states.set_aside",
+                    "text": "Set aside",
+                    "text_ar": "مستبعدة"
+                }
+            }
+        ],
+        "roles": [
+            {
+                "value": "supplier",
+                "label": {
+                    "key": "strategy_markets.roles.supplier",
+                    "text": "Supplier",
+                    "text_ar": "مورّد"
+                }
+            },
+            {
+                "value": "manufacturer",
+                "label": {
+                    "key": "strategy_markets.roles.manufacturer",
+                    "text": "Manufacturer",
+                    "text_ar": "مصنّع"
+                }
+            },
+            {
+                "value": "distributor",
+                "label": {
+                    "key": "strategy_markets.roles.distributor",
+                    "text": "Distributor",
+                    "text_ar": "موزّع"
+                }
+            },
+            {
+                "value": "partner",
+                "label": {
+                    "key": "strategy_markets.roles.partner",
+                    "text": "Partner",
+                    "text_ar": "شريك"
+                }
+            },
+            {
+                "value": "reseller",
+                "label": {
+                    "key": "strategy_markets.roles.reseller",
+                    "text": "Reseller",
+                    "text_ar": "معيد بيع"
+                }
+            },
+            {
+                "value": "marketplace",
+                "label": {
+                    "key": "strategy_markets.roles.marketplace",
+                    "text": "Marketplace",
+                    "text_ar": "منصة بيع"
+                }
+            }
+        ],
+        "partner_states": [
+            {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.partner_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترح"
+                }
+            },
+            {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_markets.partner_states.confirmed",
+                    "text": "Confirmed",
+                    "text_ar": "مؤكد"
+                }
+            },
+            {
+                "value": "excluded",
+                "label": {
+                    "key": "strategy_markets.partner_states.excluded",
+                    "text": "Left out",
+                    "text_ar": "مستبعد"
+                }
+            },
+            {
+                "value": "rejected",
+                "label": {
+                    "key": "strategy_markets.partner_states.rejected",
+                    "text": "Not what it was taken for",
+                    "text_ar": "ليس كما ظُن"
+                }
+            }
+        ],
+        "contacts": [
+            {
+                "value": "form",
+                "label": {
+                    "key": "strategy_markets.contacts.form",
+                    "text": "Contact form",
+                    "text_ar": "نموذج تواصل"
+                }
+            },
+            {
+                "value": "email",
+                "label": {
+                    "key": "strategy_markets.contacts.email",
+                    "text": "Email of the business",
+                    "text_ar": "بريد الشركة"
+                }
+            },
+            {
+                "value": "phone",
+                "label": {
+                    "key": "strategy_markets.contacts.phone",
+                    "text": "Phone of the business",
+                    "text_ar": "هاتف الشركة"
+                }
+            },
+            {
+                "value": "page",
+                "label": {
+                    "key": "strategy_markets.contacts.page",
+                    "text": "Page",
+                    "text_ar": "صفحة"
+                }
+            }
+        ],
+        "answers": [
+            {
+                "value": "yes",
+                "label": {
+                    "key": "strategy_markets.answers.yes",
+                    "text": "Yes",
+                    "text_ar": "نعم"
+                }
+            },
+            {
+                "value": "no",
+                "label": {
+                    "key": "strategy_markets.answers.no",
+                    "text": "No",
+                    "text_ar": "لا"
+                }
+            },
+            {
+                "value": "unknown",
+                "label": {
+                    "key": "strategy_markets.answers.unknown",
+                    "text": "Not known",
+                    "text_ar": "غير معروف"
+                }
+            }
+        ],
+        "entry_states": [
+            {
+                "value": "draft",
+                "label": {
+                    "key": "strategy_markets.entry_states.draft",
+                    "text": "Draft",
+                    "text_ar": "مسودة"
+                }
+            },
+            {
+                "value": "ready",
+                "label": {
+                    "key": "strategy_markets.entry_states.ready",
+                    "text": "Ready to be decided on",
+                    "text_ar": "جاهزة لاتخاذ القرار"
+                }
+            },
+            {
+                "value": "set_aside",
+                "label": {
+                    "key": "strategy_markets.entry_states.set_aside",
+                    "text": "Set aside",
+                    "text_ar": "مستبعدة"
+                }
+            }
+        ],
+        "what_for": [
+            {
+                "value": "goods",
+                "label": {
+                    "key": "strategy_markets.what_for.goods",
+                    "text": "Goods",
+                    "text_ar": "البضائع"
+                }
+            },
+            {
+                "value": "stock",
+                "label": {
+                    "key": "strategy_markets.what_for.stock",
+                    "text": "Stock",
+                    "text_ar": "المخزون"
+                }
+            },
+            {
+                "value": "people",
+                "label": {
+                    "key": "strategy_markets.what_for.people",
+                    "text": "People",
+                    "text_ar": "الموظفون"
+                }
+            },
+            {
+                "value": "premises",
+                "label": {
+                    "key": "strategy_markets.what_for.premises",
+                    "text": "Premises",
+                    "text_ar": "المقر"
+                }
+            },
+            {
+                "value": "logistics",
+                "label": {
+                    "key": "strategy_markets.what_for.logistics",
+                    "text": "Logistics",
+                    "text_ar": "الخدمات اللوجستية"
+                }
+            },
+            {
+                "value": "customs",
+                "label": {
+                    "key": "strategy_markets.what_for.customs",
+                    "text": "Customs",
+                    "text_ar": "الجمارك"
+                }
+            },
+            {
+                "value": "payment",
+                "label": {
+                    "key": "strategy_markets.what_for.payment",
+                    "text": "Taking payments",
+                    "text_ar": "تحصيل المدفوعات"
+                }
+            },
+            {
+                "value": "banking",
+                "label": {
+                    "key": "strategy_markets.what_for.banking",
+                    "text": "Banking",
+                    "text_ar": "الخدمات المصرفية"
+                }
+            },
+            {
+                "value": "marketing",
+                "label": {
+                    "key": "strategy_markets.what_for.marketing",
+                    "text": "Marketing",
+                    "text_ar": "التسويق"
+                }
+            },
+            {
+                "value": "product_rules",
+                "label": {
+                    "key": "strategy_markets.what_for.product_rules",
+                    "text": "Rules for the product",
+                    "text_ar": "متطلبات المنتج"
+                }
+            },
+            {
+                "value": "approvals",
+                "label": {
+                    "key": "strategy_markets.what_for.approvals",
+                    "text": "Approvals",
+                    "text_ar": "الموافقات"
+                }
+            },
+            {
+                "value": "technology",
+                "label": {
+                    "key": "strategy_markets.what_for.technology",
+                    "text": "Technology",
+                    "text_ar": "التقنية"
+                }
+            },
+            {
+                "value": "formation",
+                "label": {
+                    "key": "strategy_markets.what_for.formation",
+                    "text": "Setting up a company",
+                    "text_ar": "تأسيس شركة"
+                }
+            },
+            {
+                "value": "sales",
+                "label": {
+                    "key": "strategy_markets.what_for.sales",
+                    "text": "Sales",
+                    "text_ar": "المبيعات"
+                }
+            },
+            {
+                "value": "other",
+                "label": {
+                    "key": "strategy_markets.what_for.other",
+                    "text": "Other",
+                    "text_ar": "أخرى"
+                }
+            }
+        ],
+        "asks": [
+            {
+                "value": "stock",
+                "label": {
+                    "key": "strategy_markets.asks.stock",
+                    "text": "Stock",
+                    "text_ar": "المخزون"
+                }
+            },
+            {
+                "value": "people",
+                "label": {
+                    "key": "strategy_markets.asks.people",
+                    "text": "People",
+                    "text_ar": "الموظفون"
+                }
+            },
+            {
+                "value": "capital",
+                "label": {
+                    "key": "strategy_markets.asks.capital",
+                    "text": "Capital",
+                    "text_ar": "رأس المال"
+                }
+            },
+            {
+                "value": "logistics",
+                "label": {
+                    "key": "strategy_markets.asks.logistics",
+                    "text": "Logistics",
+                    "text_ar": "الخدمات اللوجستية"
+                }
+            },
+            {
+                "value": "customs",
+                "label": {
+                    "key": "strategy_markets.asks.customs",
+                    "text": "Customs",
+                    "text_ar": "الجمارك"
+                }
+            },
+            {
+                "value": "payment",
+                "label": {
+                    "key": "strategy_markets.asks.payment",
+                    "text": "Taking payments",
+                    "text_ar": "تحصيل المدفوعات"
+                }
+            },
+            {
+                "value": "banking",
+                "label": {
+                    "key": "strategy_markets.asks.banking",
+                    "text": "Banking",
+                    "text_ar": "الخدمات المصرفية"
+                }
+            },
+            {
+                "value": "premises",
+                "label": {
+                    "key": "strategy_markets.asks.premises",
+                    "text": "Premises",
+                    "text_ar": "المقر"
+                }
+            },
+            {
+                "value": "product_rules",
+                "label": {
+                    "key": "strategy_markets.asks.product_rules",
+                    "text": "Rules for the product",
+                    "text_ar": "متطلبات المنتج"
+                }
+            },
+            {
+                "value": "approvals",
+                "label": {
+                    "key": "strategy_markets.asks.approvals",
+                    "text": "Approvals",
+                    "text_ar": "الموافقات"
+                }
+            }
+        ],
+        "ask_states": [
+            {
+                "value": "settled",
+                "label": {
+                    "key": "strategy_markets.ask_states.settled",
+                    "text": "Settled",
+                    "text_ar": "محسوم"
+                }
+            },
+            {
+                "value": "open",
+                "label": {
+                    "key": "strategy_markets.ask_states.open",
+                    "text": "Open",
+                    "text_ar": "قائم"
+                }
+            },
+            {
+                "value": "not_needed",
+                "label": {
+                    "key": "strategy_markets.ask_states.not_needed",
+                    "text": "Not needed",
+                    "text_ar": "غير مطلوب"
+                }
+            }
+        ],
+        "measures": [
+            {
+                "value": "market_size",
+                "label": {
+                    "key": "strategy_markets.measures.market_size",
+                    "text": "Market size",
+                    "text_ar": "حجم السوق"
+                },
+                "topic": "size",
+                "unit": "money"
+            },
+            {
+                "value": "customers_in_reach",
+                "label": {
+                    "key": "strategy_markets.measures.customers_in_reach",
+                    "text": "Buyers who can be reached",
+                    "text_ar": "المشترون الممكن الوصول إليهم"
+                },
+                "topic": "size",
+                "unit": "count"
+            },
+            {
+                "value": "market_growth",
+                "label": {
+                    "key": "strategy_markets.measures.market_growth",
+                    "text": "Growth of the market",
+                    "text_ar": "نمو السوق"
+                },
+                "topic": "demand",
+                "unit": "percent"
+            },
+            {
+                "value": "search_interest",
+                "label": {
+                    "key": "strategy_markets.measures.search_interest",
+                    "text": "Interest in searches",
+                    "text_ar": "الاهتمام في البحث"
+                },
+                "topic": "demand",
+                "unit": "index"
+            },
+            {
+                "value": "competitors_seen",
+                "label": {
+                    "key": "strategy_markets.measures.competitors_seen",
+                    "text": "Competitors seen",
+                    "text_ar": "المنافسون المرصودون"
+                },
+                "topic": "competition",
+                "unit": "count"
+            },
+            {
+                "value": "price_level",
+                "label": {
+                    "key": "strategy_markets.measures.price_level",
+                    "text": "Price",
+                    "text_ar": "السعر"
+                },
+                "topic": "prices",
+                "unit": "money"
+            },
+            {
+                "value": "delivery_days",
+                "label": {
+                    "key": "strategy_markets.measures.delivery_days",
+                    "text": "Days of delivery",
+                    "text_ar": "أيام التوصيل"
+                },
+                "topic": "logistics",
+                "unit": "days"
+            },
+            {
+                "value": "delivery_cost",
+                "label": {
+                    "key": "strategy_markets.measures.delivery_cost",
+                    "text": "Cost of delivery",
+                    "text_ar": "كلفة التوصيل"
+                },
+                "topic": "logistics",
+                "unit": "money"
+            },
+            {
+                "value": "logistics_index",
+                "label": {
+                    "key": "strategy_markets.measures.logistics_index",
+                    "text": "Logistics index",
+                    "text_ar": "مؤشر الخدمات اللوجستية"
+                },
+                "topic": "logistics",
+                "unit": "index"
+            },
+            {
+                "value": "internet_users",
+                "label": {
+                    "key": "strategy_markets.measures.internet_users",
+                    "text": "People who use the internet",
+                    "text_ar": "مستخدمو الإنترنت"
+                },
+                "topic": "digital",
+                "unit": "percent"
+            },
+            {
+                "value": "mobile_lines",
+                "label": {
+                    "key": "strategy_markets.measures.mobile_lines",
+                    "text": "Mobile lines",
+                    "text_ar": "خطوط الهاتف المحمول"
+                },
+                "topic": "digital",
+                "unit": "per_hundred"
+            },
+            {
+                "value": "population",
+                "label": {
+                    "key": "strategy_markets.measures.population",
+                    "text": "Population",
+                    "text_ar": "عدد السكان"
+                },
+                "topic": "economy",
+                "unit": "count"
+            },
+            {
+                "value": "urban_share",
+                "label": {
+                    "key": "strategy_markets.measures.urban_share",
+                    "text": "People living in towns",
+                    "text_ar": "سكان المدن"
+                },
+                "topic": "economy",
+                "unit": "percent"
+            },
+            {
+                "value": "economy",
+                "label": {
+                    "key": "strategy_markets.measures.economy",
+                    "text": "Size of the economy",
+                    "text_ar": "حجم الاقتصاد"
+                },
+                "topic": "economy",
+                "unit": "money"
+            },
+            {
+                "value": "economy_growth",
+                "label": {
+                    "key": "strategy_markets.measures.economy_growth",
+                    "text": "Growth of the economy",
+                    "text_ar": "نمو الاقتصاد"
+                },
+                "topic": "economy",
+                "unit": "percent"
+            },
+            {
+                "value": "income_per_head",
+                "label": {
+                    "key": "strategy_markets.measures.income_per_head",
+                    "text": "Income for each person",
+                    "text_ar": "الدخل للفرد"
+                },
+                "topic": "economy",
+                "unit": "money"
+            },
+            {
+                "value": "household_spending",
+                "label": {
+                    "key": "strategy_markets.measures.household_spending",
+                    "text": "Spending of households",
+                    "text_ar": "إنفاق الأسر"
+                },
+                "topic": "economy",
+                "unit": "money"
+            },
+            {
+                "value": "inflation",
+                "label": {
+                    "key": "strategy_markets.measures.inflation",
+                    "text": "Inflation",
+                    "text_ar": "التضخم"
+                },
+                "topic": "economy",
+                "unit": "percent"
+            },
+            {
+                "value": "entry_cost",
+                "label": {
+                    "key": "strategy_markets.measures.entry_cost",
+                    "text": "Cost of going in",
+                    "text_ar": "كلفة الدخول"
+                },
+                "topic": "costs",
+                "unit": "money"
+            },
+            {
+                "value": "monthly_cost",
+                "label": {
+                    "key": "strategy_markets.measures.monthly_cost",
+                    "text": "Cost of each month",
+                    "text_ar": "الكلفة الشهرية"
+                },
+                "topic": "costs",
+                "unit": "money"
+            }
+        ],
+        "gap_kinds_by_hand": [
+            "asked_for",
+            "not_sold_there",
+            "complaint",
+            "price_band",
+            "service",
+            "plan_for_the_place",
+            "nearby"
+        ],
+        "offers": [
+            {
+                "key": "offer:cream",
+                "name": "Rose cream",
+                "name_ar": "كريم الورد",
+                "kind": "product"
+            },
+            {
+                "key": "offer:soap",
+                "name": "Olive soap",
+                "name_ar": "صابون الزيتون",
+                "kind": "product"
+            },
+            {
+                "key": "offer:box",
+                "name": "Monthly care box",
+                "name_ar": "صندوق العناية الشهري",
+                "kind": "subscription"
+            }
+        ],
+        "activities": [
+            "Personal care"
+        ],
+        "markets": [
+            {
+                "id": 1,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Kuwait",
+                "name_ar": "الكويت",
+                "country": "KW"
+            },
+            {
+                "id": 2,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Bahrain",
+                "name_ar": "البحرين",
+                "country": "BH"
+            },
+            {
+                "id": 3,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "country": "OM"
+            },
+            {
+                "id": 6,
+                "kind": {
+                    "value": "segment",
+                    "label": {
+                        "key": "strategy_markets.kinds.segment",
+                        "text": "Segment",
+                        "text_ar": "شريحة"
+                    }
+                },
+                "name": "Salons that buy for their clients",
+                "name_ar": "صالونات تشتري لزبائنها",
+                "country": null
+            },
+            {
+                "id": 7,
+                "kind": {
+                    "value": "area",
+                    "label": {
+                        "key": "strategy_markets.kinds.area",
+                        "text": "Part of a country",
+                        "text_ar": "جزء من بلد"
+                    }
+                },
+                "name": "Muscat",
+                "name_ar": "مسقط",
+                "country": "OM"
+            },
+            {
+                "id": 4,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "United Arab Emirates",
+                "name_ar": "الإمارات العربية المتحدة",
+                "country": "AE"
+            },
+            {
+                "id": 5,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Qatar",
+                "name_ar": "قطر",
+                "country": "QA"
+            }
+        ]
+    }
+}

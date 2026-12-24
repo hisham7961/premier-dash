@@ -182,6 +182,9 @@ final class JurisdictionRetention
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
         // still counted: an owner removing a country should be told that work is open against it.
         'tasks',
+
+        // A part of a country a company looks at as a market, with what somebody wrote down of it.
+        'strategy_markets',
     ];
 
     /**

@@ -95,6 +95,13 @@ export default {
             fresh: 'As fresh as the lists, which are asked again after a while',
             reads: 'Titles and addresses, which are then read',
         },
+        statistics: {
+            name: 'Official statistics',
+            does: 'Asks an open interface of official statistics for the numbers of a country, for the pages about markets.',
+            languages: 'Every country the source has numbers of',
+            fresh: 'As last published, asked again after thirty days',
+            reads: 'A number for each year, with the source and the day it was updated',
+        },
         named: {
             name: 'Addresses of the company',
             does: 'Looks for the words on the company’s own sites and on addresses it entered.',

@@ -28,6 +28,7 @@ const speed = computed(() => props.site.speed);
 const standing = computed(() => [
     { key: 'visits', label: word('visits'), value: answers.value.visits > 0 ? count(answers.value.visits) : null },
     { key: 'unknown', label: word('unknown'), value: answers.value.not_known > 0 ? count(answers.value.not_known) : null },
+    { key: 'shut', label: word('shutOut'), value: answers.value.shut_out > 0 ? count(answers.value.shut_out) : null },
     { key: 'last', label: word('lastVisit'), value: at(props.site.tried_at), sentence: true },
     { key: 'certificate', label: word('certificate'), value: dayOf(props.site.certificate_until, locale.value) ?? t('strategy.presence.notKnown'), sentence: true },
     { key: 'walked', label: word('walked'), value: props.site.walked_at ? at(props.site.walked_at) : word('noPages'), sentence: true, note: props.site.walked_at ? tn(`strategy.presence.home.${props.site.is_walk_whole ? 'whole' : 'partly'}`, props.site.pages_read) : null },

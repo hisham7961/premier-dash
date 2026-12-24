@@ -40,12 +40,17 @@ final readonly class Observation
 
     public const MARKUP = 'markup';
 
+    /** A series an official interface gives out. */
+    public const SERIES = 'series';
+
     // Why it is not taken for sure.
     public const SHOWS_ANOTHER_PRICE = 'page_shows_another_price';
 
     public const FAR_FROM_BEFORE = 'far_from_the_last_reading';
 
     public const SAID_TWICE_DIFFERENTLY = 'page_says_two_things';
+
+    public const WITHOUT_TAX = 'page_leaves_the_tax_out';
 
     /**
      * @param  int  $id  of `research_observations`

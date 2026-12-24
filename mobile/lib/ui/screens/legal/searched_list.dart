@@ -406,6 +406,8 @@ class PagedRows extends StatefulWidget {
     required this.first,
     required this.page,
     required this.row,
+    this.head,
+    this.together,
     this.notes,
     this.empty,
   });
@@ -414,6 +416,13 @@ class PagedRows extends StatefulWidget {
   final Json first;
   final Future<Json> Function(int page) page;
   final Widget Function(Json row) row;
+
+  /// What stands over the rows and is about those that are here, given all of them.
+  final Widget Function(List<Json> rows)? head;
+
+  /// Draws all that are here at once, where they are read side by side or under headings. Null from it
+  /// means one after another.
+  final Widget? Function(List<Json> rows)? together;
 
   /// What has to be said about these rows, given all of them. An answer with no rows needs it the
   /// most: finding nothing among papers nobody could look through is not finding that it is in none.
@@ -441,8 +450,10 @@ class _PagedRowsState extends State<PagedRows> with Acts {
   }
 
   Future<void> _more() => act(() async {
+    final first = widget.first;
     final next = await widget.page(_page + 1);
-    if (!mounted) return;
+    // The list was read again meanwhile: these rows follow on one that is no longer here.
+    if (!mounted || !identical(first, widget.first)) return;
     setState(() {
       _page += 1;
       _rows = [..._rows, ...rowsOf(next['data'])];
@@ -455,7 +466,11 @@ class _PagedRowsState extends State<PagedRows> with Acts {
     children: [
       if (widget.empty case final said? when _rows.isEmpty)
         Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 28), child: said),
-      for (final row in _rows) ...[const Divider(), widget.row(row)],
+      if (_rows.isNotEmpty) ?widget.head?.call(_rows),
+      if (_rows.isEmpty ? null : widget.together?.call(_rows) case final drawn?)
+        drawn
+      else
+        for (final row in _rows) ...[const Divider(), widget.row(row)],
       if (_page < _of('last_page')) ...[
         const Divider(),
         TextButton(

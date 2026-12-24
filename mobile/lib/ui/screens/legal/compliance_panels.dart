@@ -97,7 +97,6 @@ class _Regime extends StatelessWidget {
           ])
             if (words.isNotEmpty) ProseText(words, style: text.bodyMedium),
           ActBar(
-            desk,
             others: [
               if (desk.mayWrite && kind != null)
                 PageAct.asking(

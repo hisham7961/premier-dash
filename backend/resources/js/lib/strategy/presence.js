@@ -75,6 +75,9 @@ export function lacksOf(build) {
 /** `{ how_to: 6, offer: 1 }` as the names with their counts, the most first. */
 export const countsOf = (counts, name, locale) => Object.entries(counts ?? {}).sort(([, one], [, other]) => other - one).map(([key, n]) => `${name(key)} ${formatNumber(n, { locale })}`);
 
+/** Which parts were known. Two of one weight can stand in for one another at the same coverage. */
+const partsOf = (point) => [...(point.known ?? [])].sort().join();
+
 /**
  * The points of a score that may stand on one line: those since the method or what was known last changed.
  * Beside one another the others are listed, each with a mark where it began to be worked out otherwise.
@@ -83,7 +86,7 @@ export function stretchesOf(points) {
     const listed = points.map((one, at) => {
         const before = points[at - 1];
 
-        return { ...one, breaks: before === undefined ? null : before.model_version !== one.model_version ? 'method' : before.coverage !== one.coverage ? 'coverage' : null };
+        return { ...one, breaks: before === undefined ? null : before.model_version !== one.model_version ? 'method' : before.coverage !== one.coverage || partsOf(before) !== partsOf(one) ? 'coverage' : null };
     });
     const from = listed.findLastIndex((one) => one.breaks !== null);
 

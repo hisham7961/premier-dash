@@ -21,6 +21,7 @@ use App\Domain\Strategy\Profile\Registers\OfferBook;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
+use App\Domain\Support\Reading\AmountsInText;
 use App\Models\LegalEntity;
 use App\Models\StrategyAsset;
 use App\Models\StrategyBrand;
@@ -324,7 +325,7 @@ final readonly class EvidenceImports
             'barcode_not_right' => isset($said['gtin']) && $gtin === null,
             'too_long' => mb_strlen($said['sku'] ?? '') > 96 || mb_strlen($said['pack'] ?? '') > 96 || mb_strlen($said['unit'] ?? '') > 48 || mb_strlen($said['category'] ?? '') > 255 || mb_strlen($said['family'] ?? '') > 255 || mb_strlen($said['brand'] ?? '') > 255,
             'amount_not_read' => isset($said['price']) && preg_match('/^\d{1,12}(\.\d{1,6})?$/D', $said['price']) !== 1,
-            'amount_needs_a_currency' => isset($said['price']) && preg_match('/^[A-Z]{3}$/D', $said['currency'] ?? '') !== 1,
+            'amount_needs_a_currency' => isset($said['price']) && ! in_array($said['currency'] ?? '', AmountsInText::inUse(), true),
             'country_unknown' => isset($said['country']) && ! CountryCodes::known($said['country']),
         ]));
 

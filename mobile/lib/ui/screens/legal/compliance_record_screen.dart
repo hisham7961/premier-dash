@@ -217,7 +217,6 @@ class _Stands extends StatelessWidget {
     };
 
     return ActBar(
-      desk,
       first: waits,
       others: [
         if (may['revise'] == true)

@@ -148,7 +148,7 @@ class EvidenceRows extends StatelessWidget {
                 if (one['document'] != null && mapOf(one['document'])['bytes_available'] != true)
                   warning('noFile'),
                 if (_actsOn(strings, one) case final acts when acts.isNotEmpty)
-                  ActBar(desk, others: acts),
+                  ActBar(others: acts),
               ],
             ),
           ),

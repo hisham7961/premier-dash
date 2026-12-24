@@ -139,7 +139,6 @@ class _ReportsPanelState extends State<ReportsPanel> {
                   FileNeeds(known['package_needs'])
                 else
                   ActBar(
-                    widget.desk,
                     others: [
                       PageAct.taking(strings('legal.compliance.report.packageTake'), (
                         context,
@@ -190,7 +189,6 @@ class _ReportsPanelState extends State<ReportsPanel> {
       children: [
         if (widget.desk.mayWrite)
           ActBar(
-            widget.desk,
             others: [
               PageAct(strings('legal.compliance.remove'), (_) async {
                 await widget.desk.repository.forgetReport(idOf(one['id']));
@@ -256,7 +254,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
               : () => _ask(() => _narrowed = const {}),
         ),
         if (_acts(strings, known, report) case final acts when acts.isNotEmpty)
-          ActBar(widget.desk, others: acts),
+          ActBar(others: acts),
         if (total > 0)
           ProseText(strings.plural('legal.compliance.report.lines', total), style: small),
       ],

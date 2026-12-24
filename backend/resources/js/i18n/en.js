@@ -15323,6 +15323,7 @@ export default {
                         set_aside: 'Finding on a site set aside',
                         opened_again: 'Finding on a site opened again',
                         law_linked: 'Finding on a site linked to the compliance center',
+                        became_another: 'Something else found where a finding on a site was decided or linked',
                     },
                     channel_export: {
                         brought: 'Statistics of a channel brought in',
@@ -15333,6 +15334,7 @@ export default {
                         looked_at: 'Mention dealt with',
                         set_aside: 'Mention set aside',
                         law_linked: 'Mention linked to the compliance center',
+                        became_another: 'Something else to ask about a mention that was decided or linked',
                         party_suggested: 'Shop put on the list of outside companies',
                     },
                     presence_advice: {
@@ -15354,6 +15356,26 @@ export default {
                         saved: 'View of the strategic center saved',
                         deleted: 'Saved view of the strategic center deleted',
                     },
+                    market: {
+                        named: 'Market named',
+                        changed: 'What is said of a market changed',
+                        decided: 'Decision on a market',
+                        fact_entered: 'Fact about a market entered',
+                    },
+                    entry: {
+                        begun: 'Paper on going into a market begun',
+                        revised: 'Paper on going into a market revised',
+                        decided: 'Decision on a paper on going into a market',
+                    },
+                    gap: {
+                        entered: 'Gap in the market entered',
+                        decided: 'Decision on a gap in the market',
+                    },
+                    partner: {
+                        named: 'Possible partner named',
+                        described: 'What a possible partner handles changed',
+                        checked: 'Point about a possible partner answered',
+                    },
                     rival: {
                         kind_said: 'Kind of a competitor settled',
                         terms_said: 'Price terms of a competitor settled',
@@ -15366,6 +15388,26 @@ export default {
                     },
                     party: {
                         decided: 'Outside party confirmed or turned down',
+                    },
+                    plan: {
+                        begun: 'Strategic plan begun',
+                        drafted: 'Draft of a strategic plan written',
+                        written: 'Draft of a strategic plan changed',
+                        draft_left: 'Draft of a strategic plan left',
+                        handed_in: 'Strategic plan handed in for approval',
+                        ended: 'Strategic plan ended',
+                        step: 'Progress of planned work noted',
+                        counted: 'Result of a plan entered',
+                        linked: 'Record linked to a strategic plan',
+                        unlinked: 'Record taken off a strategic plan',
+                        review_set_aside: 'What a review of a plan found set aside',
+                    },
+                    analysis: {
+                        opened: 'Strategic analysis opened',
+                        changed: 'Strategic analysis changed',
+                        point: 'Point of a strategic analysis written',
+                        decided: 'Suggested point of an analysis decided',
+                        looked: 'Figures of the company asked for a strategic analysis',
                     },
                     research: {
                         started: 'Research on the web asked for',
@@ -15393,6 +15435,31 @@ export default {
                         changed: 'How something is followed changed',
                         turned: 'Following something paused, stopped or resumed',
                     },
+                    capital_option: {
+                        written: 'Use of capital written down',
+                        changed: 'Use of capital changed',
+                        asked: 'Capital asked for',
+                        withdrawn: 'Capital asked for taken back',
+                        went_ahead: 'Said that a use of capital went ahead',
+                        turned_down: 'Capital asked for turned down',
+                    },
+                    capital_tie: {
+                        said: 'Said how two uses of capital depend on each other',
+                        taken_back: 'What was said of two uses of capital taken back',
+                    },
+                    group: {
+                        written: 'Record about several companies written',
+                        changed: 'Record about several companies changed',
+                        kept: 'Record about several companies taken up again',
+                        draft: 'Record about several companies back to a draft',
+                        proposed: 'Comparison of several companies proposed',
+                        idea: 'Work of several companies back to an idea',
+                        under_review: 'Work of several companies under review',
+                        agreed: 'Work of several companies agreed',
+                        running: 'Work of several companies begun',
+                        ended: 'Work of several companies ended',
+                        set_aside: 'Record about several companies set aside',
+                    },
                     guardian: {
                         changed: 'How a guardian watches was changed',
                         asked_to_look: 'Guardian asked to look now',
@@ -15405,6 +15472,17 @@ export default {
                         woken: 'Incident opened again',
                         closed: 'Incident closed',
                         judged: 'Said whether an alarm was right',
+                    },
+                    opportunity: {
+                        begun: 'Opportunity entered',
+                        changed: 'Opportunity changed',
+                        said: 'Something said about an opportunity',
+                        evidence: 'Evidence added to an opportunity',
+                        joined: 'Two opportunities joined',
+                        moved: 'Opportunity moved to another stage, or a step asked for',
+                        look_asked: 'Asked to look for opportunities now',
+                        measured: 'Figure of an opportunity entered',
+                        reviewed: 'Opportunity reviewed',
                     },
                     remedy: {
                         started: 'Remedy begun',
@@ -15448,6 +15526,7 @@ export default {
                     },
                     paper: {
                         brought: 'Paper of the company brought in',
+                        written: 'Version of a feasibility paper written',
                     },
                 },
                 finance: {

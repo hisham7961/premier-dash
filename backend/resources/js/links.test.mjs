@@ -38,6 +38,15 @@ const NO_MORE_THAN_ITSELF = {
     'components/strategy/know/BrandList.vue': ['strategy.brands', ['strategy.brand']],
     'components/strategy/know/OfferList.vue': ['strategy.brands', ['strategy.brands']],
     'components/strategy/know/OfferRecord.vue': ['strategy.brands', ['strategy.brand', 'strategy.knowledge']],
+    'components/strategy/chances/ChanceBoard.vue': ['strategy.opportunities', ['strategy.opportunities']],
+    'components/strategy/chances/ChanceStanding.vue': ['strategy.opportunity', ['strategy.opportunity']],
+    'components/strategy/plans/PlanVersions.vue': ['strategy.plan', ['strategy.plan']],
+    'pages/strategy/plans/AnalysesPage.vue': ['strategy.analyses', ['strategy.analysis']],
+    'pages/strategy/plans/PlansPage.vue': ['strategy.plans', ['strategy.plan']],
+    'pages/strategy/group/PortfolioPage.vue': ['strategy.portfolio', ['strategy.portfolioRecord']],
+    'pages/strategy/group/CapitalPage.vue': ['strategy.portfolioCapital', ['strategy.portfolioRecord']],
+    'pages/strategy/group/RecordsPage.vue': ['strategy.portfolioRecords', ['strategy.portfolioRecord']],
+    'pages/strategy/group/RecordPage.vue': ['strategy.portfolioRecord', ['strategy.portfolio']],
 };
 
 /** What is drawn or followed only after somebody was asked. */
@@ -59,6 +68,7 @@ const ASKED_ANOTHER_WAY = {
     'components/notices/WaitingAlerts.vue': 'the server names an account only to whoever opens its page',
     'components/consolidation/GroupReasons.vue': 'inside a group its reader has opened, and only to a page with its own answer',
     'components/consolidation/ReportsTable.vue': 'beside the server\'s word on whether amounts are theirs',
+    'components/strategy/chances/ChancePapers.vue': 'to the paper just begun, beside the server\'s word on whether amounts are theirs',
     'pages/consolidation/GroupsPage.vue': 'to a group of the list, which asks for no more',
     'pages/consolidation/VersionsPage.vue': 'to a paper of the group, which asks for no more',
     'pages/consolidation/PaperPage.vue': 'to a paper of the group, which asks for no more',
@@ -116,6 +126,7 @@ test('whatever an adviser from outside can open asks before it draws the way to 
         'components/legal/calendar/MonthsAhead.vue', // to a day of the same page
         'components/legal/duty/EarlierPeriods.vue', // to the same page, narrowed
         'components/legal/tax/BalancesOfEvery.vue', // to the same page, of one company
+        'pages/legal/SourcesPage.vue', // to another part of the same page
     ]);
 
     // What is asked elsewhere in a file does not answer for a link beside it, so none names a record's own page.

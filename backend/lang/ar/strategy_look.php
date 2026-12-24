@@ -104,6 +104,7 @@ return [
         'page_shows_another_price' => 'تعرض الصفحة سعرًا آخر بجانب هذا السعر.',
         'far_from_the_last_reading' => 'هذا بعيد عمّا قُرئ في المرة السابقة.',
         'page_says_two_things' => 'تقول الصفحة شيئين مختلفين.',
+        'page_leaves_the_tax_out' => 'تذكر الصفحة السعر دون ضريبة.',
     ],
     'corrected' => [
         'by_a_person' => 'صحّحه شخص: :value',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Presence\Sites;
 
 use App\Domain\Research\Extraction\Extracted;
+use App\Domain\Research\Observation;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\Why;
 use App\Domain\Strategy\Confidence;
@@ -66,6 +67,33 @@ final readonly class SiteJudge
     /** What a look at the first page alone can say. */
     public const AT_THE_DOOR = ['site_does_not_answer', 'certificate_not_accepted', 'certificate_ends', 'leads_to_another_site'];
 
+    /** Which of these a look at the first page can tell, seen or not seen. @return list<string> */
+    public static function toldAtTheDoor(StrategySiteCheck $home): array
+    {
+        return match (true) {
+            // The day on which a certificate ends does not wait for a visit.
+            SiteState::isNotKnown($home) => ['certificate_ends'],
+            // A site that never came as far as its certificate says nothing about it.
+            SiteState::isDown($home) && ! in_array($home->reason, [Why::CERTIFICATE, Why::SERVER_ERROR, Why::NOT_FOUND, Why::TAKEN_DOWN], true) => ['site_does_not_answer', 'certificate_ends'],
+            $home->research_version_id === null => ['site_does_not_answer', 'certificate_not_accepted', 'certificate_ends'],
+            default => self::AT_THE_DOOR,
+        };
+    }
+
+    /**
+     * Which articles of ours and which rules stand on some page of a walk. Whatever was not read, these are there.
+     *
+     * @param  Collection<int, StrategySiteCheck>  $checks
+     * @return list<string>
+     */
+    public function seenIn(Knowledge $who, Collection $checks): array
+    {
+        $ours = OurSide::of($who);
+        $read = $checks->filter(static fn (StrategySiteCheck $one): bool => $one->found !== []);
+
+        return [...$read->flatMap(static fn (StrategySiteCheck $one): array => array_filter(array_map($ours->offerOf(...), $one->found['products'] ?? [])))->unique()->values()->all(), ...self::rulesIn($read)];
+    }
+
     /**
      * @param  Collection<int, StrategySiteCheck>  $checks
      * @param  Collection<int, StrategySiteCheck>  $before
@@ -85,11 +113,11 @@ final readonly class SiteJudge
             $all[] = $this->draft('certificate_not_accepted', Severity::CRITICAL, Finding::FACT, [], check: $home);
         } elseif ($place->certificate_until !== null) {
             $days = (int) floor(CarbonImmutable::now()->diffInDays($place->certificate_until, false));
-            $days < self::CERTIFICATE_DAYS && $all[] = $this->draft('certificate_ends', $days < 3 ? Severity::CRITICAL : Severity::HIGH, Finding::FACT, ['on' => $place->certificate_until->toDateString()], check: $home);
+            $days < self::CERTIFICATE_DAYS && $all[] = $this->draft('certificate_ends', $days < 3 ? Severity::CRITICAL : Severity::HIGH, Finding::FACT, ['on' => $place->certificate_until->toDateString()], check: $home, about: $place->certificate_until->toDateString());
         }
 
         if ($home?->led_to !== null && parse_url($home->led_to, PHP_URL_HOST) !== parse_url($home->address, PHP_URL_HOST) && preg_replace('/^www\./', '', (string) parse_url($home->led_to, PHP_URL_HOST)) !== $place->host) {
-            $all[] = $this->draft('leads_to_another_site', Severity::MEDIUM, Finding::QUESTION, ['where' => (string) parse_url($home->led_to, PHP_URL_HOST)], check: $home);
+            $all[] = $this->draft('leads_to_another_site', Severity::MEDIUM, Finding::QUESTION, ['where' => (string) parse_url($home->led_to, PHP_URL_HOST)], check: $home, about: (string) parse_url($home->led_to, PHP_URL_HOST));
         }
 
         foreach ($checks as $one) {
@@ -131,7 +159,7 @@ final readonly class SiteJudge
                 $seen = array_values(array_intersect_key($product['seen'], array_flip(['price', 'list_price'])));
 
                 if ($price['until'] !== null && $price['until'] < $check->checked_on->toDateString()) {
-                    $all[] = $this->draft('price_is_out_of_date', Severity::MEDIUM, Finding::FACT, ['what' => (string) ($product['name'] ?? self::short($check->address)), 'until' => $price['until']], check: $check, offer: $key, seen: $seen);
+                    $all[] = $this->draft('price_is_out_of_date', Severity::MEDIUM, Finding::FACT, ['what' => (string) ($product['name'] ?? self::short($check->address)), 'until' => $price['until']], check: $check, offer: $ours->offers[$key] ?? null, seen: $seen, about: $price['until']);
                 }
 
                 if ($key === null) {
@@ -146,10 +174,16 @@ final readonly class SiteJudge
                     continue;
                 }
 
-                $isSure = ($price['doubts'] ?? []) === [];
+                $doubts = $price['doubts'] ?? [];
+                $because = match (true) {
+                    in_array(Observation::WITHOUT_TAX, $doubts, true) => 'page_leaves_the_tax_out',
+                    $doubts !== [] => 'page_is_in_doubt',
+                    default => 'both_were_read',
+                };
+                $isSure = $because === 'both_were_read';
                 $all[] = $this->draft('price_differs', Severity::HIGH, $isSure ? Finding::FACT : Finding::POSSIBLE_ISSUE, [
                     'what' => self::called($ours->offers[$key]), 'shown' => Written::money($price['amount'], $price['currency']), 'ours' => Written::money($said[0]['amount'], $said[0]['currency']), 'on' => (string) $said[0]['on'],
-                ], $isSure ? Confidence::HIGH : Confidence::LOW, $isSure ? 'both_were_read' : 'page_is_in_doubt', $check, $key, $seen, needs: $ours->offers[$key]['needs']);
+                ], $isSure ? Confidence::HIGH : Confidence::LOW, $because, $check, $ours->offers[$key], $seen, about: self::amounts([['amount' => $price['amount'], 'currency' => $price['currency']], $said[0]]));
             }
         }
 
@@ -172,13 +206,13 @@ final readonly class SiteJudge
                 $key !== null && $there[$key] = true;
 
                 if (in_array($product['availability'] ?? null, ['out_of_stock', 'discontinued'], true) && $key !== null) {
-                    $all[] = $this->draft('shown_as_sold_out', Severity::LOW, Finding::FACT, ['what' => self::called($ours->offers[$key])], check: $check, offer: $key, seen: array_filter([$product['seen']['availability'] ?? null]));
+                    $all[] = $this->draft('shown_as_sold_out', Severity::LOW, Finding::FACT, ['what' => self::called($ours->offers[$key])], check: $check, offer: $ours->offers[$key], seen: array_filter([$product['seen']['availability'] ?? null]));
                 }
 
                 $features = $key === null ? [] : $ours->offers[$key]['features'];
 
                 if ($features !== [] && ($check->found['features_seen'] ?? null) === []) {
-                    $all[] = $this->draft('says_nothing_of_what_sets_it_apart', Severity::LOW, Finding::QUESTION, ['what' => self::called($ours->offers[$key]), 'features' => ['en' => implode(', ', array_slice($features, 0, 3)), 'ar' => implode('، ', array_slice($features, 0, 3))]], Confidence::MEDIUM, 'words_were_compared', $check, $key);
+                    $all[] = $this->draft('says_nothing_of_what_sets_it_apart', Severity::LOW, Finding::QUESTION, ['what' => self::called($ours->offers[$key]), 'features' => ['en' => implode(', ', array_slice($features, 0, 3)), 'ar' => implode('، ', array_slice($features, 0, 3))]], Confidence::MEDIUM, 'words_were_compared', $check, $ours->offers[$key], about: implode("\n", $features));
                 }
             }
 
@@ -200,7 +234,7 @@ final readonly class SiteJudge
 
         foreach ($ours->offers as $key => $offer) {
             if (! isset($there[$key]) && in_array($offer['kind'], ['product', null], true) && ($brand === null || $offer['brand'] === null || $offer['brand'] === $brand) && $offer['prices'] !== []) {
-                $all[] = $this->draft('article_not_seen', Severity::LOW, Finding::QUESTION, ['what' => self::called($offer), 'count' => $products->count()], Confidence::LOW, 'by_number_or_whole_name', offer: $key, needs: $offer['needs'], subject: $key);
+                $all[] = $this->draft('article_not_seen', Severity::LOW, Finding::QUESTION, ['what' => self::called($offer), 'count' => $products->count()], Confidence::LOW, 'by_number_or_whole_name', offer: $offer, subject: $key);
             }
         }
 
@@ -217,7 +251,7 @@ final readonly class SiteJudge
             $is = $one->found['written_in'] ?? null;
 
             if ($says !== null && $is !== null && ($says === 'ar') !== ($is === 'ar')) {
-                $all[] = $this->draft('says_another_language', Severity::MEDIUM, Finding::FACT, ['address' => self::short($one->address), 'says' => $says], check: $one);
+                $all[] = $this->draft('says_another_language', Severity::MEDIUM, Finding::FACT, ['address' => self::short($one->address), 'says' => $says], check: $one, about: $says);
             } elseif ($place->language !== null && $is !== null && $one->kind === PageKinds::HOME && (strtok($place->language, '-') === 'ar') !== ($is === 'ar')) {
                 $all[] = $this->draft('not_in_its_language', Severity::MEDIUM, Finding::POSSIBLE_ISSUE, ['language' => strtok($place->language, '-')], Confidence::MEDIUM, 'counted_letters', $one);
             }
@@ -244,10 +278,16 @@ final readonly class SiteJudge
             return [];
         }
 
-        $seen = $read->flatMap(static fn (StrategySiteCheck $one): array => [...$one->found['policies'] ?? [], ...PageKinds::policiesIn((string) parse_url($one->address, PHP_URL_PATH), null)])->unique()->all();
+        $seen = self::rulesIn($read);
 
         return array_map(fn (string $one): FindingDraft => $this->draft('rule_not_seen', $one === 'terms' ? Severity::LOW : Severity::MEDIUM, Finding::QUESTION,
             ['rule' => Said::of('strategy_presence.policies.'.$one), 'count' => $read->count()], Confidence::MEDIUM, 'only_what_was_read', $home, subject: $one), array_values(array_diff(PageKinds::policies(), $seen)));
+    }
+
+    /** @return list<string> */
+    private static function rulesIn(Collection $read): array
+    {
+        return $read->flatMap(static fn (StrategySiteCheck $one): array => [...$one->found['policies'] ?? [], ...PageKinds::policiesIn((string) parse_url($one->address, PHP_URL_PATH), null)])->unique()->values()->all();
     }
 
     /** @return list<FindingDraft|null> */
@@ -296,15 +336,18 @@ final readonly class SiteJudge
         $all = [];
         $exclusive = array_any($who->brands(), static fn (Statement $one): bool => is_array($one->value) && (($one->value['role'] ?? null) === 'exclusive_distributor' || in_array('exclusive_distributor', array_column((array) ($one->value['roles'] ?? []), 'role'), true)));
 
+        // That the profile says no such thing rests on every brand in it, also on one that not everybody may read.
+        $needs = array_values(array_unique(array_merge([], ...array_map(static fn (Statement $one): array => $one->needs, $who->brands()))));
+
         foreach ($read as $one) {
             foreach ($one->found['claims'] ?? [] as $claim) {
-                $all[] = $this->draft('claim_for_the_law', Severity::MEDIUM, Finding::QUESTION, ['topic' => Said::of('strategy_presence.claims.'.$claim['topic']), 'words' => rtrim($claim['words'], ' .')],
-                    Confidence::MEDIUM, 'words_were_found', $one, subject: $claim['topic'], asksTheLaw: true, country: $one->found['market'] ?? null);
+                $all[] = $this->draft('claim_for_the_law', Severity::MEDIUM, Finding::QUESTION, ['topic' => Said::of('strategy_presence.claims.'.$claim['topic']), ...$claim['words'] === null ? ['address' => self::short($one->address)] : ['words' => $claim['words']]],
+                    Confidence::MEDIUM, $claim['words'] === null ? 'somebody_may_speak_there' : 'words_were_found', $one, subject: $claim['topic'], asksTheLaw: true, country: $one->found['market'] ?? null, about: $claim['gist'] ?? null, isUnquoted: $claim['words'] === null);
             }
 
             foreach ($one->found['roles'] ?? [] as $role) {
                 if ($role['topic'] === 'exclusive_distributor' && ! $exclusive && $who->brands() !== []) {
-                    $all[] = $this->draft('claims_a_role_the_profile_has_not', Severity::HIGH, Finding::QUESTION, ['words' => rtrim($role['words'], ' .')], Confidence::MEDIUM, 'words_were_found', $one, subject: $role['topic'], asksTheLaw: true);
+                    $all[] = $this->draft('claims_a_role_the_profile_has_not', Severity::HIGH, Finding::QUESTION, $role['words'] === null ? ['address' => self::short($one->address)] : ['words' => $role['words']], Confidence::MEDIUM, 'words_were_found', $one, subject: $role['topic'], asksTheLaw: true, needs: $needs, about: $role['gist'] ?? null, isUnquoted: $role['words'] === null);
                 }
             }
         }
@@ -333,14 +376,25 @@ final readonly class SiteJudge
     }
 
     /**
+     * What is held against an article of ours can be read by whoever may read that article: its needs come with it.
+     *
      * @param  array<string, mixed>  $with
+     * @param  array<string, mixed>|null  $offer  one of {@see OurSide::$offers}
      * @param  array<int>  $seen
      * @param  list<string>  $needs
+     * @param  string|null  $about  see {@see FindingDraft}
+     * @param  bool  $isUnquoted  the words of the page are not repeated, because they can be those of a person
      */
-    private function draft(string $kind, string $severity, string $nature, array $with, string $confidence = Confidence::HIGH, string $because = 'it_was_read', ?StrategySiteCheck $check = null, ?string $offer = null, array $seen = [], ?string $subject = null, bool $asksTheLaw = false, ?string $country = null, array $needs = []): FindingDraft
+    private function draft(string $kind, string $severity, string $nature, array $with, string $confidence = Confidence::HIGH, string $because = 'it_was_read', ?StrategySiteCheck $check = null, ?array $offer = null, array $seen = [], ?string $subject = null, bool $asksTheLaw = false, ?string $country = null, array $needs = [], ?string $about = null, bool $isUnquoted = false): FindingDraft
     {
-        return new FindingDraft($kind, $severity, $nature, Said::of('strategy_presence.found.'.$kind, $with), Confidence::of($confidence, Said::of('strategy_presence.sure.'.$because)),
-            $subject !== null && ! $asksTheLaw ? null : $check?->address, $subject ?? $offer, $offer, $country, array_values(array_map(intval(...), $seen)), $check?->id, $asksTheLaw, $needs);
+        return new FindingDraft($kind, $severity, $nature, Said::of('strategy_presence.found.'.$kind.($isUnquoted ? '_unquoted' : ''), $with), Confidence::of($confidence, Said::of('strategy_presence.sure.'.$because)),
+            $subject !== null && ! $asksTheLaw ? null : $check?->address, $subject ?? $offer['key'] ?? null, $offer['key'] ?? null, $country, array_values(array_map(intval(...), $seen)), $check?->id, $asksTheLaw, array_values(array_unique([...$needs, ...$offer['needs'] ?? []])), $about);
+    }
+
+    /** @param  list<array{amount: string, currency: string}>  $all */
+    private static function amounts(array $all): string
+    {
+        return implode(' ', array_map(static fn (array $one): string => Written::money($one['amount'], $one['currency']), $all));
     }
 
     /** @param  array<string, mixed>  $offer @return array{en: string, ar: string} */

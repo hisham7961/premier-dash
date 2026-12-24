@@ -1,0 +1,190 @@
+{
+ "data": {
+  "id": 5,
+  "kind": {
+   "value": "positioning",
+   "label": {
+    "key": "strategy_plans.analyses.positioning",
+    "text": "Position in the market",
+    "text_ar": "الموقع في السوق"
+   }
+  },
+  "name": "Price and range",
+  "state": {
+   "value": "live",
+   "label": {
+    "key": "strategy_plans.analysis_states.live",
+    "text": "In use",
+    "text_ar": "مستخدم"
+   }
+  },
+  "frame": {
+   "axes": [
+    {
+     "low": "Cheap",
+     "high": "Dear",
+     "name": "Price"
+    },
+    {
+     "low": "Narrow",
+     "high": "Wide",
+     "name": "Range"
+    }
+   ]
+  },
+  "plan": null,
+  "points": 3,
+  "suggested": 0,
+  "made_by": "Dana Salem",
+  "made_at": "2026-10-15T09:00:00+00:00",
+  "looked_at": null,
+  "items": [
+   {
+    "id": 8,
+    "place": {
+     "value": "us",
+     "label": {
+      "key": "strategy_plans.places.us",
+      "text": "Our company",
+      "text_ar": "شركتنا"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "Our shop",
+    "language": "en",
+    "said": null,
+    "says": {
+     "x": "40",
+     "y": "70"
+    },
+    "figures": null,
+    "weight": null,
+    "standing": "owner_stated",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   },
+   {
+    "id": 9,
+    "place": {
+     "value": "party",
+     "label": {
+      "key": "strategy_plans.places.party",
+      "text": "Another company",
+      "text_ar": "شركة أخرى"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "Harbour Beauty",
+    "language": "en",
+    "said": null,
+    "says": {
+     "x": "75",
+     "y": "35"
+    },
+    "figures": null,
+    "weight": null,
+    "standing": "owner_stated",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   },
+   {
+    "id": 10,
+    "place": {
+     "value": "party",
+     "label": {
+      "key": "strategy_plans.places.party",
+      "text": "Another company",
+      "text_ar": "شركة أخرى"
+     }
+    },
+    "state": {
+     "value": "kept",
+     "label": {
+      "key": "strategy_plans.point_states.kept",
+      "text": "Kept",
+      "text_ar": "معتمدة في التحليل"
+     }
+    },
+    "found_by": "person",
+    "text": "Pier Cosmetics",
+    "language": "en",
+    "said": null,
+    "says": {
+     "x": "80"
+    },
+    "figures": null,
+    "weight": null,
+    "standing": "owner_stated",
+    "on": "2026-10-15",
+    "replaced_by": null,
+    "decided_by": "Dana Salem",
+    "decided_at": "2026-10-15T09:00:00+00:00",
+    "decided_because": null
+   }
+  ],
+  "suggestions": [],
+  "withheld": 0,
+  "drawn": {
+   "axes": [
+    {
+     "low": "Cheap",
+     "high": "Dear",
+     "name": "Price"
+    },
+    {
+     "low": "Narrow",
+     "high": "Wide",
+     "name": "Range"
+    }
+   ],
+   "drawn": [
+    {
+     "item_id": 8,
+     "is_us": true,
+     "name": "Our shop",
+     "x": "40",
+     "y": "70"
+    },
+    {
+     "item_id": 9,
+     "is_us": false,
+     "name": "Harbour Beauty",
+     "x": "75",
+     "y": "35"
+    }
+   ],
+   "not_drawn": [
+    {
+     "item_id": 10,
+     "is_us": false,
+     "name": "Pier Cosmetics",
+     "x": "80",
+     "y": null
+    }
+   ],
+   "missing": []
+  }
+ }
+}

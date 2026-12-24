@@ -49,6 +49,8 @@ ceiling is deleted and reported as failed.
 | Plans compared side by side | 5 | `ScenarioLibrary::COMPARISON_LIMIT` | Refused with 422 |
 | Widgets on one dashboard | 24 | `DashboardLayout::MAX_WIDGETS` | Refused with a sentence |
 | Months in one comparison with Odoo | 36 months | `FinancialReconciler::MAX_MONTHS` | The first month is moved, and the run shows the period it covered |
+| Opportunities put in order by their score | 1,000 | `OpportunityController::RANKED_AT_MOST` | The newest are put in order. The rest is found with the filters, the search or by day |
+| Opportunities of one stage on the board | 12 | `OpportunityController::ON_A_BOARD` | The first by score are shown with how many there are; the list shows all of them |
 
 Some answers take seconds to work out, and a dozen readers may ask in the same second. One of them
 works it out, the others wait for it.
@@ -386,6 +388,9 @@ not fit is not made, and says so.
 | Public lists looked through for one search | 12 | `PublicLists::MOST_LISTS` | The rest is not looked through, those for the country and the language come first |
 | Lines translated of one page in one go | 60 | `Translations::MOST` | The rest is translated when it is asked again |
 | How long the list of visits is kept | 90 days | `premier.research.visit_days` | Older lines are deleted at night |
+| Months a goal is carried forward from | 24 | `GoalsMeasured::MONTHS_READ` | Older months are not looked at |
+| Strategic plans side by side | 4 | `PlanMaterialController::MOST_SIDE_BY_SIDE` | The comparison is refused |
+| How long a reading says how a goal of a plan stands | 45 days | `GoalProgress::READING_HOLDS_DAYS` | The goal is told as not known, with the day of the reading |
 
 ## 12. What has no ceiling
 

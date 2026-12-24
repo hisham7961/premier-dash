@@ -32,6 +32,12 @@ return [
         'method' => 'Confirmed orders without tax from :from to :to against the same number of days before. Told of lines that grew by :limit or more while they are still a small part of the sales.',
         'action' => 'Decide whether this growth is worth stock, attention or money, before it is served by somebody else.',
     ],
+    'bought_together' => [
+        'title' => ':name and :other are bought together',
+        'body' => ':other stands in :both of the :of orders with :name, :percent. That is :times times what chance would bring.',
+        'method' => 'Goods on :orders confirmed orders from :from to :to. A pair is told from :least orders with both, where at least :limit of the orders of the rarer one hold the other, and at :least_times times what the sales of each explain or more.',
+        'action' => 'Try the two as one offer, at a price that leaves enough on both.',
+    ],
     'sales_ahead' => [
         'title' => 'Sales ahead look :percent lower',
         'body' => 'From :ahead_from to :ahead_to sales are forecast at :expected. The same number of months before them brought :past.',
