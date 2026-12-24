@@ -13,6 +13,7 @@ import PublishedFiles from '../../components/legal/filings/PublishedFiles.vue';
 import PublishedStanding from '../../components/legal/filings/PublishedStanding.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { filingForms, filingLayouts as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -43,7 +44,7 @@ const facts = computed(() => [
 <template>
   <LegalPage :title="inLocale(one, 'title', locale) ?? t('legal.filing.layouts.one')" :subtitle="one && t('legal.filing.versionOf', { n: one.version })">
     <template v-if="one" #actions>
-      <router-link class="go" :to="{ name: 'legal.filing.form', params: { form: one.form_definition_id } }">{{ t('legal.filing.layouts.toForm') }}</router-link>
+      <OpenableLink class="go" :to="{ name: 'legal.filing.form', params: { form: one.form_definition_id } }">{{ t('legal.filing.layouts.toForm') }}</OpenableLink>
     </template>
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.layouts.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">

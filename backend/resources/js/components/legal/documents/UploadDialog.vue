@@ -8,6 +8,7 @@ import ActDialog from '../ActDialog.vue';
 import DocumentFields from './DocumentFields.vue';
 import FilePicker from './FilePicker.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { legal as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { documentForm, isTooLarge } from '../../../lib/documentUpload.js';
@@ -93,7 +94,7 @@ async function add(again = false) {
       <ul>
         <li v-for="other in already" :key="other.id">
           <bdi>{{ titleOf(other, locale) ?? t('legal.document.nameWithheld') }}</bdi>
-          <router-link :to="{ name: 'legal.document', params: { document: other.id }, query: { entity } }" @click="emit('close')">{{ t('legal.document.upload.open') }}</router-link>
+          <OpenableLink :to="{ name: 'legal.document', params: { document: other.id }, query: { entity } }" @click="emit('close')">{{ t('legal.document.upload.open') }}</OpenableLink>
         </li>
       </ul>
       <UiButton size="sm" :loading="busy" @click="add(true)">{{ t('legal.document.upload.anyway') }}</UiButton>

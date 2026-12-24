@@ -4,6 +4,7 @@
  *
  * Above every filter, because a filter that hid one would look exactly like the breach being over.
  */
+import OpenableName from '../../OpenableName.vue';
 import PenaltyAmount from './PenaltyAmount.vue';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
 import { companyOf, underItsCompany } from '../../../lib/everyCompany.js';
@@ -34,9 +35,9 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
     <ul class="breaches__list">
       <li v-for="risk in risks" :key="risk.id" class="breach">
         <div class="breach__what">
-          <router-link :to="{ name: 'legal.risk', params: { risk: risk.id }, query: underItsCompany(risk, several) }" class="breach__title">
+          <OpenableName :to="{ name: 'legal.risk', params: { risk: risk.id }, query: underItsCompany(risk, several) }" class="breach__title">
             {{ nameIn(titleOf(risk, locale) ?? t('legal.risk.titleWithheld')) }}
-          </router-link>
+          </OpenableName>
           <p v-if="several" class="breach__when"><bdi>{{ companyOf(risk, locale) }}</bdi></p>
           <p class="breach__when">
             <template v-if="risk.statutory_deadline">

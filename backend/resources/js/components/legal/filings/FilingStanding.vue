@@ -7,6 +7,7 @@ import DaysAway from '../DaysAway.vue';
 import FactList from '../FactList.vue';
 import StandingLead from '../StandingLead.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useFilingActs } from '../../../composables/useFilingActs.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -96,7 +97,7 @@ const next = computed(() => nextOf(props.one));
         {{ t('legal.filing.why.toRead') }} <router-link :to="{ query: { ...$route.query, view: 'authority' } }">{{ t('legal.filing.why.readIt') }}</router-link>
       </p>
       <p v-if="one.amended_by_id" class="also">
-        {{ t('legal.filing.why.amended') }} <router-link :to="{ name: 'legal.filing', params: { filing: one.amended_by_id } }">{{ t('legal.filing.why.openLater') }}</router-link>
+        {{ t('legal.filing.why.amended') }} <OpenableLink :to="{ name: 'legal.filing', params: { filing: one.amended_by_id } }">{{ t('legal.filing.why.openLater') }}</OpenableLink>
       </p>
       <p v-if="!filed && due" class="due">{{ t('legal.filing.dueOn') }} <bdi>{{ day(due) }}</bdi> <DaysAway :on="due" /></p>
       <div v-if="next" class="next">

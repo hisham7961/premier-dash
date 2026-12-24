@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
+import OpenableLink from '../OpenableLink.vue';
 import RowList from '../RowList.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
@@ -43,7 +44,7 @@ const writing = computed(() => ({ name: 'legal.rule.write', params: { pack: prop
 
 <template>
   <PageSection :title="t('legal.place.rules')">
-    <template v-if="open" #actions><router-link :to="writing" class="write">{{ t('legal.law.writeRule') }}</router-link></template>
+    <template v-if="open" #actions><OpenableLink :to="writing" class="write">{{ t('legal.law.writeRule') }}</OpenableLink></template>
     <RowList v-if="rows.length > 0" :rows="rows" />
     <NothingYet v-else :text="t('legal.law.noRulesInIt')" />
   </PageSection>

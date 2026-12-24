@@ -4,6 +4,7 @@
  * evidence it rests on, what is being done, and whether it is over.
  */
 import { computed, ref } from 'vue';
+import OpenableName from '../../components/OpenableName.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FigureValue from '../../components/FigureValue.vue';
@@ -212,9 +213,9 @@ const said = (field, value) => ({
           <div v-if="risk.cases.length > 0">
             <dt>{{ t('legal.risk.cases') }}</dt>
             <dd>
-              <router-link v-for="one in risk.cases" :key="one.id" :to="{ name: 'legal.case', params: { case: one.id } }" class="when__case">
+              <OpenableName v-for="one in risk.cases" :key="one.id" :to="{ name: 'legal.case', params: { case: one.id } }" class="when__case">
                 {{ t(`legal.risk.caseType.${one.type}`) }}: {{ t(`legal.risk.caseStage.${one.stage}`) }}
-              </router-link>
+              </OpenableName>
             </dd>
           </div>
         </dl>

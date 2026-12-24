@@ -4,6 +4,7 @@
  * is not that nothing is asked, and the heading over them says so.
  */
 import { useRouter } from 'vue-router';
+import OpenableName from '../../OpenableName.vue';
 import RefusalNote from '../RefusalNote.vue';
 import { legalPacks as api } from '../../../api/endpoints.js';
 import { said } from '../../../lib/legalDuty.js';
@@ -39,7 +40,7 @@ const begin = (subject) => run(async () => {
 <template>
   <ul class="subjects">
     <li v-for="subject in subjects" :key="subject.topic">
-      <router-link v-if="subject.pack_id" :to="pageOf(subject.pack_id)">{{ said(subject.name, locale) }}</router-link>
+      <OpenableName v-if="subject.pack_id" :to="pageOf(subject.pack_id)">{{ said(subject.name, locale) }}</OpenableName>
       <button v-else-if="mayBegin" type="button" :disabled="busy" @click="begin(subject)">{{ said(subject.name, locale) }}</button>
       <span v-else>{{ said(subject.name, locale) }}</span>
     </li>

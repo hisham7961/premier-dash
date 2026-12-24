@@ -16,7 +16,6 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'document_screen.dart';
 import 'duty_pieces.dart' show linkerOf;
 import 'finish_work.dart';
 import 'letter_acts.dart';
@@ -56,8 +55,9 @@ class OpenLetter {
     if (page.mounted) await page.again();
   }
 
-  void openPaper(BuildContext context, Object? paper) =>
-      openPage<void>(context, DocumentScreen(desk: desk, id: idOf(paper)));
+  /// The way there, for whoever may open that one.
+  VoidCallback? intoLetter(BuildContext context, Object? other) =>
+      desk.intoRecord('legal.letter', other, () => openLetter(context, idOf(other)));
 }
 
 /// A part of the page. Each is given the letter and says one thing about it.
@@ -81,7 +81,7 @@ abstract class LetterPart extends StatelessWidget {
 
     return LinkText(
       named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
-      onTap: () => open.openPaper(context, paper['id']),
+      onTap: open.desk.intoPaper(context, paper['id']),
     );
   }
 }
@@ -625,7 +625,7 @@ class LetterTimeline extends LetterPart {
     return switch (event['proof_kind']) {
       'document' when event['proof_document_id'] != null => LinkText(
         w(context, 'proof.kind.document'),
-        onTap: () => open.openPaper(context, event['proof_document_id']),
+        onTap: open.desk.intoPaper(context, event['proof_document_id']),
       ),
       'document' => ProseText(w(context, 'proof.kind.document'), style: small),
       'reference' => ProseText(
@@ -829,9 +829,7 @@ class LetterExchange extends LetterPart {
       rows: [
         for (final other in rowsOf(letter['letters']))
           PanelRow(
-            onTap: other['id'] == letter['id']
-                ? null
-                : () => open.openLetter(context, idOf(other['id'])),
+            onTap: other['id'] == letter['id'] ? null : open.intoLetter(context, other['id']),
             children: [
               Text(
                 named(
@@ -918,7 +916,7 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LinkText(name, onTap: () => widget.open.openPaper(context, paper['id'])),
+                  LinkText(name, onTap: widget.open.desk.intoPaper(context, paper['id'])),
                   ProseText(
                     together(strings, [
                       for (final purpose in listOf(paper['held_as']))

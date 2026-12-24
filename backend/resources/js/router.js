@@ -272,7 +272,7 @@ export const routes = [
                 path: '/legal/status/:duty(\\d+)',
                 name: 'legal.duty',
                 component: () => import('./pages/legal/DutyPage.vue'),
-                meta: { within: 'legal.status', label: 'legal.trail.duty' },
+                meta: { within: 'legal.status', label: 'legal.trail.duty', record: { kind: 'obligation', in: 'duty' } },
             },
             /* Which duties the rules put on whom and why: every company, then one company's duties. */
             {
@@ -350,7 +350,7 @@ export const routes = [
                 path: '/legal/rules/versions/:version(\\d+)',
                 name: 'legal.rule',
                 component: () => import('./pages/legal/RuleVersionPage.vue'),
-                meta: { within: 'legal.rules', label: 'legal.trail.rule' },
+                meta: { within: 'legal.rules', label: 'legal.trail.rule', record: { kind: 'rule_version', in: 'version', orAll: 'law' } },
             },
             /* Where the law is published, one source, and one text that changed. */
             {
@@ -454,9 +454,9 @@ export const routes = [
             { path: '/legal/entities/:entity(\\d+)/on/:day(\\d{4}-\\d{2}-\\d{2})?', name: 'legal.entity-day', component: () => import('./pages/legal/EntityDayPage.vue'), meta: { within: 'legal.entity', label: 'legal.trail.onADay' } },
             { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { within: 'legal.entity', label: 'legal.trail.access' } },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue') },
-            { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { within: 'legal.risks', label: 'legal.trail.risk' } },
+            { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { within: 'legal.risks', label: 'legal.trail.risk', record: { kind: 'risk', in: 'risk' } } },
             { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue') },
-            { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { within: 'legal.cases', label: 'legal.trail.case' } },
+            { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { within: 'legal.cases', label: 'legal.trail.case', record: { kind: 'case', in: 'case' } } },
             { path: '/legal/expansion', name: 'legal.expansion', component: () => import('./pages/legal/ExpansionPage.vue') },
             { path: '/legal/expansion/:study(\\d+)', name: 'legal.expansionStudy', component: () => import('./pages/legal/ExpansionStudyPage.vue'), meta: { within: 'legal.expansion', label: 'legal.trail.study' } },
             { path: '/legal/simulator', name: 'legal.simulator', component: () => import('./pages/legal/SimulatorPage.vue') },
@@ -537,7 +537,7 @@ export const routes = [
                 path: '/legal/documents/:document(\\d+)',
                 name: 'legal.document',
                 component: () => import('./pages/legal/DocumentPage.vue'),
-                meta: { within: 'legal.documents', label: 'legal.trail.document' },
+                meta: { within: 'legal.documents', label: 'legal.trail.document', record: { kind: 'document', in: 'document' } },
             },
             {
                 path: '/legal/correspondence',
@@ -548,7 +548,7 @@ export const routes = [
                 path: '/legal/correspondence/:letter(\\d+)',
                 name: 'legal.letter',
                 component: () => import('./pages/legal/LetterPage.vue'),
-                meta: { within: 'legal.correspondence', label: 'legal.trail.letter' },
+                meta: { within: 'legal.correspondence', label: 'legal.trail.letter', record: { kind: 'letter', in: 'letter' } },
             },
             { path: '/legal/documents/contracts', name: 'legal.contractTexts', component: () => import('./pages/legal/ContractTextsPage.vue'), meta: { within: 'legal.documents', label: 'legal.trail.contractTexts' } },
             { path: '/legal/documents/contracts/:text(\\d+)', name: 'legal.contractText', component: () => import('./pages/legal/ContractTextPage.vue'), meta: { within: 'legal.contractTexts', label: 'legal.trail.contractText' } },
@@ -666,7 +666,7 @@ export const routes = [
             { path: '/legal/portal/requests', name: 'legal.portal.requests', component: () => import('./pages/legal/PortalRequestsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.requests' } },
             { path: '/legal/portal/notes', name: 'legal.portal.notes', component: () => import('./pages/legal/PortalNotesPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.notes' } },
             { path: '/legal/portal/papers', name: 'legal.portal.papers', component: () => import('./pages/legal/PortalPapersPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.papers' } },
-            { path: '/legal/portal/rooms/:room(\\d+)', name: 'legal.portal.room', component: () => import('./pages/legal/PortalRoomPage.vue'), meta: { fromOutside: true, within: 'legal.portal', label: 'legal.trail.room' } },
+            { path: '/legal/portal/rooms/:room(\\d+)', name: 'legal.portal.room', component: () => import('./pages/legal/PortalRoomPage.vue'), meta: { fromOutside: true, within: 'legal.portal', label: 'legal.trail.room', record: { kind: 'data_room', in: 'room' } } },
             { path: '/legal/portal/reports', name: 'legal.portal.reports', component: () => import('./pages/legal/PortalReportsPage.vue'), meta: { fromOutside: true, ofAPart: true, label: 'legal.portal.tabs.reports' } },
             { path: '/legal/portal/log', name: 'legal.portal.log', component: () => import('./pages/legal/PortalLogPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.log' } },
             /*
@@ -690,7 +690,7 @@ export const routes = [
             { path: '/legal/filings/taxonomies', name: 'legal.filing.taxonomies', component: () => import('./pages/legal/FilingTaxonomiesPage.vue'), meta: { label: 'legal.filing.tabs.taxonomies' } },
             { path: '/legal/filings/taxonomies/:taxonomy(\\d+)', name: 'legal.filing.taxonomy', component: () => import('./pages/legal/FilingTaxonomyPage.vue'), meta: { within: 'legal.filing.taxonomies', label: 'legal.trail.taxonomy' } },
             { path: '/legal/filings/connections', name: 'legal.filing.connections', component: () => import('./pages/legal/FilingConnectionsPage.vue'), meta: { label: 'legal.filing.tabs.connections' } },
-            { path: '/legal/filings/:filing(\\d+)', name: 'legal.filing', component: () => import('./pages/legal/FilingPage.vue'), meta: { within: 'legal.filings', label: 'legal.trail.filing' } },
+            { path: '/legal/filings/:filing(\\d+)', name: 'legal.filing', component: () => import('./pages/legal/FilingPage.vue'), meta: { within: 'legal.filings', label: 'legal.trail.filing', record: { kind: 'filing', in: 'filing' } } },
         ],
     },
 

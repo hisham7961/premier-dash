@@ -348,6 +348,10 @@ class AuthController extends ChangeNotifier {
   /// Whether a page is theirs by its id, for one company at least, and turned on.
   bool opensPage(String id) => user?.opens(id) ?? false;
 
+  /// Whether a page is theirs on one record: a row that leads to a record asks this, and is a line of
+  /// text where it is not.
+  bool opensRecord(String page, int id) => user?.opensRecord(page, id) ?? false;
+
   /// Whoever is signed in works for somebody else and was let in by an engagement.
   bool get fromOutside => user?.fromOutside ?? false;
 

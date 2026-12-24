@@ -131,16 +131,16 @@ function replaced(document) {
       </AlertBanner>
       <AlertBanner v-if="paper.state === 'superseded'" tone="info" icon="i" :title="t('legal.document.supersededNote')">
         <template #actions>
-          <router-link class="newest" :to="{ name: 'legal.document', params: { document: newest.id }, query: { entity: paper.legal_entity_id } }">
+          <OpenableLink class="newest" :to="{ name: 'legal.document', params: { document: newest.id }, query: { entity: paper.legal_entity_id } }">
             {{ isolateFigures(t('legal.document.openVersion', { n: formatNumber(newest.version, { locale }) })) }}
-          </router-link>
+          </OpenableLink>
         </template>
       </AlertBanner>
       <AlertBanner v-else-if="paper.state === 'retired'" tone="info" icon="i" :title="t('legal.document.retiredNote')" :body="retired" />
 
       <AlertBanner v-if="paper.privilege" tone="info" icon="i" :title="t('legal.document.privileged.title')" :body="hidden">
         <template v-if="paper.privilege.legal_case_id" #actions>
-          <router-link class="newest" :to="{ name: 'legal.case', params: { case: paper.privilege.legal_case_id }, query: { entity: paper.legal_entity_id } }">{{ t('legal.document.privileged.openCase') }}</router-link>
+          <OpenableLink class="newest" :to="{ name: 'legal.case', params: { case: paper.privilege.legal_case_id }, query: { entity: paper.legal_entity_id } }">{{ t('legal.document.privileged.openCase') }}</OpenableLink>
         </template>
       </AlertBanner>
 

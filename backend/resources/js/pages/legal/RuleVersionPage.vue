@@ -13,6 +13,7 @@ import DataTable from '../../components/DataTable.vue';
 import Differences from '../../components/legal/law/Differences.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -24,6 +25,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import TextsBehind from '../../components/legal/law/TextsBehind.vue';
 import TryRule from '../../components/legal/law/TryRule.vue';
 import UiButton from '../../components/UiButton.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalRules as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -120,15 +122,15 @@ const form = computed(() => doing.value && {
 <template>
   <LegalPage :title="title" :whose="sheet && inLocale(sheet.place, 'name', locale)">
     <template v-if="sheet && mayKeep" #actions>
-      <router-link :to="writing" class="write">{{ t('legal.source.correct') }}</router-link>
+      <OpenableLink :to="writing" class="write">{{ t('legal.source.correct') }}</OpenableLink>
     </template>
 
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.law.ruleNotHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="8">
       <LeadFigure :label="said(sheet.rule.kind, locale)" :statement="said(version.worded.status, locale)">
         <p class="scope">
-          <router-link :to="{ name: 'legal.pack', params: { pack: sheet.pack.id }, query: { version: sheet.pack_version.id } }"><bdi>{{ inLocale(sheet.pack, 'title', locale) }}</bdi></router-link>,
-          <router-link :to="{ name: 'legal.jurisdiction', params: { place: sheet.place.id } }"><bdi>{{ inLocale(sheet.place, 'name', locale) }}</bdi></router-link>
+          <OpenableName :to="{ name: 'legal.pack', params: { pack: sheet.pack.id }, query: { version: sheet.pack_version.id } }"><bdi>{{ inLocale(sheet.pack, 'title', locale) }}</bdi></OpenableName>,
+          <OpenableName :to="{ name: 'legal.jurisdiction', params: { place: sheet.place.id } }"><bdi>{{ inLocale(sheet.place, 'name', locale) }}</bdi></OpenableName>
         </p>
         <p class="scope">{{ isolateFigures(versionLine(version, words)) }}</p>
         <p v-if="version.status_note" class="scope"><bdi>{{ version.status_note }}</bdi></p>

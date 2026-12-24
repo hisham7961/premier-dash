@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import FactList from '../../components/legal/FactList.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -93,7 +94,7 @@ const facts = computed(() => [
       <StandingLead :label="word('lead')" :standing="word('some', { n: count(covered), all: count(found.domains.length) })" :why="inLocale(meta, 'coverage_note', locale)"><FactList :facts="facts" /></StandingLead>
 
       <PageSection v-if="meta.asks_us_classification" :title="word('us')">
-        <RowList :rows="[us]"><template #acts><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template></RowList>
+        <RowList :rows="[us]"><template #acts><OpenableLink class="go" :to="file">{{ t('legal.taxRegister.record') }}</OpenableLink></template></RowList>
       </PageSection>
 
       <PageSection v-for="group in groups" :key="group.key" :title="group.title">

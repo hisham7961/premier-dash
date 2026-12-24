@@ -5,13 +5,20 @@
  * leads nowhere is a line of text and not a link.
  */
 import { useRouter } from 'vue-router';
-import { mayFollow } from '../lib/outsider.js';
+import { engagementFor, entityNamed, mayFollow } from '../lib/outsider.js';
 import { IN_NO_TABLE, isOffered } from '../lib/pages.js';
 import { useAuthStore } from '../stores/auth.js';
 
 export function useOpenable() {
     const router = useRouter();
     const auth = useAuthStore();
+    // What one business opened to an adviser says nothing about what the next one did: an address that names an
+    // entity is judged by the engagement with that one.
+    const under = (page) => {
+        const named = entityNamed(page);
+
+        return named === null ? auth.engagement : engagementFor(auth.user?.engagements ?? [], named);
+    };
 
     /** @returns the address, a path or a named page as it was given, or null */
     return (address) => {
@@ -21,7 +28,7 @@ export function useOpenable() {
         const moved = found.matched.at(-1)?.redirect;
         const page = moved ? router.resolve(moved) : found;
         if (page.name === 'not-found') return null;
-        if (auth.isFromOutside) return mayFollow(auth.engagement, page) ? address : null;
+        if (auth.isFromOutside) return mayFollow(under(page), page) ? address : null;
 
         return IN_NO_TABLE.includes(page.name) || isOffered(auth.pageOf(page.name)) ? address : null;
     };

@@ -12,6 +12,7 @@ import ResourceState from '../../ResourceState.vue';
 import StandingSection from '../governance/StandingSection.vue';
 import TimelineSection from './TimelineSection.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { amount, nameOf, textOf } from '../../../lib/entityWords.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatList } from '../../../lib/format.js';
@@ -63,7 +64,7 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
         <div v-if="may.write" class="forming__acts">
           <UiButton v-if="data.formation.ready" size="sm" variant="primary" :loading="dialog.opening.value === 'promote'" @click="promote(company, data.formation.proof)">{{ t('legal.lifecycle.promote.action') }}</UiButton>
           <UiButton v-else-if="data.formation.decision === null" size="sm" :loading="dialog.opening.value === 'draft'" @click="draft(['incorporation'])">{{ t('legal.lifecycle.writeDecision') }}</UiButton>
-          <router-link v-else class="forming__go" :to="{ name: 'legal.decision', params: { act: data.formation.decision.id }, query: { entity: company.id } }">{{ t('legal.decision.open') }}</router-link>
+          <OpenableLink v-else class="forming__go" :to="{ name: 'legal.decision', params: { act: data.formation.decision.id }, query: { entity: company.id } }">{{ t('legal.decision.open') }}</OpenableLink>
         </div>
       </div>
     </PageSection>

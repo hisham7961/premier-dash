@@ -8,6 +8,7 @@ import BringPack from '../../components/legal/law/BringPack.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
@@ -16,6 +17,7 @@ import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalPacks as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -81,7 +83,7 @@ const bringing = ref(false);
       <PageSection v-if="hand.length > 0" :title="t('legal.law.whatWaits')" framed>
         <DataTable :columns="handColumns" :rows="hand" :row-to="handAddress">
           <template #cell-pack="{ row }">
-            <router-link :to="handAddress(row)" class="name" @click.stop><bdi>{{ inLocale(row.pack, 'title', locale) }}</bdi></router-link>
+            <OpenableName :to="handAddress(row)" class="name" @click.stop><bdi>{{ inLocale(row.pack, 'title', locale) }}</bdi></OpenableName>
             <span class="under">{{ inOneLine([asWritten(row.version.version_label), said(row.version.worded, locale)], locale) }}</span>
             <span v-if="row.pack.test_only" class="under">{{ t('legal.law.invented') }}</span>
           </template>
@@ -101,7 +103,7 @@ const bringing = ref(false);
       <ResourceState :resource="packs" :rows="4">
         <DataTable v-if="held.length > 0" :columns="heldColumns" :rows="held" :row-to="heldAddress">
           <template #cell-title="{ row }">
-            <router-link :to="heldAddress(row)" class="name" @click.stop><bdi>{{ inLocale(row, 'title', locale) }}</bdi></router-link>
+            <OpenableName :to="heldAddress(row)" class="name" @click.stop><bdi>{{ inLocale(row, 'title', locale) }}</bdi></OpenableName>
             <span v-if="row.test_only" class="under">{{ t('legal.law.invented') }}</span>
           </template>
           <template #cell-place="{ row }"><bdi>{{ placeOf(row) }}</bdi></template>
@@ -112,7 +114,7 @@ const bringing = ref(false);
       </ResourceState>
     </PageSection>
 
-    <p v-if="!auth.isFromOutside" class="onward"><router-link :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</router-link></p>
+    <p v-if="!auth.isFromOutside" class="onward"><OpenableLink :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</OpenableLink></p>
     <ReportLink report="legal_rules" />
     <ExplainNotes :title="t('legal.law.howTitle')" :notes="[t('legal.law.howShips'), t('legal.law.howApproved'), t('legal.law.howModel')]" />
     <BringPack :open="bringing" @close="bringing = false" />

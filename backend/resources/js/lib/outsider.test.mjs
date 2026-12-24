@@ -69,6 +69,31 @@ test('a page about the whole entity opens where it was given by its name, and th
     assert.deepEqual([...NAMES, 'risk_picture'].sort(), known.sort());
 });
 
+test('a page about one record is followed where the engagement opens that record, and the law opens every rule', () => {
+    const areas = ['obligations', 'filings', 'documents', 'cases', 'rules', 'tax'];
+    const open = { obligation: [7], filing: [31], document: [5], letter: [6], case: [2], risk: [9], rule_version: [3], data_room: [4] };
+    const given = { ...engaged(1, 'standing', areas, ['tax_position']), open_records: open };
+    const about = (name, id) => ({ ...to(name), params: { [pages.get(name).meta.record.in]: String(id) } });
+    const records = [...pages.values()].filter(({ meta }) => meta?.record);
+
+    // Each kind that has a page is a kind the server gives by number, and its place is in the address.
+    const kinds = readFileSync(new URL('../../../app/Models/AdviserAssignment.php', import.meta.url), 'utf8').match(/AREA_OF = \[([^\]]+)\]/)[1];
+    assert.deepEqual(records.map(({ meta }) => meta.record.kind).sort(), Object.keys(open).sort());
+    for (const { name, path, meta: { record } } of records) {
+        assert.ok(kinds.includes(`'${record.kind}'`) && path.includes(`:${record.in}`), name);
+        assert.equal(mayFollow(given, about(name, open[record.kind][0])), true, name);
+        assert.equal(mayFollow(given, about(name, 99)), false, name);
+        assert.equal(mayFollow({ ...given, open_records: {} }, about(name, open[record.kind][0])), false, name);
+    }
+
+    // One record opens no page about the whole entity, and what is worked out on such a page is part of it.
+    assert.equal(mayFollow(given, to('legal.status')), false);
+    assert.equal(mayFollow(given, { ...to('legal.taxWorking'), params: { working: '99' } }), true);
+    assert.equal(mayFollow({ ...engaged(1, 'standing', areas, ['law']), open_records: {} }, about('legal.rule', 99)), true);
+    // The part has to be one the engagement names as well.
+    assert.equal(mayFollow({ ...engaged(1, 'standing', ['tax']), open_records: open }, about('legal.duty', 7)), false);
+});
+
 test('an address that names no entity is given the one whose engagement opens it, the last one read before the others', () => {
     assert.deepEqual(wayIn(to('legal.documents', { page: '2' }), engagements, 1), { path: '/page', query: { page: '2', entity: 2 }, hash: '' });
 

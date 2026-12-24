@@ -241,7 +241,7 @@ class _Place extends StatelessWidget {
                     saidOf(strings, subject['name']),
                     strings('legal.place.takenOn', {'words': named(rule['words'])}),
                   ],
-                  onTap: () => openRule(context, desk, rule['version_id']),
+                  onTap: intoRule(context, desk, rule['version_id']),
                 ),
             ],
           ),
@@ -525,8 +525,11 @@ class _Place extends StatelessWidget {
           where.isEmpty
               ? strings('legal.place.namedIn', {'text': named(name)})
               : strings('legal.place.namedAt', {'text': named(name), 'where': named(where)}),
-          onTap: () =>
-              openPage<void>(context, SourceScreen(desk: desk, id: idOf(text['source_id']))),
+          onTap: desk.intoRecord(
+            'legal.source',
+            text['source_id'],
+            () => openPage<void>(context, SourceScreen(desk: desk, id: idOf(text['source_id']))),
+          ),
         ),
       if (standing['code'] != 'named_in_an_accepted_text')
         if (saidOf(strings, standing) case final words?)
@@ -594,7 +597,7 @@ class RulesInForce extends StatelessWidget {
                 givesInBrief(strings, rule),
                 daysCovered(strings, rule['effective_from'], rule['effective_to']),
               ],
-              onTap: () => openRule(context, desk, rule['version_id']),
+              onTap: intoRule(context, desk, rule['version_id']),
             ),
         ],
         foot: [

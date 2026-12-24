@@ -10,6 +10,7 @@ import FactList from '../FactList.vue';
 import OpeningRows from '../OpeningRows.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { amount, nameOf, textOf } from '../../../lib/entityWords.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate } from '../../../lib/format.js';
@@ -64,7 +65,7 @@ const rows = computed(() => (authorities.data.value?.data ?? []).filter(({ state
     <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows">
       <FactList :facts="row.facts" />
       <div class="authority__acts">
-        <router-link class="authority__act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.decision.open') }}</router-link>
+        <OpenableLink class="authority__act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.decision.open') }}</OpenableLink>
         <UiButton v-if="may.write && !row.over && day === null" size="sm" @click="draft([REVOCATION], { supersedes_act_id: String(row.act) })">{{ t('legal.decision.endAuthority') }}</UiButton>
       </div>
     </OpeningRows>

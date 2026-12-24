@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Rows;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -159,17 +160,50 @@ final readonly class AdviserAssignments
         });
     }
 
-    /** The numbers of one kind that are open to this person now, as a query for another to stand on. */
-    public function ids(User $reader, string $kind): Rows
+    /** The numbers of one kind that are open to this person now, under one engagement where it is named, as a query for another to stand on. */
+    public function ids(User $reader, string $kind, ?UserLegalEntityAccess $under = null): Rows
     {
-        $given = $this->standing($reader, $kind, AdviserAssignment::AREA_OF[$kind])->select('given.subject_id as record');
+        $given = $this->standing($reader, $kind, AdviserAssignment::AREA_OF[$kind])
+            ->when($under !== null, static fn (Rows $rows) => $rows->where('given.engagement_id', $under->id))
+            ->select('given.subject_id as record');
 
         // A paper they brought themselves is theirs to read, whichever engagement it came under.
-        return $kind !== 'document' ? $given : DB::table('legal_documents as paper')
-            ->where(fn (Rows $either): Rows => $either
-                ->whereIn('paper.id', $given)
-                ->orWhereIn('paper.engagement_id', DB::table(StandingGrant::TABLE)->where('user_id', $reader->id)->select('id')))
+        return $kind !== 'document' ? $given : self::papersOf($reader, $given)
+            ->when($under !== null, static fn (Rows $rows) => $rows->where('paper.legal_entity_id', $under->legal_entity_id))
             ->select('paper.id as record');
+    }
+
+    /** The papers somebody brought in themselves, and those among some numbers. */
+    private static function papersOf(User $reader, ?Rows $given = null): Rows
+    {
+        return DB::table('legal_documents as paper')
+            ->where(static fn (Rows $either): Rows => $either
+                ->whereIn('paper.engagement_id', DB::table(StandingGrant::TABLE)->where('user_id', $reader->id)->select('id'))
+                ->when($given !== null, static fn (Rows $rows) => $rows->orWhereIn('paper.id', $given)));
+    }
+
+    /**
+     * Every record that one engagement opens now, by kind and number, for a client to know which of its
+     * links lead somewhere. It opens nothing by itself: the record is asked for again where it is read.
+     *
+     * @return array<string, list<int>> only the kinds of which there is one
+     */
+    public function records(User $reader, UserLegalEntityAccess $under): array
+    {
+        if (! $under->stands()) {
+            return [];
+        }
+
+        $readsPrivileged = in_array(Permissions::LEGAL_VIEW_PRIVILEGED, Engagement::keysOf($under), true);
+        $open = array_map(fn (string $kind): Rows => DB::query()->fromSub($this->ids($reader, $kind, $under), 'open')
+            // A paper marked as privileged is not there for them, whoever gave it.
+            ->when($kind === 'document' && ! $readsPrivileged, static fn (Rows $rows) => $rows
+                ->whereNotIn('open.record', DB::table('legal_documents')->whereNotNull('privileged_at')->select('id')))
+            ->selectRaw("'{$kind}' as kind, open.record"), array_keys(AdviserAssignment::AREA_OF));
+
+        return array_reduce(array_slice($open, 1), static fn (Rows $all, Rows $more): Rows => $all->union($more), $open[0])
+            ->orderBy('record')->get()->groupBy('kind')
+            ->map(static fn (Collection $some): array => $some->pluck('record')->map(intval(...))->all())->all();
     }
 
     /** Whether one record is open to this person now. */
@@ -297,16 +331,18 @@ final readonly class AdviserAssignments
     }
 
     /**
-     * Everything given to this person that stands now, under whichever engagement, as one word for each: an
-     * answer drawn before one of them was given or taken back can be told from one drawn after.
+     * Everything given to this person that stands now, under whichever engagement, and every paper they
+     * brought in themselves, as one word for each: an answer drawn before one of them was given or taken back
+     * can be told from one drawn after.
      *
      * @return list<string>
      */
     public function given(User $reader): array
     {
-        return self::allStanding($reader)->orderBy('given.id')
-            ->get(['given.id', 'given.may_take_copy'])
-            ->map(static fn (object $one): string => $one->id.($one->may_take_copy ? '+' : ''))->all();
+        return self::allStanding($reader)->selectRaw("'' as whose, given.id, given.may_take_copy")
+            ->unionAll(self::papersOf($reader)->selectRaw("'own ' as whose, paper.id, false"))
+            ->orderBy('whose')->orderBy('id')->get()
+            ->map(static fn (object $one): string => $one->whose.$one->id.($one->may_take_copy ? '+' : ''))->all();
     }
 
     /** What stands of everything that was given to somebody, whichever engagement the request is held to. */

@@ -18,7 +18,6 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'document_screen.dart';
 import 'legal_links.dart';
 import 'paper_pieces.dart';
 
@@ -599,8 +598,7 @@ class _LetterAsked extends StatelessWidget {
               'id': formats.count(paper['document_id'] as num?),
               'version': formats.count(paper['version'] as num?),
             }),
-            onTap: () =>
-                openPage<void>(context, DocumentScreen(desk: desk, id: idOf(paper['document_id']))),
+            onTap: desk.intoPaper(context, paper['document_id']),
           ),
       ],
     );

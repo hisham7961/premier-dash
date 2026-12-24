@@ -87,6 +87,14 @@ Future<void> openSubject(BuildContext context, Desk desk, Object? id, {Object? v
 VoidCallback? intoSubject(BuildContext context, Desk desk, Object? id, {Object? version}) =>
     desk.fromOutside ? null : () => openSubject(context, desk, id, version: version);
 
+/// The way to a rule, or null for whoever was given neither that version of it nor the law.
+VoidCallback? intoRule(BuildContext context, Desk desk, Object? version) =>
+    desk.intoRecord('legal.rule', version, () => openRule(context, desk, version));
+
+/// The way to the law of a place, or null for whoever reads single rules of it.
+VoidCallback? intoPlace(BuildContext context, Desk desk, Object? id) =>
+    desk.intoRecord('legal.jurisdiction', id, () => openPlace(context, desk, id));
+
 Future<void> openRule(BuildContext context, Desk desk, Object? version) =>
     openPage<void>(context, RuleVersionScreen(desk: desk, id: idOf(version)));
 

@@ -370,7 +370,7 @@ class _Version extends StatelessWidget {
           strings('legal.law.byModel', {'sure': '${sureness(rule['confidence'])}%'}),
         if (rule['next'] != null) saidOf(strings, rule['next']),
       ],
-      onTap: () => openRule(context, desk, rule['version_id']),
+      onTap: intoRule(context, desk, rule['version_id']),
     );
   }
 }
@@ -447,8 +447,8 @@ class _Changes extends StatelessWidget {
               ),
             ],
             lines: [saidOf(strings, row['kind'])],
+            onTap: intoRule(context, desk, row['version_id'] ?? row['was_version_id']),
             children: [if (rowsOf(row['differs']).isNotEmpty) DifferenceLines(row['differs'])],
-            onTap: () => openRule(context, desk, row['version_id'] ?? row['was_version_id']),
           ),
       ],
       foot: [
@@ -536,7 +536,7 @@ class _Tried extends StatelessWidget {
               ]
               case final failed when failed.isNotEmpty) ...[
             PanelRow(
-              onTap: () => openRule(context, desk, rule['version_id']),
+              onTap: intoRule(context, desk, rule['version_id']),
               children: [
                 Text(isolated(titleIn(strings, rule) ?? ''), style: theme.textTheme.titleMedium),
                 ProseText(

@@ -25,6 +25,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show FewRows;
+import 'document_screen.dart' show DocumentScreen;
 
 /// Whose papers a page reads and what its reader may do with them, handed on to the pages opened
 /// from it.
@@ -85,6 +86,17 @@ class Desk {
 
   /// [open] where the part it leads to is open to them, and null where it is not.
   VoidCallback? into(String area, VoidCallback open) => opens(area) ? open : null;
+
+  /// [open] where [page] is theirs on the record it leads to, and null where it is not.
+  VoidCallback? intoRecord(String page, Object? id, VoidCallback open) =>
+      id is num && auth.opensRecord(page, id.toInt()) ? open : null;
+
+  /// The way to a paper on the register, for whoever may open that one.
+  VoidCallback? intoPaper(BuildContext context, Object? id) => intoRecord(
+    'legal.document',
+    id,
+    () => openPage<void>(context, DocumentScreen(desk: this, id: idOf(id))),
+  );
 
   /// A file can be taken away. An engagement says so on its own, apart from what may be read.
   bool get mayTakeCopies => !fromOutside || _can('reports.export');

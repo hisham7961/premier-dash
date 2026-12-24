@@ -4,6 +4,7 @@
  * it, what an authority did.
  */
 import { computed } from 'vue';
+import OpenableName from '../../components/OpenableName.vue';
 import ApprovalsLink from '../../components/legal/ApprovalsLink.vue';
 import DividendSection from '../../components/legal/governance/DividendSection.vue';
 import FactList from '../../components/legal/FactList.vue';
@@ -136,7 +137,7 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
           </li>
           <li v-for="one in near" :key="one.key">
             <span class="near__label">{{ one.label }}</span>
-            <router-link class="stands__go" :to="{ name: 'legal.decision', params: { act: one.act.id }, query: { entity: entityId } }"><bdi>{{ one.act.masked ? t(`legal.governance.kind.${one.act.kind}`) : inLanguage(locale, one.act.title, one.act.title_ar) }}</bdi></router-link>
+            <OpenableName class="stands__go" :to="{ name: 'legal.decision', params: { act: one.act.id }, query: { entity: entityId } }"><bdi>{{ one.act.masked ? t(`legal.governance.kind.${one.act.kind}`) : inLanguage(locale, one.act.title, one.act.title_ar) }}</bdi></OpenableName>
           </li>
         </ul>
       </PageSection>

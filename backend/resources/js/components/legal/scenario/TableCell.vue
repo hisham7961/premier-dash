@@ -1,6 +1,7 @@
 <script setup>
 /* One cell of a table that `lib/scenarioTables.js` describes: a name with its terms, an answer, a figure or words. */
 import FigureValue from '../../FigureValue.vue';
+import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { nameIn } from '../../../lib/legalRisk.js';
@@ -14,7 +15,7 @@ defineProps({
 
 <template>
   <template v-if="column.primary">
-    <router-link v-if="row.to" :to="row.to" class="open">{{ isolateFigures(nameIn(row[column.key])) }}</router-link>
+    <OpenableName v-if="row.to" :to="row.to" class="open">{{ isolateFigures(nameIn(row[column.key])) }}</OpenableName>
     <component :is="row.supposed ? 'strong' : 'span'" v-else>{{ isolateFigures(nameIn(row[column.key])) }}</component>
     <span v-for="line in [row.under ?? []].flat()" :key="line" class="under">{{ isolateFigures(line) }}</span>
   </template>

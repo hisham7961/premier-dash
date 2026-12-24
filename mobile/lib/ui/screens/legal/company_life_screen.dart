@@ -193,7 +193,7 @@ class _Forming extends StatelessWidget {
               ProseText(strings('legal.lifecycle.readyToRegister'))
             else
               for (final reason in rowsOf(formation['reasons'])) ProseText(textIn(strings, reason)),
-            if (decision != null)
+            if (decision != null && forms.desk.auth.opensPage('legal.decision'))
               LinkText(
                 strings('legal.decision.open'),
                 onTap: () => openPage<void>(
@@ -450,7 +450,7 @@ class _TimelineState extends State<_Timeline> {
     }
 
     return PanelRow(
-      onTap: act == null
+      onTap: act == null || !widget.desk.auth.opensPage('legal.decision')
           ? null
           : () => openPage<void>(
               context,

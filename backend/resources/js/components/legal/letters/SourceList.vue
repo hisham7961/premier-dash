@@ -1,5 +1,6 @@
 <script setup>
 /* What one statement rests on: a paper and its words, a rule, or the letter being answered. */
+import OpenableName from '../../OpenableName.vue';
 import QuoteText from '../QuoteText.vue';
 import { isolateFigures } from '../../figureText.js';
 import { sourceName } from '../../../lib/letterWriting.js';
@@ -18,7 +19,7 @@ const placeIn = (one) => ({ quote: one.quote ?? null, cited_page: one.page ?? nu
   <ul class="sources">
     <li v-for="(one, at) in sources" :key="at">
       <div class="sources__what">
-        <router-link v-if="one.document_id && !one.withheld" class="sources__name" :to="{ name: 'legal.document', params: { document: one.document_id }, query: { entity } }">{{ isolateFigures(sourceName(one, { t, locale })) }}</router-link>
+        <OpenableName v-if="one.document_id && !one.withheld" class="sources__name" :to="{ name: 'legal.document', params: { document: one.document_id }, query: { entity } }">{{ isolateFigures(sourceName(one, { t, locale })) }}</OpenableName>
         <p v-else class="sources__name">{{ isolateFigures(sourceName(one, { t, locale })) }}</p>
         <QuoteText v-if="one.quote" :passage="placeIn(one)" />
       </div>

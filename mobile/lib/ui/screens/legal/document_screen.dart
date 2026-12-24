@@ -158,11 +158,10 @@ class _Paper extends PaperPart {
         NoteBox(
           tone: Urgency.info,
           title: w('supersededNote'),
-          action: LinkText(
-            w('openVersion', {'n': newest['version']}),
-            onTap: () =>
-                openPage<void>(context, DocumentScreen(desk: desk, id: idOf(newest['id']))),
-          ),
+          action: switch (desk.intoPaper(context, newest['id'])) {
+            final open? => LinkText(w('openVersion', {'n': newest['version']}), onTap: open),
+            null => null,
+          },
         ),
       if (paper['state'] == 'retired')
         NoteBox(
@@ -185,7 +184,9 @@ class _Paper extends PaperPart {
               'reason': named(told['reason']),
             }),
           ],
-          action: told['legal_case_id'] == null || !desk.opens('cases')
+          action:
+              told['legal_case_id'] == null ||
+                  !desk.auth.opensRecord('legal.case', idOf(told['legal_case_id']))
               ? null
               : LinkText(
                   w('privileged.openCase'),
@@ -242,8 +243,7 @@ class _Paper extends PaperPart {
           ? null
           : LinkText(
               '${r('madeFrom')} ${named(titleOf(strings, from) ?? w('nameWithheld'))}',
-              onTap: () =>
-                  openPage<void>(context, DocumentScreen(desk: desk, id: idOf(from['id']))),
+              onTap: desk.intoPaper(context, from['id']),
             ),
     );
   }

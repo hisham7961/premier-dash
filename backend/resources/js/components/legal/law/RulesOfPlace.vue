@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -57,7 +58,7 @@ const subtitle = computed(() => (props.on ? t('legal.place.onDay', { date: forma
     <ResourceState :resource="found" :rows="3">
       <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="addressOf" :most="most">
         <template #cell-title="{ row }">
-          <router-link :to="addressOf(row)" class="name" @click.stop><bdi>{{ inLocale(row.rule, 'title', locale) }}</bdi></router-link>
+          <OpenableName :to="addressOf(row)" class="name" @click.stop><bdi>{{ inLocale(row.rule, 'title', locale) }}</bdi></OpenableName>
           <span class="under">{{ said(row.kind_name, locale) }}</span>
           <StatusChip v-if="row.contested" tone="danger" :label="t('legal.law.contested')" />
         </template>
@@ -71,7 +72,7 @@ const subtitle = computed(() => (props.on ? t('legal.place.onDay', { date: forma
     </ResourceState>
     <p v-if="above.length > 0" class="above">
       {{ t('legal.place.alsoAbove') }}
-      <template v-for="(one, index) in above" :key="one.id">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : ' ' }}<router-link :to="{ name: 'legal.jurisdiction', params: { place: one.id } }"><bdi>{{ inLocale(one, 'name', locale) }}</bdi></router-link></template>
+      <template v-for="(one, index) in above" :key="one.id">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : ' ' }}<OpenableName :to="{ name: 'legal.jurisdiction', params: { place: one.id } }"><bdi>{{ inLocale(one, 'name', locale) }}</bdi></OpenableName></template>
     </p>
   </PageSection>
 </template>

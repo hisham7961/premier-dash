@@ -21,6 +21,7 @@ import LatenessList from '../../components/legal/tax/LatenessList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import OptionalSection from '../../components/legal/OptionalSection.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -32,6 +33,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import TaxEvents from '../../components/legal/tax/TaxEvents.vue';
 import TaxLedgerTabs from '../../components/legal/tax/TaxLedgerTabs.vue';
 import UiButton from '../../components/UiButton.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { taxLedger as api } from '../../api/endpoints.js';
 import { balanceRemarks, KIND_TONES } from '../../components/legal/tax/balanceRemarks.js';
@@ -210,7 +212,7 @@ const claims = computed(() => found.value.claims.map((row) => ({
               <span class="tax">{{ row.name }} <StatusChip v-if="row.kind" :tone="KIND_TONES[row.kind.key]" :label="inLocale(row.kind, 'label', locale)" /></span>
               <p v-for="remark in row.remarks" :key="remark" class="remark">{{ isolateFigures(remark) }}</p>
               <p v-if="row.filing || mayRecord" class="acts">
-                <router-link v-if="row.filing" class="acts__go" :to="{ name: 'legal.filing', params: { filing: row.filing.id } }">{{ t('legal.taxLedger.balances.openFiling') }}</router-link>
+                <OpenableLink v-if="row.filing" class="acts__go" :to="{ name: 'legal.filing', params: { filing: row.filing.id } }">{{ t('legal.taxLedger.balances.openFiling') }}</OpenableLink>
                 <template v-if="mayRecord">
                   <UiButton size="sm" @click="act.pay(row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
                   <UiButton v-if="row.in_books?.waits" size="sm" variant="ghost" @click="act.proveEntry(row)">{{ t('legal.taxLedger.entry.addPaper') }}</UiButton>
@@ -260,7 +262,7 @@ const claims = computed(() => found.value.claims.map((row) => ({
           <RowList v-if="payments.length > 0" :rows="payments">
             <template #within="{ row }">
               <p v-if="row.row.paper && !row.row.paper.withheld" class="proof">
-                <router-link :to="{ name: 'legal.document', params: { document: row.row.paper.id } }"><bdi>{{ inLocale(row.row.paper, 'title', locale) }}</bdi></router-link>
+                <OpenableName :to="{ name: 'legal.document', params: { document: row.row.paper.id } }"><bdi>{{ inLocale(row.row.paper, 'title', locale) }}</bdi></OpenableName>
               </p>
             </template>
             <template #aside="{ row }"><MoneyText class="amount" :value="row.row.amount" :currency="row.row.currency" /></template>

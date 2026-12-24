@@ -8,6 +8,7 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import FirstFew from '../../FirstFew.vue';
+import OpenableName from '../../OpenableName.vue';
 import OptionalSection from '../OptionalSection.vue';
 import UiButton from '../../UiButton.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
@@ -51,7 +52,7 @@ const form = computed(() => answering.value && {
       <ul class="settled">
         <li v-for="row in shown" :key="row.id">
           <div class="settled__what">
-            <router-link v-if="row.link" :to="row.link" class="settled__name"><bdi>{{ nameOf(row) }}</bdi></router-link>
+            <OpenableName v-if="row.link" :to="row.link" class="settled__name"><bdi>{{ nameOf(row) }}</bdi></OpenableName>
             <span v-else class="settled__name"><bdi>{{ nameOf(row) }}</bdi></span>
             <p>{{ isolateFigures(aboutIt(row)) }}</p>
             <p v-if="versions(row)" class="settled__quiet">{{ isolateFigures(versions(row)) }}</p>

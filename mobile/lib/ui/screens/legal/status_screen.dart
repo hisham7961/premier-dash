@@ -127,6 +127,8 @@ class _ReportState extends State<_Report> {
 
   Future<void> add() => addDuty(context, _desk);
 
+  VoidCallback? _into(Json duty) => _desk.intoRecord('legal.duty', duty['id'], () => _open(duty));
+
   Future<void> _open(Json duty) async {
     await _desk.openUnder(
       context,
@@ -400,7 +402,7 @@ class _ReportState extends State<_Report> {
         row,
         company: _desk.whose(strings, row),
         today: '${days[row['legal_entity_id']]}',
-        onTap: () => _open(row),
+        onTap: _into(row),
       ),
       empty: _noneMatch(
         strings,
@@ -429,7 +431,7 @@ class _ReportState extends State<_Report> {
       children: [
         for (final row in rows) ...[
           const Divider(),
-          _DutyRow(row, today: '${data['today']}', onTap: () => _open(row)),
+          _DutyRow(row, today: '${data['today']}', onTap: _into(row)),
         ],
         if (total > rows.length) ...[
           const Divider(),
@@ -515,7 +517,7 @@ class _DutyRow extends StatelessWidget {
   /// Whose it is, in a list of several companies.
   final String? company;
   final String today;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

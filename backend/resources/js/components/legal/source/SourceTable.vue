@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import FilterBar from '../FilterBar.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiField from '../../UiField.vue';
@@ -58,7 +59,7 @@ const addressOf = (row) => ({ name: 'legal.source', params: { source: row.id } }
   <div class="framed">
     <DataTable :columns="columns" :rows="rows" :most="10" :row-to="addressOf" :empty-text="t('legal.source.noneMatch')">
       <template #cell-name="{ row }">
-        <router-link :to="addressOf(row)" class="name" @click.stop><bdi>{{ nameOf(row) }}</bdi></router-link>
+        <OpenableName :to="addressOf(row)" class="name" @click.stop><bdi>{{ nameOf(row) }}</bdi></OpenableName>
         <span class="under">{{ inOneLine([placeOf(row), said(row.worded.kind, locale)], locale) }}</span>
       </template>
       <template #cell-health="{ row }">

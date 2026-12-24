@@ -6,10 +6,12 @@
  * applies to nobody until it is approved.
  */
 import { computed, ref } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import ActForm from '../ActForm.vue';
 import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -102,13 +104,13 @@ const form = computed(() => {
           <p v-if="wants(step)" class="steps__own">{{ isolateFigures(wants(step)) }}</p>
           <p v-if="history(step)" class="steps__quiet">{{ isolateFigures(history(step)) }}</p>
           <p v-if="step.drafted" class="steps__quiet">
-            <router-link :to="{ name: 'legal.rule', params: { version: step.drafted.id } }">{{ isolateFigures(t('legal.change.drafted', { name: asWritten(step.drafted.version_label) })) }}</router-link>
+            <OpenableName :to="{ name: 'legal.rule', params: { version: step.drafted.id } }">{{ isolateFigures(t('legal.change.drafted', { name: asWritten(step.drafted.version_label) })) }}</OpenableName>
           </p>
           <p v-if="step.decision_note" class="steps__quiet"><bdi>{{ step.decision_note }}</bdi></p>
           <p v-if="isText(step) && alive && !recorded && !change.read_at" class="steps__quiet">{{ t('legal.change.afterReading') }}</p>
           <p v-if="isText(step) && recorded" class="steps__quiet">
             {{ t('legal.change.onRecord') }}
-            <router-link :to="{ name: 'legal.source', params: { source: change.source.id } }">{{ t('legal.change.openSource') }}</router-link>
+            <OpenableLink :to="{ name: 'legal.source', params: { source: change.source.id } }">{{ t('legal.change.openSource') }}</OpenableLink>
           </p>
         </div>
         <div v-if="alive && isOpen(step)" class="steps__acts">

@@ -5,6 +5,7 @@
  * are none for a company that is not there.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import BookPicker from '../filings/BookPicker.vue';
 import OptionalSection from '../OptionalSection.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -35,7 +36,7 @@ const reasons = computed(() => [...new Set(reports.value.filter(({ available }) 
     <template v-if="books.length > 1" #actions><BookPicker :books="books" :book="book" @choose="choose" /></template>
     <ul class="reports">
       <li v-for="report in reports" :key="report.id">
-        <router-link :to="{ name: 'reports', query: { report: report.id } }" @click="readInReports(period)">{{ inLocale(report, 'label', locale) }}</router-link>
+        <OpenableName :to="{ name: 'reports', query: { report: report.id } }" @click="readInReports(period)">{{ inLocale(report, 'label', locale) }}</OpenableName>
         <span v-if="!report.available" class="reports__none">{{ t('reports.unavailable') }}</span>
       </li>
     </ul>

@@ -2,6 +2,7 @@
 /* Changed texts, one to a row: what moved in it, from which day, whom it concerns and who has it. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
@@ -44,7 +45,7 @@ function heldBy(row) {
 <template>
   <DataTable :columns="columns" :rows="changes" :row-to="addressOf">
     <template #cell-text="{ row }">
-      <router-link :to="addressOf(row)" class="name" @click.stop>{{ ofOne ? isolateFigures(found(row)) : inLocale(row.source, 'name', locale) }}</router-link>
+      <OpenableName :to="addressOf(row)" class="name" @click.stop>{{ ofOne ? isolateFigures(found(row)) : inLocale(row.source, 'name', locale) }}</OpenableName>
       <span v-if="!ofOne" class="under">{{ isolateFigures(inOneLine([placeName(row.source, locale), found(row)], locale)) }}</span>
     </template>
     <template #cell-what="{ row }">

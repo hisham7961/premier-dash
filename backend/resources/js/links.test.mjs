@@ -77,3 +77,31 @@ test('what leads out of the legal center asks whether its reader may follow it',
         'pages/legal/ProductMarketsPage.vue', // to the product, beside its permission
     ]);
 });
+
+test('whatever an adviser from outside can open asks before it draws the way to another page', () => {
+    // By a component or by the question itself. The rest stands here with why it needs none.
+    const ASKED_BY = /useOpenable\(|<Openable(Name|Link)\b/;
+    const LEADS_BY = /<(router-link|RouterLink)\b/;
+    const table = read('router.js');
+    const files = new Map([...table.matchAll(/name: '([^']+)',\s*component: \(\) => import\('\.\/([^']+)'\)/g)].map(([, name, file]) => [name, file]));
+    const theirs = [...PAGES.values()].filter(({ engaged_for: area, for_advisers: own }) => area || own).map(({ id }) => files.get(id));
+    const seen = new Set();
+    const follow = (file) => {
+        if (seen.has(file) || file === 'router.js') return;
+        seen.add(file);
+        for (const [, next] of read(file).matchAll(/(?:from|import\()\s*'(\.[^']+)'/g)) follow(new URL(next, `file:///${file}`).pathname.slice(1));
+    };
+    theirs.forEach(follow);
+
+    assert.ok(theirs.length > 40 && theirs.every(Boolean) && seen.size > 200);
+    assert.deepEqual([...seen].filter((file) => file.endsWith('.vue') && LEADS_BY.test(read(file)) && !ASKED_BY.test(read(file))).sort(), [
+        'components/legal/EachCompany.vue', // to the same page, of one company
+        'components/legal/calendar/MonthsAhead.vue', // to a day of the same page
+        'components/legal/duty/EarlierPeriods.vue', // to the same page, narrowed
+        'components/legal/tax/BalancesOfEvery.vue', // to the same page, of one company
+    ]);
+
+    // What is asked elsewhere in a file does not answer for a link beside it, so none names a record's own page.
+    const beside = [...seen].filter((file) => file.endsWith('.vue') && /<router-link\b[^>]*:to="[^"]*name: 'legal\.(duty|filing|document|letter|case|risk|rule)'/.test(read(file)));
+    assert.deepEqual(beside, []);
+});

@@ -6,6 +6,7 @@
  * Both languages are shown at once, because both are approved at once.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -50,7 +51,7 @@ const subjects = computed(() => ({ en: props.payload.subject, ar: props.payload.
     <p v-if="payload.attachments.length === 0" class="quiet">{{ t('legal.letter.approval.noEnclosures') }}</p>
     <ul v-else>
       <li v-for="paper in payload.attachments" :key="paper.document_id">
-        <router-link :to="{ name: 'legal.document', params: { document: paper.document_id }, query: { entity: payload.legal_entity_id } }">{{ isolateFigures(t('legal.letter.approval.enclosure', { id: number(paper.document_id), version: number(paper.version) })) }}</router-link>
+        <OpenableName :to="{ name: 'legal.document', params: { document: paper.document_id }, query: { entity: payload.legal_entity_id } }">{{ isolateFigures(t('legal.letter.approval.enclosure', { id: number(paper.document_id), version: number(paper.version) })) }}</OpenableName>
       </li>
     </ul>
   </div>

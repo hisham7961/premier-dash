@@ -100,10 +100,10 @@ class _Rule {
             LinkLine(isolated(titleIn(strings, pack) ?? ''), open)
           else
             ProseText(isolated(titleIn(strings, pack) ?? ''), style: _text.bodySmall),
-          LinkLine(
-            isolated(nameOf(strings, place) ?? ''),
-            () => openPlace(context, desk, place['id']),
-          ),
+          if (intoPlace(context, desk, place['id']) case final open?)
+            LinkLine(isolated(nameOf(strings, place) ?? ''), open)
+          else
+            ProseText(isolated(nameOf(strings, place) ?? ''), style: _text.bodySmall),
         ],
       ),
       // The one in force has nothing left to do, and its way there is only of interest to a few.
@@ -200,7 +200,7 @@ class _Rule {
       ),
       'cited': _cite(primary: true),
       // A text is held beside its original on the page of its source.
-      if (uncompared != null)
+      if (uncompared != null && desk.auth.opensPage('legal.source'))
         'compared': RecordAct(strings('legal.source.openSource'), () async {
           await openPage<void>(context, SourceScreen(desk: desk, id: idOf(uncompared['id'])));
 
@@ -341,12 +341,20 @@ class _Rule {
                 strings('legal.drafting.took'),
               ],
             ],
-            onTap: () => openPage<void>(
-              context,
-              source['undecided_change_id'] == null
-                  ? SourceScreen(desk: desk, id: idOf(source['id']))
-                  : ChangeScreen(desk: desk, id: idOf(source['undecided_change_id'])),
-            ),
+            onTap: source['undecided_change_id'] == null
+                ? desk.intoRecord(
+                    'legal.source',
+                    source['id'],
+                    () => openPage<void>(context, SourceScreen(desk: desk, id: idOf(source['id']))),
+                  )
+                : desk.intoRecord(
+                    'legal.change',
+                    source['undecided_change_id'],
+                    () => openPage<void>(
+                      context,
+                      ChangeScreen(desk: desk, id: idOf(source['undecided_change_id'])),
+                    ),
+                  ),
             children: [if (_taken(source) case final taken?) QuoteText('${taken['passage']}')],
           ),
           if (_mayWrite) UnderRow(child: ActRow([_uncite(source)])),
@@ -388,7 +396,7 @@ class _Rule {
       if (one['effective_from'] != null)
         daysCovered(strings, one['effective_from'], one['effective_to']),
     ],
-    onTap: one['is_this'] == true ? null : () => openRule(context, desk, one['id']),
+    onTap: one['is_this'] == true ? null : intoRule(context, desk, one['id']),
   );
 }
 

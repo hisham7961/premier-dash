@@ -1,6 +1,7 @@
 <script setup>
 /* What is recorded about a letter besides its words, and changing it. */
 import { computed, ref } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import ActForm from '../ActForm.vue';
 import FactList from '../FactList.vue';
 import PageSection from '../../PageSection.vue';
@@ -107,7 +108,7 @@ function save(body) {
     <FactList :facts="facts" />
     <p v-if="letter.about" class="case">
       {{ t(`legal.letter.case.${letter.about.kind}`) }}
-      <router-link :to="letter.about.link" class="num">{{ letter.about.reference }}</router-link>
+      <OpenableName :to="letter.about.link" class="num">{{ letter.about.reference }}</OpenableName>
     </p>
   </PageSection>
 

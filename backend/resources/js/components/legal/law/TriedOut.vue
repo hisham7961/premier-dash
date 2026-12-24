@@ -4,6 +4,7 @@
  * each case that came out wrong, and the rules nobody wrote a case for.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import CaseRows from './CaseRows.vue';
 import FactList from '../FactList.vue';
 import PageSection from '../../PageSection.vue';
@@ -47,7 +48,7 @@ const state = computed(() => (props.run.is_current
     <p v-else class="none">{{ t('legal.law.neverTried') }}</p>
     <div v-for="row in wrong" :key="row.rule_id" class="wrong">
       <h3>
-        <router-link :to="{ name: 'legal.rule', params: { version: row.version_id } }"><bdi>{{ inLocale(row, 'title', locale) }}</bdi></router-link>
+        <OpenableName :to="{ name: 'legal.rule', params: { version: row.version_id } }"><bdi>{{ inLocale(row, 'title', locale) }}</bdi></OpenableName>
         <span>{{ tn('legal.law.casesWrong', row.cases.length) }}</span>
       </h3>
       <CaseRows :cases="row.cases" />

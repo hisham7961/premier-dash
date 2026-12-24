@@ -5,6 +5,7 @@
  * What an authority is said to have done carries what shows it.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import PageSection from '../../PageSection.vue';
 import { answerBy, inLanguage, named } from '../../../lib/legalWords.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
@@ -70,7 +71,7 @@ const events = computed(() => props.letter.timeline.map((event, at) => ({
           <div v-if="event.at" class="figures">{{ isolateFigures(event.at) }}</div>
           <div><bdi>{{ event.by }}</bdi></div>
           <div v-if="event.proof">
-            <router-link v-if="event.proof.to" :to="event.proof.to">{{ event.proof.words }}</router-link>
+            <OpenableName v-if="event.proof.to" :to="event.proof.to">{{ event.proof.words }}</OpenableName>
             <template v-else>{{ isolateFigures(event.proof.words) }}</template>
           </div>
         </div>

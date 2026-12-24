@@ -68,6 +68,11 @@ Future<void> Function()? legalLink(
   // What one business opened to an adviser from outside says nothing about what the next one did.
   final reader = entity == null ? auth.user : auth.user?.under(entity);
   if (reader == null || !reader.opens(page)) return null;
+  // One record of a page that lists several is theirs by its own number.
+  if (_atItsNumber.firstMatch(address.path)?[1] case final id?
+      when !reader.opensRecord(page, int.parse(id))) {
+    return null;
+  }
   // A subject of the law is read here on the page where its versions are prepared, so an adviser reads
   // each of its rules and not the subject.
   if (page == 'legal.pack' && reader.fromOutside) return null;
@@ -116,6 +121,9 @@ Future<void> Function()? legalLink(
   return isOfEvery ? () => filters.legal.reading(entity, open, booksOf: books) : open;
 }
 
+final _room = RegExp(r'^/legal/portal/rooms/(\d+)$');
+final _atItsNumber = RegExp(r'/(\d+)$');
+
 /// The records one company of an entity keeps, and another of the same entity does not open.
 const _ofOneCompany = [
   '/legal/closing/',
@@ -151,6 +159,13 @@ Future<void> Function()? _ownPage(
   FiltersController filters,
 ) {
   if (!auth.fromOutside) return null;
+  if (_room.firstMatch(address.path)?[1] case final room?
+      when !(entity == null ? auth.user! : auth.user!.under(entity)).hasRecord(
+        'data_room',
+        int.parse(room),
+      )) {
+    return null;
+  }
 
   return () {
     if (entity != null) workUnder(auth, filters, entity);

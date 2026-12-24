@@ -6,6 +6,7 @@
  * have its papers either. Somebody from outside is given theirs on their own pages.
  */
 import { ref } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import PageSection from '../../PageSection.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
@@ -48,10 +49,10 @@ function take(paper) {
     <ul v-else class="papers">
       <li v-for="paper in letter.evidence" :key="paper.id">
         <div class="papers__what">
-          <router-link :to="{ name: 'legal.document', params: { document: paper.id }, query: { entity: letter.legal_entity_id } }">
+          <OpenableName :to="{ name: 'legal.document', params: { document: paper.id }, query: { entity: letter.legal_entity_id } }">
             <bdi v-if="titleOf(paper, locale)">{{ titleOf(paper, locale) }}</bdi>
             <template v-else>{{ t('legal.document.nameWithheld') }}</template>
-          </router-link>
+          </OpenableName>
           <p>{{ purpose(paper) }}</p>
           <p v-if="unread(paper)" :class="{ papers__unread: fileKey(paper) !== 'removed' }">{{ t(`legal.document.file.${fileKey(paper)}`) }}</p>
           <p v-if="kept(paper)">{{ isolateFigures(t('legal.letter.evidence.ended', { date: formatDate(paper.retain_until, locale) })) }}</p>

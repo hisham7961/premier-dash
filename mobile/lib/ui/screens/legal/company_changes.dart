@@ -39,7 +39,7 @@ List<RecordAct> waysFrom(
   }
 
   return [
-    if (act != null)
+    if (act != null && desk.auth.opensPage('legal.decision'))
       RecordAct(
         strings('legal.changes.decision'),
         () => open(DecisionScreen(desk: desk, id: idOf(act), onWritten: onWritten)),

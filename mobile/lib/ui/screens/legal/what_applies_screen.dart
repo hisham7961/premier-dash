@@ -25,7 +25,7 @@ import 'compliance_pieces.dart' show StateChip;
 import 'discovery_screen.dart' show answerFigures, howApplied;
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
-import 'law_pieces.dart' show openRule;
+import 'law_pieces.dart' show intoRule;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
@@ -415,7 +415,7 @@ class _DutyRow extends StatelessWidget {
           Text(isolated(called), style: Theme.of(context).textTheme.labelLarge),
         if (!alone)
           if (saidOf(strings, rule['because']) case final why?) ProseText(why, style: small),
-        LinkText(since, onTap: () => openRule(context, desk, version['id'])),
+        LinkText(since, onTap: intoRule(context, desk, version['id'])),
         for (final text in rowsOf(rule['texts']))
           switch ((
             linkerOf(context, desk)('${text['to']}'),

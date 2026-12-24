@@ -6,6 +6,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import AlertBanner from '../../AlertBanner.vue';
+import OpenableName from '../../OpenableName.vue';
 import PageSection from '../../PageSection.vue';
 import ReplyComposer from './ReplyComposer.vue';
 import ReplyWords from './ReplyWords.vue';
@@ -93,9 +94,9 @@ function saved(letter) {
         <p v-if="enclosures.length === 0">{{ t('legal.letter.approval.noEnclosures') }}</p>
         <ul v-else>
           <li v-for="paper in enclosures" :key="paper.id">
-            <router-link :to="{ name: 'legal.document', params: { document: paper.id }, query: { entity: letter.legal_entity_id } }">{{ isolateFigures(t('legal.letter.approval.enclosureNamed', {
+            <OpenableName :to="{ name: 'legal.document', params: { document: paper.id }, query: { entity: letter.legal_entity_id } }">{{ isolateFigures(t('legal.letter.approval.enclosureNamed', {
               title: named(titleOf(paper, locale) ?? t('legal.document.nameWithheld')), version: number(paper.version),
-            })) }}</router-link>
+            })) }}</OpenableName>
           </li>
         </ul>
         <p v-if="letter.enclosures_not_read > 0" class="with__unread">{{ isolateFigures(tn('legal.letter.approval.enclosuresNotRead', letter.enclosures_not_read)) }}</p>

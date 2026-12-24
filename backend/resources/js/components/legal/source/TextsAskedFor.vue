@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue';
 import BringText from './BringText.vue';
 import FirstFew from '../../FirstFew.vue';
+import OpenableName from '../../OpenableName.vue';
 import OptionalSection from '../OptionalSection.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
@@ -39,7 +40,7 @@ function brought() {
       <ul class="asked">
         <li v-for="row in shown" :key="row.id">
           <div class="asked__what">
-            <router-link :to="{ name: 'legal.source', params: { source: row.source.id } }" class="asked__name"><bdi>{{ nameOf(row.source) }}</bdi></router-link>
+            <OpenableName :to="{ name: 'legal.source', params: { source: row.source.id } }" class="asked__name"><bdi>{{ nameOf(row.source) }}</bdi></OpenableName>
             <p>{{ said(row.why, locale) }}</p>
             <p class="asked__quiet">{{ isolateFigures(t('legal.source.askedOn', { date: formatDate(row.asked_at, locale) })) }}</p>
             <p v-if="!row.source.text_is_permitted" class="asked__quiet">{{ t('legal.source.copyNotAllowed') }}</p>

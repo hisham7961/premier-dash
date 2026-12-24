@@ -1,5 +1,6 @@
 <script setup>
 /* The letters of one exchange, in order: what they asked, what we answered, and what came back. */
+import OpenableName from '../../OpenableName.vue';
 import PageSection from '../../PageSection.vue';
 import { subjectOf } from '../../../lib/legalWords.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
@@ -17,9 +18,9 @@ const name = (one) => subjectOf({ ...one, masked: props.letter.masked }, locale.
     <ul class="exchange">
       <li v-for="one in letter.letters" :key="one.id">
         <p v-if="one.id === letter.id" class="exchange__name" aria-current="page"><bdi v-if="name(one)">{{ name(one) }}</bdi><template v-else>{{ t('legal.letter.subjectWithheld') }}</template></p>
-        <router-link v-else class="exchange__name" :to="{ name: 'legal.letter', params: { letter: one.id }, query: { entity: letter.legal_entity_id } }">
+        <OpenableName v-else class="exchange__name" :to="{ name: 'legal.letter', params: { letter: one.id }, query: { entity: letter.legal_entity_id } }">
           <bdi v-if="name(one)">{{ name(one) }}</bdi><template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
-        </router-link>
+        </OpenableName>
         <div class="exchange__more">
           <div>{{ t(`legal.letter.direction.${one.direction}`) }}</div>
           <div>{{ words.label('letters', 'state_labels', one.state) }}</div>

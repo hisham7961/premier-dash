@@ -25,7 +25,6 @@ import 'act_sheet.dart';
 import 'balances_of_every.dart';
 import 'common_asks.dart' show today;
 import 'compliance_pieces.dart' show StateChip;
-import 'document_screen.dart';
 import 'filing_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -396,12 +395,14 @@ class _Balance extends StatelessWidget {
         ),
         AmountLine(said('outstanding'), one.outstanding, strong: one.owes),
         ...remarksOf(context, _remarks(context, one, desk.about)),
-        if (one.filing case final filing? when desk.desk.opens('filings'))
-          LinkText(
-            said('openFiling'),
-            onTap: () =>
-                openAndReturn(context, FilingScreen(desk: desk.desk, id: idOf(filing['id']))),
-          ),
+        if (one.filing case final filing?)
+          if (desk.desk.intoRecord(
+                'legal.filing',
+                filing['id'],
+                () => openAndReturn(context, FilingScreen(desk: desk.desk, id: idOf(filing['id']))),
+              )
+              case final open?)
+            LinkText(said('openFiling'), onTap: open),
         if (may)
           ActRow([
             acts.pay(one.row),
@@ -542,11 +543,7 @@ class _Change extends StatelessWidget {
       children: [
         QuoteText('${event['reason']}'),
         if (paper != null && paper['withheld'] != true)
-          LinkText(
-            titleOf(strings, paper) ?? '',
-            onTap: () =>
-                openPage<void>(context, DocumentScreen(desk: desk.desk, id: idOf(paper['id']))),
-          ),
+          LinkText(titleOf(strings, paper) ?? '', onTap: desk.desk.intoPaper(context, paper['id'])),
         if (approval?['status'] == 'pending')
           LinkText(
             strings('legal.shared.openApprovals'),
@@ -595,13 +592,7 @@ class _Payment extends StatelessWidget {
       children: [
         if (payment['note'] case final note?) QuoteText('$note'),
         if (paper != null && paper['withheld'] != true)
-          LinkText(
-            titleOf(strings, paper) ?? '',
-            onTap: desk.desk.into(
-              'documents',
-              () => openPage<void>(context, DocumentScreen(desk: desk.desk, id: idOf(paper['id']))),
-            ),
-          ),
+          LinkText(titleOf(strings, paper) ?? '', onTap: desk.desk.intoPaper(context, paper['id'])),
         if (may)
           ActRow([
             if (paper == null) acts.addReceipt(payment),

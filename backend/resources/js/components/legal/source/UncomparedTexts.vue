@@ -7,6 +7,7 @@
  */
 import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
+import OpenableName from '../../OpenableName.vue';
 import OptionalSection from '../OptionalSection.vue';
 import RowList from '../RowList.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
@@ -42,7 +43,7 @@ const rows = computed(() => (found.data.value?.data ?? []).map((text) => ({
         <template #within="{ row }">
           <ul class="rest" :aria-label="t('legal.source.restOnIt')">
             <li v-for="rule in row.rules" :key="rule.version_id">
-              <router-link :to="{ name: 'legal.rule', params: { version: rule.version_id } }"><bdi>{{ inLocale(rule, 'title', locale) }}</bdi></router-link>
+              <OpenableName :to="{ name: 'legal.rule', params: { version: rule.version_id } }"><bdi>{{ inLocale(rule, 'title', locale) }}</bdi></OpenableName>
             </li>
           </ul>
         </template>

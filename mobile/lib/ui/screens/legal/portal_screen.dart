@@ -598,7 +598,6 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
   Widget _paper(BuildContext context, Json row) {
     final strings = Strings.of(context);
     final id = idOf(row['id']);
-    final readable = _desk.auth.user?.engagedIn('documents') ?? false;
 
     return RowTile(
       title: isolated(titleOf(strings, row) ?? strings('legal.document.nameWithheld')),
@@ -614,7 +613,11 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
         else if (row['may_download'] != true)
           strings('legal.portal.papers.noCopies'),
       ],
-      onTap: readable ? () => _open(DocumentScreen(desk: _desk, id: id)) : null,
+      onTap: _desk.intoRecord(
+        'legal.document',
+        id,
+        () => _open(DocumentScreen(desk: _desk, id: id)),
+      ),
       children: [
         if (row['may_download'] == true)
           ActRow([

@@ -6,6 +6,7 @@
  * open about it, and otherwise to the page where names are compared.
  */
 import StatusChip from '../../StatusChip.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { isolateFigures } from '../../figureText.js';
 import { listedAs } from '../../../lib/compliance.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,8 +29,8 @@ const { t, locale } = useI18n();
       <bdi v-if="name" class="listed__name">{{ name }}</bdi>
     </p>
     <p class="listed__as">{{ isolateFigures(listedAs(mark, { t, locale })) }}</p>
-    <router-link v-if="mark.risk_id" class="listed__go" :to="`/legal/risks/${mark.risk_id}?entity=${entity}`">{{ t('legal.compliance.listed.risk') }}</router-link>
-    <router-link v-else class="listed__go" :to="`/legal/controls/sanctions_screening?entity=${entity}`">{{ t('legal.compliance.listed.compared') }}</router-link>
+    <OpenableLink v-if="mark.risk_id" class="listed__go" :to="`/legal/risks/${mark.risk_id}?entity=${entity}`">{{ t('legal.compliance.listed.risk') }}</OpenableLink>
+    <OpenableLink v-else class="listed__go" :to="`/legal/controls/sanctions_screening?entity=${entity}`">{{ t('legal.compliance.listed.compared') }}</OpenableLink>
   </div>
 </template>
 

@@ -6,6 +6,7 @@
  * been replaced. "There is none" is an answer somebody gives, and not what an empty row means.
  */
 import { computed, ref } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import ActDialog from '../ActDialog.vue';
 import ActForm from '../ActForm.vue';
 import DocumentChoice from '../documents/DocumentChoice.vue';
@@ -99,10 +100,10 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
           <span v-if="!item.is_required" class="optional">{{ t('legal.letter.checklist.optional') }}</span>
         </template>
         <p v-if="item.document" class="line">
-          <router-link :to="{ name: 'legal.document', params: { document: item.document.id }, query: { entity: letter.legal_entity_id } }">
+          <OpenableName :to="{ name: 'legal.document', params: { document: item.document.id }, query: { entity: letter.legal_entity_id } }">
             <bdi v-if="titleOf(item.document, locale)">{{ titleOf(item.document, locale) }}</bdi>
             <template v-else>{{ t('legal.document.nameWithheld') }}</template>
-          </router-link>
+          </OpenableName>
         </p>
         <p v-if="item.state === 'satisfied' && !item.is_answered" class="line line--stale">{{ t(`legal.letter.checklist.${item.document?.is_privileged ? 'privileged' : 'stale'}`) }}</p>
         <p v-if="item.note && !letter.masked" class="line"><bdi>{{ item.note }}</bdi></p>

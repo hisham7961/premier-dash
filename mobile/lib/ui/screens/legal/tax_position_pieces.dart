@@ -19,10 +19,10 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf, openPage;
 import 'compliance_pieces.dart' show StateChip;
 import 'filing_pieces.dart' show Book, BookChoice, openReport;
+import 'law_pieces.dart' show intoRule;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
-import 'rule_version_screen.dart';
 import 'tax_pieces.dart';
 import 'tax_registrations_screen.dart' show companyFilePart;
 import 'tax_workings_screen.dart';
@@ -170,14 +170,9 @@ class SalesTaxedAbroad extends StatelessWidget {
                     ]),
                   ),
                 for (final rule in rowsOf(row['rules']))
-                  TextButton(
-                    onPressed: () => openPage<void>(
-                      context,
-                      RuleVersionScreen(desk: desk.desk, id: idOf(rule['rule_version_id'])),
-                    ),
-                    child: Text(
-                      isolated(inLanguage(strings, rule['title'], rule['title_ar']) ?? ''),
-                    ),
+                  LinkText(
+                    isolated(inLanguage(strings, rule['title'], rule['title_ar']) ?? ''),
+                    onTap: intoRule(context, desk.desk, rule['rule_version_id']),
                   ),
               ],
             ),
