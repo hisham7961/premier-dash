@@ -6,8 +6,10 @@ namespace App\Domain\Strategy\Group;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Feasibility\CapitalOrder;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
@@ -44,7 +46,7 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
 
     private const MOST = 20;
 
-    public function __construct(private EntityClock $clock) {}
+    public function __construct(private EntityClock $clock, private LegalEntityContext $entities) {}
 
     public function cards(TowerAsk $ask): array
     {
@@ -126,7 +128,6 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
 
         $today = $this->clock->today($company)->toDateString();
         $asked = $this->asked($company);
-        $needs = $asked->map(static fn (StrategyCapitalOption $one) => OptionInFigures::of($one)->need);
         $currencies = $asked->map(static fn (StrategyCapitalOption $one): ?string => isset($one->plan['currency']) ? strtoupper($one->plan['currency']) : $one->currency)->unique()->values();
         $title = Said::of('strategy_group.capital.asked_for');
         $fact = static fn (?Figure $figure, ?Said $why): PortfolioFact => new PortfolioFact('group.capital_asked', $title, $figure, whyNone: $why, asOf: $today, link: self::OPTIONS);
@@ -136,9 +137,40 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
             match (true) {
                 $asked->isEmpty() => $fact(null, Said::of('strategy_group.tower.nothing_asked')),
                 $currencies->count() !== 1 || $currencies[0] === null => $fact(null, Said::of('strategy_group.capital.several_currencies')),
-                default => $fact(new Figure('group.capital_asked', CapitalOrder::together($needs->values()->all(), $currencies[0]), DateRange::of($today, $today), needs: [Permissions::STRATEGY_VIEW_FINANCE]), null),
+                default => $fact(...$this->together($company, $reader, $asked->keyBy('id'), $currencies[0], $today)),
             },
         ]);
+    }
+
+    /**
+     * What the options of one company come to, each investment once. It rests on what stands between its own options
+     * alone: a figure of this company is no place to learn of another.
+     *
+     * @param  Collection<int, StrategyCapitalOption>  $asked  by its number
+     * @return array{0: Figure|null, 1: Said|null} the sum and what has to be known beside it, or why there is none
+     */
+    private function together(LegalEntity $company, User $reader, Collection $asked, string $currency, string $today): array
+    {
+        $ids = $asked->keys()->all();
+        $tied = $this->entities->runOverThese($reader, [(int) $company->id], static fn (): TiesOfOptions => TiesOfOptions::around($ids));
+        [$counted, $instead] = $tied->once($ids);
+        $needs = $asked->map(static fn (StrategyCapitalOption $one): Metric => OptionInFigures::of($one)->need);
+
+        if ($tied->pairAgainst($counted) !== null) {
+            return [null, Said::of('strategy_group.capital.not_all_together')];
+        }
+
+        foreach ($instead as $id => $twin) {
+            // Two amounts for one investment: which of them holds is for whoever wrote them to say.
+            if ($needs->has($twin) && $needs[$id]->decimal() !== $needs[$twin]->decimal()) {
+                return [null, Said::of('strategy_group.capital.one_with_two_amounts')];
+            }
+        }
+
+        return [
+            new Figure('group.capital_asked', CapitalOrder::together($needs->only($counted)->values()->all(), $currency), DateRange::of($today, $today), needs: [Permissions::STRATEGY_VIEW_FINANCE]),
+            $instead === [] ? null : Said::of('strategy_group.capital.counted_once'),
+        ];
     }
 
     private static function maySee(LegalEntity $company, User $reader): bool

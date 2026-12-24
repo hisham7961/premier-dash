@@ -331,6 +331,31 @@ void main() {
       });
     });
 
+    testWidgets('rests on a paper that has a name, by its title or its file', (tester) async {
+      Map<String, dynamic> paper(int id, String? title, String? file) => {
+        'id': id,
+        'title': title,
+        'file_name': file,
+      };
+      final unnamed = paper(3, null, null);
+      final screen = await _open(
+        tester,
+        'strategy.knowledge',
+        at: const {'fact': '2'},
+        answers: {
+          '$_at/facts/2': _changed('facts-one', {'state': 'confirmed'}),
+          '$_at/papers': {
+            'data': [paper(1, 'Trade licence', 'a.pdf'), paper(2, null, 'prices.pdf'), unnamed],
+          },
+        },
+      );
+      await screen.tap('Correct');
+      await screen.tap('Rests on this paper');
+      expect(screen.says('Trade licence'), isTrue);
+      expect(screen.says('prices.pdf'), isTrue);
+      expect(screen.says('null'), isFalse);
+    });
+
     testWidgets('corrected, the one in its place is the one that is read', (tester) async {
       final screen = await _open(
         tester,
@@ -407,6 +432,64 @@ void main() {
       );
       expect(screen.lines, contains('No brand fits what is chosen.'));
       expect(screen.asked.last.query, containsPair('state', 'refused'));
+    });
+
+    testWidgets(
+      'open on what is in use and what waits, and ask for every state once all is shown',
+      (tester) async {
+        for (final (page, at, register) in const [
+          ('strategy.brands', <String, String>{}, 'brands'),
+          ('strategy.brands', {'tab': 'offers'}, 'offers'),
+          ('strategy.assets', <String, String>{}, 'assets'),
+        ]) {
+          Iterable<String?> states(LegalScreen screen) => screen.asked
+              .where((one) => one.path == '$_at/$register')
+              .map((one) => '${one.query['state']}');
+
+          var screen = await _open(tester, page, at: at);
+          expect(states(screen), ['alive']);
+          expect(screen.says('State: In use and waiting'), isTrue);
+          await screen.tap('Show all');
+          expect(states(screen), ['alive', 'all']);
+          expect(screen.says('State: '), isFalse);
+
+          // What a link asks for holds, and all of it is all of it from there as well.
+          screen = await _open(tester, page, at: {...at, 'state': 'refused'});
+          expect(states(screen), ['refused']);
+          await screen.tap('Show all');
+          expect(states(screen), ['refused', 'all']);
+        }
+      },
+    );
+
+    testWidgets('name the days of what was paid inside the sentence', (tester) async {
+      for (final (locale, days, sentence) in const [
+        (
+          'en',
+          {'start': '2026-01-01', 'end': '2026-01-31'},
+          'From sales of 1 Jan 2026 – 31 Jan 2026.',
+        ),
+        ('en', {'start': '2026-01-01', 'end': '2026-01-01'}, 'From sales of 1 Jan 2026.'),
+        (
+          'ar',
+          {'start': '2026-01-01', 'end': '2026-01-31'},
+          'من مبيعات 1 يناير 2026 – 31 يناير 2026.',
+        ),
+        ('ar', {'start': '2026-01-01', 'end': '2026-01-01'}, 'من مبيعات 1 يناير 2026.'),
+      ]) {
+        final screen = await _open(
+          tester,
+          'strategy.brands',
+          at: const {'tab': 'offers', 'offer': '4'},
+          answers: {
+            '$_at/offers/4': _changed('offers-one', {
+              'realized': {'days': days, 'books': <dynamic>[]},
+            }),
+          },
+          locale: locale,
+        );
+        expect(screen.says(sentence), isTrue, reason: sentence);
+      }
     });
 
     testWidgets('an address is read again on request and is not opened for it', (tester) async {

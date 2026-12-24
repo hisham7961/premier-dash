@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Group;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Money\Money;
+use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyCapitalOption;
 use App\Models\StrategyGroupView;
@@ -21,9 +22,10 @@ final readonly class Comparison
     /**
      * @param  Collection<int, LegalEntity>  $companies
      * @param  array<string, mixed>  $content  `option_ids` (none for every one that is asked for), `currency`, `available`, `rates_on`, `weights`
+     * @param  bool  $amongThem  whether only what stands between these companies counts, and not what else the reader may know of
      * @return array<string, mixed> as {@see CapitalBeside::weigh()}, with the day of the rates and what could not be weighed any more
      */
-    public function worked(Collection $companies, array $content, User $reader): array
+    public function worked(Collection $companies, array $content, User $reader, bool $amongThem = false): array
     {
         $chosen = $content['option_ids'] ?? [];
         $found = StrategyCapitalOption::query()->with('legalEntity')->whereIn('legal_entity_id', $companies->modelKeys())
@@ -37,6 +39,7 @@ final readonly class Comparison
             ...$this->capital->weigh(
                 $open->take(CapitalBeside::MOST), $reader, $content['currency'],
                 ($content['available'] ?? null) === null ? null : Money::of($content['available'], $content['currency']), CarbonImmutable::parse($on), ($content['weights'] ?? []) ?: null,
+                $amongThem ? $companies->modelKeys() : null,
             ),
             'rates_on' => $on, 'over' => $over->values(), 'is_cut' => $open->count() > CapitalBeside::MOST,
         ];
@@ -45,12 +48,15 @@ final readonly class Comparison
     /**
      * What is proposed, with what each option was when it was. It is kept as it was, whatever changes.
      *
+     * Everybody who holds the companies of the record reads it, so it rests on what stands between those and on
+     * nothing else its writer knows of.
+     *
      * @param  Collection<int, LegalEntity>  $companies
      * @return array{0: array<string, mixed>, 1: list<string>} and what its reader has to hold for each of the companies
      */
     public function proposal(StrategyGroupView $record, Collection $companies, User $by): array
     {
-        $worked = $this->worked($companies, $record->content, $by);
+        $worked = $this->worked($companies, $record->content, $by, amongThem: true);
 
         return [[
             'at' => now()->utc()->toIso8601ZuluString(), 'by' => (int) $by->id, 'currency' => $record->content['currency'], 'available' => $record->content['available'] ?? null, 'rates_on' => $worked['rates_on'],
@@ -64,25 +70,41 @@ final readonly class Comparison
     }
 
     /**
-     * What is not as it was when it was proposed.
+     * What is not as it was when it was proposed. The order is worked out again as it was then, over the companies of
+     * the record alone, so that what else a reader knows of is not told as a change.
      *
-     * @param  array<string, mixed>  $proposal
-     * @return list<array{option_id: int, what: string}> `changed`, `over` or `gone`
+     * @param  Collection<int, LegalEntity>  $companies
+     * @param  array<string, mixed>  $content
+     * @param  array<string, mixed>  $worked  the order as it comes out now for this reader
+     * @return list<array{option_id: int, what: string}> `changed`, `over`, `gone`, `stands_otherwise`, or `new` for one that was not in it
      */
-    public static function since(array $proposal): array
+    public function since(Collection $companies, array $content, array $worked, User $reader): array
     {
-        $now = StrategyCapitalOption::query()->whereKey(array_column($proposal['order'], 'option_id'))->get()->keyBy('id');
+        $order = $content['proposal']['order'];
+        $now = StrategyCapitalOption::query()->whereKey(array_column($order, 'option_id'))->get()->keyBy('id');
+        $isAmongThem = array_diff(array_column($worked['outside'], 'company_id'), $companies->modelKeys()) === [];
+        $rows = ($isAmongThem ? $worked : $this->worked($companies, $content, $reader, amongThem: true))['rows'];
+        // Where the law did not answer it is not known how one stands, which is no change of it.
+        $stands = collect($rows)->reject(static fn (array $row): bool => $row['law'] instanceof Said)
+            ->mapWithKeys(static fn (array $row): array => [(int) $row['option']->id => $row['laid']->state])->all();
+        $found = [];
 
-        return array_values(array_filter(array_map(static function (array $one) use ($now): ?array {
+        foreach ($order as $one) {
             $is = $now->get($one['option_id']);
             $what = match (true) {
                 $is === null => 'gone',
                 ! in_array($is->state, StrategyCapitalOption::OPEN, true) => 'over',
                 $is->digest !== $one['digest'] => 'changed',
+                ($stands[$one['option_id']] ?? $one['state']) !== $one['state'] => 'stands_otherwise',
                 default => null,
             };
+            $what === null || $found[] = ['option_id' => $one['option_id'], 'what' => $what];
+        }
 
-            return $what === null ? null : ['option_id' => $one['option_id'], 'what' => $what];
-        }, $proposal['order'])));
+        foreach ($rows as $row) {
+            in_array((int) $row['option']->id, array_column($order, 'option_id'), true) || $found[] = ['option_id' => (int) $row['option']->id, 'what' => 'new'];
+        }
+
+        return $found;
     }
 }

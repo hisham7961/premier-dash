@@ -110,21 +110,36 @@ class CenterFigure extends StatelessWidget {
   }
 }
 
-/// The days something is of in words: `{start, end}` or a day. Null where it is of no days.
-String? daysTold(Strings strings, Object? days) {
-  final formats = Formats(strings.locale.languageCode);
+(String, String)? _spanOf(Object? days) {
   final (start, end) = switch (days) {
     final String day => (day, day),
     {'start': final Object? from, 'end': final Object? to} => (from ?? to, to ?? from),
     {'end': final Object? to} => (to, to),
     _ => (null, null),
   };
-  if (start is! String || end is! String) return null;
 
-  return start != end
-      ? strings('strategy.parts.figure.between', {
-          'from': formats.date(start),
-          'to': formats.date(end),
-        })
-      : strings('strategy.parts.figure.on', {'day': formats.date(end)});
+  return start is String && end is String ? (start, end) : null;
 }
+
+/// The days something is of, as a line of its own: `{start, end}` or a day. Null where it is of no days.
+/// Inside a sentence they are [daysNamed].
+String? daysTold(Strings strings, Object? days) {
+  final formats = Formats(strings.locale.languageCode);
+
+  return switch (_spanOf(days)) {
+    null => null,
+    (final start, final end) when start == end => strings('strategy.parts.figure.on', {
+      'day': formats.date(end),
+    }),
+    (final start, final end) => strings('strategy.parts.figure.between', {
+      'from': formats.date(start),
+      'to': formats.date(end),
+    }),
+  };
+}
+
+/// The same days as a name, for a sentence that brings its own preposition: "About {days}".
+String? daysNamed(Strings strings, Object? days) => switch (_spanOf(days)) {
+  null => null,
+  (final start, final end) => Formats(strings.locale.languageCode).range(start, end),
+};

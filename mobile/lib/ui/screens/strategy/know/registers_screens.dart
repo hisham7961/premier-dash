@@ -20,6 +20,9 @@ import '../parts/statement.dart';
 import 'know_parts.dart';
 import 'know_words.dart';
 
+/// Those in use and those that wait for an answer.
+const _alive = 'alive';
+
 /// A list of one register: searched, narrowed, and several of its rows decided at once.
 class _Register extends StatelessWidget {
   const _Register({
@@ -61,18 +64,24 @@ class _Register extends StatelessWidget {
         title: title,
         search: t('search'),
         isNarrowed: desk.subject.isNarrowed,
-        start: start,
-        ask: (filters, page) => desk.repository.list(register, filters, page),
+        // What was refused or put away is no part of the register anybody works with. All of it is there
+        // once that is taken away, and the server is told so: asked for no state, it leaves those out.
+        start: {'state': _alive, ...start},
+        ask: (filters, page) =>
+            desk.repository.list(register, {...filters, 'state': filters['state'] ?? 'all'}, page),
         filters: [
           FormAsk.choice('state', t('state'), [
+            (_alive, t(_alive), null),
             ...desk.words.optionsOf('states'),
-            ('all', t('all'), null),
           ]),
           ...filters,
         ],
-        // How they are grouped leaves nothing out.
+        // How they are grouped leaves nothing out, and the state it opens on is nobody's choice.
         none: (filters, {required isNarrowed}) => t(
-          desk.subject.isNarrowed || filters.keys.any((name) => name != 'by') ? 'noneSo' : 'none',
+          desk.subject.isNarrowed ||
+                  filters.entries.any((one) => one.key != 'by' && one.value != _alive)
+              ? 'noneSo'
+              : 'none',
         ),
         head: (rows, _) => head(rows),
         row: (one) => ticked(one, row(one)),
@@ -515,7 +524,7 @@ class OfferScreen extends StatelessWidget {
         title: t('paid'),
         subtitle: realized == null
             ? null
-            : switch (daysTold(strings, realized['days'])) {
+            : switch (daysNamed(strings, realized['days'])) {
                 final days? => t('paidDays', {'days': days}),
                 null => null,
               },

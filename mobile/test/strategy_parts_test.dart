@@ -255,6 +255,27 @@ void main() {
     },
   );
 
+  testWidgets('evidence names its day or its days inside the sentence', (tester) async {
+    for (final (locale, to, sentence) in const [
+      ('en', '2026-01-31', 'About 1 Jan 2026 – 31 Jan 2026'),
+      ('en', null, 'About 1 Jan 2026'),
+      ('ar', '2026-01-31', 'عن 1 يناير 2026 – 31 يناير 2026'),
+      ('ar', '2026-01-01', 'عن 1 يناير 2026'),
+    ]) {
+      await draw(
+        tester,
+        EvidenceList({
+          'rows': [
+            {..._evidence, 'happened_from': '2026-01-01', 'happened_to': to},
+          ],
+          'withheld': false,
+        }),
+        locale: locale,
+      );
+      expect(_lines(tester), contains(sentence));
+    }
+  });
+
   testWidgets('evidence that holds is not called old, and an address of no page is none', (
     tester,
   ) async {
