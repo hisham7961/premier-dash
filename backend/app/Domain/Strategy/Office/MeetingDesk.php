@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Strategy\Office;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Said;
+use App\Models\AiConversation;
+use App\Models\ReportExport;
+use App\Models\StrategyBrief;
+use App\Models\StrategyMeeting;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The morning meeting: one person, one brief, and the questions of the owner answered out of it before anybody
+ * asks further.
+ *
+ * Every answer here is what the brief and the parts hold, put to the voice that answers for it. A model says
+ * nothing in it. Whoever asks on does so in a conversation of the assistant, and this keeps only which one.
+ */
+final readonly class MeetingDesk
+{
+    /** The questions, and which voice answers for each. */
+    public const QUESTIONS = [
+        'why' => 'finance', 'today' => 'officer', 'competitors' => 'market', 'opportunities' => 'growth', 'plans' => 'operations', 'missing' => 'review',
+    ];
+
+    private const MATTERS = [
+        'why' => WhereItBelongs::PERFORMANCE, 'competitors' => WhereItBelongs::COMPETITORS, 'opportunities' => WhereItBelongs::OPPORTUNITIES, 'plans' => WhereItBelongs::PLANS,
+    ];
+
+    private const FIRST = 5;
+
+    private const REPORTS = 10;
+
+    public function __construct(private AuditLogger $audit) {}
+
+    /** The meeting of this person over this brief. Opened twice it is one. */
+    public function open(StrategyBrief $brief, User $person, string $language): StrategyMeeting
+    {
+        $meeting = StrategyMeeting::query()->createOrFirst(
+            ['user_id' => $person->id, 'brief_id' => $brief->id],
+            ['legal_entity_id' => $brief->legal_entity_id, 'language' => $language, 'opened_at' => now()],
+        );
+
+        if ($meeting->wasRecentlyCreated) {
+            $this->audit->log('strategy.meeting.opened', $meeting, [], ['brief_id' => (int) $brief->id], actor: $person);
+        } elseif ($meeting->ended_at !== null) {
+            $meeting->forceFill(['ended_at' => null])->save();
+        }
+
+        return $meeting;
+    }
+
+    /**
+     * @param  list<Waiting>  $waiting  for this reader, the most pressing first
+     * @return list<array<string, mixed>>
+     */
+    public function answers(BriefRead $read, array $waiting, int $couldNotSay): array
+    {
+        $facts = $read->facts();
+        $answers = [];
+
+        foreach (self::QUESTIONS as $question => $voice) {
+            $of = match ($question) {
+                'today' => array_values(array_filter($facts, static fn (array $one): bool => BriefMaker::rank($one['severity']) <= 1)),
+                'missing' => array_values(array_filter($facts, static fn (array $one): bool => $one['stale'] !== null)),
+                default => array_values(array_filter($facts, static fn (array $one): bool => WhereItBelongs::matter($one['link']) === self::MATTERS[$question])),
+            };
+
+            $answers[] = [
+                'key' => $question, 'question' => Said::of("strategy_office.questions.{$question}.asked"), 'voice' => $voice, 'voice_name' => Said::of('strategy_office.voices.'.$voice),
+                ...$question === 'today' ? ['waiting' => array_slice($waiting, 0, self::FIRST), 'waiting_count' => count($waiting), 'parts_that_could_not_say' => $couldNotSay] : [],
+                ...$question === 'missing' ? ['not_known' => $read->notKnown()] : [],
+                'facts' => array_slice($of, 0, self::FIRST), 'more' => max(0, count($of) - self::FIRST),
+                'said' => self::said($question, $of, $read, $waiting, $couldNotSay),
+            ];
+        }
+
+        return $answers;
+    }
+
+    /**
+     * Which conversation of the assistant this meeting is held in. Only one of this person's own.
+     *
+     * @return list<string>
+     */
+    public function heldIn(StrategyMeeting $meeting, User $person, int $conversation): array
+    {
+        $its = AiConversation::query()->where('user_id', $person->id)->find($conversation);
+        // What was said in it is about this company and no other, or it is a conversation of its own.
+        $isAboutIt = $its !== null && $its->messages()->where('role', 'user')->where(static fn ($asked) => $asked
+            ->whereNull('asked_about')->orWhereRaw("coalesce(asked_about->>'kind', '') <> 'strategy_company'")
+            ->orWhereRaw("coalesce(asked_about->>'id', '') <> ?", [(string) $meeting->legal_entity_id]))->doesntExist() && $its->messages()->exists();
+
+        if (! $isAboutIt) {
+            return ['no_such_conversation'];
+        }
+
+        $meeting->forceFill(['ai_conversation_id' => $its->id])->save();
+
+        return [];
+    }
+
+    /**
+     * Lay a report beside the meeting: a file this person had made and may still open.
+     *
+     * @return list<string>
+     */
+    public function layBeside(StrategyMeeting $meeting, User $person, int $report): array
+    {
+        if (! ReportExport::query()->whereKey($report)->where('user_id', $person->id)->exists()) {
+            return ['no_such_report'];
+        }
+
+        return DB::transaction(static function () use ($meeting, $report): array {
+            $held = StrategyMeeting::query()->whereKey($meeting->id)->lockForUpdate()->firstOrFail();
+            $all = array_values(array_unique([...$held->reports, $report]));
+
+            if (count($all) > self::REPORTS) {
+                return ['too_many_reports'];
+            }
+
+            $held->forceFill(['reports' => $all])->save();
+
+            return [];
+        });
+    }
+
+    public function end(StrategyMeeting $meeting): void
+    {
+        if ($meeting->ended_at === null) {
+            $meeting->forceFill(['ended_at' => now()])->save();
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $facts
+     * @param  list<Waiting>  $waiting
+     */
+    private static function said(string $question, array $facts, BriefRead $read, array $waiting, int $couldNotSay): Said
+    {
+        $quiet = $read->notKnown();
+        $isAllKnown = $quiet['silent'] === [] && $quiet['silent_without_a_name'] === 0 && $quiet['failed'] === [] && $quiet['failed_without_a_name'] === 0 && ! $quiet['lines_failed'];
+        $line = match ($question) {
+            'today' => match (true) {
+                $facts !== [] || $waiting !== [] => 'some',
+                $couldNotSay > 0 || $read->withheld || ! $isAllKnown => 'not_known',
+                default => 'none',
+            },
+            'missing' => $isAllKnown && $facts === [] && ! $read->withheld ? 'none' : 'some',
+            // A part that says nothing about a matter is not a part that looked and found nothing.
+            default => $facts !== [] ? 'some' : ($read->withheld || ! $isAllKnown ? 'not_known' : 'none'),
+        };
+
+        return Said::of("strategy_office.questions.{$question}.{$line}");
+    }
+}
