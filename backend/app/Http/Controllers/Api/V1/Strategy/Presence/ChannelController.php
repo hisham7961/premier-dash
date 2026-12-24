@@ -145,7 +145,7 @@ final class ChannelController extends Controller
             return Refusal::because($problems, PresenceDesk::WORDS);
         }
 
-        ThinkOfPresence::dispatch((int) $entity->id, isAskedFor: true);
+        ThinkOfPresence::dispatch((int) $entity->id, (int) $request->user()->id);
 
         return response()->json(['data' => PresenceAnswer::import($import->refresh(), $this->exports->totals($import))], 201);
     }
