@@ -6,8 +6,8 @@ namespace Tests\Feature\Strategy\Board;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Board\Calibrations;
-use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Proposal;
+use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\TheBoard;
 use App\Domain\Strategy\Said;
@@ -113,7 +113,7 @@ final class WhatWaitsForSomebodyTest extends TestCase
         $this->assertSame(0, $shown());
         $this->travelTo('2027-02-12 09:00:00');
         $this->assertSame(1, $shown());
-        $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), [...$mark, 'record_id' => 999999])->assertUnprocessable()->assertJsonPath('problems', ['it_does_not_wait']);
+        $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), [...$mark, 'record_id' => 999999, 'put_off_until' => '2027-03-01'])->assertUnprocessable()->assertJsonPath('problems', ['it_does_not_wait']);
 
         // With its holder gone it waits for whoever prepares decisions, and what one person put off is not put off for them.
         $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), [...$mark, 'put_off_until' => '2027-03-01'])->assertOk();

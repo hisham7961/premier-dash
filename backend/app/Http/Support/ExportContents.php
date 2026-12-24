@@ -12,6 +12,8 @@ use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportRunner;
+use App\Domain\Strategy\Board\ResearchReport;
+use App\Domain\Strategy\Center\StrategySwitch;
 use App\Http\Controllers\Api\V1\ExportController;
 use App\Http\Support\Consolidation\GroupAccess;
 use App\Models\ClosingPackage;
@@ -39,7 +41,7 @@ final class ExportContents
      */
     private const AD_HOC_VIEW_PERMISSIONS = [
         'transfer_pricing_workpaper' => [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW],
-        'strategy_research' => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
+        ResearchReport::VIEW => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
         'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],
@@ -204,7 +206,9 @@ final class ExportContents
     {
         $asks = self::askedOnItsPage($export);
 
-        return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user) && self::readsTheseBooks($export, $user);
+        return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user) && self::readsTheseBooks($export, $user)
+            // Where the center is turned off for a company, what it wrote about that company is closed as well.
+            && ($export->filters['view'] !== ResearchReport::VIEW || app(StrategySwitch::class)->isOnFor((int) ($export->filters['legal_entity_id'] ?? 0)));
     }
 
     /** A package of a period says what the books of that company say, so it opens to whoever may read those. */
