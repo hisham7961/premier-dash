@@ -1,0 +1,81 @@
+{
+ "data": [
+  {
+   "id": 31,
+   "on_day": "2026-12-22",
+   "state": "open",
+   "ended_at": null,
+   "stopped_by": null,
+   "mandate_version": 3,
+   "steps_by_state": {
+    "done": 3,
+    "nothing": 1,
+    "partly": 1,
+    "failed": 1,
+    "at_work": 1,
+    "waits_for_a_yes": 1,
+    "waiting": 1,
+    "left_out": 1
+   },
+   "used": {
+    "steps": 7,
+    "minutes": 34
+   }
+  },
+  {
+   "id": 30,
+   "on_day": "2026-12-21",
+   "state": "ended",
+   "ended_at": "2026-12-21T23:59:00+03:00",
+   "stopped_by": null,
+   "mandate_version": 3,
+   "steps_by_state": {
+    "done": 18,
+    "nothing": 6,
+    "partly": 1
+   },
+   "used": {
+    "steps": 25,
+    "minutes": 71
+   }
+  },
+  {
+   "id": 29,
+   "on_day": "2026-12-20",
+   "state": "stopped",
+   "ended_at": "2026-12-20T23:59:00+03:00",
+   "stopped_by": "Noura Al Sabah",
+   "mandate_version": 3,
+   "steps_by_state": {
+    "done": 3,
+    "left_out": 12
+   },
+   "used": {
+    "steps": 3,
+    "minutes": 9
+   }
+  },
+  {
+   "id": 28,
+   "on_day": "2026-12-19",
+   "state": "ended",
+   "ended_at": "2026-12-19T23:59:00+03:00",
+   "stopped_by": null,
+   "mandate_version": null,
+   "steps_by_state": {
+    "done": 16,
+    "nothing": 8
+   },
+   "used": {
+    "steps": 24,
+    "minutes": 66
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 10,
+  "total": 4,
+  "last_page": 1
+ }
+}

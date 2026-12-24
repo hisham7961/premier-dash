@@ -39,7 +39,7 @@ final readonly class KnocksAtOurSites implements TakesATurn
     {
         $who = $this->knowledge->of($turn->company);
 
-        $told = $this->work->knock($who, $turn->slot, $turn->until);
+        $told = $this->work->knock($who, $turn->slot, $turn);
 
         return new TurnTold(match (true) {
             $told['is_over'] => TurnTold::PARTLY, $told['asked'] === 0 => TurnTold::NOTHING, default => TurnTold::DONE,

@@ -47,10 +47,10 @@ final class StrategyFindTool extends StrategyTool
         }
 
         foreach ($this->parts as $part) {
-            $found = $this->inTurn->orElse($who->company, $reader, static fn (): array => $part->find($who->company, $reader, $words, self::OF_EACH), static fn (): null => null);
+            $found = $this->inTurn->orElse($who->company, $reader, static fn (): array => $part->find($who->company, $reader, $words, self::OF_EACH + 1), static fn (): null => null);
             $found === null && $lines->failed();
 
-            foreach ($found ?? [] as $one) {
+            foreach ($lines->firstOf(collect($found ?? []), self::OF_EACH) as $one) {
                 $lines->name('named', $one->kind.':'.$one->id, $one->title);
                 $lines->add($one->title, $one->about, link: $one->link, record: [str_replace('.', '_', $one->kind), $one->id]);
             }

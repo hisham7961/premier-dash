@@ -6,6 +6,7 @@ namespace App\Jobs\Strategy;
 
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Markets\MarketsAtWork;
+use App\Domain\Strategy\Officer\Rounds;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
 use App\Models\StrategyMarket;
@@ -44,16 +45,17 @@ final class LookAtMarkets implements ShouldBeUnique, ShouldQueue
         return 1500;
     }
 
-    public function handle(Turns $turns, CompanyKnowledge $knowledge, MarketsAtWork $work): void
+    /** A person asks for one of them. For all of them only a change asks, and that takes its place in the day of the adviser. */
+    public function handle(Turns $turns, CompanyKnowledge $knowledge, MarketsAtWork $work, Rounds $rounds): void
     {
+        if ($this->marketId === null) {
+            TakeATurn::go($this->legalEntityId, $rounds->afterAChange($this->legalEntityId, 'strategy.markets.think'));
+
+            return;
+        }
+
         $turns->workFor($this->legalEntityId, function (LegalEntity $company) use ($knowledge, $work): void {
             $who = $knowledge->of($company);
-
-            if ($this->marketId === null) {
-                $work->think($who);
-
-                return;
-            }
 
             $market = StrategyMarket::query()->whateverItNeeds()->where('kind', StrategyMarket::COUNTRY)->find($this->marketId);
             $market === null || $work->read($who, now()->addMinutes(8)->toDateTimeImmutable(), $market, $this->askedBy === null ? null : User::query()->find($this->askedBy));

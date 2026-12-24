@@ -64,8 +64,16 @@ final readonly class TellsWhatIsGrave implements TakesATurn
         [$sections, $quiet] = $this->maker->heard($who, $days, graveOnly: true);
         $counts = [...$counts, 'asked' => $quiet['asked'], 'failed' => count($quiet['failed']), 'silent' => count($quiet['silent'])];
 
+        $isWhole = true;
+
         foreach ($sections as $section) {
             foreach ($section['facts'] as $fact) {
+                if (! $turn->hasTimeLeft()) {
+                    $isWhole = false;
+
+                    break 2;
+                }
+
                 if (BriefMaker::rank($fact['severity']) > BriefMaker::rank($from) || $this->isKnown($company, $fact['about'], $fact['severity'], $now)) {
                     continue;
                 }
@@ -77,6 +85,12 @@ final readonly class TellsWhatIsGrave implements TakesATurn
 
         foreach (StrategyBrief::query()->whateverItNeeds()->with('legalEntity')->where('legal_entity_id', $company->id)->where('kind', BriefKinds::EVENT)
             ->where('made_at', '>=', $now->subDays(self::ASKED_AFTER_DAYS)->utc())->orderBy('id')->get() as $brief) {
+            if (! $turn->hasTimeLeft()) {
+                $isWhole = false;
+
+                break;
+            }
+
             try {
                 if ($brief->made_at->greaterThanOrEqualTo($now->subHours(self::TOLD_AGAIN_HOURS))) {
                     $this->telling->event($brief);
@@ -93,11 +107,13 @@ final readonly class TellsWhatIsGrave implements TakesATurn
 
         return new TurnTold(
             match (true) {
-                $failed > 0 => TurnTold::PARTLY,
+                $failed > 0 || ! $isWhole => TurnTold::PARTLY,
                 $counts['found'] > 0 => TurnTold::DONE,
                 default => TurnTold::NOTHING,
             },
-            couldNot: $failed === 0 ? [] : [Said::of('strategy_office.could_not', ['count' => (string) $failed])],
+            couldNot: [
+                ...($failed === 0 ? [] : [Said::of('strategy_office.could_not', ['count' => (string) $failed])]), ...($isWhole ? [] : [Said::of('strategy_cso.turn.left')]),
+            ],
             counts: $counts,
         );
     }

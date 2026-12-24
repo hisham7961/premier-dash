@@ -52,14 +52,15 @@ final class StrategyDecisionsTool extends StrategyTool
             ->when($id <= 0 && $state === null, static fn ($all) => $all->whereNotIn('state', StrategyDecision::OVER)));
         $lines->count('decisions', (clone $found)->count());
 
-        foreach ($found->orderByRaw('decide_by asc nulls last')->orderByDesc('id')->limit(self::DECISIONS)->get() as $one) {
+        foreach ($lines->first($found->orderByRaw('decide_by asc nulls last')->orderByDesc('id'), self::DECISIONS) as $one) {
             $title = BoardTold::titleOf($one);
             $version = self::seen($lines, static fn () => StrategyDecisionVersion::query()->where('decision_id', $one->id))->orderByDesc('version')->first();
             $options = array_column($version?->options ?? [], 'name', 'key');
             $chosen = $options[$version?->chosen ?? ''] ?? null;
             $lines->add($title, $chosen ?? $one->why, match ($one->state) {
-                StrategyDecision::APPROVED => Kinds::APPROVED,
-                StrategyDecision::IN_PROGRESS, StrategyDecision::CLOSED => Kinds::CARRIED_OUT,
+                StrategyDecision::APPROVED, StrategyDecision::IN_PROGRESS => Kinds::APPROVED,
+                // One that was closed before anybody began was dropped.
+                StrategyDecision::CLOSED => $one->began_on === null ? null : Kinds::CARRIED_OUT,
                 StrategyDecision::OUTCOME_MEASURED => Kinds::MEASURED,
                 default => Kinds::DRAFT,
             }, Said::of('strategy_board.states.'.$one->state), $one->decide_by?->toDateString(), BoardPages::decision($one), ['decision', (int) $one->id]);

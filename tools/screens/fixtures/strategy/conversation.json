@@ -1,0 +1,165 @@
+{
+ "data": {
+  "id": 7001,
+  "title": "What waits for a decision, and until when?",
+  "title_withheld": false,
+  "locale": "en",
+  "profile": null,
+  "message_count": 2,
+  "last_message_at": "2026-12-22T08:40:00+03:00",
+  "is_archived": false,
+  "created_at": "2026-12-22T08:40:00+03:00",
+  "attachments": [],
+  "messages": [
+   {
+    "id": 1,
+    "role": "user",
+    "state": "answered",
+    "content": "What waits for a decision, and until when?",
+    "blocks": [],
+    "sources": [],
+    "attachments": [],
+    "asked_about": {
+     "kind": "strategy_company",
+     "id": "7",
+     "label": "Rosalie Trading",
+     "reference": null,
+     "range": null,
+     "currency": null,
+     "tax": null,
+     "company_ids": [
+      1
+     ]
+    },
+    "legal": null
+   },
+   {
+    "id": 2,
+    "role": "assistant",
+    "state": "answered",
+    "content": null,
+    "blocks": [
+     {
+      "type": "paragraph",
+      "text": "Two matters wait. The plan for Oman is a draft, and its forecast is no result."
+     },
+     {
+      "type": "table",
+      "title": "What waits for an answer",
+      "columns": [
+       {
+        "key": "what",
+        "label": "What",
+        "label_ar": "What",
+        "kind": "dimension"
+       },
+       {
+        "key": "kind",
+        "label": "Kind",
+        "label_ar": "Kind",
+        "kind": "mark"
+       },
+       {
+        "key": "says",
+        "label": "Details",
+        "label_ar": "Details",
+        "kind": "dimension"
+       },
+       {
+        "key": "state",
+        "label": "Status",
+        "label_ar": "Status",
+        "kind": "dimension"
+       },
+       {
+        "key": "on",
+        "label": "Date",
+        "label_ar": "Date",
+        "kind": "dimension"
+       }
+      ],
+      "rows": [
+       {
+        "what": "Plan for Oman 2027",
+        "says": "Waits for approval by the board",
+        "kind": "Draft",
+        "state": "Open",
+        "on": "2026-12-28"
+       },
+       {
+        "what": "Move the spring campaign to March",
+        "says": "Proposed after the look at competitors",
+        "kind": "Suggestion",
+        "state": "Open",
+        "on": "2026-12-30"
+       },
+       {
+        "what": "Close the smaller warehouse",
+        "says": "Approved on 2 December",
+        "kind": "Approved decision",
+        "state": "In progress",
+        "on": "2027-02-01"
+       }
+      ],
+      "total_rows": 3
+     },
+     {
+      "type": "offer",
+      "key": "strategy_draft",
+      "of": "decision-1",
+      "label": {
+       "en": "Question for the decision board",
+       "ar": "سؤال لمجلس القرار"
+      },
+      "about": "Rosalie Trading",
+      "holds": [
+       {
+        "en": "Name: Move the spring campaign?",
+        "ar": "الاسم: نقل حملة الربيع؟"
+       },
+       {
+        "en": "It is made as a draft in your name. Nothing is approved or carried out.",
+        "ar": "تُنشأ كمسودة باسمك. لا يُعتمد شيء ولا يُنفَّذ."
+       }
+      ],
+      "path": "/strategy/companies/7/decisions",
+      "parameters": {
+       "kind": "other",
+       "language": "en",
+       "question": "Move the spring campaign?",
+       "why": "Two competitors begin in March."
+      },
+      "can_make": true,
+      "why_not": null
+     }
+    ],
+    "sources": [
+     {
+      "kind": "strategy_plan",
+      "record_id": 4,
+      "label": "Plan for Oman 2027",
+      "href": "/strategy/plans/4?entity=7",
+      "legal_entity_id": 7
+     }
+    ],
+    "legal": null,
+    "attachments": [],
+    "asked_about": null,
+    "answered_by": {
+     "agent": "strategy_officer",
+     "label": "Strategy adviser",
+     "label_ar": "مستشار الاستراتيجية",
+     "task": null,
+     "why": null,
+     "why_ar": null
+    },
+    "tool_calls": 2,
+    "model": null,
+    "created_at": "2026-12-22T08:40:00+03:00"
+   }
+  ]
+ },
+ "meta": {
+  "withheld": 0
+ }
+}

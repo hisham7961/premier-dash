@@ -409,6 +409,7 @@ return [
         'too_little' => 'Too little is known to work it out.',
     ],
     'turns' => [
+        'left' => 'The time ran out before every plan was looked at.',
         'read' => 'Results read: :count.',
         'unknown' => 'Results that could not be read: :count.',
         'failed' => 'Plans that could not be looked at: :count.',

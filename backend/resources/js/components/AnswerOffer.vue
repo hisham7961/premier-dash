@@ -1,14 +1,15 @@
 <script setup>
 /*
- * What an answer offers to make: a file, or the first draft of a contract. Nothing is made until the
- * reader presses, and then it is their own request, checked like any other. A file is kept in their
- * export history, and a draft opens on its page.
+ * What an answer offers to make: a file, the first draft of a contract, or a draft in the strategic
+ * center. Nothing is made until the reader presses, and then it is their own request, checked like any
+ * other. A file is kept in their export history, and a draft opens on its page.
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import RefusalNote from './legal/RefusalNote.vue';
 import UiButton from './UiButton.vue';
 import { contractTexts, exportsApi, legalWorkspace as api } from '../api/endpoints.js';
+import { strategy } from '../api/strategy.js';
 import { formatDate } from '../lib/format.js';
 import { isolateFigures } from './figureText.js';
 import { said } from '../lib/legalDuty.js';
@@ -26,10 +27,13 @@ const router = useRouter();
 const { busy, refusals, run } = useAct();
 const made = ref(false);
 
-/** The two things that are made this way, and whose they are. Any other address is not called. */
-const address = computed(() => /^\/legal\/entities\/(\d+)\/(advisor-packs|contract-texts)$/.exec(props.offer.path ?? ''));
+/** What is made this way, and whose it is. Any other address is not called. */
+const address = computed(() => /^\/legal\/entities\/(\d+)\/(advisor-packs|contract-texts)$/.exec(props.offer.path ?? '')
+    ?? /^\/strategy\/companies\/(\d+)\/(plans|opportunities|decisions)$/.exec(props.offer.path ?? ''));
 const entity = computed(() => address.value?.[1] ?? null);
-const isDraft = computed(() => address.value?.[2] === 'contract-texts');
+/** Where a draft of the strategic center opens once it is made. */
+const opensAt = computed(() => ({ plans: '/strategy/plans', opportunities: '/strategy/pipeline', decisions: '/strategy/decisions' })[address.value?.[2]] ?? null);
+const isDraft = computed(() => address.value?.[2] === 'contract-texts' || opensAt.value !== null);
 const period = computed(() => {
     const { from, to } = props.offer.parameters ?? {};
 
@@ -37,6 +41,12 @@ const period = computed(() => {
 });
 
 const begin = () => run(async () => {
+    if (opensAt.value !== null) {
+        const { data } = await strategy.draft(entity.value, address.value[2], props.offer.parameters);
+        router.push(`${opensAt.value}/${data.id}?entity=${entity.value}`);
+
+        return;
+    }
     const { data } = await contractTexts.begin(entity.value, props.offer.parameters);
     router.push({ name: 'legal.contractText', params: { text: data.id }, query: { entity: data.legal_entity_id } });
 });
@@ -66,7 +76,7 @@ async function make() {
     </ul>
     <p v-if="!offer.can_make" class="offer__line">{{ said(offer.why_not, locale) }}</p>
     <div v-else class="offer__act">
-      <UiButton size="sm" variant="secondary" :loading="busy" @click="isDraft ? begin() : make()">{{ t(isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
+      <UiButton size="sm" variant="secondary" :loading="busy" @click="isDraft ? begin() : make()">{{ t(opensAt ? 'assistant.offer.draft' : isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
       <span v-if="made" role="status">{{ t('assistant.offer.made') }}</span>
     </div>
     <RefusalNote :reasons="refusals" />
@@ -87,7 +97,7 @@ async function make() {
 .offer__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; }
 .offer__name { font-size: 16px; font-weight: 600; }
 .offer__line { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; }
-.offer__holds { display: grid; gap: 2px; margin: 0; padding-inline-start: 1.25rem; }
+.offer__holds { display: grid; gap: 2px; margin: 0; padding-inline-start: 1.25rem; list-style: disc; }
 .offer__act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .quiet { color: var(--text-muted); }
 </style>

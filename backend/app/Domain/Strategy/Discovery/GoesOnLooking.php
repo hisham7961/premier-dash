@@ -46,7 +46,7 @@ final readonly class GoesOnLooking implements TakesATurn
                 continue;
             }
 
-            in_array($this->runs->carryOn($run, $who, $turn->until)->state, StrategyResearchRun::OPEN, true) ? $left++ : $ended++;
+            in_array($this->runs->carryOn($run, $who, $turn)->state, StrategyResearchRun::OPEN, true) ? $left++ : $ended++;
         }
 
         return new TurnTold(match (true) {

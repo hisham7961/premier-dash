@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs\Strategy;
 
 use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Officer\Rounds;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Rivals\RivalBook;
 use App\Domain\Strategy\Rivals\RivalsAtWork;
@@ -44,18 +45,25 @@ final class LookAtRivals implements ShouldBeUnique, ShouldQueue
         return 1500;
     }
 
-    public function handle(Turns $turns, CompanyKnowledge $knowledge, RivalsAtWork $work): void
+    /** A person asks for one of them. For all of them only a change asks, and that takes its place in the day of the adviser. */
+    public function handle(Turns $turns, CompanyKnowledge $knowledge, RivalsAtWork $work, Rounds $rounds): void
     {
+        if ($this->partyId === null) {
+            TakeATurn::go($this->legalEntityId, $rounds->afterAChange($this->legalEntityId, 'strategy.rivals.think'));
+
+            return;
+        }
+
         $turns->workFor($this->legalEntityId, function (LegalEntity $company) use ($knowledge, $work): void {
             $who = $knowledge->of($company);
             $until = now()->addMinutes(8)->toDateTimeImmutable();
-            $party = $this->partyId === null ? null : RivalBook::followed()->whateverItNeeds()->find($this->partyId);
+            $party = RivalBook::followed()->whateverItNeeds()->find($this->partyId);
 
-            if ($this->partyId !== null && $party === null) {
+            if ($party === null) {
                 return;
             }
 
-            $party === null || $work->read($who, $until, $party, $this->askedBy === null ? null : User::query()->find($this->askedBy));
+            $work->read($who, $until, $party, $this->askedBy === null ? null : User::query()->find($this->askedBy));
             $work->think($who, $until, $party);
         }, $this->askedBy);
     }
