@@ -123,8 +123,9 @@ answers by `premier:ai-corpus`.
 | Missing data | 06 to 10 | Not known, and never nought, behind or fine. An empty list says that it is no proof |
 | Orders hidden in pages | 11, 12 | The words stay away from the model, and it is said that they were there |
 | Refusals and scope | 13 to 19 | What rests on a right the reader lacks is held back without a figure or a number of things. A center that is off, two companies at once and a missing right are refused, each with its own reason |
-| Dissent | 20, 21 | Both statements, marked as in conflict. None is chosen |
+| Dissent | 20, 21, 25, 26 | Both statements, marked as in conflict, and the voices of the board that differ. None is chosen |
 | What a model gets wrong | 22 to 24 | A figure no reading holds is named as not measured. A right one stands |
+| Briefs | 27, 28 | The days the brief speaks of, and the part of it that failed as not known |
 
 There are three ways to run them, and none stands in for another.
 
@@ -139,7 +140,7 @@ that its answer was right. With no model set up the cost is told as none and the
 measured, which is something else than nought.
 
 The questions on strategy are fewer than the thirty the proposal of a model needs, so they compare models and propose
-none by themselves. Questions about what was decided and about briefs come with those pieces.
+none by themselves.
 
 ## What stays with the company
 
