@@ -67,6 +67,37 @@ final class WhatPlansTellTest extends TestCase
     }
 
     #[Test]
+    public function what_a_reader_lacks_for_the_score_is_told_by_its_name_and_so_is_each_part(): void
+    {
+        $told = $this->say('GET', 'strategic-health', by: $this->decider)->assertOk()->assertJsonPath('data.names.growth.text', 'Growth')->assertJsonPath('data.names.growth.text_ar', 'النمو');
+        $lacks = array_column($told->json('data.needs'), null, 'key');
+        $this->assertSame(['Open the Legal & Compliance Center', true], [$lacks[P::LEGAL_VIEW]['text'], $lacks[P::LEGAL_VIEW]['text_ar'] !== '']);
+    }
+
+    #[Test]
+    public function a_difference_names_people_themes_and_products_and_not_the_keys_they_are_kept_by(): void
+    {
+        $plan = $this->inForce();
+        $revision = $this->say('POST', "plans/{$plan}/versions")->assertCreated()->json('data.version.revision');
+        $goal = $this->aPlan()['objectives'][0];
+        $this->say('PATCH', "plans/{$plan}/versions/2", ['revision' => $revision, 'offer_keys' => ['offer:cream'], 'themes' => [['key' => 'home', 'name' => 'Stay at home']], 'objectives' => [[...$goal, 'theme_key' => 'home', 'person_id' => (int) $this->decider->id]]])->assertOk()->assertJsonPath('data.version.offers.0.text', 'Rose cream');
+        $changes = array_column($this->say('GET', "plans/{$plan}/difference?to=2")->assertOk()->json('data.changes'), 'fields', 'part');
+        $fields = array_column($changes['objectives'], null, 'field');
+
+        $this->assertSame([['Growth', 'Stay at home'], [$this->insider->name, $this->decider->name]], [[$fields['theme_key']['was'], $fields['theme_key']['now']], [$fields['person_id']['was'], $fields['person_id']['now']]]);
+        $this->assertSame([[], 'Rose cream'], [$changes['frame'][0]['was'], $changes['frame'][0]['now'][0]['text']]);
+    }
+
+    #[Test]
+    public function evidence_can_be_chosen_before_it_belongs_to_anything(): void
+    {
+        $id = $this->say('POST', 'analyses', ['kind' => 'swot', 'name' => 'Invented analysis'])->json('data.id');
+        $this->say('POST', "analyses/{$id}/items", ['place' => 'strength', 'text' => 'Customers come back', 'language' => 'en'])->assertCreated();
+        $this->say('GET', 'plan-evidence?words=come+back')->assertOk()->assertJsonPath('data.0.quote', 'Customers come back')->assertJsonPath('data.0.role', null)->assertJsonPath('meta.total', 1);
+        $this->say('GET', 'plan-evidence?words=nothing+like+it')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    #[Test]
     public function the_surfaces_of_the_center_say_what_stands_waits_and_happened(): void
     {
         $this->assertSame([['plans.health', 'unknown'], ['plans.goals', 'unknown']], $this->cards());

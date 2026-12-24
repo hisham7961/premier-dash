@@ -12,6 +12,7 @@ use App\Models\StrategyKeyResult;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanVersion;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 
 /**
  * One way beside another: what each is after, what it asks for, what its work brings in every case, and what stands
@@ -37,7 +38,7 @@ final readonly class AlternativesCompared
             'id' => (int) $plan->id, 'name' => $plan->name, 'version' => $version->version, 'state' => $version->state, 'starts_on' => $version->starts_on?->toDateString(), 'ends_on' => $version->ends_on?->toDateString(),
             'countries' => $version->countries ?? [], 'budget' => $money ? PlanStanding::budget($version) : null, 'money_is_withheld' => ! $money && PlanStanding::statesMoney($version), 'work_without_a_budget' => $initiatives->whereNull('budget_amount')->count(),
             'goals' => $version->keyResults()->orderBy('position')->get()->map(static fn (StrategyKeyResult $one): array => [
-                'name' => $one->name, 'metric' => $one->metric, 'over' => $one->over, 'unit' => $one->unit, 'currency' => $one->currency, 'target' => $one->target, 'target_on' => $one->target_on->toDateString(),
+                'name' => $one->name, 'metric' => $one->metric, 'over' => $one->over, 'unit' => $one->unit, 'currency' => $one->currency, 'target' => (string) BigDecimal::of($one->target)->strippedOfTrailingZeros(), 'target_on' => $one->target_on->toDateString(),
             ])->all(),
             'work' => $initiatives->map(static fn (StrategyInitiative $one): array => [
                 'name' => $one->name, 'due_on' => $one->due_on?->toDateString(), 'currency' => $one->figures['currency'] ?? null,

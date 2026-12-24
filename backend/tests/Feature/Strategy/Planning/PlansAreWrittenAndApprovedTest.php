@@ -181,6 +181,11 @@ final class PlansAreWrittenAndApprovedTest extends TestCase
         $side = $this->say('GET', "plan-comparison?plans[]={$first}&plans[]=".$this->begun(['name' => 'Another way', 'instead_of' => $first]))->assertOk();
         $this->assertSame('600.000', $side->json('data.plans.0.work.0.cases.base.figures.net_cash.value'));
         $this->say('GET', "plans/{$first}/roadmap")->assertOk()->assertJsonPath('data.lines.0.project.months', 4);
+        // The months one by one are many times the rest of a plan, so they are not told with it, and beside the days only the cases are.
+        $told = $this->say('GET', 'plans/'.$side->json('data.plans.0.id'))->assertOk()->assertJsonMissingPath('data.version.initiatives.0.figures.cases.base.months');
+        $this->assertNotEmpty($told->json('data.version.initiatives.0.figures.sensitivity'));
+        $this->say('GET', 'plans/'.$side->json('data.plans.0.id').'/roadmap')->assertOk()->assertJsonPath('data.lines.0.figures.cases.base.figures.net_cash.value', '600.000')
+            ->assertJsonMissingPath('data.lines.0.figures.sensitivity');
         $this->say('POST', 'plans', $this->aPlan(['initiatives' => [[...$work[0], 'project' => [...$project, 'months' => 0]]]]))->assertStatus(422)->assertJsonPath('errors_ar', static fn (array $told): bool => $told !== []);
     }
 

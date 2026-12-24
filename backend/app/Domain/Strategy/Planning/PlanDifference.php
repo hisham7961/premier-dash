@@ -28,8 +28,9 @@ final class PlanDifference
     public static function between(Knowledge $who, StrategyPlanVersion $was, StrategyPlanVersion $now, User $reader): array
     {
         [$before, $after] = [self::told($was, $reader), self::told($now, $reader)];
+        $name = self::namer($who, $before, $after);
         $changes = [];
-        $frame = self::fields($before['frame'], $after['frame']);
+        $frame = array_map($name, self::fields($before['frame'], $after['frame']));
 
         if ($frame !== []) {
             $changes[] = ['part' => 'frame', 'key' => null, 'name' => null, 'how' => 'changed', 'fields' => $frame, 'is_material' => self::weighs($frame)];
@@ -38,7 +39,7 @@ final class PlanDifference
         foreach (['themes', 'objectives', 'key_results', 'initiatives', 'assumptions', 'risks'] as $part) {
             foreach ($before[$part] + $after[$part] as $key => $line) {
                 [$old, $new] = [$before[$part][$key] ?? null, $after[$part][$key] ?? null];
-                $fields = self::fields($old ?? [], $new ?? []);
+                $fields = array_map($name, self::fields($old ?? [], $new ?? []));
 
                 if ($fields !== []) {
                     $how = $old === null ? 'added' : ($new === null ? 'removed' : 'changed');
@@ -55,6 +56,29 @@ final class PlanDifference
             'is_material' => array_any($changes, static fn (array $one): bool => $one['is_material']),
             'withheld' => ! PlanApproval::isShownWhole($was, $reader) || ! PlanApproval::isShownWhole($now, $reader),
         ];
+    }
+
+    /**
+     * A person, a theme or a figure is told by its name. The key it is kept by is nothing to read.
+     *
+     * @param  array<string, array<int|string, mixed>>  $before
+     * @param  array<string, array<int|string, mixed>>  $after
+     * @return \Closure(array{field: string, was: mixed, now: mixed}): array{field: string, was: mixed, now: mixed}
+     */
+    private static function namer(Knowledge $who, array $before, array $after): \Closure
+    {
+        $people = User::query()->withTrashed()->pluck('name', 'id')->all();
+        $of = static fn (string $part): array => array_map(static fn (array $one): string => (string) $one['name'], $after[$part] + $before[$part]);
+        $named = static fn (array $names, mixed $keys): mixed => is_array($keys) ? array_map(static fn (string $key): string => $names[$key] ?? $key, $keys) : ($keys === null ? null : $names[$keys] ?? $keys);
+        $lists = ['owner_id' => $people, 'person_id' => $people, 'theme_key' => $of('themes'), 'objective_keys' => $of('objectives'), 'waits_for' => $of('initiatives')];
+        $tell = static fn (string $field, mixed $value): mixed => match (true) {
+            isset($lists[$field]) => $named($lists[$field], $value),
+            in_array($field, ['offer_keys', 'segment_keys'], true) => NamedInProfile::of($who, $value),
+            $field === 'metric' && is_string($value) => MeasuredBy::said($value),
+            default => $value,
+        };
+
+        return static fn (array $one): array => ['field' => $one['field'], 'was' => $tell($one['field'], $one['was']), 'now' => $tell($one['field'], $one['now'])];
     }
 
     /** @return array<string, array<int|string, mixed>> */

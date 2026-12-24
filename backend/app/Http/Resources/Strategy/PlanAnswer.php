@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Goals\GoalProgress;
 use App\Domain\Strategy\Planning\GoalsMeasured;
 use App\Domain\Strategy\Planning\MeasuredBy;
+use App\Domain\Strategy\Planning\NamedInProfile;
 use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Planning\PlanApproval;
 use App\Domain\Strategy\Planning\PlanFromQuestion;
@@ -79,6 +80,7 @@ final readonly class PlanAnswer
             'version' => $version->version, 'state' => self::coded('version_states', $version->state), 'origin' => self::coded('origins', $version->origin), 'written_on' => $version->writtenOn?->version,
             'revision' => $version->revision, ...$version->only(['name', 'language', 'summary', 'because', 'trade_off']),
             'starts_on' => self::day($version->starts_on), 'ends_on' => self::day($version->ends_on), 'owner' => self::person($version->owner), 'countries' => $version->countries ?? [], 'segment_keys' => $version->segment_keys ?? [], 'offer_keys' => $version->offer_keys ?? [],
+            'segments' => NamedInProfile::of($who, $version->segment_keys), 'offers' => NamedInProfile::of($who, $version->offer_keys),
             'themes' => $version->themes,
             'assumptions' => array_map(self::assumption(...), Needed::for($version->assumptions, $reader, $company)), 'risks' => $version->risks,
             'objectives' => $version->objectives()->with('person')->orderBy('position')->get()->map(static fn (StrategyObjective $one): array => [
@@ -139,7 +141,7 @@ final readonly class PlanAnswer
 
         return [
             'lines' => array_map(static function (array $one) use ($initiatives, $steps, $today, $money): array {
-                $its = self::initiative($initiatives[$one['key']], $money);
+                $its = self::initiative($initiatives[$one['key']], $money, isLine: true);
                 $its['milestones'] = array_map(static function (array $stone) use ($one, $steps, $today): array {
                     $step = $steps[$one['key'].'/'.$stone['key']] ?? null;
 
@@ -183,15 +185,33 @@ final readonly class PlanAnswer
     }
 
     /** @return array<string, mixed> what it costs and brings in only for whoever may read amounts of the center */
-    private static function initiative(StrategyInitiative $one, bool $money): array
+    private static function initiative(StrategyInitiative $one, bool $money, bool $isLine = false): array
     {
         return [
             ...$one->only(['key', 'name', 'what', 'theme_key', 'objective_keys', 'country', 'means', 'waits_for', 'milestones']), 'person' => self::person($one->person),
             'starts_on' => self::day($one->starts_on), 'due_on' => self::day($one->due_on),
             'money_is_withheld' => ! $money && ($one->budget_amount !== null || $one->project !== null),
             'budget' => ! $money || $one->budget_amount === null ? null : ['amount' => self::number($one->budget_amount), 'currency' => $one->budget_currency, 'basis' => self::coded('basis', $one->budget_basis), 'source' => $one->budget_source],
-            'budget_id' => $one->budget_id === null ? null : (int) $one->budget_id, 'project' => $money ? $one->project : null, 'figures' => $money ? $one->figures : null, 'engine_version' => $one->engine_version,
+            'budget_id' => $one->budget_id === null ? null : (int) $one->budget_id, 'project' => $money ? $one->project : null, 'figures' => $money ? self::worked($one->figures, $isLine) : null, 'engine_version' => $one->engine_version,
         ];
+    }
+
+    /**
+     * What the engine worked out, without the months one by one: they are many times the rest of a plan. Beside
+     * its days a piece of work tells its cases and not what each lever would change.
+     *
+     * @param  array<string, mixed>|null  $figures
+     * @return array<string, mixed>|null
+     */
+    private static function worked(?array $figures, bool $isLine): ?array
+    {
+        if ($figures === null) {
+            return null;
+        }
+
+        $figures['cases'] = array_map(static fn (?array $case): ?array => $case === null ? null : array_diff_key($case, ['months' => 1]), $figures['cases'] ?? []);
+
+        return $isLine ? array_diff_key($figures, ['sensitivity' => 1]) : $figures;
     }
 
     /** @return array<string, mixed> */
