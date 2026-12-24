@@ -39,7 +39,7 @@ final readonly class SearchShown
             'asked_at' => $search->asked_at->toIso8601String(),
             'ended_at' => $search->ended_at?->toIso8601String(),
             // Null where it was made for a company, whose own ledger has it.
-            'cost_usd' => $search->cost_usd === null ? null : (float) $search->cost_usd,
+            'cost_usd' => $search->cost_usd === null ? null : (string) $search->cost_usd,
             'found' => $search->finds->count(),
             'waiting' => $search->finds->where('state', LegalSourceFind::PROPOSED)->count(),
             'not_kept' => array_map(static fn (string $why, int $count): array => ['code' => $why, 'count' => $count, ...self::say('left_out.'.$why)], array_keys($leftOut), $leftOut),

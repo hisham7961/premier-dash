@@ -94,4 +94,10 @@ final readonly class ObservedSources
             return $row?->review_state === $state ? $act($row) : [null, ['not_observed']];
         });
     }
+
+    /** How many wait for somebody to look at them. */
+    public function count(): int
+    {
+        return LegalSource::query()->where('review_state', LegalSource::OBSERVED)->count();
+    }
 }

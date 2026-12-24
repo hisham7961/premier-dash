@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Packs\Research;
 
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Legal\Monitoring\TextComparison;
 use App\Domain\Legal\Packs\PackComparison;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleWords;
+use App\Domain\Support\Reading\TextComparison;
 use App\Models\CountryPack;
 use App\Models\LegalRule;
 use App\Models\LegalRuleResearchProposal;

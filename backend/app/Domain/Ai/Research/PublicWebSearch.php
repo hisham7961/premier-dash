@@ -46,7 +46,9 @@ final class PublicWebSearch implements FindsPages
     private const TOKENS_BACK = 1_500;
 
     /** Read, written and searched where the law of a place is looked for: the pages are long, and several bodies publish. */
-    private const FOR_OFFICIAL = [40_000, 3_000, 5];
+    private const FOR_OFFICIAL = [40_000, 3_000, self::SEARCHES_FOR_OFFICIAL];
+
+    public const SEARCHES_FOR_OFFICIAL = 5;
 
     private const MOST_LINES = 40;
 

@@ -335,6 +335,8 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_risks.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // What a model was asked about one country's law, and which of its texts it was shown.
+            'legal_discoveries.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_host_rules.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_rule_research_runs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // What the web was searched for about one country's law, and what somebody made of the finds.

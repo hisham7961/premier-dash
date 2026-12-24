@@ -15395,6 +15395,23 @@ export default {
                         asked: 'A model asked to draft the rules of a place',
                         ended: 'Drafting of rules by a model ended',
                     },
+                    host_rule: {
+                        listed: 'Site named for the law',
+                        removed: 'Site no longer named for the law',
+                    },
+                    law_discovery: {
+                        asked: 'Walk through the public bodies of a place asked for',
+                        ended: 'Walk through the public bodies of a place ended',
+                    },
+                    law_research: {
+                        limits_set: 'Limits of the search for law set',
+                        preferences_changed: 'What a company wants looked for changed',
+                    },
+                    observed_source: {
+                        taken_up: 'Page found by itself taken up as a source',
+                        set_aside: 'Page found by itself set aside',
+                        put_back: 'Page found by itself put back',
+                    },
                     source_search: {
                         asked: 'Search for where a law is published asked for',
                         ended: 'Search for where a law is published ended',

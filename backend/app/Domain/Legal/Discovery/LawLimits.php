@@ -18,16 +18,32 @@ final readonly class LawLimits
 {
     public const SETTING = 'legal.research.limits';
 
+    public const PAGES_A_DAY = 400;
+
+    public const MEGABYTES_A_DAY = 300;
+
+    public const RENDERS_A_DAY = 40;
+
+    public const SEARCHES_A_DAY = 30;
+
+    public const PAGES_A_WALK = 40;
+
+    public const DAYS_BETWEEN_WALKS = 7;
+
+    public const PLACES_A_DAY = 5;
+
+    public const DAYS_BETWEEN_LOOKS = 3;
+
     /** What a person may set, with what holds until somebody does and the most that can be set. */
     public const SHIPPED = [
-        'pages_a_day' => ['usual' => 400, 'most' => 5_000],
-        'megabytes_a_day' => ['usual' => 300, 'most' => 5_000],
-        'renders_a_day' => ['usual' => 40, 'most' => 500],
-        'searches_a_day' => ['usual' => 30, 'most' => 300],
-        'pages_a_walk' => ['usual' => 40, 'most' => 200],
-        'days_between_walks' => ['usual' => 7, 'most' => 90],
-        'places_a_day' => ['usual' => 5, 'most' => 50],
-        'days_between_looks' => ['usual' => 3, 'most' => 60],
+        'pages_a_day' => ['usual' => self::PAGES_A_DAY, 'most' => 5_000],
+        'megabytes_a_day' => ['usual' => self::MEGABYTES_A_DAY, 'most' => 5_000],
+        'renders_a_day' => ['usual' => self::RENDERS_A_DAY, 'most' => 500],
+        'searches_a_day' => ['usual' => self::SEARCHES_A_DAY, 'most' => 300],
+        'pages_a_walk' => ['usual' => self::PAGES_A_WALK, 'most' => 200],
+        'days_between_walks' => ['usual' => self::DAYS_BETWEEN_WALKS, 'most' => 90],
+        'places_a_day' => ['usual' => self::PLACES_A_DAY, 'most' => 50],
+        'days_between_looks' => ['usual' => self::DAYS_BETWEEN_LOOKS, 'most' => 60],
     ];
 
     /** @param  array<string, int>  $limits */
