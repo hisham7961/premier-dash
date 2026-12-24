@@ -53,7 +53,7 @@ final class BrandScoreTest extends TestCase
         $this->unattended($this->ours, function (): void {
             foreach ([['https://reviews.example.test/a', '4.5', 30], ['https://reviews.example.test/b', '3', 10]] as [$address, $rating, $count]) {
                 StrategyMention::query()->create(['legal_entity_id' => $this->ours->id, 'address' => $address, 'address_digest' => hash('sha256', $address), 'host' => 'reviews.example.test', 'kind' => 'review', 'nature' => 'fact', 'strength' => 'strong',
-                    'signs' => [], 'named' => ['brands.rosalie'], 'concerns' => [], 'rating' => $rating, 'rating_of' => '5', 'rating_count' => $count, 'first_seen_on' => '2027-06-14', 'last_seen_on' => '2027-06-14', 'found_by' => 'person', 'state' => 'open']);
+                    'signs' => [], 'named' => ['brand:1'], 'concerns' => [], 'rating' => $rating, 'rating_of' => '5', 'rating_count' => $count, 'first_seen_on' => '2027-06-14', 'last_seen_on' => '2027-06-14', 'found_by' => 'person', 'state' => 'open']);
             }
             app(BrandScore::class)->keep(app(CompanyKnowledge::class)->of($this->ours));
         });
@@ -78,8 +78,8 @@ final class BrandScoreTest extends TestCase
         $this->assertSame('strategy_core.score.not_compared.only_one', $told['trend']['why_not_compared']['key']);
         // Of one brand it is worked out for whoever asks and not kept.
         $before = $this->unattended($this->ours, static fn (): int => StrategyScore::query()->count());
-        $this->say('GET', 'score?brand=brands.rosalie')->assertOk()->assertJsonPath('data.brand', 'brands.rosalie')->assertJsonPath('data.trend', null);
+        $this->say('GET', 'score?brand=brand:1')->assertOk()->assertJsonPath('data.brand', 'brand:1')->assertJsonPath('data.trend', null);
         $this->assertSame($before, $this->unattended($this->ours, static fn (): int => StrategyScore::query()->count()));
-        $this->say('GET', 'score?brand=brands.nobody')->assertNotFound();
+        $this->say('GET', 'score?brand=brand:99')->assertNotFound();
     }
 }

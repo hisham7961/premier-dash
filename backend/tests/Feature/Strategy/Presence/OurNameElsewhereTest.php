@@ -98,7 +98,7 @@ final class OurNameElsewhereTest extends TestCase
     public function only_names_that_were_marked_public_are_searched_for_and_a_page_somebody_read_is_heard_of(): void
     {
         $this->web(['paper.example.test/soap' => ['body' => $this->page('Soap of the week', words: 'We tried Rosalie for a month.')]]);
-        $this->present($this->ours, [Section::BRANDS => [$this->states('brands.rosalie', ['name' => 'Rosalie', 'role' => 'own_label'])], Section::IDENTITY => []]);
+        $this->present($this->ours, [Section::BRANDS => [$this->states('brand:1', ['name' => 'Rosalie', 'role' => 'own_label'])], Section::IDENTITY => []]);
         $look = fn (): array => $this->unattended($this->ours, fn (): array => app(PresenceAtWork::class)->lookForMentions(app(CompanyKnowledge::class)->of($this->ours), '2027-W24', now()->addMinute()->toDateTimeImmutable()));
         $this->assertSame(['strategy_presence.turn.no_public_name'], array_map(static fn ($one): string => $one->key, $look()['could_not']));
 

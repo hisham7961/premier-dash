@@ -18,6 +18,7 @@ use Illuminate\Testing\TestResponse;
 /** A company with a shop, a video channel and an account behind a login, all of them invented. */
 trait PresenceWorld
 {
+    use StandsBehindAProfile;
     use StrategyWorld;
 
     private const SHOP = 'https://rosalie.example.test/';
@@ -30,13 +31,13 @@ trait PresenceWorld
     private function present(LegalEntity $company, array $with = []): Knowledge
     {
         return $this->unattended($company, function () use ($company, $with): Knowledge {
-            StrategyProfileVersion::make($company, [
+            StrategyProfileVersion::make($company, $this->standBehind($company, [
                 Section::ACTIVITIES => [$this->states('activities.care', 'Personal care')],
-                Section::BRANDS => [$this->states('brands.rosalie', ['id' => 1, 'name' => 'Rosalie', 'name_ar' => 'روزالي', 'role' => 'own_label'], isPublic: true)],
+                Section::BRANDS => [$this->states('brand:1', ['id' => 1, 'name' => 'Rosalie', 'name_ar' => 'روزالي', 'role' => 'own_label'], isPublic: true)],
                 Section::OFFERS => [
-                    $this->states('offers.shampoo', ['name' => 'Rose shampoo 250 ml', 'name_ar' => 'شامبو الورد 250 مل', 'kind' => 'product', 'brand_id' => 1, 'gtin' => '6291041500213', 'features' => ['no added colour'],
+                    $this->states('offer:1', ['name' => 'Rose shampoo 250 ml', 'name_ar' => 'شامبو الورد 250 مل', 'kind' => 'product', 'brand_id' => 1, 'gtin' => '6291041500213', 'features' => ['no added colour'],
                         'published' => [['price' => '2.500', 'currency' => 'KWD', 'country' => 'KW', 'on' => '2027-05-01']]]),
-                    $this->states('offers.soap', ['name' => 'Lily soap 100 g', 'name_ar' => 'صابون الزنبق 100 غ', 'kind' => 'product', 'brand_id' => 1, 'gtin' => '4006381333931',
+                    $this->states('offer:2', ['name' => 'Lily soap 100 g', 'name_ar' => 'صابون الزنبق 100 غ', 'kind' => 'product', 'brand_id' => 1, 'gtin' => '4006381333931',
                         'published' => [['price' => '1.250', 'currency' => 'KWD', 'country' => 'KW', 'on' => '2027-05-01']]]),
                 ],
                 Section::MARKETS => [$this->states('markets.kw', ['country' => 'KW', 'state' => 'current'], market: 'KW')],
@@ -46,7 +47,7 @@ trait PresenceWorld
                     $this->states('assets.pictures', ['id' => 3, 'kind' => 'instagram', 'address' => 'https://www.instagram.com/rosalie.invented/', 'name' => 'Our pictures', 'brand_id' => 1]),
                 ],
                 ...$with,
-            ], $this->owner);
+            ], $this->owner), $this->owner);
 
             return app(CompanyKnowledge::class)->of($company);
         });

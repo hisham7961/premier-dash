@@ -55,7 +55,7 @@ final class ChannelsTest extends TestCase
         $this->assertSame([null, 0], [$likes['middle'], $likes['shown_on']]);
         $this->assertContains('reach', array_column($told['not_known'], 'metric'));
         $posts = $this->say('GET', "channels/{$films->id}/posts")->assertOk()->assertJsonCount(4, 'data')->json('data');
-        $this->assertSame(['offers.shampoo'], $posts[0]['offers']);
+        $this->assertSame(['offer:1'], $posts[0]['offers']);
         $this->assertSame([], $posts[2]['figures']);
 
         $pictures = $this->placeOf('instagram');
