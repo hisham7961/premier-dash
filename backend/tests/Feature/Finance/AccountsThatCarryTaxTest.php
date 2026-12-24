@@ -9,11 +9,13 @@ use App\Domain\Business\AccountRoles;
 use App\Domain\Business\AccountsThatCarryTax;
 use App\Domain\Business\LedgerDisclosure;
 use App\Domain\Sync\PostSyncPasses;
+use App\Domain\Sync\SyncRunner;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RecordingProvider;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
 
@@ -127,6 +129,28 @@ final class AccountsThatCarryTaxTest extends TestCase
         self::assertSame(0, AccountsThatCarryTax::arrived($this->connection->id, [4, 5]));
         self::assertTrue($this->marks()['1500']);
         self::assertSame(['machine', 'tax charged', 'tax in the rent', 'tax settled'], $this->shown([P::FINANCE_VIEW_TAX_JOURNALS]));
+    }
+
+    #[Test]
+    public function a_reading_of_taxes_leaves_no_moment_in_which_their_account_says_it_carries_none(): void
+    {
+        $this->look();
+        $this->line(7, '1500', 'duty on the machine');
+        DB::table('taxes')->insert([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 12, 'company_id' => $this->first->id, 'name' => 'Duty', 'amount' => '5', 'amount_type' => 'percent',
+            'type_tax_use' => 'sale', 'created_at' => now(), 'updated_at' => now(), 'synced_at' => now(),
+        ]);
+
+        // Only the step that reads the taxes, and none of the passes that come after all steps.
+        $job = (new SyncRunner($this->connection, new RecordingProvider(pages: [[[
+            'id' => 7, 'move_id' => [9501, 'INV/1'], 'tax_line_id' => [12, 'Duty'], 'name' => 'Duty', 'balance' => -10, 'amount_currency' => -10, 'currency_id' => false,
+            'write_date' => '2026-06-10 10:00:00',
+        ]]])))->run('invoice_taxes', 'incremental');
+
+        self::assertSame(['succeeded', 1], [$job->status, DB::table('invoice_taxes')->where('odoo_id', 7)->count()]);
+        self::assertTrue($this->marks()['1500']);
+        self::assertSame(['rent'], $this->shown([P::FINANCE_VIEW_EXPENSES]));
+        self::assertSame(['duty on the machine', 'machine', 'tax charged', 'tax in the rent', 'tax settled'], $this->shown([P::FINANCE_VIEW_TAX_JOURNALS]));
     }
 
     /** Every database of Odoo counts from one, so the same number is another record in another account. */
