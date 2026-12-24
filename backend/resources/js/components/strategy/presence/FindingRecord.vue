@@ -5,6 +5,7 @@ import CenterRegion from '../CenterRegion.vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
 import DecisionBar from '../DecisionBar.vue';
 import EvidenceList from '../EvidenceList.vue';
+import FormerAnswers from '../FormerAnswers.vue';
 import FactList from '../../legal/FactList.vue';
 import LawLink from '../LawLink.vue';
 import OpenedRecord from '../know/OpenedRecord.vue';
@@ -55,6 +56,7 @@ const act = (decision, { reason }) => center.post(`/presence/findings/${props.id
       </div>
       <p v-if="one.decided_by && one.state.value === 'set_aside'" class="said">{{ t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: day(one.decided_at) }) }}</p>
       <p v-if="one.because" class="said"><bdi>{{ one.because }}</bdi></p>
+      <FormerAnswers :answers="one.answered_before" />
       <ConfidenceNote :confidence="one.confidence" />
       <DecisionBar :acts="acts" :act="act" @done="finding.load()" />
       <FactList :facts="facts" />

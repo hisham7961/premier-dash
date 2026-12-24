@@ -88,7 +88,7 @@ final readonly class Findings
         }
 
         $kept->update([...$row, ...$isAnother ? ['law_link' => null] : [], ...$isBack ? [
-            'state' => StrategyPresenceFinding::OPEN, 'cleared_on' => null, 'first_seen_on' => $row['last_seen_on'], 'because' => null, 'decided_by' => null, 'decided_at' => null,
+            ...$kept->askedAgain(StrategyPresenceFinding::SET_ASIDE), 'state' => StrategyPresenceFinding::OPEN, 'cleared_on' => null, 'first_seen_on' => $row['last_seen_on'],
         ] : []]);
 
         return $isBack;
@@ -101,7 +101,8 @@ final readonly class Findings
 
     public function openAgain(StrategyPresenceFinding $finding, User $by): void
     {
-        $this->decide($finding, ['state' => StrategyPresenceFinding::OPEN, 'because' => null, 'cleared_on' => null], $by, 'opened_again');
+        $finding->update([...$finding->askedAgain(StrategyPresenceFinding::SET_ASIDE), 'state' => StrategyPresenceFinding::OPEN, 'cleared_on' => null]);
+        $this->audit->log('strategy.presence_finding.opened_again', $finding, context: ['legal_entity_id' => (int) $finding->legal_entity_id, 'kind' => $finding->kind], actor: $by);
     }
 
     /** Where the compliance center took the question up. A question that has no such link was asked by nobody yet. */

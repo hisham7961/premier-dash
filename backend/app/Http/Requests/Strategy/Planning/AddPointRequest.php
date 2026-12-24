@@ -8,6 +8,7 @@ use App\Domain\Intelligence\Feasibility\AmountBasis;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Strategy\Planning\AnalysisDesk;
 use App\Http\Requests\Strategy\CurrencyInUse;
+use App\Http\Requests\Strategy\PublicPage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,7 @@ final class AddPointRequest extends FormRequest
             'instead_of' => ['nullable', 'integer', 'min:1'],
             'evidence_ids' => ['sometimes', 'array', 'max:10'], 'evidence_ids.*' => ['integer', 'min:1'],
             'source_name' => ['nullable', 'string', 'max:200'],
-            'address' => ['nullable', 'string', 'max:500', 'url:https'],
+            'address' => ['nullable', 'string', 'max:500', new PublicPage],
             'says' => ['sometimes', 'array:'.implode(',', self::NUMBERS)],
             'says.basis' => ['nullable', Rule::in([AnalysisDesk::PUBLISHED, AnalysisDesk::PROXY, ...AmountBasis::ALL])],
             'says.definition' => ['nullable', 'string', 'max:500'], 'says.stands_for' => ['nullable', 'string', 'max:500'], 'says.quote' => ['nullable', 'string', 'max:500'], 'says.year' => ['nullable', 'integer', 'between:1990,2100'],

@@ -8,6 +8,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\StateInTheBooks;
+use App\Domain\Legal\Discovery\TellsOfTheLaw;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Packs\RuleCases;
@@ -72,6 +73,7 @@ final class LegalRuleRegistry
     public function __construct(
         private readonly ApprovalGate $approvals,
         private readonly RuleCases $cases,
+        private readonly TellsOfTheLaw $outside,
     ) {}
 
     // ------------------------------------------------------------------ rules
@@ -937,6 +939,8 @@ final class LegalRuleRegistry
                 'approval_id' => $consumed->id,
                 'activated_at' => now(),
             ])->save();
+            $place = $version->packVersion?->pack?->jurisdiction;
+            $place === null || $this->outside->stands($place);
 
             return [$version->fresh(), []];
         });

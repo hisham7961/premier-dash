@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
 import DecisionBar from '../DecisionBar.vue';
 import EvidenceList from '../EvidenceList.vue';
+import FormerAnswers from '../FormerAnswers.vue';
 import FactList from '../../legal/FactList.vue';
 import PageSection from '../../PageSection.vue';
 import SaidLines from '../SaidLines.vue';
@@ -62,6 +63,7 @@ const facts = computed(() => [
       </section>
     </div>
     <FactList :facts="facts" />
+    <FormerAnswers :answers="gap.answered_before" />
     <PageSection :title="t('strategy.parts.evidence.open')"><EvidenceList :evidence="gap.evidence" /></PageSection>
   </article>
 </template>

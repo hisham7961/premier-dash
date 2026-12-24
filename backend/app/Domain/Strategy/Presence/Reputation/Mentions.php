@@ -56,7 +56,7 @@ final readonly class Mentions
 
             $mention->update([
                 ...$said, 'strategy_party_id' => $mention->strategy_party_id ?? $party?->id, 'last_seen_on' => $today, 'looked_at' => now(),
-                ...$isNew ? ['state' => StrategyMention::OPEN, 'because' => null, 'decided_by' => null, 'decided_at' => null] : [],
+                ...$isNew ? [...$mention->askedAgain($mention->state), 'state' => StrategyMention::OPEN] : [],
                 // The matter of a shop stays its matter at another price. Another question was not asked yet.
                 ...$isOther ? ['law_link' => null] : [],
             ]);
@@ -81,7 +81,8 @@ final readonly class Mentions
     /** What a person made of it. `looked_at` says that it was dealt with, `set_aside` that it is nothing. */
     public function decide(StrategyMention $mention, string $state, ?string $because, User $by): void
     {
-        $mention->update(['state' => $state, 'because' => $because, 'decided_by' => $by->id, 'decided_at' => now()]);
+        $mention->update($state === StrategyMention::OPEN ? [...$mention->askedAgain($mention->state), 'state' => $state]
+            : ['state' => $state, 'because' => $because, 'decided_by' => $by->id, 'decided_at' => now()]);
         $this->audit->log('strategy.mention.'.$state, $mention, context: ['legal_entity_id' => (int) $mention->legal_entity_id, 'issue' => $mention->issue], actor: $by);
     }
 

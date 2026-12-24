@@ -130,6 +130,13 @@ test('advice names its effect as supposed, is taken up by a person, and its draf
     assert.deepEqual(sent(page), [['POST', '/presence/advice/1/state', { state: 'taken' }], ['POST', '/presence/advice/1/task', { assigned_to: '4' }]]);
 });
 
+test('advice that was proposed again says who had answered it before, and nobody as its decider of today', async () => {
+    const text = (await open('presence-advice?advice=1')).text();
+    assert.match(text, /Answered before/);
+    assert.match(text, /Done by \W*Example Person\W* on .*2027/);
+    assert.ok(text.includes('The page was written.') && !text.includes('Proposed by'));
+});
+
 test('advice names a person only for a state that person gave it', async () => {
     const as = async (state) => {
         const one = fixture('presence-advice-one');

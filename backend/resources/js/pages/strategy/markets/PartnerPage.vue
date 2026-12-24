@@ -5,12 +5,12 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import BroughtPapers from '../../../components/strategy/know/BroughtPapers.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import ConfidenceNote from '../../../components/strategy/ConfidenceNote.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
@@ -109,8 +109,8 @@ const settle = (check) => dialog.ask(forms.answerCheck(check, (body) => center.p
 
       <CenterRegion :title="word('checks')" :subtitle="isolateFigures(word('checksNote', { n: count(settled), of: count(one.checks.length) }))">
         <RowList :rows="checks"><template v-if="mayJudge" #acts="{ row }"><UiButton size="sm" variant="ghost" :disabled="!areReady" :aria-label="`${word('settle')}: ${row.name}`" @click="settle(row.check)">{{ word('settle') }}</UiButton></template></RowList>
-        <p v-if="mayJudge" class="note">{{ word('papers') }} <OpenableLink class="way" to="/strategy/knowledge">{{ word('toPapers') }}</OpenableLink></p>
       </CenterRegion>
+      <BroughtPapers v-if="mayJudge" :note="word('papers')" :opens="false" />
 
       <CenterRegion :title="word('contact')" :subtitle="word('contactNote')">
         <dl v-if="one.contact || one.address" class="contact">
@@ -130,7 +130,6 @@ const settle = (check) => dialog.ask(forms.answerCheck(check, (body) => center.p
 .beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .risks { margin-block-start: 12px; }
 .note { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.way { font-weight: 600; color: var(--brand-ink); }
 .contact { display: grid; gap: 12px; margin: 0; }
 .contact div { display: grid; gap: 2px; }
 .contact dt { font-size: 13.5px; color: var(--text-muted); }
