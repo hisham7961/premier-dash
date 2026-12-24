@@ -1390,8 +1390,8 @@
   ]
  },
  "S8.16": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Discovery/QuerySanitiser.php, app/Domain/Strategy/Discovery/AskedWord.php, app/Domain/Business/NamesInTheBooks.php, resources/js/pages/strategy/look/ResearchPage.vue",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Discovery/QuerySanitiser.php, app/Domain/Strategy/Discovery/AskedWord.php, app/Domain/Business/NamesInTheBooks.php, app/Domain/Strategy/Ports/KnowsWhoIsNamed.php, app/Providers/Strategy/NamesOnRecord.php, resources/js/pages/strategy/look/ResearchPage.vue",
   "tests": [
    "what_is_not_public_stops_the_question_and_says_why",
    "what_was_public_when_it_was_planned_and_is_not_any_more_is_kept_back",
@@ -1403,8 +1403,7 @@
    "what_the_company_keeps_to_itself_today_stays_here_before_the_profile_is_approved_again",
    "a_market_that_is_planned_is_not_named_from_a_list_either",
    "an_address_that_was_typed_is_asked_about_again_before_it_is_opened"
-  ],
-  "remaining": "Names of employees and the other sides of contracts in the compliance center are not known to the gate: whoever types such a name sends it."
+  ]
  },
  "S8.17": {
   "state": "tested",
