@@ -122,8 +122,32 @@ test('the page of the day puts what is critical first, and taking it on is asked
     view.close();
 });
 
+test('with nothing critical on the list the page says how the last look ended', async () => {
+    const today = read('office-today');
+    const said = { key: 'x', text: 'Parts that failed in the last look: 2 of 11.', text_ar: 'x' };
+    const view = await open('/strategy/briefing?entity=7', { [`${AT}/today`]: { data: { ...today.data, grave: [], looked: { ...today.data.looked, state: 'failed', said } } } });
+    assert.match(view.text(), /Critical in the last two days[\s\S]*Parts that failed in the last look: .?2.? of .?11[\s\S]*Last looked/);
+    view.close();
+});
+
+test('a brief says how many points of a part it leaves out, and the meeting which books were not read', async () => {
+    const brief = read('office-briefs-one');
+    brief.data.sections[0].more = 5;
+    const view = await open('/strategy/briefings/9?entity=7', { [`${AT}/briefs/9`]: brief });
+    assert.match(view.text(), /.?5.? more points of this part are left out/);
+    view.close();
+
+    const meeting = read('office-meetings-one');
+    const name = (text) => ({ key: 'x', text, text_ar: text });
+    Object.assign(meeting.data.answers.find(({ key }) => key === 'missing').not_known, { lines_with_gaps: [name('Net sales')], sources: [{ source: 'invoices', state: 'failed', last_read: null, name: name('Invoices'), state_said: name('reading fails') }] });
+    const office = await open('/strategy/office?entity=7&meeting=3', { [`${AT}/meetings/3`]: meeting });
+    assert.match(office.text(), /not known in the line of: Net sales[\s\S]*Invoices: reading fails/);
+    office.close();
+});
+
 test('without a brief the page says so and offers to have one written, which is followed until it is there', async () => {
-    const today = { data: { brief: null, grave: [], waiting: { first: [], count: 0, parts_that_could_not_say: 0 } } };
+    const looked = { state: 'never', at: null, failed: 0, silent: 0, said: { key: 'x', text: 'No look has ended yet.', text_ar: 'x' } };
+    const today = { data: { brief: null, grave: [], looked, waiting: { first: [], count: 0, parts_that_could_not_say: 0 } } };
     const written = { data: [read('office-briefs').data[1]], meta: { ...none.meta, asked: 'written' } };
     const view = await open('/strategy/briefing?entity=7', { [`${AT}/today`]: today, [`POST ${AT}/briefs`]: { data: { kind: 'weekly', slot: '2026-12-13' } }, [`${AT}/briefs`]: written });
     await view.click('Have one written');

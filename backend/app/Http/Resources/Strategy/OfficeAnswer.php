@@ -47,19 +47,8 @@ final class OfficeAnswer
         return [
             ...self::brief($read->brief, $marks), ...$read->jsonSerialize(),
             'evidence' => EvidenceAnswer::of($read->evidence), 'later_edition' => $later,
-            'rests_on' => ['profile_version' => $coverage['profile_version'] ?? null, 'sources' => array_map(self::source(...), $coverage['sources'] ?? [])],
+            'rests_on' => ['profile_version' => $coverage['profile_version'] ?? null, 'sources' => array_map(BriefRead::sourceInWords(...), $coverage['sources'] ?? [])],
         ];
-    }
-
-    /**
-     * What it was written from, in the words the guardians have for it.
-     *
-     * @param  array{source: string, state: string, last_read: string|null}  $kept
-     * @return array<string, mixed>
-     */
-    private static function source(array $kept): array
-    {
-        return [...$kept, 'name' => Said::of('strategy_guard.sources.'.$kept['source']), 'state_said' => Said::of('strategy_guard.standing.'.$kept['state'])];
     }
 
     /** @return array<string, mixed> */

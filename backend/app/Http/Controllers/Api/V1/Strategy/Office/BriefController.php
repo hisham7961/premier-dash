@@ -16,6 +16,7 @@ use App\Domain\Strategy\Office\BriefRead;
 use App\Domain\Strategy\Office\BriefReader;
 use App\Domain\Strategy\Office\BriefSettings;
 use App\Domain\Strategy\Office\BriefWork;
+use App\Domain\Strategy\Office\OfficeTold;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\TaskAsk;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
@@ -50,7 +51,7 @@ final class BriefController extends Controller
     {
         [$kind, $slot] = [$request->validated('kind'), $request->validated('slot')];
 
-        $page = StrategyBrief::query()
+        $page = StrategyBrief::query()->select(OfficeTold::OF_A_LIST)
             ->when($kind !== null, static fn ($all) => $all->where('kind', $kind))->when($slot !== null, static fn ($all) => $all->where('slot', $slot))
             ->when($request->validated('from') !== null, static fn ($all) => $all->where('days_to', '>=', $request->validated('from')))
             ->when($request->validated('to') !== null, static fn ($all) => $all->where('days_from', '<=', $request->validated('to')))

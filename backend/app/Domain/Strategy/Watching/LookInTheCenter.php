@@ -118,7 +118,7 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
         $company = $ask->who->company;
         $title = Said::of('strategy_look.brief.title');
         $changes = $this->changes($company, $ask->days->startDate(), $ask->days->endDate())->with('item')
-            ->orderByRaw("array_position(array['major', 'notable', 'minor'], weight::text)")->orderByDesc('observed_at')->limit(self::MOST_IN_A_BRIEF)->get();
+            ->orderByRaw("array_position(array['major', 'notable', 'minor'], weight::text)")->orderByDesc('observed_at')->limit($ask->most(self::MOST_IN_A_BRIEF))->get();
         $links = StrategyEvidenceLink::query()->where('legal_entity_id', $company->id)->where('record_type', 'strategy_watch_changes')->whereIn('record_id', $changes->modelKeys())->get()->groupBy('record_id');
         $facts = $changes->map(static fn (StrategyWatchChange $one): BriefFact => new BriefFact(
             Said::of('strategy_look.brief.change', ['name' => $one->item->name, 'said' => ChangeInASentence::of($one)]),
@@ -126,7 +126,7 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
                 StrategyWatchChange::MAJOR => Severity::HIGH,
                 StrategyWatchChange::NOTABLE => Severity::MEDIUM,
                 default => Severity::LOW,
-            }, $one->observed_at->toDateString(), evidenceIds: $links->get($one->id, collect())->pluck('strategy_evidence_id')->map(intval(...))->all(), needs: $one->needs ?? [], link: self::WATCHED.'/'.$one->strategy_watch_item_id,
+            }, $one->observed_at->toDateString(), evidenceIds: $links->get($one->id, collect())->pluck('strategy_evidence_id')->map(intval(...))->all(), needs: $one->needs ?? [], link: self::WATCHED.'/'.$one->strategy_watch_item_id, about: 'change:'.$one->id,
         ))->all();
         $found = $this->suggested($company)->whereBetween('found_on', [$ask->days->startDate(), $ask->days->endDate()])->count();
 

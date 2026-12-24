@@ -34,9 +34,9 @@ export function evidenceOf(evidence, fact) {
 
 /** The sections of a brief by what they came to. One that is told in part stands with what it told. */
 export const sectionsOf = (sections) => ({
-    told: sections.filter(({ state, facts }) => state === 'told' && facts.length > 0),
+    told: sections.filter(({ state, facts, more = 0 }) => state === 'told' && (facts.length > 0 || more > 0)),
     unchanged: sections.filter(({ state }) => state === 'nothing_changed'),
-    withheld: sections.filter(({ state, facts, some_are_withheld: some }) => state === 'withheld' || (state === 'told' && facts.length === 0 && some)),
+    withheld: sections.filter(({ state, facts, more = 0, some_are_withheld: some }) => state === 'withheld' || (state === 'told' && facts.length === 0 && more === 0 && some)),
 });
 
 const MOST_DAYS = 3;
