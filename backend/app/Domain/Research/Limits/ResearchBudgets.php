@@ -10,6 +10,7 @@ use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
 use App\Models\ResearchPause;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -51,30 +52,31 @@ final readonly class ResearchBudgets
     }
 
     /**
-     * A new version that waits for a yes, or null where one for the same work is waiting already.
+     * A new version that waits for a yes. Inside the transaction of whoever asks for that yes.
      *
      * @param  array<string, mixed>  $says  the columns of the table that say something
      */
-    public function propose(LegalEntity $company, array $says, User $by): ?ResearchBudget
+    public function propose(LegalEntity $company, array $says, User $by): ResearchBudget
     {
-        return DB::transaction(static function () use ($company, $says, $by): ?ResearchBudget {
-            // Two who ask at once settle it one after the other.
-            LegalEntity::query()->whereKey($company->id)->lockForUpdate()->firstOrFail();
-            $same = ResearchBudget::query()->where('legal_entity_id', $company->id)
-                ->where('module', $says['module'] ?? null)->where('watchlist_id', $says['watchlist_id'] ?? null)->where('provider', $says['provider'] ?? null);
+        return ResearchBudget::query()->create([
+            ...$says,
+            'legal_entity_id' => $company->id,
+            'version' => (int) $this->sameWork($company, $says)->max('version') + 1,
+            'state' => ResearchBudget::WAITING,
+            'asked_by' => $by->id,
+        ])->refresh();
+    }
 
-            if ((clone $same)->where('state', ResearchBudget::WAITING)->exists()) {
-                return null;
-            }
-
-            return ResearchBudget::query()->create([
-                ...$says,
-                'legal_entity_id' => $company->id,
-                'version' => (int) (clone $same)->max('version') + 1,
-                'state' => ResearchBudget::WAITING,
-                'asked_by' => $by->id,
-            ])->refresh();
-        });
+    /**
+     * Every version of the budget for one part of the work of a company.
+     *
+     * @param  array<string, mixed>  $of  `module`, `watchlist_id` and `provider`, each of them empty for all
+     * @return Builder<ResearchBudget>
+     */
+    public function sameWork(LegalEntity $company, array $of): Builder
+    {
+        return ResearchBudget::query()->where('legal_entity_id', $company->id)
+            ->where('module', $of['module'] ?? null)->where('watchlist_id', $of['watchlist_id'] ?? null)->where('provider', $of['provider'] ?? null);
     }
 
     /** What a decision through the gate does. Inside its transaction, with the row locked. */
@@ -85,7 +87,7 @@ final readonly class ResearchBudgets
         }
 
         if ($decided->status !== Approval::APPROVED) {
-            $budget->update(['state' => $decided->status === Approval::REJECTED ? ResearchBudget::REFUSED : ResearchBudget::WITHDRAWN, 'approval_id' => $decided->id, 'decided_by' => $by->id, 'decided_at' => now()]);
+            $budget->update(['state' => ResearchBudget::REFUSED, 'approval_id' => $decided->id, 'decided_by' => $by->id, 'decided_at' => now()]);
 
             return;
         }
@@ -106,6 +108,13 @@ final readonly class ResearchBudgets
         ResearchPause::query()->where('legal_entity_id', $budget->legal_entity_id)->whereNull('resumed_at')->where('cause', '<>', ResearchPause::BY_A_PERSON)
             ->when($budget->module !== null, static fn ($pauses) => $pauses->where('module', $budget->module))
             ->update(['resumed_at' => now(), 'resumed_by' => $by->id]);
+    }
+
+    /** Nobody is asked about it any more. */
+    public function withdraw(ResearchBudget $budget, ?User $by): void
+    {
+        ResearchBudget::query()->whereKey($budget->id)->where('state', ResearchBudget::WAITING)
+            ->update(['state' => ResearchBudget::WITHDRAWN, 'ended_by' => $by?->id, 'ended_at' => now()]);
     }
 
     /** Ends one in force. Nothing paid is asked for under it from then on, and free reading keeps the common limits. */

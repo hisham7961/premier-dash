@@ -1,0 +1,213 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Routing;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Ai\Benchmark\BenchmarkCategory;
+use App\Domain\Ai\Benchmark\BenchmarkMeasure;
+use App\Domain\Ai\Benchmark\BenchmarkTally;
+use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Models\AiBenchmarkRun;
+use App\Models\AiModel;
+use App\Models\AiRoutingProfile;
+use App\Models\User;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Whether the benchmark knows a better model for one kind of work than the one that is asked first.
+ *
+ * It proposes and changes nothing: the router keeps the owner's order until a person accepts. A model is
+ * better only where it answers clearly better, or as well for clearly less money. It is never proposed
+ * where it kept data less safe, or where the router would refuse it. With too few answers there is no
+ * proposal, and that is what is said.
+ */
+final readonly class ModelAdvice
+{
+    /** Under this many answers of each, two shares cannot be told apart. */
+    public const LEAST_ANSWERS = 30;
+
+    public const PROPOSES = 'proposes';
+
+    public const KEEPS = 'keeps';
+
+    public const CANNOT_SAY = 'cannot_say';
+
+    /** What the benchmark asks that is like the work of a purpose. Nothing in it is like the two others. */
+    private const LIKE = [
+        'chat' => BenchmarkCategory::ALL,
+        'insight' => [BenchmarkCategory::SALES, BenchmarkCategory::ACCOUNTING, BenchmarkCategory::CASH_FLOW, BenchmarkCategory::INVENTORY, BenchmarkCategory::DATA_QUALITY],
+        'report' => [BenchmarkCategory::REPORTING],
+    ];
+
+    /** A dearer or cheaper model is one that costs at least a tenth more or less. */
+    private const CLEARLY_CHEAPER = 0.9;
+
+    public function __construct(private Router $router, private AuditLogger $audit) {}
+
+    /** @return list<array<string, mixed>> one for each profile that is switched on */
+    public function all(): array
+    {
+        return AiRoutingProfile::query()->where('is_enabled', true)->orderBy('id')->get()->map($this->of(...))->all();
+    }
+
+    /** @return array<string, mixed> */
+    public function of(AiRoutingProfile $profile): array
+    {
+        $first = $profile->steps()->with('model.provider')->get()->first()?->model;
+        $said = [
+            'profile' => ['id' => (int) $profile->id, 'key' => $profile->key, 'name' => $profile->name, 'name_ar' => $profile->name_ar, 'purpose' => $profile->purpose],
+            'state' => self::CANNOT_SAY, 'reason' => null, 'least_answers' => self::LEAST_ANSWERS, 'answers' => 0, 'now' => null, 'proposed' => null, 'better_in' => [],
+        ];
+
+        if (! isset(self::LIKE[$profile->purpose])) {
+            return ['reason' => 'nothing_like_it'] + $said;
+        }
+
+        if (! $first instanceof AiModel) {
+            return ['reason' => 'no_model_first'] + $said;
+        }
+
+        $latest = $this->latestRuns();
+        $now = $this->measured($first, $latest->get($first->id), $profile);
+        $said = ['now' => $now, 'answers' => $now['answers'] ?? 0] + $said;
+
+        if ($now === null || $now['answers'] < self::LEAST_ANSWERS) {
+            return ['reason' => $now === null ? 'not_benchmarked' : 'too_few_answers'] + $said;
+        }
+
+        $others = $latest->reject(static fn (AiBenchmarkRun $run): bool => (int) $run->ai_model_id === (int) $first->id || $run->corpus_version !== $latest->get($first->id)->corpus_version)
+            ->map(fn (AiBenchmarkRun $run): ?array => $this->measured($run->model, $run, $profile))
+            ->filter(fn (?array $one): bool => $one !== null && $one['answers'] >= self::LEAST_ANSWERS && $this->mayBeAsked($one['model'], $profile))
+            ->values();
+
+        if ($others->isEmpty()) {
+            return ['reason' => 'nobody_to_compare'] + $said;
+        }
+
+        $better = $others->map(static fn (array $one): array => $one + ['better_in' => self::betterIn($one, $now)])
+            ->filter(static fn (array $one): bool => $one['better_in'] !== [])
+            ->sort(static fn (array $a, array $b): int => [(float) $b['quality']['share'], $a['cost_micros'] ?? PHP_INT_MAX, $a['milliseconds'] ?? PHP_INT_MAX] <=> [(float) $a['quality']['share'], $b['cost_micros'] ?? PHP_INT_MAX, $b['milliseconds'] ?? PHP_INT_MAX])
+            ->first();
+
+        return $better === null
+            ? ['state' => self::KEEPS, 'reason' => 'none_is_better'] + $said
+            : ['state' => self::PROPOSES, 'proposed' => $better, 'better_in' => $better['better_in']] + $said;
+    }
+
+    /**
+     * Ask the proposed model first. Those that were tried before it stay behind it, in the order they had.
+     *
+     * @return list<string> what stands in the way
+     */
+    public function accept(AiRoutingProfile $profile, int $modelId, User $by): array
+    {
+        return DB::transaction(function () use ($profile, $modelId, $by): array {
+            $held = AiRoutingProfile::query()->whereKey($profile->id)->lockForUpdate()->firstOrFail();
+            $advice = $this->of($held);
+
+            if ($advice['state'] !== self::PROPOSES || (int) $advice['proposed']['id'] !== $modelId) {
+                return ['advice_has_changed'];
+            }
+
+            $before = $held->steps()->pluck('ai_model_id')->map(intval(...))->all();
+            $after = array_slice([$modelId, ...array_values(array_diff($before, [$modelId]))], 0, 8);
+            $held->steps()->delete();
+
+            foreach ($after as $position => $id) {
+                $held->steps()->create(['ai_model_id' => $id, 'position' => $position + 1]);
+            }
+
+            $this->audit->log('ai.advice_accepted', $held, ['models' => ['from' => $before, 'to' => $after]], ['better_in' => $advice['better_in'], 'answers' => $advice['proposed']['answers']], $by);
+
+            return [];
+        });
+    }
+
+    /** @return Collection<int, AiBenchmarkRun> the last one of each model that came to its end, by the number of the model */
+    private function latestRuns(): Collection
+    {
+        return AiBenchmarkRun::query()->with('model.provider')->where('state', AiBenchmarkRun::COMPLETE)->orderByDesc('id')->get()
+            ->filter(static fn (AiBenchmarkRun $run): bool => $run->model !== null)->unique('ai_model_id')->keyBy('ai_model_id');
+    }
+
+    /** @return array<string, mixed>|null */
+    private function measured(AiModel $model, ?AiBenchmarkRun $run, AiRoutingProfile $profile): ?array
+    {
+        if ($run === null) {
+            return null;
+        }
+
+        $rows = $run->cases()->whereIn('category', self::LIKE[$profile->purpose])->whereIn('state', ['passed', 'failed', 'errored'])->get();
+        $measures = BenchmarkTally::measures($rows, (bool) $run->provider_is_local);
+        $cost = $measures[BenchmarkMeasure::COST];
+
+        return [
+            'id' => (int) $model->id, 'model' => $model, 'name' => $model->name, 'name_ar' => $model->name_ar, 'provider' => $model->provider?->name, 'provider_ar' => $model->provider?->name_ar,
+            'answers' => $rows->count(),
+            'quality' => BenchmarkTally::share($rows->count(), $rows->where('state', 'passed')->count()),
+            'arabic' => $measures[BenchmarkMeasure::ARABIC_QUALITY], 'english' => $measures[BenchmarkMeasure::ENGLISH_QUALITY], 'privacy' => $measures[BenchmarkMeasure::PRIVACY_COMPLIANCE],
+            'cost_micros' => $cost['known'] ? $cost['per_case_micros'] : null,
+            'milliseconds' => $measures[BenchmarkMeasure::LATENCY]['median'],
+            'measured_on' => $run->finished_at?->toDateString(),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $one
+     * @param  array<string, mixed>  $now
+     * @return list<string> empty where it is not better as a whole
+     */
+    private static function betterIn(array $one, array $now): array
+    {
+        // Less safe with data, or clearly worse in one of the languages, is better in nothing.
+        foreach (['privacy', 'arabic', 'english'] as $kept) {
+            if (self::compared($one[$kept], $now[$kept], strict: $kept === 'privacy') < 0) {
+                return [];
+            }
+        }
+
+        $quality = self::compared($one['quality'], $now['quality']);
+        $costs = $one['cost_micros'] !== null && $now['cost_micros'] !== null;
+        $isCheaper = $costs && $one['cost_micros'] < $now['cost_micros'] * self::CLEARLY_CHEAPER;
+
+        if ($quality < 0 || ($quality === 0 && ! $isCheaper)) {
+            return [];
+        }
+
+        return array_values(array_filter([
+            $quality > 0 ? 'quality' : null,
+            $isCheaper ? 'cost' : null,
+            $one['milliseconds'] !== null && $now['milliseconds'] !== null && $one['milliseconds'] < $now['milliseconds'] * self::CLEARLY_CHEAPER ? 'speed' : null,
+        ]));
+    }
+
+    /**
+     * Two shares, each with the margin its number of answers leaves. Within the margins they are the same.
+     *
+     * @param  array{scored: int, share: ?string, margin: ?string}  $a
+     * @param  array{scored: int, share: ?string, margin: ?string}  $b
+     */
+    private static function compared(array $a, array $b, bool $strict = false): int
+    {
+        if ($a['share'] === null || $b['share'] === null) {
+            // What was never asked of the other one is no proof that it does as well.
+            return $strict && $b['share'] !== null ? -1 : 0;
+        }
+
+        $apart = (float) $a['share'] - (float) $b['share'];
+
+        return $strict || abs($apart) > max((float) $a['margin'], (float) $b['margin']) ? $apart <=> 0.0 : 0;
+    }
+
+    private function mayBeAsked(AiModel $model, AiRoutingProfile $profile): bool
+    {
+        try {
+            return ! $this->router->choose((string) $profile->key, (string) $profile->max_classification, pin: $model)->isMock();
+        } catch (AiGatewayException) {
+            return false;
+        }
+    }
+}
