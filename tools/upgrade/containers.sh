@@ -12,9 +12,10 @@
 # that runs has to answer from outside, and to know the owner by the sign-in from before. The first
 # step that is not as it should be ends it with 1 and shows what that step said.
 #
-# It needs Docker, git with the older commit, age, curl, jq, openssl and the ports 80 and 443. It takes
-# about a quarter of an hour, most of it for the images, and takes everything away again. rehearse.sh
-# beside it does the same without containers, over more records and every address.
+# It needs Docker, git with the older commit, age, curl, jq and openssl. Where something else holds the ports 80
+# or 443 it says what, and opens the platform on two others. It takes about a quarter of an hour, most of it for
+# the images, and takes everything away again. rehearse.sh beside it does the same without containers, over more
+# records and every address.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -34,7 +35,17 @@ git clone -q --no-checkout "$ROOT" "$WORK/premier"
 cd "$WORK/premier"
 git checkout -q --detach "$OLD"
 
-compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+DELIVERED=(-f infrastructure/docker-compose.prod.yml)
+TLS=443
+compose() { docker compose "${DELIVERED[@]}" --env-file .env.prod "$@"; }
+
+HELD="$({ sudo -n ss -Hltnp || ss -Hltnp; } 2>/dev/null | awk '$4 ~ /:(80|443)$/')"
+if [ -n "$HELD" ]; then
+    printf 'Somebody else holds a port of the web on this machine:\n%s\n' "$HELD"
+    TLS=18443
+    printf 'services:\n  nginx:\n    ports: !override\n      - "127.0.0.1:18080:80"\n      - "127.0.0.1:%s:443"\n' "$TLS" >"$WORK/ports.yml"
+    DELIVERED+=(-f "$WORK/ports.yml")
+fi
 
 # shellcheck disable=SC2329 # called by the trap
 tidy() {
@@ -74,7 +85,7 @@ beside() {
 
 rows() { beside rows /state/rows.json; }
 ask() { compose exec -T postgres psql -U premier -d "$DB" -Atc "$1"; }
-outside() { curl -sk --max-time 30 --resolve "$HOST:443:127.0.0.1" -H 'Accept: application/json' "$@"; }
+outside() { curl -sk --max-time 30 --connect-to "$HOST:443:127.0.0.1:$TLS" -H 'Accept: application/json' "$@"; }
 
 # Every container named, or what an installation runs, says that it is well, and the owner is known.
 well() {
