@@ -6,6 +6,7 @@ namespace App\Domain\Sync;
 
 use App\Domain\Business\ExpenseKinds\KindsApplied;
 use App\Domain\Money\RateCalendar;
+use App\Domain\Support\AccountVersion;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\ProductBrand;
@@ -24,7 +25,39 @@ final class PostSyncPasses
         private readonly OdooConnection $connection,
     ) {}
 
+    /**
+     * Every pass, and the number of the account's kept answers raised where one of them changed a row.
+     *
+     * @return array<string, mixed>
+     */
     public function runAll(): array
+    {
+        $done = $this->everyPass();
+
+        if (self::changedSomething($done)) {
+            AccountVersion::raise((int) $this->connection->id);
+        }
+
+        return $done;
+    }
+
+    /**
+     * Each pass answers how many rows it changed, so a cycle that found everything in place says nought.
+     * The calendar of rates is another way of reading the same rates and is no change.
+     *
+     * @param  array<string, mixed>  $done
+     */
+    private static function changedSomething(array $done): bool
+    {
+        unset($done['rate_calendar']);
+        $done['expense_kinds'] = $done['expense_kinds']['given_way'] + $done['expense_kinds']['applied'];
+        $done['subscription_observations'] = $done['subscription_observations']['written'];
+
+        return array_sum($done) > 0;
+    }
+
+    /** @return array<string, mixed> */
+    private function everyPass(): array
     {
         return [
             'location_tree' => $this->recomputeLocationTree(),
@@ -265,7 +298,7 @@ final class PostSyncPasses
      * Later releases say it, and find it the same way: the warehouse whose own tree the place stands in.
      * Only where the account does not say it, because a place without a warehouse is an answer too.
      */
-    private function placeLocationsInWarehouses(): void
+    private function placeLocationsInWarehouses(): int
     {
         $says = OdooCapability::query()
             ->where('odoo_connection_id', $this->connection->id)
@@ -273,10 +306,10 @@ final class PostSyncPasses
             ->first();
 
         if ($says === null || blank($says->fields) || $says->hasField('warehouse_id')) {
-            return;
+            return 0;
         }
 
-        DB::update(<<<'SQL'
+        return DB::update(<<<'SQL'
             with recursive beneath as (
                 select w.id as warehouse_id, w.view_location_odoo_id as odoo_id, 0 as steps
                   from warehouses as w
@@ -312,35 +345,31 @@ final class PostSyncPasses
     {
         $connectionId = $this->connection->id;
 
-        // Everything is a leaf until proven otherwise.
-        DB::table('inventory_locations')
-            ->where('odoo_connection_id', $connectionId)
-            ->update(['is_leaf' => true]);
-
+        // Everything is a leaf unless something stands beneath it, and a 'view' location is never
+        // physical stock, whether or not it has children.
         $updated = DB::update(<<<'SQL'
             UPDATE inventory_locations AS l
-               SET is_leaf = false
-             WHERE l.odoo_connection_id = ?
-               AND EXISTS (
-                   SELECT 1
-                     FROM inventory_locations AS c
-                    WHERE c.odoo_connection_id = l.odoo_connection_id
-                      AND c.parent_odoo_id = l.odoo_id
-                      AND c.active = true
-               )
+               SET is_leaf = said.is_leaf
+              FROM (
+                    SELECT one.id, one.usage IS DISTINCT FROM 'view' AND NOT EXISTS (
+                               SELECT 1
+                                 FROM inventory_locations AS c
+                                WHERE c.odoo_connection_id = one.odoo_connection_id
+                                  AND c.parent_odoo_id = one.odoo_id
+                                  AND c.active = true
+                           ) AS is_leaf
+                      FROM inventory_locations AS one
+                     WHERE one.odoo_connection_id = ?
+                   ) AS said
+             WHERE said.id = l.id
+               AND l.is_leaf IS DISTINCT FROM said.is_leaf
         SQL, [$connectionId]);
 
-        // A 'view' location is never physical stock, whether or not it has children.
-        DB::table('inventory_locations')
-            ->where('odoo_connection_id', $connectionId)
-            ->where('usage', 'view')
-            ->update(['is_leaf' => false]);
-
-        $this->placeLocationsInWarehouses();
+        $updated += $this->placeLocationsInWarehouses();
 
         // Keep the denormalised usage on quants in step with the location tree, and the warehouse of a
         // quant whose own release does not name one.
-        DB::update(<<<'SQL'
+        $updated += DB::update(<<<'SQL'
             UPDATE inventory_balances AS b
                SET location_usage = l.usage,
                    inventory_location_id = l.id,

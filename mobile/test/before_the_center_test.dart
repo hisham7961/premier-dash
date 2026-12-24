@@ -56,24 +56,6 @@ const _tabs = <(String?, String, String)>[
   ('inventory.view', 'nav.inventory', 'InventoryScreen'),
 ];
 
-/// What a page asks for since, beside what it asked for then: what the server asked all along for the
-/// address the page reads, and what the owner decided since. Somebody with the role of then has both.
-const _askedSince = <String, List<String>>{
-  'nav.outlook': ['dashboard.view_forecasts'],
-  'nav.subscriptions': ['dashboard.view', 'sales.view_subscriptions'],
-  'nav.cashFlow': ['dashboard.view'],
-  'nav.whatIf': ['dashboard.view', 'finance.view_simulations'],
-  'nav.reorder': ['dashboard.view'],
-  'nav.brands': ['admin.view'],
-  'nav.dataQuality': ['admin.view'],
-  'nav.odooAccounts': ['admin.view'],
-};
-
-/// The payments of customers and those to suppliers are asked for apart, and the page takes one of them.
-const _oneOfSince = <String, List<String>>{
-  'nav.payments': ['finance.view_receivables', 'finance.view_payables'],
-};
-
 void main() {
   // Without the remarks, which stand between the parts of some rows.
   final shell = File('lib/ui/screens/shell_screen.dart')
@@ -94,8 +76,8 @@ void main() {
       expect(page == null, name == 'nav.search', reason: name);
       if (page == null) continue;
       expect(serverPages, contains(page), reason: name);
-      expect({...asksOf(page)}, {?asked, ...?_askedSince[name]}, reason: name);
-      expect(serverPages[page]!['any'], _oneOfSince[name], reason: name);
+      expect({...asksOf(page)}, {?asked, ...?askedSince[name]}, reason: name);
+      expect(serverPages[page]!['any'], oneOfSince[name], reason: name);
     }
   });
 

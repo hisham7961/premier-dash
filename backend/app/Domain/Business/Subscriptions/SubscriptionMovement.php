@@ -16,6 +16,7 @@ use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
 use App\Domain\Support\Figures;
 use App\Domain\Support\PeriodName;
+use App\Domain\Support\ReadOnce;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -127,8 +128,10 @@ final class SubscriptionMovement
             ? CarbonImmutable::parse($range->startDate())->subDay()->toDateString()
             : $from;
 
-        $opening = $this->snapshot($companies, $openedOn);
-        $closing = $this->snapshot($companies, $to);
+        // A period opens on the day the one before it closed on, and both are asked for side by side.
+        $on = fn (string $day): array => ReadOnce::of('subscriptions of companies '.implode(',', $companies).' on '.$day, fn (): array => $this->snapshot($companies, $day));
+        $opening = $on($openedOn);
+        $closing = $on($to);
 
         if (($apart = self::apart([...$opening, ...$closing])) !== null) {
             return self::refusal(self::saying($coverage, $apart), $currency);

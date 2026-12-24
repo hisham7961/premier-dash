@@ -78,6 +78,17 @@ final class QualityScope
         );
     }
 
+    /**
+     * For what is worked out before anybody asked. The reader it carries is nobody and may see nothing, so a
+     * check that did ask who is reading would leave out and never let through.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public static function onNobodysBehalf(array $companyIds, int $connectionId): self
+    {
+        return self::of(new User, $companyIds, $connectionId);
+    }
+
     public function isEmpty(): bool
     {
         return $this->companyIds === [];

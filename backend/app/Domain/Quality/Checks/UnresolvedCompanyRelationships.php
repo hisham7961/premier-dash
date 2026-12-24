@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality\Checks;
 
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  * isolation boundary — and a boundary worth having is worth checking without being asked. Found, it
  * is critical and nothing less.
  */
-final class UnresolvedCompanyRelationships extends MirrorCheck
+final class UnresolvedCompanyRelationships extends MirrorCheck implements KeptForItsAccount
 {
     /**
      * Tables where a null company is a defect rather than Odoo's own "shared by every company".

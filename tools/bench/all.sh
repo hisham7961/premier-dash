@@ -72,6 +72,10 @@ step() {
 
 # The same for a measurement: one that failed is named, and the others are still taken.
 measure() { step "$@" || FAILED=1; }
+# Asks with the memory one request of the release has. A page that wants more ends the run with 1, so a page
+# that would fail for its reader is not measured as a slow one. The release before is asked without it: one
+# page of it over the limit would leave none of the others measured.
+asks() { php -d memory_limit=512M "$@"; }
 artisan() { (cd "$ROOT/backend" && DB_DATABASE="$1" php artisan "${@:2}"); }
 filled() { (cd "$ROOT/backend" && DB_DATABASE="$1" APP_ENV=local php ../tools/screens/demo/legal.php); }
 fresh() {
@@ -107,11 +111,11 @@ else
     psql -d "$DB" -qc 'vacuum analyze'
 fi
 
-measure 'Every address of the legal centre, once' php "$ROOT/tools/bench/every-address.php" --database="$DB"
+measure 'Every address of the legal centre, once' asks "$ROOT/tools/bench/every-address.php" --database="$DB"
 cp "$WORK/step.log" "$OUT/every-address.txt"
-measure 'The legal centre' php "$ROOT/tools/bench/api.php" --database="$DB" --part=legal --runs="$RUNS" --json="$OUT/legal.json"
-measure 'The business pages' php "$ROOT/tools/bench/api.php" --database="$DB" --part=business --runs="$RUNS" --json="$OUT/business.json"
-measure 'Those that keep their answer, with nothing kept' php "$ROOT/tools/bench/api.php" --database="$DB" --part=business --cold --filter="$KEPT" --json="$OUT/kept.json"
+measure 'The legal centre' asks "$ROOT/tools/bench/api.php" --database="$DB" --part=legal --runs="$RUNS" --json="$OUT/legal.json"
+measure 'The business pages' asks "$ROOT/tools/bench/api.php" --database="$DB" --part=business --runs="$RUNS" --json="$OUT/business.json"
+measure 'Those that keep their answer, with nothing kept' asks "$ROOT/tools/bench/api.php" --database="$DB" --part=business --cold --filter="$KEPT" --json="$OUT/kept.json"
 
 if [ -n "${BEFORE:-}" ]; then
     mkdir "$WORK/before"
@@ -123,7 +127,7 @@ if [ -n "${BEFORE:-}" ]; then
     step 'The same with nothing kept' php "$WORK/before/tools/bench/api.php" --database="$DB" --part=business --cold --filter="$KEPT" --json="$OUT/kept-before.json" || true
 fi
 
-measure 'The business pages beside a full evaluation' php "$ROOT/tools/bench/beside-evaluation.php" --database="$DB" --runs="$RUNS" --json="$OUT/beside.json"
+measure 'The business pages beside a full evaluation' asks "$ROOT/tools/bench/beside-evaluation.php" --database="$DB" --runs="$RUNS" --json="$OUT/beside.json"
 
 if [ "${PUBLISH:-}" = 1 ]; then
     python3 "$ROOT/tools/bench/publish.py" "$OUT" --document="$ROOT/docs/v4/PERFORMANCE_RESULTS.md"

@@ -86,6 +86,22 @@ Each line is held by at least one test that failed on the code of V4. The files 
 - After another company is chosen, nothing of the first is left on any page, and a late answer is dropped. Both sweeps take their pages from the router, so a new page falls under them.
 - A refusal takes the figures away that may no longer be read. A server that does not answer does not sign anybody out. A form that holds something asks before it goes.
 
+**Navigation by right** (`Access/PageAccessTest`, `Architecture/PageRegistryTest`, `backend/resources/js/ownRights.test.mjs`, `mobile/test/reader_pages_test.dart`)
+- One table on the server says which pages a person may open, as a whole or in part, and in which companies. The web and the phone draw their menus from it and name no permission themselves. The lock stays where it was: every address asks for itself.
+- Each signed-in answer carries a mark of the rights it was given under. Where the mark has moved, the answer is dropped, the menus are drawn anew and the question is asked once more; a write is never sent twice.
+- An address that leads to a closed page says what it needs and who can give it. A page of which a part is closed names the part.
+
 **Speed**: `PERFORMANCE_RESULTS.md`.
 
 What reads differently for the owner because of this: `WHAT_READS_DIFFERENTLY.md` beside this page and, in plain Arabic, the final report.
+
+## 4. Readers after the join
+
+When the parts were joined, readers who had built none of them took the joined tree, each one part, once: did what was found stop happening on the way a person or a job really takes; does the decision hold where its words are strictest; what broke where two parts meet. What they reproduced they repaired with a test.
+
+| Part | Reproduced and repaired | What holds since |
+|---|---|---|
+| Figures | 4 major, 2 minor | A total over several companies says when one of them invoiced goods and posted no cost of them (`Finance/OneFigureInBothEnginesTest`). A group report without a chart of its own keeps an expense of a kind not known on a line of its own (`Consolidation/ConsolidationStatedTest`). The day a limit was passed, and the forecast of it, say how complete the own books behind them are (`Legal/FiguresOutOfOwnEntriesTest`). One reason for one gap in every place that shows it |
+| Work, private Odoo, AI, upgrade | 3 major, 2 minor | Two yeses at the same moment count one sale once (`Legal/OwnBooksAtTheSameMomentTest`). A report made late is of the days it was due for (`Reporting/ReportsThatWereMissedTest`). The upgrade says which role gets which permission by itself (`Platform/UpgradeTest`). A refusal has its sentence in every place that shows it. The upgrade from V4 was rehearsed forward, back and forward again: 68,185 records in 337 of 341 tables the same after each step, but for two duties that are worked out again |
+
+Read and not probed, and left as they are: an entry accepted in the same instant as its period is signed makes the signature read as not standing, which is the safe side; going back to V4 takes the new permissions away with whoever held them, and `docs/UPGRADE.md` section 6 says so.

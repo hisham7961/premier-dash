@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Intelligence\Reorder\ReorderEngine;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilitySwitches;
@@ -239,6 +240,34 @@ final class ProductsToSeeToTest extends TestCase
         $this->ask($both, 'GET', $this->acrossCompanies('product-priorities?legal_entity_id='.$other->id))
             ->assertForbidden()
             ->assertJsonPath('error', CapabilityIsOn::NOT_TURNED_ON);
+    }
+
+    /** The sales of a year are added up once, and again as soon as a record of the account has changed. */
+    #[Test]
+    public function the_order_by_what_sells_is_kept_until_a_record_changed(): void
+    {
+        [$ordered, $best, $quiet] = $this->shelves();
+        $seller = $this->userWith([Permissions::LEGAL_VIEW, Permissions::SALES_VIEW], [(int) $this->company->id]);
+        $order = fn (): array => array_column($this->ask($seller, 'GET', 'product-priorities')->assertOk()->json('data.0.on_file.rows'), 'id');
+
+        self::assertSame([$best->id, $ordered->id, $quiet->id], $order());
+        $this->sold($quiet, '9000', '10');
+        self::assertSame([$best->id, $ordered->id, $quiet->id], $order());
+
+        KpiCacheVersion::raise((int) $this->company->odoo_connection_id);
+
+        self::assertSame([$quiet->id, $best->id, $ordered->id], $order());
+    }
+
+    /** What was kept for whoever may see the sales opens nothing for whoever may not. */
+    #[Test]
+    public function what_sells_is_not_told_from_what_was_kept_for_another(): void
+    {
+        $this->shelves();
+        self::assertNull($this->ask($this->buyer, 'GET', 'product-priorities')->assertOk()->json('data.0.sales.withheld'));
+
+        self::assertNotNull($this->ask($this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]), 'GET', 'product-priorities')
+            ->assertOk()->json('data.0.sales.withheld'));
     }
 
     #[Test]

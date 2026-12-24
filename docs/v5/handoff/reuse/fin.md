@@ -72,7 +72,10 @@ Each takes a `MetricContext`, asks its permission itself and gives a `Metric` ov
 - **These give arrays, not `Metric`**, and take company ids on trust. Read `is_complete` and `incomplete` before a figure. Nothing is known before the first observation (`SubscriptionCoverage`, `SubscriptionSources::absenceReason($ids)`).
 
 ## 13. Who may see which account
-`Business\LedgerDisclosure::segments()`: expenses, payroll, income, receivables, payables, bank; `narrow($query, $segments)`. A whole ledger needs all of them (`ReportCatalogue::WHOLE_LEDGER`).
+`Business\LedgerDisclosure`: every line of the ledger is of one kind of ten (owners and loans, tax, stock, payroll, cost of sales, other expenses, income, receivables, payables, bank), or of none, and then no permission opens it. Its permission is asked for **the company of the line**.
+- `visibleByCompany($user, $companyIds)` → `narrowByCompany($query, $byCompany)`; what stays out: `withheldOf($query, $byCompany)`, in words `saidOfWithheld(…)`. A list or a sum that left something out says so and shows no balance.
+- A whole ledger needs every kind (`ReportDefinition::journalPermissions()`); a file asks again when it is taken.
+- A figure of the centre that rests on such lines carries their permissions, and says what is missing where they are not held. It is never summed over what the reader may see.
 
 ## 14. What V5 needs and nobody works out yet
 Cash of a project by month beyond 365 days, break-even in time, payback, ROI, NPV, IRR, contribution (nobody records which costs vary), cost of acquisition, scenarios over months. Outlay, residual value and rate to discount are assumptions with who, when and source, never a silent default. Place: `Intelligence\Feasibility`, amounts in, `Metric` out; the records stand in `Strategy`.

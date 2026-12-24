@@ -128,10 +128,10 @@ final class ReportAvailability
         $companies = $this->companies->ids();
         sort($companies);
 
-        // The settings version too, which moves at the end of every sync cycle: the first
+        // The version too, which moves when a reading brought something: the first
         // payment to arrive should make the payments reports available at once, not a quarter
         // of an hour later.
-        return 'premier:reports:availability:v'.KpiCacheVersion::current()
+        return 'premier:reports:availability:v'.KpiCacheVersion::ofCompanies($companies)
             .':'.$requirement.':'.implode(',', $companies);
     }
 
