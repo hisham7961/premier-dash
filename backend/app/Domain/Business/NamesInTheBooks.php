@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Business;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Support\Reading\NameInText;
 use App\Models\Partner;
 use App\Models\Product;
+use App\Models\PurchaseOrder;
+use App\Models\SalesOrder;
+use App\Models\SalesTarget;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Whether a text names somebody the companies in view buy from or sell to, or something they trade in.
+ * Whether a text names somebody the companies in view buy from or sell to, whoever does that for them, or something they trade in.
  *
  * Asked before words leave the platform, and answered with yes or no only: which name it was and what it is to
  * the company is told on the pages that ask for the permission. The scope of the companies is the model's own.
@@ -19,6 +23,8 @@ final class NamesInTheBooks
 {
     /** A shorter name is found inside half of all sentences. */
     private const SHORTEST = 4;
+
+    public function __construct(private readonly CompanyContext $companies) {}
 
     /**
      * @param  list<string>  $open  names that may be said, and with them whatever is inside them. All as `NameInText` folds them
@@ -55,6 +61,27 @@ final class NamesInTheBooks
             $isAtHome = $one->is_company && str_ends_with(mb_strtolower(trim((string) $one->email)), '@'.$site);
 
             if (! $isAtHome && str_contains(NameInText::folded((string) $one->name), ' ') && self::isNamed((string) $one->name, $words, $open, [])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The same for whoever sells or buys for the companies in view, as the orders and the targets name them. A first
+     * name alone is the name of many, so it takes two words to name a person.
+     *
+     * @param  list<string>  $open
+     */
+    public function arePeopleIn(string $text, array $open = []): bool
+    {
+        foreach ([
+            SalesOrder::query()->whereNotNull('salesperson_name')->distinct()->pluck('salesperson_name'),
+            PurchaseOrder::query()->whereNotNull('user_name')->distinct()->pluck('user_name'),
+            SalesTarget::query()->whereIn('company_id', $this->companies->ids())->whereNotNull('salesperson_name')->distinct()->pluck('salesperson_name'),
+        ] as $names) {
+            if ($names->contains(static fn (mixed $name): bool => str_contains(NameInText::folded((string) $name), ' ') && NameInText::stands($text, NameInText::folded((string) $name), $open))) {
                 return true;
             }
         }

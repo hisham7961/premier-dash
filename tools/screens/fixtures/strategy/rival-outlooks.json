@@ -1,0 +1,749 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "item": {
+                "id": 1,
+                "name": "Shampoo Rose, 250ml"
+            },
+            "kind": {
+                "value": "forecast",
+                "label": {
+                    "key": "strategy_rivals.natures.forecast",
+                    "text": "Forecast",
+                    "text_ar": "توقع"
+                }
+            },
+            "subject": "price",
+            "said": {
+                "key": "strategy_rivals.ahead.price_expected",
+                "text": "If it goes on as before, Quay Goods asks about 1.980 KWD for Shampoo Rose, 250ml in August 2027.",
+                "text_ar": "إذا استمر الحال كما كان فسيطلب بضائع الرصيف نحو 1.980 KWD مقابل شامبو الورد 250 مل في أغسطس 2027."
+            },
+            "basis": {
+                "to": "2027-06-12",
+                "days": 15,
+                "from": "2026-04-10",
+                "months": 14,
+                "points": 15,
+                "currency": "KWD"
+            },
+            "forecast": {
+                "grain": "month",
+                "method": "linear_trend",
+                "points": [
+                    {
+                        "lower": null,
+                        "upper": null,
+                        "value": "1.920",
+                        "bucket": "2027-06-01"
+                    },
+                    {
+                        "lower": null,
+                        "upper": null,
+                        "value": "1.950",
+                        "bucket": "2027-07-01"
+                    },
+                    {
+                        "lower": null,
+                        "upper": null,
+                        "value": "1.980",
+                        "bucket": "2027-08-01"
+                    }
+                ],
+                "sample": 14,
+                "history": [
+                    {
+                        "value": "1.500000",
+                        "bucket": "2026-04-01"
+                    },
+                    {
+                        "value": "1.530000",
+                        "bucket": "2026-05-01"
+                    },
+                    {
+                        "value": "1.560000",
+                        "bucket": "2026-06-01"
+                    },
+                    {
+                        "value": "1.590000",
+                        "bucket": "2026-07-01"
+                    },
+                    {
+                        "value": "1.620000",
+                        "bucket": "2026-08-01"
+                    },
+                    {
+                        "value": "1.650000",
+                        "bucket": "2026-09-01"
+                    },
+                    {
+                        "value": "1.680000",
+                        "bucket": "2026-10-01"
+                    },
+                    {
+                        "value": "1.710000",
+                        "bucket": "2026-11-01"
+                    },
+                    {
+                        "value": "1.740000",
+                        "bucket": "2026-12-01"
+                    },
+                    {
+                        "value": "1.770000",
+                        "bucket": "2027-01-01"
+                    },
+                    {
+                        "value": "1.800000",
+                        "bucket": "2027-02-01"
+                    },
+                    {
+                        "value": "1.830000",
+                        "bucket": "2027-03-01"
+                    },
+                    {
+                        "value": "1.860000",
+                        "bucket": "2027-04-01"
+                    },
+                    {
+                        "value": "1.890000",
+                        "bucket": "2027-05-01"
+                    }
+                ],
+                "horizon": 3,
+                "accuracy": {
+                    "mae": "0.0000",
+                    "mape": "0.00",
+                    "rmse": "0.0000",
+                    "basis": null,
+                    "folds": 3,
+                    "reason": null,
+                    "basis_ar": null,
+                    "reason_ar": null,
+                    "buckets_scored": 9,
+                    "observations_needed": null,
+                    "buckets_without_percentage": 0
+                },
+                "left_out": [
+                    {
+                        "why": "period_still_running",
+                        "days": [
+                            "2027-06-12"
+                        ],
+                        "text": "Its period is not over yet.",
+                        "count": 1,
+                        "text_ar": "لم تنتهِ فترته بعد."
+                    }
+                ],
+                "method_label": {
+                    "ar": "الاتجاه الخطي",
+                    "en": "Straight-line trend"
+                }
+            },
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.rests_on",
+                    "text": "It rests on readings from 14 months.",
+                    "text_ar": "يستند إلى قراءات من 14 شهراً."
+                },
+                {
+                    "key": "strategy_rivals.ahead.past_only",
+                    "text": "It carries on what was, and knows nothing of what they plan, what their costs do or what the law changes.",
+                    "text_ar": "يمدّ ما كان، ولا يعرف ما يخططون له ولا تغيّر تكاليفهم ولا تغيّر الأنظمة."
+                },
+                {
+                    "key": "strategy_rivals.ahead.no_intention",
+                    "text": "What was seen says nothing about what they intend.",
+                    "text_ar": "ما رُئي لا يقول شيئاً عن نواياهم."
+                },
+                {
+                    "key": "strategy_rivals.ahead.no_range",
+                    "text": "Too few months were tested to give a range.",
+                    "text_ar": "الأشهر المختبرة أقل من أن تعطي نطاقاً."
+                }
+            ],
+            "instead": [
+                {
+                    "key": "strategy_rivals.ahead.instead.article_changed",
+                    "text": "The item itself, its size or its pack may have changed.",
+                    "text_ar": "ربما تغيّر الصنف نفسه أو حجمه أو عبوته."
+                },
+                {
+                    "key": "strategy_rivals.ahead.instead.season",
+                    "text": "It may be a matter of the season.",
+                    "text_ar": "ربما يكون الأمر موسمياً."
+                }
+            ],
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.missed_by",
+                        "text": "On months that were held back it missed by 0% on average.",
+                        "text_ar": "في الأشهر التي حُجبت للاختبار كان متوسط الخطأ 0%."
+                    }
+                ]
+            },
+            "expected_from": "2027-06-01",
+            "expected_to": "2027-08-31",
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 1,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "item": {
+                "id": 1,
+                "name": "Shampoo Rose, 250ml"
+            },
+            "kind": {
+                "value": "observed_change",
+                "label": {
+                    "key": "strategy_rivals.natures.observed_change",
+                    "text": "Observed change",
+                    "text_ar": "تغيير مرصود"
+                }
+            },
+            "subject": "price_run",
+            "said": {
+                "key": "strategy_rivals.ahead.run_up",
+                "text": "Quay Goods raised the price of Shampoo Rose, 250ml 14 times without lowering it: 26.7% since 10 April 2026.",
+                "text_ar": "بضائع الرصيف رفع سعر شامبو الورد 250 مل مرات متتالية (14) دون أن يخفضه: 26.7% منذ 10 أبريل 2026."
+            },
+            "basis": {
+                "to": "2027-06-12",
+                "days": 15,
+                "from": "2026-04-10",
+                "moves": 14,
+                "points": 15,
+                "currency": "KWD"
+            },
+            "forecast": null,
+            "limits": [],
+            "instead": [],
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.seen_on_days",
+                        "text": "Days with a reading: 15.",
+                        "text_ar": "عدد أيام القراءة: 15."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 2,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "item": {
+                "id": 1,
+                "name": "Shampoo Rose, 250ml"
+            },
+            "kind": {
+                "value": "hypothesis",
+                "label": {
+                    "key": "strategy_rivals.natures.hypothesis",
+                    "text": "Assumption",
+                    "text_ar": "افتراض"
+                }
+            },
+            "subject": "price_run",
+            "said": {
+                "key": "strategy_rivals.ahead.may_go_on_up",
+                "text": "The price of Shampoo Rose, 250ml at Quay Goods may rise further.",
+                "text_ar": "قد يستمر سعر شامبو الورد 250 مل لدى بضائع الرصيف في الارتفاع."
+            },
+            "basis": {
+                "to": "2027-06-12",
+                "days": 15,
+                "from": "2026-04-10",
+                "moves": 14,
+                "points": 15,
+                "currency": "KWD"
+            },
+            "forecast": null,
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.no_intention",
+                    "text": "What was seen says nothing about what they intend.",
+                    "text_ar": "ما رُئي لا يقول شيئاً عن نواياهم."
+                }
+            ],
+            "instead": [
+                {
+                    "key": "strategy_rivals.ahead.instead.costs",
+                    "text": "Their costs may have changed.",
+                    "text_ar": "ربما تغيّرت تكاليفهم."
+                },
+                {
+                    "key": "strategy_rivals.ahead.instead.currency",
+                    "text": "An exchange rate may lie behind it.",
+                    "text_ar": "ربما يقف سعر الصرف وراء ذلك."
+                },
+                {
+                    "key": "strategy_rivals.ahead.instead.article_changed",
+                    "text": "The item itself, its size or its pack may have changed.",
+                    "text_ar": "ربما تغيّر الصنف نفسه أو حجمه أو عبوته."
+                }
+            ],
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.moves_one_way",
+                        "text": "Moves in one direction: 14.",
+                        "text_ar": "التحركات في اتجاه واحد: 14."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 4,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "item": {
+                "id": 2,
+                "name": "Night serum 50 ml"
+            },
+            "kind": {
+                "value": "to_watch",
+                "label": {
+                    "key": "strategy_rivals.natures.to_watch",
+                    "text": "To watch",
+                    "text_ar": "للمراقبة"
+                }
+            },
+            "subject": "price",
+            "said": {
+                "key": "strategy_rivals.ahead.watch_price",
+                "text": "Watch the price of Night serum 50 ml at Quay Goods.",
+                "text_ar": "راقب سعر Night serum 50 ml لدى بضائع الرصيف."
+            },
+            "basis": {
+                "to": "2027-06-12",
+                "days": 2,
+                "from": "2027-02-10",
+                "months": 1,
+                "points": 2,
+                "currency": "USD"
+            },
+            "forecast": null,
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.too_short",
+                    "text": "A forecast needs readings from at least 4 months. There are 1.",
+                    "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 1."
+                }
+            ],
+            "instead": [],
+            "confidence": {
+                "level": "unknown",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.too_short",
+                        "text": "A forecast needs readings from at least 4 months. There are 1.",
+                        "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 1."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 5,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "item": {
+                "id": 3,
+                "name": "Glow box"
+            },
+            "kind": {
+                "value": "to_watch",
+                "label": {
+                    "key": "strategy_rivals.natures.to_watch",
+                    "text": "To watch",
+                    "text_ar": "للمراقبة"
+                }
+            },
+            "subject": "price",
+            "said": {
+                "key": "strategy_rivals.ahead.watch_price",
+                "text": "Watch the price of Glow box at Quay Goods.",
+                "text_ar": "راقب سعر Glow box لدى بضائع الرصيف."
+            },
+            "basis": {
+                "to": "2027-06-12",
+                "days": 1,
+                "from": "2027-06-12",
+                "months": 0,
+                "points": 1,
+                "currency": "KWD"
+            },
+            "forecast": null,
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.too_short",
+                    "text": "A forecast needs readings from at least 4 months. There are 0.",
+                    "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 0."
+                }
+            ],
+            "instead": [],
+            "confidence": {
+                "level": "unknown",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.too_short",
+                        "text": "A forecast needs readings from at least 4 months. There are 0.",
+                        "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 0."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 6,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "item": null,
+            "kind": {
+                "value": "to_watch",
+                "label": {
+                    "key": "strategy_rivals.natures.to_watch",
+                    "text": "To watch",
+                    "text_ar": "للمراقبة"
+                }
+            },
+            "subject": "campaigns",
+            "said": {
+                "key": "strategy_rivals.ahead.one_campaign",
+                "text": "Quay Goods had one campaign, seen on 12 June 2027.",
+                "text_ar": "بضائع الرصيف كانت لديه حملة واحدة رُئيت في 12 يونيو 2027."
+            },
+            "basis": {
+                "to": "2027-06-12",
+                "from": "2027-06-12",
+                "starts": [
+                    "2027-06-12"
+                ],
+                "campaigns": 1
+            },
+            "forecast": null,
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.too_few_campaigns",
+                    "text": "At least 3 campaigns at even distances are needed to expect another.",
+                    "text_ar": "يلزم 3 حملات على الأقل بفترات منتظمة لتوقع حملة أخرى."
+                }
+            ],
+            "instead": [],
+            "confidence": {
+                "level": "unknown",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.too_few_campaigns",
+                        "text": "At least 3 campaigns at even distances are needed to expect another.",
+                        "text_ar": "يلزم 3 حملات على الأقل بفترات منتظمة لتوقع حملة أخرى."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 7,
+            "party": {
+                "id": 2,
+                "name": "Dune Care",
+                "name_ar": "عناية الكثبان"
+            },
+            "item": {
+                "id": 5,
+                "name": "Rose shampoo 500 ml"
+            },
+            "kind": {
+                "value": "to_watch",
+                "label": {
+                    "key": "strategy_rivals.natures.to_watch",
+                    "text": "To watch",
+                    "text_ar": "للمراقبة"
+                }
+            },
+            "subject": "price",
+            "said": {
+                "key": "strategy_rivals.ahead.watch_price",
+                "text": "Watch the price of Rose shampoo 500 ml at Dune Care.",
+                "text_ar": "راقب سعر Rose shampoo 500 ml لدى عناية الكثبان."
+            },
+            "basis": {
+                "to": "2027-06-11",
+                "days": 2,
+                "from": "2027-03-11",
+                "months": 1,
+                "points": 2,
+                "currency": "KWD"
+            },
+            "forecast": null,
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.too_short",
+                    "text": "A forecast needs readings from at least 4 months. There are 1.",
+                    "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 1."
+                }
+            ],
+            "instead": [],
+            "confidence": {
+                "level": "unknown",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.too_short",
+                        "text": "A forecast needs readings from at least 4 months. There are 1.",
+                        "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 1."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 8,
+            "party": {
+                "id": 3,
+                "name": "Palm Shop International Trading and Distribution",
+                "name_ar": "متجر النخيل الدولي للتجارة والتوزيع"
+            },
+            "item": {
+                "id": 6,
+                "name": "Rose shampoo 250 ml"
+            },
+            "kind": {
+                "value": "to_watch",
+                "label": {
+                    "key": "strategy_rivals.natures.to_watch",
+                    "text": "To watch",
+                    "text_ar": "للمراقبة"
+                }
+            },
+            "subject": "price",
+            "said": {
+                "key": "strategy_rivals.ahead.watch_price",
+                "text": "Watch the price of Rose shampoo 250 ml at Palm Shop International Trading and Distribution.",
+                "text_ar": "راقب سعر Rose shampoo 250 ml لدى متجر النخيل الدولي للتجارة والتوزيع."
+            },
+            "basis": {
+                "to": "2027-06-11",
+                "days": 1,
+                "from": "2027-06-11",
+                "months": 0,
+                "points": 1,
+                "currency": "KWD"
+            },
+            "forecast": null,
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.too_short",
+                    "text": "A forecast needs readings from at least 4 months. There are 0.",
+                    "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 0."
+                }
+            ],
+            "instead": [],
+            "confidence": {
+                "level": "unknown",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.too_short",
+                        "text": "A forecast needs readings from at least 4 months. There are 0.",
+                        "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 0."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        },
+        {
+            "id": 9,
+            "party": {
+                "id": 4,
+                "name": "Cape Store",
+                "name_ar": "متجر الرأس"
+            },
+            "item": {
+                "id": 7,
+                "name": "Rose shampoo 250 ml"
+            },
+            "kind": {
+                "value": "to_watch",
+                "label": {
+                    "key": "strategy_rivals.natures.to_watch",
+                    "text": "To watch",
+                    "text_ar": "للمراقبة"
+                }
+            },
+            "subject": "price",
+            "said": {
+                "key": "strategy_rivals.ahead.watch_price",
+                "text": "Watch the price of Rose shampoo 250 ml at Cape Store.",
+                "text_ar": "راقب سعر Rose shampoo 250 ml لدى متجر الرأس."
+            },
+            "basis": {
+                "to": "2027-06-11",
+                "days": 1,
+                "from": "2027-06-11",
+                "months": 0,
+                "points": 1,
+                "currency": "KWD"
+            },
+            "forecast": null,
+            "limits": [
+                {
+                    "key": "strategy_rivals.ahead.too_short",
+                    "text": "A forecast needs readings from at least 4 months. There are 0.",
+                    "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 0."
+                }
+            ],
+            "instead": [],
+            "confidence": {
+                "level": "unknown",
+                "because": [
+                    {
+                        "key": "strategy_rivals.ahead.too_short",
+                        "text": "A forecast needs readings from at least 4 months. There are 0.",
+                        "text_ar": "يحتاج التوقع إلى قراءات من 4 أشهر على الأقل. المتوفر 0."
+                    }
+                ]
+            },
+            "expected_from": null,
+            "expected_to": null,
+            "worked_on": "2027-06-15",
+            "state": {
+                "value": "current",
+                "label": {
+                    "key": "strategy_rivals.outlook_states.current",
+                    "text": "Stands now",
+                    "text_ar": "قائم الآن"
+                }
+            },
+            "came_to": null,
+            "settled_on": null
+        }
+    ],
+    "meta": {
+        "total": 9,
+        "page": 1,
+        "pages": 1,
+        "last_page": 1,
+        "per_page": 50
+    }
+}

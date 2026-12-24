@@ -94,6 +94,11 @@ function decimalSeparator(locale) {
  * @param {boolean} options.compact      shorten large figures (1.2M) — never in tables
  * @param {boolean} options.signed       always show + or −
  */
+/** How many decimals a tick of an axis needs to be told from the next one: prices below ten would all read 1, 1, 2. */
+export function decimalsOfTick(value) {
+    return Math.abs(value) >= 10 ? 0 : decimalsOf(String(Number(Number(value).toFixed(3))), 0);
+}
+
 /**
  * How many decimals an API amount carries, read off the figure rather than assumed.
  *

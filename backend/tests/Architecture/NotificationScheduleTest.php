@@ -31,6 +31,8 @@ final class NotificationScheduleTest extends TestCase
         // Told by the turn that finds an incident, that sees it wait, or that sees a remedy late.
         NotificationTypes::STRATEGY_INCIDENT => 'premier:strategy-turns',
         NotificationTypes::SCHEDULED_REPORT => 'premier:deliver-scheduled-reports',
+        // Told by the turn that read the pages of the competitor.
+        NotificationTypes::RIVAL_CHANGE => 'premier:strategy-turns',
     ];
 
     #[Test]

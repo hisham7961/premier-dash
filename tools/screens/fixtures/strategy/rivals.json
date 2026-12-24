@@ -1,0 +1,590 @@
+{
+    "data": [
+        {
+            "id": 4,
+            "name": "Cape Store",
+            "name_ar": "متجر الرأس",
+            "address": null,
+            "domain": null,
+            "markets": [
+                "AE"
+            ],
+            "state": {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_rivals.states.confirmed",
+                    "text": "Confirmed",
+                    "text_ar": "مؤكد"
+                }
+            },
+            "kind": {
+                "value": "aspirational",
+                "label": {
+                    "key": "strategy_rivals.kinds.aspirational",
+                    "text": "A model in another market",
+                    "text_ar": "نموذج في سوق آخر"
+                },
+                "is_said_by_a_person": true,
+                "because": [],
+                "said_because": "Their shops are how ours should look",
+                "said_by": "Mariam Example",
+                "said_at": "2027-06-15T08:00:00+00:00",
+                "worked_out": "aspirational",
+                "worked_out_because": [
+                    {
+                        "key": "strategy_rivals.fit.because.same_offers",
+                        "text": "They offer what you offer.",
+                        "text_ar": "يقدمون ما تقدمه."
+                    },
+                    {
+                        "key": "strategy_rivals.fit.because.other_markets",
+                        "text": "They sell in other markets.",
+                        "text_ar": "يبيعون في أسواق أخرى."
+                    }
+                ]
+            },
+            "scope": null,
+            "tax": "unknown",
+            "shipping": "unknown",
+            "fit": {
+                "value": "58.33",
+                "coverage": "60.00",
+                "parts": [
+                    {
+                        "key": "catalogue",
+                        "value": "100",
+                        "weight": "35",
+                        "missing": null,
+                        "contribution": "58.3333",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.catalogue",
+                            "text": "Offers in common",
+                            "text_ar": "العروض المشتركة"
+                        }
+                    },
+                    {
+                        "key": "market",
+                        "value": "0",
+                        "weight": "25",
+                        "missing": null,
+                        "contribution": "0.0000",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.market",
+                            "text": "Markets in common",
+                            "text_ar": "الأسواق المشتركة"
+                        }
+                    },
+                    {
+                        "key": "customers",
+                        "value": null,
+                        "weight": "15",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.customers",
+                            "text": "It is not known whom they address.",
+                            "text_ar": "لا يُعرف من يستهدفون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.customers",
+                            "text": "Customers in common",
+                            "text_ar": "العملاء المشتركون"
+                        }
+                    },
+                    {
+                        "key": "channels",
+                        "value": null,
+                        "weight": "10",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.channels",
+                            "text": "It is not known where they sell and speak.",
+                            "text_ar": "لا يُعرف أين يبيعون ويتواصلون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.channels",
+                            "text": "Channels in common",
+                            "text_ar": "القنوات المشتركة"
+                        }
+                    },
+                    {
+                        "key": "price",
+                        "value": null,
+                        "weight": "15",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.price",
+                            "text": "No price of theirs compares with one of yours.",
+                            "text_ar": "لا يوجد سعر لهم يقارَن بسعر لك."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.price",
+                            "text": "Closeness of prices",
+                            "text_ar": "تقارب الأسعار"
+                        }
+                    }
+                ],
+                "model": "rivals.peer_fit"
+            },
+            "items": 1,
+            "material_changes": 0,
+            "pages": 0,
+            "pages_not_read": 0,
+            "last_read_at": null,
+            "our_company": null
+        },
+        {
+            "id": 2,
+            "name": "Dune Care",
+            "name_ar": "عناية الكثبان",
+            "address": "https://dune-care.example",
+            "domain": "dune-care.example",
+            "markets": [
+                "KW"
+            ],
+            "state": {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_rivals.states.confirmed",
+                    "text": "Confirmed",
+                    "text_ar": "مؤكد"
+                }
+            },
+            "kind": {
+                "value": "indirect",
+                "label": {
+                    "key": "strategy_rivals.kinds.indirect",
+                    "text": "Indirect competitor",
+                    "text_ar": "منافس غير مباشر"
+                },
+                "is_said_by_a_person": false,
+                "because": [
+                    {
+                        "key": "strategy_rivals.fit.because.only_substitutes",
+                        "text": "What they offer could stand instead of yours and is not the same.",
+                        "text_ar": "ما يقدمونه قد يحل محل عروضك وليس مطابقاً لها."
+                    },
+                    {
+                        "key": "strategy_rivals.fit.because.same_markets",
+                        "text": "They sell where you sell.",
+                        "text_ar": "يبيعون حيث تبيع."
+                    }
+                ],
+                "said_because": null,
+                "said_by": null,
+                "said_at": null,
+                "worked_out": "indirect",
+                "worked_out_because": [
+                    {
+                        "key": "strategy_rivals.fit.because.only_substitutes",
+                        "text": "What they offer could stand instead of yours and is not the same.",
+                        "text_ar": "ما يقدمونه قد يحل محل عروضك وليس مطابقاً لها."
+                    },
+                    {
+                        "key": "strategy_rivals.fit.because.same_markets",
+                        "text": "They sell where you sell.",
+                        "text_ar": "يبيعون حيث تبيع."
+                    }
+                ]
+            },
+            "scope": null,
+            "tax": "unknown",
+            "shipping": "unknown",
+            "fit": {
+                "value": "98.00",
+                "coverage": "75.00",
+                "parts": [
+                    {
+                        "key": "catalogue",
+                        "value": "100",
+                        "weight": "35",
+                        "missing": null,
+                        "contribution": "46.6667",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.catalogue",
+                            "text": "Offers in common",
+                            "text_ar": "العروض المشتركة"
+                        }
+                    },
+                    {
+                        "key": "market",
+                        "value": "100",
+                        "weight": "25",
+                        "missing": null,
+                        "contribution": "33.3333",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.market",
+                            "text": "Markets in common",
+                            "text_ar": "الأسواق المشتركة"
+                        }
+                    },
+                    {
+                        "key": "customers",
+                        "value": null,
+                        "weight": "15",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.customers",
+                            "text": "It is not known whom they address.",
+                            "text_ar": "لا يُعرف من يستهدفون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.customers",
+                            "text": "Customers in common",
+                            "text_ar": "العملاء المشتركون"
+                        }
+                    },
+                    {
+                        "key": "channels",
+                        "value": null,
+                        "weight": "10",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.channels",
+                            "text": "It is not known where they sell and speak.",
+                            "text_ar": "لا يُعرف أين يبيعون ويتواصلون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.channels",
+                            "text": "Channels in common",
+                            "text_ar": "القنوات المشتركة"
+                        }
+                    },
+                    {
+                        "key": "price",
+                        "value": "90",
+                        "weight": "15",
+                        "missing": null,
+                        "contribution": "18.0000",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.price",
+                            "text": "Closeness of prices",
+                            "text_ar": "تقارب الأسعار"
+                        }
+                    }
+                ],
+                "model": "rivals.peer_fit"
+            },
+            "items": 1,
+            "material_changes": 1,
+            "pages": 1,
+            "pages_not_read": 0,
+            "last_read_at": null,
+            "our_company": null
+        },
+        {
+            "id": 3,
+            "name": "Palm Shop International Trading and Distribution",
+            "name_ar": "متجر النخيل الدولي للتجارة والتوزيع",
+            "address": null,
+            "domain": null,
+            "markets": [
+                "KW"
+            ],
+            "state": {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_rivals.states.confirmed",
+                    "text": "Confirmed",
+                    "text_ar": "مؤكد"
+                }
+            },
+            "kind": {
+                "value": "direct",
+                "label": {
+                    "key": "strategy_rivals.kinds.direct",
+                    "text": "Direct competitor",
+                    "text_ar": "منافس مباشر"
+                },
+                "is_said_by_a_person": false,
+                "because": [
+                    {
+                        "key": "strategy_rivals.fit.because.same_offers",
+                        "text": "They offer what you offer.",
+                        "text_ar": "يقدمون ما تقدمه."
+                    },
+                    {
+                        "key": "strategy_rivals.fit.because.same_markets",
+                        "text": "They sell where you sell.",
+                        "text_ar": "يبيعون حيث تبيع."
+                    }
+                ],
+                "said_because": null,
+                "said_by": null,
+                "said_at": null,
+                "worked_out": "direct",
+                "worked_out_because": [
+                    {
+                        "key": "strategy_rivals.fit.because.same_offers",
+                        "text": "They offer what you offer.",
+                        "text_ar": "يقدمون ما تقدمه."
+                    },
+                    {
+                        "key": "strategy_rivals.fit.because.same_markets",
+                        "text": "They sell where you sell.",
+                        "text_ar": "يبيعون حيث تبيع."
+                    }
+                ]
+            },
+            "scope": null,
+            "tax": "unknown",
+            "shipping": "unknown",
+            "fit": {
+                "value": "100.00",
+                "coverage": "60.00",
+                "parts": [
+                    {
+                        "key": "catalogue",
+                        "value": "100",
+                        "weight": "35",
+                        "missing": null,
+                        "contribution": "58.3333",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.catalogue",
+                            "text": "Offers in common",
+                            "text_ar": "العروض المشتركة"
+                        }
+                    },
+                    {
+                        "key": "market",
+                        "value": "100",
+                        "weight": "25",
+                        "missing": null,
+                        "contribution": "41.6667",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.market",
+                            "text": "Markets in common",
+                            "text_ar": "الأسواق المشتركة"
+                        }
+                    },
+                    {
+                        "key": "customers",
+                        "value": null,
+                        "weight": "15",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.customers",
+                            "text": "It is not known whom they address.",
+                            "text_ar": "لا يُعرف من يستهدفون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.customers",
+                            "text": "Customers in common",
+                            "text_ar": "العملاء المشتركون"
+                        }
+                    },
+                    {
+                        "key": "channels",
+                        "value": null,
+                        "weight": "10",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.channels",
+                            "text": "It is not known where they sell and speak.",
+                            "text_ar": "لا يُعرف أين يبيعون ويتواصلون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.channels",
+                            "text": "Channels in common",
+                            "text_ar": "القنوات المشتركة"
+                        }
+                    },
+                    {
+                        "key": "price",
+                        "value": null,
+                        "weight": "15",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.price",
+                            "text": "No price of theirs compares with one of yours.",
+                            "text_ar": "لا يوجد سعر لهم يقارَن بسعر لك."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.price",
+                            "text": "Closeness of prices",
+                            "text_ar": "تقارب الأسعار"
+                        }
+                    }
+                ],
+                "model": "rivals.peer_fit"
+            },
+            "items": 1,
+            "material_changes": 0,
+            "pages": 0,
+            "pages_not_read": 0,
+            "last_read_at": null,
+            "our_company": null
+        },
+        {
+            "id": 1,
+            "name": "Quay Goods",
+            "name_ar": "بضائع الرصيف",
+            "address": "https://quay-goods.example",
+            "domain": "quay-goods.example",
+            "markets": [
+                "KW"
+            ],
+            "state": {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_rivals.states.confirmed",
+                    "text": "Confirmed",
+                    "text_ar": "مؤكد"
+                }
+            },
+            "kind": {
+                "value": "direct",
+                "label": {
+                    "key": "strategy_rivals.kinds.direct",
+                    "text": "Direct competitor",
+                    "text_ar": "منافس مباشر"
+                },
+                "is_said_by_a_person": true,
+                "because": [],
+                "said_because": "Sells the same shampoo in the same shops",
+                "said_by": "Mariam Example",
+                "said_at": "2027-06-15T08:00:00+00:00",
+                "worked_out": "direct",
+                "worked_out_because": [
+                    {
+                        "key": "strategy_rivals.fit.because.same_offers",
+                        "text": "They offer what you offer.",
+                        "text_ar": "يقدمون ما تقدمه."
+                    },
+                    {
+                        "key": "strategy_rivals.fit.because.same_markets",
+                        "text": "They sell where you sell.",
+                        "text_ar": "يبيعون حيث تبيع."
+                    }
+                ]
+            },
+            "scope": null,
+            "tax": "unknown",
+            "shipping": "unknown",
+            "fit": {
+                "value": "85.53",
+                "coverage": "75.00",
+                "parts": [
+                    {
+                        "key": "catalogue",
+                        "value": "75",
+                        "weight": "35",
+                        "missing": null,
+                        "contribution": "35.0000",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.catalogue",
+                            "text": "Offers in common",
+                            "text_ar": "العروض المشتركة"
+                        }
+                    },
+                    {
+                        "key": "market",
+                        "value": "100",
+                        "weight": "25",
+                        "missing": null,
+                        "contribution": "33.3333",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.market",
+                            "text": "Markets in common",
+                            "text_ar": "الأسواق المشتركة"
+                        }
+                    },
+                    {
+                        "key": "customers",
+                        "value": null,
+                        "weight": "15",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.customers",
+                            "text": "It is not known whom they address.",
+                            "text_ar": "لا يُعرف من يستهدفون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.customers",
+                            "text": "Customers in common",
+                            "text_ar": "العملاء المشتركون"
+                        }
+                    },
+                    {
+                        "key": "channels",
+                        "value": null,
+                        "weight": "10",
+                        "missing": {
+                            "key": "strategy_rivals.fit.unknown.channels",
+                            "text": "It is not known where they sell and speak.",
+                            "text_ar": "لا يُعرف أين يبيعون ويتواصلون."
+                        },
+                        "contribution": null,
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.channels",
+                            "text": "Channels in common",
+                            "text_ar": "القنوات المشتركة"
+                        }
+                    },
+                    {
+                        "key": "price",
+                        "value": "86",
+                        "weight": "15",
+                        "missing": null,
+                        "contribution": "17.2000",
+                        "label": {
+                            "key": "strategy_rivals.fit.parts.price",
+                            "text": "Closeness of prices",
+                            "text_ar": "تقارب الأسعار"
+                        }
+                    }
+                ],
+                "model": "rivals.peer_fit"
+            },
+            "items": 4,
+            "material_changes": 2,
+            "pages": 2,
+            "pages_not_read": 1,
+            "last_read_at": "2027-06-14T03:00:00+00:00",
+            "our_company": null
+        }
+    ],
+    "meta": {
+        "total": 4,
+        "page": 1,
+        "pages": 1,
+        "last_page": 1,
+        "per_page": 25,
+        "readiness": {
+            "purpose": "comparison",
+            "state": "exploratory",
+            "gaps": [
+                {
+                    "section": "brands",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Brands”.",
+                        "text_ar": "لم يُكتب شيء بعد في «العلامات التجارية»."
+                    }
+                },
+                {
+                    "section": "segments",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Customers”.",
+                        "text_ar": "لم يُكتب شيء بعد في «العملاء»."
+                    }
+                },
+                {
+                    "section": "channels",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Sales channels”.",
+                        "text_ar": "لم يُكتب شيء بعد في «قنوات البيع»."
+                    }
+                }
+            ]
+        },
+        "withheld": false
+    }
+}
