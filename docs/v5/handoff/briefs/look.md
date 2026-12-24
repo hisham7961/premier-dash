@@ -1,5 +1,5 @@
 # `look`: discovery, research runs and watchlists
-Migrations `2027_06_06_*`. Paragraphs §7, §8 (last half), §9, §27 (watchlists), Appendix A3 and A5. Sheets `ai`, `sec`.
+Migrations `2027_06_06_*`. Paragraphs §7, §8 (last half), §9, §27 (watchlists), Appendix A3 and A5. Sheets `ai`, `sec`, `perf` §5; turns by `Support\WorkTurns` (`arch` §5).
 
 - `ResearchPlanner::plan(Knowledge, Aim): ResearchPlan`: which questions, in which languages and countries, in which words, from which seeds, with which limits. Words come only from `Knowledge::publicTerms()`, the aim and public vocabularies through one `QuerySanitiser`; a figure, a customer, a supplier, a plan or a
   name that is not marked public stops the query and says so. The words are kept with their origin, readable only in the company.
