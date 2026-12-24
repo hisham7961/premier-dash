@@ -299,6 +299,20 @@ final class HostilePageTest extends TestCase
         self::assertLessThan(0.5, microtime(true) - $began);
     }
 
+    /** Three thousand hidden classes, a script of a million letters and forty thousand links. */
+    #[Test]
+    public function a_page_made_to_keep_its_reader_busy_does_not(): void
+    {
+        $styles = implode('', array_map(static fn (int $n): string => ".a{$n}{display:none}", range(1, 3_000)));
+        $this->web(['busy.example.test/' => ['body' => "<style>{$styles}</style><script>".str_repeat('a1 ', 350_000).'</script><main>'.self::WORDS.'<p class="a7">Unseen</p>'.str_repeat('<a href="/x/1">1</a>', 40_000).'</main>']]);
+        $began = microtime(true);
+
+        $version = $this->readPage('https://busy.example.test/')->version;
+
+        self::assertStringNotContainsString('Unseen', (string) $version?->wording);
+        self::assertLessThan(8, microtime(true) - $began);
+    }
+
     #[Test]
     public function a_page_that_moved_is_kept_once_where_it_is_now(): void
     {

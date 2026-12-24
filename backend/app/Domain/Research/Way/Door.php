@@ -24,8 +24,6 @@ use Throwable;
  */
 final class Door
 {
-    public function __construct(private readonly PublicRequest $public) {}
-
     /** The name a robots file can speak to. */
     public static function reader(): string
     {
@@ -89,7 +87,7 @@ final class Door
         try {
             $authority = trim((string) config('premier.research.egress_authority'));
             $response = Http::withOptions([
-                ...$this->public->optionsFor($address->url, self::proxy()),
+                ...app(PublicRequest::class)->optionsFor($address->url, self::proxy()),
                 ...$page->options(),
                 'verify' => $authority === '' ? true : $authority,
                 'decode_content' => 'gzip, deflate',

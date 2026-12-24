@@ -184,7 +184,8 @@ final class Extractor
     {
         [$within, $elsewhere, $isEndless] = [[], [], false];
 
-        foreach (SchemaTree::elements($page, '//a[@href]|//link[@rel="alternate" and @href and contains(@type, "xml")]') as $link) {
+        // Past a multiple of what is kept nobody looks: a page can be made of nothing but links.
+        foreach (array_slice(SchemaTree::elements($page, '//a[@href]|//link[@rel="alternate" and @href and contains(@type, "xml")]'), 0, 10 * $most) as $link) {
             $to = $address->to($link->getAttribute('href'));
 
             if ($to === null || $to->url === $address->url || preg_match('/\b(?:nofollow|ugc|sponsored)\b/i', $link->getAttribute('rel')) === 1 || count($within) >= $most) {
