@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Platform;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -19,7 +20,9 @@ use Tests\TestCase;
  * what is lost from today's table is lost from whatever is read out of it. A gate that changes for a
  * reason of its own is changed here too, with that reason in the commit. The four addresses of tax are
  * such a case: the owner decided on separate permissions for tax, and whoever could open them then was
- * given the new ones by the migration, which `TaxPermissionMappingTest` holds.
+ * given the new ones by the migration, which `TaxPermissionMappingTest` holds. The list of journal lines
+ * is the other: the owner decided that seeing the lines of an entry is a permission of its own, which
+ * nobody is given by an upgrade ({@see Permissions::overJournals()}).
  */
 final class BeforeTheCenterTest extends TestCase
 {
