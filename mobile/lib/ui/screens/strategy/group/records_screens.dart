@@ -61,7 +61,7 @@ class _PortfolioRecordsScreenState extends State<PortfolioRecordsScreen> {
         subject: subject,
         current: 'portfolioRecords',
         parts: (context, desk) => [
-          if (desk.writes) ActBar(firm: false, first: keepChoice(context, desk)),
+          if (desk.mayKeepChoice) ActBar(firm: false, first: keepChoice(context, desk)),
           CenterTabs(
             tabs: [('', told(context, 'records.inUse')), ('1', told(context, 'records.withAside'))],
             value: _withAside ? '1' : '',

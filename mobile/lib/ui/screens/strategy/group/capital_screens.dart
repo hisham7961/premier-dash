@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart';
 import '../../../../data/strategy/group_repository.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
@@ -114,10 +115,18 @@ class _CapitalScreenState extends State<CapitalScreen> {
           if (_by case final by?)
             AsyncSection<Json>(
               key: ValueKey('laid $by'),
-              load: desk.heard(() => desk.repository.laid(by)),
+              load: desk.heard(orRefused(() => desk.repository.laid(by))),
               rows: 8,
               panel: true,
-              builder: (context, answer) => _laid(context, desk, by, answer),
+              builder: (context, answer) => switch (answer['refused']) {
+                // Weighing it differently is offered under it, where the uses of capital are.
+                final ApiException cause => NotWorkedOut(
+                  told(context, 'capital.laid'),
+                  cause,
+                  act: _putAway(context),
+                ),
+                _ => _laid(context, desk, by, answer),
+              },
             ),
           AsyncSection<Json>(
             load: desk.heard(() => desk.repository.capital(1)),
@@ -128,6 +137,11 @@ class _CapitalScreenState extends State<CapitalScreen> {
         ],
       ),
     ],
+  );
+
+  Widget _putAway(BuildContext context) => TextButton(
+    onPressed: () => setState(() => _by = null),
+    child: Text(told(context, 'capital.close')),
   );
 
   Widget _laid(BuildContext context, GroupDesk desk, Json by, Json answer) {
@@ -146,10 +160,7 @@ class _CapitalScreenState extends State<CapitalScreen> {
                 for (final row in rows) mapOf(row['option'])['id'],
               ]),
             ),
-          TextButton(
-            onPressed: () => setState(() => _by = null),
-            child: Text(told(context, 'capital.close')),
-          ),
+          _putAway(context),
         ],
       ),
       children: [

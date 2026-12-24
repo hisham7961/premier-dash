@@ -68,16 +68,17 @@ Future<LegalScreen> _open(
   Size size = const Size(390, 16000),
   double textScale = 1,
   Brightness brightness = Brightness.light,
+  Json? companies,
 }) => openStrategy(
   tester,
   page: (auth, filters) {
-    filters.strategy.remember(mapOf(centerAnswer('center-companies')['data']));
+    filters.strategy.remember(mapOf((companies ?? centerAnswer('center-companies'))['data']));
     if (group.length > 1) filters.strategy.chooseGroup(group);
     if (group.length == 1) filters.strategy.chooseCompany(group.single);
 
     return strategyModule(page)!.opens(auth, filters, at);
   },
-  companies: centerAnswer('center-companies'),
+  companies: companies ?? centerAnswer('center-companies'),
   pages: _pages,
   permissions: permissions,
   answers: {..._answers(), ...answers},
@@ -321,6 +322,54 @@ void main() {
     expect(screen.asked.map((one) => one.path), contains('$_group/records/1'));
   });
 
+  testWidgets(
+    'whoever was chosen and is off now is asked for, so that the page says why it is not in',
+    (tester) async {
+      const said = 'Quiet Studio is not in this view because the center is off for it.';
+      final onlyOne = _answer('center-companies', (answer) {
+        for (final one in rowsOf(mapOf(answer['data'])['companies'])) {
+          if (one['id'] != 7) one['is_on'] = false;
+        }
+      });
+      void leftOut(Json answer) => answer['scope'] = {
+        'companies': [
+          {'id': 7, 'name': 'Rosalie Trading', 'name_ar': 'روزالي'},
+        ],
+        'left_out': [
+          {
+            'id': 9,
+            'why': 'strategy_is_off',
+            'said': {
+              'key': 'strategy_group.left_out.strategy_is_off',
+              'text': said,
+              'text_ar': said,
+            },
+          },
+        ],
+        'said': <Object>[],
+      };
+
+      for (final (page, asks) in const [
+        ('strategy.portfolio', 'overview'),
+        ('strategy.portfolioRecords', 'records'),
+      ]) {
+        final screen = await _open(
+          tester,
+          page,
+          companies: onlyOne,
+          answers: {
+            for (final name in const ['overview', 'ground', 'records'])
+              '$_group/$name': _answer('group-$name', leftOut),
+          },
+        );
+        final asked = screen.asked.firstWhere((one) => one.path.endsWith('/$asks'));
+        expect(asked.query['entities'], '7,9,11,12', reason: page);
+        expect(screen.lines, contains(said), reason: page);
+        expect(screen.lines, isNot(contains('Keep this choice')), reason: 'one is no choice');
+      }
+    },
+  );
+
   testWidgets('who may only read is offered nothing to write and no file', (tester) async {
     for (final page in const ['strategy.portfolio', 'strategy.portfolioRecords']) {
       final screen = await _open(tester, page, permissions: _reads);
@@ -453,6 +502,36 @@ void main() {
     expect(screen.says('90.3'), isTrue);
     expect(screen.says('These two may be one investment written down twice'), isTrue);
     expect(screen.says('Gulf Harbour General Trading and Contracting'), isTrue);
+  });
+
+  testWidgets('an order that cannot be laid says why, keeps the page, and can be weighed again', (
+    tester,
+  ) async {
+    const no = 'KWD is not a currency in use here.';
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCapital',
+      answers: {
+        'POST $_group/capital/laid': (
+          422,
+          {
+            'message': no,
+            'errors': {
+              'currency': [no],
+            },
+          },
+        ),
+      },
+    );
+    await screen.tap('Lay in an order');
+    await screen.enter('What there is', '٤٥٬٠٠٠');
+    await screen.tap('Show the order');
+
+    final asked = screen.asked.lastWhere((one) => one.path.endsWith('/laid'));
+    expect((asked.body as Map)['available'], '45000');
+    expect(screen.lines, contains(no));
+    expect(screen.lines, isNot(contains('Try again')), reason: 'it would be refused again');
+    expect(screen.lines, containsAll(['Asked for and in draft', 'Weigh differently']));
   });
 
   testWidgets('a need nobody knows is no nought, and a share that is not known is no bar', (

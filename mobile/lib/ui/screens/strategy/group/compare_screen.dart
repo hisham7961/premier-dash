@@ -97,26 +97,12 @@ class _CompareScreenState extends State<CompareScreen> {
     }
   }
 
-  /// Days that are not over for every company are refused with a sentence, which is no failure of the page.
-  Future<Json> Function() _orRefused(Future<Json> Function() ask) => () async {
-    try {
-      return await ask();
-    } on ApiException catch (cause) {
-      if (cause.status == 422) return {'refused': cause};
-      rethrow;
-    }
-  };
-
   /// With what each earns with, out of its profile. The figures stand without it as well.
   Future<Json> _performance(GroupDesk desk) async {
-    final (answer, ground) =
-        await (
-          desk.repository.performance(_days),
-          desk.repository.ground().then<Json?>((it) => it, onError: (Object _) => null),
-        ).wait.onError<ParallelWaitError<Object?, (AsyncError?, AsyncError?)>>(
-          (cause, _) =>
-              Error.throwWithStackTrace(cause.errors.$1!.error, cause.errors.$1!.stackTrace),
-        );
+    final (answer, ground) = await (
+      desk.repository.performance(_days),
+      desk.repository.ground().then<Json?>((it) => it, onError: (Object _) => null),
+    ).wait;
 
     return {...answer, 'models': mapOf(mapOf(ground?['data'])['groups'])['model']};
   }
@@ -143,20 +129,17 @@ class _CompareScreenState extends State<CompareScreen> {
           // Named by its days: what was read for others is not drawn under these.
           AsyncSection<Json>(
             key: ValueKey('did $_days'),
-            load: desk.heard(_orRefused(() => _performance(desk))),
+            load: desk.heard(orRefused(() => _performance(desk))),
             rows: 6,
             panel: true,
             builder: (context, answer) => switch (answer['refused']) {
-              final ApiException cause => SectionCard(
-                title: told(context, 'compare.did'),
-                child: SaidLines(refusalsOf(Strings.of(context), cause)),
-              ),
+              final ApiException cause => NotWorkedOut(told(context, 'compare.did'), cause),
               _ => _Performance(desk, answer),
             },
           ),
           AsyncSection<Json>(
             key: ValueKey('regions $_days'),
-            load: desk.heard(_orRefused(() => desk.repository.regions(_days))),
+            load: desk.heard(orRefused(() => desk.repository.regions(_days))),
             panel: true,
             builder: (context, answer) => switch (answer['refused']) {
               // It is said once, where the days are read first.

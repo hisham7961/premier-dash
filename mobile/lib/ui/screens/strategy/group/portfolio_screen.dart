@@ -69,7 +69,7 @@ class PortfolioScreen extends StatelessWidget {
       'reports.export',
     ].every(desk.can);
     final acts = [
-      if (desk.writes) keepChoice(context, desk),
+      if (desk.mayKeepChoice) keepChoice(context, desk),
       if (mayTake)
         PageAct.asking(
           told(context, 'portfolio.file'),

@@ -4,10 +4,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart';
 import '../../../../data/strategy/group_repository.dart';
+import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show refusalsOf;
 import '../../legal/compliance_pieces.dart';
 import '../parts/said.dart';
 import '../strategy_links.dart';
@@ -32,6 +35,9 @@ class GroupDesk {
 
   bool get writes => can('strategy.prepare');
 
+  /// A choice of companies is one of two or more, out of those in view.
+  bool get mayKeepChoice => writes && companies.length > 1;
+
   /// What holds figures of several companies takes the right to them as well.
   bool get writesFigures => writes && can('strategy.view_finance');
 
@@ -50,6 +56,38 @@ class GroupDesk {
   /// Into a page of one of them.
   VoidCallback? into(BuildContext context, Object? link, Object? company) =>
       tap(context, linkOf(link, company));
+}
+
+/// An answer, or the server's reason under `refused` where it cannot be worked out as it was asked:
+/// days that are not over, or a currency that is not in use. That is no failure of the page, and
+/// asking the same again would not help.
+Future<Json> Function() orRefused(Future<Json> Function() ask) => () async {
+  try {
+    return await ask();
+  } catch (thrown) {
+    final cause = refusalIn(thrown);
+    if (cause != null && cause.isValidation) return {'refused': cause};
+    rethrow;
+  }
+};
+
+/// The part of a page that says why it was not worked out as it was asked.
+class NotWorkedOut extends StatelessWidget {
+  const NotWorkedOut(this.title, this.cause, {super.key, this.act});
+
+  final String title;
+  final ApiException cause;
+  final Widget? act;
+
+  @override
+  Widget build(BuildContext context) => SectionCard(
+    title: title,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [SaidLines(refusalsOf(Strings.of(context), cause)), ?act],
+    ),
+  );
 }
 
 /// The parts of a page about several companies, under the head they have in common.
