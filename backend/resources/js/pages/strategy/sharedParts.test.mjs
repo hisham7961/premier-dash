@@ -44,7 +44,9 @@ test('what a reader chose is kept by the view of the center, and by nothing besi
 test('waiting, refused and empty are drawn by the one state block', () => {
     assert.deepEqual(holding(/@keyframes|\baria-busy=|class="[^"]*\b(?:skeleton|spinner|shimmer)\b/), [], 'use CenterRegion or StateBlock');
     const asking = SOURCES.filter((path) => path.startsWith('pages/') && /\buseStrategy(?:Resource|List)\(/.test(read(path)));
-    assert.deepEqual(asking.filter((path) => !/<(?:CenterRegion|StateBlock|ResourceState|DataTable)\b/.test(read(path))), []);
+    // A record's own states are the same two parts, with what stands there when the record is gone.
+    assert.match(read('components/legal/RecordState.vue'), /<StateBlock\b[\s\S]*<ResourceState\b/);
+    assert.deepEqual(asking.filter((path) => !/<(?:CenterRegion|StateBlock|ResourceState|RecordState|DataTable)\b/.test(read(path))), []);
 });
 
 test('a page of another\'s words is never read as markup', () => {

@@ -13,7 +13,7 @@ return [
             'group' => ['figures' => 'أرقام المجموعة'],
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
-        'strategy' => ['accountability' => ['lessons' => 'اعتماد الدروس'], 'decision' => ['acts' => 'ما يمكن فعله بالقرار'], 'warRoom' => ['calls' => 'دعوة المجلس'], 'guardian' => ['settings' => 'كيف يراقب الحارس'], 'incident' => ['acts' => 'ما يمكن فعله حيالها'], 'knowledge' => ['imports' => 'جداول الشركة وأوراقها'], 'sources' => ['sites' => 'المواقع التي قُرئت']],
+        'strategy' => ['accountability' => ['lessons' => 'اعتماد الدروس'], 'decision' => ['acts' => 'ما يمكن فعله بالقرار'], 'warRoom' => ['calls' => 'دعوة المجلس'], 'guardian' => ['settings' => 'كيف يراقب الحارس'], 'incident' => ['acts' => 'ما يمكن فعله حيالها'], 'knowledge' => ['imports' => 'جداول الشركة وأوراقها'], 'sources' => ['sites' => 'المواقع التي قُرئت'], 'rivals' => ['manage' => 'تسمية المنافسين واختيار ما يُقرأ', 'judge' => 'الحكم على ما وُجد والإضافة إليه'], 'rivalsCompare' => ['judge' => 'الحكم على ما وُجد والإضافة إليه'], 'rivalsChanges' => ['answer' => 'الردود ومن ينفّذها'], 'rival' => ['manage' => 'تسمية المنافسين واختيار ما يُقرأ', 'judge' => 'الحكم على ما وُجد والإضافة إليه', 'answer' => 'الردود ومن ينفّذها']],
         'legal' => [
             'thresholds' => ['forecast' => 'توقّع موعد بلوغ الحدّ'],
             'tax' => ['consistency' => 'مطابقة ما احتُسب مع هذه الإعدادات'],

@@ -177,6 +177,7 @@ final class WhatWaitsForSomebodyTest extends TestCase
         $told = $this->callAs($this->insider, 'GET', $this->at('accountability'))->assertOk()->json('data');
         $this->assertNull($told['could_not_say']);
         $this->assertSame([0, 0, 0], array_column($told['decisions']['counts'], 'count'));
+        $this->assertSame([0, 0, 0, 0], array_column($told['decisions']['carried_out'], 'count'));
         $this->callAs($this->insider, 'GET', $this->at('board-material'))->assertOk()->assertJsonPath('data.goals.0.key', 'goal:1');
         $this->callAs($this->insider, 'GET', $this->at('decisions?state=live'))->assertOk()->assertJsonCount(1, 'data');
         $this->callAs($this->insider, 'GET', $this->at('decisions/people'))->assertOk();

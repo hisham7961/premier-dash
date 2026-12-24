@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Strategy;
 
-use App\Domain\Access\CompanyAuthority;
-use App\Domain\Access\CompanyContext;
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\Contracts\ContractPlaces;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\RecordKind;
@@ -23,16 +20,13 @@ use App\Models\LegalEntityFact;
 use App\Models\ProductAdverseEvent;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductParty;
-use App\Models\PurchaseOrder;
 use App\Models\RelatedParty;
-use App\Models\SalesOrder;
-use App\Models\SalesTarget;
 use App\Models\User;
 use Generator;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The names in the compliance center, in the orders and among those who work here, held against words that are to leave.
+ * The names in the compliance center and among those who work here, held against words that are to leave.
  *
  * Several of them are encrypted, so they are read and compared here one after the other. Nothing is kept of it.
  */
@@ -52,26 +46,17 @@ final readonly class NamesOnRecord implements KnowsWhoIsNamed
 
     private const AT_ONCE = 500;
 
-    public function __construct(private LegalEntityContext $entities, private CompanyContext $companies) {}
-
     public function isNamedIn(LegalEntity $company, string $text, array $open = [], array $common = []): bool
     {
         $isOne = static fn (string $form): bool => str_contains($form, ' ') || (mb_strlen($form) >= self::SHORTEST && ! in_array($form, $common, true));
 
-        return $this->isAPersonNamedIn($company, $text, $open)
-            || $this->within($company, fn (): bool => self::isAnyIn($company, $this->others($company), $text, [...$open, ...self::authorities()], $isOne));
+        return $this->isAPersonNamedIn($company, $text, $open) || self::isAnyIn($company, self::others($company), $text, [...$open, ...self::authorities()], $isOne);
     }
 
     /** A first name alone is the name of many, so it takes two words to name a person. */
     public function isAPersonNamedIn(LegalEntity $company, string $text, array $open = []): bool
     {
-        return $text !== '' && $this->within($company, fn (): bool => self::isAnyIn($company, $this->people($company), $text, $open, static fn (string $form): bool => str_contains($form, ' ')));
-    }
-
-    /** @param  \Closure(): bool  $ask */
-    private function within(LegalEntity $company, \Closure $ask): bool
-    {
-        return $this->entities->runOnly((int) $company->id, fn (): bool => $this->companies->runOver(CompanyAuthority::companiesBehind((int) $company->id), $ask));
+        return $text !== '' && self::isAnyIn($company, self::people($company), $text, $open, static fn (string $form): bool => str_contains($form, ' '));
     }
 
     /**
@@ -103,12 +88,9 @@ final readonly class NamesOnRecord implements KnowsWhoIsNamed
     }
 
     /** @return Generator<int, mixed> */
-    private function people(LegalEntity $company): Generator
+    private static function people(LegalEntity $company): Generator
     {
         yield from User::query()->pluck('name');
-        yield from SalesOrder::query()->whereNotNull('salesperson_name')->distinct()->pluck('salesperson_name');
-        yield from PurchaseOrder::query()->whereNotNull('user_name')->distinct()->pluck('user_name');
-        yield from SalesTarget::query()->whereIn('company_id', CompanyAuthority::companiesBehind((int) $company->id))->whereNotNull('salesperson_name')->distinct()->pluck('salesperson_name');
         yield from self::facts($company, self::FACTS_OF_PEOPLE);
         yield from self::registers($company, self::PERSON);
 
@@ -118,7 +100,7 @@ final readonly class NamesOnRecord implements KnowsWhoIsNamed
     }
 
     /** @return Generator<int, mixed> */
-    private function others(LegalEntity $company): Generator
+    private static function others(LegalEntity $company): Generator
     {
         yield from self::of(LegalCase::query(), $company)->whereNotNull('counterparty')->distinct()->pluck('counterparty');
         yield from self::of(RelatedParty::query(), $company)->distinct()->pluck('name');

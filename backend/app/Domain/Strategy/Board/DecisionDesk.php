@@ -7,6 +7,7 @@ namespace App\Domain\Strategy\Board;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\TheBoard;
@@ -346,7 +347,7 @@ final readonly class DecisionDesk implements TheBoard
                 return [$told['changed'] !== [] ? 'changed_since_it_was_approved' : 'cannot_be_checked_now'];
             }
 
-            [$used, $problems] = $this->gate->consume(DecisionApproval::OPERATION, (int) $version->approval_id, $by, $this->approval->whatIsApproved($version)->payload(), 'strategy_decision:'.$held->id.':'.$version->version);
+            [$used, $problems] = $this->gate->consume(ApprovalOperation::STRATEGY_DECISION_APPROVE, (int) $version->approval_id, $by, $this->approval->whatIsApproved($version)->payload(), 'strategy_decision:'.$held->id.':'.$version->version);
 
             if ($used === null) {
                 return $problems;

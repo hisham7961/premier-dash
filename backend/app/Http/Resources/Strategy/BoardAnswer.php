@@ -139,7 +139,7 @@ final class BoardAnswer
         $hidesMeasure = $one->measure !== null && ! Packet::mayRead($reader, $company, $one->measure['needs']);
 
         return [
-            'version' => $one->version, 'revision' => $one->revision, 'state' => $one->state, 'question' => $one->question, 'scope' => $one->scope, 'baseline' => $one->baseline,
+            'version' => $one->version, 'revision' => $one->revision, 'state' => $one->state, 'state_name' => Said::of('strategy_board.version_states.'.$one->state), 'question' => $one->question, 'scope' => $one->scope, 'baseline' => $one->baseline,
             'options' => array_map(static fn (array $option): array => $hidesMoney ? [...array_diff_key($option, ['cost' => 0, 'project' => 0]), 'money_withheld' => isset($option['cost']) || isset($option['project'])] : $option, $one->options),
             'weights' => (object) $one->weights, 'weights_because' => $one->weights_because, 'assumptions' => $one->assumptions, 'chosen' => $one->chosen, 'because' => $one->because,
             'responsible' => self::person($one->responsible), 'holds_until' => $one->holds_until?->toDateString(), 'measure' => $hidesMeasure || $one->measure === null ? null : self::measure($one->measure), 'measure_withheld' => $hidesMeasure,
@@ -296,7 +296,7 @@ final class BoardAnswer
     public static function calibration(StrategyCalibration $one): array
     {
         return [
-            'id' => (int) $one->id, 'kind' => $one->kind, 'kind_name' => Said::of('strategy_board.kinds.'.$one->kind), 'state' => $one->state, 'counts' => $one->counts, 'does' => Said::of('strategy_board.calibration.does', ['kind' => Said::of('strategy_board.kinds.'.$one->kind)]),
+            'id' => (int) $one->id, 'kind' => $one->kind, 'kind_name' => Said::of('strategy_board.kinds.'.$one->kind), 'state' => $one->state, 'state_name' => Said::of('strategy_board.calibration.states.'.$one->state), 'counts' => $one->counts, 'does' => Said::of('strategy_board.calibration.does', ['kind' => Said::of('strategy_board.kinds.'.$one->kind)]),
             'reviewed_by' => self::person($one->reviewedBy), 'reviewed_at' => $one->reviewed_at?->toIso8601String(), 'review_note' => $one->review_note, 'suggested_at' => $one->created_at?->toIso8601String(),
         ];
     }

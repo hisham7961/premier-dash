@@ -96,9 +96,11 @@ return [
         'figure_is_not_known' => ':name is not known for these days.', 'another_currency' => 'The figure is in another currency now. The two cannot be set against each other.', 'before_is_unknown' => 'What the figure was before is not known.',
         'own_figure' => 'A figure no book holds', 'is_no_proof' => 'That a figure moved after a decision does not prove that the decision moved it.',
     ],
+    'carried_out' => ['waits' => 'Approved and not begun', 'underway' => 'Being carried out', 'done' => 'Carried out', 'dropped' => 'Closed without being carried out'],
     'lessons' => ['proposed' => 'Proposed', 'approved' => 'Approved', 'retired' => 'Retired'],
     'marks_of' => ['wrong' => 'Wrong', 'irrelevant' => 'Beside the point', 'useful' => 'Useful', 'incomplete' => 'Incomplete'],
-    'calibration' => ['does' => 'Recommendations of this kind are told as one step less sure: :kind. No score, figure or question changes.'],
+    'version_states' => ['draft' => 'Being written', 'waiting' => 'Waits for approval', 'approved' => 'Approved', 'refused' => 'Refused', 'void' => 'No longer holds', 'replaced' => 'Replaced by a later version'],
+    'calibration' => ['states' => ['suggested' => 'Suggested by the marks', 'in_force' => 'In force', 'dismissed' => 'Turned down', 'ended' => 'Ended'], 'does' => 'Recommendations of this kind are told as one step less sure: :kind. No score, figure or question changes.'],
     'waits' => [
         'approval' => ':what waits for your answer: :title', 'your_request' => ':what waits for its answer: :title', 'open' => 'Nobody has written the options yet: :title', 'draft' => 'To be written and brought before the board: :title',
         'reopened' => 'Opened again: :title', 'approved' => 'Approved, to be carried out: :title', 'heard' => 'The board was heard. Choose and send it for approval: :title', 'look_again' => 'What this rests on has changed: :title',

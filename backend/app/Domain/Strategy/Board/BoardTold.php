@@ -7,6 +7,7 @@ namespace App\Domain\Strategy\Board;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
+use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;

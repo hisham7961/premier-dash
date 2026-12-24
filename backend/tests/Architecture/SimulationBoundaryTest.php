@@ -227,7 +227,9 @@ final class SimulationBoundaryTest extends TestCase
         }
 
         sort($asking);
-        $this->assertSame(['LegalSimulation.php', 'Profitability.php', 'ScenarioTool.php', 'Ways.php', 'WhatIfController.php'], $asking, 'another class asks the engine directly');
+        // What a competitor does is supposed in cases over the figures of one offer, by the same engine,
+        // and so is an option the board weighs that turns a price or a cost.
+        $this->assertSame(['EffectOnUs.php', 'LegalSimulation.php', 'PacketMaker.php', 'Profitability.php', 'ScenarioTool.php', 'Ways.php', 'WhatIfController.php'], $asking, 'another class asks the engine directly');
 
         // The executives' review takes the measured period from the engine and supposes nothing about it.
         preg_match_all('/->under\(\$\w+, (\[.*?\]|[^,]+),/', (string) file_get_contents(app_path('Domain/Ai/Executives/Steps/Profitability.php')), $supposed);

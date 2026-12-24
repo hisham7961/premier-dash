@@ -19,6 +19,8 @@ use App\Models\StrategyDecision;
 use App\Models\StrategyLesson;
 use App\Models\StrategyOutcome;
 use App\Models\StrategyRecommendationMark;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +61,13 @@ final class AccountabilityController extends Controller
                 'counts' => array_map(static fn (string $one): array => ['key' => $one, 'name' => Said::of('strategy_board.outcomes.'.$one), 'count' => (int) ($all[$one] ?? 0)], [StrategyOutcome::AS_EXPECTED, StrategyOutcome::BETTER, StrategyOutcome::WORSE]),
                 'nothing_else_moved' => $alone, 'some_are_withheld' => $of(StrategyOutcome::class)->whateverItNeeds()->count() !== (int) $all->sum(),
                 'outcomes' => $outcomes->map(static fn (StrategyOutcome $one): array => [...BoardAnswer::outcome($one, $reader), 'decision' => $one->decision === null ? null : BoardAnswer::decision($one->decision)])->all(),
+                // Whether what was agreed was also done.
+                'carried_out' => array_map(static fn (string $key, Closure $asks): array => ['key' => $key, 'name' => Said::of('strategy_board.carried_out.'.$key), 'count' => $asks($of(StrategyDecision::class))->count()], array_keys($ends = [
+                    'waits' => static fn (Builder $all): Builder => $all->where('state', StrategyDecision::APPROVED),
+                    'underway' => static fn (Builder $all): Builder => $all->where('state', StrategyDecision::IN_PROGRESS),
+                    'done' => static fn (Builder $all): Builder => $all->whereIn('state', [StrategyDecision::CLOSED, StrategyDecision::OUTCOME_MEASURED])->whereNotNull('began_on'),
+                    'dropped' => static fn (Builder $all): Builder => $all->where('state', StrategyDecision::CLOSED)->whereNull('began_on'),
+                ]), array_values($ends)),
                 'not_measured_yet' => $waiting->map(static fn (StrategyDecision $one): array => [...BoardAnswer::decision($one), 'waits_for' => $one->waits === null ? null : Said::fromKept($one->waits)])->all(),
             ],
             'accounts' => $accounts, 'could_not_say' => $failed === 0 ? null : Said::of('strategy_board.inbox.could_not_say', ['count' => $failed]),

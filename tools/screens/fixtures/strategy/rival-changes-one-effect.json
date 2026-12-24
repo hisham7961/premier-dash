@@ -1,0 +1,536 @@
+{
+    "data": {
+        "about": {
+            "id": 16,
+            "party": {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            },
+            "item": {
+                "id": 1,
+                "name": "Shampoo Rose, 250ml"
+            },
+            "dimension": {
+                "value": "price",
+                "label": {
+                    "key": "strategy_rivals.dimensions.price",
+                    "text": "Prices and offers",
+                    "text_ar": "الأسعار والعروض"
+                }
+            },
+            "kind": "offer_started",
+            "nature": {
+                "value": "observed_change",
+                "label": {
+                    "key": "strategy_rivals.natures.observed_change",
+                    "text": "Observed change",
+                    "text_ar": "تغيير مرصود"
+                }
+            },
+            "said": {
+                "key": "strategy_rivals.changes.offer_started",
+                "text": "Quay Goods has Shampoo Rose, 250ml on offer: 20.6% below the list price.",
+                "text_ar": "بضائع الرصيف يقدّم عرضاً على Shampoo Rose, 250ml: أقل من السعر المعلن بنسبة 20.6%."
+            },
+            "was": {
+                "amount": "1.890",
+                "currency": "KWD",
+                "price_kind": "list"
+            },
+            "is": {
+                "amount": "1.500",
+                "currency": "KWD",
+                "price_kind": "offer"
+            },
+            "percent": "-20.6",
+            "weight": {
+                "value": "material",
+                "label": {
+                    "key": "strategy_rivals.weights.material",
+                    "text": "Weighs a lot",
+                    "text_ar": "مهم جداً"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_rivals.weight.large",
+                    "text": "The price moved by 20.6%, which is a lot.",
+                    "text_ar": "تغيّر السعر بنسبة 20.6%، وهذا كثير."
+                },
+                {
+                    "key": "strategy_rivals.weight.beside_ours",
+                    "text": "It stands beside an offer of yours.",
+                    "text_ar": "يقابل أحد عروضك."
+                }
+            ],
+            "was_seen_on": "2027-05-10",
+            "seen_on": "2027-06-12"
+        },
+        "days": {
+            "preset": "custom",
+            "start": "2027-03-18",
+            "end": "2027-06-15",
+            "days": 90,
+            "granularity": "week"
+        },
+        "offer": {
+            "key": "offer.shampoo",
+            "name": "Rose shampoo 250 ml",
+            "name_ar": "شامبو الورد 250 مل",
+            "kind": "product"
+        },
+        "match": {
+            "id": 1,
+            "verdict": "exact",
+            "state": "confirmed"
+        },
+        "why_none": null,
+        "position": {
+            "now": {
+                "basis": {
+                    "value": "per_100_ml",
+                    "label": {
+                        "key": "strategy_rivals.bases.per_100_ml",
+                        "text": "For 100 ml",
+                        "text_ar": "لكل 100 مل"
+                    }
+                },
+                "ours": {
+                    "amount": "0.800",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "theirs": {
+                    "amount": "0.600",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": "-25.0"
+            },
+            "after": null,
+            "why_none": null
+        },
+        "accounts": [
+            {
+                "company_id": 1,
+                "name": "First Company",
+                "now": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1216.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "gross_profit": {
+                        "state": "unavailable",
+                        "value": null,
+                        "reason": "no_cost_basis",
+                        "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1.",
+                        "meta": {
+                            "lines_without_cost": 1
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "unavailable",
+                        "value": null,
+                        "reason": "no_cost_basis",
+                        "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1."
+                    },
+                    "quantity": {
+                        "state": "ok",
+                        "value": "640",
+                        "meta": {
+                            "units_unknown": true
+                        }
+                    },
+                    "stock": {
+                        "state": "ok",
+                        "value": "0"
+                    },
+                    "stock_cover_days": {
+                        "state": "unavailable",
+                        "value": null,
+                        "reason": "no_cost_basis",
+                        "detail": "No product cost is recorded, so profit cannot be calculated.",
+                        "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح."
+                    }
+                },
+                "cases": [
+                    {
+                        "volume": 0,
+                        "price": 0,
+                        "revenue": {
+                            "state": "estimated",
+                            "value": "1216.000",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+                            "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+                            "meta": {
+                                "factor": "1.00000000",
+                                "measured": "1216.000"
+                            }
+                        },
+                        "gross_profit": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1.",
+                            "meta": {
+                                "lines_without_cost": 1
+                            }
+                        },
+                        "margin_percent": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1."
+                        },
+                        "revenue_change": {
+                            "state": "estimated",
+                            "value": "0.000",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+                            "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+                            "meta": {
+                                "from": "1216.000",
+                                "to": "1216.000"
+                            }
+                        },
+                        "gross_profit_change": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1.",
+                            "meta": {
+                                "lines_without_cost": 1
+                            }
+                        },
+                        "stock_cover_days": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح."
+                        }
+                    },
+                    {
+                        "volume": -10,
+                        "price": 0,
+                        "revenue": {
+                            "state": "estimated",
+                            "value": "1094.400",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+                            "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+                            "meta": {
+                                "factor": "0.90000000",
+                                "measured": "1216.000"
+                            }
+                        },
+                        "gross_profit": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1.",
+                            "meta": {
+                                "lines_without_cost": 1
+                            }
+                        },
+                        "margin_percent": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1."
+                        },
+                        "revenue_change": {
+                            "state": "estimated",
+                            "value": "-121.600",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+                            "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+                            "meta": {
+                                "from": "1216.000",
+                                "to": "1094.400"
+                            }
+                        },
+                        "gross_profit_change": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1.",
+                            "meta": {
+                                "lines_without_cost": 1
+                            }
+                        },
+                        "stock_cover_days": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح."
+                        }
+                    },
+                    {
+                        "volume": -25,
+                        "price": 0,
+                        "revenue": {
+                            "state": "estimated",
+                            "value": "912.000",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+                            "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+                            "meta": {
+                                "factor": "0.75000000",
+                                "measured": "1216.000"
+                            }
+                        },
+                        "gross_profit": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1.",
+                            "meta": {
+                                "lines_without_cost": 1
+                            }
+                        },
+                        "margin_percent": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1."
+                        },
+                        "revenue_change": {
+                            "state": "estimated",
+                            "value": "-304.000",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+                            "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+                            "meta": {
+                                "from": "1216.000",
+                                "to": "912.000"
+                            }
+                        },
+                        "gross_profit_change": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated. None of the 1 lines in scope carries a recorded cost.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها 1.",
+                            "meta": {
+                                "lines_without_cost": 1
+                            }
+                        },
+                        "stock_cover_days": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "no_cost_basis",
+                            "detail": "No product cost is recorded, so profit cannot be calculated.",
+                            "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح."
+                        }
+                    }
+                ]
+            }
+        ],
+        "subscriptions": null,
+        "law": {
+            "country": "KW",
+            "standing": {
+                "state": "not_researched",
+                "said": {
+                    "key": "strategy_core.law.not_researched",
+                    "text": "Nobody has looked into this in the compliance center.",
+                    "text_ar": "لم يبحث أحد في هذا في مركز الامتثال."
+                },
+                "blockers": [],
+                "conditions": [],
+                "costs": [],
+                "references": [],
+                "as_of": "2027-06-15",
+                "oldest_on": null
+            }
+        },
+        "limits": [
+            {
+                "key": "strategy_rivals.effect.supposed",
+                "text": "The cases are assumptions. Nobody has measured how your customers answer to prices of others.",
+                "text_ar": "هذه الحالات افتراضات. لم يقِس أحد كيف يستجيب عملاؤك لأسعار غيرك."
+            },
+            {
+                "key": "strategy_rivals.effect.no_cause",
+                "text": "That sales move after a competitor does something does not show that the one caused the other.",
+                "text_ar": "تحرّك المبيعات بعد فعل المنافس لا يثبت أن أحدهما سبب الآخر."
+            },
+            {
+                "key": "strategy_rivals.effect.commitments",
+                "text": "Contracts, minimum quantities and orders already placed are not taken into account.",
+                "text_ar": "لا تُحتسب العقود ولا الحدود الدنيا للكميات ولا الطلبات القائمة."
+            }
+        ],
+        "responses": [
+            {
+                "key": "do_nothing",
+                "title": {
+                    "key": "strategy_rivals.responses.do_nothing.title",
+                    "text": "Do nothing",
+                    "text_ar": "لا تفعل شيئاً"
+                },
+                "what": {
+                    "key": "strategy_rivals.responses.do_nothing.what",
+                    "text": "Leave everything as it is and look again on a set day.",
+                    "text_ar": "اترك كل شيء كما هو وراجعه في يوم محدد."
+                },
+                "downside": {
+                    "key": "strategy_rivals.responses.do_nothing.downside",
+                    "text": "If customers do move, it is noticed later.",
+                    "text_ar": "إذا انتقل العملاء فعلاً فسيُلاحظ ذلك متأخراً."
+                },
+                "success": {
+                    "key": "strategy_rivals.responses.do_nothing.success",
+                    "text": "Sales and margin stay where they were.",
+                    "text_ar": "تبقى المبيعات والهامش على حالهما."
+                },
+                "metric": "revenue"
+            },
+            {
+                "key": "watch_closer",
+                "title": {
+                    "key": "strategy_rivals.responses.watch_closer.title",
+                    "text": "Watch more closely",
+                    "text_ar": "راقب عن قرب"
+                },
+                "what": {
+                    "key": "strategy_rivals.responses.watch_closer.what",
+                    "text": "Follow the page, and look at your own sales each week for a while.",
+                    "text_ar": "تابع الصفحة وراجع مبيعاتك كل أسبوع لفترة."
+                },
+                "downside": {
+                    "key": "strategy_rivals.responses.watch_closer.downside",
+                    "text": "It takes time and changes nothing by itself.",
+                    "text_ar": "يستغرق وقتاً ولا يغيّر شيئاً بنفسه."
+                },
+                "success": {
+                    "key": "strategy_rivals.responses.watch_closer.success",
+                    "text": "You know after a few weeks whether anything moved.",
+                    "text_ar": "تعرف بعد بضعة أسابيع هل تغيّر شيء."
+                },
+                "metric": "revenue"
+            },
+            {
+                "key": "differentiate",
+                "title": {
+                    "key": "strategy_rivals.responses.differentiate.title",
+                    "text": "Show what sets you apart",
+                    "text_ar": "أبرز ما يميزك"
+                },
+                "what": {
+                    "key": "strategy_rivals.responses.differentiate.what",
+                    "text": "Say more clearly what your offer has that theirs does not, as far as it is true and can be shown.",
+                    "text_ar": "وضّح ما يقدمه عرضك ولا يقدمه عرضهم، بقدر ما هو صحيح ويمكن إثباته."
+                },
+                "downside": {
+                    "key": "strategy_rivals.responses.differentiate.downside",
+                    "text": "It takes work on texts and pictures, and it works slowly.",
+                    "text_ar": "يتطلب عملاً على النصوص والصور، وأثره بطيء."
+                },
+                "success": {
+                    "key": "strategy_rivals.responses.differentiate.success",
+                    "text": "More of those who look at the offer buy it at the same price.",
+                    "text_ar": "يشتري عدد أكبر ممن يشاهدون العرض بالسعر نفسه."
+                },
+                "metric": "revenue"
+            },
+            {
+                "key": "improve_offer",
+                "title": {
+                    "key": "strategy_rivals.responses.improve_offer.title",
+                    "text": "Improve the offer or its page",
+                    "text_ar": "حسّن العرض أو صفحته"
+                },
+                "what": {
+                    "key": "strategy_rivals.responses.improve_offer.what",
+                    "text": "Improve the pack, the service, the plan or the page of the offer.",
+                    "text_ar": "حسّن العبوة أو الخدمة أو الباقة أو صفحة العرض."
+                },
+                "downside": {
+                    "key": "strategy_rivals.responses.improve_offer.downside",
+                    "text": "It costs money before it earns any.",
+                    "text_ar": "يكلّف مالاً قبل أن يعود بشيء."
+                },
+                "success": {
+                    "key": "strategy_rivals.responses.improve_offer.success",
+                    "text": "Sales or repeat orders rise without a lower price.",
+                    "text_ar": "ترتفع المبيعات أو الطلبات المتكررة دون خفض السعر."
+                },
+                "metric": "revenue"
+            },
+            {
+                "key": "review_stock",
+                "title": {
+                    "key": "strategy_rivals.responses.review_stock.title",
+                    "text": "Look at stock and orders",
+                    "text_ar": "راجع المخزون والطلبات"
+                },
+                "what": {
+                    "key": "strategy_rivals.responses.review_stock.what",
+                    "text": "Look at whether the next order still fits what may be sold.",
+                    "text_ar": "راجع هل ما زال الطلب القادم يناسب ما قد يُباع."
+                },
+                "downside": {
+                    "key": "strategy_rivals.responses.review_stock.downside",
+                    "text": "Ordering less risks running out if nothing changes.",
+                    "text_ar": "تقليل الطلب قد يؤدي إلى نفاد المخزون إن لم يتغير شيء."
+                },
+                "success": {
+                    "key": "strategy_rivals.responses.review_stock.success",
+                    "text": "The stock lasts as long as planned, without a surplus.",
+                    "text_ar": "يكفي المخزون المدة المخطط لها دون فائض."
+                },
+                "metric": "qty_ordered"
+            },
+            {
+                "key": "experiment",
+                "title": {
+                    "key": "strategy_rivals.responses.experiment.title",
+                    "text": "Try something small",
+                    "text_ar": "جرّب شيئاً صغيراً"
+                },
+                "what": {
+                    "key": "strategy_rivals.responses.experiment.what",
+                    "text": "Try one change with a limited group for a limited time, and compare it with the rest.",
+                    "text_ar": "جرّب تغييراً واحداً على مجموعة محدودة لمدة محدودة، وقارنه بالباقي."
+                },
+                "downside": {
+                    "key": "strategy_rivals.responses.experiment.downside",
+                    "text": "It gives an answer only with enough orders, and takes weeks.",
+                    "text_ar": "لا يعطي جواباً إلا بعدد كافٍ من الطلبات، ويستغرق أسابيع."
+                },
+                "success": {
+                    "key": "strategy_rivals.responses.experiment.success",
+                    "text": "The group that saw the change does better than the rest, by more than chance.",
+                    "text_ar": "تتفوق المجموعة التي رأت التغيير على الباقي بما يتجاوز المصادفة."
+                },
+                "metric": "gross_profit"
+            }
+        ]
+    },
+    "meta": {
+        "withheld": false
+    }
+}

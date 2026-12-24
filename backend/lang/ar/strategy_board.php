@@ -96,9 +96,11 @@ return [
         'figure_is_not_known' => ':name غير معروف لهذه الأيام.', 'another_currency' => 'أصبح الرقم بعملة أخرى، فلا يمكن مقارنة الرقمين.', 'before_is_unknown' => 'لا يُعرف كم كان الرقم من قبل.',
         'own_figure' => 'رقم لا تحفظه الدفاتر', 'is_no_proof' => 'تحرّك الرقم بعد القرار لا يثبت أن القرار هو الذي حرّكه.',
     ],
+    'carried_out' => ['waits' => 'معتمد ولم يبدأ تنفيذه', 'underway' => 'قيد التنفيذ', 'done' => 'نُفّذ', 'dropped' => 'أُغلق دون تنفيذ'],
     'lessons' => ['proposed' => 'مقترح', 'approved' => 'معتمد', 'retired' => 'أوقف العمل به'],
     'marks_of' => ['wrong' => 'خاطئة', 'irrelevant' => 'خارج الموضوع', 'useful' => 'مفيدة', 'incomplete' => 'ناقصة'],
-    'calibration' => ['does' => 'تُعرض توصيات هذا النوع بثقة أقل درجة واحدة: :kind. ولا يتغيّر أي رصيد أو رقم أو سؤال.'],
+    'version_states' => ['draft' => 'قيد الكتابة', 'waiting' => 'تنتظر الاعتماد', 'approved' => 'معتمدة', 'refused' => 'مرفوضة', 'void' => 'لم تعد سارية', 'replaced' => 'حلّت محلها نسخة أحدث'],
+    'calibration' => ['states' => ['suggested' => 'تقترحه التقييمات', 'in_force' => 'سارٍ', 'dismissed' => 'رُفض', 'ended' => 'انتهى'], 'does' => 'تُعرض توصيات هذا النوع بثقة أقل درجة واحدة: :kind. ولا يتغيّر أي رصيد أو رقم أو سؤال.'],
     'waits' => [
         'approval' => ':what ينتظر جوابك: :title', 'your_request' => ':what ينتظر الجواب: :title', 'open' => 'لم يكتب أحد الخيارات بعد: :title', 'draft' => 'يُكتب ثم يُعرض على المجلس: :title',
         'reopened' => 'أعيد فتحه: :title', 'approved' => 'اعتُمد وبقي تنفيذه: :title', 'heard' => 'انتهت جلسة المجلس. اختر وأرسله للاعتماد: :title', 'look_again' => 'تغيّر ما يستند إليه هذا: :title',
