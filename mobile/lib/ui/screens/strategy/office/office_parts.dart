@@ -1,0 +1,356 @@
+/// What the pages of the executive office share: what waits, the points and the lines of a brief, and what
+/// it could not say anything of.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/formats.dart';
+import '../../../../data/strategy/office_repository.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/json.dart';
+import '../../../../models/metric.dart';
+import '../../../../models/papers.dart' hide valueText;
+import '../../../widgets/figures.dart' show figureNotes;
+import '../../../widgets/metrics.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart';
+import '../../legal/compliance_pieces.dart';
+import '../parts/asking.dart';
+import '../parts/said.dart';
+import '../parts/statement.dart' show showEvidence;
+import '../parts/told.dart';
+import 'brief_work.dart';
+
+export '../parts/told.dart';
+
+String say(BuildContext context, String key, [Map<String, Object?>? args]) =>
+    Strings.of(context)('strategy.office.$key', args);
+
+/// Named with the number told in full. What is no number counts for none.
+String sayMany(BuildContext context, String key, Object? count, [Map<String, Object?>? args]) =>
+    Strings.of(context).plural('strategy.office.$key', howMany(count), args);
+
+int howMany(Object? count) => shareOf(count)?.toInt() ?? 0;
+
+/// A moment inside a sentence.
+String at(BuildContext context, Object? when) =>
+    isolated(moment(context, when) ?? notKnown(context));
+
+/// Whom a page of the office is for: what it asks from, and what its reader may do.
+class OfficeDesk extends CenterReader {
+  OfficeDesk({required super.auth, required super.filters, required super.subject})
+    : repository = OfficeRepository(subject.desk);
+
+  final OfficeRepository repository;
+
+  bool get mayPrepare => may('strategy.prepare');
+  bool get mayWord => may('strategy.use_ai');
+  bool get mayTakeAlong => may('strategy.export') && may('reports.export');
+}
+
+/// What waits for this reader over all of the center, what presses most first, with the full number.
+class WaitingCard extends StatelessWidget {
+  const WaitingCard(this.waiting, {super.key, required this.desk});
+
+  /// `{first, count, parts_that_could_not_say}`.
+  final Json waiting;
+  final OfficeDesk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    String t(String key, [Map<String, Object?>? args]) => say(context, 'waiting.$key', args);
+    final first = rowsOf(waiting['first']);
+    final count = howMany(waiting['count']);
+    final couldNot = howMany(waiting['parts_that_could_not_say']);
+    final notes = [
+      if (count > first.length)
+        sayMany(context, 'waiting.all', count, {'shown': countOf(context, first.length)}),
+      if (couldNot > 0) sayMany(context, 'waiting.couldNot', couldNot),
+    ];
+
+    return RowsCard(
+      title: t('title'),
+      empty: t(couldNot > 0 ? 'noneKnown' : 'none'),
+      rows: [
+        for (final one in first)
+          RowTile(
+            title: sentence(context, one['title']) ?? '',
+            chips: [if (one['severity'] case final String severity) SeverityChip(severity)],
+            lines: [
+              if (one['due_on'] case final due?)
+                t('due', {'day': isolated(dayOf(context, due) ?? '')})
+              else
+                t('since', {'day': isolated(dayOf(context, one['since']) ?? notKnown(context))}),
+              if (one['is_theirs'] == false) t('others'),
+            ],
+            onTap: desk.tap(context, one['link'] as String?),
+          ),
+      ],
+      foot: [if (notes.isNotEmpty) SaidLines(notes, isQuiet: true)],
+    );
+  }
+}
+
+/// The points of a brief as rows: how grave each is, its day, what it rests on, and that it no longer
+/// holds where that was corrected or is out of date since. A press opens the page it came from.
+List<Widget> pointsOf(BuildContext context, Json brief, List<Json> facts, OfficeDesk desk) => [
+  for (final fact in facts) _Point(fact, brief: brief, desk: desk),
+];
+
+class _Point extends StatelessWidget {
+  const _Point(this.fact, {required this.brief, required this.desk});
+
+  final Json fact;
+  final Json brief;
+  final OfficeDesk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final said = sentence(context, fact['said']) ?? '';
+    final figure = mapOrNull(fact['figure']);
+    final stale = fact['stale'];
+
+    return RowTile(
+      title: said,
+      chips: [if (fact['severity'] case final String severity) SeverityChip(severity)],
+      lines: [
+        if (stale == null) dayOf(context, fact['on']),
+        // The sentence says the figure. What it leaves out is only on what the figure rests.
+        if (figure != null)
+          for (final note in figureNotes(
+            [('', Metric.from(figure['metric']))],
+            strings,
+            basis: true,
+          ))
+            if (!said.contains(note.text)) note.text,
+      ],
+      onTap: desk.tap(context, fact['link'] as String?),
+      children: [
+        if (stale != null) Freshness(asOf: fact['on'] as String?, stale: stale),
+        _PointActs(fact, said: said, brief: brief, desk: desk),
+      ],
+    );
+  }
+}
+
+/// What a point rests on, and making something of it.
+class _PointActs extends StatefulWidget {
+  const _PointActs(this.fact, {required this.said, required this.brief, required this.desk});
+
+  final Json fact;
+  final String said;
+  final Json brief;
+  final OfficeDesk desk;
+
+  @override
+  State<_PointActs> createState() => _PointActsState();
+}
+
+class _PointActsState extends State<_PointActs> with Acts {
+  @override
+  Widget build(BuildContext context) {
+    final evidence = evidenceOf(widget.brief['evidence'], widget.fact);
+    final style = TextButton.styleFrom(
+      minimumSize: const Size(48, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+    );
+    final followUp = followUpAct(context, widget.brief, widget.desk, fact: widget.fact);
+    if (evidence == null && !widget.desk.mayPrepare) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 12,
+          children: [
+            if (evidence != null)
+              TextButton(
+                style: style,
+                onPressed: () =>
+                    showEvidence(context, load: () async => evidence, what: widget.said),
+                child: Text(say(context, 'brief.evidence')),
+              ),
+            if (widget.desk.mayPrepare)
+              TextButton(
+                style: style,
+                onPressed: busy ? null : () => act(() => followUp.form!(context)),
+                child: Text(
+                  say(context, 'acts.followUp'),
+                  semanticsLabel: say(context, 'acts.followUpOf', {'what': widget.said}),
+                ),
+              ),
+          ],
+        ),
+        RefusalNote(refusals),
+      ],
+    );
+  }
+}
+
+/// What a point rests on, out of what the whole brief brings along. Null where it names nothing.
+Json? evidenceOf(Object? evidence, Json fact) {
+  final named = listOf(fact['evidence_ids']);
+  if (named.isEmpty) return null;
+  final rows = [
+    for (final row in rowsOf(mapOf(evidence)['rows']))
+      if (named.contains(row['id'])) row,
+  ];
+
+  return {'rows': rows, 'withheld': rows.length < named.length};
+}
+
+/// Figures over time. What is not known is a gap in the line and a sentence under its name, and no nought.
+class LinesOverTime extends StatelessWidget {
+  const LinesOverTime(this.lines, {super.key});
+
+  /// `[{id, title, grain, from, to, lines: [{name, points}]}]`. Accounts whose money cannot be added are
+  /// lines of their own.
+  final List<Json> lines;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 22,
+    children: [
+      for (final line in lines)
+        for (final one in rowsOf(line['lines'])) _Line(line, one),
+    ],
+  );
+}
+
+class _Line extends StatelessWidget {
+  const _Line(this.line, this.one);
+
+  final Json line;
+  final Json one;
+
+  static const _mostDays = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context).textTheme;
+    final formats = formatsOf(context);
+    final grain = line['grain'] as String?;
+    final title = sentence(context, line['title']) ?? '';
+    final points = [
+      for (final point in rowsOf(one['points']))
+        (from: point['from'] as String?, metric: Metric.from(point['metric'])),
+    ];
+    final known = points.where((point) => point.metric.isAvailable).toList();
+    final currency = known.map((point) => point.metric.currency).nonNulls.firstOrNull;
+    String day(String? from) => grain == 'day' ? formats.date(from) : formats.bucket(from, grain);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        ProseText(
+          [
+            if (one['name'] case final String book)
+              say(context, 'brief.lineOf', {'name': title, 'book': isolated(book)})
+            else
+              title,
+            if (currency != null) isolated(currency),
+          ].join(' '),
+          style: theme.titleSmall,
+        ),
+        if (formats.range(line['from'] as String?, line['to'] as String?) case final days?)
+          Text(isolated(days), style: theme.bodySmall),
+        // The last one that is known, in words and with its day: where the line has come to.
+        if (known.lastOrNull case final last?)
+          FigureRow(
+            start: Text(isolated(day(last.from)), style: theme.bodySmall),
+            end: MetricText(
+              last.metric,
+              kind: currency == null ? MetricKind.count : MetricKind.money,
+              strong: true,
+            ),
+          ),
+        SaidLines(_gaps(context, points, formats, strings, day), isQuiet: true),
+        if (known.isNotEmpty)
+          TrendChart(
+            points: [
+              for (final point in points)
+                {
+                  'bucket': point.from,
+                  'value': point.metric.isAvailable ? '${point.metric.raw}' : null,
+                },
+            ],
+            currency: currency,
+            decimals: known.map((point) => point.metric.decimals).nonNulls.firstOrNull ?? 0,
+            grain: grain,
+          ),
+      ],
+    );
+  }
+
+  /// The first few days of each reason a point is missing for, and how many there are of it.
+  List<String> _gaps(
+    BuildContext context,
+    List<({String? from, Metric metric})> points,
+    Formats formats,
+    Strings strings,
+    String Function(String? from) day,
+  ) {
+    final why = <String, List<String?>>{};
+    for (final point in points) {
+      if (point.metric.isAvailable) continue;
+      final fallback = strings('metric.unavailable');
+      final reason = point.metric.refusalText(strings.isArabic, strings.or, fallback) ?? fallback;
+      why.putIfAbsent(reason, () => []).add(point.from);
+    }
+    if (points.isEmpty) return [notKnown(context)];
+
+    return why.isEmpty
+        ? [say(context, 'brief.allKnown')]
+        : [
+            for (final MapEntry(key: reason, value: days) in why.entries)
+              sayMany(context, 'brief.gap', days.length, {
+                'days': [
+                  [for (final one in days.take(_mostDays)) isolated(day(one))]
+                      .join(strings.isArabic ? '، ' : ', '),
+                  if (days.length > _mostDays)
+                    say(context, 'brief.more', {'n': countOf(context, days.length - _mostDays)}),
+                ].join(' '),
+                'why': reason,
+              }),
+          ];
+  }
+}
+
+/// What a brief could not say anything of, with why. It is no sign that nothing happened.
+class NotKnownNote extends StatelessWidget {
+  const NotKnownNote(this.notKnown, {super.key});
+
+  /// `{silent, silent_without_a_name, failed, failed_without_a_name, lines_failed}`.
+  final Json notKnown;
+
+  @override
+  Widget build(BuildContext context) {
+    final formats = formatsOf(context);
+    String? named(String key) => switch (sentencesOf(Strings.of(context), listOf(notKnown[key]))) {
+      [] => null,
+      final names => say(context, 'brief.$key', {'names': formats.list(names)}),
+    };
+    String? more(String key) => switch (howMany(notKnown['${key}_without_a_name'])) {
+      0 => null,
+      final count => sayMany(context, 'brief.${key}More', count),
+    };
+    final lines = [
+      ?named('silent'),
+      ?more('silent'),
+      ?named('failed'),
+      ?more('failed'),
+      if (notKnown['lines_failed'] == true) say(context, 'brief.linesFailed'),
+    ];
+
+    return lines.isEmpty
+        ? const SizedBox.shrink()
+        : NoteBox(
+            title: say(context, 'brief.notKnown'),
+            lines: [...lines, say(context, 'brief.notMeans')],
+          );
+  }
+}

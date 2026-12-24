@@ -39,6 +39,7 @@ import 'legal/control_tower_screen.dart';
 import 'legal/legal_brief.dart';
 import 'outlook_screen.dart';
 import 'reorder_screen.dart';
+import 'strategy/office/tower_in_short.dart';
 import 'strategy/strategy_modules.dart' show wayIntoStrategy;
 import 'subscriptions_screen.dart';
 import 'targets_screen.dart';
@@ -797,6 +798,8 @@ class WidgetCard extends StatelessWidget {
             // What wants somebody there comes first, because the name alone would not say it.
             if (built.source == 'legal.control-tower')
               LegalBrief(companies: built.companies, auth: auth, filters: filters)
+            else if (built.source == 'strategy.control-tower')
+              TowerInShort(companies: built.companies, auth: auth, filters: filters)
             else
               Text(
                 spec?.about(arabic) ?? '',

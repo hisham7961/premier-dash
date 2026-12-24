@@ -3,11 +3,6 @@
 library;
 
 const strategyStillToCome = <String>{
-  'strategy.tower',
-  'strategy.briefing',
-  'strategy.office',
-  'strategy.briefings',
-  'strategy.brief',
   'strategy.warRoom',
   'strategy.boardSession',
   'strategy.decisions',
