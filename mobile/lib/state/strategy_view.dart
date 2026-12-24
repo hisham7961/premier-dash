@@ -184,18 +184,26 @@ class StrategyView extends ChangeNotifier {
     _group = const [];
     _dropWhatIsOfACompany();
     notifyListeners();
+    var isTheirs = false;
     try {
-      await _entities.reading(company, work);
+      await _entities.reading(company, () async {
+        try {
+          await work();
+        } finally {
+          // The page that is closing has to stand below before its company changes back, or it asks once
+          // more for the other one. Whoever reads after them begins with nothing of theirs.
+          isTheirs = identical(reader, _reader);
+          if (isTheirs) {
+            _depth -= 1;
+            _group = group;
+            _kept
+              ..clear()
+              ..addAll(kept);
+          }
+        }
+      });
     } finally {
-      // Whoever reads after them begins with nothing of theirs.
-      if (identical(reader, _reader)) {
-        _depth -= 1;
-        _group = group;
-        _kept
-          ..clear()
-          ..addAll(kept);
-        notifyListeners();
-      }
+      if (isTheirs) notifyListeners();
     }
   }
 

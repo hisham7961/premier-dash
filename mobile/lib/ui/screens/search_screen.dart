@@ -204,8 +204,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
   /// Whether the page of what was found is this reader's. A record that leads by an address is asked of the
   /// links, which know every page of the center.
   bool _isOpen(String type, SearchHit hit) =>
-      (hit.link != null &&
-          (widget.within?.leadsTo?.call(context, hit.link!) ?? true)) ||
+      (hit.link != null && (widget.within?.leadsTo?.call(context, hit.link!) ?? true)) ||
       type == 'consolidation_group' ||
       widget.auth.opensPage(type.replaceAll('_', '-'));
 

@@ -38,7 +38,8 @@ class _StrategySettingsScreenState extends State<StrategySettingsScreen> {
   /// follow from it, so who they are is asked again.
   Future<void> _turn(Map<String, dynamic>? company, {required bool on}) async {
     final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => strings('strategy.web.settings.$key', args);
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings('strategy.web.settings.$key', args);
     final of = company == null ? '' : 'For';
     final turn = on ? 'turnOn' : 'turnOff';
 
@@ -209,9 +210,8 @@ class _StrategySettingsScreenState extends State<StrategySettingsScreen> {
         (
           'users',
           () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: widget.auth)),
-            );
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: widget.auth)));
           } as VoidCallback,
         ),
       if (link('/legal') case final open?) ('legal', open),

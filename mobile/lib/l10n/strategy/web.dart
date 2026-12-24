@@ -54,7 +54,8 @@ const Map<String, String> webEn = {
   'strategy.web.several.show': 'Show them',
   'strategy.web.several.least': 'Choose two or more.',
   'strategy.web.several.chooseTitle': 'Choose the companies to compare',
-  'strategy.web.several.chooseBody': 'This page puts several companies side by side, and shows only those you choose.',
+  'strategy.web.several.chooseBody':
+      'This page puts several companies side by side, and shows only those you choose.',
   'strategy.web.several.choose': 'Choose companies',
   'strategy.web.saved.title': 'Saved views',
   'strategy.web.saved.none': 'No view is saved for this company yet.',
@@ -65,14 +66,17 @@ const Map<String, String> webEn = {
   'strategy.web.saved.drop': 'Delete {name}',
   'strategy.web.saved.dropped': 'The view was deleted.',
   'strategy.web.saved.kept': 'The view was saved.',
-  'strategy.web.saved.note': 'A view keeps the page, the company and what it is narrowed to. Only you see it.',
+  'strategy.web.saved.note':
+      'A view keeps the page, the company and what it is narrowed to. Only you see it.',
   'strategy.web.saved.notHere': 'A view of several companies is not saved here. Its address can be handed on to somebody who may open them.',
   'strategy.web.saved.gone': 'Its page is not open to you now',
   'strategy.web.closed.offTitle': 'The center is off',
   'strategy.web.closed.offBody': 'Nothing is watched, researched or worked out here until it is turned on. What was recorded before is kept.',
   'strategy.web.closed.offForOneTitle': 'The center is off for {company}',
-  'strategy.web.closed.offForOneBody': 'Turn it on for this company, or choose another one above. What was recorded before is kept.',
-  'strategy.web.closed.offForOneAskBody': 'Somebody who administers the center can turn it on. You can choose another company above.',
+  'strategy.web.closed.offForOneBody':
+      'Turn it on for this company, or choose another one above. What was recorded before is kept.',
+  'strategy.web.closed.offForOneAskBody':
+      'Somebody who administers the center can turn it on. You can choose another company above.',
   'strategy.web.closed.partTitle': '{company} is not open to you here',
   'strategy.web.closed.partBody': 'What the center concludes about a company rests on all of its books, and you hold only some of them. The rest of the application is open to you as before.',
   'strategy.web.closed.noneTitle': 'No company is open to you here',
@@ -96,9 +100,11 @@ const Map<String, String> webEn = {
   'strategy.web.settings.turnOnFor': 'Turn the center on for {company}?',
   'strategy.web.settings.turnOffFor': 'Turn the center off for {company}?',
   'strategy.web.settings.turnOnBody': 'Its pages open to whoever holds the permissions below. Each company is then turned on by itself.',
-  'strategy.web.settings.turnOffBody': 'Its pages close for everybody and the work it does by itself stops. Every record is kept.',
+  'strategy.web.settings.turnOffBody':
+      'Its pages close for everybody and the work it does by itself stops. Every record is kept.',
   'strategy.web.settings.turnOnForBody': 'Its pages open for this company, and watching what was agreed for it begins. Paid research stays off until a budget is approved.',
-  'strategy.web.settings.turnOffForBody': 'Its pages close for this company and the work done for it stops. Every record is kept.',
+  'strategy.web.settings.turnOffForBody':
+      'Its pages close for this company and the work done for it stops. Every record is kept.',
   'strategy.web.settings.reason': 'Reason',
   'strategy.web.settings.reasonHint': 'Kept with the change, for whoever looks it up later.',
   'strategy.web.settings.turnedOn': 'Turned on.',
@@ -116,7 +122,8 @@ const Map<String, String> webEn = {
   'strategy.web.settings.noCompany': 'There is no company whose books you hold completely.',
   'strategy.web.settings.waitsForCenter': 'A company can be turned on once the center is.',
   'strategy.web.settings.permissions': 'Who may do what',
-  'strategy.web.settings.permissionsNote': 'None of these is part of a role until somebody gives it. An owner holds them all.',
+  'strategy.web.settings.permissionsNote':
+      'None of these is part of a role until somebody gives it. An owner holds them all.',
   'strategy.web.settings.sensitive': 'Sensitive',
   'strategy.web.settings.give': 'Give permissions',
   'strategy.web.settings.elsewhere': 'Set elsewhere',
@@ -176,12 +183,14 @@ const Map<String, String> webAr = {
   'strategy.web.view.chosen': 'اختيار سابق',
   'strategy.web.view.planned': '{market}، مخطط له',
   'strategy.web.several.title': 'أي الشركات جنباً إلى جنب',
-  'strategy.web.several.body': 'تبقى لكل شركة أرقامها. ولا يأتي مجموع لها إلا من تقرير معتمد للمجموعة.',
+  'strategy.web.several.body':
+      'تبقى لكل شركة أرقامها. ولا يأتي مجموع لها إلا من تقرير معتمد للمجموعة.',
   'strategy.web.several.legend': 'الشركات',
   'strategy.web.several.show': 'عرضها',
   'strategy.web.several.least': 'اختر شركتين أو أكثر.',
   'strategy.web.several.chooseTitle': 'اختر الشركات المراد مقارنتها',
-  'strategy.web.several.chooseBody': 'تضع هذه الصفحة عدة شركات جنباً إلى جنب، ولا تعرض إلا ما تختاره.',
+  'strategy.web.several.chooseBody':
+      'تضع هذه الصفحة عدة شركات جنباً إلى جنب، ولا تعرض إلا ما تختاره.',
   'strategy.web.several.choose': 'اختيار الشركات',
   'strategy.web.saved.title': 'العروض المحفوظة',
   'strategy.web.saved.none': 'لم يُحفظ عرض لهذه الشركة بعد.',
@@ -193,13 +202,17 @@ const Map<String, String> webAr = {
   'strategy.web.saved.dropped': 'حُذف العرض.',
   'strategy.web.saved.kept': 'حُفظ العرض.',
   'strategy.web.saved.note': 'يحفظ العرض الصفحة والشركة وما ضُيّق عليه. ولا يراه غيرك.',
-  'strategy.web.saved.notHere': 'لا يُحفظ هنا عرض لعدة شركات. ويمكنك إعطاء عنوانه لمن يحق له فتحها.',
+  'strategy.web.saved.notHere':
+      'لا يُحفظ هنا عرض لعدة شركات. ويمكنك إعطاء عنوانه لمن يحق له فتحها.',
   'strategy.web.saved.gone': 'صفحته غير مفتوحة لك الآن',
   'strategy.web.closed.offTitle': 'المركز متوقف',
-  'strategy.web.closed.offBody': 'لا يُتابَع شيء هنا ولا يُبحث ولا يُحسب حتى يُشغَّل المركز. وما سُجّل من قبل محفوظ.',
+  'strategy.web.closed.offBody':
+      'لا يُتابَع شيء هنا ولا يُبحث ولا يُحسب حتى يُشغَّل المركز. وما سُجّل من قبل محفوظ.',
   'strategy.web.closed.offForOneTitle': 'المركز متوقف عن {company}',
-  'strategy.web.closed.offForOneBody': 'شغّله لهذه الشركة، أو اختر غيرها من الأعلى. وما سُجّل من قبل محفوظ.',
-  'strategy.web.closed.offForOneAskBody': 'يستطيع من يدير المركز تشغيله لها. ولك أن تختار شركة أخرى من الأعلى.',
+  'strategy.web.closed.offForOneBody':
+      'شغّله لهذه الشركة، أو اختر غيرها من الأعلى. وما سُجّل من قبل محفوظ.',
+  'strategy.web.closed.offForOneAskBody':
+      'يستطيع من يدير المركز تشغيله لها. ولك أن تختار شركة أخرى من الأعلى.',
   'strategy.web.closed.partTitle': '{company} غير مفتوحة لك هنا',
   'strategy.web.closed.partBody': 'ما يستنتجه المركز عن شركة يقوم على كل دفاترها، وبين يديك بعضها فقط. وبقية التطبيق مفتوحة لك كما كانت.',
   'strategy.web.closed.noneTitle': 'لا توجد شركة مفتوحة لك هنا',
@@ -215,17 +228,21 @@ const Map<String, String> webAr = {
   'strategy.web.settings.centerOff': 'متوقف',
   'strategy.web.settings.centerOffSince': 'متوقف منذ {date}',
   'strategy.web.settings.centerOffBy': 'متوقف منذ {date}، أوقفه {name}',
-  'strategy.web.settings.centerNote': 'ما دام متوقفاً لا تُفتح صفحة منه ولا يُنجَز فيه عمل من تلقاء نفسه. ولا يحذف إيقافه شيئاً.',
+  'strategy.web.settings.centerNote':
+      'ما دام متوقفاً لا تُفتح صفحة منه ولا يُنجَز فيه عمل من تلقاء نفسه. ولا يحذف إيقافه شيئاً.',
   'strategy.web.settings.turnOn': 'تشغيل',
   'strategy.web.settings.turnOff': 'إيقاف',
   'strategy.web.settings.turnOnTitle': 'هل تريد تشغيل المركز؟',
   'strategy.web.settings.turnOffTitle': 'هل تريد إيقاف المركز؟',
   'strategy.web.settings.turnOnFor': 'هل تريد تشغيل المركز لشركة {company}؟',
   'strategy.web.settings.turnOffFor': 'هل تريد إيقاف المركز عن شركة {company}؟',
-  'strategy.web.settings.turnOnBody': 'تُفتح صفحاته لمن لديه الصلاحيات المذكورة أدناه. ثم تُشغَّل كل شركة وحدها.',
-  'strategy.web.settings.turnOffBody': 'تُغلق صفحاته على الجميع ويتوقف ما ينجزه من تلقاء نفسه. وتبقى كل السجلات.',
+  'strategy.web.settings.turnOnBody':
+      'تُفتح صفحاته لمن لديه الصلاحيات المذكورة أدناه. ثم تُشغَّل كل شركة وحدها.',
+  'strategy.web.settings.turnOffBody':
+      'تُغلق صفحاته على الجميع ويتوقف ما ينجزه من تلقاء نفسه. وتبقى كل السجلات.',
   'strategy.web.settings.turnOnForBody': 'تُفتح صفحاته لهذه الشركة وتبدأ متابعة ما اتُّفق عليه لها. ويبقى البحث المدفوع متوقفاً حتى تُعتمد ميزانية.',
-  'strategy.web.settings.turnOffForBody': 'تُغلق صفحاته عن هذه الشركة ويتوقف ما يُنجَز لها. وتبقى كل السجلات.',
+  'strategy.web.settings.turnOffForBody':
+      'تُغلق صفحاته عن هذه الشركة ويتوقف ما يُنجَز لها. وتبقى كل السجلات.',
   'strategy.web.settings.reason': 'السبب',
   'strategy.web.settings.reasonHint': 'يُحفظ مع التغيير لمن يراجعه لاحقاً.',
   'strategy.web.settings.turnedOn': 'تم التشغيل.',
@@ -243,7 +260,8 @@ const Map<String, String> webAr = {
   'strategy.web.settings.noCompany': 'لا توجد شركة بين يديك كل دفاترها.',
   'strategy.web.settings.waitsForCenter': 'يمكن تشغيل الشركات بعد تشغيل المركز.',
   'strategy.web.settings.permissions': 'من يحق له ماذا',
-  'strategy.web.settings.permissionsNote': 'لا يدخل شيء من هذه الصلاحيات في دور حتى يمنحها أحد. والمالك يملكها كلها.',
+  'strategy.web.settings.permissionsNote':
+      'لا يدخل شيء من هذه الصلاحيات في دور حتى يمنحها أحد. والمالك يملكها كلها.',
   'strategy.web.settings.sensitive': 'حساسة',
   'strategy.web.settings.give': 'منح الصلاحيات',
   'strategy.web.settings.elsewhere': 'يُضبط في مكان آخر',

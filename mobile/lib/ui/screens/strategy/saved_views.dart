@@ -74,13 +74,7 @@ class _SavedViewsState extends State<SavedViews> with Acts {
 
     return strategyLink(
       context,
-      '${Uri(
-        path: module.address,
-        queryParameters: {
-          'entity': '${widget.company}',
-          for (final MapEntry(:key, :value) in mapOf(view['view']).entries) key: '$value',
-        },
-      )}',
+      '${Uri(path: module.address, queryParameters: {'entity': '${widget.company}', for (final MapEntry(:key, :value) in mapOf(view['view']).entries) key: '$value'})}',
       auth: widget.auth,
       filters: widget.filters,
     );

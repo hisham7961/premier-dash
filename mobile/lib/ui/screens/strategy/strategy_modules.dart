@@ -92,8 +92,11 @@ const sitemap = <StrategyGroup, List<String>>{
 };
 
 /// Makes the screen of a page. [at] is what its address leaves open, by name: `{'brand': '12'}`.
-typedef OpensAPage =
-    Widget Function(AuthController auth, FiltersController filters, Map<String, String> at);
+typedef OpensAPage = Widget Function(
+  AuthController auth,
+  FiltersController filters,
+  Map<String, String> at,
+);
 
 class StrategyModule implements CenterPage<StrategyGroup> {
   const StrategyModule(
@@ -138,7 +141,13 @@ class StrategyModule implements CenterPage<StrategyGroup> {
 }
 
 /// Every page of the center this app has.
-const strategyPages = <StrategyModule>[
+List<StrategyModule> get strategyPages => pagesOfATest ?? _pages;
+
+/// Stands in for the list while the frame is tested, which is about any page and no piece's own.
+@visibleForTesting
+List<StrategyModule>? pagesOfATest;
+
+const _pages = <StrategyModule>[
   ...webPages,
   ...fetchPages,
   ...spendPages,
@@ -164,7 +173,7 @@ StrategyModule? strategyModule(String page) =>
     strategyPages.where((one) => one.page == page).firstOrNull;
 
 /// The center its navigation, its frame and its search are made of.
-final strategyCenter = PagesCenter<StrategyGroup, StrategyModule>(
+PagesCenter<StrategyGroup, StrategyModule> get strategyCenter => PagesCenter(
   entry: 'nav.strategy',
   title: 'strategy.web.title',
   groupLabels: 'strategy.web.groups',

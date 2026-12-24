@@ -77,11 +77,12 @@ class _StrategyPageState extends State<StrategyPage> {
 
   /// Where this page stands. A record opened out of its list is read under one company, and what is
   /// chosen there is not chosen here.
-  late final int _depth = _view.depth;
+  late final int _depth;
 
   @override
   void initState() {
     super.initState();
+    _depth = _view.depth;
     _view.addListener(_onView);
     // The days, the currency and the companies chosen for the whole app are part of what is in view.
     widget.filters.addListener(_onView);
@@ -141,7 +142,8 @@ class _StrategyPageState extends State<StrategyPage> {
   Widget _within(BuildContext context, Map<String, dynamic> answer) {
     // Another answer can have come since, on a page that was opened over this one.
     final directory = _view.directory ?? answer;
-    if (directory['is_on'] != true) return ClosedCenter.off(auth: widget.auth, filters: widget.filters);
+    if (directory['is_on'] != true)
+      return ClosedCenter.off(auth: widget.auth, filters: widget.filters);
     if (_view.companies.isEmpty) return const ClosedCenter.none();
 
     final group = _mayCompare ? _view.group : const <int>[];
@@ -159,14 +161,10 @@ class _StrategyPageState extends State<StrategyPage> {
           group: group,
         ),
         if (group.isNotEmpty)
-          _of(
-            context,
-            (view) => StrategyDesk.ofGroup(widget.auth.api, group, view: view),
-            [
-              for (final row in _view.companies)
-                if (group.contains(row['id'])) row,
-            ],
-          )
+          _of(context, (view) => StrategyDesk.ofGroup(widget.auth.api, group, view: view), [
+            for (final row in _view.companies)
+              if (group.contains(row['id'])) row,
+          ])
         else if (_module.about == About.group)
           ClosedCenter.choose(auth: widget.auth, filters: widget.filters)
         else if (company == null)

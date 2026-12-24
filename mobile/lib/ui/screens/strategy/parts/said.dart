@@ -90,11 +90,7 @@ class ConfidenceNote extends StatelessWidget {
 
     return because.isEmpty
         ? Text(title, style: Theme.of(context).textTheme.bodyMedium)
-        : Folded(
-            bare: true,
-            title: title,
-            children: [for (final line in because) ProseText(line)],
-          );
+        : Folded(bare: true, title: title, children: [for (final line in because) ProseText(line)]);
   }
 }
 
@@ -117,9 +113,8 @@ class Freshness extends StatelessWidget {
 
     return Text(
       isStale ? strings('strategy.parts.fresh.old', {'when': day}) : day,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: isStale ? colors.warning : colors.muted),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: isStale ? colors.warning : colors.muted),
     );
   }
 }
@@ -143,9 +138,7 @@ class Coverage extends StatelessWidget {
         Text(
           known == null
               ? strings('strategy.parts.coverage.unknown')
-              : strings('strategy.parts.coverage.says', {
-                  'share': percentText(known),
-                }),
+              : strings('strategy.parts.coverage.says', {'share': percentText(known)}),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         if (known != null) ExcludeSemantics(child: ProgressBar(percent: known.toDouble())),

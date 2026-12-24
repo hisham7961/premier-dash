@@ -40,9 +40,8 @@ Future<void> Function()? strategyLink(
     view.readAddress(address);
     _takeWhatIsTheApps(filters, address.queryParameters);
 
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => found.module.opens(auth, filters, found.at)),
-    );
+    return Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => found.module.opens(auth, filters, found.at)));
   }
 
   // Out of a list of several companies only what the link opens is of the one it names.

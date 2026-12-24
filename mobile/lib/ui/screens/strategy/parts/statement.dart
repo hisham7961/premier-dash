@@ -83,8 +83,11 @@ class EvidenceList extends StatelessWidget {
       children: [
         if (rows.isEmpty && !isWithheld) ProseText(t('none')),
         for (final role in _roles)
-          if ([for (final row in rows) if (_roleOf(row) == role) row] case final own
-              when own.isNotEmpty)
+          if ([
+                for (final row in rows)
+                  if (_roleOf(row) == role) row,
+              ]
+              case final own when own.isNotEmpty)
             RowsCard(
               title: t('roles.$role'),
               most: 5,
@@ -113,9 +116,7 @@ class EvidenceList extends StatelessWidget {
 
     return RowTile(
       title: said ?? isolated('${row['source'] ?? ''}'),
-      chips: [
-        if (row['standing'] case final String standing) StandingChip(standing),
-      ],
+      chips: [if (row['standing'] case final String standing) StandingChip(standing)],
       lines: [
         if (value.isNotEmpty) value,
         if (said != null && row['source'] != null) isolated('${row['source']}'),
@@ -125,9 +126,7 @@ class EvidenceList extends StatelessWidget {
         ...sentencesOf(strings, row['limitations']),
       ],
       onTap: open == null ? null : () => open(row),
-      children: [
-        Freshness(asOf: row['observed_at'] as String?, isStale: row['stale'] == true),
-      ],
+      children: [Freshness(asOf: row['observed_at'] as String?, isStale: row['stale'] == true)],
     );
   }
 }
@@ -147,9 +146,6 @@ class GapsNote extends StatelessWidget {
     ];
     if (said.isEmpty) return const SizedBox.shrink();
 
-    return SectionCard(
-      title: Strings.of(context)('strategy.parts.gaps'),
-      child: SaidLines(said),
-    );
+    return SectionCard(title: Strings.of(context)('strategy.parts.gaps'), child: SaidLines(said));
   }
 }

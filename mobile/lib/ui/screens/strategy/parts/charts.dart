@@ -263,7 +263,9 @@ class _StepMatrixState extends State<StepMatrix> {
           spacing: 4,
           children: [
             for (final step in widget.acrossSteps)
-              Expanded(child: Text(step, style: small, textAlign: TextAlign.center)),
+              Expanded(
+                child: Text(step, style: small, textAlign: TextAlign.center),
+              ),
           ],
         ),
         const SizedBox(height: 4),
@@ -304,13 +306,18 @@ class _StepMatrixState extends State<StepMatrix> {
   }
 
   Widget _cell(BuildContext context, Strings strings, int across, int up) {
-    final heat = PremierColors.of(context).heat;
+    final colors = PremierColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final held = _in((across, up)).length;
     final most = widget.acrossSteps.length + widget.upSteps.length - 2;
-    final grade = most == 0 ? 0 : ((across + up) * (heat.length - 1) / most).round();
-    final fill = held == 0
-        ? Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
-        : heat[grade];
+    // The two light grades of the app carry its text, the darkest one its ground, as in the risk grid.
+    final (fill, ink) = held == 0
+        ? (scheme.surfaceContainerHighest.withValues(alpha: 0.4), colors.muted)
+        : switch (most == 0 ? 0 : ((across + up) * 2 / most).round()) {
+            0 => (colors.heat[0], colors.text),
+            1 => (colors.heat[1], colors.text),
+            _ => (colors.heat[3], scheme.surfaceContainer),
+          };
 
     return Semantics(
       button: held > 0,
@@ -326,7 +333,7 @@ class _StepMatrixState extends State<StepMatrix> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(6),
           side: _chosen == (across, up)
-              ? BorderSide(color: PremierColors.of(context).text, width: 2)
+              ? BorderSide(color: colors.text, width: 2)
               : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
@@ -339,12 +346,7 @@ class _StepMatrixState extends State<StepMatrix> {
                   ? null
                   : Text(
                       '$held',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
-                            ? Colors.white
-                            : const Color(0xFF111827),
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w700, color: ink),
                     ),
             ),
           ),

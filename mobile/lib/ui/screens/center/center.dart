@@ -79,10 +79,12 @@ class PagesCenter<G extends Enum, P extends CenterPage<G>> {
     bool isUnder(P page) =>
         '/'.allMatches(page.address).length > 1 && address.startsWith('${page.address}/');
 
-    return pages.where((page) => address == page.address || isUnder(page)).fold<P?>(
-      null,
-      (best, page) => best == null || page.address.length > best.address.length ? page : best,
-    );
+    return pages
+        .where((page) => address == page.address || isUnder(page))
+        .fold<P?>(
+          null,
+          (best, page) => best == null || page.address.length > best.address.length ? page : best,
+        );
   }
 
   /// Its pages by what they are called, for the search.

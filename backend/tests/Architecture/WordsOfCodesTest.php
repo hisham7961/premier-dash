@@ -699,7 +699,19 @@ final class WordsOfCodesTest extends TestCase
         preg_match_all('/^ {2}\'([^\']+)\':\s*(\S.*)$/m', substr($source, $from, (int) strpos($source, "\n};", $from) - $from), $found);
 
         self::assertGreaterThan(1500, count($found[1]), "{$table} was not read");
+        $words = array_combine($found[1], $found[2]);
 
-        return array_combine($found[1], $found[2]);
+        // The strategic center has a file for each of its parts, with a table for each language.
+        foreach (glob(base_path('../mobile/lib/l10n/strategy/*.dart')) ?: [] as $file) {
+            $source = (string) file_get_contents($file);
+            $from = strpos($source, ucfirst(ltrim($table, '_')).' = {');
+
+            if ($from !== false) {
+                preg_match_all('/^ {2}\'([^\']+)\':\s*(\S.*)$/m', substr($source, $from, (int) strpos($source, '};', $from) - $from), $found);
+                $words += array_combine($found[1], $found[2]);
+            }
+        }
+
+        return $words;
     }
 }

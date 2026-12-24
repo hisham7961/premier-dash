@@ -22,7 +22,9 @@ String companyTold(Strings strings, Map<String, dynamic> row) {
   final company = isolated(legalEntityName(strings, row));
 
   return switch (row) {
-    _ when row['closed'] != null => strings('strategy.web.view.companyClosed', {'company': company}),
+    _ when row['closed'] != null => strings('strategy.web.view.companyClosed', {
+      'company': company,
+    }),
     _ when row['is_on'] != true => strings('strategy.web.view.companyOff', {'company': company}),
     _ => company,
   };

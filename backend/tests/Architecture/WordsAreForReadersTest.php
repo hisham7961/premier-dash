@@ -169,7 +169,11 @@ final class WordsAreForReadersTest extends TestCase
         $root = dirname(__DIR__, 3);
         $found = [];
 
-        foreach (['backend/resources/js/i18n/en.js', 'backend/resources/js/i18n/ar.js', 'mobile/lib/l10n/strings.dart'] as $path) {
+        $ofTheStrategy = array_map(static fn (string $file): string => substr($file, strlen($root) + 1), [
+            ...(glob($root.'/backend/resources/js/i18n/strategy/*.js') ?: []), ...(glob($root.'/mobile/lib/l10n/strategy/*.dart') ?: []),
+        ]);
+
+        foreach (['backend/resources/js/i18n/en.js', 'backend/resources/js/i18n/ar.js', 'mobile/lib/l10n/strings.dart', ...$ofTheStrategy] as $path) {
             $inAComment = false;
 
             foreach (explode("\n", (string) file_get_contents($root.'/'.$path)) as $number => $line) {

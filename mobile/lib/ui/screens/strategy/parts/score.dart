@@ -30,7 +30,8 @@ class ScoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => strings('strategy.parts.score.$key', args);
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings('strategy.parts.score.$key', args);
     final formats = Formats(strings.locale.languageCode);
     final theme = Theme.of(context).textTheme;
     final value = shareOf(score['value']);
@@ -61,12 +62,7 @@ class ScoreCard extends StatelessWidget {
     );
   }
 
-  Widget _part(
-    BuildContext context,
-    Strings strings,
-    Formats formats,
-    Map<String, dynamic> part,
-  ) {
+  Widget _part(BuildContext context, Strings strings, Formats formats, Map<String, dynamic> part) {
     final value = shareOf(part['value']);
     final small = Theme.of(context).textTheme.bodySmall;
 
@@ -83,7 +79,8 @@ class ScoreCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
-          if (value != null) ExcludeSemantics(child: ProgressBar(percent: value.toDouble(), height: 6)),
+          if (value != null)
+            ExcludeSemantics(child: ProgressBar(percent: value.toDouble(), height: 6)),
           if (sentenceOf(strings, part['missing']) case final why? when value == null)
             ProseText(why, style: small),
           if (part['weight'] != null)

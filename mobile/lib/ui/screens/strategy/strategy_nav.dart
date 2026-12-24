@@ -47,9 +47,8 @@ SearchOfACenter strategySearch(AuthController auth, FiltersController filters) =
     final company = view.companyFor(filters.companyIds);
     if (company == null || !view.isOpenFor(company)) return null;
 
-    return StrategyViewRepository(
-      StrategyDesk.ofCompany(auth.api, idOf(company['id'])),
-    ).search(term);
+    return StrategyViewRepository(StrategyDesk.ofCompany(auth.api, idOf(company['id'])))
+        .search(term);
   },
   leadsTo: (context, link) => strategyLink(context, link, auth: auth, filters: filters) != null,
   notAsked: 'strategy.phone.oneCompanySearched',

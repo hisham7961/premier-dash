@@ -56,8 +56,7 @@ const Map<String, String> partsEn = {
   'strategy.parts.compare.previous': 'The one before',
   'strategy.parts.compare.next': 'The next one',
   'strategy.parts.chart.notKnown': 'Not known',
-  'strategy.parts.chart.scatterSays':
-      '{count} on two axes: {across} from side to side, {up} from the bottom up. The list below gives both values for each.',
+  'strategy.parts.chart.scatterSays': '{count} on two axes: {across} from side to side, {up} from the bottom up. The list below gives both values for each.',
   'strategy.parts.chart.cell': '{up}, {across}',
   'strategy.parts.chart.cellSays': '{up}, {across}: {count}',
   'strategy.parts.chart.showAll': 'Show all',
@@ -117,8 +116,7 @@ const Map<String, String> partsAr = {
   'strategy.parts.compare.previous': 'السابق',
   'strategy.parts.compare.next': 'التالي',
   'strategy.parts.chart.notKnown': 'غير معروف',
-  'strategy.parts.chart.scatterSays':
-      'العدد {count} على محورين: {across} أفقياً، و{up} من الأسفل إلى الأعلى. وتعطي القائمة أدناه القيمتين لكل منها.',
+  'strategy.parts.chart.scatterSays': 'العدد {count} على محورين: {across} أفقياً، و{up} من الأسفل إلى الأعلى. وتعطي القائمة أدناه القيمتين لكل منها.',
   'strategy.parts.chart.cell': '{up}، {across}',
   'strategy.parts.chart.cellSays': '{up}، {across}: {count}',
   'strategy.parts.chart.showAll': 'عرض الكل',

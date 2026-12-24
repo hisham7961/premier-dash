@@ -56,7 +56,8 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
       showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => _Directory<G, P>(center: center, groups: groups, current: current, resting: resting),
+      builder: (context) =>
+          _Directory<G, P>(center: center, groups: groups, current: current, resting: resting),
     );
 
     if (chosen != null && context.mounted) _open(context, chosen);
