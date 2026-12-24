@@ -6,6 +6,7 @@
  * together, and where the contact may be one of several companies the list says which.
  */
 import { computed, ref, watch } from 'vue';
+import OpenableName from '../OpenableName.vue';
 import AmountCell from './AmountCell.vue';
 import DataTable from '../DataTable.vue';
 import RefusalNote from '../legal/RefusalNote.vue';
@@ -84,7 +85,7 @@ const columns = computed(() => [
         <DataTable :columns="columns" :rows="rows" :empty-text="word('none')">
           <template #cell-tick="{ row }"><input type="checkbox" class="tick" :checked="ticked.includes(row.id)" :aria-label="word('chooseOne', { name: row.name ?? '' })" @change="tick(row, $event.target.checked)" /></template>
           <template #cell-name="{ row }">
-            <router-link :to="{ name: 'invoice', params: { id: row.id } }" class="open"><bdi>{{ row.name ?? t('consolidation.matches.noNumber') }}</bdi></router-link>
+            <OpenableName :to="{ name: 'invoice', params: { id: row.id } }" class="open"><bdi>{{ row.name ?? t('consolidation.matches.noNumber') }}</bdi></OpenableName>
             <span class="aside">{{ said(row.kind, locale) }}</span>
             <span v-if="row.reference" class="aside">{{ t('consolidation.matches.reference') }} <bdi>{{ row.reference }}</bdi></span>
           </template>

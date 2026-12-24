@@ -9,7 +9,8 @@ import '../../testing/openPage.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import en from '../../i18n/en.js';
 
-const { requirementsOf, routes } = await import('../../router.js');
+const { asksOf } = await import('../../testing/pages.mjs');
+const { routes } = await import('../../router.js');
 
 const ROOT = new URL('../../../../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
@@ -38,7 +39,7 @@ const reasons = rows('Only on the web').map(([name, named, what, why, instead]) 
 const center = routes.find(({ path }) => path === '/legal').children.filter(({ component }) => component).map((route) => ({
     address: route.path.replace(/\([^)]*\)/g, ''),
     web: /pages\/legal\/([^']+)'/.exec(String(route.component))?.[1],
-    asks: requirementsOf(route.meta),
+    asks: asksOf(route.name),
 }));
 
 test('every page of the center stands in the table once, and the table names no other', () => {

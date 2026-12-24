@@ -10,14 +10,13 @@ import OpeningRows from '../OpeningRows.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatList } from '../../../lib/format.js';
 import { COVERAGE_TONES, STANDING_TONES } from '../../../lib/legalIndustries.js';
 import { legalNavigation } from '../../../lib/legalModules.js';
-import { opensPage } from '../../../lib/outsider.js';
 
 const props = defineProps({
     /** The answer's `activities`, `requirements` and `jurisdictions`. */
@@ -30,7 +29,6 @@ defineEmits(['record', 'confirm', 'end']);
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
-const router = useRouter();
 
 const placeOf = (id) => inLocale(props.scope.jurisdictions.find((place) => place.id === id), 'name', locale.value);
 
@@ -59,8 +57,8 @@ function spokenOn(topic) {
     ].filter(Boolean).join(' ');
 }
 
-const mayOpen = ({ to }) => !auth.isFromOutside || opensPage(auth.engagement, router.resolve(to).name);
-const opened = computed(() => legalNavigation(auth.canSomewhere, '', auth.user?.legal_parts_off, auth.user?.legal_parts_resting, mayOpen).flatMap(({ pages }) => pages));
+const opens = useOpenable();
+const opened = computed(() => legalNavigation(opens, '').flatMap(({ pages }) => pages));
 const pagesOf = (row) => opened.value.filter(({ key }) => (row.pages ?? []).includes(key));
 
 const licence = (fact) => ({

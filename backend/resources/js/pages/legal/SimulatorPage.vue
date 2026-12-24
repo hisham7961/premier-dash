@@ -23,9 +23,11 @@ import { inLanguage, nameIn } from '../../lib/legalRisk.js';
 import { placeName } from '../../lib/legalPlaces.js';
 import { aboutWhom, standingOf, STANDING_TONES } from '../../lib/legalScenario.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const router = useRouter();
 const auth = useAuthStore();
 const mayWrite = computed(() => auth.can('legal.manage_entities'));
@@ -104,7 +106,7 @@ const opened = (scenario) => router.push(to(scenario));
       </PageSection>
     </ResourceState>
 
-    <p v-if="auth.can('finance.view_simulations')" class="other">
+    <p v-if="opens('/what-if')" class="other">
       {{ t('legal.scenario.financeOnly') }}
       <router-link to="/what-if">{{ t('legal.scenario.openWhatIf') }}</router-link>
     </p>

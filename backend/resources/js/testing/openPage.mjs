@@ -20,6 +20,7 @@ import { registerHooks } from 'node:module';
 import { mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compileScript, parse } from 'vue/compiler-sfc';
+import { whyClosed, withPages } from './pages.mjs';
 
 /* ── The day it is ───────────────────────────────────────────────────────────────────── */
 
@@ -278,7 +279,9 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         const method = options.method ?? 'GET';
         const sent = options.body instanceof FormData ? Object.fromEntries(options.body) : options.body && JSON.parse(options.body);
         const request = { method, path: at, query: url.searchParams, body: sent ?? null };
-        const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined) ?? otherwise;
+        const page = /^\/auth\/pages\/(.+)$/.exec(at)?.[1];
+        const closed = page ? whyClosed(page, [known['/auth/me']].map((me) => (typeof me === 'function' ? me() : me))[0].user?.permissions) : null;
+        const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined) ?? (closed && { data: closed }) ?? otherwise;
 
         asked.push(request);
         if (answer === NOT_YET) return new Promise(() => {});
@@ -295,7 +298,10 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
             // It answered the first company, and is still thinking about the second.
             if (body === NOT_YET) return new Promise(() => {});
 
-            return body instanceof Response ? body : new Response(JSON.stringify(body), { status: 200 });
+            if (body instanceof Response) return body;
+
+            // Which pages somebody has follows from what a test says they may do.
+            return new Response(JSON.stringify(at === '/auth/me' ? { ...body, user: withPages(body.user) } : body), { status: 200 });
         } finally {
             waiting -= 1;
         }
@@ -307,6 +313,7 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     const { i18nPlugin, setLocale } = await import('../i18n/index.js');
     const { permissionGuard, routes } = await import('../router.js');
     const { holdWayBack } = await import('../lib/legalTrail.js');
+    const { useOwnRights } = await import('../composables/useOwnRights.js');
     const { useFilterStore } = await import('../stores/filters.js');
     const { useUiStore } = await import('../stores/ui.js');
 
@@ -314,7 +321,11 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     const root = new Piece('#root');
     body = root;
     const router = createRouter({ history: createMemoryHistory(), routes });
-    const app = createRenderer(surface).createApp({ render: () => h(outside ?? resolveComponent('router-view')) });
+    const app = createRenderer(surface).createApp({
+        // The shell listens for its reader's rights; what else it draws is no part of a page.
+        setup() { if (!outside) useOwnRights(); },
+        render: () => h(outside ?? resolveComponent('router-view')),
+    });
     // Named wherever a store is read from outside the page: a page closed long ago can still have a
     // timer, and whatever ran last is the one a store without a name belongs to.
     const pinia = createPinia();

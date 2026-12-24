@@ -19,7 +19,6 @@ import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { myEngagement as api } from '../../api/endpoints.js';
-import { PAGES } from '../../lib/outsider.js';
 import { raising } from '../../components/legal/portal/raising.js';
 import { today } from '../../lib/legalRisk.js';
 import { useAct } from '../../composables/useAct.js';
@@ -55,7 +54,7 @@ const requests = computed(() => [...held.value.requests].sort((a, b) => (b.state
 const close = async (request) => { if (await act.run(() => api.close(mine.entityId.value, request.id))) start.load(); };
 
 /** The page of the center each part leads to, for the parts that have one. */
-const pages = computed(() => Object.fromEntries(Object.entries(PAGES).filter(([, names]) => names.length > 0)
+const pages = computed(() => Object.fromEntries(Object.entries(mine.engagement.value?.pages ?? {}).filter(([, names]) => names.length > 0)
     .map(([area, [page]]) => [area, { name: page, query: { entity: mine.entityId.value } }])));
 
 /** What a signature waits for all the same, where they have a licence on record. */

@@ -6,13 +6,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 // What the router looks for as it loads stands here too.
 import { openPage } from '../testing/openPage.mjs';
+import { asksOf } from '../testing/pages.mjs';
 import { visit } from '../testing/visit.mjs';
 import { holdWayBack, nameOfPlace, trailOf } from './legalTrail.js';
 import en from '../i18n/en.js';
 import ar from '../i18n/ar.js';
 
 const { createMemoryHistory, createRouter } = await import('vue-router');
-const { requirementsOf, routes } = await import('../router.js');
+const { routes } = await import('../router.js');
 
 const center = routes.find(({ path }) => path === '/legal').children;
 const everything = () => true;
@@ -46,7 +47,7 @@ test('a record says which list it belongs to, and nobody who opens the record is
     for (const { name, meta } of records) {
         const list = center.find((route) => route.name === (meta.within.name ?? meta.within));
         assert.ok(list, `${name} is within a page that is not there`);
-        assert.deepEqual(requirementsOf(list.meta).filter((key) => !requirementsOf(meta).includes(key)), [], name);
+        assert.deepEqual(asksOf(list.name).filter((key) => !asksOf(name).includes(key)), [], name);
     }
 });
 
@@ -159,14 +160,13 @@ test('another site, a page that is not there and the record itself are never off
 
 test('a page the reader may not open is not offered, and its address asks for the permission again', async () => {
     const reader = await at('/legal/risks/5?back=/products');
-    const mayReadTheCenter = (key) => key === 'legal.view';
+    const mayReadTheCenter = (place) => asksOf(place.name).every((key) => key === 'legal.view');
 
     assert.equal(reader.trail().length, 2);
     assert.deepEqual(reader.trail(mayReadTheCenter), [['list', '/legal/risks', 'legal.modules.risks']]);
 
     // The step is an ordinary address, so the one guard of every page stands before it.
-    const { meta } = reader.router.resolve(reader.trail().at(-1)[1]);
-    assert.deepEqual(requirementsOf(meta), ['products.view']);
+    assert.deepEqual(asksOf(reader.router.resolve(reader.trail().at(-1)[1]).name), ['products.view']);
 
     const page = await openPage('/products', { permissions: ['legal.view'] });
     assert.equal(page.where().name, 'forbidden');

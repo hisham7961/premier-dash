@@ -1,5 +1,5 @@
 // Holds the table of pages in LEGAL_NAVIGATION_AND_PARITY.md against the router: which page is
-// missing, which row names another component or another permission than the router asks for.
+// missing, which row names another component or another permission than the page asks for.
 //
 //   node tools/v4/lead/pagerows.mjs BACKEND            says what differs
 //   node tools/v4/lead/pagerows.mjs BACKEND --write    puts the component and the permissions right
@@ -12,7 +12,8 @@ import { resolve } from 'node:path';
 const base = resolve(process.argv[2]);
 const writes = process.argv.includes('--write');
 await import(`${base}/resources/js/testing/openPage.mjs`);
-const { requirementsOf, routes } = await import(`${base}/resources/js/router.js`);
+const { routes } = await import(`${base}/resources/js/router.js`);
+const { asksOf } = await import(`${base}/resources/js/testing/pages.mjs`);
 
 const file = `${base}/../docs/v4/LEGAL_NAVIGATION_AND_PARITY.md`;
 const lines = readFileSync(file, 'utf8').split('\n');
@@ -29,7 +30,7 @@ let last = '';
 for (const route of center) {
     const address = route.path.replace(/\([^)]*\)/g, '');
     const web = `\`${/pages\/legal\/([^']+)'/.exec(String(route.component))?.[1]}\``;
-    const asks = requirementsOf(route.meta).map((key) => `\`${key}\``).join(', ');
+    const asks = asksOf(route.name).map((key) => `\`${key}\``).join(', ');
     const row = rows.get(address);
 
     if (!row) {

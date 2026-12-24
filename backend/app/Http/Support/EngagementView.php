@@ -9,6 +9,7 @@ use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Roles;
 use App\Domain\Access\Vouching;
+use App\Domain\Navigation\PageRegistry;
 use App\Models\AdvisorAccountEvent;
 use App\Models\AdvisorInvitation;
 use App\Models\AdvisorStanding;
@@ -54,6 +55,8 @@ final class EngagementView
             'entity' => $names[(int) $one->legal_entity_id],
             // What the clients draw their pages from while this engagement is the one chosen.
             'permissions' => $one->stands() ? Engagement::keysOf($one) : [],
+            // The pages of the centre each area of it opens, or opened while it stood.
+            'pages' => (object) PageRegistry::engagedFor(self::terms($one)['areas']),
         ])->all();
     }
 

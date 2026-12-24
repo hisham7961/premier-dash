@@ -16,6 +16,7 @@
  * company's own. The server takes them no longer, and their columns keep what was answered.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import ClosedPart from '../../components/ClosedPart.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
 import DateRangePill from '../../components/DateRangePill.vue';
@@ -36,10 +37,12 @@ import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { asWritten, inLocale, saidIn } from '../../lib/bilingual.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useDialog } from '../../composables/useDialog.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
 import { useResource } from '../../composables/useResource.js';
 
+const auth = useAuthStore();
 const filters = useFilterStore();
 const { t, tn, locale } = useI18n();
 
@@ -47,8 +50,11 @@ const settings = useResource(() => taxApi.settings());
 /** The one part of the page that reads a period, which is the period of every other screen. */
 const checks = useResource(() => taxApi.consistency(filters.analyticsQuery));
 
-onMounted(() => { settings.load(); checks.load(); });
-watch(() => filters.analyticsQuery, () => checks.load(), { deep: true });
+const checksAreClosed = computed(() => auth.closedPartOf('legal.tax', 'consistency') !== null);
+const readChecks = () => (checksAreClosed.value ? null : checks.load());
+
+onMounted(() => { settings.load(); readChecks(); });
+watch([() => filters.analyticsQuery, checksAreClosed], readChecks, { deep: true });
 
 const companies = computed(() => settings.data.value?.data ?? []);
 const meta = computed(() => settings.data.value?.meta ?? {});
@@ -244,7 +250,8 @@ const decide = (row) => dialog.ask({
       </template>
     </ResourceState>
 
-    <PageSection v-if="current" :title="t('admin.tax.consistency')" :subtitle="inLocale(checks.data.value?.meta ?? {}, 'note', locale)">
+    <ClosedPart v-if="current" part="consistency" />
+    <PageSection v-if="current && !checksAreClosed" :title="t('admin.tax.consistency')" :subtitle="inLocale(checks.data.value?.meta ?? {}, 'note', locale)">
       <template #actions><DateRangePill /></template>
       <ResourceState :resource="checks">
         <p v-if="findings.length === 0" class="note">{{ t('admin.tax.consistencyAgrees') }}</p>

@@ -11,6 +11,7 @@
  * or takes it away. Everybody else says which of their own companies a threshold is for.
  */
 import { computed, onMounted, ref } from 'vue';
+import ClosedPart from '../../components/ClosedPart.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiCard from '../../components/UiCard.vue';
@@ -169,7 +170,7 @@ function targetLabel(row) {
 
 onMounted(() => {
     load();
-    brandsRes.load();
+    if (!auth.closedPartOf('admin.thresholds', 'brands')) brandsRes.load();
 });
 </script>
 
@@ -221,7 +222,8 @@ onMounted(() => {
                 <UiField :label="t('admin.thresholds.company')" :error="errors.company_id" :required="!auth.isOwner">
                     <UiSelect v-model="form.company_id" :options="companyOptions" />
                 </UiField>
-                <UiField :label="t('admin.thresholds.brand')" :error="errors.product_brand_id">
+                <ClosedPart part="brands" />
+                <UiField v-if="!auth.closedPartOf('admin.thresholds', 'brands')" :label="t('admin.thresholds.brand')" :error="errors.product_brand_id">
                     <UiSelect v-model="form.product_brand_id" :options="brandOptions" />
                 </UiField>
                 <UiField :label="t('admin.thresholds.productId')" :error="errors.product_id">

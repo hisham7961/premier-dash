@@ -599,16 +599,6 @@ function noteTone(block) {
     return block.tone === 'warning' ? 'warning' : 'info';
 }
 
-/**
- * A citation is only followed when it names a path inside this application.
- *
- * The server builds every source, so this is belt and braces rather than the defence — but
- * it is the one line that keeps a stored `href` from ever becoming an outbound link.
- */
-function internal(href) {
-    return typeof href === 'string' && href.startsWith('/') && !href.startsWith('//');
-}
-
 async function loadLimits() {
     try {
         // The whole capabilities payload now: attachments and voice are reported together and

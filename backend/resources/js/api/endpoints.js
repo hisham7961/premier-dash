@@ -21,6 +21,8 @@ export const auth = {
     login: (payload) => api.post('/auth/login', payload),
     twoFactor: (payload) => api.post('/auth/login/two-factor', payload),
     me: () => api.get('/auth/me'),
+    /** What one page needs of its reader, and who can give it: asked where a link led to a page that is not theirs. */
+    whyClosed: (page, signal) => api.get(`/auth/pages/${encodeURIComponent(page)}`, { signal }),
     logout: () => api.post('/auth/logout'),
     logoutAll: () => api.post('/auth/logout-all'),
     sessions: () => api.get('/auth/sessions'),

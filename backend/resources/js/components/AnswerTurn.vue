@@ -34,6 +34,7 @@ import { exportsApi } from '../api/endpoints.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
 import { formatDateRange, formatDateTime } from '../lib/format.js';
 import { isolateFigures } from './figureText.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 
@@ -123,14 +124,13 @@ function noteTone(block) {
 }
 
 /**
- * A citation is only followed when it names a path inside this application.
+ * A citation is only followed when it names a page of this application, and one its reader may open.
  *
- * The server builds every source, so this is belt and braces rather than the defence — but it
- * is the one line that keeps a stored `href` from ever becoming an outbound link.
+ * An answer is kept, and read again after a right was taken away. What it is based on is named all
+ * the same, as text. It is also what keeps a stored `href` from ever becoming an outbound link.
  */
-function internal(href) {
-    return typeof href === 'string' && href.startsWith('/') && !href.startsWith('//');
-}
+const opens = useOpenable();
+const internal = (href) => typeof href === 'string' && opens(href) !== null;
 </script>
 
 <template>
@@ -285,8 +285,8 @@ function internal(href) {
 
                     <div class="block-report__actions">
                         <!--
-                            Followed only when the server's own href names a path inside this
-                            application, the same rule the citations below are held to.
+                            Followed only when the server's own href names a page of this
+                            application that is theirs, the same rule the citations below are held to.
                         -->
                         <router-link
                             v-if="internal(block.href)"

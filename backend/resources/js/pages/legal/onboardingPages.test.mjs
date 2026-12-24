@@ -147,7 +147,7 @@ test('nobody adds a company without the right to', async () => {
     for (const path of ['/legal/onboarding', '/legal/onboarding/1']) {
         await visit(path, opening([]), { permissions: ['legal.view'] }, (page) => {
             assert.notEqual(page.where().path.split('/')[2], 'onboarding');
-            assert.ok(!page.asked.some(({ path: asked }) => asked.includes('onboarding')), 'nothing is asked for on its behalf either');
+            assert.ok(!page.asked.some(({ path: asked }) => asked.includes('onboarding') && !asked.startsWith('/auth/pages/')), 'nothing is asked for on its behalf but why it is closed');
         });
     }
 });

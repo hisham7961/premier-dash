@@ -5,31 +5,44 @@ chosen legal entity and one filing period, remembered from page to page. This is
 
 ## Add a page
 
-1. **Route.** A child of the `/legal` record in `router.js`, with its whole address, a name, and its
-   own permission:
+1. **The page, on the server.** One row in `app/Domain/Navigation/Pages/LegalPages.php`: its name, its
+   address, the permissions it opens with and what it asks the server first:
 
-   ```js
-   { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
+   ```php
+   new Page('legal.closing', '/legal/closing', [P::LEGAL_VIEW], ['legal.closing.periods.index']),
    ```
 
-2. **Navigation.** One row in `LEGAL_MODULES` (`lib/legalModules.js`), beside the others of its
-   group and with the same permission the route asks for:
+   `parts:` names a section that needs more, with a name in `lang/{en,ar}/pages.php`. The page opens
+   without it, and `<ClosedPart part="…" />` stands in its place. Then `php tools/navigation/table.php`
+   writes the table the web is tested with.
+
+2. **Its component.** A child of the `/legal` record in `router.js`, by the same name. No permission is
+   written there or in the menu: `/auth/me` says which pages a reader has.
 
    ```js
-   { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },
+   { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue') },
+   ```
+
+   In the menu it is one row of `LEGAL_MODULES` (`lib/legalModules.js`), beside the others of its group:
+
+   ```js
+   { to: '/legal/closing', key: 'closing', group: 'audit' },
    ```
 
 3. **Its name**, `legal.modules.closing`, in `i18n/en.js` and `i18n/ar.js`. One to three words: it is
    read in a column 200 pixels wide. The groups already have names.
 
-`legalModules.test.mjs` fails when any of the three is missing.
+`legalModules.test.mjs`, `router.test.mjs` and `PageRegistryTest` fail when any of the three is missing.
+
+A link to another page asks `useOpenable()` first, or is an `OpenableLink`: whoever may not open a page is
+not shown the way to it. `links.test.mjs` holds that outside the center and on the way out of it.
 
 **The page of one record**, such as `/legal/cases/12`, has no entry in the navigation, which keeps the
 longest listed address lit. Its route says which list it belongs to and what it is called on the way
 back to it, in words that end "Back to …":
 
 ```js
-{ path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view', within: 'legal.cases', label: 'legal.trail.case' } },
+{ path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { within: 'legal.cases', label: 'legal.trail.case' } },
 ```
 
 `within` may also be `{ name, query }`. A page that only a module's own tabs lead to needs the `label`

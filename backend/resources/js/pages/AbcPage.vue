@@ -120,9 +120,11 @@ function reload() {
     ranking.load();
 }
 
-onMounted(() => {
-    options.load();
-    ranking.load();
+onMounted(async () => {
+    await options.load();
+    // What was invoiced where it is theirs to read, and otherwise the first figure that is.
+    if (metrics.value.length > 0 && !metrics.value.some(({ value }) => value === metric.value)) metric.value = metrics.value[0].value;
+    else ranking.load();
 });
 watch([metric, dimension], reload);
 watch(() => filters.analyticsQuery, reload, { deep: true });

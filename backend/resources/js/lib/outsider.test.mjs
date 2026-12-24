@@ -10,24 +10,29 @@ import { readFileSync } from 'node:fs';
 // What the router looks for as it loads stands here.
 import '../testing/openPage.mjs';
 import { scopedParams, setRequestEntity, setRequestScope } from '../api/client.js';
-import { engagementFor, mayFollow, PAGES, wayIn } from './outsider.js';
+import { PAGES, pagesEngagedFor } from '../testing/pages.mjs';
+import { engagementFor, mayFollow, wayIn } from './outsider.js';
 
 const { routes } = await import('../router.js');
 const all = (list) => list.flatMap((route) => [route, ...all(route.children ?? [])]);
 const pages = new Map(all(routes).filter(({ name }) => name).map((route) => [route.name, route]));
 
-const tax = { entity: { id: 1 }, state: 'standing', areas: ['tax'] };
-const papers = { entity: { id: 2 }, state: 'standing', areas: ['documents', 'reports'] };
-const over = { entity: { id: 3 }, state: 'ended', areas: ['tax'] };
+/** With the pages the server says each of its areas opens. */
+const engaged = (id, state, areas) => ({ entity: { id }, state, areas, pages: pagesEngagedFor(areas) });
+const tax = engaged(1, 'standing', ['tax']);
+const papers = engaged(2, 'standing', ['documents', 'reports']);
+const over = engaged(3, 'ended', ['tax']);
 const engagements = [tax, papers, over];
 const to = (name, query = {}) => ({ name, meta: pages.get(name)?.meta ?? {}, path: '/page', query, params: {}, hash: '' });
 
-test('every part an engagement can open is known here, and each of its pages is one page of this client', () => {
+test('every part an engagement can open has pages, and each of them is one page of this client', () => {
     const engagement = readFileSync(new URL('../../../app/Domain/Access/Engagement.php', import.meta.url), 'utf8');
     const areas = [...engagement.match(/const AREAS = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map(([, area]) => area);
-    assert.deepEqual(Object.keys(PAGES).sort(), areas.sort());
+    const opened = pagesEngagedFor(areas);
+    assert.deepEqual(areas.filter((area) => opened[area].length === 0), []);
+    assert.deepEqual([...PAGES.values()].filter(({ engaged_for: area }) => area && !areas.includes(area)), []);
 
-    const named = Object.values(PAGES).flat();
+    const named = Object.values(opened).flat();
     assert.deepEqual(named.filter((name) => !pages.has(name)), []);
     assert.equal(new Set(named).size, named.length);
 });
@@ -44,7 +49,7 @@ test('a page opens under the engagement its address names, and what the other on
 test('an address that names no entity is given the one whose engagement opens it, the last one read before the others', () => {
     assert.deepEqual(wayIn(to('legal.documents', { page: '2' }), engagements, 1), { path: '/page', query: { page: '2', entity: 2 }, hash: '' });
 
-    const both = [tax, { ...papers, areas: ['tax'] }];
+    const both = [tax, engaged(2, 'standing', ['tax'])];
     assert.equal(wayIn(to('legal.taxPosition'), both, 2).query.entity, 2);
     assert.equal(wayIn(to('legal.taxPosition'), both, null).query.entity, 1);
 });

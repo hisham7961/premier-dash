@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useNamedPages } from '../composables/useNamedPages.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n, LOCALES } from '../i18n/index.js';
 import SearchBox from './SearchBox.vue';
 import StatusChip from './StatusChip.vue';
@@ -13,6 +14,7 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const router = useRouter();
 const { t, locale, setLocale } = useI18n();
+const opens = useOpenable();
 const { everywhere } = useNamedPages();
 
 const menuOpen = ref(false);
@@ -52,7 +54,7 @@ async function signOut() {
 
         <StatusChip v-if="auth.demoMode" tone="warning" :label="t('freshness.demo')" dot />
 
-        <router-link v-if="auth.can('ai.use')" to="/assistant" class="top__assistant" :aria-label="t('nav.assistant')">
+        <router-link v-if="opens('/assistant')" to="/assistant" class="top__assistant" :aria-label="t('nav.assistant')">
             <UiIcon name="assistant" :size="16" />
             <span class="top__assistant-label">{{ t('nav.assistant') }}</span>
         </router-link>

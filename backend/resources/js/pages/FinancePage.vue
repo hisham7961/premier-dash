@@ -8,6 +8,7 @@
  * browser-side addition.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import ClosedPart from '../components/ClosedPart.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -109,12 +110,14 @@ function bar(key) {
     return ageingRow(ageing.value?.[key], ageing.value?.total);
 }
 
+const seesLatePayers = computed(() => !auth.closedPartOf('finance', 'latePayers'));
+
 onMounted(() => {
     load();
 
     // Settlement history is not scoped to the period, so it is fetched once rather than on
     // every filter change.
-    if (auth.can('finance.view_receivables')) slowest.load();
+    if (seesLatePayers.value) slowest.load();
 });
 
 watch(() => filters.query, () => load(), { deep: true });
@@ -234,7 +237,8 @@ watch(() => filters.query, () => load(), { deep: true });
                 <MetricNotes source="kpis" :metrics="['receivables_ageing']" />
             </UiCard>
 
-            <UiCard v-if="auth.can('finance.view_receivables')" :title="t('payment.slowest')" :padded="false">
+            <ClosedPart part="latePayers" />
+            <UiCard v-if="seesLatePayers" :title="t('payment.slowest')" :padded="false">
                 <DataTable
                     :columns="slowestColumns"
                     :rows="slowestRows"

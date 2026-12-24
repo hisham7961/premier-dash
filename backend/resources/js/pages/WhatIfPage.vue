@@ -28,12 +28,12 @@ import UiCard from '../components/UiCard.vue';
 import { whatIf as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { refusalsOf } from '../lib/refusals.js';
-import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t, locale } = useI18n();
-const auth = useAuthStore();
+const opens = useOpenable();
 const filters = useFilterStore();
 
 const filterOpen = ref(false);
@@ -314,7 +314,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
             </template>
         </template>
 
-        <p v-if="auth.can('legal.view')" class="definition elsewhere">
+        <p v-if="opens({ name: 'legal.simulator' })" class="definition elsewhere">
             {{ t('whatIf.withTheLaw') }}
             <router-link :to="{ name: 'legal.simulator' }">{{ t('legal.modules.simulator') }}</router-link>
         </p>

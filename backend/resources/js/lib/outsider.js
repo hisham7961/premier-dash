@@ -3,26 +3,15 @@
  * the pages of the center that the engagement they are working under opens.
  *
  * The server answers an adviser from a list of its own (`AdviserDoors`) and writes down every address
- * it refused them, in a log the business reads. So a page stands here only when all it asks for is on
- * that list: one that asked for a single thing more would put an attempt on record that nobody made.
+ * it refused them, in a log the business reads. Which pages an engagement opens is part of the answer
+ * that names it, as `pages`, by area.
  */
 
-/** Pages of the center, by the part of an engagement that opens them. They are names of routes. */
-export const PAGES = {
-    obligations: ['legal.status', 'legal.duty', 'legal.calendar'],
-    filings: ['legal.filings', 'legal.filing', 'legal.filing.forms', 'legal.filing.form', 'legal.filing.layout', 'legal.filing.taxonomies', 'legal.filing.taxonomy'],
-    tax: [
-        'legal.taxPosition', 'legal.taxReconciliation', 'legal.taxWorkings', 'legal.taxWorking', 'legal.taxAlternatives',
-        'legal.otherTaxes', 'legal.withholding', 'legal.taxRegistrations', 'legal.taxStanding', 'legal.taxMatters', 'legal.thresholds',
-        'legal.taxLedger', 'legal.taxLedger.register', 'legal.filing.adjustments',
-    ],
-    documents: ['legal.documents', 'legal.document', 'legal.correspondence', 'legal.letter'],
-    corporate: ['legal.entities', 'legal.entity', 'legal.governance', 'legal.decision'],
-    cases: ['legal.risks', 'legal.risk', 'legal.cases', 'legal.case'],
-    rules: ['legal.rules', 'legal.pack', 'legal.rule', 'legal.sources', 'legal.source', 'legal.change', 'legal.jurisdiction'],
-    reports: ['legal.portal.reports'],
-};
-const IN_A_PART = new Set(Object.values(PAGES).flat());
+/** Every page an engagement opens, or opened while it stood, by the names of the routes. The server says which. */
+const pagesOf = (engagement) => Object.values(engagement?.pages ?? {}).flat();
+
+/** A page of the part of an engagement, and not one that is theirs whatever they are engaged for. */
+const isOfAPart = (engagements, { name, meta }) => Boolean(meta.ofAPart) || engagements.some((one) => pagesOf(one).includes(name));
 
 /** Theirs whatever they are engaged for. */
 const ALWAYS = ['notifications', 'settings', 'password', 'forbidden', 'not-found'];
@@ -50,10 +39,10 @@ export function engagementFor(engagements, named, last = null) {
 
 /** Whether an engagement opens this page of the center today. */
 export const opensPage = (engagement, name) => engagement?.state === 'standing'
-    && engagement.areas.some((area) => PAGES[area]?.includes(name));
+    && pagesOf(engagement).includes(name);
 
 /** One that is theirs whatever the engagement opens: about their work, or about their account. */
-const isTheirs = ({ name, meta }) => !IN_A_PART.has(name) && (Boolean(meta.fromOutside) || ALWAYS.includes(name));
+const isTheirs = ({ name, meta }) => !meta.ofAPart && (Boolean(meta.fromOutside) || ALWAYS.includes(name));
 
 /** Whether they can follow a link to it now. */
 export const mayFollow = (engagement, page) => isTheirs(page) || opensPage(engagement, page.name);
@@ -78,7 +67,7 @@ export function wayIn(to, engagements, last) {
 
     if (named !== null) {
         // One that has ended, or was never theirs, is named on their own page and not refused in general words.
-        if (engagementFor(engagements, named)?.state !== 'standing') return IN_A_PART.has(to.name) ? own : null;
+        if (engagementFor(engagements, named)?.state !== 'standing') return isOfAPart(engagements, to) ? own : null;
 
         if (opensPage(engagementFor(engagements, named), to.name)) return true;
 

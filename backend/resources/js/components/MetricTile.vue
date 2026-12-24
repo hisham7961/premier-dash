@@ -16,6 +16,7 @@ import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { basisText, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { figuresAreSupposed } from '../composables/useEstimates.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -45,6 +46,9 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+/** The figure is theirs. The page behind it may not be, and then this is a tile and no link. */
+const opens = useOpenable();
+const way = computed(() => opens(props.to));
 
 const available = computed(() => isAvailable(props.metric));
 const reason = computed(() => unavailableText(props.metric, t, locale.value));
@@ -73,7 +77,7 @@ const plainValue = computed(() => {
 </script>
 
 <template>
-    <component :is="to ? 'router-link' : 'div'" :to="to ?? undefined" class="tile" :class="{ 'tile--link': to }">
+    <component :is="way ? 'router-link' : 'div'" :to="way ?? undefined" class="tile" :class="{ 'tile--link': way }">
         <div v-if="icon || percent || points" class="tile__head">
             <span v-if="icon" class="tile__icon" :class="`tile__icon--${accent}`">
                 <UiIcon :name="icon" :size="17" />

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Business\GlobalSearch;
+use App\Domain\Navigation\PageAccess;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Closure;
@@ -54,9 +55,10 @@ final class SearchController extends Controller
         ]);
 
         $result = $look($request->user(), $data['q'], (int) ($data['per_group'] ?? GlobalSearch::DEFAULT_PER_GROUP));
+        $opens = app(PageAccess::class)->openAmong($request->user(), array_column($result['pages'], 'to'));
 
         return response()->json([
-            'data' => ['pages' => $result['pages'], 'groups' => $result['groups']],
+            'data' => ['pages' => array_values(array_intersect_key($result['pages'], array_filter($opens))), 'groups' => $result['groups']],
             'meta' => [
                 'query' => $data['q'],
                 'company_scope' => $this->companies->ids(),

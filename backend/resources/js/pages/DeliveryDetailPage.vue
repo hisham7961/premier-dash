@@ -21,6 +21,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDateTime, formatList, formatNumber } from '../lib/format.js';
 
@@ -88,10 +89,11 @@ const STATE_TONES = {
     cancel: 'neutral',
 };
 
+const opens = useOpenable();
 const orderTo = computed(() => {
     const order = shipment.value?.order;
     if (!order) return null;
-    return order.kind === 'purchase' ? `/purchase-orders/${order.id}` : `/orders/${order.id}`;
+    return opens(order.kind === 'purchase' ? `/purchase-orders/${order.id}` : `/orders/${order.id}`);
 });
 
 const columns = computed(() => [

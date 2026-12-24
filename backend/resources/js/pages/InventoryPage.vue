@@ -45,6 +45,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useCompanyChips } from '../composables/companyChips.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber, formatDate } from '../lib/format.js';
 import { emptyText } from '../lib/metric.js';
@@ -52,6 +53,7 @@ import { emptyText } from '../lib/metric.js';
 const filters = useFilterStore();
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 
 const filterOpen = ref(false);
 const { data, state, load, blocked } = useResource((signal) => analytics.inventory(filters.query, signal));
@@ -178,7 +180,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 :body="thresholdsBody"
             >
                 <template #actions>
-                    <UiButton v-if="auth.can('inventory.manage_thresholds')" size="sm" @click="$router.push('/admin/thresholds')">
+                    <UiButton v-if="opens('/admin/thresholds')" size="sm" @click="$router.push('/admin/thresholds')">
                         {{ t('inventory.setThreshold') }}
                     </UiButton>
                 </template>

@@ -156,10 +156,20 @@ export function setForbiddenHandler(handler) {
     onForbidden = handler;
 }
 
-/** Hand a refusal to whoever asked, once everybody else who has to know of it does. */
-async function refuse(error, path) {
-    if (error.isForbidden && !error.needsReauth) await onForbidden(error, path);
+/** Hand a refusal to whoever asked, once everybody else who has to know of it does. `heard` where its mark said so already. */
+async function refuse(error, path, heard = false) {
+    if (error.isForbidden && !error.needsReauth && !heard) await onForbidden(error, path);
     throw error;
+}
+
+/*
+ * Every signed-in answer says under which rights it was given. The auth store compares that with what it
+ * holds, and where the two differ it reads again who this is before it says so.
+ */
+let onAuthority = async () => false;
+
+export function setAuthorityHandler(handler) {
+    onAuthority = handler;
 }
 
 /*
@@ -224,7 +234,7 @@ export function queryString(params = {}) {
     return text ? `?${text}` : '';
 }
 
-async function request(method, path, { body = null, params = null, signal = null, raw = false, retried = false } = {}) {
+async function request(method, path, { body = null, params = null, signal = null, raw = false, retried = false, askedAgain = false } = {}) {
     const headers = {
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
@@ -267,6 +277,18 @@ async function request(method, path, { body = null, params = null, signal = null
         onUnauthenticated(error);
     };
 
+    /*
+     * Rights that are not the ones the page was drawn with. What was read is dropped and asked for once
+     * more, now that the menus are right: it may be an answer from before, that came late. What was
+     * written stands as it is, for doing it twice is worse than hearing of it once.
+     */
+    const mark = response.headers?.get?.('X-Authority') ?? null;
+    if (mark !== null && !path.startsWith('/auth/') && getToken() === token && (await onAuthority(mark)) && response.ok && method === 'GET' && !askedAgain) {
+        signal?.throwIfAborted();
+
+        return request(method, path, { body, params, signal, raw, retried, askedAgain: true });
+    }
+
     if (raw) {
         if (response.ok) return response;
 
@@ -274,10 +296,10 @@ async function request(method, path, { body = null, params = null, signal = null
         endsTheSession(error);
 
         if (error.needsReauth && !retried && (await onReauthRequired(error))) {
-            return request(method, path, { body, params, signal, raw, retried: true });
+            return request(method, path, { body, params, signal, raw, retried: true, askedAgain });
         }
 
-        return refuse(error, path);
+        return refuse(error, path, mark !== null);
     }
 
     const payload = await safeJson(response);
@@ -288,11 +310,11 @@ async function request(method, path, { body = null, params = null, signal = null
         if (error.needsReauth && !retried) {
             const confirmed = await onReauthRequired(error);
             if (confirmed) {
-                return request(method, path, { body, params, signal, raw, retried: true });
+                return request(method, path, { body, params, signal, raw, retried: true, askedAgain });
             }
         }
 
-        return refuse(error, path);
+        return refuse(error, path, mark !== null);
     }
 
     return payload;

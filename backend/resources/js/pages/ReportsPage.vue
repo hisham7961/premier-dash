@@ -17,6 +17,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ClosedPart from '../components/ClosedPart.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
@@ -48,6 +49,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatFacts } from '../lib/format.js';
 import { LEDGER, RECORDS, STATEMENT, shapeOf } from '../lib/reportShape.js';
@@ -145,10 +147,11 @@ const columns = computed(() => (result.value?.columns ?? []).filter((column) => 
 const shape = computed(() => shapeOf(result.value?.columns ?? []));
 
 /** Where a row came from, when that is something this reader can open. */
+const opens = useOpenable();
 function documentOf({ source }) {
-    if (source?.type === 'page') return source.page;
+    if (source?.type === 'page') return opens(source.page);
 
-    return source?.type === 'invoice' && auth.can('finance.view') ? { name: 'invoice', params: { id: source.id } } : null;
+    return source?.type === 'invoice' ? opens({ name: 'invoice', params: { id: source.id } }) : null;
 }
 
 /*
@@ -276,7 +279,7 @@ const viewOptions = computed(() => {
 
 const savedList = computed(() => savedSetups.data.value?.data ?? []);
 const scheduleList = computed(() => schedules.data.value?.data ?? []);
-const canSchedule = computed(() => auth.can('reports.export'));
+const canSchedule = computed(() => !auth.closedPartOf('reports', 'schedules'));
 /** Some reports are read here and not taken away, and the server says by which permission. */
 const mayTake = computed(() => canSchedule.value && !report.value?.file_needs);
 
@@ -615,7 +618,7 @@ onMounted(async () => {
     const listed = catalogue.load();
     const setups = savedSetups.load();
 
-    if (auth.can('reports.export')) schedules.load();
+    if (canSchedule.value) schedules.load();
 
     await listed;
 
@@ -901,6 +904,7 @@ watch(() => filters.analyticsQuery, () => {
                   runs and how the last attempt went — a skipped delivery states its reason,
                   because a report that stopped arriving without explanation reads as broken.
                 -->
+                <ClosedPart part="schedules" />
                 <UiCard v-if="canSchedule && scheduleList.length" :title="t('reports.deliveriesTitle')">
                     <ul class="deliveries">
                         <li v-for="row in scheduleList" :key="row.id" class="delivery">

@@ -8,6 +8,7 @@
  */
 import { computed, ref, useId, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import AnswerTurn from '../../components/AnswerTurn.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -106,7 +107,7 @@ function another() {
         </form>
         <p class="talk__foot">
           <button v-if="messages.length > 0" type="button" class="talk__link" @click="another">{{ words('start') }}</button>
-          <router-link to="/assistant" class="talk__link">{{ words('full') }}</router-link>
+          <OpenableLink to="/assistant" class="talk__link">{{ words('full') }}</OpenableLink>
         </p>
       </section>
 

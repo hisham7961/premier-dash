@@ -12,21 +12,21 @@
  * that it is off. What is listed, in which group and for whom, is `lib/legalModules.js`.
  */
 import { computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import LegalNavSheet from './LegalNavSheet.vue';
 import SearchBox from '../SearchBox.vue';
 import UiIcon from '../UiIcon.vue';
 import { legalChoices as choicesApi } from '../../api/endpoints.js';
 import { useNamedPages } from '../../composables/useNamedPages.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { legalNavigation } from '../../lib/legalModules.js';
-import { opensPage } from '../../lib/outsider.js';
 
 const auth = useAuthStore();
 const route = useRoute();
-const router = useRouter();
 const { t } = useI18n();
+const opens = useOpenable();
 const { ofTheCenter } = useNamedPages();
 
 const open = ref(false);
@@ -37,9 +37,9 @@ const sheet = ref(null);
 const groups = computed(() => (auth.isFromOutside
     ? [
         { key: 'yours', to: '/legal/portal', current: Boolean(route.meta.fromOutside), pages: [{ to: '/legal/portal', key: 'yours', current: Boolean(route.meta.fromOutside) }] },
-        ...legalNavigation(auth.canSomewhere, route.path, auth.user.legal_parts_off, auth.user.legal_parts_resting, ({ to }) => opensPage(auth.engagement, router.resolve(to).name)),
+        ...legalNavigation(opens, route.path, auth.user.legal_parts_resting),
     ]
-    : legalNavigation(auth.canSomewhere, route.path, auth.user?.legal_parts_off, auth.user?.legal_parts_resting)));
+    : legalNavigation(opens, route.path, auth.user?.legal_parts_resting)));
 const current = computed(() => groups.value.find((group) => group.current) ?? null);
 const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pages.length, 0));
 

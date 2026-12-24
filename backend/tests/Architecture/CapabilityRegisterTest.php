@@ -91,9 +91,10 @@ final class CapabilityRegisterTest extends TestCase
         self::assertSame($phones, array_unique($phones));
 
         // Both menus leave out what is off, and neither keeps a list of its own of what may be.
-        self::assertStringContainsString('!off.includes(module.key)', $web);
+        // The web asks of each address whether it is open, and the server says which pages are off.
+        self::assertStringContainsString('opens(module.to)', $web);
+        self::assertStringContainsString("page.state !== 'off'", $this->read('resources/js/lib/pages.js'));
         self::assertStringContainsString('!off.contains(module.name)', $phone);
-        self::assertStringContainsString('legal_parts_off', $this->read('resources/js/components/legal/LegalNav.vue'));
         self::assertStringContainsString("user['legal_parts_off']", $this->read('../mobile/lib/models/records.dart'));
     }
 

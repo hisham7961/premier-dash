@@ -268,7 +268,7 @@ watch(() => filters.query, () => load(), { deep: true });
 
                     <TargetCard
                         :target="payload?.target"
-                        :can-manage="auth.can('targets.manage')"
+                        :can-manage="auth.can('targets.manage') && auth.pageOf('targets') !== null"
                         @edit="router.push('/targets')"
                     />
                 </div>

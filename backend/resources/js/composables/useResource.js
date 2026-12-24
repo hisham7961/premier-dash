@@ -2,7 +2,7 @@
  * The one way a page loads something: the question, the answer, and what stands there meanwhile.
  *
  * Whose figures they are is part of every question, whether or not a page thought of it: the
- * companies chosen at the top and the reader who is signed in. When either changes, what stood there
+ * companies chosen at the top, the reader who is signed in and what they may see. When one changes, what stood there
  * goes at once, an answer still on its way is dropped, and the same thing is asked again for the
  * new ones. No figure of one company is ever on the screen under the name of another.
  *
@@ -19,10 +19,12 @@ import { ApiError } from '../api/client.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 
-/** Whose records are being read, and by whom. A page for somebody with a link has neither. */
+/** Whose records are being read, by whom, and with which rights. A page for somebody with a link has none of them. */
 function whose() {
     try {
-        return JSON.stringify([useAuthStore().user?.id ?? null, useFilterStore().companies]);
+        const { user } = useAuthStore();
+
+        return JSON.stringify([user?.id ?? null, user?.authority ?? null, useFilterStore().companies]);
     } catch {
         return '';
     }
