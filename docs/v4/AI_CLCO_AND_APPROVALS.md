@@ -314,12 +314,6 @@ for their own permission as well.
 | `finance.consolidation_policy.approve` | Approve the policy of a group's consolidation | `finance.approve_consolidation` | yes | as long as it stands | no end of its own | no |
 | `finance.consolidation_chart.approve` | Approve the accounts of a group and what goes to each | `finance.approve_consolidation` | yes | as long as it stands | no end of its own | no |
 | `finance.consolidation_adjustment.approve` | Approve an entry of a group's consolidation | `finance.approve_consolidation`, `finance.view`, `finance.view_expenses`, `finance.view_payroll_expenses`, `finance.view_profit`, `finance.view_receivables`, `finance.view_payables`, `finance.view_bank_balances`, `finance.view_cost_of_sales`, `finance.view_tax_journals`, `finance.view_stock_journals`, `finance.view_sensitive_accounts` | yes | as long as it stands | no end of its own | no |
-| `strategy.plan.approve` | Approve a strategic plan | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
-| `strategy.decision.approve` | Approve a strategic decision | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
-| `strategy.opportunity.advance` | Take an opportunity to its next stage | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
-| `strategy.score_model.change` | Change what each part of a score weighs | `strategy.administer` | no | once | 14 days | no |
-| `strategy.officer.mandate` | Set what the strategic officer may do | `strategy.administer` | no | once | 14 days | no |
-| `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
 | `legal.governance_act.record` | Record a governance decision | `legal.manage_entities` | yes | once | 7 days | no |
 | `legal.governance_registration.attest` | Record that an authority registered an act | `legal.approve_actions` | yes | once | 7 days | yes |
 | `legal.governance_act.withdraw` | Withdraw a recorded governance decision | `legal.manage_entities` | yes | once | 7 days | no |
@@ -350,6 +344,12 @@ for their own permission as well.
 | `finance.planned_cash.approve` | Approve a planned receipt or payment | `finance.plan_cash`, `dashboard.view` | no | once | no end of its own | no |
 | `finance.expense_kind.approve` | Approve the kind of an expense account | `finance.approve_classification`, `finance.view_expenses` | yes | once | no end of its own | no |
 | `inventory.reorder.approve` | Approve what to buy and how much | `inventory.decide_reorder`, `dashboard.view` | no | once | no end of its own | no |
+| `strategy.plan.approve` | Approve a strategic plan | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
+| `strategy.decision.approve` | Approve a strategic decision | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
+| `strategy.opportunity.advance` | Take an opportunity to its next stage | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
+| `strategy.score_model.change` | Change what each part of a score weighs | `strategy.administer` | no | once | 14 days | no |
+| `strategy.officer.mandate` | Set what the strategic officer may do | `strategy.administer` | no | once | 14 days | no |
+| `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
 
 - **A second person** is the least that is asked. A business can name more operations for itself with
   the setting `legal.second_person_operations`. Nothing it can set asks for less.
