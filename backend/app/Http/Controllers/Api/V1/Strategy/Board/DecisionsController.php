@@ -27,6 +27,7 @@ use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScoreDesk;
+use App\Domain\Support\Redactor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Board\ChangeDecisionRequest;
 use App\Http\Requests\Strategy\Board\CompareVersionsRequest;
@@ -286,7 +287,9 @@ final class DecisionsController extends Controller
         try {
             return $write();
         } catch (InvalidProjectPlan $e) {
-            return response()->json(['message' => $e->getMessage(), 'message_ar' => $e->arabic, 'problems' => ['project_is_not_right'], 'errors' => ['project.'.$e->field => [$e->getMessage()]]], 422);
+            $why = Redactor::string($e->getMessage());
+
+            return response()->json(['message' => $why, 'message_ar' => $e->arabic, 'problems' => ['project_is_not_right'], 'errors' => ['project.'.$e->field => [$why]]], 422);
         }
     }
 

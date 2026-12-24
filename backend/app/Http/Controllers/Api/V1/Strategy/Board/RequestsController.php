@@ -125,7 +125,7 @@ final class RequestsController extends Controller
 
         return [
             'id' => (int) $one->id, 'operation' => $one->operation, 'operation_name' => RequestsWaiting::operation($one->operation), 'status' => $one->status, 'title' => $mayRead ? $one->payload['title'] ?? null : null, 'withheld' => ! $mayRead,
-            'version' => $one->subject_version, 'digest' => $one->payload_digest, 'requested_by' => BoardAnswer::person($one->requester), 'requested_at' => $one->requested_at?->toIso8601String(), 'request_note' => $mayRead ? $one->request_note : null,
+            'version' => $one->subject_version, 'digest' => $mayRead ? $one->payload_digest : null, 'requested_by' => BoardAnswer::person($one->requester), 'requested_at' => $one->requested_at?->toIso8601String(), 'request_note' => $mayRead ? $one->request_note : null,
             'decided_by' => BoardAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'decision_note' => $mayRead ? $one->decision_note : null,
             'expires_at' => $one->expires_at?->toIso8601String(), 'consumed_at' => $one->consumed_at?->toIso8601String(),
             'may_answer' => $mayAnswer, 'may_withdraw' => $one->isPending() && (int) $one->requested_by === (int) $reader->id,

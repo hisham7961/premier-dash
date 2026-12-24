@@ -42,10 +42,12 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'ComplianceScore' => 'what the duties of a company come to; the other is what the parts of a strategic judgement weigh',
         'Dealings' => 'what a rule asks about trade, out of the books of one entity; the other is what the companies of a group have with each other',
         'Decision' => 'what came of one question about a transaction across a border; the other is an owner\'s about a purchase',
+        'DecisionDesk' => 'what a guardrail turned down and who may override it; the other holds the questions the board is asked',
         'Duties' => 'a step of the legal officer\'s round; the other is one part of an answer the executives give together',
         'Figures' => 'the dates and sums read out of a letter, to be compared; the other writes a measured value',
         'Finding' => 'a clause found in a contract, and a record a guardrail looked at; the other is a fault in the data',
         'Gap' => 'what a legal profile lacks before a rule can be asked; the other is what a strategic profile leaves open',
+        'Inbox' => 'papers and duties that wait for one person in the legal centre; the other gathers what waits in every part of the strategic one',
         'LeadTime' => 'how long before a day somebody is told of it; the other is how long a supplier takes',
         'LegalEvidenceCoverage' => 'duties nothing on file shows to be met; the other is posted documents without a paper',
         'LegalReadiness' => 'what the quality page asks of the legal registers; the other is whether a profile says enough for a purpose',
@@ -61,6 +63,7 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'ScenarioComparison' => 'two situations put to the same rules; the other is several suppositions about cash',
         'SearchHit' => 'a record of the centre somebody searched for; the other is a public page a search service named',
         'Statement' => 'what stands behind a change to a record; the other is a financial statement',
+        'WhatChanged' => 'what is new in the law for one entity; the other is what a decision rested on and says something else now',
     ];
 
     /**

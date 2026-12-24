@@ -48,6 +48,8 @@ final class BoardAnswer
         'guard.incident_nobody_took' => ['take' => ['guard.incidents.take', 'incident', 'POST']],
         'guard.remedy_approved' => ['start' => ['guard.remedies.start', 'remedy', 'POST']],
         'look.candidate' => ['confirm' => ['finds.confirm', 'find', 'POST'], 'reject' => ['finds.reject', 'find', 'POST'], 'exclude' => ['finds.exclude', 'find', 'POST']],
+        'rivals.suggested' => ['decide' => ['rivals.decide', 'party', 'POST']],
+        'rivals.response' => ['update' => ['rivals.responses.update', 'response', 'PATCH']],
         'board.lesson' => ['review' => ['lessons.review', 'lesson', 'PUT']],
         'board.calibration' => ['decide' => ['calibrations.decide', 'calibration', 'PUT']],
     ];
