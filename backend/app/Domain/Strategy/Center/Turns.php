@@ -203,7 +203,7 @@ final readonly class Turns
      * Work a person or a change has asked for, in the same room as a turn: one company, on nobody's behalf, and
      * nothing at all where the center does not work for it any more. A job calls it with what it was given.
      *
-     * @param  \Closure(LegalEntity): mixed  $work
+     * @param  Closure(LegalEntity): mixed  $work
      */
     public function workFor(int $companyId, Closure $work): void
     {
