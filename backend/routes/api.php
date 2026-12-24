@@ -215,6 +215,7 @@ use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
 use App\Http\Controllers\Api\V1\Legal\WhatAppliesController;
+use App\Http\Controllers\Api\V1\ModelAdviceController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -841,6 +842,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::post('profiles', [AiAdminController::class, 'saveProfile'])->name('profiles.store');
                 Route::put('profiles/{profile}', [AiAdminController::class, 'saveProfile'])->name('profiles.update');
                 Route::put('budgets', [AiAdminController::class, 'saveBudget'])->name('budgets.save');
+
+                // What the benchmark would ask first, which stays a proposal until somebody accepts it.
+                Route::get('profiles/advice', [ModelAdviceController::class, 'index'])->name('profiles.advice');
+                Route::post('profiles/{profile}/advice', [ModelAdviceController::class, 'accept'])->whereNumber('profile')->name('profiles.advice.accept');
 
                 /*
                 | V3 §40's Model Benchmark Centre. Behind `ai.manage` with the rest of the

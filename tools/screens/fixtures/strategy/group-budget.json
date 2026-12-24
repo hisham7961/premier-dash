@@ -1,0 +1,62 @@
+{
+ "data": [
+  {
+   "company": {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   "is_allowed": true,
+   "limit": {
+    "state": "ok",
+    "value": "50.38",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "left": {
+    "state": "ok",
+    "value": "31.74",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "fraction": null,
+   "spent": {
+    "state": "ok",
+    "value": "18.64",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "pages": {
+    "taken": 769,
+    "most": 6000,
+    "left": 5231
+   },
+   "is_paused": false,
+   "waiting": 1
+  },
+  {
+   "company": {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   "is_allowed": false,
+   "limit": null,
+   "left": null,
+   "fraction": null,
+   "spent": {
+    "state": "ok",
+    "value": "0.00",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "pages": {
+    "taken": 12,
+    "most": 6000,
+    "left": 5988
+   },
+   "is_paused": false,
+   "waiting": 0
+  }
+ ]
+}

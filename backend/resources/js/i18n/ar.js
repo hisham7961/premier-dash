@@ -15720,8 +15720,13 @@ export default {
             },
             actions: {
                 research: {
-                    paused: 'إيقاف قراءة صفحات الإنترنت العامة مؤقتًا',
-                    resumed: 'استئناف قراءة صفحات الإنترنت العامة',
+                    paused: 'إيقاف البحث في الويب العام مؤقتًا لكل الشركات',
+                    resumed: 'استئناف البحث في الويب العام لكل الشركات',
+                    company_paused: 'إيقاف البحث في الويب العام مؤقتًا لشركة',
+                    company_resumed: 'استئناف البحث في الويب العام لشركة',
+                    free_limits_changed: 'تغيير حدود القراءة المجانية',
+                    ceiling_set: 'تحديد سقف مشترك للبحث',
+                    budget_ended: 'إنهاء ميزانية بحث',
                     host_changed: 'تعديل قواعد قراءة موقع',
                     adapter_changed: 'تغيير إحدى طرق قراءة الويب العام',
                     key_kept: 'حفظ مفتاح خدمة بحث',
@@ -16563,6 +16568,7 @@ export default {
                     subscription_source_probed: 'الاستعلام عن اشتراك أودو',
                 },
                 ai: {
+                    advice_accepted: 'جُعل نموذج اقترحه الاختبار أولًا',
                     budget_saved: 'حفظ ميزانية المساعد',
                     gateway_configured: 'إعداد اتصال المساعد',
                     gateway_probed: 'اختبار اتصال المساعد',

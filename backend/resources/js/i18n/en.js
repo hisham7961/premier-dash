@@ -15032,8 +15032,13 @@ export default {
             },
             actions: {
                 research: {
-                    paused: 'Reading of the public web paused',
-                    resumed: 'Reading of the public web resumed',
+                    paused: 'Research on the public web paused for every company',
+                    resumed: 'Research on the public web goes on for every company',
+                    company_paused: 'Research on the public web paused for a company',
+                    company_resumed: 'Research on the public web goes on for a company',
+                    free_limits_changed: 'Limits of free reading changed',
+                    ceiling_set: 'Common ceiling of research set',
+                    budget_ended: 'Research budget ended',
                     host_changed: 'Rules for a website changed',
                     adapter_changed: 'Reading of the public web: a way in changed',
                     key_kept: 'A key for a search service kept',
@@ -15875,6 +15880,7 @@ export default {
                     subscription_source_probed: 'Odoo subscription looked up',
                 },
                 ai: {
+                    advice_accepted: 'Model proposed by the benchmark put first',
                     budget_saved: 'Assistant budget saved',
                     gateway_configured: 'Assistant connection set up',
                     gateway_probed: 'Assistant connection tested',
