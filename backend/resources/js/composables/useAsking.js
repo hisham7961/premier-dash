@@ -18,7 +18,7 @@ import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
 /**
- * @param {import('vue').Ref<{kind: string, id: string|number}|null>} subject
+ * @param {import('vue').Ref<{kind: string, id: string|number, inView?: {entities: number[], companies: number[]}}|null>} subject
  * @param {{answered?: (conversation: object) => void}} on `answered` hears of the conversation an answer belongs to
  */
 export function useAsking(subject, { answered = () => {} } = {}) {
@@ -112,6 +112,8 @@ export function useAsking(subject, { answered = () => {} } = {}) {
             send: api.ask,
             body: {
                 context: askContext(subject.value, filters.$state),
+                // Whose records are read, where the subject says it and does not leave it to what was chosen elsewhere.
+                ...(subject.value.inView ?? {}),
                 ...(intent === null ? { question: words } : { intent }),
                 ...(conversation.value ? { conversation_id: conversation.value.id } : {}),
             },

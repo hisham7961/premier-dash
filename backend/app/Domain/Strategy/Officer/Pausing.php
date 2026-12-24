@@ -101,14 +101,20 @@ final readonly class Pausing
         });
     }
 
-    /** A mandate was approved: what had been stopped goes on. A pause somebody set stays until it is taken off. */
-    public function beginsAnew(int $companyId, User $by): void
+    /**
+     * A mandate was approved: what had been stopped goes on. A pause somebody set stays until it is taken off.
+     *
+     * @param  bool  $letsMore  whether it lets something be done that was not done before; that hears what it missed
+     */
+    public function beginsAnew(int $companyId, User $by, bool $letsMore): void
     {
         $row = StrategyCompany::query()->where('legal_entity_id', $companyId)->first();
 
         if ($row?->is_stopped === true) {
             self::takeOff($row);
             $this->audit->log('strategy.officer.began_anew', $row, actor: $by);
+            $this->tellAfterwards($companyId);
+        } elseif ($letsMore && $row?->is_on === true && ! $row->rests()) {
             $this->tellAfterwards($companyId);
         }
     }

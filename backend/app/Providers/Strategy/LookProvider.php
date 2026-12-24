@@ -13,6 +13,7 @@ use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Discovery\GoesOnLooking;
 use App\Domain\Strategy\Discovery\LooksByItself;
+use App\Domain\Strategy\Discovery\MatchesFindsAgain;
 use App\Domain\Strategy\Discovery\Relevance;
 use App\Domain\Strategy\Parties\FollowsWhoWasLeft;
 use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
@@ -35,7 +36,7 @@ final class LookProvider extends ServiceProvider
         $this->app->bind(HearsForTheResearch::class, static fn (): HearsForTheResearch => new HearsForTheResearch(
             static fn (int $company) => MatchFindsAgain::dispatch($company),
         ));
-        $this->app->tag([GoesOnLooking::class, LooksByItself::class, WatchesByItself::class, FollowsWhoWasLeft::class], TakesATurn::class);
+        $this->app->tag([GoesOnLooking::class, LooksByItself::class, WatchesByItself::class, FollowsWhoWasLeft::class, MatchesFindsAgain::class], TakesATurn::class);
         $this->app->tag([HearsForTheResearch::class], HearsOfAChange::class);
         $this->app->tag([FollowsAParty::class], KeepsRowsOfAParty::class);
         $this->app->tag([LookInTheCenter::class], [TellsTheTower::class, SaysWhatWaits::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class]);

@@ -22,6 +22,7 @@ import AlertBanner from '../components/AlertBanner.vue';
 import AnswerTurn from '../components/AnswerTurn.vue';
 import PageCertainty from '../components/PageCertainty.vue';
 import StateBlock from '../components/StateBlock.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
 import DictationNote from '../components/DictationNote.vue';
 import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
@@ -160,6 +161,15 @@ const voiceBlocker = computed(() => {
     if (limits.value?.voice?.input !== true) return t('assistant.speakUnavailable');
 
     return null;
+});
+
+/** Where a conversation about strategy goes on with its company in view. It stays the one conversation it is. */
+const strategyAt = computed(() => {
+    const last = messages.value.findLast((message) => message.answered_by?.agent === 'strategy_officer');
+    if (!last || !current.value) return null;
+    const about = messages.value.findLast((message) => message.asked_about?.kind === 'strategy_company')?.asked_about.id;
+
+    return `/strategy/workspace?${about ? `entity=${about}&` : ''}conversation=${current.value.id}`;
 });
 
 const canReadAloud = computed(() => canSpeak() && limits.value?.voice?.output !== false);
@@ -655,6 +665,7 @@ watch(() => filters.companies, () => {
                                 </button>
                             </li>
                         </ul>
+                        <p class="caution"><OpenableLink to="/strategy/workspace" class="strategy">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
                     </div>
 
                     <template v-else>
@@ -828,6 +839,7 @@ watch(() => filters.companies, () => {
 
                 <p class="caution">{{ t('assistant.caution') }}</p>
                 <p v-if="voiceBlocker" class="caution">{{ voiceBlocker }}</p>
+                <p v-if="strategyAt" class="caution"><OpenableLink :to="strategyAt" class="strategy">{{ t('strategy.cso.goOnThere') }}</OpenableLink></p>
 
                 <div v-if="current" class="chat__actions">
                     <UiButton variant="ghost" size="sm" @click="remove(current.id)">
@@ -987,6 +999,8 @@ watch(() => filters.companies, () => {
     color: var(--text-muted);
     line-height: 1.6;
 }
+
+.strategy { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); }
 
 .opener__examples {
     list-style: none;

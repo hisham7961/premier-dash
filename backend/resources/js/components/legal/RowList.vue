@@ -65,6 +65,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows__row + .rows__row { border-block-start: 1px solid var(--border); }
 .rows__row[id] { scroll-margin-block: 80px; }
 .rows__row--marked { background: var(--brand-50); }
+.rows__row--marked:first-child { border-start-start-radius: var(--radius-lg); border-start-end-radius: var(--radius-lg); }
+.rows__row--marked:last-child { border-end-start-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg); }
 .rows__mark {
     flex: none;
     display: grid;

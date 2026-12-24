@@ -21,7 +21,6 @@ use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
-use App\Models\StrategyCompany;
 use App\Models\StrategyOfficerMandate;
 use App\Models\StrategyOfficerRun;
 use App\Models\StrategyOfficerStep;
@@ -67,19 +66,17 @@ final readonly class OfficerTells implements IsFoundBySearch, SaysWhatWaits, Spe
     public function cards(TowerAsk $ask): array
     {
         $id = (int) $ask->who->company->id;
-        $row = StrategyCompany::query()->where('legal_entity_id', $id)->first();
-        $today = $this->mandates->of($id);
+        $stands = HowItStands::of($id, $this->mandates, $this->clock);
         $run = StrategyOfficerRun::query()->where('legal_entity_id', $id)->orderByDesc('on_day')->first();
-        $steps = $run === null ? collect() : StrategyOfficerStep::query()->where('run_id', $run->id)->get(['state', 'ended_at']);
+        $steps = $run === null ? collect() : StrategyOfficerStep::query()->where('run_id', $run->id)->where('state', '!=', StrategyOfficerStep::LEFT_OUT)->get(['state', 'ended_at']);
         $undone = $steps->whereIn('state', self::UNDONE)->count();
         $asks = $steps->where('state', StrategyOfficerStep::WAITS_FOR_A_YES)->count();
         $over = $steps->whereNotIn('state', StrategyOfficerStep::OWED)->count();
 
         [$state, $said] = match (true) {
-            $row?->is_stopped === true => [TowerCard::WATCH, Said::of('strategy_cso.tower.stopped')],
-            $row?->rests() === true => [TowerCard::WATCH, $row->paused_until === null ? Said::of('strategy_cso.tower.paused')
-                : Said::of('strategy_cso.tower.paused_until', ['day' => $this->dayOf($ask->who->company, $row->paused_until)])],
-            $today->hasEnded => [TowerCard::ACT, Said::of('strategy_cso.tower.mandate_ended')],
+            $stands->state === HowItStands::STOPPED => [TowerCard::WATCH, Said::of('strategy_cso.tower.stopped')],
+            $stands->state === HowItStands::PAUSED => [TowerCard::WATCH, self::paused($stands)],
+            $stands->state === HowItStands::MANDATE_ENDED => [TowerCard::ACT, Said::of('strategy_cso.tower.mandate_ended')],
             $run === null => [TowerCard::UNKNOWN, Said::of('strategy_cso.tower.never_worked')],
             $asks > 0 => [TowerCard::ACT, Said::of('strategy_cso.tower.asks', ['count' => (string) $asks])],
             $undone > 0 => [TowerCard::WATCH, Said::of('strategy_cso.tower.not_all_done', ['count' => (string) $undone, 'all' => (string) $steps->count()])],
@@ -146,6 +143,11 @@ final readonly class OfficerTells implements IsFoundBySearch, SaysWhatWaits, Spe
                 ? $say('mandate_ends', Severity::HIGH, CarbonImmutable::parse($ends)->subDays(self::ENDS_SOON)->toDateString(), $ends) : null,
             MandateDesk::mayAnswerForIt((int) $approved->responsible_id, (int) $company->id) ? null : $say('nobody_answers', Severity::HIGH, $this->dayOf($company, $approved->decided_at)),
         ]));
+    }
+
+    public static function paused(HowItStands $stands): Said
+    {
+        return $stands->pausedUntil === null ? Said::of('strategy_cso.tower.paused') : Said::of('strategy_cso.tower.paused_until', ['day' => $stands->pausedUntil]);
     }
 
     private function dayOf(LegalEntity $company, \DateTimeInterface $at): string

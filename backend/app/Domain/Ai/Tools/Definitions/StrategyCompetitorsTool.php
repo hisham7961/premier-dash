@@ -37,7 +37,7 @@ final class StrategyCompetitorsTool extends StrategyTool
         $rivals = self::seen($lines, static fn () => RivalBook::all()->where('state', StrategyParty::CONFIRMED));
         $lines->count('competitors', (clone $rivals)->count());
 
-        $named = $rivals->orderBy('name')->limit(self::OF_EACH)->get();
+        $named = $lines->first($rivals->orderBy('name'), self::OF_EACH);
         $kinds = StrategyRival::query()->whereIn('strategy_party_id', $named->pluck('id'))->get()->mapWithKeys(static fn (StrategyRival $one): array => [(int) $one->strategy_party_id => $one->said_kind ?? $one->worked_kind]);
 
         foreach ($named as $party) {
@@ -48,14 +48,14 @@ final class StrategyCompetitorsTool extends StrategyTool
 
         $changes = self::seen($lines, static fn () => StrategyRivalChange::query()->where('is_news', true)->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE]));
 
-        foreach ($changes->with('party')->orderByDesc('seen_on')->orderByDesc('id')->limit(self::OF_EACH)->get() as $one) {
+        foreach ($lines->first($changes->with('party')->orderByDesc('seen_on')->orderByDesc('id'), self::OF_EACH) as $one) {
             $lines->name('named', 'party:'.$one->strategy_party_id, $one->party?->name);
             $lines->add($one->party?->name, $one->said, Kinds::SEEN, Said::of('strategy_rivals.weights.'.$one->weight), $one->seen_on->toDateString(), RivalLinks::change((int) $one->id), ['change', (int) $one->id]);
         }
 
         $ahead = self::seen($lines, static fn () => StrategyRivalOutlook::query()->where('state', StrategyRivalOutlook::CURRENT)->whereIn('kind', [StrategyRivalOutlook::HYPOTHESIS, StrategyRivalOutlook::FORECAST, StrategyRivalOutlook::TO_WATCH]));
 
-        foreach ($ahead->with('party')->orderByDesc('worked_on')->orderByDesc('id')->limit(self::OF_EACH)->get() as $one) {
+        foreach ($lines->first($ahead->with('party')->orderByDesc('worked_on')->orderByDesc('id'), self::OF_EACH) as $one) {
             $lines->add($one->party?->name, $one->said, $one->kind === StrategyRivalOutlook::FORECAST ? Kinds::FORECAST : Kinds::SUGGESTION, Said::of('strategy_rivals.natures.'.$one->kind), $one->worked_on->toDateString(), RivalLinks::party((int) $one->strategy_party_id));
         }
     }

@@ -6,8 +6,8 @@ namespace App\Jobs\Strategy;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Officer\Rounds;
 use App\Domain\Strategy\Planning\PlanReviewing;
-use App\Domain\Strategy\Planning\PlansAtWork;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
 use App\Models\StrategyPlan;
@@ -45,17 +45,24 @@ final class ReviewPlans implements ShouldBeUnique, ShouldQueue
         return 1500;
     }
 
-    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, PlansAtWork $work, PlanReviewing $reviews): void
+    /** A person asks for one of them. For all of them only a change asks, and that takes its place in the day of the adviser. */
+    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, PlanReviewing $reviews, Rounds $rounds): void
     {
-        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $work, $reviews): void {
+        if ($this->planId === null) {
+            TakeATurn::go($this->legalEntityId, $rounds->afterAChange($this->legalEntityId, 'strategy.plans.review'));
+
+            return;
+        }
+
+        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $reviews): void {
             $company = LegalEntity::query()->find($this->legalEntityId);
 
             if ($company === null || ! $switch->worksFor($company)) {
                 return;
             }
 
-            $plan = $this->planId === null ? null : StrategyPlan::query()->whateverItNeeds()->find($this->planId);
-            $plan === null ? $work->review($knowledge->of($company), now()->addMinutes(8)->toDateTimeImmutable()) : $reviews->look($knowledge->of($company), $plan);
+            $plan = StrategyPlan::query()->whateverItNeeds()->find($this->planId);
+            $plan === null || $reviews->look($knowledge->of($company), $plan);
         });
     }
 

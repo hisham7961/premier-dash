@@ -8,6 +8,7 @@ use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyParty;
 use App\Models\StrategyRivalPage;
@@ -34,7 +35,7 @@ final readonly class RivalReader
      * @param  CarbonImmutable|null  $notSince  only pages nobody has tried since then
      * @return array{read: int, unchanged: int, not_read: int, changes: list<int>, found: int, is_over: bool}
      */
-    public function look(Knowledge $who, StrategyParty $party, RunAllowance $allowance, int $maxAge = 86_400, ?\DateTimeImmutable $until = null, ?CarbonImmutable $notSince = null, int $most = RivalBook::MOST_PAGES): array
+    public function look(Knowledge $who, StrategyParty $party, RunAllowance $allowance, int $maxAge = 86_400, Turn|\DateTimeInterface|null $until = null, ?CarbonImmutable $notSince = null, int $most = RivalBook::MOST_PAGES): array
     {
         $told = ['read' => 0, 'unchanged' => 0, 'not_read' => 0, 'changes' => [], 'found' => 0, 'is_over' => false];
         $seen = [];
@@ -43,7 +44,7 @@ final readonly class RivalReader
         while (count($seen) < $most && ($page = $this->next($party, $notSince, $seen)) !== null) {
             $seen[] = (int) $page->id;
 
-            if ($until !== null && now()->toDateTimeImmutable() >= $until) {
+            if (Turn::isOver($until)) {
                 $told['is_over'] = true;
                 break;
             }

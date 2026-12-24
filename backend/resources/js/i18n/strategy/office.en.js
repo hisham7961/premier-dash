@@ -225,7 +225,6 @@ export default {
         placeholder: 'Ask about this brief',
         closed: 'You can read the answers above. Asking the assistant needs a permission you do not have here.',
         notReady: 'The assistant is not set up yet, so nothing can be asked. The answers above do not need it.',
-        speak: 'Ask by voice',
         noVoice: 'Asking by voice is not possible here: no model that hears is set up.',
         mayNotSpeak: 'Asking by voice needs a permission you do not have here.',
         noMicrophone: 'This browser cannot record, so a question has to be typed.',

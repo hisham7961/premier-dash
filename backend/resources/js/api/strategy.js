@@ -30,6 +30,8 @@ export const strategy = {
     views: (id, signal) => api.get(`/strategy/companies/${id}/views`, { signal }),
     keepView: (id, view) => api.post(`/strategy/companies/${id}/views`, view),
     dropView: (id, view) => api.delete(`/strategy/companies/${id}/views/${view}`),
+    /** A draft of a plan, an opportunity or a decision, as an answer of the adviser offered it. */
+    draft: (id, what, body) => api.post(`/strategy/companies/${id}/${what}`, body),
     settings: (signal) => api.get('/strategy/center/settings', { signal }),
     turnCenter: (body) => api.put('/strategy/center/switch', body),
     turnCompany: (id, body) => api.put(`/strategy/center/companies/${id}/switch`, body),
