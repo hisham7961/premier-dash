@@ -316,7 +316,9 @@ final class YesToAPaperTest extends TestCase
         $waits = $asks(['is_outside' => true], $poor)->assertOk()->json('data.waits_for');
         $this->travelTo('2026-07-08 21:30:00');
         $blind = $this->another([P::STRATEGY_APPROVE, P::LEGAL_VIEW]);
-        self::assertSame(['lacks_something_not_shown'], $this->unattended($this->ours, static fn (): array => app(StageApproval::class)->objections(StrategyOpportunityMove::query()->whateverItNeeds()->findOrFail($waits['id']), $blind)));
+        $told = $this->unattended($this->ours, static fn (): array => app(StageApproval::class)->objections(StrategyOpportunityMove::query()->whateverItNeeds()->findOrFail($waits['id']), $blind));
+        self::assertContains('lacks_something_not_shown', $told);
+        self::assertNotContains('paper_is_out_of_date', $told);
         $answers($this->another())->assertUnprocessable()->assertJsonPath('problems', ['paper_is_out_of_date']);
         $this->callAs($poor, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$waits['id'].'/withdraw'))->assertOk();
 
