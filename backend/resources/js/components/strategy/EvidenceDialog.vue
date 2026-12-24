@@ -21,7 +21,7 @@ const evidence = useStrategyResource((ask) => ask(props.path), { ready: () => pr
 <template>
   <UiModal :open="path !== null" :title="what ? t('strategy.parts.evidence.openOf', { what }) : t('strategy.parts.evidence.open')" size="lg" @close="$emit('close')">
     <ResourceState v-if="path !== null" :resource="evidence" :rows="4">
-      <EvidenceList :evidence="evidence.data.value.data" />
+      <EvidenceList :evidence="evidence.data.value.data.evidence ?? evidence.data.value.data" />
     </ResourceState>
   </UiModal>
 </template>

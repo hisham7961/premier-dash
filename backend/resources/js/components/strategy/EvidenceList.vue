@@ -82,6 +82,7 @@ const sides = computed(() => ROLES.map((role) => ({
             </p>
             <SaidLines :said="one.limitations ?? []" />
             <ConfidenceNote v-if="one.confidence" :confidence="one.confidence" />
+            <slot name="acts" :one="one" />
           </li>
         </ul>
       </FirstFew>
