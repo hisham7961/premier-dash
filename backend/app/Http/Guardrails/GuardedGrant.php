@@ -35,6 +35,7 @@ use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
 use App\Models\ReorderDecision;
 use App\Models\ResearchBudget;
+use App\Models\StrategyPlanVersion;
 use App\Models\User;
 use App\Providers\Intelligence\BuyingDecisions;
 use App\Providers\Intelligence\PlannedCashDecisions;
@@ -107,6 +108,8 @@ final class GuardedGrant
             ApprovalOperation::CONSOLIDATION_CHART_APPROVE, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $this->behindAGroup($request, $operation),
             ApprovalOperation::RESEARCH_BUDGET_APPROVE => ResearchBudget::query()->where('legal_entity_id', self::companyIn($request))->with('approval')
                 ->find($request->route('budget') instanceof ResearchBudget ? $request->route('budget')->id : (int) $request->route('budget'))?->approval,
+            ApprovalOperation::STRATEGY_PLAN_APPROVE => StrategyPlanVersion::query()->where('legal_entity_id', self::companyIn($request))->where('strategy_plan_id', (int) $request->route('plan'))
+                ->where('version', (int) $request->route('version'))->with('approval')->first()?->approval,
             // A guard that reads nothing would let everything past.
             default => throw new LogicException('No request is read for a grant of '.$operation),
         };

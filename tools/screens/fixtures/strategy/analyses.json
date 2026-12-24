@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "id": 4,
+   "kind": {
+    "value": "bcg",
+    "label": {
+     "key": "strategy_plans.analyses.bcg",
+     "text": "Growth and share matrix",
+     "text_ar": "مصفوفة النمو والحصة"
+    }
+   },
+   "name": "Our products side by side",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": [],
+   "plan": null,
+   "points": 2,
+   "suggested": 0,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": null
+  },
+  {
+   "id": 7,
+   "kind": {
+    "value": "capital",
+    "label": {
+     "key": "strategy_plans.analyses.capital",
+     "text": "Uses of capital",
+     "text_ar": "أوجه استخدام رأس المال"
+    }
+   },
+   "name": "Where the money could go",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": [],
+   "plan": null,
+   "points": 2,
+   "suggested": 0,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": null
+  },
+  {
+   "id": 3,
+   "kind": {
+    "value": "forces",
+    "label": {
+     "key": "strategy_plans.analyses.forces",
+     "text": "Five competitive forces",
+     "text_ar": "القوى التنافسية الخمس"
+    }
+   },
+   "name": "Who presses on us",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": [],
+   "plan": null,
+   "points": 0,
+   "suggested": 1,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": "2026-10-15T09:00:00+00:00"
+  },
+  {
+   "id": 2,
+   "kind": {
+    "value": "pestle",
+    "label": {
+     "key": "strategy_plans.analyses.pestle",
+     "text": "Political, economic, social, technological, legal and environmental factors",
+     "text_ar": "العوامل السياسية والاقتصادية والاجتماعية والتقنية والقانونية والبيئية"
+    }
+   },
+   "name": "What surrounds us",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": [],
+   "plan": null,
+   "points": 1,
+   "suggested": 0,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": null
+  },
+  {
+   "id": 5,
+   "kind": {
+    "value": "positioning",
+    "label": {
+     "key": "strategy_plans.analyses.positioning",
+     "text": "Position in the market",
+     "text_ar": "الموقع في السوق"
+    }
+   },
+   "name": "Price and range",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": {
+    "axes": [
+     {
+      "low": "Cheap",
+      "high": "Dear",
+      "name": "Price"
+     },
+     {
+      "low": "Narrow",
+      "high": "Wide",
+      "name": "Range"
+     }
+    ]
+   },
+   "plan": null,
+   "points": 3,
+   "suggested": 0,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": null
+  },
+  {
+   "id": 6,
+   "kind": {
+    "value": "scenarios",
+    "label": {
+     "key": "strategy_plans.analyses.scenarios",
+     "text": "Scenarios side by side",
+     "text_ar": "مقارنة السيناريوهات"
+    }
+   },
+   "name": "If prices change",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": [],
+   "plan": null,
+   "points": 2,
+   "suggested": 0,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": null
+  },
+  {
+   "id": 1,
+   "kind": {
+    "value": "swot",
+    "label": {
+     "key": "strategy_plans.analyses.swot",
+     "text": "Strengths, weaknesses, opportunities and threats",
+     "text_ar": "نقاط القوة والضعف والفرص والتهديدات"
+    }
+   },
+   "name": "Where we stand",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": [],
+   "plan": {
+    "id": 1,
+    "name": "Two countries in a year"
+   },
+   "points": 2,
+   "suggested": 1,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": "2026-10-15T09:00:00+00:00"
+  }
+ ],
+ "meta": {
+  "total": 7,
+  "page": 1,
+  "per_page": 50,
+  "last_page": 1
+ }
+}

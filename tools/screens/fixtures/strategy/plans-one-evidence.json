@@ -1,0 +1,36 @@
+{
+ "data": [
+  {
+   "key": "sales",
+   "evidence": {
+    "rows": [
+     {
+      "id": 1,
+      "kind": "internal_figure",
+      "role": "supports",
+      "said": null,
+      "source": null,
+      "quote": null,
+      "page": null,
+      "address": null,
+      "standing": "verified_internal",
+      "confidence": null,
+      "value": "9000.000",
+      "unit": "money",
+      "currency": "KWD",
+      "parts": [],
+      "place": null,
+      "happened_from": "2026-06-01",
+      "happened_to": "2026-06-30",
+      "published_on": null,
+      "observed_at": "2026-07-15T09:00:00+00:00",
+      "fresh_until": null,
+      "limitations": [],
+      "stale": null
+     }
+    ],
+    "withheld": false
+   }
+  }
+ ]
+}

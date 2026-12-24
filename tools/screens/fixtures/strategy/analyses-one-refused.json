@@ -1,0 +1,79 @@
+{
+ "data": {
+  "id": 4,
+  "kind": {
+   "value": "bcg",
+   "label": {
+    "key": "strategy_plans.analyses.bcg",
+    "text": "Growth and share matrix",
+    "text_ar": "مصفوفة النمو والحصة"
+   }
+  },
+  "name": "Our products side by side",
+  "state": {
+   "value": "live",
+   "label": {
+    "key": "strategy_plans.analysis_states.live",
+    "text": "In use",
+    "text_ar": "مستخدم"
+   }
+  },
+  "frame": [],
+  "plan": null,
+  "points": 0,
+  "suggested": 0,
+  "made_by": "Dana Salem",
+  "made_at": "2026-10-15T09:00:00+00:00",
+  "looked_at": null,
+  "items": [],
+  "suggestions": [],
+  "withheld": 0,
+  "drawn": {
+   "lines": {
+    "growth": "10",
+    "share": "1"
+   },
+   "lines_are_usual": true,
+   "drawn": [],
+   "refusal": {
+    "key": "strategy_plans.matrix.cannot_be_drawn",
+    "text": "The matrix cannot be drawn: for no offer is there a growth of its market and a share beside that of the largest rival that anybody could check.",
+    "text_ar": "لا يمكن رسم المصفوفة: لا يوجد لأي عرض نمو لسوقه وحصة مقارنة بأكبر منافس يمكن التحقق منهما."
+   },
+   "missing": [
+    {
+     "key": "strategy_plans.matrix.needs_growth",
+     "text": "The growth of the market for one year, published by somebody, with what it counts.",
+     "text_ar": "نمو السوق لسنة محددة من جهة منشورة، مع بيان ما يشمله."
+    },
+    {
+     "key": "strategy_plans.matrix.needs_share",
+     "text": "Our share and the share of the largest rival, for the same market and the same year.",
+     "text_ar": "حصتنا وحصة أكبر منافس، للسوق نفسه والسنة نفسها."
+    },
+    {
+     "key": "strategy_plans.matrix.or_a_proxy",
+     "text": "Or a figure that stands in for them, marked as such, with what it stands for.",
+     "text_ar": "أو مؤشر بديل عنهما يُوسم بذلك، مع بيان ما ينوب عنه."
+    }
+   ],
+   "notes": [],
+   "instead": {
+    "said": {
+     "key": "strategy_plans.matrix.instead",
+     "text": "What our own books can say: how our sales grew, what was left of them, and the share of each in our own sales. It says nothing about any market.",
+     "text_ar": "ما يمكن أن تقوله دفاترنا: نمو مبيعاتنا، وما تبقى منها، وحصة كل بند من مبيعاتنا. ولا يدل ذلك على أي سوق."
+    },
+    "by": "category",
+    "from": "2025-10-01",
+    "to": "2026-09-30",
+    "why_none": {
+     "key": "strategy_plans.matrix.no_sales",
+     "text": "No sales were found in these twelve months.",
+     "text_ar": "لم توجد مبيعات خلال هذه الاثني عشر شهراً."
+    },
+    "rows": []
+   }
+  }
+ }
+}
