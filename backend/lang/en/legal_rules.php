@@ -941,6 +941,7 @@ return [
         'not_approved' => 'It has not been approved.',
         'expired' => 'The approval has run out. Ask for it again.',
         'already_consumed' => 'This approval was already used.',
+        'approver_may_not_any_more' => 'Whoever approved this may not approve it any more. Ask for the approval again.',
         'a_review_of_this_pair_is_already_pending' => 'Somebody is already deciding whether these two rules are one duty.',
         'a_rule_is_not_merged_into_itself' => 'Choose two different rules.',
         'two_kinds_are_not_one_filing' => 'These two rules decide different things, so they are not one duty.',

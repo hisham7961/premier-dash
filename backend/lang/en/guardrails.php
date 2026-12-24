@@ -386,6 +386,7 @@ return [
         'not_approved' => 'It has not been approved yet.',
         'not_pending' => 'It is no longer waiting.',
         'already_consumed' => 'That approval has already been used.',
+        'approver_may_not_any_more' => 'Whoever approved this may not approve it any more. Ask for the approval again.',
         'expired' => 'The approval has run out. Propose the change again.',
         'digest_mismatch' => 'Something changed after it was approved. Propose the change again.',
         'needs_a_second_person' => 'Somebody other than the person who asked has to decide.',

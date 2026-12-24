@@ -977,6 +977,7 @@ return [
         'not_approved' => 'The request has not been approved.',
         'expired' => 'The approval ran out. Ask again.',
         'already_consumed' => 'That approval was already used.',
+        'approver_may_not_any_more' => 'Whoever approved this may not approve it any more. Ask for the approval again.',
         'taken_back' => 'That approval was taken back.',
         'approver_may_not_any_more' => 'Whoever approved this may not approve it any more. Ask for the approval again.',
         'already_taken_back' => 'That was taken back already.',

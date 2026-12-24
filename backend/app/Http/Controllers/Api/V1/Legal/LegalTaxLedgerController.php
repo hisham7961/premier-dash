@@ -80,6 +80,7 @@ abstract class LegalTaxLedgerController extends Controller
         'not_approved' => ['Nobody has approved this yet.', 'لم يوافق أحد على هذا بعد.'],
         'expired' => ['That approval has run out. Ask for a new one.', 'انتهت مدة هذه الموافقة. اطلب موافقة جديدة.'],
         'already_consumed' => ['That approval has already been used.', 'استُخدمت هذه الموافقة من قبل.'],
+        'approver_may_not_any_more' => ['Whoever approved this may not approve it any more. Ask for the approval again.', 'من منح هذه الموافقة لم يعد مخوّلاً بمنحها. اطلب الموافقة من جديد.'],
         'taxed_in_the_same_country' => ['Choose another country: this is the one the credit is claimed in.', 'اختر دولة أخرى، فهذه هي الدولة التي يُطالَب فيها بالائتمان.'],
         'only_against_a_tax_on_a_profit' => ['Tax paid in another country comes off a tax on profit only.', 'لا تُخصم الضريبة المدفوعة في دولة أخرى إلا من ضريبة على الربح.'],
         'the_tax_is_more_than_the_income' => ['The tax is more than the income it was taken from. Write the income before any tax or cost.', 'الضريبة أكبر من الدخل الذي أُخذت منه. اكتب الدخل قبل أي ضريبة أو تكلفة.'],

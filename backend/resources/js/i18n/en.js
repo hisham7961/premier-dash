@@ -7120,6 +7120,7 @@ export default {
             'approval:digest_mismatch': 'The letter is not the one that was approved.',
             'approval:expired': 'The approval has run out. Ask for it again.',
             'approval:already_consumed': 'This approval was already used.',
+            'approval:approver_may_not_any_more': 'Whoever approved this may not approve it any more. Ask for the approval again.',
             'approval:unknown:approval': 'That approval is not one of this letter’s.',
             not_a_draft: 'Only a draft can be changed.',
             'unfinished:text': 'Some places are still to be written. Finish them first.',

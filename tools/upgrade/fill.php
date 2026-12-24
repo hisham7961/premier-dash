@@ -14,7 +14,11 @@ declare(strict_types=1);
  *
  * It ends by naming the tables no record was found for, because those the rehearsal says nothing about.
  */
+use App\Domain\Platform\EncryptedAtRest;
+use Illuminate\Encryption\Encrypter;
+
 require __DIR__.'/connect.php';
+require __DIR__.'/../../backend/vendor/autoload.php';
 
 /** How many records a table is given, how often one is tried, and after how many tries from the start again. */
 const WANTED = 2;
@@ -157,8 +161,16 @@ function cut(array $column, string $value): string
 
 $count = static fn (string $table): int => (int) $pdo->query("select count(*) from \"{$table}\"")->fetchColumn();
 
+/** What the platform keeps sealed has to open with its key, or `premier:upgrade` takes the key for another installation's. */
+$key = getenv('APP_KEY') ?: trim((string) (parse_ini_file(__DIR__.'/../../backend/.env', false, INI_SCANNER_RAW)['APP_KEY'] ?? ''), '"');
+$seal = new Encrypter(str_starts_with($key, 'base64:') ? base64_decode(substr($key, 7)) : $key, 'AES-256-CBC');
+
 /** The refusal of the database, or null where it took the record. */
-$insert = static function (string $table, array $record) use ($pdo): ?string {
+$insert = static function (string $table, array $record) use ($pdo, $seal): ?string {
+    foreach (array_intersect_key($record, array_flip(EncryptedAtRest::COLUMNS[$table] ?? [])) as $name => $value) {
+        $record[$name] = $seal->encryptString((string) $value);
+    }
+
     $pdo->exec('savepoint one');
 
     try {

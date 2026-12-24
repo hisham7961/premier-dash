@@ -51,6 +51,32 @@ final class ReportsThatWereMissedTest extends TestCase
         self::assertSame(['2026-W52', 2, null], [$schedule->refresh()->last_slot, ReportExport::query()->count(), $this->shown()['last_late_since']]);
     }
 
+    /**
+     * The machine was off from Monday the 14th before seven until Tuesday at two in the morning. The report of
+     * Monday is of Sunday, and the one that comes on its day a few hours later is of Monday. No day is left out.
+     */
+    #[Test]
+    public function a_report_made_late_covers_the_days_it_would_have_covered_on_its_day(): void
+    {
+        $this->schedule(ReportSchedule::DAILY, ['definition' => ['report' => 'sales_over_time', 'range' => 'yesterday']]);
+        $this->hourAt('2026-12-15 02:00');
+        $this->hourAt('2026-12-15 07:00');
+
+        self::assertSame([['2026-12-13', '2026-12-13'], ['2026-12-14', '2026-12-14']], ReportExport::query()->orderBy('id')->get()
+            ->map(static fn (ReportExport $made): array => [$made->filters['from'], $made->filters['to']])->all());
+    }
+
+    /** Due on 28 December and made on 3 January: of November, like the one that would have come on its day. */
+    #[Test]
+    public function a_monthly_report_made_in_the_month_after_is_still_of_the_month_it_was_due_for(): void
+    {
+        $this->schedule(ReportSchedule::MONTHLY, ['day_of_month' => 28, 'definition' => ['report' => 'sales_over_time', 'range' => 'last_month']]);
+        $this->hourAt('2027-01-03 08:00');
+
+        $made = ReportExport::query()->sole();
+        self::assertSame(['2026-11-01', '2026-11-30'], [$made->filters['from'], $made->filters['to']]);
+    }
+
     /** Wednesday, and it was set for Mondays. It begins with the next one. */
     #[Test]
     public function a_report_set_for_a_day_that_has_passed_or_switched_on_after_it_waits_for_the_next(): void

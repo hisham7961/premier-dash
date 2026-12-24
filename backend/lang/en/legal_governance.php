@@ -81,6 +81,7 @@ return [
         'not_approved' => 'Nobody has approved this yet.',
         'expired' => 'The approval has run out. Ask for it again.',
         'already_consumed' => 'That approval has already been used.',
+        'approver_may_not_any_more' => 'Whoever approved this may not approve it any more. Ask for the approval again.',
         'digest_mismatch' => 'What was approved is not what is here now. Ask for approval of this version.',
         'not_pending' => 'Somebody has already answered this request.',
         'not_permitted' => 'Your account cannot do this.',

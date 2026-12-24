@@ -51,6 +51,20 @@ final class CatalogueOnRecord
         return $found;
     }
 
+    /**
+     * Those of them a migration gives by itself, to the role whose work it is and to whoever could do the same
+     * with what they held. It has nobody to look at where the permission they came out of was never here.
+     *
+     * @param  list<string>  $permissions
+     * @return list<string>
+     */
+    public function carriedOver(array $permissions): array
+    {
+        return Permission::query()->where('key', Permissions::LEGAL_MANAGE_ENTITIES)->exists()
+            ? array_values(array_intersect($permissions, Permissions::givenByEntity()))
+            : [];
+    }
+
     /** @return array{permissions: list<string>, roles: list<string>} what was added */
     public function bring(): array
     {

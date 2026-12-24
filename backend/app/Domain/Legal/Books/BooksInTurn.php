@@ -103,9 +103,9 @@ final class BooksInTurn
                 return [null, [$problem]];
             }
 
-            if ($import->approval_id !== null) {
-                // Whoever would have decided is not left with a question about nothing.
-                $this->gate->supersede((int) $import->approval_id, $by);
+            // Whoever would have decided is not left with a question about nothing. Where they have decided, that stands.
+            if ($import->approval_id !== null && $this->gate->supersede((int) $import->approval_id, $by)[1] !== []) {
+                return [null, ['not_the_next_state:import']];
             }
 
             self::back($import, trim((string) $reason), $by);
