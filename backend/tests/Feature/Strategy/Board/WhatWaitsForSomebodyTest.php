@@ -6,11 +6,13 @@ namespace Tests\Feature\Strategy\Board;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Board\Calibrations;
+use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\TheBoard;
 use App\Domain\Strategy\Said;
+use App\Http\Controllers\Api\V1\Strategy\Board\RequestsController;
 use App\Http\Resources\Strategy\BoardAnswer;
 use App\Models\Approval;
 use App\Models\LegalEntity;
@@ -18,6 +20,8 @@ use App\Models\StrategyCalibration;
 use App\Models\StrategyDecision;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -194,6 +198,29 @@ final class WhatWaitsForSomebodyTest extends TestCase
                 $this->assertContains($method, $route->methods(), $name);
                 $this->assertContains($parameter, $route->parameterNames(), $name);
             }
+        }
+    }
+
+    /** A kind nobody named here would be counted as something else, and could not be told apart. */
+    #[Test]
+    public function every_kind_that_waits_has_its_name_in_both_languages(): void
+    {
+        $kinds = array_keys((new ReflectionClass(BoardAnswer::class))->getConstant('ANSWERS') + (new ReflectionClass(Inbox::class))->getConstant('TAKES'));
+
+        foreach (File::allFiles(app_path('Domain/Strategy')) as $file) {
+            preg_match_all("/new Waiting\\(\\s*'([a-z]+\\.[a-z_]+)'/", $file->getContents(), $found);
+            array_push($kinds, ...$found[1]);
+        }
+
+        $this->assertContains('group.capital_option', $kinds);
+
+        // A refusal is told in the words of the piece the request belongs to.
+        foreach ((new ReflectionClass(RequestsController::class))->getConstant('WORDS') as $operation => $words) {
+            $this->assertTrue(Lang::has($words.'.not_saved', 'en', false), $operation);
+        }
+
+        foreach (['en', 'ar'] as $language) {
+            $this->assertSame([], array_values(array_filter(array_unique($kinds), static fn (string $kind): bool => ! Lang::has('strategy_board.inbox.kinds.'.str_replace('.', '_', $kind), $language, false))), $language);
         }
     }
 }

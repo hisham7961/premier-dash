@@ -13,10 +13,14 @@ use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Models\Approval;
 use App\Models\LegalEntity;
+use App\Models\StrategyCapitalOption;
 use App\Models\StrategyFind;
 use App\Models\StrategyInboxMark;
 use App\Models\StrategyIncident;
+use App\Models\StrategyMarket;
+use App\Models\StrategyMarketGap;
 use App\Models\StrategyMention;
+use App\Models\StrategyOpportunity;
 use App\Models\StrategyParty;
 use App\Models\StrategyPlanReview;
 use App\Models\StrategyPlanVersion;
@@ -43,6 +47,8 @@ final readonly class Inbox
     /** Where the permissions stand that a thing takes to be read. */
     private const TAKES = [
         'guard.incident' => StrategyIncident::class, 'guard.incident_nobody_took' => StrategyIncident::class, 'guard.remedy_approved' => StrategyRemedy::class, 'look.candidate' => StrategyFind::class,
+        'chances.next_step' => StrategyOpportunity::class, 'chances.review' => StrategyOpportunity::class, 'chances.put_off_until_now' => StrategyOpportunity::class, 'chances.came_of_it' => StrategyOpportunity::class,
+        'chances.nobody_took' => StrategyOpportunity::class, 'markets.suggested' => StrategyMarket::class, 'markets.gap' => StrategyMarketGap::class, 'group.capital_option' => StrategyCapitalOption::class,
         'plans.version' => StrategyPlanVersion::class, 'plans.review' => StrategyPlanReview::class, 'presence.finding' => StrategyPresenceFinding::class, 'presence.mention' => StrategyMention::class,
         'presence.advice' => StrategyPresenceAdvice::class, 'rivals.suggested' => StrategyParty::class, 'rivals.response' => StrategyRivalResponse::class,
     ];

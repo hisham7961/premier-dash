@@ -42,7 +42,7 @@ final class RequestsController extends Controller
         ApprovalOperation::STRATEGY_GUARDIAN_CHANGE => 'strategy_guard',
         ApprovalOperation::STRATEGY_REMEDY_APPROVE => 'strategy_guard',
         ApprovalOperation::STRATEGY_PLAN_APPROVE => 'strategy_plans',
-        ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE => 'strategy_opportunities',
+        ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE => 'strategy_chances',
         ApprovalOperation::STRATEGY_SCORE_MODEL_CHANGE => 'strategy_core',
     ];
 
