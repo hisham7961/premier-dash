@@ -1253,6 +1253,11 @@ final class CorrespondenceThread
             $columns['stated_currency'] = strtoupper((string) $columns['stated_currency']);
         }
 
+        // A day said without a clock is a day where the letter is from.
+        if (is_string($columns['response_due_at'] ?? null) && ($columns['response_due_zone'] ?? null) !== null) {
+            $columns['response_due_at'] = CarbonImmutable::parse($columns['response_due_at'], $columns['response_due_zone']);
+        }
+
         return $columns;
     }
 }

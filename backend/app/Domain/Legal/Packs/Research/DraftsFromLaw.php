@@ -21,6 +21,9 @@ interface DraftsFromLaw
      */
     public function whyNot(): ?array;
 
+    /** Whether a limit over what models may cost applies to this person. No model is asked without one. */
+    public function canBePaidForBy(User $payer): bool;
+
     /** @param  string  $purpose  what the money is spent on, as the ledger of the assistant has it */
     public function from(PartOfALaw $part, User $payer, string $purpose): DraftsRead;
 }

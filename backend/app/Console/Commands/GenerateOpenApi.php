@@ -496,12 +496,13 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.views.destroy' => ['204' => 'None'],
         'api.v1.strategy.center.sources.lists.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.know.profile.versions.store' => ['201' => 'Envelope'],
-        'api.v1.strategy.companies.know.facts.store' => ['201' => 'Envelope'],
+        // 200 where the same had been said already.
+        'api.v1.strategy.companies.know.facts.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.strategy.companies.know.facts.ask' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.know.brands.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.know.brands.roles.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.know.offers.store' => ['201' => 'Envelope'],
-        'api.v1.strategy.companies.know.offers.prices.store' => ['201' => 'Envelope'],
+        'api.v1.strategy.companies.know.offers.prices.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.strategy.companies.know.assets.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.know.assets.look' => ['202' => 'Envelope'],
         'api.v1.strategy.companies.know.imports.store' => ['201' => 'Envelope'],
@@ -936,6 +937,8 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.jurisdictions.source-searches.finds.decide',
         // It is at work already.
         'api.v1.legal.entities.officer.runs.start',
+        // The same file was brought in before.
+        'api.v1.strategy.companies.know.imports.store',
         'api.v1.legal.tax-adjustments.destroy',
         'api.v1.legal.tax-place-figures.destroy',
         'api.v1.legal.tax-payments.destroy',
@@ -1474,6 +1477,7 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.center.switch.update' => 'Turn the strategic center on or off for the installation, with a password. `on` is asked for and `reason` is kept beside it. Turning it off keeps every record: its addresses answer 403 with `strategy_is_off`, and no unattended work is done.',
         'api.v1.strategy.center.companies.switch.update' => 'Turn the strategic center on or off for one company, with a password. A company this reader does not hold is not found, and one they hold in part is refused with the reason. It is turned on only once the center is on for the installation.',
         'api.v1.strategy.companies.know.profile.show' => 'Who the company is: the newest version of its profile by section, each statement with its standing, evidence, day, market and language, the sections left out for this reader, how complete and how old it is, what waits, offers that share a number, and how much was confirmed since.',
+        'api.v1.strategy.companies.know.profile.evidence' => 'What one statement of the profile rests on, named by its `section`, its `key` and, where it is said of one, its `market`. `version` asks for it as that version was made. A statement this reader may not see answers 404.',
         'api.v1.strategy.companies.know.profile.draft' => 'What the next version of the profile would say otherwise than the newest one, with the `seal` that whoever makes it gives back. `hidden` counts the changes this reader may not see.',
         'api.v1.strategy.companies.know.profile.choices' => 'Every list of codes the pages of the profile choose from or show, each code with its name in both languages.',
         'api.v1.strategy.companies.know.profile.questions' => 'What is still to be said about the company, in the order that matters for `purpose`: each question with why it is asked, how much it is needed, whether something waits that answers it, and its choices.',
