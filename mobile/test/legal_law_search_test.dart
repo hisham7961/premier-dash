@@ -5,7 +5,8 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart' show Brightness, Size, Widget;
+import 'package:material_ui/material_ui.dart'
+    show Brightness, Offset, Scrollable, Size, TextField, Widget;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
@@ -379,6 +380,7 @@ void main() {
     expect(screen.says('Somebody still has to accept it before anything rests on it.'), isTrue);
     await screen.tap('What a citation from it weighs');
     await screen.tap('Official');
+    await screen.enter('Days between readings', '٣٠');
     await screen.tap('Take it up as a source');
 
     final body = _sent(screen).single.body as Map;
@@ -386,6 +388,7 @@ void main() {
       [body['name'], body['kind'], body['trust_tier'], body['original_language']],
       ['Act on value added tax', 'other_official', 'official', 'en'],
     );
+    expect(body['staleness_days'], '30');
     expect(body.containsKey('url') || body.containsKey('jurisdiction_id'), isFalse);
   });
 
@@ -704,6 +707,22 @@ void main() {
     });
   });
 
+  testWidgets('a limit typed in the digits of an Arabic keyboard is sent as the server reads it', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      _looking,
+      permissions: _keeps,
+      locale: 'ar',
+      more: {_rules: centerAnswer('lawfind-rules'), 'PUT $_rules': centerAnswer('lawfind-rules')},
+    );
+    await screen.tap('غيّر');
+    await tester.enterText(find.byType(TextField).first, '٥٠');
+    await screen.tap('حفظ');
+    expect((_sent(screen).single.body as Map)['limits'], {'pages_a_day': '50'});
+  });
+
   testWidgets('a site is named for a place, and one that is ruled out needs none', (tester) async {
     final screen = await _open(
       tester,
@@ -783,6 +802,30 @@ void main() {
     await screen.tap('Search a place');
     expect(_sent(screen).last.body, {'jurisdiction_id': 1});
     expect(screen.lines, contains('The company does not want it looked for.'));
+  });
+
+  testWidgets('what a company wants goes from the page once its reader may no longer read it', (
+    tester,
+  ) async {
+    var isTheirs = true;
+    final screen = await _open(
+      tester,
+      _company,
+      more: {
+        '/legal/entities/1/law-research': (Asked _) => isTheirs
+            ? centerAnswer('lawfind-company')
+            : (403, const {'message': 'This company is not open to you.', 'code': 'forbidden'}),
+      },
+    );
+    expect(screen.lines, contains('Every subject'));
+
+    isTheirs = false;
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(screen.lines, isNot(contains('Every subject')));
+    expect(screen.says('Asked by Example owner'), isFalse);
+    expect(screen.says('not refreshed'), isFalse);
+    expect(screen.lines, isNot(contains('Try again')), reason: 'it would be refused again');
   });
 
   testWidgets('a company that turned it off is not asked for a search on its account', (

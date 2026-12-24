@@ -164,15 +164,27 @@ const lawLanguages = ['ar', 'en', 'fr', 'tr', 'fa', 'ur', 'hi', 'zh', 'de', 'es'
 String languageName(Strings strings, Object? code) =>
     strings.or('legal.source.languages.$code', '${code ?? ''}');
 
+/// Commas that part the thousands, as in `1,234,567.8`.
+final _grouped = RegExp(r'^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$');
+
 /// A figure as somebody typed it, in the one form the server reads: a phone whose keyboard is
 /// Arabic types the digits of that keyboard.
-String plainNumber(Object? typed) => '${typed ?? ''}'
-    .replaceAllMapped(
-      RegExp('[\u0660-\u0669\u06f0-\u06f9]'),
-      (digit) => '${digit[0]!.codeUnitAt(0) & 0xf}',
-    )
-    .replaceAll('\u066b', '.')
-    .replaceAll(RegExp('[,\u066c\\s]'), '');
+///
+/// `100,5` is a hundred and a half to one person and a thousand and five without its comma, so it
+/// goes as it was typed and the server refuses it. The web reads it the same way
+/// (`lib/formFields.js`).
+String plainNumber(Object? typed) {
+  final latin = '${typed ?? ''}'
+      .replaceAllMapped(
+        RegExp('[\u0660-\u0669\u06f0-\u06f9]'),
+        (digit) => '${digit[0]!.codeUnitAt(0) & 0xf}',
+      )
+      .replaceAll('\u066b', '.')
+      .replaceAll('\u066c', ',')
+      .replaceAll(RegExp(r'\s'), '');
+
+  return latin.contains(',') && !_grouped.hasMatch(latin) ? latin : latin.replaceAll(',', '');
+}
 
 bool _isSaid(Object? value) => value != null && '$value'.trim().isNotEmpty;
 

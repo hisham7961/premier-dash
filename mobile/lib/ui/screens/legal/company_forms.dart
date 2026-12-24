@@ -16,6 +16,7 @@ import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../models/sources.dart' show plainNumber;
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -164,20 +165,7 @@ bool Function(Json answers) answered(String key, Set<String> said) =>
 
 /// A figure as the server reads it, or as it was typed where a comma could mean either thing: `1,5`
 /// is one and a half to one person and fifteen without its comma, so the server is left to refuse it.
-String figureTyped(String typed) {
-  final latin = String.fromCharCodes([
-    for (final code in typed.replaceAll(RegExp(r'\s'), '').runes)
-      switch (code) {
-        >= 0x0660 && <= 0x0669 => code - 0x0660 + 0x30,
-        >= 0x06f0 && <= 0x06f9 => code - 0x06f0 + 0x30,
-        0x066b => 0x2e,
-        0x066c => 0x2c,
-        _ => code,
-      },
-  ]);
-
-  return RegExp(r'^\d{1,3}(,\d{3})+(\.\d+)?$').hasMatch(latin) ? latin.replaceAll(',', '') : latin;
-}
+String figureTyped(String typed) => plainNumber(typed);
 
 /// Why each box was not taken, by its key, and what is left to say about the whole of it.
 ///

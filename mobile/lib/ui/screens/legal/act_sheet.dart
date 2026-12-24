@@ -9,6 +9,7 @@ import '../../../core/formats.dart';
 import '../../../data/file_source.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/papers.dart';
+import '../../../models/sources.dart' show plainNumber;
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
@@ -113,7 +114,9 @@ mixin Acts<W extends StatefulWidget> on State<W> {
       await work();
 
       return true;
-    } on ApiException catch (cause) {
+    } catch (thrown) {
+      final cause = refusalIn(thrown);
+      if (cause == null) rethrow;
       if (mounted) {
         setState(() {
           refusals = explain(cause);
@@ -962,12 +965,20 @@ class _FormSheetState extends State<FormSheet> with Acts {
   /// Something was answered here that putting the sheet away would lose.
   bool _changed = false;
 
+  /// The answers as they travel: a number in the one form the server reads, whatever the keyboard.
+  Json get _told => {
+    ..._answers,
+    for (final ask in widget.asks(_answers))
+      if (ask.number)
+        if (_answers[ask.name] case final String typed) ask.name: plainNumber(typed),
+  };
+
   String? _error(FormAsk ask) {
     final answer = _answers[ask.name];
     final missing = ask._kind == _Asks.yes ? answer != true : '${answer ?? ''}'.trim().isEmpty;
     if (ask.required && missing) return Strings.of(context)('legal.frame.needed');
 
-    return widget.wrong?.call(ask.name, _answers);
+    return widget.wrong?.call(ask.name, _told);
   }
 
   Future<void> _send([Json more = const {}]) async {
@@ -975,7 +986,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
     if (widget.asks(_answers).any((ask) => _error(ask) != null)) return;
 
     Object? answer;
-    final done = await act(() async => answer = await widget.send({..._answers, ...more}));
+    final done = await act(() async => answer = await widget.send({..._told, ...more}));
     if (done && mounted) Navigator.of(context).pop(answer ?? true);
   }
 
