@@ -149,8 +149,9 @@ final class PublicAddress
      * What a request has to carry so that it reaches the judged addresses and nothing else.
      *
      * The name goes on being sent, so the certificate is checked against it, while the connection is made to
-     * the addresses. A redirect is an answer and is not followed. An outgoing proxy is left out, also one that
-     * the server's environment names: it would be handed the name and look it up for itself.
+     * the addresses. A redirect is an answer and is not followed. A proxy that the server's
+     * environment names is left out, because it would be handed the name and look it up for itself. The
+     * operator's own is asked for the address: {@see WayOut}.
      *
      * Under `curl`, because `CURLOPT_*` are numbers and unpacking an array renumbers those.
      *
@@ -162,14 +163,14 @@ final class PublicAddress
     {
         return [
             'allow_redirects' => false,
-            'proxy' => '',
+            'proxy' => WayOut::to($addresses),
             'curl' => self::pin($url, $addresses),
         ];
     }
 
     /**
      * @param  list<string>  $addresses
-     * @return array<int, list<string>>
+     * @return array<int, list<string>|bool>
      */
     public static function pin(string $url, array $addresses): array
     {
@@ -187,6 +188,13 @@ final class PublicAddress
             static fn (string $address): string => str_contains($address, ':') ? '['.trim($address, '[]').']' : $address,
             $addresses,
         );
+
+        if (WayOut::to($addresses) !== '') {
+            // One address, and an IPv4 one where there is any: a proxy need not know the other kind.
+            $one = array_find($written, static fn (string $address): bool => ! str_starts_with($address, '[')) ?? $written[0];
+
+            return [CURLOPT_CONNECT_TO => [$host.':'.$port.':'.$one.':'.$port], CURLOPT_HTTPPROXYTUNNEL => true];
+        }
 
         return [CURLOPT_RESOLVE => [$host.':'.$port.':'.implode(',', $written)]];
     }

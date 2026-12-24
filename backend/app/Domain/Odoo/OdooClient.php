@@ -19,6 +19,7 @@ use App\Domain\Odoo\Wire\Json2Wire;
 use App\Domain\Odoo\Wire\OdooWire;
 use App\Domain\Odoo\Wire\VersionQuestion;
 use App\Domain\Support\Redactor;
+use App\Domain\Support\WayOut;
 use App\Models\OdooConnection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -397,8 +398,8 @@ final class OdooClient
                 ->withOptions([
                     // A redirect could leave the allowlisted host.
                     'allow_redirects' => false,
-                    // An outgoing proxy would be handed the name and look it up for itself.
-                    'proxy' => '',
+                    // Straight there, or by the operator's own way out, which is asked for the address.
+                    'proxy' => WayOut::to($pinned),
                     // The authorities every browser knows, or the certificate this one address is known by.
                     'verify' => $this->hostGuard->checkedAgainst(),
                     // Pinned to the addresses the guard judged, so this request reaches the one

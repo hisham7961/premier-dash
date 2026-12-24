@@ -169,7 +169,9 @@ Figures and pages that read differently after this release, each with its reason
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **An outgoing proxy.** Requests to Odoo, to official sources, to monitoring, push and sign-in go straight to the
   address that was judged, and `HTTPS_PROXY` is not used for them. A server that reaches the internet only through
-  a proxy needs a way out for these.
+  a proxy names it as `OUTGOING_PROXY=http://host:port` in the server's file; it is empty as delivered. The proxy is
+  asked for a tunnel (`CONNECT`) to the judged address and not to the name, so it has to allow port 443 by address,
+  and the server still has to be able to look names up. An Odoo inside your own network is reached without it.
 - **An Odoo inside your own network** stays refused until the server's file allows it and people open its one
   address: [PRIVATE_ODOO.md](PRIVATE_ODOO.md). Nothing is to be done where every Odoo has a public address.
 - **An Odoo other than 19.** Each release is asked for what it has under the names it uses itself, from this
