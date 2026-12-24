@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Research;
 
+use App\Domain\Research\Extraction\Extracted;
 use App\Domain\Research\PageRead;
+use App\Domain\Research\Rules\HostRules;
 use App\Domain\Research\Way\BrowserService;
 use App\Domain\Research\Why;
 use App\Domain\Support\PublicAddress;
@@ -12,6 +14,7 @@ use App\Models\ResearchAdapter;
 use App\Models\ResearchHost;
 use App\Models\ResearchVisit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Test;
@@ -139,6 +142,62 @@ final class RenderedPageTest extends TestCase
     }
 
     #[Test]
+    public function a_page_has_the_browser_ask_for_nothing_that_would_not_be_read_here(): void
+    {
+        config(['app.url' => 'https://dash.example.test', 'premier.research.never_hosts' => ['never.example.test']]);
+        DB::table('odoo_connections')->insert(['name' => 'Invented', 'base_url' => 'https://books.example.test', 'database_name' => 'invented', 'provider' => 'http', 'created_at' => now(), 'updated_at' => now()]);
+        $manager = $this->userWith([], isOwner: true);
+        $rules = app(HostRules::class);
+        $rules->exclude(ResearchHost::query()->create(['host' => 'closed.example.test', 'with_subdomains' => true]), 'its_terms', $manager);
+        $rules->describe(ResearchHost::query()->create(['host' => 'partly.example.test']), ['closed_paths' => ['/members/']], $manager);
+        $closed = ['https://dash.example.test/api/v1/me', 'https://dash.example.test./api/v1/me', 'https://never.example.test/x', 'https://below.never.example.test/x', 'https://closed.example.test/x', 'https://below.closed.example.test/x',
+            'https://partly.example.test/members/1', 'https://books.example.test/web/login', 'https://books.example.test/ar/my/home', 'https://books.example.test//%77eb', '/private/x', '/shop/basket?a=1'];
+        $open = ['https://partly.example.test/membership', 'https://books.example.test/shop', '/shop/lamps', '/private/open'];
+        $this->web(['shop.example.test/robots.txt' => ['body' => "User-agent: *\nDisallow: /private\nAllow: /private/open\nDisallow: /*/basket"],
+            'shop.example.test/a' => ['body' => self::page('Promise.all('.json_encode([...$closed, ...$open]).".map((to) => fetch(to, {mode: 'no-cors'}).catch(() => {}))).then(() => { document.getElementById('root').innerHTML = '<p>Every one of them was asked for, and here are enough words to make this a page of its own.</p>'; });")],
+            'shop.example.test/b' => ['body' => self::page("location.href = '/private/x';")]]);
+        $this->theBrowserRuns();
+
+        self::assertSame(PageRead::READ, ($read = $this->readPage('https://shop.example.test/a', renders: 1))->state, (string) $read->reason);
+        self::assertSame([PageRead::REFUSED, Why::ROBOTS], [($read = $this->readPage('https://shop.example.test/b', renders: 1))->state, $read->reason]);
+
+        $asked = array_unique(array_map(static fn (string $one): string => 'https://'.str_replace(' ', '', explode(' ', $one, 2)[1]), $this->asked()));
+        self::assertEqualsCanonicalizing(['https://shop.example.test/robots.txt', 'https://shop.example.test/a', 'https://shop.example.test/b', ...array_map(static fn (string $one): string => str_starts_with($one, '/') ? 'https://shop.example.test'.$one : $one, $open)], array_values($asked));
+        self::assertNotContains('never_opened', array_column($this->gateSaid(), 'what'), 'the browser itself did not try');
+        // And should it ever try, the way out does not open.
+        foreach (['dash.example.test', 'DASH.example.test.', 'never.example.test', 'below.never.example.test'] as $host) {
+            self::assertStringContainsString(' 403 ', $this->tunnelTo($host.':443'), $host);
+        }
+        self::assertStringContainsString(' 200 ', $this->tunnelTo('www.dash.example.test:443'));
+    }
+
+    #[Test]
+    public function a_page_that_never_lets_go_ends_with_its_time_and_the_next_one_is_read(): void
+    {
+        $this->web(['shop.example.test/hold' => ['body' => self::page("addEventListener('load', () => setTimeout(() => { for (;;) {} }, 50));")],
+            'good.example.test/' => ['body' => self::page("document.getElementById('root').innerHTML = '<p>".str_repeat('A page with words. ', 12)."</p>';")]]);
+        $this->theBrowserRuns();
+        config(['premier.research.render_seconds' => 5]);
+
+        self::assertSame([PageRead::FAILED, Why::TIMED_OUT], [($read = $this->readPage('https://shop.example.test/hold', renders: 1))->state, $read->reason]);
+        self::assertSame([], glob($this->folder.'/page-*') ?: [], 'its browser is gone with all it kept');
+        self::assertSame([PageRead::READ, []], [($read = $this->readPage('https://good.example.test/', renders: 1))->state, $read->version?->signs]);
+    }
+
+    #[Test]
+    public function a_page_still_loading_when_its_time_is_up_says_so(): void
+    {
+        $this->web(['shop.example.test/slow' => ['body' => self::page('document.getElementById("root").innerHTML = "<p>'.str_repeat('Loading our prices. ', 12).'</p>";').'<script src="/slow.js"></script>'],
+            'shop.example.test/slow.js' => ['php' => 'sleep(8); $send("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\n//");']]);
+        $this->theBrowserRuns();
+        config(['premier.research.render_seconds' => 5]);
+
+        $read = $this->readPage('https://shop.example.test/slow', renders: 1);
+
+        self::assertSame([PageRead::READ, [Extracted::STILL_LOADING]], [$read->state, $read->version?->signs]);
+    }
+
+    #[Test]
     public function each_address_is_opened_by_a_browser_that_remembers_nothing(): void
     {
         $this->web(['shop.example.test/count' => ['body' => self::page(<<<'JS'
@@ -160,7 +219,8 @@ final class RenderedPageTest extends TestCase
     {
         $all = ['8.8.8.8', '93.184.216.34', '100.63.255.255', '100.64.0.1', '172.15.0.1', '172.16.0.1', '172.32.0.1', '192.0.0.9', '192.0.2.1', '192.88.99.1', '198.18.0.1', '198.20.0.1',
             '198.51.100.7', '203.0.113.7', '224.0.0.1', '255.255.255.255', '0.0.0.0', '10.1.2.3', '127.0.0.1', '168.63.129.16', '169.254.169.254', '192.168.0.1', '2606:4700::1111', '2a00:1450:4001::1', '::1', '::',
-            '::ffff:10.0.0.1', '::ffff:8.8.8.8', '64:ff9b::a00:1', '100::1', '2001::1', '2001:db8::1', '2002:a00:1::', '3fff::1', 'fc00::1', 'fe80::1', 'ff02::1', '4000::1'];
+            '::ffff:10.0.0.1', '::ffff:8.8.8.8', '64:ff9b::a00:1', '100::1', '2001::1', '2001:db8::1', '2002:a00:1::', '3fff::1', 'fc00::1', 'fe80::1', 'ff02::1', '4000::1',
+            '2a00:1450:4001:1:0:5efe:a00:8', '2a00:1450:4001:1:200:5efe:7f00:1', '2a00:1450:4001:1:0:5efe:808:808', '2a00:1450:4001:1::5efe:a00:8'];
         $said = shell_exec('node '.escapeshellarg(self::service().'/addresses.mjs').' '.implode(' ', array_map(escapeshellarg(...), $all)));
 
         foreach ((array) json_decode((string) $said, true) as $address => $isPublic) {
@@ -197,7 +257,9 @@ final class RenderedPageTest extends TestCase
 
         self::assertSame([PageRead::REFUSED, Why::LED_ELSEWHERE], [$read->state, $read->reason]);
         Http::assertSent(static fn ($sent): bool => ! str_contains($sent->url(), 'renderer.test')
-            || array_keys($sent->data()) === ['address', 'agent', 'seconds', 'bytes', 'requests']);
+            || array_keys($sent->data()) === ['address', 'agent', 'seconds', 'bytes', 'requests', 'closed']);
+        self::assertCount(1, Http::recorded(static fn ($sent): bool => str_contains($sent->url(), 'renderer.test')
+            && array_keys($sent->data()) === ['address', 'agent', 'seconds', 'bytes', 'requests', 'closed'] && array_keys($sent['closed']) === ['hosts', 'robots']));
     }
 
     private static function page(string $script): string
@@ -226,6 +288,7 @@ final class RenderedPageTest extends TestCase
 
         $this->start('names', [$this->folder.'/names.mjs', (string) $dns], []);
         $this->start('gate', [self::service().'/gate.mjs'], [
+            'GATE_APPLICATION' => config('app.url'), 'GATE_NEVER_HOSTS' => implode(',', (array) config('premier.research.never_hosts')),
             'GATE_PORT' => $gate, 'GATE_LISTEN' => '127.0.0.1', 'GATE_DNS' => '127.0.0.1:'.$dns, 'GATE_UPSTREAM' => config('premier.research.egress_proxy'),
         ], $gate);
         $this->start('renderer', [self::service().'/server.mjs'], [

@@ -62,7 +62,7 @@ search are recognised in English and Arabic, and less well in other languages. A
 of the model that made it; the original is what counts.
 
 Searching covers what is set up: public lists cover their own language and place. Brave Search takes a country from its own list, on which not every country
-of the Gulf stands; for the others it is asked in the language alone. Tavily is asked without a country.
+of the Gulf stands; for the others it is asked in the language alone. Tavily is asked without a language and a country. The answer says so.
 
 ## 5. Where it cannot see
 

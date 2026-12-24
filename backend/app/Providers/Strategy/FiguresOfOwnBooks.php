@@ -64,7 +64,8 @@ final readonly class FiguresOfOwnBooks implements OwnBooksFigures
 
         return match (true) {
             $read === null => EntityBooks::whyNotOnOdoo($company),
-            $asked === self::TURNOVER => $read->turnover(),
+            // Days before there was a company have no turnover, which is not one of nought.
+            $asked === self::TURNOVER => $read->isBeforeTheCompany() ? $read->whyNoResult() ?? $read->turnover() : $read->turnover(),
             $asked === self::PROFIT => $read->profit(),
             $asked === self::EXPENSES => $this->expenses($company, $read, $from, $to),
             default => OwnBooks::doNotSay(self::unsaid($id)),

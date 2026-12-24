@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Research;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Research\Allowance;
 use App\Domain\Research\BoundedAllowance;
 use App\Domain\Research\Rules\HostRules;
@@ -16,6 +17,7 @@ use App\Domain\Research\SearchHit;
 use App\Domain\Research\SearchRequest;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\WebSearch;
+use App\Domain\Research\Why;
 use App\Models\AiBudget;
 use App\Models\AuditLog;
 use App\Models\ResearchAdapter;
@@ -112,7 +114,7 @@ final class SearchingTheWebTest extends TestCase
     public function a_service_is_asked_only_with_a_key_a_price_and_money_for_it(): void
     {
         $asked = $this->aServiceAnswers();
-        $owner = User::factory()->create();
+        $owner = $this->manager();
         $desk = app(AdapterDesk::class);
 
         $why = fn (array $said): ?string => $this->after(fn () => $desk->change(ResearchAdapter::SERVICE, $said, $owner), fn () => app(SearchService::class)->whyNot());
@@ -138,7 +140,7 @@ final class SearchingTheWebTest extends TestCase
     #[Test]
     public function the_key_is_kept_encrypted_and_is_told_to_nobody(): void
     {
-        $owner = User::factory()->create();
+        $owner = $this->manager();
         $one = app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['service' => SearchService::TAVILY, 'secret' => 'tvly-invented-key', 'price' => '0.008', 'is_on' => true], $owner);
 
         self::assertStringNotContainsString('invented', (string) DB::table('research_adapters')->where('id', $one->id)->value('secret'));
@@ -155,7 +157,7 @@ final class SearchingTheWebTest extends TestCase
     public function a_day_has_only_as_many_searches_as_were_allowed(): void
     {
         $asked = $this->aServiceAnswers();
-        app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::BRAVE, 'secret' => 'k', 'price' => '0.005', 'searches_a_day' => 2], User::factory()->create());
+        app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::BRAVE, 'secret' => 'k', 'price' => '0.005', 'searches_a_day' => 2], $this->manager());
 
         $states = array_map(fn (): string => $this->search('desk lamp', money: 5_000)->state, range(1, 3));
         self::assertSame([[SearchAnswer::ANSWERED, SearchAnswer::ANSWERED, SearchAnswer::OVER_BUDGET], 2], [$states, $asked()]);
@@ -168,7 +170,7 @@ final class SearchingTheWebTest extends TestCase
     public function when_the_service_fails_the_model_is_not_paid_in_its_place(): void
     {
         $this->web([]);
-        $owner = User::factory()->create();
+        $owner = $this->manager();
         app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::TAVILY, 'secret' => 'k', 'price' => '0.008'], $owner);
         app(AdapterDesk::class)->change(ResearchAdapter::MODEL, ['is_on' => true], $owner);
         Http::fake(['api.tavily.com/*' => Http::response(['detail' => 'no'], 401)]);
@@ -184,7 +186,7 @@ final class SearchingTheWebTest extends TestCase
     public function the_model_is_off_without_a_provider_and_without_a_budget(): void
     {
         self::assertSame(0, AiBudget::query()->count());
-        app(AdapterDesk::class)->change(ResearchAdapter::MODEL, ['is_on' => true], User::factory()->create());
+        app(AdapterDesk::class)->change(ResearchAdapter::MODEL, ['is_on' => true], $this->manager());
 
         $answer = $this->search('desk lamp', money: 1_000_000);
 
@@ -235,12 +237,121 @@ final class SearchingTheWebTest extends TestCase
         ]);
     }
 
+    #[Test]
+    public function a_pause_during_the_free_ways_leaves_the_paid_one_unasked(): void
+    {
+        $asked = $this->aServiceAnswers();
+        app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::BRAVE, 'secret' => 'k', 'price' => '0.005'], $owner = $this->manager());
+        $this->list(ResearchList::OPEN_SEARCH, 'https://open.example.test/find?q={words}');
+        ResearchVisit::creating(static fn () => app(KillSwitch::class)->pause($owner));
+        $allowance = $this->allows(5_000);
+
+        $answer = $this->search('desk lamp', with: $allowance);
+
+        self::assertSame([SearchAnswer::PAUSED, Why::ALL_PAUSED, 0, 0], [$answer->state, $answer->reason, $asked(), $allowance->taken(Allowance::MONEY)]);
+    }
+
+    #[Test]
+    public function nobody_pays_once_whoever_turned_it_on_no_longer_decides_on_it(): void
+    {
+        $asked = $this->aServiceAnswers();
+        $desk = app(AdapterDesk::class);
+        $desk->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::BRAVE, 'secret' => 'k', 'price' => '0.005'], $first = $this->manager());
+        self::assertSame(SearchAnswer::ANSWERED, $this->search('desk lamp', money: 5_000)->state);
+
+        $first->permissionOverrides()->detach();
+        self::assertSame([SearchWhy::NO_PAYER, 1], [$this->search('desk lamp', money: 5_000)->reason, $asked()]);
+
+        // Somebody else who decides on it takes it over by saying yes to it once more.
+        $desk->change(ResearchAdapter::SERVICE, ['is_on' => true], $second = $this->manager());
+        self::assertSame([SearchAnswer::ANSWERED, $second->id], [$this->search('desk lamp', money: 5_000)->state, $desk->payerOf(ResearchAdapter::SERVICE)?->id]);
+    }
+
+    /** @return iterable<string, array{string, string, string, string}> kind of the list, type and body of what is there, and how the list is told */
+    public static function whatIsNoList(): iterable
+    {
+        $sorry = '<html><head><title>Sorry</title></head><body><h1>Search is not available at the moment</h1><p>Please try again later, or write to us where you need something at once.</p></body></html>';
+        yield 'a search with a word of regret' => [ResearchList::OPEN_SEARCH, 'text/html', $sorry, Why::NOT_WHAT_IT_SAYS];
+        yield 'a search written by a script' => [ResearchList::OPEN_SEARCH, 'text/html', '<html><body><div id="root"></div><script src="/a.js"></script></body></html>', Why::A_SCRIPT];
+        yield 'a search with an error for programs' => [ResearchList::OPEN_SEARCH, 'application/json', '{"error":"backend down"}', Why::NOT_WHAT_IT_SAYS];
+        yield 'a feed with a word of regret' => [ResearchList::FEED, 'text/html', $sorry, Why::NOT_WHAT_IT_SAYS];
+        yield 'a site map with a word of regret' => [ResearchList::SITE_MAP, 'text/html', $sorry, Why::NOT_WHAT_IT_SAYS];
+    }
+
+    #[Test]
+    #[DataProvider('whatIsNoList')]
+    public function a_place_that_did_not_give_its_list_has_not_answered(string $kind, string $type, string $body, string $why): void
+    {
+        $path = $kind === ResearchList::OPEN_SEARCH ? '/find?q=lamp' : '/list';
+        $this->web(['open.example.test'.$path => ['headers' => ['Content-Type' => $type], 'body' => $body]]);
+        $this->list($kind, 'https://open.example.test'.str_replace('lamp', '{words}', $path));
+
+        $lists = $this->search('lamp')->asked[0];
+        $list = ResearchList::query()->sole();
+
+        self::assertSame([ResearchAdapter::LISTS, SearchAnswer::FAILED, $why], [$lists['adapter'], $lists['state'], $lists['reason']]);
+        self::assertSame([$why, null], [$list->reason, $list->read_at]);
+    }
+
+    #[Test]
+    public function a_service_says_what_of_the_question_it_was_not_told(): void
+    {
+        $this->web([]);
+        $desk = app(AdapterDesk::class);
+        Http::fake(['api.search.brave.com/*' => Http::response(['type' => 'search', 'query' => []]), 'api.tavily.com/*' => Http::response(['results' => []])]);
+        $said = function (string $service, ?string $country) use ($desk): array {
+            $desk->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => $service, 'secret' => 'k', 'price' => '0.005'], $this->manager());
+            $asked = array_values(array_filter($this->search('lamp', money: 5_000, country: $country)->asked, static fn (array $one): bool => $one['adapter'] === ResearchAdapter::SERVICE))[0];
+
+            return [$asked['state'], $asked['reason']];
+        };
+
+        self::assertSame([SearchAnswer::ANSWERED, SearchWhy::WITHOUT_COUNTRY], $said(SearchService::BRAVE, 'AE'));
+        self::assertSame([SearchAnswer::ANSWERED, null], $said(SearchService::BRAVE, 'SA'));
+        self::assertSame([SearchAnswer::ANSWERED, null], $said(SearchService::BRAVE, null));
+        self::assertSame([SearchAnswer::ANSWERED, SearchWhy::WITHOUT_LANGUAGE_AND_COUNTRY], $said(SearchService::TAVILY, 'AE'));
+    }
+
+    #[Test]
+    public function an_answer_of_a_service_that_is_none_to_a_search_is_a_failure(): void
+    {
+        $this->web([]);
+        app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::TAVILY, 'secret' => 'k', 'price' => '0.005'], $this->manager());
+        Http::fake(['api.tavily.com/*' => Http::response(['detail' => 'try again later'])]);
+
+        self::assertSame([SearchAnswer::FAILED, SearchWhy::SERVICE_FAILED], [($answer = $this->search('lamp', money: 5_000))->state, $answer->reason]);
+    }
+
+    #[Test]
+    public function no_money_is_taken_for_a_kind_of_page_a_service_does_not_look_for(): void
+    {
+        $asked = $this->aServiceAnswers();
+        app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::BRAVE, 'secret' => 'k', 'price' => '0.005'], $owner = $this->manager());
+        $allowance = $this->allows(5_000);
+
+        $answer = $this->search('lamp', with: $allowance, kind: SearchRequest::SHOPS);
+        self::assertSame([SearchAnswer::NO_PROVIDER, SearchWhy::NO_LIST_FOR_THIS, 0, 0], [$answer->state, $answer->reason, $allowance->taken(Allowance::MONEY), $asked()]);
+
+        // The next way that costs is asked in its place, and says for itself what it lacks.
+        app(AdapterDesk::class)->change(ResearchAdapter::MODEL, ['is_on' => true], $owner);
+        self::assertSame([ResearchAdapter::MODEL, SearchWhy::NO_MODEL], [($answer = $this->search('lamp', money: 5_000, kind: SearchRequest::SHOPS))->adapter, $answer->reason]);
+    }
+
+    private function manager(): User
+    {
+        return $this->userWith([Permissions::STRATEGY_VIEW, Permissions::STRATEGY_MANAGE_RESEARCH]);
+    }
+
+    private function allows(int $money): BoundedAllowance
+    {
+        return new BoundedAllowance([Allowance::PAGES => 20, Allowance::BYTES => 20_000_000, Allowance::SECONDS => 200, Allowance::SEARCHES => 1, Allowance::MONEY => $money]);
+    }
+
     /** @param  list<string>  $within */
-    private function search(string $words, int $money = 0, array $within = []): SearchAnswer
+    private function search(string $words, int $money = 0, array $within = [], ?BoundedAllowance $with = null, string $kind = SearchRequest::PAGES, ?string $country = 'AE'): SearchAnswer
     {
         return app(WebSearch::class)->find(
-            new SearchRequest($words, 'en', 'AE', within: $within),
-            new BoundedAllowance([Allowance::PAGES => 20, Allowance::BYTES => 20_000_000, Allowance::SECONDS => 200, Allowance::SEARCHES => 1, Allowance::MONEY => $money]),
+            new SearchRequest($words, 'en', $country, $kind, within: $within), $with ?? $this->allows($money),
         );
     }
 

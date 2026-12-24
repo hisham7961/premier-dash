@@ -40,7 +40,8 @@ final readonly class LegalStanding implements JsonSerializable
      * @param  list<Said>  $conditions
      * @param  list<array{what: Said, metric: Metric}>  $costs  the ones that are known, each by itself and never added up
      * @param  list<LegalReference>  $references
-     * @param  string|null  $asOf  the day it was looked into
+     * @param  string|null  $asOf  the day the records and the rules in force were read
+     * @param  string|null  $oldestOn  the oldest day of the research it rests on; null where it rests on none
      */
     public function __construct(
         public string $state,
@@ -49,6 +50,7 @@ final readonly class LegalStanding implements JsonSerializable
         public array $costs = [],
         public array $references = [],
         public ?string $asOf = null,
+        public ?string $oldestOn = null,
     ) {}
 
     public function said(): Said
@@ -62,6 +64,7 @@ final readonly class LegalStanding implements JsonSerializable
         return [
             'state' => $this->state, 'said' => $this->said(), 'blockers' => $this->blockers, 'conditions' => $this->conditions,
             'costs' => $this->costs, 'references' => $this->references, 'as_of' => $this->asOf,
+            'oldest_on' => $this->oldestOn,
         ];
     }
 }

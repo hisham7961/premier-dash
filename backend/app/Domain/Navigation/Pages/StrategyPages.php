@@ -27,6 +27,7 @@ final class StrategyPages
             new Page('strategy.rivalsCompare', '/strategy/rivals/compare', [P::STRATEGY_VIEW], ['strategy.companies.rivals.comparisons.show', 'strategy.companies.rivals.matches.index'], parts: ['judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
             new Page('strategy.rivalsChanges', '/strategy/rivals/changes', [P::STRATEGY_VIEW], ['strategy.companies.rivals.changes.index', 'strategy.companies.rivals.outlooks.index', 'strategy.companies.rivals.responses.index'], parts: ['answer' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.rival', '/strategy/rivals/:party', [P::STRATEGY_VIEW], ['strategy.companies.rivals.show'], parts: ['manage' => [P::STRATEGY_MANAGE_WATCHLISTS], 'judge' => [P::STRATEGY_EVALUATE_SOURCES], 'answer' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.budget', '/strategy/budget', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.budget.show']),
             new Page('strategy.settings', '/strategy/settings', [P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], ['strategy.center.switch.show', 'strategy.center.settings.show']),
         ];
     }

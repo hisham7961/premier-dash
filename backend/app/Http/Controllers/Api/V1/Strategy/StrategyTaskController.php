@@ -37,15 +37,18 @@ final class StrategyTaskController extends Controller
             'state' => ['sometimes', Rule::in(['live', 'settled', 'all'])],
         ]);
         $reader = $this->reader($request);
+        $isNobodys = ($asked['whose'] ?? 'all') === 'nobody';
+        // Work in the name of somebody who can no longer do it is nobody's, whatever name stands on it.
+        $left = $isNobodys ? WorkOfTheCenter::leftBehind($this->of($entity, $reader)) : [];
         $page = $this->of($entity, $reader)->with(['assignee', 'subject'])
             ->when(($asked['whose'] ?? 'all') === 'mine', static fn (Builder $some): Builder => $some->where('assigned_to', $reader->id))
-            ->when(($asked['whose'] ?? 'all') === 'nobody', static fn (Builder $some): Builder => $some->whereNull('assigned_to'))
+            ->when($isNobodys, static fn (Builder $some): Builder => $some->where(static fn (Builder $either): Builder => $either->whereNull('assigned_to')->orWhereIn('id', $left)))
             ->when(($asked['state'] ?? 'live') === 'live', static fn (Builder $some): Builder => $some->whereIn('state', Task::LIVE))
             ->when(($asked['state'] ?? 'live') === 'settled', static fn (Builder $some): Builder => $some->whereIn('state', Task::SETTLED))
             ->orderByRaw('target_on nulls last')->orderByDesc('id')->paginate(50);
 
         return response()->json([
-            'data' => array_map(static fn (Task $task): array => self::told($task, $reader), $page->items()),
+            'data' => self::toldAll($page->items(), $reader),
             'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()],
         ]);
     }
@@ -55,9 +58,7 @@ final class StrategyTaskController extends Controller
     {
         $reader = $this->reader($request);
         $held = $this->found($entity, $task, $reader);
-        $gives = $this->gives($held, $reader);
-        abort_unless($gives || (int) $held->assigned_to === (int) $reader->id, 403, 'This work is somebody else\'s.');
-
+        $this->whoSays($held, $reader);
         $said = $request->validate([
             'state' => ['required_without:target_on', Rule::in(Task::STATES)],
             'reason' => ['nullable', 'string', 'max:500'],
@@ -65,31 +66,35 @@ final class StrategyTaskController extends Controller
             'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
         ]);
 
-        // Calling work off, or moving the day it was promised for, is for whoever gave it.
-        if (! $gives && (($said['state'] ?? null) === Task::CANCELLED || array_key_exists('target_on', $said))) {
-            return Refusal::because(['only_whoever_gives_it_may'], self::WORDS);
-        }
+        $problems = $this->board->together($held, function (Task $held) use ($said, $reader): array {
+            // Asked of the row as it stands: it can have been handed on since it was looked up.
+            $gives = $this->whoSays($held, $reader);
 
-        $before = $this->trail->of($held);
-        $problems = [];
+            // Calling work off, or moving the day it was promised for, is for whoever gave it.
+            if (! $gives && (($said['state'] ?? null) === Task::CANCELLED || array_key_exists('target_on', $said))) {
+                return ['only_whoever_gives_it_may'];
+            }
 
-        if (isset($said['state'])) {
-            [$moved, $problems] = $this->board->move($held, $said['state'], $reader, $said['reason'] ?? null, isset($said['note']) ? ['note' => $said['note']] : []);
-            $held = $moved ?? $held;
-        }
+            $before = $this->trail->of($held);
+            $problems = [];
 
-        if ($problems === [] && array_key_exists('target_on', $said)) {
-            [$moved, $problems] = $this->board->setTarget($held, $said['target_on']);
-            $held = $moved ?? $held;
-        }
+            // The day before the state, because finished work takes no other day.
+            if (array_key_exists('target_on', $said)) {
+                [, $problems] = $this->board->setTarget($held, $said['target_on']);
+            }
 
-        if ($problems !== []) {
-            return Refusal::because($problems, self::WORDS);
-        }
+            if ($problems === [] && isset($said['state'])) {
+                [, $problems] = $this->board->move($held, $said['state'], $reader, $said['reason'] ?? null, isset($said['note']) ? ['note' => $said['note']] : []);
+            }
 
-        $this->trail->changed($held, $before, $reader);
+            if ($problems === []) {
+                $this->trail->changed($held, $before, $reader);
+            }
 
-        return response()->json(['data' => self::told($held->fresh(['assignee']) ?? $held, $reader)]);
+            return $problems;
+        });
+
+        return $this->answer($held, $problems, $reader);
     }
 
     /** Who could do it: people who reach this company and may see work of its kind. */
@@ -98,7 +103,7 @@ final class StrategyTaskController extends Controller
         $held = $this->found($entity, $task, $this->reader($request));
         abort_unless($this->gives($held, $this->reader($request)), 403, 'You do not have permission to give this work to somebody.');
 
-        return response()->json(['data' => WorkHolder::listed(WorkHolder::people($entity, null, (string) $held->kind))]);
+        return response()->json(['data' => WorkHolder::listed(WorkHolder::people($entity, null, (string) $held->kind, $held->subject))]);
     }
 
     public function assign(Request $request, int $entity, int $task): JsonResponse
@@ -109,20 +114,39 @@ final class StrategyTaskController extends Controller
         $to = User::query()->find((int) $request->validate(['assigned_to' => ['required', 'integer']])['assigned_to']);
 
         // Somebody who could not hold it and somebody who is not there are told in the same words.
-        if (! $to instanceof User || WorkHolder::problems($to, $entity, null, (string) $held->kind) !== []) {
+        if (! $to instanceof User || TaskBoard::keepsFrom($held, $to) !== []) {
             return Refusal::because(['this_person_cannot_hold_it'], self::WORDS);
         }
 
-        $before = $this->trail->of($held);
-        [$given, $problems] = $this->board->assign($held, $to, $reader);
+        $problems = $this->board->together($held, function (Task $held) use ($to, $reader): array {
+            $before = $this->trail->of($held);
+            [, $problems] = $this->board->assign($held, $to, $reader);
 
-        if ($problems !== [] || ! $given instanceof Task) {
-            return Refusal::because($problems, self::WORDS);
-        }
+            if ($problems === []) {
+                $this->trail->changed($held, $before, $reader, 'legal.task.assigned');
+            }
 
-        $this->trail->changed($given, $before, $reader, 'legal.task.assigned');
+            return $problems;
+        });
 
-        return response()->json(['data' => self::told($given->fresh(['assignee']) ?? $given, $reader)]);
+        return $this->answer($held, $problems, $reader);
+    }
+
+    /** @param  list<string>  $problems */
+    private function answer(Task $held, array $problems, User $reader): JsonResponse
+    {
+        return $problems === []
+            ? response()->json(['data' => self::toldAll([$held->fresh(['assignee', 'subject']) ?? $held], $reader)[0]])
+            : Refusal::because($problems, self::WORDS);
+    }
+
+    /** Whoever holds it or may give it out, and whether it is the second. Everybody else is refused. */
+    private function whoSays(Task $task, User $reader): bool
+    {
+        $gives = $this->gives($task, $reader);
+        abort_unless($gives || (int) $task->assigned_to === (int) $reader->id, 403, 'This work is somebody else\'s.');
+
+        return $gives;
     }
 
     /** @return Builder<Task> */
@@ -149,8 +173,19 @@ final class StrategyTaskController extends Controller
         return $reader;
     }
 
+    /**
+     * @param  array<int, Task>  $tasks
+     * @return list<array<string, mixed>>
+     */
+    private static function toldAll(array $tasks, User $reader): array
+    {
+        $left = WorkHolder::leftBehind($tasks);
+
+        return array_values(array_map(static fn (Task $task): array => self::told($task, $reader, isset($left[(int) $task->id])), $tasks));
+    }
+
     /** @return array<string, mixed> */
-    private static function told(Task $task, User $reader): array
+    private static function told(Task $task, User $reader, bool $isLeftBehind): array
     {
         $kind = TaskSubjects::called((string) $task->kind);
         $gives = $reader->hasPermission(WorkHolder::givenWith((string) $task->kind));
@@ -163,6 +198,8 @@ final class StrategyTaskController extends Controller
             'state' => (string) $task->state, 'blocked_reason' => $task->blocked_reason,
             'record_id' => (int) $task->subject_id, 'link' => WorkOfTheCenter::pageOf($task),
             'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to, 'assignee_name' => $task->assignee?->name,
+            // False where the account was closed, or the company or the right was taken from whoever has it.
+            'holder_can_do_it' => $task->assigned_to === null || $task->isSettled() ? null : ! $isLeftBehind,
             'is_mine' => $isMine, 'target_on' => $task->target_on?->toDateString(),
             'completed_at' => $task->completed_at?->toIso8601String(), 'completion_note' => $task->completion_note,
             // What finishing it will ask for, so that a client asks first.

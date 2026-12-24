@@ -9,6 +9,8 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Ports\StrategyTasks;
@@ -18,6 +20,7 @@ use App\Domain\Strategy\Work\KindsOfWork;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\RelatedParty;
+use App\Models\StrategyParty;
 use App\Models\Task;
 use App\Models\User;
 use App\Providers\Strategy\BridgesProvider;
@@ -36,6 +39,8 @@ final class TasksOfTheCenterTest extends TestCase
     private const ACTION = 'strategy.fixture_action';
 
     private const REVIEW = 'strategy.fixture_review';
+
+    private const LOOK = 'strategy.fixture_look';
 
     private const SEES = Permissions::FINANCE_VIEW;
 
@@ -63,6 +68,7 @@ final class TasksOfTheCenterTest extends TestCase
         $this->app->afterResolving(KindsOfWork::class, static function (KindsOfWork $kinds): void {
             $kinds->register(new KindOfWork(RelatedParty::class, self::ACTION, 'An action', 'إجراء', self::SEES, self::GIVES, severalAtOnce: true));
             $kinds->register(new KindOfWork(RelatedParty::class, self::REVIEW, 'A review', 'مراجعة', self::SEES, self::GIVES, namesSomebody: true));
+            $kinds->register(new KindOfWork(StrategyParty::class, self::LOOK, 'A look', 'نظرة', self::SEES, self::GIVES));
         });
         $this->seedPermissions();
         [, $this->company, $this->second] = $this->seedCompanies();
@@ -153,6 +159,93 @@ final class TasksOfTheCenterTest extends TestCase
         app(TaskBoard::class)->move(Task::query()->withoutGlobalScopes()->findOrFail($id), Task::DONE, $this->giver, null, ['note' => 'Done.']);
         $this->worker->permissionOverrides()->updateExistingPivot(DB::table('permissions')->where('key', self::SEES)->value('id'), ['granted' => true]);
         $this->assertSame([], $this->waitingFor($this->worker->fresh()));
+    }
+
+    #[Test]
+    public function work_about_a_record_is_for_whoever_may_open_the_record(): void
+    {
+        $opens = $this->userWith([self::SEES, self::GIVES, Permissions::FINANCE_VIEW_PROFIT], [(int) $this->company->id]);
+        $party = $this->party([Permissions::FINANCE_VIEW_PROFIT]);
+        $ask = fn (?User $by, ?User $for): array => app(StrategyTasks::class)->open($party, self::LOOK, new TaskAsk(''), $by, $for);
+
+        // The worker sees work of this kind, and does not hold what the record asks for.
+        $this->assertSame([null, ['the_person_may_not_read_this_area']], $this->as($opens, fn (): array => $ask($opens, $this->worker)));
+        [$id] = $ask(null, null);
+        $task = Task::query()->withoutGlobalScopes()->findOrFail($id);
+        $this->assertSame('Work on a strategy record', $task->title);
+        $this->assertSame([], $this->waitingFor($this->giver));
+        $this->assertSame([], $this->as($this->worker, fn (): array => app(StrategyTasks::class)->about($party, $this->worker)));
+        $this->assertSame([['bridges.task_nobody_holds', $id]], $this->waitingFor($opens));
+
+        // Whoever is asking, it is the person named who has to hold it, and the one task list keeps its words.
+        foreach ([$opens, $this->giver] as $asking) {
+            $this->assertSame([WorkIsAbout::NOT_THIS_AREA], $this->as($asking, fn (): array => TaskBoard::keepsFrom($task->fresh(), $this->worker)));
+            $this->assertNotContains((int) $this->worker->id, $this->as($asking, fn (): array => WorkHolder::people((int) $this->entity->id, null, self::LOOK, $party)->modelKeys()));
+            $this->assertSame([true, false], [WorkIsAbout::to($this->worker)->isClosed($task), WorkIsAbout::to($opens)->isClosed($task)]);
+        }
+
+        // A record that asks for nothing more is for everybody who may see the kind.
+        $this->assertSame([], app(StrategyTasks::class)->open($this->party([]), self::LOOK, new TaskAsk('Look'), $this->giver, $this->worker)[1]);
+    }
+
+    #[Test]
+    public function work_that_waits_already_is_given_to_the_person_named_and_what_differs_is_said(): void
+    {
+        $party = $this->party([]);
+        $ask = fn (string $title, ?string $day, ?User $by, ?User $for = null): array => app(StrategyTasks::class)->open($party, self::LOOK, new TaskAsk($title, null, $day), $by, $for);
+        [$id] = $ask('Look', null, null);
+        $written = fn (): int => DB::table('audit_logs')->where('subject_id', $id)->where('action', 'legal.task.assigned')->count();
+        $row = fn (): array => array_values(Task::query()->withoutGlobalScopes()->findOrFail($id)->only(['assigned_to', 'title']));
+
+        // The nightly pass finds its own again, and has nothing to say about it.
+        $this->assertSame([$id, []], $ask('Look', null, null));
+        // Nobody held it: it is the worker's now, with the day that was asked for, and it is written down.
+        $this->assertSame([$id, []], $this->as($this->giver, fn (): array => $ask('Look', '2030-05-01', $this->giver, $this->worker)));
+        $this->assertSame([(int) $this->worker->id, 'Look'], $row());
+        $this->assertSame('2030-05-01', Task::query()->withoutGlobalScopes()->findOrFail($id)->target_on?->toDateString());
+        $this->assertSame(1, $written());
+
+        // Somebody has it, or it was asked for in other words or for another day: nothing moves, and that is said.
+        $other = $this->userWith([self::SEES], [(int) $this->company->id]);
+        foreach ([['Look', null, $other], ['Look again', null, $this->worker], ['Look', '2030-06-01', null]] as [$title, $day, $for]) {
+            $this->assertSame([$id, ['one_is_open_already']], $this->as($this->giver, fn (): array => $ask($title, $day, $this->giver, $for)));
+        }
+
+        $this->assertSame([[(int) $this->worker->id, 'Look'], 1], [$row(), $written()]);
+        $this->assertNotSame('strategy_bridges.problems.one_is_open_already', __('strategy_bridges.problems.one_is_open_already', [], 'ar'));
+
+        // Of a holder whose account was closed it is taken, because nobody is doing it.
+        $this->worker->forceFill(['is_active' => false])->save();
+        $this->assertSame([$id, []], $this->as($this->giver, fn (): array => $ask('Look', null, $this->giver, $other)));
+        $this->assertSame([(int) $other->id, 'Look'], $row());
+    }
+
+    #[Test]
+    public function work_whose_holder_can_no_longer_do_it_waits_with_whoever_gives_it(): void
+    {
+        [$id] = $this->open(for: $this->worker);
+        $right = DB::table('permissions')->where('key', self::SEES)->value('id');
+
+        foreach ([
+            'the right was taken' => [fn () => $this->worker->permissionOverrides()->updateExistingPivot($right, ['granted' => false]), fn () => $this->worker->permissionOverrides()->updateExistingPivot($right, ['granted' => true])],
+            'the company was taken' => [fn () => $this->worker->companies()->detach($this->company->id), fn () => $this->worker->companies()->attach($this->company->id)],
+            'the account was closed' => [fn () => $this->worker->forceFill(['is_active' => false])->save(), fn () => $this->worker->forceFill(['is_active' => true])->save()],
+        ] as $why => [$taken, $given]) {
+            $taken();
+            $waits = $this->waits($this->giver->fresh());
+            $this->assertSame([['bridges.task_nobody_holds', $id]], array_map(static fn (Waiting $one): array => [$one->kind, $one->recordId], $waits), $why);
+            $this->assertSame('strategy_bridges.work.left_behind', $waits[0]->title->key);
+            $given();
+            $this->assertSame([], $this->waitingFor($this->giver->fresh()), $why);
+        }
+    }
+
+    /** @param  list<string>  $needs */
+    private function party(array $needs): StrategyParty
+    {
+        return StrategyParty::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'name' => 'Harbour', 'found_by' => 'look', 'confidence' => ['level' => 'low', 'because' => []], 'needs' => $needs,
+        ]);
     }
 
     /** @return array{0: ?int, 1: list<string>} */

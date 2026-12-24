@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Feasibility;
 
+use App\Domain\Intelligence\ExactNumber;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 use JsonSerializable;
 
@@ -18,6 +18,11 @@ use JsonSerializable;
  */
 final class PlanLine implements JsonSerializable
 {
+    private const NAMES = [
+        'key', 'name', 'kind', 'currency', 'basis', 'source', 'amounts', 'amount', 'from', 'to', 'change_percent', 'change_every',
+        'cash_after_months', 'useful_life_months', 'sells',
+    ];
+
     /**
      * @param  array<int, ?string>  $amounts  Month to exact decimal, null where nobody knows it.
      */
@@ -33,6 +38,8 @@ final class PlanLine implements JsonSerializable
         public readonly int $cashAfterMonths,
         /** Over how many months an outlay wears out; null where nobody said. */
         public readonly ?int $usefulLifeMonths,
+        /** The key of the outlay that a residual value is the sale of; null where nobody named it. */
+        public readonly ?string $sells = null,
     ) {}
 
     /**
@@ -45,11 +52,13 @@ final class PlanLine implements JsonSerializable
      */
     public static function of(array $given, string $field = 'line'): self
     {
+        self::onlyNames($given, self::NAMES, $field);
         $key = trim((string) ($given['key'] ?? ''));
         $kind = (string) ($given['kind'] ?? '');
         $basis = (string) ($given['basis'] ?? '');
         $currency = strtoupper(trim((string) ($given['currency'] ?? '')));
         $life = $given['useful_life_months'] ?? null;
+        $sells = self::text($given['sells'] ?? null);
         $later = self::whole($given['cash_after_months'] ?? 0, "{$field}.cash_after_months", 0, 36);
 
         match (true) {
@@ -70,6 +79,9 @@ final class PlanLine implements JsonSerializable
             $life !== null && $kind !== LineKind::OUTLAY => throw new InvalidProjectPlan(
                 "{$field}.useful_life_months", 'Only an outlay wears out over months.', 'الإنفاق الاستثماري وحده يُوزَّع على أشهر.',
             ),
+            $sells !== null && $kind !== LineKind::RESIDUAL => throw new InvalidProjectPlan(
+                "{$field}.sells", 'Only a residual value is the sale of an outlay.', 'القيمة المتبقية وحدها هي بيع لإنفاق استثماري.',
+            ),
             default => null,
         };
 
@@ -79,7 +91,56 @@ final class PlanLine implements JsonSerializable
             self::text($given['name'] ?? null), self::text($given['source'] ?? null),
             $later,
             $life === null ? null : self::whole($life, "{$field}.useful_life_months", 1, 1200),
+            $sells,
         );
+    }
+
+    /**
+     * Refuse what was sent under a name nobody reads, before it is left out without a word.
+     *
+     * @param  array<int|string, mixed>  $given
+     * @param  list<string>  $names
+     */
+    public static function onlyNames(array $given, array $names, string $field = ''): void
+    {
+        foreach (array_keys($given) as $name) {
+            if (! in_array($name, $names, true)) {
+                throw new InvalidProjectPlan(
+                    ltrim("{$field}.{$name}", '.'), 'A plan has nothing by this name.', 'لا يوجد في الخطة شيء بهذا الاسم.',
+                );
+            }
+        }
+    }
+
+    /**
+     * The month in which an outlay is sold: the first that brings something for it, or the last there is
+     * where it brings nothing.
+     */
+    public function soldIn(): int
+    {
+        foreach ($this->amounts as $month => $amount) {
+            if ($amount === null || ! BigDecimal::of($amount)->isZero()) {
+                return $month;
+            }
+        }
+
+        return $this->lastMonth();
+    }
+
+    /**
+     * The months of a plan this line does not speak of, before its first amount and after its last. They
+     * count as nought. The day of the start is none of them.
+     *
+     * @return list<array{0: int, 1: int}> from and to
+     */
+    public function silentIn(int $months): array
+    {
+        $first = min(array_keys($this->amounts));
+
+        return array_values(array_filter(
+            [[1, min($first - 1, $months)], [max(1, $this->lastMonth() + 1), $months]],
+            static fn (array $span): bool => $span[0] <= $span[1],
+        ));
     }
 
     /** The first and the last month this line speaks of. */
@@ -91,16 +152,10 @@ final class PlanLine implements JsonSerializable
     /** An exact decimal from what was sent, which is never a float. */
     public static function number(mixed $value, string $field): BigDecimal
     {
-        if (is_string($value) || is_int($value)) {
-            try {
-                $number = BigDecimal::of(trim((string) $value));
+        $number = ExactNumber::of($value);
 
-                if ($number->abs()->isLessThan(Money::TOO_LARGE) && $number->getScale() <= 12) {
-                    return $number;
-                }
-            } catch (MathException) {
-                // Refused below in the same words as any other text that is no number.
-            }
+        if ($number !== null && $number->abs()->isLessThan(Money::TOO_LARGE) && $number->getScale() <= 12) {
+            return $number;
         }
 
         throw new InvalidProjectPlan($field, 'This is no number a plan can be worked out with.', 'هذا ليس رقماً يمكن احتساب الخطة به.');
@@ -127,6 +182,8 @@ final class PlanLine implements JsonSerializable
             // An object, or the months of a line that begins at nought would come back as a list.
             'amounts' => (object) $this->amounts,
             'cash_after_months' => $this->cashAfterMonths, 'useful_life_months' => $this->usefulLifeMonths,
+            // Only where it is said, so that a plan without it keeps its digest.
+            ...($this->sells === null ? [] : ['sells' => $this->sells]),
         ];
     }
 

@@ -6,10 +6,10 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | State | Rows |
 |---|---:|
-| planned | 362 |
-| partial | 9 |
-| implemented | 10 |
-| tested | 96 |
+| planned | 337 |
+| partial | 21 |
+| implemented | 9 |
+| tested | 110 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **477** |
@@ -131,7 +131,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | D06 | Hybrid predictive autopilot: scheduled and event-driven, leading indicators, priorities, no repetition, remediation, follow-up | planned |  |  |
 | D07 | Continuous living strategy for each company; material changes need approval | planned |  |  |
 | D08 | Intelligent group portfolio: independent strategies, authorized comparison, capital planning, collaboration | planned |  |  |
-| D09 | Smart research budget: free and optional paid sources, cost-aware routing, quotas and hard limits by company and engine | planned |  |  |
+| D09 | Smart research budget: free and optional paid sources, cost-aware routing, quotas and hard limits by company and engine | tested | app/Domain/Research/Limits/RunAllowance.php, app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php<br>Tests: `without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on`, `tokens_the_run_and_the_day_are_bounds_of_their_own`, `one_company_never_spends_the_budget_of_another` |  |
 | D10 | AI executive decision board: specialists challenge each other, alternatives, checked numbers and evidence, dissent, accountability | planned |  |  |
 | D11 | Interactive AI executive office: personal briefings, text and voice, follow-up of tasks, authorized alerts, decisions | planned |  |  |
 | D12 | Digital presence, brand intelligence and an autonomous research browser on a kept understanding of who we are; no posting, no account change, no contact, no purchase | planned |  |  |
@@ -168,16 +168,16 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S5.1 | One main entry "Strategic Intelligence Center" that opens the Global Strategic Control Tower | planned |  |  |
-| S5.2 | Seven groups inside with every page named in §5: overview, our business and brands, market intelligence, opportunities and strategy, autopilot, executive management, AI and administration | planned |  |  |
-| S5.3 | Other parts show scoped summaries with links; no page twice; legal work stays in V4; orders, products, invoices and payments open where they always did | planned |  |  |
-| S5.4 | One company selector on the existing scope, the connection where it matters, group mode only on purpose and with permission | planned |  |  |
-| S5.5 | Filters by activity, brand, product, category, market, country, date, basis and currency | planned |  |  |
-| S5.6 | One search over the center, within scope | planned |  |  |
-| S5.7 | Saved views and deep links; the scope is kept through pages, requests and conversations | planned |  |  |
-| S5.8 | Rights are asked again for deep links and late answers; answers of the scope before are dropped | planned |  |  |
-| S5.9 | Arabic from right to left and English, small and large screens, light, dark and system, reduced motion | planned |  |  |
-| S5.10 | Short plain explanations of method, readable charts with captions, tables that fit | planned |  |  |
+| S5.1 | One main entry "Strategic Intelligence Center" that opens the Global Strategic Control Tower | partial | backend/resources/js/lib/strategy/center.js, backend/resources/js/components/SideNav.vue<br>Tests: `what somebody may not open is not in their navigation, and without a page there is no way in` | The control tower itself, which the entry opens. Until it stands the entry opens the first page its reader may. |
+| S5.2 | Seven groups inside with every page named in §5: overview, our business and brands, market intelligence, opportunities and strategy, autopilot, executive management, AI and administration | partial | backend/resources/js/lib/strategy/sitemap.js, backend/resources/js/i18n/strategy/web.en.js<br>Tests: `every group has its name in both languages, and a page stands in the group and place the map gives it`, `the document of the navigation names every page of the map at the address it has` | The pages, which come with their pieces. Groups, places and addresses stand. |
+| S5.3 | Other parts show scoped summaries with links; no page twice; legal work stays in V4; orders, products, invoices and payments open where they always did | partial | backend/resources/js/lib/strategy/pages/, backend/resources/js/components/strategy/TowerCard.vue, backend/resources/js/components/strategy/LawCard.vue<br>Tests: `every page has its name in both languages, and the server knows it at the same address`, `a card of the tower that knows nothing is no good news, and leads only where its reader may go`, `the law is told as it stands, with what is known of its costs and never a total` | The summaries on the pages of the pieces. The parts they are drawn with stand. |
+| S5.4 | One company selector on the existing scope, the connection where it matters, group mode only on purpose and with permission | tested | backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/resources/js/components/strategy/ViewBar.vue, backend/resources/js/components/strategy/SeveralCompanies.vue<br>Tests: `somebody_chooses_between_their_own_companies_and_is_told_which_are_closed_to_them_and_which_are_off`, `somebody who may not compare is offered one company at a time`, `several companies are named, cost their permissions, and are never taken from what is chosen elsewhere` |  |
+| S5.5 | Filters by activity, brand, product, category, market, country, date, basis and currency | tested | backend/resources/js/lib/strategy/filters.js, backend/resources/js/components/strategy/ViewSheet.vue, backend/app/Domain/Strategy/Center/WhatToNarrowBy.php<br>Tests: `what a page is narrowed to is taken up by the button, together, and stands in its address`, `a_page_can_be_narrowed_to_what_the_approved_profile_names_and_this_reader_may_see` |  |
+| S5.6 | One search over the center, within scope | partial | backend/app/Domain/Strategy/Center/CenterSearch.php<br>Tests: `the_search_asks_every_part_about_the_company_in_view_and_groups_what_they_find` | Each piece tags what it can be searched for. The search and its rights stand. |
+| S5.7 | Saved views and deep links; the scope is kept through pages, requests and conversations | partial | backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/resources/js/components/strategy/SavedViews.vue, backend/app/Models/StrategySavedView.php<br>Tests: `a view is saved with its page and what it is narrowed to, and opened at its address`, `a_saved_view_is_its_owners_and_belongs_to_one_company`, `an address that names nobody is written out, so that it can be handed on` | Conversations, which come with the workspace of the strategic officer. |
+| S5.8 | Rights are asked again for deep links and late answers; answers of the scope before are dropped | tested | backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/routes/strategy/web.php<br>Tests: `an answer about the company that was left is dropped when it comes late`, `nothing of the first company stays while the second is still thinking`, `behind_the_door_the_named_company_is_in_scope_and_no_other_whatever_was_chosen` |  |
+| S5.9 | Arabic from right to left and English, small and large screens, light, dark and system, reduced motion | partial | backend/resources/js/components/strategy/, backend/resources/js/i18n/strategy/<br>Tests: `the same in Arabic, with the sentence of the server in its own words`, `every page has its name in both languages, and the server knows it at the same address` | The pages of the pieces, each to be looked at. The frame and every shared part were, in both languages, light and dark, at 1280 and 375 pixels. |
+| S5.10 | Short plain explanations of method, readable charts with captions, tables that fit | partial | backend/resources/js/components/strategy/ChartFigure.vue, backend/resources/js/components/strategy/ScatterPlot.vue, backend/resources/js/components/strategy/StepMatrix.vue, backend/resources/js/components/strategy/CompareTable.vue, backend/resources/js/components/strategy/ScoreCard.vue<br>Tests: `a point with one unknown value is in the list and not in the picture`, `a chart is one of the application`, `things side by side: one that is not known says so in its own cell`, `a score says its share, what stands in the way beside a high value, and leaves a missing part unknown` | The pages of the pieces that use them. |
 | S5.11 | The phone has its own internal navigation with the same functions; what stays on the web is listed with its reason | tested | mobile/lib/ui/screens/strategy/strategy_modules.dart, mobile/lib/ui/screens/strategy/strategy_page.dart, mobile/lib/ui/screens/strategy/strategy_links.dart, mobile/lib/ui/screens/center/center_nav.dart, mobile/lib/state/strategy_view.dart, docs/v5/NAVIGATION_AND_PARITY.md<br>Tests: `is one entry of the app, and where somebody starts who has nothing else`, `has the pages of the web, in its order, or says why one stays there`, `drops an answer that comes after another company was chosen`, `opens the record on the company it names`, `closes with a right that is taken away while it is read`, `the search looks in the company in view, and a hit opens its page` |  |
 
 ## §6: who we are
@@ -457,16 +457,16 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S23.1 | Budgets by company, watchlist, module, provider and authorized group: currency, month, run, pages, tokens, time, freshness, paid sources, priority | planned |  |  |
-| S23.2 | Free and own sources by default; paid access is off until approved | planned |  |  |
-| S23.3 | No subscription, signup, purchase or payment by itself; a missing key blocks neither internal monitoring nor public sources | planned |  |  |
-| S23.4 | The benchmark and the provider policy choose the model that fits by quality, cost, speed, context, privacy and task | planned |  |  |
-| S23.5 | Cost as reported and as estimated are told apart, with units, retries, cache hits, limits and what is left | planned |  |  |
-| S23.6 | Only public knowledge is shared; prompts, caches, vectors, usage and results stay with the company | planned |  |  |
-| S23.7 | Reserved before it is spent, safe in parallel, settled afterwards; when used up it pauses, goes down, queues or asks | planned |  |  |
-| S23.8 | No fall-back to another paid provider and no private data beyond the policy | planned |  |  |
-| S23.9 | Outages, unsupported sources, last refresh, breakdown, quota and expected use are shown | planned |  |  |
-| S23.10 | Crawling, one company or all research can be paused; internal analysis goes on | planned |  |  |
+| S23.1 | Budgets by company, watchlist, module, provider and authorized group: currency, month, run, pages, tokens, time, freshness, paid sources, priority | tested | app/Domain/Research/Limits/ResearchBudgets.php, app/Domain/Strategy/Spend/BudgetDesk.php, app/Domain/Strategy/Spend/CeilingDesk.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php, tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php<br>Tests: `a_budget_for_one_kind_of_work_or_one_watchlist_bounds_nothing_else`, `research_keeps_to_the_hours_of_the_company_and_to_the_last_day_that_was_approved`, `money_in_another_currency_is_kept_as_it_was_said_and_bounds_in_dollars_at_the_rate_of_the_day`, `what_one_company_spent_is_missing_for_the_others_under_the_same_ceiling` |  |
+| S23.2 | Free and own sources by default; paid access is off until approved | tested | app/Domain/Research/Limits/FreeLimits.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php<br>Tests: `without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on` |  |
+| S23.3 | No subscription, signup, purchase or payment by itself; a missing key blocks neither internal monitoring nor public sources | tested | app/Domain/Research/Limits/RunAllowance.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php<br>Tests: `without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on`, `while_research_is_paused_nobody_pays_for_it_and_work_over_own_records_goes_on` |  |
+| S23.4 | The benchmark and the provider policy choose the model that fits by quality, cost, speed, context, privacy and task | tested | app/Domain/Ai/Routing/ModelAdvice.php, app/Domain/Ai/Routing/Router.php, tests/Feature/Ai/ModelAdviceTest.php<br>Tests: `a_model_that_clearly_answers_better_is_proposed_and_put_first_by_a_person_alone`, `with_too_few_answers_it_says_that_it_cannot_propose`, `one_that_keeps_data_less_safe_or_is_behind_in_arabic_is_never_proposed`, `one_that_may_not_see_such_data_is_not_proposed` |  |
+| S23.5 | Cost as reported and as estimated are told apart, with units, retries, cache hits, limits and what is left | tested | app/Http/Support/ResearchSpendView.php, resources/js/pages/strategy/spend/BudgetPage.vue, tests/Feature/Strategy/Spend/BudgetPageTest.php<br>Tests: `what_the_provider_reported_and_what_is_our_estimate_are_told_apart`, `copies_that_were_there_already_repeated_tries_and_failures_are_counted` |  |
+| S23.6 | Only public knowledge is shared; prompts, caches, vectors, usage and results stay with the company | partial | app/Domain/Research/Limits/Consumption.php, tests/Feature/Strategy/Spend/BudgetIsAskedForTest.php<br>Tests: `nobody_reaches_a_budget_of_a_company_they_do_not_hold`, `one_company_never_spends_the_budget_of_another` | Budgets, use and cost stay with the company. Prompts, caches, vectors and results belong to the pieces fetch, know and cso. |
+| S23.7 | Reserved before it is spent, safe in parallel, settled afterwards; when used up it pauses, goes down, queues or asks | tested | app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php<br>Tests: `two_who_reach_for_the_last_cent_do_not_both_get_it`, `the_ledger_is_locked_before_it_is_added_up`, `a_search_that_was_paid_stays_paid_when_what_comes_after_it_fails`, `a_month_that_ends_while_a_run_goes_on_charges_each_month_with_its_own_calls`, `when_it_is_used_up_the_research_does_what_was_approved` |  |
+| S23.8 | No fall-back to another paid provider and no private data beyond the policy | tested | app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php<br>Tests: `a_provider_that_is_not_among_the_paid_sources_is_never_asked_instead` |  |
+| S23.9 | Outages, unsupported sources, last refresh, breakdown, quota and expected use are shown | partial | app/Http/Support/ResearchSpendView.php, tests/Feature/Strategy/Spend/BudgetPageTest.php<br>Tests: `what_the_month_comes_to_is_said_with_its_method_and_not_from_a_few_days`, `what_the_provider_reported_and_what_is_our_estimate_are_told_apart` | Outage of the model gateway, last use, breakdown, what is left and expected use are shown. The state of each search list and unsupported sources are kept by piece fetch and are not on this page yet. |
+| S23.10 | Crawling, one company or all research can be paused; internal analysis goes on | tested | app/Domain/Research/Limits/ResearchPauses.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php<br>Tests: `reading_can_stand_still_for_one_company_or_for_all_while_the_rest_goes_on` |  |
 
 ## §24 and §25: decisions
 
@@ -584,9 +584,9 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | S32.6 | docs/v5/COMPETITIVE_COMPARISON_AND_FORECASTING.md | planned |  |  |
 | S32.7 | docs/v5/OPPORTUNITY_AND_STRATEGY_CALCULATIONS.md | planned |  |  |
 | S32.8 | docs/v5/AUTOPILOT_DETECTOR_MATRIX.md | planned |  |  |
-| S32.9 | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md | planned |  |  |
+| S32.9 | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md | partial | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md | The first half stands. The half on the evaluation of answers is written by piece cso. |
 | S32.10 | docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md | planned |  |  |
-| S32.11 | docs/v5/NAVIGATION_AND_PARITY.md | implemented | docs/v5/NAVIGATION_AND_PARITY.md |  |
+| S32.11 | docs/v5/NAVIGATION_AND_PARITY.md | tested | docs/v5/NAVIGATION_AND_PARITY.md<br>Tests: `the document of the navigation names every page of the map at the address it has`, `has the pages of the web, in its order, or says why one stays there` |  |
 | S32.12 | docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md | planned |  |  |
 | S32.13 | docs/v5/FINAL_OWNER_REPORT_AR.md with everything §32 and the directive §40 name | planned |  |  |
 | S33.1 | The contract of §33 is held: one system, one added center, everything before it kept, honest limits | planned |  |  |
@@ -606,7 +606,7 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| A1.1 | The name stays Premier Dash; the center is one added part, مركز الذكاء الاستراتيجي | planned |  |  |
+| A1.1 | The name stays Premier Dash; the center is one added part, مركز الذكاء الاستراتيجي | tested | backend/resources/js/i18n/en.js, backend/resources/js/i18n/ar.js, backend/resources/js/components/SideNav.vue<br>Tests: `what somebody may not open is not in their navigation, and without a page there is no way in` |  |
 | A1.2 | The three centers with everything A1 names (S1.1 to S1.3) | planned |  |  |
 | A1.3 | Every engine named in A1 is used and not repeated (X31.1) | planned |  |  |
 | A2.1 | The eleven decisions as A2 words them (D01 to D11) | planned |  |  |
@@ -630,8 +630,8 @@ S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A it
 | A5.7 | War room and decision board with the agents that exist (S24) | planned |  |  |
 | A5.8 | Decision memory and accountability (S25) | planned |  |  |
 | A5.9 | Briefings and the morning meeting, in voice and text (S26) | planned |  |  |
-| A6.1 | One entry, the control tower, and ordered pages inside (S5) | planned |  |  |
-| A6.2 | Only permitted companies, filters, one search, links to detail, kept context, both languages, themes, web and phone, real charts with plain captions (S5) | planned |  |  |
+| A6.1 | One entry, the control tower, and ordered pages inside (S5) | partial | backend/resources/js/lib/strategy/center.js, backend/resources/js/lib/strategy/sitemap.js<br>Tests: `what somebody may not open is not in their navigation, and without a page there is no way in`, `the document of the navigation names every page of the map at the address it has` | The control tower and the pages of the pieces. |
+| A6.2 | Only permitted companies, filters, one search, links to detail, kept context, both languages, themes, web and phone, real charts with plain captions (S5) | partial | backend/resources/js/pages/strategy/StrategyCenter.vue, backend/resources/js/components/strategy/<br>Tests: `somebody_chooses_between_their_own_companies_and_is_told_which_are_closed_to_them_and_which_are_off`, `what a page is narrowed to is taken up by the button, together, and stands in its address`, `the_search_asks_every_part_about_the_company_in_view_and_groups_what_they_find`, `a view is saved with its page and what it is narrowed to, and opened at its address`, `a point with one unknown value is in the list and not in the picture` | The pages of the pieces. Companies, filters, search, address, saved views and the charts with their captions stand. |
 | A6.3 | Complete isolation as A6 names it (S28) | planned |  |  |
 | A6.4 | Everything of V2, V2.1, V3 and V4 kept, Odoo only read, nothing carried out outside by itself | planned |  |  |
 | A6.5 | Real software with tests of security, accuracy, isolation and speed, and an honest report in Arabic (S30, S32.13) | planned |  |  |

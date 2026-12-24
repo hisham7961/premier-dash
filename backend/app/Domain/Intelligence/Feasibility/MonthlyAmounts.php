@@ -26,6 +26,9 @@ final class MonthlyAmounts
     /** Nobody said over how many months the outlay wears out. */
     public const NO_LIFE = 'no_life';
 
+    /** Something is sold, and of several outlays nobody said which. */
+    public const NOT_SAID_WHICH = 'not_said_which';
+
     /**
      * @param  array<int, BigDecimal>  $known
      * @param  array<int, array<string, string>>  $unknown  Month to line to one of the reasons above.

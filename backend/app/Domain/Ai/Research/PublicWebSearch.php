@@ -57,6 +57,11 @@ final class PublicWebSearch implements FindsPages
         return $this->choice()?->model->name;
     }
 
+    public function finds(string $kind): bool
+    {
+        return true;
+    }
+
     public function whyNot(): ?string
     {
         if (! $this->desk->of($this->key())->is_on) {
@@ -135,10 +140,7 @@ final class PublicWebSearch implements FindsPages
 
     private function payer(): ?User
     {
-        $id = $this->desk->of($this->key())->payer_id;
-        $payer = $id === null ? null : User::query()->find($id);
-
-        return $payer?->is_active ? $payer : null;
+        return $this->desk->payerOf($this->key());
     }
 
     private function failed(string $why): SearchAnswer

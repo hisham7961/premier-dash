@@ -88,8 +88,8 @@ final class RobotsDesk
         $host->update(['robots' => $robots, 'robots_text' => $text, 'robots_read_at' => now()]);
         $this->keeper->note($host, null, ResearchVisit::ROBOTS, $robots === ResearchHost::ROBOTS_UNREADABLE ? [$no[0] ?? PageRead::FAILED, $no[1] ?? Why::NOT_UNDERSTOOD] : [PageRead::READ, null], $arrival);
 
-        if ($robots === ResearchHost::ROBOTS_UNREADABLE && ($no[0] ?? '') === PageRead::FAILED) {
-            $this->pace->wentWrong($host, $no[1], $arrival->wait());
+        if ($robots === ResearchHost::ROBOTS_UNREADABLE && $no !== null && Barrier::isASetback($arrival, $no)) {
+            $this->pace->wentWrong($host, (string) $no[1], $arrival->wait());
         }
 
         return $arrival->no !== null && $arrival->status === 0 ? $no : null;
