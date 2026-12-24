@@ -15,7 +15,7 @@ final readonly class SourceReading
      * @param  string  $state  one of the states of `LegalSourceText`, never `not_kept`
      * @param  list<string>  $flags  what the text tried to say to an assistant
      * @param  list<int>  $pictures  pages that are pictures, so that what stands on them is not among the words
-     * @param  string|null  $asBefore  the same document in the words an earlier reader would have kept of it,
+     * @param  list<string>  $asBefore  the same document in the words earlier readers would have kept of it,
      *                                 where they differ: what is on record from then is compared with these
      */
     private function __construct(
@@ -25,7 +25,7 @@ final readonly class SourceReading
         public bool $truncated = false,
         public ?int $pages = null,
         public array $pictures = [],
-        public ?string $asBefore = null,
+        public array $asBefore = [],
     ) {}
 
     /**
@@ -41,13 +41,11 @@ final readonly class SourceReading
             : new self(LegalSourceText::READ, $words, $flags, $truncated, $pages, $pictures);
     }
 
-    public function readBeforeAs(string $words): self
+    public function readBeforeAs(string ...$words): self
     {
-        $words = trim($words);
+        $others = array_values(array_unique(array_filter(array_map(trim(...), $words), fn (string $one): bool => $one !== '' && $one !== $this->words)));
 
-        return $words === '' || $words === $this->words
-            ? $this
-            : new self($this->state, $this->words, $this->flags, $this->truncated, $this->pages, $this->pictures, $words);
+        return $others === [] ? $this : new self($this->state, $this->words, $this->flags, $this->truncated, $this->pages, $this->pictures, $others);
     }
 
     public static function unread(string $state, ?int $pages = null): self

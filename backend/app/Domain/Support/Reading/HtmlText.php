@@ -13,7 +13,8 @@ use DOMText;
  * The words of a published page, without the page.
  *
  * It knows nothing of law: whoever reads a public page reads it here. What a reader of the page would
- * not see is not among its words, as far as its markup says so. A rule in a style sheet is not looked up.
+ * not see is not among its words, as far as its markup and the styles it carries itself say so. A style
+ * sheet it only names is not fetched.
  *
  * Menus, scripts and footers change every day and none of them is law, so a page compared as it was
  * served differs every time it is read. What is kept is the main part, one block to a line, which is
@@ -35,6 +36,9 @@ final class HtmlText
     /** Inline styles under which nothing is seen. */
     private const UNSEEN = '/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?\s*(?:;|!|$)|font-size\s*:\s*0(?:[a-z%]+)?\s*(?:;|!|$))/i';
 
+    /** The same said of a class, but for what is often faded in: the property, and that nothing is seen under it. */
+    private const HIDES = '/(?:^|;)\s*(?:(display)\s*:\s*none|(visibility)\s*:\s*hidden|(font-size)\s*:\s*0(?:[a-z%]+)?)\s*(?:;|!|$)/i';
+
     private const BLOCKS = [
         'p', 'div', 'section', 'article', 'main', 'li', 'ul', 'ol', 'tr', 'table', 'blockquote', 'pre',
         'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'dt', 'dd', 'br', 'hr',
@@ -43,6 +47,16 @@ final class HtmlText
     public static function of(string $html): string
     {
         return self::read($html, self::leftOut(...));
+    }
+
+    /**
+     * The words as this class gives them where the page's own styles are not looked at, as it once did.
+     *
+     * For the same reason as {@see self::asReadBefore()}.
+     */
+    public static function withoutItsStyles(string $html): string
+    {
+        return self::read($html, static fn (DOMElement $one): bool => self::leftOut($one, []));
     }
 
     /**
@@ -59,7 +73,7 @@ final class HtmlText
         ], true));
     }
 
-    /** @param  callable(DOMElement): bool  $leftOut */
+    /** @param  callable(DOMElement, array<string, string>): bool  $leftOut */
     private static function read(string $html, callable $leftOut): string
     {
         $page = new DOMDocument;
@@ -76,7 +90,8 @@ final class HtmlText
             return '';
         }
 
-        $words = self::wordsUnder(self::mainPartOf($page), $leftOut);
+        $hiding = self::classesThatHide($page);
+        $words = self::wordsUnder(self::mainPartOf($page), static fn (DOMElement $one): bool => $leftOut($one, $hiding));
         $lines = array_map(
             static fn (string $line): string => trim((string) preg_replace('/[^\S\n]+/u', ' ', $line)),
             explode("\n", $words),
@@ -98,7 +113,87 @@ final class HtmlText
         return $page->getElementsByTagName('body')->item(0) ?? $page->documentElement;
     }
 
-    private static function leftOut(DOMElement $one): bool
+    /**
+     * The classes the page's own styles hide, each with the property that does it.
+     *
+     * Only a rule about the class alone counts. Where another rule shows the class, or a script on the
+     * page names it, it is something a reader can open, like a tab or a folded answer, and stays among the
+     * words. So does what is hidden on paper or on a small screen alone.
+     *
+     * @return array<string, string>
+     */
+    private static function classesThatHide(DOMDocument $page): array
+    {
+        [$styles, $scripts] = ['', ''];
+
+        foreach ($page->getElementsByTagName('style') as $one) {
+            if (in_array(mb_strtolower(trim($one->getAttribute('media'))), ['', 'all', 'screen'], true) && mb_strtolower((string) $one->parentNode?->nodeName) !== 'noscript') {
+                $styles .= "\n".$one->textContent;
+            }
+        }
+
+        if (! str_contains($styles, '.')) {
+            return [];
+        }
+
+        foreach ($page->getElementsByTagName('script') as $one) {
+            $scripts .= "\n".$one->textContent;
+        }
+
+        $styles = (string) preg_replace('~/\*.*?\*/~s', ' ', $styles);
+        $always = (string) preg_replace('/@[^{};]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/', ' ', $styles);
+        $rules = static fn (string $in): array => preg_match_all('/([^{};]+)\{([^{}]*)\}/', $in, $found, PREG_SET_ORDER) ? $found : [];
+        $hiding = [];
+
+        foreach ($rules($always) as [, $selectors, $said]) {
+            if (preg_match(self::HIDES, $said, $by, PREG_UNMATCHED_AS_NULL) !== 1) {
+                continue;
+            }
+
+            foreach (explode(',', $selectors) as $selector) {
+                if (preg_match('/^\s*\.([\w-]+)\s*$/D', $selector, $class) === 1) {
+                    $hiding[$class[1]] = mb_strtolower($by[1] ?? $by[2] ?? $by[3] ?? '');
+                }
+            }
+        }
+
+        foreach ($rules($styles) as [, $selectors, $said]) {
+            foreach ($hiding as $class => $property) {
+                if (self::names($selectors, '.'.$class) && self::shows($said, $property)) {
+                    unset($hiding[$class]);
+                }
+            }
+        }
+
+        return array_filter($hiding, static fn (string $property, string|int $class): bool => ! self::names($scripts, (string) $class), ARRAY_FILTER_USE_BOTH);
+    }
+
+    private static function names(string $text, string $what): bool
+    {
+        return preg_match('/(?<![\w-])'.preg_quote($what, '/').'(?![\w-])/', $text) === 1;
+    }
+
+    /** Whether a style gives a property a value under which something is seen. */
+    private static function shows(string $said, string $property): bool
+    {
+        return preg_match('/(?:^|;)\s*'.$property.'\s*:/i', $said) === 1 && (preg_match(self::HIDES, $said, $by) !== 1 || mb_strtolower(end($by)) !== $property);
+    }
+
+    /** @param  array<string, string>  $hiding  the classes that are hidden, and by which property */
+    private static function isOfAHiddenClass(DOMElement $one, array $hiding): bool
+    {
+        foreach ($hiding === [] ? [] : (preg_split('/\s+/', $one->getAttribute('class')) ?: []) as $class) {
+            // What stands on the element itself counts for more.
+            if (isset($hiding[$class]) && ! self::shows($one->getAttribute('style'), $hiding[$class])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @param  array<string, string>  $hiding */
+    private static function leftOut(DOMElement $one, array $hiding): bool
     {
         $tag = mb_strtolower($one->tagName);
 
@@ -106,6 +201,7 @@ final class HtmlText
             // "until-found" is folded away and opens for whoever looks for it.
             || ($one->hasAttribute('hidden') && mb_strtolower(trim($one->getAttribute('hidden'))) !== 'until-found')
             || preg_match(self::UNSEEN, $one->getAttribute('style')) === 1
+            || self::isOfAHiddenClass($one, $hiding)
             // The name of a field, and not a label somebody set ordinary words in.
             || ($tag === 'label' && ($one->getAttribute('for') !== '' || self::holdsAControl($one)));
     }
