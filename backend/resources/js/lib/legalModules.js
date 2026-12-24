@@ -6,6 +6,8 @@
  * exists: an entry that opens nothing is a worse answer than no entry.
  */
 
+import { navigationOf, pageAt, wayInto } from './center.js';
+
 /** §3's groups, in the order the center draws them. A group with nothing to open is not drawn. */
 export const LEGAL_GROUPS = [
     'overview',
@@ -126,45 +128,25 @@ export const PAGES_WITHIN = {
  */
 export const NEEDS_NOTHING = ['overview', 'inbox', 'approvals', 'settings'];
 
-/**
- * The page an address belongs to: its own, or the list a record was opened from.
- *
- * Matched on whole segments, because `/legal/tax` is not a parent of `/legal/tax-position`.
- */
-export function legalModuleAt(path) {
-    const at = String(path ?? '').replace(/\/+$/, '');
-    const isIn = (address) => at === address || (address !== '/legal' && at.startsWith(`${address}/`));
+/** The centre as `lib/center.js` reads one. */
+export const LEGAL_CENTER = {
+    home: '/legal',
+    groups: LEGAL_GROUPS,
+    pages: LEGAL_MODULES,
+    within: PAGES_WITHIN,
+    title: 'legal.title',
+    groupName: (key) => `legal.groups.${key}`,
+    pageName: (key) => (key === 'yours' ? 'legal.portal.title' : `legal.modules.${key}`),
+    search: { name: 'legal-search', label: 'legal.search.label', hint: 'legal.search.hint' },
+};
 
-    return LEGAL_MODULES
-        .filter(({ to, also }) => isIn(to) || (also !== undefined && isIn(also)))
-        .sort((a, b) => b.to.length - a.to.length)[0] ?? null;
-}
+export const legalModuleAt = (path) => pageAt(LEGAL_CENTER, path);
 
-/**
- * What this reader can open, group by group, with the page they are on marked.
- *
- * @param {(address: string) => unknown} opens whether a page is one of theirs: `useOpenable`
- * @param {string} path
- * @param {string[]} resting the registers that are turned off for everything they can open, and are still read
- * @returns {Array<{key: string, to: string, current: boolean, pages: Array<{to: string, key: string, current: boolean, rests: boolean}>}>}
- */
-export function legalNavigation(opens, path, resting = []) {
-    const here = legalModuleAt(path);
-
-    return LEGAL_GROUPS
-        .map((key) => {
-            const pages = LEGAL_MODULES
-                .filter((module) => module.group === key && opens(module.to))
-                .map((module) => ({ to: module.to, key: module.key, current: module === here, rests: resting.includes(module.key) }));
-
-            return { key, to: pages[0]?.to ?? null, current: pages.some((page) => page.current), pages };
-        })
-        .filter((group) => group.pages.length > 0);
-}
+export const legalNavigation = (opens, path, resting = []) => navigationOf(LEGAL_CENTER, opens, path, resting);
 
 /**
  * Where the one entry of the main menu leads: the overview, or for somebody who may not open that the
  * first page of the center they may, as the tax settings are for whoever keeps those and nothing else
  * of it. Null for whoever may open none.
  */
-export const wayIntoTheCenter = (opens) => legalNavigation(opens, '/legal')[0]?.to ?? null;
+export const wayIntoTheCenter = (opens) => wayInto(LEGAL_CENTER, opens);

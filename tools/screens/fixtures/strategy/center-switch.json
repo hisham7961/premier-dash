@@ -1,0 +1,49 @@
+{
+  "data": {
+    "is_on": true,
+    "since": "2027-01-04T07:20:00+00:00",
+    "by": "Test Owner",
+    "reason": null,
+    "companies": [
+      {
+        "id": 7,
+        "name": "Rosalie Trading",
+        "name_ar": "روزالي للتجارة",
+        "is_on": true,
+        "since": "2027-01-04T07:25:00+00:00",
+        "by": "Test Owner",
+        "reason": "The first company of the trial",
+        "is_paused": false,
+        "paused_since": null,
+        "paused_by": null,
+        "pause_reason": null
+      },
+      {
+        "id": 8,
+        "name": "Gulf Harbour General Trading and Contracting",
+        "name_ar": "ميناء الخليج للتجارة العامة والمقاولات",
+        "is_on": false,
+        "since": null,
+        "by": null,
+        "reason": null,
+        "is_paused": false,
+        "paused_since": null,
+        "paused_by": null,
+        "pause_reason": null
+      },
+      {
+        "id": 9,
+        "name": "Quiet Studio",
+        "name_ar": "الاستوديو الهادئ",
+        "is_on": true,
+        "since": "2027-01-04T07:25:00+00:00",
+        "by": "Test Owner",
+        "reason": null,
+        "is_paused": true,
+        "paused_since": null,
+        "paused_by": null,
+        "pause_reason": null
+      }
+    ]
+  }
+}

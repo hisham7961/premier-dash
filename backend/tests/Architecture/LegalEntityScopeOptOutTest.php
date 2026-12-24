@@ -685,6 +685,8 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'Domain/Legal/Work/Inbox.php', 'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
             // For which of their companies the strategic center is on, by name. No figure is on that page.
             'Http/Controllers/Api/V1/Strategy/Center/SwitchController.php',
+            // The same names again, for the choice of a company above every page of that center.
+            'Http/Controllers/Api/V1/Strategy/Center/ViewController.php',
         ], $callers);
         self::assertStringContainsString(
             "'forms' => \$entities->runOverGranted(\$request->user(), self::formsHeld(...)),",

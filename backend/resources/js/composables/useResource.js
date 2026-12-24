@@ -96,7 +96,7 @@ export function useResource(loader, { immediate = false, ready = () => true, als
             if (cause?.name === 'AbortError' || mine.signal.aborted) return null;
             error.value = cause;
 
-            if (cause instanceof ApiError && cause.error === 'not_turned_on') {
+            if (cause instanceof ApiError && ['not_turned_on', 'strategy_is_off'].includes(cause.error)) {
                 // Somebody may open it, and the part of the center it is in is turned off.
                 state.value = 'off';
             } else if (cause instanceof ApiError && cause.isForbidden) {

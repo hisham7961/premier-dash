@@ -45,7 +45,7 @@ final class GenerateLocaleManifest extends Command
             return self::FAILURE;
         }
 
-        $webKeys = $this->keysIn((string) file_get_contents($source));
+        $webKeys = [...$this->keysIn((string) file_get_contents($source)), ...$this->keysOfTheStrategy()];
 
         /*
          * The handset's keys too, and the union of the two.
@@ -116,6 +116,25 @@ final class GenerateLocaleManifest extends Command
             .count(array_intersect($webKeys, $handsetKeys)).' shared.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * What each part of the strategic center says, in a file of its own that `strategy/en.js` joins
+     * under the name of the part.
+     *
+     * @return list<string>
+     */
+    private function keysOfTheStrategy(): array
+    {
+        $keys = [];
+
+        foreach (glob(resource_path('js/i18n/strategy/*.en.js')) ?: [] as $file) {
+            foreach ($this->keysIn((string) file_get_contents($file)) as $key) {
+                $keys[] = 'strategy.'.basename($file, '.en.js').'.'.$key;
+            }
+        }
+
+        return $keys;
     }
 
     /**

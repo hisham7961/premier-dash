@@ -1,0 +1,118 @@
+{
+  "data": {
+    "permissions": [
+      {
+        "key": "strategy.view",
+        "name": "View the strategic center",
+        "name_ar": "عرض مركز الذكاء الاستراتيجي",
+        "does": "Open the Strategic Intelligence Center for the companies this person holds whole: every book of the company, and not one of two. Figures, sources and drafts inside it ask for their own permissions.",
+        "does_ar": "فتح مركز الذكاء الاستراتيجي للشركات التي بين يدي هذا الشخص بكل دفاترها، لا بدفتر واحد من اثنين. وللأرقام والمصادر والمسودات داخله صلاحياتها.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.manage_profile",
+        "name": "Manage the company profile",
+        "name_ar": "إدارة ملف الشركة وعلاماتها",
+        "does": "Write down what the company is: activities, brands, offers, markets, goals and limits, and approve a version of it for the center to work from.",
+        "does_ar": "كتابة ما هي الشركة: أنشطتها وعلاماتها وما تعرضه وأسواقها وأهدافها وحدودها، واعتماد نسخة منه يعمل عليها المركز.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.manage_assets",
+        "name": "Manage digital assets",
+        "name_ar": "إدارة الأصول الرقمية",
+        "does": "The company's own websites, shops, social accounts and application pages, and what may be read there.",
+        "does_ar": "مواقع الشركة ومتاجرها وحساباتها الاجتماعية وصفحات تطبيقاتها، وما يجوز قراءته فيها.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.manage_watchlists",
+        "name": "Manage watchlists and ask for research",
+        "name_ar": "إدارة قوائم المتابعة وطلب البحث",
+        "does": "Choose what is followed on the public web and what is left out, and ask for research. It spends out of the budget for research.",
+        "does_ar": "اختيار ما يُتابع على الويب العام وما يُستثنى، وطلب البحث. ويُصرف ذلك من ميزانية البحث.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.view_sources",
+        "name": "View sources and research runs",
+        "name_ar": "عرض المصادر وعمليات البحث",
+        "does": "Which public pages were read, what was searched for, when, and what could not be read.",
+        "does_ar": "الصفحات العامة التي قُرئت، وما بُحث عنه ومتى، وما تعذّرت قراءته.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.view_finance",
+        "name": "View finance in the strategic center",
+        "name_ar": "عرض الأرقام المالية في المركز",
+        "does": "Figures out of the books inside the center: in papers, plans, findings and scores. Each figure also needs the permission it needs everywhere else.",
+        "does_ar": "الأرقام المأخوذة من الدفاتر داخل المركز: في الدراسات والخطط والملاحظات والدرجات. ولكل رقم أيضاً صلاحيته المطلوبة في غير هذا الموضع.",
+        "is_sensitive": true
+      },
+      {
+        "key": "strategy.use_ai",
+        "name": "Use the strategic assistant",
+        "name_ar": "استخدام المساعد الاستراتيجي",
+        "does": "Ask the strategic officer and have finished work put into words. Needs the permission to use the assistant as well.",
+        "does_ar": "سؤال المسؤول الاستراتيجي وصياغة ما اكتمل من عمل بالكلمات. ويحتاج أيضاً إلى صلاحية استخدام المساعد.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.evaluate_sources",
+        "name": "Confirm sources, parties and matches",
+        "name_ar": "تأكيد المصادر والأطراف والمطابقات",
+        "does": "Say that a public source, a competitor, a supplier or a matched product is really what it was taken for, or turn it down.",
+        "does_ar": "الحكم بأن مصدراً عاماً أو منافساً أو مورّداً أو منتجاً مطابقاً هو فعلاً ما ظُنّ، أو رفضه.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.prepare",
+        "name": "Prepare opportunities, plans and decisions",
+        "name_ar": "إعداد الفرص والخطط والقرارات",
+        "does": "Draft opportunities, plans, decisions and the tasks that follow from them. Nothing drafted counts until it is approved.",
+        "does_ar": "صياغة الفرص والخطط والقرارات وما يتبعها من مهام. ولا يُعتدّ بمسودة حتى تُعتمد.",
+        "is_sensitive": false
+      },
+      {
+        "key": "strategy.approve",
+        "name": "Approve strategy",
+        "name_ar": "اعتماد الاستراتيجية",
+        "does": "Approve a plan, a decision or the next stage of an opportunity, with its budget and its assumptions. Approving one carries nothing out.",
+        "does_ar": "اعتماد خطة أو قرار أو المرحلة التالية من فرصة، بميزانيتها وافتراضاتها. والاعتماد لا ينفّذ شيئاً.",
+        "is_sensitive": true
+      },
+      {
+        "key": "strategy.export",
+        "name": "Export from the strategic center",
+        "name_ar": "تصدير من المركز الاستراتيجي",
+        "does": "Take a paper, a plan, a comparison or a briefing out of here in a file. Needs the permission to export as well.",
+        "does_ar": "إخراج دراسة أو خطة أو مقارنة أو إحاطة في ملف. ويحتاج أيضاً إلى صلاحية التصدير.",
+        "is_sensitive": true
+      },
+      {
+        "key": "strategy.view_portfolio",
+        "name": "View several companies side by side",
+        "name_ar": "عرض عدة شركات جنباً إلى جنب",
+        "does": "The companies this person holds whole, beside one another. Needs the permission to combine companies as well.",
+        "does_ar": "الشركات التي بين يدي هذا الشخص بكل دفاترها، جنباً إلى جنب. ويحتاج أيضاً إلى صلاحية عرض الشركات مجتمعة.",
+        "is_sensitive": true
+      },
+      {
+        "key": "strategy.manage_research",
+        "name": "Manage research budgets and providers",
+        "name_ar": "إدارة ميزانيات البحث ومزوّديه",
+        "does": "How much research may cost, who provides it, and stopping it.",
+        "does_ar": "كم يجوز أن يكلّف البحث، ومن يقدّمه، وإيقافه.",
+        "is_sensitive": true
+      },
+      {
+        "key": "strategy.administer",
+        "name": "Administer the strategic center",
+        "name_ar": "إدارة المركز الاستراتيجي",
+        "does": "Turn the center on or off, for everybody and for each company, and set what the officer may do, what is guarded and how much each part of a score weighs.",
+        "does_ar": "تشغيل المركز أو إيقافه للجميع ولكل شركة، وتحديد ما يجوز للمسؤول الاستراتيجي، وما يُحرس، ووزن كل جزء من الدرجات.",
+        "is_sensitive": true
+      }
+    ]
+  }
+}

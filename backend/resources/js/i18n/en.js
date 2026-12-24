@@ -1,4 +1,7 @@
+import strategy from './strategy/en.js';
+
 export default {
+    strategy,
     search: {
         label: 'Search',
         placeholder: 'Search pages, orders, customers, legal records…',
@@ -189,11 +192,13 @@ export default {
         adminReconciliation: 'Source reconciliation',
         adminAccounts: 'Account categories',
         legal: 'Legal & Compliance Center',
+        strategy: 'Strategic Intelligence Center',
         waiting: { one: '1 waits for you', other: '{n} wait for you' },
         groupAnalytics: 'Overview',
         groupRecords: 'Records',
         groupPlanning: 'Planning',
         groupCompliance: 'Compliance',
+        groupStrategy: 'Strategy',
         groupTools: 'Tools',
     },
     legal: {
@@ -15136,6 +15141,10 @@ export default {
                     company: {
                         turned_on: 'Strategic center turned on for a company',
                         turned_off: 'Strategic center turned off for a company',
+                    },
+                    view: {
+                        saved: 'View of the strategic center saved',
+                        deleted: 'Saved view of the strategic center deleted',
                     },
                     party: {
                         decided: 'Outside party confirmed or turned down',

@@ -1,4 +1,7 @@
+import strategy from './strategy/ar.js';
+
 export default {
+    strategy,
     search: {
         label: 'بحث',
         placeholder: 'ابحث في الصفحات والطلبات والعملاء والسجلات القانونية…',
@@ -193,11 +196,13 @@ export default {
         adminReconciliation: 'مطابقة المصدر',
         adminAccounts: 'تصنيف الحسابات',
         legal: 'مركز الشؤون القانونية والامتثال',
+        strategy: 'مركز الذكاء الاستراتيجي',
         waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
         groupPlanning: 'التخطيط',
         groupCompliance: 'الامتثال',
+        groupStrategy: 'الاستراتيجية',
         groupTools: 'أدوات',
     },
     legal: {
@@ -15824,6 +15829,10 @@ export default {
                     company: {
                         turned_on: 'شُغّل المركز الاستراتيجي لشركة',
                         turned_off: 'أُوقف المركز الاستراتيجي عن شركة',
+                    },
+                    view: {
+                        saved: 'حُفظ عرض في المركز الاستراتيجي',
+                        deleted: 'حُذف عرض محفوظ في المركز الاستراتيجي',
                     },
                     party: {
                         decided: 'أُكّد طرف خارجي أو رُفض',
