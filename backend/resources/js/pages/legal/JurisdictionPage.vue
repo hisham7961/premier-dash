@@ -19,6 +19,7 @@ import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import PlaceWalks from '../../components/legal/search/PlaceWalks.vue';
 import PublishedRates from '../../components/legal/law/PublishedRates.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
@@ -209,6 +210,7 @@ function done(answer) {
       <template v-if="!auth.isFromOutside">
         <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
         <DraftsFromTexts v-if="place" :place="place" :may-keep="mayKeep" @changed="law.load()" />
+        <PlaceWalks v-if="place" :place="place" />
         <SourcesLookedFor v-if="place" :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
       </template>
 

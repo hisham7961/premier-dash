@@ -7,6 +7,7 @@ namespace App\Http\Requests\Strategy\Spend;
 use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Limits\Unit;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use App\Models\AiProvider;
 use App\Models\ResearchBudget;
 use App\Models\StrategyWatchlist;
@@ -28,7 +29,7 @@ final class AskForBudgetRequest extends FormRequest
             'module' => ['nullable', 'required_with:watchlist_id', 'string', Rule::in($this->filled('watchlist_id') ? [ResearchModule::WATCHLISTS] : ResearchModule::ALL)],
             'watchlist_id' => ['nullable', 'integer', 'prohibits:provider', Rule::in($lists)],
             'provider' => ['nullable', 'string', Rule::in($sources)],
-            'currency' => ['nullable', 'required_with:month_money', 'string', 'regex:/^[A-Z]{3}$/'],
+            'currency' => ['nullable', 'required_with:month_money', 'string', new CurrencyInUse],
             'month_money' => ['nullable', 'string', self::MONEY],
             'day_money' => ['nullable', 'string', self::MONEY],
             'run_money' => ['nullable', 'string', self::MONEY],

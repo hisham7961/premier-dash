@@ -7,6 +7,7 @@ namespace App\Domain\Legal;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Discovery\ObservedReading;
 use App\Domain\Legal\Fetch\FetchOutcome;
 use App\Domain\Legal\Monitoring\EvidenceRequests;
 use App\Domain\Legal\Monitoring\SourceChanges;
@@ -17,6 +18,7 @@ use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalObservedSource;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
@@ -174,7 +176,7 @@ final class SourceRegistry
             ? trim((string) $attributes['url'])
             : null;
 
-        $source = LegalSource::query()->create([
+        $row = [
             'country_code' => mb_strtoupper(trim((string) $attributes['country_code'])),
             'jurisdiction_id' => $attributes['jurisdiction_id'] ?? null,
             'authority_id' => $attributes['authority_id'] ?? null,
@@ -197,7 +199,18 @@ final class SourceRegistry
             'staleness_days' => $attributes['staleness_days'] ?? null,
             'review_state' => LegalSource::PROPOSED,
             'created_by' => $by->id,
-        ]);
+        ];
+
+        // Found by itself before somebody entered it: the same source, and now it is this person's proposal.
+        $found = $url === null ? null : LegalObservedSource::query()->where('address_digest', ObservedReading::digestOf($url))
+            ->whereHas('source', static fn ($source) => $source->where('review_state', LegalSource::OBSERVED))->first();
+
+        if ($found !== null) {
+            $found->source->forceFill($row)->save();
+            $found->forceFill(['taken_up_by' => $by->id, 'taken_up_at' => now()])->save();
+        }
+
+        $source = $found->source ?? LegalSource::query()->create($row);
 
         return [$source, []];
     }
@@ -279,6 +292,11 @@ final class SourceRegistry
 
         if ($source->review_state === $state) {
             return [null, ['already:'.$state]];
+        }
+
+        // Taken up first, with what it is; set aside where it is not wanted. Neither happens by a review.
+        if ($source->isObserved()) {
+            return [null, ['the_source_is_only_observed']];
         }
 
         $source->forceFill([
@@ -415,6 +433,11 @@ final class SourceRegistry
      */
     public function versionProblemsWith(LegalSource $source, array $attributes): array
     {
+        // What was found by itself is evidence of what is published there, and nobody has said yet what it is.
+        if ($source->isObserved()) {
+            return ['the_source_is_only_observed'];
+        }
+
         $problems = [];
 
         if (trim((string) ($attributes['version_label'] ?? '')) === '') {
@@ -952,8 +975,8 @@ final class SourceRegistry
         $inForce = $this->currentVersion($source);
         $copy = $this->texts->lastComparable($source, LegalSourceText::FETCHED);
 
-        [$version, $against] = $words === null ? [null, null] : $this->comparedWith($inForce, $copy);
-        $digest = $words === null ? null : SourceDigest::normalised($words);
+        $digest = $outcome->digest ?? ($words === null ? null : SourceDigest::normalised($words));
+        [$version, $against] = $digest === null ? [null, null] : $this->comparedWith($inForce, $copy);
         $recorded = $version->normalised_digest ?? $against?->normalised_digest;
         $changed = $recorded === null ? null : $recorded !== $digest;
 

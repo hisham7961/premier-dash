@@ -43,6 +43,7 @@ return [
     ],
 
     'problems' => [
+        'the_company_does_not_want_it' => 'This company’s own settings leave this place or subject out.',
         'paid_research_is_off' => 'Paid research is switched off. Whoever keeps the settings of the centre can switch it on.',
         'no_model_connected' => 'The assistant is not connected to any model.',
         'no_model_that_searches' => 'None of the models connected is recorded as one that searches the web.',

@@ -12,7 +12,7 @@ use Tests\TestCase;
 /**
  * The request goes to the address the guard judged, not to whatever the name resolves to next.
  *
- * `HostResolver`'s docblock states the principle for the Legal fetcher: *"A fetcher that resolves
+ * `HostNames`'s docblock states the principle for the Legal fetcher: *"A fetcher that resolves
  * a host to judge it and then hands the name to an HTTP client has judged one answer and fetched
  * another: a name whose DNS record changes between the two requests — a DNS rebind — passes the
  * check and reaches the address the check would have refused."* The Legal fetcher pins. The Odoo
@@ -24,7 +24,7 @@ use Tests\TestCase;
  *
  * ## How this is tested without a network
  *
- * `HostGuard` takes a resolver, for the reason `HostResolver`'s docblock gives for the Legal
+ * `HostGuard` takes a resolver, for the reason `HostNames`'s docblock gives for the Legal
  * fetcher's: **a test cannot resolve a host it invented**. Every name in this suite is a `.test`
  * name with no A record, so until now the address path could only be driven by putting a literal
  * address in the host position — which exercises the ranges, as `HostGuardIpRangeTest` does, and

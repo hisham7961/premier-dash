@@ -8,6 +8,7 @@ import ActForm from '../../components/legal/ActForm.vue';
 import ChangeRows from '../../components/legal/source/ChangeRows.vue';
 import Copies from '../../components/legal/source/Copies.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FoundSource from '../../components/legal/search/FoundSource.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import Looks from '../../components/legal/source/Looks.vue';
@@ -19,7 +20,7 @@ import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TextsOnRecord from '../../components/legal/source/TextsOnRecord.vue';
 import UiButton from '../../components/UiButton.vue';
-import { legal, legalChanges, legalSources as api } from '../../api/endpoints.js';
+import { lawSearch, legal, legalChanges, legalSources as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDateTime } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
@@ -43,11 +44,15 @@ const copies = useCompanyResource((signal) => api.copies(id.value, signal), () =
 const looks = auth.isFromOutside ? null : useCompanyResource((signal) => api.looks(id.value, signal), () => id.value);
 
 const source = computed(() => record.data.value?.data ?? null);
+/** What is known of one that was found and not entered. Until somebody takes it up it is the whole page. */
+const wasFound = computed(() => source.value?.found_by_itself === true && !auth.isFromOutside);
+const seen = useCompanyResource(async (signal) => (wasFound.value ? lawSearch.one(id.value, signal) : null), () => [id.value, wasFound.value].join());
+const isEvidence = computed(() => wasFound.value && ['observed', 'rejected'].includes(source.value.review_state));
 const meta = computed(() => record.data.value?.meta ?? {});
 const title = computed(() => (source.value ? inLocale(source.value, 'name', locale.value) : t('legal.source.source')));
 const found = computed(() => changes.data.value?.data ?? []);
 
-const reload = () => [record, changes, copies, looks].forEach((resource) => resource?.load());
+const reload = () => [record, changes, copies, looks, seen].forEach((resource) => resource?.load());
 
 /** A reading somebody asked for is over within a minute or two, and changes everything below it. */
 const isBeingRead = computed(() => source.value?.reading.is_under_way === true);
@@ -108,7 +113,8 @@ function corrected(answer) {
   <LegalPage :title="title">
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.source.notHere')" :body="t('legal.source.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
-      <LeadFigure :label="t('legal.source.reading')" :statement="said(source.worded.health, locale)">
+      <ResourceState v-if="isEvidence" :resource="seen" :rows="8"><FoundSource v-if="seen.data.value" :found="seen.data.value" :place="source.jurisdiction" @changed="reload" /></ResourceState>
+      <LeadFigure v-else :label="t('legal.source.reading')" :statement="said(source.worded.health, locale)">
         <FactList :facts="reads" />
         <template #answer>
           <p class="why">{{ said(source.health, locale) }}</p>
@@ -120,11 +126,11 @@ function corrected(answer) {
         <div class="framed"><ChangeRows :changes="found" of-one /></div>
       </OptionalSection>
 
-      <TextsOnRecord :source="source" :meta="meta" @changed="reload" />
+      <TextsOnRecord v-if="!isEvidence" :source="source" :meta="meta" @changed="reload" />
       <Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
-      <SourceCare :source="source" @changed="reload" />
+      <SourceCare v-if="!isEvidence" :source="source" @changed="reload" />
 
-      <PageSection :title="t('legal.source.about')">
+      <PageSection v-if="!isEvidence" :title="t('legal.source.about')">
         <template v-if="mayKeep" #actions>
           <UiButton size="sm" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton>
         </template>
@@ -137,6 +143,8 @@ function corrected(answer) {
           </p>
         </div>
       </PageSection>
+
+      <ResourceState v-if="wasFound && !isEvidence" :resource="seen" :rows="4"><FoundSource v-if="seen.data.value" :found="seen.data.value" @changed="reload" /></ResourceState>
 
       <PageSection v-if="looks" :title="t('legal.source.looks')"><Looks :looks="looks" /></PageSection>
 

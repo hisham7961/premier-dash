@@ -6,6 +6,7 @@ namespace App\Domain\Research\Search;
 
 use App\Domain\Research\Allowance;
 use App\Domain\Research\Limits\RunAllowance;
+use App\Domain\Research\NamesItsPayer;
 use App\Domain\Research\Rules\HostRules;
 use App\Domain\Research\Rules\KillSwitch;
 use App\Domain\Research\SearchAnswer;
@@ -76,7 +77,11 @@ final class Searches implements WebSearch
         $by = null;
 
         foreach ($this->paid as $way) {
-            $no = $way->whyNot();
+            if ($allowance instanceof NamesItsPayer && ! $allowance->reaches($way->key())) {
+                continue;
+            }
+
+            $no = $way->whyNot($allowance);
 
             if ($no === SearchWhy::TURNED_OFF) {
                 $why ??= $no;
@@ -133,14 +138,14 @@ final class Searches implements WebSearch
             // The way to the whole web says more about why there is no answer than a list that is empty.
             $last = $wide ?? $answers[array_key_last($answers)];
 
-            return new SearchAnswer($last->state, adapter: $last->adapter, reason: $last->reason, asked: $asked);
+            return new SearchAnswer($last->state, adapter: $last->adapter, reason: $last->reason, asked: $asked, by: $last->by);
         }
 
         $by = array_find($answered, static fn (SearchAnswer $one): bool => $one->hits !== []) ?? $answered[0];
         // Lists were looked through and the web was not. That is no "nothing there".
         $isPart = $wide !== null && $wide->state !== SearchAnswer::ANSWERED;
 
-        return new SearchAnswer(SearchAnswer::ANSWERED, $hits, $by->adapter, $wide?->cost, $wide?->currency, $isPart ? SearchWhy::ONLY_KNOWN_PLACES : null, $asked);
+        return new SearchAnswer(SearchAnswer::ANSWERED, $hits, $by->adapter, $wide?->cost, $wide?->currency, $isPart ? SearchWhy::ONLY_KNOWN_PLACES : null, $asked, $wide->said ?? [], $wide?->by);
     }
 
     /**

@@ -35,7 +35,6 @@ final class EncryptedInTransitTest extends TestCase
         'Domain/Ai/Control/GatewayProbe.php' => 'the assistant\'s own gateway, which AiGateway allows on a private network alone',
         'Domain/Ai/Gateway/AiChat.php' => 'the same gateway, asked of AiGateway before every call',
         'Domain/Ai/Gateway/AiTranscribe.php' => 'the same gateway, asked of AiGateway before every call',
-        'Domain/Legal/Fetch/SourceFetcher.php' => 'refuses by name: SourceFetcherTest::a_law_is_not_read_over_a_connection_anybody_can_rewrite',
         'Domain/Notifications/Push/FcmPushTransport.php' => 'one address written in the class',
         'Domain/Notifications/Push/GoogleServiceAccount.php' => 'one address written in the class',
         'Domain/Odoo/OdooClient.php' => 'HostGuard refuses by name: AuthorizedHostTest::an_authorised_host_is_still_refused_over_http',

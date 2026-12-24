@@ -23,6 +23,7 @@ use App\Models\StrategyPresenceAdvice as Advice;
 use App\Models\StrategyPresenceFinding as Finding;
 use App\Models\StrategyPresencePlace;
 use App\Models\StrategySocialPost;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
@@ -78,6 +79,8 @@ final readonly class Adviser
         foreach ($all as $one) {
             $digest = hash('sha256', implode("\n", [$one['kind'], $one['strategy_presence_place_id'] ?? '', $one['strategy_mention_id'] ?? '', $one['subject'] ?? '']));
             unset($one['subject']);
+            // What is said of a place is read by whoever may read that place.
+            $one['needs'] = array_values(array_unique([...$one['needs'], ...$places[$one['strategy_presence_place_id'] ?? 0]->needs ?? []]));
             $draft = array_intersect_key($one, ['draft' => 1, 'draft_language' => 1, 'draft_by' => 1]);
             $row = [...array_diff_key($one, $draft), 'worked_on' => $today, 'profile_version_id' => $who->versionId];
             $kept = Advice::query()->whateverItNeeds()->createOrFirst(['legal_entity_id' => $who->company->id, 'digest' => $digest], [...$row, ...$draft, 'state' => Advice::PROPOSED]);
@@ -86,7 +89,11 @@ final readonly class Adviser
                 $new++;
             } else {
                 $isBack = $kept->state === Advice::PAST || ($kept->state === Advice::DONE && $kept->decided_at?->isBefore(now()->subDays(self::SEEN_AGAIN_AFTER)) === true);
-                $kept->update([...$row, ...$isBack ? ['state' => Advice::PROPOSED] : [], ...$kept->draft_by === 'pattern' ? $draft : []]);
+                // Its reasons are those of today. The words somebody works from stay as they are, and so does the mark for the law on them.
+                $isTaken = $kept->state === Advice::TAKEN;
+                $stays = $isTaken || $kept->draft_by !== 'pattern' ? $kept->draft : null;
+                $row['asks_the_law'] = $row['asks_the_law'] || ($isTaken && $kept->asks_the_law) || ($stays !== null && SiteWords::claims($stays) !== []);
+                $kept->update([...$row, ...$isBack ? ['state' => Advice::PROPOSED] : [], ...$stays === null ? $draft : []]);
                 $new += $isBack ? 1 : 0;
             }
 
@@ -120,11 +127,11 @@ final readonly class Adviser
                 }
 
                 $offers = $found->pluck('offer_key')->filter()->unique()->values()->all();
+                $draft = in_array($kind, ['describe_pages', 'say_what_sets_apart'], true) ? $this->draftOf($kind, $who, $ours, $offers === [] ? array_slice(self::openTo($ours), 0, 1) : $offers, $place->language) : [];
                 $all[] = self::advice($kind, 'site', self::PRIORITY[$found->first()->severity], $effort, ['site' => $place->host, 'count' => $found->count()], [
                     'strategy_presence_place_id' => $place->id, 'finding_ids' => $found->modelKeys(), 'offer_keys' => $offers, 'asks_the_law' => $asksTheLaw,
                     'why' => $found->take(6)->pluck('said')->all(), 'confidence' => $found->sortByDesc(static fn (Finding $one): int => (int) array_search($one->confidence['level'], Confidence::ALL, true))->first()->confidence,
-                    'needs' => array_values(array_unique($found->flatMap(static fn (Finding $one): array => $one->needs)->all())),
-                    ...in_array($kind, ['describe_pages', 'say_what_sets_apart'], true) ? $this->draftOf($kind, $who, $ours, $offers === [] ? array_slice(array_keys($ours->offers), 0, 1) : $offers, $place->language) : [],
+                    ...$draft, 'needs' => array_values(array_unique([...$found->flatMap(static fn (Finding $one): array => $one->needs)->all(), ...$draft['needs'] ?? []])),
                 ]);
             }
         }
@@ -143,6 +150,8 @@ final readonly class Adviser
         $all = [];
         $channels = $places->whereIn('kind', StrategyPresencePlace::CHANNELS)->filter(static fn (StrategyPresencePlace $one): bool => ChannelState::whyUnread($one) === null);
         $posts = $this->channels->postsOf($channels->modelKeys());
+        $known = $this->channels->knownOf($channels->modelKeys());
+        $needs = array_values(array_unique($channels->flatMap(static fn (StrategyPresencePlace $one): array => $one->needs)->all()));
         $tone = array_find($who->positioning(), static fn (Statement $one): bool => $one->saysSomething() && $one->needs === [] && is_array($one->value) && is_string($one->value['text'] ?? null));
         $steps = $tone === null ? [] : [Said::of('strategy_presence.advice.in_the_tone', ['text' => mb_substr($tone->value['text'], 0, 200)])];
 
@@ -162,19 +171,22 @@ final readonly class Adviser
             }
         }
 
-        if ($posts->isNotEmpty()) {
-            $shown = $posts->filter(static fn (StrategySocialPost $one): bool => $one->published_on->toDateString() >= $today->subDays(self::SILENT_DAYS)->toDateString())->flatMap(static fn (StrategySocialPost $one): array => $one->offer_keys)->unique()->all();
-            $silent = array_slice(array_diff(array_keys(array_filter($ours->offers, static fn (array $one): bool => $one['needs'] === [])), $shown), 0, self::MOST_OFFERS);
+        if ($known->isNotEmpty()) {
+            // Of the days before the oldest post a channel shows nothing is known, so nothing is said of them.
+            $since = max($today->subDays(self::SILENT_DAYS)->toDateString(), $known->groupBy('strategy_presence_place_id')->map(static fn (Collection $its): string => $its->last()->published_on->toDateString())->max());
+            $days = (int) CarbonImmutable::parse($since)->diffInDays(CarbonImmutable::parse($today->toDateString()));
+            $shown = $known->filter(static fn (StrategySocialPost $one): bool => $one->published_on->toDateString() >= $since)->flatMap(static fn (StrategySocialPost $one): array => $one->offer_keys)->unique()->all();
+            $silent = array_slice(array_diff(self::openTo($ours), $shown), 0, self::MOST_OFFERS);
 
             if ($silent !== []) {
-                $all[] = self::advice('show_offers', 'content', 2, 'medium', ['count' => count($silent), 'days' => self::SILENT_DAYS, 'first' => self::called($ours->offers[$silent[0]])], [
-                    'offer_keys' => $silent, 'why' => array_map(static fn (string $one): array => Said::of('strategy_presence.advice.not_shown_lately', ['what' => self::called($ours->offers[$one])])->toKept(), $silent),
+                $all[] = self::advice('show_offers', 'content', 2, 'medium', ['count' => count($silent), 'days' => $days, 'first' => self::called($ours->offers[$silent[0]])], [
+                    'needs' => $needs, 'offer_keys' => $silent, 'why' => array_map(static fn (string $one): array => Said::of('strategy_presence.advice.not_shown_lately', ['what' => self::called($ours->offers[$one])])->toKept(), $silent),
                     ...$this->draftOf('show_offers', $who, $ours, [$silent[0]], null),
                 ], $steps);
             }
 
             foreach ($this->channels->topicsOnlyOfPeers($who) as $topic) {
-                $all[] = self::advice('cover_a_topic', 'content', 3, 'medium', ['topic' => Said::of('strategy_presence.topics.'.$topic)], ['subject' => $topic], $steps);
+                $all[] = self::advice('cover_a_topic', 'content', 3, 'medium', ['topic' => Said::of('strategy_presence.topics.'.$topic)], ['subject' => $topic, 'needs' => $needs], $steps);
             }
 
             $goal = array_find($who->goals(), static fn (Statement $one): bool => $one->saysSomething() && $one->needs === [] && is_array($one->value) && ($one->name('en') ?? $one->name('ar') ?? $one->value['text'] ?? null) !== null);
@@ -199,7 +211,7 @@ final readonly class Adviser
         foreach (StrategyFeedbackSum::query()->whateverItNeeds()->whereIn('strategy_presence_place_id', $places->keys())->orderByDesc('strategy_channel_import_id')->get()->groupBy('strategy_presence_place_id') as $same) {
             foreach ($same->where('strategy_channel_import_id', $same->first()->strategy_channel_import_id) as $sum) {
                 foreach ($sum->themes as $theme => $one) {
-                    $themes[$theme] = ['count' => ($themes[$theme]['count'] ?? 0) + $one['count'], 'bad' => ($themes[$theme]['bad'] ?? 0) + $one['bad'], 'sure' => $sum->confidence];
+                    $themes[$theme] = ['count' => ($themes[$theme]['count'] ?? 0) + $one['count'], 'bad' => ($themes[$theme]['bad'] ?? 0) + $one['bad'], 'sure' => $sum->confidence, 'needs' => array_values(array_unique([...$themes[$theme]['needs'] ?? [], ...$sum->needs]))];
                 }
             }
         }
@@ -211,10 +223,10 @@ final readonly class Adviser
 
             if ($one['bad'] >= 3) {
                 $all[] = self::advice('answer_a_concern', 'reputation', $theme === 'effect' || $theme === 'genuine' ? 1 : 2, 'small', $says, [
-                    'subject' => $theme, 'confidence' => $one['sure'], 'asks_the_law' => $theme === 'effect' || $theme === 'genuine', ...$this->draftOf('answer_a_concern', $who, $ours, [], null, $theme),
+                    'subject' => $theme, 'needs' => $one['needs'], 'confidence' => $one['sure'], 'asks_the_law' => $theme === 'effect' || $theme === 'genuine', ...$this->draftOf('answer_a_concern', $who, $ours, [], null, $theme),
                 ]);
             } elseif ($one['count'] >= 5 && in_array($theme, ['how_to_use', 'delivery', 'returns', 'availability'], true)) {
-                $all[] = self::advice('answer_questions_once', 'content', 2, 'small', $says, ['subject' => $theme, 'confidence' => $one['sure']]);
+                $all[] = self::advice('answer_questions_once', 'content', 2, 'small', $says, ['subject' => $theme, 'needs' => $one['needs'], 'confidence' => $one['sure']]);
             }
         }
 
@@ -270,7 +282,7 @@ final readonly class Adviser
             'what' => $offer === null ? null : self::called($offer), 'features' => implode($language === 'ar' ? '، ' : ', ', $features), 'who' => $company, 'theme' => $theme === null ? null : Said::of('strategy_presence.themes.'.$theme),
         ]))->in($language);
 
-        return ['draft' => $text, 'draft_language' => $language, 'draft_by' => 'pattern', ...SiteWords::claims($text) === [] ? [] : ['asks_the_law' => true]];
+        return ['draft' => $text, 'draft_language' => $language, 'draft_by' => 'pattern', ...$offer === null || $offer['needs'] === [] ? [] : ['needs' => $offer['needs']], ...SiteWords::claims($text) === [] ? [] : ['asks_the_law' => true]];
     }
 
     /**
@@ -295,6 +307,12 @@ final readonly class Adviser
 
         // Half as many again as the middle of all days, or it is told by nothing.
         return $best->isEmpty() || 2 * $best->first() < 3 * $all ? null : ['day' => (int) $best->keys()->first(), 'of' => $views->count()];
+    }
+
+    /** @return list<string> the articles of which everybody who may be here may read */
+    private static function openTo(OurSide $ours): array
+    {
+        return array_keys(array_filter($ours->offers, static fn (array $one): bool => $one['needs'] === []));
     }
 
     /** @param  array<string, mixed>  $offer @return array{en: string, ar: string} */

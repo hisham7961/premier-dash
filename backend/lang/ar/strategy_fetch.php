@@ -38,6 +38,8 @@ return [
         'site_reserves_its_text' => 'يحتفظ الموقع بحقوق نصه ولا يسمح بتحليله آليًا.',
         'too_large' => 'الصفحة أكبر من الحد المسموح.',
         'offered_as_a_download' => 'العنوان يقدّم ملفًا للتنزيل وليس صفحة.',
+        'paper_holds_pictures_of_text' => 'المستند صور لصفحات مكتوبة، ولا يمكن أخذ كلماته منه.',
+        'paper_could_not_be_read' => 'تعذر فتح المستند أو قراءته.',
         'kind_of_file_not_read' => 'لا تُقرأ الملفات من هذا النوع.',
         'not_the_kind_it_says' => 'الملف من نوع غير الذي يعلنه الموقع.',
         'login' => 'الصفحة متاحة لمن يسجّل الدخول فقط.',
@@ -156,6 +158,7 @@ return [
         'page_shows_another_price' => 'تعرض الصفحة للزائر سعرًا آخر',
         'far_from_the_last_reading' => 'بعيد جدًا عن السعر في القراءة السابقة',
         'page_says_two_things' => 'تذكر الصفحة قيمتين مختلفتين',
+        'page_leaves_the_tax_out' => 'تذكره الصفحة دون ضريبة',
     ],
 
     // How a site stands with us.
@@ -229,6 +232,7 @@ return [
     // What a fact was read from.
     'methods' => [
         'json_ld' => 'بيانات منظمة',
+        'series' => 'سلسلة من واجهة رسمية',
         'microdata' => 'وسوم داخل النص',
         'open_graph' => 'رأس الصفحة',
         'feed' => 'خلاصة',

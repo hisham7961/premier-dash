@@ -47,6 +47,7 @@ otherwise is said where it differs.
 |  | Objectives | `/strategy/objectives` | What is to be reached, and how far it is |
 |  | Initiatives | `/strategy/initiatives` | The work that leads there |
 |  | Analyses | `/strategy/analyses` | The analyses a plan rests on |
+|  | Uses of capital | `/strategy/capital-options` | What the company would use money for, what it takes and what became of it |
 | Business Autopilot | Guardians | `/strategy/guardians` | What is watched, and by which rule |
 |  | Incidents | `/strategy/incidents` | What was found, and what was done about it |
 |  | Forecasts | `/strategy/forecasts` | What is expected, within which bounds |

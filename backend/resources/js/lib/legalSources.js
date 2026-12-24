@@ -9,6 +9,8 @@ import { inOneLine, said } from './legalDuty.js';
 export const HEALTH_TONES = {
     current: 'positive', overdue: 'warning', out_of_reach: 'warning', withdrawn: 'danger', never_read: 'neutral', not_watched: 'neutral',
 };
+/** What was found by itself, and what became of it. */
+export const SEEN_TONES = { observed: 'info', taken_up: 'positive', set_aside: 'neutral' };
 export const CHANGE_TONES = { open: 'warning', accepted: 'positive', refused: 'neutral' };
 export const TEXT_TONES = { draft: 'info', pending_review: 'info', accepted: 'positive', rejected: 'danger', superseded: 'neutral', withdrawn: 'neutral' };
 
@@ -108,6 +110,11 @@ export const sourceFields = (worded, places, authorities, { t, locale }) => [
     { key: 'text_is_permitted', type: 'yes_no', label: t('legal.source.mayCopy'), hint: t('legal.source.mayCopyHint') },
     { key: 'terms_note', type: 'long', label: t('legal.source.terms') },
 ];
+
+/** The same form for a page that was found by itself: its address and its place are known already. */
+export const takeUpFields = (worded, place, authorities, { t, locale }) => sourceFields(worded, [place], authorities, { t, locale })
+    .filter(({ key }) => !['url', 'jurisdiction_id'].includes(key))
+    .map((field) => (field.key === 'authority_id' ? { ...field, options: authoritiesFor(place, authorities, locale) } : field));
 
 /** What that form sends: a place brings its country with it. */
 export function sourceBody(body, places) {

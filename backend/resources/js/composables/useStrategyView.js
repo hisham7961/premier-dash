@@ -92,7 +92,8 @@ export function useStrategyApi(of = null) {
         post: sends('post'),
         put: sends('put'),
         patch: sends('patch'),
-        delete: (path) => api.delete(...to(path)),
+        /** With what was said about it, which goes in the request and not into an address that is logged. */
+        delete: (path, body) => { const [address, options] = to(path); return api.delete(address, { ...options, ...(body ? { body } : {}) }); },
         /** A file: `useDownload().download(() => center.raw('/papers/3/file'), name)`. */
         raw: (path, params = {}) => { const [address, options] = to(path); return api.raw(address, { params: { ...params, ...options.params } }); },
     };

@@ -1,0 +1,332 @@
+{
+ "data": [
+  {
+   "id": 6,
+   "company_id": 7,
+   "title": "آلة تغليف جديدة",
+   "language": "ar",
+   "act": "go_on",
+   "subject": "equipment",
+   "country": "KW",
+   "activity": null,
+   "state": "draft",
+   "version": 1,
+   "begins_in": null,
+   "need": {
+    "state": "unavailable",
+    "value": null,
+    "reason": "nobody_recorded_it",
+    "detail": "Nobody has said how much this takes.",
+    "detail_ar": "لم يذكر أحد كم يحتاج هذا."
+   },
+   "need_at_worst": null,
+   "rests_on": [],
+   "has_plan": false,
+   "figures": null,
+   "activity_named": null
+  },
+  {
+   "id": 2,
+   "company_id": 7,
+   "title": "Open in Oman through a distributor",
+   "language": "en",
+   "act": "start",
+   "subject": "market",
+   "country": "OM",
+   "activity": null,
+   "state": "asked",
+   "version": 2,
+   "begins_in": "2026-11",
+   "need": {
+    "state": "estimated",
+    "value": "9000.000",
+    "currency": "KWD",
+    "decimals": 3,
+    "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+    "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+   },
+   "need_at_worst": {
+    "state": "estimated",
+    "value": "14000.000",
+    "currency": "KWD",
+    "decimals": 3,
+    "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+    "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+   },
+   "rests_on": {
+    "assumed": 1
+   },
+   "has_plan": false,
+   "figures": null,
+   "activity_named": null
+  },
+  {
+   "id": 1,
+   "company_id": 7,
+   "title": "متجر ثانٍ في السالمية",
+   "language": "ar",
+   "act": "grow",
+   "subject": "place",
+   "country": "KW",
+   "activity": "retail",
+   "state": "asked",
+   "version": 2,
+   "begins_in": "2026-09",
+   "need": {
+    "state": "estimated",
+    "value": "19800.000",
+    "currency": "KWD",
+    "decimals": 3,
+    "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+    "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+    "meta": {
+     "number": 0,
+     "month": null
+    }
+   },
+   "need_at_worst": {
+    "state": "estimated",
+    "value": "25550.000",
+    "currency": "KWD",
+    "decimals": 3,
+    "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+    "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+    "meta": {
+     "number": 3,
+     "month": "2026-11-01"
+    }
+   },
+   "rests_on": {
+    "quoted": 1,
+    "observed": 1,
+    "assumed": 1
+   },
+   "has_plan": true,
+   "figures": {
+    "best": {
+     "outlay": {
+      "state": "estimated",
+      "value": "18500.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "net_cash": {
+      "state": "estimated",
+      "value": "53455.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "profit": {
+      "state": "estimated",
+      "value": "64555.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "payback": {
+      "state": "estimated",
+      "value": "6.22",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "number": 7,
+       "month": "2027-03-01",
+       "first_back_in": 7
+      }
+     },
+     "return_on_investment": {
+      "state": "estimated",
+      "value": "288.95",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "npv": {
+      "state": "estimated",
+      "value": "47482.702",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "discount_rate": {
+        "percent": "9",
+        "source": "Bank offer of June",
+        "on": "2026-06-20"
+       }
+      }
+     },
+     "irr": {
+      "state": "estimated",
+      "value": "463.68",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "sign_changes": 1,
+       "precision": "0.01",
+       "rates": [
+        "463.68"
+       ]
+      }
+     }
+    },
+    "base": {
+     "outlay": {
+      "state": "estimated",
+      "value": "18500.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "net_cash": {
+      "state": "estimated",
+      "value": "40000.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "profit": {
+      "state": "estimated",
+      "value": "51100.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "payback": {
+      "state": "estimated",
+      "value": "7.62",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "number": 8,
+       "month": "2027-04-01",
+       "first_back_in": 8
+      }
+     },
+     "return_on_investment": {
+      "state": "estimated",
+      "value": "216.22",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "npv": {
+      "state": "estimated",
+      "value": "35124.654",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "discount_rate": {
+        "percent": "9",
+        "source": "Bank offer of June",
+        "on": "2026-06-20"
+       }
+      }
+     },
+     "irr": {
+      "state": "estimated",
+      "value": "298.10",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "sign_changes": 1,
+       "precision": "0.01",
+       "rates": [
+        "298.10"
+       ]
+      }
+     }
+    },
+    "worst": {
+     "outlay": {
+      "state": "estimated",
+      "value": "20350.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "net_cash": {
+      "state": "estimated",
+      "value": "9875.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "profit": {
+      "state": "estimated",
+      "value": "22085.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "payback": {
+      "state": "estimated",
+      "value": "18.72",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "number": 19,
+       "month": "2028-03-01",
+       "first_back_in": 19
+      }
+     },
+     "return_on_investment": {
+      "state": "estimated",
+      "value": "48.53",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+     },
+     "npv": {
+      "state": "estimated",
+      "value": "6489.808",
+      "currency": "KWD",
+      "decimals": 3,
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "discount_rate": {
+        "percent": "9",
+        "source": "Bank offer of June",
+        "on": "2026-06-20"
+       }
+      }
+     },
+     "irr": {
+      "state": "estimated",
+      "value": "33.41",
+      "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+      "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+      "meta": {
+       "sign_changes": 1,
+       "precision": "0.01",
+       "rates": [
+        "33.41"
+       ]
+      }
+     }
+    }
+   },
+   "activity_named": {
+    "name": "Retail",
+    "name_ar": "البيع بالتجزئة"
+   }
+  }
+ ],
+ "meta": {
+  "total": 3,
+  "current_page": 1,
+  "per_page": 25,
+  "last_page": 1
+ }
+}

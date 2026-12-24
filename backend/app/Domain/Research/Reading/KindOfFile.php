@@ -26,6 +26,9 @@ final readonly class KindOfFile
 
     public const TEXT = 'text';
 
+    /** A paper, read only where it was asked for as one. */
+    public const PDF = 'pdf';
+
     private const BINARY = ['%PDF', "PK\x03\x04", "PK\x05\x06", "\x4DZ", "\x7fELF", "\x89PNG", 'GIF8', "\xFF\xD8\xFF", 'Rar!', "7z\xBC\xAF",
         'RIFF', "\xD0\xCF\x11\xE0", 'BZh', "\xFD7zXZ", "\xCA\xFE\xBA\xBE", "\x00asm", 'OggS', 'ID3'];
 
@@ -36,8 +39,13 @@ final readonly class KindOfFile
     /** @param  array{string, string}|null  $no  state and reason where it is not read */
     private function __construct(public ?string $kind, public string $body, public ?array $no) {}
 
-    public static function of(string $body, string $contentType, string $disposition, int $ceiling): self
+    public static function of(string $body, string $contentType, string $disposition, int $ceiling, bool $readsPapers = false): self
     {
+        // Offered as a download or called anything: what counts is that it is one and was asked for as one.
+        if ($readsPapers && str_starts_with($body, '%PDF-')) {
+            return new self(self::PDF, $body, null);
+        }
+
         $said = strtolower(trim(explode(';', $contentType)[0]));
         $isText = preg_match(self::TEXTUAL, $said) === 1;
 

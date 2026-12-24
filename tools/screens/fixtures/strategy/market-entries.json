@@ -1,0 +1,193 @@
+{
+    "data": [
+        {
+            "id": 2,
+            "name": "Selling online first",
+            "state": {
+                "value": "draft",
+                "label": {
+                    "key": "strategy_markets.entry_states.draft",
+                    "text": "Draft",
+                    "text_ar": "مسودة"
+                }
+            },
+            "market": {
+                "id": 4,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "United Arab Emirates",
+                "name_ar": "الإمارات العربية المتحدة",
+                "country": "AE"
+            },
+            "version": 1,
+            "currency": "AED",
+            "months": 6,
+            "starts_on": "2027-02-01",
+            "told": {
+                "lowest_cash": {
+                    "meta": {
+                        "month": null,
+                        "number": 0
+                    },
+                    "basis": "Worked out from the lines of the plan (assumed: 1).",
+                    "state": "estimated",
+                    "value": "-20000.00",
+                    "basis_ar": "محسوب من بنود الخطة (مفترض: 1).",
+                    "currency": "AED",
+                    "decimals": 2
+                },
+                "net_cash": {
+                    "basis": "Worked out from the lines of the plan (assumed: 1).",
+                    "state": "estimated",
+                    "value": "-20000.00",
+                    "basis_ar": "محسوب من بنود الخطة (مفترض: 1).",
+                    "currency": "AED",
+                    "decimals": 2
+                },
+                "break_even_month": {
+                    "meta": {
+                        "why": "no_sales"
+                    },
+                    "state": "unavailable",
+                    "value": null,
+                    "detail": "The plan has no sales.",
+                    "reason": "data_not_available",
+                    "detail_ar": "لا توجد مبيعات في الخطة."
+                },
+                "payback_months": {
+                    "meta": {
+                        "why": "never_within_the_plan",
+                        "short_by": "20000.00",
+                        "first_back_in": null
+                    },
+                    "state": "unavailable",
+                    "value": null,
+                    "detail": "The money does not come back within the months of this plan.",
+                    "reason": "data_not_available",
+                    "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة."
+                },
+                "npv": {
+                    "meta": {
+                        "why": "no_rate_given"
+                    },
+                    "state": "unavailable",
+                    "value": null,
+                    "detail": "Nobody gave a rate to discount with, so there is no value of today. No usual rate is taken in its place.",
+                    "reason": "nobody_recorded_it",
+                    "detail_ar": "لم يحدد أحد معدل خصم، فلا توجد قيمة حالية. ولا يُستخدم معدل معتاد بدلاً عنه."
+                }
+            },
+            "asks_open": 10,
+            "started_by": "Dana Example",
+            "changed_at": "2026-12-20T08:00:00+00:00",
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 1,
+            "name": "A first shop in Muscat",
+            "state": {
+                "value": "draft",
+                "label": {
+                    "key": "strategy_markets.entry_states.draft",
+                    "text": "Draft",
+                    "text_ar": "مسودة"
+                }
+            },
+            "market": {
+                "id": 3,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "country": "OM"
+            },
+            "version": 2,
+            "currency": "OMR",
+            "months": 24,
+            "starts_on": "2027-03-01",
+            "told": {
+                "lowest_cash": {
+                    "meta": {
+                        "month": "2027-03-01",
+                        "number": 1
+                    },
+                    "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                    "state": "estimated",
+                    "value": "-14350.000",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                    "currency": "OMR",
+                    "decimals": 3
+                },
+                "net_cash": {
+                    "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                    "state": "estimated",
+                    "value": "3590.000",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                    "currency": "OMR",
+                    "decimals": 3
+                },
+                "break_even_month": {
+                    "meta": {
+                        "month": "2027-04-01",
+                        "number": 2
+                    },
+                    "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                    "state": "estimated",
+                    "value": 2,
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                },
+                "payback_months": {
+                    "meta": {
+                        "month": "2028-10-01",
+                        "number": 20,
+                        "first_back_in": 20
+                    },
+                    "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                    "state": "estimated",
+                    "value": "19.40",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3)."
+                },
+                "npv": {
+                    "meta": {
+                        "discount_rate": {
+                            "on": "2026-12-01",
+                            "source": "What the bank asks of us",
+                            "percent": "9"
+                        }
+                    },
+                    "basis": "Worked out from the lines of the plan (verified: 1, quoted: 2, observed in public: 1, assumed: 3).",
+                    "state": "estimated",
+                    "value": "2019.148",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، بعرض سعر: 2، مرصود علناً: 1، مفترض: 3).",
+                    "currency": "OMR",
+                    "decimals": 3
+                }
+            },
+            "asks_open": 3,
+            "started_by": "Dana Example",
+            "changed_at": "2026-12-20T08:00:00+00:00",
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        }
+    ],
+    "meta": {
+        "total": 2,
+        "page": 1,
+        "pages": 1
+    }
+}

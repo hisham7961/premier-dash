@@ -46,7 +46,7 @@ final readonly class SourceCoverage
      */
     public function report(?array $only = null): array
     {
-        $sources = LegalSource::query()->where('review_state', '!=', LegalSource::REJECTED)->get();
+        $sources = LegalSource::query()->whereNotIn('review_state', [LegalSource::OBSERVED, LegalSource::REJECTED])->get();
         $inForce = LegalSourceVersion::query()
             ->where('status', LegalSourceVersion::ACCEPTED)
             ->whereIn('legal_source_id', $sources->modelKeys())

@@ -1,0 +1,483 @@
+{
+    "data": [
+        {
+            "id": 4,
+            "kind": {
+                "value": "complaint",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.complaint",
+                    "text": "Complaint of buyers",
+                    "text_ar": "شكوى المشترين"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.gap_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "subject": "Olive soap",
+            "subject_ar": null,
+            "language": null,
+            "market": {
+                "id": 1,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Kuwait",
+                "name_ar": "الكويت",
+                "country": "KW"
+            },
+            "offer": {
+                "key": "offer:soap",
+                "name": "Olive soap"
+            },
+            "asked": [
+                {
+                    "key": "strategy_markets.gaps.people_complain",
+                    "text": "Buyers in Kuwait complain of it. Entries: 1, sources: 1.",
+                    "text_ar": "يشكو منه المشترون في الكويت. عدد مرات التسجيل: 1، وعدد المصادر: 1."
+                }
+            ],
+            "offered": [
+                {
+                    "key": "strategy_markets.gaps.so_many_offer",
+                    "text": "Competitors counted there: 14.",
+                    "text_ar": "عدد المنافسين المرصودين هناك: 14."
+                }
+            ],
+            "could": [
+                {
+                    "key": "strategy_markets.gaps.we_have",
+                    "text": "We offer Olive soap.",
+                    "text_ar": "نقدم صابون الزيتون."
+                }
+            ],
+            "against": [
+                {
+                    "key": "strategy_markets.gaps.one_source",
+                    "text": "It rests on one source.",
+                    "text_ar": "يستند إلى مصدر واحد."
+                },
+                {
+                    "key": "strategy_markets.gaps.not_proven_to_pay",
+                    "text": "That people ask for it does not say that they would pay for it.",
+                    "text_ar": "كونه مطلوباً لا يعني أن الناس سيدفعون مقابله."
+                }
+            ],
+            "note": null,
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_markets.gaps.sources",
+                        "text": "Sources: 1.",
+                        "text_ar": "عدد المصادر: 1."
+                    }
+                ]
+            },
+            "found_by": {
+                "value": "facts",
+                "label": {
+                    "key": "strategy_markets.found_by.facts",
+                    "text": "What was written down of the markets",
+                    "text_ar": "ما سُجل عن الأسواق"
+                }
+            },
+            "first_seen_on": "2026-12-10",
+            "last_seen_on": "2026-12-10",
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 3,
+            "kind": {
+                "value": "complaint",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.complaint",
+                    "text": "Complaint of buyers",
+                    "text_ar": "شكوى المشترين"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.gap_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "subject": "Rose cream 50 ml",
+            "subject_ar": null,
+            "language": null,
+            "market": {
+                "id": 3,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "country": "OM"
+            },
+            "offer": {
+                "key": "offer:cream",
+                "name": "Rose cream"
+            },
+            "asked": [
+                {
+                    "key": "strategy_markets.gaps.people_complain",
+                    "text": "Buyers in Oman complain of it. Entries: 1, sources: 1.",
+                    "text_ar": "يشكو منه المشترون في عُمان. عدد مرات التسجيل: 1، وعدد المصادر: 1."
+                }
+            ],
+            "offered": [
+                {
+                    "key": "strategy_markets.gaps.so_many_offer",
+                    "text": "Competitors counted there: 6.",
+                    "text_ar": "عدد المنافسين المرصودين هناك: 6."
+                }
+            ],
+            "could": [
+                {
+                    "key": "strategy_markets.gaps.we_have",
+                    "text": "We offer Rose cream.",
+                    "text_ar": "نقدم كريم الورد."
+                }
+            ],
+            "against": [
+                {
+                    "key": "strategy_markets.gaps.one_source",
+                    "text": "It rests on one source.",
+                    "text_ar": "يستند إلى مصدر واحد."
+                },
+                {
+                    "key": "strategy_markets.gaps.not_proven_to_pay",
+                    "text": "That people ask for it does not say that they would pay for it.",
+                    "text_ar": "كونه مطلوباً لا يعني أن الناس سيدفعون مقابله."
+                }
+            ],
+            "note": null,
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_markets.gaps.sources",
+                        "text": "Sources: 1.",
+                        "text_ar": "عدد المصادر: 1."
+                    }
+                ]
+            },
+            "found_by": {
+                "value": "facts",
+                "label": {
+                    "key": "strategy_markets.found_by.facts",
+                    "text": "What was written down of the markets",
+                    "text_ar": "ما سُجل عن الأسواق"
+                }
+            },
+            "first_seen_on": "2026-12-10",
+            "last_seen_on": "2026-12-10",
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 2,
+            "kind": {
+                "value": "asked_for",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.asked_for",
+                    "text": "Asked for, and we have nothing like it",
+                    "text_ar": "مطلوب ولا نملك ما يشبهه"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.gap_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "subject": "Beard oil",
+            "subject_ar": null,
+            "language": null,
+            "market": {
+                "id": 3,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "country": "OM"
+            },
+            "offer": null,
+            "asked": [
+                {
+                    "key": "strategy_markets.gaps.people_ask",
+                    "text": "Asked for in Oman. Entries: 2, sources: 2.",
+                    "text_ar": "مطلوب في عُمان. عدد مرات التسجيل: 2، وعدد المصادر: 2."
+                }
+            ],
+            "offered": [
+                {
+                    "key": "strategy_markets.gaps.so_many_offer",
+                    "text": "Competitors counted there: 6.",
+                    "text_ar": "عدد المنافسين المرصودين هناك: 6."
+                }
+            ],
+            "could": [
+                {
+                    "key": "strategy_markets.gaps.nothing_like_it",
+                    "text": "The profile names nothing like it.",
+                    "text_ar": "لا يذكر ملف الشركة ما يشبهه."
+                }
+            ],
+            "against": [
+                {
+                    "key": "strategy_markets.gaps.new_to_us",
+                    "text": "It would be new to the company.",
+                    "text_ar": "سيكون جديداً على الشركة."
+                },
+                {
+                    "key": "strategy_markets.gaps.not_proven_to_pay",
+                    "text": "That people ask for it does not say that they would pay for it.",
+                    "text_ar": "كونه مطلوباً لا يعني أن الناس سيدفعون مقابله."
+                }
+            ],
+            "note": null,
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_markets.gaps.sources",
+                        "text": "Sources: 2.",
+                        "text_ar": "عدد المصادر: 2."
+                    }
+                ]
+            },
+            "found_by": {
+                "value": "facts",
+                "label": {
+                    "key": "strategy_markets.found_by.facts",
+                    "text": "What was written down of the markets",
+                    "text_ar": "ما سُجل عن الأسواق"
+                }
+            },
+            "first_seen_on": "2026-12-10",
+            "last_seen_on": "2026-12-10",
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 1,
+            "kind": {
+                "value": "not_sold_there",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.not_sold_there",
+                    "text": "Asked for where we do not sell",
+                    "text_ar": "مطلوب حيث لا نبيع"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.gap_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترحة"
+                }
+            },
+            "subject": "Rose cream",
+            "subject_ar": null,
+            "language": null,
+            "market": {
+                "id": 3,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "country": "OM"
+            },
+            "offer": {
+                "key": "offer:cream",
+                "name": "Rose cream"
+            },
+            "asked": [
+                {
+                    "key": "strategy_markets.gaps.people_ask",
+                    "text": "Asked for in Oman. Entries: 1, sources: 1.",
+                    "text_ar": "مطلوب في عُمان. عدد مرات التسجيل: 1، وعدد المصادر: 1."
+                }
+            ],
+            "offered": [
+                {
+                    "key": "strategy_markets.gaps.so_many_offer",
+                    "text": "Competitors counted there: 6.",
+                    "text_ar": "عدد المنافسين المرصودين هناك: 6."
+                }
+            ],
+            "could": [
+                {
+                    "key": "strategy_markets.gaps.we_have",
+                    "text": "We offer Rose cream.",
+                    "text_ar": "نقدم كريم الورد."
+                }
+            ],
+            "against": [
+                {
+                    "key": "strategy_markets.gaps.one_source",
+                    "text": "It rests on one source.",
+                    "text_ar": "يستند إلى مصدر واحد."
+                },
+                {
+                    "key": "strategy_markets.gaps.not_proven_to_pay",
+                    "text": "That people ask for it does not say that they would pay for it.",
+                    "text_ar": "كونه مطلوباً لا يعني أن الناس سيدفعون مقابله."
+                }
+            ],
+            "note": null,
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_markets.gaps.sources",
+                        "text": "Sources: 1.",
+                        "text_ar": "عدد المصادر: 1."
+                    }
+                ]
+            },
+            "found_by": {
+                "value": "facts",
+                "label": {
+                    "key": "strategy_markets.found_by.facts",
+                    "text": "What was written down of the markets",
+                    "text_ar": "ما سُجل عن الأسواق"
+                }
+            },
+            "first_seen_on": "2026-12-10",
+            "last_seen_on": "2026-12-10",
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 5,
+            "kind": {
+                "value": "service",
+                "label": {
+                    "key": "strategy_markets.gap_kinds.service",
+                    "text": "A service that is missing",
+                    "text_ar": "خدمة ناقصة"
+                }
+            },
+            "state": {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_markets.gap_states.confirmed",
+                    "text": "Confirmed",
+                    "text_ar": "مؤكدة"
+                }
+            },
+            "subject": "Gift wrapping",
+            "subject_ar": "تغليف الهدايا",
+            "language": null,
+            "market": {
+                "id": 3,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "country": "OM"
+            },
+            "offer": null,
+            "asked": [
+                {
+                    "key": "strategy_markets.in_words",
+                    "text": "Three shops asked for it",
+                    "text_ar": "Three shops asked for it"
+                }
+            ],
+            "offered": [
+                {
+                    "key": "strategy_markets.in_words",
+                    "text": "One shop does it on request",
+                    "text_ar": "One shop does it on request"
+                }
+            ],
+            "could": [
+                {
+                    "key": "strategy_markets.in_words",
+                    "text": "We pack gifts at home already",
+                    "text_ar": "We pack gifts at home already"
+                }
+            ],
+            "against": [
+                {
+                    "key": "strategy_markets.in_words",
+                    "text": "Nobody asked what it may cost",
+                    "text_ar": "Nobody asked what it may cost"
+                }
+            ],
+            "note": null,
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_markets.gaps.somebody_says",
+                        "text": "One person of the company says so.",
+                        "text_ar": "يقول ذلك شخص واحد من الشركة."
+                    }
+                ]
+            },
+            "found_by": {
+                "value": "person",
+                "label": {
+                    "key": "strategy_markets.found_by.person",
+                    "text": "A person",
+                    "text_ar": "شخص"
+                }
+            },
+            "first_seen_on": "2026-12-20",
+            "last_seen_on": "2026-12-20",
+            "decided_by": "Dana Example",
+            "decided_at": "2026-12-20T08:00:00+00:00",
+            "decided_because": null
+        }
+    ],
+    "meta": {
+        "total": 5,
+        "page": 1,
+        "pages": 1
+    }
+}

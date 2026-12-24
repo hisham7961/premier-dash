@@ -11,6 +11,8 @@ for b in "$@"; do
   python3 $S/tools/mergejs.py >> $S/merge-$b-php.txt 2>&1
   # The table of pages is written out of the registry: a piece that adds a page always meets another one there.
   grep -q '^<<<<<<<' backend/resources/js/testing/pages.json && php tools/navigation/table.php > /dev/null && git add backend/resources/js/testing/pages.json
+  # The words of the parts of a page: every piece adds its pages at the same place.
+  for l in ar en; do grep -q '^<<<<<<<' backend/lang/$l/pages.php && php $S/tools/pagesunion.php backend/lang/$l/pages.php > /dev/null && php -l backend/lang/$l/pages.php > /dev/null && git add backend/lang/$l/pages.php; done
   left=$(git diff --name-only --diff-filter=U | while read f; do grep -l '^<<<<<<<' "$f"; done)
   if [ -n "$left" ]; then echo "$b ($n commits): by hand"; cat $S/merge-$b-php.txt; echo "$left"; exit 0; fi
   out=$(bash $S/tools/lintchanged.sh; cd $S/wt/int/backend; for f in resources/js/i18n/en.js resources/js/i18n/ar.js resources/js/router.js resources/js/lib/legalModules.js; do node --check $f 2>&1 | head -4; done; node $S/tools/dupkeys.mjs resources/js/i18n/en.js resources/js/i18n/ar.js); [ -n "$out" ] && { echo "$b ($n commits): joins, and does not lint"; echo "$out"; exit 0; }

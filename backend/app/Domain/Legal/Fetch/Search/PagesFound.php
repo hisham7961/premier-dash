@@ -41,15 +41,16 @@ final readonly class PagesFound
         public array $pages,
         public array $said,
         public ?string $model,
+        public ?string $cost = null,
     ) {}
 
     /**
      * @param  list<array{address: string, title: ?string}>  $pages
      * @param  list<array{what: string, name: string, name_ar: string, kind: string, address: string}>  $said
      */
-    public static function returned(array $pages, array $said, ?string $model): self
+    public static function returned(array $pages, array $said, ?string $model, ?string $cost = null): self
     {
-        return new self($pages === [] && $said !== [] ? self::DID_NOT_SEARCH : null, $pages, $said, $model);
+        return new self($pages === [] && $said !== [] ? self::DID_NOT_SEARCH : null, $pages, $said, $model, $cost);
     }
 
     public static function nothing(string $why, ?string $model = null): self

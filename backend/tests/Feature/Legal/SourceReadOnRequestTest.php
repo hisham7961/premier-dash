@@ -49,7 +49,7 @@ final class SourceReadOnRequestTest extends TestCase
         $this->asked($this->watchedSource(mayFetch: false))->assertStatus(422)->assertJsonPath('problems', ['nobody_allowed_its_reading']);
 
         $source = $this->watchedSource();
-        config(['premier.legal.fetch.allowed_hosts' => []]);
+        config(['premier.legal.fetch.allowed_hosts' => ['another.example.gov']]);
         $this->asked($source)->assertStatus(422)->assertJsonPath('problems', ['the_server_may_not_reach_it']);
         self::assertNull($source->refresh()->read_asked_at);
         Queue::assertNotPushed(CheckLegalSource::class);

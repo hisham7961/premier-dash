@@ -6,6 +6,7 @@ namespace App\Http\Requests\Strategy\Planning;
 
 use App\Domain\Intelligence\Feasibility\AmountBasis;
 use App\Domain\Intelligence\Goals\GoalSpan;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use App\Models\StrategyKeyResult;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -65,7 +66,7 @@ final class SavePlanRequest extends FormRequest
             'objectives.*.key_results.*.metric' => ['required_if:objectives.*.key_results.*.measure,metric', 'nullable', 'string', 'max:80'],
             'objectives.*.key_results.*.over' => ['required_if:objectives.*.key_results.*.measure,metric', 'nullable', Rule::in(GoalSpan::ALL)],
             'objectives.*.key_results.*.unit' => ['required_if:objectives.*.key_results.*.measure,counted', 'nullable', 'string', 'max:40'],
-            'objectives.*.key_results.*.currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'], 'objectives.*.key_results.*.better' => ['sometimes', Rule::in([StrategyKeyResult::UP, StrategyKeyResult::DOWN])],
+            'objectives.*.key_results.*.currency' => ['nullable', 'string', new CurrencyInUse], 'objectives.*.key_results.*.better' => ['sometimes', Rule::in([StrategyKeyResult::UP, StrategyKeyResult::DOWN])],
             'objectives.*.key_results.*.baseline' => ['nullable', 'string', ...$number], 'objectives.*.key_results.*.baseline_on' => $day,
             'objectives.*.key_results.*.target' => ['required', 'string', ...$number], 'objectives.*.key_results.*.target_on' => ['required', 'date_format:Y-m-d'],
             'objectives.*.key_results.*.person_id' => $person, 'objectives.*.key_results.*.note' => ['nullable', 'string', 'max:1000'],
@@ -75,7 +76,7 @@ final class SavePlanRequest extends FormRequest
             'initiatives.*.objective_keys' => ['sometimes', 'array', 'max:20'], 'initiatives.*.objective_keys.*' => $keys, 'initiatives.*.person_id' => $person,
             'initiatives.*.starts_on' => $day, 'initiatives.*.due_on' => $day, 'initiatives.*.country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/'],
             'initiatives.*.budget' => ['nullable', 'array:amount,currency,basis,source'], 'initiatives.*.budget.amount' => ['required_with:initiatives.*.budget', 'string', ...$amount],
-            'initiatives.*.budget.currency' => ['required_with:initiatives.*.budget', 'string', 'regex:/^[A-Z]{3}$/'], 'initiatives.*.budget.basis' => ['required_with:initiatives.*.budget', $basis], 'initiatives.*.budget.source' => ['nullable', 'string', 'max:300'],
+            'initiatives.*.budget.currency' => ['required_with:initiatives.*.budget', 'string', new CurrencyInUse], 'initiatives.*.budget.basis' => ['required_with:initiatives.*.budget', $basis], 'initiatives.*.budget.source' => ['nullable', 'string', 'max:300'],
             'initiatives.*.budget_id' => ['nullable', 'integer', 'min:1'], 'initiatives.*.means' => ['sometimes', 'array', 'max:20'], 'initiatives.*.means.*' => ['string', 'max:200'],
             'initiatives.*.waits_for' => ['sometimes', 'array', 'max:20'], 'initiatives.*.waits_for.*' => $keys,
             'initiatives.*.milestones' => ['sometimes', 'array', 'max:24'], 'initiatives.*.milestones.*.key' => $key, 'initiatives.*.milestones.*.name' => ['required', 'string', 'max:300'], 'initiatives.*.milestones.*.on' => ['required', 'date_format:Y-m-d'],

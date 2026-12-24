@@ -129,6 +129,8 @@ return [
         'reading_under_way' => 'Readings of texts still going on',
         'reading_left_for_the_next_run' => 'Readings of texts left for the next run',
         'subject_looked_for_before' => 'Subjects whose law was looked for on the web before',
+        'official_sites_being_walked' => 'Subjects being looked for on the sites of public bodies',
+        'official_sites_left_for_the_next_run' => 'Walks through the sites of public bodies left for the next run',
         'search_under_way' => 'Searches of the web still going on',
         'search_left_for_the_next_run' => 'Searches of the web left for the next run',
         'found_pages_waiting' => 'Pages a search found that wait for a decision',

@@ -37,7 +37,7 @@ class StrategyMention extends Model
 
     protected function casts(): array
     {
-        return ['signs' => 'array', 'named' => 'array', 'concerns' => 'array', 'published_on' => 'immutable_date', 'first_seen_on' => 'immutable_date', 'last_seen_on' => 'immutable_date', 'decided_at' => 'immutable_datetime'];
+        return ['signs' => 'array', 'named' => 'array', 'concerns' => 'array', 'published_on' => 'immutable_date', 'first_seen_on' => 'immutable_date', 'last_seen_on' => 'immutable_date', 'looked_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<StrategyParty, $this> */

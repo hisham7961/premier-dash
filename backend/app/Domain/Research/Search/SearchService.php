@@ -60,7 +60,7 @@ final class SearchService implements FindsPages
         return in_array($kind, self::SERVICES[$this->desk->of($this->key())->service]['finds'] ?? [], true);
     }
 
-    public function whyNot(): ?string
+    public function whyNot(?Allowance $for = null): ?string
     {
         $one = $this->desk->of($this->key());
 

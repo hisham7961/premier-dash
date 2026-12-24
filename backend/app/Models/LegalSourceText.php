@@ -109,9 +109,23 @@ class LegalSourceText extends Model
         return $this->body === null || hash_equals((string) $this->body_digest, SourceDigest::content($this->body));
     }
 
-    /** The words, or null where there are none or where they are no longer the ones that were kept. */
+    /**
+     * The words, or null where there are none or where they are no longer the ones that were kept. Those of a
+     * page that was found by itself stand with the shared copy, for as long as that one keeps them.
+     */
     public function words(): ?string
     {
+        if ($this->research_page_version_id !== null) {
+            $words = $this->pageVersion?->wording;
+
+            return $words !== null && hash_equals((string) $this->normalised_digest, SourceDigest::normalised($words)) ? $words : null;
+        }
+
         return $this->isIntact() ? $this->body : null;
+    }
+
+    public function pageVersion(): BelongsTo
+    {
+        return $this->belongsTo(ResearchPageVersion::class, 'research_page_version_id');
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Fetch;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Discovery\ObservedReading;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Worded;
 use App\Jobs\CheckLegalSource;
@@ -61,7 +62,7 @@ final readonly class ReadOnRequest
         return match (true) {
             $source->access() === LegalSource::WITH_CREDENTIALS => 'needs_credentials',
             $source->url === null || $source->fetch_host === null => 'no_host_to_fetch',
-            ! $source->fetch_allowed => 'nobody_allowed_its_reading',
+            ! $source->fetch_allowed && ! ObservedReading::watches($source) => 'nobody_allowed_its_reading',
             ! SourceFetcher::mayReach($source->fetch_host) => 'the_server_may_not_reach_it',
             default => null,
         };

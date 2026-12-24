@@ -57,7 +57,7 @@ final class PublicLists implements FindsPages
         return true;
     }
 
-    public function whyNot(): ?string
+    public function whyNot(?Allowance $for = null): ?string
     {
         return match (true) {
             ! $this->desk->of($this->key())->is_on => SearchWhy::TURNED_OFF,
@@ -107,7 +107,7 @@ final class PublicLists implements FindsPages
     private function listsFor(SearchRequest $request): Collection
     {
         return ResearchList::query()->where('is_on', true)->where('finds', $request->kind)
-            ->where(static fn ($query) => $query->whereNull('language')->orWhere('language', $request->language))
+            ->when($request->language !== '', static fn ($lists) => $lists->where(static fn ($query) => $query->whereNull('language')->orWhere('language', $request->language)))
             ->where(static fn ($query) => $query->whereNull('country')->orWhere('country', $request->country))
             ->orderByRaw('country is null, language is null')->orderBy('id')->limit(self::MOST_LISTS)->get();
     }
