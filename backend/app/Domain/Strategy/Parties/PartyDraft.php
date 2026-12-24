@@ -37,11 +37,15 @@ final readonly class PartyDraft
         }
     }
 
-    /** The host of their address, without what only says that it is a website. */
+    /** Where they are found, in the form in which two addresses are compared. */
+    public function place(): ?PublicPlace
+    {
+        return PublicPlace::of($this->address);
+    }
+
+    /** The name of their own site. Null where the address is a page on a network or a marketplace, which is nobody's name. */
     public function domain(): ?string
     {
-        $host = parse_url((string) $this->address, PHP_URL_HOST);
-
-        return is_string($host) && $host !== '' ? preg_replace('/^www\./', '', mb_strtolower(rtrim($host, '.'))) : null;
+        return $this->place()?->ownDomain();
     }
 }
