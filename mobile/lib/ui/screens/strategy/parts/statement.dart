@@ -14,7 +14,7 @@ import '../../legal/act_sheet.dart' show showSheet;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import 'facts.dart';
-import 'figures.dart' show daysTold;
+import 'figures.dart' show daysNamed;
 import 'said.dart';
 
 /// One thing that is said, what it says, and what that rests on. Two sources that disagree stand under
@@ -200,7 +200,7 @@ class _Evidence extends StatelessWidget {
         (address == null ? null : Uri.tryParse(address)?.host);
     final days = row['happened_from'] == null
         ? null
-        : daysTold(strings, {
+        : daysNamed(strings, {
             'start': row['happened_from'],
             'end': row['happened_to'] ?? row['happened_from'],
           });

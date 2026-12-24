@@ -301,15 +301,16 @@ class _Limits extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String? method;
+    // By which method they are expected, said once under them. Each has a first day of its own, so one can
+    // be too young while the others are estimated: only where none is, it is said why.
+    String? method, reason;
     final rows = <Widget>[];
     for (final one in units) {
       final (unit, month, expected) = (one['unit'], mapOf(one['month']), mapOf(one['expected']));
       final isUnknown = expected['state'] == 'unavailable';
       final (left, taken, most) = (month['left'], shareOf(month['taken']), shareOf(month['most']));
-      method ??= isUnknown
-          ? inLanguage(strings, expected['detail'], expected['detail_ar'])
-          : inLanguage(strings, expected['basis'], expected['basis_ar']);
+      method ??= inLanguage(strings, expected['basis'], expected['basis_ar']);
+      if (isUnknown) reason ??= inLanguage(strings, expected['detail'], expected['detail_ar']);
       rows.add(
         RowTile(
           title: told(context, 'units.$unit'),
@@ -346,7 +347,10 @@ class _Limits extends StatelessWidget {
       title: told(context, 'limits.title'),
       note: told(context, 'limits.note'),
       rows: rows,
-      foot: [if (method != null) ProseText(method, style: Theme.of(context).textTheme.bodySmall)],
+      foot: [
+        if (method ?? reason case final said?)
+          ProseText(said, style: Theme.of(context).textTheme.bodySmall),
+      ],
     );
   }
 }

@@ -45,6 +45,13 @@ final _advice = {
   ],
 };
 
+const _tooEarly = {
+  'state': 'unavailable',
+  'reason': 'too_early',
+  'detail': 'Too few days have passed to say.',
+  'detail_ar': 'لم تمض أيام كافية.',
+};
+
 /// The budget as the server sends it, with parts of it put in another state.
 Map<String, dynamic> _budget([void Function(Map<String, dynamic> now)? change]) {
   final answer = jsonDecode(jsonEncode(centerAnswer('budget'))) as Map<String, dynamic>;
@@ -151,14 +158,10 @@ void main() {
             'waiting': <dynamic>[],
             'earlier': <dynamic>[],
           };
-          final unit = (now['units'] as List).first as Map;
-          unit['expected'] = {
-            'state': 'unavailable',
-            'reason': 'too_early',
-            'detail': 'Too few days have passed to say.',
-            'detail_ar': 'لم تمض أيام كافية.',
-          };
-          mapOf(unit['month']).addAll({'taken': 6000, 'left': 0});
+          for (final unit in now['units'] as List) {
+            mapOf(unit)['expected'] = _tooEarly;
+          }
+          mapOf(((now['units'] as List).first as Map)['month']).addAll({'taken': 6000, 'left': 0});
         }),
       },
     );
@@ -169,6 +172,27 @@ void main() {
     expect(screen.lines, contains('Too few days have passed to say.'));
     expect(screen.lines, contains('Left this month: 0'));
     expect(screen.says('No budget was approved.'), isTrue);
+  });
+
+  testWidgets('says by which method the others are expected where one is too young', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      answers: {
+        '$_company/budget': _budget((now) {
+          ((now['units'] as List).first as Map)['expected'] = _tooEarly;
+        }),
+      },
+    );
+
+    expect(
+      screen.says(
+        'What was used so far, and for the 11 days left the average of the last 19 days.',
+      ),
+      isTrue,
+    );
+    expect(screen.says('Too few days have passed to say.'), isFalse);
   });
 
   testWidgets('says which money it cannot be shown in', (tester) async {
