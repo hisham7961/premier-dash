@@ -161,6 +161,19 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         $this->assertNull(OwnBooks::over($this->entity, '2026-01-01', self::TODAY));
     }
 
+    #[Test]
+    public function a_forecast_out_of_own_books_says_how_far_they_are_known_to_be_complete(): void
+    {
+        $this->limit('100000');
+        $this->sold('2026-04-10', '100.00');
+        $ask = fn (string $in): array => $this->withHeader('X-Locale', $in)->getJson($this->entityUrl($this->entity, 'thresholds/forecast'))->assertOk()->json();
+
+        $english = $ask('en');
+        $this->assertSame('partial', $english['data']['books']['completeness']);
+        $this->assertStringContainsString('Something is missing from these books', $english['meta']['estimate_note']);
+        $this->assertStringContainsString((string) __('legal_books.completeness.said.partial', [], 'ar'), $ask('ar')['meta']['estimate_note']);
+    }
+
     private function sold(string $on, string $amount, ?LegalEntity $entity = null): void
     {
         $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($entity ?? $this->entity, 'books/entries'), [
