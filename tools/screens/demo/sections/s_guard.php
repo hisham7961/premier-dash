@@ -27,13 +27,18 @@ return static function (LegalDemoWorld $world): void {
         return $one;
     };
     /** The first remedy at a step, or null. */
-    $remedy = static fn (string $state): ?int => $center->say($owner, 'GET', 'guard/remedies?state='.$state)[0]['id'] ?? null;
+    $remedy = static function (string $state) use ($center, $owner): ?int {
+        $one = $center->say($owner, 'GET', 'guard/remedies?state='.$state)[0] ?? null;
+        $center->kept['incidents'][] = $one['incident']['id'] ?? 0; // Work is under way for it, so it is not closed beside that.
+
+        return $one['id'] ?? null;
+    };
 
     $center->on(57, static function () use ($center, $owner): void {
-        $guardians = array_column($center->say($owner, 'GET', 'guard')['guardians'], null, 'guardian');
+        $guardians = array_column($center->say($owner, 'GET', 'guard')['guardians'], null, 'key');
         $names = array_keys($guardians);
         $center->say($owner, 'PUT', 'guard/guardians/'.$names[0], ['cadence' => 'daily', 'hour' => 7, 'tells_from' => 'medium', 'told_to' => [$owner->id], 'because' => 'It is looked at every morning.']);
-        $center->say($owner, 'PUT', 'guard/guardians/'.$names[count($names) - 1], ['is_on' => false, 'because' => 'Nobody here can answer it yet.']);
+        $center->say($owner, 'PUT', 'guard/guardians/'.$names[count($names) - 2], ['is_on' => false, 'because' => 'Nobody here can answer it yet.']);
     });
 
     $center->on(57, static function () use ($center, $owner, $does, $remedy): void {

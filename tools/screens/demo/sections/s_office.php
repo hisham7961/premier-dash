@@ -19,7 +19,7 @@ return static function (LegalDemoWorld $world): void {
     });
 
     $center->on(3, static function () use ($center, $owner, $latest): void {
-        $brief = $latest() ?? (int) $center->say($owner, 'POST', 'office/briefs', ['kind' => 'daily'])['id'];
+        $brief = $latest();
         $center->say($owner, 'POST', "office/briefs/{$brief}/acknowledge");
         $center->say($owner, 'POST', "office/briefs/{$brief}/tasks", ['title' => 'Call the two customers who have not paid', 'target_on' => $center->day(-3), 'for' => $owner->id]);
         $center->say($owner, 'POST', "office/briefs/{$brief}/decisions", ['question' => 'Who answers the pharmacies on Fridays?', 'kind' => 'other', 'decide_by' => $center->day(-8)]);
@@ -27,8 +27,8 @@ return static function (LegalDemoWorld $world): void {
         $center->say($owner, 'POST', "office/meetings/{$meeting}/end");
     });
 
-    $center->on(0, static function () use ($center, $owner): void {
-        $weekly = (int) $center->say($owner, 'POST', 'office/briefs', ['kind' => 'weekly'])['id'];
-        $center->say($owner, 'POST', 'office/meetings', ['brief_id' => $weekly, 'language' => 'ar']);
+    $center->on(0, static function () use ($center, $owner, $latest): void {
+        $center->say($owner, 'POST', 'office/briefs', ['kind' => 'weekly']);
+        $center->say($owner, 'POST', 'office/meetings', ['brief_id' => $latest(), 'language' => 'ar']);
     });
 };

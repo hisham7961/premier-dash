@@ -85,7 +85,7 @@ return static function (LegalDemoWorld $world): void {
         $revision = $center->say($owner, 'GET', "plans/{$plan}?version={$version}")['version']['revision'];
         $changed = $its();
         $changed['objectives'][1]['key_results'][0]['target'] = '22';
-        $center->say($owner, 'PATCH', "plans/{$plan}/versions/{$version}", ['revision' => $revision, 'because' => 'Two chains there have fewer shops than we were told.', 'objectives' => $changed['objectives']]);
+        $center->say($owner, 'PATCH', "plans/{$plan}/versions/{$version}", ['revision' => $revision, 'because' => 'Two chains there have fewer shops than we were told.', 'trade_off' => 'Eight pharmacies fewer, and no second person there this year.', 'objectives' => $changed['objectives']]);
         $handIn($plan, $version);
         $center->say($center->preparer, 'POST', 'plans', [...$its(), 'name' => 'خطة المتجر الإلكتروني للسنة القادمة', 'language' => 'ar', 'owner_id' => $center->preparer->id, 'starts_on' => $center->day(-10), 'ends_on' => $center->day(-370), 'summary' => 'نصف مبيعات علامتنا من المتجر، ومن يطلب مرة يعود.', 'initiatives' => [], 'objectives' => []]);
     });

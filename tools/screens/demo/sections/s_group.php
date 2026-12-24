@@ -31,7 +31,7 @@ return static function (LegalDemoWorld $world): void {
     $center->on(0, static function () use ($center, $owner): void {
         $other = (int) $center->say($owner, 'POST', 'capital-options', ['title' => 'A desk in the free zone', 'language' => 'en', 'act' => 'start', 'subject' => 'place', 'because' => 'The licence asks for an address.', 'amount' => '26000', 'currency' => 'AED', 'amount_basis' => 'quoted', 'amount_source' => 'Offer of the zone (example)'], $center->new)['id'];
         $both = [(int) $center->ours->id, (int) $center->new->id];
-        $keep = static fn (string $kind, array $what): array => $center->say($owner, 'POST', '/strategy/group/records/'.$kind, ['language' => 'en', 'company_ids' => $both, ...$what]);
+        $keep = static fn (string $kind, array $what): array => $center->say($owner, 'POST', '/strategy/group/records/'.$kind.'?entities=all', ['language' => 'en', 'company_ids' => $both, ...$what]);
         $keep('selection', ['name' => 'Both companies that trade']);
         $keep('scenario', ['name' => 'Oman and the desk', 'because' => 'To see both in the same months.', 'choices' => [['option_id' => $center->kept['uses'][0], 'case' => 'base'], ['option_id' => $other, 'case' => 'base', 'later_months' => 3]]]);
         $keep('collaboration', ['name' => 'مخزن واحد للشركتين', 'language' => 'ar', 'about' => 'distribution', 'purpose' => 'مخزن واحد في دبي تأخذ منه الشركتان.', 'risks' => 'من يدفع ثمن ما يتلف في الطريق؟', 'review_on' => $center->day(-90), 'sides' => [

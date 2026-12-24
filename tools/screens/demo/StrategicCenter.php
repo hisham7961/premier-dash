@@ -132,9 +132,13 @@ final class StrategicCenter
     public function site(array $pages): void
     {
         $this->pages = $pages + $this->pages;
+        $hosts = array_values(array_unique(array_map(static fn (string $page): string => strstr($page, '/', true) ?: $page, array_keys($pages))));
+        $isNew = array_diff($hosts, $this->certificateNames) !== [];
+        $this->certificateNames = array_values(array_unique([...$this->certificateNames, ...$hosts]));
         $this->web($this->pages);
+        $isNew && $this->certificateIn((string) $this->webFolder);
 
-        foreach (array_unique(array_map(static fn (string $page): string => strstr($page, '/', true) ?: $page, array_keys($pages))) as $host) {
+        foreach ($hosts as $host) {
             ResearchHost::query()->updateOrCreate(['host' => $host], ['robots' => ResearchHost::ROBOTS_NONE, 'robots_read_at' => now()]);
         }
     }

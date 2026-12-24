@@ -41,7 +41,7 @@ return static function (LegalDemoWorld $world): void {
         $fact('channels', ['name' => 'Sales visits to pharmacies', 'name_ar' => 'زيارات المندوبين للصيدليات', 'kind' => 'wholesale']);
         $fact('positioning', ['kind' => 'statement', 'text' => 'The goods a pharmacy asks for, on the shelf the next morning.'], ['language' => 'en', 'is_public' => true]);
         $fact('positioning', ['kind' => 'value_proposition', 'text' => 'ما تحتاجه الصيدلية اليوم يصلها صباح الغد، بفاتورة واحدة ومندوب واحد.'], ['language' => 'ar']);
-        $fact('positioning', ['kind' => 'price_level', 'level' => 'middle']);
+        $center->kept['fact.level'] = (int) $fact('positioning', ['kind' => 'price_level', 'level' => 'middle'])['id'];
         $fact('goals', ['name' => 'Sell in Oman before the summer', 'name_ar' => 'البيع في عُمان قبل الصيف', 'by' => $center->day(-150), 'priority' => 1, 'measure' => 'First order from a pharmacy there']);
         $fact('goals', ['name' => 'Half of the sales of our own label come from the online shop', 'name_ar' => 'نصف مبيعات علامتنا من المتجر الإلكتروني', 'priority' => 2]);
         $fact('limits', ['kind' => 'budget', 'amount' => '60000', 'currency' => 'KWD', 'text' => 'For everything new in one year']);
@@ -117,7 +117,7 @@ return static function (LegalDemoWorld $world): void {
         $dropped = (int) $center->say($owner, 'POST', 'evidence-imports', ['kind' => 'statements', 'file' => $table('statements.csv', "Section,Kind,Name\nsegments,business,Beauty salons\n")])['id'];
         $center->say($owner, 'POST', "evidence-imports/{$dropped}/drop");
         // It takes the place of what was said before, and what was said before is kept.
-        $fact('positioning', ['kind' => 'price_level', 'level' => 'high']);
+        $fact('positioning', ['kind' => 'price_level', 'level' => 'high'], ['instead_of' => $center->kept['fact.level']]);
         // Somebody else writes what still waits for a yes.
         $center->say($center->preparer, 'POST', 'facts', ['section' => 'segments', 'value' => ['name' => 'Beauty salons with more than one chair', 'name_ar' => 'صالونات التجميل', 'kind' => 'business']]);
     });

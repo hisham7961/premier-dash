@@ -31,6 +31,7 @@ return static function (LegalDemoWorld $world): void {
         $rests = ['evidence_ids' => [$one['evidence']['rows'][0]['id']]];
 
         foreach ([
+            'fit' => ['text' => 'We buy from the same makers already and our own people deliver.'],
             'demand' => ['level' => 'high', 'basis' => 'observed', ...$rests], 'competition' => ['level' => 'medium'], 'capability' => ['level' => 'enough'], 'effort' => ['level' => 'medium'],
             'value' => ['low' => $low, 'high' => $high, 'currency' => 'KWD', 'over_months' => 12], 'cost' => ['low' => $cost, 'currency' => 'KWD', 'basis' => 'quoted', ...$rests],
             'risks' => ['items' => [['what' => 'The registration takes longer than half a year', 'level' => 'medium', 'answer' => 'Begin with six articles that are registered already'], ['what' => 'يخفض منافس سعره', 'level' => 'low']]],
@@ -62,7 +63,7 @@ return static function (LegalDemoWorld $world): void {
                     'cases' => ['worst' => ['changes' => ['revenue' => '-25'], 'why' => 'A quarter less is ordered'], 'best' => ['changes' => ['revenue' => '15'], 'why' => 'A second city from the start']],
                 ]],
             ],
-            'evidence_ids' => array_slice(array_column($one['evidence']['rows'] ?? [], 'id'), 0, 20), 'capacity' => [['what' => 'People who pack', 'has' => '4', 'needs' => '3', 'is_enough' => true], ['what' => 'Room in the store', 'has' => '80 shelves', 'needs' => '20 shelves', 'is_enough' => true]],
+            'evidence_ids' => array_slice(array_values(array_unique(array_column($one['evidence']['rows'] ?? [], 'id'))), 0, 20), 'capacity' => [['what' => 'People who pack', 'has' => '4', 'needs' => '3', 'is_enough' => true], ['what' => 'Room in the store', 'has' => '80 shelves', 'needs' => '20 shelves', 'is_enough' => true]],
             'tax' => ['is_settled' => true, 'text' => 'Example: the partner declares what is due at the border.'],
             'roadmap' => [['what' => 'Agree on six articles', 'starts_on' => $center->day($from), 'ends_on' => $center->day($from - 10), 'person_id' => $owner->id, 'done_when' => 'The list is signed by both'], ['what' => 'The first delivery', 'starts_on' => $center->day($from - 11), 'ends_on' => $center->day($from - 25), 'person_id' => $owner->id, 'done_when' => 'It has arrived at the partner']],
             'criteria' => [['measure' => 'npv', 'at_least' => '5000']], 'risks' => [['what' => 'The partner orders once and never again', 'level' => 'medium', 'answer' => 'A least quantity in the agreement']], 'stops' => ['Sales below two thousand a month for three months.'],

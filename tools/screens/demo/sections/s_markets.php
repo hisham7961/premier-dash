@@ -19,7 +19,7 @@ return static function (LegalDemoWorld $world): void {
     $knows = static fn (string $market, array $what): array => $center->say($owner, 'POST', "markets/{$center->kept['market.'.$market]}/facts", ['seen_on' => now('Asia/Kuwait')->toDateString(), 'basis' => 'stated', ...$what]);
     $source = ['basis' => 'quoted', 'source_name' => 'Example Bureau of Numbers', 'address' => 'https://statistics-example.example/table-7'];
     $plan = static function (int $sold, array $cases) use ($center): array {
-        $line = static fn (string $key, string $name, string $kind, string $for, array $amounts, string $basis = 'assumed'): array => ['key' => $key, 'name' => $name, 'kind' => $kind, 'what_for' => $for, 'currency' => 'KWD', 'basis' => $basis, 'amounts' => $amounts];
+        $line = static fn (string $key, string $name, string $kind, string $for, array $amounts, string $basis = 'assumed'): array => ['key' => $key, 'name' => $name, 'kind' => $kind, 'what_for' => $for, 'currency' => 'KWD', 'basis' => $basis, 'amounts' => $amounts, ...($basis === 'assumed' ? [] : ['source' => 'An offer in writing (example)'])];
         $growing = array_map(static fn (int $month): string => (string) ($sold + 400 * $month), range(0, 11));
 
         return ['currency' => 'KWD', 'starts_on' => substr($center->day(-60), 0, 7).'-01', 'months' => 12, 'lines' => [

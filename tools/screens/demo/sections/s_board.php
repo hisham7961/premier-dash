@@ -51,9 +51,10 @@ return static function (LegalDemoWorld $world): void {
 
     $center->on(20, static function () use ($center, $owner): void {
         $one = $center->kept['decision.measured'];
+        $center->say($owner, 'POST', "decisions/{$one}/close", ['note' => 'The counter stands and is open.']);
         $center->say($owner, 'POST', "decisions/{$one}/outcome", ['value' => '512', 'note' => 'Counted at the door by the person who stands there.']);
         $center->say($owner, 'POST', "decisions/{$one}/lessons", ['text' => 'Ask for the numbers of the pharmacy before the rent is agreed.', 'language' => 'en']);
-        $lesson = $center->say($owner, 'GET', 'lessons')[0]['id'] ?? null;
+        $lesson = $center->say($owner, 'GET', "decisions/{$one}")['lessons'][0]['id'] ?? null;
         $lesson === null || $center->say($owner, 'PUT', "lessons/{$lesson}", ['state' => 'approved', 'note' => 'Holds for every counter.']);
     });
 
@@ -69,7 +70,7 @@ return static function (LegalDemoWorld $world): void {
     });
 
     $center->on(1, static function () use ($center, $open, $project, $leave, $owner): void {
-        $heard = $open('pricing', 'هل نرفع سعر واقي الشمس قبل الصيف؟', [['key' => 'raise', 'name' => 'نرفعه خمسة بالمئة', 'levers' => [['lever' => 'price', 'percent' => '5']]], ['key' => 'leave', 'name' => 'يبقى كما هو', 'is_nothing' => true]], ['language' => 'ar', 'severity' => 'medium', 'decide_by' => $center->day(-12)]);
+        $heard = $open('pricing', 'هل نرفع سعر واقي الشمس قبل الصيف؟', [['key' => 'raise', 'name' => 'نرفعه خمسة بالمئة', 'levers' => [['lever' => 'selling_price', 'percent' => '5']]], ['key' => 'leave', 'name' => 'يبقى كما هو', 'is_nothing' => true]], ['language' => 'ar', 'severity' => 'medium', 'decide_by' => $center->day(-12)]);
         $center->say($owner, 'POST', "decisions/{$heard}/sessions");
         $open('new_offer', 'A box for the month, or a smaller one for the week, or both at once for a trial of three months in two parts of the city?', [['key' => 'month', 'name' => 'For the month', 'project' => $project(-30, '2600', '2100')], $leave], ['severity' => 'medium']);
         $waiting = $center->say($owner, 'GET', 'inbox?whose=all');
