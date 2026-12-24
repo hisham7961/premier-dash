@@ -104,9 +104,31 @@ final class ModuleBoundaryTest extends TestCase
         'Quality' => ['Analytics', 'Business', 'Money', 'Odoo', 'Reconciliation', 'Tax'],
         'Reconciliation' => ['Money', 'Odoo', 'Sync'],
         'Reporting' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Intelligence', 'Money', 'Quality', 'Tax'],
+        // Public retrieval, for law as for strategy: it knows of neither.
+        'Research' => [],
+        // The strategic center reads figures through the engines and never a mirrored table. What law, the
+        // books kept here, the task board and a model know comes through its ports, answered in
+        // `app/Providers/Strategy`: it imports neither `Legal` nor `Ai` nor `Odoo`.
+        'Strategy' => ['Access', 'Approvals', 'Intelligence', 'Money'],
         'Support' => ['Money'],
         'Sync' => ['Business', 'Money', 'Odoo', 'Tax'],
         'Tax' => ['Access'],
+    ];
+
+    /**
+     * What the modules of V5 may import as well, while their parts are being built.
+     *
+     * The design gives them these, and no part of it reaches for one of them yet. An import of anything
+     * that stands on neither list fails as before. Each moves to the map above, and to the table, with the
+     * first class that uses it, and this list is empty when V5 is finished.
+     *
+     * @var array<string, list<string>>
+     */
+    private const STILL_TO_COME = [
+        'Ai' => ['Research', 'Strategy'],
+        'Legal' => ['Research'],
+        'Research' => ['Access'],
+        'Strategy' => ['Analytics', 'Budgeting', 'Business', 'Consolidation', 'Notifications', 'Quality', 'Reporting', 'Research'],
     ];
 
     /**
@@ -168,7 +190,7 @@ final class ModuleBoundaryTest extends TestCase
     public function a_module_imports_nothing_the_boundary_map_does_not_name(string $module, array $declared): void
     {
         $imported = $this->importsOf($module);
-        $undeclared = array_values(array_diff($imported, $declared));
+        $undeclared = array_values(array_diff($imported, $declared, self::STILL_TO_COME[$module] ?? []));
 
         $this->assertSame(
             [],
