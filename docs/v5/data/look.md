@@ -19,11 +19,16 @@ stands in [fetch.md](fetch.md); what is kept here is why this company asked, in 
 A search is made of three kinds of words: names the approved profile marks as public, common words from the
 language file, and names of countries. A person may type words of their own. All of them pass one gate, once when
 the search is planned and once more before it is sent. It stops a figure, an amount, a contact, anything the
-profile holds and does not mark as public, another company of the reader, and any customer or supplier in the
-books. The refusal does not say which of these it was. What was typed and stopped is not kept.
+profile holds and does not mark as public, another company of the owner, any customer, supplier or product in the
+books, everybody who works here, sells, buys, owns or runs the company, and the other side of a contract, a paper or a
+case on record (`Ports/KnowsWhoIsNamed`, answered by `NamesOnRecord` without a word on who it was). The refusal does
+not say which of these it was. What was typed and stopped is not kept.
 
-Two things the gate does not know: the names of employees, and the other sides of contracts in the compliance
-center. Whoever types such a name sends it.
+An address is held to the same rules in its parameters. In its host and path a person is held back, and a company is
+not: a public site is found under the name of its owner.
+
+The gate does not know a name that stands only inside a free text, such as a note or the lines of a paper nobody
+read the parties out of, and it takes two words to name a person: a first name alone is the name of many.
 
 ## Who may open what
 
