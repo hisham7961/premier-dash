@@ -18,6 +18,7 @@ use App\Models\StrategyPresenceFinding;
 use App\Models\StrategyPresencePlace;
 use App\Models\StrategySiteCheck;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -26,6 +27,9 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class Findings
 {
+    /** A page nothing leads to any more is not asked for again, so what stood on it ends by itself. */
+    private const FORGOTTEN_AFTER_DAYS = 30;
+
     public function __construct(private EvidenceDesk $evidence, private EntityClock $clock, private AuditLogger $audit) {}
 
     /**
@@ -106,7 +110,10 @@ final readonly class Findings
             ->when($kinds !== null, static fn (Builder $some): Builder => $some->whereIn('kind', $kinds));
         // A page that was read in this round and shows it no more says so, also where the rest was not read.
         $readNow = StrategySiteCheck::query()->whateverItNeeds()->where('strategy_presence_place_id', $place->id)->where('round', $round)->where('found', '!=', '{}')->select('address');
-        $open->when(! $isWhole, static fn (Builder $some): Builder => $some->whereIn('address', $readNow))->update(['state' => StrategyPresenceFinding::CLEARED, 'cleared_on' => $today]);
+        $open->when(! $isWhole, static fn (Builder $some): Builder => $some->where(static fn (Builder $any): Builder => $any->whereIn('address', $readNow)
+            // What is said of the pages together was worked out again. That an article is not there can only be told by a whole walk.
+            ->orWhere(static fn (Builder $all): Builder => $all->whereNull('address')->where('kind', '!=', 'article_not_seen'))
+            ->orWhere('last_seen_on', '<', CarbonImmutable::parse($today)->subDays(self::FORGOTTEN_AFTER_DAYS)->toDateString())))->update(['state' => StrategyPresenceFinding::CLEARED, 'cleared_on' => $today]);
     }
 
     private function rests(Knowledge $who, StrategyPresenceFinding $finding, FindingDraft $draft): void
