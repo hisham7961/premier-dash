@@ -1,0 +1,64 @@
+{
+ "data": {
+  "is_unattended": true,
+  "limits": [
+   {
+    "code": "pages_a_day",
+    "en": "Pages read in a day",
+    "ar": "الصفحات المقروءة في اليوم",
+    "is": 200,
+    "usual": 200,
+    "most": 2000
+   },
+   {
+    "code": "megabytes_a_day",
+    "en": "Megabytes taken in in a day",
+    "ar": "الميغابايت المستلمة في اليوم",
+    "is": 100,
+    "usual": 100,
+    "most": 1000
+   },
+   {
+    "code": "days_between_walks",
+    "en": "Days between two walks of one place",
+    "ar": "الأيام بين جولتين في مكان واحد",
+    "is": 7,
+    "usual": 7,
+    "most": 90
+   }
+  ],
+  "used_today": {
+   "pages": 12,
+   "megabytes": 3.5,
+   "renders": 0,
+   "searches": 1
+  },
+  "only_these_hosts": [],
+  "paid_research_is_on": false,
+  "observed": 1,
+  "sites": [
+   {
+    "id": 5,
+    "host": "law.example.test",
+    "with_subdomains": false,
+    "start_address": "https://law.example.test/acts",
+    "note": null,
+    "standing": {
+     "code": "official",
+     "en": "A public body publishes there",
+     "ar": "تنشر فيه جهة عامة"
+    },
+    "jurisdiction": {
+     "id": 1,
+     "name": "Example Land",
+     "name_ar": "بلد المثال"
+    },
+    "set_by": "Example officer",
+    "set_at": "2026-12-01T08:00:00+00:00"
+   }
+  ]
+ },
+ "meta": {
+  "may_change": true
+ }
+}

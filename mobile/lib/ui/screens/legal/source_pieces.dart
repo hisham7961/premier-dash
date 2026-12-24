@@ -157,6 +157,15 @@ class ChangeRow extends StatelessWidget {
             }),
             style: small,
           ),
+        // A source nobody has accepted: what changed in it changes no law here.
+        if (!ofOne && mapOf(source['review_state'])['code'] == 'observed')
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusChip(
+              strings('legal.lawSearch.found.states.observed'),
+              tone: PremierColors.of(context).info,
+            ),
+          ),
         ProseText(howItDiffers(strings, change['size']), style: theme.textTheme.bodyLarge),
         ProseText(saidOf(strings, change['kind']) ?? '', style: small),
         // Before anybody has read it there is no day to miss.

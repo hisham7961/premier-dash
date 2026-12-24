@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/law_search_repository.dart';
 import '../../../data/legal_choices.dart';
 import '../../../data/places_repository.dart';
 import '../../../l10n/strings.dart';
@@ -19,6 +20,7 @@ import 'act_sheet.dart';
 import 'audit_pieces.dart' show Following;
 import 'change_screen.dart';
 import 'duty_pieces.dart';
+import 'found_source.dart';
 import 'paper_pieces.dart';
 import 'source_pieces.dart';
 
@@ -83,6 +85,27 @@ class _Source {
     if (context.mounted) await RecordPage.of(context).again();
   }
 
+  /// It was found by itself, and nobody entered it. None of that is told to somebody from outside.
+  bool get _wasFound => source['found_by_itself'] == true && !desk.fromOutside;
+
+  /// Nobody has taken it up. It is evidence that something is published there, so its page has none of
+  /// what belongs to a source of the law: no reading of it, no text on record and no review.
+  bool get _isEvidence =>
+      _wasFound && const {'observed', 'rejected'}.contains(source['review_state']);
+
+  Widget _found() => AsyncSection<Json>(
+    key: ValueKey((answer, 'found')),
+    rows: 6,
+    panel: true,
+    load: () => LawSearchRepository(desk.auth.api).seen(id),
+    builder: (context, found) => FoundSource(
+      desk: desk,
+      found: found,
+      place: mapOrNull(source['jurisdiction']),
+      done: _done,
+    ),
+  );
+
   List<Widget> get parts => [
     RecordHead(
       title: name,
@@ -90,10 +113,11 @@ class _Source {
         together(strings, [saidOf(strings, worded['kind']), placeOfSource(strings, source)]),
       ],
     ),
+    if (_isEvidence) _found(),
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _reading(),
+        if (!_isEvidence) _reading(),
         OptionalPart(
           key: ValueKey((answer, 'changes')),
           title: _w('itsChanges'),
@@ -109,10 +133,9 @@ class _Source {
         ),
       ],
     ),
-    _texts(),
+    if (!_isEvidence) _texts(),
     _Copies(key: ValueKey((answer, 'copies')), desk: desk, source: source, done: _brought),
-    _care(),
-    _About(this),
+    if (!_isEvidence) ...[_care(), _About(this), if (_wasFound) _found()],
     if (!desk.fromOutside)
       FoldedParts([
         (

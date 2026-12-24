@@ -123,6 +123,16 @@ class StrategyView extends ChangeNotifier {
       if (_group.contains(row['id']) && isOpenFor(row)) idOf(row['id']),
   ];
 
+  /// The same as they are asked for: also those of the choice that are closed or off, as far as they
+  /// are on the list, because the server leaves them out itself and says why. Empty where none is
+  /// open.
+  List<int> get asked => group.isEmpty
+      ? const []
+      : [
+          for (final row in companies)
+            if (_group.contains(row['id'])) idOf(row['id']),
+        ];
+
   /// How many records are open, one over the other, that each came out of a list of several companies.
   int get depth => _depth;
 

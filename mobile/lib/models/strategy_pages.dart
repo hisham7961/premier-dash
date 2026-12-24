@@ -56,4 +56,11 @@ const strategyAddresses = <String, String>{
   'strategy.analyses': '/strategy/analyses',
   'strategy.analysis': '/strategy/analyses/:analysis',
   'strategy.health': '/strategy/health',
+  'strategy.capitalOptions': '/strategy/capital-options',
+  'strategy.capitalOption': '/strategy/capital-options/:option',
+  'strategy.portfolio': '/strategy/portfolio',
+  'strategy.portfolioCompare': '/strategy/portfolio/compare',
+  'strategy.portfolioCapital': '/strategy/portfolio/capital',
+  'strategy.portfolioRecords': '/strategy/portfolio/records',
+  'strategy.portfolioRecord': '/strategy/portfolio/records/:record',
 };

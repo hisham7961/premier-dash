@@ -1,0 +1,804 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/screens/strategy/group/compare_screen.dart';
+import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+
+import 'legal_screen.dart';
+import 'strategy_screen.dart';
+
+const _group = '/strategy/group';
+const _pages = {
+  'strategy.portfolio': 'open',
+  'strategy.portfolioCompare': 'open',
+  'strategy.portfolioCapital': 'open',
+  'strategy.portfolioRecords': 'open',
+  'strategy.portfolioRecord': 'open',
+  'strategy.capitalOptions': 'open',
+  'strategy.capitalOption': 'open',
+  'strategy.knowledge': 'open',
+  'strategy.onboarding': 'open',
+};
+const _reads = [
+  'strategy.view',
+  'strategy.view_portfolio',
+  'reports.view_combined',
+  'strategy.view_finance',
+];
+const _writes = [..._reads, 'strategy.prepare'];
+
+/// An answer of the server with parts of it put in another state.
+Json _answer(String name, [void Function(Json data)? change]) {
+  final answer = jsonDecode(jsonEncode(centerAnswer(name))) as Json;
+  change?.call(answer);
+
+  return answer;
+}
+
+Map<String, Object> _answers() => {
+  '$_group/overview': centerAnswer('group-overview'),
+  '$_group/ground': centerAnswer('group-ground'),
+  '$_group/performance': centerAnswer('group-performance'),
+  '$_group/regions': centerAnswer('group-regions'),
+  '$_group/ahead': centerAnswer('group-ahead'),
+  '$_group/reports': centerAnswer('group-reports'),
+  '$_group/capital': centerAnswer('group-capital'),
+  'POST $_group/capital/laid': centerAnswer('group-capital-laid'),
+  '$_group/records': centerAnswer('group-records'),
+  for (final id in const [1, 2, 3, 4]) ...{
+    '$_group/records/$id': centerAnswer('group-records-$id'),
+    '$_group/records/$id/versions': centerAnswer('group-records-one-versions'),
+  },
+  '/strategy/companies/7/capital-options': centerAnswer('capital-options'),
+  '/strategy/companies/7/capital-options/1': centerAnswer('capital-options-1'),
+};
+
+Future<LegalScreen> _open(
+  WidgetTester tester,
+  String page, {
+  Map<String, String> at = const {},
+  Map<String, Object> answers = const {},
+  List<String> permissions = _writes,
+  List<int> group = const [7, 9, 11, 12],
+  String locale = 'en',
+  Size size = const Size(390, 16000),
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+  Json? companies,
+}) => openStrategy(
+  tester,
+  page: (auth, filters) {
+    filters.strategy.remember(mapOf((companies ?? centerAnswer('center-companies'))['data']));
+    if (group.length > 1) filters.strategy.chooseGroup(group);
+    if (group.length == 1) filters.strategy.chooseCompany(group.single);
+
+    return strategyModule(page)!.opens(auth, filters, at);
+  },
+  companies: companies ?? centerAnswer('center-companies'),
+  pages: _pages,
+  permissions: permissions,
+  answers: {..._answers(), ...answers},
+  locale: locale,
+  size: size,
+  textScale: textScale,
+  brightness: brightness,
+);
+
+Iterable<Asked> _sent(LegalScreen screen) =>
+    screen.asked.where((one) => one.method != 'GET' && !one.path.endsWith('/laid'));
+
+Json _optionOf(Json answer, int id) =>
+    rowsOf(mapOf(answer['data'])['rows']).firstWhere((row) => mapOf(row['option'])['id'] == id);
+
+void main() {
+  testWidgets('every page reads from right to left, narrow, with large text and in the dark', (
+    tester,
+  ) async {
+    for (final (page, at, group) in const [
+      ('strategy.portfolio', <String, String>{}, [7, 9, 11, 12]),
+      ('strategy.portfolioCompare', <String, String>{}, [7, 9, 11, 12]),
+      ('strategy.portfolioCapital', {'laid': 'KWD', 'available': '45000'}, [7, 9, 11, 12]),
+      ('strategy.portfolioRecords', <String, String>{}, [7, 9, 11, 12]),
+      ('strategy.portfolioRecord', {'record': '1'}, [7, 9, 11, 12]),
+      ('strategy.portfolioRecord', {'record': '2'}, [7, 9, 11, 12]),
+      ('strategy.portfolioRecord', {'record': '3'}, [7, 9, 11, 12]),
+      ('strategy.portfolioRecord', {'record': '4'}, [7, 9, 11, 12]),
+      ('strategy.capitalOptions', <String, String>{}, [7]),
+      ('strategy.capitalOption', {'option': '1'}, [7]),
+    ]) {
+      final screen = await _open(
+        tester,
+        page,
+        at: at,
+        group: group,
+        locale: 'ar',
+        size: const Size(320, 40000),
+        textScale: 1.6,
+        brightness: Brightness.dark,
+      );
+      expect(tester.takeException(), isNull, reason: '$page $at');
+      expect(screen.driftingFigures(), isEmpty, reason: '$page $at');
+      for (final line in screen.lines) {
+        expect(
+          line,
+          isNot(matches(RegExp(r'strategy\.\w+\.|\bnull\b|\{\w+\}'))),
+          reason: '$page $at',
+        );
+      }
+    }
+  });
+
+  // ─── Several companies ───
+
+  testWidgets('names who is in view, who is left out and why, and that nothing is added up', (
+    tester,
+  ) async {
+    final screen = await _open(tester, 'strategy.portfolio');
+    final scope = mapOf(centerAnswer('group-overview')['scope']);
+
+    expect(screen.asked.last.query['entities'], '7,9,11,12');
+    expect(screen.lines, contains('In this view'));
+    for (final one in rowsOf(scope['companies'])) {
+      expect(screen.says('${one['name']}'), isTrue);
+    }
+    for (final said in [
+      mapOf(rowsOf(scope['left_out']).single['said'])['text'],
+      for (final one in rowsOf(scope['said'])) one['text'],
+    ]) {
+      expect(screen.says('$said'), isTrue, reason: '$said');
+    }
+  });
+
+  testWidgets('a line says for each company what is known of it, and why it is not', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolio',
+      answers: {
+        '$_group/overview': _answer('group-overview', (answer) {
+          final data = mapOf(answer['data']);
+          final lines = data['lines'] as List;
+          // One company has two books in two accounts, one is known in part, and one kept from the reader.
+          final asked = lines.first as Map;
+          final of = asked['of'] as List;
+          (of[1] as Map)['fact']['figure']
+            ..['metric'] = {'state': 'unavailable', 'value': null, 'detail': 'Two accounts.'}
+            ..['parts'] = [
+              {
+                'company_id': 21,
+                'name': 'Harbour Dubai',
+                'metric': {'state': 'ok', 'value': '10.00', 'currency': 'AED', 'decimals': 2},
+              },
+              {
+                'company_id': 22,
+                'name': 'Harbour Riyadh',
+                'metric': {'state': 'ok', 'value': '20.00', 'currency': 'SAR', 'decimals': 2},
+              },
+            ];
+          (of[2] as Map)['fact']['why_none'] = {
+            'text': 'One of them has no amount.',
+            'text_ar': 'أحدها بلا مبلغ.',
+          };
+          (data['companies'] as List).first
+            ..['withheld'] = true
+            ..['parts_that_failed'] = 2;
+        }),
+      },
+    );
+
+    expect(screen.lines, contains('Capital asked for'));
+    expect(screen.says('28,800.000'), isTrue);
+    expect(screen.lines, containsAll(['Harbour Dubai', 'Harbour Riyadh']));
+    expect(screen.says('30.00'), isFalse, reason: 'two currencies are never added');
+    expect(screen.says('One of them has no amount.'), isTrue);
+    expect(screen.says('some of it is not shown to you'), isTrue);
+    expect(screen.says('2 parts did not answer'), isTrue);
+    // Known of one company alone: the others say why, and none of them says nought.
+    expect(screen.lines, contains('The guardians have not looked yet.'));
+
+    // What nobody can answer stands folded, each company with its own reason.
+    expect(screen.lines, isNot(contains('Late work')));
+    await screen.tap('Not known about any of them');
+    expect(screen.lines, contains('Late work'));
+    expect(screen.says('Rosalie Trading: No plan is in force.'), isTrue);
+  });
+
+  testWidgets('a company without a profile is not one that sells nowhere', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolio');
+
+    expect(screen.lines, contains('Not known here'));
+    expect(screen.lines, contains('planned, not founded yet'));
+    expect(screen.lines, contains('Before you plan with them'));
+    expect(screen.says('Nothing is written yet under “Activities”.'), isTrue);
+  });
+
+  testWidgets('where they meet always says whose profile tells nothing', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolio',
+      answers: {
+        '$_group/ground': _answer('group-ground', (answer) {
+          mapOf(answer['data'])['findings'] = <Object>[];
+        }),
+      },
+    );
+    final unknown = rowsOf(mapOf(centerAnswer('group-ground')['data'])['not_known']);
+
+    expect(screen.lines, contains('Nothing they share was found in what is written down.'));
+    expect(screen.lines, contains('What is not in this'));
+    for (final one in unknown) {
+      expect(screen.says('${mapOf(one['said'])['text']}'), isTrue);
+    }
+  });
+
+  testWidgets('a row opens its own company, and the choice of several stays behind it', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCapital',
+      answers: {'/strategy/companies/7/capital-options/2': centerAnswer('capital-options-2')},
+    );
+    await screen.tap('Open in Oman through a distributor');
+    expect(
+      screen.asked.where((one) => one.path == '/strategy/companies/7/capital-options/2'),
+      isNotEmpty,
+    );
+    await tester.pageBack();
+    await screen.settle();
+    expect(screen.asked.last.query['entities'], '7,9,11,12');
+  });
+
+  testWidgets('what was read for one choice of companies is not drawn under another', (
+    tester,
+  ) async {
+    final late_ = Completer<Object>();
+    late void Function(Iterable<int>) choose;
+    final screen = await openStrategy(
+      tester,
+      page: (auth, filters) {
+        filters.strategy
+          ..remember(mapOf(centerAnswer('center-companies')['data']))
+          ..chooseGroup([7, 9]);
+        choose = filters.strategy.chooseGroup;
+
+        return strategyModule('strategy.portfolio')!.opens(auth, filters, const {});
+      },
+      companies: centerAnswer('center-companies'),
+      pages: _pages,
+      permissions: _writes,
+      size: const Size(390, 16000),
+      answers: {
+        ..._answers(),
+        '$_group/ground': (Asked asked) => asked.query['entities'] == '7,9'
+            ? late_.future
+            : _answer('group-ground', (answer) {
+                mapOf(answer['data'])['findings'] = <Object>[];
+              }),
+      },
+    );
+    choose([11, 12]);
+    await screen.settle();
+    late_.complete(centerAnswer('group-ground'));
+    await screen.settle();
+
+    expect(screen.lines, contains('Nothing they share was found in what is written down.'));
+    expect(
+      screen.says(
+        '${mapOf(rowsOf(mapOf(centerAnswer('group-ground')['data'])['findings']).first['said'])['text']}',
+      ),
+      isFalse,
+    );
+  });
+
+  testWidgets('a choice of companies is kept once, by name, and at least two', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolio',
+      answers: {
+        'POST $_group/records/selection': {
+          'data': {'id': 1},
+        },
+      },
+    );
+    await screen.tap('Keep this choice');
+    await screen.enter('Name', 'The two in Oman');
+    await screen.tap('Quiet Studio');
+    await screen.tap('Keep');
+
+    final sent = _sent(screen).single;
+    expect(sent.query['entities'], '7,9,11,12', reason: 'the server reads it from the address');
+    expect(sent.body, containsPair('name', 'The two in Oman'));
+    expect((sent.body as Map)['company_ids'], [7, 11, 12]);
+    expect(
+      (sent.body as Map)['request_key'],
+      matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')),
+    );
+    expect(screen.asked.map((one) => one.path), contains('$_group/records/1'));
+  });
+
+  testWidgets(
+    'whoever was chosen and is off now is asked for, so that the page says why it is not in',
+    (tester) async {
+      const said = 'Quiet Studio is not in this view because the center is off for it.';
+      final onlyOne = _answer('center-companies', (answer) {
+        for (final one in rowsOf(mapOf(answer['data'])['companies'])) {
+          if (one['id'] != 7) one['is_on'] = false;
+        }
+      });
+      void leftOut(Json answer) => answer['scope'] = {
+        'companies': [
+          {'id': 7, 'name': 'Rosalie Trading', 'name_ar': 'روزالي'},
+        ],
+        'left_out': [
+          {
+            'id': 9,
+            'why': 'strategy_is_off',
+            'said': {
+              'key': 'strategy_group.left_out.strategy_is_off',
+              'text': said,
+              'text_ar': said,
+            },
+          },
+        ],
+        'said': <Object>[],
+      };
+
+      for (final (page, asks) in const [
+        ('strategy.portfolio', 'overview'),
+        ('strategy.portfolioRecords', 'records'),
+      ]) {
+        final screen = await _open(
+          tester,
+          page,
+          companies: onlyOne,
+          answers: {
+            for (final name in const ['overview', 'ground', 'records'])
+              '$_group/$name': _answer('group-$name', leftOut),
+          },
+        );
+        final asked = screen.asked.firstWhere((one) => one.path.endsWith('/$asks'));
+        expect(asked.query['entities'], '7,9,11,12', reason: page);
+        expect(screen.lines, contains(said), reason: page);
+        expect(screen.lines, isNot(contains('Keep this choice')), reason: 'one is no choice');
+      }
+    },
+  );
+
+  testWidgets('who may only read is offered nothing to write and no file', (tester) async {
+    for (final page in const ['strategy.portfolio', 'strategy.portfolioRecords']) {
+      final screen = await _open(tester, page, permissions: _reads);
+      expect(screen.lines, isNot(contains('Keep this choice')));
+      expect(screen.lines, isNot(contains('Download')));
+    }
+  });
+
+  testWidgets('without the right to several companies the page asks for nothing', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolio',
+      permissions: const ['strategy.view', 'strategy.view_finance'],
+    );
+
+    expect(screen.asked.where((one) => one.path.startsWith(_group)), isEmpty);
+  });
+
+  // ─── Figures ───
+
+  testWidgets('each company is told in its own currency, and what is missing with its reason', (
+    tester,
+  ) async {
+    final screen = await _open(tester, 'strategy.portfolioCompare');
+    final rows = rowsOf(centerAnswer('group-performance')['data']);
+
+    expect(screen.lines, containsAll(['How they did', 'Profit of each 100 in revenue']));
+    expect(screen.says('18.03%'), isTrue);
+    for (final row in rows.where((row) => row['state'] != 'told')) {
+      expect(screen.says('${mapOf(row['said'])['text']}'), isTrue);
+    }
+    expect(screen.says('Each company\'s own. There is none of all together.'), isTrue);
+    expect(screen.says('The 4 largest of 11 countries.'), isTrue);
+    // A chart is said in words as well.
+    expect(screen.says('in September 2026, most likely between'), isTrue);
+    expect(screen.lines, contains('Holds'));
+    expect(screen.lines, contains('Formal consolidation'));
+    expect(screen.says('Some figures were missing when it was made.'), isTrue);
+  });
+
+  testWidgets('other days ask again, and days that are not over are a sentence', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        for (final name in const ['performance', 'regions'])
+          '$_group/$name': (Asked asked) => asked.query['from'] == null
+              ? centerAnswer('group-$name')
+              : (
+                  422,
+                  {
+                    'message': 'These days are not over yet.',
+                    'message_ar': 'لم تنته هذه الأيام بعد.',
+                    'problems': ['days_not_over'],
+                    'details': [
+                      {
+                        'code': 'days_not_over',
+                        'en': 'These days are not over yet.',
+                        'ar': 'لم تنته هذه الأيام بعد.',
+                      },
+                    ],
+                  },
+                ),
+      },
+    );
+    await screen.tap('Last whole month');
+
+    final days = wholeMonths(1, DateTime.now().toUtc());
+    final asked = screen.asked.lastWhere((one) => one.path.endsWith('/performance')).query;
+    expect(asked['from'], days['from']);
+    expect(asked['to'], days['to']);
+    expect(screen.lines.where((line) => line == 'These days are not over yet.'), hasLength(1));
+    expect(screen.lines, isNot(contains('Where they sell')));
+    expect(screen.lines, contains('What they expect'), reason: 'the rest of the page stands');
+  });
+
+  test('whole months end before this one begins', () {
+    expect(wholeMonths(3, DateTime.utc(2026, 1, 15)), {'from': '2025-10-01', 'to': '2025-12-31'});
+    expect(wholeMonths(1, DateTime.utc(2026, 3, 31)), {'from': '2026-02-01', 'to': '2026-02-28'});
+  });
+
+  testWidgets('reports somebody may not read say so, and are no empty list', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        '$_group/reports': _answer('group-reports', (answer) {
+          answer['data'] = {
+            'state': 'not_permitted',
+            'said': null,
+            'needs': {
+              'code': 'x',
+              'en': 'This takes the right to consolidated figures.',
+              'ar': 'يلزم حق الأرقام الموحدة.',
+            },
+            'reports': <Object>[],
+          };
+        }),
+      },
+    );
+
+    expect(screen.says('This takes the right to consolidated figures.'), isTrue);
+    expect(screen.lines, isNot(contains('Go to the groups')));
+  });
+
+  // ─── Capital ───
+
+  testWidgets('an order is weighed and read, and nothing is written down', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolioCapital');
+    expect(screen.lines, contains('Asked for and in draft'));
+    await screen.tap('Lay in an order');
+    await screen.enter('What there is', '45000');
+    await screen.tap('Show the order');
+
+    final asked = screen.asked.lastWhere((one) => one.path.endsWith('/laid'));
+    expect(asked.query['entities'], '7,9,11,12');
+    expect(asked.body, {
+      'currency': 'KWD',
+      'available': '45000',
+      'weights': {
+        'worth': '30',
+        'worst_case': '25',
+        'payback': '20',
+        'certainty': '15',
+        'law': '10',
+      },
+    });
+    expect(_sent(screen), isEmpty);
+    expect(screen.lines, containsAll(['Fits', 'Need not known', 'Too much here']));
+    expect(screen.says('90.3'), isTrue);
+    expect(screen.says('These two may be one investment written down twice'), isTrue);
+    expect(screen.says('Gulf Harbour General Trading and Contracting'), isTrue);
+  });
+
+  testWidgets('an order that cannot be laid says why, keeps the page, and can be weighed again', (
+    tester,
+  ) async {
+    const no = 'KWD is not a currency in use here.';
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCapital',
+      answers: {
+        'POST $_group/capital/laid': (
+          422,
+          {
+            'message': no,
+            'errors': {
+              'currency': [no],
+            },
+          },
+        ),
+      },
+    );
+    await screen.tap('Lay in an order');
+    await screen.enter('What there is', '٤٥٬٠٠٠');
+    await screen.tap('Show the order');
+
+    final asked = screen.asked.lastWhere((one) => one.path.endsWith('/laid'));
+    expect((asked.body as Map)['available'], '45000');
+    expect(screen.lines, contains(no));
+    expect(screen.lines, isNot(contains('Try again')), reason: 'it would be refused again');
+    expect(screen.lines, containsAll(['Asked for and in draft', 'Weigh differently']));
+  });
+
+  testWidgets('a need nobody knows is no nought, and a share that is not known is no bar', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCapital',
+      at: const {'laid': 'KWD'},
+      answers: {
+        'POST $_group/capital/laid': _answer('group-capital-laid', (answer) {
+          final data = mapOf(answer['data']);
+          (answer['data'] as Map)['available'] = null;
+          _optionOf(answer, 1)['left'] = null;
+          for (final one in data['spread']['company'] as List) {
+            (one as Map)['share'] = null;
+          }
+        }),
+      },
+    );
+
+    expect(screen.lines, contains('No sum given'));
+    expect(screen.lines, contains('What these come to'));
+    expect(screen.lines, contains('Nothing in its way'));
+    expect(screen.lines, isNot(contains('Fits')));
+    expect(screen.lines, isNot(contains('Left after it')));
+    expect(screen.lines, contains('Share: Not known'));
+  });
+
+  testWidgets('what the center supposes is written down only with a reason, once', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCapital',
+      at: const {'laid': 'KWD', 'available': '45000'},
+      answers: {
+        'POST $_group/capital/ties': {
+          'data': {'id': 9},
+        },
+        'DELETE $_group/capital/ties/1': {'data': <String, Object>{}},
+      },
+    );
+    await screen.tap('Yes, it is one investment');
+    await screen.tap('Save');
+    expect(_sent(screen), isEmpty, reason: 'it asks why first');
+    await screen.enter('Why', 'The same shop');
+    await screen.tap('Save');
+
+    final sent = _sent(screen).single;
+    expect(sent.query['entities'], '7,9,11,12');
+    expect(sent.body, {
+      'option_id': 2,
+      'other_option_id': 4,
+      'kind': 'same_investment',
+      'because': 'The same shop',
+      'language': 'en',
+    });
+  });
+
+  testWidgets('an order is kept with the options that are in it', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCapital',
+      at: const {'laid': 'KWD', 'available': '45000'},
+      answers: {
+        'POST $_group/records/comparison': {
+          'data': {'id': 2},
+        },
+      },
+    );
+    await screen.tap('Keep this order');
+    await screen.enter('Name', 'Second half');
+    await screen.tap('Keep');
+
+    final body = _sent(screen).single.body as Map;
+    expect(body['option_ids'], [1, 3, 4, 2, 5]);
+    expect(body['currency'], 'KWD');
+    expect(body['available'], '45000');
+    expect(body.containsKey('weights'), isFalse, reason: 'nobody weighed anything');
+  });
+
+  testWidgets('one company opens on what is open and says so', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.capitalOptions',
+      group: const [7],
+      answers: {
+        '/strategy/companies/7/capital-options': (Asked asked) => asked.query['state'] == 'open'
+            ? centerAnswer('capital-options')
+            : {
+                'data': <Object>[],
+                'meta': {'total': 0, 'current_page': 1, 'per_page': 25, 'last_page': 1},
+              },
+      },
+    );
+
+    expect(screen.asked.last.query['state'], 'open');
+    expect(screen.says('They are no figures of the books'), isTrue);
+    await screen.tap('Went ahead');
+    expect(screen.asked.last.query['state'], 'went_ahead');
+    expect(screen.lines, contains('Nothing here is in this state.'));
+  });
+
+  testWidgets('a use of capital says what it takes, at worst, and what the plan makes of it', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.capitalOption',
+      at: const {'option': '1'},
+      group: const [7],
+    );
+
+    expect(screen.says('19,800.000'), isTrue);
+    expect(screen.says('25,550.000'), isTrue);
+    expect(screen.lines, containsAll(['If it goes worse', 'As planned', 'If it goes better']));
+    expect(screen.says('Later money is counted at 9% a year'), isTrue);
+    expect(screen.says('Rent: the plan has nothing for month 24'), isTrue);
+  });
+
+  testWidgets('a step that sounds like money says that none moves, and a refusal stands there', (
+    tester,
+  ) async {
+    final option = centerAnswer('capital-options-1');
+    final screen = await _open(
+      tester,
+      'strategy.capitalOption',
+      at: const {'option': '1'},
+      group: const [7],
+      answers: {
+        '/strategy/companies/7/capital-options/1': _answer('capital-options-1', (answer) {
+          mapOf(answer['data']);
+          (answer['data'] as Map)['next'] = ['went_ahead'];
+        }),
+        'POST /strategy/companies/7/capital-options/1/state': (
+          409,
+          {
+            'message': 'Somebody changed it meanwhile.',
+            'message_ar': 'عدّله أحدهم في هذه الأثناء.',
+            'problems': ['changed_meanwhile'],
+          },
+        ),
+      },
+    );
+    await screen.tap('Note that it went ahead');
+    expect(screen.says('It pays nothing, reserves nothing and moves no money.'), isTrue);
+    await screen.enter('Why', 'Signed today');
+    await screen.tap('Note that it went ahead');
+
+    expect(_sent(screen).single.body, {
+      'to': 'went_ahead',
+      'version': mapOf(option['data'])['version'],
+      'because': 'Signed today',
+    });
+    expect(
+      screen.asked.where((one) => one.path.endsWith('/capital-options/1')).length,
+      2,
+      reason: 'the page is read again behind the reason',
+    );
+  });
+
+  testWidgets('who may not prepare is offered no step', (tester) async {
+    for (final (page, at, group) in const [
+      ('strategy.capitalOption', {'option': '1'}, [7]),
+      ('strategy.portfolioRecord', {'record': '2'}, [7, 9, 11, 12]),
+      ('strategy.portfolioCapital', {'laid': 'KWD'}, [7, 9, 11, 12]),
+    ]) {
+      final screen = await _open(tester, page, at: at, group: group, permissions: _reads);
+      for (final act in const ['Withdraw', 'Turn down', 'Set aside', 'Keep this order', 'Add']) {
+        expect(screen.lines, isNot(contains(act)), reason: page);
+      }
+      expect(find.byIcon(Icons.more_vert_rounded), findsNothing, reason: page);
+    }
+  });
+
+  // ─── What is written down ───
+
+  testWidgets('the list opens on what is in use and says so', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolioRecords');
+
+    expect(screen.asked.last.query.containsKey('set_aside'), isFalse);
+    expect(screen.lines, contains('In use'));
+    expect(screen.says('whoever may see every company in it'), isTrue);
+    await screen.tap('Set aside as well');
+    expect(screen.asked.last.query['set_aside'], '1');
+  });
+
+  testWidgets('a proposal stays as it was, with what is no longer so above it', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolioRecord', at: const {'record': '2'});
+
+    expect(screen.lines, containsAll(['As it was proposed', 'As it comes out now']));
+    expect(screen.says('was decided or withdrawn'), isTrue);
+    expect(screen.says('It stays as it was on that day.'), isTrue);
+    expect(screen.says('Points of 100: Not known'), isTrue);
+    expect(screen.lines, containsAll(['Reopen as a draft', 'Set aside']));
+    expect(screen.lines, isNot(contains('Back to draft')));
+  });
+
+  testWidgets('a what if says per company what is not in its sum', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolioRecord', at: const {'record': '3'});
+
+    expect(screen.lines, contains('What is not in this sum'));
+    expect(screen.says('has only an amount and no plan by months'), isTrue);
+    expect(screen.lines, contains('There is no plan by months, only an amount.'));
+    expect(screen.lines, contains('All of it together, in AED'));
+    expect(screen.lines, containsAll(['Harbour Dubai', 'Harbour Riyadh']));
+    expect(
+      screen.lines.where(
+        (line) => line == 'Nothing chosen would be done here, so this company stays as it is.',
+      ),
+      hasLength(2),
+    );
+  });
+
+  testWidgets('what two begin together asks why it goes on where the law is not settled', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioRecord',
+      at: const {'record': '4'},
+      answers: {
+        'POST $_group/records/4/state': (
+          422,
+          {
+            'message': 'The law between them is not settled.',
+            'message_ar': 'القانون بينها غير محسوم.',
+            'problems': ['law_is_not_settled'],
+            'details': [
+              {
+                'code': 'law_is_not_settled',
+                'en': 'The law between them is not settled.',
+                'ar': 'القانون بينها غير محسوم.',
+              },
+            ],
+          },
+        ),
+      },
+    );
+    expect(screen.lines, contains('What the law says between them'));
+    await screen.tap('Note that it is agreed');
+    expect(screen.says('It signs nothing and moves no money.'), isTrue);
+    await screen.tap('Note that it is agreed');
+
+    expect(_sent(screen).single.body, {'to': 'agreed', 'version': 2});
+    expect(screen.lines, contains('The law between them is not settled.'));
+  });
+
+  testWidgets('a record with a company that is not in view is not here', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioRecord',
+      at: const {'record': '4'},
+      answers: {'$_group/records/4': 404},
+    );
+
+    expect(screen.lines, contains('This is not here'));
+    expect(screen.asked.where((one) => one.path.endsWith('/versions')), isEmpty);
+  });
+
+  testWidgets('a link names the companies of a record before it opens', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolioRecord', at: const {'record': '4'});
+    await screen.tap('Show these companies');
+
+    expect(
+      screen.asked.lastWhere((one) => one.path.endsWith('/overview')).query['entities'],
+      '7,11',
+    );
+    expect(strategyPageAt('/strategy/portfolio/records/4')?.at, {'record': '4'});
+  });
+}

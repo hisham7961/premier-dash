@@ -54,7 +54,9 @@ import 'guardrail_pieces.dart';
 import 'guardrail_policy_screen.dart';
 import 'inbox_screen.dart';
 import 'industry_coverage_screen.dart';
+import 'found_pages_screen.dart';
 import 'jurisdiction_screen.dart';
+import 'law_search_screen.dart';
 import 'legal_history_screen.dart';
 import 'legal_modules.dart';
 import 'letter_screen.dart';
@@ -165,6 +167,16 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
           name: ?address.queryParameters[name],
       },
     );
+  }
+  // What was only found, and where the law is looked for, stand on pages of their own here. Neither is
+  // for somebody from outside, whom the list of the sources itself is for.
+  if (address.path == LegalModule.sources.address && !auth.fromOutside) {
+    switch (address.queryParameters['part']) {
+      case 'found':
+        return FoundPagesScreen(auth: auth, filters: filters);
+      case 'looking':
+        return LawSearchScreen(auth: auth, filters: filters);
+    }
   }
   if (asked('treaty') case final treaty? when address.path == '/legal/cross-border/treaties') {
     return TreatyScreen(auth: auth, filters: filters, id: treaty);
@@ -349,7 +361,12 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
 
   return switch (match[1]) {
     '/legal/status' => DutyScreen(desk: desk, id: id),
-    '/legal/jurisdictions' => JurisdictionScreen(auth: auth, filters: filters, id: id),
+    '/legal/jurisdictions' => JurisdictionScreen(
+      auth: auth,
+      filters: filters,
+      id: id,
+      walk: asked('walk'),
+    ),
     '/legal/rules/packs' => PackScreen(
       desk: desk,
       id: id,

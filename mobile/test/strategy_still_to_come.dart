@@ -9,11 +9,4 @@ const strategyStillToCome = <String>{
   'strategy.request',
   'strategy.decision',
   'strategy.accountability',
-  'strategy.capitalOptions',
-  'strategy.capitalOption',
-  'strategy.portfolio',
-  'strategy.portfolioCompare',
-  'strategy.portfolioCapital',
-  'strategy.portfolioRecords',
-  'strategy.portfolioRecord',
 };
