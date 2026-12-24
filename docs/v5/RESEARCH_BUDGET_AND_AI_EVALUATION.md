@@ -117,8 +117,10 @@ can show. How well a model answers them is not known until somebody sets one up 
 
 The questions stand in `tests/Support/StrategyEvaluationCases.php` and `StrategyCasesOfABusyCompany.php`, about half of
 them in Arabic, over four invented companies that `SeedsTheStrategyCorpus` and `SeedsTheBusyCompany` write. Every
-expected answer was worked out on paper from the lines at the top of the two files, and each says how. They are the
-category `strategy` of the one evaluation, exported without their answers by `premier:ai-corpus`.
+expected answer was worked out from the lines at the top of the two files, and each says how. Only the product's own words
+for a state and the order of its lines were read from the product. The questions and their answers come from the same
+hand that wrote the companies, so a second person has not checked them. They are the category
+`strategy` of the one evaluation, exported without their answers by `premier:ai-corpus`.
 
 There are 65 questions, and 55 of them are cases of their own. The other ten ask one of those in the other language. They
 say so in `same_as`, and every report counts the two apart. Each kind of question is asked in both languages.

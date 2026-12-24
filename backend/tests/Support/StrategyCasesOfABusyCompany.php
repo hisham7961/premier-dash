@@ -9,7 +9,8 @@ use App\Domain\Strategy\Discovery\QuerySanitiser;
 
 /**
  * The cases over a company in which something stands in every part of the strategic center. It is invented,
- * {@see SeedsTheBusyCompany} writes it, and every answer was worked out from these lines before anything was asked.
+ * {@see SeedsTheBusyCompany} writes it. What is true of the company was worked out from these lines. The words the product
+ * has for a state, and the order in which its lines stand, are its own and were read from it.
  *
  * Invented Trading 8 (reader `plan_busy`; `plan_busy_no_finance` may see everything of it but finance)
  *   On record   It makes Invented soap, sells nothing in glass bottles and wants to be nine people at most. That it has
