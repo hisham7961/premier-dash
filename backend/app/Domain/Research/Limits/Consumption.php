@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Limits;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Research\Allowance;
 use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
@@ -125,11 +126,11 @@ final readonly class Consumption
     {
         $under = $this->ceilings->companiesUnder($ceiling);
 
-        return (int) ResearchUsage::query()->withoutLegalEntityScope()
+        return app(LegalEntityContext::class)->runUnscoped(static fn (): int => (int) ResearchUsage::query()
             ->when($under !== null, static fn ($rows) => $rows->whereIn('legal_entity_id', $under))
             ->where('unit', Allowance::PAGES)->where('day', '>=', $today->startOfMonth()->toDateString())
             ->when($ceiling->module !== null, static fn ($rows) => $rows->where('module', $ceiling->module))
-            ->sum('amount');
+            ->sum('amount'));
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Strategy\Spend;
 use App\Domain\Research\Limits\ResearchBudgets;
 use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Strategy\Center\GroupInView;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Spend\BudgetDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Spend\AnswerBudgetRequest;
@@ -25,7 +26,7 @@ final class ResearchBudgetController extends Controller
 {
     private const WORDS = 'strategy_spend';
 
-    public function __construct(private readonly BudgetDesk $desk, private readonly ResearchSpendView $view) {}
+    public function __construct(private readonly CompanyKnowledge $companies, private readonly BudgetDesk $desk, private readonly ResearchSpendView $view) {}
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -83,7 +84,7 @@ final class ResearchBudgetController extends Controller
 
     private function asked(AskForBudgetRequest $request, LegalEntity $entity, bool $atOnce): JsonResponse
     {
-        [$budget, $problems] = $this->desk->ask($entity, $request->says(), $request->user(), $atOnce);
+        [$budget, $problems] = $this->desk->ask($this->companies->of($entity), $request->says(), $request->user(), $atOnce);
 
         return $budget === null ? GateWords::refusal($problems, self::WORDS) : response()->json(['data' => $this->view->budget($budget, $request->user())], 201);
     }

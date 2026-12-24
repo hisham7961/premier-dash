@@ -17,7 +17,7 @@ import { useUiStore } from '../../../stores/ui.js';
 const { t, locale } = useI18n();
 const ui = useUiStore();
 const { busy, refusals, run, forget } = useAct();
-const advice = useResource((signal) => api.get('/ai/profiles/advice', { signal }));
+const advice = useResource((signal) => api.get('/ai/profiles/advice', { signal }), { immediate: true });
 
 const say = (key, words) => t(`strategy.spend.advice.${key}`, words);
 const columns = computed(() => ['work', 'now', 'proposed', 'why'].map((key) => ({ key, label: say(key) })).concat([{ key: 'act', label: '' }]));

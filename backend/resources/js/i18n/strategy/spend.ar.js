@@ -59,6 +59,7 @@ export default {
         none: 'لا توجد ميزانية معتمدة. يقرأ البحث المصادر المجانية ضمن الحدود أعلاه.',
         all: 'كل البحث', watchlist: 'قائمة متابعة واحدة', month: '{amount} في الشهر', noMoney: 'دون مبلغ', left: 'يتبقى {amount}',
         until: 'حتى {date}', hours: 'من {from}:00 إلى {to}:00', askedBy: 'طلبها {name} في {date}', decidedBy: 'قرّر فيها {name} في {date}',
+        onlyFor: 'لـ {source} فقط', maxAge: 'نسخ عمرها حتى {count} يومًا',
         limit: '{unit}: بحد أقصى {most} {window}', tokens: 'وحدات النص', paid: 'تدفع مقابل {sources}', inUsd: '{amount} بسعر يوم {date}',
         states: { waiting: 'تنتظر ردًّا', in_force: 'سارية', refused: 'مرفوضة', withdrawn: 'سُحبت', replaced: 'حلّت محلها أخرى', ended: 'انتهت' },
         approve: 'اعتماد', refuse: 'رفض', takeBack: 'سحب الطلب', end: 'إنهاء هذه الميزانية',
@@ -71,8 +72,10 @@ export default {
     whenUsedUp: {
         free: 'المتابعة بالمصادر المجانية عند نفادها', pause: 'التوقف عند نفادها', queue: 'تأجيل الباقي إلى اليوم التالي عند نفادها', ask: 'التوقف وسؤال المسؤول عند نفادها',
     },
+    priorities: { 2: 'قبل غيرها من البحث', 5: 'مثل غيرها', 8: 'بعد غيرها من البحث' },
     ask: {
         module: 'لأي عمل', moduleHint: 'اتركه فارغًا لكل البحث.', sources: 'ما يُسمح بدفع مقابله', sourcesHint: 'اتركه فارغًا للمصادر المجانية فقط.',
+        provider: 'لهذا المصدر فقط', providerHint: 'اتركه فارغًا إن كان المبلغ لها جميعًا معًا.', priority: 'دورها', maxAge: 'عمر النسخة المحفوظة بالأيام', maxAgeHint: 'اتركه فارغًا لما يطلبه كل مصدر.',
         monthMoney: 'المبلغ للشهر', currency: 'العملة', dayMoney: 'الحد الأقصى في اليوم', runMoney: 'الحد الأقصى في التشغيل الواحد',
         pagesMonth: 'الصفحات في الشهر', searchesMonth: 'عمليات البحث في الشهر', tokensMonth: 'وحدات النص في الشهر', emptyIsFree: 'اتركه فارغًا للحد المشترك.',
         whenUsedUp: 'عند نفادها', until: 'آخر يوم', fromHour: 'من الساعة فقط', untilHour: 'حتى الساعة فقط', because: 'سبب الحاجة إليها',

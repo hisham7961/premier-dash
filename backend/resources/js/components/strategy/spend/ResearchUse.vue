@@ -82,6 +82,6 @@ const sources = computed(() => props.now.sources.map((one) => {
 </template>
 
 <style scoped>
-.over { color: var(--danger-ink, var(--danger)); font-weight: 600; }
+.over { color: var(--danger); font-weight: 600; }
 .note { margin: 0; padding: 12px 16px; border-block-start: 1px solid var(--border); color: var(--text-muted); font-size: 13px; line-height: 1.6; }
 </style>

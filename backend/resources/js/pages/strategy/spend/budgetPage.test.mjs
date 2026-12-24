@@ -67,3 +67,19 @@ test('limits typed in pages are sent as the server reads them, and money only wi
     assert.deepEqual([body.limits, body.paid_sources, body.month_money, body.when_used_up], [{ pages: { month: 300 } }, [], undefined, 'free']);
     view.close();
 });
+
+test('a model the benchmark proposes is shown with its figures, and nothing is sent before a person says so', async () => {
+    const model = (id, name, share) => ({ id, name, name_ar: name, answers: 40, quality: { share } });
+    const view = await open({
+        '/ai/profiles/advice': { data: [{ profile: { id: 3, name: 'Chat', name_ar: 'Chat' }, state: 'proposes', now: model(1, 'Model One', '72.5'), proposed: model(2, 'Model Two', '95.0'), better_in: ['quality'], said: 'x', said_ar: 'x' }] },
+        'POST /ai/profiles/3/advice': { data: {} },
+    });
+
+    assert.match(view.text(), /Model Two/);
+    assert.match(view.text(), /72\.5/);
+    assert.equal(sent(view, '/advice').length, 0);
+    await view.click('Ask it first');
+    assert.match(view.text(), /Ask .*Model Two.* first\?/);
+    assert.equal(sent(view, '/advice').length, 0, 'the first press only asks');
+    view.close();
+});

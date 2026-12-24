@@ -206,17 +206,17 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'what it says.',
         ],
         'Domain/Research/Limits/Ceilings.php::over' => [
-            'kinds' => ['derives'],
+            'kinds' => ['given_its_subject'],
             'why' => 'A ceiling over several companies binds the research of each, and the run of one company has only that '
                 .'one in scope. It finds the ceilings the named company is under, and no other company comes out.',
         ],
         'Domain/Research/Limits/Ceilings.php::companiesUnder' => [
-            'kinds' => ['derives'],
+            'kinds' => ['enumerates'],
             'why' => 'Which companies are bound together, to add up what they took and to decide whether somebody holds all of '
                 .'them. Whoever does not is not told that the ceiling is there.',
         ],
         'Domain/Research/Limits/Consumption.php::pagesUnder' => [
-            'kinds' => ['derives'],
+            'kinds' => ['enumerates'],
             'why' => 'How many pages the companies under one ceiling read this month, to know whether one of them may read '
                 .'another. One number comes out, and the run is told yes or no.',
         ],
@@ -714,11 +714,15 @@ final class LegalEntityScopeOptOutTest extends TestCase
             // Whether somebody who was found outside is another of the reader's own companies: their names and
             // numbers on the register, and no figure.
             'Domain/Strategy/Parties/PartyBook.php',
+            // Writes which of their companies stand under a common ceiling of research. No figure is read.
+            'Domain/Strategy/Spend/CeilingDesk.php',
             'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
             // For which of their companies the strategic center is on, by name. No figure is on that page.
             'Http/Controllers/Api/V1/Strategy/Center/SwitchController.php',
             // The same names again, for the choice of a company above every page of that center.
             'Http/Controllers/Api/V1/Strategy/Center/ViewController.php',
+            // The names of the companies under such a ceiling.
+            'Http/Controllers/Api/V1/Strategy/Spend/ResearchLimitsController.php',
         ], $callers);
         self::assertStringContainsString(
             "'forms' => \$entities->runOverGranted(\$request->user(), self::formsHeld(...)),",

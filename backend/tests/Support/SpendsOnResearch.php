@@ -9,6 +9,7 @@ use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchAllowances;
 use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\Limits\RunAllowance;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Spend\BudgetDesk;
 use App\Models\AiModel;
 use App\Models\AiProvider;
@@ -30,7 +31,7 @@ trait SpendsOnResearch
     /** One that an owner asked for and approved. */
     private function budgetFor(LegalEntity $company, array $with = []): ResearchBudget
     {
-        [$budget, $problems] = $this->readingAs($this->owner, fn (): array => app(BudgetDesk::class)->ask($company, $this->wish($with), $this->owner, atOnce: true));
+        [$budget, $problems] = $this->readingAs($this->owner, fn (): array => app(BudgetDesk::class)->ask(app(CompanyKnowledge::class)->of($company), $this->wish($with), $this->owner, atOnce: true));
         $this->assertSame([], $problems);
 
         return $budget;

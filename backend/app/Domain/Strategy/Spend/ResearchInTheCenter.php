@@ -58,7 +58,7 @@ final readonly class ResearchInTheCenter implements SaysWhatWaits, TellsTheTower
 
         return [new TowerCard(
             'spend.pages', Said::of('strategy_spend.tower.title'), $state,
-            Said::of('strategy_spend.tower.'.$said, ['taken' => number_format($taken), 'most' => number_format($most)]),
+            Said::of('strategy_spend.tower.'.$said, ['taken' => BudgetDesk::grouped($taken), 'most' => BudgetDesk::grouped($most)]),
             count: $taken, asOf: $today->toDateString(), link: self::PAGE,
         )];
     }

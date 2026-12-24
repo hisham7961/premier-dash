@@ -20,6 +20,7 @@ use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Ports\BooksOfACompany;
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
@@ -51,8 +52,9 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
      * @param  bool  $atOnce  an owner says yes in the same step
      * @return array{0: ResearchBudget|null, 1: list<string>} and what stands in the way
      */
-    public function ask(LegalEntity $company, array $says, User $by, bool $atOnce = false): array
+    public function ask(Knowledge $who, array $says, User $by, bool $atOnce = false): array
     {
+        $company = $who->company;
         $problems = [];
 
         if (! CompanyAuthority::holdsForEntity($by, Permissions::STRATEGY_MANAGE_RESEARCH, (int) $company->id) || ($atOnce && ! $by->is_owner)) {
@@ -210,7 +212,7 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
 
             foreach ($budget->limits as $unit => $windows) {
                 foreach ($windows as $window => $most) {
-                    $lines[] = $say('limit', ['unit' => (string) __('strategy_spend.units.'.$unit, locale: $locale), 'most' => number_format((int) $most), 'window' => $say('windows.'.$window)]);
+                    $lines[] = $say('limit', ['unit' => (string) __('strategy_spend.units.'.$unit, locale: $locale), 'most' => self::grouped((int) $most), 'window' => $say('windows.'.$window)]);
                 }
             }
 
@@ -219,6 +221,12 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
         }
 
         return $lines;
+    }
+
+    /** A whole number as it is read, by thousands. */
+    public static function grouped(int $number): string
+    {
+        return (string) preg_replace('/\\B(?=(\\d{3})+$)/', ',', (string) $number);
     }
 
     /**

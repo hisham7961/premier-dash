@@ -88,6 +88,8 @@ async function goOn() {
       <template v-if="now.may.set_ceilings" #actions><UiButton size="sm" @click="open = {}">{{ say('add') }}</UiButton></template>
       <DataTable :columns="ceilingColumns" :rows="ceilings" :state="ceilings.length === 0 ? 'empty' : 'ready'" :empty-text="say('noCeiling')">
         <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
+        <!-- An amount stands first and is written from the left, so the direction of the sentence is said here. -->
+        <template #cell-bound="{ row }"><span :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ row.bound }}</span></template>
         <template #cell-state="{ row }"><StatusChip :tone="row.is_on ? 'positive' : 'neutral'" :label="say(row.is_on ? 'on' : 'off')" /></template>
         <template #cell-act="{ row }"><UiButton v-if="now.may.set_ceilings" size="sm" @click="open = row.raw">{{ say('edit') }}</UiButton></template>
       </DataTable>
