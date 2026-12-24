@@ -21,7 +21,8 @@
                 "receipts",
                 "returned_goods",
                 "operating_expense_lines",
-                "income_lines"
+                "income_lines",
+                "result_lines"
             ],
             "available": true
         },
@@ -46,7 +47,8 @@
                 "receipts",
                 "returned_goods",
                 "operating_expense_lines",
-                "income_lines"
+                "income_lines",
+                "result_lines"
             ],
             "available": true
         },
@@ -1087,6 +1089,10 @@
                 "connection",
                 "revenue_category",
                 "account"
+            ],
+            "result_lines": [
+                "company",
+                "connection"
             ]
         },
         "grains": [

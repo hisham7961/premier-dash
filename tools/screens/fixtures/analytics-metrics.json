@@ -3701,6 +3701,8 @@
                 "average_payment",
                 "ledger_revenue",
                 "operating_expenses",
+                "unclassified_expenses",
+                "operating_profit",
                 "depreciation_expense",
                 "cash_operating_expenses",
                 "expense_to_revenue",
@@ -3769,6 +3771,6 @@
             "decimal"
         ],
         "total": 96,
-        "of": 94
+        "of": 96
     }
 }
