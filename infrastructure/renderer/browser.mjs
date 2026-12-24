@@ -13,8 +13,8 @@ import { join } from 'node:path';
 const program = process.env.RENDERER_BROWSER ?? '/usr/bin/chromium';
 const gate = process.env.RENDERER_GATE ?? 'http://gate:3128';
 
-/** What a page of words needs. Pictures, films, letters, pings and lasting connections are left out. */
-const ASKED_FOR = new Set(['Document', 'Script', 'Stylesheet', 'XHR', 'Fetch', 'Preflight', 'Other']);
+/** What a page of words needs. Pictures, films, letters, icons, pings and lasting connections are left out. */
+const ASKED_FOR = new Set(['Document', 'Script', 'Stylesheet', 'XHR', 'Fetch', 'Preflight']);
 
 // Not a guard: the guards are what the browser may ask for and the gate. This keeps a page from trying.
 const BEFORE_EACH_PAGE = `(() => {

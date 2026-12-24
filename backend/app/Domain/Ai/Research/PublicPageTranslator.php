@@ -62,7 +62,7 @@ final class PublicPageTranslator implements Translates
         $this->budgets->settle($held, $answer->cost, $answer->promptTokens, $answer->completionTokens, $answer->callId);
         $said = json_decode(trim((string) preg_replace('/^```(?:json)?|```$/m', '', $answer->content)), true);
 
-        return is_array($said) && array_is_list($said) && count($said) === count($lines) && array_all($said, is_string(...))
+        return is_array($said) && array_is_list($said) && count($said) === count($lines) && array_all($said, static fn (mixed $one): bool => is_string($one))
             ? ['by' => (string) ($answer->model ?? $choice->model->gateway_name), 'lines' => $said] : SearchWhy::SERVICE_FAILED;
     }
 }
