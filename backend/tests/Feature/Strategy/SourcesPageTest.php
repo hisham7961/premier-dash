@@ -150,12 +150,12 @@ final class SourcesPageTest extends TestCase
     {
         Queue::fake();
         $this->callAs($this->manager, 'POST', self::SOURCES.'/browser/look')->assertAccepted()->assertJsonPath('data.is_asked', false);
-        config(['premier.research.renderer_url' => 'http://renderer.test']);
+        config(['premier.research.renderer_url' => 'http://renderer:3100']);
         $this->callAs($this->manager, 'POST', self::SOURCES.'/browser/look')->assertAccepted()->assertJsonPath('data.is_asked', true);
         Queue::assertPushedOn('research', LookAtTheBrowser::class);
         Queue::assertCount(1);
 
-        Http::fake(['renderer.test/health' => Http::sequence([['ready' => true, 'sandbox' => false], ['ready' => true, 'sandbox' => true]])]);
+        Http::fake(['renderer:3100/health' => Http::sequence([['ready' => true, 'sandbox' => false], ['ready' => true, 'sandbox' => true]])]);
 
         foreach (['browser_without_its_cell', null] as $why) {
             $this->travel(5)->seconds();

@@ -43,6 +43,11 @@ final readonly class ResearchPurse implements PaysForResearch
         };
     }
 
+    public function giveBack(int $receipt): void
+    {
+        $this->keeper->giveBack($receipt);
+    }
+
     public function mayPay(Errand $errand, string $provider): bool
     {
         return $this->payerOf($errand, $provider) !== null && $this->keeper->allows($errand, $provider);

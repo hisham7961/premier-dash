@@ -196,11 +196,13 @@ final class OnlyOdooReachesInsideTest extends TestCase
             $code = implode('', array_map(static fn (array|string $token): string => is_string($token) ? $token : (in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? '' : $token[1]), token_get_all($file->getContents())));
 
             if (preg_match('/\bHttp::(?!fake)|HttpFactory|new Client\(|curl_init|fsockopen|stream_socket_client/', $code) === 1) {
-                $open[$file->getRelativePathname()] = preg_match('/PublicRequest::class|PublicAddress::pinnedTo|HostGuard|AiGateway|PrivateHost/', $code) === 1;
+                $open[$file->getRelativePathname()] = preg_match('/PublicRequest::class|PublicAddress::pinnedTo|HostGuard|AiGateway|PrivateHost|WayForResearch::to\(/', $code) === 1;
             }
         }
 
         self::assertNotEmpty($open);
+        // The way research goes out is judged by the same class as every other public address.
+        self::assertStringContainsString('app(PublicRequest::class)->optionsFor($url', (string) file_get_contents(app_path('Domain/Research/Way/WayForResearch.php')));
         self::assertSame([], array_keys(array_filter($open, static fn (bool $judged): bool => ! $judged)), 'these open a connection and ask nobody where it leads');
     }
 }

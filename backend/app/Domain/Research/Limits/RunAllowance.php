@@ -111,6 +111,15 @@ final class RunAllowance implements Allowance
         return $this->receipt;
     }
 
+    /** What was paid last was not asked of anybody. Told by whoever would have asked. */
+    public function wasNotAsked(): void
+    {
+        if ($this->receipt !== null) {
+            $this->ledger->giveBack($this->receipt);
+            $this->receipt = null;
+        }
+    }
+
     /** What came of a page, for the count of kept copies, refusals and failures. Told by whoever asked for it. */
     public function heard(PageRead $read): void
     {

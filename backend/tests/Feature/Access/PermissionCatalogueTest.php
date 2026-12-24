@@ -44,7 +44,6 @@ final class PermissionCatalogueTest extends TestCase
         // The strategic center is built in parts, and the first thing that asks for one of these is in the
         // part it names. That part takes its line out, and none is left when the center is finished.
         'strategy.manage_watchlists' => 'asked for first by the watchlists',
-        'strategy.use_ai' => 'asked for first by the strategic officer',
         'strategy.evaluate_sources' => 'asked for first by the assessment of a source',
         'strategy.prepare' => 'asked for first by opportunities and plans',
         'strategy.export' => 'asked for first by the papers of the decision board',
