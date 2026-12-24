@@ -9,6 +9,7 @@ use App\Models\AppSetting;
 use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
 use App\Models\ResearchPause;
+use App\Models\StrategyCompany;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -88,6 +89,12 @@ final readonly class ResearchPauses
      */
     public function holding(Errand $errand, bool $isReading, ?string $provider = null): ResearchPause|true|null
     {
+        // The company paused its center: nothing is looked for that nobody asked for. The law is not a part of it.
+        if ($errand->askedBy === null && $errand->module !== ResearchModule::LAW
+            && StrategyCompany::query()->where('legal_entity_id', $errand->companyId)->first()?->rests() === true) {
+            return true;
+        }
+
         if ($errand->isInternal() && ! $isReading) {
             return null;
         }

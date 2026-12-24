@@ -42,6 +42,7 @@ final readonly class Inbox
     /** The record another kind of entry is about, where its own number is not that of the record a request names. */
     private const RECORD_OF = [
         'spend.budget' => 'research_budgets', 'plans.version' => 'strategy_plan_versions', 'guard.remedy_approved' => 'strategy_remedies', 'board.version' => 'strategy_decision_versions',
+        'cso.mandate' => 'strategy_officer_mandates',
     ];
 
     /** Where the permissions stand that a thing takes to be read. */

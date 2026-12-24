@@ -47,6 +47,7 @@ use App\Domain\Ai\Tools\Definitions\ScenarioTool;
 use App\Domain\Ai\Tools\Definitions\SubscriptionTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\GuardrailToolGuard;
+use App\Domain\Ai\Tools\Strategy\StrategyTools;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Analytics\Support\UnitKinds;
@@ -224,6 +225,8 @@ class AppServiceProvider extends ServiceProvider
             app(LegalContractDraftTool::class),
             app(LegalRisksTool::class),
             app(LegalWorkpaperPackTool::class),
+            // What the adviser on strategy reads of the center of one company. It writes nothing either.
+            ...array_map(app(...), StrategyTools::ALL),
         ], app(GuardrailToolGuard::class)));
     }
 

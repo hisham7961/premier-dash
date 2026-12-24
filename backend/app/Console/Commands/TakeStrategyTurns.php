@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Officer\Pausing;
+use App\Domain\Strategy\Officer\Rounds;
 use App\Jobs\Strategy\TakeATurn;
 use Illuminate\Console\Command;
 use Throwable;
@@ -21,25 +23,22 @@ final class TakeStrategyTurns extends Command
 
     protected $description = 'Queue the unattended work of the strategic center that is due';
 
-    public function handle(Turns $turns): int
+    public function handle(Turns $turns, Rounds $rounds, Pausing $pausing): int
     {
         $queued = 0;
 
         foreach ($turns->companies() as $company) {
             // What is wrong with one company keeps no other from its turn.
             try {
+                $pausing->endWhereItsDayHasCome((int) $company->id);
                 $turns->tellOfSync($company);
-
-                foreach ($turns->due($company) as ['part' => $part, 'slot' => $slot]) {
-                    TakeATurn::dispatch((int) $company->id, $part->name(), $slot, $part->queue());
-                    $queued++;
-                }
+                $queued += (int) TakeATurn::go((int) $company->id, $rounds->plan((int) $company->id));
             } catch (Throwable $e) {
                 report($e);
             }
         }
 
-        $this->info($queued.' turns of the strategic center queued.');
+        $this->info($queued.' companies of the strategic center have work queued.');
 
         return self::SUCCESS;
     }

@@ -56,7 +56,10 @@ final class ExecutiveRoles
 
     public const RISK_ANALYST = 'ai_risk_analyst';
 
-    /** @var list<string> The owner's six, in the order he wrote them. */
+    /** The adviser of the strategic center. It came after the six, and it is served by one profile like them. */
+    public const STRATEGY_OFFICER = 'ai_strategy_officer';
+
+    /** @var list<string> The owner's six, in the order he wrote them, and the adviser on strategy. */
     public const ROLES = [
         self::CFO,
         self::BUSINESS_ANALYST,
@@ -64,6 +67,7 @@ final class ExecutiveRoles
         self::COMPLIANCE_OFFICER,
         self::INTERNAL_AUDITOR,
         self::RISK_ANALYST,
+        self::STRATEGY_OFFICER,
     ];
 
     /**
@@ -158,6 +162,18 @@ final class ExecutiveRoles
                         .'figures and are never summed.',
                     'ar' => 'التعرُّض القانوني والتنظيمي، عبر مهمة المخاطر لدى المسؤول القانوني '
                         .'وسجلّ المخاطر. والغرامة المحتملة والمفروضة رقمان منفصلان لا يُجمعان.',
+                ],
+            ],
+            self::STRATEGY_OFFICER => [
+                'label' => 'Strategy adviser',
+                'label_ar' => 'مستشار الاستراتيجية',
+                'primary' => AgentRegistry::STRATEGY,
+                'profiles' => [AgentRegistry::STRATEGY],
+                'note' => [
+                    'en' => 'What the strategic center knows of one company: competitors, markets, opportunities, '
+                        .'incidents, plans and what waits for a decision. It proposes, and a person decides.',
+                    'ar' => 'ما يعرفه المركز الاستراتيجي عن شركة واحدة: المنافسون والأسواق والفرص والحوادث '
+                        .'والخطط وما ينتظر قرارًا. هو يقترح، والقرار لشخص.',
                 ],
             ],
         ];
