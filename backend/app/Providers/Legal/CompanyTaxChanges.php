@@ -6,6 +6,7 @@ namespace App\Providers\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
@@ -191,6 +192,7 @@ final readonly class CompanyTaxChanges implements DecisionRule
 
         if ($category === null) {
             TaxCategoryAssignment::query()->where('tax_id', $asked['tax_id'])->delete();
+            KpiCacheVersion::bump();
             $this->audit->log('tax.category.cleared', $this->taxOf($asked), [], $with, $by, $company);
 
             return;

@@ -324,7 +324,7 @@ final class HostGuard
      * one that was examined.
      *
      * @param  list<string>  $addresses  as `assertSafe()` returned them
-     * @return array<int, list<string>> cURL options, empty where there is nothing to pin
+     * @return array<int, list<string>|bool> cURL options, empty where there is nothing to pin
      */
     public static function pinnedTo(string $url, array $addresses): array
     {

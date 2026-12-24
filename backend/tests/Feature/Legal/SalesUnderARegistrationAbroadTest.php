@@ -8,13 +8,16 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\Filings\FilingContent;
 use App\Domain\Legal\Filings\FilingContents;
 use App\Domain\Legal\Filings\FilingLine;
 use App\Domain\Legal\Filings\FilingRegister;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\VatReturn;
+use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalEntityCompany;
 use App\Models\LegalFiling;
 use App\Models\LegalObligation;
 use App\Models\User;
@@ -271,6 +274,38 @@ final class SalesUnderARegistrationAbroadTest extends TestCase
         // Once a rule settles them there is nothing to ask.
         $this->rule(CrossBorderVocabulary::LEAVES_HOME);
         self::assertSame([], app(FilingContents::class)->of($filing)->asks);
+    }
+
+    /** The return of one company answers for the sales of that company, whatever the entity's other books hold. */
+    #[Test]
+    public function of_an_entity_with_several_books_the_return_of_one_asks_about_the_sales_of_that_one_only(): void
+    {
+        $filing = $this->filing();
+        $alone = app(FilingContents::class)->of($filing);
+
+        $first = $this->company;
+        $this->company = Company::query()->where('odoo_connection_id', $first->odoo_connection_id)->whereKeyNot($first->id)->firstOrFail();
+        $this->company->update(['currency_code' => 'KWD']);
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->company->id, 'odoo_connection_id' => $this->company->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
+        ]);
+        $this->openBook($this->company);
+        $this->tradedWith('ZZ', '2026-02-20', '300.000', '15.000');
+        $this->saidToFallIn('YY', $this->tradedWith('YY', '2026-02-21', '70.000', '7.000'));
+        $this->company = $first;
+        $this->contextFor($this->owner);
+        app(LegalEntityContext::class)->resolve($this->owner);
+
+        $beside = app(FilingContents::class)->of($filing->refresh());
+        $amounts = static fn (FilingContent $content): array => array_map(static fn (FilingLine $line): ?string => $line->value, $content->lines);
+
+        self::assertSame($amounts($alone), $amounts($beside), 'The lines are those of the company the return is for.');
+        self::assertSame(array_column($alone->asks, 'key'), array_column($beside->asks, 'key'), 'And so is the question.');
+
+        // The position of the entity holds the sales of both, and no return was made for the other books.
+        self::assertSame([2, '270.000'], [$this->only($this->position())['documents'], $this->only($this->position())['base']['value']]);
+        self::assertSame(1, LegalFiling::query()->withoutGlobalScopes()->where('legal_entity_id', $this->entity->id)->count());
     }
 
     #[Test]

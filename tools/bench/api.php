@@ -53,6 +53,7 @@ declare(strict_types=1);
  * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept. With `=`
  * before it, it is the whole name of one case.
  * `--reverse` runs the kept cases back to front.
+ * `--later` times a file that a worker writes to the answer that says so, and lets nobody write it.
  *
  * EVERY CASE STATES ITS SCOPE
  * ---------------------------
@@ -116,6 +117,10 @@ $options = [
     'json' => '',
     'cold' => false,
     'queries' => false,
+    // A long file is written by a worker while its reader goes on. Without this it is written before the
+    // answer, and the figure is the work of the worker; with it nothing is written, and the figure is how
+    // long the reader waits to be told that it will be.
+    'later' => false,
     /*
      * Run the case list back to front. For `tools/bench/scope-selfcheck.sh`, which measures the
      * same cases in both orders and compares the scope each was answered at: `--filter` keeps the
@@ -162,6 +167,11 @@ config(['database.connections.pgsql.database' => $options['database']]);
 DB::purge('pgsql');
 
 $patience = require __DIR__.'/quiet.php';
+
+// What is given to a queue of this name is gone. It is no place for a job of anybody.
+if ($options['later']) {
+    config(['queue.default' => 'null']);
+}
 
 // A case that makes a file writes it here and nowhere else, and nothing of it is left behind.
 $files = sys_get_temp_dir().'/premier-bench-'.bin2hex(random_bytes(4));
@@ -843,7 +853,7 @@ foreach ($cases as $label => $case) {
      * cases spent a cycle in that state because the harness was passing a local primary key
      * where the route takes an identity.
      */
-    if (! in_array($warm['status'], [200, 201], true)) {
+    if (! in_array($warm['status'], $options['later'] ? [200, 201, 202] : [200, 201], true)) {
         printf("%-46s %s\n", $label, 'FAILED '.$warm['wrong'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
         $failed[$label] = $warm['wrong'];
 
@@ -853,7 +863,8 @@ foreach ($cases as $label => $case) {
     $payload = json_decode($warm['body'], true) ?: [];
     $figures = $availableFigures($payload);
     $rows = isset($expect['at']) ? $countAt($payload, $expect['at'][0]) : $rowCount($payload);
-    $expect['rows'] = $expect['at'][1] ?? $expect['rows'] ?? null;
+    // What is promised has no rows yet.
+    $expect['rows'] = $warm['status'] === 202 ? null : $expect['at'][1] ?? $expect['rows'] ?? null;
     $scope = $resolvedScope($payload);
 
     // The guard. A case that cannot show the product doing real work is not reported as a time.

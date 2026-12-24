@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Sync\PostSyncPasses;
 use App\Models\OdooConnection;
 use App\Models\Product;
@@ -28,6 +29,10 @@ class SeedBrands extends Command
     {
         $created = PostSyncPasses::seedBrandsFromSkuPrefixes($connection);
         $assigned = (new PostSyncPasses($connection))->assignBrands();
+
+        if ($assigned > 0) {
+            KpiCacheVersion::raise((int) $connection->id);
+        }
 
         $unassigned = Product::query()->whereNull('product_brand_id')->count();
         $locked = Product::query()->where('brand_locked', true)->count();

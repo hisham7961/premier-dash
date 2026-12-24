@@ -48,6 +48,12 @@ final class ComparedWithOdoo
         ]));
     }
 
+    /** @return list<string> each permission that opens an amount of the comparison, for whatever is kept of one */
+    public static function everyPermission(): array
+    {
+        return array_values(array_unique(array_merge(...array_map(self::permissionsFor(...), self::measures()))));
+    }
+
     /**
      * The first permission this reader lacks for the amounts of a measure in a company, or null. What was
      * found is kept for the length of one answer.

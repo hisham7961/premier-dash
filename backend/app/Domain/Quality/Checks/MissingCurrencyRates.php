@@ -6,6 +6,7 @@ namespace App\Domain\Quality\Checks;
 
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Quality\Finding;
+use App\Domain\Quality\KeptForItsAccount;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use App\Models\Company;
@@ -59,7 +60,7 @@ use Illuminate\Support\Facades\Schema;
  * covered: a figure already in the base currency is never converted on that leg. The same holds on
  * leg 2 for a reader reading in the company's own currency.
  */
-final class MissingCurrencyRates extends MirrorCheck
+final class MissingCurrencyRates extends MirrorCheck implements KeptForItsAccount
 {
     /** Months reported individually; beyond this the tail is counted. */
     private const MONTHS = 10;
@@ -112,6 +113,15 @@ final class MissingCurrencyRates extends MirrorCheck
     protected function retryAction(): ?string
     {
         return 'api.v1.admin.sync.run';
+    }
+
+    /** The currencies people read figures in, which are theirs to choose, and how far a rate reaches. */
+    public function restsOn(): string
+    {
+        $currencies = $this->reportingCurrencies();
+        sort($currencies);
+
+        return implode(',', $currencies).':'.$this->toleranceDays();
     }
 
     public function run(QualityScope $scope): array

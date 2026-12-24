@@ -8,6 +8,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Providers\Intelligence\BuyingDecisions;
 use App\Providers\Intelligence\ExpenseKindDecisions;
+use App\Providers\Intelligence\FiguresRestOn;
 use App\Providers\Intelligence\PlannedCashDecisions;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,5 +22,10 @@ class IntelligenceServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::REORDER_APPROVE, BuyingDecisions::class);
             $rules->register(ApprovalOperation::EXPENSE_KIND_APPROVE, ExpenseKindDecisions::class);
         });
+    }
+
+    public function boot(): void
+    {
+        FiguresRestOn::watch();
     }
 }

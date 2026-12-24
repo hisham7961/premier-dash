@@ -118,9 +118,7 @@ final class OwnBooksDoor
      */
     public static function whyNotTheClosed(User $reader, LegalEntity $entity, ?string $from = null, ?string $to = null, ?array $types = null): ?Metric
     {
-        return self::seesTheClosed($reader, (int) $entity->id) || ! AccountsClosed::areUsed($entity, $from, $to, $types)
-            ? null
-            : TaxDisclosure::withheld(Permissions::BOOKS_VIEW_SENSITIVE, $reader);
+        return AccountsClosed::whyNotTo($reader, $entity, $from, $to, $types);
     }
 
     public static function seesTheClosed(User $reader, int $entityId): bool
@@ -190,7 +188,7 @@ final class OwnBooksDoor
             $statement = ProfitAndLoss::withoutCostOfSalesInDetail($statement, $reader);
         }
 
-        $closed = self::seesTheClosed($reader, (int) $entity->id) ? [] : AccountsClosed::of((int) $entity->id);
+        $closed = SensitiveAccounts::closedTo($reader, (int) $entity->id);
         $isClosed = static fn (StatementLine $line): bool => $line->level === StatementLine::ACCOUNT
             && array_filter($closed, static fn (string $one): bool => str_starts_with($line->key, 'account:'.substr($one, 5).'|')) !== [];
         $open = array_values(array_filter($statement->lines, static fn (StatementLine $line): bool => ! $isClosed($line)));

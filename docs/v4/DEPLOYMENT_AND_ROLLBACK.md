@@ -340,7 +340,7 @@ Which protocol, by version:
 |---|---|---|---|
 | 19.0 | JSON-2 | the key | From the first request to the last copied line, with invented answers. The owner's own installation reads one: Enterprise, on Odoo Online |
 | 20.0 and 20.1 | JSON-2 | the key | In parts, with invented answers |
-| 14.0 to 18.0 | JSON-RPC, or XML-RPC | the key, the login of its user and the name of the database | In parts, with invented answers |
+| 14.0 to 18.0 | JSON-RPC, or XML-RPC | the key, the login of its user and the name of the database | 17.0 over JSON-RPC and 15.0 over XML-RPC from the first request to the last copied line, the others in parts, all with invented answers |
 
 Where Odoo runs, on Odoo Online, on Odoo.sh or on a server of your own, and whether it is Community or
 Enterprise, changes neither the protocol nor the steps. What Community does not have is left out and not
@@ -388,11 +388,12 @@ approved. Where the redirection points tells them apart.
 | The version of this Odoo does not have the protocol it was asked in | An Odoo before 19 was asked over JSON-2. The server itself said which version it is | On Automatic: give the login, and the name of the database, and test again. The account then goes over by itself. If it does not, Protocol and version shows for each protocol why: the name of the database is wrong, or the login and the key do not belong together. Chosen by hand: choose another |
 | Nothing at this address knew the request | A 404, and no word from the server about an older version. Three reasons look the same | Look at the address, then the database name, then the version: before 19 there is no JSON-2 |
 | Odoo did not accept the API key | 401, or a refused sign-in over the older two, which check database name, login and key together | JSON-2: a new key. JSON-RPC and XML-RPC: the login first, then the key |
+| The integration user may not read what was asked for, The integration user may not read that company | The key is right, and its user lacks a right in Odoo | Give that user the right to read, or let it see that company. It never needs a right to write |
 | Something in front of Odoo answered instead of Odoo | A web page came back with 200, or 502 or 503 | Wait and try again. It is no reason to change the key |
 | The server address could not be resolved, The server refused the connection, The server's certificate could not be verified | As they say | The address, the server, the certificate. The key was not sent |
 | The server address is not authorised on this installation, The address is not approved for this account | One of the two yeses is missing, or the port in the address is not open on that host. The words say which | The box on the page has the button, and takes the port along |
 | The server address leads into a private network | The name belongs to a machine inside a network, not on the internet | Give the address at which Odoo is reached from outside. Authorising this one changes nothing |
-| This account has no API key, although the page shows its last four characters | The key cannot be opened with the `APP_KEY` this server has. That is so after a restore with another one | Put the right `APP_KEY` back, or install the key again |
+| This account has no API key | None was installed. Where the page shows its last four characters all the same, the key cannot be opened with the `APP_KEY` this server has. That is so after a restore with another one | Put the right `APP_KEY` back, or install the key again |
 
 With a command: `php artisan odoo:test-connection --connection=<id>` says the same words and names the
 same step. Every refusal in this table was produced here with invented answers, over each protocol it can
@@ -504,7 +505,7 @@ stops early and is no comparison. Never set the kind of a line by hand in the da
 | Look at | It is complete when |
 |---|---|
 | `php artisan odoo:invoice-lines --connection=<id>` | *"Every line held is known to be a line of its document, and Odoo has said of each whether it is a down payment. Quantities can be counted."*, and it answers 0 |
-| `php artisan odoo:verify-completeness --connection=<id> --step=invoice_items` | `complete`, with the same number under Odoo and Mirror. Up to 50,000 lines it compares them one by one, above that only their number |
+| `php artisan odoo:verify-completeness --connection=<id> --step=invoice_items` | `complete`, with the same number under Odoo and Mirror. Where the two differ, and Odoo has no more than 50,000 lines, it compares them one by one and says how many are missing and how many are too many |
 | Administration, Data quality | The checks on lines that are no sale, and on down payments, find nothing |
 | The quantities on the pages | A number, with no remark about kinds of line |
 

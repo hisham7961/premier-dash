@@ -109,7 +109,7 @@
     "GET v1/invoices": ["auth:sanctum","permission:finance.view"],
     "GET v1/invoices/{invoice}": ["auth:sanctum","permission:finance.view"],
     "GET v1/kpis/definitions": ["auth:sanctum"],
-    "GET v1/ledger/entry-lines": ["auth:sanctum","permission:finance.view"],
+    "GET v1/ledger/entry-lines": ["auth:sanctum","permission:finance.view_journal_details"],
     "GET v1/notifications": ["auth:sanctum"],
     "GET v1/notifications/rules": ["auth:sanctum"],
     "GET v1/orders": ["auth:sanctum","permission:sales.view"],

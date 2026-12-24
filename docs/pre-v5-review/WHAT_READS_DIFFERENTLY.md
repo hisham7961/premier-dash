@@ -15,6 +15,7 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | What-if | Break-even is slightly different everywhere, because the margin is no longer rounded first. In a period of reversals neither margin nor break-even is given |
 | Subscriptions | What ended on the first day of a period belongs to its opening; running contracts have no completed lifetime; renewals in another currency are in the total at today's rate |
 | Several figures that read as certain | Read as estimated: what is left of a budget, cash that rests on assumptions, simulated figures |
+| Products, brands and customers on the sales page | A sale in another currency between midnight and 03:00 in Kuwait takes the rate of its day in Kuwait. A customer written in two ways is always given the same name |
 
 ## Goods
 | Where | What changed |
@@ -22,6 +23,7 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | Quantity to order, days of cover, cost of the order | Reckoned in the product's own unit and the unit it is bought in, after the supplier's discount |
 | Rankings, comparisons, forecast, a product's page | By quantity in the product's own unit. Where two units do not convert, no quantity is given |
 | Low stock | Longer: products that are sold out are in it |
+| Lists by what a product is worth | A product whose worth is not known stands last, where it stood as if it were worth nothing |
 | Expiring lots | Only what is still on the shelf. Lots that Odoo ties to no company appear |
 | Purchases by month, company, supplier | A corrected order moves with its lines at once |
 | Sales and purchases by brand | Brands given by hand count at once. Where no brand rule is active this can be a large change |
@@ -39,6 +41,8 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 |---|---|
 | Profit, turnover and tax base of a company without Odoo | An estimate until its months agree with their papers or are approved as complete. No figure where something is on record as missing |
 | A new entry, file or word on a quiet month | Counts after a second person reviewed it and a third approved it, unless an owner recorded that one person may do both for that company |
+| Turnover, limits, forecasts and scenarios of a company whose own books hold a closed account | No figure for whoever may not see closed accounts, with the permission it takes |
+| The closing package of such books | Asks for the permissions over the statements and over files of the books, and over closed accounts where there is one |
 
 ## People and work
 | Where | What changed |
@@ -59,6 +63,9 @@ Seven permissions over journals are new. They are given by name, for a company, 
 | A list from which lines are left out | Says how many and of which kinds, that the view may be incomplete, and gives no balance |
 | Expenses in the list of entries | Without the cost of sales, which is a kind of its own |
 | Amounts compared with Odoo | Blank, with the reason. That two figures differ is still told |
+| Interest on loans in the profit and loss | One line without an amount and without a name. The totals are the same |
+| Lines on accounts nobody has named | Counted and not shown. Whoever holds the permission of every kind for the company sees them |
+| Answers the assistant gave earlier | Close when a permission that opened part of them is taken back, also one held for a single company |
 
 ## Menus
 Every entry of a menu, tile, row and link follows the rights of whoever looks, on the web and on the phone. No permission was given or taken by this, and no address opened or closed: what is gone from a menu opened on a refusal before.
@@ -70,6 +77,13 @@ Every entry of a menu, tile, row and link follows the rights of whoever looks, o
 | A page of which a part is closed | Opens, and names the part and the permission it needs |
 | A name that leads to a page the reader may not open | Is text and no link |
 | Notices about planned cash and orders to place | Go to whoever also holds "View dashboard", because their page needs it. The list of what waits still holds them |
+
+## Kept answers and long files
+| Where | What changed |
+|---|---|
+| Data Quality Center and what needs attention | The heavy checks of the mirror are worked out after a synchronisation that changed something. The page says as of when, says that something changed since, and offers "Check again now" |
+| Legal control tower | Taxes and readiness of a company can be up to ten minutes old and say when they were worked out. Whatever changes a record they rest on has them worked out anew |
+| Registers over 3,000 lines, packages of evidence | Are written by a worker. Whoever asked is told so and finds the file among the exports |
 
 ## The assistant
 | Where | What changed |

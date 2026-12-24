@@ -169,7 +169,9 @@ Figures and pages that read differently after this release, each with its reason
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **An outgoing proxy.** Requests to Odoo, to official sources, to monitoring, push and sign-in go straight to the
   address that was judged, and `HTTPS_PROXY` is not used for them. A server that reaches the internet only through
-  a proxy needs a way out for these.
+  a proxy names it as `OUTGOING_PROXY=http://host:port` in the server's file; it is empty as delivered. The proxy is
+  asked for a tunnel (`CONNECT`) to the judged address and not to the name, so it has to allow port 443 by address,
+  and the server still has to be able to look names up. An Odoo inside your own network is reached without it.
 - **An Odoo inside your own network** stays refused until the server's file allows it and people open its one
   address: [PRIVATE_ODOO.md](PRIVATE_ODOO.md). Nothing is to be done where every Odoo has a public address.
 - **An Odoo other than 19.** Each release is asked for what it has under the names it uses itself, from this
@@ -309,6 +311,9 @@ An ordinary synchronisation does not reach these lines, because nothing about th
 neither does a historical import. The comparison of the night does read them, and stops before step 4,
 which is a person's to decide.
 
+Finish the setup of the account first: `php artisan odoo:status --connection=<id>` has to say
+`Synchronises: yes`. Then, in this order:
+
 ```bash
 # 1. Where each account stands, and the next command with everything filled in. It asks Odoo nothing.
 php artisan odoo:invoice-lines --all
@@ -322,7 +327,8 @@ php artisan odoo:invoice-lines --connection=<id>
 # 4. Allow exactly the number that step 3 named.
 php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile --allow-large-removal --at-most=<number>
 
-# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's.
+# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's
+#    and says `complete`, with the same number under Odoo and Mirror.
 php artisan odoo:invoice-lines --connection=<id>
 php artisan odoo:verify-completeness --connection=<id> --step=invoice_items
 
@@ -340,8 +346,12 @@ What to compare with Odoo afterwards stands in
 
 - **Nothing is written to Odoo, nothing is deleted, and no quantity is divided by anything.** Odoo says
   what each line is. A line it does not return is marked as gone: it stays here and no figure counts it.
-- **Step 2 usually marks nothing.** The cost lines are more than a quarter of what is held, and so many
-  are never marked without being told. That is why there are steps 3 and 4.
+- **Step 2 usually marks nothing.** It ends with a number under "Refused". The cost lines are more than a
+  quarter of what is held, and so many are never marked without being told. That is why there are steps 3
+  and 4. In a small account, up to 100 lines are marked at once, and step 3 says that quantities can be counted.
+- **What the commands answer.** Steps 1, 3 and 5 answer 1 for as long as something is open, which is no
+  error. Steps 2 and 4 answer 0 also where they marked nothing: read what stands under "Refused".
+- **After a pass was put back** step 1 asks for the lines to be read again. Go on from step 2.
 - **How long it takes.** One request for each page of 200 lines, and one more: 501 for 100,000 lines.
   Step 1 names the number for the account and says how long an earlier pass took. It was never measured
   on a real Odoo.
@@ -457,8 +467,8 @@ an account.
 - Where lines are left out, the page says how many and of which kinds, that the view may be incomplete, and
   gives no balance.
 - A file asks again when it is taken, and a standing delivery each time it is sent.
-- Name the accounts of stock and of loans on the accounts page. One that nobody named is of no kind, and is
-  counted and not shown.
+- Name the accounts of stock and of loans on the accounts page. One that nobody named is of no kind: it is
+  shown to whoever holds the permission of every kind for that company, and counted for everybody else.
 
 ### Who decides, and who counts as a second person
 

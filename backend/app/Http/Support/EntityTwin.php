@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnBooks;
@@ -257,7 +258,9 @@ final readonly class EntityTwin
                 'from' => $answer['from'],
                 'to' => $answer['to'],
                 'currency' => $answer['currency'],
-                'metric' => $mayReadBooks ? $answer['metric'] : TaxDisclosure::withheld(Permissions::FINANCE_VIEW),
+                'metric' => $mayReadBooks
+                    ? ($figure === DerivedFigure::TURNOVER ? AccountsClosed::whyNotTheTurnoverTo($reader, $day->entity, $answer['from'], $answer['to']) : null) ?? $answer['metric']
+                    : TaxDisclosure::withheld(Permissions::FINANCE_VIEW),
             ];
         }
 

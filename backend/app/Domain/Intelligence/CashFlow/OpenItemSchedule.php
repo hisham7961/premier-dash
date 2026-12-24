@@ -10,7 +10,9 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
 use App\Models\Scopes\CompanyScope;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * What is owed to the business and by it, laid out on the dates it falls due.
@@ -90,48 +92,59 @@ final class OpenItemSchedule
         $due = $this->dueDateSql($shiftDays);
         $bucket = $horizon->bucketSql($due);
 
-        $inWindow = $this->open($context, $horizon, $accountType)
-            ->whereRaw($horizon->windowSql($due));
+        // Which bucket a line falls in, whether it is late and what is left of it are told in one reading.
+        // Each of the four figures below used to work out for itself what every line of the ledger has left.
+        $cells = $this->open($context, $horizon, $accountType)->toBase()
+            ->selectRaw(implode(', ', [
+                'CASE WHEN '.$horizon->windowSql($due).' THEN '.$bucket.' END as agg_key',
+                '(COALESCE(date_maturity, date) < '.$asOf.') as is_late',
+                'company_currency_code as agg_currency', 'date::date as agg_date', 'company_id as agg_company',
+                'SUM('.$residual.') as agg_amount', 'COUNT(*) as agg_count',
+            ]))
+            ->groupByRaw('agg_key, is_late, agg_currency, agg_date, agg_company')
+            ->get();
 
-        $buckets = $this->aggregator->sumByKey(
-            $inWindow,
-            $bucket,
-            $residual,
-            'company_currency_code',
-            'date',
-            $context->reportingCurrency,
-        );
+        $worth = fn (Collection $some, bool $withRateAge = true): Metric => $this->aggregator->fold(self::together($some), $context->reportingCurrency, $withRateAge);
+        [$inWindow, $beyond] = $cells->partition(static fn (object $cell): bool => $cell->agg_key !== null)->all();
 
         return [
-            'buckets' => $this->onEveryBucket($buckets, $horizon, $context),
+            'buckets' => $this->onEveryBucket(
+                $inWindow->groupBy('agg_key')->map(static fn (Collection $some): Metric => $worth($some, false))->all(), $horizon, $context,
+            ),
             // How much of the opening bucket is money that should already have arrived. A reader
             // who cannot see this reads the first bucket as this period's billing.
-            'overdue' => $this->aggregator->sum(
-                $this->open($context, $horizon, $accountType)
-                    ->whereRaw('COALESCE(date_maturity, date) < '.$asOf),
-                $residual,
-                'company_currency_code',
-                'date',
-                $context->reportingCurrency,
-            ),
+            'overdue' => $worth($cells->filter(static fn (object $cell): bool => (bool) $cell->is_late)),
             // Owed, but after this statement ends. Reported so that a horizon is understood as a
             // window rather than as the end of the obligations.
-            'beyond' => $this->aggregator->sum(
-                $this->open($context, $horizon, $accountType)
-                    ->whereRaw('NOT ('.$horizon->windowSql($due).')'),
-                $residual,
-                'company_currency_code',
-                'date',
-                $context->reportingCurrency,
-            ),
-            'total' => $this->aggregator->sum(
-                $inWindow,
-                $residual,
-                'company_currency_code',
-                'date',
-                $context->reportingCurrency,
-            ),
+            'beyond' => $worth($beyond),
+            'total' => $worth($inWindow),
         ];
+    }
+
+    /**
+     * One amount for each currency, day and company, which is what a rate converts and is rounded on.
+     *
+     * @param  Collection<int, object>  $cells
+     * @return list<object>
+     */
+    private static function together(Collection $cells): array
+    {
+        $sums = [];
+
+        foreach ($cells as $cell) {
+            $of = $cell->agg_currency.'|'.$cell->agg_date.'|'.$cell->agg_company;
+
+            if (! isset($sums[$of])) {
+                $sums[$of] = clone $cell;
+
+                continue;
+            }
+
+            $sums[$of]->agg_amount = (string) BigDecimal::of((string) $sums[$of]->agg_amount)->plus((string) $cell->agg_amount);
+            $sums[$of]->agg_count += $cell->agg_count;
+        }
+
+        return array_values($sums);
     }
 
     /**

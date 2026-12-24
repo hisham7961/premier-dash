@@ -85,6 +85,9 @@ class CustomerDirectory
      */
     public const VIEWS = ['all', 'active', 'with_orders', 'with_invoices', 'outstanding', 'dormant', 'suppliers'];
 
+    /** Up to how many customers a question about money names them one by one. */
+    private const NAMED_BACK = 500;
+
     public function __construct(
         private readonly MoneyAggregator $aggregator,
         private readonly PartnerIdentity $partners,
@@ -263,8 +266,6 @@ class CustomerDirectory
             ->leftJoinSub($everOrdered, 'e', 'e.identity', '=', 'seg.identity')
             ->when($matching !== null, fn ($q) => $q->whereIn('seg.identity', $matching ?? []));
 
-        $total = (clone $base)->count();
-
         $query = (clone $base)->selectRaw('seg.identity as identity, customer.display_name as display_name, COALESCE(o.orders, 0) as orders, e.first_order as first_order, e.last_order as last_order');
 
         $paged = in_array($sort, ['name', 'orders', 'last_order'], true);
@@ -295,15 +296,20 @@ class CustomerDirectory
         if ($paged) {
             return [
                 'rows' => $this->decorate($context, $companyIds, array_keys($candidates), $candidates),
-                'total' => $total,
+                'total' => (clone $base)->count(),
             ];
         }
 
+        $total = count($candidates);
+
         $identities = array_keys($candidates);
         $byBalance = $sort === 'balance';
-        $revenue = $byBalance ? [] : $this->revenueByCustomer($context, $companyIds, $identities);
+        // Every customer is priced and only those of the view are looked up: naming thousands of them back
+        // to the database costs more than the ones it would leave out.
+        $only = count($identities) > self::NAMED_BACK ? null : $identities;
+        $revenue = $byBalance ? [] : $this->revenueByCustomer($context, $companyIds, $only);
         $balances = $byBalance && $context->can(Permissions::FINANCE_VIEW_RECEIVABLES)
-            ? $this->openReceivableByCustomer($context, $companyIds, only: $identities)
+            ? $this->openReceivableByCustomer($context, $companyIds, only: $only)
             : [];
 
         $ranked = [];
@@ -346,14 +352,15 @@ class CustomerDirectory
                 ->where('date_order', '>=', $context->range->utcStart())
                 ->where('date_order', '<', $context->range->utcEndExclusive()))
             ->toBase()
-            ->selectRaw(self::IDENTITY.' as identity');
+            // Once each before they meet: half a million documents are ten thousand customers.
+            ->selectRaw('distinct '.self::IDENTITY.' as identity');
 
         $invoices = fn (bool $window) => $this->invoiceQuery($companyIds)
             ->when($window, fn (Builder $q) => $q
                 ->where('invoice_date', '>=', $context->range->startDate())
                 ->where('invoice_date', '<=', $context->range->endDate()))
             ->toBase()
-            ->selectRaw(self::IDENTITY.' as identity');
+            ->selectRaw('distinct '.self::IDENTITY.' as identity');
 
         $ranked = fn (string $column) => DB::table('partners')
             ->where(fn ($q) => $q->whereIn('company_id', $companyIds)->orWhereNull('company_id'))

@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\LimitCurrency;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Obligations\DeadlineResolver;
@@ -461,7 +462,19 @@ final class ScenarioThresholds
             ]];
         }
 
+        $this->sayHowCompleteTheBooksAre($run, $entity, $start);
+
         return [$series['buckets'], null];
+    }
+
+    /** A month counted on from books kept here is as sure as those books are, in the words the pages of limits use. */
+    private function sayHowCompleteTheBooksAre(ScenarioRun $run, LegalEntity $entity, CarbonImmutable $start): void
+    {
+        $kept = OwnBooks::areRead($entity) ? OwnBooks::over($entity, $start->subMonthsNoOverflow(12)->toDateString(), $start->subDay()->toDateString()) : null;
+
+        if ($kept !== null && ! $kept->isApproved()) {
+            $run->takeAs('own_books_as_they_stand', $kept->saidOfTheState('en'), $kept->saidOfTheState('ar'));
+        }
     }
 
     /**
@@ -479,7 +492,7 @@ final class ScenarioThresholds
 
         $window = (string) ($outcome['measured_over'] ?? '');
         $in = LimitCurrency::of($reading->version, $run->date());
-        $sold = fn (string $figure): Metric => $run->disclosure->measured(fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date(), ...$there, in: $in));
+        $sold = fn (string $figure): Metric => $run->disclosure->soldBy($entity, $run->date()->toDateString(), fn (): Metric => $run->record->figure($entity, $figure, $window, $run->date(), ...$there, in: $in));
         $measured = $sold($figure);
 
         if ($figure === DerivedFigure::TAXABLE_TURNOVER && self::holdsNothing($measured) && ! self::holdsNothing($sold(DerivedFigure::TURNOVER))) {

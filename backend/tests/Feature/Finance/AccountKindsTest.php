@@ -86,7 +86,7 @@ final class AccountKindsTest extends TestCase
         self::assertSame([[$this->services->id, '300.000', '2026-05-10', '2026-06-10', []]], array_map(
             static fn (array $one): array => [$one['account_id'], $one['unknown_amount']['amount'], $one['first_on'], $one['last_on'], $one['said']], $data['accounts'],
         ));
-        self::assertSame(['expense', 'expense_other', 'expense_depreciation', 'expense_direct_cost'], array_column($data['kinds'], 'code'));
+        self::assertSame(['expense', 'expense_other', 'expense_depreciation', 'expense_direct_cost', 'not_known'], array_column($data['kinds'], 'code'));
     }
 
     #[Test]
@@ -184,6 +184,39 @@ final class AccountKindsTest extends TestCase
             $one->id, $one->state, $one->kind, $one->valid_from->toDateString(), $one->valid_to?->toDateString(), $one->carried_from_id,
         ])->all());
         self::assertSame($second['id'], ExpenseKindClassification::query()->withoutGlobalScopes()->find($first['id'])->replaced_by_id);
+    }
+
+    #[Test]
+    public function an_approved_kind_is_taken_back_the_way_it_was_given_and_closed_days_keep_it(): void
+    {
+        // Nothing stands yet, so there is nothing to take back.
+        $this->propose(['kind' => 'not_known'])->assertUnprocessable()->assertJsonPath('problems', ['no_kind_stands_on_these_days']);
+        self::assertFalse($this->callAs($this->says, 'GET', self::URL)->json('data.accounts.0.has_a_kind'));
+
+        $this->approve($this->propose(['valid_from' => '2026-05-01'])->assertCreated()->json('data'))->assertOk();
+        self::assertSame(['expense_depreciation', 'expense_depreciation'], $this->kinds());
+        self::assertTrue($this->callAs($this->says, 'GET', self::URL)->json('data.accounts.0.has_a_kind'));
+        ClosingPeriod::query()->create([
+            'company_id' => $this->company->id, 'scope' => 'month', 'label' => '2026-05', 'period_start' => '2026-05-01', 'period_end' => '2026-05-31',
+            'status' => ClosingLifecycle::APPROVED, 'opened_at' => now(),
+        ]);
+
+        $this->propose(['kind' => 'not_known', 'valid_from' => '2026-05-01'])->assertUnprocessable()->assertJsonPath('problems', ['some_of_these_days_are_closed']);
+        $back = $this->propose(['kind' => 'not_known', 'valid_from' => '2026-06-01', 'reason' => 'They were rents after all'])->assertCreated()->json('data');
+        self::assertSame(['expense_depreciation', 'expense_depreciation'], $this->kinds(), 'It stands until somebody else has agreed.');
+        $this->approve($back, $this->says)->assertForbidden();
+        $this->approve($back)->assertOk();
+
+        self::assertSame(['expense_depreciation', null], $this->kinds());
+        $data = $this->callAs($this->says, 'GET', self::URL)->json('data');
+        self::assertSame('200.000', $data['companies'][0]['expenses'][0]['unknown']['amount']);
+        self::assertSame([['Not known', '2026-06-01', null], ['Depreciation', '2026-05-01', '2026-05-31']], collect($data['accounts'][0]['said'])->where('state.code', 'approved')
+            ->sortByDesc('valid_from')->map(static fn (array $one): array => [$one['kind']['en'], $one['valid_from'], $one['valid_to']])->values()->all());
+        self::assertSame(2, AuditLog::query()->where('action', 'legal.approval.granted')->where('company_id', $this->company->id)->count());
+
+        // And another kind can be said of the same days afterwards.
+        $this->approve($this->propose(['kind' => 'expense', 'valid_from' => '2026-06-01'])->assertCreated()->json('data'))->assertOk();
+        self::assertSame(['expense_depreciation', 'expense'], $this->kinds());
     }
 
     #[Test]

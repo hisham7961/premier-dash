@@ -349,7 +349,10 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
       body: isolated('${account['code']} ${account['name']}'.trim()),
       asks: (_) => [
         FormAsk.choice('kind', strings('accountKinds.kind'), [
-          for (final kind in kinds)
+          // "Not known" takes an approved kind back, so it is offered where one stands.
+          for (final kind in kinds.where(
+            (one) => one['takes_back'] != true || account['has_a_kind'] == true,
+          ))
             (
               '${kind['code']}',
               inLanguage(strings, kind['en'], kind['ar']) ?? '',

@@ -136,28 +136,13 @@ class BooksRightsPart extends StatelessWidget {
             ),
             if (it['closed_accounts'] != null) ...[
               heading('closed'),
-              if (rowsOf(it['closed_accounts']).isEmpty) SaidInstead(said('noneClosed')),
-              for (final one in rowsOf(it['closed_accounts']))
-                PanelRow(
-                  children: [
-                    Text(accountName(one), style: theme.textTheme.titleSmall),
-                    line(byOn(one['marked_by'], one['marked_at'])),
-                    ActRow([
-                      _asking(
-                        strings,
-                        'open',
-                        quiet: true,
-                        (_) => desk.record.closeAccount(_marked(one, isSensitive: false)),
-                      ),
-                    ], done: done),
-                  ],
-                ),
-              if (accounts.isNotEmpty)
-                PanelRow(
-                  children: [
-                    ActRow([_mark(strings, accounts)], done: done),
-                  ],
-                ),
+              ...closedAccountRows(
+                context,
+                closed: rowsOf(it['closed_accounts']),
+                accounts: accounts,
+                close: desk.record.closeAccount,
+                done: onWritten,
+              ),
             ],
           ],
         ),
@@ -167,36 +152,6 @@ class BooksRightsPart extends StatelessWidget {
 
   static FormAsk _why(Strings strings, String name) =>
       FormAsk.words(name, strings('legal.shared.why'), required: true);
-
-  static Json _marked(Json account, {required bool isSensitive}) => {
-    'code': account['code'],
-    'name': account['name'],
-    'sensitive': isSensitive,
-  };
-
-  static RecordAct _asking(
-    Strings strings,
-    String name,
-    Future<Object> Function(Json said) send, {
-    List<FormAsk> asks = const [],
-    bool danger = false,
-    bool quiet = false,
-  }) {
-    final words = strings('legal.books.rights.$name');
-
-    return RecordAct.asking(
-      words,
-      () => FormSheet(
-        title: words,
-        body: strings('legal.books.rights.${name}Body'),
-        action: words,
-        danger: danger,
-        asks: (_) => asks,
-        send: send,
-      ),
-      quiet: quiet,
-    );
-  }
 
   /// Offers what the giver holds here, by the server's word, and never a right to themselves.
   RecordAct _give(Strings strings, Json it, Json meta) {
@@ -254,20 +209,91 @@ class BooksRightsPart extends StatelessWidget {
       ),
     );
   }
+}
 
-  RecordAct _mark(Strings strings, List<Json> accounts) => _asking(
-    strings,
-    'close',
-    asks: [
-      pickAsk(
-        'account',
-        strings('legal.books.account'),
-        required: true,
-        choices: [for (final (at, one) in accounts.indexed) ('$at', accountName(one), null)],
-      ),
-    ],
-    (said) => desk.record.closeAccount(
-      _marked(accounts[int.parse((said['account'] as Choice).$1)], isSensitive: true),
+RecordAct _asking(
+  Strings strings,
+  String name,
+  Future<Object> Function(Json said) send, {
+  List<FormAsk> asks = const [],
+  bool danger = false,
+  bool quiet = false,
+}) {
+  final words = strings('legal.books.rights.$name');
+
+  return RecordAct.asking(
+    words,
+    () => FormSheet(
+      title: words,
+      body: strings('legal.books.rights.${name}Body'),
+      action: words,
+      danger: danger,
+      asks: (_) => asks,
+      send: send,
     ),
+    quiet: quiet,
   );
+}
+
+Json _marked(Json account, {required bool isSensitive}) => {
+  'code': account['code'],
+  'name': account['name'],
+  'sensitive': isSensitive,
+};
+
+/// The accounts of books kept here that only some people may see, and the two acts on them. They stand
+/// with the rights of one company, and on the page that gives the accounts of Odoo their roles.
+List<Widget> closedAccountRows(
+  BuildContext context, {
+  required List<Json> closed,
+  required List<Json> accounts,
+  required Future<Object> Function(Json said) close,
+  required Future<void> Function() done,
+}) {
+  final strings = Strings.of(context);
+  final theme = Theme.of(context).textTheme;
+
+  return [
+    if (closed.isEmpty) SaidInstead(strings('legal.books.rights.noneClosed')),
+    for (final one in closed)
+      PanelRow(
+        children: [
+          Text(accountName(one), style: theme.titleSmall),
+          ProseText(
+            strings('legal.record.byOn', {
+              'who': named(one['marked_by']),
+              'on': dayIn(strings, one['marked_at']),
+            }),
+            style: theme.bodySmall,
+          ),
+          ActRow([
+            _asking(strings, 'open', quiet: true, (_) => close(_marked(one, isSensitive: false))),
+          ], done: (_) => done()),
+        ],
+      ),
+    if (accounts.isNotEmpty)
+      PanelRow(
+        children: [
+          ActRow([
+            _asking(
+              strings,
+              'close',
+              asks: [
+                pickAsk(
+                  'account',
+                  strings('legal.books.account'),
+                  required: true,
+                  choices: [
+                    for (final (at, one) in accounts.indexed) ('$at', accountName(one), null),
+                  ],
+                ),
+              ],
+              (said) => close(
+                _marked(accounts[int.parse((said['account'] as Choice).$1)], isSensitive: true),
+              ),
+            ),
+          ], done: (_) => done()),
+        ],
+      ),
+  ];
 }

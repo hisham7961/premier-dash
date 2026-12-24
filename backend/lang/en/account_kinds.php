@@ -22,6 +22,7 @@ return [
     ],
 
     'problems' => [
+        'no_kind_stands_on_these_days' => 'No kind is approved for this account on these days, so there is none to take back.',
         'odoo_says_the_kind_itself' => 'Odoo says what kind of expense this account is for, and what Odoo says counts.',
         'some_of_these_days_are_closed' => 'Some of these days are in a period whose close was approved. Choose days after it, or reopen the period first.',
         'a_change_is_already_waiting' => 'A kind was proposed for this account already and waits for approval.',

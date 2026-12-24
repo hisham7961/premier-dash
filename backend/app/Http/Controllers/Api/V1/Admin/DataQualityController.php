@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Quality\KeptFindings;
 use App\Domain\Quality\QualityCenter;
 use App\Domain\Quality\QualityRegistry;
 use App\Domain\Quality\QualityScope;
@@ -62,5 +63,23 @@ final class DataQualityController extends Controller
                     .'المزامنة والمطابقة. ولا يُتصل بأودو، ولا تُنشر نسبة جودة — انظر المنهجية.',
             ],
         ]);
+    }
+
+    /**
+     * Work the findings out now, for whoever may see them, one turn at a time.
+     *
+     * Asking while a turn is under way starts no second one, and is no mistake: the answer says that it is
+     * under way.
+     */
+    public function again(Request $request, KeptFindings $kept): JsonResponse
+    {
+        $data = $request->validate([
+            'connection_id' => ['sometimes', 'integer', Rule::in($this->companies->administeredConnectionIds())],
+        ]);
+        $scope = QualityScope::of($request->user(), $this->companies->ids(), isset($data['connection_id']) ? (int) $data['connection_id'] : null);
+
+        $kept->again($scope);
+
+        return response()->json(['data' => $kept->standing($scope)], 202);
     }
 }

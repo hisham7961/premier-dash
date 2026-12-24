@@ -876,7 +876,7 @@
         "/api/v1/admin/data-quality": {
             "get": {
                 "operationId": "adminDataQuality",
-                "summary": "V3 §30's Data Quality Center: every condition evaluated over the companies you hold, grouped into confirmed discrepancies, warnings, unknowns and healthy checks. Each finding carries its connection, company, dataset, severity, evidence, affected metrics, remediation, whether a retry would help, and when the data it reads was last written. Pass connection_id for the per-connection view or company_ids for an independent company view. No quality percentage is published, and the methodology block says why. Odoo is not contacted.",
+                "summary": "V3 §30's Data Quality Center: every condition evaluated over the companies you hold, grouped into confirmed discrepancies, warnings, unknowns and healthy checks. Each finding carries its connection, company, dataset, severity, evidence, affected metrics, remediation, whether a retry would help, and when the data it reads was last written. Pass connection_id for the per-connection view or company_ids for an independent company view. No quality percentage is published, and the methodology block says why. What the checks that read whole tables found is kept after each reading that changed something: `worked_out` says as of when, whether a record changed since, and whether it is being worked out again. Odoo is not contacted.",
                 "tags": [
                     "Administration"
                 ],
@@ -919,6 +919,56 @@
                 ],
                 "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/data-quality/again": {
+            "post": {
+                "operationId": "adminDataQualityAgain",
+                "summary": "Work the findings of the accounts in view out again now. One turn at a time: asked while one is under way, it starts no second. Answers 202 with as of when the present findings are and whether a turn is under way. Odoo is not contacted.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [],
+                "responses": {
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.view_sync_health"
+                ],
+                "description": "Requires: admin.view, admin.view_sync_health. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/admin/errors": {

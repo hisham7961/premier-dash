@@ -134,7 +134,7 @@ final class ReportController extends ConsolidationController
         $of = ConsolidationRunCompany::query()->where('consolidation_run_id', $run->id)->where('company_id', $part->company_id)->firstOrFail();
         [$from, $to] = GroupReportView::daysOf($part, (string) $line->section, $run, $of);
         $page = (int) ($asked['page'] ?? 1);
-        $found = $entries->of((int) $part->company_id, (int) $part->account_odoo_id, $part->account_code, $part->account_type, $from, $to, $page, self::PARTS_PER_PAGE);
+        $found = $entries->of((int) $part->company_id, (int) $part->account_odoo_id, $part->account_code, $part->account_type, $from, $to, $page, self::PARTS_PER_PAGE, $run->finished_at);
         // The way round the report states it: what is owed or earned without a minus sign.
         $net = BigDecimal::of($found['net'])->multipliedBy(Sections::signIn($line->section));
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Executives;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\AgentRegistry;
@@ -255,7 +256,7 @@ final class ExecutiveReview implements ReviewsTogether
             // among them: half of what an amount of tax takes would close the step to whoever asked.
             'permissions' => array_values(array_unique([
                 Permissions::LEGAL_VIEW, ...$step->needs(), ...$told->permissions,
-                ...array_filter($step->opens(), $by->mayReadFiguresOf(...)),
+                ...CompanyAuthority::whatOpened($by, $step->opens(), $companies),
             ])),
             'finished_at' => now(),
         ])->save();

@@ -11,6 +11,7 @@ use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
+use App\Domain\Support\AccountVersion;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\Mappers\Mapper;
 use App\Domain\Sync\Support\OdooValue;
@@ -51,7 +52,8 @@ use Illuminate\Support\Str;
  *    with while it was paging.
  *
  * 3. **Idempotent upserts** on the external identity. Which is what makes 2 affordable:
- *    re-reading a record costs one write and changes nothing.
+ *    re-reading a record costs one write and changes nothing. Only a page that did change something
+ *    raises the number the kept answers of this account carry ({@see MirrorWrite}).
  */
 final class SyncRunner
 {
@@ -105,6 +107,9 @@ final class SyncRunner
     private array $skippedSample = [];
 
     private ?SyncJob $job = null;
+
+    /** Written once with the row and worked out by a pass over the whole table from then on. */
+    private const SETTLED_LATER = ['is_leaf'];
 
     /** Above this many skipped ids only the count grows; the sample is for investigation. */
     private const SKIPPED_SAMPLE = 25;
@@ -616,6 +621,21 @@ final class SyncRunner
                AND m.removed_at IS NOT NULL
                AND EXISTS (SELECT 1 FROM {$seenTable} AS s WHERE s.odoo_id = m.odoo_id)
         SQL, [$this->connection->id]);
+
+        $this->changed($this->recordsRemoved + $this->recordsRestored);
+    }
+
+    /**
+     * Say that figures of this account rest on something else now, where they do.
+     *
+     * At once and not at the end of the step: a step that is cut off has written its pages, and the next
+     * reading finds nothing left to change in them.
+     */
+    private function changed(int $rows): void
+    {
+        if ($rows > 0) {
+            AccountVersion::raise((int) $this->connection->id);
+        }
     }
 
     /**
@@ -817,11 +837,12 @@ final class SyncRunner
         }
 
         foreach (array_chunk($rows, 500) as $chunk) {
-            DB::table('product_company_costs')->upsert(
+            $this->changed(MirrorWrite::put(
+                'product_company_costs',
                 $chunk,
                 ['product_id', 'company_id'],
                 ['standard_price', 'currency_code', 'synced_at', 'updated_at'],
-            );
+            ));
         }
 
         $this->recordsWritten += count($rows);
@@ -887,7 +908,7 @@ final class SyncRunner
         // Idempotent upsert on the external identity. Re-reading a record is harmless,
         // which is what makes the overlapping window safe.
         $uniqueBy = $mapper->uniqueBy();
-        $update = array_values(array_diff(array_keys($rows[0]), [...$uniqueBy, 'created_at']));
+        $update = array_values(array_diff(array_keys($rows[0]), [...$uniqueBy, 'created_at', ...self::SETTLED_LATER]));
 
         $byOdooId = $uniqueBy === ['odoo_connection_id', 'odoo_id'];
 
@@ -902,7 +923,7 @@ final class SyncRunner
                 $this->recordsInserted += count($chunk) - $existing;
             }
 
-            DB::table($mapper->table())->upsert($chunk, $uniqueBy, $update);
+            $this->changed(MirrorWrite::put($mapper->table(), $chunk, $uniqueBy, $update));
             $this->recordsWritten += count($chunk);
         }
     }
@@ -1164,6 +1185,9 @@ final class SyncRunner
             return;
         }
 
+        // Read for the first time, and be it nothing: what was unknown is a figure now, or a nought.
+        $first = $checkpoint->last_success_at === null;
+
         $checkpoint->forceFill([
             // Advance to when this run STARTED, not to now.
             //
@@ -1195,6 +1219,8 @@ final class SyncRunner
             'full_import_provider' => $full ? $this->provider->name() : $checkpoint->full_import_provider,
             'full_import_mode' => $full ? $mode : $checkpoint->full_import_mode,
         ])->save();
+
+        $this->changed((int) $first);
 
         $this->latchInitialSyncCompletion();
     }

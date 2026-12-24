@@ -139,9 +139,9 @@ final class AYesCountsWhileItCouldBeGivenTest extends TestCase
         $say = 0;
 
         foreach ((new Finder)->files()->in([app_path(), lang_path(), resource_path('js/i18n'), base_path('../mobile/lib/l10n')])->name(['*.php', '*.js', '*.dart']) as $file) {
-            // Beside the one word stands its sentence. What only passes the code on is not meant.
-            $used = preg_match_all("/already_consumed' ?(?:=>|:) \\[?'[^']* /", $file->getContents());
-            $gone = preg_match_all("/approver_may_not_any_more' ?(?:=>|:) \\[?'[^']* /", $file->getContents());
+            // Beside the one word stands its sentence, or on the line under it. What only passes the code on is not meant.
+            $used = preg_match_all("/already_consumed' ?(?:=>|:)\\s+\\[?'[^']* /", $file->getContents());
+            $gone = preg_match_all("/approver_may_not_any_more' ?(?:=>|:)\\s+\\[?'[^']* /", $file->getContents());
             self::assertSame($used, $gone, $file->getRelativePathname());
             $say += $used;
         }

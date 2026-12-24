@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
@@ -122,7 +124,7 @@ final class ToolRegistry
         $tool = $this->tools[$key] ?? null;
         // Half of what an amount of tax takes opened none of it, and an answer that kept it would be closed to
         // the very person it was given to.
-        $more = $tool instanceof OpensMore ? array_filter($tool->opens($arguments), $reader->mayReadFiguresOf(...)) : [];
+        $more = $tool instanceof OpensMore ? CompanyAuthority::whatOpened($reader, $tool->opens($arguments), app(CompanyContext::class)->ids()) : [];
 
         return array_values(array_unique(array_filter([$tool?->permission(), ...$more])));
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Ai;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\ExecutiveRoles;
 use App\Domain\Ai\Answer\Answers;
@@ -39,6 +40,7 @@ use App\Models\LegalFiling;
 use App\Models\Permission;
 use App\Models\ReportExport;
 use App\Models\User;
+use App\Models\UserCompanyPermission;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RouteItem;
@@ -275,10 +277,43 @@ final class NothingKeptOutlivesAccessTest extends TestCase
             'run_report' => [['report' => 'sales_by_customer'], [Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]],
             'subscription_intelligence' => [['view' => 'cohorts'], [Permissions::SALES_VIEW_CUSTOMERS]],
             'business_insights' => [[], [Permissions::FINANCE_VIEW_PROFIT, Permissions::SALES_VIEW_CUSTOMERS]],
-            'data_quality' => [[], [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]],
+            'data_quality' => [[], [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::FINANCE_VIEW_RECONCILIATIONS, Permissions::FINANCE_VIEW_RECEIVABLES]],
+            // What Odoo says of a figure, and the accounts behind the cost of what was sold.
+            'run_report ' => [['report' => 'odoo_reconciliation'], ComparedWithOdoo::everyPermission()],
+            'run_report  ' => [['report' => 'profit_and_loss'], [Permissions::FINANCE_VIEW_COST_OF_SALES]],
         ] as $lookup => [$with, $needs]) {
+            $lookup = trim($lookup);
             self::assertSame([], array_values(array_diff($needs, $registry->restedOn($lookup, $with, $reader))), $lookup);
         }
+    }
+
+    /**
+     * A right that is given company by company opens the part of the companies it is held for. The answer
+     * keeps which, closes when it is taken back for that one, and does not mind what the other never had.
+     */
+    #[Test]
+    public function a_right_held_for_one_of_the_companies_in_view_closes_the_answer_when_that_one_is_taken_back(): void
+    {
+        $other = $this->anotherCompany();
+        $cost = Permissions::FINANCE_VIEW_COST_OF_SALES;
+        $reader = $this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), Permissions::overJournals())), [$this->books->id, $other]);
+        $grant = UserCompanyPermission::query()->create([
+            'user_id' => $reader->id, 'company_id' => $this->books->id, 'permission_id' => Permission::query()->where('key', $cost)->value('id'),
+            'purpose' => 'To keep the books of one company', 'starts_at' => now()->subDay(),
+        ]);
+        $reader = $reader->fresh();
+        $this->actingAs($reader);
+        app(CompanyContext::class)->resolve($reader, [$this->books->id, $other]);
+
+        $kept = app(ToolRegistry::class)->restedOn('run_report', ['report' => 'profit_and_loss'], $reader);
+        self::assertContains($cost.'@'.$this->books->id, $kept);
+        self::assertSame([], preg_grep('/^'.preg_quote($cost, '/').'(@'.$other.')?$/', $kept), 'nothing of the other company was opened by it');
+
+        $refuses = fn (): ?string => ReadScope::heldBy($reader->fresh(), app(CompanyContext::class))->refuses([$this->books->id, $other], [], [], $kept);
+        self::assertNull($refuses(), 'whoever got it may read it again');
+
+        $grant->forceFill(['revoked_at' => now(), 'revoked_reason' => 'The books moved to somebody else'])->save();
+        self::assertSame(ReadScope::PERMISSION, $refuses());
     }
 
     /** An amount of tax takes two permissions. Whoever holds one of them was shown none, and is not shut out of the rest. */

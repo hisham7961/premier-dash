@@ -119,21 +119,30 @@ final class MirrorRepairCommand extends Command
     }
 
     /**
-     * Passes that declined to retire anything for want of authorisation.
+     * What a pass declined to retire for want of authorisation, and nothing has settled since.
      *
      * Reported here rather than left in the log, because this is the command an owner runs when
      * figures look wrong, and "a pass wanted to retire 40,000 records and did not" is the most
      * useful sentence this command can say. The mirror still holds them and every figure still
-     * counts them, so nothing is broken — but nobody has decided whether they should be.
+     * counts them, so nothing is broken — but nobody has decided whether they should be. A later
+     * whole pass of the same step that declined nothing has: either they went, or Odoo has them.
      */
     private function reportRefusals(OdooConnection $connection): void
     {
-        $refused = SyncJob::query()
+        $wholePasses = SyncJob::query()
             ->where('odoo_connection_id', $connection->id)
+            ->where('mode', 'reconcile')
+            ->where('status', 'succeeded')
+            ->whereNull('page_limit')
+            ->selectRaw('max(id)')
+            ->groupBy('step_key');
+
+        $refused = SyncJob::query()
+            ->whereIn('id', $wholePasses)
             ->where('records_removal_refused', '>', 0)
             ->orderByDesc('started_at')
             ->limit(10)
-            ->get(['id', 'model', 'step_key', 'started_at', 'records_removal_refused']);
+            ->get(['id', 'step_key', 'started_at', 'records_removal_refused']);
 
         if ($refused->isEmpty()) {
             return;
@@ -154,7 +163,8 @@ final class MirrorRepairCommand extends Command
         );
         $this->newLine();
         $this->line('If those records really are gone from Odoo, authorise that removal with '
-            .'<fg=cyan>odoo:sync --mode=reconcile --step=<step> --allow-large-removal</>.');
+            .'<fg=cyan>odoo:sync --connection='.$connection->id.' --step=<step> --mode=reconcile '
+            .'--allow-large-removal --at-most=<would have retired></>.');
     }
 
     private function undo(OdooConnection $connection, ?string $table, string $markedAt): int
@@ -174,7 +184,8 @@ final class MirrorRepairCommand extends Command
             $this->warn('No record in '.$result['table'].' was retired at exactly '.$markedAt
                 .' on this connection. Run without --undo to see the passes this mirror holds.');
 
-            return self::SUCCESS;
+            // Nothing was put back, which is not what was asked for.
+            return self::FAILURE;
         }
 
         $this->info(($apply ? 'Restored ' : 'Would restore ').$result['records'].' record'

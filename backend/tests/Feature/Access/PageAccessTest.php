@@ -264,6 +264,27 @@ final class PageAccessTest extends TestCase
         self::assertNotSame($before, $this->markOf($adviser));
     }
 
+    public function test_the_mark_of_an_adviser_changes_with_what_is_given_and_taken_back(): void
+    {
+        $entity = $this->entityOf(null);
+        $engagement = $this->engage($adviser = $this->adviserFromOutside(), $entity, ['areas' => ['obligations', 'tax'], 'may_take_copies' => true]);
+        $seen = [$this->markOf($adviser)];
+        $page = $this->assign($engagement, AdviserAssignment::REGISTER, 'tax_position', ['may_take_copy' => false]);
+        $seen[] = $this->markOf($adviser);
+        $page->update(['may_take_copy' => true]);
+        $seen[] = $this->markOf($adviser);
+        $this->assign($engagement, 'obligation', (int) $this->dutyOf($entity)->id, ['expires_at' => now()->addHour()]);
+        $seen[] = $this->markOf($adviser);
+
+        self::assertCount(4, array_unique($seen));
+
+        // The duty runs out by itself, and what is left is what was given before it.
+        $this->travel(2)->hours();
+        self::assertSame($seen[2], $this->markOf($adviser));
+        $page->update(['revoked_at' => now()]);
+        self::assertSame($seen[0], $this->markOf($adviser));
+    }
+
     public function test_the_mark_costs_one_question_beside_the_permissions_that_were_read_anyway(): void
     {
         [, $company] = $this->seedCompanies();

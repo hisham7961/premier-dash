@@ -181,6 +181,10 @@ return [
         ],
     ],
 
+    // One line for each company in the list of what waits for somebody.
+    'waits_for_review' => '{1} One record of these books waits for your review.|[2,*] :count records of these books wait for your review.',
+    'waits_for_approval' => '{1} One record of these books waits for your approval.|[2,*] :count records of these books wait for your approval.',
+
     'not_audited' => 'These figures come from entries typed or brought in here. Nobody has audited them.',
 
     'columns' => [

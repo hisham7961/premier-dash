@@ -97,6 +97,29 @@ class InventoryLot extends Model
     }
 
     /**
+     * The lots these companies have or had, whatever is left of them.
+     *
+     * A lot that names no company is theirs where it is or was on one of their shelves, and where it
+     * is on none at all. One that lies with another company alone is that company's.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<int>  $companyIds
+     * @return Builder<self>
+     */
+    public function scopeKnownTo(Builder $query, array $companyIds): Builder
+    {
+        $anywhere = static fn (): QueryBuilder => DB::table('inventory_balances as lay')->selectRaw('1')->whereColumn('lay.inventory_lot_id', 'inventory_lots.id');
+
+        return $query->where(static fn (Builder $theirs) => $theirs
+            ->whereIn('inventory_lots.company_id', $companyIds)
+            ->orWhere(static fn (Builder $shared) => $shared
+                ->whereNull('inventory_lots.company_id')
+                ->where(static fn (Builder $where) => $where
+                    ->whereExists($anywhere()->whereIn('lay.company_id', $companyIds))
+                    ->orWhereNotExists($anywhere()))));
+    }
+
+    /**
      * What lies on the shelves of these companies, of the lot in the question around it.
      *
      * @param  list<int>  $companyIds

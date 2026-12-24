@@ -85,6 +85,10 @@ class _QualityClient extends http.BaseClient {
     asked.add(request.url);
     final path = request.url.path.replaceFirst('/api/v1', '');
 
+    if (path == '/admin/data-quality/again') {
+      return _reply(request, {'data': <String, dynamic>{}}, status: 202);
+    }
+
     if (path == '/admin/data-quality') {
       if (held case final gate?) await gate.future;
       return _reply(request, report ?? _fixture('data-quality'), status: status);
@@ -537,6 +541,40 @@ void main() {
       // companies these conditions were evaluated over.
       expect(find.textContaining('Cedarline Medical Supplies'), findsWidgets);
       expect(find.textContaining('Connections: Primary'), findsWidgets);
+    });
+
+    testWidgets('says as of when every record was gone through, and has it done again', (
+      tester,
+    ) async {
+      final body = _fixture('data-quality');
+      final worked = <String, dynamic>{
+        'at': '2026-06-20T08:00:00+00:00',
+        'changed_since': true,
+        'being_worked_out': false,
+      };
+      (body['data'] as Map<String, dynamic>)['worked_out'] = worked;
+      final client = await open(tester, report: body);
+
+      expect(find.textContaining('Checks that go through every record: as of'), findsOneWidget);
+      expect(find.textContaining('Records have changed since then.'), findsOneWidget);
+
+      worked['being_worked_out'] = true;
+      await tester.ensureVisible(find.text('Check again now'));
+      await tester.tap(find.text('Check again now'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(client.asked.where((url) => url.path.endsWith('/data-quality/again')), hasLength(1));
+      expect(find.textContaining('Being checked now.'), findsOneWidget);
+      expect(
+        tester.widget<TextButton>(find.widgetWithText(TextButton, 'Check again now')).onPressed,
+        isNull,
+      );
+
+      worked['being_worked_out'] = false;
+      worked['changed_since'] = false;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Being checked now.'), findsNothing);
     });
 
     testWidgets('sends the company filter, so the findings are scoped to it', (tester) async {

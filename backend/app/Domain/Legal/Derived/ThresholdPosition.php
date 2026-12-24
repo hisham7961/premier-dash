@@ -123,7 +123,7 @@ final class ThresholdPosition
      * goes with the figure, because a single bit saying *this business is over 375,000* is the
      * same disclosure in one character.
      */
-    private static function withheld(): Metric
+    public static function withheld(): Metric
     {
         return TaxDisclosure::withheld(Permissions::FINANCE_VIEW);
     }
@@ -134,6 +134,7 @@ final class ThresholdPosition
      *
      * @param  bool  $sinceWhen  whether to look in the documents for the day each limit was passed as well
      * @param  bool  $maySeeRegistrations  whether the registration on record for the tax of a limit may be told
+     * @param  ?Metric  $closed  what stands in place of every figure, where part of them is made of accounts closed to the reader
      * @return array{
      *     entity: array<string, mixed>,
      *     as_of: string,
@@ -148,8 +149,9 @@ final class ThresholdPosition
      *     problem_ar: ?string,
      * }
      */
-    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true, bool $sinceWhen = false, bool $maySeeRegistrations = true): array
+    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true, bool $sinceWhen = false, bool $maySeeRegistrations = true, ?Metric $closed = null): array
     {
+        $mayReadFigures = $mayReadFigures && $closed === null;
         $companies = EntityBooks::verifiedCompanies($entity);
 
         $answer = [
@@ -202,7 +204,7 @@ final class ThresholdPosition
             }
 
             if (! $mayReadFigures) {
-                $row['figure'] = self::withheld();
+                $row['figure'] = $closed ?? self::withheld();
                 $row['at_least'] = false;
                 $row['up_to'] = null;
                 $row['because'] = null;

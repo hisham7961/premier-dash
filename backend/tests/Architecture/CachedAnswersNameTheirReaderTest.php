@@ -23,6 +23,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
     private const DEPENDS_ON_THE_READER = [
         'Domain/Analytics/KpiService.php' => ['$context->fingerprint(', '$permissions'],
         'Domain/Intelligence/Insights/InsightCache.php' => ['$context->fingerprint(', '$permissions'],
+        'Domain/Intelligence/Abc/KeptRanking.php' => ['$context->fingerprint(', '$permissions'],
         // Its scope is a snapshot with no fingerprint of its own, so the key writes the parts out.
         'Domain/Quality/QualityCache.php' => ["':c'.implode('.', \$companies)", "':n'.implode('.', \$connections)", '$permissions'],
     ];

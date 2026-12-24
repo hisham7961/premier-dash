@@ -134,34 +134,16 @@ class CustomerMetrics
 
         $amount = $context->includeTax ? 'amount_total' : 'amount_untaxed';
 
-        $groups = $this->baseQuery($context)
-            ->whereNotNull('commercial_partner_odoo_id')
-            ->selectRaw(self::IDENTITY.' as identity, MAX(commercial_partner_odoo_id) as partner_odoo_id, MAX(partner_name) as partner_label, currency_code as agg_currency, '.BusinessTime::localDate('date_order')." as agg_date, company_id as agg_company, SUM({$amount}) as agg_amount, COUNT(*) as agg_count")
-            ->groupByRaw(self::IDENTITY.', agg_currency, agg_date, agg_company')
-            ->get()
-            ->groupBy('identity');
+        $orders = $this->baseQuery($context)->whereNotNull('commercial_partner_odoo_id');
+        // The database adds up, and only the ones shown are named.
+        $values = $this->aggregator->sumByKey(
+            $orders, self::IDENTITY, $amount, 'currency_code', BusinessTime::localDate('date_order'), $context->reportingCurrency,
+        );
 
         $result = [];
 
-        foreach ($groups as $identity => $rows) {
-            $metric = $this->aggregator->fold($rows, $context->reportingCurrency);
-
-            $result[] = [
-                /*
-                 * `key` is the identity — the pair — and is what distinguishes two accounts'
-                 * top customers from each other. `partner_odoo_id` stays beside it as the Odoo
-                 * id it has always been, which is still the right answer to "what is this
-                 * partner's id in its own database" and the wrong one to "which customer is
-                 * this". `BarList.vue` already prefers `row.key` over it.
-                 */
-                'key' => (string) $identity,
-                'partner_odoo_id' => (int) $rows->first()->partner_odoo_id,
-                'name' => (string) ($rows->first()->partner_label ?? '—'),
-                'value' => $metric->decimal(),
-                'orders' => (int) $rows->sum(static fn ($r) => (int) $r->agg_count),
-                'state' => $metric->state,
-                'rank' => PartnerIdentity::rankOf($metric),
-            ];
+        foreach ($values as $identity => $metric) {
+            $result[] = ['key' => (string) $identity, 'metric' => $metric, 'rank' => PartnerIdentity::rankOf($metric)];
         }
 
         /*
@@ -175,14 +157,26 @@ class CustomerMetrics
          */
         usort($result, static fn (array $a, array $b) => PartnerIdentity::compareRanks($b['rank'], $a['rank']));
 
-        return array_map(
-            static function (array $row): array {
-                unset($row['rank']);
+        $shown = array_slice($result, 0, $limit);
+        $about = $shown === [] ? collect() : $orders->clone()->toBase()
+            ->selectRaw(self::IDENTITY.' as identity, MAX(commercial_partner_odoo_id) as partner_odoo_id, MAX(partner_name) as partner_label, COUNT(*) as orders')
+            ->whereIn(DB::raw(self::IDENTITY), array_column($shown, 'key'))
+            ->groupByRaw(self::IDENTITY)
+            ->get()
+            ->keyBy('identity');
 
-                return $row;
-            },
-            array_slice($result, 0, $limit),
-        );
+        return array_map(static fn (array $row): array => [
+            /*
+             * `key` is the identity, the pair, and is what distinguishes two accounts' top customers
+             * from each other. `partner_odoo_id` stays beside it as the Odoo id it has always been.
+             */
+            'key' => $row['key'],
+            'partner_odoo_id' => (int) $about[$row['key']]->partner_odoo_id,
+            'name' => (string) ($about[$row['key']]->partner_label ?? '—'),
+            'value' => $row['metric']->decimal(),
+            'orders' => (int) $about[$row['key']]->orders,
+            'state' => $row['metric']->state,
+        ], $shown);
     }
 
     /** @return Builder<SalesOrder> */

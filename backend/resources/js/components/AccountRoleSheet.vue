@@ -6,15 +6,18 @@
  * An account has a role once somebody gives it one, and the checks that need it wait until then.
  */
 import { computed, ref, watch } from 'vue';
+import ClosedAccounts from './legal/entity/ClosedAccounts.vue';
 import DataTable from './DataTable.vue';
 import ExplainNotes from './ExplainNotes.vue';
 import PageSection from './PageSection.vue';
+import LegalDialog from './legal/LegalDialog.vue';
 import RefusalNote from './legal/RefusalNote.vue';
 import ResourceState from './ResourceState.vue';
 import UiSelect from './UiSelect.vue';
 import { classification } from '../api/endpoints.js';
 import { isolateFigures } from './figureText.js';
 import { useAct } from '../composables/useAct.js';
+import { useDialog } from '../composables/useDialog.js';
 import { useResource } from '../composables/useResource.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber } from '../lib/format.js';
@@ -31,6 +34,7 @@ const ui = useUiStore();
 const act = useAct();
 
 const sheet = useResource((signal) => classification.roles(props.companyId === null ? {} : { company_id: props.companyId }, signal), { immediate: true });
+const dialog = useDialog(() => sheet.load());
 watch(() => props.companyId, () => sheet.load());
 
 const data = computed(() => sheet.data.value?.data ?? null);
@@ -68,6 +72,7 @@ async function give(account, role) {
 <template>
   <ResourceState :resource="sheet" :rows="6">
     <PageSection
+      v-if="data.company_id !== null || !data.books_kept_here?.length"
       :title="data.company_name"
       :subtitle="isolateFigures(t('accounts.roles.named', { n: number(meta.named), total: number(data.accounts.length) }))"
       framed
@@ -87,11 +92,20 @@ async function give(account, role) {
       </DataTable>
     </PageSection>
 
+    <!-- An account of books kept here has no role: it is marked by itself. -->
+    <PageSection v-for="book in data.books_kept_here ?? []" :key="book.entity_id" :title="book.entity_name" :subtitle="t('accounts.roles.booksHere')">
+      <ClosedAccounts :entity-id="book.entity_id" :closed="book.closed_accounts" :accounts="book.accounts" :dialog="dialog" />
+    </PageSection>
+    <LegalDialog :dialog="dialog" />
+
     <ExplainNotes :title="t('accounts.roles.meaning')" :notes="[locale === 'ar' ? meta.note_ar : meta.note]">
       <dl class="roles">
         <template v-for="role in meta.roles" :key="role.id">
           <dt>{{ inLanguage(role, 'label') }}</dt>
-          <dd>{{ inLanguage(role, 'description') }}</dd>
+          <dd>
+            {{ inLanguage(role, 'description') }}
+            <template v-if="role.opens_with">{{ t('accounts.roles.opensWith', { right: inLanguage(role.opens_with, 'name') }) }}</template>
+          </dd>
         </template>
       </dl>
     </ExplainNotes>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Odoo;
 
+use App\Domain\Support\AccountVersion;
 use App\Models\OdooConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -93,6 +94,7 @@ final class ConnectionRetention
     public const CONNECTION_RECORD_TABLES = [
         'odoo_host_approvals',
         'odoo_private_destinations',
+        'quality_findings_kept',
     ];
 
     /**
@@ -434,6 +436,8 @@ final class ConnectionRetention
                 DB::table($table)->where('odoo_connection_id', $connection->id)->delete();
             }
         });
+
+        AccountVersion::raise((int) $connection->id);
 
         // Its history is gone, so the claim that history was fully imported goes with it.
         $connection->forceFill([
