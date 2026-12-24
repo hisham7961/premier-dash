@@ -16,6 +16,7 @@ use App\Domain\Money\Money;
 use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Center\InTurn;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Figures\WhoseRates;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Said;
@@ -56,7 +57,7 @@ final readonly class CapitalBeside
             $law[$id] = $this->lawOf($option, $reader);
             $scores[$id] = CapitalScore::of($option, $in[$id], $law[$id], $weights);
             $asks[] = new CapitalAsk(
-                $id, $in[$id]->need, $in[$id]->most, CompanyAuthority::companiesBehind((int) $option->legal_entity_id)[0] ?? null, $scores[$id]->value, $in[$id]->beginsIn($option),
+                $id, $in[$id]->need, $in[$id]->most, WhoseRates::of((int) $option->legal_entity_id), $scores[$id]->value, $in[$id]->beginsIn($option),
                 $tied->before($id), $tied->against($id), $tied->twins($id), $law[$id] instanceof LegalStanding && $law[$id]->state === LegalStanding::BLOCKED,
             );
         }

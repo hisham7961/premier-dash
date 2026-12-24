@@ -23,6 +23,9 @@ final class MonthlyAmounts
     /** The line is in another currency, and nobody said the rates of which day to use. */
     public const NO_RATE_DAY = 'no_rate_day';
 
+    /** Several accounts keep rates, and the books of the company are not in one of them. */
+    public const NOBODYS_RATES = 'nobodys_rates';
+
     /** Nobody said over how many months the outlay wears out. */
     public const NO_LIFE = 'no_life';
 
