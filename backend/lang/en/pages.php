@@ -13,7 +13,15 @@ return [
             'group' => ['figures' => 'The group’s figures'],
             'reports' => ['figures' => 'The group’s figures'],
         ],
-        'strategy' => ['sources' => ['sites' => 'The sites that were read']],
+        'strategy' => [
+            'sources' => ['sites' => 'The sites that were read'],
+            'plan' => ['prepare' => 'Writing plans and saying how they go', 'approve' => 'Deciding on a plan', 'words' => 'Plans told in words by a model'],
+            'plans' => ['prepare' => 'Writing plans and saying how they go'],
+            'objectives' => ['prepare' => 'Writing plans and saying how they go'],
+            'initiatives' => ['prepare' => 'Writing plans and saying how they go'],
+            'analyses' => ['prepare' => 'Writing plans and saying how they go'],
+            'analysis' => ['prepare' => 'Writing plans and saying how they go'],
+        ],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],
             'tax' => ['consistency' => 'The check of what was charged against these settings'],

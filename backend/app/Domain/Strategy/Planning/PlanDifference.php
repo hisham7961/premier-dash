@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Strategy\Planning;
+
+use App\Domain\Strategy\Profile\Knowledge;
+use App\Models\StrategyInitiative;
+use App\Models\StrategyKeyResult;
+use App\Models\StrategyObjective;
+use App\Models\StrategyPlanVersion;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * What one version of a plan says that another does not, line by line by the keys that stay. A target that became
+ * easier is named as such, so that nobody mistakes it for success.
+ */
+final class PlanDifference
+{
+    /** What makes a change one that strategy rests on. */
+    private const WEIGHTY = ['countries', 'segment_keys', 'offer_keys', 'starts_on', 'ends_on', 'priority', 'target', 'target_on', 'budget', 'country', 'project', 'expected'];
+
+    /**
+     * @return array{changes: list<array{part: string, key: string|null, name: string|null, how: string, fields: list<array{field: string, was: mixed, now: mixed}>, is_material: bool}>, easier_targets: list<array{key: string, name: string, was: string, now: string}>, is_material: bool, withheld: bool}
+     */
+    public static function between(Knowledge $who, StrategyPlanVersion $was, StrategyPlanVersion $now, User $reader): array
+    {
+        [$before, $after] = [self::told($was, $reader), self::told($now, $reader)];
+        $changes = [];
+        $frame = self::fields($before['frame'], $after['frame']);
+
+        if ($frame !== []) {
+            $changes[] = ['part' => 'frame', 'key' => null, 'name' => null, 'how' => 'changed', 'fields' => $frame, 'is_material' => self::weighs($frame)];
+        }
+
+        foreach (['themes', 'objectives', 'key_results', 'initiatives', 'assumptions', 'risks'] as $part) {
+            foreach ($before[$part] + $after[$part] as $key => $line) {
+                [$old, $new] = [$before[$part][$key] ?? null, $after[$part][$key] ?? null];
+                $fields = self::fields($old ?? [], $new ?? []);
+
+                if ($fields !== []) {
+                    $how = $old === null ? 'added' : ($new === null ? 'removed' : 'changed');
+                    $changes[] = [
+                        'part' => $part, 'key' => (string) $key, 'name' => ($new ?? $old)['name'] ?? ($new ?? $old)['text'] ?? null, 'how' => $how, 'fields' => $fields,
+                        'is_material' => $how === 'changed' ? self::weighs($fields) : in_array($part, ['themes', 'objectives', 'key_results', 'initiatives'], true),
+                    ];
+                }
+            }
+        }
+
+        return [
+            'changes' => $changes, 'easier_targets' => self::easier($before['key_results'], $after['key_results']),
+            'is_material' => array_any($changes, static fn (array $one): bool => $one['is_material']),
+            'withheld' => ! PlanApproval::isShownWhole($was, $reader) || ! PlanApproval::isShownWhole($now, $reader),
+        ];
+    }
+
+    /** @return array<string, array<int|string, mixed>> */
+    private static function told(StrategyPlanVersion $version, User $reader): array
+    {
+        $company = (int) $version->legal_entity_id;
+        $by = static fn (array $lines): array => array_column(array_map(static fn (array $one): array => array_diff_key($one, ['needs' => 1, 'was' => 1, 'was_on' => 1]), $lines), null, 'key');
+        $rows = static fn (string $part, \Closure $tell): array => $version->{$part}()->orderBy('position')->get()->keyBy('key')->map(static fn (Model $one): array => $tell($one))->all();
+
+        return [
+            'frame' => ['starts_on' => $version->starts_on?->toDateString(), 'ends_on' => $version->ends_on?->toDateString(), 'owner_id' => $version->owner_id, ...$version->only(['name', 'summary', 'countries', 'segment_keys', 'offer_keys'])],
+            'themes' => $by($version->themes), 'risks' => $by($version->risks), 'assumptions' => $by(Needed::for($version->assumptions, $reader, $company)),
+            'objectives' => $rows('objectives', static fn (StrategyObjective $one): array => ['name' => $one->name, 'theme_key' => $one->theme_key, 'why' => $one->why, 'due_on' => $one->due_on?->toDateString(), 'person_id' => $one->person_id]),
+            'key_results' => $rows('keyResults', static fn (StrategyKeyResult $one): array => [
+                'name' => $one->name, 'metric' => $one->metric, 'over' => $one->over, 'unit' => $one->unit, 'currency' => $one->currency, 'better' => $one->better, 'target' => (string) BigDecimal::of($one->target)->strippedOfTrailingZeros(),
+                'target_on' => $one->target_on->toDateString(), 'person_id' => $one->person_id, 'baseline_on' => $one->baseline_on?->toDateString(),
+            ]),
+            'initiatives' => $rows('initiatives', static fn (StrategyInitiative $one): array => [
+                'name' => $one->name, 'what' => $one->what, 'theme_key' => $one->theme_key, 'objective_keys' => $one->objective_keys, 'starts_on' => $one->starts_on?->toDateString(), 'due_on' => $one->due_on?->toDateString(), 'person_id' => $one->person_id,
+                'country' => $one->country, 'budget' => $one->budget_amount === null ? null : BigDecimal::of($one->budget_amount)->strippedOfTrailingZeros().' '.$one->budget_currency, 'means' => $one->means, 'waits_for' => $one->waits_for,
+                'milestones' => array_map(static fn (array $stone): string => $stone['on'].' '.$stone['name'], $one->milestones), 'project' => $one->project === null ? null : hash('sha256', (string) json_encode($one->project)),
+            ]),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $was
+     * @param  array<string, mixed>  $now
+     * @return list<array{field: string, was: mixed, now: mixed}>
+     */
+    private static function fields(array $was, array $now): array
+    {
+        $fields = [];
+
+        foreach (array_diff(array_keys($was + $now), ['key']) as $field) {
+            [$old, $new] = [$was[$field] ?? null, $now[$field] ?? null];
+
+            if ($old !== $new && ! ($old === [] && $new === null) && ! ($old === null && $new === [])) {
+                // Of a calculation it is said that it changed. What changed in it is read on the two versions.
+                $fields[] = ['field' => (string) $field, 'was' => $field === 'project' ? null : $old, 'now' => $field === 'project' ? null : $new];
+            }
+        }
+
+        return $fields;
+    }
+
+    /** @param  list<array{field: string, was: mixed, now: mixed}>  $fields */
+    private static function weighs(array $fields): bool
+    {
+        return array_intersect(array_column($fields, 'field'), self::WEIGHTY) !== [];
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $was
+     * @param  array<string, array<string, mixed>>  $now
+     * @return list<array{key: string, name: string, was: string, now: string}>
+     */
+    private static function easier(array $was, array $now): array
+    {
+        $easier = [];
+
+        foreach (array_intersect_key($now, $was) as $key => $one) {
+            $old = $was[$key];
+            $isSame = [$old['metric'], $old['over'], $old['unit'], $old['currency'], $old['better']] === [$one['metric'], $one['over'], $one['unit'], $one['currency'], $one['better']];
+            $isLess = $one['better'] === StrategyKeyResult::UP ? BigDecimal::of($one['target'])->isLessThan($old['target']) : BigDecimal::of($one['target'])->isGreaterThan($old['target']);
+
+            if ($isSame && ($isLess || $one['target_on'] > $old['target_on'])) {
+                $easier[] = ['key' => (string) $key, 'name' => $one['name'], 'was' => $old['target'].' '.$old['target_on'], 'now' => $one['target'].' '.$one['target_on']];
+            }
+        }
+
+        return $easier;
+    }
+}

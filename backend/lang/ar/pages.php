@@ -13,7 +13,15 @@ return [
             'group' => ['figures' => 'أرقام المجموعة'],
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
-        'strategy' => ['sources' => ['sites' => 'المواقع التي قُرئت']],
+        'strategy' => [
+            'sources' => ['sites' => 'المواقع التي قُرئت'],
+            'plan' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها', 'approve' => 'البت في الخطط', 'words' => 'صياغة الخطط بنموذج لغوي'],
+            'plans' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
+            'objectives' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
+            'initiatives' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
+            'analyses' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
+            'analysis' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
+        ],
         'legal' => [
             'thresholds' => ['forecast' => 'توقّع موعد بلوغ الحدّ'],
             'tax' => ['consistency' => 'مطابقة ما احتُسب مع هذه الإعدادات'],
