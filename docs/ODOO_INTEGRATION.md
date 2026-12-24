@@ -171,7 +171,7 @@ account as healthy as it was:
 - a right taken away since the last probe is remembered the same way, on the first refusal;
 - nothing else waits for them. The first import is finished without them, and a scheduled cycle reads
   them after the passes every figure depends on;
-- Admin → Sync lists them under what this Odoo does not offer, and the check that needed one says why
+- Administration, Synchronisation lists them under "What this account does without", and the check that needed one says why
   it was not made. A check that was not made is never shown as clean.
 
 A refusal that is about *companies* is not covered by this. It is wrong for every dataset and stays a
@@ -210,8 +210,8 @@ lets every internal user keep files of their own, and no profile takes that away
 `SyncRunner::readScope()` walks a model by **key, not by offset**, for every model whose
 capability set carries `write_date` — which is every model in the registry but the few that do
 not expose it. `sort()` picks `write_date asc, id asc` when the field is there and `id asc`
-when it is not (`SyncRunner.php:244`), and `readScope()` keys off exactly that string
-(`:340`): a model sorted `write_date asc, id asc` resumes by key with `offset: 0`, and a model
+when it is not (in `paginate()`), and `readScope()` keys off exactly that string
+(`$keyset`): a model sorted `write_date asc, id asc` resumes by key with `offset: 0`, and a model
 sorted `id asc` is the only one still walked by `LIMIT … OFFSET`.
 
 The key is not the pair `(write_date, id)` read off the wire, and it cannot be. Odoo
@@ -219,7 +219,7 @@ serialises `write_date` to the second through `DEFAULT_SERVER_DATETIME_FORMAT` w
 on the microsecond behind it, and the ids inside one second stand in no order relative to
 those microseconds — so no comparison against the pair can name a position *within* a second.
 The checkpoint therefore stores the boundary **second** plus the ids of that second this walk
-has already consumed, and `after()` (`SyncRunner.php:840`) asks for the remainder:
+has already consumed, and `after()` (in `SyncRunner`) asks for the remainder:
 
 ```
 ['|', ['write_date', '>', S],
@@ -408,7 +408,7 @@ Switching between providers is one setting on the admin screen, and the response
 1. Create the read-only integration user in Odoo. **Not the owner's administrator account.** Every
    company that user sees is copied, unless it is archived there, so let it see no other.
 2. Generate an API key on that user, in that very database.
-3. In Admin → Odoo connection, authorise the server address, approve it for this account, and install
+3. In Administration, Odoo connection, authorise the server address, approve it for this account, and install
    the key. It is encrypted with the app key on the way in. The box on that page names each step and
    carries its button. An Odoo that answers on another port than 443 is authorised together with that
    port, typed beside the host or standing in the pasted address. No setting of the server is touched
@@ -424,9 +424,10 @@ Switching between providers is one setting on the admin screen, and the response
    so is one that comes with an Odoo module this database does not have. A user who may not read
    what the platform needs does not pass, although they cannot change anything either.
 5. Go live, on the same page, before the first synchronisation. A company that is copied and that nobody
-   is to see here is taken out in Admin → Companies. That hides it everywhere and deletes nothing.
-6. Run a full import and watch Admin → Sync. No step begins before 1 to 5 are done, and the page says
-   which one is open. `php artisan odoo:status --all` says it for every account.
+   is to see here is taken out in Administration, Companies. That hides it everywhere and deletes nothing.
+6. Run a full import and watch Administration, Synchronisation. From the page and by the clock no step
+   begins before 1 to 5 are done, and the page says which one is open. `php artisan odoo:sync` does not ask
+   about them all: what is not authorised or not approved is refused there too. `php artisan odoo:status --all` says it for every account.
 7. Compare a handful of figures against Odoo's own reports before anyone relies on them.
 8. Set `PREMIER_DEMO_MODE=false` and re-cache the config.
 
@@ -472,8 +473,8 @@ is a larger permission than reading data, and a larger permission is a worse tra
 - **Verification** (`odoo:verify-completeness`, `POST /admin/sync/verify`) asks Odoo to count
   each step's records with the step's own domain and company scope (invoices count invoice
   move types only; invoice lines count product lines of invoices) and compares with the mirror,
-  overall and per company. Up to 50,000 records it also compares ids and names the missing and
-  unexpected ones. Read-only on both sides. States: `complete`, `incomplete`,
+  overall and per company. Where the two numbers differ, and Odoo has no more than 50,000 records, it also
+  compares ids and names the missing and unexpected ones. Equal numbers are not looked into. Read-only on both sides. States: `complete`, `incomplete`,
   `incremental_only`, `diverged`, `in_progress`, `failed`, `access_restricted`, `unavailable`,
   `unverifiable` — a count that could not be obtained is never reported as zero.
 - **Comparison of sums** (the page "Source reconciliation" on the web and the phone,
@@ -481,3 +482,40 @@ is a larger permission than reading data, and a larger permission is a worse tra
   payments, tax and stock and puts each sum beside the one kept here. It is of one account at a
   time, named with `--connection` or chosen on the page, and an account whose setup is not done
   is refused with the reason. `--status` tells how the last one stands. Read-only on both sides.
+
+---
+
+## 11. When an account is refused, and what was tried
+
+### What the page says, and what puts it right
+
+"Test the connection" on the page and `php artisan odoo:test-connection --connection=<id>` ask the server and
+say what answered. Nothing is read in any of these cases, what was copied before stays, and no other account
+is touched. The five that come up when an account is set up:
+
+| What it says | What it is | What to do |
+|---|---|---|
+| The server address is not authorised on this installation | Nobody has put the address, or its port, on the list. Nothing was sent | Authorised hosts, Authorise. Then "Approve this host" for the account: without that it says *The address is not approved for this account* |
+| Odoo redirected to its login page | HTTP 303 to `/web/login`. The key does not open this database | Make a key in this very database, as the user of this platform, and "Install a key". Address and database name are right |
+| Odoo asked which database to use | HTTP 303 to `/web/database/selector`. The server holds several databases and the request named none | "Enter the database name". A new key changes nothing |
+| Odoo did not accept the API key | HTTP 401 over JSON-2. Over JSON-RPC and XML-RPC a refused sign-in, which checks the name of the database, the login and the key together | JSON-2: a new key. The older two: the login first, then the key |
+| The integration user may not read what was asked for | The key is right, and its user lacks a right in Odoo. Where it is a company and not a kind of record, it says *The integration user may not read that company* | Give that user the right to read in Odoo, or let it see the company. No right to write is ever needed |
+
+A wrong name of the database is told apart over the older two protocols: *Odoo does not know the database
+name sent with the request*. Every other answer is in
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.3, and the steps of an account from the
+address to its first synchronisation in §5.2 there.
+
+To see where every account stands without asking any server: `php artisan odoo:status --all`. An account of
+which it says `Synchronises: NO` names the step that is open.
+
+### What was proved, and on what
+
+| What | On what |
+|---|---|
+| Odoo 19.0 Enterprise on Odoo Online, over JSON-2 | The owner's own installation has read it. Beside that, invented answers in the shape of the fields Odoo 19.0 publishes |
+| 19.0 over JSON-2, 17.0 over JSON-RPC and 15.0 over XML-RPC, all three at once with the same numbers in each | Invented answers only, from the first request to the figures: `ThreeReleasesAtOnceTest` |
+| 14.0 to 20.1, the names of models and fields | The published source of each release, and invented answers: `OlderReleasesTest` |
+| Each refusal above | Invented answers over each protocol it can come from |
+| A real server of any release but 19.0 | **Never.** That an account of such a release can be set up does not say that one was read |
+| A second account of the owner's | **Not shown.** No successful synchronisation of one is on record here. It counts as working once its own page says "Synchronisation successful" and `php artisan odoo:verify-completeness --connection=<id>` answers `complete` |

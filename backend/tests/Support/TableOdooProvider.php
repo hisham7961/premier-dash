@@ -232,6 +232,11 @@ final class TableOdooProvider implements OdooProvider
                 $actual = false;
             }
 
+            // A field that names several records matches where one of them is asked for.
+            if ($operator === 'in' && is_array($actual) && str_ends_with((string) $field, '_ids')) {
+                return array_intersect($actual, (array) $value) !== [];
+            }
+
             return match ($operator) {
                 '=' => $actual === $value,
                 '!=' => $actual !== $value && ! ($value === false && $actual === null),

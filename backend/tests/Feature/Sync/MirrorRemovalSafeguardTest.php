@@ -296,6 +296,27 @@ final class MirrorRemovalSafeguardTest extends TestCase
             ->assertSuccessful();
     }
 
+    /** What was allowed afterwards waits for nobody any more, and an undo that puts nothing back does not end well. */
+    #[Test]
+    public function a_removal_that_was_allowed_since_is_not_named_as_waiting(): void
+    {
+        config(['odoo.max_removal_share' => 0.25, 'odoo.max_removal_floor' => 2]);
+        [$connection] = $this->seedCompanies();
+        $this->tenOrders($connection->id);
+        $of = ['--connection' => (string) $connection->id];
+
+        (new SyncRunner($connection, new SurvivingIdsProvider([1])))->run('sales_orders', 'reconcile');
+        $this->artisan('odoo:mirror-repair', $of)
+            ->expectsOutputToContain("odoo:sync --connection={$connection->id} --step=<step> --mode=reconcile --allow-large-removal --at-most=")
+            ->assertSuccessful();
+
+        (new SyncRunner($connection, new SurvivingIdsProvider([1])))->allowLargeRemoval(9)->run('sales_orders', 'reconcile');
+        $this->artisan('odoo:mirror-repair', $of)->doesntExpectOutputToContain('declined to retire')->assertSuccessful();
+
+        $this->artisan('odoo:mirror-repair', [...$of, '--table' => 'sales_orders', '--undo' => '2001-01-01 00:00:00', '--apply' => true])->assertFailed();
+        self::assertSame(9, $this->retired($connection->id));
+    }
+
     #[Test]
     public function a_repair_refuses_a_table_a_reconciliation_could_not_have_retired(): void
     {

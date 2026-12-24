@@ -7,6 +7,7 @@ namespace Tests\Feature\Sync;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Support\Figures;
 use App\Domain\Sync\Mappers\CurrencyMapper;
+use App\Domain\Sync\PostSyncPasses;
 use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\Company;
 use App\Models\Currency;
@@ -113,6 +114,18 @@ final class CurrencyPerConnectionTest extends TestCase
 
         self::assertSame(3, CurrencyPrecision::for('BHD', $this->alpha));
         self::assertSame(3, CurrencyPrecision::for('BHD'));
+    }
+
+    /** A worker that has printed a figure before does not go on printing it in the old decimals. */
+    #[Test]
+    public function the_decimals_an_account_just_gave_are_the_ones_printed_from_then_on(): void
+    {
+        self::assertSame(2, CurrencyPrecision::for('AED', $this->beta));
+
+        (new Currency)->forceFill(['odoo_connection_id' => $this->beta->id, 'code' => 'AED', 'name' => 'AED', 'decimal_places' => 3])->save();
+        (new PostSyncPasses($this->beta))->runAll();
+
+        self::assertSame(3, CurrencyPrecision::for('AED', $this->beta));
     }
 
     #[Test]
