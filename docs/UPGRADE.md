@@ -699,6 +699,7 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_05_09_090000` | Nothing: the approved addresses of an Odoo inside a private network, and the permission to approve them, are deleted. The older release refuses such an account | Approve them again after coming forward |
 | `2027_05_10_090000`, `2027_05_10_092000` | Nothing: which turn of a report or a check was missed and made up for, and which was taken, is deleted | Nothing. The next turn comes on its day |
 | `2027_05_10_091000` | Nothing: tasks about something outside the legal centre are deleted, because the older release knows no such task | Restore the backup to have them |
+| `2027_05_14_090000` | Nothing: which accounts carry a tax is worked out again out of the taxes and the ledger | Nothing |
 | `2027_05_13_090000`, `2027_05_13_091000`, `2027_05_13_092000` | Nothing: when the records of an account changed last and what the checks found are deleted. Both are worked out again | Nothing |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |

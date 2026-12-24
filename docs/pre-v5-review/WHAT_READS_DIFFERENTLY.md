@@ -19,6 +19,7 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | An expense whose approved kind is taken back | Counts as not known again in periods that are open. Closed periods keep what they said |
 | The entries behind a part of an older group report | Appear also where the kind of an account changed after the report was finished. The list was empty |
 | A plan that dates the passing of a limit out of books kept here | Says how complete those books are |
+| A budget beside what was spent | The colour follows whether it is in the company's favour: less spent than planned is green, also with a minus sign. The forecast for the whole year says it too |
 
 ## Goods
 | Where | What changed |
@@ -45,6 +46,8 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | Where | What changed |
 |---|---|
 | Profit, turnover and tax base of a company without Odoo | An estimate until its months agree with their papers or are approved as complete. No figure where something is on record as missing |
+| Income, expenses and result of such a company, on its own page | Carry the word "estimate" with its reason, as its turnover did, until every month is approved. The amounts are the same |
+| Sums of its months on the phone | Show every decimal the currency has, as on the web |
 | A new entry, file or word on a quiet month | Counts after a second person reviewed it and a third approved it, unless an owner recorded that one person may do both for that company |
 | Turnover, limits, forecasts and scenarios of a company whose own books hold a closed account | No figure for whoever may not see closed accounts, with the permission it takes |
 | The closing package of such books | Asks for the permissions over the statements and over files of the books, and over closed accounts where there is one |
@@ -52,7 +55,8 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 ## People and work
 | Where | What changed |
 |---|---|
-| Outside advisers | See only the records, rooms and pages assigned to them by name. Whoever manages an engagement finds one task for each that is running: to say what its adviser is to see |
+| Outside advisers | See only the records, rooms and pages assigned to them by name. Whoever manages an engagement finds one task for each that is running: to say what its adviser is to see. A name that leads to a record they were not given is text and no link |
+| Somebody engaged from a later day | Is listed as not begun among those who may open a company |
 | Administrators who are no owner | See the companies they hold, and how many others there are |
 | The audit trail | An entry about figures of a company is shown to whoever holds that company |
 | Something approved and not yet done | Has to be approved again where the person who approved it lost the company or the permission since |
@@ -72,6 +76,7 @@ Seven permissions over journals are new. They are given by name, for a company, 
 | Amounts compared with Odoo | Blank, with the reason. That two figures differ is still told |
 | Interest on loans in the profit and loss | One line without an amount and without a name. The totals are the same |
 | Lines on accounts nobody has named | Counted and not shown. Whoever holds the permission of every kind for the company sees them |
+| Reports that need a permission | Stand on the shelf of their category with what they need, not at the end of the page |
 | Answers the assistant gave earlier | Close when a permission that opened part of them is taken back, also one held for a single company |
 
 ## Menus
@@ -88,6 +93,8 @@ Every entry of a menu, tile, row and link follows the rights of whoever looks, o
 ## Kept answers and long files
 | Where | What changed |
 |---|---|
+| Invoices and orders whose lines do not add up | All of them are counted. Before, the count stopped at 500 and called that all, so it can jump and its weight can rise. The ten largest gaps of each company are named |
+| A finding of the Data Quality Center | Names the figures it touches as every other page names them |
 | Data Quality Center and what needs attention | The heavy checks of the mirror are worked out after a synchronisation that changed something. The page says as of when, says that something changed since, and offers "Check again now" |
 | Legal control tower | Taxes and readiness of a company can be up to ten minutes old and say when they were worked out. Whatever changes a record they rest on has them worked out anew |
 | Registers over 3,000 lines, packages of evidence | Are written by a worker. Whoever asked is told so and finds the file among the exports |
