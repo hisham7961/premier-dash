@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Evidence;
 
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Intelligence\ValueType;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use InvalidArgumentException;
@@ -54,6 +58,45 @@ final readonly class EvidenceDraft
         if ($unsaid !== []) {
             throw new InvalidArgumentException("Evidence of the kind '{$kind}' does not say: ".implode(', ', $unsaid));
         }
+    }
+
+    /**
+     * A figure of the company as evidence, with what its reader has to hold and what makes it less than sure.
+     * One that is not there is evidence as well: that nobody knows it.
+     *
+     * @param  string|null  $freshUntil  the day it should be read again, where somebody knows one
+     */
+    public static function ofFigure(Figure $figure, ?Said $said = null, ?string $freshUntil = null): self
+    {
+        $metric = $figure->metric;
+        $known = [$metric, ...array_column($figure->parts, 'metric')];
+        $explained = $metric->explained();
+
+        return new self(
+            kind: EvidenceKind::INTERNAL_FIGURE,
+            source: [
+                'metric' => $figure->id, 'figure' => $metric->toKept(), 'company_ids' => $figure->companyIds, 'engine' => Figure::engine(),
+                'parts' => array_map(static fn (array $one): array => [...$one, 'metric' => $one['metric']->toKept()], $figure->parts),
+            ],
+            standing: match (true) {
+                array_filter($known, static fn (Metric $one): bool => $one->isAvailable()) === [] => Standing::UNKNOWN,
+                array_filter($known, static fn (Metric $one): bool => $one->isEstimated() || $one->isRange()) !== [] => Standing::ESTIMATED,
+                default => Standing::VERIFIED_INTERNAL,
+            },
+            said: $said,
+            value: $metric->decimal(),
+            unit: match (true) {
+                $metric->money() !== null => ValueType::MONEY,
+                MetricRegistry::has($figure->id) => MetricRegistry::get($figure->id)->valueType,
+                default => null,
+            },
+            currency: $metric->money()?->currency,
+            happenedFrom: $figure->days->startDate(),
+            happenedTo: $figure->days->endDate(),
+            freshUntil: $freshUntil,
+            limitations: $explained['en'] === null ? [] : [Said::of('strategy_core.figures.as_told', ['text' => ['en' => $explained['en'], 'ar' => (string) $explained['ar']]])],
+            needs: $figure->needs,
+        );
     }
 
     /** The same evidence, however often it is found, whenever it is seen again. */

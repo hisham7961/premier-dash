@@ -37,7 +37,7 @@ final readonly class NobodyAnswers implements BooksOfACompany, OwnBooksFigures, 
             (string) __('strategy_core.books.not_connected', [], 'en'), (string) __('strategy_core.books.not_connected', [], 'ar'));
     }
 
-    public function needs(string $id): array
+    public function needs(string $id, ?LegalEntity $company = null): array
     {
         return [];
     }

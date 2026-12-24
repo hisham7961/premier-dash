@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Figures;
 
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\MetricRegistry;
 use JsonSerializable;
 
 /**
@@ -30,6 +31,12 @@ final readonly class Figure implements JsonSerializable
         public array $needs = [],
         public array $parts = [],
     ) {}
+
+    /** Which arithmetic it came from, for whoever wants to know later why the same days say something else. */
+    public static function engine(): string
+    {
+        return MetricRegistry::version();
+    }
 
     /** What it was when something was concluded from it. */
     public function digest(): string

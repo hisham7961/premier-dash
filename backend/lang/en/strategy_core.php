@@ -57,8 +57,8 @@ return [
     'party' => [
         'suggested' => 'Suggested',
         'confirmed' => 'Confirmed',
-        'excluded' => 'Not one of ours',
-        'rejected' => 'Turned down',
+        'excluded' => 'Not followed',
+        'rejected' => 'Not what it was taken for',
         'merged' => 'The same as another',
     ],
 
@@ -92,11 +92,17 @@ return [
     ],
 
     'figures' => [
-        'not_read_yet' => 'The strategic center does not read this figure.',
+        'as_told' => ':text',
+        'no_such_figure' => 'There is no figure of this name.',
+        'only_now' => 'This is known only as it stands today, and not for days that have passed.',
+        'read_back_to' => 'The books have been read back to :day only, so part of this period is missing.',
+        'balance_since' => 'The books have been read back to :day only. What was open before then is missing here.',
+        'not_cut_by_own_books' => 'These books are kept here as plain entries, which say nothing by product, customer or place.',
     ],
 
     'books' => [
         'not_connected' => 'The strategic center does not read the books of this company.',
+        'not_added' => 'Its books stand in more than one Odoo account, so there is one figure for each and none for all of them.',
     ],
 
     'score' => [
