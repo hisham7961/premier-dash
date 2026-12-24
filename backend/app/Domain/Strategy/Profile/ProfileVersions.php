@@ -29,7 +29,7 @@ final readonly class ProfileVersions
      */
     public function next(LegalEntity $company): array
     {
-        $newest = $this->knowledge->of($company);
+        $newest = $this->knowledge->asWritten($company);
         $sections = $this->working->of($company);
 
         return [
@@ -81,6 +81,6 @@ final readonly class ProfileVersions
     /** @return array<string, list<Statement>> */
     public static function sectionsOf(Knowledge $of): array
     {
-        return array_filter(array_combine(Section::ALL, array_map($of->section(...), Section::ALL)));
+        return $of->sections();
     }
 }

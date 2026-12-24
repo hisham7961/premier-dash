@@ -61,11 +61,11 @@ const roles = computed(() => one.value.rights.map((role) => ({
     key: role.id, role, name: formatFacts([know.nameOf('roles', role.role), role.country ? countryName(role.country, locale.value) : word('everywhere')], locale.value),
     about: [
         role.from || role.to ? word(role.from && role.to ? 'fromTo' : role.from ? 'from' : 'to', { from: formatDate(role.from, locale.value), to: formatDate(role.to, locale.value) }) : null,
-        role.is_proven && role.proof ? word('proof', { title: asWritten(inLocale(role.proof, 'title', locale.value)) }) : word(role.is_proven ? 'proofNotOpen' : 'noProof'),
+        role.is_proven && role.proof ? word('proof', { title: asWritten(inLocale(role.proof, 'title', locale.value)) }) : word(role.is_proven ? 'proofNotOpen' : role.has_lapsed ? 'proofLapsed' : 'noProof'),
         role.stated_by ? word('saidBy', { name: asWritten(role.stated_by.name) }) : null,
         role.withdrawn_at ? word('withdrawn', { day: formatDateTime(role.withdrawn_at, locale.value) }) : null,
     ],
-    quote: role.note, state: word(role.withdrawn_at ? 'isWithdrawn' : role.is_proven ? 'isProven' : 'notProven'), tone: role.withdrawn_at ? 'neutral' : role.is_proven ? 'positive' : 'warning',
+    quote: role.note, state: word(role.withdrawn_at ? 'isWithdrawn' : role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'), tone: role.withdrawn_at ? 'neutral' : role.is_proven ? 'positive' : 'warning',
 })));
 
 const offerColumns = computed(() => [{ key: 'name', label: t('strategy.know.offers.name'), primary: true, prose: true }, { key: 'kind', label: t('strategy.know.offers.kind') }, { key: 'sku', label: t('strategy.know.offers.sku'), mono: true }, { key: 'state', label: t('strategy.know.offers.state') }]);

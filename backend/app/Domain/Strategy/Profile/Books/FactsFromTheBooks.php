@@ -165,17 +165,19 @@ final readonly class FactsFromTheBooks
             return;
         }
 
+        $all = $looked->outOf('offers', $sold[0]->companyId);
+        $how = $all === null ? Said::of('strategy_know.found.price_band', ['count' => count($prices)]) : Said::of('strategy_know.found.price_band_in_part', ['count' => count($prices), 'all' => $all]);
         usort($prices, static fn (string $one, string $other): int => BigDecimal::of($one)->compareTo($other));
         $looked->count($this->facts->propose($company, new FactDraft(
             Section::OPERATIONS, 'operation:price_band'.$ofBooks,
             ['kind' => 'price_band', 'figures' => [
                 'low' => $prices[0], 'middle' => $prices[intdiv(count($prices), 2)], 'high' => $prices[count($prices) - 1],
-                'currency' => $sold[0]->metrics['average_selling_price']->money()?->currency, 'products' => count($prices),
+                'currency' => $sold[0]->metrics['average_selling_price']->money()?->currency, 'products' => count($prices), ...($all === null ? [] : ['of' => $all]),
             ], 'as_of' => $year->endDate()],
             Origin::DERIVED, 'average-price-by-product', $year->endDate(),
             [new EvidenceDraft(EvidenceKind::ESTIMATE, ['method' => 'average-price-by-product', 'inputs' => ['prices' => $prices, 'days' => [$year->startDate(), $year->endDate()]]], Standing::INFERRED,
-                said: Said::of('strategy_know.found.price_band', ['count' => count($prices)]), happenedFrom: $year->startDate(), happenedTo: $year->endDate(), needs: $sold[0]->needs)],
-            Said::of('strategy_know.found.price_band', ['count' => count($prices)]), needs: $sold[0]->needs,
+                said: $how, happenedFrom: $year->startDate(), happenedTo: $year->endDate(), needs: $sold[0]->needs)],
+            $how, needs: $sold[0]->needs,
         ))[1]);
     }
 
@@ -225,7 +227,7 @@ final readonly class FactsFromTheBooks
             $looked->count($this->facts->propose($company, new FactDraft(
                 Section::SEGMENTS, 'segment:'.$kind, ['kind' => $kind, 'name' => (string) __('strategy_know.segments.'.$kind, [], 'en'), 'name_ar' => (string) __('strategy_know.segments.'.$kind, [], 'ar')],
                 Origin::DERIVED, 'revenue-by-kind-of-customer', $year->endDate(), [$one->evidence('strategy_know.rests_on.segment', ['kind' => Said::of('strategy_know.segments.'.$kind)])],
-                Said::of('strategy_know.found.segment', ['share' => $one->share]), needs: $one->needs,
+                Said::of('strategy_know.found.segment'), needs: $one->needs,
             ))[1]);
         }
     }
@@ -293,6 +295,11 @@ final readonly class FactsFromTheBooks
 
             if ($result->rows === [] && ($whole === null || ! $whole->isAvailable())) {
                 $looked->could($what, self::why($whole));
+            }
+
+            // The suppliers are said to be the largest ones, and so is each list of the best.
+            if ($result->totalGroups > count($result->rows) && $what !== 'suppliers') {
+                $looked->onlyTheFirst($what, $of['company_id'], count($result->rows), $result->totalGroups);
             }
 
             foreach ($result->rows as $row) {

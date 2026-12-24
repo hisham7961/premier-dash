@@ -31,6 +31,8 @@ use App\Models\LegalEntity;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
+use App\Models\Scopes\AdviserScope;
+use App\Models\Scopes\PrivilegeScope;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -70,7 +72,7 @@ final readonly class RegisterForTheProfile implements KnowsTheRegister
         }
 
         if ($reader->hasPermission(Permissions::TAX_VIEW_REGISTRATIONS)) {
-            $proofs = [...$proofs, ...LegalEntityRegistration::query()->where('legal_entity_id', $company->id)->where('status', 'active')
+            $proofs = [...$proofs, ...LegalEntityRegistration::query()->where('legal_entity_id', $company->id)->active()->inForceOn($this->clock->today($company))
                 ->orderByDesc('id')->limit(self::MOST_PROOFS)->get()->map(self::registration(...))->all()];
         }
 
@@ -86,6 +88,25 @@ final readonly class RegisterForTheProfile implements KnowsTheRegister
         }
 
         return null;
+    }
+
+    public function holding(LegalEntity $company, array $named, string $day): array
+    {
+        $ids = static fn (string $type): array => array_column(array_filter($named, static fn (array $one): bool => $one[0] === $type), 1);
+        $holding = [];
+
+        // Whether a paper holds does not hang on who may open it.
+        foreach ($named === [] ? [] : LegalDocument::query()->withoutGlobalScopes([PrivilegeScope::class, AdviserScope::class])->where('legal_entity_id', $company->id)->whereKey($ids(ProofOfARight::DOCUMENT))
+            ->where('state', LegalDocument::ACTIVE)->where(static fn ($some) => $some->whereNull('expires_on')->orWhere('expires_on', '>=', $day))->get(['id', 'expires_on']) as $one) {
+            $holding[ProofOfARight::DOCUMENT.'/'.$one->id] = $one->expires_on?->toDateString();
+        }
+
+        foreach ($named === [] ? [] : LegalEntityRegistration::query()->withoutGlobalScopes([AdviserScope::class])->where('legal_entity_id', $company->id)->whereKey($ids(ProofOfARight::REGISTRATION))
+            ->active()->inForceOn($day)->get(['id', 'effective_to']) as $one) {
+            $holding[ProofOfARight::REGISTRATION.'/'.$one->id] = $one->effective_to?->toDateString();
+        }
+
+        return $holding;
     }
 
     /** @return list<FactDraft> */

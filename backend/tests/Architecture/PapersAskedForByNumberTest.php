@@ -58,6 +58,7 @@ final class PapersAskedForByNumberTest extends TestCase
         'Providers/Legal/ContractPapers.php file' => 'The paper of the version before, which the draft itself names.',
         'Providers/Legal/EvidencePackages.php documents' => 'What evidence rests on, given to the disclosure that masks it.',
         'Providers/Legal/WaitingNotices.php decisions' => 'The companies a letter came under, which say who is told that a request about it waits.',
+        'Providers/Strategy/RegisterForTheProfile.php holding' => 'Whether the paper behind a right to a brand is in force and until which day, the same for every reader, and nothing of the paper.',
     ];
 
     #[Test]

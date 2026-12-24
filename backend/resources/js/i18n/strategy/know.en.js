@@ -5,9 +5,9 @@ export default {
     priorities: { 1: 'First priority', 2: 'Second priority', 3: 'Third priority' },
     figures: { inventory_value: 'Value of stock', stock_cover_days: 'Stock lasts for', receipt_on_time_rate: 'Received on time', average_receipt_delay: 'Average delay', cost_of_sales: 'Cost of sales', operating_expenses: 'Operating expenses' },
     says: {
-        days: '{n} days', figure: '{name}: {value}', estimated: '{said} (estimated)', band: 'From {low} to {high}. The middle price is {middle}.',
+        days: '{n} days', figure: '{name}: {value}', estimated: '{said} (estimated)', band: 'From {low} to {high}. The middle price is {middle}.', bandInPart: 'From {low} to {high}. The middle price is {middle}. Compared are the products that bring the most revenue: {products} of {of}.',
         per: '{price} per {per}', price: 'Our published price', every: 'Every {n} × {unit}', everyOne: 'Every {unit}', noRole: 'What the company is to it is not said yet', by: 'By {day}', measure: 'Measured by {measure}',
-        everywhere: 'everywhere', proven: 'proven by a document', notProven: 'no proof named', sku: 'Item code {number}', gtin: 'Barcode {number}', ownWord: 'Ours by the company’s own word', foundOn: 'Found on {day}',
+        everywhere: 'everywhere', proven: 'proven by a document', notProven: 'no proof named', hasLapsed: 'its proof has lapsed', sku: 'Item code {number}', gtin: 'Barcode {number}', ownWord: 'Ours by the company’s own word', foundOn: 'Found on {day}',
     },
     missing: { title: 'This is not here', body: 'It was removed, or it belongs to another company. Go back to the list.' },
     decide: {
@@ -106,7 +106,7 @@ export default {
         groups: { brand: 'Brand', activity: 'Activity', role: 'Role', country: 'Country', language: 'Language', audience: 'Audience' }, groupless: '{by}: not said', choose: 'Choose', address: 'Address or name', ours: 'Whose it is', look: 'How it is read',
         ofReseller: 'Of a reseller', supported: 'Ours, also shown elsewhere', ownWord: 'Ours by the company’s word', neverLooked: 'Not read yet', none: 'No address and no name was entered yet. Begin with the website of the company.', noneSo: 'Nothing fits what is chosen.', clear: 'Show all in use',
         back: 'All digital assets', open: 'Open the page', lookNow: 'Read it now', lookStarted: 'The page is being read. Load this page again in a moment.', called: 'Name', whose: 'Whose it is',
-        whoseReseller: 'It belongs to a reseller. It is read, and never counted as ours.', whoseSupported: 'The company says it is its own, and other evidence shows it too:', whoseWord: 'The company says it is its own. Nothing else shows it yet.', belongs: 'Where it belongs', every: 'Read', last: 'Last read', went: 'How that went',
+        whoseReseller: 'It belongs to a reseller. It is read, and never counted as ours.', whoseSupported: 'The company says it is its own, and other evidence shows it too:', seenOn: '{said}. Last seen on {day}', whoseWord: 'The company says it is its own. Nothing else shows it yet.', belongs: 'Where it belongs', every: 'Read', last: 'Last read', went: 'How that went',
     },
     brands: {
         title: 'Brands and products', subtitle: 'What the company is to each brand, and what it sells.', tabs: { brands: 'Brands', offers: 'Products and services' }, search: 'Search brands', state: 'State', alive: 'In use and waiting', all: 'All', choose: 'Choose',
@@ -119,7 +119,7 @@ export default {
     },
     brand: {
         title: 'Brand', roleIs: 'What the company is to this brand', noRole: 'Not said yet', roles: 'Role by country', rolesNote: 'A role is never concluded from sales. It is said by a person and proven by a document.', noRoles: 'Nobody has said yet what the company is to this brand.', everywhere: 'everywhere',
-        fromTo: 'From {from} to {to}', from: 'Since {from}', to: 'Until {to}', proof: 'Proven by: {title}', proofNotOpen: 'Proven by a document that is not open to you', noProof: 'No proof named', saidBy: 'Stated by {name}', withdrawn: 'Withdrawn on {day}', isWithdrawn: 'Withdrawn', isProven: 'Proven', notProven: 'Not proven', openProof: 'Open the document',
+        fromTo: 'From {from} to {to}', from: 'Since {from}', to: 'Until {to}', proof: 'Proven by: {title}', proofNotOpen: 'Proven by a document that is not open to you', noProof: 'No proof named', proofLapsed: 'The document or registration that was named no longer holds. Name a newer one.', saidBy: 'Stated by {name}', withdrawn: 'Withdrawn on {day}', isWithdrawn: 'Withdrawn', isProven: 'Proven', notProven: 'Not proven', hasLapsed: 'Proof has lapsed', openProof: 'Open the document',
         offers: 'What is sold under it', noOffers: 'No product or service is entered for this brand.', assets: 'Where it is found', noAssets: 'No address and no name is entered for this brand.', about: 'About it', otherName: 'Other name', books: 'In the books', inBooks: 'Linked to a brand of the books.', notInBooks: 'Not linked to a brand of the books.',
     },
     form: {

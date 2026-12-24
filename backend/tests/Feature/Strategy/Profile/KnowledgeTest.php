@@ -17,6 +17,7 @@ use App\Models\StrategyProfileVersion;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\StandsBehindAProfile;
 use Tests\Support\StrategyWorld;
 use Tests\TestCase;
 
@@ -24,6 +25,7 @@ use Tests\TestCase;
 final class KnowledgeTest extends TestCase
 {
     use RefreshDatabase;
+    use StandsBehindAProfile;
     use StrategyWorld;
 
     protected function setUp(): void
@@ -77,13 +79,15 @@ final class KnowledgeTest extends TestCase
     #[Test]
     public function only_a_name_the_company_marked_as_public_may_leave(): void
     {
-        $this->write([Section::OFFERS => [
-            new Statement('o1', ['name' => 'Rosalie Mist', 'name_ar' => 'روزالي ميست'], Standing::OWNER_STATED, isPublic: true),
-            new Statement('o2', ['name' => 'Next Spring', 'name_ar' => 'الربيع القادم'], Standing::OWNER_STATED),
-            new Statement('o3', ['name' => 'Night Line', 'name_ar' => 'خط الليل'], Standing::OWNER_STATED, needs: [P::FINANCE_VIEW], isPublic: true),
-        ]]);
+        $sections = [Section::OFFERS => [
+            new Statement('offer:1', ['name' => 'Rosalie Mist', 'name_ar' => 'روزالي ميست'], Standing::OWNER_STATED, isPublic: true),
+            new Statement('offer:2', ['name' => 'Next Spring', 'name_ar' => 'الربيع القادم'], Standing::OWNER_STATED),
+            new Statement('offer:3', ['name' => 'Night Line', 'name_ar' => 'خط الليل'], Standing::OWNER_STATED, needs: [P::FINANCE_VIEW], isPublic: true),
+        ]];
+        $this->write($sections);
+        $this->unattended($this->ours, fn () => $this->standBehind($this->ours, $sections, $this->owner));
 
-        $names = array_map(static fn ($term): string => $term->term, $this->known()->publicTerms('en'));
+        $names = $this->unattended($this->ours, fn (): array => array_map(static fn ($term): string => $term->term, $this->known()->publicTerms('en')));
         $this->assertSame(['Rosalie Mist'], $names);
     }
 
