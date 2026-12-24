@@ -99,6 +99,8 @@ final class WhatABriefSaysTest extends TestCase
         $this->assertSame('50.0', $sales['said']->with['percent']);
         $this->assertNotSame([], $sales['evidence_ids']);
         $this->assertNotSame([], $read->lines, 'And the line it stands at the end of.');
+        $source = $this->callAs($this->insider, 'GET', $this->officeAt('/briefs/'.$read->brief->id))->assertOk()->json('data.rests_on.sources.0');
+        $this->assertSame(['invoices', 'الفواتير', 'up to date'], [$source['source'], $source['name']['text_ar'], $source['state_said']['text']]);
 
         $blind = $this->letInto($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]));
         $this->assertSame([[], []], [self::said($this->readBy($blind, $read->brief)), $this->readBy($blind, $read->brief)->lines]);

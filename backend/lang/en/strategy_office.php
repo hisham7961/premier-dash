@@ -9,6 +9,17 @@ return [
     'one_day' => ':day',
     'some_days' => ':from to :to',
     'severity' => ['critical' => 'Critical', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low'],
+    'sections' => [
+        'books' => 'How the business did',
+        'guard' => 'What the guardians found',
+        'plans' => 'Plans and goals',
+        'chances' => 'Opportunities',
+        'rivals' => 'Competitors',
+        'presence' => 'Sites, channels and reputation',
+        'markets' => 'Markets',
+        'look' => 'Research and watchlists',
+        'know' => 'What we know about ourselves',
+    ],
     'figures' => [
         'net_invoiced_sales' => 'Net sales', 'gross_profit' => 'Gross profit', 'net_profit' => 'Net profit', 'cash' => 'Cash and bank',
         'receivables' => 'Owed by customers', 'payables' => 'Owed to suppliers',

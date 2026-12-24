@@ -27,7 +27,7 @@ use Throwable;
 final readonly class Tower
 {
     /** Raised when what is kept changes its shape. */
-    private const SHAPE = 1;
+    private const SHAPE = 2;
 
     public const DAYS = [7, 30, 90];
 
@@ -88,7 +88,7 @@ final readonly class Tower
         foreach ($this->parts as $part) {
             try {
                 foreach (DB::transaction(static fn (): array => $part->cards(new TowerAsk($who, $reader, $days))) as $card) {
-                    $cards[$card->key] = [...json_decode(json_encode($card, JSON_THROW_ON_ERROR), true, 64, JSON_THROW_ON_ERROR), 'question' => WhereItBelongs::question($card->link)];
+                    $cards[$card->key] = [...json_decode(json_encode($card, JSON_THROW_ON_ERROR), true, 64, JSON_THROW_ON_ERROR), 'link' => OfficePages::naming($card->link, (int) $who->company->id), 'question' => WhereItBelongs::question($card->link)];
                 }
             } catch (Throwable $e) {
                 report($e);

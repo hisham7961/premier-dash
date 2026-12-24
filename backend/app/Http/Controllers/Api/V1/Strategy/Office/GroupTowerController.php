@@ -7,7 +7,9 @@ namespace App\Http\Controllers\Api\V1\Strategy\Office;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Strategy\Center\GroupInView;
 use App\Domain\Strategy\Office\Tower;
+use App\Domain\Strategy\Office\WhereItBelongs;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Said;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Office\LookAtTheTowerRequest;
 use App\Models\LegalEntity;
@@ -38,7 +40,10 @@ final class GroupTowerController extends Controller
         })->values()->all();
 
         return response()->json([
-            'data' => ['companies' => $rows, 'left_out' => array_map(static fn (array $one): array => ['company' => self::told($one['company']), 'why' => $one['why']], $group->leftOut)],
+            'data' => [
+                'questions' => array_map(static fn (string $one): array => ['key' => $one, 'name' => Said::of('strategy_office.tower.'.$one)], WhereItBelongs::QUESTIONS),
+                'companies' => $rows, 'left_out' => array_map(static fn (array $one): array => ['company' => self::told($one['company']), 'why' => $one['why']], $group->leftOut),
+            ],
             'meta' => ['total' => $companies->count(), 'current_page' => $page, 'per_page' => self::PER_PAGE, 'last_page' => max(1, (int) ceil($companies->count() / self::PER_PAGE))],
         ]);
     }

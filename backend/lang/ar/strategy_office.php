@@ -9,6 +9,17 @@ return [
     'one_day' => ':day',
     'some_days' => 'من :from إلى :to',
     'severity' => ['critical' => 'حرج', 'high' => 'مرتفع', 'medium' => 'متوسط', 'low' => 'منخفض'],
+    'sections' => [
+        'books' => 'أداء الشركة',
+        'guard' => 'ما وجده الحراس',
+        'plans' => 'الخطط والأهداف',
+        'chances' => 'الفرص',
+        'rivals' => 'المنافسون',
+        'presence' => 'المواقع والقنوات والسمعة',
+        'markets' => 'الأسواق',
+        'look' => 'البحث وقوائم المتابعة',
+        'know' => 'ما نعرفه عن أنفسنا',
+    ],
     'figures' => [
         'net_invoiced_sales' => 'صافي المبيعات', 'gross_profit' => 'إجمالي الربح', 'net_profit' => 'صافي الربح', 'cash' => 'النقد والبنوك',
         'receivables' => 'المستحق على العملاء', 'payables' => 'المستحق للموردين',

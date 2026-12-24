@@ -9,17 +9,23 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\SubjectRefused;
 use App\Domain\Ai\Chat\Subjects;
+use App\Domain\Dashboards\WidgetKind;
 use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
+use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TheBoard;
 use App\Domain\Strategy\Contracts\TowerAsk;
+use App\Domain\Strategy\Contracts\TowerCard;
+use App\Domain\Strategy\Office\BriefSettings;
+use App\Domain\Strategy\Office\OfficePages;
 use App\Domain\Strategy\Office\Tower;
 use App\Domain\Strategy\Office\WhatWaits;
 use App\Domain\Strategy\Office\WhereItBelongs;
 use App\Domain\Strategy\Profile\Knowledge;
+use App\Domain\Strategy\Said;
 use App\Jobs\Strategy\WriteABrief;
 use App\Models\AiConversation;
 use App\Models\Permission;
@@ -110,6 +116,47 @@ final class ExecutiveOfficeTest extends TestCase
     }
 
     #[Test]
+    public function every_way_out_of_a_tower_opens_the_company_it_is_about(): void
+    {
+        $told = $this->callAs($this->insider, 'GET', "/api/v1/strategy/group/office/tower?entities={$this->ours->id},{$this->twoBooks->id}")->assertOk()
+            ->assertJsonPath('data.questions.*.key', WhereItBelongs::QUESTIONS);
+
+        foreach ($told->json('data.companies') as $one) {
+            $links = array_filter(array_column($one['cards'], 'link'), static fn (?string $link): bool => str_starts_with((string) $link, '/strategy'));
+            $this->assertNotSame([], $links);
+            $this->assertSame([], array_filter($links, static fn (string $link): bool => preg_match("~[?&]entity={$one['company']['id']}(?:[&#]|$)~", $link) !== 1), 'One of them would open whichever company was looked at last.');
+        }
+
+        $this->assertSame('/strategy/plans?state=open&entity=3#goals', OfficePages::naming('/strategy/plans?state=open#goals', 3));
+        $this->assertSame(['/finance', '/strategy/incidents?entity=4', null], [OfficePages::naming('/finance', 3), OfficePages::naming('/strategy/incidents?entity=4', 3), OfficePages::naming(null, 3)]);
+    }
+
+    #[Test]
+    public function the_panel_of_a_dashboard_tells_what_presses_at_the_companies_behind_its_books_and_at_no_other(): void
+    {
+        $this->app->when(Tower::class)->needs('$parts')->give(static fn (): array => [new class implements TellsTheTower
+        {
+            public function cards(TowerAsk $ask): array
+            {
+                $card = static fn (string $key, string $state): TowerCard => new TowerCard($key, Said::of('strategy_office.asks.typed', ['question' => $key]), $state, Said::of('strategy_office.tower.no_brief'), link: '/strategy/incidents');
+
+                return [$card('a', TowerCard::GOOD), $card('b', TowerCard::WATCH), $card('c', TowerCard::UNKNOWN), $card('d', TowerCard::ACT)];
+            }
+        }]);
+        $at = '/api/v1/strategy/center/pressing';
+
+        $told = $this->callAs($this->insider, 'GET', $at.'?companies[]='.$this->books['ours']->id)->assertOk()->assertJsonPath('data.companies.*.company.id', [(int) $this->ours->id]);
+        $this->assertSame([['d', 'b'], 2, 1], [$told->json('data.companies.0.cards.*.key'), $told->json('data.companies.0.count'), $told->json('data.companies.0.not_known')]);
+        $this->assertSame("/strategy/incidents?entity={$this->ours->id}", $told->json('data.companies.0.cards.0.link'));
+
+        $this->assertNotContains((int) $this->theirs->id, $this->callAs($this->insider, 'GET', $at)->assertOk()->json('data.companies.*.company.id'));
+        $this->callAs($this->letInto($this->userWith([P::SALES_VIEW], [$this->books['ours']->id])), 'GET', $at)->assertForbidden();
+
+        $id = $this->actingAs($this->owner)->postJson('/api/v1/dashboards', ['name' => 'Mine', 'widgets' => [['id' => 'w1', 'kind' => WidgetKind::STRATEGY_TOWER, 'width' => 2, 'height' => 1]]])->assertCreated()->json('data.id');
+        $this->actingAs($this->owner)->getJson("/api/v1/dashboards/{$id}/render")->assertOk()->assertJsonPath('data.widgets.0.source', 'strategy.control-tower');
+    }
+
+    #[Test]
     public function a_brief_somebody_asks_for_is_written_behind_the_request_and_once(): void
     {
         Queue::fake();
@@ -136,6 +183,15 @@ final class ExecutiveOfficeTest extends TestCase
         $this->callAs($this->insider, 'PUT', $this->officeAt('/settings'), ['rhythms' => ['daily' => ['is_on' => true, 'weekdays' => [0, 1]]], 'puts_first' => ['rivals'], 'language' => 'ar'])->assertOk()
             ->assertJsonPath('data.rhythms.daily.weekdays', [0, 1])->assertJsonPath('data.rhythms.weekly.is_on', false)->assertJsonPath('data.puts_first', ['rivals']);
         $this->callAs($this->insider, 'PUT', $this->officeAt('/settings'), ['rhythms' => ['daily' => ['weekdays' => [3]]]])->assertOk()->assertJsonPath('data.rhythms.daily.weekdays', [3])->assertJsonPath('data.rhythms.daily.is_on', true);
+
+        // What can be put first has a name, and everything a part of the center speaks under is among it.
+        $this->callAs($this->insider, 'GET', $this->officeAt('/settings'))->assertJsonPath('data.sections.0.name.text_ar', 'أداء الشركة')->assertJsonPath('data.sections.*.key', BriefSettings::SECTIONS);
+        $spoken = [];
+        foreach ($this->app->tagged(SpeaksInABrief::class) as $part) {
+            preg_match_all("~BriefPart::(?:of|nothingChanged)\\((?:'([a-z]+)'|self::SECTION)~", (string) file_get_contents((string) (new \ReflectionClass($part))->getFileName()), $found);
+            $spoken = [...$spoken, ...array_map(static fn (string $one): string => $one === '' ? constant($part::class.'::SECTION') : $one, $found[1])];
+        }
+        $this->assertEqualsCanonicalizing(BriefSettings::SECTIONS, array_values(array_diff(array_unique($spoken), ['group'])));
 
         $stranger = $this->userWith([P::STRATEGY_VIEW], [$this->books['theirs']->id]);
         $this->callAs($this->insider, 'PUT', $this->officeAt('/settings'), ['stand_in_id' => $stranger->id, 'answer_within_hours' => 4])->assertUnprocessable()->assertJsonPath('problems', ['nobody_who_may_see_it']);

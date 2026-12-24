@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Strategy\Office\BriefController;
 use App\Http\Controllers\Api\V1\Strategy\Office\GroupTowerController;
 use App\Http\Controllers\Api\V1\Strategy\Office\MeetingController;
 use App\Http\Controllers\Api\V1\Strategy\Office\OfficeController;
+use App\Http\Controllers\Api\V1\Strategy\Office\PressingController;
 use Illuminate\Support\Facades\Route;
 
 /** The control tower, the briefs and the executive office. */
@@ -39,6 +40,9 @@ return [
             Route::post('meetings/{meeting}/reports', [MeetingController::class, 'report'])->whereNumber('meeting')->name('meetings.reports.store');
             Route::post('meetings/{meeting}/end', [MeetingController::class, 'end'])->whereNumber('meeting')->name('meetings.end');
         });
+    },
+    'center' => static function (): void {
+        Route::get('pressing', PressingController::class)->middleware('throttle:analytics')->name('office.pressing');
     },
     'group' => static function (): void {
         Route::get('office/tower', GroupTowerController::class)->middleware('throttle:analytics')->name('office.tower');

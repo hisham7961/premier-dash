@@ -11,6 +11,7 @@ use App\Domain\Strategy\Office\BriefSettings;
 use App\Domain\Strategy\Office\BriefTelling;
 use App\Domain\Strategy\Office\OfficePages;
 use App\Domain\Strategy\Office\OfficeTold;
+use App\Domain\Strategy\Said;
 use App\Models\ReportExport;
 use App\Models\StrategyBrief;
 use App\Models\StrategyBriefSetting;
@@ -46,8 +47,19 @@ final class OfficeAnswer
         return [
             ...self::brief($read->brief, $marks), ...$read->jsonSerialize(),
             'evidence' => EvidenceAnswer::of($read->evidence), 'later_edition' => $later,
-            'rests_on' => ['profile_version' => $coverage['profile_version'] ?? null, 'sources' => $coverage['sources'] ?? []],
+            'rests_on' => ['profile_version' => $coverage['profile_version'] ?? null, 'sources' => array_map(self::source(...), $coverage['sources'] ?? [])],
         ];
+    }
+
+    /**
+     * What it was written from, in the words the guardians have for it.
+     *
+     * @param  array{source: string, state: string, last_read: string|null}  $kept
+     * @return array<string, mixed>
+     */
+    private static function source(array $kept): array
+    {
+        return [...$kept, 'name' => Said::of('strategy_guard.sources.'.$kept['source']), 'state_said' => Said::of('strategy_guard.standing.'.$kept['state'])];
     }
 
     /** @return array<string, mixed> */
@@ -61,6 +73,7 @@ final class OfficeAnswer
             'answer_within_hours' => $setting->answer_within_hours, 'paused_until' => $setting->paused_until?->toDateString(),
             'stand_in' => $standIn === null ? null : ['id' => (int) $standIn->id, 'name' => $standIn->name, 'may_still_see_it' => BriefTelling::mayRead($standIn, (int) $setting->legal_entity_id)],
             'kinds' => array_map(static fn (string $kind): array => ['kind' => $kind, 'name' => BriefKinds::named($kind)], BriefKinds::WITH_A_RHYTHM),
+            'sections' => array_map(static fn (string $one): array => ['key' => $one, 'name' => Said::of('strategy_office.sections.'.$one)], BriefSettings::SECTIONS),
         ];
     }
 
