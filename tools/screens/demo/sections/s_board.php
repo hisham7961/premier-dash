@@ -73,6 +73,10 @@ return static function (LegalDemoWorld $world): void {
         $heard = $open('pricing', 'هل نرفع سعر واقي الشمس قبل الصيف؟', [['key' => 'raise', 'name' => 'نرفعه خمسة بالمئة', 'levers' => [['lever' => 'selling_price', 'percent' => '5']]], ['key' => 'leave', 'name' => 'يبقى كما هو', 'is_nothing' => true]], ['language' => 'ar', 'severity' => 'medium', 'decide_by' => $center->day(-12)]);
         $center->say($owner, 'POST', "decisions/{$heard}/sessions");
         $open('new_offer', 'A box for the month, or a smaller one for the week, or both at once for a trial of three months in two parts of the city?', [['key' => 'month', 'name' => 'For the month', 'project' => $project(-30, '2600', '2100')], $leave], ['severity' => 'medium']);
+        // What the board heard, put into words by a model, with no figure in them that it was not given.
+        $center->modelSays('plain modern Arabic', 'رفع السعر يحتمله من يشتري كل شهر، ولا يُعرف بعد ما يفعله غيره. الأسلم أن يبدأ في فرع ثم يُنظر فيما تغيّر.');
+        $session = $center->say($owner, 'GET', 'board-sessions')[0]['id'];
+        $center->say($owner, 'POST', "board-sessions/{$session}/words", ['language' => 'ar']);
         $waiting = $center->say($owner, 'GET', 'inbox?whose=all');
         isset($waiting[0]['record_id']) && $center->say($owner, 'PUT', 'inbox/marks', ['kind' => $waiting[0]['kind'], 'record_id' => $waiting[0]['record_id'], 'put_off_until' => $center->day(-2), 'note' => 'After the call on Thursday.']);
     });
