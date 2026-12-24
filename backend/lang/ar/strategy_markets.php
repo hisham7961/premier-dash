@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'no_name_yet' => ':code، لا اسم له بعد',
     'title' => 'الأسواق',
     'not_saved' => 'تعذر حفظ ذلك.',
     'not_found' => 'لا يوجد سجل كهذا.',

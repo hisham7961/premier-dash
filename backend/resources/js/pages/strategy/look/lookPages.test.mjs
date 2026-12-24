@@ -117,6 +117,31 @@ test('what is followed stands with now beside before, both days, and its next vi
     for (const words of ['Velvet Lipstick went from 5.000 to 4.000 KWD, down 20%.', '4.000 KWD', '5.000 KWD', 'in stock', 'Next visit', 'Every 12 hours', 'As the list has it', 'About 60 pages in a month']) assert.ok(text.includes(words), words);
 });
 
+test('a list that is longer than what came says how many there are and reads the others', async () => {
+    const one = fixture('watched-one');
+    const many = (from, n) => Array.from({ length: n }, (_, at) => ({ ...fixture('watch-changes').data[0], id: from + at }));
+    const followed = await open('watched/4', { answers: { '/watched/4': { ...one, data: { ...one.data, history: many(100, 50), changes_in_all: 53 } }, '/watch-changes': { ...fixture('watch-changes'), data: many(150, 3) } } });
+    assert.match(followed.text(), /50 of 53 are listed here/);
+    await followed.click('Show the next ones');
+    assert.doesNotMatch(followed.text(), /are listed here/);
+
+    const left = fixture('exclusions');
+    const kept = left.data.in_force.find(({ id }) => id !== null);
+    const second = { data: { in_force: [{ ...kept, id: 900, name: 'left-out-last' }], lifted: [], kinds: [] }, meta: left.meta };
+    const page = await open('exclusions', { answers: { '/exclusions': ({ query }) => (query.get('page') === '2' ? second : { ...left, meta: { ...left.meta, total: left.meta.total + 1 } }) } });
+    assert.match(page.text(), /are listed here/);
+    await page.click('Show the next ones');
+    assert.match(page.text(), /left-out-last/);
+    assert.doesNotMatch(page.text(), /are listed here/);
+});
+
+test('coverage of nothing followed is said in words and never as nought of nought', async () => {
+    const all = fixture('coverage');
+    const text = (await open('coverage', { answers: { '/coverage': { data: { ...all.data, stands: [{ ...all.data.stands[0], code: 'suggested', count: 2 }] } } } })).text();
+    assert.match(text, /Nothing is followed yet/);
+    assert.doesNotMatch(text, /0 of 0/);
+});
+
 test('what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it', async () => {
     const text = (await open('coverage')).text();
     for (const words of ['1 of 3 followed items were seen on time', 'Cannot be followed', 'The site asks for a check that only a person passes.', 'What nobody follows is not in it']) assert.ok(text.includes(words), words);

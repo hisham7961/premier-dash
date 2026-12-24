@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'no_name_yet' => ':code, no name yet',
     'title' => 'Markets',
     'not_saved' => 'This could not be saved.',
     'not_found' => 'There is no such record.',
