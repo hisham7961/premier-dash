@@ -1,37 +1,24 @@
 <script setup>
 /*
- * The Legal & Compliance Center's own navigation — V4 §3, owner §35.
- *
- * The main menu holds one entry for all of this. Inside it, a wide window keeps the groups in a
- * column beside the page, with the pages of the group being read under its name. A narrower one
- * has no room for that column: it shows the group, the pages beside the current one, and the whole
- * list behind a button (`LegalNavSheet`). The search of the center stands above the list in both.
+ * The Legal & Compliance Center's own navigation: V4 §3, owner §35.
  *
  * A page the reader may not open is absent, as it is from the main menu, and so is one that is turned
  * off for every company they can open. A tax register that is off is still read, so it stays and says
  * that it is off. What is listed, in which group and for whom, is `lib/legalModules.js`.
  */
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import LegalNavSheet from './LegalNavSheet.vue';
-import SearchBox from '../SearchBox.vue';
-import UiIcon from '../UiIcon.vue';
+import CenterNav from '../center/CenterNav.vue';
 import { legalChoices as choicesApi } from '../../api/endpoints.js';
 import { useNamedPages } from '../../composables/useNamedPages.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useAuthStore } from '../../stores/auth.js';
-import { useI18n } from '../../i18n/index.js';
-import { legalNavigation } from '../../lib/legalModules.js';
+import { LEGAL_CENTER, legalNavigation } from '../../lib/legalModules.js';
 
 const auth = useAuthStore();
 const route = useRoute();
-const { t } = useI18n();
 const opens = useOpenable();
 const { ofTheCenter } = useNamedPages();
-
-const open = ref(false);
-const siblings = ref(null);
-const sheet = ref(null);
 
 /** Somebody from outside has their own pages first, and after them the ones their engagement opens. */
 const groups = computed(() => (auth.isFromOutside
@@ -40,240 +27,11 @@ const groups = computed(() => (auth.isFromOutside
         ...legalNavigation(opens, route.path, auth.user.legal_parts_resting),
     ]
     : legalNavigation(opens, route.path, auth.user?.legal_parts_resting)));
-const current = computed(() => groups.value.find((group) => group.current) ?? null);
-const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pages.length, 0));
-
-const groupName = (group) => t(`legal.groups.${group.key}`);
-const pageName = (page) => t(page.key === 'yours' ? 'legal.portal.title' : `legal.modules.${page.key}`);
 
 /** A search looks through everything a reader may open, and an adviser is answered for one entity at a time. */
 const maySearch = computed(() => auth.can('legal.view') && !auth.isFromOutside);
-
-function look() {
-    open.value = true;
-    sheet.value?.look();
-}
-
-watch(() => route.path, () => { open.value = false; });
-
-/* The pages beside this one run under the edge, and the one being read may be the one that does. */
-watch([siblings, () => route.path], ([bar]) => {
-    const link = [...(bar?.children ?? [])].find((child) => child.getAttribute('aria-current') === 'page');
-    if (!link) return;
-
-    const room = bar.getBoundingClientRect();
-    const at = link.getBoundingClientRect();
-    if (at.left < room.left || at.right > room.right) {
-        bar.scrollLeft += at.left + at.width / 2 - room.left - room.width / 2;
-    }
-}, { flush: 'post' });
 </script>
 
 <template>
-  <!-- One page is nothing to choose between. -->
-  <div v-if="pageCount > 1" class="lnav">
-    <div class="lnav__rail">
-      <SearchBox
-        v-if="maySearch" class="lnav__find" name="legal-search" :ask="choicesApi.search" :pages="ofTheCenter"
-        :label="t('legal.search.label')" :placeholder="t('legal.search.hint')"
-      />
-      <nav class="lnav__list" :aria-label="t('legal.title')"><ul class="lnav__groups">
-        <li v-for="group in groups" :key="group.key">
-          <router-link
-            :to="group.to"
-            class="lnav__group"
-            :class="{
-              'lnav__group--current': group.current,
-              'lnav__group--page': group.current && group.pages.length === 1,
-            }"
-            :aria-current="group.current && group.pages.length === 1 ? 'page' : undefined"
-          >{{ groupName(group) }}</router-link>
-
-          <ul v-if="group.current && group.pages.length > 1" class="lnav__pages">
-            <li v-for="page in group.pages" :key="page.to">
-              <router-link
-                :to="page.to"
-                class="lnav__page"
-                :class="{ 'lnav__page--current': page.current }"
-                :aria-current="page.current ? 'page' : undefined"
-              >{{ pageName(page) }}<span v-if="page.rests" class="lnav__rests">{{ t('legal.atRest.off') }}</span></router-link>
-            </li>
-          </ul>
-        </li>
-      </ul></nav>
-    </div>
-
-    <nav class="lnav__bar" :aria-label="t('legal.title')">
-      <button type="button" class="lnav__all" aria-haspopup="dialog" :aria-expanded="open" @click="open = true">
-        <UiIcon name="menu" :size="16" />
-        <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
-        <span aria-hidden="true" class="lnav__caret">&#9662;</span>
-      </button>
-      <button v-if="maySearch" type="button" class="lnav__look" aria-haspopup="dialog" :aria-label="t('legal.search.label')" @click="look">
-        <UiIcon name="search" :size="17" />
-      </button>
-
-      <div v-if="current && current.pages.length > 1" ref="siblings" class="lnav__siblings">
-        <router-link
-          v-for="page in current.pages"
-          :key="page.to"
-          :to="page.to"
-          class="lnav__sibling"
-          :class="{ 'lnav__sibling--current': page.current }"
-          :aria-current="page.current ? 'page' : undefined"
-        >{{ pageName(page) }}</router-link>
-      </div>
-    </nav>
-
-    <LegalNavSheet ref="sheet" :open="open" :groups="groups" :may-search="maySearch" :name-of="pageName" @close="open = false" />
-  </div>
+  <CenterNav :center="LEGAL_CENTER" :groups="groups" :ask="maySearch ? choicesApi.search : null" :named="ofTheCenter" />
 </template>
-
-<style scoped>
-.lnav__rail { display: none; }
-
-.lnav__bar {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 12px 16px 0;
-}
-
-.lnav__all {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    min-height: 40px;
-    padding: 0 14px;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-}
-.lnav__all:hover { background: var(--surface-sunken); }
-.lnav__look {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-.lnav__look:hover { background: var(--surface-sunken); color: var(--text); }
-.lnav__caret { color: var(--text-muted); font-size: 11px; }
-
-/* The pages beside this one scroll under the edge; the button that lists every page does not. */
-.lnav__siblings {
-    display: flex;
-    gap: 2px;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.lnav__siblings::-webkit-scrollbar { display: none; }
-
-.lnav__sibling {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 12px;
-    border-radius: 999px;
-    color: var(--text-muted);
-    font-size: 13.5px;
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-}
-.lnav__sibling:hover { color: var(--text); }
-.lnav__sibling--current {
-    background: var(--brand-50);
-    color: var(--brand-ink);
-    font-weight: 600;
-}
-
-@media (min-width: 900px) {
-    .lnav__bar { padding: 20px 32px 0; }
-}
-
-@media (min-width: 1280px) {
-    .lnav__bar { display: none; }
-
-    .lnav {
-        flex-shrink: 0;
-        width: 224px;
-        border-inline-end: 1px solid var(--border);
-    }
-    .lnav__rail {
-        display: flex;
-        flex-direction: column;
-        position: sticky;
-        /* The height of the bar at the top of the application, which is sticky as well. */
-        inset-block-start: 56px;
-        max-height: calc(100vh - 56px);
-        /* What a search finds lies over the page beside it, and under that bar. */
-        z-index: 20;
-    }
-    .lnav__find {
-        --search-panel: min(420px, 60vw);
-        flex: none;
-        margin: 20px 12px 0;
-    }
-    .lnav__list {
-        min-height: 0;
-        overflow-y: auto;
-        padding: 14px 12px 32px;
-    }
-    .lnav__groups,
-    .lnav__pages {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-    .lnav__group,
-    .lnav__page {
-        display: flex;
-        align-items: center;
-        min-height: 34px;
-        padding: 4px 12px;
-        border-radius: var(--radius-sm);
-        color: var(--text-muted);
-        font-size: 13.5px;
-        text-decoration: none;
-    }
-    .lnav__group { font-weight: 500; }
-    .lnav__rests { margin-inline-start: auto; padding-inline-start: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
-    .lnav__group:hover,
-    .lnav__page:hover {
-        background: var(--surface-sunken);
-        color: var(--text);
-    }
-    .lnav__group--current {
-        color: var(--text);
-        font-weight: 600;
-    }
-    .lnav__group--page,
-    .lnav__page--current,
-    .lnav__group--page:hover,
-    .lnav__page--current:hover {
-        background: var(--brand-50);
-        color: var(--brand-ink);
-        font-weight: 600;
-    }
-    .lnav__pages {
-        margin: 2px 0 8px;
-        margin-inline-start: 12px;
-        padding-inline-start: 8px;
-        border-inline-start: 1px solid var(--border);
-    }
-}
-</style>
