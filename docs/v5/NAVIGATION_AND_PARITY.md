@@ -158,6 +158,7 @@ column by column. The page on the phone says so where somebody would look for it
 | Competitors | Entering what one saw oneself: an item, a price with its terms, a campaign, a claim or a rating | Eight to twelve fields that are copied from a page or a receipt beside them. Everything else, the terms their prices are read by and the pages that are followed included, is on both |
 | One channel | Bringing the statistics of the account: figures or comments | The table is exported from the account on a computer and is a file there. What came of each table that was brought is on both |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
+| Decision | Writing how far a question reaches, its options with their money and levers, what is assumed and what counts for how much | Several options are weighed beside one another, and the money of one is a table of lines over months. All of it is read on the phone |
 | One guardian | What it looks for: how sensitive it is, its days, the questions it leaves out and their limits | Every limit is weighed against the usual one beside it. How it watches, a look now and the change the center suggests are on the phone |
 | Plans, one plan | Beginning a plan and writing it: its frame, themes, goals, work, calculation, assumptions and risks; linking a record to a part of it | Parts that are weighed against one another, up to twenty fields each. A draft out of a question, a new version, handing in, approving, refusing, taking back, leaving and ending, a step, a count, a task and setting a review aside are on the phone |
 | One plan: the work on its months | The bars over the months | The list says the same in words, as it does on the web for a screen reader |
@@ -180,6 +181,11 @@ counted and what was learned. A paper is read on both and taken along as a file.
 Nothing of research, finds, watchlists and coverage stays on the web. On the phone research is asked for on a sheet and
 its words are shown on the page before anything leaves, what is followed stands with now and before under each other,
 and research that is under way is read again only while its page is the one in view.
+
+Of the board everything else is on both: what waits is acknowledged, put off, taken and made a question; a request is
+read in full and approved, refused or taken back; a question is asked, handed on, chosen on, brought to the board, sent,
+put off, begun, closed and opened again; a meeting is read with its voices, facts and open points, judged and put into
+words; outcomes, lessons and what is told as less sure are answered. What the research found is a file on both.
 
 From the settings of the center the web also leads to the companies and their books and to the providers of AI.
 Both are set up on the web alone, as before.
