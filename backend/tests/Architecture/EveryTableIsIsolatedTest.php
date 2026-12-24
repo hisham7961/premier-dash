@@ -50,7 +50,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'What a model was asked about a place\'s law, over which official texts, and the words its drafts stand on' => [
             'legal_rule_research_runs', 'legal_rule_research_texts', 'legal_rule_research_proposals',
         ],
-        'What the web was searched for about a place\'s law, and the public pages that turned up' => ['legal_source_searches', 'legal_source_finds'],
+        'What the web was searched for about a place\'s law, and the public pages that turned up' => ['legal_source_searches', 'legal_source_finds',
+            'legal_discoveries', 'legal_discovery_finds', 'legal_observed_sources'],
+        'Whose sites the law is read on, and what looking for it took on a day of the installation' => ['legal_host_rules', 'legal_research_usage'],
         'What an authority published to file with: its forms, how their files are laid out, its taxonomies and its address' => [
             'legal_form_definitions', 'legal_form_layouts', 'legal_form_layout_files', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
         ],

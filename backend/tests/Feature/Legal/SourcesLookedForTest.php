@@ -390,7 +390,7 @@ final class SourcesLookedForTest extends TestCase
         $search = LegalSourceSearch::query()->sole();
         app(SourceSearches::class)->carryOut((int) $search->id);
 
-        self::assertSame([LegalSourceSearch::DONE, null], [$search->refresh()->state, $search->cost_usd], 'what a company spent is not on the shared row');
+        self::assertSame([LegalSourceSearch::DONE, null], [$search->refresh()->state, $search->cost_usd], $search->why.": what a company spent is not on the shared row");
         self::assertSame([(int) $this->entity()->id, ResearchModule::LAW], [(int) AiSpend::query()->sole()->legal_entity_id, AiSpend::query()->sole()->module]);
     }
 
@@ -401,7 +401,7 @@ final class SourcesLookedForTest extends TestCase
         app(StrategySwitch::class)->turn(null, true, $owner);
         app(StrategySwitch::class)->turn($company, true, $owner);
         [, $problems] = app(LegalEntityContext::class)->runOnly((int) $company->id, static fn (): array => app(BudgetDesk::class)->ask(app(CompanyKnowledge::class)->of($company), [
-            'module' => ResearchModule::LAW, 'currency' => 'USD', 'month_money' => '10', 'paid_sources' => [RunAllowance::PAID_SEARCH], 'limits' => [],
+            'module' => ResearchModule::LAW, 'currency' => 'USD', 'month_money' => '10', 'paid_sources' => [RunAllowance::PAID_SEARCH, 'fixture'], 'limits' => [],
             'when_used_up' => ResearchBudget::GO_ON_FREE, 'because' => 'To look for the law',
         ], $owner, atOnce: true));
         self::assertSame([], $problems);
