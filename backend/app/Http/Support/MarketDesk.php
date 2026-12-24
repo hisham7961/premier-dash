@@ -62,9 +62,10 @@ final readonly class MarketDesk
         return StrategyMarketGap::query()->with(['market.place', 'decidedBy'])->findOrFail($id);
     }
 
+    /** An address may name one that was joined with another since. It leads to the one there is, for whoever may read that one. */
     public function partner(int $id): StrategyParty
     {
-        return PartnerDesk::all()->with(['roles', 'decidedBy'])->findOrFail($id);
+        return PartnerDesk::all()->with(['roles', 'decidedBy'])->findOrFail(StrategyParty::whichCountsFor($id));
     }
 
     /**

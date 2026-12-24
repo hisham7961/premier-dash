@@ -5,7 +5,7 @@ import CenterRegion from '../CenterRegion.vue';
 import EvidenceDialog from '../EvidenceDialog.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import RowList from '../../legal/RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
@@ -36,8 +36,8 @@ const center = useStrategyApi();
 const { choices, fields, sightingBody } = useRivalForms();
 const word = (key, values) => t(`strategy.rivals.seen.${key}`, values);
 const names = props.only ? [] : ['dimension', 'gone'];
-const list = useStrategyList((ask, params) => ask(`/rivals/${props.rival.id}/sightings`, { ...params, ...(props.only ? { dimension: props.only } : {}) }), names, { also: () => props.rival.id, under: props.only ? 'seen' : '' });
-const { resource, meta, filters, set, clear, isNarrowed } = list;
+const list = useStrategyList((ask, params) => ask(`/rivals/${props.rival.id}/sightings`, { ...params, ...(props.only ? { dimension: props.only } : {}) }), names, { also: () => props.rival.id, under: props.only ? 'seen' : '', opens: props.only ? null : { gone: 1 } });
+const { resource, meta, filters, set } = list;
 const dialog = useDialog(() => { resource.load(); emit('changed'); });
 const evidence = ref(null);
 
@@ -72,7 +72,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
       <template #within="{ row }"><div v-if="row.one.is_a_claim || row.one.is_by_hand" class="chips"><StatusChip v-if="row.one.is_a_claim" tone="warning" :label="t('strategy.rivals.words.sightings.claim')" /><StatusChip v-if="row.one.is_by_hand" :label="word('byHand')" /></div></template>
       <template #acts="{ row }"><UiButton size="sm" variant="ghost" :aria-label="t('strategy.parts.evidence.openOf', { what: row.name })" @click="evidence = row">{{ t('strategy.parts.evidence.open') }}</UiButton></template>
     </RowList>
-    <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word(only ? 'onlyNone' : 'none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton></NothingYet>
+    <NothingHere v-else :list="list" :none="word(only ? 'onlyNone' : 'none')" :opens-with="t('strategy.rivals.stillThere')" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     <LegalDialog :dialog="dialog" />
     <EvidenceDialog :path="evidence ? `/rivals/${rival.id}/evidence?of=sighting&id=${evidence.one.id}` : null" :what="evidence?.name ?? null" @close="evidence = null" />

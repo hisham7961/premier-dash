@@ -13,7 +13,7 @@ export const JOURNEY = ['discover', 'qualify', 'research', 'evaluate', 'simulate
 export const ENDED = ['rejected', 'deferred', 'abandoned'];
 
 export const STAGE_TONES = { awaiting_approval: 'warning', approved: 'positive', in_progress: 'info', completed: 'positive', learned: 'positive', rejected: 'neutral', deferred: 'neutral', abandoned: 'neutral' };
-export const VERDICT_TONES = { go: 'positive', no_go: 'danger', open: 'warning' };
+export const VERDICT_TONES = { go: 'positive', no_go: 'danger', open: 'warning', out_of_date: 'warning' };
 export const REVIEW_TONES = { draft: 'neutral', waiting: 'info', approved: 'positive', older: 'neutral' };
 export const READING_TONES = { within: 'positive', better: 'positive', worse: 'danger', not_known: 'neutral' };
 export const ANSWER_TONES = { found: 'positive', nothing: 'neutral', does_not_apply: 'neutral', held: 'info', unavailable: 'warning', failed: 'danger', withheld: 'neutral' };

@@ -17,6 +17,7 @@ final readonly class ItemDraft
      * @param  array<string, string>  $limits  of a plan, by their names
      * @param  string|null  $size  of an article, or how many a plan is for
      * @param  string|null  $address  its own page, where it has one
+     * @param  Measure|null  $measure  where it is known already, and not to be read out of its name
      */
     public function __construct(
         public string $kind,
@@ -30,7 +31,8 @@ final readonly class ItemDraft
         public array $features = [],
         public array $limits = [],
         public ?string $address = null,
+        ?Measure $measure = null,
     ) {
-        $this->measure = Measure::ofAnArticle($size, $name, $nameAr);
+        $this->measure = $measure ?? Measure::ofAnArticle($size, $name, $nameAr);
     }
 }

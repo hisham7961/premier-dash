@@ -9,20 +9,29 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Chances\ChancesTold;
 use App\Domain\Strategy\Chances\PaperDesk;
+use App\Domain\Strategy\Chances\StageApproval;
+use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Parties\PartyBook;
+use App\Domain\Strategy\Parties\PartyDraft;
+use App\Domain\Strategy\Parties\PartyRole;
 use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
 use App\Models\StrategyEvidence;
+use App\Models\StrategyOpportunity;
+use App\Models\StrategyOpportunityMove;
 use App\Models\StrategyOpportunityReading;
 use App\Models\StrategyPaperVersion;
+use App\Models\StrategyParty;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -136,6 +145,30 @@ final class YesToAPaperTest extends TestCase
         $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable();
     }
 
+    public function test_a_paper_written_before_its_party_was_joined_with_another_has_no_yes_until_it_is_written_again(): void
+    {
+        $one = $this->asked();
+        $move = '/'.$one['id'].'/moves/'.$one['waits_for']['id'];
+        [$stays, $goes] = $this->unattended($this->ours, fn (): array => array_map(fn (string $name): StrategyParty => app(PartyBook::class)->suggest(app(CompanyKnowledge::class)->of($this->ours), new PartyDraft(name: $name, foundBy: 'person', roles: [PartyRole::PARTNER => []], confidence: Confidence::of(Confidence::MEDIUM, Said::of('strategy_core.party_may_be.same_name')))), ['Harbour Supply', 'Shuwaikh Trading']));
+        $this->unattended($this->ours, static fn (): int => StrategyOpportunity::query()->whereKey($one['id'])->update(['party_id' => $goes->id]));
+        self::assertNull($this->read($one)['papers'][0]['out_of_date']);
+
+        $this->travel(1)->minutes();
+        $this->unattended($this->ours, fn () => app(PartyBook::class)->merge($stays, $goes, $this->owner, 'One firm'));
+
+        self::assertSame((int) $stays->id, (int) $this->unattended($this->ours, static fn (): mixed => StrategyOpportunity::query()->findOrFail($one['id'])->party_id));
+        self::assertSame('strategy_chances.paper_is_of_before', $this->read($one)['papers'][0]['out_of_date']['key']);
+        $answers = $this->another();
+        $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable()->assertJsonPath('problems', ['written_before_it_changed']);
+
+        // It is taken back, written again and asked for again, and then the way is open.
+        $this->callAs($this->insider, 'POST', $this->chancesAt($move.'/withdraw'))->assertOk();
+        $this->travel(1)->minutes();
+        $this->callAs($this->insider, 'PUT', $this->chancesAt('/papers/'.$one['papers'][0]['id']), [...$this->paperOf($one), 'after_version' => 1])->assertOk()->assertJsonPath('data.out_of_date', null);
+        $again = $this->act($this->read($one), 'POST', '/moves', ['to' => 'awaiting_approval']);
+        $this->callAs($answers, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$again['waits_for']['id'].'/approve'), ['digest' => $again['waits_for']['digest']])->assertOk();
+    }
+
     public function test_work_begins_only_while_the_law_the_evidence_and_the_profile_still_allow_it(): void
     {
         $one = $this->begunOn($this->asked());
@@ -214,6 +247,147 @@ final class YesToAPaperTest extends TestCase
         $this->theLawIs();
         $one = $this->act($this->read($one), 'POST', '/moves', ['to' => 'simulate', 'because' => 'Ask an adviser.', 'budget' => ['amount' => '100', 'currency' => 'KWD'], 'person_id' => $this->insider->id]);
         $this->callAs($reader, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable()->assertJsonPath('problems.0', 'part_not_shown');
+    }
+
+    public function test_a_condition_that_is_not_met_reads_the_same_to_whoever_may_not_read_the_law_known_or_not(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $reader = $this->another([...self::READS_ALL, P::STRATEGY_APPROVE]);
+        $changes = ['criteria' => [['measure' => 'npv', 'at_least' => '900000']], 'capacity' => [['what' => 'Staff', 'is_enough' => false]]];
+        $told = [];
+        $ours = [];
+
+        foreach ([LegalStanding::CLEAR, LegalStanding::BLOCKED, LegalStanding::NOT_RESEARCHED] as $at => $state) {
+            $this->theLawIs($state);
+            $body = $this->paperOf($this->read($one), $changes);
+            $paper = $at === 0 ? $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $body)->assertCreated()->json('data')
+                : $this->callAs($this->insider, 'PUT', $this->chancesAt('/papers/'.$paper['id']), [...$body, 'after_version' => $at])->assertOk()->json('data');
+            $ours[] = [$paper['verdict']['value'], count($paper['verdict']['because']), array_column($paper['gaps']['rows'], 'key')];
+            $shown = $this->callAs($reader, 'GET', $this->chancesAt('/papers/'.$paper['id']))->assertOk()->json('data');
+            $told[] = [$shown['verdict'], $shown['gaps'], $shown['shown']['verdict'], $shown['shown']['gaps'], $shown['shown']['criteria'], $shown['shown']['law']];
+        }
+
+        self::assertSame([['no_go', 2, []], ['no_go', 3, []], ['open', 0, ['law_not_known']]], $ours, 'Whoever may read the law is told which it is.');
+        self::assertSame(['no_go', 2, true], [$told[0][0]['value'], count($told[0][0]['because']), $told[0][0]['withheld']]);
+        self::assertSame([$told[0], $told[0]], [$told[1], $told[2]]);
+    }
+
+    public function test_a_yes_that_the_law_stands_in_the_way_of_is_refused_in_one_way_whether_it_was_read_or_not(): void
+    {
+        $reader = $this->another([...self::READS_ALL, P::STRATEGY_APPROVE]);
+        $told = [];
+
+        foreach ([LegalStanding::BLOCKED => ['lacks_law_stands'], LegalStanding::NOT_RESEARCHED => ['lacks_no_gaps']] as $state => $ours) {
+            $one = $this->toPlan($this->begun());
+            $this->theLawIs($state);
+            $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($this->read($one)))->assertCreated();
+            $one = $this->act($this->read($one), 'POST', '/moves', ['to' => 'plan']);
+            $asks = fn (User $by): TestResponse => $this->callAs($by, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), ['revision' => $one['revision'], 'to' => 'awaiting_approval'])->assertUnprocessable();
+            $asks($this->insider)->assertJsonPath('problems', $ours);
+            $asks($reader)->assertJsonPath('problems', ['lacks_something_not_shown']);
+            $told[] = array_map(static fn (array $its): array => [$its['key'], $its['is_met'], $its['withheld']], array_values(array_filter($this->callAs($reader, 'GET', $this->chancesAt('/'.$one['id']))->json('data.next'), static fn (array $its): bool => $its['to']['value'] === 'awaiting_approval'))[0]['conditions']);
+            $this->theLawIs();
+        }
+
+        self::assertSame($told[0], $told[1]);
+        self::assertContains(['law_stands', null, true], $told[0]);
+    }
+
+    public function test_a_paper_whose_last_day_is_over_says_so_and_nothing_is_asked_for_or_begun_on_it(): void
+    {
+        // Bahrain is three hours ahead: at 20:30 on the 8th it is still the 8th there, at 21:30 it is the 9th.
+        $one = $this->toPlan($this->begun());
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one, ['until' => '2026-07-08']))->assertCreated();
+        $one = $this->act($this->read($one), 'POST', '/moves', ['to' => 'plan']);
+        $verdict = fn (): array => $this->read($one)['papers'][0]['verdict'];
+        $asks = fn (array $what = ['to' => 'awaiting_approval']): TestResponse => $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), ['revision' => $this->read($one)['revision'], ...$what]);
+        $this->travelTo('2026-07-08 20:30:00');
+        self::assertSame('go', $verdict()['value']);
+        $this->travelTo('2026-07-08 21:30:00');
+        self::assertSame('out_of_date', $verdict()['value']);
+        self::assertStringContainsString('2026-07-08', $verdict()['because'][0]['text']);
+        $asks()->assertUnprocessable()->assertJsonPath('problems', ['lacks_paper_in_time']);
+
+        // Agreed to in time and not begun in time: neither the work nor money for it.
+        $this->travelTo('2026-07-08 08:00:00');
+        $asks()->assertOk();
+        $one = $this->begunOn($this->read($one));
+        $money = ['to' => 'approved', 'because' => 'A deposit.', 'budget' => ['amount' => '100', 'currency' => 'KWD'], 'person_id' => $this->insider->id];
+        $waits = $asks($money)->assertOk()->json('data');
+        $this->travelTo('2026-07-08 21:30:00');
+        $this->callAs($this->another(), 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$waits['waits_for']['id'].'/approve'), ['digest' => $waits['waits_for']['digest']])->assertUnprocessable()->assertJsonPath('problems', ['lacks_yes_stands']);
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$waits['waits_for']['id'].'/withdraw'))->assertOk();
+        $asks($money)->assertUnprocessable()->assertJsonPath('problems', ['paper_is_out_of_date']);
+        $asks(['to' => 'in_progress'])->assertUnprocessable()->assertJsonPath('problems', ['lacks_yes_stands']);
+    }
+
+    public function test_while_the_work_goes_on_money_is_asked_for_and_agreed_to_only_until_the_last_day_of_the_paper(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one, ['until' => '2026-07-08']))->assertCreated();
+        $one = $this->act($this->act($this->read($one), 'POST', '/moves', ['to' => 'plan']), 'POST', '/moves', ['to' => 'awaiting_approval']);
+        $one = $this->act($this->begunOn($one), 'POST', '/moves', ['to' => 'in_progress', 'person_id' => $this->insider->id]);
+        $asks = fn (array $what, ?User $by = null): TestResponse => $this->callAs($by ?? $this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), ['revision' => $this->read($one)['revision'], 'to' => 'in_progress', 'because' => 'A deposit.', 'person_id' => $this->insider->id, ...$what]);
+        $money = ['budget' => ['amount' => '100', 'currency' => 'KWD']];
+        $waits = $asks($money)->assertOk()->json('data.waits_for');
+        $answers = function (User $by) use (&$waits, $one): TestResponse {
+            return $this->callAs($by, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$waits['id'].'/approve'), ['digest' => $waits['digest']]);
+        };
+
+        $this->travelTo('2026-07-08 21:30:00');
+        $answers($this->another())->assertUnprocessable()->assertJsonPath('problems', ['paper_is_out_of_date']);
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$waits['id'].'/withdraw'))->assertOk();
+        $asks($money)->assertUnprocessable()->assertJsonPath('problems', ['paper_is_out_of_date']);
+
+        // Whoever may not see the paper is told that something is lacking, and not what.
+        $poor = $this->another([P::STRATEGY_PREPARE]);
+        $asks(['is_outside' => true], $poor)->assertUnprocessable()->assertJsonPath('problems', ['lacks_something_not_shown']);
+
+        $this->travelTo('2026-07-08 08:00:00');
+        $waits = $asks(['is_outside' => true], $poor)->assertOk()->json('data.waits_for');
+        $this->travelTo('2026-07-08 21:30:00');
+        $blind = $this->another([P::STRATEGY_APPROVE, P::LEGAL_VIEW]);
+        $told = $this->unattended($this->ours, static fn (): array => app(StageApproval::class)->objections(StrategyOpportunityMove::query()->whateverItNeeds()->findOrFail($waits['id']), $blind));
+        self::assertContains('lacks_something_not_shown', $told);
+        self::assertNotContains('paper_is_out_of_date', $told);
+        $answers($this->another())->assertUnprocessable()->assertJsonPath('problems', ['paper_is_out_of_date']);
+        $this->callAs($poor, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$waits['id'].'/withdraw'))->assertOk();
+
+        // Another paper with days to come is something to ask on.
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one, ['until' => '2026-12-31']))->assertCreated();
+        $asks($money)->assertOk();
+        self::assertCount(2, $this->read($one)['papers']);
+    }
+
+    public function test_before_anybody_agreed_nothing_is_asked_for_on_a_paper_whose_last_day_is_over(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one, ['until' => '2026-07-08']))->assertCreated();
+        $one = $this->act($this->read($one), 'POST', '/moves', ['to' => 'plan']);
+        $asks = fn (): TestResponse => $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), ['revision' => $this->read($one)['revision'], 'to' => 'plan', 'because' => 'A deposit.', 'person_id' => $this->insider->id, 'budget' => ['amount' => '100', 'currency' => 'KWD']]);
+        $this->travelTo('2026-07-08 21:30:00');
+        $asks()->assertUnprocessable()->assertJsonPath('problems', ['paper_is_out_of_date']);
+        $this->travelTo('2026-07-08 20:30:00');
+        $asks()->assertOk();
+    }
+
+    public function test_the_return_and_the_money_of_a_paper_count_until_its_last_day_and_the_score_says_when_they_no_longer_do(): void
+    {
+        $one = $this->toPlan($this->begun());
+
+        foreach (['value', 'cost'] as $field) {
+            $one = $this->act($one, 'PUT', '/says/'.$field, ['state' => 'unknown', 'text' => 'Only the paper says it.']);
+        }
+
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one, ['until' => '2026-07-08']))->assertCreated();
+        $parts = fn (): array => array_intersect_key(array_column($this->read($one)['score']['parts'], null, 'key'), ['profitability' => 1, 'finance' => 1]);
+        self::assertNotContains(null, array_column($parts(), 'value'));
+
+        // The look of the day after.
+        $this->travelTo('2026-07-09 09:00:00');
+        $this->findChances();
+        self::assertSame([null, null], array_column($parts(), 'value'));
+        self::assertStringContainsString('The last day of the feasibility paper is over', (string) json_encode($parts()));
     }
 
     public function test_the_page_of_every_approval_says_yes_as_well_and_whoever_asked_takes_it_back(): void

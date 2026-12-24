@@ -86,6 +86,7 @@ final readonly class AnalysisDesk
         $ids = array_values(array_unique(array_map(intval(...), $says['evidence_ids'] ?? [])));
         $evidence = StrategyEvidence::query()->whereKey($ids)->get();
         $numbers = $says['says'] ?? [];
+        isset($numbers['party_id']) && $numbers['party_id'] = StrategyParty::whichCountsFor((int) $numbers['party_id']);
         $problems = array_values(array_filter([
             $analysis->state !== StrategyAnalysis::LIVE ? 'analysis_is_over' : null,
             in_array($says['place'], self::PLACES[$analysis->kind], true) ? null : 'no_such_place',

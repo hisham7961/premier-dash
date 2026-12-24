@@ -4,13 +4,12 @@ import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DataTable from '../../../components/DataTable.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
+import NothingHere from '../../../components/strategy/NothingHere.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import SeverityChip from '../../../components/strategy/SeverityChip.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
-import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { choicesOf, GUARDIANS, INCIDENT_STATES, INCIDENT_TONES, incidentAt, SEVERITIES } from '../../../lib/strategy/guard.js';
@@ -22,7 +21,8 @@ import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.guard.incidents.${key}`, values);
-const { resource, rows: found, meta, filters, set, clear, isNarrowed } = useStrategyList((ask, params) => ask('/guard/incidents', params), ['state', 'guardian', 'severity', 'whose']);
+const list = useStrategyList((ask, params) => ask('/guard/incidents', params), ['state', 'guardian', 'severity', 'whose'], { opens: { state: 'all' } });
+const { resource, rows: found, meta, filters, set } = list;
 
 const every = (choices) => [{ value: '', label: t('strategy.guard.all') }, ...choices];
 const states = computed(() => [{ value: '', label: word('live') }, { value: 'all', label: word('everything') }, ...choicesOf(INCIDENT_STATES, (one) => word(`states.${one}`))]);
@@ -46,10 +46,7 @@ const rows = computed(() => found.value.map((one) => ({
         <UiField :label="word('severity')" for-id="incidents-severity"><UiSelect id="incidents-severity" :options="severities" :model-value="filters.severity" @update:model-value="set({ severity: $event })" /></UiField>
         <UiField :label="word('whose')" for-id="incidents-whose"><UiSelect id="incidents-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
       </FilterBar>
-      <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
-        <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.guard.showAll') }}</UiButton>
-        <OpenableLink v-else class="way" to="/strategy/guardians">{{ word('toGuardians') }}</OpenableLink>
-      </NothingYet>
+      <NothingHere v-if="rows.length === 0" :list="list" :none="word('none')" :opens-with="word('live')"><OpenableLink class="way" to="/strategy/guardians">{{ word('toGuardians') }}</OpenableLink></NothingHere>
       <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => incidentAt(row.id)">
         <template #cell-title="{ row }"><span class="what"><strong>{{ isolateFigures(row.title) }}</strong><span>{{ isolateFigures(row.said) }}</span><span>{{ row.guardian }}</span></span></template>
         <template #cell-severity="{ row }"><SeverityChip :severity="row.one.severity" /></template>

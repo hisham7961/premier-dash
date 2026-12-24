@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Strategy\Center\Turns;
-use App\Domain\Strategy\Profile\CompanyKnowledge;
-use App\Domain\Strategy\Watching\FollowsAParty;
+use App\Domain\Strategy\Center\InsideOneCompany;
+use App\Domain\Strategy\Parties\JoinedParties;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
-/** Two parties of a company became one, and what the research keeps of the one that went goes over to the one that stayed. */
+/**
+ * Two parties of a company became one, and what every piece keeps of the one that went goes over to the one that stayed.
+ *
+ * It finishes what a person did, asks nobody outside and costs nothing, so it does not wait for a center that is paused.
+ */
 final class FollowJoinedParty implements ShouldQueue
 {
     use Queueable;
@@ -29,11 +33,14 @@ final class FollowJoinedParty implements ShouldQueue
         $this->afterCommit();
     }
 
-    public function handle(Turns $turns, FollowsAParty $rows, CompanyKnowledge $knowledge): void
+    public function handle(InsideOneCompany $inside, JoinedParties $parties): void
     {
-        $turns->workFor($this->entityId, fn ($company): int => $rows->follow($knowledge->of($company), $this->went));
+        $inside->run($this->entityId, fn (): int => $parties->followIn($this->entityId, $this->went));
     }
 
-    /** It changes all of them or none, so nothing is left half done. The next merge of the same party begins again. */
-    public function failed(?Throwable $e): void {}
+    /** All of them went over or none did, so nothing is left half done. The next that is joined in this company takes this one along. */
+    public function failed(?Throwable $e): void
+    {
+        Log::warning('strategy.party.not_followed', ['entity' => $this->entityId, 'party' => $this->went, 'why' => $e === null ? null : $e::class]);
+    }
 }

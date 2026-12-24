@@ -99,11 +99,11 @@ final class PartnerController extends Controller
     private function whole(Knowledge $who, LegalEntity $entity, int $id): array
     {
         $party = $this->desk->partner($id);
-        $checks = StrategyPartnerCheck::query()->with(['evidence', 'answeredBy'])->where('strategy_party_id', $id)->get()->keyBy('point');
+        $checks = StrategyPartnerCheck::query()->with(['evidence', 'answeredBy', 'thoseThatWent.answeredBy'])->where('strategy_party_id', $party->id)->get()->keyBy('point');
         $today = $this->desk->today($entity);
 
         return [
-            ...$this->answer->partner($party), ...MarketAnswer::sheet(StrategyPartner::query()->where('strategy_party_id', $id)->first()), 'fit' => $this->partners->fit($who, $party),
+            ...$this->answer->partner($party), ...MarketAnswer::sheet(StrategyPartner::query()->with('thoseThatWent.changedBy')->where('strategy_party_id', $party->id)->first()), 'fit' => $this->partners->fit($who, $party),
             'checks' => array_map(static fn (string $point): array => MarketAnswer::check($point, $one = $checks->get($point), $one !== null && PartnerDesk::isInForce($one, $today)), StrategyPartnerCheck::POINTS),
         ];
     }

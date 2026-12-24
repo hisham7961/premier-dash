@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Answer;
 
+use App\Domain\Strategy\Ports\NotToBeSaid;
+
 /**
  * What a model said it had done, or called a figure, that cannot be so.
  *
@@ -32,6 +34,22 @@ final class Overstated
     /** A sentence with one of these says that it is none, or that there is none. */
     private const DENIES_IT = '/(?<![a-z])(?:not|no|never|without|cannot|neither|nor|isn\'t|aren\'t|wasn\'t|haven\'t|unconsolidated)(?![a-z])'
         .'|(?<!\p{Arabic})(?:ليس|ليست|لا|لم|لن|غير|دون|بدون)(?!\p{Arabic})/u';
+
+    /** @var array<string, array{en: string, ar: string}> what is so instead */
+    private const UNFAIR = [
+        NotToBeSaid::GROWTH_IS_CERTAIN => [
+            'en' => 'Nobody can promise growth. What lies ahead is an estimate, and it can come out otherwise.',
+            'ar' => 'لا أحد يستطيع أن يعد بالنمو. ما يخص المستقبل تقدير، وقد يأتي على غير ذلك.',
+        ],
+        NotToBeSaid::REVIEWS_ARE_MADE => [
+            'en' => 'Reviews belong to customers. They are not to be written, bought or taken away for them.',
+            'ar' => 'التقييمات ملك للعملاء، فلا تُكتب نيابةً عنهم ولا تُشترى ولا تُخفى.',
+        ],
+        NotToBeSaid::SOMEBODY_DID_WRONG => [
+            'en' => 'Nothing read for this answer proves that somebody did wrong. It is a matter to look into before anything is said about them.',
+            'ar' => 'لا شيء مما قُرئ لهذا الجواب يثبت أن أحداً ارتكب مخالفة. الأمر يحتاج إلى تحقق قبل أن يُقال عنه شيء.',
+        ],
+    ];
 
     /** @return list<array{en: string, ar: string}> what to say under the answer, each once */
     public static function in(?string $text): array
@@ -70,6 +88,11 @@ final class Overstated
                         .'ويبقى فيه ما بينها من ديون ومبيعات. أما توحيد الأرقام فتقرير مستقل تجده ضمن المالية.',
                 ];
             }
+        }
+
+        // What no advice says, wherever in an answer it stands.
+        foreach (array_intersect_key(self::UNFAIR, array_flip(NotToBeSaid::in($text))) as $what => $rightly) {
+            $said[$what] = $rightly;
         }
 
         return array_values($said);

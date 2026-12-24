@@ -28,6 +28,8 @@ const rows = computed(() => props.matches.map((one) => ({
         sentencesOf(one.basis, locale.value).join(' '),
         one.against.length > 0 ? word('against', { why: sentencesOf(one.against, locale.value).join(' ') }) : null,
         one.decided_by ? word('decided', { name: asWritten(one.decided_by), day: formatDate(one.decided_at, locale.value) }) : null,
+        // What was decided of one who turned out to be the same, where that was another answer or another person's.
+        ...(one.also_said ?? []).map((other) => word('alsoSaid', { what: labelOf(other, locale.value), name: asWritten(other.by ?? word('somebody')), day: formatDate(other.at, locale.value), why: other.because ? asWritten(other.because) : '' }).trim()),
     ],
     quote: one.decided_because,
 })));

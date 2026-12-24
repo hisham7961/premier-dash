@@ -41,6 +41,7 @@ return [
         'plans_read' => 'Measuring the plans',
         'plans_review' => 'Reviewing the plans',
         'look_watch' => 'Reading what is watched',
+        'parties_follow' => 'Bringing together what is kept of parties that were joined',
         'look_discovery' => 'Looking for companies and brands',
         'look_runs' => 'Going on with research runs',
         'rivals_read' => 'Reading competitors',

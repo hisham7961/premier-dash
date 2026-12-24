@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
+import NothingHere from '../../../components/strategy/NothingHere.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OptionRows from '../../../components/strategy/group/OptionRows.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -23,9 +23,9 @@ const { t } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
 const word = (key) => t(`strategy.group.options.${key}`);
-const list = useStrategyList((ask, params) => ask('/capital-options', params), ['state']);
+const list = useStrategyList((ask, params) => ask('/capital-options', params), ['state'], { opens: { state: 'all' } });
 const forms = useCapitalForms((answer) => router.push(optionAt(answer.data)));
-const states = computed(() => OPTION_STATES.map((value) => ({ value: value === 'open' ? '' : value, label: t(`strategy.group.states.${value}`) })));
+const states = computed(() => [...OPTION_STATES.map((value) => ({ value: value === 'open' ? '' : value, label: t(`strategy.group.states.${value}`) })), { value: 'all', label: t('strategy.parts.region.everything') }]);
 </script>
 
 <template>
@@ -37,7 +37,7 @@ const states = computed(() => OPTION_STATES.map((value) => ({ value: value === '
     <CenterRegion :title="word('title')" :resource="list.resource">
       <FilterBar class="filters"><UiField :label="word('state')" for-id="options-state"><UiSelect id="options-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField></FilterBar>
       <OptionRows v-if="list.rows.value.length > 0" :options="list.rows.value" />
-      <NothingYet v-else :text="word(list.isNarrowed.value ? 'noneFound' : 'none')" />
+      <NothingHere v-else :list="list" :none="word('none')" :none-so="word('noneFound')" :opens-with="t('strategy.group.states.open')" />
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     </CenterRegion>
     <LegalDialog :dialog="forms.dialog" />

@@ -4,12 +4,11 @@ import { computed, useId } from 'vue';
 import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { formatFacts } from '../../../lib/format.js';
@@ -20,14 +19,12 @@ import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow, useOpened } from '../../../composables/useKnow.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
-import { useStrategyView } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
 const know = useKnow();
 const ids = useId();
 const opened = useOpened('offer');
-const { isNarrowed } = useStrategyView();
-const list = useStrategyList((ask, params) => ask('/offers', params), ['state', 'q', 'kind']);
+const list = useStrategyList((ask, params) => ask('/offers', params), ['state', 'q', 'kind'], { opens: { state: 'all' } });
 const { busy, refusals, decide } = useDecisions(() => list.resource.load());
 const word = (key, more) => t(`strategy.know.offers.${key}`, more);
 
@@ -56,7 +53,7 @@ defineExpose({ reload: () => list.resource.load() });
       <UiField v-for="one in filters" :key="one.key" :label="one.label" :for-id="`${ids}-${one.key}`"><UiSelect :id="`${ids}-${one.key}`" :options="one.options" :model-value="list.filters.value[one.key]" @update:model-value="list.set({ [one.key]: $event })" /></UiField>
     </FilterBar>
     <ResourceState :resource="list.resource">
-      <NothingYet v-if="list.rows.value.length === 0" :text="word(list.isNarrowed.value || isNarrowed ? 'noneSo' : 'none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('clear') }}</UiButton></NothingYet>
+      <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" />
         <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">

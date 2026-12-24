@@ -294,7 +294,7 @@ export default {
         isValid: 'Holds until {day}',
         wasValid: 'Held until {day}',
         ranOut: 'Has run out',
-        answeredBy: '{name}, {day}',
+        answeredBy: '{name}, {day}', somebody: 'Somebody', alsoWritten: 'Written before two were joined', alsoSaid: 'Answered otherwise before two partners were joined: {what}, by {name} on {day}. {why}',
         papers: 'Papers are added with the company knowledge.',
         toPapers: 'Open it',
         contact: 'Public business contact',

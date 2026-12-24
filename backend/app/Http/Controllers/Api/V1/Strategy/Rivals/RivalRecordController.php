@@ -9,6 +9,7 @@ use App\Domain\Money\Money;
 use App\Domain\Research\Observation;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Parties\PartyBook;
 use App\Domain\Strategy\Rivals\Comparison;
 use App\Domain\Strategy\Rivals\ItemDraft;
 use App\Domain\Strategy\Rivals\ItemMatches;
@@ -84,7 +85,7 @@ final class RivalRecordController extends Controller
 
         return response()->json(['data' => [
             ...RivalAnswer::item($found, Comparison::latest([(int) $found->id], $this->desk->today($entity))[(int) $found->id] ?? []), 'history' => $prices->map(RivalAnswer::price(...))->all(),
-            'matches' => $found->matches()->with(['item.party', 'decidedBy'])->whereNotIn('offer_key', $withheld)->orderBy('id')->get()->map(static fn (StrategyItemMatch $one): array => RivalAnswer::match($one, $told[$one->offer_key] ?? null))->all(),
+            'matches' => $found->matches()->with(['item.party', 'decidedBy', 'thoseThatWent.decidedBy'])->whereNotIn('offer_key', $withheld)->orderBy('id')->get()->map(static fn (StrategyItemMatch $one): array => RivalAnswer::match($one, $told[$one->offer_key] ?? null))->all(),
         ]]);
     }
 
@@ -102,11 +103,11 @@ final class RivalRecordController extends Controller
     public function evidence(Request $request, LegalEntity $entity, int $party, EvidenceDesk $evidence): JsonResponse
     {
         $asked = $request->validate(['of' => ['required', Rule::in(array_keys(self::EVIDENCE_OF))], 'id' => ['required', 'integer', 'min:1']]);
-        $this->desk->party($party);
+        $party = (int) $this->desk->party($party)->id;
         $of = self::EVIDENCE_OF[$asked['of']];
         $record = $of::query()->when($of === StrategyRivalPrice::class,
             static fn (Builder $one): Builder => $one->whereHas('item', static fn (Builder $item): Builder => $item->where('strategy_party_id', $party)),
-            static fn (Builder $one): Builder => $one->where('strategy_party_id', $party))->findOrFail((int) $asked['id']);
+            static fn (Builder $one): Builder => $one->where('strategy_party_id', $party))->findOrFail($of === StrategyRivalPrice::class ? (int) $asked['id'] : $of::whichCountsFor((int) $asked['id']));
         $read = $evidence->of($record, RivalDesk::reader($request));
         $versions = $read->rows->where('kind', EvidenceKind::PUBLIC_OBSERVATION)->map(static fn ($one): mixed => $one->source['version_id'] ?? null)->filter()->unique()->all();
         $addresses = ResearchPageVersion::query()->with('page')->whereKey($versions)->get()->mapWithKeys(static fn (ResearchPageVersion $one): array => [(int) $one->id => $one->page->canonical_address ?? $one->page->address])->all();
@@ -128,7 +129,7 @@ final class RivalRecordController extends Controller
         $says = $request->validated();
         $found = $this->desk->item($this->desk->party($party)->id, $item);
 
-        return $this->entered($request, $entity, $party, static fn (Recorder $recorder): StrategyRivalPrice => $recorder->price($found, new PriceDraft(
+        return $this->entered($request, $entity, $party, static fn (Recorder $recorder): StrategyRivalPrice => $recorder->price(self::thatCounts($found), new PriceDraft(
             $says['kind'], Money::of($says['amount'], $says['currency']), $says['place'] ?? null, $says['seller'] ?? null, $says['valid_from'] ?? null, $says['valid_until'] ?? null, $says['tax'] ?? null, $says['shipping'] ?? null,
             isset($says['shipping_amount']) ? Money::of($says['shipping_amount'], $says['currency']) : null,
         )), RivalAnswer::price(...));
@@ -142,7 +143,13 @@ final class RivalRecordController extends Controller
         return $this->entered($request, $entity, $party, static fn (Recorder $recorder): StrategyRivalSighting => $recorder->sighting(new SightingDraft(
             $says['kind'], $says['value'], $says['topic'] ?? null, $says['number'] ?? null, $says['unit'] ?? null, isset($says['sample']) ? (int) $says['sample'] : null, $says['place'] ?? null,
             $says['kind'] === 'claim' ? Observation::CLAIM : Observation::STATEMENT, $says['address'] ?? null, $says['happened_on'] ?? null, $says['published_on'] ?? null, $says['valid_until'] ?? null,
-        ), $item), RivalAnswer::sighting(...));
+        ), $item === null ? null : self::thatCounts($item)), RivalAnswer::sighting(...));
+    }
+
+    /** It was looked up before its turn came, and may have gone into another since. */
+    private static function thatCounts(StrategyRivalItem $item): StrategyRivalItem
+    {
+        return StrategyRivalItem::query()->findOrFail(StrategyRivalItem::whichCountsFor((int) $item->id));
     }
 
     /**
@@ -165,7 +172,8 @@ final class RivalRecordController extends Controller
 
         $who = $this->desk->knows($entity);
         $record = DB::transaction(function () use ($who, $party, $day, $by, $request, $write): Model {
-            RivalReading::alone($party);
+            $party = PartyBook::asItIsNow($party);
+            RivalReading::alone((int) $party->id);
             $recorder = $this->reading->recorder($who, $party, $day, true, by: $by, address: $request->input('address'));
             $record = $write($recorder);
             $this->matches->look($who, $recorder->touched());

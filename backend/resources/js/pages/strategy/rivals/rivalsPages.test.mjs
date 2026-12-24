@@ -200,6 +200,18 @@ test('nothing on record yet, a competitor that is gone and a server that fails e
     nobody.close();
 });
 
+test('entries that are all no longer seen are said to be hidden, on every side of a competitor', async () => {
+    for (const [tab, name] of [['evidence', 'sightings'], ['items', 'items']]) {
+        const all = fixture(`rivals-one-${name}`);
+        const none = { ...all, data: [], meta: { ...all.meta, total: 0, last_page: 1 } };
+        const page = await open(`competitors/1?tab=${tab}`, { answers: { [`/rivals/1/${name}`]: ({ query }) => (query.get('gone') ? all : none) } });
+        assert.ok(askedOf(page, `/rivals/1/${name}`).get('gone'), `${tab} asks for what is hidden`);
+        assert.match(page.text(), /hidden/, tab);
+        assert.ok(!page.text().includes('has been seen yet'), tab);
+        page.close();
+    }
+});
+
 test('every form is whole in both languages', async () => {
     const forms = {
         en: [['competitors', 'Name a competitor'], ['competitors/1', 'Correct the kind'], ['competitors/1', 'Terms of their prices'], ['competitors/1', 'Follow a page'], ['competitors/1', 'Stop reading'], ['competitors/1', 'Stop following'], ['competitors/1?tab=items', 'Enter an item'],

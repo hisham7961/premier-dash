@@ -534,6 +534,10 @@ class _Items extends StatelessWidget {
         start: {...start, 'q': ?start['words']},
         ask: (filters, page) =>
             reader.repository.items(id, filters, page, isOnOffer: shows == 'offers'),
+        // What is on offer is there today, and leaves nothing out that would be.
+        opening: shows == 'offers'
+            ? null
+            : Opening('gone', all: '1', said: rivalSays(context, 'stillThere')),
         filters: [
           FormAsk.choice(
             'kind',
@@ -633,6 +637,9 @@ class _Sightings extends StatelessWidget {
         title: t(only == null ? 'title' : 'onlyTitle'),
         start: start,
         ask: (filters, page) => reader.repository.sightings(id, filters, page, side: only),
+        opening: only == null
+            ? Opening('gone', all: '1', said: rivalSays(context, 'stillThere'))
+            : null,
         filters: [
           if (only == null) ...[
             FormAsk.choice('dimension', t('side'), choicesOf(strings, 'dimensions', _sides)),

@@ -1,7 +1,6 @@
 export default {
     pages: { presence: 'Digital presence', presenceSite: 'Site', channels: 'Channels', reputation: 'Reputation', brandScore: 'Brand score', presenceAdvice: 'Advice on our presence' },
     any: 'All',
-    clear: 'Clear the filters',
     called: 'About: {names}',
     notKnown: 'Not known',
     missing: 'This is not here',

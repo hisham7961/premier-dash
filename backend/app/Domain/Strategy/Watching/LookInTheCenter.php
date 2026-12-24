@@ -22,10 +22,15 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Markets\MarketLinks;
+use App\Domain\Strategy\Parties\JoinedParties;
+use App\Domain\Strategy\Rivals\RivalBook;
+use App\Domain\Strategy\Rivals\RivalLinks;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyEvidenceLink;
 use App\Models\StrategyFind;
+use App\Models\StrategyParty;
 use App\Models\StrategyResearchRun;
 use App\Models\StrategyWatchChange;
 use App\Models\StrategyWatchItem;
@@ -95,7 +100,22 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
                 CarbonImmutable::parse($one->asked_at ?? $one->created_at)->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString(), self::WATCHED.'/'.$one->id, isTheirs: $steers,
             ));
 
-        return [...$stopped->all(), ...$deaf->values()->all(), ...$finds->all()];
+        // A try is given its three times first.
+        $left = JoinedParties::whoWent((int) $company->id)->whereNull('went_over_at')->where('decided_at', '<', now()->subHour())->orderBy('id')->limit(self::MOST_WAITING)->get()
+            ->filter(static fn (StrategyParty $one): bool => $one->mayBeReadBy($reader))->map(fn (StrategyParty $one): ?Waiting => $this->notOver($one, $company))->filter();
+
+        return [...$left->values()->all(), ...$stopped->all(), ...$deaf->values()->all(), ...$finds->all()];
+    }
+
+    /** Somebody was joined with another, and what is kept of them has not come over. Nobody has to decide it, and everybody has to know that something is missing. */
+    private function notOver(StrategyParty $went, LegalEntity $company): ?Waiting
+    {
+        $stays = StrategyParty::query()->find(StrategyParty::whichCountsFor((int) $went->id));
+
+        return $stays === null ? null : new Waiting(
+            'look.joined', (int) $went->id, Said::of('strategy_core.joined.waits', ['name' => $went->name, 'other' => $stays->name]), Severity::HIGH, CarbonImmutable::parse($went->decided_at)->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString(),
+            RivalBook::all()->whereKey($stays->id)->exists() ? RivalLinks::party((int) $stays->id) : MarketLinks::PARTNERS.'/'.$stays->id, isTheirs: false,
+        );
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array

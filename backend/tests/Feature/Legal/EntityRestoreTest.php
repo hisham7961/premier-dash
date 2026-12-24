@@ -170,6 +170,31 @@ final class EntityRestoreTest extends TestCase
         self::assertNotNull(DB::table('legal_data_room_links')->where('legal_data_room_id', $room)->sole()->revoked_at, 'a link somebody still holds would open the room again');
     }
 
+    /** An old copy is no authority to search the web for a company, and none to pay for it. */
+    #[Test]
+    public function the_strategic_center_comes_back_off_and_its_budgets_ended(): void
+    {
+        $its = ['legal_entity_id' => $this->lost->id, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('strategy_companies')->insert($its + ['is_on' => true, 'turned_at' => '2026-02-01', 'turned_by' => $this->owner->id, 'turned_because' => 'A year of growth']);
+        $budget = fn (string $state): int => (int) DB::table('research_budgets')->insertGetId($its + [
+            'version' => $state === 'waiting' ? 2 : 1, 'state' => $state, 'currency' => 'KWD', 'month_money' => '30', 'month_usd' => '97', 'paid_sources' => true, 'asked_by' => $this->owner->id,
+        ] + ($state === 'waiting' ? [] : ['decided_by' => $this->owner->id, 'decided_at' => '2026-02-01']));
+        [$inForce, $waiting] = [$budget('in_force'), $budget('waiting')];
+        DB::table('ai_budgets')->insert($its + ['scope' => 'company', 'period' => 'monthly', 'limit_usd' => '97', 'is_enabled' => true, 'paid_sources' => true, 'research_budget_id' => $inForce]);
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString('strategy_companies: a company whose strategic center was on comes back with it off (1)', $said);
+        self::assertFalse(DB::table('strategy_companies')->where('legal_entity_id', $this->lost->id)->value('is_on'));
+        self::assertSame([$inForce => 'ended', $waiting => 'withdrawn'], DB::table('research_budgets')->where('legal_entity_id', $this->lost->id)->orderBy('id')->pluck('state', 'id')->all());
+        self::assertFalse(DB::table('ai_budgets')->where('research_budget_id', $inForce)->value('is_enabled'));
+        // Who approved it and when is part of what is on record.
+        self::assertSame($this->owner->id, DB::table('research_budgets')->where('id', $inForce)->value('decided_by'));
+    }
+
     #[Test]
     public function what_the_database_would_never_have_let_go_stops_the_restore_and_is_named(): void
     {

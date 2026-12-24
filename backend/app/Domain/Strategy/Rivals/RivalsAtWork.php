@@ -13,6 +13,7 @@ use App\Models\StrategyRivalItem;
 use App\Models\StrategyRivalPage;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 /** One bounded round over the competitors of a company, for a turn or for a person who asked. */
 final readonly class RivalsAtWork
@@ -71,13 +72,27 @@ final readonly class RivalsAtWork
                 break;
             }
 
-            StrategyRivalItem::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->whereNull('gone_since')->orderBy('id')
-                ->chunkById(500, fn ($items) => $this->matches->look($who, $items->all()));
-            $this->fit->work($who, $party);
-            $told['outlooks'] += count($this->outlooks->work($who, $party));
-            $told['looked_at']++;
+            $outlooks = DB::transaction(fn (): ?int => $this->thinkOf($who, $party));
+            $told['outlooks'] += $outlooks ?? 0;
+            $told['looked_at'] += $outlooks === null ? 0 : 1;
         }
 
         return $told;
+    }
+
+    /** @return int|null how many outlooks there are, or null where they were joined with another since this began: that one has a turn of its own */
+    private function thinkOf(Knowledge $who, StrategyParty $party): ?int
+    {
+        RivalReading::alone((int) $party->id);
+
+        if (StrategyParty::whichCountsFor((int) $party->id) !== (int) $party->id) {
+            return null;
+        }
+
+        StrategyRivalItem::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->whereNull('gone_since')->orderBy('id')
+            ->chunkById(500, fn ($items) => $this->matches->look($who, $items->all()));
+        $this->fit->work($who, $party);
+
+        return count($this->outlooks->work($who, $party));
     }
 }

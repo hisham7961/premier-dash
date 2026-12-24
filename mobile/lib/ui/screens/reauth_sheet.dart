@@ -223,7 +223,7 @@ class _ReauthSheetState extends State<ReauthSheet> {
                 Text(
                   widget.strong
                       ? strings('reauth.oneAct')
-                      : strings('reauth.window', {'n': '$minutes'}),
+                      : strings.plural('reauth.window', minutes ?? 0),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
                 ),
               ],

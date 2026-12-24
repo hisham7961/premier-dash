@@ -60,6 +60,7 @@ return [
         'sold_last_year' => 'Sold in the last twelve months',
         'plan_running' => 'Has running subscriptions',
         'best_sellers' => 'The products that brought the most revenue in twelve months. Listed: :count',
+        'best_sellers_ranked' => 'The products that brought the most revenue in twelve months. Listed: :count. In class A of the ABC analysis: :first of :all',
         'price_band' => 'The lowest, middle and highest average selling price. Products compared: :count',
         'price_band_in_part' => 'The lowest, middle and highest average selling price among the products that bring the most revenue. Products compared: :count of :all',
         'orders_from' => 'Customers from this country ordered in the last twelve months',

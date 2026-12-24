@@ -98,11 +98,11 @@ final class RivalComparisonController extends Controller
             'rival' => ['sometimes', 'integer', 'min:1'], 'offer' => ['sometimes', 'string', 'max:200'],
         ]);
         [$told, $withheld] = $this->matches->toldTo(RivalDesk::reader($request), $this->desk->knows($entity));
-        $page = StrategyItemMatch::query()->with(['item.party', 'decidedBy'])->whereNotIn('offer_key', $withheld)->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
+        $page = StrategyItemMatch::query()->with(['item.party', 'decidedBy', 'thoseThatWent.decidedBy'])->whereNotIn('offer_key', $withheld)->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
             ->when(isset($asked['state']), static fn (Builder $some): Builder => $some->where('state', $asked['state']))
             ->when(isset($asked['verdict']), static fn (Builder $some): Builder => $some->where('verdict', $asked['verdict']))
             ->when(isset($asked['offer']), static fn (Builder $some): Builder => $some->where('offer_key', $asked['offer']))
-            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->whereHas('item', static fn (Builder $item): Builder => $item->where('strategy_party_id', $asked['rival'])))
+            ->when(isset($asked['rival']), static fn (Builder $some): Builder => $some->whereHas('item', static fn (Builder $item): Builder => $item->where('strategy_party_id', StrategyParty::whichCountsFor((int) $asked['rival']))))
             ->orderByRaw("case state when 'suggested' then 0 else 1 end, case verdict when 'exact' then 0 when 'substitute' then 1 else 2 end")->orderBy('offer_name')->orderBy('id')->paginate(RivalDesk::size($request, 50));
 
         return response()->json(['data' => array_map(static fn (StrategyItemMatch $one): array => RivalAnswer::match($one, $told[$one->offer_key] ?? null), $page->items()), 'meta' => RivalDesk::pages($page)]);
@@ -114,10 +114,10 @@ final class RivalComparisonController extends Controller
         $by = RivalDesk::reader($request);
         $who = $this->desk->knows($entity);
         $offer = $this->mayRead($who, $by)[$request->validated('offer')] ?? throw (new ModelNotFoundException)->setModel(OurOffer::class);
-        $item = StrategyRivalItem::query()->whereHas('party')->findOrFail((int) $request->validated('item'));
+        $item = StrategyRivalItem::query()->whereHas('party')->findOrFail(StrategyRivalItem::whichCountsFor((int) $request->validated('item')));
         $match = $this->matches->decide($who, $offer, $item, $request->validated('verdict'), $request->validated('because'), $by);
 
-        return response()->json(['data' => RivalAnswer::match($match->load(['item.party', 'decidedBy']), $offer)]);
+        return response()->json(['data' => RivalAnswer::match($match->load(['item.party', 'decidedBy', 'thoseThatWent.decidedBy']), $offer)]);
     }
 
     /** @return array<string, OurOffer> */
@@ -157,7 +157,7 @@ final class RivalComparisonController extends Controller
      */
     private function rivals(CompareRequest $request, Collection $parties): Collection
     {
-        $ids = array_map(intval(...), $request->validated('rivals', []));
+        $ids = array_values(array_unique(array_map(static fn (mixed $one): int => StrategyParty::whichCountsFor((int) $one), $request->validated('rivals', []))));
 
         if ($ids === []) {
             return $parties->take(self::MOST_RIVALS)->values();

@@ -10,6 +10,8 @@ use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Ports\LegalStanding;
+use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use App\Models\StrategyParty;
@@ -159,6 +161,18 @@ final class AnalysesTest extends TestCase
             ->assertJsonPath('data.drawn.options.0.amount', '5000')->assertJsonPath('data.drawn.options.0.approved_with', null)->assertJsonPath('data.drawn.options.0.figures', null);
         $this->point($id, ['place' => 'option', 'text' => 'The campaign', 'says' => ['use' => 'marketing', 'amount' => '500', 'currency' => 'KWD', 'basis' => 'assumed', 'plan_id' => $plan, 'initiative_key' => 'campaign']])->assertCreated()
             ->assertJsonPath('data.drawn.options.1.approved_with.plan_id', $plan)->assertJsonPath('data.drawn.options.1.approved_with.version', 1);
+    }
+
+    #[Test]
+    public function a_ceiling_in_another_currency_is_neither_kept_nor_passed_and_one_that_is_passed_is_said(): void
+    {
+        $ceiling = static fn (string $amount, string $currency): Statement => new Statement('limit:budget-'.$currency, ['kind' => 'budget', 'amount' => $amount, 'currency' => $currency], Standing::OWNER_STATED);
+        $option = ['place' => 'option', 'text' => 'A second shop', 'says' => ['use' => 'expansion', 'amount' => '5000', 'currency' => 'KWD', 'basis' => 'assumed']];
+
+        foreach ([[[$ceiling('9000', 'KWD')], false], [[$ceiling('9000', 'KWD'), $ceiling('10', 'USD')], null], [[$ceiling('4000', 'KWD'), $ceiling('10', 'USD')], true]] as [$limits, $isMore]) {
+            $this->weAre(more: [Section::LIMITS => $limits]);
+            $this->point($this->analysis('capital'), $option)->assertCreated()->assertJsonPath('data.drawn.options.0.is_more_than_a_limit', $isMore);
+        }
     }
 
     /** @param  array<string, mixed>  $frame */

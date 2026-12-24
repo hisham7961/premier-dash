@@ -15,6 +15,7 @@ use App\Domain\Strategy\Approval\ApprovedRecords;
 use App\Domain\Strategy\Approval\StrategyDecision;
 use App\Domain\Strategy\Center\GroupInView;
 use App\Domain\Strategy\Ports\BooksOfACompany;
+use App\Domain\Strategy\Ports\FairWords;
 use App\Domain\Strategy\Ports\NobodyAnswers;
 use App\Domain\Strategy\Ports\NoTaskBoard;
 use App\Domain\Strategy\Ports\NoWords;
@@ -78,5 +79,8 @@ final class StrategyServiceProvider extends ServiceProvider
         foreach (self::UNTIL_THEN as $port => $answer) {
             $this->app->bindIf($port, $answer);
         }
+
+        // Whoever answers it, now or later.
+        $this->app->extend(PutsIntoWords::class, static fn (PutsIntoWords $writer): PutsIntoWords => new FairWords($writer));
     }
 }

@@ -149,6 +149,7 @@ return [
         'says_it_is_another_site' => 'Says it is another site',
         'links_without_end' => 'Leads to addresses that never end',
         'longer_than_is_kept' => 'Longer than what is kept of it',
+        'lists_what_stands_elsewhere' => 'Lists pages that stand on another host of the same site',
         'part_of_it_not_readable' => 'Part of it could not be read',
         'still_loading_when_read' => 'Was still loading when its time was up',
     ],
