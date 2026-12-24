@@ -1273,6 +1273,35 @@ class FiltersController extends ChangeNotifier {
     return available.where((company) => company.id == companies.first).firstOrNull;
   }
 
+  /// What a link names is what its page shows: the days it is about, and the companies where every one
+  /// of them is among those the reader may choose, and several only for whoever may see them added.
+  /// As above, nothing is stored.
+  void follow(Map<String, String> named) {
+    final before = signature;
+    final said = (named['companies'] ?? '').split(',').where((id) => id.isNotEmpty);
+    final ids = {for (final id in said) int.tryParse(id)};
+    final theirs = {for (final company in available) company.id};
+    if (ids.isNotEmpty && theirs.containsAll(ids) && (ids.length == 1 || canCombine)) {
+      companyIds = {...ids.nonNulls};
+    }
+
+    final range = named['range'];
+    final (start, end) = (_dayOf(named['start']), _dayOf(named['end']));
+    if (presets.contains(range)) {
+      preset = range!;
+      customStart = customEnd = null;
+    } else if (range == 'custom' && start != null && end != null && !end.isBefore(start)) {
+      preset = 'custom';
+      customStart = start;
+      customEnd = end;
+    }
+
+    if (signature != before) notifyListeners();
+  }
+
+  static DateTime? _dayOf(String? said) =>
+      RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(said ?? '') ? DateTime.tryParse(said!) : null;
+
   /// Every company the reader may choose comes into view, for a page that is about all of them. As
   /// above, nothing is stored.
   void bringAllIntoView() {

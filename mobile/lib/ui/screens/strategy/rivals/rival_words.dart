@@ -267,6 +267,7 @@ class MatchTile extends StatelessWidget {
     final item = mapOf(one['item']);
     final (state, verdict) = (mapOf(one['state'])['value'], mapOf(one['verdict'])['value']);
     final looksAgain = sentenceOf(strings, one['look_again']);
+    final isDisputed = one['is_disputed'] == true;
 
     PageAct say(String to) => PageAct(t(to), (_) async {
       await reader.repository.judge(offer: one['offer_key'], item: item['id'], verdict: to);
@@ -310,6 +311,7 @@ class MatchTile extends StatelessWidget {
           one['state'],
           (state) => looksAgain != null ? Signal.warning : signalOfRival(state),
         ),
+        if (isDisputed) const StandingChip('conflicting'),
       ],
       lines: [
         looksAgain,
@@ -319,6 +321,14 @@ class MatchTile extends StatelessWidget {
           t('against', {'why': against.join(' ')}),
         if (one['decided_by'] case final String name)
           t('decided', {'name': isolated(name), 'day': dayOf(context, one['decided_at'])}),
+        // What was decided of one who turned out to be the same, where that was another answer.
+        for (final other in rowsOf(one['also_said']))
+          t('alsoSaid', {
+            'what': codedOf(strings, other),
+            'name': isolated('${other['by'] ?? t('somebody')}'),
+            'day': dayOf(context, other['at']) ?? strings('strategy.parts.notKnown'),
+            'why': other['because'] == null ? '' : isolated('${other['because']}'),
+          }).trim(),
       ],
       onTap: isOpened
           ? reader.tap(
@@ -330,7 +340,8 @@ class MatchTile extends StatelessWidget {
         if (one['decided_because'] case final String why) QuoteText(why),
         if (waits)
           if (mapOrNull(one['confidence']) case final sure?)
-            ConfidenceNote({...sure, 'because': const <Object?>[]}),
+            // Why two answers stand against each other is what somebody has to know before saying which holds.
+            ConfidenceNote(isDisputed ? sure : {...sure, 'because': const <Object?>[]}),
         if (reader.mayJudge)
           ActBar(
             firm: false,

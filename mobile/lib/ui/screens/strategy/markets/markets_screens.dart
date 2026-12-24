@@ -18,6 +18,7 @@ import '../../legal/form_asks.dart' show today;
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
+import '../parts/former.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show LawCard;
@@ -608,6 +609,7 @@ class MarketScreen extends StatelessWidget {
                     value: value,
                   ),
               SaidLines(official['reason'], isQuiet: true),
+              FormerAnswers(one['answered_before']),
             ],
           ),
         ),
@@ -648,6 +650,8 @@ class _Series extends StatefulWidget {
 }
 
 class _SeriesState extends State<_Series> {
+  /// How many of the years that were measured stand open beneath a picture.
+  static const _years = 6;
   static const _telling = ['population', 'economy_growth', 'market_growth'];
 
   String? _chosen;
@@ -724,6 +728,17 @@ class _SeriesState extends State<_Series> {
             'currency': line['currency'],
           });
     String year(Json point) => named(desk.formats.bucket(point['bucket'] as String?, 'year'));
+    final measured = [
+      ...rowsOf(outlook['history'])
+          .skipWhile((point) => point['value'] == null)
+          .toList()
+          .reversed
+          .skipWhile((point) => point['value'] == null),
+    ];
+    Widget told(Json point) => FigureRow(
+      start: ProseText(year(point)),
+      end: ProseText(point['value'] == null ? desk.notKnown : said(point)),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -749,9 +764,17 @@ class _SeriesState extends State<_Series> {
               'meta': const {'grain': 'year'},
             }),
           ),
+          // The picture has no room for its figures, so its years are written out, the newest first and
+          // the ones long past in a fold. A year between them that nobody measured says so.
+          for (final point in measured.take(_years)) told(point),
+          if (measured.length > _years)
+            Folded(
+              bare: true,
+              title: desk.t('phone.earlierYears', {'n': desk.count(measured.length - _years)}),
+              children: [for (final point in measured.skip(_years)) told(point)],
+            ),
           if (listOf(outlook['points']).isNotEmpty)
             ProseText(desk.t('series.estimated'), style: small),
-          // The picture has no room for its figures, so the years ahead are written out.
           for (final point in ahead)
             FigureRow(
               start: ProseText(year(point)),

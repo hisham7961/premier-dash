@@ -137,7 +137,8 @@ class PartnerScreen extends StatelessWidget {
           ],
         ),
       ),
-      _checks(context, desk, one),
+      _checks(desk, one),
+      if (desk.mayJudge) PapersOfTheCompany(desk),
       _contact(context, desk, one),
       _about(desk, one),
       if (desk.mayJudge) OnTheWeb(desk.t('phone.partnerOnTheWeb')),
@@ -199,12 +200,11 @@ class PartnerScreen extends StatelessWidget {
     );
   }
 
-  Widget _checks(BuildContext context, MarketDesk desk, Json one) {
+  Widget _checks(MarketDesk desk, Json one) {
     final checks = rowsOf(one['checks']);
     final settled = checks.where(
       (check) => wordOf(check['answer']) != 'unknown' && check['has_run_out'] != true,
     );
-    final knowledge = desk.tap(context, '/strategy/knowledge');
 
     return RowsCard(
       title: desk.t('partner.checks'),
@@ -213,12 +213,6 @@ class PartnerScreen extends StatelessWidget {
         'of': desk.count(checks.length),
       }),
       rows: [for (final check in checks) _check(desk, check)],
-      foot: [
-        if (desk.mayJudge) ...[
-          ProseText(desk.t('partner.papers'), style: Theme.of(context).textTheme.bodySmall),
-          if (knowledge != null) LinkLine(desk.t('partner.toPapers'), knowledge),
-        ],
-      ],
     );
   }
 
@@ -249,6 +243,14 @@ class PartnerScreen extends StatelessWidget {
             'name': named(check['answered_by']),
             'day': desk.day(check['answered_at']),
           }),
+        // What was answered of one who turned out to be the same.
+        for (final other in rowsOf(check['also_said']))
+          desk.t('partner.alsoSaid', {
+            'what': desk.label(other['answer']),
+            'name': named(other['by'] ?? desk.t('partner.somebody')),
+            'day': desk.day(other['at']),
+            'why': other['note'] == null ? '' : named(other['note']),
+          }).trim(),
       ],
       children: [
         if (check['note'] case final String note) QuoteText(note),
@@ -342,6 +344,19 @@ class PartnerScreen extends StatelessWidget {
       (desk.t('form.channels'), desk.names(listOf(one['channels'])) ?? notKnown),
       (desk.t('form.capacity'), one['capacity'] == null ? notKnown : named(one['capacity'])),
       (desk.t('form.note'), one['note'] == null ? null : named(one['note'])),
+      for (final other in rowsOf(one['also_said']))
+        if (other['note'] ?? mapOf(other['contact'])['value'] ?? other['capacity']
+            case final written?)
+          (
+            desk.t('partner.alsoWritten'),
+            [
+              named(written),
+              desk.t('partner.answeredBy', {
+                'name': named(other['by'] ?? desk.t('partner.somebody')),
+                'day': desk.day(other['at']),
+              }),
+            ].join('\n'),
+          ),
       (desk.t('gap.decided'), desk.byAndAt(one['decided_by'], one['decided_at'])),
       (
         desk.strings('strategy.parts.decision.reason'),
@@ -358,6 +373,46 @@ class PartnerScreen extends StatelessWidget {
             if (value != null) FactRow(label, value: value),
         ],
       ),
+    );
+  }
+}
+
+/// What somebody of the company brought and an answer about a partner can rest on. The text of a paper is read
+/// where the profile is written, and a paper is brought there on the web.
+class PapersOfTheCompany extends StatelessWidget {
+  const PapersOfTheCompany(this.desk, {super.key});
+
+  final MarketDesk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    String t(String key) => desk.strings('strategy.know.papers.$key');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        CenterList(
+          title: t('title'),
+          ask: (_, page) => desk.repository.brought(page),
+          none: (_, {required isNarrowed}) => t('none'),
+          row: (one) => RowTile(
+            title: named(one['title'] ?? one['file_name']),
+            chips: [
+              if (one['has_been_read'] == true)
+                StateChip(t('read'), Signal.positive)
+              else
+                StateChip(t('notRead'), Signal.none),
+            ],
+            lines: [
+              if (one['pages'] != null) '${t('pages')}: ${desk.count(one['pages'])}',
+              if (one['brought_at'] case final String at)
+                '${t('broughtAt')}: ${desk.formats.dateTime(at)}',
+            ],
+          ),
+        ),
+        ProseText(desk.t('partner.papers'), style: Theme.of(context).textTheme.bodySmall),
+      ],
     );
   }
 }

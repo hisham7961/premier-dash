@@ -224,6 +224,11 @@ class OutlookList extends StatelessWidget {
             title: sentenceOf(strings, one['said']) ?? '',
             chips: [codedChip(context, one['kind'], signalOfNature)],
             lines: [
+              if (one['out_of_date'] != null) ...[
+                sentenceOf(strings, one['out_of_date']),
+                if (dayOf(context, one['worked_on']) case final day?)
+                  '${rivalSays(context, 'effect.workedOn')}: $day',
+              ],
               t('means.$kind'),
               if (_expected(strings, one) case final days?) t('expected', {'days': days}),
               if (instead.isNotEmpty) t('instead', {'why': instead.join(' ')}),

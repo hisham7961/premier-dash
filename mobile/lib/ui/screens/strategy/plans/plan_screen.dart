@@ -245,6 +245,7 @@ class _Plan extends StatelessWidget {
         objectives: rowsOf(_version['objectives']),
         isWithheld: isWithheld(roadmap['withheld']),
         notes: _notes,
+        today: roadmap['today'],
       );
     },
   );

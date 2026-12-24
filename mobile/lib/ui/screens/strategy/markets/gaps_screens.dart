@@ -12,6 +12,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/coded.dart';
 import '../parts/decide.dart';
+import '../parts/former.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show EvidenceList;
@@ -224,6 +225,7 @@ class GapScreen extends StatelessWidget {
             children: [
               Align(alignment: AlignmentDirectional.centerStart, child: desk.state(one['state'])),
               if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
+              FormerAnswers(one['answered_before']),
               if (desk.mayJudge)
                 ActBar(
                   first: state == 'confirmed'

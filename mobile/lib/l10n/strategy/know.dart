@@ -306,6 +306,12 @@ const Map<String, String> knowEn = {
   'strategy.know.onboarding.mayNot':
       'You can read this. Answers come from those who may write the profile.',
   'strategy.know.assets.title': 'Our digital assets',
+  'strategy.know.papers.title': 'Papers',
+  'strategy.know.papers.none': 'No paper was brought yet.',
+  'strategy.know.papers.pages': 'Pages',
+  'strategy.know.papers.broughtAt': 'Brought on',
+  'strategy.know.papers.read': 'Read',
+  'strategy.know.papers.notRead': 'Not read yet',
   'strategy.know.assets.subtitle':
       'The sites, shops, accounts, names and words the company is found by.',
   'strategy.know.assets.noPassword':
@@ -885,6 +891,12 @@ const Map<String, String> knowAr = {
   'strategy.know.onboarding.toRegister': 'فتح القائمة',
   'strategy.know.onboarding.mayNot': 'يمكنك قراءة هذا. يجيب عنه من يحق له كتابة ملف الشركة.',
   'strategy.know.assets.title': 'أصولنا الرقمية',
+  'strategy.know.papers.title': 'المستندات',
+  'strategy.know.papers.none': 'لم يُرفع أي مستند بعد.',
+  'strategy.know.papers.pages': 'الصفحات',
+  'strategy.know.papers.broughtAt': 'رُفع في',
+  'strategy.know.papers.read': 'مقروء',
+  'strategy.know.papers.notRead': 'لم يُقرأ بعد',
   'strategy.know.assets.subtitle':
       'المواقع والمتاجر والحسابات والأسماء والكلمات التي تُعرف بها الشركة.',
   'strategy.know.assets.noPassword':

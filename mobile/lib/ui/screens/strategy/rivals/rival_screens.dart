@@ -136,6 +136,12 @@ class _RivalScreenState extends State<RivalScreen> {
               key,
           confidence: mapOrNull(rival['confidence']),
         ),
+        // It stands with the figure it is about, before what the figure means.
+        if (fit['out_of_date'] != null)
+          NoteBox(
+            tone: Urgency.warning,
+            lines: [?sentenceOf(Strings.of(context), fit['out_of_date'])],
+          ),
         ListNote(t('fitNote')),
       ],
       _KnownSides(rival, onOpen: _go),
@@ -272,20 +278,25 @@ class _Who extends StatelessWidget {
     ];
     final aliases = [for (final one in listOf(rival['aliases'])) isolated('$one')];
     final small = Theme.of(context).textTheme.bodySmall;
+    final terms = mapOf(rival['terms']);
+    final isDisputed = listOf(terms['disputed']).isNotEmpty;
+    String termsOf(Json one) => '${word('tax', one['tax'])}. ${word('shipping', one['shipping'])}';
+    Widget said(Json one) => ProseText(
+      t('saidBy', {
+        'name': isolated('${one['by'] ?? t('somebody')}'),
+        'day': dayOf(context, one['at']) ?? strings('strategy.parts.notKnown'),
+      }),
+      style: small,
+    );
 
     return SectionCard(
       title: t('who'),
       child: PartsBelow(spacing: 0, [
         FactRow(t('kind'), value: codedOf(strings, kind)),
-        ProseText(
-          isSaid
-              ? t('saidBy', {
-                  'name': isolated('${kind['said_by'] ?? t('somebody')}'),
-                  'day': dayOf(context, kind['said_at']) ?? strings('strategy.parts.notKnown'),
-                })
-              : t('workedOut'),
-          style: small,
-        ),
+        if (isSaid)
+          said({'by': kind['said_by'], 'at': kind['said_at']})
+        else
+          ProseText(t('workedOut'), style: small),
         if (isSaid && kind['said_because'] is String)
           QuoteText('${kind['said_because']}')
         else
@@ -294,6 +305,11 @@ class _Who extends StatelessWidget {
           FactRow(t('reckoned'), value: word('kinds', worked)),
           SaidLines(kind['worked_out_because'], isQuiet: true),
         ],
+        for (final other in rowsOf(kind['also_said'])) ...[
+          FactRow(t('alsoSaid'), value: codedOf(strings, other)),
+          said(other),
+          if (other['because'] case final String why) QuoteText(why),
+        ],
         FactRow(
           t('markets'),
           value: markets.isEmpty
@@ -301,11 +317,22 @@ class _Who extends StatelessWidget {
               : formatsOf(context).list(markets),
         ),
         if (rival['scope'] case final String scope) FactRow(t('scope'), value: isolated(scope)),
-        FactRow(
-          t('terms'),
-          value: '${word('tax', rival['tax'])}. ${word('shipping', rival['shipping'])}',
-        ),
-        ProseText(t('termsNote'), style: small),
+        FactRow(t('terms'), value: termsOf(rival)),
+        if (terms['said_by'] != null) said({'by': terms['said_by'], 'at': terms['said_at']}),
+        if (isDisputed)
+          NoteBox(tone: Urgency.warning, lines: [t('termsDisputed')])
+        else
+          ProseText(t('termsNote'), style: small),
+        for (final other in rowsOf(terms['also_said'])) ...[
+          FactRow(
+            t('alsoSaid'),
+            value: [
+              termsOf(other),
+              if (other['scope'] case final String scope) isolated(scope),
+            ].join(' '),
+          ),
+          said(other),
+        ],
         if (aliases.isNotEmpty) FactRow(t('aliases'), value: beside(strings, aliases)),
         if (webAddress(rival['address']) case final address?) ...[
           FactRow(t('address'), child: AddressLine(address)),

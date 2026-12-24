@@ -14,8 +14,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/reader_pages.dart';
 import '../../../state/app_state.dart';
 import '../account_kinds_screen.dart';
+import '../analytics_screens.dart' show FinanceScreen;
 import '../cash_flow_screen.dart';
 import '../consolidation/group_links.dart';
+import '../insights_screen.dart';
 import '../reorder_screen.dart';
 import '../strategy/strategy_links.dart';
 import 'act_sheet.dart' show openPage;
@@ -41,6 +43,14 @@ Future<void> Function()? legalLink(
   if (groupPageAt(address, auth, filters) ?? _businessPageAt(address, auth, filters)
       case final page?) {
     return () => openPage(context, page);
+  }
+  if (_figuresAt(address, auth, filters) case final page?) {
+    // The days and the companies of a figure come along, or its page would show another one.
+    return () {
+      filters.follow(address.queryParameters);
+
+      return openPage(context, page);
+    };
   }
   if (strategyLink(context, link, auth: auth, filters: filters) case final open?) return open;
   if (!'${address.path}/'.startsWith('/legal/')) return null;
@@ -134,6 +144,14 @@ const _ofOneCompany = [
   '/legal/products/recalls/',
   '/legal/products/reports/',
 ];
+
+/// The page of the figures an address names, over the companies and the days that stand in it.
+Widget? _figuresAt(Uri address, AuthController auth, FiltersController filters) =>
+    switch (address.path) {
+      '/finance' when auth.opensPage('finance') => FinanceScreen(auth: auth, filters: filters),
+      '/insights' when auth.opensPage('insights') => InsightsScreen(auth: auth, filters: filters),
+      _ => null,
+    };
 
 /// The page of a plan or of a purchase that somebody asked to have approved. Null where it is another
 /// address, or this reader may not open it.

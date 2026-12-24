@@ -173,6 +173,7 @@ class _Chance extends StatelessWidget {
       ?desk.country(one['country']),
     };
     final next = rowsOf(one['next']);
+    final twins = rowsOf(one['twins']);
     // Only of the nearest one: what those behind it ask is said when it is their turn.
     final nearest = one['waits_for'] != null ? null : next.where(_isOnward).firstOrNull;
     final conditions = rowsOf(nearest?['conditions']);
@@ -199,6 +200,17 @@ class _Chance extends StatelessWidget {
               if (one['joined_to'] case final other?) ...[
                 ProseText(t('joinedTo')),
                 if (desk.tap(context, '/strategy/pipeline/$other') case final open?)
+                  LinkLine(t('toTheOther'), open),
+              ],
+              for (final twin in twins) ...[
+                NoteBox(
+                  tone: Urgency.warning,
+                  title: isolated(desk.title(twin)),
+                  lines: [
+                    desk.t('standing.twin', {'stage': desk.label(twin['stage']) ?? ''}),
+                  ],
+                ),
+                if (desk.tap(context, '${twin['link']}') case final open?)
                   LinkLine(t('toTheOther'), open),
               ],
               SaidLines(
@@ -237,6 +249,7 @@ class _Chance extends StatelessWidget {
                 ],
               ),
               if (_mayWrite) _steps(next),
+              if (_mayWrite && twins.isNotEmpty) ActBar(firm: false, first: _join(twins)),
             ],
           ),
         ),
@@ -362,6 +375,36 @@ class _Chance extends StatelessWidget {
     ],
     send: (answers) => _move('${answers['to']}', {'because': answers['reason']}),
   );
+
+  /// Says which of two that are the same goes on: the other one does, and this one points to it.
+  PageAct _join(List<Json> twins) {
+    String t(String key) => desk.t('form.$key');
+
+    return askingAct(
+      t('join'),
+      body: t('joinNote'),
+      action: t('joinDo'),
+      said: t('joined'),
+      reason: true,
+      held: {if (twins.length == 1) 'into': '${twins.single['id']}'},
+      asks: (_) => [
+        FormAsk.choice('into', t('into'), [
+          for (final twin in twins)
+            ('${twin['id']}', isolated(desk.title(twin)), desk.label(twin['stage'])),
+        ], required: true),
+      ],
+      send: (answers) async {
+        await desk.repository.join(
+          _id,
+          _revision,
+          into: int.parse('${answers['into']}'),
+          because: '${answers['reason']}',
+        );
+
+        return null;
+      },
+    );
+  }
 
   /// Money or a step outside, without going on to another stage.
   PageAct _mandate() {
