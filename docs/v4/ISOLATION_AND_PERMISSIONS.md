@@ -166,7 +166,7 @@ see and export tax, because they could before tax had permissions of its own.
 
 ## 6. Somebody from outside
 
-An adviser's account opens nothing by itself. An **engagement** opens what it names, for one legal
+An adviser's account opens nothing by itself. An **engagement** says what may be assigned, for one legal
 entity, from a first to a last day, which it always has (`EngagementInForce`).
 
 - **Areas** say which kinds of record may be assigned, and open none. An **assignment** names the record,
