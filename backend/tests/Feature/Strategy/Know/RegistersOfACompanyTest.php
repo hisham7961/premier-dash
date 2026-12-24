@@ -85,6 +85,8 @@ final class RegistersOfACompanyTest extends TestCase
         $this->callAs($this->keeper, 'POST', $roles, ['role' => 'agent', 'country' => 'KW', 'valid_from' => '2027-01-01', 'valid_to' => '2027-12-31'])->assertCreated()->assertJsonPath('data.role', 'agent')->assertJsonPath('data.roles.0.is_proven', false);
 
         $right = (int) $this->callAs($this->keeper, 'GET', $this->at($this->ours, "brands/{$brand}"))->assertOk()->assertJsonPath('data.rights.0.proof', null)->json('data.rights.0.id');
+        // What was said is kept in words, and never by a code of ours.
+        self::assertDoesNotMatchRegularExpression('/Dune Rose: (agent\b|strategy_know)/', (string) json_encode($this->callAs($this->keeper, 'GET', $this->at($this->ours, "brands/{$brand}"))->json('data.evidence')));
         $ours = $this->paper($this->ours);
         $this->callAs($this->keeper, 'GET', $this->at($this->ours, 'brands/proofs'))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $ours->id);
         $this->callAs($this->keeper, 'PATCH', "{$roles}/{$right}", ['proof_type' => 'legal_document', 'proof_id' => $ours->id])->assertOk()->assertJsonPath('data.roles.0.is_proven', true);

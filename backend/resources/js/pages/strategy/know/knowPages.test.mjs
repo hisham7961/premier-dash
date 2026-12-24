@@ -165,6 +165,57 @@ test('the list of addresses takes what the bar over it says', async () => {
     view.close();
 });
 
+test('addresses stand together by what is asked for, and what has none of it says so', async () => {
+    const view = await open('/strategy/assets?entity=7&by=role', { [`${at}/assets`]: { ...fixture('assets'), data: [...fixture('assets').data].sort((one, other) => one.role.localeCompare(other.role)) } });
+    const heads = view.all('h3').map((one) => one.text().trim());
+
+    assert.equal(view.asked.find(({ path }) => path === `${at}/assets`).query.get('by'), 'role');
+    assert.deepEqual(heads.filter((head) => /Official|reseller/i.test(head)).length, 2);
+    view.close();
+});
+
+test('an address asks for no password, and is put away with a reason that its history keeps', async () => {
+    const view = await open('/strategy/assets?entity=7&asset=1', { [`${at}/assets/1`]: fixture('assets-one'), [`POST ${at}/assets/decisions`]: { data: { done: [1], refused: [] } } });
+    assert.match(view.text(), /What became of it/);
+    assert.match(view.text(), /The company says it is its own\. Nothing else shows it yet\./);
+    assert.ok(!view.all('input').some((field) => field.props.type === 'password'));
+    await view.click('Archive');
+    await view.fill('Reason', 'The shop was closed');
+    await view.click('Archive');
+    assert.deepEqual(sent(view, '/assets/decisions')[0].body, { what: 'archive', ids: [1], because: 'The shop was closed' });
+    view.close();
+});
+
+test('what was found waits, and many are decided in one press', async () => {
+    const found = { ...fixture('assets'), data: fixture('assets').data.map((one) => ({ ...one, state: one.id < 3 ? 'proposed' : 'confirmed' })) };
+    const view = await open('/strategy/assets?entity=7', { [`${at}/assets`]: found, [`POST ${at}/assets/decisions`]: { data: { done: [1, 2], refused: [] } } });
+    await view.fill('Choose all on this page', true);
+    await view.click('Confirm');
+
+    const { body } = sent(view, '/assets/decisions')[0];
+    assert.equal(body.what, 'confirm');
+    assert.deepEqual([...body.ids].sort(), [1, 2], 'and nothing that is decided already');
+    view.close();
+});
+
+test('a paper that is not read yet is never shown as an empty one', async () => {
+    const view = await open('/strategy/knowledge?entity=7&paper=1', { [`${at}/papers/1`]: change('papers-one', () => ({ has_been_read: false, text: null, numbers: [] })) });
+
+    assert.match(view.text(), /The text of this paper is not read yet\./);
+    assert.doesNotMatch(view.text(), /No text was found/);
+    view.close();
+});
+
+test('a statement has its evidence, its history and a way to ask somebody', async () => {
+    const view = await open('/strategy/knowledge?entity=7&fact=1', { [`${at}/facts/1`]: fixture('facts-one') });
+    const text = view.text();
+
+    assert.match(text, /What it rests on/);
+    assert.match(text, /What was said here before|Since/);
+    assert.match(text, /Ask for a check/);
+    view.close();
+});
+
 test('rows of a table are seen before they are taken, and columns are named by a person', async () => {
     const view = await open('/strategy/knowledge?entity=7&import=1', { [`${at}/evidence-imports/1`]: fixture('evidence-imports-one'), [`PUT ${at}/evidence-imports/1/mapping`]: { data: {} } });
     assert.match(view.text(), /Differs from the record/);
