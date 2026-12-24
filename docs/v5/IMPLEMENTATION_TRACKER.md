@@ -25,7 +25,7 @@ States: open, running, joined (merged and checked), gate passed. Figures of rows
 | Speed of the ledger after decision 5 (`fastledger`) | joined |
 | Last things of the look: links of an adviser (`polish`), words and colours (`polish2`) | joined |
 | Readiness gate: `docs/pre-v5-review/` | **gate passed**: the decision with its runs is `docs/pre-v5-review/READINESS_DECISION.md` |
-| The cash flow, kept as long as nothing it rests on has changed (`fastcash`) | running beside wave A: of the nine slow answers it is the one that gained least |
+| The cash flow, kept as long as nothing it rests on has changed (`fastcash`) | joined: asked again it is told in 0.1 s, and so are the two legal pages kept the same way; who asks first after a change waits as before |
 
 Decision 2 (legal research) is built on the shared research service of V5 (pieces `fetch`, `spend`, `lawfind`), as the directive allows.
 
