@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One place the law comes from: an authority's site, a gazette, a government API, an uploaded PDF,
@@ -60,6 +61,9 @@ class LegalSource extends Model
     /** §8's "Monitor source outages/staleness". `not_monitored` is the honest default. */
     public const MONITORING_STATES = ['not_monitored', 'healthy', 'stale', 'unreachable', 'withdrawn'];
 
+    /** Found by itself at a public body. It is read and watched, and nothing may be cited from it. */
+    public const OBSERVED = 'observed';
+
     public const PROPOSED = 'proposed';
 
     public const ACCEPTED = 'accepted';
@@ -68,7 +72,7 @@ class LegalSource extends Model
 
     public const RETIRED = 'retired';
 
-    public const REVIEW_STATES = [self::PROPOSED, self::ACCEPTED, self::REJECTED, self::RETIRED];
+    public const REVIEW_STATES = [self::OBSERVED, self::PROPOSED, self::ACCEPTED, self::REJECTED, self::RETIRED];
 
     /** The tiers whose text may be relied on without a second source beside it. */
     public const AUTHORITATIVE_TIERS = ['official', 'semi_official'];
@@ -117,6 +121,17 @@ class LegalSource extends Model
         return $this->belongsTo(User::class, 'read_asked_by')->withTrashed();
     }
 
+    /** How it was found and what is known of it, where nobody entered it. */
+    public function observation(): HasOne
+    {
+        return $this->hasOne(LegalObservedSource::class);
+    }
+
+    public function isObserved(): bool
+    {
+        return $this->review_state === self::OBSERVED;
+    }
+
     /** @return HasMany<LegalSourceChange, $this> */
     public function changes(): HasMany
     {
@@ -158,7 +173,7 @@ class LegalSource extends Model
     {
         return match (true) {
             $this->kind === self::GOVERNMENT_API => self::WITH_CREDENTIALS,
-            (bool) $this->fetch_allowed => self::OVER_THE_NETWORK,
+            (bool) $this->fetch_allowed, $this->isObserved() => self::OVER_THE_NETWORK,
             default => self::BY_HAND,
         };
     }

@@ -30,6 +30,11 @@ final class EvidenceRequests
             default => null,
         };
 
+        // Of what was found by itself only a paper nobody can read by machine is worth a person's time.
+        if ($source->isObserved() && $why !== null && $why !== 'a_picture_of_a_text') {
+            return null;
+        }
+
         if ($why === null) {
             $this->withdraw($source);
 

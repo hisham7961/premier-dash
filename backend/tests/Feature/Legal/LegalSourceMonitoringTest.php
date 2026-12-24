@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Discovery\ObservedReading;
 use App\Domain\Legal\Fetch\FetchOutcome;
-use App\Domain\Legal\Fetch\HostResolver;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\SourceRegistry;
+use App\Domain\Support\HostNames;
 use App\Domain\Support\Reading\SourceDigest;
 use App\Jobs\CheckLegalSource;
 use App\Models\LegalSource;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KnowsItsSites;
 use Tests\TestCase;
 
 /**
@@ -44,6 +46,7 @@ use Tests\TestCase;
  */
 final class LegalSourceMonitoringTest extends TestCase
 {
+    use KnowsItsSites;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -51,6 +54,7 @@ final class LegalSourceMonitoringTest extends TestCase
         parent::setUp();
 
         config(['premier.legal.fetch.allowed_hosts' => ['tax.example.gov']]);
+        $this->hasNoRobotsFile('tax.example.gov');
         $this->resolvesTo(['93.184.216.34']);
     }
 
@@ -362,7 +366,7 @@ final class LegalSourceMonitoringTest extends TestCase
 
         (new CheckLegalSource((int) $source->id))->handle(
             $this->app->make(SourceFetcher::class),
-            $this->registry(),
+            $this->registry(), app(ObservedReading::class)
         );
 
         $check = LegalSourceCheck::query()->where('legal_source_id', $source->id)->first();
@@ -383,7 +387,7 @@ final class LegalSourceMonitoringTest extends TestCase
 
         (new CheckLegalSource((int) $source->id))->handle(
             $this->app->make(SourceFetcher::class),
-            $this->registry(),
+            $this->registry(), app(ObservedReading::class)
         );
 
         Http::assertNothingSent();
@@ -404,7 +408,7 @@ final class LegalSourceMonitoringTest extends TestCase
 
         (new CheckLegalSource(99_999))->handle(
             $this->app->make(SourceFetcher::class),
-            $this->registry(),
+            $this->registry(), app(ObservedReading::class)
         );
 
         Http::assertNothingSent();
@@ -595,7 +599,7 @@ final class LegalSourceMonitoringTest extends TestCase
     /** Bind a resolver that answers with exactly these addresses, for any host. */
     private function resolvesTo(array $addresses): void
     {
-        $this->app->instance(HostResolver::class, new class($addresses) extends HostResolver
+        $this->app->instance(HostNames::class, new class($addresses) extends HostNames
         {
             public function __construct(private readonly array $addresses) {}
 

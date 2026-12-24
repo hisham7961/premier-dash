@@ -9,6 +9,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import ActForm from '../ActForm.vue';
+import BesideTheLaw from '../search/BesideTheLaw.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
@@ -18,7 +19,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import OpenableLink from '../OpenableLink.vue';
 import { isolateFigures } from '../../figureText.js';
-import { legalPacks, legalPlaces as api } from '../../../api/endpoints.js';
+import { lawSearch, legalPacks, legalPlaces as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
@@ -54,6 +55,14 @@ const opened = useCompanyResource(
 const run = computed(() => (openId.value === null ? null : opened.data.value));
 useFollowing(opened, () => run.value?.is_under_way === true);
 watch(() => run.value?.is_under_way, (now, before) => { if (before === true && now === false) emit('changed'); });
+
+/** Each draft beside the approved rule it would replace. It changes neither. */
+const isWritten = computed(() => run.value?.written?.length > 0);
+const compared = useCompanyResource(
+    async (signal) => (isWritten.value ? (await lawSearch.besideTheLaw(props.place.id, openId.value, signal)).data : null),
+    () => [openId.value, isWritten.value].join(),
+);
+const lineOf = (draft) => compared.data.value?.find((one) => one.draft.version_id === draft.key) ?? null;
 
 const mayAsk = computed(() => meta.value?.may_ask === true && meta.value.no_model === null && meta.value.texts.length > 0);
 const earlier = computed(() => runs.value.filter(({ id }) => id !== openId.value));
@@ -95,6 +104,7 @@ const shown = computed(() => (all.value ? drafts.value : drafts.value.slice(0, A
 
 /** How far it read and what it left out, which is the half of the answer a list of drafts does not give. */
 const notes = computed(() => [
+    isWritten.value && compared.error.value && t('legal.lawSearch.beside.failed'),
     ...(run.value.read ?? []).map((text) => words(text.letters_read < text.letters ? 'readPart' : 'readWhole', {
         name: asWritten(inOneLine([inLocale(text.source, 'name', locale.value), text.version_label], locale.value)),
         read: count(text.letters_read),
@@ -102,7 +112,7 @@ const notes = computed(() => [
     })),
     ...(run.value.read ?? []).filter((text) => text.held_back > 0).map((text) => tn('legal.drafting.heldBack', text.held_back, { n: count(text.held_back) })),
     ...run.value.not_written.map((one) => tn('legal.drafting.left', one.count, { why: said(one, locale.value), n: count(one.count) })),
-]);
+].filter(Boolean));
 
 /* ── Asking, and writing by hand ───────────────────────────────────────────────────────── */
 
@@ -171,7 +181,9 @@ async function done(answer) {
           <p v-if="run.is_under_way" class="run__about">{{ words('underWay') }}</p>
         </div>
         <template v-if="run && !run.is_under_way">
-          <RowList v-if="drafts.length > 0" :rows="shown" />
+          <RowList v-if="drafts.length > 0" :rows="shown">
+            <template #within="{ row }"><BesideTheLaw v-if="lineOf(row)" :line="lineOf(row)" /></template>
+          </RowList>
           <NothingYet v-else :text="words('none')" />
           <UiButton v-if="drafts.length > AT_FIRST" size="sm" variant="ghost" class="more" @click="all = !all">{{ all ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: count(drafts.length) }) }}</UiButton>
           <ListNotes :notes="notes" />

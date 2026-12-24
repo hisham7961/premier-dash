@@ -50,7 +50,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'What a model was asked about a place\'s law, over which official texts, and the words its drafts stand on' => [
             'legal_rule_research_runs', 'legal_rule_research_texts', 'legal_rule_research_proposals',
         ],
-        'What the web was searched for about a place\'s law, and the public pages that turned up' => ['legal_source_searches', 'legal_source_finds'],
+        'What the web was searched for about a place\'s law, and the public pages that turned up' => ['legal_source_searches', 'legal_source_finds',
+            'legal_discoveries', 'legal_discovery_finds', 'legal_observed_sources'],
+        'Whose sites the law is read on, and what looking for it took on a day of the installation' => ['legal_host_rules', 'legal_research_usage'],
         'What an authority published to file with: its forms, how their files are laid out, its taxonomies and its address' => [
             'legal_form_definitions', 'legal_form_layouts', 'legal_form_layout_files', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
         ],
@@ -199,6 +201,14 @@ final class EveryTableIsIsolatedTest extends TestCase
         'legal_change_suggestions > ai_spend' => ['What asking the model cost, for the ceiling it is held to. Who paid and how much are not shown beside the suggestion.', 'tests/Feature/Legal/PaidResearchTest.php::switched_on_it_holds_the_money_first_and_records_what_was_spent_and_by_whom'],
     ];
 
+    /**
+     * Records about several companies at once, which no one column can say the owner of. Each names the table its
+     * companies stand in, and the test that shows that holding one of them opens nothing.
+     */
+    private const OF_SEVERAL = [
+        'strategy_group_views' => ['strategy_group_view_members', 'tests/Feature/Strategy/Group/GroupRecordsTest.php::a_record_is_there_for_whoever_holds_every_company_of_it_and_for_nobody_else'],
+    ];
+
     /** Columns that say whose a row is. */
     private const OWNERS = ['legal_entity_id', 'company_id', 'user_id'];
 
@@ -293,7 +303,7 @@ final class EveryTableIsIsolatedTest extends TestCase
             }
 
             self::assertTrue(
-                $table === 'legal_entities' || in_array(false, array_intersect_key($has, array_flip(['legal_entity_id', 'company_id', 'odoo_connection_id'])), true) || $this->hangsFromAHeldTable($table),
+                $table === 'legal_entities' || in_array(false, array_intersect_key($has, array_flip(['legal_entity_id', 'company_id', 'odoo_connection_id'])), true) || $this->hangsFromAHeldTable($table) || $this->namesItsCompaniesBesideIt($table),
                 $table.' has no column that always says whose a row is',
             );
         }
@@ -347,6 +357,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         $proofs = [
             ...self::ONE_PERSONS,
             ...array_map(static fn (array $entry): string => $entry[1], self::THROUGH),
+            ...array_map(static fn (array $entry): string => $entry[1], self::OF_SEVERAL),
             ...array_map(static fn (array $entry): string => $entry[1], self::HELD_BY_ITS_READERS),
             ...array_map(static fn (array $entry): string => $entry[1], self::POINTS_INTO_SOMEBODYS),
         ];
@@ -546,6 +557,14 @@ final class EveryTableIsIsolatedTest extends TestCase
             static fn (object $row): string => (string) $row->rule,
             DB::select("select pg_get_constraintdef(oid) as rule from pg_constraint where contype = 'c' and conrelid = ?::regclass", [$table]),
         );
+    }
+
+    /** Its companies stand in a table of their own, each of them named, and the scope of the model asks for all of them. */
+    private function namesItsCompaniesBesideIt(string $table): bool
+    {
+        [$beside] = self::OF_SEVERAL[$table] ?? [null];
+
+        return $beside !== null && ($this->columns()[$beside]['legal_entity_id'] ?? true) === false && in_array($table, $this->parentsOf($beside), true);
     }
 
     private function hangsFromAHeldTable(string $table): bool

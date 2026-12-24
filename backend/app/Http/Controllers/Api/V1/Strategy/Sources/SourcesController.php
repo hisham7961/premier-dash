@@ -71,7 +71,7 @@ final class SourcesController extends Controller
     public function changeAdapter(Request $request, string $adapter): JsonResponse
     {
         // The plain reader is no choice of anybody: it is on as long as reading is.
-        abort_unless(in_array($adapter, [ResearchAdapter::BROWSER, ResearchAdapter::LISTS, ResearchAdapter::NAMED, ResearchAdapter::SERVICE, ResearchAdapter::MODEL], true), 404);
+        abort_unless(in_array($adapter, [ResearchAdapter::BROWSER, ResearchAdapter::LISTS, ResearchAdapter::NAMED, ResearchAdapter::SERVICE, ResearchAdapter::MODEL, ResearchAdapter::STATISTICS], true), 404);
         $isService = $adapter === ResearchAdapter::SERVICE;
         $isPaid = $isService || $adapter === ResearchAdapter::MODEL;
         $said = $request->validate([
@@ -105,7 +105,7 @@ final class SourcesController extends Controller
             'address' => ['required', 'string', 'max:2000'],
             'language' => ['nullable', 'string', 'size:2', 'alpha:ascii', 'lowercase'],
             'country' => ['nullable', 'string', 'size:2', 'alpha:ascii'],
-            'finds' => ['required', Rule::in([SearchRequest::PAGES, SearchRequest::NEWS, SearchRequest::SHOPS])],
+            'finds' => ['required', Rule::in([SearchRequest::PAGES, SearchRequest::NEWS, SearchRequest::SHOPS, SearchRequest::OFFICIAL])],
         ]);
         $list = $this->lists->add($said, $request->user());
 

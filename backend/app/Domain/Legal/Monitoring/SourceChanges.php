@@ -8,10 +8,12 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Discovery\TellsOfTheLaw;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Support\Reading\TextComparison;
 use App\Models\Approval;
+use App\Models\LegalChangeImpact;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
@@ -37,6 +39,7 @@ final readonly class SourceChanges
         private ChangeImpact $impact,
         private ChangeRecommendations $recommendations,
         private AuditLogger $audit,
+        private TellsOfTheLaw $outside,
     ) {}
 
     /** The same new words against the same version are one change however often they are read. */
@@ -88,6 +91,7 @@ final readonly class SourceChanges
 
         $this->recommendations->derive($change, $this->impact->rulesCiting($source));
         $this->impact->assess($change);
+        $this->outside->reads($change, LegalChangeImpact::query()->where('legal_source_change_id', $change->id)->pluck('legal_entity_id')->map(intval(...))->all());
         [$reader, $namedBy] = $this->readerOf($source);
         $this->tasks->openFor($change, Task::SOURCE_REVIEW, [
             'title' => (string) $source->name,
@@ -162,6 +166,10 @@ final readonly class SourceChanges
                 return [null, $problems];
             }
 
+            if ($row->source?->isObserved() === true) {
+                return [null, ['the_source_is_only_observed']];
+            }
+
             [$approval, $problems] = $this->approvalFor($row, $by, $note);
 
             if (! $approval instanceof Approval) {
@@ -184,6 +192,10 @@ final readonly class SourceChanges
 
             if (! $row instanceof LegalSourceChange) {
                 return [null, $problems];
+            }
+
+            if ($row->source?->isObserved() === true) {
+                return [null, ['the_source_is_only_observed']];
             }
 
             [$approval, $problems] = $this->approvalFor($row, $by, $note);

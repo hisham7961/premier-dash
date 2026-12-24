@@ -1,0 +1,214 @@
+{
+    "data": {
+        "withheld": false,
+        "is_followed": true,
+        "paper_version": {
+            "paper_id": 1,
+            "version": 2
+        },
+        "measures": [
+            {
+                "key": "visitors",
+                "name": "Visitors",
+                "metric": null,
+                "is_counted_by_hand": true,
+                "currency": null,
+                "over_days": 30,
+                "is_better": "up",
+                "baseline": {
+                    "value": null,
+                    "days": null,
+                    "why_none": null
+                },
+                "checkpoints": [
+                    {
+                        "on": "2026-08-31",
+                        "low": "400",
+                        "high": "600",
+                        "expected": "500",
+                        "reading": {
+                            "id": 1,
+                            "state": {
+                                "value": "worse",
+                                "label": {
+                                    "key": "strategy_chances.readings.worse",
+                                    "text": "Worse than agreed",
+                                    "text_ar": "أسوأ مما اتُّفق"
+                                }
+                            },
+                            "value": "300",
+                            "currency": null,
+                            "why_none": null,
+                            "variance": {
+                                "value": "-200.000",
+                                "percent": "-40.0"
+                            },
+                            "days": [
+                                "2026-08-02",
+                                "2026-08-31"
+                            ],
+                            "note": "Counted at the door.",
+                            "by": "Mariam Al-Sabah",
+                            "read_at": "2026-09-04T05:00:00+00:00"
+                        }
+                    }
+                ]
+            },
+            {
+                "key": "orders",
+                "name": "Orders",
+                "metric": "net_invoiced_sales",
+                "is_counted_by_hand": false,
+                "currency": "KWD",
+                "over_days": 10,
+                "is_better": "up",
+                "baseline": {
+                    "value": "0.000",
+                    "days": [
+                        "2026-06-26",
+                        "2026-07-05"
+                    ],
+                    "why_none": null
+                },
+                "checkpoints": [
+                    {
+                        "on": "2026-08-20",
+                        "low": "90",
+                        "high": "120",
+                        "expected": "100",
+                        "reading": {
+                            "id": 2,
+                            "state": {
+                                "value": "not_known",
+                                "label": {
+                                    "key": "strategy_chances.readings.not_known",
+                                    "text": "Not known yet",
+                                    "text_ar": "غير معروف بعد"
+                                }
+                            },
+                            "value": null,
+                            "currency": null,
+                            "why_none": {
+                                "key": "strategy_chances.not_read.not_yet",
+                                "text": "The books of these days were not read to the end yet. It is asked again.",
+                                "text_ar": "لم تُقرأ دفاتر هذه الأيام إلى آخرها بعد، ويُسأل عنها من جديد."
+                            },
+                            "variance": null,
+                            "days": [
+                                "2026-08-11",
+                                "2026-08-20"
+                            ],
+                            "note": null,
+                            "by": null,
+                            "read_at": "2026-09-04T05:00:00+00:00"
+                        }
+                    }
+                ]
+            }
+        ],
+        "reviews": [
+            {
+                "id": 1,
+                "round": 1,
+                "kind": {
+                    "value": "progress",
+                    "label": {
+                        "key": "strategy_chances.reviews.progress",
+                        "text": "On the way",
+                        "text_ar": "أثناء التنفيذ"
+                    }
+                },
+                "on": "2026-09-04",
+                "stood": [
+                    {
+                        "on": "2026-08-20",
+                        "state": {
+                            "value": "not_known",
+                            "label": {
+                                "key": "strategy_chances.readings.not_known",
+                                "text": "Not known yet",
+                                "text_ar": "غير معروف بعد"
+                            }
+                        },
+                        "actual": null,
+                        "measure": "orders",
+                        "expected": "100"
+                    },
+                    {
+                        "on": "2026-08-31",
+                        "state": {
+                            "value": "worse",
+                            "label": {
+                                "key": "strategy_chances.readings.worse",
+                                "text": "Worse than agreed",
+                                "text_ar": "أسوأ مما اتُّفق"
+                            }
+                        },
+                        "actual": "300",
+                        "measure": "visitors",
+                        "expected": "500"
+                    }
+                ],
+                "reasons": [
+                    "Too few people pass by.",
+                    "The sign was put up late."
+                ],
+                "chosen": {
+                    "value": "repair",
+                    "label": {
+                        "key": "strategy_chances.ways.repair",
+                        "text": "Put one thing right",
+                        "text_ar": "إصلاح أمر واحد"
+                    }
+                },
+                "outcome": null,
+                "lesson": null,
+                "language": "en",
+                "next_review_on": "2026-10-01",
+                "by": "Mariam Al-Sabah"
+            }
+        ],
+        "ways": [
+            {
+                "value": "continue",
+                "label": {
+                    "key": "strategy_chances.ways.continue",
+                    "text": "Go on as it is",
+                    "text_ar": "المضي كما هو"
+                }
+            },
+            {
+                "value": "repair",
+                "label": {
+                    "key": "strategy_chances.ways.repair",
+                    "text": "Put one thing right",
+                    "text_ar": "إصلاح أمر واحد"
+                }
+            },
+            {
+                "value": "change_the_plan",
+                "label": {
+                    "key": "strategy_chances.ways.change_the_plan",
+                    "text": "Write a new version of the paper",
+                    "text_ar": "كتابة نسخة جديدة من الدراسة"
+                }
+            },
+            {
+                "value": "stop",
+                "label": {
+                    "key": "strategy_chances.ways.stop",
+                    "text": "Stop",
+                    "text_ar": "التوقف"
+                }
+            },
+            {
+                "value": "do_more",
+                "label": {
+                    "key": "strategy_chances.ways.do_more",
+                    "text": "Do more of it",
+                    "text_ar": "التوسع فيها"
+                }
+            }
+        ]
+    }
+}

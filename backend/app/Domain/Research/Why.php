@@ -49,6 +49,12 @@ final class Why
 
     public const KIND_NOT_READ = 'kind_of_file_not_read';
 
+    /** A paper whose pages are pictures of a text. A person has to read it. */
+    public const PICTURES_OF_TEXT = 'paper_holds_pictures_of_text';
+
+    /** A paper the parser could not open or read. */
+    public const PAPER_NOT_READ = 'paper_could_not_be_read';
+
     public const NOT_WHAT_IT_SAYS = 'not_the_kind_it_says';
 
     public const LED_ELSEWHERE = 'page_led_to_another_site';

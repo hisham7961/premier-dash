@@ -23,6 +23,7 @@ final readonly class Errand
         public string $runKey,
         public ?int $watchlistId,
         public ?int $askedBy,
+        public ?int $paidBy = null,
     ) {
         if (! in_array($module, ResearchModule::ALL, true)) {
             throw new InvalidArgumentException("'{$module}' is no kind of work that research is done for.");
@@ -37,9 +38,9 @@ final readonly class Errand
      * @param  LegalEntity  $company  already found by whoever begins this, inside their own scope
      * @param  string  $runKey  lasting: the same when the run is carried on tomorrow, also across the end of a month
      */
-    public static function for(LegalEntity $company, string $module, string $runKey, ?int $watchlistId = null, ?User $askedBy = null): self
+    public static function for(LegalEntity $company, string $module, string $runKey, ?int $watchlistId = null, ?User $askedBy = null, ?User $paidBy = null): self
     {
-        return new self((int) $company->id, $module, $runKey, $watchlistId, $askedBy === null ? null : (int) $askedBy->id);
+        return new self((int) $company->id, $module, $runKey, $watchlistId, $askedBy?->id, $paidBy?->id);
     }
 
     /** The errand a row of the ledger was written for. */

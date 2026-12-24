@@ -1,0 +1,69 @@
+<script setup>
+/*
+ * Markets by how they stand to each other, and why: one is open beneath the list with the parts of its
+ * score, what would have to turn out true, and what the compliance center holds. A market whose score
+ * cannot be worked out stays in the list with the reason and has no place in the order.
+ */
+import { computed, ref } from 'vue';
+import DataTable from '../../DataTable.vue';
+import LawCard from '../LawCard.vue';
+import OpenableName from '../../OpenableName.vue';
+import SaidLines from '../SaidLines.vue';
+import ScoreCard from '../ScoreCard.vue';
+import StatusChip from '../../StatusChip.vue';
+import UiButton from '../../UiButton.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+import { labelOf } from '../../../lib/strategy/markets.js';
+import { pointsOf, shareOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** `[{ market, score, law, has_to_hold }]`, those with a place first. */
+    markets: { type: Array, required: true },
+    day: { type: String, default: null },
+});
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.markets.ranking.${key}`, values);
+const LAW = { clear: 'positive', blocked: 'danger', partly_known: 'warning' };
+
+const chosen = ref(null);
+const open = computed(() => props.markets.find(({ market }) => market.id === chosen.value) ?? props.markets[0] ?? null);
+const nameOf = (market) => inLocale(market, 'name', locale.value);
+const columns = computed(() => [
+    { key: 'name', label: word('market'), primary: true, prose: true },
+    { key: 'score', label: word('score'), numeric: true }, { key: 'known', label: word('known'), numeric: true }, { key: 'law', label: word('law') }, { key: 'why', label: word('why') },
+]);
+const rows = computed(() => props.markets.map((one) => ({ id: one.market.id, one, name: nameOf(one.market), relation: labelOf(one.market.relation, locale.value), score: pointsOf(one.score.value, locale.value), known: shareOf(one.score.coverage, locale.value) })));
+const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
+</script>
+
+<template>
+  <div class="ranking">
+    <DataTable :columns="columns" :rows="rows">
+      <template #cell-name="{ row }"><span class="name"><OpenableName :to="`/strategy/markets/${row.id}`"><bdi>{{ row.name }}</bdi></OpenableName><small>{{ row.relation }}</small></span></template>
+      <template #cell-score="{ row }"><bdi v-if="row.score" class="score">{{ isolateFigures(t('strategy.parts.score.of', { value: row.score })) }}</bdi><span v-else class="none">{{ word('noScore') }}</span></template>
+      <template #cell-known="{ row }"><span class="num">{{ row.known }}</span></template>
+      <template #cell-law="{ row }"><StatusChip v-if="row.one.law" :tone="LAW[row.one.law.state] ?? 'neutral'" :label="t(`strategy.parts.law.states.${row.one.law.state}`)" /><span v-else class="none">{{ word('noPlace') }}</span></template>
+      <template #cell-why="{ row }"><UiButton size="sm" variant="ghost" :aria-pressed="open?.market.id === row.id" :aria-label="word('whyOf', { market: row.name })" @click.stop="chosen = row.id">{{ word(open?.market.id === row.id ? 'isOpen' : 'show') }}</UiButton></template>
+    </DataTable>
+    <section v-if="open" class="why" :aria-label="word('whyOf', { market: nameOf(open.market) })">
+      <ScoreCard :key="open.market.id" :title="nameOf(open.market)" :score="open.score" :name-of="partName" :as-of="day" />
+      <div class="why__beside">
+        <SaidLines :said="open.has_to_hold" :title="open.has_to_hold.length > 0 ? t('strategy.markets.market.hasToHold') : null" />
+        <LawCard v-if="open.law" :standing="open.law" />
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.ranking { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.name { display: grid; justify-items: start; gap: 2px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.name small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.score { font-weight: 600; }
+.none { color: var(--text-muted); }
+.why { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.why__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; }
+@media (min-width: 960px) { .why { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+</style>

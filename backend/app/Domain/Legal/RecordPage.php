@@ -95,8 +95,12 @@ use App\Models\RelatedParty;
 use App\Models\StrategyBoardResult;
 use App\Models\StrategyDecision;
 use App\Models\StrategyDecisionVersion;
+use App\Models\StrategyCapitalOption;
 use App\Models\StrategyGuardianProposal;
 use App\Models\StrategyIncident;
+use App\Models\StrategyOpportunity;
+use App\Models\StrategyOpportunityMove;
+use App\Models\StrategyPaper;
 use App\Models\StrategyRemedy;
 use App\Models\Task;
 use App\Models\TaxTreaty;
@@ -269,9 +273,13 @@ final class RecordPage
             $record instanceof StrategyDecision => '/strategy/decisions/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyDecisionVersion => '/strategy/decisions/'.$record->decision_id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyBoardResult => '/strategy/war-room/'.$record->session_id.'?entity='.$record->legal_entity_id,
+            $record instanceof StrategyCapitalOption => '/strategy/capital-options/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyIncident => '/strategy/incidents/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyRemedy => '/strategy/incidents/'.$record->incident_id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyGuardianProposal => '/strategy/guardians/'.$record->watcher->guardian.'?entity='.$record->legal_entity_id,
+            $record instanceof StrategyOpportunity => '/strategy/pipeline/'.$record->id.'?entity='.$record->legal_entity_id,
+            $record instanceof StrategyOpportunityMove => '/strategy/pipeline/'.$record->opportunity_id.'?entity='.$record->legal_entity_id,
+            $record instanceof StrategyPaper => '/strategy/papers/'.$record->id.'?entity='.$record->legal_entity_id,
             // Work has no page of its own. It is found on the list of whoever holds it.
             $record instanceof Task => '/legal/inbox?task='.$record->id,
             // Kept at a desk, so the phone opens the filings that use them.

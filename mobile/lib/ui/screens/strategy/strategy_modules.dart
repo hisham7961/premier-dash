@@ -86,6 +86,7 @@ const sitemap = <StrategyGroup, List<String>>{
     'objectives',
     'initiatives',
     'analyses',
+    'capitalOptions',
   ],
   StrategyGroup.autopilot: ['guardians', 'incidents', 'forecasts', 'remediation'],
   StrategyGroup.executive: ['warRoom', 'decisions', 'office', 'briefings', 'accountability'],

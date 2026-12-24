@@ -1,0 +1,268 @@
+{
+    "data": [
+        {
+            "offer": {
+                "key": "offer:cream",
+                "name": "Rose cream",
+                "name_ar": "كريم الورد",
+                "kind": "product"
+            },
+            "asked_for": [
+                {
+                    "id": 32,
+                    "topic": {
+                        "value": "demand",
+                        "label": {
+                            "key": "strategy_markets.topics.demand",
+                            "text": "Demand",
+                            "text_ar": "الطلب"
+                        }
+                    },
+                    "measure": null,
+                    "offer_key": null,
+                    "definition": null,
+                    "text": "Asked for at three stands of the autumn fair.",
+                    "language": null,
+                    "names": [
+                        "Rose cream",
+                        "Beard oil"
+                    ],
+                    "value": null,
+                    "value_to": null,
+                    "unit": null,
+                    "currency": null,
+                    "basis": {
+                        "value": "observed",
+                        "label": {
+                            "key": "strategy_markets.bases.observed",
+                            "text": "Seen in public",
+                            "text_ar": "ملاحظ علناً"
+                        }
+                    },
+                    "nature": {
+                        "value": "statement",
+                        "label": {
+                            "key": "strategy_markets.natures.statement",
+                            "text": "Statement",
+                            "text_ar": "تصريح"
+                        }
+                    },
+                    "about_from": null,
+                    "about_to": null,
+                    "published_on": null,
+                    "seen_on": "2026-12-10",
+                    "source_name": "Autumn fair",
+                    "is_official": false,
+                    "address": null,
+                    "entered_by": "Dana Example",
+                    "instead_of": null
+                }
+            ],
+            "problems": [
+                {
+                    "id": 34,
+                    "topic": {
+                        "value": "problems",
+                        "label": {
+                            "key": "strategy_markets.topics.problems",
+                            "text": "Problems of buyers",
+                            "text_ar": "مشكلات المشترين"
+                        }
+                    },
+                    "measure": null,
+                    "offer_key": null,
+                    "definition": null,
+                    "text": "Buyers write that it is sold out for weeks.",
+                    "language": null,
+                    "names": [
+                        "Rose cream 50 ml"
+                    ],
+                    "value": null,
+                    "value_to": null,
+                    "unit": null,
+                    "currency": null,
+                    "basis": {
+                        "value": "observed",
+                        "label": {
+                            "key": "strategy_markets.bases.observed",
+                            "text": "Seen in public",
+                            "text_ar": "ملاحظ علناً"
+                        }
+                    },
+                    "nature": {
+                        "value": "statement",
+                        "label": {
+                            "key": "strategy_markets.natures.statement",
+                            "text": "Statement",
+                            "text_ar": "تصريح"
+                        }
+                    },
+                    "about_from": null,
+                    "about_to": null,
+                    "published_on": null,
+                    "seen_on": "2026-12-10",
+                    "source_name": "Public reviews",
+                    "is_official": false,
+                    "address": null,
+                    "entered_by": "Dana Example",
+                    "instead_of": null
+                }
+            ],
+            "prices": {
+                "low": "4.5",
+                "middle": "5.2",
+                "high": "8.9",
+                "currency": "OMR",
+                "seen": 3,
+                "not_added": 0,
+                "oldest_on": "2026-12-10"
+            },
+            "ours": {
+                "amount": "6",
+                "currency": "KWD",
+                "on": "2026-12-01",
+                "country": "KW",
+                "there": null,
+                "stands": null
+            },
+            "channels": {
+                "theirs": [
+                    "Beauty shops",
+                    "Pharmacies"
+                ],
+                "both": [
+                    "Beauty shops"
+                ],
+                "not_ours": [
+                    "Pharmacies"
+                ],
+                "ours": [
+                    "Beauty shops"
+                ]
+            },
+            "open": []
+        },
+        {
+            "offer": {
+                "key": "offer:soap",
+                "name": "Olive soap",
+                "name_ar": "صابون الزيتون",
+                "kind": "product"
+            },
+            "asked_for": [],
+            "problems": [],
+            "prices": null,
+            "ours": null,
+            "channels": {
+                "theirs": [
+                    "Beauty shops",
+                    "Pharmacies"
+                ],
+                "both": [
+                    "Beauty shops"
+                ],
+                "not_ours": [
+                    "Pharmacies"
+                ],
+                "ours": [
+                    "Beauty shops"
+                ]
+            },
+            "open": [
+                {
+                    "key": "strategy_markets.open.nobody_asks_yet",
+                    "text": "Nobody wrote down that it is asked for there.",
+                    "text_ar": "لم يسجل أحد أنه مطلوب هناك."
+                },
+                {
+                    "key": "strategy_markets.open.no_price_seen",
+                    "text": "No price was seen there in the last year.",
+                    "text_ar": "لم يُرصد أي سعر هناك خلال السنة الأخيرة."
+                },
+                {
+                    "key": "strategy_markets.open.no_price_of_ours",
+                    "text": "The profile names no price of ours for it.",
+                    "text_ar": "لا يذكر ملف الشركة سعراً لنا له."
+                }
+            ]
+        },
+        {
+            "offer": {
+                "key": "offer:box",
+                "name": "Monthly care box",
+                "name_ar": "صندوق العناية الشهري",
+                "kind": "subscription"
+            },
+            "asked_for": [],
+            "problems": [],
+            "prices": null,
+            "ours": null,
+            "channels": {
+                "theirs": [
+                    "Beauty shops",
+                    "Pharmacies"
+                ],
+                "both": [
+                    "Beauty shops"
+                ],
+                "not_ours": [
+                    "Pharmacies"
+                ],
+                "ours": [
+                    "Beauty shops"
+                ]
+            },
+            "open": [
+                {
+                    "key": "strategy_markets.open.nobody_asks_yet",
+                    "text": "Nobody wrote down that it is asked for there.",
+                    "text_ar": "لم يسجل أحد أنه مطلوب هناك."
+                },
+                {
+                    "key": "strategy_markets.open.no_price_seen",
+                    "text": "No price was seen there in the last year.",
+                    "text_ar": "لم يُرصد أي سعر هناك خلال السنة الأخيرة."
+                },
+                {
+                    "key": "strategy_markets.open.no_price_of_ours",
+                    "text": "The profile names no price of ours for it.",
+                    "text_ar": "لا يذكر ملف الشركة سعراً لنا له."
+                }
+            ]
+        }
+    ],
+    "meta": {
+        "readiness": {
+            "purpose": "market",
+            "state": "exploratory",
+            "gaps": [
+                {
+                    "section": "goals",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Goals”.",
+                        "text_ar": "لم يُكتب شيء بعد في «الأهداف»."
+                    }
+                }
+            ]
+        },
+        "capacity": [
+            {
+                "key": "limit:capacity",
+                "value": {
+                    "kind": "capacity",
+                    "text": "Two hundred jars a week"
+                },
+                "standing": "owner_stated",
+                "evidence_ids": [],
+                "language": null,
+                "market": null,
+                "on": null,
+                "is_public": false
+            }
+        ],
+        "capacity_is_open": null
+    }
+}

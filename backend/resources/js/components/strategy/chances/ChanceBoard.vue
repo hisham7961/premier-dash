@@ -1,0 +1,61 @@
+<script setup>
+/*
+ * The opportunities by the stage each is at. A stage with nothing in it takes no column: it is named beneath,
+ * so that an empty place is not read as something that failed to load.
+ */
+import { computed } from 'vue';
+import CenterRegion from '../CenterRegion.vue';
+import ChanceCard from './ChanceCard.vue';
+import ChanceFilters from './ChanceFilters.vue';
+import ChanceLook from './ChanceLook.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import UiButton from '../../UiButton.vue';
+import { formatList, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { labelOf } from '../../../lib/strategy/chances.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyList } from '../../../composables/useStrategyList.js';
+import { useStrategyView } from '../../../composables/useStrategyView.js';
+
+defineProps({ mayWrite: { type: Boolean, default: false } });
+const { t, locale } = useI18n();
+const { isNarrowed: isOneCountry } = useStrategyView();
+const word = (key, values) => t(`strategy.chances.pipeline.${key}`, values);
+const count = (value) => formatNumber(value, { locale: locale.value });
+
+const list = useStrategyList((ask, params) => ask('/opportunities/board', params), ['type', 'whose', 'words']);
+const stages = computed(() => list.rows.value);
+const filled = computed(() => stages.value.filter(({ total }) => total > 0));
+const vacant = computed(() => formatList(stages.value.filter(({ total }) => total === 0).map(({ stage }) => labelOf(stage, locale.value)), locale.value));
+const isNarrowed = computed(() => list.isNarrowed.value || isOneCountry.value);
+</script>
+
+<template>
+  <ChanceLook v-if="list.meta.value" :look="list.meta.value.look" :may-ask="mayWrite" @asked="list.resource.load()" />
+  <CenterRegion :title="word('board')" :subtitle="word('boardNote')" :resource="list.resource" :withheld="(answer) => answer.meta.withheld">
+    <ChanceFilters :list="list" />
+    <div v-if="filled.length > 0" class="board" tabindex="0" role="group" :aria-label="word('board')">
+      <section v-for="{ stage, total, rows } in filled" :key="stage.value" class="column">
+        <h3>{{ labelOf(stage, locale) }} <span class="column__count">{{ isolateFigures(count(total)) }}</span></h3>
+        <ul><li v-for="one in rows" :key="one.id"><ChanceCard :one="one" /></li></ul>
+        <router-link v-if="total > rows.length" class="column__more" :to="{ query: { ...$route.query, view: 'list', stage: stage.value } }">{{ word('allOf', { n: count(total) }) }}</router-link>
+      </section>
+    </div>
+    <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></NothingYet>
+    <p v-if="filled.length > 0 && vacant" class="vacant">{{ word('vacant', { stages: vacant }) }}</p>
+  </CenterRegion>
+</template>
+
+<style scoped>
+.board { display: flex; align-items: flex-start; gap: 14px; margin-inline: -4px; padding: 4px 4px 12px; overflow-x: auto; scroll-snap-type: x proximity; }
+.column { flex: 1 0 17rem; max-width: 24rem; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-sunken); scroll-snap-align: start; }
+.column h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.column__count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.column ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.column__more { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.vacant { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+@media (max-width: 720px) {
+    .board { flex-direction: column; align-items: stretch; overflow-x: visible; }
+    .column { flex: none; max-width: none; }
+}
+</style>

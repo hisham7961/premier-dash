@@ -1,0 +1,47 @@
+{
+    "data": {
+        "rows": [
+            {
+                "id": 32,
+                "kind": "statement",
+                "role": "supports",
+                "said": {
+                    "key": "strategy_markets.evidence.observed",
+                    "text": "Demand of Oman, as somebody saw it in public.",
+                    "text_ar": "الطلب في عُمان كما لاحظه شخص علناً."
+                },
+                "source": {
+                    "text": "Dana Example",
+                    "text_ar": "Dana Example"
+                },
+                "quote": "Asked for at three stands of the autumn fair.",
+                "page": null,
+                "address": null,
+                "standing": "observed_public",
+                "confidence": {
+                    "level": "medium",
+                    "because": [
+                        {
+                            "key": "strategy_markets.confidence.observed",
+                            "text": "One person saw it in public and named the source.",
+                            "text_ar": "لاحظه شخص واحد علناً وذكر المصدر."
+                        }
+                    ]
+                },
+                "value": null,
+                "unit": null,
+                "currency": null,
+                "parts": [],
+                "place": "OM",
+                "happened_from": null,
+                "happened_to": null,
+                "published_on": null,
+                "observed_at": "2026-12-10T00:00:00+00:00",
+                "fresh_until": null,
+                "limitations": [],
+                "stale": null
+            }
+        ],
+        "withheld": false
+    }
+}

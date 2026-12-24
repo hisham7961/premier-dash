@@ -87,8 +87,8 @@ final class LegalMonitoringBoundaryTest extends TestCase
 
     /** Reads the public list of sources and their texts, or the registers written in the code. None of it belongs to a company. */
     private const PUBLIC_KNOWLEDGE = [
-        'Jobs/CheckLegalSource.php', 'Jobs/FollowUncomparedText.php', 'Jobs/LookForLegalSources.php', 'Jobs/ResearchPlaceRules.php', 'Console/Commands/CheckLegalSources.php',
-        'Console/Commands/FollowUncomparedTexts.php',
+        'Jobs/CheckLegalSource.php', 'Jobs/FollowUncomparedText.php', 'Jobs/LookForLegalSources.php', 'Jobs/LookForTheLaw.php', 'Jobs/ResearchPlaceRules.php', 'Console/Commands/CheckLegalSources.php',
+        'Console/Commands/FollowUncomparedTexts.php', 'Console/Commands/LookForLaw.php',
         'Console/Commands/GenerateCapabilityDoc.php', 'Console/Commands/GenerateCoverageDoc.php',
     ];
 
@@ -118,6 +118,8 @@ final class LegalMonitoringBoundaryTest extends TestCase
      * @var array<string, string> why nobody is shown an entity they were not given
      */
     private const HOLDS_ITSELF = [
+        'Domain/Legal/Discovery/CompanyLawResearch.php' => 'What one company wants looked for, and what it asked for. A page names the company its reader was let into, and a job the one that asked.',
+        'Providers/Strategy/LawIsToldToTheCenter.php' => 'Notes for the center of each company a change of the law concerns that there is one. It gives nothing back.',
         'Domain/Legal/Officer/OnBehalfOf.php' => 'Looks the person up again inside it, and does nothing where they no longer reach the entity.',
         'Domain/Legal/Officer/OfficerCycle.php' => 'One turn of the officer. A job begins it, on the leave somebody gave.',
         'Domain/Legal/Obligations/ObligationEngine.php' => 'One entity worked through, begun by a job. It writes what is owed and shows it to nobody.',

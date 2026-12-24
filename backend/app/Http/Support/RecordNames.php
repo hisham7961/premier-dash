@@ -57,6 +57,7 @@ final class RecordNames
         'finding' => ['how:id,title,title_ar'],
         'rule_drafts' => ['jurisdiction:id,name,name_ar'],
         'source_search' => ['jurisdiction:id,name,name_ar'],
+        'law_discovery' => ['jurisdiction:id,name,name_ar'],
     ];
 
     /** The names of these say who a matter is with, and their own pages ask the same for them. */

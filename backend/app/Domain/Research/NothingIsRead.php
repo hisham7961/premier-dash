@@ -20,6 +20,11 @@ final readonly class NothingIsRead implements Observations, PageReader, SiteRead
         return [];
     }
 
+    public function named(Model $from, LinkRule $rule, Allowance $allowance): array
+    {
+        return [];
+    }
+
     public function find(SearchRequest $request, Allowance $allowance): SearchAnswer
     {
         return new SearchAnswer(SearchAnswer::NO_PROVIDER, reason: 'research_is_off');

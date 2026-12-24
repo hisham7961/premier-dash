@@ -97,6 +97,14 @@ final class SiteFollower implements SiteReader
      *
      * @return list<array{to: string, on?: ?string}>
      */
+    public function named(ResearchPageVersion $from, LinkRule $rule, Allowance $allowance): array
+    {
+        $home = Address::of((string) $from->page()->value('address'));
+        $links = $home === null ? [] : [...$this->listed($from, $home, $rule, $allowance), ...self::linksOf($from, ['page', 'entry'])];
+
+        return array_values(array_filter($links, static fn (array $one): bool => $home !== null && Address::of($one['to'])?->host === $home->host));
+    }
+
     private function listed(ResearchPageVersion $from, Address $home, LinkRule $rule, Allowance $allowance): array
     {
         $lists = [

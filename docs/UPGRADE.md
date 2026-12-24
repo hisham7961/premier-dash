@@ -217,7 +217,12 @@ Figures and pages that read differently after this release, each with its reason
 - **Looking for where a law is published.** It takes a model whose provider searches the web. Whoever
   administers the assistant marks it under Administration, AI Core, with what one search costs. Until then
   the page of a place says that this is missing. Pages that are found are proposals: a person makes a
-  source of one, and its host is allowed in `LEGAL_FETCH_ALLOWED_HOSTS` before it is read.
+  source of one. Where `LEGAL_FETCH_ALLOWED_HOSTS` names hosts, only those are read. Empty, it narrows nothing.
+- **Law that is found by itself.** Once a day the sites of public bodies already known for a place are walked,
+  free of charge, and a page that speaks of its law is kept as observed. Nothing observed is law: a person takes
+  it up as a source, and the review and the approval begin there as before. Administration can switch the daily
+  walk off, set its limits and refuse a site. A search that costs money needs a company's own approved budget
+  for the law, or somebody who asks for it under a budget of the assistant.
 - **Duties of periods that are over.** Where rules are in force, each company is looked back at once, over
   24 months unless `LEGAL_LOOK_BACK_MONTHS` says another number. What the law of then asked for and nobody
   recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was

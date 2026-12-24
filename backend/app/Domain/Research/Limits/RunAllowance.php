@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Research\Limits;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Research\Allowance;
+use App\Domain\Research\NamesItsPayer;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\SearchAnswer;
 use App\Models\ResearchBudget;
+use App\Models\User;
 
 /**
  * The allowance of one run of research, on the account of one company.
@@ -17,7 +18,7 @@ use App\Models\ResearchBudget;
  * no in two ways. For a paid source it may say no while free reading goes on; for everything else, and
  * where a person said that a used up budget is the end of it, nothing more is given.
  */
-final class RunAllowance implements Allowance
+final class RunAllowance implements NamesItsPayer
 {
     /** As budgets name the search services on the web that are paid by the search. */
     public const PAID_SEARCH = 'search_service';
@@ -106,6 +107,17 @@ final class RunAllowance implements Allowance
     public function mayPay(string $provider): bool
     {
         return $this->entities->runOnly($this->errand->companyId, fn (): bool => $this->ledger->mayPay($this->errand, $provider));
+    }
+
+    /** The one who answers for the costs of this work, where it has such a person. The budget of the company binds all the same. */
+    public function payer(): ?User
+    {
+        return $this->errand->paidBy === null ? null : User::query()->find($this->errand->paidBy);
+    }
+
+    public function reaches(string $way): bool
+    {
+        return true;
     }
 
     /** The row of the ledger the last paid call stands on, for whoever settles it with what it really cost. */

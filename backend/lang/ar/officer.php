@@ -127,6 +127,8 @@ return [
         'reading_under_way' => 'نصوص ما زالت قراءتها جارية',
         'reading_left_for_the_next_run' => 'نصوص تُركت قراءتها للجولة التالية',
         'subject_looked_for_before' => 'موضوعات سبق البحث عن قانونها في الإنترنت',
+        'official_sites_being_walked' => 'موضوعات يجري البحث عنها في مواقع الجهات الرسمية',
+        'official_sites_left_for_the_next_run' => 'جولات في مواقع الجهات الرسمية تُركت للمرة التالية',
         'search_under_way' => 'عمليات بحث في الإنترنت ما زالت جارية',
         'search_left_for_the_next_run' => 'عمليات بحث في الإنترنت تُركت للجولة التالية',
         'found_pages_waiting' => 'صفحات عثر عليها البحث وتنتظر قراراً',

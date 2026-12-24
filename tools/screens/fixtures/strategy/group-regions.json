@@ -1,0 +1,236 @@
+{
+ "data": [
+  {
+   "company_id": 7,
+   "state": "told",
+   "books": [
+    {
+     "name": "Rosalie Kuwait",
+     "currency": "KWD",
+     "total": {
+      "state": "ok",
+      "value": "671240.500",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "countries_in_all": 11,
+     "rows": [
+      {
+       "keys": {
+        "country": "KW"
+       },
+       "labels": {
+        "country": "Kuwait"
+       },
+       "metrics": {
+        "invoiced_revenue": {
+         "state": "ok",
+         "value": "482110.250",
+         "currency": "KWD",
+         "decimals": 3
+        }
+       }
+      },
+      {
+       "keys": {
+        "country": "AE"
+       },
+       "labels": {
+        "country": "United Arab Emirates"
+       },
+       "metrics": {
+        "invoiced_revenue": {
+         "state": "ok",
+         "value": "96400.000",
+         "currency": "KWD",
+         "decimals": 3
+        }
+       }
+      },
+      {
+       "keys": {
+        "country": "OM"
+       },
+       "labels": {
+        "country": "Oman"
+       },
+       "metrics": {
+        "invoiced_revenue": {
+         "state": "ok",
+         "value": "51220.750",
+         "currency": "KWD",
+         "decimals": 3
+        }
+       }
+      },
+      {
+       "keys": {
+        "country": null
+       },
+       "labels": {
+        "country": null
+       },
+       "metrics": {
+        "invoiced_revenue": {
+         "state": "ok",
+         "value": "22109.500",
+         "currency": "KWD",
+         "decimals": 3
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "company_id": 11,
+   "state": "told",
+   "books": [
+    {
+     "name": "Harbour Dubai",
+     "currency": "AED",
+     "total": {
+      "state": "ok",
+      "value": "166800.00",
+      "currency": "AED",
+      "decimals": 2
+     },
+     "countries_in_all": 2,
+     "rows": [
+      {
+       "keys": {
+        "country": "AE"
+       },
+       "labels": {
+        "country": "United Arab Emirates"
+       },
+       "metrics": {
+        "invoiced_revenue": {
+         "state": "ok",
+         "value": "151300.00",
+         "currency": "AED",
+         "decimals": 2
+        }
+       }
+      },
+      {
+       "keys": {
+        "country": "OM"
+       },
+       "labels": {
+        "country": "Oman"
+       },
+       "metrics": {
+        "invoiced_revenue": {
+         "state": "ok",
+         "value": "15500.00",
+         "currency": "AED",
+         "decimals": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Harbour Riyadh",
+     "currency": "SAR",
+     "total": {
+      "state": "ok",
+      "value": "88210.00",
+      "currency": "SAR",
+      "decimals": 2
+     },
+     "countries_in_all": 1,
+     "rows": [
+      {
+       "keys": {
+        "country": "SA"
+       },
+       "labels": {
+        "country": "Saudi Arabia"
+       },
+       "metrics": {
+        "invoiced_revenue": {
+         "state": "ok",
+         "value": "88210.00",
+         "currency": "SAR",
+         "decimals": 2
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "company_id": 9,
+   "state": "not_known",
+   "said": {
+    "key": "strategy_bridges.books.none",
+    "text": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+    "text_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+   },
+   "books": []
+  },
+  {
+   "company_id": 12,
+   "state": "not_known",
+   "said": {
+    "key": "strategy_bridges.books.none",
+    "text": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+    "text_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+   },
+   "books": []
+  }
+ ],
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

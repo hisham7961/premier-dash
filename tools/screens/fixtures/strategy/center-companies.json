@@ -43,6 +43,26 @@
         "books": [
           2
         ]
+      },
+      {
+        "id": 11,
+        "name": "Harbour Distribution",
+        "name_ar": "توزيع الميناء",
+        "kind": "operating",
+        "closed": null,
+        "is_on": true,
+        "books": [
+          3
+        ]
+      },
+      {
+        "id": 12,
+        "name": "Muscat Distribution",
+        "name_ar": "توزيع مسقط",
+        "kind": "planned",
+        "closed": null,
+        "is_on": true,
+        "books": []
       }
     ]
   }

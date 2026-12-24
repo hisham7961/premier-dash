@@ -187,6 +187,16 @@ final readonly class CompanyFigures
         return (self::OF_A_PERIOD[$id][3] ?? false) || self::isAsItStands($id);
     }
 
+    /** The table a figure is made of, by the name its freshness is asked under, or null for one that is not known. */
+    public static function restsOn(string $id): ?string
+    {
+        return match (self::OF_A_PERIOD[$id][2] ?? null) {
+            WhatWasRead::INVOICES => FactSource::INVOICES,
+            WhatWasRead::LEDGER => FactSource::RESULT_LINES,
+            default => MetricRegistry::has($id) ? MetricRegistry::get($id)->source : null,
+        };
+    }
+
     /** @return list<string> every figure that can be asked for by its name */
     public static function ids(): array
     {
