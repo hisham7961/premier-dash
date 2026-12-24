@@ -47,9 +47,15 @@ final readonly class Figure implements JsonSerializable
         ], JSON_THROW_ON_ERROR));
     }
 
+    /** What sort of figure it is, one of `ValueType`, or null where no registry knows it. Without it a share is drawn as a count. */
+    public function kind(): ?string
+    {
+        return MetricRegistry::has($this->id) ? MetricRegistry::get($this->id)->valueType : null;
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
-        return ['id' => $this->id, 'metric' => $this->metric, 'days' => $this->days, 'parts' => $this->parts];
+        return ['id' => $this->id, 'kind' => $this->kind(), 'metric' => $this->metric, 'days' => $this->days, 'parts' => $this->parts];
     }
 }

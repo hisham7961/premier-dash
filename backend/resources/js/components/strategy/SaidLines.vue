@@ -1,0 +1,36 @@
+<script setup>
+/* Sentences of the center under one another, each once. Where there are none, nothing is drawn. */
+import { computed } from 'vue';
+import { isolateFigures } from '../figureText.js';
+import { sentencesOf } from '../../lib/strategy/words.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    /** One sentence or a list: `{ key, text, text_ar }`, `{ said }` or plain text. */
+    said: { type: [Object, Array, String], default: null },
+    title: { type: String, default: null },
+    /** neutral | danger, for what stands in the way. The words say it as well. */
+    tone: { type: String, default: 'neutral' },
+});
+
+const { locale } = useI18n();
+const lines = computed(() => sentencesOf(props.said ?? [], locale.value));
+</script>
+
+<template>
+  <div v-if="lines.length > 0" class="said" :class="`said--${tone}`">
+    <p v-if="title" class="said__title">{{ title }}</p>
+    <p v-if="lines.length === 1" class="said__line">{{ isolateFigures(lines[0]) }}</p>
+    <ul v-else>
+      <li v-for="line in lines" :key="line" class="said__line">{{ isolateFigures(line) }}</li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+.said { max-width: 70ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.said__title { margin: 0 0 2px; font-weight: 600; color: var(--text); }
+.said__line { margin: 0; overflow-wrap: anywhere; }
+.said ul { margin: 0; padding-inline-start: 18px; }
+.said--danger { padding-inline-start: 12px; border-inline-start: 3px solid var(--danger); color: var(--text); }
+</style>
