@@ -13,7 +13,7 @@ return [
             'group' => ['figures' => 'أرقام المجموعة'],
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
-        'strategy' => ['sources' => ['sites' => 'المواقع التي قُرئت']],
+        'strategy' => ['knowledge' => ['imports' => 'جداول الشركة وأوراقها'], 'sources' => ['sites' => 'المواقع التي قُرئت']],
         'legal' => [
             'thresholds' => ['forecast' => 'توقّع موعد بلوغ الحدّ'],
             'tax' => ['consistency' => 'مطابقة ما احتُسب مع هذه الإعدادات'],

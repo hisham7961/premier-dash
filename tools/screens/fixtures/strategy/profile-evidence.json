@@ -1,0 +1,33 @@
+{
+ "data": {
+  "rows": [
+   {
+    "id": 12,
+    "kind": "statement",
+    "role": "supports",
+    "said": null,
+    "source": {
+     "text": "Rana Haddad",
+     "text_ar": "Rana Haddad"
+    },
+    "quote": "KW, present, Kuwait, الكويت",
+    "page": null,
+    "address": null,
+    "standing": "owner_stated",
+    "confidence": null,
+    "value": null,
+    "unit": null,
+    "currency": null,
+    "place": null,
+    "happened_from": null,
+    "happened_to": null,
+    "published_on": null,
+    "observed_at": "2026-12-20T09:00:00+00:00",
+    "fresh_until": null,
+    "limitations": [],
+    "stale": null
+   }
+  ],
+  "withheld": false
+ }
+}

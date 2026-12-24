@@ -15,7 +15,9 @@ const props = defineProps({
 defineEmits(['close']);
 
 const { t } = useI18n();
-const evidence = useStrategyResource((ask) => ask(props.path), { ready: () => props.path !== null, also: () => props.path });
+/** An address may bring its own question: `/profile/evidence?section=markets&key=…`. */
+const asked = () => { const [at, own] = props.path.split('?'); return [at, Object.fromEntries(new URLSearchParams(own))]; };
+const evidence = useStrategyResource((ask) => ask(...asked()), { ready: () => props.path !== null, also: () => props.path });
 </script>
 
 <template>

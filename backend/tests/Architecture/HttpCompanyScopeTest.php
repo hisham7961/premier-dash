@@ -187,6 +187,9 @@ final class HttpCompanyScopeTest extends TestCase
             // Whether words that are to leave name a customer or supplier in any book of the one company. A yes stops
             // the question, and the refusal says neither which name it was nor in which book it stands.
             'Domain/Strategy/Discovery/QuerySanitiser.php',
+            // What a product is called, its numbers and its unit, for the numbers a question was answered with
+            // and in the books it was asked of. No figure is in it.
+            'Domain/Business/ProductCards.php',
             // Hands back findings; `ClosingReadiness::readFor()` withholds them.
             'Domain/Intelligence/Audit/BooksAudit.php',
             // Stores what a close was signed on. A package is written only for a reader who may

@@ -1,0 +1,122 @@
+{
+ "data": {
+  "id": 1,
+  "kind": "offers",
+  "file_name": "products of spring.csv",
+  "state": "read",
+  "counts": {
+   "new": 0,
+   "known": 1,
+   "differs": 1,
+   "problem": 1
+  },
+  "brought_by": {
+   "id": 4,
+   "name": "Rana Haddad"
+  },
+  "brought_at": "2026-12-20T09:00:00+00:00",
+  "taken_by": null,
+  "taken_at": null,
+  "headings": [
+   "Product",
+   "Brand",
+   "SKU",
+   "Barcode",
+   "Price",
+   "Currency",
+   "Colour"
+  ],
+  "mapping": {
+   "sku": 2,
+   "gtin": 3,
+   "name": 0,
+   "brand": 1,
+   "price": 4,
+   "currency": 5
+  },
+  "may_say": [
+   "name",
+   "name_ar",
+   "kind",
+   "brand",
+   "family",
+   "category",
+   "sku",
+   "gtin",
+   "unit",
+   "pack",
+   "price",
+   "currency",
+   "country",
+   "address"
+  ],
+  "missing": [],
+  "rows": [
+   {
+    "line": 2,
+    "said": {
+     "sku": "HC-1",
+     "gtin": "4006381333931",
+     "name": "Hand cream",
+     "brand": "Dune Rose",
+     "price": "4.5",
+     "currency": "KWD"
+    },
+    "state": "differs",
+    "problems": [
+     "number_is_of_another"
+    ],
+    "known_id": 4,
+    "details": [
+     {
+      "code": "number_is_of_another",
+      "en": "The same code or barcode is on record for something with another name.",
+      "ar": "الرمز أو الباركود نفسه مسجل لشيء باسم آخر."
+     }
+    ]
+   },
+   {
+    "line": 3,
+    "said": {
+     "sku": "SO-1",
+     "name": "Soap",
+     "brand": "Dune Rose",
+     "price": "2",
+     "currency": "KWD"
+    },
+    "state": "known",
+    "problems": [],
+    "known_id": 3,
+    "details": []
+   },
+   {
+    "line": 4,
+    "said": {
+     "sku": "X-1",
+     "brand": "Dune Rose",
+     "price": "1",
+     "currency": "KWD"
+    },
+    "state": "problem",
+    "problems": [
+     "name_missing"
+    ],
+    "known_id": null,
+    "details": [
+     {
+      "code": "name_missing",
+      "en": "A name is missing.",
+      "ar": "الاسم ناقص."
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "total": 3,
+   "page": 1,
+   "pages": 1,
+   "last_page": 1,
+   "per_page": 50
+  }
+ }
+}
