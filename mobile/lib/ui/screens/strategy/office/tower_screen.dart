@@ -376,7 +376,7 @@ class _TowersState extends State<_Towers> with Acts {
     ].join('\n');
   }
 
-  static Widget _answer(BuildContext context, Json? card) {
+  Widget _answer(BuildContext context, Json? card) {
     if (card == null) {
       return ProseText(say(context, 'group.noCard'), style: Theme.of(context).textTheme.bodySmall);
     }
@@ -393,7 +393,11 @@ class _TowersState extends State<_Towers> with Acts {
             count > 0 ||
             card['count'] != null && card['state'] != 'unknown')
           FactValue({'figure': card['figure'], 'count': card['count']}),
-        SaidLines(card['said'], isQuiet: true),
+        if (centerTap(context, card['link'] as String?, auth: widget.auth, filters: widget.filters)
+            case final open?)
+          LinkLine(sentence(context, card['said']) ?? sentence(context, card['title']) ?? '', open)
+        else
+          SaidLines(card['said'], isQuiet: true),
       ],
     );
   }

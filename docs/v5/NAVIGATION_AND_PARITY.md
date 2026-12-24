@@ -138,9 +138,9 @@ and `reader_pages_test.dart` the addresses with the table of the server.
 | Fields of points and grids | Drawn, with a table | Drawn, with the list under them |
 | Settings | Switches, reasons, permissions in words | The same |
 | Several companies side by side | A table with a column for each company | A card for each company, or a line for each fact with every company beneath it. What is known of none of them stands folded, each with its reason |
-| The control tower of several companies | A table with a column for each company, all four questions under one another | A card for each company, one question at a time, with what presses at any of them first. The same lines stand on every card |
+| The control tower of several companies | A table with a column for each company, all four questions under one another | A card for each company, one question at a time, with what presses at any of them first. The same lines stand on every card, and what is said leads to its page as it does there |
 | The control tower on a dashboard | What presses at each company | The same, with the button into the center under it |
-| Asking on about a brief | A conversation inside the page of the meeting | The assistant's own page, opened from the meeting, about that company and the days of the brief. It is the same conversation |
+| Asking on about a brief | A conversation inside the page of the meeting | The assistant's own page, opened from the meeting, about that company and the days of the brief. It is the same conversation, and what stands in it can be read while the assistant is not ready |
 | The law that is looked for by itself | Parts of the page of official sources, chosen above it | Pages of their own, opened from the page of official sources; what one company wants opens from its legal officer as well |
 
 ### What stays on the web

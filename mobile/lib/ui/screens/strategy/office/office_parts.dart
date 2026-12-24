@@ -188,10 +188,11 @@ class _PointActsState extends State<_PointActs> with Acts {
   }
 }
 
-/// What a point rests on, out of what the whole brief brings along. Null where it names nothing.
+/// What a point rests on, out of what the whole brief brings along. Null where it names nothing, and
+/// where the answer brings none along: that is not told as withheld.
 Json? evidenceOf(Object? evidence, Json fact) {
   final named = listOf(fact['evidence_ids']);
-  if (named.isEmpty) return null;
+  if (named.isEmpty || evidence == null) return null;
   final rows = [
     for (final row in rowsOf(mapOf(evidence)['rows']))
       if (named.contains(row['id'])) row,

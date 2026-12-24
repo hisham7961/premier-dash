@@ -797,9 +797,9 @@ class WidgetCard extends StatelessWidget {
           children: [
             // What wants somebody there comes first, because the name alone would not say it.
             if (built.source == 'legal.control-tower')
-              LegalBrief(companies: built.companies, auth: auth, filters: filters)
+              LegalBrief(companies: built.companies, auth: auth, filters: filters, beside: built)
             else if (built.source == 'strategy.control-tower')
-              TowerInShort(companies: built.companies, auth: auth, filters: filters)
+              TowerInShort(companies: built.companies, auth: auth, filters: filters, beside: built)
             else
               Text(
                 spec?.about(arabic) ?? '',

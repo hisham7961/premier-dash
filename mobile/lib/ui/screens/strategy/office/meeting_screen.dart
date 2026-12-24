@@ -316,6 +316,15 @@ class _TalkState extends State<_Talk> {
   /// Whether the assistant can answer at all. Nothing is closed on a guess.
   bool _isReady = true;
 
+  /// The conversation the meeting took last, by the meeting. An answer can come after the reader went back and
+  /// the meeting was read again, and the next question still goes on in it.
+  (int, int)? _taken;
+
+  int? get _conversation => switch (_taken) {
+    (final meeting, final taken) when meeting == widget.id => taken,
+    _ => shareOf(widget.meeting['conversation_id'])?.toInt(),
+  };
+
   Json get _asks => mapOf(widget.meeting['asks']);
   bool get _mayAsk => _asks['may_ask'] == true;
 
@@ -336,6 +345,7 @@ class _TalkState extends State<_Talk> {
 
   Future<void> _open(BuildContext page) async {
     final desk = widget.desk;
+    final meeting = widget.id;
     final brief = mapOf(widget.meeting['brief']);
     final messenger = ScaffoldMessenger.of(page);
     final notKept = say(page, 'talk.notKept');
@@ -345,7 +355,7 @@ class _TalkState extends State<_Talk> {
       ConversationScreen(
         auth: desk.auth,
         filters: desk.filters,
-        conversation: shareOf(widget.meeting['conversation_id'])?.toInt(),
+        conversation: _conversation,
         microphone: widget.microphone,
         about: ConversationAbout(
           context: {
@@ -359,7 +369,8 @@ class _TalkState extends State<_Talk> {
           mayListen: mapOf(widget.meeting['voice'])['may_speak'] == true,
           keep: (conversation) async {
             try {
-              await desk.repository.keepConversation(widget.id, conversation);
+              await desk.repository.keepConversation(meeting, conversation);
+              if (mounted) setState(() => _taken = (meeting, conversation));
 
               return true;
             } on ApiException {
@@ -392,8 +403,15 @@ class _TalkState extends State<_Talk> {
             ProseText(t('note'), style: small),
             if (_isReady)
               FilledButton(onPressed: () => _open(context), child: Text(t('placeholder')))
-            else
+            else ...[
               NoteBox(tone: Urgency.warning, lines: [t('notReady')]),
+              // What was asked and answered before can be read all the same.
+              if (_conversation != null)
+                OutlinedButton(
+                  onPressed: () => _open(context),
+                  child: Text(Strings.of(context)('ask.openFull')),
+                ),
+            ],
             if (voice['hears'] != true)
               ProseText(t('noVoice'), style: small)
             else if (voice['may_speak'] != true)

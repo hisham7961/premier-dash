@@ -331,10 +331,15 @@ class AsyncSection<T> extends StatefulWidget {
     this.initial,
     this.rows = 3,
     this.panel = false,
+    this.beside,
   });
 
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T value) builder;
+
+  /// The answer it stands beside, where the page is one that is asked for as a whole. When another one is
+  /// here this asks again as well, and what it said stays on the screen meanwhile.
+  final Object? beside;
 
   /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
   /// while it loads, and a failure says which part is missing.
@@ -367,6 +372,12 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     } else {
       refresh();
     }
+  }
+
+  @override
+  void didUpdateWidget(AsyncSection<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.beside, widget.beside)) refresh();
   }
 
   @override

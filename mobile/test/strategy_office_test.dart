@@ -8,6 +8,7 @@ import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show LinkLine;
 import 'package:premier_dashboard/ui/screens/strategy/office/tower_in_short.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
@@ -263,6 +264,29 @@ void main() {
 
       await screen.tap('What could happen?');
       expect(screen.lines, contains('Incidents'));
+    },
+  );
+
+  testWidgets(
+    'a card of one of several companies leads to its page, where the reader may open it',
+    (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.tower',
+        group: [7, 9],
+        size: const Size(1400, 6000),
+        answers: {'/strategy/companies/7/guard/incidents': 403, '/strategy/companies/9/guard/incidents': 403},
+      );
+      Finder pressed(String words) => find.ancestor(
+        of: find.text(words, findRichText: true),
+        matching: find.byWidgetPredicate((one) => one is LinkLine),
+      );
+      await screen.tap('What happens outside it?');
+      expect(pressed('Our shop answers slowly on phones.'), findsNothing);
+      await screen.tap('What could happen?');
+      expect(pressed('The gravest: critical.'), findsNWidgets(2));
+      await screen.tap('The gravest: critical.');
+      expect(screen.asked.last.path, startsWith('/strategy/companies/9/'));
     },
   );
 
@@ -690,6 +714,44 @@ void main() {
 
   // ─── The meeting ───
 
+  testWidgets('a point of the meeting opens what it rests on, and tells what is not open as that', (
+    tester,
+  ) async {
+    const notOpen = 'Part of what it rests on is not open to you.';
+    final screen = await _open(tester, 'strategy.office');
+    expect(screen.says('Gift boxes now 14.900 KWD'), isFalse);
+    await tester.tap(find.text('What it rests on').first);
+    await screen.settle();
+    expect(screen.says('Gift boxes now 14.900 KWD'), isTrue);
+    expect(screen.says(notOpen), isFalse);
+
+    final part = await _open(
+      tester,
+      'strategy.office',
+      answers: {
+        '$_at/meetings/3': _answer('office-meetings-one', (one) {
+          final evidence = mapOf(mapOf(one['brief'])['evidence']);
+          evidence['rows'] = rowsOf(evidence['rows']).where((row) => row['id'] == 1).toList();
+        }),
+      },
+    );
+    await tester.tap(find.text('What it rests on').first);
+    await part.settle();
+    expect(part.says(notOpen), isTrue);
+
+    final without = await _open(
+      tester,
+      'strategy.office',
+      answers: {
+        '$_at/meetings/3': _answer(
+          'office-meetings-one',
+          (one) => mapOf(one['brief']).remove('evidence'),
+        ),
+      },
+    );
+    expect(without.lines, isNot(contains('What it rests on')));
+  });
+
   testWidgets('a meeting that is not the reader’s says so and leads to their own', (tester) async {
     final screen = await _open(
       tester,
@@ -873,15 +935,51 @@ void main() {
     expect(_sent(screen).single.body, {'export_id': 71});
   });
 
-  testWidgets('an answer keeps its conversation after the reader has gone back to the meeting', (
-    tester,
-  ) async {
-    final late = Completer<Object>();
+  testWidgets('what was asked before is read while the assistant is not ready', (tester) async {
     final screen = await _open(
       tester,
       'strategy.office',
       answers: {
-        'POST /ai/conversations/ask': (Asked _) => late.future,
+        '$_at/meetings/3': _answer('office-meetings-one', (one) => one['conversation_id'] = 30),
+        '/ai/status': {
+          'data': {
+            'ready': false,
+            'blockers': ['no_model'],
+          },
+        },
+        '/ai/conversations/30': {
+          'data': {
+            'id': 30,
+            'title': 'Prices',
+            'messages': [mapOf(_spoken(30, 'Because of the shop.')['data'])['message']],
+          },
+        },
+      },
+    );
+    expect(screen.says('The assistant is not set up yet'), isTrue);
+    expect(screen.lines, isNot(contains('Ask about this brief')));
+    await screen.tap('Open the full conversation');
+    expect(screen.says('Because of the shop.'), isTrue);
+  });
+
+  testWidgets('an answer keeps its conversation after the reader has gone back to the meeting', (
+    tester,
+  ) async {
+    final late = Completer<Object>();
+    var asked = 0;
+    final screen = await _open(
+      tester,
+      'strategy.office',
+      answers: {
+        '/ai/conversations/31': {
+          'data': {
+            'id': 31,
+            'title': 'Prices',
+            'messages': [mapOf(_spoken(31, 'Because of the shop.')['data'])['message']],
+          },
+        },
+        'POST /ai/conversations/ask': (Asked _) =>
+            ++asked == 1 ? late.future : _spoken(31, 'Because of the rent.'),
         'PUT $_at/meetings/3/conversation': {'data': <String, dynamic>{}},
       },
     );
@@ -894,6 +992,13 @@ void main() {
 
     expect(_sent(screen).last.path, '$_at/meetings/3/conversation');
     expect(screen.lines, contains('Why did performance change?'));
+
+    // The next question goes on in it.
+    await screen.tap('Ask about this brief');
+    expect(screen.says('Because of the shop.'), isTrue);
+    await screen.tap('What are the risks?');
+    expect(mapOf(_sent(screen).last.body)['conversation_id'], 31);
+    expect(_sent(screen).where((one) => one.method == 'PUT'), hasLength(1));
   });
 
   // ─── On a dashboard ───
@@ -976,46 +1081,68 @@ void main() {
     expect(none.lines, hasLength(2));
   });
 
-  testWidgets('a dashboard draws that panel, and its button leads into the center', (tester) async {
-    Json recorded(String name) =>
-        jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync()) as Json;
-    final render = recorded('dashboard-render');
-    mapOf(render['data'])['widgets'] = [
-      {
-        'id': 'w1',
-        'kind': 'strategy_tower',
-        'title': 'What presses',
-        'title_ar': null,
-        'width': 2,
-        'height': 1,
-        'state': 'panel',
-        'source': 'strategy.control-tower',
-        'companies': [7, 9],
-        'range': {'start': '2026-09-20', 'end': '2026-12-18'},
-      },
-    ];
-    final screen = await openStrategy(
-      tester,
-      page: (auth, filters) => DashboardsScreen(auth: auth, filters: filters),
-      companies: centerAnswer('center-companies'),
-      pages: _pages,
-      permissions: _all,
-      answers: {
-        ..._answers(),
-        '/dashboards': recorded('dashboards'),
-        '/dashboards/catalogue': recorded('dashboard-catalogue'),
-        '/dashboards/1/render': render,
-        '/strategy/center/pressing': centerAnswer('center-pressing'),
-      },
-      otherwise: {'data': <Json>[], 'meta': <String, dynamic>{}},
-      size: const Size(390, 6000),
-    );
+  testWidgets(
+    'a dashboard draws that panel, asks it again with the rest, and leads into the center',
+    (tester) async {
+      Json recorded(String name) =>
+          jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync()) as Json;
+      final render = recorded('dashboard-render');
+      mapOf(render['data'])['widgets'] = [
+        {
+          'id': 'w1',
+          'kind': 'strategy_tower',
+          'title': 'What presses',
+          'title_ar': null,
+          'width': 2,
+          'height': 1,
+          'state': 'panel',
+          'source': 'strategy.control-tower',
+          'companies': [7, 9],
+          'range': {'start': '2026-09-20', 'end': '2026-12-18'},
+        },
+        {
+          'id': 'w2',
+          'kind': 'legal_standing',
+          'title': 'The law',
+          'title_ar': null,
+          'width': 2,
+          'height': 1,
+          'state': 'panel',
+          'source': 'legal.control-tower',
+          'companies': [7, 9],
+          'range': {'start': '2026-09-20', 'end': '2026-12-18'},
+        },
+      ];
+      final screen = await openStrategy(
+        tester,
+        page: (auth, filters) => DashboardsScreen(auth: auth, filters: filters),
+        companies: centerAnswer('center-companies'),
+        pages: _pages,
+        permissions: _all,
+        answers: {
+          ..._answers(),
+          '/dashboards': recorded('dashboards'),
+          '/dashboards/catalogue': recorded('dashboard-catalogue'),
+          '/dashboards/1/render': render,
+          '/strategy/center/pressing': centerAnswer('center-pressing'),
+        },
+        otherwise: {'data': <Json>[], 'meta': <String, dynamic>{}},
+        size: const Size(390, 6000),
+      );
 
-    expect(screen.lines, contains('The gravest: critical.'));
-    await screen.tap('Open What presses');
-    expect(screen.lines, contains('Control tower'));
-    expect(screen.lines, contains('What happens inside the company?'));
-  });
+      expect(screen.lines, contains('The gravest: critical.'));
+      int askedFor(String part) => screen.asked.where((one) => one.path.endsWith(part)).length;
+      const panels = ['/pressing', '/control-tower/brief'];
+      expect(panels.map(askedFor), [1, 1]);
+      unawaited(tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator).first).show());
+      await screen.settle();
+      expect(panels.map(askedFor), [2, 2]);
+
+      await screen.tap('Open What presses');
+      expect(screen.lines, contains('Control tower'));
+      expect(screen.lines, contains('What happens inside the company?'));
+    },
+  );
 
   testWidgets('another company closes the meeting that was in view', (tester) async {
     late FiltersController held;

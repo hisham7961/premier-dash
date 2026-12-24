@@ -55,7 +55,7 @@ class OfficeRepository {
 
   Future<Json> settings() => _data('settings');
 
-  /// Keeps what changed, and nothing else is sent.
+  /// Keeps what is named here. What is not named stays as it is.
   Future<void> set(Json changed) => _desk.put('office/settings', changed);
 
   Future<Json> sent(int page) => _desk.read('office/sent', {'page': page});

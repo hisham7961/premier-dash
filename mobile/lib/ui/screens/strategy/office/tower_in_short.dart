@@ -22,6 +22,7 @@ class TowerInShort extends StatelessWidget {
     required this.companies,
     required this.auth,
     required this.filters,
+    this.beside,
   });
 
   /// The companies the dashboard is about, as the server held them against this reader.
@@ -29,9 +30,13 @@ class TowerInShort extends StatelessWidget {
   final AuthController auth;
   final FiltersController filters;
 
+  /// The answer of the dashboard it is a part of. It is asked again when another one is here.
+  final Object? beside;
+
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
     key: ValueKey(companies.join(',')),
+    beside: beside,
     load: () => pressingAt(StrategyDesk.ofTheCenter(auth.api), companies),
     builder: _drawn,
   );
