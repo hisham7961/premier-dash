@@ -49,6 +49,17 @@ For whoever knows the figures of the release before (V4) and finds one changed. 
 | Something approved and not yet done | Has to be approved again where the person who approved it lost the company or the permission since |
 | Reports and recurring tasks whose day was missed | Come late, once, and name the day they were due |
 
+## The ledger
+Seven permissions over journals are new. They are given by name, for a company, and no role holds them; the owner has them as owner.
+| Where | What changed for whoever does not hold them |
+|---|---|
+| Trial balance, general ledger, balance sheet, cash flow statement | Closed as a whole, with the permission that is missing and whom to ask. Profit and loss stays, without the accounts behind the cost of sales |
+| The figures and the file of a group, the audit package and the annual package | Closed in the same way |
+| Journal entries, and the journal lines of an invoice | Closed until "View journal lines" is given. The invoice itself, its lines and its payments stay open |
+| A list from which lines are left out | Says how many and of which kinds, that the view may be incomplete, and gives no balance |
+| Expenses in the list of entries | Without the cost of sales, which is a kind of its own |
+| Amounts compared with Odoo | Blank, with the reason. That two figures differ is still told |
+
 ## The assistant
 | Where | What changed |
 |---|---|

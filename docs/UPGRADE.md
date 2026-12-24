@@ -158,6 +158,9 @@ then the old containers may already have been replaced. That is why section 2 ru
 
 ## 5. What is left for a person
 
+Figures and pages that read differently after this release, each with its reason, are listed in
+`docs/pre-v5-review/WHAT_READS_DIFFERENTLY.md`. Read it before somebody asks why a number has changed.
+
 - **Odoo accounts.** An account that was being read goes on being read, also where its host is named only
   in `ODOO_ALLOWED_HOSTS`. What this release wants to know of it besides, above all what its user may do
   with every kind of record, the platform asks by itself with the next readings, with the workers running.

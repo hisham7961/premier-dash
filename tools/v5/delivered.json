@@ -1,19 +1,13 @@
 {
  "P5.2": {
   "state": "partial",
-  "evidence": "app/Domain/Access/Escalation.php, app/Domain/Access/TrailReaders.php, app/Domain/Approvals/ApprovalGate.php, app/Http/Controllers/Api/V1/Admin/CompanyAdminController.php, app/Http/Controllers/Api/V1/Admin/TargetController.php, app/Providers/AppServiceProvider.php",
+  "evidence": "app/Domain/Access/ComparedWithOdoo.php, app/Domain/Reconciliation/DiscrepancyReport.php, app/Http/Controllers/Api/V1/Admin/ReconciliationController.php, app/Domain/Quality/Checks/OdooReconciliationDiscrepancies.php, app/Domain/Reporting/Definition/RecordSource.php",
   "tests": [
-   "they_do_not_open_it_to_a_colleague_and_an_unknown_number_is_answered_in_the_same_words",
-   "a_company_the_administrator_cannot_see_is_kept_counted_and_not_named",
-   "a_company_nobody_gave_them_is_not_listed_changed_classified_or_taken_out",
-   "a_file_of_several_is_told_to_whoever_holds_all_of_them_and_to_the_owner",
-   "another_companys_goal_answers_like_a_goal_nobody_has",
-   "a_list_where_a_name_or_a_challenge_belongs_is_refused_with_its_field_and_counted",
-   "it_ends_when_the_permission_to_give_it_is_taken_away",
-   "the_first_of_two_names_counts_only_while_whoever_gave_it_may_still_give_it",
-   "a_return_does_not_go_out_on_the_word_of_somebody_who_was_shut_out_since"
+   "every_figure_compared_with_odoo_says_what_it_costs",
+   "the_comparison_says_that_a_figure_differs_and_its_amounts_only_to_whoever_may_open_them",
+   "the_report_of_that_comparison_and_its_finding_keep_the_same_amounts"
   ],
-  "remaining": "The six findings about access are corrected and tested. The other lanes hand in theirs."
+  "remaining": "The finding about the comparison with Odoo is corrected and tested. The other lanes hand in theirs."
  },
  "P15.1": {
   "state": "partial",
@@ -233,6 +227,66 @@
    "the_statement_gives_them_a_section_of_their_own_until_their_kind_is_approved",
    "the_postings_behind_the_amount_open"
   ]
+ },
+ "N5.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Access/Permissions.php, database/migrations/2027_05_06_090000_sensitive_journals_are_seven_grants.php, app/Domain/Business/LedgerDisclosure.php",
+  "tests": [
+   "no_role_holds_any_of_the_seven_and_each_is_given_for_a_company",
+   "each_permission_opens_its_own_lines_and_the_answer_says_what_is_left_out",
+   "what_is_given_for_one_company_opens_no_line_of_its_sister_on_the_same_account"
+  ],
+  "remaining": ""
+ },
+ "N5.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Business/RelatedDocuments.php, app/Http/Controllers/Api/V1/InvoiceController.php, resources/js/pages/InvoiceDetailPage.vue, mobile/lib/ui/screens/record_detail_screens.dart",
+  "tests": [
+   "a_reader_holding_no_ledger_segment_is_refused_by_name",
+   "the_list_is_closed_without_the_permission_for_lines_and_says_which_it_is"
+  ],
+  "remaining": ""
+ },
+ "N5.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Business/LedgerDisclosure.php, app/Domain/Intelligence/Audit/EntryAccounts.php, app/Domain/Reporting/Definition/ReportDefinition.php, app/Http/Support/Consolidation/GroupAccess.php",
+  "tests": [
+   "every_line_is_of_one_kind_and_the_sql_of_every_reading_says_the_same_one"
+  ],
+  "remaining": ""
+ },
+ "N5.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Reporting/Definition/ReportDefinition.php, app/Domain/Reporting/Definition/ReportPackages.php, app/Http/Support/ExportContents.php, app/Domain/Access/ComparedWithOdoo.php, app/Http/Controllers/Api/V1/LedgerController.php, app/Domain/Intelligence/Audit/BooksAudit.php, app/Http/Controllers/Api/V1/Consolidation/ReportController.php, resources/js/pages/ReportsPage.vue, mobile/lib/ui/screens/reports_screen.dart",
+  "tests": [
+   "a_statement_that_would_lay_a_kind_open_is_refused_whole_and_names_what_is_missing",
+   "profit_and_loss_keeps_its_total_for_cost_of_sales_and_names_no_account_of_it",
+   "a_file_asks_for_its_own_permission_when_it_is_made_and_again_when_it_is_taken",
+   "a_standing_delivery_of_such_a_statement_is_not_set_up_without_them",
+   "anybody_entitled_to_the_figures_may_take_it_and_nobody_else",
+   "every_address_costs_the_keys_it_should",
+   "search_cannot_surface_a_segment_the_reader_may_not_read"
+  ],
+  "remaining": "An open supplier entry offered beside a tax that is owed still takes finance.view_payables alone."
+ },
+ "N5.5": {
+  "state": "tested",
+  "evidence": "database/migrations/2027_05_06_090000_sensitive_journals_are_seven_grants.php, app/Domain/Access/Roles.php",
+  "tests": [
+   "an_installation_that_stands_is_given_the_permissions_and_nobody_holds_them",
+   "no_role_holds_any_of_the_seven_and_each_is_given_for_a_company"
+  ],
+  "remaining": ""
+ },
+ "N5.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Business/LedgerDisclosure.php, app/Domain/Business/RelatedDocuments.php, lang/en/ledger.php, lang/ar/ledger.php, resources/js/pages/InvoiceDetailPage.vue, mobile/lib/ui/screens/record_detail_screens.dart",
+  "tests": [
+   "each_permission_opens_its_own_lines_and_the_answer_says_what_is_left_out",
+   "no_balance_is_given_while_a_line_is_withheld",
+   "a_line_of_no_known_kind_is_withheld_from_every_reader_and_the_count_says_so"
+  ],
+  "remaining": ""
  },
  "N6.1": {
   "state": "tested",

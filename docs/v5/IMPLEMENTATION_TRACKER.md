@@ -14,11 +14,13 @@ States: open, running, joined (merged and checked), gate passed. Figures of rows
 | Lane `books`: decisions 7 and 8 (books by hand, completeness) | joined |
 | Lane `access`: who may open what; then decision 3 (advisers) | joined |
 | Lane `work`: two at the same moment, turns, tasks open to other modules | joined |
-| Lane `journal`: decision 5 (sensitive journals) | running |
+| Lane `journal`: decision 5 (sensitive journals) | joined |
 | Lane `gateway`: one judge of addresses, decision 6 (Odoo on a private network) | joined |
 | Lane `aifix`: what leaves for a model, what was spent | joined |
-| Lane `menu`: decision 9 (navigation by right, web and phone) | running |
-| Speed of the named slow answers | open, after the corrections |
+| Lane `menu`: decision 9 (navigation by right, web and phone) | web and server done, phone running |
+| Speed of the named slow answers: `fastlaw` (law) and `fastbiz` (business) | running |
+| Independent readers of the joined tree: figures; work, gateway and upgrade; rights | two running, the third after `menu` |
+| What the lanes left open | open, one engineer after the join |
 | Readiness gate: `docs/pre-v5-review/`, whole pipeline green | open |
 
 Decision 2 (legal research) is built on the shared research service of V5 (pieces `fetch`, `spend`, `lawfind`), as the directive allows.
@@ -27,7 +29,7 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 
 | Milestone | Pieces | State |
 |---|---|---|
-| M0 baseline | requirements as rows, architecture, briefs | written; reuse sheets follow |
+| M0 baseline | requirements as rows, architecture, briefs | written: rows, design, 25 briefs, eight sheets of what exists |
 | M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | open |
 | M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | open |
 | M3 digital presence | `presence` | open |
