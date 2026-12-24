@@ -21,7 +21,7 @@ import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent, MarkLineComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import { formatDecimal } from '../lib/money.js';
+import { decimalsOfTick, formatDecimal } from '../lib/money.js';
 import { formatBucket, formatDate } from '../lib/format.js';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
@@ -164,7 +164,7 @@ function buildOption() {
                 fontSize: 11,
                 // Painted into a canvas, where no CSS reaches it: the isolate characters are
                 // the only thing keeping "−300,000" from being drawn as "300,000−".
-                formatter: (value) => isolate(formatDecimal(String(value), { decimals: 0, locale: locale.value })),
+                formatter: (value) => isolate(formatDecimal(String(value), { decimals: decimalsOfTick(value), locale: locale.value })),
             },
         },
         series: [

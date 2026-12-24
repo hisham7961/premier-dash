@@ -134,7 +134,7 @@ final class WebPageReader implements PageReader
 
         $last = $page->newestVersion();
         // The marks of a page that was read in the browser are those of its empty shell.
-        $marks = $last?->extraction === Extractor::VERSION && $page->access === 'plain' ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
+        $marks = $last?->extraction === Extractor::VERSION && $page->build !== null && $page->access === 'plain' ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
         $arrival = $this->approach->ask($address, $host, $marks, $allowance, $request->mayReadDocuments ? (int) config('premier.research.max_document_bytes') : null);
 
         // What the request took is known only now, and may end the allowance.
@@ -154,6 +154,8 @@ final class WebPageReader implements PageReader
 
             $host = $there;
         }
+
+        $this->keeper->certificate($host, $arrival);
 
         if ($arrival->status === 304 && $marks !== [] && $last !== null && $page->id === $last->research_page_id) {
             $this->pace->wentWell($host);

@@ -560,6 +560,9 @@ return [
             explode(',', (string) env('RESEARCH_NEVER_HOSTS', '')),
         ))),
 
+        // Where this server stands, in a word or two. A measured time is told with it, because it holds from there.
+        'measured_from' => env('RESEARCH_MEASURED_FROM'),
+
         'timeout_seconds' => (int) env('RESEARCH_TIMEOUT_SECONDS', 20),
         'max_bytes' => (int) env('RESEARCH_MAX_BYTES', 4_194_304),
         // A paper, a PDF, where the reader was told that one is looked for. Laws are published as such.

@@ -1,0 +1,396 @@
+{
+    "data": [
+        {
+            "id": 5,
+            "offer_key": "offer.shampoo",
+            "offer_name": "Rose shampoo 250 ml",
+            "item": {
+                "id": 6,
+                "name": "Rose shampoo 250 ml",
+                "party_id": 3,
+                "party": "Palm Shop International Trading and Distribution"
+            },
+            "verdict": {
+                "value": "exact",
+                "label": {
+                    "key": "strategy_rivals.verdicts.exact",
+                    "text": "The same",
+                    "text_ar": "مطابق"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_rivals.match_states.suggested",
+                    "text": "Nobody has checked it",
+                    "text_ar": "لم يتحقق منه أحد"
+                }
+            },
+            "basis": [
+                {
+                    "key": "strategy_rivals.match.same_gtin",
+                    "text": "The barcode is the same.",
+                    "text_ar": "الرمز الشريطي نفسه."
+                }
+            ],
+            "against": [],
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_rivals.match.same_gtin",
+                        "text": "The barcode is the same.",
+                        "text_ar": "الرمز الشريطي نفسه."
+                    }
+                ]
+            },
+            "look_again": null,
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 6,
+            "offer_key": "offer.shampoo",
+            "offer_name": "Rose shampoo 250 ml",
+            "item": {
+                "id": 7,
+                "name": "Rose shampoo 250 ml",
+                "party_id": 4,
+                "party": "Cape Store"
+            },
+            "verdict": {
+                "value": "exact",
+                "label": {
+                    "key": "strategy_rivals.verdicts.exact",
+                    "text": "The same",
+                    "text_ar": "مطابق"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_rivals.match_states.suggested",
+                    "text": "Nobody has checked it",
+                    "text_ar": "لم يتحقق منه أحد"
+                }
+            },
+            "basis": [
+                {
+                    "key": "strategy_rivals.match.same_gtin",
+                    "text": "The barcode is the same.",
+                    "text_ar": "الرمز الشريطي نفسه."
+                }
+            ],
+            "against": [],
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_rivals.match.same_gtin",
+                        "text": "The barcode is the same.",
+                        "text_ar": "الرمز الشريطي نفسه."
+                    }
+                ]
+            },
+            "look_again": null,
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 3,
+            "offer_key": "offer.box",
+            "offer_name": "Beauty box monthly",
+            "item": {
+                "id": 3,
+                "name": "Glow box",
+                "party_id": 1,
+                "party": "Quay Goods"
+            },
+            "verdict": {
+                "value": "substitute",
+                "label": {
+                    "key": "strategy_rivals.verdicts.substitute",
+                    "text": "Could stand instead",
+                    "text_ar": "بديل"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_rivals.match_states.suggested",
+                    "text": "Nobody has checked it",
+                    "text_ar": "لم يتحقق منه أحد"
+                }
+            },
+            "basis": [
+                {
+                    "key": "strategy_rivals.match.same_category",
+                    "text": "Both are in the same category.",
+                    "text_ar": "كلاهما في الفئة نفسها."
+                },
+                {
+                    "key": "strategy_rivals.match.same_period",
+                    "text": "Both are paid for the same period.",
+                    "text_ar": "كلاهما يُدفع للفترة نفسها."
+                },
+                {
+                    "key": "strategy_rivals.match.shared_features",
+                    "text": "Features both name: 1.",
+                    "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                }
+            ],
+            "against": [],
+            "confidence": {
+                "level": "low",
+                "because": [
+                    {
+                        "key": "strategy_rivals.match.same_category",
+                        "text": "Both are in the same category.",
+                        "text_ar": "كلاهما في الفئة نفسها."
+                    },
+                    {
+                        "key": "strategy_rivals.match.same_period",
+                        "text": "Both are paid for the same period.",
+                        "text_ar": "كلاهما يُدفع للفترة نفسها."
+                    },
+                    {
+                        "key": "strategy_rivals.match.shared_features",
+                        "text": "Features both name: 1.",
+                        "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                    }
+                ]
+            },
+            "look_again": null,
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 2,
+            "offer_key": "offer.serum",
+            "offer_name": "Night serum 30 ml",
+            "item": {
+                "id": 2,
+                "name": "Night serum 50 ml",
+                "party_id": 1,
+                "party": "Quay Goods"
+            },
+            "verdict": {
+                "value": "substitute",
+                "label": {
+                    "key": "strategy_rivals.verdicts.substitute",
+                    "text": "Could stand instead",
+                    "text_ar": "بديل"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_rivals.match_states.suggested",
+                    "text": "Nobody has checked it",
+                    "text_ar": "لم يتحقق منه أحد"
+                }
+            },
+            "basis": [
+                {
+                    "key": "strategy_rivals.match.same_name",
+                    "text": "The names say the same.",
+                    "text_ar": "الاسمان متطابقان في المعنى."
+                },
+                {
+                    "key": "strategy_rivals.match.same_category",
+                    "text": "Both are in the same category.",
+                    "text_ar": "كلاهما في الفئة نفسها."
+                },
+                {
+                    "key": "strategy_rivals.match.shared_features",
+                    "text": "Features both name: 1.",
+                    "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                }
+            ],
+            "against": [
+                {
+                    "key": "strategy_rivals.match.other_brand",
+                    "text": "The brands differ.",
+                    "text_ar": "العلامتان مختلفتان."
+                },
+                {
+                    "key": "strategy_rivals.match.other_size",
+                    "text": "The size or pack differs.",
+                    "text_ar": "الحجم أو العبوة مختلفان."
+                }
+            ],
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_rivals.match.same_name",
+                        "text": "The names say the same.",
+                        "text_ar": "الاسمان متطابقان في المعنى."
+                    },
+                    {
+                        "key": "strategy_rivals.match.same_category",
+                        "text": "Both are in the same category.",
+                        "text_ar": "كلاهما في الفئة نفسها."
+                    },
+                    {
+                        "key": "strategy_rivals.match.shared_features",
+                        "text": "Features both name: 1.",
+                        "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                    },
+                    {
+                        "key": "strategy_rivals.match.other_brand",
+                        "text": "The brands differ.",
+                        "text_ar": "العلامتان مختلفتان."
+                    }
+                ]
+            },
+            "look_again": null,
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 4,
+            "offer_key": "offer.shampoo",
+            "offer_name": "Rose shampoo 250 ml",
+            "item": {
+                "id": 5,
+                "name": "Rose shampoo 500 ml",
+                "party_id": 2,
+                "party": "Dune Care"
+            },
+            "verdict": {
+                "value": "substitute",
+                "label": {
+                    "key": "strategy_rivals.verdicts.substitute",
+                    "text": "Could stand instead",
+                    "text_ar": "بديل"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_rivals.match_states.suggested",
+                    "text": "Nobody has checked it",
+                    "text_ar": "لم يتحقق منه أحد"
+                }
+            },
+            "basis": [
+                {
+                    "key": "strategy_rivals.match.same_name",
+                    "text": "The names say the same.",
+                    "text_ar": "الاسمان متطابقان في المعنى."
+                },
+                {
+                    "key": "strategy_rivals.match.same_category",
+                    "text": "Both are in the same category.",
+                    "text_ar": "كلاهما في الفئة نفسها."
+                }
+            ],
+            "against": [
+                {
+                    "key": "strategy_rivals.match.other_brand",
+                    "text": "The brands differ.",
+                    "text_ar": "العلامتان مختلفتان."
+                },
+                {
+                    "key": "strategy_rivals.match.other_size",
+                    "text": "The size or pack differs.",
+                    "text_ar": "الحجم أو العبوة مختلفان."
+                }
+            ],
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_rivals.match.same_name",
+                        "text": "The names say the same.",
+                        "text_ar": "الاسمان متطابقان في المعنى."
+                    },
+                    {
+                        "key": "strategy_rivals.match.same_category",
+                        "text": "Both are in the same category.",
+                        "text_ar": "كلاهما في الفئة نفسها."
+                    },
+                    {
+                        "key": "strategy_rivals.match.other_brand",
+                        "text": "The brands differ.",
+                        "text_ar": "العلامتان مختلفتان."
+                    },
+                    {
+                        "key": "strategy_rivals.match.other_size",
+                        "text": "The size or pack differs.",
+                        "text_ar": "الحجم أو العبوة مختلفان."
+                    }
+                ]
+            },
+            "look_again": null,
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null
+        },
+        {
+            "id": 1,
+            "offer_key": "offer.shampoo",
+            "offer_name": "Rose shampoo 250 ml",
+            "item": {
+                "id": 1,
+                "name": "Shampoo Rose, 250ml",
+                "party_id": 1,
+                "party": "Quay Goods"
+            },
+            "verdict": {
+                "value": "exact",
+                "label": {
+                    "key": "strategy_rivals.verdicts.exact",
+                    "text": "The same",
+                    "text_ar": "مطابق"
+                }
+            },
+            "state": {
+                "value": "confirmed",
+                "label": {
+                    "key": "strategy_rivals.match_states.confirmed",
+                    "text": "Confirmed by a person",
+                    "text_ar": "أكّده شخص"
+                }
+            },
+            "basis": [
+                {
+                    "key": "strategy_rivals.match.same_gtin",
+                    "text": "The barcode is the same.",
+                    "text_ar": "الرمز الشريطي نفسه."
+                }
+            ],
+            "against": [],
+            "confidence": {
+                "level": "high",
+                "because": [
+                    {
+                        "key": "strategy_rivals.match.a_person_said",
+                        "text": "A person decided it.",
+                        "text_ar": "قرّره شخص."
+                    }
+                ]
+            },
+            "look_again": {
+                "key": "strategy_rivals.match.look_again",
+                "text": "One of the two has changed since a person decided this. Please look at it again.",
+                "text_ar": "تغيّر أحد الاثنين منذ أن قرر شخص هذه المطابقة. يُرجى النظر فيها من جديد."
+            },
+            "decided_by": "Mariam Example",
+            "decided_at": "2027-06-15T08:00:00+00:00",
+            "decided_because": null
+        }
+    ],
+    "meta": {
+        "total": 6,
+        "page": 1,
+        "pages": 1,
+        "last_page": 1,
+        "per_page": 50
+    }
+}

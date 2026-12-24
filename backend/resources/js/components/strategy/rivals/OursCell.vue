@@ -1,0 +1,55 @@
+<script setup>
+/* Our own side of a line: the price the profile states, what customers paid on average apart from it, and where we stand among those that compare. */
+import { computed } from 'vue';
+import FigureValue from '../../FigureValue.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import SaidLines from '../SaidLines.vue';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { distanceOf, labelOf, moneyOf, wayOf } from '../../../lib/strategy/rivals.js';
+import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    row: { type: Object, required: true },
+    /** The address of this one offer in full. */
+    to: { type: Object, default: null },
+});
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.rivals.compare.${key}`, values);
+const price = computed(() => props.row.offer.price);
+const stands = computed(() => {
+    const { among } = props.row;
+    if (among.percent === null) return sentenceOf(among.why_none, locale.value);
+    const values = { share: distanceOf(among.percent, locale.value), middle: moneyOf(among.middle, locale.value), basis: labelOf({ label: among.basis?.label }, locale.value), n: formatNumber(among.counted, { locale: locale.value }) };
+
+    return word(`among.${wayOf(among.percent)}`, values);
+});
+</script>
+
+<template>
+  <div class="ours">
+    <template v-if="price">
+      <strong class="num">{{ moneyOf(price.amount, locale) }}</strong>
+      <span class="ours__line">{{ word('stated', { day: formatDate(price.on, locale) }) }}</span>
+    </template>
+    <SaidLines v-else :said="row.why_no_price" />
+    <div v-for="(one, at) in row.realized" :key="one.company_id ?? at" class="ours__paid">
+      <span class="ours__line">{{ one.name ? word('paidAt', { name: asWritten(one.name) }) : word('paid') }}</span>
+      <FigureValue :metric="one.figure" />
+      <span v-if="row.realized_days && one.figure?.state !== 'unavailable'" class="ours__line">{{ daysOf(row.realized_days, locale) }}</span>
+    </div>
+    <p v-if="price && stands" class="ours__stands">{{ isolateFigures(stands) }}</p>
+    <OpenableLink v-if="to" class="ours__way" :to="to" :aria-label="`${word('inFull')}: ${inLocale(row.offer, 'name', locale)}`">{{ word('inFull') }}</OpenableLink>
+  </div>
+</template>
+
+<style scoped>
+.ours { display: grid; justify-items: start; gap: 4px; font-size: 14px; line-height: 1.6; }
+.ours > strong { font-size: 15px; white-space: nowrap; }
+.ours__line { font-size: 13px; color: var(--text-muted); }
+.ours__paid { display: grid; justify-items: start; }
+.ours__stands { margin: 0; }
+.ours__way { display: inline-flex; align-items: center; min-height: 32px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+</style>

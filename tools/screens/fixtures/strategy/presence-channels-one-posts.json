@@ -1,0 +1,248 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "address": "https://www.youtube.com/watch?v=aa1",
+            "title": "How to use the Rose shampoo 250 ml",
+            "format": {
+                "value": "video",
+                "label": {
+                    "key": "strategy_presence.formats.video",
+                    "text": "Video",
+                    "text_ar": "فيديو"
+                }
+            },
+            "language": "latin",
+            "topics": [
+                {
+                    "value": "how_to",
+                    "label": {
+                        "key": "strategy_presence.topics.how_to",
+                        "text": "How to use it",
+                        "text_ar": "طريقة الاستخدام"
+                    }
+                }
+            ],
+            "offers": [
+                "offer:1"
+            ],
+            "published_on": "2027-06-10",
+            "figures": {
+                "views": {
+                    "value": "40",
+                    "currency": null,
+                    "origin": "public",
+                    "seen_on": "2027-06-14"
+                }
+            }
+        },
+        {
+            "id": 2,
+            "address": "https://www.youtube.com/watch?v=aa2",
+            "title": "How to use soap",
+            "format": {
+                "value": "video",
+                "label": {
+                    "key": "strategy_presence.formats.video",
+                    "text": "Video",
+                    "text_ar": "فيديو"
+                }
+            },
+            "language": "latin",
+            "topics": [
+                {
+                    "value": "how_to",
+                    "label": {
+                        "key": "strategy_presence.topics.how_to",
+                        "text": "How to use it",
+                        "text_ar": "طريقة الاستخدام"
+                    }
+                }
+            ],
+            "offers": [],
+            "published_on": "2027-05-28",
+            "figures": {
+                "views": {
+                    "value": "100",
+                    "currency": null,
+                    "origin": "public",
+                    "seen_on": "2027-06-14"
+                }
+            }
+        },
+        {
+            "id": 3,
+            "address": "https://www.youtube.com/watch?v=aa3",
+            "title": "Offer of the week",
+            "format": {
+                "value": "video",
+                "label": {
+                    "key": "strategy_presence.formats.video",
+                    "text": "Video",
+                    "text_ar": "فيديو"
+                }
+            },
+            "language": "latin",
+            "topics": [
+                {
+                    "value": "offer",
+                    "label": {
+                        "key": "strategy_presence.topics.offer",
+                        "text": "Offers",
+                        "text_ar": "العروض"
+                    }
+                }
+            ],
+            "offers": [],
+            "published_on": "2027-05-20",
+            "figures": []
+        },
+        {
+            "id": 4,
+            "address": "https://www.youtube.com/watch?v=aa4",
+            "title": "How to store soap",
+            "format": {
+                "value": "video",
+                "label": {
+                    "key": "strategy_presence.formats.video",
+                    "text": "Video",
+                    "text_ar": "فيديو"
+                }
+            },
+            "language": "latin",
+            "topics": [
+                {
+                    "value": "how_to",
+                    "label": {
+                        "key": "strategy_presence.topics.how_to",
+                        "text": "How to use it",
+                        "text_ar": "طريقة الاستخدام"
+                    }
+                }
+            ],
+            "offers": [],
+            "published_on": "2027-05-06",
+            "figures": {
+                "views": {
+                    "value": "300",
+                    "currency": null,
+                    "origin": "public",
+                    "seen_on": "2027-06-14"
+                }
+            }
+        },
+        {
+            "id": 5,
+            "address": "https://www.youtube.com/watch?v=aa5",
+            "title": "How to choose a soap",
+            "format": {
+                "value": "video",
+                "label": {
+                    "key": "strategy_presence.formats.video",
+                    "text": "Video",
+                    "text_ar": "فيديو"
+                }
+            },
+            "language": "latin",
+            "topics": [
+                {
+                    "value": "how_to",
+                    "label": {
+                        "key": "strategy_presence.topics.how_to",
+                        "text": "How to use it",
+                        "text_ar": "طريقة الاستخدام"
+                    }
+                }
+            ],
+            "offers": [],
+            "published_on": "2027-05-04",
+            "figures": {
+                "views": {
+                    "value": "260",
+                    "currency": null,
+                    "origin": "public",
+                    "seen_on": "2027-06-14"
+                }
+            }
+        },
+        {
+            "id": 6,
+            "address": "https://www.youtube.com/watch?v=aa6",
+            "title": "How to wash hair",
+            "format": {
+                "value": "video",
+                "label": {
+                    "key": "strategy_presence.formats.video",
+                    "text": "Video",
+                    "text_ar": "فيديو"
+                }
+            },
+            "language": "latin",
+            "topics": [
+                {
+                    "value": "how_to",
+                    "label": {
+                        "key": "strategy_presence.topics.how_to",
+                        "text": "How to use it",
+                        "text_ar": "طريقة الاستخدام"
+                    }
+                }
+            ],
+            "offers": [],
+            "published_on": "2027-05-02",
+            "figures": {
+                "views": {
+                    "value": "210",
+                    "currency": null,
+                    "origin": "public",
+                    "seen_on": "2027-06-14"
+                }
+            }
+        },
+        {
+            "id": 7,
+            "address": "https://www.youtube.com/watch?v=aa7",
+            "title": "How to keep a soap dry",
+            "format": {
+                "value": "video",
+                "label": {
+                    "key": "strategy_presence.formats.video",
+                    "text": "Video",
+                    "text_ar": "فيديو"
+                }
+            },
+            "language": "latin",
+            "topics": [
+                {
+                    "value": "how_to",
+                    "label": {
+                        "key": "strategy_presence.topics.how_to",
+                        "text": "How to use it",
+                        "text_ar": "طريقة الاستخدام"
+                    }
+                }
+            ],
+            "offers": [],
+            "published_on": "2027-05-01",
+            "figures": {
+                "views": {
+                    "value": "190",
+                    "currency": null,
+                    "origin": "public",
+                    "seen_on": "2027-06-14"
+                }
+            }
+        }
+    ],
+    "meta": {
+        "total": 7,
+        "page": 1,
+        "pages": 1,
+        "called": {
+            "offer:1": {
+                "name": "Rose shampoo 250 ml",
+                "name_ar": "شامبو الورد 250 مل"
+            }
+        }
+    }
+}

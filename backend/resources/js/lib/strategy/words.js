@@ -40,3 +40,15 @@ export function daysOf(days, locale) {
 export const valueOf = (value, kind, locale) => (value === null || value === undefined || value === ''
     ? null
     : (kind === 'percent' ? formatPercent : formatNumber)(value, { locale, decimals: Math.min(quantityDecimals(value), 2) }));
+
+/** The address of a page of the compliance center, however it was copied: with the name of the site before it or without. */
+export function lawPath(typed) {
+    const said = (typed ?? '').trim();
+    try {
+        const { pathname, search } = new URL(said, 'https://here.invalid');
+
+        return pathname.startsWith('/legal/') ? `${pathname}${search}` : said;
+    } catch {
+        return said;
+    }
+}

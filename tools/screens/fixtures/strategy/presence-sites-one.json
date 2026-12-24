@@ -1,0 +1,395 @@
+{
+  "data": {
+    "id": 1,
+    "kind": {
+      "value": "site",
+      "label": {
+        "key": "strategy_presence.places.site",
+        "text": "Website",
+        "text_ar": "موقع إلكتروني"
+      }
+    },
+    "address": "https://rosalie.example.test/",
+    "host": "rosalie.example.test",
+    "name": "Our shop",
+    "name_ar": "متجرنا",
+    "brand": "brand:1",
+    "country": "KW",
+    "language": "en",
+    "said_in": "assets.shop",
+    "is_followed": true,
+    "state": "unchanged",
+    "why": null,
+    "tried_at": "2027-06-14T06:00:00+00:00",
+    "read_at": "2027-06-14T06:00:00+00:00",
+    "walked_at": "2027-06-14T06:00:00+00:00",
+    "certificate_until": "2036-12-21",
+    "withholds": [],
+    "pages_read": 8,
+    "is_walk_whole": true,
+    "answered": {
+      "percent": "83",
+      "visits": 6,
+      "last_on": "2027-06-14",
+      "said": {
+        "key": "strategy_presence.availability.only_our_visits",
+        "text": "Counted over 6 visits of ours. What happened between them is not known.",
+        "text_ar": "محسوب من 6 زيارة قمنا بها. ما حدث بينها غير معروف."
+      }
+    },
+    "open_findings": 5,
+    "worst": "high",
+    "availability": {
+      "visits": 6,
+      "answered": 5,
+      "not_known": 0,
+      "percent": "83",
+      "since": "2027-06-07",
+      "last_on": "2027-06-14",
+      "said": {
+        "key": "strategy_presence.availability.only_our_visits",
+        "text": "Counted over 6 visits of ours. What happened between them is not known.",
+        "text_ar": "محسوب من 6 زيارة قمنا بها. ما حدث بينها غير معروف."
+      },
+      "days": [
+        {
+          "on": "2027-06-07",
+          "visits": 1,
+          "answered": 1,
+          "not_known": 0
+        },
+        {
+          "on": "2027-06-08",
+          "visits": 1,
+          "answered": 1,
+          "not_known": 0
+        },
+        {
+          "on": "2027-06-09",
+          "visits": 1,
+          "answered": 1,
+          "not_known": 0
+        },
+        {
+          "on": "2027-06-10",
+          "visits": 1,
+          "answered": 0,
+          "not_known": 0
+        },
+        {
+          "on": "2027-06-12",
+          "visits": 1,
+          "answered": 1,
+          "not_known": 0
+        },
+        {
+          "on": "2027-06-14",
+          "visits": 1,
+          "answered": 1,
+          "not_known": 0
+        }
+      ],
+      "last_failures": [
+        {
+          "at": "2027-06-10T06:00:00+00:00",
+          "state": "failed",
+          "reason": {
+            "key": "strategy_fetch.why.server_error",
+            "text": "The site answered with an error of its own.",
+            "text_ar": "ردّ الموقع بخطأ من جهته."
+          }
+        }
+      ]
+    },
+    "speed": {
+      "pages": 8,
+      "middle_ms": 1240,
+      "slowest_ms": 4310,
+      "middle_bytes": 184300,
+      "on": "2027-06-14",
+      "from": null,
+      "said": {
+        "key": "strategy_presence.speed.in_a_laboratory",
+        "text": "How long our own reader waited for the page itself, from one place. It says nothing of pictures, scripts or a telephone.",
+        "text_ar": "المدة التي انتظرها قارئنا حتى وصلت الصفحة نفسها، من مكان واحد. لا تشمل الصور ولا البرامج ولا الهاتف."
+      }
+    },
+    "beside_peers": {
+      "measures": [
+        {
+          "key": "answers",
+          "title": {
+            "key": "strategy_presence.measures.answers",
+            "text": "Visits that were answered",
+            "text_ar": "الزيارات التي استُجيب لها"
+          },
+          "ours": {
+            "value": "83",
+            "some": null,
+            "of": null,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": "100",
+              "some": null,
+              "of": null,
+              "more_is_better": true
+            }
+          ],
+          "among": 1,
+          "middle": 16,
+          "stands": "better"
+        },
+        {
+          "key": "middle_ms",
+          "title": {
+            "key": "strategy_presence.measures.middle_ms",
+            "text": "Time until the page arrives",
+            "text_ar": "الزمن حتى تصل الصفحة"
+          },
+          "ours": {
+            "value": 1240,
+            "some": null,
+            "of": 8,
+            "more_is_better": false
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": 890,
+              "some": null,
+              "of": 2,
+              "more_is_better": false
+            }
+          ],
+          "among": 1,
+          "middle": 890,
+          "stands": "worse"
+        },
+        {
+          "key": "described",
+          "title": {
+            "key": "strategy_presence.measures.described",
+            "text": "Pages described for search engines",
+            "text_ar": "صفحات لها وصف لمحركات البحث"
+          },
+          "ours": {
+            "value": "100",
+            "some": 7,
+            "of": 7,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": "0",
+              "some": 0,
+              "of": 2,
+              "more_is_better": true
+            }
+          ],
+          "among": 1,
+          "middle": 0,
+          "stands": "better"
+        },
+        {
+          "key": "for_phones",
+          "title": {
+            "key": "strategy_presence.measures.for_phones",
+            "text": "Pages made for telephones",
+            "text_ar": "صفحات مهيأة للهاتف"
+          },
+          "ours": {
+            "value": "100",
+            "some": 7,
+            "of": 7,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": "0",
+              "some": 0,
+              "of": 2,
+              "more_is_better": true
+            }
+          ],
+          "among": 1,
+          "middle": 0,
+          "stands": "better"
+        },
+        {
+          "key": "pictures_said",
+          "title": {
+            "key": "strategy_presence.measures.pictures_said",
+            "text": "Pictures that have words",
+            "text_ar": "صور لها وصف"
+          },
+          "ours": {
+            "value": null,
+            "some": 0,
+            "of": 0,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": null,
+              "some": 0,
+              "of": 0,
+              "more_is_better": true
+            }
+          ],
+          "among": 0,
+          "middle": null,
+          "stands": null
+        },
+        {
+          "key": "product_data",
+          "title": {
+            "key": "strategy_presence.measures.product_data",
+            "text": "Article pages a search engine can read",
+            "text_ar": "صفحات أصناف تقرؤها محركات البحث"
+          },
+          "ours": {
+            "value": "100",
+            "some": 1,
+            "of": 1,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": "0",
+              "some": 0,
+              "of": 1,
+              "more_is_better": true
+            }
+          ],
+          "among": 1,
+          "middle": 0,
+          "stands": "better"
+        },
+        {
+          "key": "rated",
+          "title": {
+            "key": "strategy_presence.measures.rated",
+            "text": "Article pages that show ratings",
+            "text_ar": "صفحات أصناف تعرض تقييمات"
+          },
+          "ours": {
+            "value": "0",
+            "some": 0,
+            "of": 1,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": "0",
+              "some": 0,
+              "of": 1,
+              "more_is_better": true
+            }
+          ],
+          "among": 1,
+          "middle": 0,
+          "stands": "alike"
+        },
+        {
+          "key": "on_offer",
+          "title": {
+            "key": "strategy_presence.measures.on_offer",
+            "text": "Article pages with a reduced price",
+            "text_ar": "صفحات أصناف بسعر مخفض"
+          },
+          "ours": {
+            "more_is_better": null,
+            "value": "0",
+            "some": 0,
+            "of": 1
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "more_is_better": null,
+              "value": "0",
+              "some": 0,
+              "of": 1
+            }
+          ],
+          "among": 1,
+          "middle": 0,
+          "stands": null
+        },
+        {
+          "key": "rules",
+          "title": {
+            "key": "strategy_presence.measures.rules",
+            "text": "Rules that were found",
+            "text_ar": "السياسات التي وُجدت"
+          },
+          "ours": {
+            "value": "100",
+            "some": 5,
+            "of": 5,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": "0",
+              "some": 0,
+              "of": 5,
+              "more_is_better": true
+            }
+          ],
+          "among": 1,
+          "middle": 0,
+          "stands": "better"
+        },
+        {
+          "key": "searchable",
+          "title": {
+            "key": "strategy_presence.measures.searchable",
+            "text": "Search on the first page",
+            "text_ar": "بحث في الصفحة الأولى"
+          },
+          "ours": {
+            "value": "0",
+            "some": 0,
+            "of": 1,
+            "more_is_better": true
+          },
+          "peers": [
+            {
+              "place_id": 4,
+              "value": "0",
+              "some": 0,
+              "of": 1,
+              "more_is_better": true
+            }
+          ],
+          "among": 1,
+          "middle": 0,
+          "stands": "alike"
+        }
+      ],
+      "peers": [
+        {
+          "place_id": 4,
+          "party_id": 1,
+          "name": "Quay Goods",
+          "name_ar": null,
+          "address": "https://quay.example.test/",
+          "read_at": "2027-06-14T06:00:00+00:00",
+          "state": "unchanged",
+          "why": null
+        }
+      ],
+      "said": null
+    }
+  }
+}

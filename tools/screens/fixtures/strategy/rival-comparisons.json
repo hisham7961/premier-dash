@@ -1,0 +1,1566 @@
+{
+    "data": {
+        "rows": [
+            {
+                "offer": {
+                    "key": "offer.shampoo",
+                    "name": "Rose shampoo 250 ml",
+                    "name_ar": "شامبو الورد 250 مل",
+                    "kind": "product",
+                    "brand": "Rosalie",
+                    "category": "Hair care",
+                    "size": {
+                        "kind": "volume",
+                        "amount": "250",
+                        "said": {
+                            "key": "strategy_rivals.measures.volume",
+                            "text": "250 ml",
+                            "text_ar": "250 مل"
+                        }
+                    },
+                    "period": null,
+                    "features": [
+                        "Without sulphate",
+                        "Refill pack",
+                        "Rose water"
+                    ],
+                    "limits": [],
+                    "price": {
+                        "amount": {
+                            "amount": "2.000",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "on": "2027-06-10",
+                        "place": "KW",
+                        "period": null,
+                        "tax": "included",
+                        "shipping": "extra"
+                    }
+                },
+                "why_no_price": null,
+                "realized": [
+                    {
+                        "company_id": 1,
+                        "name": "First Company",
+                        "figure": {
+                            "state": "ok",
+                            "value": "1.900",
+                            "currency": "KWD",
+                            "decimals": 3
+                        }
+                    }
+                ],
+                "realized_days": {
+                    "preset": "custom",
+                    "start": "2027-03-18",
+                    "end": "2027-06-15",
+                    "days": 90,
+                    "granularity": "week"
+                },
+                "cells": [
+                    {
+                        "party_id": 4,
+                        "state": "refused",
+                        "match": {
+                            "id": 6,
+                            "verdict": {
+                                "value": "exact",
+                                "label": {
+                                    "key": "strategy_rivals.verdicts.exact",
+                                    "text": "The same",
+                                    "text_ar": "مطابق"
+                                }
+                            },
+                            "state": {
+                                "value": "suggested",
+                                "label": {
+                                    "key": "strategy_rivals.match_states.suggested",
+                                    "text": "Nobody has checked it",
+                                    "text_ar": "لم يتحقق منه أحد"
+                                }
+                            },
+                            "basis": [
+                                {
+                                    "key": "strategy_rivals.match.same_gtin",
+                                    "text": "The barcode is the same.",
+                                    "text_ar": "الرمز الشريطي نفسه."
+                                }
+                            ],
+                            "against": [],
+                            "confidence": {
+                                "level": "high",
+                                "because": [
+                                    {
+                                        "key": "strategy_rivals.match.same_gtin",
+                                        "text": "The barcode is the same.",
+                                        "text_ar": "الرمز الشريطي نفسه."
+                                    }
+                                ]
+                            }
+                        },
+                        "item": {
+                            "id": 7,
+                            "party_id": 4,
+                            "kind": "product",
+                            "kind_label": {
+                                "key": "strategy_rivals.item_kinds.product",
+                                "text": "Product",
+                                "text_ar": "منتج"
+                            },
+                            "name": "Rose shampoo 250 ml",
+                            "name_ar": null,
+                            "brand": null,
+                            "category": "Hair care",
+                            "identifiers": {
+                                "gtin": "6291041500213"
+                            },
+                            "size": {
+                                "kind": "volume",
+                                "amount": "250.000000",
+                                "said": {
+                                    "key": "strategy_rivals.measures.volume",
+                                    "text": "250 ml",
+                                    "text_ar": "250 مل"
+                                }
+                            },
+                            "pack": 1,
+                            "period": null,
+                            "features": [],
+                            "limits": [],
+                            "address": null,
+                            "first_seen_on": "2027-06-11",
+                            "last_seen_on": "2027-06-11",
+                            "gone_since": null,
+                            "is_by_hand": false,
+                            "prices": {
+                                "list": {
+                                    "id": 23,
+                                    "kind": "list",
+                                    "kind_label": {
+                                        "key": "strategy_rivals.price_kinds.list",
+                                        "text": "List price",
+                                        "text_ar": "السعر المعلن"
+                                    },
+                                    "amount": {
+                                        "amount": "2.250",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "base": {
+                                        "amount": "2.250",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "rate_age_days": 0,
+                                    "seen_on": "2027-06-11",
+                                    "valid_from": null,
+                                    "valid_until": null,
+                                    "place": "AE",
+                                    "seller": null,
+                                    "tax": {
+                                        "value": "included",
+                                        "label": {
+                                            "key": "strategy_rivals.tax.included",
+                                            "text": "Tax included",
+                                            "text_ar": "شامل الضريبة"
+                                        }
+                                    },
+                                    "shipping": {
+                                        "value": "extra",
+                                        "label": {
+                                            "key": "strategy_rivals.shipping.extra",
+                                            "text": "Delivery costs extra",
+                                            "text_ar": "التوصيل برسوم إضافية"
+                                        }
+                                    },
+                                    "shipping_amount": null,
+                                    "doubts": [],
+                                    "is_by_hand": true,
+                                    "evidence_from_page": false
+                                }
+                            }
+                        },
+                        "pair": null,
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.markets_differ",
+                                "text": "The two prices hold in different countries.",
+                                "text_ar": "السعران ساريان في بلدين مختلفين."
+                            }
+                        ],
+                        "limits": [
+                            {
+                                "key": "strategy_rivals.compare.nobody_looked_at_the_match",
+                                "text": "No person has checked that the two match.",
+                                "text_ar": "لم يتحقق شخص من تطابق الاثنين."
+                            }
+                        ],
+                        "differences": [],
+                        "is_far_off": false
+                    },
+                    {
+                        "party_id": 2,
+                        "state": "compares",
+                        "match": {
+                            "id": 4,
+                            "verdict": {
+                                "value": "substitute",
+                                "label": {
+                                    "key": "strategy_rivals.verdicts.substitute",
+                                    "text": "Could stand instead",
+                                    "text_ar": "بديل"
+                                }
+                            },
+                            "state": {
+                                "value": "suggested",
+                                "label": {
+                                    "key": "strategy_rivals.match_states.suggested",
+                                    "text": "Nobody has checked it",
+                                    "text_ar": "لم يتحقق منه أحد"
+                                }
+                            },
+                            "basis": [
+                                {
+                                    "key": "strategy_rivals.match.same_name",
+                                    "text": "The names say the same.",
+                                    "text_ar": "الاسمان متطابقان في المعنى."
+                                },
+                                {
+                                    "key": "strategy_rivals.match.same_category",
+                                    "text": "Both are in the same category.",
+                                    "text_ar": "كلاهما في الفئة نفسها."
+                                }
+                            ],
+                            "against": [
+                                {
+                                    "key": "strategy_rivals.match.other_brand",
+                                    "text": "The brands differ.",
+                                    "text_ar": "العلامتان مختلفتان."
+                                },
+                                {
+                                    "key": "strategy_rivals.match.other_size",
+                                    "text": "The size or pack differs.",
+                                    "text_ar": "الحجم أو العبوة مختلفان."
+                                }
+                            ],
+                            "confidence": {
+                                "level": "medium",
+                                "because": [
+                                    {
+                                        "key": "strategy_rivals.match.same_name",
+                                        "text": "The names say the same.",
+                                        "text_ar": "الاسمان متطابقان في المعنى."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.same_category",
+                                        "text": "Both are in the same category.",
+                                        "text_ar": "كلاهما في الفئة نفسها."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.other_brand",
+                                        "text": "The brands differ.",
+                                        "text_ar": "العلامتان مختلفتان."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.other_size",
+                                        "text": "The size or pack differs.",
+                                        "text_ar": "الحجم أو العبوة مختلفان."
+                                    }
+                                ]
+                            }
+                        },
+                        "item": {
+                            "id": 5,
+                            "party_id": 2,
+                            "kind": "product",
+                            "kind_label": {
+                                "key": "strategy_rivals.item_kinds.product",
+                                "text": "Product",
+                                "text_ar": "منتج"
+                            },
+                            "name": "Rose shampoo 500 ml",
+                            "name_ar": null,
+                            "brand": "Dune",
+                            "category": "Hair care",
+                            "identifiers": [],
+                            "size": {
+                                "kind": "volume",
+                                "amount": "500.000000",
+                                "said": {
+                                    "key": "strategy_rivals.measures.volume",
+                                    "text": "500 ml",
+                                    "text_ar": "500 مل"
+                                }
+                            },
+                            "pack": 1,
+                            "period": null,
+                            "features": [],
+                            "limits": [],
+                            "address": null,
+                            "first_seen_on": "2027-03-11",
+                            "last_seen_on": "2027-06-11",
+                            "gone_since": null,
+                            "is_by_hand": false,
+                            "prices": {
+                                "list": {
+                                    "id": 21,
+                                    "kind": "list",
+                                    "kind_label": {
+                                        "key": "strategy_rivals.price_kinds.list",
+                                        "text": "List price",
+                                        "text_ar": "السعر المعلن"
+                                    },
+                                    "amount": {
+                                        "amount": "3.600",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "base": {
+                                        "amount": "3.600",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "rate_age_days": 0,
+                                    "seen_on": "2027-06-11",
+                                    "valid_from": null,
+                                    "valid_until": null,
+                                    "place": "KW",
+                                    "seller": null,
+                                    "tax": {
+                                        "value": "included",
+                                        "label": {
+                                            "key": "strategy_rivals.tax.included",
+                                            "text": "Tax included",
+                                            "text_ar": "شامل الضريبة"
+                                        }
+                                    },
+                                    "shipping": {
+                                        "value": "extra",
+                                        "label": {
+                                            "key": "strategy_rivals.shipping.extra",
+                                            "text": "Delivery costs extra",
+                                            "text_ar": "التوصيل برسوم إضافية"
+                                        }
+                                    },
+                                    "shipping_amount": null,
+                                    "doubts": [],
+                                    "is_by_hand": true,
+                                    "evidence_from_page": false
+                                }
+                            }
+                        },
+                        "pair": {
+                            "basis": {
+                                "value": "per_100_ml",
+                                "label": {
+                                    "key": "strategy_rivals.bases.per_100_ml",
+                                    "text": "For 100 ml",
+                                    "text_ar": "لكل 100 مل"
+                                }
+                            },
+                            "ours": {
+                                "amount": "0.800",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "theirs": {
+                                "amount": "0.720",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "percent": "-10.0"
+                        },
+                        "why": [],
+                        "limits": [
+                            {
+                                "key": "strategy_rivals.compare.nobody_looked_at_the_match",
+                                "text": "No person has checked that the two match.",
+                                "text_ar": "لم يتحقق شخص من تطابق الاثنين."
+                            },
+                            {
+                                "key": "strategy_rivals.compare.a_substitute",
+                                "text": "It could stand instead of yours and is not the same.",
+                                "text_ar": "قد يحل محل عرضك وليس مطابقاً له."
+                            }
+                        ],
+                        "differences": [
+                            {
+                                "key": "strategy_rivals.difference.size",
+                                "text": "Size: yours 250 ml, theirs 500 ml.",
+                                "text_ar": "الحجم: لديك 250 مل، ولديهم 500 مل."
+                            },
+                            {
+                                "key": "strategy_rivals.difference.brand",
+                                "text": "Brand: yours Rosalie, theirs Dune.",
+                                "text_ar": "العلامة: لديك Rosalie، ولديهم Dune."
+                            }
+                        ],
+                        "is_far_off": false
+                    },
+                    {
+                        "party_id": 3,
+                        "state": "refused",
+                        "match": {
+                            "id": 5,
+                            "verdict": {
+                                "value": "exact",
+                                "label": {
+                                    "key": "strategy_rivals.verdicts.exact",
+                                    "text": "The same",
+                                    "text_ar": "مطابق"
+                                }
+                            },
+                            "state": {
+                                "value": "suggested",
+                                "label": {
+                                    "key": "strategy_rivals.match_states.suggested",
+                                    "text": "Nobody has checked it",
+                                    "text_ar": "لم يتحقق منه أحد"
+                                }
+                            },
+                            "basis": [
+                                {
+                                    "key": "strategy_rivals.match.same_gtin",
+                                    "text": "The barcode is the same.",
+                                    "text_ar": "الرمز الشريطي نفسه."
+                                }
+                            ],
+                            "against": [],
+                            "confidence": {
+                                "level": "high",
+                                "because": [
+                                    {
+                                        "key": "strategy_rivals.match.same_gtin",
+                                        "text": "The barcode is the same.",
+                                        "text_ar": "الرمز الشريطي نفسه."
+                                    }
+                                ]
+                            }
+                        },
+                        "item": {
+                            "id": 6,
+                            "party_id": 3,
+                            "kind": "product",
+                            "kind_label": {
+                                "key": "strategy_rivals.item_kinds.product",
+                                "text": "Product",
+                                "text_ar": "منتج"
+                            },
+                            "name": "Rose shampoo 250 ml",
+                            "name_ar": null,
+                            "brand": null,
+                            "category": "Hair care",
+                            "identifiers": {
+                                "gtin": "6291041500213"
+                            },
+                            "size": {
+                                "kind": "volume",
+                                "amount": "250.000000",
+                                "said": {
+                                    "key": "strategy_rivals.measures.volume",
+                                    "text": "250 ml",
+                                    "text_ar": "250 مل"
+                                }
+                            },
+                            "pack": 1,
+                            "period": null,
+                            "features": [],
+                            "limits": [],
+                            "address": null,
+                            "first_seen_on": "2027-06-11",
+                            "last_seen_on": "2027-06-11",
+                            "gone_since": null,
+                            "is_by_hand": false,
+                            "prices": {
+                                "list": {
+                                    "id": 22,
+                                    "kind": "list",
+                                    "kind_label": {
+                                        "key": "strategy_rivals.price_kinds.list",
+                                        "text": "List price",
+                                        "text_ar": "السعر المعلن"
+                                    },
+                                    "amount": {
+                                        "amount": "2.350",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "base": {
+                                        "amount": "2.350",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "rate_age_days": 0,
+                                    "seen_on": "2027-06-11",
+                                    "valid_from": null,
+                                    "valid_until": null,
+                                    "place": "KW",
+                                    "seller": null,
+                                    "tax": {
+                                        "value": "excluded",
+                                        "label": {
+                                            "key": "strategy_rivals.tax.excluded",
+                                            "text": "Without tax",
+                                            "text_ar": "غير شامل الضريبة"
+                                        }
+                                    },
+                                    "shipping": {
+                                        "value": "extra",
+                                        "label": {
+                                            "key": "strategy_rivals.shipping.extra",
+                                            "text": "Delivery costs extra",
+                                            "text_ar": "التوصيل برسوم إضافية"
+                                        }
+                                    },
+                                    "shipping_amount": null,
+                                    "doubts": [],
+                                    "is_by_hand": true,
+                                    "evidence_from_page": false
+                                }
+                            }
+                        },
+                        "pair": null,
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.tax_differs",
+                                "text": "One price includes tax and the other does not.",
+                                "text_ar": "أحد السعرين شامل الضريبة والآخر غير شامل."
+                            }
+                        ],
+                        "limits": [
+                            {
+                                "key": "strategy_rivals.compare.nobody_looked_at_the_match",
+                                "text": "No person has checked that the two match.",
+                                "text_ar": "لم يتحقق شخص من تطابق الاثنين."
+                            }
+                        ],
+                        "differences": [],
+                        "is_far_off": false
+                    },
+                    {
+                        "party_id": 1,
+                        "state": "compares",
+                        "match": {
+                            "id": 1,
+                            "verdict": {
+                                "value": "exact",
+                                "label": {
+                                    "key": "strategy_rivals.verdicts.exact",
+                                    "text": "The same",
+                                    "text_ar": "مطابق"
+                                }
+                            },
+                            "state": {
+                                "value": "confirmed",
+                                "label": {
+                                    "key": "strategy_rivals.match_states.confirmed",
+                                    "text": "Confirmed by a person",
+                                    "text_ar": "أكّده شخص"
+                                }
+                            },
+                            "basis": [
+                                {
+                                    "key": "strategy_rivals.match.same_gtin",
+                                    "text": "The barcode is the same.",
+                                    "text_ar": "الرمز الشريطي نفسه."
+                                }
+                            ],
+                            "against": [],
+                            "confidence": {
+                                "level": "high",
+                                "because": [
+                                    {
+                                        "key": "strategy_rivals.match.a_person_said",
+                                        "text": "A person decided it.",
+                                        "text_ar": "قرّره شخص."
+                                    }
+                                ]
+                            }
+                        },
+                        "item": {
+                            "id": 1,
+                            "party_id": 1,
+                            "kind": "product",
+                            "kind_label": {
+                                "key": "strategy_rivals.item_kinds.product",
+                                "text": "Product",
+                                "text_ar": "منتج"
+                            },
+                            "name": "Shampoo Rose, 250ml",
+                            "name_ar": "شامبو الورد 250 مل",
+                            "brand": "Quay",
+                            "category": "Hair care",
+                            "identifiers": {
+                                "gtin": "6291041500213"
+                            },
+                            "size": {
+                                "kind": "volume",
+                                "amount": "250.000000",
+                                "said": {
+                                    "key": "strategy_rivals.measures.volume",
+                                    "text": "250 ml",
+                                    "text_ar": "250 مل"
+                                }
+                            },
+                            "pack": 1,
+                            "period": null,
+                            "features": [
+                                "Rose water",
+                                "Pump bottle"
+                            ],
+                            "limits": [],
+                            "address": "https://quay-goods.example/shampoo-rose",
+                            "first_seen_on": "2026-04-10",
+                            "last_seen_on": "2027-06-12",
+                            "gone_since": null,
+                            "is_by_hand": false,
+                            "prices": {
+                                "list": {
+                                    "id": 15,
+                                    "kind": "list",
+                                    "kind_label": {
+                                        "key": "strategy_rivals.price_kinds.list",
+                                        "text": "List price",
+                                        "text_ar": "السعر المعلن"
+                                    },
+                                    "amount": {
+                                        "amount": "1.900",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "base": {
+                                        "amount": "1.900",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "rate_age_days": 0,
+                                    "seen_on": "2027-06-12",
+                                    "valid_from": null,
+                                    "valid_until": null,
+                                    "place": "KW",
+                                    "seller": null,
+                                    "tax": {
+                                        "value": "included",
+                                        "label": {
+                                            "key": "strategy_rivals.tax.included",
+                                            "text": "Tax included",
+                                            "text_ar": "شامل الضريبة"
+                                        }
+                                    },
+                                    "shipping": {
+                                        "value": "extra",
+                                        "label": {
+                                            "key": "strategy_rivals.shipping.extra",
+                                            "text": "Delivery costs extra",
+                                            "text_ar": "التوصيل برسوم إضافية"
+                                        }
+                                    },
+                                    "shipping_amount": null,
+                                    "doubts": [],
+                                    "is_by_hand": true,
+                                    "evidence_from_page": false
+                                },
+                                "offer": {
+                                    "id": 16,
+                                    "kind": "offer",
+                                    "kind_label": {
+                                        "key": "strategy_rivals.price_kinds.offer",
+                                        "text": "Price of an offer",
+                                        "text_ar": "سعر عرض"
+                                    },
+                                    "amount": {
+                                        "amount": "1.500",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "base": {
+                                        "amount": "1.500",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "rate_age_days": 0,
+                                    "seen_on": "2027-06-12",
+                                    "valid_from": null,
+                                    "valid_until": "2027-06-30",
+                                    "place": "KW",
+                                    "seller": null,
+                                    "tax": {
+                                        "value": "included",
+                                        "label": {
+                                            "key": "strategy_rivals.tax.included",
+                                            "text": "Tax included",
+                                            "text_ar": "شامل الضريبة"
+                                        }
+                                    },
+                                    "shipping": {
+                                        "value": "extra",
+                                        "label": {
+                                            "key": "strategy_rivals.shipping.extra",
+                                            "text": "Delivery costs extra",
+                                            "text_ar": "التوصيل برسوم إضافية"
+                                        }
+                                    },
+                                    "shipping_amount": null,
+                                    "doubts": [],
+                                    "is_by_hand": true,
+                                    "evidence_from_page": false
+                                }
+                            }
+                        },
+                        "pair": {
+                            "basis": {
+                                "value": "per_100_ml",
+                                "label": {
+                                    "key": "strategy_rivals.bases.per_100_ml",
+                                    "text": "For 100 ml",
+                                    "text_ar": "لكل 100 مل"
+                                }
+                            },
+                            "ours": {
+                                "amount": "0.800",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "theirs": {
+                                "amount": "0.760",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "percent": "-5.0"
+                        },
+                        "why": [],
+                        "limits": [],
+                        "differences": [
+                            {
+                                "key": "strategy_rivals.difference.brand",
+                                "text": "Brand: yours Rosalie, theirs Quay.",
+                                "text_ar": "العلامة: لديك Rosalie، ولديهم Quay."
+                            },
+                            {
+                                "key": "strategy_rivals.difference.only_ours",
+                                "text": "Only yours names: Without sulphate, Refill pack.",
+                                "text_ar": "يذكرها عرضك فقط: Without sulphate, Refill pack."
+                            },
+                            {
+                                "key": "strategy_rivals.difference.only_theirs",
+                                "text": "Only theirs names: Pump bottle.",
+                                "text_ar": "يذكرها عرضهم فقط: Pump bottle."
+                            }
+                        ],
+                        "is_far_off": false
+                    }
+                ],
+                "among": {
+                    "basis": {
+                        "value": "per_100_ml",
+                        "label": {
+                            "key": "strategy_rivals.bases.per_100_ml",
+                            "text": "For 100 ml",
+                            "text_ar": "لكل 100 مل"
+                        }
+                    },
+                    "counted": 2,
+                    "middle": null,
+                    "low": {
+                        "amount": "0.720",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "high": {
+                        "amount": "0.760",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "percent": null,
+                    "why_none": {
+                        "key": "strategy_rivals.compare.too_few",
+                        "text": "Prices that compare: 2. At least 3 are needed to say where you stand.",
+                        "text_ar": "الأسعار القابلة للمقارنة: 2. ويلزم 3 على الأقل لمعرفة موقعك."
+                    }
+                }
+            },
+            {
+                "offer": {
+                    "key": "offer.serum",
+                    "name": "Night serum 30 ml",
+                    "name_ar": "سيروم الليل 30 مل",
+                    "kind": "product",
+                    "brand": "Rosalie",
+                    "category": "Skin care",
+                    "size": {
+                        "kind": "volume",
+                        "amount": "30",
+                        "said": {
+                            "key": "strategy_rivals.measures.volume",
+                            "text": "30 ml",
+                            "text_ar": "30 مل"
+                        }
+                    },
+                    "period": null,
+                    "features": [
+                        "Vitamin C"
+                    ],
+                    "limits": [],
+                    "price": {
+                        "amount": {
+                            "amount": "6.500",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "on": "2027-06-10",
+                        "place": "KW",
+                        "period": null,
+                        "tax": "included",
+                        "shipping": "extra"
+                    }
+                },
+                "why_no_price": null,
+                "realized": [
+                    {
+                        "company_id": null,
+                        "name": null,
+                        "figure": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "The company profile does not say which products of the books this offer is.",
+                            "detail_ar": "ملف الشركة لا يحدد منتجات الدفاتر التي يمثلها هذا العرض."
+                        }
+                    }
+                ],
+                "realized_days": {
+                    "preset": "custom",
+                    "start": "2027-03-18",
+                    "end": "2027-06-15",
+                    "days": 90,
+                    "granularity": "week"
+                },
+                "cells": [
+                    {
+                        "party_id": 4,
+                        "state": "nothing_like_it",
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.nothing_like_it",
+                                "text": "Nothing of theirs is known that matches this offer.",
+                                "text_ar": "لا يُعرف لديهم ما يطابق هذا العرض."
+                            }
+                        ]
+                    },
+                    {
+                        "party_id": 2,
+                        "state": "nothing_like_it",
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.nothing_like_it",
+                                "text": "Nothing of theirs is known that matches this offer.",
+                                "text_ar": "لا يُعرف لديهم ما يطابق هذا العرض."
+                            }
+                        ]
+                    },
+                    {
+                        "party_id": 3,
+                        "state": "nothing_like_it",
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.nothing_like_it",
+                                "text": "Nothing of theirs is known that matches this offer.",
+                                "text_ar": "لا يُعرف لديهم ما يطابق هذا العرض."
+                            }
+                        ]
+                    },
+                    {
+                        "party_id": 1,
+                        "state": "compares",
+                        "match": {
+                            "id": 2,
+                            "verdict": {
+                                "value": "substitute",
+                                "label": {
+                                    "key": "strategy_rivals.verdicts.substitute",
+                                    "text": "Could stand instead",
+                                    "text_ar": "بديل"
+                                }
+                            },
+                            "state": {
+                                "value": "suggested",
+                                "label": {
+                                    "key": "strategy_rivals.match_states.suggested",
+                                    "text": "Nobody has checked it",
+                                    "text_ar": "لم يتحقق منه أحد"
+                                }
+                            },
+                            "basis": [
+                                {
+                                    "key": "strategy_rivals.match.same_name",
+                                    "text": "The names say the same.",
+                                    "text_ar": "الاسمان متطابقان في المعنى."
+                                },
+                                {
+                                    "key": "strategy_rivals.match.same_category",
+                                    "text": "Both are in the same category.",
+                                    "text_ar": "كلاهما في الفئة نفسها."
+                                },
+                                {
+                                    "key": "strategy_rivals.match.shared_features",
+                                    "text": "Features both name: 1.",
+                                    "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                                }
+                            ],
+                            "against": [
+                                {
+                                    "key": "strategy_rivals.match.other_brand",
+                                    "text": "The brands differ.",
+                                    "text_ar": "العلامتان مختلفتان."
+                                },
+                                {
+                                    "key": "strategy_rivals.match.other_size",
+                                    "text": "The size or pack differs.",
+                                    "text_ar": "الحجم أو العبوة مختلفان."
+                                }
+                            ],
+                            "confidence": {
+                                "level": "medium",
+                                "because": [
+                                    {
+                                        "key": "strategy_rivals.match.same_name",
+                                        "text": "The names say the same.",
+                                        "text_ar": "الاسمان متطابقان في المعنى."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.same_category",
+                                        "text": "Both are in the same category.",
+                                        "text_ar": "كلاهما في الفئة نفسها."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.shared_features",
+                                        "text": "Features both name: 1.",
+                                        "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.other_brand",
+                                        "text": "The brands differ.",
+                                        "text_ar": "العلامتان مختلفتان."
+                                    }
+                                ]
+                            }
+                        },
+                        "item": {
+                            "id": 2,
+                            "party_id": 1,
+                            "kind": "product",
+                            "kind_label": {
+                                "key": "strategy_rivals.item_kinds.product",
+                                "text": "Product",
+                                "text_ar": "منتج"
+                            },
+                            "name": "Night serum 50 ml",
+                            "name_ar": null,
+                            "brand": "Quay",
+                            "category": "Skin care",
+                            "identifiers": [],
+                            "size": {
+                                "kind": "volume",
+                                "amount": "50.000000",
+                                "said": {
+                                    "key": "strategy_rivals.measures.volume",
+                                    "text": "50 ml",
+                                    "text_ar": "50 مل"
+                                }
+                            },
+                            "pack": 1,
+                            "period": null,
+                            "features": [
+                                "Vitamin C",
+                                "Glass bottle"
+                            ],
+                            "limits": [],
+                            "address": null,
+                            "first_seen_on": "2027-02-10",
+                            "last_seen_on": "2027-06-12",
+                            "gone_since": null,
+                            "is_by_hand": false,
+                            "prices": {
+                                "list": {
+                                    "id": 18,
+                                    "kind": "list",
+                                    "kind_label": {
+                                        "key": "strategy_rivals.price_kinds.list",
+                                        "text": "List price",
+                                        "text_ar": "السعر المعلن"
+                                    },
+                                    "amount": {
+                                        "amount": "26.00",
+                                        "currency": "USD",
+                                        "decimals": 2
+                                    },
+                                    "base": {
+                                        "amount": "8.000",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "rate_age_days": 11,
+                                    "seen_on": "2027-06-12",
+                                    "valid_from": null,
+                                    "valid_until": null,
+                                    "place": "KW",
+                                    "seller": null,
+                                    "tax": {
+                                        "value": "included",
+                                        "label": {
+                                            "key": "strategy_rivals.tax.included",
+                                            "text": "Tax included",
+                                            "text_ar": "شامل الضريبة"
+                                        }
+                                    },
+                                    "shipping": {
+                                        "value": "extra",
+                                        "label": {
+                                            "key": "strategy_rivals.shipping.extra",
+                                            "text": "Delivery costs extra",
+                                            "text_ar": "التوصيل برسوم إضافية"
+                                        }
+                                    },
+                                    "shipping_amount": null,
+                                    "doubts": [],
+                                    "is_by_hand": true,
+                                    "evidence_from_page": false
+                                }
+                            }
+                        },
+                        "pair": {
+                            "basis": {
+                                "value": "per_100_ml",
+                                "label": {
+                                    "key": "strategy_rivals.bases.per_100_ml",
+                                    "text": "For 100 ml",
+                                    "text_ar": "لكل 100 مل"
+                                }
+                            },
+                            "ours": {
+                                "amount": "21.667",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "theirs": {
+                                "amount": "16.000",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "percent": "-26.2"
+                        },
+                        "why": [],
+                        "limits": [
+                            {
+                                "key": "strategy_rivals.compare.old_rate",
+                                "text": "The exchange rate used was 11 days old.",
+                                "text_ar": "عمر سعر الصرف المستخدم 11 يوماً."
+                            },
+                            {
+                                "key": "strategy_rivals.compare.nobody_looked_at_the_match",
+                                "text": "No person has checked that the two match.",
+                                "text_ar": "لم يتحقق شخص من تطابق الاثنين."
+                            },
+                            {
+                                "key": "strategy_rivals.compare.a_substitute",
+                                "text": "It could stand instead of yours and is not the same.",
+                                "text_ar": "قد يحل محل عرضك وليس مطابقاً له."
+                            }
+                        ],
+                        "differences": [
+                            {
+                                "key": "strategy_rivals.difference.size",
+                                "text": "Size: yours 30 ml, theirs 50 ml.",
+                                "text_ar": "الحجم: لديك 30 مل، ولديهم 50 مل."
+                            },
+                            {
+                                "key": "strategy_rivals.difference.brand",
+                                "text": "Brand: yours Rosalie, theirs Quay.",
+                                "text_ar": "العلامة: لديك Rosalie، ولديهم Quay."
+                            },
+                            {
+                                "key": "strategy_rivals.difference.only_theirs",
+                                "text": "Only theirs names: Glass bottle.",
+                                "text_ar": "يذكرها عرضهم فقط: Glass bottle."
+                            }
+                        ],
+                        "is_far_off": false
+                    }
+                ],
+                "among": {
+                    "basis": {
+                        "value": "per_100_ml",
+                        "label": {
+                            "key": "strategy_rivals.bases.per_100_ml",
+                            "text": "For 100 ml",
+                            "text_ar": "لكل 100 مل"
+                        }
+                    },
+                    "counted": 1,
+                    "middle": null,
+                    "low": {
+                        "amount": "16.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "high": {
+                        "amount": "16.000",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "percent": null,
+                    "why_none": {
+                        "key": "strategy_rivals.compare.too_few",
+                        "text": "Prices that compare: 1. At least 3 are needed to say where you stand.",
+                        "text_ar": "الأسعار القابلة للمقارنة: 1. ويلزم 3 على الأقل لمعرفة موقعك."
+                    }
+                }
+            },
+            {
+                "offer": {
+                    "key": "offer.box",
+                    "name": "Beauty box monthly",
+                    "name_ar": "صندوق الجمال الشهري",
+                    "kind": "plan",
+                    "brand": null,
+                    "category": "Subscriptions",
+                    "size": null,
+                    "period": "month",
+                    "features": [
+                        "Five products",
+                        "Free delivery",
+                        "Cancel at any time"
+                    ],
+                    "limits": [
+                        "One box a month"
+                    ],
+                    "price": {
+                        "amount": {
+                            "amount": "9.900",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "on": "2027-06-10",
+                        "place": "KW",
+                        "period": "month",
+                        "tax": "included",
+                        "shipping": "included"
+                    }
+                },
+                "why_no_price": null,
+                "realized": [
+                    {
+                        "company_id": null,
+                        "name": null,
+                        "figure": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "The company profile does not say which products of the books this offer is.",
+                            "detail_ar": "ملف الشركة لا يحدد منتجات الدفاتر التي يمثلها هذا العرض."
+                        }
+                    }
+                ],
+                "realized_days": {
+                    "preset": "custom",
+                    "start": "2027-03-18",
+                    "end": "2027-06-15",
+                    "days": 90,
+                    "granularity": "week"
+                },
+                "cells": [
+                    {
+                        "party_id": 4,
+                        "state": "nothing_like_it",
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.nothing_like_it",
+                                "text": "Nothing of theirs is known that matches this offer.",
+                                "text_ar": "لا يُعرف لديهم ما يطابق هذا العرض."
+                            }
+                        ]
+                    },
+                    {
+                        "party_id": 2,
+                        "state": "nothing_like_it",
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.nothing_like_it",
+                                "text": "Nothing of theirs is known that matches this offer.",
+                                "text_ar": "لا يُعرف لديهم ما يطابق هذا العرض."
+                            }
+                        ]
+                    },
+                    {
+                        "party_id": 3,
+                        "state": "nothing_like_it",
+                        "why": [
+                            {
+                                "key": "strategy_rivals.compare.nothing_like_it",
+                                "text": "Nothing of theirs is known that matches this offer.",
+                                "text_ar": "لا يُعرف لديهم ما يطابق هذا العرض."
+                            }
+                        ]
+                    },
+                    {
+                        "party_id": 1,
+                        "state": "compares",
+                        "match": {
+                            "id": 3,
+                            "verdict": {
+                                "value": "substitute",
+                                "label": {
+                                    "key": "strategy_rivals.verdicts.substitute",
+                                    "text": "Could stand instead",
+                                    "text_ar": "بديل"
+                                }
+                            },
+                            "state": {
+                                "value": "suggested",
+                                "label": {
+                                    "key": "strategy_rivals.match_states.suggested",
+                                    "text": "Nobody has checked it",
+                                    "text_ar": "لم يتحقق منه أحد"
+                                }
+                            },
+                            "basis": [
+                                {
+                                    "key": "strategy_rivals.match.same_category",
+                                    "text": "Both are in the same category.",
+                                    "text_ar": "كلاهما في الفئة نفسها."
+                                },
+                                {
+                                    "key": "strategy_rivals.match.same_period",
+                                    "text": "Both are paid for the same period.",
+                                    "text_ar": "كلاهما يُدفع للفترة نفسها."
+                                },
+                                {
+                                    "key": "strategy_rivals.match.shared_features",
+                                    "text": "Features both name: 1.",
+                                    "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                                }
+                            ],
+                            "against": [],
+                            "confidence": {
+                                "level": "low",
+                                "because": [
+                                    {
+                                        "key": "strategy_rivals.match.same_category",
+                                        "text": "Both are in the same category.",
+                                        "text_ar": "كلاهما في الفئة نفسها."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.same_period",
+                                        "text": "Both are paid for the same period.",
+                                        "text_ar": "كلاهما يُدفع للفترة نفسها."
+                                    },
+                                    {
+                                        "key": "strategy_rivals.match.shared_features",
+                                        "text": "Features both name: 1.",
+                                        "text_ar": "الميزات التي يذكرها الطرفان: 1."
+                                    }
+                                ]
+                            }
+                        },
+                        "item": {
+                            "id": 3,
+                            "party_id": 1,
+                            "kind": "plan",
+                            "kind_label": {
+                                "key": "strategy_rivals.item_kinds.plan",
+                                "text": "Plan",
+                                "text_ar": "باقة"
+                            },
+                            "name": "Glow box",
+                            "name_ar": null,
+                            "brand": null,
+                            "category": "Subscriptions",
+                            "identifiers": [],
+                            "size": null,
+                            "pack": null,
+                            "period": {
+                                "value": "month",
+                                "label": {
+                                    "key": "strategy_rivals.periods.month",
+                                    "text": "Monthly",
+                                    "text_ar": "شهري"
+                                }
+                            },
+                            "features": [
+                                "Four products",
+                                "Free delivery"
+                            ],
+                            "limits": [
+                                "One box a month",
+                                "Six months at least"
+                            ],
+                            "address": null,
+                            "first_seen_on": "2027-06-12",
+                            "last_seen_on": "2027-06-12",
+                            "gone_since": null,
+                            "is_by_hand": false,
+                            "prices": {
+                                "list": {
+                                    "id": 19,
+                                    "kind": "list",
+                                    "kind_label": {
+                                        "key": "strategy_rivals.price_kinds.list",
+                                        "text": "List price",
+                                        "text_ar": "السعر المعلن"
+                                    },
+                                    "amount": {
+                                        "amount": "8.500",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "base": {
+                                        "amount": "8.500",
+                                        "currency": "KWD",
+                                        "decimals": 3
+                                    },
+                                    "rate_age_days": 0,
+                                    "seen_on": "2027-06-12",
+                                    "valid_from": null,
+                                    "valid_until": null,
+                                    "place": "KW",
+                                    "seller": null,
+                                    "tax": {
+                                        "value": "included",
+                                        "label": {
+                                            "key": "strategy_rivals.tax.included",
+                                            "text": "Tax included",
+                                            "text_ar": "شامل الضريبة"
+                                        }
+                                    },
+                                    "shipping": {
+                                        "value": "included",
+                                        "label": {
+                                            "key": "strategy_rivals.shipping.included",
+                                            "text": "Delivery included",
+                                            "text_ar": "شامل التوصيل"
+                                        }
+                                    },
+                                    "shipping_amount": null,
+                                    "doubts": [],
+                                    "is_by_hand": true,
+                                    "evidence_from_page": false
+                                }
+                            }
+                        },
+                        "pair": {
+                            "basis": {
+                                "value": "per_month",
+                                "label": {
+                                    "key": "strategy_rivals.bases.per_month",
+                                    "text": "For one month",
+                                    "text_ar": "للشهر"
+                                }
+                            },
+                            "ours": {
+                                "amount": "9.900",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "theirs": {
+                                "amount": "8.500",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "percent": "-14.1"
+                        },
+                        "why": [],
+                        "limits": [
+                            {
+                                "key": "strategy_rivals.compare.nobody_looked_at_the_match",
+                                "text": "No person has checked that the two match.",
+                                "text_ar": "لم يتحقق شخص من تطابق الاثنين."
+                            },
+                            {
+                                "key": "strategy_rivals.compare.a_substitute",
+                                "text": "It could stand instead of yours and is not the same.",
+                                "text_ar": "قد يحل محل عرضك وليس مطابقاً له."
+                            },
+                            {
+                                "key": "strategy_rivals.compare.limits_differ",
+                                "text": "What is included differs.",
+                                "text_ar": "ما يشمله كل منهما مختلف."
+                            }
+                        ],
+                        "differences": [
+                            {
+                                "key": "strategy_rivals.difference.only_ours",
+                                "text": "Only yours names: Five products, Cancel at any time.",
+                                "text_ar": "يذكرها عرضك فقط: Five products, Cancel at any time."
+                            },
+                            {
+                                "key": "strategy_rivals.difference.only_theirs",
+                                "text": "Only theirs names: Four products.",
+                                "text_ar": "يذكرها عرضهم فقط: Four products."
+                            }
+                        ],
+                        "is_far_off": false
+                    }
+                ],
+                "among": {
+                    "basis": {
+                        "value": "per_month",
+                        "label": {
+                            "key": "strategy_rivals.bases.per_month",
+                            "text": "For one month",
+                            "text_ar": "للشهر"
+                        }
+                    },
+                    "counted": 1,
+                    "middle": null,
+                    "low": {
+                        "amount": "8.500",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "high": {
+                        "amount": "8.500",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "percent": null,
+                    "why_none": {
+                        "key": "strategy_rivals.compare.too_few",
+                        "text": "Prices that compare: 1. At least 3 are needed to say where you stand.",
+                        "text_ar": "الأسعار القابلة للمقارنة: 1. ويلزم 3 على الأقل لمعرفة موقعك."
+                    }
+                }
+            }
+        ],
+        "rivals": [
+            {
+                "id": 4,
+                "name": "Cape Store",
+                "name_ar": "متجر الرأس",
+                "state": "confirmed"
+            },
+            {
+                "id": 2,
+                "name": "Dune Care",
+                "name_ar": "عناية الكثبان",
+                "state": "confirmed"
+            },
+            {
+                "id": 3,
+                "name": "Palm Shop International Trading and Distribution",
+                "name_ar": "متجر النخيل الدولي للتجارة والتوزيع",
+                "state": "confirmed"
+            },
+            {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف",
+                "state": "confirmed"
+            }
+        ]
+    },
+    "meta": {
+        "price": "list",
+        "readiness": {
+            "purpose": "comparison",
+            "state": "exploratory",
+            "gaps": [
+                {
+                    "section": "brands",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Brands”.",
+                        "text_ar": "لم يُكتب شيء بعد في «العلامات التجارية»."
+                    }
+                },
+                {
+                    "section": "segments",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Customers”.",
+                        "text_ar": "لم يُكتب شيء بعد في «العملاء»."
+                    }
+                },
+                {
+                    "section": "channels",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Sales channels”.",
+                        "text_ar": "لم يُكتب شيء بعد في «قنوات البيع»."
+                    }
+                }
+            ]
+        },
+        "as_of": "2027-06-15",
+        "offers_to_choose": [
+            {
+                "key": "offer.shampoo",
+                "name": "Rose shampoo 250 ml",
+                "name_ar": "شامبو الورد 250 مل",
+                "kind": "product",
+                "has_a_price": true
+            },
+            {
+                "key": "offer.serum",
+                "name": "Night serum 30 ml",
+                "name_ar": "سيروم الليل 30 مل",
+                "kind": "product",
+                "has_a_price": true
+            },
+            {
+                "key": "offer.box",
+                "name": "Beauty box monthly",
+                "name_ar": "صندوق الجمال الشهري",
+                "kind": "plan",
+                "has_a_price": true
+            },
+            {
+                "key": "offer.lotion",
+                "name": "Body lotion 400 ml",
+                "name_ar": "لوشن الجسم 400 مل",
+                "kind": "product",
+                "has_a_price": false
+            }
+        ],
+        "rivals_to_choose": [
+            {
+                "id": 4,
+                "name": "Cape Store",
+                "name_ar": "متجر الرأس"
+            },
+            {
+                "id": 2,
+                "name": "Dune Care",
+                "name_ar": "عناية الكثبان"
+            },
+            {
+                "id": 3,
+                "name": "Palm Shop International Trading and Distribution",
+                "name_ar": "متجر النخيل الدولي للتجارة والتوزيع"
+            },
+            {
+                "id": 1,
+                "name": "Quay Goods",
+                "name_ar": "بضائع الرصيف"
+            }
+        ],
+        "notes": [
+            {
+                "key": "strategy_rivals.compare.realized_is_no_list_price",
+                "text": "What customers paid on average is shown apart. It is not your list price.",
+                "text_ar": "ما دفعه العملاء في المتوسط معروض وحده، وليس سعرك المعلن."
+            },
+            {
+                "key": "strategy_rivals.compare.rate_of_the_day",
+                "text": "Prices in another currency are converted at the rate of the day they were seen. The recorded price is kept beside it.",
+                "text_ar": "تُحوَّل الأسعار بعملة أخرى بسعر صرف يوم رؤيتها، ويبقى السعر المسجل بجانبها."
+            }
+        ]
+    }
+}

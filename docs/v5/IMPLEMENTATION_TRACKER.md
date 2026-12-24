@@ -37,12 +37,12 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | joined: `core`, `bridges`, `web`, `phone1`, `know` (with what its reading led to) |
 | M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | joined: `fetch`, `spend`, `look` (with what its reading led to); running: `lawfind` |
 | M3 digital presence | `presence` | running |
-| M4 competitors and markets | `rivals`, `markets` | running: `rivals`, `markets` |
+| M4 competitors and markets | `rivals`, `markets` | joined: `rivals` (with what its reading led to); running: `markets` |
 | M5 expansion and opportunities | `markets`, `chances` | running: `markets`, `chances` |
 | M6 autopilot | `guard` | joined with what its reading led to |
 | M7 strategy and portfolio | `plans`, `group` | running: `plans`, `group` |
 | M8 board and memory | `board` | running |
-| M9 office and one interface | `office`, `cso`, `phone2`, `phone3` | open |
+| M9 office and one interface | `office`, `cso`, `phone2`, `phone3` | running: `office` |
 | M10 final verification | `proof`, `fast5`, lead | open |
 
 Every piece goes the same way: the server half, its pages, **one** independent reading by somebody who did not build it, each finding with a probe,

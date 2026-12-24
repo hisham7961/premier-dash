@@ -1,0 +1,103 @@
+<script setup>
+/* Who competes with the company, how close each is to it, and what weighed a lot at them lately. Whom the research suggested is no competitor before a person says so. */
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import DataTable from '../../../components/DataTable.vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import GapsNote from '../../../components/strategy/GapsNote.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import SearchField from '../../../components/legal/SearchField.vue';
+import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import StatusChip from '../../../components/StatusChip.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import TablePager from '../../../components/TablePager.vue';
+import UiButton from '../../../components/UiButton.vue';
+import UiField from '../../../components/UiField.vue';
+import UiSelect from '../../../components/UiSelect.vue';
+import { countryName } from '../../../lib/countries.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { labelOf, PARTY_TONES } from '../../../lib/strategy/rivals.js';
+import { pointsOf, shareOf } from '../../../lib/strategy/words.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useDialog } from '../../../composables/useDialog.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useRivalForms } from '../../../composables/useRivalForms.js';
+import { useStrategyApi, useStrategyView } from '../../../composables/useStrategyView.js';
+import { useStrategyList } from '../../../composables/useStrategyList.js';
+
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const center = useStrategyApi();
+const router = useRouter();
+const { choices, fields } = useRivalForms();
+const { isNarrowed: isOneCountry } = useStrategyView();
+const word = (key, values) => t(`strategy.rivals.directory.${key}`, values);
+const count = (value) => formatNumber(value, { locale: locale.value });
+
+const list = useStrategyList((ask, params) => ask('/rivals', params), ['state', 'kind', 'words']);
+const { resource, meta, filters, set, clear } = list;
+const isNarrowed = computed(() => list.isNarrowed.value || isOneCountry.value);
+const dialog = useDialog((answer) => { if (answer?.data) router.push(`/strategy/competitors/${answer.data.id}`); });
+const name = () => dialog.ask(() => ({ title: word('name'), body: word('nameNote'), size: 'lg', action: word('name'), said: word('named'), fields: fields.rival.value, send: (body) => center.post('/rivals', body) }));
+const mayName = computed(() => auth.can('strategy.manage_watchlists'));
+
+const tabs = computed(() => [{ value: '', label: word('live') }, ...choices('states', ['suggested', 'confirmed', 'excluded', 'rejected']).slice(1)]);
+const columns = computed(() => [['name', { primary: true }], ['kind'], ['fit', { numeric: true, sentence: true }], ['markets'], ['items', { numeric: true }], ['changes', { numeric: true, sentence: true }], ['read']].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
+const rows = computed(() => list.rows.value.map((one) => ({
+    id: one.id, one, name: inLocale(one, 'name', locale.value), kind: labelOf(one.kind, locale.value),
+    fit: one.fit?.value ? isolateFigures(word('fit', { value: pointsOf(one.fit.value, locale.value), share: shareOf(one.fit.coverage, locale.value) })) : word('noFit'),
+    markets: one.markets?.length ? formatList(one.markets.slice(0, 3).map((code) => countryName(code, locale.value)), locale.value) : t('strategy.parts.notKnown'),
+    items: count(one.items), changes: one.material_changes > 0 ? count(one.material_changes) : word('noChange'),
+    read: one.last_read_at ? formatDate(one.last_read_at, locale.value) : word(one.pages > 0 ? 'neverRead' : 'noPage'),
+})));
+</script>
+
+<template>
+  <StrategyPage :title="t('strategy.rivals.pages.competitors')" :subtitle="word('subtitle')">
+    <template #actions>
+      <OpenableLink class="way" to="/strategy/comparisons">{{ t('strategy.rivals.pages.comparisons') }}</OpenableLink>
+      <OpenableLink class="way" to="/strategy/changes">{{ t('strategy.rivals.pages.changes') }}</OpenableLink>
+      <UiButton v-if="mayName" variant="primary" @click="name">{{ word('name') }}</UiButton>
+    </template>
+
+    <CenterRegion :title="word('title')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld">
+      <div class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.state" :aria-label="word('state')" @update:model-value="set({ state: $event })" /></div>
+      <FilterBar class="narrow">
+        <SearchField id="rivals-search" :label="word('search')" :model-value="filters.words" @update:model-value="set({ words: $event })" />
+        <UiField :label="word('columns.kind')" for-id="rivals-kind"><UiSelect id="rivals-kind" :options="choices('kinds', ['direct', 'indirect', 'aspirational', 'open'])" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
+      </FilterBar>
+      <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="(row) => `/strategy/competitors/${row.id}`">
+        <template #cell-name="{ row }">
+          <OpenableLink class="name" :to="`/strategy/competitors/${row.id}`"><bdi>{{ row.name }}</bdi></OpenableLink>
+          <span v-if="row.one.domain" class="line" dir="ltr">{{ row.one.domain }}</span>
+          <span v-if="row.one.our_company" class="line">{{ t('strategy.rivals.standing.ourCompany', { name: inLocale(row.one.our_company, 'name', locale) }) }}</span>
+          <StatusChip v-if="row.one.state.value !== 'confirmed'" :tone="PARTY_TONES[row.one.state.value]" :label="labelOf(row.one.state, locale)" />
+        </template>
+        <template #cell-read="{ row }">{{ row.read }}<span v-if="row.one.pages_not_read > 0" class="line">{{ word('notRead', { n: count(row.one.pages_not_read), of: count(row.one.pages) }) }}</span></template>
+      </DataTable>
+      <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
+        <UiButton v-if="list.isNarrowed.value" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton>
+        <UiButton v-else-if="mayName" size="sm" @click="name">{{ word('name') }}</UiButton>
+      </NothingYet>
+      <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
+      <FoldedPart v-if="meta?.readiness.gaps.length > 0" class="gaps" :label="word('gaps', { n: count(meta.readiness.gaps.length) })"><p class="note">{{ word('gapsNote') }}</p><GapsNote :gaps="meta.readiness.gaps" /><OpenableLink class="way" to="/strategy/knowledge">{{ word('toProfile') }}</OpenableLink></FoldedPart>
+    </CenterRegion>
+    <LegalDialog :dialog="dialog" />
+  </StrategyPage>
+</template>
+
+<style scoped>
+.narrow { margin-block-end: 12px; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.tabs { margin-block-end: 12px; max-width: 100%; overflow-x: auto; }
+.name { font-weight: 600; color: var(--brand-ink); text-decoration: none; overflow-wrap: anywhere; }
+.line { display: block; width: fit-content; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.note { margin: 0 0 6px; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.gaps { margin-block-start: 14px; }
+</style>
