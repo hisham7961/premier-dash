@@ -78,5 +78,5 @@ const steps = computed(() => LEVELS.map(level));
 
 <style scoped>
 .doubts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.doubts__matrix { margin-block-end: 14px; }
+.doubts__matrix { margin-block-end: 14px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 </style>
