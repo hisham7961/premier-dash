@@ -15325,7 +15325,9 @@ export default {
                     inbox: {
                         marked: 'Something in the decision center seen or put off',
                     },
-                    words: { asked: 'Finished record given to a model for wording' },
+                    words: {
+                        asked: 'Finished record given to a model for wording',
+                    },
                     board: {
                         called: 'Board called about a decision',
                         marked: 'Recommendation of the board marked',

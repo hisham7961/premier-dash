@@ -14,6 +14,7 @@ use App\Domain\Strategy\Board\Packet;
 use App\Domain\Strategy\Ports\CanBeWorded;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\ToWord;
+use App\Domain\Strategy\Ports\Words;
 use App\Domain\Strategy\Said;
 use App\Models\AiSpend;
 use App\Models\LegalEntity;
@@ -48,7 +49,7 @@ final class WordsAndWorkspaceTest extends TestCase
     #[Test]
     public function without_a_provider_nothing_is_worded_and_the_workspace_says_that_it_is_not_set_up(): void
     {
-        self::assertNull(app(PutsIntoWords::class)->about($this->record(), $this->asker, 'en'));
+        self::assertNull($this->worded($this->record(), $this->asker, 'en'));
 
         $told = $this->workspace($this->asker);
         self::assertSame([false, 'not_set_up'], [$told['may_ask'], $told['why_not']['key']]);
@@ -99,10 +100,10 @@ final class WordsAndWorkspaceTest extends TestCase
     {
         $this->switchTheAssistantOn();
         $this->bindTheScript(['The plan opens 40 shops.']);
-        self::assertNull(app(PutsIntoWords::class)->about($this->record(), $this->asker, 'en'), 'A model was paid for a company that has no approved budget.');
+        self::assertNull($this->worded($this->record(), $this->asker, 'en'), 'A model was paid for a company that has no approved budget.');
         $this->budgetFor($this->ours, ['paid_sources' => ['scripted']]);
         $this->bindTheScript(['The plan opens 40 shops.', 'تفتح الخطة ٤٠ متجرًا.', 'The plan opens 41 shops.', 'The plan opens 40 shops and 3 more.']);
-        $words = fn (string $in) => app(PutsIntoWords::class)->about($this->record(), $this->asker, $in);
+        $words = fn (string $in) => $this->worded($this->record(), $this->asker, $in);
 
         self::assertSame(['The plan opens 40 shops.', 'en'], [($one = $words('en'))?->text, $one?->language]);
         self::assertSame('ar', $words('ar')?->language);
@@ -133,7 +134,7 @@ final class WordsAndWorkspaceTest extends TestCase
             }
         };
 
-        self::assertStringContainsString('12 shops', (string) app(PutsIntoWords::class)->about($paper, $this->asker, 'en')?->text);
+        self::assertStringContainsString('12 shops', (string) $this->worded($paper, $this->asker, 'en')?->text);
         $sent = $this->wordsSentToTheModel();
         self::assertStringContainsString('It costs too much', $sent);
         self::assertStringContainsString('Shall we follow?', $sent);
@@ -150,10 +151,10 @@ final class WordsAndWorkspaceTest extends TestCase
             $this->userWith([P::STRATEGY_VIEW, P::AI_USE], [(int) $this->books['ours']->id]),
             $this->userWith([P::STRATEGY_VIEW, P::STRATEGY_USE_AI, P::AI_USE], [(int) $this->books['gulf']->id]),
         ] as $reader) {
-            self::assertNull(app(PutsIntoWords::class)->about($this->record(), $reader, 'en'));
+            self::assertNull($this->worded($this->record(), $reader, 'en'));
         }
 
-        self::assertNull(app(PutsIntoWords::class)->about(new \stdClass, $this->asker, 'en'));
+        self::assertNull($this->worded(new \stdClass, $this->asker, 'en'));
         self::assertSame(0, AiSpend::query()->count());
     }
 
@@ -193,7 +194,7 @@ final class WordsAndWorkspaceTest extends TestCase
         $result = new StrategyBoardResult(['matrix' => [['key' => 'north', 'name' => 'A shop in the north'], ['key' => 'leave', 'name' => 'Leave it']], 'recommended' => null, 'why' => []]);
         $paper = new BoardPaper(1, (int) $this->ours->id, 'Shall we open a shop?', new Packet([]), [$voice('market', 'north', []), $voice('finance', 'leave', ['north'])], $result);
 
-        self::assertSame('Finance objects.', app(PutsIntoWords::class)->about($paper, $this->asker, 'en')?->text);
+        self::assertSame('Finance objects.', $this->worded($paper, $this->asker, 'en')?->text);
         $sent = $this->wordsSentToTheModel();
 
         foreach (['Shall we open a shop?', 'Finance is against: ', 'Market is for: ', 'No option leads.'] as $told) {
@@ -201,6 +202,12 @@ final class WordsAndWorkspaceTest extends TestCase
         }
 
         self::assertStringNotContainsString('A shop in the north', $sent, 'an option left under its name');
+    }
+
+    /** As everywhere the words are asked for: by somebody who stands at the companies they hold. */
+    private function worded(object $finished, User $reader, string $in): ?Words
+    {
+        return $this->readingAs($reader, static fn (): ?Words => app(PutsIntoWords::class)->about($finished, $reader, $in));
     }
 
     /** @param list<string> $texts */
