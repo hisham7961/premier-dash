@@ -49,6 +49,8 @@ ceiling is deleted and reported as failed.
 | Plans compared side by side | 5 | `ScenarioLibrary::COMPARISON_LIMIT` | Refused with 422 |
 | Widgets on one dashboard | 24 | `DashboardLayout::MAX_WIDGETS` | Refused with a sentence |
 | Months in one comparison with Odoo | 36 months | `FinancialReconciler::MAX_MONTHS` | The first month is moved, and the run shows the period it covered |
+| Opportunities put in order by their score | 1,000 | `OpportunityController::RANKED_AT_MOST` | The newest are put in order. The rest is found with the filters, the search or by day |
+| Opportunities of one stage on the board | 12 | `OpportunityController::ON_A_BOARD` | The first by score are shown with how many there are; the list shows all of them |
 
 Some answers take seconds to work out, and a dozen readers may ask in the same second. One of them
 works it out, the others wait for it.

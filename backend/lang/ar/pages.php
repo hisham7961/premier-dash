@@ -14,6 +14,9 @@ return [
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
         'strategy' => [
+            'opportunities' => ['acts' => 'كتابة الفرص وتعديلها'],
+            'opportunity' => ['acts' => 'ما يمكن فعله بشأنها', 'money' => 'المبالغ ودراسات الجدوى'],
+            'paper' => ['acts' => 'كتابة نسخة جديدة', 'files' => 'أخذها ملفًا'],
             'guardian' => ['settings' => 'كيف يراقب الحارس'],
             'incident' => ['acts' => 'ما يمكن فعله حيالها'],
             'knowledge' => ['imports' => 'جداول الشركة وأوراقها'],

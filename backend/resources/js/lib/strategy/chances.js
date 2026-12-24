@@ -1,0 +1,89 @@
+/*
+ * Opportunities and the papers on them: how a stage, a judgement, a sum and an outcome are written. Every
+ * state has its name from the server, `{ value, label: { text, text_ar } }`; here is what stands around it.
+ */
+import { asWritten } from '../bilingual.js';
+import { daysOf, pointsOf, sentenceOf, shareOf } from './words.js';
+import { decimalsOf, formatDecimal, formatPercent } from '../money.js';
+import { figure } from '../../components/figureText.js';
+import { formatDate, formatNumber } from '../format.js';
+
+/** The way from the first sign to what was learned. Three others end it before that. */
+export const JOURNEY = ['discover', 'qualify', 'research', 'evaluate', 'simulate', 'plan', 'awaiting_approval', 'approved', 'in_progress', 'completed', 'outcome_review', 'learned'];
+export const ENDED = ['rejected', 'deferred', 'abandoned'];
+
+export const STAGE_TONES = { awaiting_approval: 'warning', approved: 'positive', in_progress: 'info', completed: 'positive', learned: 'positive', rejected: 'neutral', deferred: 'neutral', abandoned: 'neutral' };
+export const VERDICT_TONES = { go: 'positive', no_go: 'danger', open: 'warning' };
+export const REVIEW_TONES = { draft: 'neutral', waiting: 'info', approved: 'positive', older: 'neutral' };
+export const READING_TONES = { within: 'positive', better: 'positive', worse: 'danger', not_known: 'neutral' };
+export const ANSWER_TONES = { found: 'positive', nothing: 'neutral', does_not_apply: 'neutral', held: 'info', unavailable: 'warning', failed: 'danger', withheld: 'neutral' };
+export const STRENGTH_TONES = { strong: 'positive', fair: 'info', faint: 'neutral' };
+export const MOVE_TONES = { made: 'neutral', waiting: 'info', approved: 'positive', refused: 'danger', withdrawn: 'neutral' };
+export const SAID_TONES = { known: 'positive', unknown: 'warning', nobody_said: 'neutral', withheld: 'neutral' };
+
+/** What is only supposed is never drawn like what is known. */
+export const saidTone = (its) => (its.state === 'known' && its.basis?.value === 'assumed' ? 'warning' : SAID_TONES[its.state]);
+
+/** A coded value in the language of its reader. */
+export const labelOf = (coded, locale) => sentenceOf(coded?.label, locale);
+export const optionsOf = (coded, locale) => (coded ?? []).map((one) => ({ value: one.value, label: labelOf(one, locale) }));
+
+/** Without the noughts nobody wrote: `9000.000` is nine thousand, `0.250` a quarter. */
+const plainDecimals = (amount) => (/\.0+$/.test(amount) ? 0 : decimalsOf(amount, 0));
+export const sumOf = (sum, locale) => (sum?.amount === null || sum?.amount === undefined ? null : figure(formatDecimal(String(sum.amount), { decimals: plainDecimals(String(sum.amount)), locale }), sum.currency));
+
+/** What was measured, in money or in pieces. */
+export const measuredOf = (value, currency, locale) => (value === null || value === undefined ? null
+    : currency ? sumOf({ amount: value, currency }, locale) : figure(formatNumber(value, { locale, decimals: plainDecimals(String(value)) })));
+
+/** The place in the order with how much is known, or why there is none. Never one without the other. */
+export function priorityOf(score, { t, locale }) {
+    if (score.value === null) return sentenceOf(score.why_none, locale) ?? t('strategy.chances.priority.none');
+
+    return t('strategy.chances.priority.is', { value: pointsOf(score.value, locale), share: shareOf(score.coverage, locale) });
+}
+
+const spanOf = (one, { t, locale }) => {
+    const [low, high] = [one.low, one.high].map((amount) => (amount ? sumOf({ amount, currency: one.currency }, locale) : null));
+    const sum = high && high !== low ? t('strategy.chances.says.between', { low, high }) : t('strategy.chances.says.about', { low });
+
+    return one.over_months ? t('strategy.chances.says.over', { sum, n: formatNumber(one.over_months, { locale }) }) : sum;
+};
+
+const daysSaid = (one, { t, locale }) => (one.from && one.until ? daysOf({ start: one.from, end: one.until }, locale)
+    : t(`strategy.chances.says.${one.from ? 'from' : 'until'}`, { day: formatDate(one.from ?? one.until, locale) }));
+
+/** What somebody judged, in one line, or null where it is told in words or in a list. */
+export function judgementOf(one, tools) {
+    if (one.level) return labelOf(one.level, tools.locale);
+    if (one.low) return spanOf(one, tools);
+
+    return one.from || one.until ? daysSaid(one, tools) : null;
+}
+
+/** The steps for the bar, and where it stands: one that ended stands where it was left. */
+export function journeyOf(one, stages, locale) {
+    const at = one.stage.value;
+    const left = ENDED.includes(at) ? one.moves?.find(({ to, state }) => to.value === at && ['made', 'refused'].includes(state.value))?.from?.value ?? 'discover' : at;
+    const steps = JOURNEY.map((key) => ({ key, label: labelOf(stages.find(({ value }) => value === key), locale) ?? key }));
+
+    return { steps, at: left, stopped: ENDED.includes(at) };
+}
+
+const IN_MONEY = ['npv', 'lowest_cash', 'net_cash', 'profit'];
+
+/** A figure a condition is about, in its own measure: money, a share of what was put in, or months. */
+export const comesTo = (measure, value, currency, locale) => (['irr', 'roi'].includes(measure)
+    ? formatPercent(String(value), { locale, decimals: plainDecimals(String(value)) })
+    : measuredOf(value, IN_MONEY.includes(measure) ? currency : null, locale));
+
+/** What a condition of a paper asks, as somebody would say it: at least so much, at most so many. */
+export function criterionOf(one, currency, { t, locale }) {
+    const bound = (key) => (one[key] === null || one[key] === undefined ? null : t(`strategy.chances.paper.${key}`, { value: comesTo(one.measure, one[key], currency, locale) }));
+
+    return [bound('at_least'), bound('at_most')].filter(Boolean).join(locale === 'ar' ? '، ' : ', ');
+}
+
+export const written = (text) => (text ? asWritten(text) : null);
+
+export const nameOf = (list, id) => list?.find((one) => one.id === id)?.name ?? null;

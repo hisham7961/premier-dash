@@ -47,6 +47,7 @@ final class StrategyBoundaryTest extends TestCase
         'strategy_score_proposals' => 'weights somebody asks for',
         'strategy_guardians' => 'when a guardian looks, and whom it tells',
         'strategy_guardian_versions' => 'how a guardian was set, and why',
+        'strategy_opportunity_looks' => 'what each question came to, and each answer in it says what it takes',
         'strategy_guardian_proposals' => 'limits somebody asks for, or that follow from how alarms were judged',
     ];
 

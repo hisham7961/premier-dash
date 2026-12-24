@@ -14,6 +14,9 @@ return [
             'reports' => ['figures' => 'The group’s figures'],
         ],
         'strategy' => [
+            'opportunities' => ['acts' => 'Writing and changing opportunities'],
+            'opportunity' => ['acts' => 'What may be done about it', 'money' => 'Money and feasibility papers'],
+            'paper' => ['acts' => 'Writing a new version', 'files' => 'Taking it as a file'],
             'guardian' => ['settings' => 'How the guardian watches'],
             'incident' => ['acts' => 'What may be done about it'],
             'knowledge' => ['imports' => 'Tables and papers of the company'],

@@ -38,7 +38,7 @@ const says = computed(() => {
 .stage { container-type: inline-size; }
 .stage__says { margin: 0 0 6px; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
 .stage ol { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.stage li { flex: 1 1 0; min-width: 0; padding-block-start: 6px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); border-block-start: 5px solid var(--border); overflow-wrap: anywhere; }
+.stage li { flex: 1 1 0; min-width: 0; padding-block-start: 6px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); border-block-start: 5px solid var(--border); overflow-wrap: break-word; hyphens: auto; }
 .stage li.is-done { border-color: var(--brand-300); }
 .stage li.is-at { border-color: var(--brand-600); font-weight: 600; color: var(--text); }
 .stage--stopped li.is-at { border-color: var(--danger); }
