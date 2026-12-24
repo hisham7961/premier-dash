@@ -256,7 +256,7 @@ final class WebPageReader implements PageReader
     private function extracted(Arrival $arrival, ResearchHost $host): Extracted|array
     {
         $file = KindOfFile::of($arrival->body, $arrival->header('content-type'), $arrival->header('content-disposition'), max(1, (int) config('premier.research.max_bytes')));
-        $text = $file->kind === null ? null : Letters::of($file->body, $arrival->header('content-type'));
+        $text = $file->kind === null ? null : PlainWords::of($file->body, $arrival->header('content-type'));
 
         if ($file->kind === null || $text === null || str_contains($text, "\0")) {
             return $file->no ?? [PageRead::FAILED, Why::LETTERS_UNKNOWN];

@@ -6,7 +6,7 @@ namespace App\Domain\Research\Extraction;
 
 use App\Domain\Research\Observation;
 use App\Domain\Research\Reading\KindOfFile;
-use App\Domain\Research\Reading\Letters;
+use App\Domain\Research\Reading\PlainWords;
 use App\Domain\Research\Way\Address;
 use App\Domain\Support\Reading\HtmlText;
 use DOMXPath;
@@ -102,7 +102,7 @@ final class Extractor
             Prices::heldAgainst($facts->all(), $shown),
             $links,
             array_values(array_unique($signs)),
-            Letters::line($page->evaluate('string(//title)'), self::LONGEST_NAME) ?? Letters::line($meta['og:title'] ?? null, self::LONGEST_NAME),
+            PlainWords::line($page->evaluate('string(//title)'), self::LONGEST_NAME) ?? PlainWords::line($meta['og:title'] ?? null, self::LONGEST_NAME),
             $language,
             Languages::market($language),
             $says !== null && $says->host === $address->host ? $says->url : null,
@@ -140,7 +140,7 @@ final class Extractor
     /** @param  array<string, string>  $meta */
     private static function openGraph(array $meta, Facts $facts): void
     {
-        $title = Letters::line($meta['og:title'] ?? null, 300);
+        $title = PlainWords::line($meta['og:title'] ?? null, 300);
         $isProduct = str_starts_with($meta['og:type'] ?? '', 'product');
         $item = $facts->newItem();
         $about = $isProduct ? 'product' : 'page';
@@ -198,7 +198,7 @@ final class Extractor
                 continue;
             }
 
-            $one = ['to' => $to->url, 'text' => Letters::line($link->textContent, 160), 'rel' => $link->tagName === 'link' ? 'feed' : 'page'];
+            $one = ['to' => $to->url, 'text' => PlainWords::line($link->textContent, 160), 'rel' => $link->tagName === 'link' ? 'feed' : 'page'];
             $to->host === $address->host ? $within[$to->url] ??= $one : $elsewhere[$to->url] ??= $one;
         }
 

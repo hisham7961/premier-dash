@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Reading;
 
 /** What arrived, as UTF-8, or null where nobody says in which letters it is written. */
-final class Letters
+final class PlainWords
 {
     public static function of(string $bytes, string $contentType): ?string
     {

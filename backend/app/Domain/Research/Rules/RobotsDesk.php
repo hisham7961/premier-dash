@@ -6,8 +6,8 @@ namespace App\Domain\Research\Rules;
 
 use App\Domain\Research\PageRead;
 use App\Domain\Research\Reading\Barrier;
-use App\Domain\Research\Reading\Letters;
 use App\Domain\Research\Reading\PageKeeper;
+use App\Domain\Research\Reading\PlainWords;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\Way\Arrival;
 use App\Domain\Research\Way\Door;
@@ -98,7 +98,7 @@ final class RobotsDesk
     /** @return array{string, ?string} */
     private function said(Arrival $arrival): array
     {
-        $text = Letters::of($arrival->body, $arrival->header('content-type'));
+        $text = PlainWords::of($arrival->body, $arrival->header('content-type'));
 
         if ($text === null || str_contains($text, "\0")) {
             return [ResearchHost::ROBOTS_UNREADABLE, null];

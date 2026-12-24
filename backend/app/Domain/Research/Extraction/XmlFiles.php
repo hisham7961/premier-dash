@@ -6,7 +6,7 @@ namespace App\Domain\Research\Extraction;
 
 use App\Domain\Research\Observation;
 use App\Domain\Research\Reading\KindOfFile;
-use App\Domain\Research\Reading\Letters;
+use App\Domain\Research\Reading\PlainWords;
 use App\Domain\Research\Way\Address;
 use DOMDocument;
 use DOMElement;
@@ -51,14 +51,14 @@ final class XmlFiles
     private static function feed(DOMXPath $page, Address $address, Facts $facts): Extracted
     {
         $top = SchemaTree::elements($page, '/*/*[local-name() = "channel"]')[0] ?? SchemaTree::elements($page, '/*')[0];
-        $title = Letters::line(self::child($top, 'title'), 500);
+        $title = PlainWords::line(self::child($top, 'title'), 500);
         $all = SchemaTree::elements($page, '//*[local-name() = "item" or local-name() = "entry"]');
         $links = [];
         $lines = [(string) $title];
         $newest = null;
 
         foreach (array_slice($all, 0, self::MOST_ENTRIES) as $entry) {
-            $name = Letters::line(self::child($entry, 'title'), 300);
+            $name = PlainWords::line(self::child($entry, 'title'), 300);
             $day = Facts::day(self::child($entry, 'pubDate') ?? self::child($entry, 'published') ?? self::child($entry, 'date') ?? self::child($entry, 'updated'));
             $to = $address->to(self::linkOf($page, $entry));
             $about = self::child($entry, 'videoId') === null ? 'entry' : 'video';

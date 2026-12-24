@@ -6,13 +6,13 @@ namespace Tests\Feature\Research;
 
 use App\Domain\Research\Allowance;
 use App\Domain\Research\BoundedAllowance;
+use App\Domain\Research\LettingGo;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
 use App\Domain\Research\RendersPages;
 use App\Domain\Research\Rules\HostRules;
 use App\Domain\Research\Rules\KillSwitch;
-use App\Domain\Research\Upkeep;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\Way\Arrival;
 use App\Domain\Research\Why;
@@ -93,7 +93,7 @@ final class ReadingAPageTest extends TestCase
         $this->travel(5)->days();
 
         // The older text was last seen thirteen days ago. The newer one was still there five days ago.
-        self::assertSame(1, app(Upkeep::class)->run()['wordings']);
+        self::assertSame(1, app(LettingGo::class)->run()['wordings']);
         self::assertNull($first?->refresh()->wording);
         self::assertSame(64, strlen($first->wording_digest));
         self::assertStringContainsString('steel', (string) $second?->refresh()->wording);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Extraction;
 
 use App\Domain\Research\Observation;
-use App\Domain\Research\Reading\Letters;
+use App\Domain\Research\Reading\PlainWords;
 use Carbon\CarbonImmutable;
 use Throwable;
 
@@ -30,16 +30,16 @@ final class Facts
     /** @param  array<string, mixed>  $more  further parts of a {@see Fact} */
     public function say(int $item, string $about, ?string $named, string $attribute, mixed $said, string $method, array $more = []): void
     {
-        $said = Letters::line($said, 1_000);
+        $said = PlainWords::line($said, 1_000);
 
         if (($said === null && ($more['number'] ?? null) === null) || count($this->found) >= self::AT_MOST) {
             return;
         }
 
-        $excerpt = $this->excerptLength === 0 ? null : Letters::line($more['excerpt'] ?? $said, min(600, $this->excerptLength));
+        $excerpt = $this->excerptLength === 0 ? null : PlainWords::line($more['excerpt'] ?? $said, min(600, $this->excerptLength));
         $one = new Fact(...[
             'language' => $this->language, ...$more,
-            'item' => $item, 'about' => $about, 'named' => Letters::line($named, 300), 'attribute' => $attribute,
+            'item' => $item, 'about' => $about, 'named' => PlainWords::line($named, 300), 'attribute' => $attribute,
             'said' => $said, 'method' => $method, 'excerpt' => $excerpt,
         ]);
 

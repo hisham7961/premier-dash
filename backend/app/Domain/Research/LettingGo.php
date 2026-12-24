@@ -9,7 +9,7 @@ use App\Models\ResearchVisit;
 use Illuminate\Support\Facades\DB;
 
 /** Lets go of what may not be kept for ever: the wording of pages after its time, and old lines of visits. */
-final class Upkeep
+final class LettingGo
 {
     /** @return array{wordings: int, visits: int} how many of each were let go */
     public function run(): array

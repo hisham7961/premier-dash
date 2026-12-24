@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Extraction;
 
 use App\Domain\Research\Observation;
-use App\Domain\Research\Reading\Letters;
+use App\Domain\Research\Reading\PlainWords;
 use App\Domain\Research\Way\Address;
 
 /**
@@ -231,7 +231,7 @@ final class SchemaFacts
     {
         $said = is_array($said) && array_is_list($said) ? ($said[0] ?? null) : $said;
 
-        return Letters::line(is_array($said) ? ($said['name'] ?? $said['@value'] ?? null) : $said, 300);
+        return PlainWords::line(is_array($said) ? ($said['name'] ?? $said['@value'] ?? null) : $said, 300);
     }
 
     /** @return list<array<string, mixed>> */

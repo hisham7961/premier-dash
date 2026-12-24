@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Extraction;
 
 use App\Domain\Research\Observation;
-use App\Domain\Research\Reading\Letters;
+use App\Domain\Research\Reading\PlainWords;
 use App\Domain\Support\Reading\Folded;
 use DOMElement;
 use DOMXPath;
@@ -26,7 +26,7 @@ final class Tables
 
         foreach (array_slice(SchemaTree::elements($page, '//table[not(ancestor::table) and not(.//table)]'), 0, self::MOST_TABLES) as $table) {
             $rows = array_map(
-                static fn (DOMElement $row): array => array_map(static fn (DOMElement $cell): string => (string) Letters::line($cell->textContent, 200), SchemaTree::elements($page, './th|./td', $row)),
+                static fn (DOMElement $row): array => array_map(static fn (DOMElement $cell): string => (string) PlainWords::line($cell->textContent, 200), SchemaTree::elements($page, './th|./td', $row)),
                 array_slice(SchemaTree::elements($page, './/tr', $table), 0, self::MOST_ROWS),
             );
             $heads = count($rows) > 1 && array_all($rows[0], static fn (string $cell): bool => Prices::inWords($cell) === null) ? array_shift($rows) : [];
@@ -57,7 +57,7 @@ final class Tables
             if ($read !== null) {
                 $isPrice = preg_match(self::IS_A_PRICE, Folded::text($head.' '.$name)) === 1;
                 $facts->say($facts->newItem(), 'row', $name, $isPrice ? 'price' : 'amount', $cell, Observation::TABLE, [
-                    ...$read, 'unit' => Letters::line($head, 40), 'excerpt' => $name.' | '.($head === '' ? '' : $head.': ').$cell,
+                    ...$read, 'unit' => PlainWords::line($head, 40), 'excerpt' => $name.' | '.($head === '' ? '' : $head.': ').$cell,
                 ]);
             }
         }
