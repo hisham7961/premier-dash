@@ -1,9 +1,13 @@
 <script setup>
-/* What was critical in the last two days, who took it on, and one button to do so. Taken on, nobody else is asked. */
+/*
+ * What was critical in the last two days, who took it on, and one button to do so. Taken on, nobody else is asked.
+ * How the last look ended stands under it: that nothing is listed says something only beside that.
+ */
 import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
+import SaidLines from '../SaidLines.vue';
 import SeverityChip from '../SeverityChip.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
@@ -15,7 +19,11 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
 
-const props = defineProps({ events: { type: Array, required: true } });
+const props = defineProps({
+    events: { type: Array, required: true },
+    /** `{ state, at, said }` */
+    looked: { type: Object, required: true },
+});
 const emit = defineEmits(['done']);
 const { t, locale } = useI18n();
 const center = useStrategyApi();
@@ -41,11 +49,17 @@ async function take({ id }) {
 </script>
 
 <template>
-  <CenterRegion :title="word('briefing.grave')" :subtitle="word('briefing.graveNote')">
+  <CenterRegion :title="word('briefing.grave')" :subtitle="events.length > 0 ? word('briefing.graveNote') : null">
     <RefusalNote :reasons="refusals" />
-    <RowList :rows="rows">
+    <RowList v-if="rows.length > 0" :rows="rows">
       <template #aside="{ row }"><SeverityChip v-if="row.one.severity" :severity="row.one.severity" /></template>
       <template #acts="{ row }"><UiButton v-if="!row.isTaken" size="sm" variant="primary" :loading="busy && taking === row.key" :disabled="busy" :aria-label="`${word('acts.acknowledge')}: ${row.name}`" @click="take(row.one)">{{ word('acts.acknowledge') }}</UiButton></template>
     </RowList>
+    <SaidLines :said="looked.said" />
+    <p v-if="looked.at" class="looked">{{ word('briefing.lookedAt', { at: when(looked.at) }) }}</p>
   </CenterRegion>
 </template>
+
+<style scoped>
+.looked { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

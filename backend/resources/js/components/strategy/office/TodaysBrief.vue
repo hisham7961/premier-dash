@@ -25,7 +25,7 @@ const work = useBriefWork(() => today.value.brief);
 <template>
   <ResourceState :resource="read" :rows="8">
     <div v-if="today" class="today">
-      <GraveEvents v-if="today.grave.length > 0" :events="today.grave" @done="read.load()" />
+      <GraveEvents :events="today.grave" :looked="today.looked" @done="read.load()" />
       <template v-if="today.brief">
         <div class="today__name">
           <h2>{{ sentenceOf(today.brief.title, locale) }}</h2>

@@ -57,7 +57,7 @@ final readonly class FiguresOfTheDays implements SpeaksInABrief
             foreach ($this->each($ask->who, $now, $before) as [$book, $metric, $earlier, $waits]) {
                 if ($waits !== null || ! $metric->isAvailable()) {
                     $why = $waits ?? Said::of('strategy_office.books.reason', ['reason' => $metric->explained()]);
-                    $unknown[json_encode($why->toKept(), JSON_THROW_ON_ERROR)][] = [self::called($id, $book), $why, $now->needs];
+                    $unknown[json_encode($why->toKept(), JSON_THROW_ON_ERROR)][] = [self::called($id, $book), $why, $now->needs, $waits === null ? null : ['figure' => $id, 'book' => $book['company_id'] ?? null], $book === null ? $now->companyIds : [$book['company_id']]];
 
                     continue;
                 }
@@ -65,7 +65,8 @@ final readonly class FiguresOfTheDays implements SpeaksInABrief
                 $facts[] = new BriefFact(
                     self::said($id, $book, $metric, $earlier, $ask->days), Severity::LOW, $ask->days->endDate(),
                     $book === null ? $now : new Figure($id, $metric, $now->days, [$book['company_id']], $now->needs),
-                    $ask->reader === null ? [(int) $this->evidence->keep($ask->who->company, EvidenceDraft::ofFigure($now))->id] : [], $now->needs, '/finance',
+                    $ask->reader === null ? [(int) $this->evidence->keep($ask->who->company, EvidenceDraft::ofFigure($now))->id] : [], $now->needs,
+                    self::whereItStands($book === null ? $now->companyIds : [$book['company_id']], $ask->days),
                 );
             }
         }
@@ -73,11 +74,35 @@ final readonly class FiguresOfTheDays implements SpeaksInABrief
         foreach ($unknown as $same) {
             $facts[] = new BriefFact(
                 Said::of('strategy_office.books.not_known', ['what' => self::listed(array_column($same, 0)), 'why' => $same[0][1]]), Severity::LOW, $ask->days->endDate(),
-                needs: array_values(array_unique(array_merge(...array_column($same, 2)))), link: '/finance',
+                needs: array_values(array_unique(array_merge(...array_column($same, 2)))),
+                link: self::whereItStands(array_values(array_unique(array_merge(...array_column($same, 4)))), $ask->days),
+                isUnknown: true, waits: array_values(array_filter(array_column($same, 3))),
             );
         }
 
         return $facts === [] ? null : BriefPart::of(self::SECTION, Said::of('strategy_office.books.title'), $facts);
+    }
+
+    /**
+     * Whether a figure that waited for the books when this brief was written can be measured by now.
+     *
+     * @param  list<array<string, mixed>>  $sections  as they are kept on the brief
+     */
+    public function mayTellMore(Knowledge $who, array $sections, DateRange $days): bool
+    {
+        $waits = array_merge(...array_column(array_merge(...array_column($sections, 'facts')), 'waits'));
+
+        return array_any($waits, fn (array $one): bool => $this->reading->waitsFor($who, $one['figure'], $days, $one['book']) === null);
+    }
+
+    /**
+     * The page of these books over these days, and no other's. Books kept here have no page of their figures there.
+     *
+     * @param  list<int>  $books
+     */
+    private static function whereItStands(array $books, DateRange $days): ?string
+    {
+        return $books === [] ? null : '/finance?companies='.implode(',', $books).'&range=custom&start='.$days->startDate().'&end='.$days->endDate();
     }
 
     /**

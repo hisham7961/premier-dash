@@ -46,7 +46,7 @@ final class BriefFile
         foreach ($read->sections as $section) {
             $title = $section['title']->in($locale);
 
-            if ($section['facts'] === []) {
+            if ($section['facts'] === [] && $section['more'] === 0) {
                 yield ['section' => $title, 'what' => $say('states.'.$section['state']), 'severity' => null, 'day' => null, 'stands' => null];
             }
 
@@ -55,6 +55,10 @@ final class BriefFile
                     'section' => $title, 'what' => $fact['said']->in($locale), 'severity' => Said::of('strategy_office.severity.'.$fact['severity'])->in($locale), 'day' => $fact['on'],
                     'stands' => $fact['stale'] === null ? null : $say('stale.'.$fact['stale']),
                 ];
+            }
+
+            if ($section['more'] > 0) {
+                yield ['section' => $title, 'what' => $say('more', ['count' => (string) $section['more']]), 'severity' => null, 'day' => null, 'stands' => null];
             }
         }
 
