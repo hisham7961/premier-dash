@@ -7,7 +7,7 @@ For whoever takes over this work, on another account or another machine. Read th
 - **Design of V5:** `ARCHITECTURE_AND_REUSE.md`. **Work of each piece:** `handoff/briefs/`. **Rules:** `handoff/RULES.md`. **What is asked, row by row:** `python3 tools/v5/matrix.py --count`, `--list <piece> --open`.
 - **A new machine:** `bash tools/v4/lead/setup.sh` makes the lead's folder `/tmp/premier-v4` with its tools (work trees with their own databases, taking in, checks, shipping). `docs/v4/HANDOFF.md` explains them.
 - **How work comes in:** an engineer builds in `wt/<piece>`, commits there and hands in rows and a short report. The lead joins (`takein.sh`), checks (`joined.sh`, `quick.sh`), records the rows (`matrix.py --record`), and pushes (`ship.sh`). Work that is not joined exists only on the
-  machine where it was made: join often.
+  machine where it was made: join often. A push starts no pipeline: it is started by hand (`gh api -X POST repos/OWNER/REPO/actions/workflows/ci.yml/dispatches -f ref=BRANCH`), and a new one ends the one that runs.
 - **Workflows of the lead:** `tools/v5/lead/pieces.js` (four engineers a piece, one after another: server, pages, independent reading, repair) `phones.js` (the pages on the phone), `seams.js` (the places where the pieces meet), `last.js` (what holds V5 together at the end) and `check.js` (the reading and the repair alone, for a piece that stands). `hands-in.py RUN` says who has handed in.
 - **The order:** A. repairs, the nine decisions, speed, then the readiness gate in `docs/pre-v5-review/`. B. V5 in four waves (`handoff/briefs/README.md`). C. one final round, documents, the Arabic report.
 
