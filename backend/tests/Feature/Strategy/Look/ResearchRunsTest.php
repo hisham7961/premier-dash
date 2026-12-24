@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Look;
 
 use App\Domain\Research\SearchAnswer;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Discovery\Aim;
 use App\Domain\Strategy\Discovery\Exclusions;
 use App\Domain\Strategy\Discovery\FindsDesk;
+use App\Domain\Strategy\Discovery\LooksByItself;
 use App\Domain\Strategy\Discovery\ResearchRuns;
 use App\Domain\Strategy\Discovery\SourcesCompared;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
@@ -15,6 +17,7 @@ use App\Models\StrategyFind;
 use App\Models\StrategyParty;
 use App\Models\StrategyResearchRun;
 use App\Models\StrategyWatchItem;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LooksAround;
@@ -169,5 +172,49 @@ final class ResearchRunsTest extends TestCase
         $this->assertSame(1, $this->unattended($this->ours, fn () => app(FindsDesk::class)->matchAgain($who)));
         $this->assertSame(StrategyFind::SET_ASIDE, $this->finds($this->ours)['shop.example.test']->strength);
         $this->assertSame($asked, count($this->asked()), 'Nobody outside is asked for that.');
+    }
+
+    #[Test]
+    public function without_being_asked_it_looks_every_third_day_for_another_kind_and_only_with_a_profile(): void
+    {
+        $this->web(['shop.example.test/' => self::shopPage('Lamia Beauty', self::SHOP, ['Lipstick' => '5.000'])]);
+        $this->searchFinds(['' => ['https://shop.example.test/']]);
+        $turn = app(LooksByItself::class);
+        $due = [];
+
+        for ($day = CarbonImmutable::parse('2027-06-01 04:00:00'); $day->day <= 9; $day = $day->addDay()) {
+            $due[] = $this->unattended($this->ours, fn () => $turn->dueSlot($this->ours, $day));
+            $this->assertNull($this->unattended($this->twoBooks, fn () => $turn->dueSlot($this->twoBooks, $day)));
+        }
+
+        $due = array_values(array_filter($due));
+        $this->assertCount(3, $due);
+
+        foreach ($due as $slot) {
+            $this->travelTo(CarbonImmutable::parse($slot.' 04:00:00'));
+            $this->unattended($this->ours, fn () => $turn->take(new Turn($this->ours, $slot, now()->addMinutes(2)->toImmutable())));
+        }
+
+        $runs = $this->unattended($this->ours, fn () => StrategyResearchRun::query()->orderBy('id')->get());
+        $this->assertCount(3, array_unique($runs->pluck('kind')->all()));
+        $this->assertSame([null], array_values(array_unique($runs->pluck('asked_by')->all())));
+    }
+
+    #[Test]
+    public function a_market_that_one_source_names_is_a_weak_lead_until_a_second_one_does(): void
+    {
+        $page = static fn (string $title, string $text): array => ['body' => "<html lang=\"en\"><head><title>{$title}</title><script type=\"application/ld+json\">".json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $title, 'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'QA']]).'</script></head><body><h1>Cosmetics</h1>'.$text.'</body></html>'];
+        $this->web(['one.example.test/' => $page('One', '<p>Cosmetics and lipstick are asked for more than ever, say the shops.</p>'), 'two.example.test/' => $page('Two', '<p>Demand for cosmetics: a survey of its own among buyers of face cream.</p>')]);
+        $this->searchFinds(['' => ['https://one.example.test/']]);
+        $this->look($this->ours, new Aim('market', words: ['cosmetics']));
+        $qatar = fn (): StrategyFind => $this->unattended($this->ours, fn () => StrategyFind::query()->where('kind', 'market')->sole());
+        $this->assertSame([['QA'], StrategyFind::WEAK], [$qatar()->places, $qatar()->strength]);
+        $this->assertContains('strategy_look.against.needs_a_second_source', array_column($qatar()->against, 'key'));
+
+        $this->travel(1)->days();
+        $this->searchFinds(['' => ['https://one.example.test/', 'https://two.example.test/']]);
+        $this->look($this->ours, new Aim('market', words: ['cosmetics']));
+        $this->assertNotContains('strategy_look.against.needs_a_second_source', array_column($qatar()->against, 'key'));
+        $this->assertNull($qatar()->party, 'A country is nobody in the book of parties.');
     }
 }
