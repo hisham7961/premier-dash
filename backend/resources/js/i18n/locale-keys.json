@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 17459,
-    "web_count": 15495,
-    "handset_count": 13160,
+    "count": 17462,
+    "web_count": 15498,
+    "handset_count": 13163,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -16114,7 +16114,10 @@
         "quality.evidence.models_read",
         "quality.evidence.models_unprobed",
         "quality.evidence.month",
+        "quality.evidence.months",
         "quality.evidence.months_checked",
+        "quality.evidence.months_not_verified",
+        "quality.evidence.months_short",
         "quality.evidence.months_without_a_rate",
         "quality.evidence.not_known",
         "quality.evidence.note",
