@@ -21,6 +21,18 @@ final readonly class Turn
 
     public function hasTimeLeft(): bool
     {
-        return now()->toDateTimeImmutable() < $this->until && ($this->goesOn === null || ($this->goesOn)());
+        return now()->toDateTimeImmutable() < $this->until && $this->isStillWanted();
+    }
+
+    /** Whether the company still lets it work, however late it is. */
+    public function isStillWanted(): bool
+    {
+        return $this->goesOn === null || ($this->goesOn)();
+    }
+
+    /** Whether to stop here. Work somebody asked for has an end in time; that of a turn ends also when nobody wants it any more. */
+    public static function isOver(self|\DateTimeInterface|null $until): bool
+    {
+        return $until instanceof self ? ! $until->hasTimeLeft() : $until !== null && now()->toDateTimeImmutable() >= $until;
     }
 }

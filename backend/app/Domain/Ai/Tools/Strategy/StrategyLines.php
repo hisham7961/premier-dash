@@ -11,6 +11,9 @@ use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use JsonSerializable;
 
 /**
@@ -93,6 +96,34 @@ final class StrategyLines
         if ($record !== null && $what !== null) {
             $this->sources[implode(':', $record)] ??= ['kind' => 'strategy_'.$record[0], 'id' => $record[1], 'label' => mb_substr($what, 0, 200), 'href' => $link, 'legal_entity_id' => (int) ($of ?? $this->company)->id];
         }
+    }
+
+    /**
+     * The first of a list that is in order already, so many of them. That there are others is said.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $of
+     * @return Collection<int, TModel>
+     */
+    public function first(Builder $of, int $most): Collection
+    {
+        return $this->firstOf($of->limit($most + 1)->get(), $most);
+    }
+
+    /**
+     * The same of what was read already, with one more than is shown.
+     *
+     * @template T
+     *
+     * @param  Collection<int, T>  $read
+     * @return Collection<int, T>
+     */
+    public function firstOf(Collection $read, int $most): Collection
+    {
+        $this->more += max(0, $read->count() - $most);
+
+        return $read->take($most);
     }
 
     /** What was counted over everything the reader may see, and not over the lines that found room here. */

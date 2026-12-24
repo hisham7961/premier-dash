@@ -19,6 +19,7 @@ use App\Domain\Strategy\Presence\PresenceTold;
 use App\Domain\Strategy\Presence\Turns\KnocksAtOurSites;
 use App\Domain\Strategy\Presence\Turns\LooksForMentionsWeekly;
 use App\Domain\Strategy\Presence\Turns\ReadsPresenceDaily;
+use App\Domain\Strategy\Presence\Turns\ThinksOfPresenceAgain;
 use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Domain\Strategy\Scoring\ScoreModels;
 use App\Domain\Strategy\Work\KindOfWork;
@@ -35,7 +36,7 @@ final class PresenceProvider extends ServiceProvider
             $this->app->tag([PresenceTold::class], $surface);
         }
 
-        $this->app->tag([KnocksAtOurSites::class, ReadsPresenceDaily::class, LooksForMentionsWeekly::class], TakesATurn::class);
+        $this->app->tag([KnocksAtOurSites::class, ReadsPresenceDaily::class, LooksForMentionsWeekly::class, ThinksOfPresenceAgain::class], TakesATurn::class);
         $this->app->tag([HearsOfPresence::class], HearsOfAChange::class);
         $this->app->afterResolving(ScoreModels::class, static fn (ScoreModels $models) => $models->register(new ScoreModel(
             BrandScore::MODEL, BrandScore::WEIGHTS, BrandScore::LEAST_COVERAGE, 'strategy_presence.score.parts', 'strategy_presence.score.name',

@@ -30,7 +30,7 @@ final readonly class MandateDesk implements ApprovedRecord, HearsItIsNotAskedAny
 {
     public const TABLE = 'strategy_officer_mandates';
 
-    public function __construct(private ApprovalGate $gate, private EntityClock $clock, private AuditLogger $audit, private Pausing $pausing) {}
+    public function __construct(private ApprovalGate $gate, private EntityClock $clock, private AuditLogger $audit, private Pausing $pausing, private Mandates $mandates) {}
 
     /**
      * @param  array{duties: array<string, string>, limits: array<string, int>, quiet: array{from: string, to: string}|null, hears: list<int>}  $terms
@@ -146,10 +146,11 @@ final readonly class MandateDesk implements ApprovedRecord, HearsItIsNotAskedAny
         }
 
         self::lock((int) $record->legal_entity_id);
+        $before = $this->mandates->of((int) $record->legal_entity_id);
         StrategyOfficerMandate::query()->where('legal_entity_id', $record->legal_entity_id)->where('state', StrategyOfficerMandate::IN_FORCE)
             ->update(['state' => StrategyOfficerMandate::REPLACED, 'ended_at' => now(), 'ended_by' => $by->id, 'updated_at' => now()]);
         $record->forceFill(['state' => StrategyOfficerMandate::IN_FORCE, 'decided_at' => now(), 'decided_by' => $by->id])->save();
-        $this->pausing->beginsAnew((int) $record->legal_entity_id, $by);
+        $this->pausing->beginsAnew((int) $record->legal_entity_id, $by, letsMore: array_any(Duties::ALL, static fn (string $duty): bool => $before->modeOf($duty) === Terms::OFF && $record->terms()->modeOf($duty) !== Terms::OFF));
     }
 
     /** @param  StrategyOfficerMandate  $record */

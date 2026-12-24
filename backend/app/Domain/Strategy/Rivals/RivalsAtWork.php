@@ -7,6 +7,7 @@ namespace App\Domain\Strategy\Rivals;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchAllowances;
 use App\Domain\Research\Limits\ResearchModule;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\StrategyParty;
 use App\Models\StrategyRivalItem;
@@ -29,7 +30,7 @@ final readonly class RivalsAtWork
     public function __construct(private RivalReader $reader, private ItemMatches $matches, private PeerFit $fit, private Outlooks $outlooks, private RivalNews $news, private ResearchAllowances $allowances) {}
 
     /** @return array{looked_at: int, pages: int, not_read: int, changes: int, is_over: bool} */
-    public function read(Knowledge $who, \DateTimeImmutable $until, ?StrategyParty $only = null, ?User $by = null): array
+    public function read(Knowledge $who, Turn|\DateTimeInterface $until, ?StrategyParty $only = null, ?User $by = null): array
     {
         $told = ['looked_at' => 0, 'pages' => 0, 'not_read' => 0, 'changes' => 0, 'is_over' => false];
         // The same key for as long as the day lasts, so that a round that was cut off goes on as the same run.
@@ -61,12 +62,12 @@ final readonly class RivalsAtWork
     }
 
     /** @return array{looked_at: int, outlooks: int, settled: int, is_over: bool} */
-    public function think(Knowledge $who, \DateTimeImmutable $until, ?StrategyParty $only = null): array
+    public function think(Knowledge $who, Turn|\DateTimeInterface $until, ?StrategyParty $only = null): array
     {
         $told = ['looked_at' => 0, 'outlooks' => 0, 'settled' => $only === null ? $this->outlooks->settle($who) : 0, 'is_over' => false];
 
         foreach ($only !== null ? [$only] : RivalBook::followed()->whateverItNeeds()->orderBy('id')->get() as $party) {
-            if (now()->toDateTimeImmutable() >= $until) {
+            if (Turn::isOver($until)) {
                 $told['is_over'] = true;
                 break;
             }

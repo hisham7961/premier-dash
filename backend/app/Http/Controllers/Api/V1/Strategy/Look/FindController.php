@@ -148,7 +148,7 @@ final class FindController extends Controller
 
     public function matchAgain(LegalEntity $entity): JsonResponse
     {
-        MatchFindsAgain::dispatch((int) $entity->id);
+        MatchFindsAgain::dispatch((int) $entity->id, isAskedFor: true);
 
         return response()->json(['data' => ['is_queued' => true]], 202);
     }

@@ -44,23 +44,30 @@ final class Duties
         Permissions::STRATEGY_VIEW_FINANCE, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::STRATEGY_VIEW_SOURCES,
     ];
 
-    /** The pieces of work: the duty each belongs to, and its weight; the lighter number goes first on the same day. */
+    /**
+     * The pieces of work: the duty each belongs to, and its weight; the lighter number goes first on the same day.
+     * A piece that opens public pages names that duty as well, and is done only as far as both are.
+     */
     private const PARTS = [
         'strategy.guard.look' => [self::MONITORING, 1],
         'strategy.office.events' => [self::MONITORING, 1],
         'strategy.guard.follow' => [self::FOLLOW_UP, 2],
         'strategy.board.follow' => [self::FOLLOW_UP, 2],
+        'strategy.board.again' => [self::FOLLOW_UP, 2],
         'strategy.officer.remind' => [self::FOLLOW_UP, 2],
         'strategy.know.books' => [self::DATA_CHECKS, 2],
-        'strategy.know.assets' => [self::MONITORING, 3],
+        'strategy.know.assets' => [self::MONITORING, 3, self::PUBLIC_RESEARCH],
         'strategy.plans.read' => [self::SCORECARDS, 3],
-        'strategy.look.watch' => [self::CHANGE_DETECTION, 3],
-        'strategy.rivals.read' => [self::CHANGE_DETECTION, 3],
-        'strategy.presence.read' => [self::CHANGE_DETECTION, 4],
+        'strategy.look.watch' => [self::CHANGE_DETECTION, 3, self::PUBLIC_RESEARCH],
+        'strategy.rivals.read' => [self::CHANGE_DETECTION, 3, self::PUBLIC_RESEARCH],
+        'strategy.presence.read' => [self::CHANGE_DETECTION, 4, self::PUBLIC_RESEARCH],
         'strategy.rivals.think' => [self::INTERNAL_ANALYSIS, 4],
         'strategy.markets.think' => [self::INTERNAL_ANALYSIS, 4],
+        'strategy.presence.think' => [self::INTERNAL_ANALYSIS, 4],
+        'strategy.look.match' => [self::INTERNAL_ANALYSIS, 4],
         'strategy.chances.look' => [self::OPPORTUNITY_DISCOVERY, 4],
         'strategy.chances.follow' => [self::FOLLOW_UP, 4],
+        'strategy.chances.again' => [self::OPPORTUNITY_DISCOVERY, 4],
         'strategy.plans.review' => [self::DRAFTS, 5],
         'strategy.look.runs' => [self::PUBLIC_RESEARCH, 5],
         'strategy.look.discovery' => [self::PUBLIC_RESEARCH, 6],
@@ -74,6 +81,16 @@ final class Duties
     public static function of(string $part): string
     {
         return self::PARTS[$part][0] ?? self::INTERNAL_ANALYSIS;
+    }
+
+    /**
+     * Every duty a piece of work takes; the one it belongs to comes first.
+     *
+     * @return list<string>
+     */
+    public static function allOf(string $part): array
+    {
+        return array_values(array_filter([self::of($part), self::PARTS[$part][2] ?? null]));
     }
 
     /**

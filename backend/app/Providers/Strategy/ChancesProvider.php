@@ -22,6 +22,7 @@ use App\Domain\Strategy\Chances\LawOfThePlace;
 use App\Domain\Strategy\Chances\LookForChances;
 use App\Domain\Strategy\Chances\OpportunityOnAPlan;
 use App\Domain\Strategy\Chances\StageApproval;
+use App\Domain\Strategy\Chances\WeighsChancesAgain;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
@@ -50,11 +51,11 @@ final class ChancesProvider extends ServiceProvider
             array_map($app->make(...), [InOurFigures::class, WhereWePlanToBe::class, AmongTheParties::class, WhatThePartsFound::class]), $app->make(ChanceBook::class), $app->make(ChanceScore::class),
         ));
         $this->app->bind(ChanceScore::class, static fn (Application $app): ChanceScore => new ChanceScore(
-            $app->make(ScoreDesk::class), $app->make(LawOfThePlace::class), $app->make(EvidenceDesk::class), static fn (int $company) => WorkOutChancesAgain::dispatch($company),
+            $app->make(ScoreDesk::class), $app->make(LawOfThePlace::class), $app->make(EvidenceDesk::class), static fn (int $company) => WorkOutChancesAgain::dispatch($company, isAskedFor: true),
         ));
         $this->app->bind(ChancesHear::class, static fn (): ChancesHear => new ChancesHear(static fn (int $company) => WorkOutChancesAgain::dispatch($company)));
 
-        $this->app->tag([FindsChances::class, FollowsChances::class], TakesATurn::class);
+        $this->app->tag([FindsChances::class, FollowsChances::class, WeighsChancesAgain::class], TakesATurn::class);
         $this->app->tag(ChancesHear::class, HearsOfAChange::class);
         $this->app->tag(OpportunityOnAPlan::class, HangsOnAPlan::class);
 

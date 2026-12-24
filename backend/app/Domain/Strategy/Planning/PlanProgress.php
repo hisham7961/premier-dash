@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Goals\GoalSpan;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
@@ -95,9 +96,9 @@ final readonly class PlanProgress
     /**
      * Reads every key result of a plan that an engine measures and that has a new span or a new week.
      *
-     * @return array{read: int, unknown: int}
+     * @return array{read: int, unknown: int, is_over?: true}
      */
-    public function read(Knowledge $who, StrategyPlan $plan, \DateTimeImmutable $until): array
+    public function read(Knowledge $who, StrategyPlan $plan, Turn|\DateTimeInterface $until): array
     {
         $told = ['read' => 0, 'unknown' => 0];
         $version = $plan->inForce()->whateverItNeeds()->first();
@@ -111,7 +112,9 @@ final readonly class PlanProgress
             ];
 
             foreach ($spans as $span) {
-                if (now()->toDateTimeImmutable() >= $until) {
+                if (Turn::isOver($until)) {
+                    $told['is_over'] = true;
+
                     break 2;
                 }
 

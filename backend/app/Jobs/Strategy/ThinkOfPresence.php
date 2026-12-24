@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\LegalEntityContext;
-use App\Domain\Strategy\Center\StrategySwitch;
-use App\Domain\Strategy\Presence\PresenceAtWork;
-use App\Domain\Strategy\Profile\CompanyKnowledge;
-use App\Models\LegalEntity;
+use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Contracts\Turn;
+use App\Domain\Strategy\Officer\Rounds;
+use App\Domain\Strategy\Presence\Turns\ThinksOfPresenceAgain;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -27,7 +26,7 @@ final class ThinkOfPresence implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 300;
 
-    public function __construct(public readonly int $legalEntityId)
+    public function __construct(public readonly int $legalEntityId, public readonly bool $isAskedFor = false)
     {
         $this->onQueue('strategy');
         $this->afterCommit();
@@ -35,7 +34,7 @@ final class ThinkOfPresence implements ShouldBeUnique, ShouldQueue
 
     public function uniqueId(): string
     {
-        return "strategy-presence-think:{$this->legalEntityId}";
+        return "strategy-presence-think:{$this->legalEntityId}:".($this->isAskedFor ? 'asked' : 'changed');
     }
 
     public function uniqueFor(): int
@@ -43,17 +42,16 @@ final class ThinkOfPresence implements ShouldBeUnique, ShouldQueue
         return 900;
     }
 
-    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, PresenceAtWork $work): void
+    /** What a person asked for is done at once. What only follows from a change takes its place in the day of the adviser. */
+    public function handle(Turns $turns, Rounds $rounds, ThinksOfPresenceAgain $again): void
     {
-        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $work): void {
-            $company = LegalEntity::query()->find($this->legalEntityId);
+        if (! $this->isAskedFor) {
+            TakeATurn::go($this->legalEntityId, $rounds->afterAChange($this->legalEntityId, ThinksOfPresenceAgain::NAME));
 
-            if ($company === null || ! $switch->worksFor($company)) {
-                return;
-            }
+            return;
+        }
 
-            $work->think($knowledge->of($company), anew: true);
-        });
+        $turns->workFor($this->legalEntityId, static fn ($company) => $again->take(new Turn($company, 'asked', now()->addMinutes(4)->toDateTimeImmutable())));
     }
 
     public function failed(?Throwable $e): void

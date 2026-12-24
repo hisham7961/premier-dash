@@ -11,6 +11,8 @@ use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Officer\Duties;
+use App\Domain\Strategy\Officer\Mandates;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
@@ -50,12 +52,12 @@ final class TakeInAPageAboutUs implements ShouldBeUnique, ShouldQueue
         return 900;
     }
 
-    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, Mentions $mentions, PageReader $pages, ResearchAllowances $allowances): void
+    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, Mentions $mentions, PageReader $pages, ResearchAllowances $allowances, Mandates $mandates): void
     {
-        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $mentions, $pages, $allowances): void {
+        $entities->runOnly($this->legalEntityId, function () use ($mandates, $switch, $knowledge, $mentions, $pages, $allowances): void {
             $company = LegalEntity::query()->find($this->legalEntityId);
 
-            if ($company === null || ! $switch->worksFor($company)) {
+            if ($company === null || ! $switch->worksFor($company) || ($this->askedBy === null && ! $mandates->letsAlone((int) $company->id, Duties::CHANGE_DETECTION))) {
                 return;
             }
 

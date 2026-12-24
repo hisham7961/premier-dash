@@ -180,7 +180,18 @@ final readonly class Turns
         });
     }
 
+    /** The queue a part asks for, or null where there is no such part. */
+    public function queueOf(string $name): ?string
+    {
+        return $this->partOrNone($name)?->queue();
+    }
+
     private function part(string $name): TakesATurn
+    {
+        return $this->partOrNone($name) ?? throw new LogicException("No part of the center takes the turn '{$name}'.");
+    }
+
+    private function partOrNone(string $name): ?TakesATurn
     {
         foreach ($this->parts->tagged(TakesATurn::class) as $part) {
             if ($part->name() === $name) {
@@ -188,7 +199,7 @@ final readonly class Turns
             }
         }
 
-        throw new LogicException("No part of the center takes the turn '{$name}'.");
+        return null;
     }
 
     private function isOver(string $name, LegalEntity $company, string $slot): bool

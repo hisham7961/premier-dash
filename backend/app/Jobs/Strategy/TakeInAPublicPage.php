@@ -6,6 +6,8 @@ namespace App\Jobs\Strategy;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Officer\Duties;
+use App\Domain\Strategy\Officer\Mandates;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Rivals\RivalBook;
 use App\Domain\Strategy\Rivals\RivalNews;
@@ -53,7 +55,7 @@ final class TakeInAPublicPage implements ShouldBeUnique, ShouldQueue
         return 600;
     }
 
-    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, RivalReading $reading, RivalBook $book, RivalNews $news): void
+    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, RivalReading $reading, RivalBook $book, RivalNews $news, Mandates $mandates): void
     {
         $version = $this->version();
 
@@ -61,10 +63,10 @@ final class TakeInAPublicPage implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $reading, $book, $news, $version): void {
+        $entities->runOnly($this->legalEntityId, function () use ($mandates, $switch, $knowledge, $reading, $book, $news, $version): void {
             $company = LegalEntity::query()->find($this->legalEntityId);
 
-            if ($company === null || ! $switch->worksFor($company)) {
+            if ($company === null || ! $switch->worksFor($company) || ! $mandates->letsAlone((int) $company->id, Duties::CHANGE_DETECTION)) {
                 return;
             }
 

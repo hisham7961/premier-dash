@@ -12,6 +12,7 @@ use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\PageRead;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Presence\Advice\Adviser;
 use App\Domain\Strategy\Presence\Channels\ChannelReader;
 use App\Domain\Strategy\Presence\Reputation\MentionScout;
@@ -46,13 +47,13 @@ final readonly class PresenceAtWork
     ) {}
 
     /** Whether each site of ours answers. @return array{asked: int, silent: int, is_over: bool} */
-    public function knock(Knowledge $who, string $slot, \DateTimeImmutable $until): array
+    public function knock(Knowledge $who, string $slot, Turn|\DateTimeInterface $until): array
     {
         $told = ['asked' => 0, 'silent' => 0, 'is_over' => false];
         $allowance = $this->open($who, 'door.'.$slot);
 
         foreach (PresencePlaces::ours()->whateverItNeeds()->where('kind', StrategyPresencePlace::SITE)->orderBy('id')->get() as $site) {
-            $check = now()->toDateTimeImmutable() >= $until ? null : $this->walk->knock($who, $site, $allowance, 'door.'.$slot);
+            $check = Turn::isOver($until) ? null : $this->walk->knock($who, $site, $allowance, 'door.'.$slot);
 
             if ($check === null) {
                 $told['is_over'] = true;
@@ -74,7 +75,7 @@ final readonly class PresenceAtWork
      * @param  StrategyPresencePlace|null  $only  one site or channel a person asked for
      * @return array{sites: int, pages: int, channels: int, posts: int, found: int, is_over: bool}
      */
-    public function read(Knowledge $who, \DateTimeImmutable $until, ?StrategyPresencePlace $only = null, ?User $by = null): array
+    public function read(Knowledge $who, Turn|\DateTimeInterface $until, ?StrategyPresencePlace $only = null, ?User $by = null): array
     {
         $told = ['sites' => 0, 'pages' => 0, 'channels' => 0, 'posts' => 0, 'found' => 0, 'is_over' => false];
         $only === null && $this->places->follow($who);
@@ -83,7 +84,7 @@ final readonly class PresenceAtWork
         $allowance = $this->open($who, $run, $by);
 
         foreach ($this->whoseTurn($only) as $site) {
-            if (now()->toDateTimeImmutable() >= $until) {
+            if (Turn::isOver($until)) {
                 return ['is_over' => true] + $told;
             }
 
@@ -109,7 +110,7 @@ final readonly class PresenceAtWork
             ->orderByRaw('strategy_party_id is not null')->orderByRaw('turn_at nulls first')->orderBy('id')->get();
 
         foreach ($channels as $channel) {
-            $look = now()->toDateTimeImmutable() >= $until ? null : $this->channels->look($who, $channel, $allowance);
+            $look = Turn::isOver($until) ? null : $this->channels->look($who, $channel, $allowance);
 
             if ($look === null) {
                 return ['is_over' => true] + $told;
@@ -123,7 +124,7 @@ final readonly class PresenceAtWork
     }
 
     /** @return array{searches: int, pages: int, new: int, is_over: bool, could_not: list<Said>} */
-    public function lookForMentions(Knowledge $who, string $slot, \DateTimeImmutable $until): array
+    public function lookForMentions(Knowledge $who, string $slot, Turn|\DateTimeInterface $until): array
     {
         return $this->scout->look($who, $this->open($who, 'mentions.'.$slot), $until);
     }

@@ -43,7 +43,9 @@ final class StrategyPlansTool extends StrategyTool
     {
         $plans = self::seen($lines, static fn () => StrategyPlan::query()->whereIn('state', [StrategyPlan::IN_FORCE, StrategyPlan::DRAFT]));
 
-        foreach ($plans->with('inForce')->orderByRaw("case state when 'in_force' then 0 else 1 end")->orderByDesc('id')->limit(self::PLANS)->get() as $plan) {
+        $lines->count('plans', (clone $plans)->count());
+
+        foreach ($lines->first($plans->with('inForce')->orderByRaw("case state when 'in_force' then 0 else 1 end")->orderByDesc('id'), self::PLANS) as $plan) {
             $link = PlanPages::plan((int) $plan->id);
             $version = $plan->inForce;
             $lines->name('named', 'plan:'.$plan->id, $plan->name);
@@ -59,7 +61,7 @@ final class StrategyPlansTool extends StrategyTool
                 $one = $goal['result'];
                 $label = static fn (string $which): Said => Said::of('strategy_cso.tools.columns.'.$which);
                 $lines->name('named', 'goal:'.$one->id, $one->name);
-                $lines->add($one->name, $plan->name, Kinds::MEASURED, Said::of('strategy_plans.progress.'.$goal['progress']->state), $one->target_on->toDateString(), $link, ['goal', (int) $one->id], [
+                $lines->add($one->name, $plan->name, $goal['actual']?->isAvailable() === true ? Kinds::MEASURED : null, Said::of('strategy_plans.progress.'.$goal['progress']->state), $one->target_on->toDateString(), $link, ['goal', (int) $one->id], [
                     'baseline' => [$label('baseline'), $goal['baseline']], 'actual' => [$label('actual'), $goal['actual']], 'target' => [$label('target'), $goal['progress']->target],
                 ]);
             }
@@ -68,9 +70,9 @@ final class StrategyPlansTool extends StrategyTool
             $lines->holdBack($version->initiatives()->whateverItNeeds()->count() !== $version->initiatives()->count());
 
             foreach ($version->initiatives()->orderBy('position')->get() as $one) {
-                $state = ($steps[$one->key] ?? null)?->state ?? 'not_begun';
+                $state = $steps[$one->key]['state'] ?? 'not_begun';
                 $lines->name('named', 'work:'.$one->id, $one->name);
-                $lines->add($one->name, $one->what, in_array($state, ['underway', 'done'], true) ? Kinds::CARRIED_OUT : Kinds::APPROVED, Said::of('strategy_plans.steps_of_work.'.$state), $one->due_on?->toDateString(), $link, ['initiative', (int) $one->id]);
+                $lines->add($one->name, $one->what, $state === 'done' ? Kinds::CARRIED_OUT : Kinds::APPROVED, Said::of('strategy_plans.steps_of_work.'.$state), $one->due_on?->toDateString(), $link, ['initiative', (int) $one->id]);
             }
         }
     }
