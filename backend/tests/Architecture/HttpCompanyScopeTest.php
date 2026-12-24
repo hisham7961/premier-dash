@@ -234,6 +234,12 @@ final class HttpCompanyScopeTest extends TestCase
             // given only to whoever holds exactly that set, and `QualityCenter` asks the permission of each
             // check of whoever reads.
             'Jobs/WorkOutQualityFindings.php',
+            // Work of the strategic center for one company, with nobody at the screen. Every figure names the
+            // permissions it costs, and whatever is kept of it is shown only to whoever holds them all. Where
+            // somebody is there, the same figure is asked for as them.
+            'Domain/Strategy/Figures/CompanyFigures.php',
+            // Gives that work the companies of the one legal entity its turn is for, and hands back no figure.
+            'Domain/Strategy/Center/Turns.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

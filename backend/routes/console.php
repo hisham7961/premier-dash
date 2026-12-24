@@ -514,6 +514,16 @@ Schedule::command('premier:settle-adviser-questions')
     ->onOneServer()
     ->description('Take back what was asked under an adviser\'s engagement that has ended, or hand it on to the next');
 
+// Every part of the strategic center says itself when it is due, on the clock of the company. Where the center
+// is off this asks one setting and stops.
+Schedule::command('premier:strategy-turns')
+    ->everyTenMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('strategy-turns')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Queue the unattended work of the strategic center that is due for each company');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

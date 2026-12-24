@@ -94,8 +94,8 @@ final class UniqueJobExpiryTest extends TestCase
     {
         $classes = [];
 
-        foreach (glob(dirname(__DIR__, 2).'/app/Jobs/*.php') ?: [] as $path) {
-            $class = 'App\\Jobs\\'.basename($path, '.php');
+        foreach (glob(dirname(__DIR__, 2).'/app/Jobs/{,*/}*.php', GLOB_BRACE) ?: [] as $path) {
+            $class = 'App\\'.strtr(substr($path, strlen(dirname(__DIR__, 2).'/app/'), -4), '/', '\\');
 
             if (! class_exists($class)) {
                 continue;

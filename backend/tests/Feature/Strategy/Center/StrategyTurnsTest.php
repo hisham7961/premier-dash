@@ -1,0 +1,218 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Strategy\Center;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Contracts\HearsOfAChange;
+use App\Domain\Strategy\Contracts\TakesATurn;
+use App\Domain\Strategy\Contracts\Turn;
+use App\Domain\Strategy\Contracts\TurnTold;
+use App\Domain\Strategy\Said;
+use App\Jobs\Strategy\TakeATurn;
+use App\Models\LegalEntity;
+use App\Models\StrategyCompany;
+use App\Models\StrategyParty;
+use App\Models\SyncRun;
+use App\Models\WorkTurn;
+use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
+use Tests\Support\StrategyWorld;
+use Tests\TestCase;
+
+final class StrategyTurnsTest extends TestCase
+{
+    use RefreshDatabase;
+    use StrategyWorld;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheStrategy();
+        $this->travelTo('2027-06-01 09:00:00');
+    }
+
+    #[Test]
+    public function each_company_that_is_on_gets_its_turn_on_the_queue_its_part_asks_for_and_a_paused_one_none(): void
+    {
+        Queue::fake();
+        $this->part('strategy.test.brief', fn () => new TurnTold(TurnTold::DONE), queue: 'research');
+        $this->part('strategy.test.quiet', fn () => new TurnTold(TurnTold::DONE), slot: null);
+        $this->turnFor($this->twoBooks, false);
+        $this->unattended($this->theirs, fn () => StrategyCompany::query()->where('legal_entity_id', $this->theirs->id)->update(['is_paused' => true, 'paused_at' => now()]));
+
+        $this->artisan('premier:strategy-turns')->assertSuccessful();
+
+        $this->assertEqualsCanonicalizing([
+            [(int) $this->ours->id, 'strategy.test.brief', '2027-06-01', 'research'],
+            [(int) $this->ownBooks->id, 'strategy.test.brief', '2027-06-01', 'research'],
+            [(int) $this->planned->id, 'strategy.test.brief', '2027-06-01', 'research'],
+        ], Queue::pushed(TakeATurn::class)->map(static fn (TakeATurn $job): array => [$job->entityId, $job->name, $job->slot, $job->queue])->all());
+    }
+
+    #[Test]
+    public function while_the_center_is_off_nothing_is_queued_and_a_turn_that_waits_does_nothing(): void
+    {
+        Queue::fake();
+        $taken = 0;
+        $this->part('strategy.test.brief', function () use (&$taken): TurnTold {
+            $taken++;
+
+            return new TurnTold(TurnTold::DONE);
+        });
+        $this->turnTheCenter(false);
+
+        $this->artisan('premier:strategy-turns')->assertSuccessful();
+        Queue::assertNothingPushed();
+        $this->assertNull($this->take('strategy.test.brief'));
+        $this->assertSame([0, 0], [$taken, WorkTurn::query()->withoutGlobalScopes()->count()]);
+    }
+
+    /** It works as nobody, inside one company, and finds nothing of another whatever it asks for. */
+    #[Test]
+    public function a_turn_reaches_its_own_company_and_no_other_and_is_taken_once(): void
+    {
+        $this->unattended($this->theirs, fn () => StrategyParty::query()->create(['legal_entity_id' => $this->theirs->id, 'name' => 'Theirs', 'found_by' => 'rivals', 'aliases' => [], 'identifiers' => [], 'markets' => [], 'needs' => [], 'confidence' => ['level' => 'low', 'because' => []]]));
+        $saw = [];
+        $this->part('strategy.test.brief', function (Turn $turn) use (&$saw): TurnTold {
+            $saw[] = [app(LegalEntityContext::class)->user(), LegalEntity::query()->pluck('id')->all(), app(CompanyContext::class)->ids(), StrategyParty::query()->count(), $turn->attempt];
+
+            return new TurnTold(TurnTold::DONE, [Said::of('strategy_core.party.confirmed')], counts: ['read' => 3]);
+        });
+
+        $turn = $this->take('strategy.test.brief');
+        $this->assertNull($this->take('strategy.test.brief'));
+
+        $this->assertSame([[null, [$this->ours->id], [$this->books['ours']->id], 0, 1]], $saw);
+        $this->assertSame([WorkTurn::FINISHED, 3, 'done'], [$turn->state, $turn->came_to['counts']['read'], $turn->came_to['state']]);
+        $this->assertSame([], $this->unattended($this->ours, fn () => app(Turns::class)->due($this->ours)));
+    }
+
+    #[Test]
+    public function one_that_was_refused_or_failed_is_tried_again_later_and_three_times_at_most(): void
+    {
+        $this->part('strategy.test.refused', fn () => new TurnTold(TurnTold::REFUSED, couldNot: [Said::of('strategy_core.figures.only_now')]));
+        $this->part('strategy.test.broken', fn () => throw new RuntimeException('Out of order'));
+
+        $this->assertSame([WorkTurn::REFUSED, 'strategy_core.figures.only_now'], [$this->take('strategy.test.refused')->state, $this->rowOf('strategy.test.refused')->why]);
+
+        foreach (range(1, 3) as $time) {
+            try {
+                $this->take('strategy.test.broken');
+                $this->fail('A turn that broke was reported as if it had not.');
+            } catch (RuntimeException) {
+                $this->assertSame([WorkTurn::FAILED, $time], [$this->rowOf('strategy.test.broken')->state, $this->rowOf('strategy.test.broken')->takes]);
+            }
+
+            $this->assertNull($this->take('strategy.test.broken'));
+            $this->travel(11)->minutes();
+        }
+
+        $this->assertSame(['strategy.test.refused'], array_map(static fn (array $one): string => $one['part']->name(), app(Turns::class)->due($this->ours)));
+    }
+
+    #[Test]
+    public function the_parts_hear_once_an_hour_at_most_that_the_mirror_read_something_new(): void
+    {
+        $told = [];
+        $this->listener($told);
+        $command = fn () => $this->artisan('premier:strategy-turns')->assertSuccessful();
+
+        $command();
+        $this->assertSame([], $told);
+
+        $this->synced('2027-06-01 08:50:00');
+        $command();
+        $command();
+        $this->assertSame([[(int) $this->ours->id, '2027-06-01T08:50:00']], $told);
+
+        $this->synced('2027-06-01 09:05:00');
+        $this->travel(20)->minutes();
+        $command();
+        $this->assertCount(1, $told);
+
+        $this->travel(45)->minutes();
+        $command();
+        $command();
+        $this->assertSame('2027-06-01T09:05:00', $told[1][1]);
+        $this->assertCount(2, $told);
+    }
+
+    private function take(string $name): ?WorkTurn
+    {
+        return app(Turns::class)->take((int) $this->ours->id, $name, '2027-06-01');
+    }
+
+    private function rowOf(string $name): WorkTurn
+    {
+        return $this->unattended($this->ours, fn () => WorkTurn::query()->where('what', $name)->sole());
+    }
+
+    private function part(string $name, Closure $work, ?string $slot = '2027-06-01', string $queue = 'strategy'): void
+    {
+        $this->app->instance($name, new class($name, $work, $slot, $queue) implements TakesATurn
+        {
+            public function __construct(private string $name, private Closure $work, private ?string $slot, private string $queue) {}
+
+            public function name(): string
+            {
+                return $this->name;
+            }
+
+            public function queue(): string
+            {
+                return $this->queue;
+            }
+
+            public function dueSlot(LegalEntity $company, CarbonImmutable $now): ?string
+            {
+                return $this->slot;
+            }
+
+            public function take(Turn $turn): TurnTold
+            {
+                return ($this->work)($turn);
+            }
+        });
+        $this->app->tag($name, TakesATurn::class);
+    }
+
+    /**
+     * What our own company heard. The other one in the same account hears of it as well.
+     *
+     * @param  list<array{int, string}>  $told
+     */
+    private function listener(array &$told): void
+    {
+        $this->app->instance('a listener', new class(function (array $one) use (&$told): void {
+            $this->assertContains($one[0], [(int) $this->ours->id, (int) $this->twoBooks->id], 'A company was told of an account that is not its own.');
+
+            if ($one[0] === (int) $this->ours->id) {
+                $told[] = $one;
+            }
+        }) implements HearsOfAChange
+        {
+
+            public function __construct(private Closure $hears) {}
+
+            public function changed(LegalEntity $company, Change $change): void
+            {
+                ($this->hears)([(int) $company->id, $change->at->format('Y-m-d\TH:i:s')]);
+            }
+        });
+        $this->app->tag('a listener', HearsOfAChange::class);
+    }
+
+    private function synced(string $at): void
+    {
+        SyncRun::query()->forceCreate(['odoo_connection_id' => $this->books['ours']->odoo_connection_id, 'mode' => 'incremental', 'status' => 'succeeded', 'finished_at' => $at]);
+    }
+}
