@@ -165,6 +165,7 @@ final class MissingFacts
         WindowOfBooks::NOT_CONFIRMED => self::SETTLE_THE_PROPOSED,
         'no_document_of_this_side_carries_a_tax' => self::CHECK_TAXES,
         'some_months_have_no_entry_in_its_own_books' => self::BRING_ENTRIES,
+        'its_own_books_are_not_known_to_be_complete' => self::BRING_ENTRIES,
         'its_own_entries_are_in_several_currencies' => self::STATE_CURRENCY,
         'an_entry_of_its_own_books_does_not_say_this' => self::ASK_WHO_KEEPS_THEM,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,

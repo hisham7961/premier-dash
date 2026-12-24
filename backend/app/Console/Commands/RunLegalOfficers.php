@@ -37,8 +37,10 @@ final class RunLegalOfficers extends Command
             ->with('legalEntity')
             ->orderBy('id')
             ->get()
-            ->filter(static fn (LegalOfficerMandate $row): bool => $row->legalEntity !== null && $mandates->isDue($row, $row->legalEntity, $now))
-            ->mapWithKeys(static fn (LegalOfficerMandate $row): array => [(int) $row->legal_entity_id => $mandates->slotOf($row, $row->legalEntity, $now)])
+            ->mapWithKeys(static fn (LegalOfficerMandate $row): array => [
+                (int) $row->legal_entity_id => $row->legalEntity === null ? null : $mandates->turn($row, $row->legalEntity, $now)?->slot,
+            ])
+            ->filter()
             ->all());
 
         $due = array_intersect_key($due, array_flip($parts->awake(CapabilityRegister::OFFICER, array_keys($due))));

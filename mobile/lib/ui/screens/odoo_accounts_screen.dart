@@ -54,6 +54,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
 import '../../core/api_client.dart';
+import '../../data/private_odoo_repository.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
@@ -68,6 +69,7 @@ import 'account_sync_screen.dart';
 import 'comparison_screen.dart';
 import 'legal/act_sheet.dart' show openPage;
 import 'legal/compliance_pieces.dart' show LinkLine;
+import 'private_odoo_card.dart';
 
 class OdooAccountsScreen extends StatefulWidget {
   const OdooAccountsScreen({super.key, required this.auth, this.requestedAccountId});
@@ -292,6 +294,12 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           _AccountFacts(account: selected),
           const SizedBox(height: 14),
           _HostCard(account: selected),
+          const SizedBox(height: 14),
+          PrivateOdooCard(
+            key: ValueKey(('inside', selected.id)),
+            account: selected,
+            repository: PrivateOdooRepository(widget.auth.api),
+          ),
           const SizedBox(height: 14),
           _KeyCard(account: selected),
           const SizedBox(height: 14),

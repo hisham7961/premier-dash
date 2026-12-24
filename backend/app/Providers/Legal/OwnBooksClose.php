@@ -139,7 +139,9 @@ final class OwnBooksClose
     {
         return match (true) {
             $read === null => [self::gap(LedgerReview::NEVER_READ, (string) __('legal_books.closing.never', [], 'en'), (string) __('legal_books.closing.never', [], 'ar'))],
-            ! $read->isWhole() => [self::gap('books_months_without_entries', $read->saidOfTheRest('en'), $read->saidOfTheRest('ar'))],
+            ! $read->hasSomethingInEveryMonth() => [self::gap('books_months_without_entries', $read->saidOfTheRest('en'), $read->saidOfTheRest('ar'))],
+            // Signing the period says that its months are complete, so what is still open of that is named here.
+            ! $read->isVerified() => [self::gap('books_not_known_to_be_complete', $read->saidOfTheState('en'), $read->saidOfTheState('ar'))],
             default => [],
         };
     }

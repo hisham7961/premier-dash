@@ -61,6 +61,8 @@ class UserResource extends JsonResource
             // What was given for named companies only, and which: a page about another company is
             // answered as though none of this were held.
             'company_permissions' => (object) $this->companyPermissions(),
+            // The same for the books a company keeps here, by the company itself: it has none in Odoo.
+            'entity_permissions' => (object) $this->entityPermissions(),
             // Somebody from outside the business, and what for. Their pages are drawn from the
             // engagement they choose, and one that has ended is still named to them.
             'from_outside' => $this->isFromOutside(),

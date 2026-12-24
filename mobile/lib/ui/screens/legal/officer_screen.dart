@@ -267,6 +267,11 @@ class _LastRun extends StatelessWidget {
           strings('legal.officer.last.label'),
           isolated(formatsOf(context).dateTime(last['started_at'] as String?)),
         ),
+        if (last['late_since'] case final String due)
+          ProseText(
+            strings('legal.officer.runs.late', {'date': isolated(formatsOf(context).date(due))}),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         StateChip(saidOf(strings, last['state']) ?? '', runSignal(mapOf(last['state'])['code'])),
         if (saidOf(strings, last['why']) case final why?)
           ProseText(why, style: Theme.of(context).textTheme.bodyMedium),
@@ -526,6 +531,13 @@ class _Runs extends StatelessWidget {
               ),
               if (saidOf(strings, row['cause']) case final cause?)
                 ProseText(cause, style: text.bodySmall),
+              if (row['late_since'] case final String due)
+                ProseText(
+                  strings('legal.officer.runs.late', {
+                    'date': isolated(formatsOf(context).date(due)),
+                  }),
+                  style: text.bodySmall,
+                ),
               Wrap(
                 spacing: 16,
                 runSpacing: 2,

@@ -21,6 +21,8 @@ return [
         'destination_country' => 'البلد الذي أُرسل إليه',
         'customer_is_a_business' => 'هل العميل منشأة تجارية',
         'data_category' => 'نوع البيانات',
+        'place_of_supply_country' => 'الدولة التي حُسم خضوعه لها',
+        'is_registered_there' => 'هل كانت الشركة مسجَّلة هناك',
         'presence_kind' => 'نوع الوجود في البلد',
         'has_premises' => 'هل يوجد مقر هناك',
         'personnel_count' => 'عدد العاملين هناك',

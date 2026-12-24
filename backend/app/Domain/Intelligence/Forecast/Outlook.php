@@ -62,7 +62,8 @@ final class Outlook
         ?string $method = null,
         ?string $threshold = null,
     ): array {
-        $result = $this->engine->run($query, $context);
+        // One product is told in the unit it is kept in, as its shelf is just below.
+        $result = $this->engine->run(count($query->filters['product'] ?? []) === 1 ? $query->inUnitOfProduct() : $query, $context);
 
         $metric = $query->metrics[0];
         $measured = [];

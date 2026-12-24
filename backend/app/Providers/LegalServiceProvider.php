@@ -29,6 +29,8 @@ use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\OpensReports;
 use App\Domain\Legal\Advisers\SignOffDecision;
+use App\Domain\Legal\Books\CompletenessDecision;
+use App\Domain\Legal\Books\OwnBooksDecision;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Capabilities\RegisterSwitches;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
@@ -80,6 +82,7 @@ use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
 use App\Domain\Legal\Tax\TradeLines;
+use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\Acts\ProposalDecision;
 use App\Domain\Legal\Workspace\LegalSearch;
@@ -246,6 +249,8 @@ class LegalServiceProvider extends ServiceProvider
         // What a decision on the shared approval gate means for the thing it was about. One list for
         // the whole request, because a gate holding an empty one would let every decision through
         // unchecked and leave nothing to show for it.
+        // What work may be about besides the law. Each module adds its own as this is made.
+        $this->app->singletonIf(TaskSubjects::class);
         $this->app->singleton(DecisionRules::class, static function (Application $app): DecisionRules {
             $rules = new DecisionRules($app);
 
@@ -278,6 +283,8 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
             $rules->register(ApprovalOperation::CONTRACT_TEXT_APPROVE, ContractDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
+            $rules->register(ApprovalOperation::OWN_BOOKS_RECORD, OwnBooksDecision::class);
+            $rules->register(ApprovalOperation::OWN_BOOKS_COMPLETE, CompletenessDecision::class);
             $rules->register(ApprovalOperation::RISK_FINE_LOWER, RiskFineDecision::class);
             $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
             $rules->register(ApprovalOperation::TAX_REGISTRATION_CHANGE, RegistrationChanges::class);

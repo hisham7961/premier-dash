@@ -1,0 +1,3 @@
+# The gateway's certificate, its key and the authority Odoo's own certificate is from. Never in the repository.
+*
+!.gitignore

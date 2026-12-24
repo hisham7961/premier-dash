@@ -94,7 +94,7 @@ final class LegalTaxRegistrationController extends Controller
                 'us_classifications' => array_map(static fn (string $one): array => [
                     'key' => $one, 'label' => UsClassification::label($one), 'label_ar' => UsClassification::labelAr($one),
                 ], UsClassification::ALL),
-                'findings_period' => ['from' => $on->subYear()->addDay()->toDateString(), 'to' => $on->toDateString()],
+                'findings_period' => ['from' => $on->addDay()->subYearNoOverflow()->toDateString(), 'to' => $on->toDateString()],
                 'coverage_note' => __('legal.tax_domains_not_covered_is_not_not_required', locale: 'en'),
                 'coverage_note_ar' => __('legal.tax_domains_not_covered_is_not_not_required', locale: 'ar'),
                 'standing_note' => __('legal.tax_standing_is_for_a_person_to_conclude', locale: 'en'),
@@ -202,7 +202,7 @@ final class LegalTaxRegistrationController extends Controller
      */
     private function findings(LegalEntity $entity, TaxConsistency $consistency, CarbonImmutable $on): array
     {
-        $range = DateRange::of($on->subYear()->addDay(), $on);
+        $range = DateRange::of($on->addDay()->subYearNoOverflow(), $on);
 
         return $this->books->companies($entity)
             ->flatMap(static fn (Company $company): array => $consistency->registrationFindings((int) $company->id, (string) $company->name, $range))

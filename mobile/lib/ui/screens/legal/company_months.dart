@@ -1,7 +1,7 @@
 /// The books of a company that is not on Odoo, a month at a time, and the entries typed into them.
 ///
-/// An entry counts as soon as it is booked and is never changed: a mistake is reversed by a second
-/// one, and both stay to be read. A month in which nothing happened has no entry, so somebody can say
+/// An entry counts once somebody else reviewed it and a third person approved it, and is never changed
+/// after that: a mistake is reversed by a second one, and both stay to be read. A month in which nothing happened has no entry, so somebody can say
 /// that too. Until then no figure takes it for nought. The web's `MonthsSection.vue`.
 library;
 
@@ -15,11 +15,14 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../state/legal_scope.dart' show readsOwnEntries;
+import '../../../state/legal_scope.dart' show isNotOnOdoo, readsOwnEntries;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'books_complete.dart';
+import 'books_in_hand.dart';
+import 'books_rights.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
 import 'company_books.dart' show BookedLine, BooksPanel;
@@ -36,16 +39,25 @@ Standing _standing(Strings strings, Json month) => (
   mark: _marks[month['state']] ?? Mark.none,
 );
 
+bool _mayType(Json meta) => switch (mapOf(meta['rights'])) {
+  {'prepare': true} || {'record': true} => true,
+  _ => false,
+};
+
+bool _mayApprove(Json meta) => mapOf(meta['rights'])['approve'] == true;
+
 String _monthName(BuildContext context, Object? month) =>
     formatsOf(context).bucket('$month-01', 'month');
 
 /// What of the books is closed to the reader, and which permission opens it.
 List<String> _closed(Strings strings, Json meta) => [
   for (final (key, of) in const [
+    ('noMonths', 'why_no_months'),
     ('noExpenses', 'why_no_expenses'),
     ('noEntries', 'why_no_entries'),
   ])
-    if (mapOrNull(meta[of]) case final why?)
+    // Where the months themselves are closed, that is all there is to say.
+    if (mapOrNull(meta[of]) case final why? when key == 'noMonths' || meta['why_no_months'] == null)
       strings('legal.books.months.$key', {
         'why':
             Metric.from(why)
@@ -127,14 +139,15 @@ class _MonthsPanelState extends State<MonthsPanel> {
                 ],
               ),
             for (final words in _closed(strings, meta)) SaidInstead(words),
-            if (months.isEmpty) SaidInstead(strings('legal.books.months.none')),
+            if (months.isEmpty && meta['why_no_months'] == null)
+              SaidInstead(strings('legal.books.months.none')),
             for (final month in months) _row(context, month),
           ],
-          foot: widget.desk.mayWrite && meta['why_no_entries'] == null
+          foot: _mayType(meta)
               ? ActRow([
                   RecordAct.asking(
                     strings('legal.books.entry.add'),
-                    () => _EntrySheet(desk: widget.desk, meta: meta),
+                    () => EntrySheet(desk: widget.desk, meta: meta),
                     primary: true,
                   ),
                 ], done: (_) => widget.onWritten())
@@ -162,13 +175,13 @@ class _MonthsPanelState extends State<MonthsPanel> {
               _Quiet(
                 word,
                 span: formatsOf(context).range('${word['from']}', '${word['to']}'),
-                act: desk.mayWrite ? _takeBack(strings, desk, word) : null,
+                act: _mayApprove(meta) ? _takeBack(strings, desk, word) : null,
                 done: (_) => widget.onWritten(),
               ),
             ],
           ),
       ],
-      foot: desk.mayWrite && months.isNotEmpty
+      foot: _mayType(meta) && months.isNotEmpty
           ? ActRow([
               _sayQuiet(context, desk, [
                 for (final one in months) ('$one', _monthName(context, one), null),
@@ -210,13 +223,11 @@ class MonthScreen extends StatelessWidget {
   final Future<void> Function() onWritten;
 
   Future<(Json, Json)> _load() async {
-    final (year, booked) = (
-      desk.record.bookMonths(year: int.parse(month.substring(0, 4))),
-      desk.record.bookedIn(month),
-    );
-    await Future.wait<Object?>([year, booked]);
+    final year = await desk.record.bookMonths(year: int.parse(month.substring(0, 4)));
+    // Its entries are asked for by whoever may read them. The rest of the page stands without them.
+    final isClosed = mapOf(year['meta'])['why_no_entries'] != null;
 
-    return (await year, await booked);
+    return (year, isClosed ? const <String, dynamic>{} : await desk.record.bookedIn(month));
   }
 
   @override
@@ -250,7 +261,7 @@ class MonthScreen extends StatelessWidget {
           if (state == 'quiet' && quiet != null)
             _Quiet(
               quiet,
-              act: desk.mayWrite ? _takeBack(strings, desk, quiet) : null,
+              act: _mayApprove(meta) ? _takeBack(strings, desk, quiet) : null,
               done: written,
             )
           else if (const {'unknown', 'running'}.contains(state))
@@ -265,9 +276,7 @@ class MonthScreen extends StatelessWidget {
                 for (final entry in entries)
                   _TypedEntry(
                     entry,
-                    act: desk.mayWrite && entry['may_be_reversed'] == true
-                        ? _reverse(context, entry)
-                        : null,
+                    act: mapOf(entry['may'])['reverse'] == true ? _reverse(context, entry) : null,
                     done: written,
                   ),
               ],
@@ -283,14 +292,13 @@ class MonthScreen extends StatelessWidget {
                   : null,
               rows: [for (final line in lines) BookedLine(line)],
             ),
-          if (desk.mayWrite && state != 'quiet')
+          if (_mayType(meta) && state != 'quiet')
             ActRow([
-              if (meta['why_no_entries'] == null)
-                RecordAct.asking(
-                  strings('legal.books.entry.add'),
-                  () => _EntrySheet(desk: desk, meta: meta, month: month),
-                  primary: true,
-                ),
+              RecordAct.asking(
+                strings('legal.books.entry.add'),
+                () => EntrySheet(desk: desk, meta: meta, month: month),
+                primary: true,
+              ),
               if (state == 'unknown')
                 _sayQuiet(context, desk, [
                   for (final one in months.reversed)
@@ -298,6 +306,7 @@ class MonthScreen extends StatelessWidget {
                       ('${one['month']}', _monthName(context, one['month']), null),
                 ], from: month),
             ], done: written),
+          if (isNotOnOdoo(desk.company)) MonthEvidence(desk, month, onWritten: written),
         ];
       },
     );
@@ -390,7 +399,7 @@ RecordAct _takeBack(Strings strings, CompanyDesk desk, Json word) {
       action: words,
       danger: true,
       asks: (_) => [FormAsk.words('reason', strings('legal.shared.why'), required: true)],
-      send: (said) => desk.record.closeBooks(idOf(word['id']), reason: said['reason'] as String?),
+      send: (said) => desk.record.withdrawBooks(idOf(word['id']), said['reason'] as String?),
     ),
     quiet: true,
   );
@@ -401,15 +410,17 @@ FormAsk _paper(BuildContext context, CompanyDesk desk) => Asking(
   desk.auth,
 ).paper(desk.id, name: 'evidence_document_id', label: Strings.of(context)('legal.record.paper'));
 
-/// Books one entry: an amount on a day, to one account and from another, with what shows it.
-class _EntrySheet extends StatelessWidget {
-  const _EntrySheet({required this.desk, required this.meta, this.month});
+/// Writes one entry: an amount on a day, to one account and from another, with what shows it. Or puts a
+/// [draft] of one right.
+class EntrySheet extends StatelessWidget {
+  const EntrySheet({super.key, required this.desk, required this.meta, this.month, this.draft});
 
   final CompanyDesk desk;
 
   /// What the server says beside the months: the accounts booked to, their kinds, and the currency.
   final Json meta;
   final String? month;
+  final Json? draft;
 
   static const _sides = ['debit', 'credit'];
   static const _another = 'another';
@@ -498,11 +509,27 @@ class _EntrySheet extends StatelessWidget {
       };
     }
 
+    final when = [
+      if (draft == null)
+        FormAsk.choice('hand_in', strings('legal.books.entry.handIn'), [
+          for (final one in const ['now', 'later'])
+            (one, strings('legal.books.entry.hand_in.$one'), null),
+        ], required: true),
+    ];
+    Future<Json> send(Json said) => draft == null
+        ? desk.record.bookEntry(said)
+        : desk.record.changeEntry(idOf(draft!['id']), said);
+
     return FormSheet(
-      title: strings('legal.books.entry.add'),
+      title: strings('legal.books.entry.${draft == null ? 'add' : 'change'}'),
       body: strings('legal.books.entry.addBody'),
       action: strings('legal.books.entry.book'),
-      held: {'entry_date': month == null || now.startsWith(month!) ? now : '$month-01'},
+      held: draft == null
+          ? {
+              'entry_date': month == null || now.startsWith(month!) ? now : '$month-01',
+              'hand_in': 'now',
+            }
+          : _heldBy(strings, draft!, accounts),
       asks: (said) => [
         ...first,
         amountAsk(
@@ -514,12 +541,14 @@ class _EntrySheet extends StatelessWidget {
         ),
         for (final side in _sides) ...account(side, said),
         ...last,
+        ...when,
       ],
-      send: (said) => desk.record.bookEntry({
+      send: (said) => send({
         ...sendable([...first, ...last], said),
         ...amountOf(said, 'amount', 'currency'),
         for (final side in _sides) ...accountOf(side, said),
         if (said['again'] == true) 'again': true,
+        if (draft == null) 'hand_in': said['hand_in'] == 'now',
       }),
       offer: (context, cause, again) => cause.problems.contains('already_here:again')
           ? OutlinedButton(
@@ -529,6 +558,49 @@ class _EntrySheet extends StatelessWidget {
           : null,
     );
   }
+}
+
+/// What a draft says already, as the form is answered. An account that is not in the list any more is
+/// typed again.
+Json _heldBy(Strings strings, Json draft, List<Json> accounts) {
+  final paper = mapOrNull(draft['document']);
+
+  return {
+    'entry_date': draft['date'],
+    'amount': {'amount': draft['amount'], 'currency': draft['currency']},
+    for (final what in const ['description', 'reference', 'source_note'])
+      if (draft[what] != null) what: draft[what],
+    if (paper != null)
+      'evidence_document_id': (
+        '${paper['id']}',
+        paperName(strings, paper) ?? strings('legal.record.paperWithheld'),
+        null,
+      ),
+    for (final side in EntrySheet._sides) ..._accountHeld(side, mapOf(draft[side]), accounts),
+  };
+}
+
+Json _accountHeld(String side, Json account, List<Json> accounts) {
+  final type = mapOf(account['type'])['key'];
+  final at = accounts.indexWhere(
+    (one) =>
+        one['code'] == account['code'] && one['name'] == account['name'] && one['type'] == type,
+  );
+
+  return at >= 0
+      ? {
+          '${side}_account': (
+            '$at',
+            isolated([account['code'], account['name']].nonNulls.join(' ')),
+            null,
+          ),
+        }
+      : {
+          '${side}_account': (EntrySheet._another, '${account['name']}', null),
+          '${side}_name': account['name'],
+          '${side}_type': type,
+          if (account['code'] != null) '${side}_code': account['code'],
+        };
 }
 
 /// One entry somebody typed: its accounts, what it rests on, and the entry that undid it.
@@ -594,25 +666,24 @@ class _TypedEntry extends StatelessWidget {
             }),
           if (reversedBy != null)
             strings('legal.books.entry.reversedBy', {'on': on(reversedBy['date'])}),
-          for (final what in [entry['source_note'], _paperName(strings, entry['document'])])
+          for (final what in [
+            entry['source_note'],
+            paperName(strings, mapOrNull(entry['document'])),
+          ])
             if (what != null) strings('legal.books.entry.restsOn', {'what': named(what)}),
-          strings('legal.books.entry.by', {
-            'who': named(entry['booked_by']),
-            'on': dayIn(strings, entry['booked_at']),
-          }),
+          if (entry['before_the_rule'] == true)
+            strings('legal.books.entry.by', {
+              'who': named(entry['booked_by']),
+              'on': dayIn(strings, entry['booked_at']),
+            }),
         ])
           ProseText(line, style: theme.textTheme.bodySmall),
+        for (final line in wayOf(context, entry)) WayLine(line),
         if (act != null) ActRow([act], done: done),
       ],
     );
   }
 }
-
-String? _paperName(Strings strings, Object? paper) => switch (mapOrNull(paper)) {
-  null => null,
-  {'title_masked': true} => strings('legal.record.paperWithheld'),
-  final one => inLanguage(strings, one['title'], one['title_ar']),
-};
 
 /// Who said that nothing was booked, and on what.
 class _Quiet extends StatelessWidget {
@@ -647,7 +718,7 @@ class _Quiet extends StatelessWidget {
             }),
           ),
           (strings('legal.record.source'), word['source_note'] as String?),
-          (strings('legal.record.paper'), _paperName(strings, word['document'])),
+          (strings('legal.record.paper'), paperName(strings, mapOrNull(word['document']))),
         ])
           if (value != null && value.isNotEmpty) Fact(label, isolated(value)),
         if (act != null) ...[
@@ -661,14 +732,18 @@ class _Quiet extends StatelessWidget {
   }
 }
 
-/// Its months, what its entries come to and its files, for whoever may see what a company's books say. No
+/// Its months, what is on its way into its books, how far they are complete, what its entries come to and
+/// its files, for whoever works in them or may see what they say. No
 /// engagement opens the first two to somebody from outside.
 List<Widget> booksOf(CompanyDesk desk, {required Future<void> Function() onWritten}) => [
-  if (BooksPanel.isFor(desk.auth)) ...[
+  if (desk.opensBooks) ...[
     if (!desk.auth.fromOutside) ...[
       MonthsPanel(desk, onWritten: onWritten),
+      HandPanel(desk, onWritten: onWritten),
+      if (isNotOnOdoo(desk.company)) CompletePanel(desk, onWritten: onWritten),
       if (readsOwnEntries(desk.company)) StatementsPanel(desk),
     ],
     BooksPanel(desk, onWritten: onWritten),
+    if (desk.givesBooks) BooksRightsPart(desk, onWritten: onWritten),
   ],
 ];

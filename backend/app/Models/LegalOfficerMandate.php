@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\WaitsForItsTurn;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class LegalOfficerMandate extends Model
 {
     use LegalEntityScoped;
+    use WaitsForItsTurn;
 
     protected $guarded = ['id'];
 

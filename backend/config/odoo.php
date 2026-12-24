@@ -58,6 +58,25 @@ return [
     'resolve_dns' => env('ODOO_RESOLVE_DNS', true),
 
     /*
+    |--------------------------------------------------------------------------
+    | An Odoo inside a private network
+    |--------------------------------------------------------------------------
+    | Off, and only this file can turn it on: no page has a switch for it. Turning it on opens nothing by
+    | itself. It lets an administrator ask for one address of one account, which somebody approves, tests
+    | and opens on the Odoo accounts page of Administration. `docs/PRIVATE_ODOO.md` has the whole order.
+    |
+    | The ranges say where such an address may lie at all, as 10.20.30.0/28 or a single 10.20.30.15/32.
+    | At most 256 addresses each: a whole network is not named here.
+    */
+    'private_network' => [
+        'enabled' => (bool) env('ODOO_PRIVATE_NETWORK', false),
+        'ranges' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('ODOO_PRIVATE_RANGES', ''))
+        ))),
+    ],
+
+    /*
     | How long a model's field map (from fields_get) is trusted before a sync asks Odoo
     | again. Changing the server, the database, the key or the provider forgets it at once.
     */

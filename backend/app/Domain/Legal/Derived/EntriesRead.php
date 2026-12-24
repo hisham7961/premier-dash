@@ -6,6 +6,9 @@ namespace App\Domain\Legal\Derived;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Books\Completeness;
+use App\Domain\Legal\Books\MonthStanding;
+use App\Domain\Money\Money;
 use App\Domain\Support\PeriodName;
 use Carbon\CarbonImmutable;
 
@@ -23,6 +26,7 @@ final readonly class EntriesRead
      * @param  int  $months  the months of the span on which there was a company
      * @param  list<string>  $without  those nobody said anything about, as `2026-03`
      * @param  list<string>  $quiet  those somebody said had nothing to book
+     * @param  list<MonthStanding>  $standings  how far each month is known to be complete
      */
     public function __construct(
         public string $from,
@@ -36,10 +40,50 @@ final readonly class EntriesRead
         public int $months,
         public array $without,
         public array $quiet,
+        public array $standings = [],
     ) {}
 
-    /** Whether every month was either kept or said to be quiet. */
-    public function isWhole(): bool
+    /** How far these days are known to be all there, as the least sure of their months is. */
+    public function state(): string
+    {
+        return Completeness::together($this->standings);
+    }
+
+    /** Whether somebody has said yes to every one of these months. Only then is a result of them final. */
+    public function isApproved(): bool
+    {
+        return $this->state() === MonthStanding::APPROVED;
+    }
+
+    /** Whether what the books hold is what the papers say, with or without somebody's yes. */
+    public function isVerified(): bool
+    {
+        return in_array($this->state(), [MonthStanding::RECONCILED, MonthStanding::APPROVED], true);
+    }
+
+    /** Whether something is known by name to be missing from them, and not only on its way. */
+    public function isKnownToBeShort(): bool
+    {
+        foreach ($this->standings as $month) {
+            if (array_intersect(array_column($month->reasons, 'code'), ['expected_missing', 'balance_differs', 'gap_open']) !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** What stands in the way of reading them as the last word. */
+    public function saidOfTheState(string $locale): string
+    {
+        return (string) __('legal_books.completeness.said.'.$this->state(), [], $locale);
+    }
+
+    /**
+     * Whether every month has an entry or somebody's word that there was none. That something is there says
+     * nothing of whether it is all: {@see self::state()} does.
+     */
+    public function hasSomethingInEveryMonth(): bool
     {
         return $this->without === [];
     }
@@ -53,7 +97,7 @@ final readonly class EntriesRead
     /** Whether there is anything to add up: an entry, or somebody's word that there was nothing. */
     public function saysAnything(): bool
     {
-        return $this->lines > 0 || $this->isWhole();
+        return $this->lines > 0 || $this->hasSomethingInEveryMonth();
     }
 
     /**
@@ -69,7 +113,7 @@ final readonly class EntriesRead
         }
 
         $basis = fn (string $locale): string => implode(' ', [
-            $this->saidOfThem($locale), self::one('all_income_counts', $locale), ...($this->isWhole() ? [] : [$this->saidOfTheRest($locale)]),
+            $this->saidOfThem($locale), self::one('all_income_counts', $locale), ...($this->hasSomethingInEveryMonth() ? [] : [$this->saidOfTheRest($locale)]), ...($this->isVerified() ? [] : [$this->saidOfTheState($locale)]),
         ]);
 
         return Metric::estimated($money, $basis('en'), $this->meta(), $basis('ar'));
@@ -83,8 +127,15 @@ final readonly class EntriesRead
         return $this->whyNoResult() ?? match (true) {
             $income === null => $this->income,
             $expenses === null => $this->expenses,
-            default => Metric::ok($income->minus($expenses), $this->meta()),
+            default => $this->result($income->minus($expenses)),
         };
+    }
+
+    /** A result of these days: the last word where somebody has said that they are complete, and an estimate until then. */
+    public function result(Money $amount): Metric
+    {
+        return $this->isApproved() ? Metric::ok($amount, $this->meta())
+            : Metric::estimated($amount, $this->saidOfThem('en').' '.$this->saidOfTheState('en'), $this->meta(), $this->saidOfThem('ar').' '.$this->saidOfTheState('ar'));
     }
 
     /**
@@ -95,7 +146,11 @@ final readonly class EntriesRead
     {
         return match (true) {
             $this->isBeforeTheCompany() => Metric::missing(Unavailable::MONTHS_WITHOUT_ENTRIES, $this->saidOfThem('en'), $this->saidOfThem('ar'), $this->meta()),
-            ! $this->isWhole() => $this->whyNotWhole(),
+            ! $this->hasSomethingInEveryMonth() => $this->whyNotWhole(),
+            $this->isKnownToBeShort() => Metric::missing(
+                Unavailable::DATA_NOT_AVAILABLE,
+                (string) __('legal_books.completeness.no_result', [], 'en'), (string) __('legal_books.completeness.no_result', [], 'ar'), $this->meta(),
+            ),
             default => null,
         };
     }
@@ -143,6 +198,7 @@ final readonly class EntriesRead
         return ['own_books' => [
             'from' => $this->from, 'to' => $this->to, 'first_on' => $this->firstOn, 'last_on' => $this->lastOn,
             'lines' => $this->lines, 'months' => $this->months, 'months_without' => $this->without, 'months_quiet' => $this->quiet,
+            'completeness' => $this->state(),
         ]];
     }
 

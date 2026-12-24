@@ -151,17 +151,28 @@ final class TaxPosition
         $books = $currency;
         $currency = $in?->code;
 
-        [$collected, $base] = $this->posted($companies, $from, $to, true, $in, $refused, $there?->sales);
+        // Sales that fall under a registration in another country. The estimate and the record leave the same
+        // ones out, and only those an approved rule of the entity's own country takes out.
+        $elsewhere = $there !== null || $refused?->reason === Unavailable::NOT_PERMITTED ? []
+            : app(SalesUnderAnotherTax::class)->of($entity, $companies, $from, $to);
+        $without = array_merge(...array_column(array_filter($elsewhere, static fn (array $row): bool => $row['treatment'] === SalesUnderAnotherTax::LEAVES), 'documents'));
+
+        [$collected, $base] = $this->posted($companies, $from, $to, true, $in, $refused, $there?->sales, $without);
         [$paid] = $this->posted($companies, $from, $to, false, $in, $refused, $there?->purchases);
 
         // Somebody who may not be told what these books add up to is not told what was sold in them
         // either, so no sale is read. Any other refusal still lists the kinds of sale it is about.
         $withheld = $refused?->reason === Unavailable::NOT_PERMITTED ? $refused : null;
-        $sales = $this->judged($tax, $rates, $withheld === null ? $companies : [], $in, $entity, $naming, $there?->salesOnly());
+        $sales = $this->judged($tax, $rates, $withheld === null ? $companies : [], $in, $entity, $naming, $there?->salesOnly() ?? ($without === [] ? null : SoldTo::allBut($without)));
         $classified = $this->classified($sales, $refused, $currency);
         $estimated = $stated instanceof Metric
             ? $stated
             : $this->estimate($entity, $rates, $sales, $classified, $refused, $currency, $there);
+
+        $elsewhere = array_map(
+            fn (array $row): array => $this->underAnotherTax($row, $tax, $rates, $companies, $in, $entity, $refused, $from, $to, $book, $disclosure), $elsewhere,
+        );
+        $estimated = self::withWhatIsUnsettled($estimated, $elsewhere);
 
         // Against the estimate itself, before it is withheld from anybody: what a reader may see of
         // the credits is settled there, for the figures and the lists together.
@@ -226,6 +237,11 @@ final class TaxPosition
                     default => $this->difference($estimated, $collected, $classified, $currency),
                 },
             ],
+            // Of the sales above, and of those left out of them, the ones that fall under a registration in
+            // another country, with what the law of this one makes of them.
+            'sales_under_another_tax' => $withheld === null
+                ? ['state' => 'ok', 'reason' => null, 'reason_ar' => null, 'rows' => $elsewhere]
+                : ['state' => 'not_permitted', 'reason' => $withheld->detail, 'reason_ar' => $withheld->detailAr, 'rows' => []],
             // R10.16: the estimate again, what the credits on the register take from it, and what
             // is left, as three figures. `tax_estimated` above stays the liability before any
             // credit, so a credit approved this morning never moves the figure that is compared
@@ -285,19 +301,117 @@ final class TaxPosition
      *
      * @param  list<int>  $companies
      * @param  list<int>|null  $documents
+     * @param  list<int>  $without
      * @return array{0: Metric, 1: Metric}
      */
-    private function posted(array $companies, string $from, string $to, bool $onSales, ?TaxCurrency $in, ?Metric $refused, ?array $documents = null): array
+    private function posted(array $companies, string $from, string $to, bool $onSales, ?TaxCurrency $in, ?Metric $refused, ?array $documents = null, array $without = []): array
     {
-        $refused ??= PostedTax::whyIncomplete($companies, $from, $to, $onSales, $documents);
+        $refused ??= PostedTax::whyIncomplete($companies, $from, $to, $onSales, $documents, $without);
 
         if ($refused !== null || $in === null) {
             return [$refused, $refused];
         }
 
-        $rows = PostedTax::rows($companies, $from, $to, $onSales, documents: $documents);
+        $rows = PostedTax::rows($companies, $from, $to, $onSales, documents: $documents, without: $without);
 
         return [self::total($rows, 'tax', $in), self::total($rows, 'base', $in)];
+    }
+
+    /**
+     * Sales that fall under a registration in another country, with what they come to at home and there.
+     *
+     * The two amounts are in the money of two laws and stand beside each other. That both are asked may be
+     * what the two laws say, so it is told as a question and not as a fault.
+     *
+     * @param  array<string, mixed>  $row  as {@see SalesUnderAnotherTax::of()} gives it
+     * @param  list<int>  $companies
+     * @return array<string, mixed>
+     */
+    private function underAnotherTax(
+        array $row, string $tax, RatesInForce $rates, array $companies, ?TaxCurrency $in, LegalEntity $entity, ?Metric $refused,
+        string $from, string $to, ?Company $book, TaxDisclosure $disclosure,
+    ): array {
+        $sales = $this->judged($tax, $rates, $companies, $in, $entity, false, SoldTo::these($row['documents']));
+        $classified = $this->classified($sales, $refused, $in?->code);
+        $atHome = $refused ?? match (true) {
+            ! $classified['total']->isAvailable() => $classified['total'],
+            $classified['undecided'] > 0 || $sales['too_many'] !== null => Metric::missing(
+                Unavailable::RATE_NOT_SETTLED,
+                'No rate of this country is settled on some of these sales, so the tax on them is not known.',
+                'لم تُحدَّد نسبة في هذه الدولة لبعض هذه المبيعات، فالضريبة عليها غير معروفة.',
+            ),
+            default => Metric::estimated(
+                Money::of(array_reduce($classified['covered_rates'], static fn (BigDecimal $sum, array $rate): BigDecimal => $sum->plus($rate['tax']), BigDecimal::zero()), (string) $in?->code),
+                'These sales at the rates of this country.', [], 'هذه المبيعات بنسب هذه الدولة.',
+            ),
+        };
+
+        /** @var RegisteredPlace $place */
+        $place = $row['place'];
+        $isStillIn = in_array($row['treatment'], [SalesUnderAnotherTax::STAYS, SalesUnderAnotherTax::UNSETTLED], true);
+        $there = match (true) {
+            ! $isStillIn => null,
+            in_array($place->tax, TaxType::VALUE_ADDED, true) => $this->for(
+                $place->seen($entity), $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book,
+                there: new DocumentsThere($place, $row['documents'], [], [], [], []),
+            )['figures']['tax_estimated'],
+            default => Metric::missing(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'What this tax comes to there is worked out for each part of the country, on the return for it.',
+                'تُحتسب هذه الضريبة هناك لكل جزء من الدولة على حدة، في الإقرار الخاص بها.',
+            ),
+        };
+        $asked = static fn (?Metric $figure): ?bool => $figure?->money() === null ? null : ! $figure->money()->isZero();
+        $mayBeInBoth = match (true) {
+            ! $isStillIn || $asked($atHome) === false || $asked($there) === false => false,
+            $asked($atHome) === null || $asked($there) === null => null,
+            default => true,
+        };
+
+        return [
+            ...SalesUnderAnotherTax::told($row, $entity),
+            // How many there are and what they come to is read from the books.
+            'documents' => $disclosure->recorded ? count($row['documents']) : null,
+            'documents_digest' => $disclosure->recorded ? SalesUnderAnotherTax::digestOf($row['documents']) : null,
+            'kinds' => $disclosure->recorded ? SalesUnderAnotherTax::kindsOf($row) : null,
+            'base' => $disclosure->recorded ? $classified['total'] : $disclosure->withheldFromTheRecord(),
+            'tax_at_home' => self::seen($atHome, $disclosure),
+            'tax_there' => $there === null ? null : self::seen($there, $disclosure),
+            'may_be_in_both' => $disclosure->recorded && $disclosure->modelled ? $mayBeInBoth : null,
+            'both' => $mayBeInBoth === true && $disclosure->recorded && $disclosure->modelled
+                ? ['en' => (string) __('legal.sales_abroad.both', [], 'en'), 'ar' => (string) __('legal.sales_abroad.both', [], 'ar')] : null,
+        ];
+    }
+
+    /** An amount worked out on sales, which says what they were to whoever knows the rate. */
+    private static function seen(Metric $figure, TaxDisclosure $disclosure): Metric
+    {
+        return match (true) {
+            ! $disclosure->modelled => $disclosure->withheldFromTheEstimate(),
+            ! $disclosure->recorded => $disclosure->withheldFromTheRecord(),
+            isset($figure->meta['rates']) => $figure->withMeta(['rates' => null]),
+            default => $figure,
+        };
+    }
+
+    /**
+     * The estimate with a word on the sales in it that nobody has settled. The figure is the same.
+     *
+     * @param  list<array<string, mixed>>  $elsewhere
+     */
+    private static function withWhatIsUnsettled(Metric $estimated, array $elsewhere): Metric
+    {
+        $places = array_values(array_unique(array_map(
+            static fn (array $row): int => $row['place']['id'],
+            array_filter($elsewhere, static fn (array $row): bool => $row['treatment'] === SalesUnderAnotherTax::UNSETTLED),
+        )));
+
+        return $places === [] || $estimated->money() === null ? $estimated : Metric::estimated(
+            $estimated->money(),
+            $estimated->basis.' '.__('legal.sales_abroad.still_in', [], 'en'),
+            [...$estimated->meta, 'unsettled' => ['place_ids' => $places]],
+            $estimated->basisAr.' '.__('legal.sales_abroad.still_in', [], 'ar'),
+        );
     }
 
     /**

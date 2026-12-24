@@ -49,7 +49,10 @@ const lineFor = (row) => inOneLine([
 function lastOf({ last }) {
     if (!last?.outcome) return null;
 
-    return t('legal.inbox.recurring.last', { date: formatDate(last.at, locale.value), outcome: said(last.why ?? last.outcome, locale.value) });
+    return [
+        t('legal.inbox.recurring.last', { date: formatDate(last.at, locale.value), outcome: said(last.why ?? last.outcome, locale.value) }),
+        last.late_since && t('legal.inbox.recurring.late', { date: formatDate(last.late_since, locale.value) }),
+    ].filter(Boolean).join(' ');
 }
 
 /* ── Setting one up, and changing it ───────────────────────────────────────────────────── */

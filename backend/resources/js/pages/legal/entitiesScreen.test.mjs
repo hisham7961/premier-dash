@@ -353,7 +353,7 @@ test('once its company in Odoo is confirmed, the record is read through that com
 });
 
 test('of books on Odoo only the months before them are asked about', async () => {
-    const months = { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', books: { read_from: 'odoo' }, quiet: [], before_books: ['2026-06', '2026-05'], accounts: [], accounts_in_all: 0, account_types: [] } };
+    const months = { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', books: { read_from: 'odoo' }, rights: { prepare: true, record: true, approve: true }, quiet: [], before_books: ['2026-06', '2026-05'], accounts: [], accounts_in_all: 0, account_types: [] } };
 
     const text = await visit('/legal/entities/1/money', recordOf({ '/books/months': months }));
     inOrder(text, 'Before its books on Odoo', 'Nothing was booked', 'Nobody has said anything of these months.');
@@ -366,25 +366,26 @@ test('of books on Odoo only the months before them are asked about', async () =>
 
 test('books kept outside Odoo keep their own currency and what could not be read is said by line', async () => {
     const row = (over) => ({
-        id: 1, file_name: 'example-q1.csv', currency: 'KWD', covers_from: '2026-01-31', covers_to: '2026-03-31', state: 'accepted', state_name: { name: 'Taken in', name_ar: 'أُضيف' },
-        may_be_accepted: false, rows: { read: 6, new: 6, repeated: 0, refused: 0 }, source_note: null, document: null, read_by: 'Test clerk', read_at: '2026-04-01T08:00:00Z',
-        accepted_by: 'Test clerk', accepted_at: '2026-04-01T08:05:00Z', closed_by: null, closed_at: null, closing_reason: null, ...over,
+        id: 1, file_name: 'example-q1.csv', currency: 'KWD', covers_from: '2026-01-31', covers_to: '2026-03-31', state: 'accepted', state_name: { name: 'Approved', name_ar: 'معتمد' },
+        may: { hand_in: false, put_away: false, withdraw: true }, rows: { read: 6, new: 6, repeated: 0, refused: 0 }, source_note: null, document: null, read_by: 'Test clerk', read_at: '2026-04-01T08:00:00Z',
+        prepared_by: 'Test clerk', reviewed_by: 'Second clerk', reviewed_at: '2026-04-02T08:05:00Z', approved_by: 'The owner', approved_at: '2026-04-03T08:05:00Z', before_the_rule: false, sent_back: null, closed_by: null, closed_at: null, closing_reason: null, ...over,
     });
-    const refused = row({ id: 2, file_name: 'example-q2.csv', state: 'read', state_name: { name: 'Read, not taken in', name_ar: 'قُرئ ولم يُضف' }, rows: { read: 2, new: 1, repeated: 0, refused: 1 }, accepted_by: null, accepted_at: null });
+    const refused = row({ id: 2, file_name: 'example-q2.csv', state: 'read', state_name: { name: 'Read, not handed in', name_ar: 'قُرئ ولم يُقدَّم' }, rows: { read: 2, new: 1, repeated: 0, refused: 1 }, may: { hand_in: false, put_away: true, withdraw: false }, reviewed_by: null, reviewed_at: null, approved_by: null, approved_at: null });
     const answers = recordOf({
         company: { source: 'standalone', company_links: [] },
-        '/books': { data: [refused, row()], meta: { source: { fact_id: 1, label: 'Example accountant', kind: null, since: '2026-01-01' }, columns: [], account_types: [], note: { text: 'Kept apart from Odoo.', text_ar: 'منفصلة عن أودو.' } } },
+        '/books': { data: [refused, row()], meta: { rights: { prepare: true }, source: { fact_id: 1, label: 'Example accountant', kind: null, since: '2026-01-01' }, columns: [], account_types: [], note: { text: 'Kept apart from Odoo.', text_ar: 'منفصلة عن أودو.' } } },
         '/books/2': { data: { ...refused, problems: [{ line: 3, column: { key: 'date', name: 'Date', name_ar: 'التاريخ' }, text: 'Write the date as 2026-01-31.', text_ar: 'اكتب التاريخ هكذا: 2026-01-31.' }], totals: [{ currency: 'KWD', debit: '0', credit: '12500', balances: false }], lines: [] } },
     });
 
     const text = await visit('/legal/entities/1/money', answers);
-    inOrder(text, 'Books kept outside Odoo', 'Kept apart from Odoo.', 'example-q2.csv', 'Read, not taken in', 'Could not be read', '1 entry', '3', 'Date', 'Write the date as 2026-01-31.');
-    assert.doesNotMatch(text, /Take these entries in/, 'a file with a line nobody could read is not taken in');
-    assert.match(text, /It can be taken in once every line can be read\. Correct the file and add it again\./);
+    inOrder(text, 'Books kept outside Odoo', 'Kept apart from Odoo.', 'example-q2.csv', 'Read, not handed in', 'Could not be read', '1 entry', '3', 'Date', 'Write the date as 2026-01-31.');
+    assert.doesNotMatch(text, /Hand in/, 'a file with a line nobody could read is not handed in');
+    inOrder(text, 'example-q1.csv', 'Prepared by Test clerk', 'Reviewed by Second clerk, Apr 2, 2026', 'Approved by The owner, Apr 3, 2026');
+    assert.match(text, /It can be handed in once every line can be read\. Correct the file and add it again\./);
 
-    // Nothing relies on a file that was only read, so only taking back what was taken in needs a reason.
+    // Nothing relies on a file that was only read, so only taking back what counts needs a reason.
     for (const [act, id, sent] of [['Discard', 2, ['POST /legal/entities/1/books/2/close']], ['Take back', 1, []]]) {
-        await visit('/legal/entities/1/money', { ...answers, [`POST /legal/entities/1/books/${id}/close`]: { data: {} } }, {}, async (page) => {
+        await visit('/legal/entities/1/money', { ...answers, [`POST /legal/entities/1/books/${id}/${id === 1 ? 'withdraw' : 'close'}`]: { data: {} } }, {}, async (page) => {
             await page.click(act);
             await press(page, act);
             assert.deepEqual(written(page).map(([address]) => address), sent, act);

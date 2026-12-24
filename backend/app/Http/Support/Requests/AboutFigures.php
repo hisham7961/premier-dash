@@ -44,6 +44,8 @@ final class AboutFigures implements SaysWhatIsAsked
             ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => $this->tax('tax_period_result', $asked, $said),
             ApprovalOperation::TAX_LEDGER_RELEASE => $this->takenOff($asked, $said),
             ApprovalOperation::TAX_LIABILITY_RESOLVE => $this->liability($asked, $said),
+            ApprovalOperation::OWN_BOOKS_RECORD => $this->booked($asked, $said),
+            ApprovalOperation::OWN_BOOKS_COMPLETE => $this->complete($asked, $said),
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => $this->close($asked, $said),
             ApprovalOperation::CLOSING_REOPEN => $this->openedAgain($asked, $said),
             ApprovalOperation::CLOSING_EXCEPTION => $this->missingFromAClose($asked, $said),
@@ -116,6 +118,34 @@ final class AboutFigures implements SaysWhatIsAsked
             ->record('paper', 'document', $asked['document_id'] ?? null)
             ->record('letter', 'letter', $asked['correspondence_id'] ?? null)
             ->typed('why', $asked['reason'] ?? null);
+    }
+
+    /**
+     * An entry, a file or a quiet month on its way into books kept by hand. What it holds is read in the
+     * books themselves: a request is read by many who may not open them.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function booked(array $asked, Said $said): void
+    {
+        $said->from('kind', 'legal_books.kinds', $asked['kind'] ?? null)
+            ->days('period', $asked['covers_from'] ?? null, $asked['covers_to'] ?? null)
+            ->count('lines', ($asked['lines'] ?? 0) ?: null);
+    }
+
+    /**
+     * That the books of a month are complete, with what is taken on by saying so.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function complete(array $asked, Said $said): void
+    {
+        $said->days('period', $asked['month_from'] ?? null, $asked['month_to'] ?? null)
+            ->items('taken_on', array_map(
+                static fn (int|string $reason): array => Said::listed('legal_books.completeness.reasons', (string) $reason),
+                array_keys((array) ($asked['taken_on'] ?? [])),
+            ))
+            ->count('accepted_as_missing', ($asked['gaps'] ?? 0) ?: null);
     }
 
     /** @param array<string, mixed> $asked */

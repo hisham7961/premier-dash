@@ -244,6 +244,20 @@ class User extends Authenticatable
     }
 
     /**
+     * What this person was given for named legal entities, for the books those keep here.
+     *
+     * @return array<string, list<int>> legal entity ids by permission, and only what opens something now
+     */
+    public function entityPermissions(): array
+    {
+        if ($this->is_owner || $this->isFromOutside()) {
+            return [];
+        }
+
+        return once(fn (): array => CompanyAuthority::standingAtEntities($this));
+    }
+
+    /**
      * Everything on record that decides what this person may see, for the key an answer is kept
      * under: what is stored for every company, and what was given for a named one.
      *
@@ -256,6 +270,12 @@ class User extends Authenticatable
         foreach ($this->companyPermissions() as $permission => $companyIds) {
             foreach ($companyIds as $companyId) {
                 $keys[] = $permission.'@'.$companyId;
+            }
+        }
+
+        foreach ($this->entityPermissions() as $permission => $entityIds) {
+            foreach ($entityIds as $entityId) {
+                $keys[] = $permission.'@entity:'.$entityId;
             }
         }
 

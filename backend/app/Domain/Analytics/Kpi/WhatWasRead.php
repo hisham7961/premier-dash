@@ -161,6 +161,16 @@ final class WhatWasRead
         return false;
     }
 
+    /**
+     * Whether everything there is has been read for these companies, so that what is not found is not there.
+     *
+     * @param  list<int>  $companies
+     */
+    public function inFull(array $companies, string $dataset): bool
+    {
+        return $companies !== [] && array_diff($this->accounts($companies, $dataset), [self::READ]) === [];
+    }
+
     /** @param  list<int>  $companies */
     private function nobodyRead(array $companies, string $dataset): bool
     {

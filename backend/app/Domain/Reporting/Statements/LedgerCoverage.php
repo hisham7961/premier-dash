@@ -63,11 +63,13 @@ final readonly class LedgerCoverage
      * Whether the books were read again after this business day was over.
      *
      * Null where no read is recorded at all, which is not the same as "no": nobody can say.
+     *
+     * @param  CarbonImmutable|null  $over  when that day was over where the books are kept, if not by the clock of the business
      */
-    public function readSince(string $date): ?bool
+    public function readSince(string $date, ?CarbonImmutable $over = null): ?bool
     {
         return $this->lastReadAt === null
             ? null
-            : $this->lastReadAt->greaterThanOrEqualTo(BusinessTime::dayStart($date)->addDay());
+            : $this->lastReadAt->greaterThanOrEqualTo($over ?? BusinessTime::dayStart($date)->addDay());
     }
 }

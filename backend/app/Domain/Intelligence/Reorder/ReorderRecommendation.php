@@ -181,6 +181,18 @@ final class ReorderRecommendation implements JsonSerializable
     /** With an estimated purchase cost attached, where one could be read from the purchase history. */
     public function costing(BigDecimal $cost, string $currency, ?string $basisDate): self
     {
+        return $this->carrying($this->warnings, $cost, $currency, $basisDate);
+    }
+
+    /** With one more thing the reader has to know about it. */
+    public function withWarning(string $en, string $ar): self
+    {
+        return $this->carrying([...$this->warnings, ['en' => $en, 'ar' => $ar]], $this->estimatedCost, $this->costCurrency, $this->costBasisDate);
+    }
+
+    /** @param  list<array{en: string, ar: string}>  $warnings */
+    private function carrying(array $warnings, ?BigDecimal $cost, ?string $currency, ?string $basisDate): self
+    {
         return new self(
             productId: $this->productId,
             companyId: $this->companyId,
@@ -201,7 +213,7 @@ final class ReorderRecommendation implements JsonSerializable
             rawQuantity: $this->rawQuantity,
             depletionDate: $this->depletionDate,
             recommendedOrderDate: $this->recommendedOrderDate,
-            warnings: $this->warnings,
+            warnings: $warnings,
             reason: $this->reason,
             reasonAr: $this->reasonAr,
             estimatedCost: $cost,

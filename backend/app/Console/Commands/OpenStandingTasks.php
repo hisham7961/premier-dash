@@ -33,8 +33,8 @@ final class OpenStandingTasks extends Command
             ->orderBy('id')
             ->get()
             ->filter(static fn (LegalStandingTask $row): bool => $row->legalEntity !== null
-                && $row->last_slot !== $standing->slotOf($row, $row->legalEntity, $now)
-                && $standing->isDue($row, $row->legalEntity, $now))
+                && ($turn = $standing->turn($row, $row->legalEntity, $now)) !== null
+                && $row->last_slot !== $turn->slot)
             ->mapWithKeys(static fn (LegalStandingTask $row): array => [(int) $row->id => (int) $row->legal_entity_id])
             ->all());
 

@@ -73,6 +73,14 @@ final class Delta implements JsonSerializable
         private readonly bool $higherIsBetter = true,
     ) {}
 
+    /** Two figures that have no difference, because they are counted in units that do not convert into one another. */
+    public static function notInOneUnit(Metric $current, Metric $comparison, string $units, string $unitsAr, ?MetricDefinition $definition = null): self
+    {
+        $withheld = Metric::unavailable(Unavailable::UNITS_DO_NOT_CONVERT, $units, detailAr: $unitsAr);
+
+        return new self($current, $comparison, $withheld, $withheld, $withheld, 'unknown', $definition?->higherIsBetter ?? true);
+    }
+
     public static function between(Metric $current, Metric $comparison, ?MetricDefinition $definition = null): self
     {
         $higherIsBetter = $definition?->higherIsBetter ?? true;

@@ -160,6 +160,13 @@ final class Roles
                     Permissions::TAX_VIEW_REGISTRATIONS,
                     Permissions::TAX_VIEW_EXPOSURE,
                     Permissions::TAX_EXPORT,
+                    // Books kept here by hand, for whoever may open the legal centre as well. Saying that
+                    // something counts is not among them: that is the owner's until the owner gives it.
+                    Permissions::BOOKS_PREPARE,
+                    Permissions::BOOKS_RECORD,
+                    Permissions::BOOKS_REVIEW,
+                    Permissions::BOOKS_VIEW_STATEMENTS,
+                    Permissions::BOOKS_EXPORT,
                 ],
             ],
 

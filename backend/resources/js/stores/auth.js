@@ -93,6 +93,10 @@ export const useAuthStore = defineStore('auth', {
                 return given.length > 0 && (covers(useFilterStore().companies) || covers(useLegalEntityStore().companies));
             };
         },
+        /** The same for the books one legal entity keeps here, which can be given for that entity alone. */
+        canAt() {
+            return (permission, entity) => this.can(permission) || (this.user?.entity_permissions?.[permission] ?? []).includes(entity);
+        },
         canAny() {
             return (list) => list.some((permission) => this.can(permission));
         },

@@ -259,6 +259,7 @@ return [
         'part_of_the_window_has_not_been_read' => 'ترجع القاعدة إلى أيام لم تُقرأ من أودو بعد.',
         'no_document_of_this_side_carries_a_tax' => 'لا يحمل شيء في الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.',
         'some_months_have_no_entry_in_its_own_books' => 'الكيان ليس على أودو، ولا تذكر قيود دفاتره الخاصة شيئاً عن بعض الأشهر التي ترجع إليها القاعدة.',
+        'its_own_books_are_not_known_to_be_complete' => 'الكيان ليس على أودو، ولا يوجد بعد ما يثبت أن دفاتره الخاصة مكتملة للأشهر التي ترجع إليها القاعدة.',
         'its_own_entries_are_in_several_currencies' => 'قيود دفاتر الكيان الخاصة بأكثر من عملة ولم تُذكر له عملة خاصة به، فلا يمكن جمعها.',
         'an_entry_of_its_own_books_does_not_say_this' => 'الكيان ليس على أودو، ولا تذكر قيود دفاتره الخاصة ما تسأل عنه القاعدة.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'لا توجد سنة مالية مسجَّلة لهذا الكيان.',

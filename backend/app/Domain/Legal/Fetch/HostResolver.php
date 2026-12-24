@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Fetch;
 
+use App\Domain\Support\HostNames;
+
 /**
  * What a host name actually resolves to, so the addresses can be judged before anything is fetched.
  *
@@ -22,42 +24,4 @@ namespace App\Domain\Legal\Fetch;
  * reaches the address the check would have refused. This class is where that gap is visible, and
  * {@see SourceFetcher} closes it by pinning the request to the address it judged.
  */
-class HostResolver
-{
-    /**
-     * Every address a host resolves to, IPv4 and IPv6, or an empty list where it resolves to nothing.
-     *
-     * An empty list is a refusal rather than an error: a source whose host does not resolve cannot be
-     * fetched, and saying so is more useful than an exception from inside a scheduled job.
-     *
-     * @return list<string>
-     */
-    public function resolve(string $host): array
-    {
-        $addresses = [];
-
-        $v4 = gethostbynamel($host);
-
-        if (is_array($v4)) {
-            $addresses = $v4;
-        }
-
-        // `DNS_AAAA` is asked for separately because `gethostbynamel()` is IPv4-only, and a host that
-        // answers on v6 alone would otherwise look unresolvable — and then, on a machine with v6, be
-        // fetched anyway by a client that does its own lookup.
-        $v6 = @dns_get_record($host, DNS_AAAA);
-
-        if (is_array($v6)) {
-            foreach ($v6 as $record) {
-                if (isset($record['ipv6']) && is_string($record['ipv6'])) {
-                    $addresses[] = $record['ipv6'];
-                }
-            }
-        }
-
-        return array_values(array_unique(array_filter(
-            $addresses,
-            static fn (string $address): bool => filter_var($address, FILTER_VALIDATE_IP) !== false,
-        )));
-    }
-}
+class HostResolver extends HostNames {}

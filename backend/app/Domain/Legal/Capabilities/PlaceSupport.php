@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Capabilities;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\SourceCoverage;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -76,7 +77,7 @@ final readonly class PlaceSupport
 
         foreach (Jurisdiction::query()->orderBy('id')->get() as $place) {
             $id = (int) $place->id;
-            $rules = in_array($id, $real, true) ? $this->rulesOf($id) : [];
+            $rules = in_array($id, $real, true) ? $this->rulesOf($place) : [];
             $filings = $accepted[$id] ?? 0;
             $signed = $rules !== [] && ($this->coverage->certificationOf($place)['state'] ?? null) === SourceCoverage::CERTIFIED;
 
@@ -146,9 +147,9 @@ final readonly class PlaceSupport
     }
 
     /** @return list<int> the approved rule versions that govern today, from packs that are not invented */
-    private function rulesOf(int $jurisdictionId): array
+    private function rulesOf(Jurisdiction $place): array
     {
-        $settled = $this->rules->governingOn($jurisdictionId, now()->toDateString(), RuleOutcome::KINDS);
+        $settled = $this->rules->governingOn((int) $place->id, (new EntityClock)->todayWhere(null, $place)->toDateString(), RuleOutcome::KINDS);
 
         return array_values(array_map(
             static fn (array $pair): int => (int) $pair[1]->id,

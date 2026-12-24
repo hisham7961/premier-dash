@@ -1,0 +1,71 @@
+# An example, started by nothing: a gateway in front of an Odoo that stands inside the company's own network.
+#
+# Read docs/PRIVATE_ODOO.md first. No script, no document of deployment and no test starts this file. It is
+# laid over the other one by whoever runs the server, and its two services stand behind a profile as well:
+#
+#   docker compose -f infrastructure/docker-compose.prod.yml -f infrastructure/docker-compose.private-odoo.yml \
+#     --env-file infrastructure/.env.prod --profile private-odoo up -d
+#
+# What it draws on the network is what the application promises in code:
+#
+#   odoo-private    php, worker-odoo and the gateway. Nobody else has a way there.
+#   worker          everything but Odoo: the official sources of law, exports, notices. It is not on
+#                   odoo-private, so a fault in the application would still not let it in.
+#   odoo-tunnel     the gateway alone, on its way to the tunnel of the server.
+
+services:
+  php:
+    networks: [odoo-private]
+
+  worker:
+    environment:
+      HORIZON_WORKS: everything-but-odoo
+
+  worker-odoo:
+    extends:
+      file: docker-compose.prod.yml
+      service: worker
+    profiles: [private-odoo]
+    environment:
+      HORIZON_WORKS: odoo
+    # Neither the gateway of the models nor the scanner: reading Odoo needs neither.
+    networks: !override [default, odoo-private]
+
+  odoo-gateway:
+    image: nginx:1.27-alpine
+    profiles: [private-odoo]
+    restart: unless-stopped
+    environment:
+      # The name in the address of the account, which is Odoo's own.
+      ODOO_GATEWAY_NAME: ${ODOO_GATEWAY_NAME:-erp.company.example}
+      # Where the tunnel ends, beside Odoo. One address and one port.
+      ODOO_GATEWAY_UPSTREAM: ${ODOO_GATEWAY_UPSTREAM:-10.88.0.2:443}
+      NGINX_ENVSUBST_FILTER: ^ODOO_GATEWAY_
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx/conf.d
+    volumes:
+      - ./odoo-gateway/templates:/etc/nginx/templates:ro
+      - ./odoo-gateway/certificates:/etc/nginx/certificates:ro
+    # No `ports`: it answers on odoo-private and nowhere else.
+    networks:
+      odoo-private:
+        ipv4_address: 172.31.250.2
+        # So that Odoo's name leads here for the containers on this network, and for nobody else.
+        aliases: ['${ODOO_GATEWAY_NAME:-erp.company.example}']
+      odoo-tunnel:
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/up']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+
+networks:
+  odoo-private:
+    # No way out of it. Eight addresses, and the server names one of them alone: ODOO_PRIVATE_RANGES=172.31.250.2/32
+    internal: true
+    ipam:
+      config: [{subnet: 172.31.250.0/29}]
+  odoo-tunnel:

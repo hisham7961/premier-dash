@@ -41,7 +41,7 @@ final readonly class OrderBook
 
     public static function purchases(CompanyBooks $books): self
     {
-        return new self($books, 'purchase_orders', 'purchase_order_items', 'purchase_order_id', 'product_qty', 'qty_received', PurchaseOrder::ELIGIBLE_STATES, false);
+        return new self($books, 'purchase_orders', 'purchase_order_items', 'purchase_order_id', 'product_qty', 'qty_received', PurchaseOrder::ELIGIBLE_STATES, true);
     }
 
     /** The day an order was confirmed, where the business is. Odoo keeps the moment in another zone. */

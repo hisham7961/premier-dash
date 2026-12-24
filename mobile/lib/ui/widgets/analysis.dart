@@ -648,6 +648,10 @@ class AnalysisConditionsNote extends StatelessWidget {
             style: style?.copyWith(color: colors.muted),
           ),
         ],
+        if (conditions.orderNote[arabic ? 'ar' : 'en'] case final String note) ...[
+          const SizedBox(height: 8),
+          Text(note, style: style?.copyWith(color: colors.muted)),
+        ],
         RowNotes(
           figures: [
             for (final id in plotted == null ? result.metrics : [plotted!])

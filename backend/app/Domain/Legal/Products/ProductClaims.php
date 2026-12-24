@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Support\HeldRow;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\Product;
@@ -204,6 +205,12 @@ final readonly class ProductClaims
         }
 
         return DB::transaction(function () use ($verdict, $file, $by, $approvalId): array {
+            HeldRow::now($verdict);
+
+            if ($verdict->state !== 'proposed') {
+                return [null, ['this_verdict_is_already_settled']];
+            }
+
             [$consumed, $problems] = $this->approvals->consume(
                 ApprovalOperation::PRODUCT_CLAIM_DECIDE, $approvalId, $by, $this->payload($verdict), reference: 'product_claim_verdict:'.$verdict->id,
             );
@@ -245,16 +252,24 @@ final readonly class ProductClaims
             return [null, ['say_why']];
         }
 
-        $verdict->update([
-            'state' => 'rejected',
-            'reasoning' => trim(((string) $verdict->reasoning)."\n".trim($why)),
-            'decided_by' => (int) $by->id,
-            'decided_at' => CarbonImmutable::now(),
-        ]);
+        return DB::transaction(function () use ($verdict, $by, $why): array {
+            HeldRow::now($verdict);
 
-        $this->audit->log('legal.product_claim_verdict_rejected', $verdict, actor: $by);
+            if ($verdict->state !== 'proposed') {
+                return [null, ['this_verdict_is_already_settled']];
+            }
 
-        return [$verdict, []];
+            $verdict->update([
+                'state' => 'rejected',
+                'reasoning' => trim(((string) $verdict->reasoning)."\n".trim($why)),
+                'decided_by' => (int) $by->id,
+                'decided_at' => CarbonImmutable::now(),
+            ]);
+
+            $this->audit->log('legal.product_claim_verdict_rejected', $verdict, actor: $by);
+
+            return [$verdict, []];
+        });
     }
 
     /**

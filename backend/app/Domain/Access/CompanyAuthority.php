@@ -7,6 +7,7 @@ namespace App\Domain\Access;
 use App\Models\LegalEntityCompany;
 use App\Models\User;
 use App\Models\UserCompanyPermission;
+use App\Models\UserEntityPermission;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -121,8 +122,9 @@ final class CompanyAuthority
      * Whether it is held for these books: the company's where they are a company's, and those of the
      * legal entity itself where they are its own.
      *
-     * What was given for named companies does not reach the second kind. No company stands behind it,
-     * so it is held with a role, by an owner, or by whoever an engagement lets in.
+     * What was given for named companies does not reach the second kind, because no company stands behind
+     * it. It is held with a role, by an owner, by whoever an engagement lets in, or where it was given for
+     * that entity.
      */
     public static function holdsAt(User $user, string $permission, Book $book): bool
     {
@@ -143,7 +145,8 @@ final class CompanyAuthority
         }
 
         return self::peopleReaching($book)
-            ->filter(static fn (User $person): bool => $person->is_owner || in_array($permission, $person->grantedPermissionKeys(), true))
+            ->filter(static fn (User $person): bool => $person->is_owner || in_array($permission, $person->grantedPermissionKeys(), true)
+                || self::coversEntity($person, $permission, (int) $book->entityId))
             ->values();
     }
 
@@ -181,12 +184,20 @@ final class CompanyAuthority
     {
         return $user->is_owner
             || in_array($permission, $user->grantedPermissionKeys(), true)
-            || ($user->companyPermissions()[$permission] ?? []) !== [];
+            || ($user->companyPermissions()[$permission] ?? []) !== []
+            || ($user->entityPermissions()[$permission] ?? []) !== [];
     }
 
-    /** Whether what was given for named companies covers every company behind this legal entity. */
+    /**
+     * Whether what was given to this person by name covers this legal entity: it was given for the entity
+     * itself, or for every company behind it.
+     */
     public static function coversEntity(User $user, string $permission, int $legalEntityId): bool
     {
+        if (in_array($legalEntityId, $user->entityPermissions()[$permission] ?? [], true)) {
+            return true;
+        }
+
         $given = $user->companyPermissions()[$permission] ?? [];
 
         if ($given === []) {
@@ -250,6 +261,39 @@ final class CompanyAuthority
                 if (Permissions::opensWith($permission, $held)) {
                     $live[$permission][] = $companyId;
                 }
+            }
+        }
+
+        return $live;
+    }
+
+    /**
+     * What one person was given for named legal entities and what of it opens something now, on the same
+     * terms: the entity has to be open to them, and so does the permission it refines.
+     *
+     * @return array<string, list<int>> legal entity ids by permission
+     */
+    public static function standingAtEntities(User $user): array
+    {
+        $rows = StandingGrant::only(DB::table(UserEntityPermission::TABLE), UserEntityPermission::TABLE)
+            ->join('permissions as p', 'p.id', '=', UserEntityPermission::TABLE.'.permission_id')
+            ->where(UserEntityPermission::TABLE.'.user_id', $user->id)
+            ->whereIn('p.key', Permissions::givenByEntity())
+            ->orderBy('p.key')
+            ->orderBy(UserEntityPermission::TABLE.'.legal_entity_id')
+            ->get(['p.key', UserEntityPermission::TABLE.'.legal_entity_id']);
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $held = array_flip($user->grantedPermissionKeys());
+        $open = array_flip(LegalEntityContext::grantedTo($user));
+        $live = [];
+
+        foreach ($rows as $row) {
+            if (isset($open[(int) $row->legal_entity_id]) && Permissions::opensWith((string) $row->key, $held)) {
+                $live[(string) $row->key][] = (int) $row->legal_entity_id;
             }
         }
 

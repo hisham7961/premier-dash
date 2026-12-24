@@ -32,7 +32,11 @@ const it = computed(() => made.data.value?.data ?? null);
 const many = (key, n) => tn(`legal.books.checks.${key}`, n, { n: formatNumber(n, { locale: locale.value }) });
 
 const found = computed(() => it.value.findings.filter(({ status }) => status !== 'clean').length);
-const missing = computed(() => (it.value.months_missing ? inLanguage(locale.value, it.value.months_missing.en, it.value.months_missing.ar) : null));
+const missing = computed(() => {
+    const why = it.value.months_missing ?? (it.value.lines > 0 && !it.value.clean ? it.value.completeness : null);
+
+    return why ? inLanguage(locale.value, why.en, why.ar) : null;
+});
 const standing = computed(() => {
     if (it.value.lines === 0) return { word: t('legal.books.checks.nothingBooked'), tone: 'neutral' };
     if (found.value > 0) return { word: many('found', found.value), tone: 'warning' };

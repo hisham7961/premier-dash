@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Notices\NoticeVocabulary as Words;
+use App\Domain\Support\HeldRow;
 use App\Domain\Support\KeyedDigest;
 use App\Models\Approval;
 use App\Models\ComplianceNotice;
@@ -199,6 +200,12 @@ final readonly class ComplianceNotices
         }
 
         return DB::transaction(function () use ($notice, $input, $by, $at, $proof, $before): array {
+            HeldRow::now($notice);
+
+            if (($over = $this->stillOpen($notice)) !== []) {
+                return [null, $over];
+            }
+
             [$consumed, $refused] = $this->approvals->consume(ApprovalOperation::COMPLIANCE_NOTICE_RELEASE, (int) $notice->approval_id, $by, self::payloadFor($notice, (array) $notice->approval?->payload), 'notice:'.$notice->id);
 
             if ($consumed === null || $refused !== []) {
@@ -236,19 +243,25 @@ final readonly class ComplianceNotices
             return [null, $problems];
         }
 
-        $before = self::stateOf($notice);
+        return DB::transaction(function () use ($notice, $because, $by): array {
+            HeldRow::now($notice);
+            $problems = $this->stillOpen($notice);
 
-        DB::transaction(function () use ($notice, $because, $by): void {
+            if ($problems !== []) {
+                return [null, $problems];
+            }
+
+            $before = self::stateOf($notice->unsetRelation('approval'));
+
             if ($notice->approval?->isPending() === true) {
                 $this->approvals->supersede((int) $notice->approval->id, $by, 'the_notice_was_withdrawn');
             }
 
             $notice->forceFill(['withdrawn_at' => now(), 'withdrawn_because' => mb_substr(trim($because), 0, 255)])->save();
+            $this->note('legal.notice.withdrawn', $notice->refresh(), $before, $by);
+
+            return [$notice, []];
         });
-
-        $this->note('legal.notice.withdrawn', $notice->refresh(), $before, $by);
-
-        return [$notice, []];
     }
 
     /** Where it stands, worked out from the approval of exactly this text and from what was recorded. */

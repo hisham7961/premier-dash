@@ -48,9 +48,62 @@ final class Recurrence
         };
     }
 
+    /** How many days after its own a turn that was missed is still made: about as long as it is worth having. */
+    private const MADE_UP_WITHIN = [self::WEEKLY => 5, self::MONTHLY => 20, self::QUARTERLY => 60, self::ANNUAL => 180];
+
+    /** A daily one is made up for in the first hours of the next day, before anybody waits for that day's. */
+    private const DAILY_UNTIL_HOUR = 6;
+
     /**
-     * Whether its moment has come: from the hour onwards, so a scheduler that missed 07:00 still
-     * does the work at 08:00 instead of skipping the turn.
+     * The turn to be made now, or null.
+     *
+     * On its own day from the hour onwards. After it, where nobody was there to make it, for as long as a
+     * rhythm of that length allows: only the last one that was missed, by its own name, so that a slot taken
+     * once keeps it from being made twice.
+     *
+     * @param  ?CarbonImmutable  $since  when it was set up as it is now. A turn before that was not missed.
+     *                                   Where nobody can say, none is made up for.
+     */
+    public static function turn(
+        string $cadence,
+        CarbonImmutable $at,
+        ?CarbonImmutable $since,
+        int $hour,
+        ?int $weekday = null,
+        ?int $day = null,
+        ?int $month = null,
+    ): ?Turn {
+        if (self::isDue($cadence, $at, $hour, $weekday, $day, $month)) {
+            return new Turn($at->setTime($hour, 0), self::slot($cadence, $at), false);
+        }
+
+        $within = self::MADE_UP_WITHIN[$cadence] ?? ($at->hour < self::DAILY_UNTIL_HOUR ? 1 : 0);
+
+        for ($back = 1; $since !== null && $back <= $within; $back++) {
+            $dueAt = $at->subDays($back)->setTime($hour, 0);
+
+            if (self::isDue($cadence, $dueAt, $hour, $weekday, $day, $month)) {
+                return $dueAt->lessThan($since) ? null : new Turn($dueAt, self::slot($cadence, $dueAt), true);
+            }
+        }
+
+        return null;
+    }
+
+    /** The day a turn of a day or of a week falls on, by its name. */
+    public static function dayOf(string $slot, ?int $weekday): ?string
+    {
+        if (preg_match('/^(\d{4})-W(\d{2})$/', $slot, $week) === 1) {
+            return $weekday === null ? null : CarbonImmutable::create(2000, 1, 1)->setISODate((int) $week[1], (int) $week[2], $weekday === 0 ? 7 : $weekday)->toDateString();
+        }
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $slot) === 1 ? $slot : null;
+    }
+
+    /**
+     * Whether its moment has come on the day it falls on: from the hour onwards, so a scheduler that missed 07:00 still
+     * does the work at 08:00 instead of skipping the turn. The coming days are asked here, and what is to
+     * be made now is asked of {@see self::turn()}.
      *
      * @param  int|null  $weekday  0 is Sunday
      * @param  int|null  $month  the month of the quarter (1 to 3) or of the year (1 to 12); the first

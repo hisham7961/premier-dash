@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform;
 
+use App\Domain\Support\AddressRefused;
+use App\Domain\Support\PublicAddress;
+use App\Domain\Support\PublicRequest;
 use App\Models\PlatformIntegration;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
@@ -70,6 +73,8 @@ final class SentryVerifier
                 'Content-Type' => 'application/json',
                 'X-Sentry-Auth' => 'Sentry sentry_version=7, sentry_client=premier-dash/1, sentry_key='.$dsn['key'],
             ])
+                // Before the ones below: whatever the name leads to is judged, and the report goes there.
+                ->withOptions(app(PublicRequest::class)->optionsFor($dsn['store']))
                 ->timeout(8)
                 ->connectTimeout(4)
                 ->withoutRedirecting()
@@ -89,6 +94,20 @@ final class SentryVerifier
                     'message' => 'Premier Dash connection test. No business data is included in this event.',
                     'tags' => ['verification' => 'true'],
                 ]);
+        } catch (AddressRefused $e) {
+            return $e->reason === AddressRefused::NOT_PUBLIC
+                ? $this->fail(
+                    $by,
+                    'dsn_refused',
+                    'The name in the DSN leads to an address that is not public. Nothing was sent.',
+                    'يشير الاسم الوارد في عنوان الإرسال إلى عنوان غير عام، فلم يُرسل شيء.',
+                )
+                : $this->fail(
+                    $by,
+                    'connect_failed',
+                    'The name in the DSN leads to no address. Check how it is written.',
+                    'لا يوجد عنوان للاسم الوارد في عنوان الإرسال. تأكد من كتابته.',
+                );
         } catch (Throwable) {
             return $this->fail(
                 $by,
@@ -208,7 +227,7 @@ final class SentryVerifier
         }
 
         if (filter_var($literal, FILTER_VALIDATE_IP) !== false
-            && filter_var($literal, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            && ! PublicAddress::is($literal)) {
             return null;
         }
 
