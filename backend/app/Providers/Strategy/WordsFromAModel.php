@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Providers\Strategy;
 
 use App\Domain\Access\CompanyAuthority;
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Tools\Strategy\StrategyGround;
 use App\Domain\Ai\Tools\Strategy\StrategyLines;
 use App\Domain\Ai\Wording\StrategyWriter;
@@ -51,7 +50,13 @@ final readonly class WordsFromAModel implements PutsIntoWords
             return null;
         }
 
-        $company = app(LegalEntityContext::class)->runOnly($asked->companyId, static fn (): LegalEntity => LegalEntity::query()->findOrFail($asked->companyId));
+        $company = LegalEntity::query()->find($asked->companyId);
+
+        // One the reader is not looking at stays without words.
+        if ($company === null) {
+            return null;
+        }
+
         $names = array_values(array_unique(array_filter([...$asked->names, $company->name, $company->name_ar, $company->short_name])));
 
         return $this->writer->write(
