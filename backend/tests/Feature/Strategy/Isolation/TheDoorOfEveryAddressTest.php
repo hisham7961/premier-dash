@@ -107,7 +107,11 @@ final class TheDoorOfEveryAddressTest extends TestCase
         $moved = [];
 
         foreach ($before as $page => $was) {
-            [$was, $is] = [Arr::dot((array) $was), Arr::dot((array) $after[$page])];
+            if ($was === $after[$page]) {
+                continue;
+            }
+
+            [$was, $is] = array_map(static fn (array $one): array => Arr::dot([$one[0], json_decode($one[1], true)]), [$was, $after[$page]]);
 
             foreach ($was + $is as $place => $_) {
                 if (($was[$place] ?? null) !== ($is[$place] ?? null)) {
@@ -122,7 +126,7 @@ final class TheDoorOfEveryAddressTest extends TestCase
 
     /**
      * @param  array<string, int>  $companies  and from where their records are counted
-     * @return array<string, array{0: int, 1: mixed}>
+     * @return array<string, array{0: int, 1: string}>
      */
     private function everyPageOf(array $companies): array
     {
@@ -139,7 +143,7 @@ final class TheDoorOfEveryAddressTest extends TestCase
                 if ($verb === 'GET') {
                     [$answer] = $this->askInFull($verb, self::at($route, array_fill_keys($names, 100_001)), 100_001);
                     $this->assertLessThan(500, $answer->status(), $uri);
-                    $answers[$uri] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
+                    $answers[$uri] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? (string) $answer->getContent() : ''];
                 }
             }
         }

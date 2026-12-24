@@ -77,7 +77,7 @@ final class ExportContents
     {
         $isOfTheCenter = $export->report_key === ReportRunner::AD_HOC
             ? array_any(self::askedOnItsPage($export) ?? [], CompanyAuthority::isAboutTheWhole(...))
-            : ReportPackages::takes((string) $export->report_key, Permissions::STRATEGY_VIEW);
+            : ReportPackages::has((string) $export->report_key) && ReportPackages::takes((string) $export->report_key, Permissions::STRATEGY_VIEW);
 
         if (! $isOfTheCenter) {
             return true;

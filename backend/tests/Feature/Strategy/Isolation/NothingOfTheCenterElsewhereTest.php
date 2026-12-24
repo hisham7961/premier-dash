@@ -166,5 +166,8 @@ final class NothingOfTheCenterElsewhereTest extends TestCase
         return $answers;
     }
 
-    private const GROWS_BY_ITSELF = ['api/v1/admin/audit-log' => 'every look adds a line'];
+    private const GROWS_BY_ITSELF = [
+        'api/v1/admin/audit-log' => 'every look adds a line',
+        'api/v1/legal/portal/entities/{entity}/activity' => 'a look of the adviser adds a line, and again after some minutes',
+    ];
 }

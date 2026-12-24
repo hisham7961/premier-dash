@@ -10,6 +10,7 @@ use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Strategy\Board\ResearchReport;
 use App\Domain\Strategy\Group\PortfolioFile;
+use App\Domain\Strategy\Office\BriefFile;
 use App\Domain\Support\ArtifactClass;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -34,6 +35,7 @@ final class FilesOfTheCenterTest extends TestCase
     /** Every address of the center that writes a file, and what the row of its file is known by. */
     private const WRITTEN_AT = [
         'companies/{entity}/opportunities/papers/{paper}/versions/{version}/export' => ReportPackages::FEASIBILITY,
+        'companies/{entity}/office/briefs/{brief}/report' => BriefFile::VIEW,
         'companies/{entity}/research-report' => ResearchReport::VIEW,
         'group/export' => PortfolioFile::VIEW,
     ];
@@ -107,7 +109,7 @@ final class FilesOfTheCenterTest extends TestCase
 
         return $this->readingAs($this->reader, fn (): ReportExport => match ($known) {
             ReportPackages::FEASIBILITY => $runner->runPackage($this->reader, $known, 'csv', $filters, $meta, $build),
-            ResearchReport::VIEW => $runner->runView($this->reader, 'csv', ['view' => $known, 'relies_on' => []] + $filters, $meta, $build),
+            BriefFile::VIEW, ResearchReport::VIEW => $runner->runView($this->reader, 'csv', ['view' => $known, 'relies_on' => []] + $filters, $meta, $build),
             PortfolioFile::VIEW => $runner->runView($this->reader, 'csv', [
                 'view' => $known, 'companies' => CompanyAuthority::companiesBehind((int) $this->twoBooks->id), 'legal_entity_ids' => [(int) $this->twoBooks->id],
                 'opened_by' => PortfolioFile::openedBy($this->reader, $this->twoBooks->newCollection([$this->twoBooks]), []),

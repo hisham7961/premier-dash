@@ -24,6 +24,7 @@ use App\Jobs\Strategy\LookAtTheBrowser;
 use App\Jobs\Strategy\TakeATurn;
 use App\Jobs\Strategy\TakeInAPageAboutUs;
 use App\Jobs\Strategy\TakeInAPublicPage;
+use App\Jobs\Strategy\WriteABrief;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -123,6 +124,7 @@ final class WhatWaitsInTheQueueTest extends TestCase
         yield 'a reading of a market' => [LookAtMarkets::class, P::STRATEGY_MANAGE_WATCHLISTS];
         yield 'an address of ours' => [LookAtAnAsset::class, P::STRATEGY_MANAGE_ASSETS];
         yield 'a meeting of the board' => [HoldTheBoard::class, P::STRATEGY_PREPARE];
+        yield 'a brief' => [WriteABrief::class, P::STRATEGY_PREPARE];
     }
 
     /** @param  class-string  $kind */
@@ -212,6 +214,8 @@ final class WhatWaitsInTheQueueTest extends TestCase
                 in_array((string) $one->getType(), ['int', '?int'], true) => $record,
                 $one->getName() === 'address' => 'https://quay.example.test/about-us',
                 $one->getName() === 'recordType' => null,
+                $one->getName() === 'kind' => 'daily',
+                in_array($one->getName(), ['from', 'to'], true) => '2027-06-14',
                 default => $this->fail($kind.' takes '.$one->getName().', and this test has none. Add one that means something.'),
             };
         }

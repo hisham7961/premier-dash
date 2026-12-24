@@ -153,7 +153,7 @@ trait FillsTheCenter
      * Every page of the center about one company, at the first of its records that opens.
      *
      * @param  int  $from  as it was given to `fill()`
-     * @return array<string, array{0: int, 1: mixed}> what each answers, by its address in the router
+     * @return array<string, array{0: int, 1: string}> what each answers, by its address in the router
      */
     private function answersOf(LegalEntity $company, int $from): array
     {
@@ -167,7 +167,7 @@ trait FillsTheCenter
             foreach (self::fewOf($names, $from) as $numbers) {
                 [$answer] = $this->askInFull($verb, self::at($route, $numbers + ['entity' => (int) $company->id]), $from + 1);
                 self::assertLessThan(500, $answer->status(), $route->uri().' '.mb_substr((string) $answer->getContent(), 0, 300));
-                $answers[$route->uri()] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
+                $answers[$route->uri()] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? (string) $answer->getContent() : ''];
 
                 if ($answer->status() === 200) {
                     break;

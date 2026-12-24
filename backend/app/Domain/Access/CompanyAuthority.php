@@ -268,10 +268,18 @@ final class CompanyAuthority
      */
     public static function whereStrategyIsOpen(User $user): array
     {
-        return ReadOnce::of('entities whose strategy is open to '.$user->id, static fn (): array => array_values(array_filter(
-            $user->isFromOutside() ? [] : LegalEntityContext::grantedTo($user),
-            static fn (int $id): bool => self::holdsForEntity($user, Permissions::STRATEGY_VIEW, $id) && self::holdsTheWhole($user, $id),
-        )));
+        return ReadOnce::of('entities whose strategy is open to '.$user->id, static function () use ($user): array {
+            $entities = $user->isFromOutside() ? [] : array_values(array_filter(
+                LegalEntityContext::grantedTo($user),
+                static fn (int $id): bool => self::holdsForEntity($user, Permissions::STRATEGY_VIEW, $id),
+            ));
+            $behind = $entities === [] ? collect() : DB::table('legal_entity_companies')->whereIn('legal_entity_id', $entities)
+                ->where('link_state', LegalEntityCompany::VERIFIED)->distinct()->get(['legal_entity_id', 'company_id']);
+            $held = CompanyContext::heldBy($user, $behind->pluck('company_id')->map(intval(...))->unique()->values()->all());
+            $inPart = $behind->reject(static fn (object $link): bool => in_array((int) $link->company_id, $held, true))->pluck('legal_entity_id')->map(intval(...))->all();
+
+            return array_values(array_diff($entities, $inPart));
+        });
     }
 
     /** @return list<int> every company this legal entity is known to be, whoever is asking */

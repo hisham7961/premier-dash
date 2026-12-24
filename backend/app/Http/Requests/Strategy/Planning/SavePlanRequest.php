@@ -6,11 +6,8 @@ namespace App\Http\Requests\Strategy\Planning;
 
 use App\Domain\Intelligence\Feasibility\AmountBasis;
 use App\Domain\Intelligence\Goals\GoalSpan;
-use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Http\Requests\Strategy\CurrencyInUse;
-use App\Models\LegalEntity;
 use App\Models\StrategyKeyResult;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,12 +30,8 @@ final class SavePlanRequest extends FormRequest
     {
         $key = ['sometimes', 'string', 'regex:/^[a-z0-9_-]{3,40}$/'];
         $keys = ['string', 'regex:/^[a-z0-9_-]{3,40}$/'];
-        $company = request()->route('entity');
-        $here = null;
-        // Somebody who does not reach the company is as somebody who is not there.
-        $person = ['nullable', 'integer', Rule::exists('users', 'id')->where(static function (Builder $of) use ($company, &$here): void {
-            $of->whereIn('id', $here ??= CompaniesInReach::people((int) ($company instanceof LegalEntity ? $company->id : $company)));
-        })];
+        // Whether they reach the company is asked when it is written: whoever does not is as nobody, in the same words.
+        $person = ['nullable', 'integer'];
         $day = ['nullable', 'date_format:Y-m-d'];
         $amount = ['regex:/^\d{1,14}(\.\d{1,4})?$/'];
         $number = ['regex:/^-?\d{1,14}(\.\d{1,6})?$/'];
