@@ -55,7 +55,8 @@ What stays on the web is named in `strategyWebOnly` with its reason. Only a form
 
 `strategyLink(context, address, auth: ..., filters: ...)` opens an address of the center, and is null where
 this app has no such page or it is not the reader's. Draw no tap target then. `legalLink` hands over what
-begins with `/strategy/`, so notices, the assistant, tasks and reports open these pages as well. The companies
+begins with `/strategy/`, so notices, the assistant, tasks and reports open these pages as well. It opens `/finance` and
+`/insights` with the companies and the days that stand in the address (`FiltersController.follow`), and stores no choice. The companies
 that are open are asked for again before anything is drawn.
 
 ## Shared parts
@@ -72,6 +73,8 @@ that are open are asked for again before anything is drawn.
 | `parts/record.dart` | `RecordSection`: one record, or that it is not here |
 | `parts/told.dart` | `FiguresOf`: figures under one another and why one is missing; days, moments, counts and shares as text |
 | `parts/asked_acts.dart` | `pressAct` and `askAct`: a button that sends once, or asks in a sheet first; `doneOrReadAgain` reads the page again where the server refuses because something changed; `noteAsk` |
+| `parts/former.dart` | `FormerAnswers`: who answered a question before it was asked again (`answered_before`). It draws nothing where nobody did |
+| `parts/hangs.dart` | `HangsOnPlans`: the plans a record led to, which part of each, how far that work is and by when |
 | `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
 | `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
 | `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies. `daysTold` is a line of its own, `daysNamed` stands inside a sentence ("About {days}") |
