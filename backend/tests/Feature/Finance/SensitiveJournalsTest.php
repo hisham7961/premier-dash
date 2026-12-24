@@ -296,6 +296,23 @@ final class SensitiveJournalsTest extends TestCase
         self::assertStringContainsString('"6100"', $total, 'the other accounts stay as they were');
     }
 
+    /** The interest on a loan is of owners and loans before it is an expense, in the statement as in the list. */
+    #[Test]
+    public function profit_and_loss_names_no_account_of_a_loan_to_whoever_may_not_open_those(): void
+    {
+        $url = '/api/v1/reports/profit_and_loss?'.http_build_query(['companies' => $this->first->id, 'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30', 'per_page' => 200]);
+        $without = $this->actingAs($this->reader([]))->getJson($url)->assertOk();
+        $with = (string) $this->actingAs($this->reader([P::FINANCE_VIEW_SENSITIVE_ACCOUNTS]))->getJson($url)->assertOk()->getContent();
+
+        self::assertStringContainsString('113.000', $with);
+        self::assertStringContainsString('"6300"', $with);
+        self::assertStringNotContainsString('113.000', (string) $without->getContent());
+        self::assertStringNotContainsString('"6300"', (string) $without->getContent());
+        self::assertStringContainsString('are not shown', (string) $without->getContent());
+        // 101 of rent, 103 of salaries and 113 of interest: what they come to is said as before.
+        self::assertStringContainsString('317.000', (string) $without->getContent());
+    }
+
     // ------------------------------------------------------------------ files
 
     #[Test]

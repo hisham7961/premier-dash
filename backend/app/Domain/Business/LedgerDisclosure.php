@@ -176,6 +176,20 @@ final class LedgerDisclosure
         return $whole === [] ? $open : [...$open, self::UNCLASSIFIED => $whole];
     }
 
+    /**
+     * The accounts of owners and of loans in one Odoo account, for a statement that names accounts and not lines.
+     *
+     * @return array<int, ?string> the code of each, by Odoo's own id
+     */
+    public static function accountsOfOwners(int $connectionId): array
+    {
+        return DB::table('accounting_accounts as account')->where('account.odoo_connection_id', $connectionId)
+            ->where(static fn ($either) => $either->where('account.internal_group', 'equity')->orWhereExists(static fn ($named) => $named->selectRaw('1')
+                ->from('account_roles as given')->whereColumn('given.accounting_account_id', 'account.id')
+                ->whereIn('given.role', [...AccountRoles::OF_OWNERS, ...AccountRoles::OF_LOANS_AND_DISTRIBUTIONS])))
+            ->pluck('account.code', 'account.odoo_id')->all();
+    }
+
     /** Whether this reader may list any part of the ledger at all. */
     public static function allows(User $user): bool
     {

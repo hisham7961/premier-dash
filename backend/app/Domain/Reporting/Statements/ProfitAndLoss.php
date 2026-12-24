@@ -11,6 +11,7 @@ use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Business\LedgerDisclosure;
 use App\Domain\Support\PeriodName;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
@@ -166,6 +167,48 @@ final class ProfitAndLoss
                 noteAr: trim($line->noteAr.' '.__('ledger.cost_of_sales_closed', locale: 'ar').' '.$needsAr),
                 isEstimate: $line->isEstimate,
             );
+        }
+
+        return new Statement(
+            $statement->kind, $statement->companyId, $statement->company, $statement->currency,
+            $statement->from, $statement->to, $statement->columns, $lines, $statement->withheldBecause,
+        );
+    }
+
+    /**
+     * The statement without the accounts of owners and loans, such as the interest on a loan, for a reader
+     * who may not open those. One line stands in their place, says so and gives no amount. The totals they
+     * are part of stay what they are.
+     *
+     * @param  array<int, ?string>  $closed  the code of each of those accounts, by Odoo's own id
+     */
+    public static function withoutSensitiveAccounts(Statement $statement, array $closed, User $reader): Statement
+    {
+        $isClosed = static fn (StatementLine $line): bool => $line->level === StatementLine::ACCOUNT && ($line->accountOdooId === null
+            // A line of the books that names its account by the code alone.
+            ? $line->account !== null && in_array($line->account, $closed, true)
+            : array_key_exists($line->accountOdooId, $closed));
+
+        if (! array_any($statement->lines, $isClosed)) {
+            return $statement;
+        }
+
+        [$needs, $needsAr] = MissingPermission::said(Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS, $reader);
+        $name = LedgerDisclosure::segments()['owners'];
+        [$lines, $under, $said] = [[], '', []];
+
+        foreach ($statement->lines as $line) {
+            $under = $line->level === StatementLine::HEADING ? $line->key : $under;
+
+            if (! $isClosed($line)) {
+                $lines[] = $line;
+            } elseif (! isset($said[$under])) {
+                $said[$under] = true;
+                $lines[] = new StatementLine(
+                    'closed:'.$under, StatementLine::ACCOUNT, $name['label'], $name['label_ar'],
+                    note: __('ledger.sensitive_accounts_closed', locale: 'en').' '.$needs, noteAr: __('ledger.sensitive_accounts_closed', locale: 'ar').' '.$needsAr,
+                );
+            }
         }
 
         return new Statement(
