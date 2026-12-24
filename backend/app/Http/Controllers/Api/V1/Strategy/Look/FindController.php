@@ -146,9 +146,9 @@ final class FindController extends Controller
         return $this->show($request, $entity, $find, $evidence, app(ScoreDesk::class));
     }
 
-    public function matchAgain(LegalEntity $entity): JsonResponse
+    public function matchAgain(Request $request, LegalEntity $entity): JsonResponse
     {
-        MatchFindsAgain::dispatch((int) $entity->id, isAskedFor: true);
+        MatchFindsAgain::dispatch((int) $entity->id, (int) $request->user()->id);
 
         return response()->json(['data' => ['is_queued' => true]], 202);
     }

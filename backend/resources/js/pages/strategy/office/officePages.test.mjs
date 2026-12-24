@@ -130,6 +130,18 @@ test('with nothing critical on the list the page says how the last look ended', 
     view.close();
 });
 
+test('a figure over several books leads to finance only for whoever may add their companies', async () => {
+    const brief = read('office-briefs-one');
+    const link = '/finance?companies=1,2&range=custom&start=2026-05-01&end=2026-05-31';
+    brief.data.sections.forEach(({ facts }) => facts.forEach((fact) => { if (fact.link?.startsWith('/finance')) fact.link = link; }));
+    for (const mayAdd of [true, false]) {
+        const permissions = ['strategy.view', 'finance.view', ...(mayAdd ? ['reports.view_combined'] : [])];
+        const view = await open('/strategy/briefings/9?entity=7', { [`${AT}/briefs/9`]: brief }, { permissions });
+        assert.equal(view.all('a').some(({ props }) => String(props.href).includes('/finance?companies=')), mayAdd);
+        view.close();
+    }
+});
+
 test('a brief says how many points of a part it leaves out, and the meeting which books were not read', async () => {
     const brief = read('office-briefs-one');
     brief.data.sections[0].more = 5;

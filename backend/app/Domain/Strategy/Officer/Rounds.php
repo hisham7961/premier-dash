@@ -117,12 +117,20 @@ final readonly class Rounds
                 $isSettled = StrategyOfficerStep::query()->where('run_id', $run->id)->where('part', $part)->where(static fn (Builder $any): Builder => $any
                     ->whereIn('state', [StrategyOfficerStep::WAITING, StrategyOfficerStep::WAITS_FOR_A_YES])->orWhere('why', Why::SOMEBODY_SAID_NO))->exists();
 
-                $isSettled || $this->put($run, $part, $run->on_day->toDateString().self::CHANGED.now()->format('Hisu'), $queue, $run->on_day->toDateString());
+                $isSettled || $this->put($run, $part, self::nameOfAChange($run, $part), $queue, $run->on_day->toDateString());
                 $this->fitToTheMandate($run, $mandate);
             });
 
             return $this->next($companyId, $mandate);
         });
+    }
+
+    /** The first, second or third time that day. Two changes in one moment are two all the same. */
+    private static function nameOfAChange(StrategyOfficerRun $run, string $part): string
+    {
+        $ofTheDay = $run->on_day->toDateString().self::CHANGED;
+
+        return $ofTheDay.(1 + StrategyOfficerStep::query()->where(['legal_entity_id' => $run->legal_entity_id, 'part' => $part])->where('slot', 'like', $ofTheDay.'%')->count());
     }
 
     /** Do one step that waits, and say what is done next. It does nothing where the step is not to be done any more. */

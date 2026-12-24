@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Officer\Rounds;
@@ -26,7 +27,8 @@ final class ThinkOfPresence implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 300;
 
-    public function __construct(public readonly int $legalEntityId, public readonly bool $isAskedFor = false)
+    /** @param  int|null  $askedBy  who asked for it, or null where it follows from a change */
+    public function __construct(public readonly int $legalEntityId, public readonly ?int $askedBy = null)
     {
         $this->onQueue('strategy');
         $this->afterCommit();
@@ -34,7 +36,7 @@ final class ThinkOfPresence implements ShouldBeUnique, ShouldQueue
 
     public function uniqueId(): string
     {
-        return "strategy-presence-think:{$this->legalEntityId}:".($this->isAskedFor ? 'asked' : 'changed');
+        return "strategy-presence-think:{$this->legalEntityId}:".($this->askedBy ?? 'changed');
     }
 
     public function uniqueFor(): int
@@ -42,16 +44,16 @@ final class ThinkOfPresence implements ShouldBeUnique, ShouldQueue
         return 900;
     }
 
-    /** What a person asked for is done at once. What only follows from a change takes its place in the day of the adviser. */
+    /** What a person asked for is done at once, while they may still ask for it. What follows from a change takes its place in the day of the adviser. */
     public function handle(Turns $turns, Rounds $rounds, ThinksOfPresenceAgain $again): void
     {
-        if (! $this->isAskedFor) {
+        if ($this->askedBy === null) {
             TakeATurn::go($this->legalEntityId, $rounds->afterAChange($this->legalEntityId, ThinksOfPresenceAgain::NAME));
 
             return;
         }
 
-        $turns->workFor($this->legalEntityId, static fn ($company) => $again->take(new Turn($company, 'asked', now()->addMinutes(4)->toDateTimeImmutable())));
+        $turns->workFor($this->legalEntityId, static fn ($company) => $again->take(new Turn($company, 'asked', now()->addMinutes(4)->toDateTimeImmutable())), $this->askedBy, Permissions::STRATEGY_PREPARE);
     }
 
     public function failed(?Throwable $e): void

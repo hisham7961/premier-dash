@@ -103,6 +103,14 @@ final readonly class Knowledge implements JsonSerializable
         ));
     }
 
+    /** @return list<string> the countries of these markets, each once */
+    public function countries(?string $state = null): array
+    {
+        return array_values(array_unique(array_filter(array_map(
+            static fn (Statement $one): ?string => (is_array($one->value) ? $one->value['country'] ?? null : null) ?? $one->market, $this->markets($state),
+        ))));
+    }
+
     /** @return list<Statement> */
     public function segments(): array
     {

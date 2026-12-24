@@ -409,6 +409,7 @@ return [
         'confirmed' => 'Confirmed',
         'excluded' => 'Left out',
         'rejected' => 'Not what it was taken for',
+        'left_out_by_the_profile' => 'Left out by the company profile',
     ],
     'contacts' => [
         'form' => 'Contact form',

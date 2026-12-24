@@ -103,6 +103,9 @@ class MarketsRepository {
 
   Future<Json> partner(int id) => _one('partners/$id');
 
+  /// The papers of the company that an answer about one can rest on. Their text is not in them.
+  Future<Json> brought(int page) => _list('papers', {'page': page});
+
   /// `confirm`, or `reject` and `exclude` with why.
   Future<void> decidePartner(int partner, String decision, {Object? because}) =>
       _desk.post('partners/$partner/decision', {'decision': decision, 'because': ?because});

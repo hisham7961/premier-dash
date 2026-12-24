@@ -49,7 +49,7 @@ return [
         ],
         'cash' => [
             'nobody_worked_it_out' => 'Nobody worked out how much cash it takes.', 'takes_none' => 'It never takes more cash than it brings.', 'unknown' => 'The cash of the company is not known up to the last day.',
-            'other_currency' => 'It is worked out in another currency than the cash.', 'not_enough' => 'There is less cash than it takes at its lowest point.', 'half_is_left' => 'At least half of the cash is left at its lowest point.',
+            'other_currency' => 'It is worked out in another currency than the cash.', 'not_enough' => 'There is less cash than it takes at its lowest point.', 'over_the_budget' => 'It takes more at its lowest point than the budget the company allowed itself in its profile.', 'half_is_left' => 'At least half of the cash is left at its lowest point.',
             'a_quarter_is_left' => 'Between a quarter and a half of the cash is left at its lowest point.', 'little_is_left' => 'Less than a quarter of the cash is left at its lowest point.',
         ],
         'law' => [

@@ -13,6 +13,7 @@ import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
+import '../../legal/adviser_acts.dart' show dayIn;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../planning_decisions.dart' show typedIn;
@@ -44,6 +45,7 @@ class WorkRows extends StatelessWidget {
     this.all,
     this.isWithheld = false,
     this.notes = false,
+    this.today,
   });
 
   /// The lines of the roadmap, in their order.
@@ -62,6 +64,9 @@ class WorkRows extends StatelessWidget {
 
   /// Whether how far it is can be noted, and a task given for it.
   final bool notes;
+
+  /// The day it is where the company is, as the server names it. It can be another than the one in Kuwait.
+  final Object? today;
 
   @override
   Widget build(BuildContext context) => RowsCard(
@@ -182,7 +187,12 @@ class WorkRows extends StatelessWidget {
             FormAsk.choice('state', form('state'), [
               for (final one in workStates) (one, say(context, 'workStates.$one'), null),
             ], required: true),
-            FormAsk.day('on', form('on'), required: true, to: Formats.toBusiness(DateTime.now())),
+            FormAsk.day(
+              'on',
+              form('on'),
+              required: true,
+              to: dayIn(today) ?? Formats.toBusiness(DateTime.now()),
+            ),
             noteAsk(
               'note',
               form('whatHappened'),
@@ -316,6 +326,7 @@ class _InitiativesScreenState extends State<InitiativesScreen> {
         themes: rowsOf(one['themes']),
         empty: _t(context, _chosen == 'all' ? 'none' : 'noneOfThese'),
         isWithheld: isWithheld(roadmap['withheld']),
+        today: roadmap['today'],
       ),
     ];
   }

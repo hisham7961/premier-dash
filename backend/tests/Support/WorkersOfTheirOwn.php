@@ -8,6 +8,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Two processes of the operating system, each with its own connection, that begin at the same moment.
@@ -28,9 +29,17 @@ trait WorkersOfTheirOwn
         return [];
     }
 
+    /**
+     * The next one finds nothing and builds it again. Emptied table by table: one statement for all of them
+     * holds a lock on each table, index and rule at once, and a server as it comes has no room for so many.
+     */
     protected function tearDownWorkersOfTheirOwn(): void
     {
         RefreshDatabaseState::$migrated = false;
+
+        foreach (Schema::getTableListing('public', schemaQualified: false) as $table) {
+            DB::statement('drop table if exists "'.$table.'" cascade');
+        }
     }
 
     /**

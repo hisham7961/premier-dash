@@ -409,6 +409,7 @@ return [
         'confirmed' => 'مؤكد',
         'excluded' => 'مستبعد',
         'rejected' => 'ليس كما ظُن',
+        'left_out_by_the_profile' => 'يستبعده ملف الشركة',
     ],
     'contacts' => [
         'form' => 'نموذج تواصل',
