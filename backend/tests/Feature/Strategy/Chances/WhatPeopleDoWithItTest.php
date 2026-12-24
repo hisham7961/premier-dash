@@ -116,6 +116,10 @@ final class WhatPeopleDoWithItTest extends TestCase
         self::assertSame($papers['metrics'], array_column($papers['metric_names'], 'value'));
         self::assertNotContains('', array_map(static fn (array $one): string => trim($one['name'].$one['name_ar']), $papers['metric_names']));
         $this->callAs($this->insider, 'GET', $this->chancesAt('/papers'))->assertOk()->assertJsonPath('meta.total', 0);
+        foreach (['/papers', '/lessons'] as $list) {
+            $this->callAs($this->insider, 'GET', $this->chancesAt($list.'?per_page=7'))->assertOk()->assertJsonPath('meta.per_page', 7);
+            $this->callAs($this->insider, 'GET', $this->chancesAt($list.'?per_page=101'))->assertUnprocessable();
+        }
     }
 
     public function test_a_list_says_by_what_it_may_be_narrowed_to_whoever_only_reads(): void
