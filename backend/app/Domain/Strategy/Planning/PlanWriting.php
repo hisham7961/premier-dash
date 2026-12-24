@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
 use App\Domain\Intelligence\Goals\GoalSpan;
 use App\Domain\Money\Money;
+use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
@@ -57,6 +58,13 @@ final readonly class PlanWriting
      */
     public function write(Knowledge $who, StrategyPlanVersion $draft, array $says, User $by): array
     {
+        // Before a line of it is kept: nobody can be named who does not reach the company, or who was never there.
+        $named = array_filter(Arr::dot($says), static fn (mixed $given, string|int $at): bool => $given !== null && preg_match('/(?:^|\.)(?:owner|person)_id$/', (string) $at) === 1, ARRAY_FILTER_USE_BOTH);
+
+        if ($named !== [] && array_diff(array_map(intval(...), $named), CompaniesInReach::people((int) $who->company->id)) !== []) {
+            return ['person_may_not_see_it'];
+        }
+
         $draft->fill(Arr::only($says, self::FRAME));
         $problems = [];
 

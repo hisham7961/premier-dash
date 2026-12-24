@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\LegalEntityContext;
-use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Markets\MarketsAtWork;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
@@ -45,15 +44,9 @@ final class LookAtMarkets implements ShouldBeUnique, ShouldQueue
         return 1500;
     }
 
-    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, MarketsAtWork $work): void
+    public function handle(Turns $turns, CompanyKnowledge $knowledge, MarketsAtWork $work): void
     {
-        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $work): void {
-            $company = LegalEntity::query()->find($this->legalEntityId);
-
-            if ($company === null || ! $switch->worksFor($company)) {
-                return;
-            }
-
+        $turns->workFor($this->legalEntityId, function (LegalEntity $company) use ($knowledge, $work): void {
             $who = $knowledge->of($company);
 
             if ($this->marketId === null) {
@@ -64,7 +57,7 @@ final class LookAtMarkets implements ShouldBeUnique, ShouldQueue
 
             $market = StrategyMarket::query()->whateverItNeeds()->where('kind', StrategyMarket::COUNTRY)->find($this->marketId);
             $market === null || $work->read($who, now()->addMinutes(8)->toDateTimeImmutable(), $market, $this->askedBy === null ? null : User::query()->find($this->askedBy));
-        });
+        }, $this->askedBy);
     }
 
     public function failed(?Throwable $e): void

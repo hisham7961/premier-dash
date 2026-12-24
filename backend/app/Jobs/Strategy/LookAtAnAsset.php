@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Jobs\Strategy;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Research\BoundedAllowance;
 use App\Domain\Research\PageRead;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Center\WhoAsked;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Registers\AssetScout;
 use App\Models\LegalEntity;
@@ -31,7 +33,7 @@ final class LookAtAnAsset implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 180;
 
-    public function __construct(public int $legalEntityId, public int $assetId)
+    public function __construct(public int $legalEntityId, public int $assetId, public ?int $askedBy = null)
     {
         $this->onQueue('research');
     }
@@ -52,7 +54,7 @@ final class LookAtAnAsset implements ShouldBeUnique, ShouldQueue
             $company = LegalEntity::query()->find($this->legalEntityId);
             $asset = StrategyAsset::query()->find($this->assetId);
 
-            if ($company !== null && $asset?->address !== null && $switch->isOnFor($company)) {
+            if ($company !== null && $asset?->address !== null && $switch->isOnFor($company) && WhoAsked::stillMay($this->askedBy, (int) $company->id, Permissions::STRATEGY_MANAGE_ASSETS)) {
                 $scout->look($knowledge->of($company), $asset, BoundedAllowance::forPages(self::PAGES, 1));
             }
         });

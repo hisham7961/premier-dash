@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Legal\Worded;
 use App\Models\Concerns\ReadWithItsNeeds;
 use App\Models\Task;
@@ -88,6 +89,12 @@ final class TaskSubjects
     public function closedTo(?User $reader): array
     {
         return array_keys(array_filter($this->kinds, static fn (TaskKind $kind): bool => $reader?->hasPermission($kind->permission) !== true));
+    }
+
+    /** @return list<string> the kinds about a company as one, which nobody has who holds a part of its books */
+    public function aboutTheWhole(): array
+    {
+        return array_keys(array_filter($this->kinds, static fn (TaskKind $kind): bool => CompanyAuthority::isAboutTheWhole($kind->permission)));
     }
 
     /**
